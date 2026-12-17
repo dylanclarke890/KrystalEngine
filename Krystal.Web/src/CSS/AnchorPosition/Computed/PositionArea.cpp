@@ -33,7 +33,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -508,7 +508,7 @@ namespace krys::web::css::traits
 {
   computed::PositionArea
     ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
-                                                   const StyleBuilderState &state) noexcept
+                                                   const ComputationContext &context) noexcept
   {
     const auto *areaValue = std::get_if<specified::PositionAreaValue>(&value);
     if (!areaValue)
@@ -543,9 +543,9 @@ namespace krys::web::css::traits
       {*dim2Axis, PositionAreaKeywordToTrack(dimPair.second), PositionAreaKeywordToSelf(dimPair.second)}};
 
     // Flip according to `position-try-fallbacks`, if specified.
-    if (const auto &positionTryFallback = state.GetPositionTryFallback())
+    if (const auto &positionTryFallback = context.GetPositionTryFallback())
     {
-      auto writingMode = state.Style().GetWritingMode();
+      auto writingMode = context.Style().GetWritingMode();
       for (auto tactic : positionTryFallback->Tactics)
       {
         switch (tactic)

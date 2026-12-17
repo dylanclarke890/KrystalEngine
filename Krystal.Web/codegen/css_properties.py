@@ -3149,7 +3149,7 @@ class GenerateStyleBuilderLonghandTraits:
                 headers=[
                     "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp",
                     "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp",
-                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp",
+                    "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp",
                     "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp",
                     "Krystal.Web/CSS/Properties/PropertyId.hpp",
                     "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",

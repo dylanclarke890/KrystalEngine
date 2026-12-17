@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
@@ -10,29 +10,29 @@
 
 namespace krys::web::css
 {
-  StyleBuilderState::StyleBuilderState(ComputedStyle &style) noexcept : _style(style), _font(*this)
+  ComputationContext::ComputationContext(ComputedStyle &style) noexcept : _style(style), _font(*this)
   {
   }
 
-  StyleBuilderState::StyleBuilderState(ComputedStyle &style, StyleBuilderContext &&context) noexcept
-      : _style(style), _context(krys::move(context)), _cssToLengthConversionData(style, *this), _font(*this)
+  ComputationContext::ComputationContext(ComputedStyle &style, ComputationInputs &&inputs) noexcept
+      : _style(style), _inputs(krys::move(inputs)), _cssToLengthConversionData(style, *this), _font(*this)
   {
   }
 
-  StyleBuilderState::~StyleBuilderState() noexcept = default;
+  ComputationContext::~ComputationContext() noexcept = default;
 
-  float StyleBuilderState::TextZoomFactor() const noexcept
+  float ComputationContext::TextZoomFactor() const noexcept
   {
     const auto *frame = GetDocument().Frame();
     return frame ? frame->TextZoomFactor() : 1.0f;
   }
 
-  bool StyleBuilderState::UseSVGZoomRules() const noexcept
+  bool ComputationContext::UseSVGZoomRules() const noexcept
   {
     return Is<SVGElement>(GetElement());
   }
 
-  bool StyleBuilderState::UseSVGZoomRulesForLength() const noexcept
+  bool ComputationContext::UseSVGZoomRulesForLength() const noexcept
   {
     const auto *element = DynamicDowncast<SVGElement>(GetElement());
     if (!element)
@@ -44,7 +44,7 @@ namespace krys::web::css
     return !isBox;
   }
 
-  void StyleBuilderState::RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept
+  void ComputationContext::RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept
   {
     // Only these pseudo-elements show attributes, so nothing else restyles when one changes.
     auto pseudoElement = _style.GetPseudoElementType();
@@ -54,27 +54,27 @@ namespace krys::web::css
     }
   }
 
-  PropertyId StyleBuilderState::CssPropertyId() const noexcept
+  PropertyId ComputationContext::CssPropertyId() const noexcept
   {
     return _currentProperty ? _currentProperty->Id : PropertyId::Invalid;
   }
 
-  bool StyleBuilderState::IsCurrentPropertyInvalidAtComputedValueTime() const noexcept
+  bool ComputationContext::IsCurrentPropertyInvalidAtComputedValueTime() const noexcept
   {
     return _invalidAtComputedValueTimeProperties[ToUnderlying(CssPropertyId())];
   }
 
-  void StyleBuilderState::SetCurrentPropertyInvalidAtComputedValueTime() noexcept
+  void ComputationContext::SetCurrentPropertyInvalidAtComputedValueTime() noexcept
   {
     _invalidAtComputedValueTimeProperties[ToUnderlying(CssPropertyId())] = true;
   }
 
-  void StyleBuilderState::SetUsesViewportUnits() noexcept
+  void ComputationContext::SetUsesViewportUnits() noexcept
   {
     _style.SetUsesViewportUnits();
   }
 
-  void StyleBuilderState::SetUsesContainerUnits() noexcept
+  void ComputationContext::SetUsesContainerUnits() noexcept
   {
     _style.SetUsesContainerUnits();
   }

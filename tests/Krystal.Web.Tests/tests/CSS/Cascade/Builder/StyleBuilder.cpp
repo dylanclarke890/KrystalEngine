@@ -44,7 +44,7 @@ namespace krys::web::css::tests
 
       void Build() noexcept
       {
-        StyleBuilder builder {Style, StyleBuilderContext {.Document = Document, .ParentStyle = &ParentStyle},
+        StyleBuilder builder {Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle},
                               *Matched};
         builder.ApplyAllProperties();
       }
@@ -531,7 +531,7 @@ namespace krys::web::css::tests
                    "[Style][StyleBuilder]")
   {
     Register(u8"--len", u8"<length>", false, u8"7px");
-    StyleBuilder builder {Style, StyleBuilderContext {.Document = Document, .ParentStyle = &ParentStyle},
+    StyleBuilder builder {Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle},
                           *Matched};
 
     auto resolve = [&](utf8_stringview name, css::GlobalKeyword keyword)
@@ -699,9 +699,9 @@ namespace krys::web::css::tests
     Matched->UserAgentDeclarations.push_back(Block(u8"left: 1px; right: 2px"));
     Matched->AuthorDeclarations.push_back(Block(u8"left: revert; right: 4px"));
     StyleBuilder builder {Style,
-                          StyleBuilderContext {.Document = Document,
-                                               .ParentStyle = &ParentStyle,
-                                               .PositionTryFallback = PositionTryFallback},
+                          ComputationInputs {.Document = Document,
+                                             .ParentStyle = &ParentStyle,
+                                             .PositionTryFallback = PositionTryFallback},
                           *Matched};
     builder.ApplyAllProperties();
     // The values are the ones declared, and are then flipped.

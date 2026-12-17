@@ -31,20 +31,21 @@
 #include "Krystal.Web/CSS/SVG/Computed/SVGPathData.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::SVGPathData ToComputed<computed::SVGPathData>::operator()(const specified::SVGPathData &value,
-                                                                      const StyleBuilderState &state) noexcept
+  computed::SVGPathData
+    ToComputed<computed::SVGPathData>::operator()(const specified::SVGPathData &value,
+                                                  const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
       [&](const specified::PathFunction &path) -> computed::SVGPathData
-      { return css::ToComputed<computed::PathFunction>(path, state); });
+      { return css::ToComputed<computed::PathFunction>(path, context); });
   }
 
   void Serialise<computed::SVGPathData>::operator()(StringBuilder &builder,

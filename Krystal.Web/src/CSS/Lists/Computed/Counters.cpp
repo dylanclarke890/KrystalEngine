@@ -63,7 +63,7 @@ namespace krys::web::css::traits
     /// @param combine Makes the value of a counter that's named again from the value it has and the new one.
     template <typename TCombine>
     KRYS_NODISCARD computed::CounterDirectives
-      ComputeDirectives(const specified::CounterDirectives &specified, const StyleBuilderState &state,
+      ComputeDirectives(const specified::CounterDirectives &specified, const ComputationContext &context,
                         TCombine combine) noexcept
     {
       computed::CounterDirectives computed;
@@ -76,7 +76,7 @@ namespace krys::web::css::traits
 
       for (const auto &[identifier, integer] : *directives)
       {
-        auto value = static_cast<int32>(css::ToComputed(integer, state).Value);
+        auto value = static_cast<int32>(css::ToComputed(integer, context).Value);
         auto same = std::ranges::find(computed, identifier.Value, &computed::CounterDirective::Name);
         if (same == computed.end())
         {
@@ -117,9 +117,9 @@ namespace krys::web::css::traits
 
   computed::CounterIncrement
     ToComputed<computed::CounterIncrement>::operator()(const specified::CounterIncrement &value,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
-    return {ComputeDirectives(value.Value, state, SaturatedSum<int32>)};
+    return {ComputeDirectives(value.Value, context, SaturatedSum<int32>)};
   }
 
   void Serialise<computed::CounterIncrement>::operator()(StringBuilder &builder,
@@ -131,9 +131,9 @@ namespace krys::web::css::traits
 
   computed::CounterReset
     ToComputed<computed::CounterReset>::operator()(const specified::CounterReset &value,
-                                                   const StyleBuilderState &state) noexcept
+                                                   const ComputationContext &context) noexcept
   {
-    return {ComputeDirectives(value.Value, state, UseLast)};
+    return {ComputeDirectives(value.Value, context, UseLast)};
   }
 
   void Serialise<computed::CounterReset>::operator()(StringBuilder &builder,
@@ -143,10 +143,11 @@ namespace krys::web::css::traits
     SerialiseDirectives(builder, value.Value, style);
   }
 
-  computed::CounterSet ToComputed<computed::CounterSet>::operator()(const specified::CounterSet &value,
-                                                                    const StyleBuilderState &state) noexcept
+  computed::CounterSet
+    ToComputed<computed::CounterSet>::operator()(const specified::CounterSet &value,
+                                                 const ComputationContext &context) noexcept
   {
-    return {ComputeDirectives(value.Value, state, UseLast)};
+    return {ComputeDirectives(value.Value, context, UseLast)};
   }
 
   void Serialise<computed::CounterSet>::operator()(StringBuilder &builder, const computed::CounterSet &value,

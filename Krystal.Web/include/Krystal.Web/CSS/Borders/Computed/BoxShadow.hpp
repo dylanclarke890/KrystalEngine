@@ -89,14 +89,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleBoxShadow>
   {
     KRYS_NODISCARD computed::SingleBoxShadow operator()(const specified::SingleBoxShadow &,
-                                                        const StyleBuilderState &) noexcept;
+                                                        const ComputationContext &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::BoxShadow>
   {
     KRYS_NODISCARD computed::BoxShadow operator()(const specified::BoxShadow &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
   };
 
   template <>

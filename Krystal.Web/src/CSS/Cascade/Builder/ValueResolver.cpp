@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/CSS/Cascade/Builder/ValueResolver.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
@@ -35,8 +35,8 @@ namespace krys::web::css
     }
   }
 
-  ValueResolver::ValueResolver(StyleBuilderState &state, const PropertyCascade &cascade) noexcept
-      : _state(state), _cascade(cascade)
+  ValueResolver::ValueResolver(ComputationContext &context, const PropertyCascade &cascade) noexcept
+      : _context(context), _cascade(cascade)
   {
   }
 
@@ -55,12 +55,12 @@ namespace krys::web::css
   const computed::CustomProperty *ValueResolver::CustomPropertyValue(const CSSOMStringAtom &name) noexcept
   {
     ResolveCustomProperty(name);
-    return _state.Style().CustomPropertyValue(name);
+    return _context.Style().CustomPropertyValue(name);
   }
 
   const RegisteredCustomProperty *ValueResolver::Registration(const CSSOMStringAtom &name) const noexcept
   {
-    return _state.GetDocument().StyleScope().GetCustomPropertyRegistry().Get(name);
+    return _context.GetDocument().StyleScope().GetCustomPropertyRegistry().Get(name);
   }
 
   void ValueResolver::ResolveCustomProperty(const CSSOMStringAtom &name) noexcept
@@ -84,7 +84,7 @@ namespace krys::web::css
     }
     if (value)
     {
-      _state.Style().SetCustomPropertyValue(ShareRef(*value), IsInherited(Registration(name)));
+      _context.Style().SetCustomPropertyValue(ShareRef(*value), IsInherited(Registration(name)));
     }
     _resolved.insert(name);
 
@@ -128,7 +128,7 @@ namespace krys::web::css
   RefPtr<const computed::CustomProperty>
     ValueResolver::Compute(const CSSOMStringAtom &name, const PropertyCascade::Property &property) noexcept
   {
-    SetForScope current(_state._currentProperty, &property);
+    SetForScope current(_context._currentProperty, &property);
 
     auto value = ComputeSpecified(property.Declaration->Get<specified::CustomProperty>());
     if (!value)
@@ -156,7 +156,7 @@ namespace krys::web::css
     }
     if (keyword == GlobalKeyword::Inherit && !IsInherited(Registration(name)))
     {
-      _state.Style().SetHasExplicitlyInheritedProperties();
+      _context.Style().SetHasExplicitlyInheritedProperties();
     }
     return ValueOfKeyword(name, keyword);
   }
@@ -204,14 +204,14 @@ namespace krys::web::css
     }
     if (std::ranges::contains(dependencies.Properties, PropertyId::FontSize))
     {
-      _state.Font().Update();
+      _context.Font().Update();
     }
 
     // Computing it can make it invalid after all, such as an `anchor()` without an anchor.
-    _state._invalidAtComputedValueTimeProperties.reset(ToUnderlying(_state.CssPropertyId()));
-    auto computed =
-      ParseCustomPropertyValue(value.Name, registration->Syntax, data->TokenRange(), _state, data->Context());
-    return _state.IsCurrentPropertyInvalidAtComputedValueTime() ? null : computed;
+    _context._invalidAtComputedValueTimeProperties.reset(ToUnderlying(_context.CssPropertyId()));
+    auto computed = ParseCustomPropertyValue(value.Name, registration->Syntax, data->TokenRange(), _context,
+                                             data->Context());
+    return _context.IsCurrentPropertyInvalidAtComputedValueTime() ? null : computed;
   }
 
   Ref<const computed::CustomProperty> ValueResolver::InitialValue(const CSSOMStringAtom &name) noexcept
@@ -224,7 +224,7 @@ namespace krys::web::css
 
   Ref<const computed::CustomProperty> ValueResolver::InheritedValue(const CSSOMStringAtom &name) noexcept
   {
-    const auto &parent = _state.ParentStyle();
+    const auto &parent = _context.ParentStyle();
     const auto *value = IsInherited(Registration(name)) ? parent.InheritedCustomProperties().Get(name)
                                                         : parent.NonInheritedCustomProperties().Get(name);
     return value ? ShareRef(*value) : InitialValue(name);
@@ -296,8 +296,8 @@ namespace krys::web::css
     {
       return true;
     }
-    const auto *element = _state.GetElement();
-    bool isRoot = element && element == _state.GetDocument().DocumentElement().get();
+    const auto *element = _context.GetElement();
+    bool isRoot = element && element == _context.GetDocument().DocumentElement().get();
     return isRoot && std::ranges::contains(dependencies.RootProperties, _substituting);
   }
 
@@ -316,14 +316,14 @@ namespace krys::web::css
     }
     if (id >= FirstLogicalGroupProperty)
     {
-      return cascade->LastPropertyResolvingLogicalPropertyPair(id, _state.Style().GetWritingMode());
+      return cascade->LastPropertyResolvingLogicalPropertyPair(id, _context.Style().GetWritingMode());
     }
     return cascade->HasNormalProperty(id) ? &cascade->NormalProperty(id) : nullptr;
   }
 
   const PropertyCascade *ValueResolver::RollbackCascade(GlobalKeyword keyword) noexcept
   {
-    const auto &property = *_state._currentProperty;
+    const auto &property = *_context._currentProperty;
 
     auto origin = property.Origin;
     Maybe<ScopeOrdinal> scope;

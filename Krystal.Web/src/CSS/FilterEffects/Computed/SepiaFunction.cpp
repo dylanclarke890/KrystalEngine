@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/FilterEffects/Computed/SepiaFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Specified/Types/SepiaFunction.hpp"
@@ -41,12 +41,12 @@ namespace krys::web::css
   }
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::SepiaFunction &filter,
-                                                         const StyleBuilderState &state) noexcept
+                                                         const ComputationContext &context) noexcept
   {
     double value;
     if (auto parameter = filter.Parameters)
     {
-      value = css::ToUsed<double>(ToComputed(*parameter, state));
+      value = css::ToUsed<double>(ToComputed(*parameter, context));
     }
     else
     {

@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/CSS/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/CSS/Align/Specified/Types/PositionalAlignment.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordVariant.hpp"
 

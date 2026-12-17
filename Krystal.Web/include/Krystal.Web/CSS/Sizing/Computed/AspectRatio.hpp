@@ -149,7 +149,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::AspectRatio>
   {
     KRYS_NODISCARD computed::AspectRatio operator()(const specified::AspectRatio &,
-                                                    const StyleBuilderState &) noexcept;
+                                                    const ComputationContext &) noexcept;
   };
 
   template <>

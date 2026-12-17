@@ -28,7 +28,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorFunctions.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Executor.hpp"
@@ -843,14 +843,14 @@ namespace krys::web::css::specified::calc
   Maybe<Child> Simplify(SiblingCount &, const SimplificationOptions &options) noexcept
   {
     auto value =
-      options.ConversionData ? EvaluateSiblingCount(options.ConversionData->StyleBuilderState()) : null;
+      options.ConversionData ? EvaluateSiblingCount(options.ConversionData->ComputationContext()) : null;
     return value ? Maybe<Child> {CreateChild(Number {.Value = *value})} : null;
   }
 
   Maybe<Child> Simplify(SiblingIndex &, const SimplificationOptions &options) noexcept
   {
     auto value =
-      options.ConversionData ? EvaluateSiblingIndex(options.ConversionData->StyleBuilderState()) : null;
+      options.ConversionData ? EvaluateSiblingIndex(options.ConversionData->ComputationContext()) : null;
     return value ? Maybe<Child> {CreateChild(Number {.Value = *value})} : null;
   }
 
@@ -1782,7 +1782,7 @@ namespace krys::web::css::specified::calc
 
   Maybe<Child> Simplify(Random &root, const SimplificationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
+    if (!options.ConversionData || !options.ConversionData->ComputationContext())
     {
       return null;
     }
@@ -1819,7 +1819,7 @@ namespace krys::web::css::specified::calc
           root.Sharing,
           [&](const Random::SharingOptions &sharingOptions) -> Maybe<double>
           {
-            return RandomBaseValue(*options.ConversionData->StyleBuilderState(),
+            return RandomBaseValue(*options.ConversionData->ComputationContext(),
                                    RandomCachingKey {sharingOptions.Identifier},
                                    sharingOptions.ElementShared);
           },
@@ -1870,7 +1870,7 @@ namespace krys::web::css::specified::calc
 
   Maybe<Child> Simplify(Anchor &anchor, const SimplificationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
+    if (!options.ConversionData || !options.ConversionData->ComputationContext())
     {
       return null;
     }
@@ -1890,7 +1890,7 @@ namespace krys::web::css::specified::calc
 
       if (!anchor.Fallback)
       {
-        options.ConversionData->StyleBuilderState()->SetCurrentPropertyInvalidAtComputedValueTime();
+        options.ConversionData->ComputationContext()->SetCurrentPropertyInvalidAtComputedValueTime();
       }
 
       // Replace the anchor node with the fallback node.
@@ -1901,27 +1901,27 @@ namespace krys::web::css::specified::calc
 
   Maybe<Child> Simplify(AnchorSize &anchorSize, const SimplificationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
+    if (!options.ConversionData || !options.ConversionData->ComputationContext())
     {
       return null;
     }
 
-    auto builderState = options.ConversionData->StyleBuilderState();
+    auto context = options.ConversionData->ComputationContext();
 
     Maybe<computed::ScopedName> anchorSizeScopedName;
     if (anchorSize.ElementName != null)
     {
-      anchorSizeScopedName = computed::ScopedName {.Name = anchorSize.ElementName,
-                                                   .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName =
+        computed::ScopedName {.Name = anchorSize.ElementName, .ScopeOrdinal = context->StyleScopeOrdinal()};
     }
 
-    auto result = css::EvaluateAnchorSizeFunction(*builderState, anchorSizeScopedName, anchorSize.Dimension);
+    auto result = css::EvaluateAnchorSizeFunction(*context, anchorSizeScopedName, anchorSize.Dimension);
 
     if (!result)
     {
       if (!anchorSize.Fallback)
       {
-        options.ConversionData->StyleBuilderState()->SetCurrentPropertyInvalidAtComputedValueTime();
+        options.ConversionData->ComputationContext()->SetCurrentPropertyInvalidAtComputedValueTime();
       }
 
       return std::exchange(anchorSize.Fallback, Maybe<Child> {});

@@ -55,7 +55,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BasicShape>
   {
     KRYS_NODISCARD computed::BasicShape operator()(const specified::BasicShape &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

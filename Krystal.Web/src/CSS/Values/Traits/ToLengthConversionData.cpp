@@ -31,7 +31,7 @@
 #include "Krystal.Web/CSS/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
@@ -55,13 +55,13 @@ namespace krys::web::css
   ToLengthConversionData &ToLengthConversionData::operator=(ToLengthConversionData &&) noexcept = default;
 
   ToLengthConversionData::ToLengthConversionData(const ComputedStyle &style,
-                                                 css::StyleBuilderState &builderState) noexcept
-      : _style(&style), _rootStyle(builderState.RootElementStyle()),
-        _parentStyle(&builderState.ParentStyle()), _renderView(builderState.GetDocument().GetRenderView()),
-        _elementForContainerUnitResolution(ShareRefPtr(builderState.GetElement())),
-        _styleBuilderState(ShareCheckedPtr(&builderState)),
-        _isRootElement(builderState.GetElement() && !style.GetPseudoElementType()
-                       && builderState.GetElement() == builderState.GetDocument().DocumentElement().get())
+                                                 css::ComputationContext &context) noexcept
+      : _style(&style), _rootStyle(context.RootElementStyle()), _parentStyle(&context.ParentStyle()),
+        _renderView(context.GetDocument().GetRenderView()),
+        _elementForContainerUnitResolution(ShareRefPtr(context.GetElement())),
+        _context(ShareCheckedPtr(&context)),
+        _isRootElement(context.GetElement() && !style.GetPseudoElementType()
+                       && context.GetElement() == context.GetDocument().DocumentElement().get())
   {
   }
 
@@ -147,9 +147,9 @@ namespace krys::web::css
 
   SizeF ToLengthConversionData::DefaultViewportFactor() const noexcept
   {
-    if (_styleBuilderState)
+    if (_context)
     {
-      _styleBuilderState->SetUsesViewportUnits();
+      _context->SetUsesViewportUnits();
     }
 
     if (!_renderView)
@@ -162,9 +162,9 @@ namespace krys::web::css
 
   SizeF ToLengthConversionData::SmallViewportFactor() const noexcept
   {
-    if (_styleBuilderState)
+    if (_context)
     {
-      _styleBuilderState->SetUsesViewportUnits();
+      _context->SetUsesViewportUnits();
     }
 
     if (!_renderView)
@@ -177,9 +177,9 @@ namespace krys::web::css
 
   SizeF ToLengthConversionData::LargeViewportFactor() const noexcept
   {
-    if (_styleBuilderState)
+    if (_context)
     {
-      _styleBuilderState->SetUsesViewportUnits();
+      _context->SetUsesViewportUnits();
     }
 
     if (!_renderView)
@@ -192,9 +192,9 @@ namespace krys::web::css
 
   SizeF ToLengthConversionData::DynamicViewportFactor() const noexcept
   {
-    if (_styleBuilderState)
+    if (_context)
     {
-      _styleBuilderState->SetUsesViewportUnits();
+      _context->SetUsesViewportUnits();
     }
 
     if (!_renderView)
@@ -207,14 +207,14 @@ namespace krys::web::css
 
   void ToLengthConversionData::SetUsesContainerUnits() const noexcept
   {
-    if (_styleBuilderState)
+    if (_context)
     {
-      _styleBuilderState->SetUsesContainerUnits();
+      _context->SetUsesContainerUnits();
     }
   }
 
-  css::StyleBuilderState *ToLengthConversionData::StyleBuilderState() const noexcept
+  css::ComputationContext *ToLengthConversionData::ComputationContext() const noexcept
   {
-    return _styleBuilderState.get();
+    return _context.get();
   }
 }

@@ -64,7 +64,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Ray>
   {
     KRYS_NODISCARD computed::Ray operator()(const specified::RayParameters &,
-                                            const StyleBuilderState &) noexcept;
+                                            const ComputationContext &) noexcept;
   };
 
   template <>

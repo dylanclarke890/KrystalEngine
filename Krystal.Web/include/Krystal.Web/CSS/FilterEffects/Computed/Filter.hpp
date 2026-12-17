@@ -60,7 +60,7 @@ namespace krys::web
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web
@@ -128,7 +128,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Filter>
   {
-    KRYS_NODISCARD computed::Filter operator()(const specified::Filter &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Filter operator()(const specified::Filter &,
+                                               const ComputationContext &) noexcept;
   };
 
   template <>

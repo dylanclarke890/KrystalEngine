@@ -1,16 +1,16 @@
 ﻿#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionAnchor.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/PositionAnchor.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 
 namespace krys::web::css::traits
 {
   computed::PositionAnchor
     ToComputed<computed::PositionAnchor>::operator()(const specified::PositionAnchor &value,
-                                                     const StyleBuilderState &state) noexcept
+                                                     const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Auto) -> computed::PositionAnchor { return keywords::Auto {}; },
       [&](const CustomIdentifier &name) -> computed::PositionAnchor
-      { return computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; });
+      { return computed::ScopedName {name.Value, context.StyleScopeOrdinal()}; });
   }
 }

@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Grid/Computed/GridTemplateAreas.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include <algorithm>
 
 namespace krys::web::css

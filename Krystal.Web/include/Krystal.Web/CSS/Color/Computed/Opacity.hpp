@@ -34,7 +34,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -91,7 +91,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Opacity>
   {
     KRYS_NODISCARD computed::Opacity operator()(const specified::Opacity &,
-                                                const StyleBuilderState &) noexcept;
+                                                const ComputationContext &) noexcept;
   };
 
   template <>

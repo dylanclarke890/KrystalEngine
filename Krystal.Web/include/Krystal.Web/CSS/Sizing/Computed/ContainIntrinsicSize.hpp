@@ -172,7 +172,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ContainIntrinsicSize>
   {
     KRYS_NODISCARD computed::ContainIntrinsicSize operator()(const specified::ContainIntrinsicSize &,
-                                                             const StyleBuilderState &) noexcept;
+                                                             const ComputationContext &) noexcept;
   };
 
   template <>

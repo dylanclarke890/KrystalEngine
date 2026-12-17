@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::HyphenateLimitChars>
   {
     KRYS_NODISCARD computed::HyphenateLimitChars operator()(const specified::HyphenateLimitChars &,
-                                                            const StyleBuilderState &) noexcept;
+                                                            const ComputationContext &) noexcept;
   };
 
   template <>

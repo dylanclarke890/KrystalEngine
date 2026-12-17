@@ -34,7 +34,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -84,6 +84,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TransformOrigin>
   {
     KRYS_NODISCARD computed::TransformOrigin operator()(const specified::TransformOrigin &,
-                                                        const StyleBuilderState &) noexcept;
+                                                        const ComputationContext &) noexcept;
   };
 }

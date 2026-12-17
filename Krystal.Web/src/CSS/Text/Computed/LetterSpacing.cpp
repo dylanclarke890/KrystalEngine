@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Text/Computed/LetterSpacing.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 
@@ -32,16 +32,16 @@ namespace krys::web::css::traits
 {
   computed::LetterSpacing
     ToComputed<computed::LetterSpacing>::operator()(const specified::LetterSpacing &value,
-                                                    const StyleBuilderState &state) noexcept
+                                                    const ComputationContext &context) noexcept
   {
     auto conversionData = [&]() -> ToLengthConversionData
     {
-      const auto &data = state.CssToLengthConversionData();
-      if (state.UseSVGZoomRulesForLength())
+      const auto &data = context.CssToLengthConversionData();
+      if (context.UseSVGZoomRulesForLength())
       {
         return data;
       }
-      return data.CopyWithAdjustedZoom(state.TextZoomFactor());
+      return data.CopyWithAdjustedZoom(context.TextZoomFactor());
     }();
 
     return krys::SwitchOn(

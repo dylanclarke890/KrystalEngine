@@ -34,7 +34,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -142,7 +142,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextEmphasisStyle>
   {
     KRYS_NODISCARD computed::TextEmphasisStyle operator()(const specified::TextEmphasisStyle &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
   };
 
   template <>

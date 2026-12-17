@@ -100,7 +100,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::InitialLetter>
   {
     KRYS_NODISCARD computed::InitialLetter operator()(const specified::InitialLetter &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 
   template <>

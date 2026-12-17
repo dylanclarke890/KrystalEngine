@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariationSettings.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontOpentypeTag.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontVariationSettings.hpp"
@@ -38,7 +38,7 @@ namespace krys::web::css::traits
 {
   computed::FontVariationSettings
     ToComputed<computed::FontVariationSettings>::operator()(const specified::FontVariationSettings &value,
-                                                            const StyleBuilderState &state) noexcept
+                                                            const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontVariationSettings { return keyword; },
@@ -49,7 +49,7 @@ namespace krys::web::css::traits
         {
           platformSettings.insert(
             {variation.Tag().Value,
-             css::ToComputed<computed::Number<All, float>>(variation.Value(), state).Value});
+             css::ToComputed<computed::Number<All, float>>(variation.Value(), context).Value});
         }
         return {krys::move(platformSettings)};
       });

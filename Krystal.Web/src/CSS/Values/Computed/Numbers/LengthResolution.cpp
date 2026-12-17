@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"

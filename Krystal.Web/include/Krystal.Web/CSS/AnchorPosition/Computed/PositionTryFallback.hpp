@@ -44,7 +44,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -113,7 +113,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionTryFallback>
   {
     KRYS_NODISCARD computed::PositionTryFallback operator()(const specified::PositionTryFallback &,
-                                                            const StyleBuilderState &) noexcept;
+                                                            const ComputationContext &) noexcept;
   };
 
   template <>

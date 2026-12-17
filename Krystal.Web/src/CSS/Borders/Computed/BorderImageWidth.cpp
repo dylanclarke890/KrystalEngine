@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageWidth.hpp"
 
 #include "Krystal.Web/CSS/Borders/Specified/BorderImageWidth.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -37,16 +37,16 @@ namespace krys::web::css::traits
 {
   computed::BorderImageWidth
     ToComputed<computed::BorderImageWidth>::operator()(const specified::BorderImageWidth &width,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
     auto convert = [&](const specified::BorderImageWidthValue &edge) -> computed::BorderImageWidthValue
     {
       return krys::SwitchOn(
         edge, [](const keywords::Auto &keyword) -> computed::BorderImageWidthValue { return keyword; },
         [&](const specified::LengthPercentage<NonNegative> &length) -> computed::BorderImageWidthValue
-        { return computed::BorderImageWidthValue::LengthPercentage {css::ToComputed(length, state)}; },
+        { return computed::BorderImageWidthValue::LengthPercentage {css::ToComputed(length, context)}; },
         [&](const specified::Number<NonNegative> &number) -> computed::BorderImageWidthValue
-        { return css::ToComputed<computed::BorderImageWidthValue::Number>(number, state); });
+        { return css::ToComputed<computed::BorderImageWidthValue::Number>(number, context); });
     };
     return computed::BorderImageWidth {convert(width.Values->Top()), convert(width.Values->Right()),
                                        convert(width.Values->Bottom()), convert(width.Values->Left())};

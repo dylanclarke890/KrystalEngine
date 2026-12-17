@@ -33,7 +33,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -76,6 +76,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionAnchor>
   {
     KRYS_NODISCARD computed::PositionAnchor operator()(const specified::PositionAnchor &,
-                                                       const StyleBuilderState &) noexcept;
+                                                       const ComputationContext &) noexcept;
   };
 }

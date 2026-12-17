@@ -27,7 +27,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -47,24 +47,24 @@ namespace krys::web::css
   {
     KRYS_NODISCARD computed::SingleViewTimelineInset::Length
       ComputedViewTimelineInset(const css::specified::SingleViewTimelineInset::Inset &inset,
-                                const StyleBuilderState &state) noexcept
+                                const ComputationContext &context) noexcept
     {
       return krys::SwitchOn(
         inset, [](keywords::Auto) -> computed::SingleViewTimelineInset::Length { return keywords::Auto {}; },
         [&](const css::specified::LengthPercentage<> &lengthPercentage)
-          -> computed::SingleViewTimelineInset::Length { return {ToComputed(lengthPercentage, state)}; });
+          -> computed::SingleViewTimelineInset::Length { return {ToComputed(lengthPercentage, context)}; });
     }
   }
 
   computed::SingleViewTimelineInset ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
-                                                        const StyleBuilderState &state) noexcept
+                                                        const ComputationContext &context) noexcept
   {
-    auto start = ComputedViewTimelineInset(item.Start(), state);
+    auto start = ComputedViewTimelineInset(item.Start(), context);
     if (!item.End())
     {
       return start;
     }
-    return {krys::move(start), ComputedViewTimelineInset(*item.End(), state)};
+    return {krys::move(start), ComputedViewTimelineInset(*item.End(), context)};
   }
 }
 
@@ -72,17 +72,18 @@ namespace krys::web::css::traits
 {
   computed::SingleViewTimelineInset
     ToComputed<computed::SingleViewTimelineInset>::operator()(const specified::SingleViewTimelineInset &value,
-                                                              const StyleBuilderState &state) noexcept
+                                                              const ComputationContext &context) noexcept
   {
-    return css::ToComputedInsetItem(value, state);
+    return css::ToComputedInsetItem(value, context);
   }
 
   computed::ViewTimelineInset ToComputed<computed::ViewTimelineInset>::operator()(
     const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &value,
-    const StyleBuilderState &state) noexcept
+    const ComputationContext &context) noexcept
   {
     return computed::ViewTimelineInsetList(
       std::from_range,
-      value | std::views::transform([&](const auto &item) { return css::ToComputedInsetItem(item, state); }));
+      value
+        | std::views::transform([&](const auto &item) { return css::ToComputedInsetItem(item, context); }));
   }
 }

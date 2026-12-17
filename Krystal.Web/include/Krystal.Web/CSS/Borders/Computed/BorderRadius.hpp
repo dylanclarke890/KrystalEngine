@@ -96,7 +96,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderRadius>
   {
     KRYS_NODISCARD computed::BorderRadius operator()(const specified::BorderRadius &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 }
 

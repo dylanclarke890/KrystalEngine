@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageSlice.hpp"
 
 #include "Krystal.Web/CSS/Borders/Specified/BorderImageSlice.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -35,17 +35,17 @@ namespace krys::web::css::traits
 {
   computed::BorderImageSlice
     ToComputed<computed::BorderImageSlice>::operator()(const specified::BorderImageSlice &slice,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
     auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::BorderImageSliceValue
     {
       return krys::SwitchOn(
         edge,
         [&](const computed::BorderImageSliceValue::Number::CSS &numeric) -> computed::BorderImageSliceValue
-        { return css::ToComputed<computed::BorderImageSliceValue::Number>(numeric, state); },
+        { return css::ToComputed<computed::BorderImageSliceValue::Number>(numeric, context); },
         [&](
           const computed::BorderImageSliceValue::Percentage::CSS &numeric) -> computed::BorderImageSliceValue
-        { return css::ToComputed<computed::BorderImageSliceValue::Percentage>(numeric, state); });
+        { return css::ToComputed<computed::BorderImageSliceValue::Percentage>(numeric, context); });
     };
     return computed::BorderImageSlice {convert(slice.Values()->Top()), convert(slice.Values()->Right()),
                                        convert(slice.Values()->Bottom()), convert(slice.Values()->Left()),

@@ -63,9 +63,9 @@ namespace krys::web::css::tests
         matched->AuthorDeclarations.push_back(MatchedProperties {
           .Properties = css::tests::ParseDeclarations(css, Mode)->ImmutableCopyIfNeeded()});
         StyleBuilder builder {*style,
-                              StyleBuilderContext {.Document = Document,
-                                                   .ParentStyle = parent ? parent : defaultStyle.get(),
-                                                   .Element = ShareRefPtr(element)},
+                              ComputationInputs {.Document = Document,
+                                                 .ParentStyle = parent ? parent : defaultStyle.get(),
+                                                 .Element = ShareRefPtr(element)},
                               *matched};
         builder.ApplyAllProperties();
         return style;

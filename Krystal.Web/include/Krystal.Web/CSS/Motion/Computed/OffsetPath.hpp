@@ -45,7 +45,7 @@ namespace krys::web
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -269,7 +269,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetPath>
   {
     KRYS_NODISCARD computed::OffsetPath operator()(const specified::OffsetPath &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

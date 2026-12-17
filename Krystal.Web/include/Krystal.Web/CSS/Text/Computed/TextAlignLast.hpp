@@ -32,7 +32,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -81,6 +81,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextAlignLast>
   {
     KRYS_NODISCARD computed::TextAlignLast operator()(const specified::TextAlignLast &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 }

@@ -133,7 +133,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::CornerShapeValue>
   {
     KRYS_NODISCARD computed::CornerShapeValue operator()(const specified::CornerShapeValue &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
   };
 
   template <>

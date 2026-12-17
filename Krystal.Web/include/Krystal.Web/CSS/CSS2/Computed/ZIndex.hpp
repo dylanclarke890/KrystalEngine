@@ -117,7 +117,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::ZIndex>
   {
-    KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &,
+                                               const ComputationContext &) noexcept;
   };
 
   template <>

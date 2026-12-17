@@ -5,8 +5,8 @@
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
@@ -45,7 +45,7 @@ namespace krys::web::css::tests
     ComputedStyle Style {ComputedStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
     RefPtr<const web::Element> Element;
     Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
-    UniquePtr<StyleBuilderState> State;
+    UniquePtr<ComputationContext> Context;
 
     BuilderFixture() noexcept
     {
@@ -56,20 +56,20 @@ namespace krys::web::css::tests
     void Reset(const web::Element *element = nullptr) noexcept
     {
       Element = ShareRefPtr(element);
-      ResetState();
+      ResetContext();
     }
 
     /// @brief Recreates the builder state for the same element and position-try fallback, which clears what
     /// the last conversion marked invalid at computed-value time.
-    void ResetState() noexcept
+    void ResetContext() noexcept
     {
-      State.reset();
-      State = CreateUnique<StyleBuilderState>(
-        Style, StyleBuilderContext {.Document = Document,
-                                    .ParentStyle = &ParentStyle,
-                                    .RootElementStyle = nullptr,
-                                    .Element = Element,
-                                    .PositionTryFallback = PositionTryFallback});
+      Context.reset();
+      Context = CreateUnique<ComputationContext>(
+        Style, ComputationInputs {.Document = Document,
+                                  .ParentStyle = &ParentStyle,
+                                  .RootElementStyle = nullptr,
+                                  .Element = Element,
+                                  .PositionTryFallback = PositionTryFallback});
     }
 
     /// @brief A parser context with every settings-gated feature the value tests use enabled.
@@ -108,10 +108,10 @@ namespace krys::web::css::tests
       matched->AuthorDeclarations.push_back(
         MatchedProperties {.Properties = properties->ImmutableCopyIfNeeded(), .StyleScopeOrdinal = scope});
       StyleBuilder builder {Style,
-                            StyleBuilderContext {.Document = Document,
-                                                 .ParentStyle = &ParentStyle,
-                                                 .Element = Element,
-                                                 .PositionTryFallback = PositionTryFallback},
+                            ComputationInputs {.Document = Document,
+                                               .ParentStyle = &ParentStyle,
+                                               .Element = Element,
+                                               .PositionTryFallback = PositionTryFallback},
                             *matched};
       builder.ApplyAllProperties();
     }
@@ -121,8 +121,8 @@ namespace krys::web::css::tests
     KRYS_NODISCARD T Convert(utf8_stringview value) noexcept
     {
       auto parsed = Parse(Property, value);
-      ResetState();
-      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed), *State);
+      ResetContext();
+      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed), *Context);
     }
 
     /// @brief Converts the first item of the parsed `value` of `Property`, which takes a list, to `T`.
@@ -130,14 +130,14 @@ namespace krys::web::css::tests
     KRYS_NODISCARD T ConvertFirstItem(utf8_stringview value) noexcept
     {
       auto parsed = Parse(Property, value);
-      ResetState();
-      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed)[0], *State);
+      ResetContext();
+      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed)[0], *Context);
     }
 
     /// @brief Whether the last conversion made the current property invalid at computed-value time.
     KRYS_NODISCARD bool IsInvalid() const noexcept
     {
-      return State->IsCurrentPropertyInvalidAtComputedValueTime();
+      return Context->IsCurrentPropertyInvalidAtComputedValueTime();
     }
 
     /// @brief Serialises a computed value.

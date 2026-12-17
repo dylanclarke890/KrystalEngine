@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -58,13 +58,13 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::TabSize ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
-                                                              const StyleBuilderState &state) noexcept
+                                                              const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::TabSize::Spaces::CSS &spaces) -> computed::TabSize
-      { return css::ToComputed<computed::TabSize::Spaces>(spaces, state); },
+      { return css::ToComputed<computed::TabSize::Spaces>(spaces, context); },
       [&](const computed::TabSize::Length::CSS &length) -> computed::TabSize
-      { return css::ToComputed<computed::TabSize::Length>(length, state); });
+      { return css::ToComputed<computed::TabSize::Length>(length, context); });
   }
 
   bool Blend<computed::TabSize>::CanBlend(const computed::TabSize &a, const computed::TabSize &b) noexcept

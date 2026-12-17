@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Specified/Types/SingleAnimationRange.hpp"
 #include "Krystal.Web/CSS/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
@@ -157,12 +157,12 @@ namespace krys::web::css
 {
   template <typename Edge>
   KRYS_NODISCARD static Edge
-    ConvertSingleAnimationRangeEdge(const StyleBuilderState &state,
+    ConvertSingleAnimationRangeEdge(const ComputationContext &context,
                                     const specified::SingleAnimationRange &value) noexcept
   {
     return *css::ComputedSingleAnimationRangeEdge<Edge>(
       value, [&](const specified::LengthPercentage<> &offset) -> Maybe<computed::SingleAnimationRangeLength>
-      { return computed::SingleAnimationRangeLength {ToComputed(offset, state)}; });
+      { return computed::SingleAnimationRangeLength {ToComputed(offset, context)}; });
   }
 }
 
@@ -170,15 +170,15 @@ namespace krys::web::css::traits
 {
   computed::SingleAnimationRangeStart
     ToComputed<computed::SingleAnimationRangeStart>::operator()(const specified::SingleAnimationRange &value,
-                                                                const StyleBuilderState &state) noexcept
+                                                                const ComputationContext &context) noexcept
   {
-    return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeStart>(state, value);
+    return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeStart>(context, value);
   }
 
   computed::SingleAnimationRangeEnd
     ToComputed<computed::SingleAnimationRangeEnd>::operator()(const specified::SingleAnimationRange &value,
-                                                              const StyleBuilderState &state) noexcept
+                                                              const ComputationContext &context) noexcept
   {
-    return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeEnd>(state, value);
+    return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeEnd>(context, value);
   }
 }

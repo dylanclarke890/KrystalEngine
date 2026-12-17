@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/RepeatStyle.hpp"
 
 #include "Krystal.Web/CSS/Backgrounds/Specified/RepeatStyle.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 
 namespace krys::web::css::traits
 {

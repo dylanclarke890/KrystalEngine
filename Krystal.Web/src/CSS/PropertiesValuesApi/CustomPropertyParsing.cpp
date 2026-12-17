@@ -30,7 +30,7 @@
 
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Color/Specified/Color.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageWrapper.hpp"
@@ -214,7 +214,7 @@ namespace krys::web::css
     /// @return The computed value, or null if an image couldn't be created.
     KRYS_NODISCARD RefPtr<const computed::CustomProperty>
       ComputeComponents(const CSSOMStringAtom &name, const CustomPropertyComponents &components,
-                        StyleBuilderState &builderState) noexcept
+                        ComputationContext &context) noexcept
     {
       auto resolveSyntaxValue =
         [&](const CustomPropertyComponent &value) -> Maybe<computed::CustomPropertyValue>
@@ -223,18 +223,18 @@ namespace krys::web::css
           value, [](const CustomIdentifier &identifier) -> Maybe<computed::CustomPropertyValue>
           { return identifier; }, [](const CSSOMString &string) -> Maybe<computed::CustomPropertyValue>
           { return string; }, [&](const specified::Integer<> &integer) -> Maybe<computed::CustomPropertyValue>
-          { return computed::Number<> {static_cast<double>(ToComputed(integer, builderState).Value)}; },
+          { return computed::Number<> {static_cast<double>(ToComputed(integer, context).Value)}; },
           [&](const specified::Image &image) -> Maybe<computed::CustomPropertyValue>
-          { return ToComputed<computed::ImageWrapper>(image, builderState); },
+          { return ToComputed<computed::ImageWrapper>(image, context); },
           [](const specified::TransformList &) -> Maybe<computed::CustomPropertyValue> { return null; },
           [&](const specified::Color &color) -> Maybe<computed::CustomPropertyValue>
-          { return ToComputed<computed::Color>(color, builderState); },
+          { return ToComputed<computed::Color>(color, context); },
           [&](const specified::Url &url) -> Maybe<computed::CustomPropertyValue>
-          { return ToComputed<computed::Url>(url, builderState); },
+          { return ToComputed<computed::Url>(url, context); },
           [&](const specified::TransformFunction &function) -> Maybe<computed::CustomPropertyValue>
-          { return ToComputed<computed::TransformFunction>(function, builderState); },
+          { return ToComputed<computed::TransformFunction>(function, context); },
           [&](const auto &typed) -> Maybe<computed::CustomPropertyValue>
-          { return ToComputed(typed, builderState); });
+          { return ToComputed(typed, context); });
       };
 
       if (const auto *transformList = std::get_if<specified::TransformList>(&components.Values[0]))
@@ -242,7 +242,7 @@ namespace krys::web::css
         auto syntaxValueList = computed::CustomPropertyValueList {{}, ValueSeparator::Space};
         for (const auto &function : *transformList)
         {
-          syntaxValueList.Values.push_back(ToComputed<computed::TransformFunction>(function, builderState));
+          syntaxValueList.Values.push_back(ToComputed<computed::TransformFunction>(function, context));
         }
         return computed::CustomProperty::CreateForValueList(name, krys::move(syntaxValueList));
       }
@@ -277,7 +277,7 @@ namespace krys::web::css
 
   Maybe<Variant<Ref<const computed::CustomProperty>, GlobalKeyword>>
     ParseCustomPropertyValue(const CSSOMStringAtom &name, const CustomPropertySyntax &syntax,
-                             TokenRange tokens, StyleBuilderState &state,
+                             TokenRange tokens, ComputationContext &computationContext,
                              const ParserContext &context) noexcept
   {
     if (syntax.IsUniversal())
@@ -292,7 +292,7 @@ namespace krys::web::css
     }
 
     auto components = ParseComponents(syntax, tokens, context);
-    auto property = components ? ComputeComponents(name, *components, state) : nullptr;
+    auto property = components ? ComputeComponents(name, *components, computationContext) : nullptr;
     if (!property)
     {
       return null;
@@ -303,7 +303,7 @@ namespace krys::web::css
 
   RefPtr<const computed::CustomProperty>
     ParseCustomPropertyInitialValue(const CSSOMStringAtom &name, const CustomPropertySyntax &syntax,
-                                    TokenRange tokens, StyleBuilderState &state,
+                                    TokenRange tokens, ComputationContext &computationContext,
                                     const ParserContext &context) noexcept
   {
     if (syntax.IsUniversal())
@@ -318,7 +318,7 @@ namespace krys::web::css
     }
 
     auto components = ParseComponents(syntax, tokens, context);
-    return components ? ComputeComponents(name, *components, state) : nullptr;
+    return components ? ComputeComponents(name, *components, computationContext) : nullptr;
   }
 
   ComputedStyleDependencies CollectCustomPropertyValueDependencies(const CustomPropertySyntax &syntax,

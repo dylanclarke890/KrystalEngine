@@ -39,7 +39,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web
@@ -128,7 +128,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ScrollMarginEdge>
   {
     KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::Length<> &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
   };
 }
 

@@ -130,9 +130,10 @@ namespace krys::web::css::tests
 
     SECTION("Times")
     {
-      CHECK(css::ToComputed<css::computed::Time<>>(css::specified::Time<> {css::TimeUnit::Ms, 500.0}, *State)
-              .Value
-            == 0.5);
+      CHECK(
+        css::ToComputed<css::computed::Time<>>(css::specified::Time<> {css::TimeUnit::Ms, 500.0}, *Context)
+          .Value
+        == 0.5);
     }
 
     SECTION("Creation")
@@ -150,7 +151,7 @@ namespace krys::web::css::tests
 
     auto convert = [&](utf8_stringview text)
     {
-      ResetState();
+      ResetContext();
       return Convert<PreferredSize, PropertyId::Width>(text);
     };
 

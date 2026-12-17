@@ -57,6 +57,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::AnchorName>
   {
     KRYS_NODISCARD computed::AnchorName operator()(const specified::AnchorName &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 }

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Easing/Computed/StepsEasingFunction.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 
@@ -60,12 +60,15 @@ namespace krys::web::css
     return StepPosition::JumpNone;
   }
 
-  TimingFunction CreateTimingFunction(const StyleBuilderState &state,
+  TimingFunction CreateTimingFunction(const ComputationContext &context,
                                       const specified::StepsEasingFunction &function) noexcept
   {
-    return krys::SwitchOn(
-      function->Value, [&](const auto &value) -> TimingFunction
-      { return StepsTimingFunction {ToComputed(value.Steps, state).Value, ToStepPosition(value.Keyword)}; });
+    return krys::SwitchOn(function->Value,
+                          [&](const auto &value) -> TimingFunction
+                          {
+                            return StepsTimingFunction {ToComputed(value.Steps, context).Value,
+                                                        ToStepPosition(value.Keyword)};
+                          });
   }
 
   TimingFunction CreateTimingFunctionDeprecated(const specified::StepsEasingFunction &function) noexcept

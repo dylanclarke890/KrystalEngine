@@ -43,7 +43,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -161,7 +161,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Clip>
   {
-    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const ComputationContext &) noexcept;
   };
 
   template <>

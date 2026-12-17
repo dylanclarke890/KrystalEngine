@@ -155,7 +155,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderImageOutset>
   {
     KRYS_NODISCARD computed::BorderImageOutset operator()(const specified::BorderImageOutset &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
   };
 
   template <>

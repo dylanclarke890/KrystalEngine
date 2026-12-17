@@ -43,7 +43,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
   class ToLengthConversionData;
 }
 
@@ -166,7 +166,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::DynamicRangeLimit>
   {
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
 
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
                                                           const ToLengthConversionData &) noexcept;

@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/CornerShapeValue.hpp"
 
 #include "Krystal.Web/CSS/Borders/Specified/CornerShapeValue.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
 {
   computed::CornerShapeValue
     ToComputed<computed::CornerShapeValue>::operator()(const specified::CornerShapeValue &value,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
     using Computed = computed::CornerShapeValue;
 
@@ -89,7 +89,7 @@ namespace krys::web::css::traits
         return computed::SuperellipseFunction {krys::SwitchOn(
           superellipse.Parameters, [](keywords::Infinity)
           { return Number {std::numeric_limits<double>::infinity()}; }, [&](const auto &number) -> Number
-          { return css::ToComputed(specified::Number<NonNegative> {number}, state); })};
+          { return css::ToComputed(specified::Number<NonNegative> {number}, context); })};
       },
       [](keywords::Round keyword) -> Computed { return keyword; }, [](keywords::Scoop keyword) -> Computed
       { return keyword; }, [](keywords::Bevel keyword) -> Computed { return keyword; },

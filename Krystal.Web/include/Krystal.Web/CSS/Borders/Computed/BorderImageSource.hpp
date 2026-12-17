@@ -100,7 +100,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderImageSource>
   {
     KRYS_NODISCARD computed::BorderImageSource operator()(const specified::ImageOrNone &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
   };
 
   template <>

@@ -35,7 +35,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
@@ -64,7 +64,7 @@ namespace krys::web::css
     // `MaxValueForCssLength`, which breaks translating content off to infinity and back.
     KRYS_NODISCARD computed::TranslateLengthPercentage
       ToTranslateLengthPercentage(const specified::LengthPercentage<> &value,
-                                  const StyleBuilderState &state) noexcept
+                                  const ComputationContext &context) noexcept
     {
       using Result = computed::TranslateLengthPercentage;
       if (auto literal = value.GetLiteral())
@@ -75,21 +75,21 @@ namespace krys::web::css
           [&](LengthUnit unit) -> Result
           {
             return typename Result::Fixed {static_cast<float>(
-              css::CanonicalizeLength(literal->Value, unit, state.CssToLengthConversionData()))};
+              css::CanonicalizeLength(literal->Value, unit, context.CssToLengthConversionData()))};
           });
       }
-      return Result {ToComputed(value, state)};
+      return Result {ToComputed(value, context)};
     }
 
     KRYS_NODISCARD computed::Length<> ToTranslateLength(const specified::Length<> &value,
-                                                        const StyleBuilderState &state) noexcept
+                                                        const ComputationContext &context) noexcept
     {
       if (auto literal = value.GetLiteral())
       {
         return computed::Length<> {static_cast<float>(
-          css::CanonicalizeLength(literal->Value, literal->Unit, state.CssToLengthConversionData()))};
+          css::CanonicalizeLength(literal->Value, literal->Unit, context.CssToLengthConversionData()))};
       }
-      return ToComputed(value, state);
+      return ToComputed(value, context);
     }
   }
 
@@ -112,14 +112,14 @@ namespace krys::web::css::traits
 {
   computed::TransformFunction
     ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
-                                                        const StyleBuilderState &state) noexcept
+                                                        const ComputationContext &context) noexcept
   {
     using Type = computed::TransformFunctionType;
     using Function = computed::TransformFunction;
 
     auto toComputed = [&](const auto &argument)
     {
-      return css::ToComputed(argument, state);
+      return css::ToComputed(argument, context);
     };
     auto translation = [](computed::TranslateLengthPercentage x, computed::TranslateLengthPercentage y,
                           computed::Length<> z, Type type)
@@ -162,30 +162,30 @@ namespace krys::web::css::traits
       [&](const specified::TranslateFunction &translate)
       {
         const auto &y = GetPart<1>(translate.Parameters);
-        return translation(ToTranslateLengthPercentage(GetPart<0>(translate.Parameters), state),
-                           y ? ToTranslateLengthPercentage(*y, state)
+        return translation(ToTranslateLengthPercentage(GetPart<0>(translate.Parameters), context),
+                           y ? ToTranslateLengthPercentage(*y, context)
                              : computed::TranslateLengthPercentage {0_css_px},
                            0_css_px, Type::Translate);
       },
       [&](const specified::Translate3DFunction &translate)
       {
-        return translation(ToTranslateLengthPercentage(GetPart<0>(translate.Parameters), state),
-                           ToTranslateLengthPercentage(GetPart<1>(translate.Parameters), state),
-                           ToTranslateLength(GetPart<2>(translate.Parameters), state), Type::Translate3D);
+        return translation(ToTranslateLengthPercentage(GetPart<0>(translate.Parameters), context),
+                           ToTranslateLengthPercentage(GetPart<1>(translate.Parameters), context),
+                           ToTranslateLength(GetPart<2>(translate.Parameters), context), Type::Translate3D);
       },
       [&](const specified::TranslateXFunction &translate)
       {
-        return translation(ToTranslateLengthPercentage(translate.Parameters, state), 0_css_px, 0_css_px,
+        return translation(ToTranslateLengthPercentage(translate.Parameters, context), 0_css_px, 0_css_px,
                            Type::TranslateX);
       },
       [&](const specified::TranslateYFunction &translate)
       {
-        return translation(0_css_px, ToTranslateLengthPercentage(translate.Parameters, state), 0_css_px,
+        return translation(0_css_px, ToTranslateLengthPercentage(translate.Parameters, context), 0_css_px,
                            Type::TranslateY);
       },
       [&](const specified::TranslateZFunction &translate)
       {
-        return translation(0_css_px, 0_css_px, ToTranslateLength(translate.Parameters, state),
+        return translation(0_css_px, 0_css_px, ToTranslateLength(translate.Parameters, context),
                            Type::TranslateZ);
       },
       [&](const specified::ScaleFunction &scale)

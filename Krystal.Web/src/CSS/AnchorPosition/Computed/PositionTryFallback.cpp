@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/Types/PositionTryFallback.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserMode.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -79,7 +79,7 @@ namespace krys::web::css::traits
 {
   computed::PositionTryFallback
     ToComputed<computed::PositionTryFallback>::operator()(const specified::PositionTryFallback &value,
-                                                          const StyleBuilderState &state) noexcept
+                                                          const ComputationContext &context) noexcept
   {
     using Tactic = computed::PositionTryFallbackTactic;
     return krys::SwitchOn(
@@ -90,7 +90,7 @@ namespace krys::web::css::traits
         if (fallback.Rule())
         {
           result.RuleAndTacticsFallback.Rule =
-            computed::ScopedName {fallback.Rule()->Value, state.StyleScopeOrdinal()};
+            computed::ScopedName {fallback.Rule()->Value, context.StyleScopeOrdinal()};
         }
         if (fallback.Tactic())
         {

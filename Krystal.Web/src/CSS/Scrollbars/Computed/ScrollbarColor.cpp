@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarColor.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Specified/ScrollbarColor.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
@@ -36,15 +36,15 @@ namespace krys::web::css::traits
 {
   computed::ScrollbarColor
     ToComputed<computed::ScrollbarColor>::operator()(const specified::ScrollbarColor &value,
-                                                     const StyleBuilderState &state) noexcept
+                                                     const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Auto) -> computed::ScrollbarColor { return keywords::Auto {}; },
       [&](const specified::ScrollbarColorParts &parts) -> computed::ScrollbarColor
       {
         return computed::ScrollbarColor::Parts {
-          .Thumb = css::ToComputed<computed::Color>(parts.Thumb(), state),
-          .Track = css::ToComputed<computed::Color>(parts.Track(), state),
+          .Thumb = css::ToComputed<computed::Color>(parts.Thumb(), context),
+          .Track = css::ToComputed<computed::Color>(parts.Track(), context),
         };
       });
   }

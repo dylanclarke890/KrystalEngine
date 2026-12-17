@@ -39,7 +39,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -115,7 +115,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetAnchor>
   {
     KRYS_NODISCARD computed::OffsetAnchor operator()(const specified::OffsetAnchor &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 
   template <>

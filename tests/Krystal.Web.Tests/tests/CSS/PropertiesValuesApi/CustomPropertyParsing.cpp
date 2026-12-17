@@ -63,7 +63,7 @@ namespace krys::web::css::tests
       auto parsed = CustomPropertySyntax::Parse(syntax);
       REQUIRE(parsed);
       Tokens tokens {css};
-      return ParseCustomPropertyValue(name, *parsed, tokens.Tokenizer.Tokens(), *State, context);
+      return ParseCustomPropertyValue(name, *parsed, tokens.Tokenizer.Tokens(), *Context, context);
     };
 
     auto parseInitialValue = [&](utf8_stringview syntax, utf8_stringview css)
@@ -71,7 +71,7 @@ namespace krys::web::css::tests
       auto parsed = CustomPropertySyntax::Parse(syntax);
       REQUIRE(parsed);
       Tokens tokens {css};
-      return ParseCustomPropertyInitialValue(name, *parsed, tokens.Tokenizer.Tokens(), *State, context);
+      return ParseCustomPropertyInitialValue(name, *parsed, tokens.Tokenizer.Tokens(), *Context, context);
     };
 
     SECTION("Values are computed")

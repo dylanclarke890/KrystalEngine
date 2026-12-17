@@ -158,7 +158,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MaskBorderSlice>
   {
     KRYS_NODISCARD computed::MaskBorderSlice operator()(const specified::BorderImageSlice &,
-                                                        const StyleBuilderState &) noexcept;
+                                                        const ComputationContext &) noexcept;
   };
 
   template <>

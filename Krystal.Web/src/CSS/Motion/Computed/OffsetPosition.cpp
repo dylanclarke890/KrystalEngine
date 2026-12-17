@@ -27,18 +27,18 @@
 #include "Krystal.Web/CSS/Motion/Specified/OffsetPosition.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 
 namespace krys::web::css::traits
 {
   computed::OffsetPosition
     ToComputed<computed::OffsetPosition>::operator()(const specified::OffsetPosition &value,
-                                                     const StyleBuilderState &state) noexcept
+                                                     const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::Position &position) -> computed::OffsetPosition
-      { return computed::OffsetPosition {css::ToComputed<computed::Position>(position, state)}; },
+      { return computed::OffsetPosition {css::ToComputed<computed::Position>(position, context)}; },
       [](const auto &keyword) -> computed::OffsetPosition { return computed::OffsetPosition {keyword}; });
   }
 

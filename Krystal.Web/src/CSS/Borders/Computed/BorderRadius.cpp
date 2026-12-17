@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/CSS/Values/Used/WidthAndHeight.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 
@@ -63,13 +63,13 @@ namespace krys::web::css::traits
 {
   computed::BorderRadius
     ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
-                                                   const StyleBuilderState &state) noexcept
+                                                   const ComputationContext &context) noexcept
   {
     return {
-      css::ToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),
-      css::ToComputed<computed::BorderRadiusValue>(value.TopRight(), state),
-      css::ToComputed<computed::BorderRadiusValue>(value.BottomLeft(), state),
-      css::ToComputed<computed::BorderRadiusValue>(value.BottomRight(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.TopLeft(), context),
+      css::ToComputed<computed::BorderRadiusValue>(value.TopRight(), context),
+      css::ToComputed<computed::BorderRadiusValue>(value.BottomLeft(), context),
+      css::ToComputed<computed::BorderRadiusValue>(value.BottomRight(), context),
     };
   }
 }

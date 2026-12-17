@@ -20,7 +20,7 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(BuilderFixture, "FontBuilder: setting properties", "[Style][FontBuilder]")
   {
-    auto &font = State->Font();
+    auto &font = Context->Font();
     font.Update();
     REQUIRE_FALSE(font.IsOutOfDate());
 
@@ -56,7 +56,7 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(BuilderFixture, "FontBuilder: sizes", "[Style][FontBuilder]")
   {
-    auto &font = State->Font();
+    auto &font = Context->Font();
 
     SECTION("Absolute")
     {

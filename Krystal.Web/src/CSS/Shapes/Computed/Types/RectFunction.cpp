@@ -25,13 +25,14 @@
 #include "Krystal.Web/CSS/Shapes/Computed/Types/RectFunction.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageReflection.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 
 namespace krys::web::css
 {
-  computed::Inset ToComputedInset(const specified::RectShape &value, const StyleBuilderState &state) noexcept
+  computed::Inset ToComputedInset(const specified::RectShape &value,
+                                  const ComputationContext &context) noexcept
   {
     // "An auto value makes the edge of the box coincide with the corresponding edge of the
     //  reference box: it’s equivalent to 0% as the first (top) or fourth (left) value, and
@@ -46,7 +47,7 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         edge, [&](const specified::LengthPercentage<> &value) -> computed::LengthPercentage<>
-        { return ToComputed(value, state); },
+        { return ToComputed(value, context); },
         [&](const keywords::Auto &) -> computed::LengthPercentage<> { return 0_css_percentage; });
     };
 
@@ -55,7 +56,7 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         edge, [&](const specified::LengthPercentage<> &value) -> computed::LengthPercentage<>
-        { return css::Reflect(ToComputed(value, state)); },
+        { return css::Reflect(ToComputed(value, context)); },
         [&](const keywords::Auto &) -> computed::LengthPercentage<> { return 0_css_percentage; });
     };
 
@@ -66,6 +67,6 @@ namespace krys::web::css
                 convertTrailingEdge(value.Edges->Bottom()),
                 convertLeadingEdge(value.Edges->Left()),
               },
-            .Radii = ToComputed<computed::BorderRadius>(value.Radii, state)};
+            .Radii = ToComputed<computed::BorderRadius>(value.Radii, context)};
   }
 }

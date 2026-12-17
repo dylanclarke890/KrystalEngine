@@ -30,7 +30,7 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/ValueResolver.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
@@ -50,13 +50,13 @@ namespace krys::web::css
 
   private:
     const PropertyCascade _cascade;
-    const UniquePtr<StyleBuilderState> _state;
+    const UniquePtr<ComputationContext> _context;
 
     ValueResolver _values;
 
   public:
     StyleBuilder(
-      ComputedStyle &, StyleBuilderContext &&, const MatchResult &,
+      ComputedStyle &, ComputationInputs &&, const MatchResult &,
       PropertyCascade::IncludedProperties &&includedProperties = PropertyCascade::NormalProperties(),
       const HashSet<AnimatableCSSProperty> *animatedProperties = nullptr,
       const HashSet<AnimatableCSSProperty> *transitioningProperties = nullptr) noexcept;
@@ -77,9 +77,9 @@ namespace krys::web::css
       return _values;
     }
 
-    KRYS_NODISCARD StyleBuilderState &State() noexcept
+    KRYS_NODISCARD ComputationContext &Context() noexcept
     {
-      return *_state;
+      return *_context;
     }
 
     KRYS_NODISCARD HashSet<AnimatableCSSProperty> OverriddenAnimatedProperties() const noexcept

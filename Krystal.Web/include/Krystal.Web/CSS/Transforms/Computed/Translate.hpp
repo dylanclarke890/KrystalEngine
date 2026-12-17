@@ -157,7 +157,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Translate>
   {
     KRYS_NODISCARD computed::Translate operator()(const specified::Translate &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
   };
 
   template <>

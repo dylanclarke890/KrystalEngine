@@ -75,7 +75,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::DynamicRangeLimitMixFunction>
   {
     KRYS_NODISCARD computed::DynamicRangeLimitMixFunction
-      operator()(const specified::DynamicRangeLimitMixFunction &, const StyleBuilderState &) noexcept;
+      operator()(const specified::DynamicRangeLimitMixFunction &, const ComputationContext &) noexcept;
 
     KRYS_NODISCARD computed::DynamicRangeLimitMixFunction
       operator()(const specified::DynamicRangeLimitMixFunction &, const ToLengthConversionData &) noexcept;

@@ -55,7 +55,8 @@ namespace krys::web::css
     List<computed::PositionTryFallbackTactic> Tactics;
   };
 
-  struct StyleBuilderContext
+  /// @brief What a style is computed from, besides its declarations.
+  struct ComputationInputs
   {
     RefPtr<const web::Document> Document;
     const ComputedStyle *ParentStyle {};
@@ -65,16 +66,18 @@ namespace krys::web::css
     Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
   };
 
-  class StyleBuilderState : public CanMakeCheckedPtr<StyleBuilderState>
+  /// @brief What computing a property's value can depend on: the style so far, its parent's and root's, the
+  /// element and document, and the declaration being applied.
+  class ComputationContext : public CanMakeCheckedPtr<ComputationContext>
   {
     friend class StyleBuilder;
     friend class ValueResolver;
-    KRYS_NON_COPY_MOVABLE(StyleBuilderState);
-    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleBuilderState);
+    KRYS_NON_COPY_MOVABLE(ComputationContext);
+    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(ComputationContext);
 
   private:
     ComputedStyle &_style;
-    StyleBuilderContext _context;
+    ComputationInputs _inputs;
 
     const ToLengthConversionData _cssToLengthConversionData;
 
@@ -88,11 +91,11 @@ namespace krys::web::css
     List<CSSOMStringAtom> _registeredContentAttributes;
 
   public:
-    explicit StyleBuilderState(ComputedStyle &) noexcept;
+    explicit ComputationContext(ComputedStyle &) noexcept;
 
-    StyleBuilderState(ComputedStyle &, StyleBuilderContext &&) noexcept;
+    ComputationContext(ComputedStyle &, ComputationInputs &&) noexcept;
 
-    ~StyleBuilderState() noexcept;
+    ~ComputationContext() noexcept;
 
     KRYS_NODISCARD ComputedStyle &Style() noexcept
     {
@@ -106,22 +109,22 @@ namespace krys::web::css
 
     KRYS_NODISCARD const ComputedStyle &ParentStyle() const noexcept
     {
-      return *_context.ParentStyle;
+      return *_inputs.ParentStyle;
     }
 
     KRYS_NODISCARD const ComputedStyle *RootElementStyle() const noexcept
     {
-      return _context.RootElementStyle;
+      return _inputs.RootElementStyle;
     }
 
     KRYS_NODISCARD const web::Document &GetDocument() const noexcept
     {
-      return *_context.Document;
+      return *_inputs.Document;
     }
 
     KRYS_NODISCARD const web::Element *GetElement() const noexcept
     {
-      return _context.Element.get();
+      return _inputs.Element.get();
     }
 
     /// @brief The font of the style, which the font properties are set on.
@@ -174,12 +177,12 @@ namespace krys::web::css
 
     KRYS_NODISCARD css::AnchorPositionedStates *AnchorPositionedStates() noexcept
     {
-      return _context.TreeResolutionState ? &_context.TreeResolutionState->AnchorPositionedStates : nullptr;
+      return _inputs.TreeResolutionState ? &_inputs.TreeResolutionState->AnchorPositionedStates : nullptr;
     }
 
     KRYS_NODISCARD const Maybe<StyleBuilderPositionTryFallback> &GetPositionTryFallback() const noexcept
     {
-      return _context.PositionTryFallback;
+      return _inputs.PositionTryFallback;
     }
   };
 }

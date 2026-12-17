@@ -42,7 +42,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web
@@ -132,7 +132,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TabSize>
   {
     KRYS_NODISCARD computed::TabSize operator()(const specified::TabSize &,
-                                                const StyleBuilderState &) noexcept;
+                                                const ComputationContext &) noexcept;
   };
 
   template <>

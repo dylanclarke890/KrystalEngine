@@ -20,9 +20,9 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD const StyleProperties *FallbackProperties(const StyleBuilderContext &context) noexcept
+    KRYS_NODISCARD const StyleProperties *FallbackProperties(const ComputationInputs &inputs) noexcept
     {
-      const auto &fallback = context.PositionTryFallback;
+      const auto &fallback = inputs.PositionTryFallback;
       return fallback ? fallback->Properties.get() : nullptr;
     }
 
@@ -34,14 +34,13 @@ namespace krys::web::css
     }
   }
 
-  StyleBuilder::StyleBuilder(ComputedStyle &style, StyleBuilderContext &&context,
-                             const MatchResult &matchResult,
+  StyleBuilder::StyleBuilder(ComputedStyle &style, ComputationInputs &&inputs, const MatchResult &matchResult,
                              PropertyCascade::IncludedProperties &&includedProperties,
                              const HashSet<AnimatableCSSProperty> *animatedProperties,
                              const HashSet<AnimatableCSSProperty> *transitioningProperties) noexcept
-      : _cascade(matchResult, krys::move(includedProperties), animatedProperties, FallbackProperties(context),
+      : _cascade(matchResult, krys::move(includedProperties), animatedProperties, FallbackProperties(inputs),
                  transitioningProperties),
-        _state(CreateUnique<StyleBuilderState>(style, krys::move(context))), _values(*_state, _cascade)
+        _context(CreateUnique<ComputationContext>(style, krys::move(inputs))), _values(*_context, _cascade)
   {
   }
 
@@ -69,7 +68,7 @@ namespace krys::web::css
     Apply(property_order::BeforeFont);
     ApplyInterCharacterRuby();
     Apply(property_order::Font);
-    _state->Font().Update();
+    _context->Font().Update();
     Apply(property_order::AfterFont);
   }
 
@@ -91,7 +90,8 @@ namespace krys::web::css
       ApplyProperty(id, _cascade.LogicalGroupProperty(id));
     }
     _values.ResolveCustomProperties();
-    krys_debug_assert_msg(!_state->Font().IsOutOfDate(), "A property that the font depends on isn't ordered");
+    krys_debug_assert_msg(!_context->Font().IsOutOfDate(),
+                          "A property that the font depends on isn't ordered");
 
     CompleteStyle();
   }
@@ -109,8 +109,8 @@ namespace krys::web::css
 
   void StyleBuilder::ApplyInterCharacterRuby() noexcept
   {
-    auto &style = _state->Style();
-    if (!computed::IsInterCharacterRubyText(style, _state->GetElement()))
+    auto &style = _context->Style();
+    if (!computed::IsInterCharacterRubyText(style, _context->GetElement()))
     {
       return;
     }
@@ -119,7 +119,7 @@ namespace krys::web::css
     if (!style.GetWritingMode().IsVerticalTypographic())
     {
       std::ignore = style.SetWritingMode(StyleWritingMode::VerticalLr);
-      _state->Font().Invalidate();
+      _context->Font().Invalidate();
     }
   }
 
@@ -127,7 +127,7 @@ namespace krys::web::css
   {
     // These depend on nothing but the declarations, so doing them here lets the styles that share the cached
     // result share them too. `AdjustComputedStyle` does the rest.
-    auto &style = _state->Style();
+    auto &style = _context->Style();
     style.SetUsedZIndex(used::ZIndex(style, false, false));
     style.AdjustAnimations();
     style.AdjustTransitions();
@@ -146,8 +146,8 @@ namespace krys::web::css
     krys_debug_assert_msg(!css::IsShorthand(declaredId), "Shorthands are expanded when they're parsed");
     krys_debug_assert_msg(declaredId != PropertyId::Custom, "ValueResolver applies custom properties");
 
-    SetForScope current(_state->_currentProperty, &property);
-    auto &style = _state->Style();
+    SetForScope current(_context->_currentProperty, &property);
+    auto &style = _context->Style();
 
     const auto *declaration = property.Declaration;
     if (const auto *autoBase = declaration->TryInternalAutoBase())
@@ -168,7 +168,7 @@ namespace krys::web::css
     }
 
     auto id = declaredId;
-    if (const auto &fallback = _state->GetPositionTryFallback())
+    if (const auto &fallback = _context->GetPositionTryFallback())
     {
       id = css::ResolvePositionTryFallbackProperty(declaredId, style.GetWritingMode(), *fallback);
       if ((id == PropertyId::AlignSelf || id == PropertyId::JustifySelf) && declaration->HasSpecified())
@@ -183,11 +183,11 @@ namespace krys::web::css
     bool isInherited = css::IsInheritedProperty(id);
     if (!declaration->IsGlobalKeyword())
     {
-      ApplyLonghand(id, *_state, *declaration, ApplyValueType::Value);
-      if (_state->IsCurrentPropertyInvalidAtComputedValueTime())
+      ApplyLonghand(id, *_context, *declaration, ApplyValueType::Value);
+      if (_context->IsCurrentPropertyInvalidAtComputedValueTime())
       {
         // @see https://drafts.csswg.org/css-variables-2/#invalid-variables
-        ApplyLonghand(id, *_state, *declaration, ValueTypeOf(GlobalKeyword::Unset, isInherited));
+        ApplyLonghand(id, *_context, *declaration, ValueTypeOf(GlobalKeyword::Unset, isInherited));
       }
       DisableNativeAppearanceFor(id, property.Origin);
       return;
@@ -205,7 +205,7 @@ namespace krys::web::css
         ApplyProperty(declaredId, *earlier);
         return;
       }
-      ApplyLonghand(id, *_state, *declaration, ValueTypeOf(GlobalKeyword::Unset, isInherited));
+      ApplyLonghand(id, *_context, *declaration, ValueTypeOf(GlobalKeyword::Unset, isInherited));
       return;
     }
 
@@ -213,16 +213,16 @@ namespace krys::web::css
     {
       style.SetHasExplicitlyInheritedProperties();
     }
-    ApplyLonghand(id, *_state, *declaration, ValueTypeOf(keyword, isInherited));
+    ApplyLonghand(id, *_context, *declaration, ValueTypeOf(keyword, isInherited));
     DisableNativeAppearanceFor(id, property.Origin);
   }
 
   void StyleBuilder::DisableNativeAppearanceFor(PropertyId id, PropertyCascade::Origin origin) noexcept
   {
-    const auto *element = _state->GetElement();
+    const auto *element = _context->GetElement();
     if (origin == PropertyCascade::Origin::Author && element && used::ReplacesNativeAppearance(id, *element))
     {
-      _state->Style().SetNativeAppearanceDisabled(true);
+      _context->Style().SetNativeAppearanceDisabled(true);
     }
   }
 

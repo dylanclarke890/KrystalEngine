@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Motion/Computed/OffsetAnchor.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Motion/Specified/OffsetAnchor.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -33,11 +33,11 @@ namespace krys::web::css::traits
 {
   computed::OffsetAnchor
     ToComputed<computed::OffsetAnchor>::operator()(const specified::OffsetAnchor &value,
-                                                   const StyleBuilderState &state) noexcept
+                                                   const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::Position &position) -> computed::OffsetAnchor
-      { return computed::OffsetAnchor {css::ToComputed<computed::Position>(position, state)}; },
+      { return computed::OffsetAnchor {css::ToComputed<computed::Position>(position, context)}; },
       [](const auto &keyword) -> computed::OffsetAnchor { return computed::OffsetAnchor {keyword}; });
   }
 

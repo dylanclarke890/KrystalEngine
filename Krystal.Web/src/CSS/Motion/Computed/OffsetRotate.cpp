@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/CSS/Motion/Specified/OffsetRotate.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 
@@ -41,12 +41,12 @@ namespace krys::web::css::traits
 {
   computed::OffsetRotate
     ToComputed<computed::OffsetRotate>::operator()(const specified::OffsetRotate &rotate,
-                                                   const StyleBuilderState &state) noexcept
+                                                   const ComputationContext &context) noexcept
   {
     auto angleInDegrees = 0.0f;
     if (rotate.Get<specified::Angle<>>())
     {
-      angleInDegrees = static_cast<float>(css::ToComputed(*rotate.Get<specified::Angle<>>(), state).Value);
+      angleInDegrees = static_cast<float>(css::ToComputed(*rotate.Get<specified::Angle<>>(), context).Value);
     }
 
     Maybe<keywords::Auto> autoKeyword;

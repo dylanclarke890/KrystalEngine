@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
@@ -35,13 +35,13 @@ namespace krys::web::css::traits
 {
   computed::AspectRatio
     ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
-                                                  const StyleBuilderState &state) noexcept
+                                                  const ComputationContext &context) noexcept
   {
     if (!aspectRatio.Get<specified::Ratio>())
     {
       return keywords::Auto {};
     }
-    auto ratio = css::ToComputed<computed::Ratio>(*aspectRatio.Get<specified::Ratio>(), state);
+    auto ratio = css::ToComputed<computed::Ratio>(*aspectRatio.Get<specified::Ratio>(), context);
     if (aspectRatio.Get<keywords::Auto>())
     {
       return {keywords::Auto {}, ratio};

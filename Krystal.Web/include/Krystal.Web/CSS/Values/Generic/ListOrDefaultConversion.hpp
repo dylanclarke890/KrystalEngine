@@ -39,9 +39,9 @@ namespace krys::web::css::traits
   {
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
-                                StyleBuilderState &state) noexcept
+                                ComputationContext &context) noexcept
     {
-      return css::ToComputed<typename T::List>(value, state);
+      return css::ToComputed<typename T::List>(value, context);
     }
   };
 }

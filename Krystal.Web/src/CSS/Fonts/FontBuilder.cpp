@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/CSS/Fonts/FontBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
@@ -43,30 +43,30 @@ namespace krys::web::css
     {
       return;
     }
-    (_state.Style().MutableFontDescriptionWithoutUpdate().*....*path) = krys::move(value);
+    (_context.Style().MutableFontDescriptionWithoutUpdate().*....*path) = krys::move(value);
     _isOutOfDate = true;
   }
 
-  FontBuilder::FontBuilder(StyleBuilderState &state) noexcept
-      : _state(state), _sizeIsForMonospace(Description().UseFixedDefaultSize())
+  FontBuilder::FontBuilder(ComputationContext &context) noexcept
+      : _context(context), _sizeIsForMonospace(Description().UseFixedDefaultSize())
   {
   }
 
   const FontCascadeDescription &FontBuilder::Description() const noexcept
   {
-    return _state.Style().GetFontDescription();
+    return _context.Style().GetFontDescription();
   }
 
   void FontBuilder::Update() noexcept
   {
-    auto &style = _state.Style();
+    auto &style = _context.Style();
     if (!_isOutOfDate && style.GetFontCascade().Fonts())
     {
       return;
     }
 
     MatchSizeToFamily();
-    if (style.UsedZoom() != _state.ParentStyle().UsedZoom())
+    if (style.UsedZoom() != _context.ParentStyle().UsedZoom())
     {
       ChangeSize(Description().SpecifiedSize);
     }
@@ -81,7 +81,7 @@ namespace krys::web::css
     style.SynchronizeLetterSpacingWithFontCascadeWithoutUpdate();
     style.SynchronizeWordSpacingWithFontCascadeWithoutUpdate();
 
-    style.GetFontCascade().Update(ShareRefPtr<FontSelector>(&_state.GetDocument().GetFontSelector()));
+    style.GetFontCascade().Update(ShareRefPtr<FontSelector>(&_context.GetDocument().GetFontSelector()));
 
     // `font-size-adjust: from-font` computes to a number, which finding the primary font replaces it with.
     // Descendants inherit the number.
@@ -239,7 +239,7 @@ namespace krys::web::css
     _sizeIsForMonospace = Description().UseFixedDefaultSize();
     Change(false, &FontCascadeDescription::IsAbsoluteSize);
     Change(keyword.KeywordSize, &FontCascadeDescription::KeywordSize);
-    ChangeSize(FontSizeForKeyword(ToUnderlying(size), _sizeIsForMonospace, _state.GetDocument()));
+    ChangeSize(FontSizeForKeyword(ToUnderlying(size), _sizeIsForMonospace, _context.GetDocument()));
   }
 
   void FontBuilder::SetAbsoluteSize(float size) noexcept
@@ -252,7 +252,7 @@ namespace krys::web::css
   void FontBuilder::SetRelativeSize(float size) noexcept
   {
     // Like the size it's relative to, it's only right for the parent's family.
-    const auto &parent = _state.ParentStyle().GetFontDescription();
+    const auto &parent = _context.ParentStyle().GetFontDescription();
     _sizeIsForMonospace = parent.UseFixedDefaultSize();
     Change(parent.IsAbsoluteSize, &FontCascadeDescription::IsAbsoluteSize);
     Change(uint8 {0}, &FontCascadeDescription::KeywordSize);
@@ -261,7 +261,7 @@ namespace krys::web::css
 
   void FontBuilder::InheritSize() noexcept
   {
-    const auto &parent = _state.ParentStyle().GetFontDescription();
+    const auto &parent = _context.ParentStyle().GetFontDescription();
     _sizeIsForMonospace = parent.UseFixedDefaultSize();
     Change(parent.IsAbsoluteSize, &FontCascadeDescription::IsAbsoluteSize);
     Change(parent.KeywordSize, &FontCascadeDescription::KeywordSize);
@@ -270,8 +270,9 @@ namespace krys::web::css
 
   void FontBuilder::ChangeSize(float size) noexcept
   {
-    auto computed = ComputedFontSizeFromSpecifiedSize(
-      size, Description().IsAbsoluteSize, _state.UseSVGZoomRules(), &_state.Style(), _state.GetDocument());
+    auto computed =
+      ComputedFontSizeFromSpecifiedSize(size, Description().IsAbsoluteSize, _context.UseSVGZoomRules(),
+                                        &_context.Style(), _context.GetDocument());
     Change(size, &FontCascadeDescription::SpecifiedSize);
     Change(computed.Size, &FontDescription::ComputedSize);
     Change(computed.UsedZoomFactor, &FontDescription::UsedZoomFactor);
@@ -289,11 +290,11 @@ namespace krys::web::css
 
     if (auto keyword = description.KeywordSizeAsIdentifier(); keyword != KeywordId::Invalid)
     {
-      ChangeSize(FontSizeForKeyword(ToUnderlying(keyword), isMonospace, _state.GetDocument()));
+      ChangeSize(FontSizeForKeyword(ToUnderlying(keyword), isMonospace, _context.GetDocument()));
       return;
     }
 
-    const auto &settings = _state.GetDocument().GetSettings().Values;
+    const auto &settings = _context.GetDocument().GetSettings().Values;
     if (settings.DefaultFontSize && settings.DefaultFixedFontSize)
     {
       float ratio =
@@ -304,7 +305,7 @@ namespace krys::web::css
 
   void FontBuilder::MatchOrientationToWritingMode() noexcept
   {
-    auto [orientation, glyphOrientation] = _state.Style().FontAndGlyphOrientation();
+    auto [orientation, glyphOrientation] = _context.Style().FontAndGlyphOrientation();
     Change(orientation, &FontDescription::Orientation);
     Change(glyphOrientation, &FontDescription::NonCJKOrientation);
   }

@@ -41,7 +41,7 @@
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -108,7 +108,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Cursor>
   {
-    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, ComputationContext &) noexcept;
   };
 
   template <>

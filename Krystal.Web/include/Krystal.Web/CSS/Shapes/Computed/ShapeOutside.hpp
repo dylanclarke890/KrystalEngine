@@ -42,7 +42,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -225,7 +225,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ShapeOutside>
   {
     KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 
   template <>

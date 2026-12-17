@@ -109,7 +109,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::CounterIncrement>
   {
     KRYS_NODISCARD computed::CounterIncrement operator()(const specified::CounterIncrement &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
   };
 
   template <>
@@ -122,7 +122,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::CounterReset>
   {
     KRYS_NODISCARD computed::CounterReset operator()(const specified::CounterReset &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 
   template <>
@@ -135,7 +135,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::CounterSet>
   {
     KRYS_NODISCARD computed::CounterSet operator()(const specified::CounterSet &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

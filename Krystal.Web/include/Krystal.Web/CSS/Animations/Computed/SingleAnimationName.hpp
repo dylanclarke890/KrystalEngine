@@ -32,7 +32,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -93,7 +93,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleAnimationName>
   {
     KRYS_NODISCARD computed::SingleAnimationName operator()(const specified::SingleAnimationName &,
-                                                            const StyleBuilderState &) noexcept;
+                                                            const ComputationContext &) noexcept;
   };
 
   template <>

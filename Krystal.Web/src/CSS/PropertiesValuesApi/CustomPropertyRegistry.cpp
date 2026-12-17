@@ -26,7 +26,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
@@ -236,7 +236,7 @@ namespace krys::web::css
     // (no 'em' etc).
     auto placeholderStyle = ComputedStyle::Create();
     auto dummyState =
-      CreateUnique<StyleBuilderState>(placeholderStyle, StyleBuilderContext {.Document = ShareRef(document)});
+      CreateUnique<ComputationContext>(placeholderStyle, ComputationInputs {.Document = ShareRef(document)});
 
     auto initialValue = css::ParseCustomPropertyInitialValue(propertyName, syntax, tokenRange, *dummyState,
                                                              document.CssParserContext());

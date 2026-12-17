@@ -42,7 +42,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -105,7 +105,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextIndent>
   {
     KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

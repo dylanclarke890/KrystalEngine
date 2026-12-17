@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
@@ -73,7 +73,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::Translate ToComputed<computed::Translate>::operator()(const specified::Translate &value,
-                                                                  const StyleBuilderState &state) noexcept
+                                                                  const ComputationContext &context) noexcept
   {
     using computed::Translate;
     using computed::TranslateLengthPercentage;
@@ -87,7 +87,7 @@ namespace krys::web::css::traits
     };
     auto toComputed = [&](const LengthPercentage &length)
     {
-      return TranslateLengthPercentage {css::ToComputed(length, state)};
+      return TranslateLengthPercentage {css::ToComputed(length, context)};
     };
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> Translate { return keyword; }, [&](const LengthPercentage &x)
@@ -100,7 +100,7 @@ namespace krys::web::css::traits
       [&](const SpaceSeparated<Tuple<LengthPercentage, LengthPercentage, specified::Length<>>> &lengths)
       {
         return translation(toComputed(GetPart<0>(lengths)), toComputed(GetPart<1>(lengths)),
-                           css::ToComputed(GetPart<2>(lengths), state), Type::Translate3D);
+                           css::ToComputed(GetPart<2>(lengths), context), Type::Translate3D);
       });
   }
 

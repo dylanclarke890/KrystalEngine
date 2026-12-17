@@ -6,7 +6,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified::calc
@@ -18,15 +18,15 @@ namespace krys::web::css::specified::calc
 
   /// @brief `sibling-count()`, or null if the style isn't for an element.
   /// @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-count
-  KRYS_NODISCARD Maybe<double> EvaluateSiblingCount(StyleBuilderState *state) noexcept;
+  KRYS_NODISCARD Maybe<double> EvaluateSiblingCount(ComputationContext *context) noexcept;
 
   /// @brief `sibling-index()`, or null if the style isn't for an element.
   /// @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-index
-  KRYS_NODISCARD Maybe<double> EvaluateSiblingIndex(StyleBuilderState *state) noexcept;
+  KRYS_NODISCARD Maybe<double> EvaluateSiblingIndex(ComputationContext *context) noexcept;
 
   /// @brief The random number that `random()` scales, or null if it's the element's own and there's none.
   /// @param elementShared Whether elements share the number, rather than each having its own.
   /// @see https://drafts.csswg.org/css-values-5/#random-caching
-  KRYS_NODISCARD Maybe<double> RandomBaseValue(const StyleBuilderState &state, const RandomCachingKey &key,
+  KRYS_NODISCARD Maybe<double> RandomBaseValue(const ComputationContext &context, const RandomCachingKey &key,
                                                Maybe<keywords::ElementShared> elementShared) noexcept;
 }

@@ -102,7 +102,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BaselineShift>
   {
     KRYS_NODISCARD computed::BaselineShift operator()(const specified::BaselineShift &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 
   template <>

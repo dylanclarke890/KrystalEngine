@@ -96,7 +96,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ImageOrNone>
   {
     KRYS_NODISCARD computed::ImageOrNone operator()(const specified::ImageOrNone &,
-                                                    const StyleBuilderState &) noexcept;
+                                                    const ComputationContext &) noexcept;
   };
 
   template <>

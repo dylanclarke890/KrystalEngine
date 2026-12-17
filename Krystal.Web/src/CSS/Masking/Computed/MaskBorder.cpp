@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"

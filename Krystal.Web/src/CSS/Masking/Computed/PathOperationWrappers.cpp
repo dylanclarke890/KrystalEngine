@@ -27,7 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
@@ -65,19 +65,19 @@ namespace krys::web::css
     krys_unreachable();
   }
 
-  Ref<PathOperation> ReferencePathOperationFor(const StyleBuilderState &state,
+  Ref<PathOperation> ReferencePathOperationFor(const ComputationContext &context,
                                                const specified::Url &url) noexcept
   {
-    auto styleUrl = ToComputedUrl(url, state.GetDocument());
-    auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, state.GetDocument());
+    auto styleUrl = ToComputedUrl(url, context.GetDocument());
+    auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, context.GetDocument());
 
     const auto &treeScope = [&]() -> const DocumentOrShadowRoot &
     {
-      if (const auto *element = state.GetElement())
+      if (const auto *element = context.GetElement())
       {
         return element->TreeScopeForSVGReferences();
       }
-      return state.GetDocument();
+      return context.GetDocument();
     }();
     auto target = SVGURIReference::TargetElementFromIRIString(styleUrl, treeScope);
 

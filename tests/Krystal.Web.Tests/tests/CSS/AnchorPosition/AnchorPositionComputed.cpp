@@ -9,7 +9,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ListOrNoneConversion.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
@@ -24,7 +24,7 @@ namespace krys::web::css::tests
     void UseFallback(BuilderFixture &fixture, List<css::computed::PositionTryFallbackTactic> tactics) noexcept
     {
       fixture.PositionTryFallback = StyleBuilderPositionTryFallback {nullptr, krys::move(tactics)};
-      fixture.ResetState();
+      fixture.ResetContext();
     }
   }
 

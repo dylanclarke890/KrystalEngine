@@ -28,7 +28,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -130,7 +130,7 @@ namespace krys::web::css::traits
 {
   computed::TextEmphasisStyle
     ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
-                                                        const StyleBuilderState &state) noexcept
+                                                        const ComputationContext &context) noexcept
   {
     using Computed = computed::TextEmphasisStyle;
 
@@ -142,7 +142,7 @@ namespace krys::web::css::traits
                                  : css::computed::TextEmphasisFill::Filled;
         if (!shape.Mark())
         {
-          return DefaultTextEmphasisShape(state.Style().GetWritingMode(), fill);
+          return DefaultTextEmphasisShape(context.Style().GetWritingMode(), fill);
         }
         return Computed::Shape {.Fill = fill,
                                 .Mark = css::ToComputed<css::computed::TextEmphasisMark>(*shape.Mark())};

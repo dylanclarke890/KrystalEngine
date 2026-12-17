@@ -101,7 +101,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontSizeAdjust>
   {
     KRYS_NODISCARD computed::FontSizeAdjust operator()(const specified::FontSizeAdjust &,
-                                                       const StyleBuilderState &) noexcept;
+                                                       const ComputationContext &) noexcept;
   };
 
   template <>

@@ -34,8 +34,8 @@
 #include "Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionVisibilityChecks.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimationUpdates.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
@@ -1272,7 +1272,7 @@ namespace krys::web::css
     newStyle->SetPseudoElementIdentifier(resolvedStyle.Style->GetPseudoElementIdentifier());
     newStyle->CopyPseudoElementBitsFrom(*resolvedStyle.Style);
 
-    auto builderContext = StyleBuilderContext {
+    auto inputs = ComputationInputs {
       .Document = ShareRefPtr<const web::Document>(_document.get()),
       .ParentStyle = &parentStyle,
       .RootElementStyle = resolutionContext.DocumentElementStyle,
@@ -1282,7 +1282,7 @@ namespace krys::web::css
     };
 
     auto styleBuilder =
-      StyleBuilder {*newStyle, krys::move(builderContext), *resolvedStyle.MatchResult, {properties}};
+      StyleBuilder {*newStyle, krys::move(inputs), *resolvedStyle.MatchResult, {properties}};
 
     styleBuilder.ApplyAllProperties();
 
@@ -1318,7 +1318,7 @@ namespace krys::web::css
     const AnimatableCSSPropertySet &transitioningProperties, const MatchResult &matchResult,
     const web::Element &element, const StyleResolutionContext &resolutionContext) noexcept
   {
-    auto builderContext = StyleBuilderContext {
+    auto inputs = ComputationInputs {
       .Document = ShareRefPtr<const web::Document>(_document.get()),
       .ParentStyle = resolutionContext.ParentStyle,
       .RootElementStyle = resolutionContext.DocumentElementStyle,
@@ -1330,7 +1330,7 @@ namespace krys::web::css
     HashSet<AnimatableCSSProperty> transitioning(transitioningProperties.begin(),
                                                  transitioningProperties.end());
 
-    auto styleBuilder = StyleBuilder {animatedStyle, krys::move(builderContext),
+    auto styleBuilder = StyleBuilder {animatedStyle, krys::move(inputs),
                                       matchResult,   {PropertyCascade::PropertyType::AfterAnimation},
                                       &properties,   &transitioning};
 

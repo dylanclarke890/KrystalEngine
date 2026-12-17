@@ -35,7 +35,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified::calc
@@ -100,9 +100,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD UnevaluatedCalcBase SimplifyBase(const ToLengthConversionData &,
                                                     const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(NumericKind, const StyleBuilderState &) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const ComputationContext &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(NumericKind, const StyleBuilderState &,
+    KRYS_NODISCARD double Evaluate(NumericKind, const ComputationContext &,
                                    const SymbolTable &) const noexcept;
 
     KRYS_NODISCARD double Evaluate(NumericKind, const ToLengthConversionData &) const noexcept;

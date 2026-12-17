@@ -47,11 +47,11 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 
   KRYS_NODISCARD specified::FilterReference ToSpecifiedFilterReference(const computed::FilterReference &,
                                                                        const ComputedStyle &) noexcept;
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::FilterReference &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
 }

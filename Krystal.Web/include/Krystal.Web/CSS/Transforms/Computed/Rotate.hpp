@@ -165,7 +165,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Rotate>
   {
-    KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &,
+                                               const ComputationContext &) noexcept;
   };
 
   template <>

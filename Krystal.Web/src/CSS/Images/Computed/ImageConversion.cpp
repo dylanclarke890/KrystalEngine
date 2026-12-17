@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/Images/Computed/Gradient.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageWrapper.hpp"
@@ -22,10 +22,10 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD Ref<StyleImage> MakeImage(const specified::Image &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD Ref<StyleImage> MakeImage(const specified::Image &, const ComputationContext &) noexcept;
 
     KRYS_NODISCARD Ref<StyleImage> MakeImage(const specified::ImageUrl &url,
-                                             const StyleBuilderState &state) noexcept
+                                             const ComputationContext &context) noexcept
     {
       if (url.IsInvalid())
       {
@@ -33,31 +33,31 @@ namespace krys::web::css
       }
 
       // What the document has already loaded is used straight away rather than requested again.
-      auto location = ToComputed<computed::Url>(url.Location, state);
+      auto location = ToComputed<computed::Url>(url.Location, context);
       auto key = MemoryCache::RemoveFragmentIdentifierIfNeeded(location.Resolved);
       auto *loaded =
-        DynamicDowncast<CachedImage>(state.GetDocument().GetCachedResourceLoader().GetCachedResource(key));
+        DynamicDowncast<CachedImage>(context.GetDocument().GetCachedResourceLoader().GetCachedResource(key));
       return StyleCachedImage::Create(krys::move(location), url.InitiatorType,
                                       CachedResourceHandle<CachedImage> {loaded});
     }
 
     KRYS_NODISCARD Ref<StyleImage> MakeImage(const specified::Gradient &gradient,
-                                             const StyleBuilderState &state) noexcept
+                                             const ComputationContext &context) noexcept
     {
       const VariantBase<specified::Gradient> &functions = gradient;
-      return StyleGradientImage::Create(ToComputed<computed::Gradient>(functions, state));
+      return StyleGradientImage::Create(ToComputed<computed::Gradient>(functions, context));
     }
 
     KRYS_NODISCARD Ref<StyleImage> MakeImage(const specified::ImageSetFunction &imageSet,
-                                             const StyleBuilderState &state) noexcept
+                                             const ComputationContext &context) noexcept
     {
       List<ImageCandidate> candidates;
       candidates.reserve(imageSet->Options.size());
       for (const auto &option : imageSet->Options)
       {
-        auto resolution = static_cast<float>(ToComputed(option.Density, state).Value);
+        auto resolution = static_cast<float>(ToComputed(option.Density, context).Value);
         auto type = option.Type ? Maybe<CSSOMString> {option.Type->Parameters} : null;
-        candidates.push_back({MakeImage(option.Source, state), resolution, krys::move(type)});
+        candidates.push_back({MakeImage(option.Source, context), resolution, krys::move(type)});
       }
 
       // The candidates stay in the order they were written, for serialisation. These are their indices from
@@ -70,13 +70,13 @@ namespace krys::web::css
 
     /// @see https://drafts.csswg.org/css-images-4/#cross-fade-function
     KRYS_NODISCARD Ref<StyleImage> MakeImage(const specified::CrossFadeFunction &crossFade,
-                                             const StyleBuilderState &state) noexcept
+                                             const ComputationContext &context) noexcept
     {
       auto sourceOf = [&](const specified::CrossFadeImage &image) -> Ref<StyleImage>
       {
         // FIXME: Colours, as solid colour images.
         const auto *source = std::get_if<specified::Image>(&image.Source);
-        return source ? MakeImage(*source, state) : Ref<StyleImage> {StyleInvalidImage::Create()};
+        return source ? MakeImage(*source, context) : Ref<StyleImage> {StyleInvalidImage::Create()};
       };
 
       const auto &images = crossFade->Images;
@@ -98,7 +98,7 @@ namespace krys::web::css
       {
         if (image.Weight)
         {
-          given += ToComputed(*image.Weight, state).Value;
+          given += ToComputed(*image.Weight, context).Value;
         }
         else
         {
@@ -109,28 +109,28 @@ namespace krys::web::css
 
       // FIXME: Weights that add up to less than 100% leave the rest transparent. They're scaled up instead.
       double total = given + share * static_cast<double>(missing);
-      double second = images[1uz].Weight ? ToComputed(*images[1uz].Weight, state).Value : share;
+      double second = images[1uz].Weight ? ToComputed(*images[1uz].Weight, context).Value : share;
       return StyleCrossfadeImage::Create(sourceOf(images[0uz]), sourceOf(images[1uz]),
                                          total > 0 ? second / total : 0.5);
     }
 
     KRYS_NODISCARD Ref<StyleImage> MakeImage(const specified::FilterImageFunction &filter,
-                                             const StyleBuilderState &state) noexcept
+                                             const ComputationContext &context) noexcept
     {
-      return StyleFilterImage::Create(MakeImage(filter->Source, state),
-                                      ToComputed<computed::Filter>(filter->Effects, state));
+      return StyleFilterImage::Create(MakeImage(filter->Source, context),
+                                      ToComputed<computed::Filter>(filter->Effects, context));
     }
 
-    Ref<StyleImage> MakeImage(const specified::Image &image, const StyleBuilderState &state) noexcept
+    Ref<StyleImage> MakeImage(const specified::Image &image, const ComputationContext &context) noexcept
     {
-      return krys::SwitchOn(image, [&](const auto &kind) { return MakeImage(*kind, state); });
+      return krys::SwitchOn(image, [&](const auto &kind) { return MakeImage(*kind, context); });
     }
   }
 
   computed::ImageWrapper
     traits::ToComputed<computed::ImageWrapper>::operator()(const specified::Image &image,
-                                                           const StyleBuilderState &state) noexcept
+                                                           const ComputationContext &context) noexcept
   {
-    return {MakeImage(image, state)};
+    return {MakeImage(image, context)};
   }
 }

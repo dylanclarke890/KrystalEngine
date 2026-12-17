@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Specified/BackgroundSize.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -41,13 +41,13 @@ namespace krys::web::css
   {
     KRYS_NODISCARD computed::BackgroundSizeLength
       ComputedBackgroundSizeLength(const specified::BackgroundSizeLength &length,
-                                   const StyleBuilderState &state) noexcept
+                                   const ComputationContext &context) noexcept
     {
       return krys::SwitchOn(
         length, [](keywords::Auto) -> computed::BackgroundSizeLength { return keywords::Auto {}; },
         [&](
           const specified::LengthPercentage<NonNegative> &lengthPercentage) -> computed::BackgroundSizeLength
-        { return {ToComputed(lengthPercentage, state)}; });
+        { return {ToComputed(lengthPercentage, context)}; });
     }
   }
 }
@@ -56,15 +56,15 @@ namespace krys::web::css::traits
 {
   computed::BackgroundSize
     ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
-                                                     const StyleBuilderState &state) noexcept
+                                                     const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
       [](keywords::Contain) -> computed::BackgroundSize { return keywords::Contain {}; },
       [&](const specified::BackgroundSizeLengths &lengths) -> computed::BackgroundSize
       {
-        return computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width(), state),
-                                                     ComputedBackgroundSizeLength(lengths.Height(), state)};
+        return computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width(), context),
+                                                     ComputedBackgroundSizeLength(lengths.Height(), context)};
       });
   }
 

@@ -147,8 +147,8 @@ namespace krys::web::css::tests
       auto value = Parse(PropertyId::ListStyleImage, u8"linear-gradient(red, blue)");
       const auto &image =
         std::get<css::specified::Image>(css::SpecifiedValue<PropertyId::ListStyleImage>(value));
-      auto a = css::ToComputed<css::computed::ImageWrapper>(image, *State);
-      auto b = css::ToComputed<css::computed::ImageWrapper>(image, *State);
+      auto a = css::ToComputed<css::computed::ImageWrapper>(image, *Context);
+      auto b = css::ToComputed<css::computed::ImageWrapper>(image, *Context);
       CHECK(a.Value != b.Value);
       CHECK(a == b);
     }

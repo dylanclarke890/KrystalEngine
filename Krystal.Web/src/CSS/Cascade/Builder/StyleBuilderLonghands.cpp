@@ -2,10 +2,10 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
@@ -20,17 +20,17 @@ namespace krys::web::css
 
     /// @brief Sets the longhand's computed @p value in the style or the font description.
     template <typename TLonghand, typename TValue>
-    void SetLonghandValue(StyleBuilderState &state, TValue &&value) noexcept
+    void SetLonghandValue(ComputationContext &context, TValue &&value) noexcept
     {
       if constexpr (requires { TLonghand::IsHeldInFont; })
       {
-        state.Font().Set(static_cast<typename TLonghand::Computed>(std::forward<TValue>(value)));
+        context.Font().Set(static_cast<typename TLonghand::Computed>(std::forward<TValue>(value)));
       }
       else if constexpr (requires { TLonghand::AffectsFont; })
       {
         auto set = [&]
         {
-          return (state.Style().*TLonghand::Set)(std::forward<TValue>(value));
+          return (context.Style().*TLonghand::Set)(std::forward<TValue>(value));
         };
         if constexpr (SameType<decltype(set()), bool>)
         {
@@ -44,30 +44,30 @@ namespace krys::web::css
         {
           set();
         }
-        state.Font().Invalidate();
+        context.Font().Invalidate();
       }
       else
       {
-        (state.Style().*TLonghand::Set)(std::forward<TValue>(value));
+        (context.Style().*TLonghand::Set)(std::forward<TValue>(value));
       }
     }
 
     /// @brief What applying any kind of value does after setting it.
     template <typename TLonghand>
-    void FinishApplyingLonghand(StyleBuilderState &state) noexcept
+    void FinishApplyingLonghand(ComputationContext &context) noexcept
     {
       if constexpr (requires { TLonghand::DisallowsInheritanceFastPath; })
       {
-        state.Style().SetDisallowsInheritanceFastPath();
+        context.Style().SetDisallowsInheritanceFastPath();
       }
     }
 
     template <typename TLonghand>
-    void ApplyInitialLonghand(StyleBuilderState &state) noexcept
+    void ApplyInitialLonghand(ComputationContext &context) noexcept
     {
       if constexpr (requires { TLonghand::CustomApplyInitial; })
       {
-        TLonghand::CustomApplyInitial(state);
+        TLonghand::CustomApplyInitial(context);
         return;
       }
       else
@@ -75,30 +75,30 @@ namespace krys::web::css
         if constexpr (requires { TLonghand::EnsureList; })
         {
           ApplyInitialCoordinatedValueListProperty<TLonghand::AccessorId, TLonghand::EnsureList,
-                                                   typename TLonghand::List>(state);
+                                                   typename TLonghand::List>(context);
         }
         else
         {
-          SetLonghandValue<TLonghand>(state, TLonghand::Initial());
+          SetLonghandValue<TLonghand>(context, TLonghand::Initial());
         }
 
         if constexpr (HasExplicitlySetFlag<TLonghand>)
         {
           if constexpr (!TLonghand::ExplicitlySetOnlyByValues)
           {
-            (state.Style().*TLonghand::SetHasExplicitlySet)(false);
+            (context.Style().*TLonghand::SetHasExplicitlySet)(false);
           }
         }
-        FinishApplyingLonghand<TLonghand>(state);
+        FinishApplyingLonghand<TLonghand>(context);
       }
     }
 
     template <typename TLonghand>
-    void ApplyInheritedLonghand(StyleBuilderState &state) noexcept
+    void ApplyInheritedLonghand(ComputationContext &context) noexcept
     {
       if constexpr (requires { TLonghand::CustomApplyInherit; })
       {
-        TLonghand::CustomApplyInherit(state);
+        TLonghand::CustomApplyInherit(context);
         return;
       }
       else
@@ -106,33 +106,33 @@ namespace krys::web::css
         if constexpr (requires { TLonghand::EnsureList; })
         {
           ApplyInheritCoordinatedValueListProperty<TLonghand::AccessorId, TLonghand::EnsureList,
-                                                   TLonghand::GetList, typename TLonghand::List>(state);
+                                                   TLonghand::GetList, typename TLonghand::List>(context);
         }
         else
         {
           // A copy, as many setters take the value over.
-          auto inherited = (state.ParentStyle().*TLonghand::Get)();
-          SetLonghandValue<TLonghand>(state, krys::move(inherited));
+          auto inherited = (context.ParentStyle().*TLonghand::Get)();
+          SetLonghandValue<TLonghand>(context, krys::move(inherited));
         }
 
         if constexpr (HasExplicitlySetFlag<TLonghand>)
         {
           if constexpr (!TLonghand::ExplicitlySetOnlyByValues)
           {
-            (state.Style()
-             .*TLonghand::SetHasExplicitlySet)((state.ParentStyle().*TLonghand::HasExplicitlySet)());
+            (context.Style()
+             .*TLonghand::SetHasExplicitlySet)((context.ParentStyle().*TLonghand::HasExplicitlySet)());
           }
         }
-        FinishApplyingLonghand<TLonghand>(state);
+        FinishApplyingLonghand<TLonghand>(context);
       }
     }
 
     template <typename TLonghand, typename TSpecified>
-    void ApplySpecifiedLonghand(StyleBuilderState &state, const TSpecified &value) noexcept
+    void ApplySpecifiedLonghand(ComputationContext &context, const TSpecified &value) noexcept
     {
       if constexpr (requires { TLonghand::CustomApplyValue; })
       {
-        TLonghand::CustomApplyValue(state, value);
+        TLonghand::CustomApplyValue(context, value);
         return;
       }
       else
@@ -140,7 +140,7 @@ namespace krys::web::css
         if constexpr (requires { TLonghand::EnsureList; })
         {
           ApplyValueCoordinatedValueListProperty<TLonghand::AccessorId, TLonghand::EnsureList,
-                                                 typename TLonghand::Item, typename TLonghand::List>(state,
+                                                 typename TLonghand::Item, typename TLonghand::List>(context,
                                                                                                      value);
         }
         else
@@ -154,22 +154,22 @@ namespace krys::web::css
             auto dependencies = CollectDependencies(value);
             if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
             {
-              state.Font().Update();
+              context.Font().Update();
             }
           }
-          SetLonghandValue<TLonghand>(state, ToComputed<typename TLonghand::Computed>(value, state));
+          SetLonghandValue<TLonghand>(context, ToComputed<typename TLonghand::Computed>(value, context));
         }
 
         if constexpr (HasExplicitlySetFlag<TLonghand>)
         {
-          (state.Style().*TLonghand::SetHasExplicitlySet)(true);
+          (context.Style().*TLonghand::SetHasExplicitlySet)(true);
         }
-        FinishApplyingLonghand<TLonghand>(state);
+        FinishApplyingLonghand<TLonghand>(context);
       }
     }
 
     template <PropertyId Id>
-    void ApplyLonghandOf(StyleBuilderState &state, const Property &declaration,
+    void ApplyLonghandOf(ComputationContext &context, const Property &declaration,
                          ApplyValueType valueType) noexcept
     {
       using Longhand = StyleBuilderLonghand<Id>;
@@ -186,16 +186,16 @@ namespace krys::web::css
       {
         switch (valueType)
         {
-          case ApplyValueType::Initial: ApplyInitialLonghand<Longhand>(state); break;
-          case ApplyValueType::Inherit: ApplyInheritedLonghand<Longhand>(state); break;
+          case ApplyValueType::Initial: ApplyInitialLonghand<Longhand>(context); break;
+          case ApplyValueType::Inherit: ApplyInheritedLonghand<Longhand>(context); break;
           case ApplyValueType::Value:
-            ApplySpecifiedLonghand<Longhand>(state, css::SpecifiedValue<Id>(declaration));
+            ApplySpecifiedLonghand<Longhand>(context, css::SpecifiedValue<Id>(declaration));
             break;
         }
       }
     }
 
-    using ApplyLonghandFunction = void (*)(StyleBuilderState &, const Property &, ApplyValueType) noexcept;
+    using ApplyLonghandFunction = void (*)(ComputationContext &, const Property &, ApplyValueType) noexcept;
 
     template <size_t... Ids>
     consteval Array<ApplyLonghandFunction, sizeof...(Ids)>
@@ -225,18 +225,18 @@ namespace krys::web::css
       MakeApplyLonghandTable(std::make_index_sequence<TotalPropertyIdValues> {});
   }
 
-  void ApplyLonghand(PropertyId id, StyleBuilderState &state, const Property &declaration,
+  void ApplyLonghand(PropertyId id, ComputationContext &context, const Property &declaration,
                      ApplyValueType valueType) noexcept
   {
     if (valueType == ApplyValueType::Value && declaration.IsSystemFont())
     {
-      if (StyleBuilderCustom::ApplySystemFont(id, state, declaration.KeywordId()))
+      if (StyleBuilderCustom::ApplySystemFont(id, context, declaration.KeywordId()))
       {
         return;
       }
       valueType = ApplyValueType::Initial;
     }
 
-    ApplyLonghandTable[ToUnderlying(id)](state, declaration, valueType);
+    ApplyLonghandTable[ToUnderlying(id)](context, declaration, valueType);
   }
 }

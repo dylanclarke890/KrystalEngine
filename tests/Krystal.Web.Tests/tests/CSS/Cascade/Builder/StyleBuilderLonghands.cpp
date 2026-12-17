@@ -2,7 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
@@ -24,7 +24,7 @@ namespace krys::web::css::tests
 
       void Apply(const css::Property &property, ApplyValueType valueType) noexcept
       {
-        ApplyLonghand(property.Id(), *State, property, valueType);
+        ApplyLonghand(property.Id(), *Context, property, valueType);
       }
 
       void ApplyInitial(PropertyId property) noexcept
@@ -80,7 +80,7 @@ namespace krys::web::css::tests
 
     SECTION("The invalid id is ignored")
     {
-      ApplyLonghand(PropertyId::Invalid, *State,
+      ApplyLonghand(PropertyId::Invalid, *Context,
                     css::Property(PropertyId::Opacity, css::GlobalKeyword::Initial), ApplyValueType::Initial);
       CHECK(Style.Opacity() == css::computed::InitialOpacity());
     }
@@ -92,7 +92,7 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::FontWeight, u8"bold");
       CHECK(Style.FontWeight() == css::computed::FontWeight {700});
-      CHECK(State->Font().IsOutOfDate());
+      CHECK(Context->Font().IsOutOfDate());
     }
 
     SECTION("Inherited")
@@ -146,8 +146,8 @@ namespace krys::web::css::tests
     SECTION("Inherited")
     {
       // Build the parent's list with a state over the parent style.
-      auto parentState = CreateUnique<StyleBuilderState>(
-        ParentStyle, StyleBuilderContext {.Document = Document, .ParentStyle = &Style});
+      auto parentState = CreateUnique<ComputationContext>(
+        ParentStyle, ComputationInputs {.Document = Document, .ParentStyle = &Style});
       auto parsed = Parse(PropertyId::AnimationDuration, u8"4s, 5s");
       ApplyLonghand(PropertyId::AnimationDuration, *parentState, parsed, ApplyValueType::Value);
 

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Specified/TouchAction.hpp"
 
 namespace krys::web::css

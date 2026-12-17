@@ -32,7 +32,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -78,6 +78,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Resize>
   {
-    KRYS_NODISCARD computed::Resize operator()(const specified::Resize &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Resize operator()(const specified::Resize &,
+                                               const ComputationContext &) noexcept;
   };
 }

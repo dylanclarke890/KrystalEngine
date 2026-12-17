@@ -27,7 +27,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/CSS/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -168,7 +168,7 @@ namespace krys::web::css::traits
 {
   computed::GridTemplateList
     ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
     using computed::GridTrackList;
 
@@ -206,7 +206,7 @@ namespace krys::web::css::traits
             [&](const specified::GridTrackSize &size)
             {
               ensureLineNames(repeatList);
-              repeatList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, state));
+              repeatList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, context));
             });
         }
         ensureLineNames(repeatList);
@@ -225,7 +225,7 @@ namespace krys::web::css::traits
           [&](const specified::GridTrackSize &size)
           {
             ensureLineNames(trackList);
-            trackList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, state));
+            trackList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, context));
           },
           [&](const specified::GridRepeatFunction &repeat)
           {
@@ -245,9 +245,9 @@ namespace krys::web::css::traits
               },
               [&](const auto &count)
               {
-                auto repetitions =
-                  std::clamp<uint32>(css::ToComputed<computed::Integer<Positive, uint32>>(count, state).Value,
-                                     1u, static_cast<uint32>(computed::GridPosition::Max()));
+                auto repetitions = std::clamp<uint32>(
+                  css::ToComputed<computed::Integer<Positive, uint32>>(count, context).Value, 1u,
+                  static_cast<uint32>(computed::GridPosition::Max()));
                 trackList.emplace_back(
                   computed::GridTrackEntryRepeat {.Repeats = repetitions, .Tracks = krys::move(tracks)});
               });

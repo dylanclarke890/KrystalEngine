@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAlign.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Specified/ScrollSnapAlign.hpp"
 
 namespace krys::web::css

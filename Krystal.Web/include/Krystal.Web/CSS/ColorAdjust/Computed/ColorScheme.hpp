@@ -103,7 +103,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ColorScheme>
   {
     KRYS_NODISCARD computed::ColorScheme operator()(const specified::ColorScheme &,
-                                                    const StyleBuilderState &) noexcept;
+                                                    const ComputationContext &) noexcept;
   };
 
   template <>

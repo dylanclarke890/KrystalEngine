@@ -47,10 +47,10 @@ namespace krys::web
 namespace krys::web::css
 {
   struct FilterValue;
-  class StyleBuilderState;
+  class ComputationContext;
 
   KRYS_NODISCARD specified::GrayscaleFunction ToSpecifiedGrayscale(const krys::FilterFunction &) noexcept;
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::GrayscaleFunction &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
 }

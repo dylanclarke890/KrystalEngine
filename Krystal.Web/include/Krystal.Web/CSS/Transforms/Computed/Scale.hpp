@@ -159,7 +159,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Scale>
   {
-    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const ComputationContext &) noexcept;
   };
 
   template <>

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
@@ -26,59 +26,59 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "StyleBuilderState", "[Style][StyleBuilderState]")
+  TEST_CASE_METHOD(BuilderFixture, "ComputationContext", "[Style][ComputationContext]")
   {
     SECTION("Styles, document and element")
     {
-      CHECK(&State->Style() == &Style);
-      CHECK(&State->ParentStyle() == &ParentStyle);
-      CHECK_FALSE(State->RootElementStyle());
-      CHECK(&State->GetDocument() == Document.get());
-      CHECK_FALSE(State->GetElement());
-      CHECK(State->CssToLengthConversionData().Style() == &Style);
-      CHECK(State->CssToLengthConversionData().ParentStyle() == &ParentStyle);
-      CHECK(State->TextZoomFactor() == 1.f);
+      CHECK(&Context->Style() == &Style);
+      CHECK(&Context->ParentStyle() == &ParentStyle);
+      CHECK_FALSE(Context->RootElementStyle());
+      CHECK(&Context->GetDocument() == Document.get());
+      CHECK_FALSE(Context->GetElement());
+      CHECK(Context->CssToLengthConversionData().Style() == &Style);
+      CHECK(Context->CssToLengthConversionData().ParentStyle() == &ParentStyle);
+      CHECK(Context->TextZoomFactor() == 1.f);
     }
 
     SECTION("Without a current property")
     {
       // Only `StyleBuilder` sets the current property (see the builder tests for the current property's
       // origin and scope, and invalidity per property).
-      CHECK(State->CssPropertyId() == PropertyId::Invalid);
-      CHECK_FALSE(State->IsAuthorOrigin());
+      CHECK(Context->CssPropertyId() == PropertyId::Invalid);
+      CHECK_FALSE(Context->IsAuthorOrigin());
 
-      CHECK_FALSE(State->IsCurrentPropertyInvalidAtComputedValueTime());
-      State->SetCurrentPropertyInvalidAtComputedValueTime();
-      CHECK(State->IsCurrentPropertyInvalidAtComputedValueTime());
+      CHECK_FALSE(Context->IsCurrentPropertyInvalidAtComputedValueTime());
+      Context->SetCurrentPropertyInvalidAtComputedValueTime();
+      CHECK(Context->IsCurrentPropertyInvalidAtComputedValueTime());
     }
 
     SECTION("Content attributes are registered for ::before and ::after")
     {
-      State->RegisterContentAttribute(u8"title");
-      CHECK(State->RegisteredContentAttributes().empty());
+      Context->RegisterContentAttribute(u8"title");
+      CHECK(Context->RegisteredContentAttributes().empty());
 
       Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::Before});
-      State->RegisterContentAttribute(u8"title");
+      Context->RegisterContentAttribute(u8"title");
       Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::Marker});
-      State->RegisterContentAttribute(u8"alt");
+      Context->RegisterContentAttribute(u8"alt");
       Style.SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::After});
-      State->RegisterContentAttribute(u8"lang");
+      Context->RegisterContentAttribute(u8"lang");
 
-      REQUIRE(State->RegisteredContentAttributes().size() == 2);
-      CHECK(State->RegisteredContentAttributes()[0] == u8"title");
-      CHECK(State->RegisteredContentAttributes()[1] == u8"lang");
+      REQUIRE(Context->RegisteredContentAttributes().size() == 2);
+      CHECK(Context->RegisteredContentAttributes()[0] == u8"title");
+      CHECK(Context->RegisteredContentAttributes()[1] == u8"lang");
     }
 
     SECTION("Unit usage")
     {
-      State->SetUsesViewportUnits();
-      State->SetUsesContainerUnits();
+      Context->SetUsesViewportUnits();
+      Context->SetUsesContainerUnits();
       CHECK(Style.UsesViewportUnits());
       CHECK(Style.UsesContainerUnits());
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "StyleBuilderState: elements", "[Style][StyleBuilderState]")
+  TEST_CASE_METHOD(BuilderFixture, "ComputationContext: elements", "[Style][ComputationContext]")
   {
     auto document = ParseDocument(u8"<!DOCTYPE html><body><p id=a></p><p id=b></p>text<p id=c></p>"
                                   u8"<svg id=outer><svg id=inner></svg><circle id=circle /></svg></body>");
@@ -86,36 +86,36 @@ namespace krys::web::css::tests
     SECTION("Sibling count and index")
     {
       Reset(&ById(*document, u8"b"));
-      CHECK(css::specified::calc::EvaluateSiblingCount(&*State) == 4);
-      CHECK(css::specified::calc::EvaluateSiblingIndex(&*State) == 2);
+      CHECK(css::specified::calc::EvaluateSiblingCount(&*Context) == 4);
+      CHECK(css::specified::calc::EvaluateSiblingIndex(&*Context) == 2);
       CHECK(Style.UsesTreeCountingFunctions());
 
       Reset(&ById(*document, u8"a"));
-      CHECK(css::specified::calc::EvaluateSiblingIndex(&*State) == 1);
+      CHECK(css::specified::calc::EvaluateSiblingIndex(&*Context) == 1);
     }
 
     SECTION("The root element has no siblings to count")
     {
       Reset(document->DocumentElement().get());
-      CHECK(css::specified::calc::EvaluateSiblingCount(&*State) == 1);
-      CHECK(css::specified::calc::EvaluateSiblingIndex(&*State) == 1);
+      CHECK(css::specified::calc::EvaluateSiblingCount(&*Context) == 1);
+      CHECK(css::specified::calc::EvaluateSiblingIndex(&*Context) == 1);
       CHECK_FALSE(Style.UsesTreeCountingFunctions());
     }
 
     SECTION("SVG zoom rules")
     {
       Reset(&ById(*document, u8"a"));
-      CHECK_FALSE(State->UseSVGZoomRules());
-      CHECK_FALSE(State->UseSVGZoomRulesForLength());
+      CHECK_FALSE(Context->UseSVGZoomRules());
+      CHECK_FALSE(Context->UseSVGZoomRulesForLength());
 
       Reset(&ById(*document, u8"circle"));
-      CHECK(State->UseSVGZoomRules());
-      CHECK(State->UseSVGZoomRulesForLength());
+      CHECK(Context->UseSVGZoomRules());
+      CHECK(Context->UseSVGZoomRulesForLength());
 
       // An `<svg>` with a parent is laid out like CSS boxes.
       Reset(&ById(*document, u8"inner"));
-      CHECK(State->UseSVGZoomRules());
-      CHECK_FALSE(State->UseSVGZoomRulesForLength());
+      CHECK(Context->UseSVGZoomRules());
+      CHECK_FALSE(Context->UseSVGZoomRulesForLength());
     }
   }
 

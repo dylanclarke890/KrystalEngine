@@ -39,7 +39,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 
   enum class KeywordId : uint16;
 
@@ -50,7 +50,7 @@ namespace krys::web::css
     KRYS_NON_COPY_MOVABLE(FontBuilder);
 
   private:
-    StyleBuilderState &_state;
+    ComputationContext &_context;
 
     /// Whether the description has changed since the font was found.
     bool _isOutOfDate {false};
@@ -60,7 +60,7 @@ namespace krys::web::css
 
   public:
     /// @param state The style being built, which already has the font it starts from.
-    explicit FontBuilder(StyleBuilderState &state) noexcept;
+    explicit FontBuilder(ComputationContext &context) noexcept;
 
     KRYS_NODISCARD const FontCascadeDescription &Description() const noexcept;
 

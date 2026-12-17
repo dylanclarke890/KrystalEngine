@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/FilterEffects/Computed/DropShadowFunction.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Specified/Types/DropShadowFunction.hpp"
@@ -47,19 +47,19 @@ namespace krys::web::css
   }
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadowFunction &function,
-                                                         const StyleBuilderState &state) noexcept
+                                                         const ComputationContext &context) noexcept
   {
     const auto &filter = function.Parameters;
     const auto &lengths = filter.Lengths();
     // The lengths are without the zoom, which `ZoomedFilterFunction` applies when they're used.
-    int x = css::RoundForImpreciseConversion<int>(ToComputed(lengths.X(), state).UnresolvedValue());
-    int y = css::RoundForImpreciseConversion<int>(ToComputed(lengths.Y(), state).UnresolvedValue());
-    int stdDeviation =
-      lengths.StdDeviation()
-        ? css::RoundForImpreciseConversion<int>(ToComputed(*lengths.StdDeviation(), state).UnresolvedValue())
-        : 0;
-    auto color =
-      filter.Color() ? ToComputedColor(*filter.Color(), state) : computed::Color {computed::CurrentColor {}};
+    int x = css::RoundForImpreciseConversion<int>(ToComputed(lengths.X(), context).UnresolvedValue());
+    int y = css::RoundForImpreciseConversion<int>(ToComputed(lengths.Y(), context).UnresolvedValue());
+    int stdDeviation = lengths.StdDeviation()
+                         ? css::RoundForImpreciseConversion<int>(
+                             ToComputed(*lengths.StdDeviation(), context).UnresolvedValue())
+                         : 0;
+    auto color = filter.Color() ? ToComputedColor(*filter.Color(), context)
+                                : computed::Color {computed::CurrentColor {}};
 
     return computed::DropShadowFilter {
       .Location = {x, y}, .StdDeviation = stdDeviation, .Colour = krys::move(color)};

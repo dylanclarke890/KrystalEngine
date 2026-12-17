@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Borders/ShadowInterpolation.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -61,28 +61,29 @@ namespace krys::web::css::traits
 {
   computed::SingleTextShadow
     ToComputed<computed::SingleTextShadow>::operator()(const specified::SingleTextShadow &value,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
     return {
-      .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
+      .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, context)
                            : computed::Color::GetCurrentColor(),
-      .Location = css::ToComputed<SpaceSeparated<XAndY<computed::Length<All>>>>(value.Location, state),
-      .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : computed::Length<NonNegative> {0},
+      .Location = css::ToComputed<SpaceSeparated<XAndY<computed::Length<All>>>>(value.Location, context),
+      .Blur = value.Blur ? css::ToComputed(*value.Blur, context) : computed::Length<NonNegative> {0},
     };
   }
 
-  computed::TextShadow ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
-                                                                    const StyleBuilderState &state) noexcept
+  computed::TextShadow
+    ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
+                                                 const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::TextShadow { return keywords::None {}; },
       [&](const typename specified::TextShadow::List &list) -> computed::TextShadow
       {
         return computed::TextShadow::List(
-          std::from_range,
-          (list | std::views::reverse)
-            | std::views::transform([&](const specified::SingleTextShadow &element)
-                                    { return css::ToComputed<computed::SingleTextShadow>(element, state); }));
+          std::from_range, (list | std::views::reverse)
+                             | std::views::transform(
+                               [&](const specified::SingleTextShadow &element)
+                               { return css::ToComputed<computed::SingleTextShadow>(element, context); }));
       });
   }
 

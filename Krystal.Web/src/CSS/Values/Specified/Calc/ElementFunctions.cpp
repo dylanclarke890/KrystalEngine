@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
@@ -17,9 +17,9 @@ namespace krys::web::css::specified::calc
       uint32 Following {0};
     };
 
-    KRYS_NODISCARD Maybe<SiblingPosition> FindSiblingPosition(StyleBuilderState *state) noexcept
+    KRYS_NODISCARD Maybe<SiblingPosition> FindSiblingPosition(ComputationContext *context) noexcept
     {
-      const auto *element = state ? state->GetElement() : nullptr;
+      const auto *element = context ? context->GetElement() : nullptr;
       if (!element)
       {
         return null;
@@ -33,7 +33,7 @@ namespace krys::web::css::specified::calc
       }
 
       // Adding or removing a sibling on either side restyles the element.
-      state->Style().SetUsesTreeCountingFunctions();
+      context->Style().SetUsesTreeCountingFunctions();
       parent->SetChildrenAffectedByForwardPositionalRules();
       parent->SetChildrenAffectedByBackwardPositionalRules();
 
@@ -49,28 +49,28 @@ namespace krys::web::css::specified::calc
     }
   }
 
-  Maybe<double> EvaluateSiblingCount(StyleBuilderState *state) noexcept
+  Maybe<double> EvaluateSiblingCount(ComputationContext *context) noexcept
   {
-    auto position = FindSiblingPosition(state);
+    auto position = FindSiblingPosition(context);
     return position ? Maybe<double> {position->Index + position->Following} : null;
   }
 
-  Maybe<double> EvaluateSiblingIndex(StyleBuilderState *state) noexcept
+  Maybe<double> EvaluateSiblingIndex(ComputationContext *context) noexcept
   {
-    auto position = FindSiblingPosition(state);
+    auto position = FindSiblingPosition(context);
     return position ? Maybe<double> {position->Index} : null;
   }
 
-  Maybe<double> RandomBaseValue(const StyleBuilderState &state, const RandomCachingKey &key,
+  Maybe<double> RandomBaseValue(const ComputationContext &context, const RandomCachingKey &key,
                                 Maybe<keywords::ElementShared> elementShared) noexcept
   {
     if (elementShared)
     {
-      return state.GetDocument().LookupCSSRandomBaseValue(key);
+      return context.GetDocument().LookupCSSRandomBaseValue(key);
     }
-    const auto *element = state.GetElement();
+    const auto *element = context.GetElement();
     return element ? Maybe<double> {element->LookupCSSRandomBaseValue(
-                       state.Style().GetPseudoElementIdentifier(), key)}
+                       context.Style().GetPseudoElementIdentifier(), key)}
                    : null;
   }
 }

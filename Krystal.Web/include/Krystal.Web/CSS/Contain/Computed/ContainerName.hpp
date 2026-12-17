@@ -33,7 +33,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -63,6 +63,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ContainerName>
   {
     KRYS_NODISCARD computed::ContainerName operator()(const specified::ContainerName &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 }

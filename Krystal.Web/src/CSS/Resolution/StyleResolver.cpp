@@ -34,8 +34,8 @@
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/Animation.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
@@ -285,7 +285,7 @@ namespace krys::web::css
       state.SetParentStyle(ComputedStyle::ClonePtr(*state.Style()));
     }
 
-    // StyleBuilderState::useSVGZoomRulesForLength equivalent
+    // ComputationContext::useSVGZoomRulesForLength equivalent
     if (auto *svgElement = DynamicDowncast<SVGElement>(element);
         svgElement && !(Is<SVGSvgElement>(*svgElement) && element.ParentNode()))
     {
@@ -300,13 +300,13 @@ namespace krys::web::css
     return state;
   }
 
-  StyleBuilderContext StyleResolver::GetBuilderContext(State &state) const noexcept
+  ComputationInputs StyleResolver::InputsFor(State &state) const noexcept
   {
-    return StyleBuilderContext {.Document = ShareRefPtr(&Document()),
-                                .ParentStyle = state.ParentStyle(),
-                                .RootElementStyle = state.RootElementStyle(),
-                                .Element = ShareRefPtr(state.Element()),
-                                .TreeResolutionState = state.GetTreeResolutionState()};
+    return ComputationInputs {.Document = ShareRefPtr(&Document()),
+                              .ParentStyle = state.ParentStyle(),
+                              .RootElementStyle = state.RootElementStyle(),
+                              .Element = ShareRefPtr(state.Element()),
+                              .TreeResolutionState = state.GetTreeResolutionState()};
   }
 
   UnadjustedStyle StyleResolver::UnadjustedStyleForElement(Element &element,
@@ -451,7 +451,7 @@ namespace krys::web::css
       collector.MatchUserRules();
     }
     collector.AddAuthorKeyframeRules(keyframe);
-    StyleBuilder builder(*state.Style(), GetBuilderContext(state), collector.GetMatchResult());
+    StyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
     builder.Values().SetIsForKeyframe();
     builder.ApplyAllProperties();
 
@@ -837,7 +837,7 @@ namespace krys::web::css
       }
     }
 
-    StyleBuilder builder(style, GetBuilderContext(state), matchResult, krys::move(includedProperties));
+    StyleBuilder builder(style, InputsFor(state), matchResult, krys::move(includedProperties));
 
     builder.ApplyFirstProperties();
 
@@ -852,7 +852,7 @@ namespace krys::web::css
 
     builder.ApplyRemainingProperties();
 
-    SetGlobalStateAfterApplyingProperties(builder.State());
+    SetGlobalStateAfterApplyingProperties(builder.Context());
 
     if (((cacheHash && !cacheResult) || (cacheResult && !cacheResult->InheritedEqual))
         && MatchedDeclarationsCache::IsCacheable(element, style, parentStyle))
@@ -861,14 +861,14 @@ namespace krys::web::css
     }
   }
 
-  void StyleResolver::SetGlobalStateAfterApplyingProperties(const StyleBuilderState &builderState) noexcept
+  void StyleResolver::SetGlobalStateAfterApplyingProperties(const ComputationContext &context) noexcept
   {
     // FIXME: This stuff should be somewhere else.
-    for (auto &contentAttribute : builderState.RegisteredContentAttributes())
+    for (auto &contentAttribute : context.RegisteredContentAttributes())
     {
       RuleSets().MutableFeatures().RegisterContentAttribute(contentAttribute);
     }
-    if (builderState.Style().UsesViewportUnits())
+    if (context.Style().UsesViewportUnits())
     {
       Document().SetHasStyleWithViewportUnits();
     }

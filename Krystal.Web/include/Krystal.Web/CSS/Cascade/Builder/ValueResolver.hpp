@@ -25,7 +25,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   class Property;
-  class StyleBuilderState;
+  class ComputationContext;
   struct ComputedStyleDependencies;
   struct RegisteredCustomProperty;
 
@@ -63,7 +63,7 @@ namespace krys::web::css
       UniquePtr<const PropertyCascade> Cascade;
     };
 
-    StyleBuilderState &_state;
+    ComputationContext &_context;
     const PropertyCascade &_cascade;
     // Made when they're needed.
     List<Rollback> _rollbacks;
@@ -80,7 +80,7 @@ namespace krys::web::css
     bool _isForKeyframe {false};
 
   public:
-    ValueResolver(StyleBuilderState &state, const PropertyCascade &cascade) noexcept;
+    ValueResolver(ComputationContext &context, const PropertyCascade &cascade) noexcept;
 
     ~ValueResolver() noexcept;
 

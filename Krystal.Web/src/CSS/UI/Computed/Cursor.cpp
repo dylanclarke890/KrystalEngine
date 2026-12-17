@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/UI/Computed/Cursor.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
@@ -51,7 +51,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
-                                                            StyleBuilderState &state) noexcept
+                                                            ComputationContext &context) noexcept
   {
     auto predefined = *FromKeywordId<computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.empty())
@@ -72,7 +72,7 @@ namespace krys::web::css::traits
               // truncating may not match other engines.
               auto resolve = [&](const specified::Number<> &coordinate)
               {
-                return static_cast<int>(css::ToComputed(coordinate, state).Value);
+                return static_cast<int>(css::ToComputed(coordinate, context).Value);
               };
               hotSpot = PointI {resolve((*image.HotSpot())->X()), resolve((*image.HotSpot())->Y())};
             }
@@ -80,8 +80,9 @@ namespace krys::web::css::traits
             const auto *heldUrl = std::get_if<Indirect<specified::ImageUrl>>(&image.Source());
             const auto *imageUrl = heldUrl ? &**heldUrl : nullptr;
             auto cursorImage = StyleCursorImage::Create(
-              css::ToComputed<computed::ImageWrapper>(image.Source(), state).Value, hotSpot,
-              css::ToComputed<computed::Url>(imageUrl ? imageUrl->Location : specified::Url::None(), state));
+              css::ToComputed<computed::ImageWrapper>(image.Source(), context).Value, hotSpot,
+              css::ToComputed<computed::Url>(imageUrl ? imageUrl->Location : specified::Url::None(),
+                                             context));
 
             // Point outside the image is how we tell the cursor machinery there is no hot spot, and it should
             // generate one (done in the Cursor class).

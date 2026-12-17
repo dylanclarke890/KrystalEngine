@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/CSS/Transforms/TransformsParsing.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
@@ -52,7 +52,7 @@ namespace krys::web::css::parse_property
     }
 
     auto dummyStyle = ComputedStyle::Create();
-    auto dummyState = CreateUnique<StyleBuilderState>(dummyStyle);
+    auto dummyState = CreateUnique<ComputationContext>(dummyStyle);
 
     if (!CollectDependencies(*parsedValue)
            .CanResolveDependenciesWithConversionData(dummyState->CssToLengthConversionData()))

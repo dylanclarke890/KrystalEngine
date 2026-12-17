@@ -38,7 +38,7 @@ namespace krys::web::css::traits
     /// @brief From a specified value that's its keyword or what converts to its value, such as its
     /// `Specified`.
     template <typename TSpecified>
-    KRYS_NODISCARD T operator()(const TSpecified &value, const StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const TSpecified &value, const ComputationContext &context) noexcept
     {
       return krys::SwitchOn(
         value, [](typename T::Keyword keyword) -> T { return keyword; },
@@ -46,11 +46,11 @@ namespace krys::web::css::traits
         {
           if constexpr (requires { typename T::Value::CSS; })
           {
-            return css::ToComputed<typename T::Value>(typename T::Value::CSS {other}, state);
+            return css::ToComputed<typename T::Value>(typename T::Value::CSS {other}, context);
           }
           else
           {
-            return css::ToComputed<typename T::Value>(other, state);
+            return css::ToComputed<typename T::Value>(other, context);
           }
         });
     }

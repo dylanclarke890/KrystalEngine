@@ -24,19 +24,19 @@
 
 #include "Krystal.Web/CSS/Easing/Computed/CubicBezierEasingFunction.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 
 namespace krys::web::css
 {
-  TimingFunction CreateTimingFunction(const StyleBuilderState &state,
+  TimingFunction CreateTimingFunction(const ComputationContext &context,
                                       const specified::CubicBezierEasingFunction &function) noexcept
   {
     const auto &points = **function;
     return CubicBezierTimingFunction {
-      ToComputed(points.First()->X(), state).Value, ToComputed(points.First()->Y(), state).Value,
-      ToComputed(points.Second()->X(), state).Value, ToComputed(points.Second()->Y(), state).Value};
+      ToComputed(points.First()->X(), context).Value, ToComputed(points.First()->Y(), context).Value,
+      ToComputed(points.Second()->X(), context).Value, ToComputed(points.Second()->Y(), context).Value};
   }
 
   TimingFunction CreateTimingFunctionDeprecated(const specified::CubicBezierEasingFunction &function) noexcept

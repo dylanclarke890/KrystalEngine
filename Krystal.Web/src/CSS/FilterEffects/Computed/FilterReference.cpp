@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/FilterEffects/Computed/FilterReference.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Specified/Types/FilterReference.hpp"
 
@@ -38,9 +38,9 @@ namespace krys::web::css
   }
 
   computed::FilterValue CreateFilterValue(const specified::FilterReference &filter,
-                                          const StyleBuilderState &state) noexcept
+                                          const ComputationContext &context) noexcept
   {
-    auto url = ToComputedUrl(filter.Url, state.GetDocument());
+    auto url = ToComputedUrl(filter.Url, context.GetDocument());
 
     // FIXME: Unify all the fragment accessing/construction.
     utf8_stringview resolved = url.Resolved.String();

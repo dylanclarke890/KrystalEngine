@@ -85,14 +85,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleTextShadow>
   {
     KRYS_NODISCARD computed::SingleTextShadow operator()(const specified::SingleTextShadow &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const specified::TextShadow &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

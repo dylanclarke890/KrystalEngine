@@ -31,7 +31,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
@@ -111,10 +111,10 @@ namespace krys::web::css::traits
   }
 
   computed::Path ToComputed<computed::Path>::operator()(const specified::Path &value,
-                                                        const StyleBuilderState &state) noexcept
+                                                        const ComputationContext &context) noexcept
   {
-    return {.FillRule = css::ToComputed<Maybe<computed::FillRule>>(value.FillRule, state),
-            .Data = css::ToComputed<computed::Path::PathData>(value.Data, state)};
+    return {.FillRule = css::ToComputed<Maybe<computed::FillRule>>(value.FillRule, context),
+            .Data = css::ToComputed<computed::Path::PathData>(value.Data, context)};
   }
 
   void Serialise<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,

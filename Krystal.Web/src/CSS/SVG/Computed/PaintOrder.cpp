@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/SVG/Computed/PaintOrder.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/SVG/Specified/PaintOrder.hpp"
 
 namespace krys::web::css::computed

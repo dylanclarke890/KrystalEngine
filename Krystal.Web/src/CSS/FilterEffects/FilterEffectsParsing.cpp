@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/CSS/FilterEffects/FilterEffectsParsing.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"
@@ -50,9 +50,9 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    // A builder state can't live on the stack.
-    auto builderState =
-      CreateUnique<StyleBuilderState>(style, StyleBuilderContext {.Document = ShareRefPtr(&document)});
-    return ToComputed<computed::Filter>(*filter, *builderState);
+    // The context is checked when it's destroyed, so it can't live on the stack.
+    auto computationContext =
+      CreateUnique<ComputationContext>(style, ComputationInputs {.Document = ShareRefPtr(&document)});
+    return ToComputed<computed::Filter>(*filter, *computationContext);
   }
 }

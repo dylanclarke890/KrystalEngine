@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
@@ -190,16 +190,16 @@ namespace krys::web::css::traits
                             [&](const auto &alternative) -> T { return (*this)(alternative, context...); });
     }
 
-    KRYS_NODISCARD T operator()(const Specified &value, const StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const Specified &value, const ComputationContext &context) noexcept
     {
-      return (*this)(value, state.CssToLengthConversionData());
+      return (*this)(value, context.CssToLengthConversionData());
     }
 
-    KRYS_NODISCARD T operator()(const specified::Number<> &value, const StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const specified::Number<> &value, const ComputationContext &context) noexcept
     requires IsClampedNumber
     {
       return {ClampToRange<T::Range, typename T::ResolvedValueType>(
-        ToComputed<computed::Number<>> {}(value, state).Value)};
+        ToComputed<computed::Number<>> {}(value, context).Value)};
     }
   };
 

@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ScrollFunction.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 
 namespace krys::web::css
 {

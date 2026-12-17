@@ -68,7 +68,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ImageWrapper>
   {
     KRYS_NODISCARD computed::ImageWrapper operator()(const specified::Image &image,
-                                                     const StyleBuilderState &state) noexcept;
+                                                     const ComputationContext &context) noexcept;
   };
 
   template <>

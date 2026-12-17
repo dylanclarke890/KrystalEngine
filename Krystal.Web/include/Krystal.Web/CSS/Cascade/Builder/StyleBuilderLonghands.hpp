@@ -6,14 +6,14 @@ namespace krys::web::css
 {
   enum class ApplyValueType : uint8;
   class Property;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css
 {
   /// @brief Applies longhand @p id's initial, inherited or specified value from @p declaration to the style
   /// being built, as `StyleBuilderLonghand<id>` describes.
-  void ApplyLonghand(PropertyId id, StyleBuilderState &, const Property &declaration,
+  void ApplyLonghand(PropertyId id, ComputationContext &, const Property &declaration,
                      ApplyValueType) noexcept;
 
   /// @brief How the style builder applies property `Id`. The generated `StyleBuilderLonghandTraits.hpp`

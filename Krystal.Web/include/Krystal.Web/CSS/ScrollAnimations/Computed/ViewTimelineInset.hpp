@@ -37,7 +37,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ViewTimelineInset
       operator()(const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &,
-                 const StyleBuilderState &) noexcept;
+                 const ComputationContext &) noexcept;
   };
 
   template <>

@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Scale.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -60,7 +60,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::Scale ToComputed<computed::Scale>::operator()(const specified::Scale &value,
-                                                          const StyleBuilderState &state) noexcept
+                                                          const ComputationContext &context) noexcept
   {
     using computed::Scale;
     using specified::ScaleFactor;
@@ -68,8 +68,8 @@ namespace krys::web::css::traits
     {
       using Factor = computed::NumberOrPercentageResolvedToNumber<>;
       return computed::TransformFunction(
-        computed::ScaleFunction {css::ToComputed(x, state), css::ToComputed(y, state),
-                                 z ? css::ToComputed(*z, state) : Factor {1_css_number}},
+        computed::ScaleFunction {css::ToComputed(x, context), css::ToComputed(y, context),
+                                 z ? css::ToComputed(*z, context) : Factor {1_css_number}},
         computed::TransformFunctionType::Scale);
     };
     return krys::SwitchOn(

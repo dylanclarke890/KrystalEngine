@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorderSource.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -34,11 +34,11 @@ namespace krys::web::css::traits
 {
   computed::MaskBorderSource
     ToComputed<computed::MaskBorderSource>::operator()(const specified::ImageOrNone &value,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
     if (const auto *image = std::get_if<specified::Image>(&value))
     {
-      return css::ToComputed<computed::ImageWrapper>(*image, state);
+      return css::ToComputed<computed::ImageWrapper>(*image, context);
     }
     return keywords::None {};
   }

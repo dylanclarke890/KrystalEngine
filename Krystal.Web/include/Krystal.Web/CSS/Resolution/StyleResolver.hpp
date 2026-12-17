@@ -79,8 +79,8 @@ namespace krys::web::css
   struct CachedMatchResult;
   struct ResolvedStyle;
   struct SelectorMatchingState;
-  struct StyleBuilderContext;
-  class StyleBuilderState;
+  struct ComputationInputs;
+  class ComputationContext;
   struct UnadjustedStyle;
 
   struct StyleResolutionContext
@@ -277,11 +277,11 @@ namespace krys::web::css
                                                  const StyleResolutionContext &context,
                                                  UniquePtr<ComputedStyle> &&initialStyle = {}) noexcept;
 
-    KRYS_NODISCARD StyleBuilderContext GetBuilderContext(State &state) const noexcept;
+    KRYS_NODISCARD ComputationInputs InputsFor(State &state) const noexcept;
 
     void ApplyMatchedProperties(State &state, const MatchResult &matchResult,
                                 PropertyCascade::IncludedProperties &&includedProperties) noexcept;
 
-    void SetGlobalStateAfterApplyingProperties(const StyleBuilderState &builderState) noexcept;
+    void SetGlobalStateAfterApplyingProperties(const ComputationContext &context) noexcept;
   };
 }

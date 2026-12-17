@@ -40,10 +40,10 @@ namespace krys::web::css::tests
     // `dynamic-range-limit` is behind a setting that's off without settings, so the values are built
     // directly.
     CHECK(css::ToComputed<css::computed::DynamicRangeLimit>(
-            css::specified::DynamicRangeLimit {css::keywords::Standard {}}, *State)
+            css::specified::DynamicRangeLimit {css::keywords::Standard {}}, *Context)
           == css::computed::DynamicRangeLimit {css::keywords::Standard {}});
     CHECK(css::ToComputed<css::computed::DynamicRangeLimit>(
-            css::specified::DynamicRangeLimit {css::keywords::Constrained {}}, *State)
+            css::specified::DynamicRangeLimit {css::keywords::Constrained {}}, *Context)
           == css::computed::DynamicRangeLimit {css::keywords::Constrained {}});
     CHECK(Serialised(css::computed::DynamicRangeLimit {css::keywords::NoLimit {}}) == "no-limit");
     CHECK_FALSE(IsInvalid());
