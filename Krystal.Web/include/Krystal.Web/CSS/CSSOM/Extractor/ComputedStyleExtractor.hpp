@@ -27,7 +27,6 @@
 
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorState.hpp"
@@ -54,17 +53,15 @@ namespace krys::web::css
   class ComputedStyleExtractor
   {
   private:
+    struct ExtractedStyle;
+
     RefPtr<Element> _element;
     Maybe<PseudoElementIdentifier> _pseudoElementIdentifier;
 
   public:
-    explicit ComputedStyleExtractor(Node *) noexcept;
+    explicit ComputedStyleExtractor(Node *, const Maybe<css::PseudoElementIdentifier> & = null) noexcept;
 
-    ComputedStyleExtractor(Node *, const Maybe<PseudoElementIdentifier> &) noexcept;
-
-    explicit ComputedStyleExtractor(Element *) noexcept;
-
-    ComputedStyleExtractor(Element *, const Maybe<PseudoElementIdentifier> &) noexcept;
+    explicit ComputedStyleExtractor(Element *, const Maybe<css::PseudoElementIdentifier> & = null) noexcept;
 
     enum class UpdateLayout : bool
     {
@@ -91,10 +88,8 @@ namespace krys::web::css
       ComputedStyleExtractorState::PropertyValueType =
         ComputedStyleExtractorState::PropertyValueType::Resolved) const noexcept;
 
-    /// @brief The style that has the element's custom properties, which @p ownedStyle may be made to hold, or
-    /// null if there isn't one.
-    KRYS_NODISCARD const ComputedStyle *
-      ComputeStyleForCustomProperty(UniquePtr<ComputedStyle> &ownedStyle) const noexcept;
+    /// @brief The up-to-date style that has the element's custom properties, or null if there isn't one.
+    KRYS_NODISCARD const ComputedStyle *StyleWithCustomProperties() const noexcept;
 
     /// @brief Extract a serialised value for the specified custom property.
     KRYS_NODISCARD CSSOMString
@@ -117,14 +112,17 @@ namespace krys::web::css
     /// @brief Whether the computed value of @p property's longhand is the one it declares.
     KRYS_NODISCARD bool HasSameValue(const Property &property) const noexcept;
 
-    static bool UpdateStyleIfNeededForProperty(Element &, PropertyId) noexcept;
+    /// @brief Updates the document's style, unless nothing that's out of date can affect @p element's.
+    static void UpdateStyleIfNeeded(Element &element) noexcept;
 
   private:
-    /// @brief The renderer we should use for resolving layout-dependent properties.
-    KRYS_NODISCARD const RenderElement *ComputeRenderer() const noexcept;
+    /// @brief The element's style as it is, or null if it has none.
+    KRYS_NODISCARD const ComputedStyle *ElementStyle() const noexcept;
 
-    /// @brief The ComputedStyle we should use for resolving non-layout-dependent properties.
-    KRYS_NODISCARD const ComputedStyle *ComputeStyle(PropertyId, UpdateLayout,
-                                                     UniquePtr<ComputedStyle> &) const noexcept;
+    /// @brief The renderer that used values are from, or null if there isn't one.
+    KRYS_NODISCARD const RenderElement *Renderer() const noexcept;
+
+    /// @brief The style to get @p id's value from, once what the value needs is up to date.
+    KRYS_NODISCARD ExtractedStyle StyleWith(PropertyId id, UpdateLayout) const noexcept;
   };
 }

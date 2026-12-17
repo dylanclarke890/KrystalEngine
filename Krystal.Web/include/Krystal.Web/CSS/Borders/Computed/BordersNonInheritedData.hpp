@@ -83,9 +83,7 @@ namespace krys::web::css::computed
     BorderSide BorderLeft {};
     BorderRadius BorderRadii {InitialBorderTopLeftRadius()};
     RectCorners<CornerShapeValue> CornerShapes {InitialCornerTopLeftShape()};
-    computed::BorderImage BorderImage {InitialBorderImageSource(), InitialBorderImageSlice(),
-                                       InitialBorderImageWidth(), InitialBorderImageOutset(),
-                                       InitialBorderImageRepeat()};
+    computed::BorderImage BorderImage {};
     computed::BoxShadow BoxShadow {InitialBoxShadow()};
 
     KRYS_NODISCARD bool operator==(const BordersNonInheritedData &) const noexcept = default;

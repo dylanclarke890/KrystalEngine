@@ -72,7 +72,7 @@ namespace krys::web
     {
       return 0;
     }
-    css::ComputedStyleExtractor::UpdateStyleIfNeededForProperty(*_element, css::PropertyId::Custom);
+    css::ComputedStyleExtractor::UpdateStyleIfNeeded(*_element);
     const auto *style = _element->ComputedStyle(_pseudoElementIdentifier);
     if (!style)
     {

@@ -713,10 +713,10 @@ namespace krys::web::css
     fontDescription.Families[0] = generic_font_family_names::StandardFamily();
     fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
 
-    auto size = FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium), false, document);
+    auto size = FontSizeForKeyword(KeywordId::Medium, false, document);
     fontDescription.SpecifiedSize = size;
     auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
-      size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), style.get(), document);
+      size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), *style, document);
     fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
 
     style->SetFontDescription(krys::move(fontDescription));

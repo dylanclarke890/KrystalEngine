@@ -7,6 +7,7 @@
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/String.hpp"
+#include "Krystal.Web/DOM/Nodes/StyledElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 
 namespace krys::web::css::tests
@@ -140,6 +141,39 @@ namespace krys::web::css::tests
     // margin-trim trims the end margin of the last item only.
     CHECK(computed(u8"first", css::PropertyId::MarginRight) == "10px");
     CHECK(computed(u8"last", css::PropertyId::MarginRight) == "0px");
+  }
+
+  TEST_CASE("ComputedStyleExtractor: what needs layout is laid out again", "[Style][ComputedStyleExtractor]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      body { margin: 0 }
+      #block { position: relative; width: 200px; height: 100px }
+      #absolute { position: absolute; inset: 10%; padding: 5% }
+      #vertical { writing-mode: vertical-lr; padding-top: 10%; padding-left: 1px }
+    </style><div id=block><div id=absolute></div><div id=vertical></div></div>)"};
+    auto &block = fixture.ById(u8"block");
+    ComputedStyleExtractor absolute {&fixture.ById(u8"absolute")};
+    ComputedStyleExtractor vertical {&fixture.ById(u8"vertical")};
+    CHECK(Computed(absolute, css::PropertyId::Left) == "20px");
+
+    auto resize = [&](CSSOMStringView width)
+    {
+      REQUIRE(
+        Downcast<StyledElement>(block).SetInlineStyleProperty(css::PropertyId::Width, CSSOMString(width)));
+    };
+
+    // Each is the first thing read after the change, so nothing else has laid the page out.
+    resize(u8"300px");
+    CHECK(Computed(absolute, css::PropertyId::Inset) == "10px 30px");
+    resize(u8"400px");
+    CHECK(Computed(absolute, css::PropertyId::InsetInlineStart) == "40px");
+    resize(u8"500px");
+    CHECK(Computed(absolute, css::PropertyId::Padding) == "25px");
+    resize(u8"600px");
+    // The inline start is the top in a vertical writing mode, whatever the parent's is.
+    CHECK(Computed(vertical, css::PropertyId::PaddingInlineStart) == "60px");
+    resize(u8"700px");
+    CHECK(Computed(absolute, css::PropertyId::Width) == "490px");
   }
 
   TEST_CASE("ComputedStyleExtractor: shorthands", "[Style][ComputedStyleExtractor]")

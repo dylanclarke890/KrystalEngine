@@ -1917,13 +1917,7 @@ namespace krys::web::css
     ComputedStyleExtractorCustom::ExtractBorderImageShorthandSerialisation(ComputedStyleExtractorState &state,
                                                                            StringBuilder &builder) noexcept
   {
-    auto &borderImage = state.Style.BorderImage();
-    if (borderImage.Source.IsNone())
-    {
-      Serialise(builder, keywords::None {}, state.Style);
-      return;
-    }
-    Serialise(builder, borderImage, state.Style);
+    Serialise(builder, state.Style.BorderImage(), state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractBorderInlineShorthandSerialisation(

@@ -2632,8 +2632,7 @@ namespace krys::web
         auto cssPrimitiveEquivalent =
           static_cast<KeywordId>(legacyFontSize - 1 + static_cast<int32>(KeywordId::XSmall));
         if (mode == LegacyFontSizeMode::AlwaysUseLegacyFontSize
-            || css::FontSizeForKeyword(static_cast<uint32>(cssPrimitiveEquivalent),
-                                       shouldUseFixedFontDefaultSize, document)
+            || css::FontSizeForKeyword(cssPrimitiveEquivalent, shouldUseFixedFontDefaultSize, document)
                  == static_cast<float>(pixelFontSize))
         {
           return legacyFontSize;

@@ -239,7 +239,7 @@ namespace krys::web::css
     _sizeIsForMonospace = Description().UseFixedDefaultSize();
     Change(false, &FontCascadeDescription::IsAbsoluteSize);
     Change(keyword.KeywordSize, &FontCascadeDescription::KeywordSize);
-    ChangeSize(FontSizeForKeyword(ToUnderlying(size), _sizeIsForMonospace, _context.GetDocument()));
+    ChangeSize(FontSizeForKeyword(size, _sizeIsForMonospace, _context.GetDocument()));
   }
 
   void FontBuilder::SetAbsoluteSize(float size) noexcept
@@ -272,7 +272,7 @@ namespace krys::web::css
   {
     auto computed =
       ComputedFontSizeFromSpecifiedSize(size, Description().IsAbsoluteSize, _context.UseSVGZoomRules(),
-                                        &_context.Style(), _context.GetDocument());
+                                        _context.Style(), _context.GetDocument());
     Change(size, &FontCascadeDescription::SpecifiedSize);
     Change(computed.Size, &FontDescription::ComputedSize);
     Change(computed.UsedZoomFactor, &FontDescription::UsedZoomFactor);
@@ -290,7 +290,7 @@ namespace krys::web::css
 
     if (auto keyword = description.KeywordSizeAsIdentifier(); keyword != KeywordId::Invalid)
     {
-      ChangeSize(FontSizeForKeyword(ToUnderlying(keyword), isMonospace, _context.GetDocument()));
+      ChangeSize(FontSizeForKeyword(keyword, isMonospace, _context.GetDocument()));
       return;
     }
 

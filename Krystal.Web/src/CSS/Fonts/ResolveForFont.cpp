@@ -178,7 +178,7 @@ namespace krys::web::css
           case KeywordId::XLarge:
           case KeywordId::XxLarge:
           case KeywordId::XxxLarge:
-            return {.Size = FontSizeForKeyword(ToUnderlying(ident), fontDescription.UseFixedDefaultSize(),
+            return {.Size = FontSizeForKeyword(ident, fontDescription.UseFixedDefaultSize(),
                                                document.GetSettings().Values),
                     .Keyword = ident};
 
@@ -305,8 +305,7 @@ namespace krys::web::css
       if (auto sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
           sizeIdentifier != KeywordId::Invalid)
       {
-        auto size =
-          FontSizeForKeyword(ToUnderlying(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, settings);
+        auto size = FontSizeForKeyword(sizeIdentifier, !oldFamilyUsedFixedDefaultSize, settings);
         fontDescription.SpecifiedSize = size;
         fontDescription.SetComputedSize(ComputedFontSizeFromSpecifiedSize(
           size, fontDescription.IsAbsoluteSize, 1.0f, MinimumFontSizeRule::None, settings));

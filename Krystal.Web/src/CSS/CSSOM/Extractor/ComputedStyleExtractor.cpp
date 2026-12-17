@@ -1,29 +1,4 @@
-﻿/*
- * Copyright (C) 2004 Zack Rusin <zack@kde.org>
- * Copyright (C) 2004-2025 Apple Inc. All rights reserved.
- * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
- * Copyright (C) 2007 Nicholas Shanks <webkit@nickshanks.com>
- * Copyright (C) 2011 Sencha, Inc. All rights reserved.
- * Copyright (C) 2013 Adobe Systems Incorporated. All rights reserved.
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with this library; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
- * 02110-1301  USA
- */
-
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+﻿#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
@@ -32,529 +7,282 @@
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/CSSOM/ShorthandSerialiser.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
-#include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
-#include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include <algorithm>
 
 namespace krys::web::css
 {
   namespace
   {
-    enum class ForcedLayout : uint8
-    {
-      No,
-      Yes,
-      ParentDocument,
-    };
-
-    using PhysicalDirection = BoxSide;
-    using FlowRelativeDirection = LogicalBoxSide;
-
-    KRYS_NODISCARD Element *StyleElementForNode(Node *node) noexcept
+    /// @brief @p node, or the element that text and other nodes have the style of.
+    KRYS_NODISCARD Element *StyledElementOf(Node *node) noexcept
     {
       if (!node)
       {
         return nullptr;
       }
-      if (auto *element = DynamicDowncast<Element>(*node))
-      {
-        return element;
-      }
-      return dom::ComposedTreeAncestors(*node).First();
+      auto *element = DynamicDowncast<Element>(*node);
+      return element ? element : dom::ComposedTreeAncestors(*node).First();
     }
 
-    KRYS_NODISCARD bool HasValidStyleForProperty(Element &element, PropertyId) noexcept
+    /// @brief Whether @p element's style would be the same after a style update.
+    KRYS_NODISCARD bool IsStyleUpToDate(Element &element) noexcept
     {
-      if (element.StyleValidity() != StyleValidity::Valid)
+      const auto &document = element.NodeDocument();
+      if (element.StyleValidity() != StyleValidity::Valid || document.HasPendingFullStyleRebuild())
       {
         return false;
       }
-      if (element.NodeDocument().HasPendingFullStyleRebuild())
-      {
-        return false;
-      }
-      if (!element.NodeDocument().ChildNeedsStyleRecalc())
+      if (!document.ChildNeedsStyleRecalc())
       {
         return true;
       }
-
       // FIXME: Animations. A property with a running keyframe effect doesn't have a valid style.
 
-      auto isQueryContainer = [&](Element &element)
+      // What container queries in it match can change with any layout.
+      auto isQueryContainer = [](const Element &candidate)
       {
-        const auto *style = element.BoxStyle();
+        const auto *style = candidate.BoxStyle();
         return style && style->ContainerType() != computed::ContainerType::Normal;
       };
-
       if (isQueryContainer(element))
       {
         return false;
       }
 
-      const auto *currentElement = &element;
+      // Something in the tree is out of date. It matters if this style inherits from it, or if it's a sibling
+      // that selectors look at.
+      const auto *child = &element;
       for (auto &ancestor : dom::ComposedTreeAncestors(element))
       {
-        if (ancestor.StyleValidity() != StyleValidity::Valid)
+        bool isSiblingOutOfDate =
+          ancestor.DirectChildNeedsStyleRecalc() && child->StyleIsAffectedByPreviousSibling();
+        if (isSiblingOutOfDate || ancestor.StyleValidity() != StyleValidity::Valid
+            || isQueryContainer(ancestor))
         {
           return false;
         }
-
-        if (isQueryContainer(ancestor))
-        {
-          return false;
-        }
-
-        if (ancestor.DirectChildNeedsStyleRecalc() && currentElement->StyleIsAffectedByPreviousSibling())
-        {
-          return false;
-        }
-
-        currentElement = &ancestor;
+        child = &ancestor;
       }
-
       return true;
     }
 
-    KRYS_NODISCARD const ComputedStyle *
-      ComputeStyleForProperty(Element &element, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier,
-                              PropertyId propertyID, UniquePtr<ComputedStyle> &ownedStyle) noexcept
+    /// @brief Whether the resolved value of longhand @p id is a used value, which needs layout.
+    /// @see https://drafts.csswg.org/cssom-1/#resolved-values
+    KRYS_NODISCARD bool IsLonghandUsedValue(PropertyId id, const ComputedStyle &style,
+                                            const RenderElement &renderer) noexcept
     {
-      if (lerp::IsAccelerated(propertyID))
-      {
-        Styleable styleable(element, pseudoElementIdentifier);
-        if (styleable.Renderer() && styleable.IsRunningAcceleratedAnimationOfProperty(propertyID))
-        {
-          ownedStyle = styleable.Renderer()->AnimatedStyle();
-          return ownedStyle.get();
-        }
-      }
-
-      return element.ComputedStyle(pseudoElementIdentifier);
-    }
-
-    KRYS_NODISCARD bool IsLayoutDependent(PropertyId propertyID, const ComputedStyle *style,
-                                          const RenderElement *renderer) noexcept
-    {
-      auto isNonReplacedInline = [](auto &renderer)
-      {
-        return renderer.IsInline() && !renderer.IsBlockLevelReplacedOrAtomicInline();
-      };
-
-      auto formattingContextRootStyle = [](auto &renderer) -> const ComputedStyle &
-      {
-        const RenderElement *ancestorToUse =
-          (renderer.IsFlexItem() || renderer.IsGridItem()) ? renderer.Parent() : renderer.ContainingBlock();
-        if (ancestorToUse)
-        {
-          return ancestorToUse->Style();
-        }
-        krys_debug_assert_msg(false, "a box has a parent or a containing block");
-        return renderer.Style();
-      };
-
-      auto mapLogicalToPhysicalPaddingProperty = [&](auto direction, auto &renderer) -> PropertyId
-      {
-        switch (MapSideLogicalToPhysical(formattingContextRootStyle(renderer).GetWritingMode(), direction))
-        {
-          case PhysicalDirection::Top:    return PropertyId::PaddingTop;
-          case PhysicalDirection::Right:  return PropertyId::PaddingRight;
-          case PhysicalDirection::Bottom: return PropertyId::PaddingBottom;
-          case PhysicalDirection::Left:   return PropertyId::PaddingLeft;
-          default:
-            krys_debug_assert_msg(false, "a flow-relative side maps to a physical side");
-            return PropertyId::Invalid;
-        }
-      };
-
-      auto paddingIsLayoutDependent = [&](auto lengthGetter) -> bool
-      {
-        return renderer && style && renderer->IsRenderBox() && !(style->*lengthGetter)().IsFixed();
-      };
-
-      switch (propertyID)
+      bool isBox = renderer.IsRenderBox();
+      switch (ResolveDirectionAwareProperty(id, style.GetWritingMode()))
       {
         case PropertyId::Top:
+        case PropertyId::Right:
         case PropertyId::Bottom:
         case PropertyId::Left:
-        case PropertyId::Right:
-        case PropertyId::InsetBlockStart:
-        case PropertyId::InsetBlockEnd:
-        case PropertyId::InsetInlineStart:
-        case PropertyId::InsetInlineEnd:   return renderer && style && renderer->IsRenderBox();
-        case PropertyId::Width:
-        case PropertyId::Height:
-        case PropertyId::InlineSize:
-        case PropertyId::BlockSize:
-          return renderer && !renderer->IsRenderOrLegacyRenderSVGModelObject()
-                 && !isNonReplacedInline(*renderer);
-        case PropertyId::Margin:
-        case PropertyId::MarginBlock:
-        case PropertyId::MarginBlockStart:
-        case PropertyId::MarginBlockEnd:
-        case PropertyId::MarginInline:
-        case PropertyId::MarginInlineStart:
-        case PropertyId::MarginInlineEnd:
         case PropertyId::MarginTop:
         case PropertyId::MarginRight:
         case PropertyId::MarginBottom:
-        case PropertyId::MarginLeft:        return renderer && renderer->IsRenderBox();
-        case PropertyId::PerspectiveOrigin:
-        case PropertyId::TransformOrigin:
-        case PropertyId::Transform:
-        case PropertyId::Filter:         // Why are filters layout-dependent?
-        case PropertyId::BackdropFilter: // Why are backdrop-filters layout-dependent?
-          return true;
-        case PropertyId::Padding:
-          return IsLayoutDependent(PropertyId::PaddingBlock, style, renderer)
-                 || IsLayoutDependent(PropertyId::PaddingInline, style, renderer);
-        case PropertyId::PaddingBlock:
-          return IsLayoutDependent(PropertyId::PaddingBlockStart, style, renderer)
-                 || IsLayoutDependent(PropertyId::PaddingBlockEnd, style, renderer);
-        case PropertyId::PaddingInline:
-          return IsLayoutDependent(PropertyId::PaddingInlineStart, style, renderer)
-                 || IsLayoutDependent(PropertyId::PaddingInlineEnd, style, renderer);
-        case PropertyId::PaddingBlockStart:
-          if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
-          {
-            return IsLayoutDependent(
-              mapLogicalToPhysicalPaddingProperty(FlowRelativeDirection::BlockStart, *renderBox), style,
-              renderBox);
-          }
-          return false;
-        case PropertyId::PaddingBlockEnd:
-          if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
-          {
-            return IsLayoutDependent(
-              mapLogicalToPhysicalPaddingProperty(FlowRelativeDirection::BlockEnd, *renderBox), style,
-              renderBox);
-          }
-          return false;
-        case PropertyId::PaddingInlineStart:
-          if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
-          {
-            return IsLayoutDependent(
-              mapLogicalToPhysicalPaddingProperty(FlowRelativeDirection::InlineStart, *renderBox), style,
-              renderBox);
-          }
-          return false;
-        case PropertyId::PaddingInlineEnd:
-          if (const auto *renderBox = DynamicDowncast<RenderBox>(renderer))
-          {
-            return IsLayoutDependent(
-              mapLogicalToPhysicalPaddingProperty(FlowRelativeDirection::InlineEnd, *renderBox), style,
-              renderBox);
-          }
-          return false;
-        case PropertyId::PaddingTop:          return paddingIsLayoutDependent(&ComputedStyle::PaddingTop);
-        case PropertyId::PaddingRight:        return paddingIsLayoutDependent(&ComputedStyle::PaddingRight);
-        case PropertyId::PaddingBottom:       return paddingIsLayoutDependent(&ComputedStyle::PaddingBottom);
-        case PropertyId::PaddingLeft:         return paddingIsLayoutDependent(&ComputedStyle::PaddingLeft);
+        case PropertyId::MarginLeft:    return isBox;
+        case PropertyId::PaddingTop:    return isBox && !style.PaddingTop().IsFixed();
+        case PropertyId::PaddingRight:  return isBox && !style.PaddingRight().IsFixed();
+        case PropertyId::PaddingBottom: return isBox && !style.PaddingBottom().IsFixed();
+        case PropertyId::PaddingLeft:   return isBox && !style.PaddingLeft().IsFixed();
+        case PropertyId::Width:
+        case PropertyId::Height:
+          // They don't apply to inline boxes, and SVG shapes have none.
+          return !renderer.IsRenderOrLegacyRenderSVGModelObject()
+                 && (!renderer.IsInline() || renderer.IsBlockLevelReplacedOrAtomicInline());
         case PropertyId::GridTemplateColumns:
-        case PropertyId::GridTemplateRows:
-        case PropertyId::GridTemplate:
-        case PropertyId::Grid:                return renderer && renderer->IsRenderGrid();
+        case PropertyId::GridTemplateRows:    return renderer.IsRenderGrid();
+        // Lengths in these can be relative to the reference box.
+        case PropertyId::PerspectiveOrigin:
+        case PropertyId::Transform:
+        case PropertyId::TransformOrigin:     return true;
         default:                              return false;
       }
     }
+
+    KRYS_NODISCARD bool IsUsedValue(PropertyId id, const ComputedStyle &style,
+                                    const RenderElement &renderer) noexcept
+    {
+      if (!IsShorthand(id))
+      {
+        return IsLonghandUsedValue(id, style, renderer);
+      }
+      auto longhands = ShorthandForProperty(id);
+      return std::ranges::any_of(longhands, [&](PropertyId longhand)
+                                 { return IsLonghandUsedValue(longhand, style, renderer); });
+    }
+
+    template <typename TRange>
+    KRYS_NODISCARD Ref<MutableStyleProperties> CopyPropertiesOf(const ComputedStyleExtractor &extractor,
+                                                                const TRange &ids) noexcept
+    {
+      List<Property> properties;
+      for (auto id : ids)
+      {
+        if (auto property = extractor.GetProperty(id))
+        {
+          properties.push_back(krys::move(*property));
+        }
+      }
+      return MutableStyleProperties::Create(krys::move(properties));
+    }
   }
 
+  struct ComputedStyleExtractor::ExtractedStyle
+  {
+    /// @brief The style made for the value when an accelerated animation of it isn't in the element's.
+    UniquePtr<ComputedStyle> Animated {};
+    const ComputedStyle *Style {nullptr};
+  };
+
   ComputedStyleExtractor::ComputedStyleExtractor(
-    Node *node, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
-      : ComputedStyleExtractor(StyleElementForNode(node), pseudoElementIdentifier)
+    Node *node, const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+      : ComputedStyleExtractor(StyledElementOf(node), pseudoElementIdentifier)
   {
   }
 
-  ComputedStyleExtractor::ComputedStyleExtractor(Node *node) noexcept : ComputedStyleExtractor(node, null)
-  {
-  }
-
   ComputedStyleExtractor::ComputedStyleExtractor(
-    Element *element, const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    Element *element, const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
       : _element(ShareRefPtr(element)), _pseudoElementIdentifier(pseudoElementIdentifier)
   {
   }
 
-  ComputedStyleExtractor::ComputedStyleExtractor(Element *element) noexcept
-      : ComputedStyleExtractor(element, null)
-  {
-  }
+#pragma region Style
 
-  CSSOMString ComputedStyleExtractor::FontSizeTextPreferringKeyword() const noexcept
-  {
-    RefPtr element = _element;
-    if (!element)
-    {
-      return {};
-    }
-
-    element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
-
-    const auto *style = element->ComputedStyle(_pseudoElementIdentifier);
-    if (!style)
-    {
-      return {};
-    }
-
-    if (auto sizeIdentifier = style->GetFontDescription().KeywordSizeAsIdentifier();
-        sizeIdentifier != KeywordId::Invalid)
-    {
-      return CSSOMString(ToString(sizeIdentifier));
-    }
-
-    return css::FormatCSSNumberValue(
-      SerialisableNumber {.Value = style->GetFontDescription().UnzoomedComputedSize(), .Suffix = u8"px"});
-  }
-
-  bool ComputedStyleExtractor::UseFixedFontDefaultSize() const noexcept
-  {
-    RefPtr element = _element;
-    if (!element)
-    {
-      return false;
-    }
-
-    const auto *style = element->ComputedStyle(_pseudoElementIdentifier);
-    if (!style)
-    {
-      return false;
-    }
-
-    return style->GetFontDescription().UseFixedDefaultSize();
-  }
-
-  const RenderElement *ComputedStyleExtractor::ComputeRenderer() const noexcept
-  {
-    RefPtr element = _element;
-    if (!element)
-    {
-      return nullptr;
-    }
-    if (_pseudoElementIdentifier)
-    {
-      return Styleable(*element, _pseudoElementIdentifier).Renderer();
-    }
-    if (element->HasDisplayContents())
-    {
-      return nullptr;
-    }
-    return element->Renderer();
-  }
-
-  bool ComputedStyleExtractor::UpdateStyleIfNeededForProperty(Element &element,
-                                                              PropertyId propertyID) noexcept
+  void ComputedStyleExtractor::UpdateStyleIfNeeded(Element &element) noexcept
   {
     Ref document = ShareRef(element.NodeDocument());
-
     document->StyleScope().FlushPendingUpdate();
-
-    auto hasValidStyle = [&]
+    if (!IsStyleUpToDate(element))
     {
-      auto shorthand = css::ShorthandForProperty(propertyID);
-      if (shorthand.Size())
-      {
-        for (auto longhand : shorthand)
-        {
-          if (!HasValidStyleForProperty(element, longhand))
-          {
-            return false;
-          }
-        }
-        return true;
-      }
-      return HasValidStyleForProperty(element, propertyID);
-    }();
-
-    if (hasValidStyle)
-    {
-      return false;
+      document->UpdateStyleIfNeeded();
     }
-
-    document->UpdateStyleIfNeeded();
-    return true;
   }
 
-  const ComputedStyle *
-    ComputedStyleExtractor::ComputeStyleForCustomProperty(UniquePtr<ComputedStyle> &ownedStyle) const noexcept
+  const ComputedStyle *ComputedStyleExtractor::ElementStyle() const noexcept
   {
-    RefPtr element = _element;
-    if (!element)
-    {
-      return nullptr;
-    }
-
-    UpdateStyleIfNeededForProperty(*element, PropertyId::Custom);
-
-    const auto *style =
-      ComputeStyleForProperty(*element, _pseudoElementIdentifier, PropertyId::Custom, ownedStyle);
-    if (!style)
-    {
-      return nullptr;
-    }
-
-    // FIXME: Frames. Upstream updates the owner element's document's layout when the document has a style
-    // with viewport units.
-
-    return style;
+    return _element ? _element->ComputedStyle(_pseudoElementIdentifier) : nullptr;
   }
 
-  CSSOMString ComputedStyleExtractor::CustomPropertyValueSerialisation(
-    const CSSOMStringAtom &propertyName) const noexcept
+  const RenderElement *ComputedStyleExtractor::Renderer() const noexcept
   {
-    UniquePtr<ComputedStyle> ownedStyle;
-    if (const auto *style = ComputeStyleForCustomProperty(ownedStyle))
+    if (_pseudoElementIdentifier)
     {
-      return CustomPropertyValueSerialisationInStyle(*style, propertyName);
+      return Styleable(*_element, _pseudoElementIdentifier).Renderer();
     }
-    return {};
+    return _element->HasDisplayContents() ? nullptr : _element->Renderer();
   }
 
-  CSSOMString ComputedStyleExtractor::CustomPropertyValueSerialisationInStyle(
-    const ComputedStyle &style, const CSSOMStringAtom &propertyName) noexcept
+  auto ComputedStyleExtractor::StyleWith(PropertyId id, UpdateLayout updateLayout) const noexcept
+    -> ExtractedStyle
   {
-    if (const auto *value = style.CustomPropertyValue(propertyName))
+    if (!_element || !IsExposed(id))
     {
-      return value->PropertyValueSerialisation(style);
+      return {};
     }
-    return {};
-  }
-
-  const ComputedStyle *
-    ComputedStyleExtractor::ComputeStyle(PropertyId propertyID, UpdateLayout updateLayout,
-                                         UniquePtr<ComputedStyle> &ownedStyle) const noexcept
-  {
-    RefPtr element = _element;
-    if (!element)
-    {
-      return nullptr;
-    }
-
-    if (!css::IsExposed(propertyID))
-    {
-      // Exit quickly, and avoid us ever having to update layout in this case.
-      return nullptr;
-    }
-
-    const ComputedStyle *style = nullptr;
-    auto forcedLayout = ForcedLayout::No;
 
     if (updateLayout == UpdateLayout::Yes)
     {
-      Ref document = ShareRef(element->NodeDocument());
+      UpdateStyleIfNeeded(*_element);
 
-      UpdateStyleIfNeededForProperty(*element, propertyID);
-      const auto *renderer = ComputeRenderer();
-      if (propertyID == PropertyId::Display && !renderer)
+      const auto *renderer = Renderer();
+      if (id == PropertyId::Display && !renderer)
       {
-        auto *svgElement = DynamicDowncast<SVGElement>(*element);
+        // An SVG element whose conditions, such as `systemLanguage`, aren't met has no display.
+        auto *svgElement = DynamicDowncast<SVGElement>(*_element);
         if (svgElement && !svgElement->IsValid())
         {
-          return nullptr;
+          return {};
         }
       }
 
-      style = ComputeStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
-
-      forcedLayout = [&]
+      const auto *style = ElementStyle();
+      // FIXME: Find out what in a shadow tree needs layout, rather than laying out for every property.
+      // FIXME: Frames. A document in a frame has to lay out its parent document when its style depends on the
+      // frame's size.
+      if (_element->IsInShadowTree() || (style && renderer && IsUsedValue(id, *style, *renderer)))
       {
-        // FIXME: Some of these cases could be narrowed down or optimized better.
-        if (IsLayoutDependent(propertyID, style, renderer))
-        {
-          return ForcedLayout::Yes;
-        }
-        // FIXME: Why?
-        if (element->IsInShadowTree())
-        {
-          return ForcedLayout::Yes;
-        }
-        // FIXME: Frames. A document in a frame forces its layout when its rule sets have viewport-dependent
-        // media queries or container queries, and its parent document's when it has viewport units.
-        return ForcedLayout::No;
-      }();
-
-      if (forcedLayout == ForcedLayout::Yes)
-      {
+        Ref document = ShareRef(_element->NodeDocument());
         document->UpdateLayoutIgnorePendingStylesheets(
           {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
            layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
-          element.get());
+          _element.get());
       }
     }
 
-    if (updateLayout == UpdateLayout::No || forcedLayout != ForcedLayout::No)
+    if (lerp::IsAccelerated(id))
     {
-      style = ComputeStyleForProperty(*element, _pseudoElementIdentifier, propertyID, ownedStyle);
+      Styleable styleable(*_element, _pseudoElementIdentifier);
+      if (styleable.Renderer() && styleable.IsRunningAcceleratedAnimationOfProperty(id))
+      {
+        auto animated = styleable.Renderer()->AnimatedStyle();
+        const auto *style = animated.get();
+        return {.Animated = krys::move(animated), .Style = style};
+      }
     }
-
-    return style;
+    return {.Style = ElementStyle()};
   }
 
+#pragma endregion
+
+#pragma region Values
+
   Maybe<Property> ComputedStyleExtractor::GetProperty(
-    PropertyId propertyID, UpdateLayout updateLayout,
+    PropertyId id, UpdateLayout updateLayout,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
-    krys_debug_assert(!css::IsShorthand(propertyID));
-    auto text = PropertyValueSerialisation(propertyID, updateLayout, valueType);
+    krys_debug_assert(!IsShorthand(id));
+    auto text = PropertyValueSerialisation(id, updateLayout, valueType);
     if (text.empty())
     {
       return null;
     }
-    return PropertyParser::ParseStylePropertyLonghand(propertyID, text, css::UASheetParserContext());
+    return PropertyParser::ParseStylePropertyLonghand(id, text, UASheetParserContext());
   }
 
   CSSOMString ComputedStyleExtractor::PropertyValueSerialisation(
-    PropertyId propertyID, UpdateLayout updateLayout,
+    PropertyId id, UpdateLayout updateLayout,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
-    UniquePtr<ComputedStyle> ownedStyle;
-    const auto *style = ComputeStyle(propertyID, updateLayout, ownedStyle);
-    if (!style)
+    auto extracted = StyleWith(id, updateLayout);
+    if (!extracted.Style)
     {
       return {};
     }
 
-    auto canUseShorthandSerialiserForPropertyValue = [&]()
+    switch (id)
     {
-      switch (propertyID)
-      {
-        case PropertyId::Gap:
-        case PropertyId::GridArea:
-        case PropertyId::GridColumn:
-        case PropertyId::GridRow:
-        case PropertyId::GridTemplate: return true;
-        default:                       return false;
-      }
-    };
-    if (css::IsShorthand(propertyID) && canUseShorthandSerialiserForPropertyValue())
-    {
-      return css::SerialiseShorthandValue(*this, propertyID);
+      // These serialise from their longhands' values, as they do in a declaration block.
+      case PropertyId::Gap:
+      case PropertyId::GridArea:
+      case PropertyId::GridColumn:
+      case PropertyId::GridRow:
+      case PropertyId::GridTemplate: return SerialiseShorthandValue(*this, id);
+      default:                       break;
     }
 
-    return PropertyValueSerialisationInStyle(
-      *style, propertyID,
-      valueType == ComputedStyleExtractorState::PropertyValueType::Resolved ? ComputeRenderer() : nullptr,
-      valueType);
+    bool isResolved = valueType == ComputedStyleExtractorState::PropertyValueType::Resolved;
+    return PropertyValueSerialisationInStyle(*extracted.Style, id, isResolved ? Renderer() : nullptr,
+                                             valueType);
   }
 
   CSSOMString ComputedStyleExtractor::PropertyValueSerialisationInStyle(
-    const ComputedStyle &style, PropertyId propertyID, const RenderElement *renderer,
+    const ComputedStyle &style, PropertyId id, const RenderElement *renderer,
     ComputedStyleExtractorState::PropertyValueType valueType) const noexcept
   {
-    krys_debug_assert(css::IsExposed(propertyID));
-
-    StringBuilder builder;
-
+    krys_debug_assert(IsExposed(id));
     ComputedStyleExtractorState state {
       .ValueType = valueType,
       .Style = style,
@@ -562,9 +290,73 @@ namespace krys::web::css
       .PseudoElementIdentifier = _pseudoElementIdentifier,
       .Renderer = renderer,
     };
-    ComputedStyleExtractorGenerated::ExtractValueSerialisation(state, builder, propertyID);
-
+    StringBuilder builder;
+    ComputedStyleExtractorGenerated::ExtractValueSerialisation(state, builder, id);
     return krys::move(builder).ToString();
+  }
+
+  const ComputedStyle *ComputedStyleExtractor::StyleWithCustomProperties() const noexcept
+  {
+    if (_element)
+    {
+      UpdateStyleIfNeeded(*_element);
+    }
+    return ElementStyle();
+  }
+
+  CSSOMString ComputedStyleExtractor::CustomPropertyValueSerialisation(
+    const CSSOMStringAtom &propertyName) const noexcept
+  {
+    const auto *style = StyleWithCustomProperties();
+    return style ? CustomPropertyValueSerialisationInStyle(*style, propertyName) : CSSOMString {};
+  }
+
+  CSSOMString ComputedStyleExtractor::CustomPropertyValueSerialisationInStyle(
+    const ComputedStyle &style, const CSSOMStringAtom &propertyName) noexcept
+  {
+    const auto *value = style.CustomPropertyValue(propertyName);
+    return value ? value->PropertyValueSerialisation(style) : CSSOMString {};
+  }
+
+#pragma endregion
+
+#pragma region Editing
+
+  Ref<MutableStyleProperties>
+    ComputedStyleExtractor::CopyProperties(Span<const PropertyId> ids) const noexcept
+  {
+    return CopyPropertiesOf(*this, ids);
+  }
+
+  Ref<MutableStyleProperties> ComputedStyleExtractor::CopyProperties() const noexcept
+  {
+    return CopyPropertiesOf(*this, AllLonghandProperties());
+  }
+
+  CSSOMString ComputedStyleExtractor::FontSizeTextPreferringKeyword() const noexcept
+  {
+    if (_element)
+    {
+      _element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
+    }
+    const auto *style = ElementStyle();
+    if (!style)
+    {
+      return {};
+    }
+
+    const auto &font = style->GetFontDescription();
+    if (auto keyword = font.KeywordSizeAsIdentifier(); keyword != KeywordId::Invalid)
+    {
+      return CSSOMString(ToString(keyword));
+    }
+    return FormatCSSNumberValue(SerialisableNumber {.Value = font.UnzoomedComputedSize(), .Suffix = u8"px"});
+  }
+
+  bool ComputedStyleExtractor::UseFixedFontDefaultSize() const noexcept
+  {
+    const auto *style = ElementStyle();
+    return style && style->GetFontDescription().UseFixedDefaultSize();
   }
 
   bool ComputedStyleExtractor::HasSameValue(const Property &property) const noexcept
@@ -575,8 +367,9 @@ namespace krys::web::css
     }
     if (property.Id() == PropertyId::FontSize && property.IsKeywordId())
     {
+      // The computed value is a length, but the style has the keyword it's from.
       _element->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
-      const auto *style = _element->ComputedStyle(_pseudoElementIdentifier);
+      const auto *style = ElementStyle();
       if (style && style->GetFontDescription().KeywordSizeAsIdentifier() == property.KeywordId())
       {
         return true;
@@ -586,30 +379,5 @@ namespace krys::web::css
     return computed && computed->HasSameValueAs(property);
   }
 
-  Ref<MutableStyleProperties>
-    ComputedStyleExtractor::CopyProperties(Span<const PropertyId> properties) const noexcept
-  {
-    List<Property> list;
-    for (auto property : properties)
-    {
-      if (auto computed = GetProperty(property))
-      {
-        list.push_back(krys::move(*computed));
-      }
-    }
-    return MutableStyleProperties::Create(krys::move(list));
-  }
-
-  Ref<MutableStyleProperties> ComputedStyleExtractor::CopyProperties() const noexcept
-  {
-    List<Property> list;
-    for (auto property : css::AllLonghandProperties())
-    {
-      if (auto computed = GetProperty(property))
-      {
-        list.push_back(krys::move(*computed));
-      }
-    }
-    return MutableStyleProperties::Create(krys::move(list));
-  }
+#pragma endregion
 }
