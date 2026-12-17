@@ -165,57 +165,6 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresLayout(const computed::SVGData &a, const computed::SVGData &b) noexcept
-  {
-    // Markers influence layout, as marker boundaries are cached in RenderSVGPath.
-    if (a.InheritedResourceData != b.InheritedResourceData)
-    {
-      return true;
-    }
-
-    // All text related properties influence layout.
-    if (a.InheritedFlags.TextAnchor != b.InheritedFlags.TextAnchor)
-    {
-      return true;
-    }
-
-    // The x and y properties influence layout.
-    if (a.LayoutData != b.LayoutData)
-    {
-      return true;
-    }
-
-    // Some stroke properties influence layout, as the cached stroke boundaries need to be recalculated.
-    if (!a.StrokeData->Stroke.HasSameType(b.StrokeData->Stroke)
-        || a.StrokeData->Stroke.UrlDisregardingType() != b.StrokeData->Stroke.UrlDisregardingType()
-        || a.StrokeData->StrokeDashArray != b.StrokeData->StrokeDashArray
-        || a.StrokeData->StrokeDashOffset != b.StrokeData->StrokeDashOffset)
-    {
-      return true;
-    }
-
-    // vector-effect influences layout.
-    if (a.NonInheritedFlags.VectorEffect != b.NonInheritedFlags.VectorEffect)
-    {
-      return true;
-    }
-
-    return false;
-  }
-
-  static bool MiscDataChangeRequiresLayout(const computed::MiscNonInheritedData &a,
-                                           const computed::MiscNonInheritedData &b) noexcept
-  {
-    krys_debug_assert(&a != &b);
-
-    if (a.Align != b.Align)
-    {
-      return true;
-    }
-
-    return false;
-  }
-
   static bool RareDataChangeRequiresLayout(
     const computed::RareNonInheritedData &a, const computed::RareNonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
@@ -246,6 +195,19 @@ namespace krys::web::css
     }
 
     if (a.FilterEffects.Filter.IsNone() != b.FilterEffects.Filter.IsNone())
+    {
+      return true;
+    }
+
+    if (a.Align != b.Align)
+    {
+      return true;
+    }
+
+    // SVG shapes' geometry. `vector-effect` changes how their stroke is measured.
+    if (a.SVG.X != b.SVG.X || a.SVG.Y != b.SVG.Y || a.SVG.Cx != b.SVG.Cx || a.SVG.Cy != b.SVG.Cy
+        || a.SVG.R != b.SVG.R || a.SVG.Rx != b.SVG.Rx || a.SVG.Ry != b.SVG.Ry || a.SVG.D != b.SVG.D
+        || a.SVG.VectorEffect != b.SVG.VectorEffect)
     {
       return true;
     }
@@ -413,9 +375,26 @@ namespace krys::web::css
       return true;
     }
 
+    // Marker boundaries are cached in RenderSVGPath.
+    if (a.SVG.MarkerStart != b.SVG.MarkerStart || a.SVG.MarkerMid != b.SVG.MarkerMid
+        || a.SVG.MarkerEnd != b.SVG.MarkerEnd || a.SVG.TextAnchor != b.SVG.TextAnchor)
+    {
+      return true;
+    }
+
+    // Some stroke properties influence layout, as the cached stroke boundaries need to be recalculated.
+    if (!a.FillStroke.Stroke.HasSameType(b.FillStroke.Stroke)
+        || a.FillStroke.Stroke.UrlDisregardingType() != b.FillStroke.Stroke.UrlDisregardingType()
+        || a.FillStroke.StrokeDashArray != b.FillStroke.StrokeDashArray
+        || a.FillStroke.StrokeDashOffset != b.FillStroke.StrokeDashOffset)
+    {
+      return true;
+    }
+
     // These properties affect the cached stroke bounding box rects.
-    if (a.CapStyle != b.CapStyle || a.JoinStyle != b.JoinStyle || a.StrokeWidth != b.StrokeWidth
-        || a.StrokeMiterLimit != b.StrokeMiterLimit)
+    if (a.FillStroke.CapStyle != b.FillStroke.CapStyle || a.FillStroke.JoinStyle != b.FillStroke.JoinStyle
+        || a.FillStroke.StrokeWidth != b.FillStroke.StrokeWidth
+        || a.FillStroke.StrokeMiterLimit != b.FillStroke.StrokeMiterLimit)
     {
       return true;
     }
@@ -432,11 +411,6 @@ namespace krys::web::css
     const ComputedStyle &a, const ComputedStyle &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (&a.SvgData() != &b.SvgData() && SvgDataChangeRequiresLayout(a.SvgData(), b.SvgData()))
-    {
-      return true;
-    }
-
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
       if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
@@ -520,12 +494,6 @@ namespace krys::web::css
 
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && MiscDataChangeRequiresLayout(*a.NonInheritedData().MiscData, *b.NonInheritedData().MiscData))
-      {
-        return true;
-      }
-
       if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get()
           && RareDataChangeRequiresLayout(*a.NonInheritedData().RareData, *b.NonInheritedData().RareData,
                                           changedContextSensitiveProperties))
@@ -859,49 +827,32 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresRepaint(const computed::SVGData &a, const computed::SVGData &b,
-                                           bool currentColorDiffers) noexcept
+  static bool PaintChangeRequiresRepaint(const computed::SVGPaint &a, const computed::SVGPaint &b,
+                                         bool currentColorDiffers) noexcept
   {
-    if (&a == &b)
+    return a != b || (currentColorDiffers && ContainsCurrentColor(a));
+  }
+
+  /// @brief Whether how SVG shapes and gradients are painted changed, leaving out what needs layout.
+  static bool SvgChangeRequiresRepaint(const ComputedStyle &a, const ComputedStyle &b,
+                                       bool currentColorDiffers) noexcept
+  {
+    if (currentColorDiffers || &a.RareInheritedData() != &b.RareInheritedData())
     {
-      krys_debug_assert(currentColorDiffers);
-      return ContainsCurrentColor(a.StrokeData->Stroke) || ContainsCurrentColor(a.FillData->Fill);
+      const auto &paint = a.RareInheritedData().FillStroke;
+      const auto &otherPaint = b.RareInheritedData().FillStroke;
+      if (PaintChangeRequiresRepaint(paint.Stroke, otherPaint.Stroke, currentColorDiffers)
+          || PaintChangeRequiresRepaint(paint.Fill, otherPaint.Fill, currentColorDiffers)
+          || paint.StrokeOpacity != otherPaint.StrokeOpacity || paint.FillOpacity != otherPaint.FillOpacity
+          || paint.FillRule != otherPaint.FillRule)
+      {
+        return true;
+      }
     }
 
-    if (a.StrokeData->StrokeOpacity != b.StrokeData->StrokeOpacity
-        || ColorChangeRequiresRepaint(a.StrokeData->Stroke.ColorDisregardingType(),
-                                      b.StrokeData->Stroke.ColorDisregardingType(), currentColorDiffers))
-    {
-      return true;
-    }
-
-    // If fill data changes, we just need to repaint. Fill boundaries are not influenced by this, only by the
-    // Path, that RenderSVGPath contains.
-    if (!a.FillData->Fill.HasSameType(b.FillData->Fill)
-        || ColorChangeRequiresRepaint(a.FillData->Fill.ColorDisregardingType(),
-                                      b.FillData->Fill.ColorDisregardingType(), currentColorDiffers)
-        || a.FillData->Fill.UrlDisregardingType() != b.FillData->Fill.UrlDisregardingType()
-        || a.FillData->FillOpacity != b.FillData->FillOpacity)
-    {
-      return true;
-    }
-
-    // If gradient stops change, we just need to repaint. Style updates are already handled through
-    // RenderSVGGradientStop.
-    if (a.StopData != b.StopData)
-    {
-      return true;
-    }
-
-    // Changes of these flags only cause repaints.
-    if (a.InheritedFlags.ShapeRendering != b.InheritedFlags.ShapeRendering
-        || a.InheritedFlags.FillRule != b.InheritedFlags.FillRule
-        || a.InheritedFlags.ColorInterpolation != b.InheritedFlags.ColorInterpolation)
-    {
-      return true;
-    }
-
-    return false;
+    // Style updates for gradient stops are already handled through RenderSVGGradientStop.
+    return a.ShapeRendering() != b.ShapeRendering() || a.ColorInterpolation() != b.ColorInterpolation()
+           || a.StopColor() != b.StopColor() || a.StopOpacity() != b.StopOpacity();
   }
 
   /// @brief Whether the properties of the elements that define filters, clips and masks changed, which are
@@ -1002,12 +953,9 @@ namespace krys::web::css
   {
     bool currentColorDiffers = a.InheritedData().Color != b.InheritedData().Color;
 
-    if (currentColorDiffers || &a.SvgData() != &b.SvgData())
+    if (SvgChangeRequiresRepaint(a, b, currentColorDiffers))
     {
-      if (SvgDataChangeRequiresRepaint(a.SvgData(), b.SvgData(), currentColorDiffers))
-      {
-        return true;
-      }
+      return true;
     }
 
     if (EffectDefinitionChangeRequiresRepaint(a, b, currentColorDiffers))
@@ -1099,7 +1047,7 @@ namespace krys::web::css
                != b.RareInheritedData().TextDecoration.TextEmphasisColor
           || a.RareInheritedData().TextDecoration.TextEmphasisStyle
                != b.RareInheritedData().TextDecoration.TextEmphasisStyle
-          || a.RareInheritedData().StrokeColor != b.RareInheritedData().StrokeColor
+          || a.RareInheritedData().FillStroke.StrokeColor != b.RareInheritedData().FillStroke.StrokeColor
           || a.RareInheritedData().UI.CaretColor != b.RareInheritedData().UI.CaretColor
           || a.RareInheritedData().TextDecoration.TextUnderlineOffset
                != b.RareInheritedData().TextDecoration.TextUnderlineOffset)

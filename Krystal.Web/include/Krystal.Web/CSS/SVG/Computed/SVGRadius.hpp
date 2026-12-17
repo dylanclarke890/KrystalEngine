@@ -24,11 +24,19 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumericVariant.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
   /// @see https://svgwg.org/svg2-draft/geometry.html#R
   using SVGRadius = computed::LengthPercentage<NonNegative>;
+
+  KRYS_NODISCARD inline SVGRadius InitialR() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }

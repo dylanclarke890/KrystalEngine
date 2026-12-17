@@ -157,12 +157,16 @@ namespace krys::web::tests
     parent.SetColor(Colour {Red});
     parent.SetWidth(css::computed::PreferredSize {10_css_px});
     parent.SetDirection(text::TextDirection::RTL);
+    parent.SetFillRule(WindRule::EvenOdd);
+    parent.SetStopOpacity(css::computed::Opacity {0.5f});
 
     auto child = css::ComputedStyle::Create();
     css::Inheritance::Inherit(child, parent);
     CHECK(child.Color() == Red);
     CHECK(child.GetWritingMode().IsBidiRTL());
     CHECK(child.Width() == css::computed::InitialWidth());
+    CHECK(child.FillRule() == WindRule::EvenOdd);
+    CHECK(child.StopOpacity() == css::computed::InitialStopOpacity());
     CHECK(child.InheritedEqual(parent));
     CHECK(child.InheritedEqualFastPath(parent));
     CHECK_FALSE(child.NonInheritedEqual(parent));
@@ -171,6 +175,8 @@ namespace krys::web::tests
     copy.CopyNonInheritedFrom(parent);
     CHECK(copy.Width() == css::computed::PreferredSize {10_css_px});
     CHECK(copy.Color() == Colour {Colour::black});
+    CHECK(copy.FillRule() == css::computed::InitialFillRule());
+    CHECK(copy.StopOpacity() == parent.StopOpacity());
     CHECK(copy.NonInheritedEqual(parent));
 
     auto anonymous = CreateAnonymousStyleWithDisplay(parent, css::computed::Display::Block);

@@ -18,9 +18,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetColorScheme(bool value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->HasExplicitlySetColorScheme)
+    if (value != _nonInheritedData->RareData->HasExplicitlySetColorScheme)
     {
-      _nonInheritedData.Access().MiscData.Access().HasExplicitlySetColorScheme = value;
+      _nonInheritedData.Access().RareData.Access().HasExplicitlySetColorScheme = value;
     }
   }
 
@@ -42,17 +42,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetWritingMode(bool value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->HasExplicitlySetWritingMode)
+    if (value != _nonInheritedData->RareData->HasExplicitlySetWritingMode)
     {
-      _nonInheritedData.Access().MiscData.Access().HasExplicitlySetWritingMode = value;
+      _nonInheritedData.Access().RareData.Access().HasExplicitlySetWritingMode = value;
     }
   }
 
   inline void ComputedStyleProperties::SetHasExplicitlySetDirection(bool value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->HasExplicitlySetDirection)
+    if (value != _nonInheritedData->RareData->HasExplicitlySetDirection)
     {
-      _nonInheritedData.Access().MiscData.Access().HasExplicitlySetDirection = value;
+      _nonInheritedData.Access().RareData.Access().HasExplicitlySetDirection = value;
     }
   }
 
@@ -82,25 +82,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetAlignContent(css::computed::AlignContent value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->Align.AlignContent)
+    if (value != _nonInheritedData->RareData->Align.AlignContent)
     {
-      _nonInheritedData.Access().MiscData.Access().Align.AlignContent = value;
+      _nonInheritedData.Access().RareData.Access().Align.AlignContent = value;
     }
   }
 
   inline void ComputedStyleProperties::SetAlignItems(css::computed::AlignItems value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->Align.AlignItems)
+    if (value != _nonInheritedData->RareData->Align.AlignItems)
     {
-      _nonInheritedData.Access().MiscData.Access().Align.AlignItems = value;
+      _nonInheritedData.Access().RareData.Access().Align.AlignItems = value;
     }
   }
 
   inline void ComputedStyleProperties::SetAlignSelf(css::computed::AlignSelf value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->Align.AlignSelf)
+    if (value != _nonInheritedData->RareData->Align.AlignSelf)
     {
-      _nonInheritedData.Access().MiscData.Access().Align.AlignSelf = value;
+      _nonInheritedData.Access().RareData.Access().Align.AlignSelf = value;
     }
   }
 
@@ -378,9 +378,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetColorInterpolation(css::computed::ColorInterpolation value) noexcept
   {
-    if (value != static_cast<css::computed::ColorInterpolation>(_svgData->InheritedFlags.ColorInterpolation))
+    if (value != _rareInheritedData->SVG.ColorInterpolation)
     {
-      _svgData.Access().InheritedFlags.ColorInterpolation = ToUnderlying(value);
+      _rareInheritedData.Access().SVG.ColorInterpolation = value;
     }
   }
 
@@ -507,25 +507,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetCx(css::computed::SVGCenterCoordinateComponent value) noexcept
   {
-    if (value != _svgData->LayoutData->Cx)
+    if (value != _nonInheritedData->RareData->SVG.Cx)
     {
-      _svgData.Access().LayoutData.Access().Cx = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.Cx = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetCy(css::computed::SVGCenterCoordinateComponent value) noexcept
   {
-    if (value != _svgData->LayoutData->Cy)
+    if (value != _nonInheritedData->RareData->SVG.Cy)
     {
-      _svgData.Access().LayoutData.Access().Cy = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.Cy = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetD(css::computed::SVGPathData value) noexcept
   {
-    if (value != _svgData->LayoutData->D)
+    if (value != _nonInheritedData->RareData->SVG.D)
     {
-      _svgData.Access().LayoutData.Access().D = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.D = krys::move(value);
     }
   }
 
@@ -563,25 +563,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetFill(css::computed::SVGPaint value) noexcept
   {
-    if (value != _svgData->FillData->Fill)
+    if (value != _rareInheritedData->FillStroke.Fill)
     {
-      _svgData.Access().FillData.Access().Fill = krys::move(value);
+      _rareInheritedData.Access().FillStroke.Fill = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetFillOpacity(css::computed::Opacity value) noexcept
   {
-    if (value != _svgData->FillData->FillOpacity)
+    if (value != _rareInheritedData->FillStroke.FillOpacity)
     {
-      _svgData.Access().FillData.Access().FillOpacity = value;
+      _rareInheritedData.Access().FillStroke.FillOpacity = value;
     }
   }
 
   inline void ComputedStyleProperties::SetFillRule(WindRule value) noexcept
   {
-    if (value != static_cast<WindRule>(_svgData->InheritedFlags.FillRule))
+    if (value != _rareInheritedData->FillStroke.FillRule)
     {
-      _svgData.Access().InheritedFlags.FillRule = ToUnderlying(value);
+      _rareInheritedData.Access().FillStroke.FillRule = value;
     }
   }
 
@@ -829,25 +829,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetJustifyContent(css::computed::JustifyContent value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->Align.JustifyContent)
+    if (value != _nonInheritedData->RareData->Align.JustifyContent)
     {
-      _nonInheritedData.Access().MiscData.Access().Align.JustifyContent = value;
+      _nonInheritedData.Access().RareData.Access().Align.JustifyContent = value;
     }
   }
 
   inline void ComputedStyleProperties::SetJustifyItems(css::computed::JustifyItems value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->Align.JustifyItems)
+    if (value != _nonInheritedData->RareData->Align.JustifyItems)
     {
-      _nonInheritedData.Access().MiscData.Access().Align.JustifyItems = value;
+      _nonInheritedData.Access().RareData.Access().Align.JustifyItems = value;
     }
   }
 
   inline void ComputedStyleProperties::SetJustifySelf(css::computed::JustifySelf value) noexcept
   {
-    if (value != _nonInheritedData->MiscData->Align.JustifySelf)
+    if (value != _nonInheritedData->RareData->Align.JustifySelf)
     {
-      _nonInheritedData.Access().MiscData.Access().Align.JustifySelf = value;
+      _nonInheritedData.Access().RareData.Access().Align.JustifySelf = value;
     }
   }
 
@@ -917,25 +917,25 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetMarkerEnd(css::computed::SVGMarkerResource value) noexcept
   {
-    if (value != _svgData->InheritedResourceData->MarkerEnd)
+    if (value != _rareInheritedData->SVG.MarkerEnd)
     {
-      _svgData.Access().InheritedResourceData.Access().MarkerEnd = krys::move(value);
+      _rareInheritedData.Access().SVG.MarkerEnd = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetMarkerMid(css::computed::SVGMarkerResource value) noexcept
   {
-    if (value != _svgData->InheritedResourceData->MarkerMid)
+    if (value != _rareInheritedData->SVG.MarkerMid)
     {
-      _svgData.Access().InheritedResourceData.Access().MarkerMid = krys::move(value);
+      _rareInheritedData.Access().SVG.MarkerMid = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetMarkerStart(css::computed::SVGMarkerResource value) noexcept
   {
-    if (value != _svgData->InheritedResourceData->MarkerStart)
+    if (value != _rareInheritedData->SVG.MarkerStart)
     {
-      _svgData.Access().InheritedResourceData.Access().MarkerStart = krys::move(value);
+      _rareInheritedData.Access().SVG.MarkerStart = krys::move(value);
     }
   }
 
@@ -1149,9 +1149,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetPaintOrder(css::computed::PaintOrder value) noexcept
   {
-    if (value != css::computed::PaintOrder::FromRaw(_rareInheritedData->PaintOrder))
+    if (value != _rareInheritedData->SVG.PaintOrder)
     {
-      _rareInheritedData.Access().PaintOrder = value.ToRaw();
+      _rareInheritedData.Access().SVG.PaintOrder = value;
     }
   }
 
@@ -1246,9 +1246,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetR(css::computed::SVGRadius value) noexcept
   {
-    if (value != _svgData->LayoutData->R)
+    if (value != _nonInheritedData->RareData->SVG.R)
     {
-      _svgData.Access().LayoutData.Access().R = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.R = krys::move(value);
     }
   }
 
@@ -1294,17 +1294,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetRx(css::computed::SVGRadiusComponent value) noexcept
   {
-    if (value != _svgData->LayoutData->Rx)
+    if (value != _nonInheritedData->RareData->SVG.Rx)
     {
-      _svgData.Access().LayoutData.Access().Rx = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.Rx = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetRy(css::computed::SVGRadiusComponent value) noexcept
   {
-    if (value != _svgData->LayoutData->Ry)
+    if (value != _nonInheritedData->RareData->SVG.Ry)
     {
-      _svgData.Access().LayoutData.Access().Ry = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.Ry = krys::move(value);
     }
   }
 
@@ -1351,18 +1351,18 @@ namespace krys::web::css
   inline void
     ComputedStyleProperties::SetScrollTimelineAxes(css::computed::ProgressTimelineAxes value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ScrollTimelineAxes)
+    if (value != _nonInheritedData->RareData->ScrollAnimations.ScrollTimelineAxes)
     {
-      _nonInheritedData.Access().RareData.Access().ScrollTimelineAxes = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().ScrollAnimations.ScrollTimelineAxes = krys::move(value);
     }
   }
 
   inline void
     ComputedStyleProperties::SetScrollTimelineNames(css::computed::ProgressTimelineNames value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ScrollTimelineNames)
+    if (value != _nonInheritedData->RareData->ScrollAnimations.ScrollTimelineNames)
     {
-      _nonInheritedData.Access().RareData.Access().ScrollTimelineNames = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().ScrollAnimations.ScrollTimelineNames = krys::move(value);
     }
   }
 
@@ -1417,9 +1417,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetShapeRendering(css::computed::ShapeRendering value) noexcept
   {
-    if (value != static_cast<css::computed::ShapeRendering>(_svgData->InheritedFlags.ShapeRendering))
+    if (value != _rareInheritedData->SVG.ShapeRendering)
     {
-      _svgData.Access().InheritedFlags.ShapeRendering = ToUnderlying(value);
+      _rareInheritedData.Access().SVG.ShapeRendering = value;
     }
   }
 
@@ -1433,33 +1433,33 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetStopColor(css::computed::Color value) noexcept
   {
-    if (value != _svgData->StopData->StopColor)
+    if (value != _nonInheritedData->RareData->SVG.StopColor)
     {
-      _svgData.Access().StopData.Access().StopColor = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.StopColor = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetStopOpacity(css::computed::Opacity value) noexcept
   {
-    if (value != _svgData->StopData->StopOpacity)
+    if (value != _nonInheritedData->RareData->SVG.StopOpacity)
     {
-      _svgData.Access().StopData.Access().StopOpacity = value;
+      _nonInheritedData.Access().RareData.Access().SVG.StopOpacity = value;
     }
   }
 
   inline void ComputedStyleProperties::SetStroke(css::computed::SVGPaint value) noexcept
   {
-    if (value != _svgData->StrokeData->Stroke)
+    if (value != _rareInheritedData->FillStroke.Stroke)
     {
-      _svgData.Access().StrokeData.Access().Stroke = krys::move(value);
+      _rareInheritedData.Access().FillStroke.Stroke = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetStrokeColor(css::computed::Color value) noexcept
   {
-    if (value != _rareInheritedData->StrokeColor)
+    if (value != _rareInheritedData->FillStroke.StrokeColor)
     {
-      _rareInheritedData.Access().StrokeColor = krys::move(value);
+      _rareInheritedData.Access().FillStroke.StrokeColor = krys::move(value);
     }
   }
 
@@ -1473,57 +1473,57 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetStrokeDashArray(css::computed::StrokeDasharray value) noexcept
   {
-    if (value != _svgData->StrokeData->StrokeDashArray)
+    if (value != _rareInheritedData->FillStroke.StrokeDashArray)
     {
-      _svgData.Access().StrokeData.Access().StrokeDashArray = krys::move(value);
+      _rareInheritedData.Access().FillStroke.StrokeDashArray = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetStrokeDashOffset(css::computed::StrokeDashoffset value) noexcept
   {
-    if (value != _svgData->StrokeData->StrokeDashOffset)
+    if (value != _rareInheritedData->FillStroke.StrokeDashOffset)
     {
-      _svgData.Access().StrokeData.Access().StrokeDashOffset = krys::move(value);
+      _rareInheritedData.Access().FillStroke.StrokeDashOffset = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetCapStyle(LineCap value) noexcept
   {
-    if (value != static_cast<LineCap>(_rareInheritedData->CapStyle))
+    if (value != _rareInheritedData->FillStroke.CapStyle)
     {
-      _rareInheritedData.Access().CapStyle = ToUnderlying(value);
+      _rareInheritedData.Access().FillStroke.CapStyle = value;
     }
   }
 
   inline void ComputedStyleProperties::SetJoinStyle(LineJoin value) noexcept
   {
-    if (value != static_cast<LineJoin>(_rareInheritedData->JoinStyle))
+    if (value != _rareInheritedData->FillStroke.JoinStyle)
     {
-      _rareInheritedData.Access().JoinStyle = ToUnderlying(value);
+      _rareInheritedData.Access().FillStroke.JoinStyle = value;
     }
   }
 
   inline void ComputedStyleProperties::SetStrokeMiterLimit(css::computed::StrokeMiterlimit value) noexcept
   {
-    if (value != _rareInheritedData->StrokeMiterLimit)
+    if (value != _rareInheritedData->FillStroke.StrokeMiterLimit)
     {
-      _rareInheritedData.Access().StrokeMiterLimit = value;
+      _rareInheritedData.Access().FillStroke.StrokeMiterLimit = value;
     }
   }
 
   inline void ComputedStyleProperties::SetStrokeOpacity(css::computed::Opacity value) noexcept
   {
-    if (value != _svgData->StrokeData->StrokeOpacity)
+    if (value != _rareInheritedData->FillStroke.StrokeOpacity)
     {
-      _svgData.Access().StrokeData.Access().StrokeOpacity = value;
+      _rareInheritedData.Access().FillStroke.StrokeOpacity = value;
     }
   }
 
   inline void ComputedStyleProperties::SetStrokeWidth(css::computed::StrokeWidth value) noexcept
   {
-    if (value != _rareInheritedData->StrokeWidth)
+    if (value != _rareInheritedData->FillStroke.StrokeWidth)
     {
-      _rareInheritedData.Access().StrokeWidth = krys::move(value);
+      _rareInheritedData.Access().FillStroke.StrokeWidth = krys::move(value);
     }
   }
 
@@ -1569,9 +1569,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetTextAnchor(css::computed::TextAnchor value) noexcept
   {
-    if (value != static_cast<css::computed::TextAnchor>(_svgData->InheritedFlags.TextAnchor))
+    if (value != _rareInheritedData->SVG.TextAnchor)
     {
-      _svgData.Access().InheritedFlags.TextAnchor = ToUnderlying(value);
+      _rareInheritedData.Access().SVG.TextAnchor = value;
     }
   }
 
@@ -1751,9 +1751,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetTimelineScope(css::computed::NameScope value) noexcept
   {
-    if (value != _nonInheritedData->RareData->TimelineScope)
+    if (value != _nonInheritedData->RareData->ScrollAnimations.TimelineScope)
     {
-      _nonInheritedData.Access().RareData.Access().TimelineScope = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().ScrollAnimations.TimelineScope = krys::move(value);
     }
   }
 
@@ -1823,9 +1823,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetVectorEffect(css::computed::VectorEffect value) noexcept
   {
-    if (value != static_cast<css::computed::VectorEffect>(_svgData->NonInheritedFlags.VectorEffect))
+    if (value != _nonInheritedData->RareData->SVG.VectorEffect)
     {
-      _svgData.Access().NonInheritedFlags.VectorEffect = ToUnderlying(value);
+      _nonInheritedData.Access().RareData.Access().SVG.VectorEffect = value;
     }
   }
 
@@ -1839,26 +1839,26 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetViewTimelineAxes(css::computed::ProgressTimelineAxes value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ViewTimelineAxes)
+    if (value != _nonInheritedData->RareData->ScrollAnimations.ViewTimelineAxes)
     {
-      _nonInheritedData.Access().RareData.Access().ViewTimelineAxes = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().ScrollAnimations.ViewTimelineAxes = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetViewTimelineInsets(css::computed::ViewTimelineInset value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ViewTimelineInsets)
+    if (value != _nonInheritedData->RareData->ScrollAnimations.ViewTimelineInsets)
     {
-      _nonInheritedData.Access().RareData.Access().ViewTimelineInsets = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().ScrollAnimations.ViewTimelineInsets = krys::move(value);
     }
   }
 
   inline void
     ComputedStyleProperties::SetViewTimelineNames(css::computed::ProgressTimelineNames value) noexcept
   {
-    if (value != _nonInheritedData->RareData->ViewTimelineNames)
+    if (value != _nonInheritedData->RareData->ScrollAnimations.ViewTimelineNames)
     {
-      _nonInheritedData.Access().RareData.Access().ViewTimelineNames = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().ScrollAnimations.ViewTimelineNames = krys::move(value);
     }
   }
 
@@ -1904,17 +1904,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetX(css::computed::SVGCoordinateComponent value) noexcept
   {
-    if (value != _svgData->LayoutData->X)
+    if (value != _nonInheritedData->RareData->SVG.X)
     {
-      _svgData.Access().LayoutData.Access().X = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.X = krys::move(value);
     }
   }
 
   inline void ComputedStyleProperties::SetY(css::computed::SVGCoordinateComponent value) noexcept
   {
-    if (value != _svgData->LayoutData->Y)
+    if (value != _nonInheritedData->RareData->SVG.Y)
     {
-      _svgData.Access().LayoutData.Access().Y = krys::move(value);
+      _nonInheritedData.Access().RareData.Access().SVG.Y = krys::move(value);
     }
   }
 

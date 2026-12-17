@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/CustomIdentifier.hpp"
@@ -55,6 +56,16 @@ namespace krys::web::css::computed
   {
     using ListOrNone<ProgressTimelineNameList>::ListOrNone;
   };
+
+  KRYS_NODISCARD inline ProgressTimelineNames InitialScrollTimelineNames() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD inline ProgressTimelineNames InitialViewTimelineNames() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

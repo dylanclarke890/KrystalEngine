@@ -31,7 +31,6 @@
 
 namespace krys::web::css::computed
 {
-  class MiscNonInheritedData;
   class RareNonInheritedData;
 
   class NonInheritedData : public RefCounted<NonInheritedData>
@@ -43,7 +42,6 @@ namespace krys::web::css::computed
 
     bool operator==(const NonInheritedData &) const noexcept;
 
-    DataRef<MiscNonInheritedData> MiscData;
     DataRef<RareNonInheritedData> RareData;
 
   private:

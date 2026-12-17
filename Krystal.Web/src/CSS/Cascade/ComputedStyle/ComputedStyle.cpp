@@ -115,12 +115,12 @@ namespace krys::web::css
   bool
     ComputedStyle::DescendantAffectingNonInheritedPropertiesEqual(const ComputedStyle &other) const noexcept
   {
-    const auto &miscData = _nonInheritedData->MiscData;
-    const auto &otherMiscData = other._nonInheritedData->MiscData;
+    const auto &rareData = _nonInheritedData->RareData;
+    const auto &otherRareData = other._nonInheritedData->RareData;
     return UsedAppearance() == other.UsedAppearance()
-           && (miscData.get() == otherMiscData.get()
-               || (miscData->Align.AlignItems == otherMiscData->Align.AlignItems
-                   && miscData->Align.JustifyItems == otherMiscData->Align.JustifyItems));
+           && (rareData.get() == otherRareData.get()
+               || (rareData->Align.AlignItems == otherRareData->Align.AlignItems
+                   && rareData->Align.JustifyItems == otherRareData->Align.JustifyItems));
   }
 
   bool ComputedStyle::BorderAndBackgroundEqual(const ComputedStyle &other) const noexcept
@@ -192,7 +192,7 @@ namespace krys::web::css
       std::views::iota(0uz, names.size())
         | std::views::transform(
           [&](size_t i) { return ScrollTimeline::Create(names[i].Value.Value, axes[i % axes.size()]); }));
-    _nonInheritedData.Access().RareData.Access().ScrollTimelines =
+    _nonInheritedData.Access().RareData.Access().UsedScrollAnimations.ScrollTimelines =
       computed::ScrollTimelines {krys::move(*timelines)};
   }
 
@@ -216,7 +216,7 @@ namespace krys::web::css
                              return ViewTimeline::Create(names[i].Value.Value, axes[i % axes.size()],
                                                          insets[i % insets.size()]);
                            }));
-    _nonInheritedData.Access().RareData.Access().ViewTimelines =
+    _nonInheritedData.Access().RareData.Access().UsedScrollAnimations.ViewTimelines =
       computed::ViewTimelines {krys::move(*timelines)};
   }
 

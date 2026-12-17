@@ -2,15 +2,13 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
-#include "Krystal.Paint/StrokeStyle.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorAdjustInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Computed/ColorHDRInheritedData.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/CSS/Contain/Used/ContainInheritedData.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentInheritedData.hpp"
-#include "Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp"
-#include "Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/FillStrokeInheritedData.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/FilterEffectsInheritedData.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontsInheritedData.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImagesInheritedData.hpp"
@@ -24,7 +22,7 @@
 #include "Krystal.Web/CSS/Ruby/Computed/RubyInheritedData.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsInheritedData.hpp"
 #include "Krystal.Web/CSS/Speech/Computed/SpeechInheritedData.hpp"
-#include "Krystal.Web/CSS/SVG/Computed/PaintOrder.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGInheritedData.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesInheritedData.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextInheritedData.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationInheritedData.hpp"
@@ -47,6 +45,8 @@ namespace krys::web::css::computed
     bool HasExplicitlySetStrokeWidth : 1;
 
     BreakInheritedData Break;
+    FillStrokeInheritedData FillStroke;
+    SVGInheritedData SVG;
     used::PointerEventsInheritedData UsedPointerEvents;
     UIInheritedData UI;
     FilterEffectsInheritedData FilterEffects;
@@ -70,12 +70,6 @@ namespace krys::web::css::computed
     ContentInheritedData Content;
     ColorHDRInheritedData ColorHDR;
     ColorAdjustInheritedData ColorAdjust;
-    css::computed::PaintOrder::RawType PaintOrder;
-    css::computed::Color StrokeColor;
-    uint8 CapStyle : EnumBitWidth<LineCap>;
-    uint8 JoinStyle : EnumBitWidth<LineJoin>;
-    css::computed::StrokeMiterlimit StrokeMiterLimit;
-    css::computed::StrokeWidth StrokeWidth;
 
     // Not properties.
     float DeviceScaleFactor;

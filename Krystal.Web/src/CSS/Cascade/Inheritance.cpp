@@ -8,10 +8,6 @@ namespace krys::web::css
     style._rareInheritedData = parent._rareInheritedData;
     style._inheritedFlags = parent._inheritedFlags;
     style._inheritedData = parent._inheritedData;
-    if (style._svgData.get() != parent._svgData.get())
-    {
-      style._svgData.Access().InheritFrom(*parent._svgData);
-    }
   }
 
   void Inheritance::InheritFastPath(ComputedStyle &style, const ComputedStyle &parent) noexcept

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -157,6 +158,11 @@ namespace krys::web::css::computed
   private:
     Type _type {Type::Normal};
   };
+
+  KRYS_NODISCARD constexpr PaintOrder InitialPaintOrder() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits

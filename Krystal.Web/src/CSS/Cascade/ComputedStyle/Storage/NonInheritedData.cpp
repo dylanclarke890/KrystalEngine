@@ -26,18 +26,15 @@
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
 
 namespace krys::web::css::computed
 {
-  NonInheritedData::NonInheritedData() noexcept
-      : MiscData(MiscNonInheritedData::Create()), RareData(RareNonInheritedData::Create())
+  NonInheritedData::NonInheritedData() noexcept : RareData(RareNonInheritedData::Create())
   {
   }
 
-  NonInheritedData::NonInheritedData(const NonInheritedData &other) noexcept
-      : MiscData(other.MiscData), RareData(other.RareData)
+  NonInheritedData::NonInheritedData(const NonInheritedData &other) noexcept : RareData(other.RareData)
   {
     krys_debug_assert_msg(other == *this, "NonInheritedData should be properly copied.");
   }
@@ -54,6 +51,6 @@ namespace krys::web::css::computed
 
   bool NonInheritedData::operator==(const NonInheritedData &other) const noexcept
   {
-    return MiscData == other.MiscData && RareData == other.RareData;
+    return RareData == other.RareData;
   }
 }

@@ -25,8 +25,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/StrokeWidth.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
@@ -67,6 +69,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const StrokeWidth &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline StrokeWidth InitialStrokeWidth() noexcept
+  {
+    using namespace css::literals;
+    return 1_css_px;
+  }
 }
 
 namespace krys::web::css::traits

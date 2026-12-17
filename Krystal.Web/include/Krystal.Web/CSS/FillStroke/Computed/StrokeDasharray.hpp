@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/StrokeDasharray.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
@@ -71,6 +72,11 @@ namespace krys::web::css::computed
   {
     using ListOrNone<StrokeDasharrayList>::ListOrNone;
   };
+
+  KRYS_NODISCARD inline StrokeDasharray InitialStrokeDashArray() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

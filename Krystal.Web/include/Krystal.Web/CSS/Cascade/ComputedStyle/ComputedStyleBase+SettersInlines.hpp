@@ -94,17 +94,17 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetHasDisplayAffectedByAnimations() noexcept
   {
-    if (!_nonInheritedData->MiscData->HasDisplayAffectedByAnimations)
+    if (!_nonInheritedData->RareData->HasDisplayAffectedByAnimations)
     {
-      _nonInheritedData.Access().MiscData.Access().HasDisplayAffectedByAnimations = true;
+      _nonInheritedData.Access().RareData.Access().HasDisplayAffectedByAnimations = true;
     }
   }
 
   inline void ComputedStyleBase::SetHasAttrContent() noexcept
   {
-    if (!_nonInheritedData->MiscData->HasAttrContent)
+    if (!_nonInheritedData->RareData->HasAttrContent)
     {
-      _nonInheritedData.Access().MiscData.Access().HasAttrContent = true;
+      _nonInheritedData.Access().RareData.Access().HasAttrContent = true;
     }
   }
 
@@ -306,12 +306,12 @@ namespace krys::web::css
 
   inline computed::Animations &ComputedStyleBase::EnsureAnimations() noexcept
   {
-    return _nonInheritedData.Access().MiscData.Access().Animations.Access();
+    return _nonInheritedData.Access().RareData.Access().Animations.Animations.Access();
   }
 
   inline computed::Transitions &ComputedStyleBase::EnsureTransitions() noexcept
   {
-    return _nonInheritedData.Access().MiscData.Access().Transitions.Access();
+    return _nonInheritedData.Access().RareData.Access().Transitions.Transitions.Access();
   }
 
   inline computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers() noexcept

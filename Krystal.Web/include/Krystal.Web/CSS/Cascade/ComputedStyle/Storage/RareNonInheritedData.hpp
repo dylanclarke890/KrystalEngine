@@ -6,8 +6,10 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
+#include "Krystal.Web/CSS/Align/Computed/AlignNonInheritedData.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/AnchorPositionNonInheritedData.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Used/AnchorPositionNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Animations/Computed/AnimationsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Box/Computed/BoxNonInheritedData.hpp"
@@ -37,19 +39,20 @@
 #include "Krystal.Web/CSS/Position/Computed/PositionNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Rhythm/Computed/RhythmNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollAnchoring/Computed/ScrollAnchoringNonInheritedData.hpp"
-#include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
-#include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ScrollAnimationsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ScrollTimelines.hpp"
-#include "Krystal.Web/CSS/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ViewTimelines.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Used/ScrollAnimationsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/ShapesNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/SizingNonInheritedData.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextNonInheritedData.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Transitions/Computed/TransitionsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UINonInheritedData.hpp"
 #include "Krystal.Web/CSS/UI/Used/UINonInheritedData.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
@@ -64,6 +67,12 @@ namespace krys::web::css::computed
   {
   public:
     BreakNonInheritedData Break;
+    AlignNonInheritedData Align;
+    used::ScrollAnimationsNonInheritedData UsedScrollAnimations;
+    ScrollAnimationsNonInheritedData ScrollAnimations;
+    TransitionsNonInheritedData Transitions;
+    AnimationsNonInheritedData Animations;
+    SVGNonInheritedData SVG;
     used::UINonInheritedData UsedUI;
     UINonInheritedData UI;
     PointerEventsNonInheritedData PointerEvents;
@@ -106,18 +115,10 @@ namespace krys::web::css::computed
     ContentNonInheritedData Content;
     ContainNonInheritedData Contain;
     GapsNonInheritedData Gaps;
-    css::computed::ProgressTimelineAxes ScrollTimelineAxes;
-    css::computed::ProgressTimelineNames ScrollTimelineNames;
-    css::computed::NameScope TimelineScope;
-    css::computed::ProgressTimelineAxes ViewTimelineAxes;
-    css::computed::ViewTimelineInset ViewTimelineInsets;
-    css::computed::ProgressTimelineNames ViewTimelineNames;
 
     // Not properties.
     DataRef<css::computed::CustomPropertyMap> CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
-    css::computed::ScrollTimelines ScrollTimelines;
-    css::computed::ViewTimelines ViewTimelines;
     CSSOMStringAtom PseudoElementNameArgument;
     uint8 AnchorFunctionScrollCompensatedAxes : 2;
     bool TransformStyleForcedToFlat : 1;
@@ -125,6 +126,11 @@ namespace krys::web::css::computed
     bool UsesAnchorFunctions : 1;
     bool IsPopoverInvoker : 1;
     bool UseSVGZoomRulesForLength : 1;
+    bool HasAttrContent : 1;
+    bool HasDisplayAffectedByAnimations : 1;
+    bool HasExplicitlySetColorScheme : 1;
+    bool HasExplicitlySetDirection : 1;
+    bool HasExplicitlySetWritingMode : 1;
     bool HasExplicitlySetBorderTopLeftRadius : 1;
     bool HasExplicitlySetBorderTopRightRadius : 1;
     bool HasExplicitlySetBorderBottomRightRadius : 1;

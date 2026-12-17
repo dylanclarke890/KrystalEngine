@@ -1,11 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 
@@ -22,6 +20,8 @@ namespace krys::web::tests
     auto rareInherited = css::computed::RareInheritedData::Create();
     CHECK(rareInherited->Text.TabSize == css::computed::InitialTabSize());
     CHECK(rareInherited->Inline.LineHeight == css::computed::InitialLineHeight());
+    CHECK(rareInherited->FillStroke.Fill == css::computed::InitialFill());
+    CHECK(rareInherited->FillStroke.StrokeWidth == css::computed::InitialStrokeWidth());
     CHECK(rareInherited->WritingModes.WritingMode.ComputedWritingMode()
           == css::computed::InitialWritingMode());
     CHECK(rareInherited->Fonts.FontData->LetterSpacing == css::computed::InitialLetterSpacing());
@@ -46,7 +46,11 @@ namespace krys::web::tests
     CHECK(rareNonInherited->Position.Inset->Left() == css::computed::InitialLeft());
     CHECK(rareNonInherited->ScrollSnap.ScrollPadding->Bottom()
           == css::computed::InitialScrollPaddingBottom());
-    CHECK(rareNonInherited->ScrollTimelines.empty());
+    CHECK(rareNonInherited->UsedScrollAnimations.ScrollTimelines.empty());
+    CHECK(rareNonInherited->Animations.Animations.IsInitial());
+    CHECK(rareNonInherited->Transitions.Transitions.IsInitial());
+    CHECK(rareNonInherited->SVG.Rx == css::computed::InitialRx());
+    CHECK(rareNonInherited->SVG.StopColor == css::computed::InitialStopColor());
 
     CHECK(rareNonInherited->Color.Opacity == css::computed::InitialOpacity());
     CHECK(rareNonInherited->UI.Appearance == rareNonInherited->UsedUI.Appearance);
@@ -88,31 +92,8 @@ namespace krys::web::tests
     second.Access().RareData.Access().Sizing.Width = css::computed::PreferredSize {10_css_px};
     CHECK(first.get() != second.get());
     CHECK(first->RareData.get() != second->RareData.get());
-    CHECK(first->MiscData.get() == second->MiscData.get());
     CHECK(first->RareData->Sizing.Width == css::computed::InitialWidth());
     CHECK(second->RareData->Sizing.Width == css::computed::PreferredSize {10_css_px});
     CHECK_FALSE(first == second);
-  }
-
-  TEST_CASE("SVG render style", "[Css][Cascade][ComputedStyle][Storage]")
-  {
-    auto defaults = css::computed::SVGData::Create();
-    auto style = css::computed::SVGData::Create();
-    // New styles share the groups of a single default style.
-    CHECK(style->FillData.get() == defaults->FillData.get());
-    CHECK(style->LayoutData.get() == defaults->LayoutData.get());
-    CHECK(*style == *defaults);
-    CHECK(style->InheritedEqual(*defaults));
-    CHECK(style->NonInheritedEqual(*defaults));
-    CHECK(style->FillData->Fill == css::computed::InitialFill());
-    CHECK(static_cast<WindRule>(style->InheritedFlags.FillRule) == css::computed::InitialFillRule());
-
-    auto copy = style->Copy();
-    copy->InheritedFlags.FillRule = ToUnderlying(WindRule::EvenOdd);
-    CHECK_FALSE(copy->InheritedEqual(*style));
-    CHECK(copy->NonInheritedEqual(*style));
-
-    style->InheritFrom(*copy);
-    CHECK(style->InheritedEqual(*copy));
   }
 }

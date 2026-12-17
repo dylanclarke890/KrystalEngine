@@ -179,6 +179,58 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::DominantBaseline);
       }
+      if (a.SVG.ColorInterpolation != b.SVG.ColorInterpolation)
+      {
+        changingProperties.Set(css::PropertyId::ColorInterpolation);
+      }
+      if (a.FillStroke.FillRule != b.FillStroke.FillRule)
+      {
+        changingProperties.Set(css::PropertyId::FillRule);
+      }
+      if (a.SVG.ShapeRendering != b.SVG.ShapeRendering)
+      {
+        changingProperties.Set(css::PropertyId::ShapeRendering);
+      }
+      if (a.SVG.TextAnchor != b.SVG.TextAnchor)
+      {
+        changingProperties.Set(css::PropertyId::TextAnchor);
+      }
+      if (a.SVG.MarkerEnd != b.SVG.MarkerEnd)
+      {
+        changingProperties.Set(css::PropertyId::MarkerEnd);
+      }
+      if (a.SVG.MarkerMid != b.SVG.MarkerMid)
+      {
+        changingProperties.Set(css::PropertyId::MarkerMid);
+      }
+      if (a.SVG.MarkerStart != b.SVG.MarkerStart)
+      {
+        changingProperties.Set(css::PropertyId::MarkerStart);
+      }
+      if (a.FillStroke.Fill != b.FillStroke.Fill)
+      {
+        changingProperties.Set(css::PropertyId::Fill);
+      }
+      if (a.FillStroke.FillOpacity != b.FillStroke.FillOpacity)
+      {
+        changingProperties.Set(css::PropertyId::FillOpacity);
+      }
+      if (a.FillStroke.Stroke != b.FillStroke.Stroke)
+      {
+        changingProperties.Set(css::PropertyId::Stroke);
+      }
+      if (a.FillStroke.StrokeDashArray != b.FillStroke.StrokeDashArray)
+      {
+        changingProperties.Set(css::PropertyId::StrokeDasharray);
+      }
+      if (a.FillStroke.StrokeDashOffset != b.FillStroke.StrokeDashOffset)
+      {
+        changingProperties.Set(css::PropertyId::StrokeDashoffset);
+      }
+      if (a.FillStroke.StrokeOpacity != b.FillStroke.StrokeOpacity)
+      {
+        changingProperties.Set(css::PropertyId::StrokeOpacity);
+      }
       if (a.Break.Orphans != b.Break.Orphans)
       {
         changingProperties.Set(css::PropertyId::Orphans);
@@ -187,7 +239,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::OverflowWrap);
       }
-      if (a.PaintOrder != b.PaintOrder)
+      if (a.SVG.PaintOrder != b.SVG.PaintOrder)
       {
         changingProperties.Set(css::PropertyId::PaintOrder);
       }
@@ -211,23 +263,23 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::ScrollbarColor);
       }
-      if (a.StrokeColor != b.StrokeColor)
+      if (a.FillStroke.StrokeColor != b.FillStroke.StrokeColor)
       {
         changingProperties.Set(css::PropertyId::StrokeColor);
       }
-      if (a.CapStyle != b.CapStyle)
+      if (a.FillStroke.CapStyle != b.FillStroke.CapStyle)
       {
         changingProperties.Set(css::PropertyId::StrokeLinecap);
       }
-      if (a.JoinStyle != b.JoinStyle)
+      if (a.FillStroke.JoinStyle != b.FillStroke.JoinStyle)
       {
         changingProperties.Set(css::PropertyId::StrokeLinejoin);
       }
-      if (a.StrokeMiterLimit != b.StrokeMiterLimit)
+      if (a.FillStroke.StrokeMiterLimit != b.FillStroke.StrokeMiterLimit)
       {
         changingProperties.Set(css::PropertyId::StrokeMiterlimit);
       }
-      if (a.StrokeWidth != b.StrokeWidth)
+      if (a.FillStroke.StrokeWidth != b.FillStroke.StrokeWidth)
       {
         changingProperties.Set(css::PropertyId::StrokeWidth);
       }
@@ -296,6 +348,10 @@ namespace krys::web::css
       // SKIPPED 'speak-as' - not animatable
       // SKIPPED 'text-combine-upright' - not animatable
       // SKIPPED 'user-select' - not animatable (needs triage)
+      // SKIPPED 'direction' - not animatable
+      // SKIPPED '-internal-text-decorations-in-effect' - not animatable (internal)
+      // SKIPPED 'text-orientation' - not animatable
+      // SKIPPED 'writing-mode' - not animatable
     }
 
     static void Collect__inheritedFlags(const auto &a, const auto &b,
@@ -305,12 +361,6 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::Visibility);
       }
-
-      // Non-animatable properties:
-      // SKIPPED 'direction' - not animatable
-      // SKIPPED '-internal-text-decorations-in-effect' - not animatable (internal)
-      // SKIPPED 'text-orientation' - not animatable
-      // SKIPPED 'writing-mode' - not animatable
     }
 
     static void
@@ -384,38 +434,6 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::FlexWrap);
       }
-    }
-
-    static void Collect__nonInheritedData_MiscData(const auto &a, const auto &b,
-                                                   CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.Align.AlignContent != b.Align.AlignContent)
-      {
-        changingProperties.Set(css::PropertyId::AlignContent);
-      }
-      if (a.Align.AlignItems != b.Align.AlignItems)
-      {
-        changingProperties.Set(css::PropertyId::AlignItems);
-      }
-      if (a.Align.AlignSelf != b.Align.AlignSelf)
-      {
-        changingProperties.Set(css::PropertyId::AlignSelf);
-      }
-      if (a.Align.JustifyContent != b.Align.JustifyContent)
-      {
-        changingProperties.Set(css::PropertyId::JustifyContent);
-      }
-      if (a.Align.JustifyItems != b.Align.JustifyItems)
-      {
-        changingProperties.Set(css::PropertyId::JustifyItems);
-      }
-      if (a.Align.JustifySelf != b.Align.JustifySelf)
-      {
-        changingProperties.Set(css::PropertyId::JustifySelf);
-      }
-
-      // Non-animatable properties:
-      // SKIPPED '-internal-user-drag' - not animatable (internal)
     }
 
     static void Collect__nonInheritedData_RareData_Counters(const auto &, const auto &,
@@ -741,6 +759,74 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::LightingColor);
       }
+      if (a.SVG.VectorEffect != b.SVG.VectorEffect)
+      {
+        changingProperties.Set(css::PropertyId::VectorEffect);
+      }
+      if (a.SVG.Cx != b.SVG.Cx)
+      {
+        changingProperties.Set(css::PropertyId::Cx);
+      }
+      if (a.SVG.Cy != b.SVG.Cy)
+      {
+        changingProperties.Set(css::PropertyId::Cy);
+      }
+      if (a.SVG.D != b.SVG.D)
+      {
+        changingProperties.Set(css::PropertyId::D);
+      }
+      if (a.SVG.R != b.SVG.R)
+      {
+        changingProperties.Set(css::PropertyId::R);
+      }
+      if (a.SVG.Rx != b.SVG.Rx)
+      {
+        changingProperties.Set(css::PropertyId::Rx);
+      }
+      if (a.SVG.Ry != b.SVG.Ry)
+      {
+        changingProperties.Set(css::PropertyId::Ry);
+      }
+      if (a.SVG.X != b.SVG.X)
+      {
+        changingProperties.Set(css::PropertyId::X);
+      }
+      if (a.SVG.Y != b.SVG.Y)
+      {
+        changingProperties.Set(css::PropertyId::Y);
+      }
+      if (a.SVG.StopColor != b.SVG.StopColor)
+      {
+        changingProperties.Set(css::PropertyId::StopColor);
+      }
+      if (a.SVG.StopOpacity != b.SVG.StopOpacity)
+      {
+        changingProperties.Set(css::PropertyId::StopOpacity);
+      }
+      if (a.Align.AlignContent != b.Align.AlignContent)
+      {
+        changingProperties.Set(css::PropertyId::AlignContent);
+      }
+      if (a.Align.AlignItems != b.Align.AlignItems)
+      {
+        changingProperties.Set(css::PropertyId::AlignItems);
+      }
+      if (a.Align.AlignSelf != b.Align.AlignSelf)
+      {
+        changingProperties.Set(css::PropertyId::AlignSelf);
+      }
+      if (a.Align.JustifyContent != b.Align.JustifyContent)
+      {
+        changingProperties.Set(css::PropertyId::JustifyContent);
+      }
+      if (a.Align.JustifyItems != b.Align.JustifyItems)
+      {
+        changingProperties.Set(css::PropertyId::JustifyItems);
+      }
+      if (a.Align.JustifySelf != b.Align.JustifySelf)
+      {
+        changingProperties.Set(css::PropertyId::JustifySelf);
+      }
       if (a.Break.BoxDecorationBreak != b.Break.BoxDecorationBreak)
       {
         changingProperties.Set(css::PropertyId::BoxDecorationBreak);
@@ -955,6 +1041,7 @@ namespace krys::web::css
       }
 
       // Non-animatable properties:
+      // SKIPPED '-internal-user-drag' - not animatable (internal)
       // SKIPPED 'contain' - not animatable
       // SKIPPED 'container-name' - not animatable
       // SKIPPED 'container-type' - not animatable
@@ -1193,10 +1280,6 @@ namespace krys::web::css
     static void Collect__nonInheritedData(const auto &a, const auto &b,
                                           CSSPropertiesBitSet &changingProperties) noexcept
     {
-      if (a.MiscData.get() != b.MiscData.get())
-      {
-        Collect__nonInheritedData_MiscData(*a.MiscData, *b.MiscData, changingProperties);
-      }
       if (a.RareData.get() != b.RareData.get())
       {
         Collect__nonInheritedData_RareData(*a.RareData, *b.RareData, changingProperties);
@@ -1263,166 +1346,6 @@ namespace krys::web::css
       }
     }
 
-    static void Collect__svgStyle_NonInheritedFlags(const auto &a, const auto &b,
-                                                    CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.VectorEffect != b.VectorEffect)
-      {
-        changingProperties.Set(css::PropertyId::VectorEffect);
-      }
-    }
-
-    static void Collect__svgStyle_InheritedFlags(const auto &a, const auto &b,
-                                                 CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.ColorInterpolation != b.ColorInterpolation)
-      {
-        changingProperties.Set(css::PropertyId::ColorInterpolation);
-      }
-      if (a.FillRule != b.FillRule)
-      {
-        changingProperties.Set(css::PropertyId::FillRule);
-      }
-      if (a.ShapeRendering != b.ShapeRendering)
-      {
-        changingProperties.Set(css::PropertyId::ShapeRendering);
-      }
-      if (a.TextAnchor != b.TextAnchor)
-      {
-        changingProperties.Set(css::PropertyId::TextAnchor);
-      }
-    }
-
-    static void Collect__svgStyle_LayoutData(const auto &a, const auto &b,
-                                             CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.Cx != b.Cx)
-      {
-        changingProperties.Set(css::PropertyId::Cx);
-      }
-      if (a.Cy != b.Cy)
-      {
-        changingProperties.Set(css::PropertyId::Cy);
-      }
-      if (a.D != b.D)
-      {
-        changingProperties.Set(css::PropertyId::D);
-      }
-      if (a.R != b.R)
-      {
-        changingProperties.Set(css::PropertyId::R);
-      }
-      if (a.Rx != b.Rx)
-      {
-        changingProperties.Set(css::PropertyId::Rx);
-      }
-      if (a.Ry != b.Ry)
-      {
-        changingProperties.Set(css::PropertyId::Ry);
-      }
-      if (a.X != b.X)
-      {
-        changingProperties.Set(css::PropertyId::X);
-      }
-      if (a.Y != b.Y)
-      {
-        changingProperties.Set(css::PropertyId::Y);
-      }
-    }
-
-    static void Collect__svgStyle_FillData(const auto &a, const auto &b,
-                                           CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.Fill != b.Fill)
-      {
-        changingProperties.Set(css::PropertyId::Fill);
-      }
-      if (a.FillOpacity != b.FillOpacity)
-      {
-        changingProperties.Set(css::PropertyId::FillOpacity);
-      }
-    }
-
-    static void Collect__svgStyle_InheritedResourceData(const auto &a, const auto &b,
-                                                        CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.MarkerEnd != b.MarkerEnd)
-      {
-        changingProperties.Set(css::PropertyId::MarkerEnd);
-      }
-      if (a.MarkerMid != b.MarkerMid)
-      {
-        changingProperties.Set(css::PropertyId::MarkerMid);
-      }
-      if (a.MarkerStart != b.MarkerStart)
-      {
-        changingProperties.Set(css::PropertyId::MarkerStart);
-      }
-    }
-
-    static void Collect__svgStyle_StopData(const auto &a, const auto &b,
-                                           CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.StopColor != b.StopColor)
-      {
-        changingProperties.Set(css::PropertyId::StopColor);
-      }
-      if (a.StopOpacity != b.StopOpacity)
-      {
-        changingProperties.Set(css::PropertyId::StopOpacity);
-      }
-    }
-
-    static void Collect__svgStyle_StrokeData(const auto &a, const auto &b,
-                                             CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.Stroke != b.Stroke)
-      {
-        changingProperties.Set(css::PropertyId::Stroke);
-      }
-      if (a.StrokeDashArray != b.StrokeDashArray)
-      {
-        changingProperties.Set(css::PropertyId::StrokeDasharray);
-      }
-      if (a.StrokeDashOffset != b.StrokeDashOffset)
-      {
-        changingProperties.Set(css::PropertyId::StrokeDashoffset);
-      }
-      if (a.StrokeOpacity != b.StrokeOpacity)
-      {
-        changingProperties.Set(css::PropertyId::StrokeOpacity);
-      }
-    }
-
-    static void Collect__svgStyle(const auto &a, const auto &b,
-                                  CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.FillData.get() != b.FillData.get())
-      {
-        Collect__svgStyle_FillData(*a.FillData, *b.FillData, changingProperties);
-      }
-      if (a.InheritedResourceData.get() != b.InheritedResourceData.get())
-      {
-        Collect__svgStyle_InheritedResourceData(*a.InheritedResourceData, *b.InheritedResourceData,
-                                                changingProperties);
-      }
-      if (a.LayoutData.get() != b.LayoutData.get())
-      {
-        Collect__svgStyle_LayoutData(*a.LayoutData, *b.LayoutData, changingProperties);
-      }
-      if (a.StopData.get() != b.StopData.get())
-      {
-        Collect__svgStyle_StopData(*a.StopData, *b.StopData, changingProperties);
-      }
-      if (a.StrokeData.get() != b.StrokeData.get())
-      {
-        Collect__svgStyle_StrokeData(*a.StrokeData, *b.StrokeData, changingProperties);
-      }
-
-      Collect__svgStyle_InheritedFlags(a.InheritedFlags, b.InheritedFlags, changingProperties);
-      Collect__svgStyle_NonInheritedFlags(a.NonInheritedFlags, b.NonInheritedFlags, changingProperties);
-    }
-
     static void Collect(const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a._inheritedData.get() != b._inheritedData.get())
@@ -1436,10 +1359,6 @@ namespace krys::web::css
       if (a._rareInheritedData.get() != b._rareInheritedData.get())
       {
         Collect__rareInheritedData(*a._rareInheritedData, *b._rareInheritedData, changingProperties);
-      }
-      if (a._svgData.get() != b._svgData.get())
-      {
-        Collect__svgStyle(*a._svgData, *b._svgData, changingProperties);
       }
 
       Collect__inheritedFlags(a._inheritedFlags, b._inheritedFlags, changingProperties);

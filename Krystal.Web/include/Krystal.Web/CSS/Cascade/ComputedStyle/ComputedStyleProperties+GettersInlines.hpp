@@ -15,7 +15,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetColorScheme() const noexcept
   {
-    return _nonInheritedData->MiscData->HasExplicitlySetColorScheme;
+    return _nonInheritedData->RareData->HasExplicitlySetColorScheme;
   }
 
   inline css::computed::MathDepth ComputedStyleProperties::MathDepth() const noexcept
@@ -30,7 +30,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetWritingMode() const noexcept
   {
-    return _nonInheritedData->MiscData->HasExplicitlySetWritingMode;
+    return _nonInheritedData->RareData->HasExplicitlySetWritingMode;
   }
 
   inline css::computed::Appearance ComputedStyleProperties::Appearance() const noexcept
@@ -40,7 +40,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetDirection() const noexcept
   {
-    return _nonInheritedData->MiscData->HasExplicitlySetDirection;
+    return _nonInheritedData->RareData->HasExplicitlySetDirection;
   }
 
   constexpr css::computed::Display ComputedStyleProperties::Display() const noexcept
@@ -70,17 +70,17 @@ namespace krys::web::css
 
   inline css::computed::AlignContent ComputedStyleProperties::AlignContent() const noexcept
   {
-    return _nonInheritedData->MiscData->Align.AlignContent;
+    return _nonInheritedData->RareData->Align.AlignContent;
   }
 
   inline css::computed::AlignItems ComputedStyleProperties::AlignItems() const noexcept
   {
-    return _nonInheritedData->MiscData->Align.AlignItems;
+    return _nonInheritedData->RareData->Align.AlignItems;
   }
 
   inline css::computed::AlignSelf ComputedStyleProperties::AlignSelf() const noexcept
   {
-    return _nonInheritedData->MiscData->Align.AlignSelf;
+    return _nonInheritedData->RareData->Align.AlignSelf;
   }
 
   inline css::computed::AlignmentBaseline ComputedStyleProperties::AlignmentBaseline() const noexcept
@@ -250,7 +250,7 @@ namespace krys::web::css
 
   inline css::computed::ColorInterpolation ComputedStyleProperties::ColorInterpolation() const noexcept
   {
-    return static_cast<css::computed::ColorInterpolation>(_svgData->InheritedFlags.ColorInterpolation);
+    return _rareInheritedData->SVG.ColorInterpolation;
   }
 
   inline css::computed::ColorInterpolation ComputedStyleProperties::ColorInterpolationFilters() const noexcept
@@ -325,17 +325,17 @@ namespace krys::web::css
 
   inline const css::computed::SVGCenterCoordinateComponent &ComputedStyleProperties::Cx() const noexcept
   {
-    return _svgData->LayoutData->Cx;
+    return _nonInheritedData->RareData->SVG.Cx;
   }
 
   inline const css::computed::SVGCenterCoordinateComponent &ComputedStyleProperties::Cy() const noexcept
   {
-    return _svgData->LayoutData->Cy;
+    return _nonInheritedData->RareData->SVG.Cy;
   }
 
   inline const css::computed::SVGPathData &ComputedStyleProperties::D() const noexcept
   {
-    return _svgData->LayoutData->D;
+    return _nonInheritedData->RareData->SVG.D;
   }
 
   inline css::computed::DominantBaseline ComputedStyleProperties::DominantBaseline() const noexcept
@@ -360,17 +360,17 @@ namespace krys::web::css
 
   inline const css::computed::SVGPaint &ComputedStyleProperties::Fill() const noexcept
   {
-    return _svgData->FillData->Fill;
+    return _rareInheritedData->FillStroke.Fill;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::FillOpacity() const noexcept
   {
-    return _svgData->FillData->FillOpacity;
+    return _rareInheritedData->FillStroke.FillOpacity;
   }
 
   inline WindRule ComputedStyleProperties::FillRule() const noexcept
   {
-    return static_cast<WindRule>(_svgData->InheritedFlags.FillRule);
+    return _rareInheritedData->FillStroke.FillRule;
   }
 
   inline const css::computed::Filter &ComputedStyleProperties::Filter() const noexcept
@@ -525,17 +525,17 @@ namespace krys::web::css
 
   inline css::computed::JustifyContent ComputedStyleProperties::JustifyContent() const noexcept
   {
-    return _nonInheritedData->MiscData->Align.JustifyContent;
+    return _nonInheritedData->RareData->Align.JustifyContent;
   }
 
   inline css::computed::JustifyItems ComputedStyleProperties::JustifyItems() const noexcept
   {
-    return _nonInheritedData->MiscData->Align.JustifyItems;
+    return _nonInheritedData->RareData->Align.JustifyItems;
   }
 
   inline css::computed::JustifySelf ComputedStyleProperties::JustifySelf() const noexcept
   {
-    return _nonInheritedData->MiscData->Align.JustifySelf;
+    return _nonInheritedData->RareData->Align.JustifySelf;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::LightingColor() const noexcept
@@ -580,17 +580,17 @@ namespace krys::web::css
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerEnd() const noexcept
   {
-    return _svgData->InheritedResourceData->MarkerEnd;
+    return _rareInheritedData->SVG.MarkerEnd;
   }
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerMid() const noexcept
   {
-    return _svgData->InheritedResourceData->MarkerMid;
+    return _rareInheritedData->SVG.MarkerMid;
   }
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerStart() const noexcept
   {
-    return _svgData->InheritedResourceData->MarkerStart;
+    return _rareInheritedData->SVG.MarkerStart;
   }
 
   inline const css::computed::MaskBorderOutset &ComputedStyleProperties::MaskBorderOutset() const noexcept
@@ -720,7 +720,7 @@ namespace krys::web::css
 
   inline css::computed::PaintOrder ComputedStyleProperties::PaintOrder() const noexcept
   {
-    return css::computed::PaintOrder::FromRaw(_rareInheritedData->PaintOrder);
+    return _rareInheritedData->SVG.PaintOrder;
   }
 
   inline const css::computed::Perspective &ComputedStyleProperties::Perspective() const noexcept
@@ -781,7 +781,7 @@ namespace krys::web::css
 
   inline const css::computed::SVGRadius &ComputedStyleProperties::R() const noexcept
   {
-    return _svgData->LayoutData->R;
+    return _nonInheritedData->RareData->SVG.R;
   }
 
   inline css::computed::Resize ComputedStyleProperties::Resize() const noexcept
@@ -811,12 +811,12 @@ namespace krys::web::css
 
   inline const css::computed::SVGRadiusComponent &ComputedStyleProperties::Rx() const noexcept
   {
-    return _svgData->LayoutData->Rx;
+    return _nonInheritedData->RareData->SVG.Rx;
   }
 
   inline const css::computed::SVGRadiusComponent &ComputedStyleProperties::Ry() const noexcept
   {
-    return _svgData->LayoutData->Ry;
+    return _nonInheritedData->RareData->SVG.Ry;
   }
 
   inline const css::computed::Scale &ComputedStyleProperties::Scale() const noexcept
@@ -847,13 +847,13 @@ namespace krys::web::css
   inline const css::computed::ProgressTimelineAxes &
     ComputedStyleProperties::ScrollTimelineAxes() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollTimelineAxes;
+    return _nonInheritedData->RareData->ScrollAnimations.ScrollTimelineAxes;
   }
 
   inline const css::computed::ProgressTimelineNames &
     ComputedStyleProperties::ScrollTimelineNames() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollTimelineNames;
+    return _nonInheritedData->RareData->ScrollAnimations.ScrollTimelineNames;
   }
 
   inline const css::computed::ScrollbarColor &ComputedStyleProperties::ScrollbarColor() const noexcept
@@ -888,7 +888,7 @@ namespace krys::web::css
 
   inline css::computed::ShapeRendering ComputedStyleProperties::ShapeRendering() const noexcept
   {
-    return static_cast<css::computed::ShapeRendering>(_svgData->InheritedFlags.ShapeRendering);
+    return _rareInheritedData->SVG.ShapeRendering;
   }
 
   inline css::computed::SpeakAs ComputedStyleProperties::SpeakAs() const noexcept
@@ -898,22 +898,22 @@ namespace krys::web::css
 
   inline const css::computed::Color &ComputedStyleProperties::StopColor() const noexcept
   {
-    return _svgData->StopData->StopColor;
+    return _nonInheritedData->RareData->SVG.StopColor;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::StopOpacity() const noexcept
   {
-    return _svgData->StopData->StopOpacity;
+    return _nonInheritedData->RareData->SVG.StopOpacity;
   }
 
   inline const css::computed::SVGPaint &ComputedStyleProperties::Stroke() const noexcept
   {
-    return _svgData->StrokeData->Stroke;
+    return _rareInheritedData->FillStroke.Stroke;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::StrokeColor() const noexcept
   {
-    return _rareInheritedData->StrokeColor;
+    return _rareInheritedData->FillStroke.StrokeColor;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetStrokeColor() const noexcept
@@ -923,37 +923,37 @@ namespace krys::web::css
 
   inline const css::computed::StrokeDasharray &ComputedStyleProperties::StrokeDashArray() const noexcept
   {
-    return _svgData->StrokeData->StrokeDashArray;
+    return _rareInheritedData->FillStroke.StrokeDashArray;
   }
 
   inline const css::computed::StrokeDashoffset &ComputedStyleProperties::StrokeDashOffset() const noexcept
   {
-    return _svgData->StrokeData->StrokeDashOffset;
+    return _rareInheritedData->FillStroke.StrokeDashOffset;
   }
 
   inline LineCap ComputedStyleProperties::CapStyle() const noexcept
   {
-    return static_cast<LineCap>(_rareInheritedData->CapStyle);
+    return _rareInheritedData->FillStroke.CapStyle;
   }
 
   inline LineJoin ComputedStyleProperties::JoinStyle() const noexcept
   {
-    return static_cast<LineJoin>(_rareInheritedData->JoinStyle);
+    return _rareInheritedData->FillStroke.JoinStyle;
   }
 
   inline css::computed::StrokeMiterlimit ComputedStyleProperties::StrokeMiterLimit() const noexcept
   {
-    return _rareInheritedData->StrokeMiterLimit;
+    return _rareInheritedData->FillStroke.StrokeMiterLimit;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::StrokeOpacity() const noexcept
   {
-    return _svgData->StrokeData->StrokeOpacity;
+    return _rareInheritedData->FillStroke.StrokeOpacity;
   }
 
   inline const css::computed::StrokeWidth &ComputedStyleProperties::StrokeWidth() const noexcept
   {
-    return _rareInheritedData->StrokeWidth;
+    return _rareInheritedData->FillStroke.StrokeWidth;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetStrokeWidth() const noexcept
@@ -983,7 +983,7 @@ namespace krys::web::css
 
   inline css::computed::TextAnchor ComputedStyleProperties::TextAnchor() const noexcept
   {
-    return static_cast<css::computed::TextAnchor>(_svgData->InheritedFlags.TextAnchor);
+    return _rareInheritedData->SVG.TextAnchor;
   }
 
   inline css::computed::TextBoxEdge ComputedStyleProperties::TextBoxEdge() const noexcept
@@ -1095,7 +1095,7 @@ namespace krys::web::css
 
   inline const css::computed::NameScope &ComputedStyleProperties::TimelineScope() const noexcept
   {
-    return _nonInheritedData->RareData->TimelineScope;
+    return _nonInheritedData->RareData->ScrollAnimations.TimelineScope;
   }
 
   inline css::computed::TouchAction ComputedStyleProperties::TouchAction() const noexcept
@@ -1140,7 +1140,7 @@ namespace krys::web::css
 
   inline css::computed::VectorEffect ComputedStyleProperties::VectorEffect() const noexcept
   {
-    return static_cast<css::computed::VectorEffect>(_svgData->NonInheritedFlags.VectorEffect);
+    return _nonInheritedData->RareData->SVG.VectorEffect;
   }
 
   inline const css::computed::VerticalAlign &ComputedStyleProperties::VerticalAlign() const noexcept
@@ -1150,18 +1150,18 @@ namespace krys::web::css
 
   inline const css::computed::ProgressTimelineAxes &ComputedStyleProperties::ViewTimelineAxes() const noexcept
   {
-    return _nonInheritedData->RareData->ViewTimelineAxes;
+    return _nonInheritedData->RareData->ScrollAnimations.ViewTimelineAxes;
   }
 
   inline const css::computed::ViewTimelineInset &ComputedStyleProperties::ViewTimelineInsets() const noexcept
   {
-    return _nonInheritedData->RareData->ViewTimelineInsets;
+    return _nonInheritedData->RareData->ScrollAnimations.ViewTimelineInsets;
   }
 
   inline const css::computed::ProgressTimelineNames &
     ComputedStyleProperties::ViewTimelineNames() const noexcept
   {
-    return _nonInheritedData->RareData->ViewTimelineNames;
+    return _nonInheritedData->RareData->ScrollAnimations.ViewTimelineNames;
   }
 
   inline css::computed::Visibility ComputedStyleProperties::Visibility() const noexcept
@@ -1191,12 +1191,12 @@ namespace krys::web::css
 
   inline const css::computed::SVGCoordinateComponent &ComputedStyleProperties::X() const noexcept
   {
-    return _svgData->LayoutData->X;
+    return _nonInheritedData->RareData->SVG.X;
   }
 
   inline const css::computed::SVGCoordinateComponent &ComputedStyleProperties::Y() const noexcept
   {
-    return _svgData->LayoutData->Y;
+    return _nonInheritedData->RareData->SVG.Y;
   }
 
   inline css::computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept

@@ -593,6 +593,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Animations/Computed/AnimationFillMode.hpp
   include/Krystal.Web/CSS/Animations/Computed/AnimationPlayState.hpp
   include/Krystal.Web/CSS/Animations/Computed/Animations.hpp
+  include/Krystal.Web/CSS/Animations/Computed/AnimationsNonInheritedData.hpp
   include/Krystal.Web/CSS/Animations/Computed/SingleAnimationDelay.hpp
   include/Krystal.Web/CSS/Animations/Computed/SingleAnimationDuration.hpp
   include/Krystal.Web/CSS/Animations/Computed/SingleAnimationIterationCount.hpp
@@ -697,19 +698,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/FillData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/LayoutData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StopData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StrokeData.hpp
   include/Krystal.Web/CSS/Cascade/CSSLayerBlockRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSLayerStatementRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSScopeRule.hpp
@@ -885,6 +879,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Easing/Specified/Types/LinearEasingFunction.hpp
   include/Krystal.Web/CSS/Easing/Specified/Types/StepsEasingFunction.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/FillRule.hpp
+  include/Krystal.Web/CSS/FillStroke/Computed/FillStrokeInheritedData.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/FillStrokeQueries.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp
@@ -1192,6 +1187,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Overflow/Computed/ScrollbarGutter.hpp
   include/Krystal.Web/CSS/Overflow/Computed/ScrollBehavior.hpp
   include/Krystal.Web/CSS/Overflow/Computed/TextOverflow.hpp
+  include/Krystal.Web/CSS/ScrollAnimations/Used/ScrollAnimationsNonInheritedData.hpp
   include/Krystal.Web/CSS/PointerEvents/Used/PointerEventsInheritedData.hpp
   include/Krystal.Web/CSS/TextDecoration/Used/TextDecorationInheritedData.hpp
   include/Krystal.Web/CSS/Overscroll/Computed/OverscrollNonInheritedData.hpp
@@ -1255,6 +1251,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/ScrollAnchoring/Computed/ScrollAnchoringNonInheritedData.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineAxes.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp
+  include/Krystal.Web/CSS/ScrollAnimations/Computed/ScrollAnimationsNonInheritedData.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ScrollAnimationsQueries.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ScrollFunction.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ScrollTimelines.hpp
@@ -1400,6 +1397,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Speech/Specified/Types/SpeakAsKeywords.hpp
   include/Krystal.Web/CSS/Speech/Specified/Types/SpeakAsPunctuation.hpp
   include/Krystal.Web/CSS/SVG/Computed/ColorInterpolation.hpp
+  include/Krystal.Web/CSS/SVG/Computed/SVGInheritedData.hpp
+  include/Krystal.Web/CSS/SVG/Computed/SVGNonInheritedData.hpp
   include/Krystal.Web/CSS/SVG/Computed/SVGQueries.hpp
   include/Krystal.Web/CSS/SVG/Computed/ShapeRendering.hpp
   include/Krystal.Web/CSS/Inline/Computed/BaselineShift.hpp
@@ -1621,6 +1620,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Transitions/Computed/SingleTransitionProperty.hpp
   include/Krystal.Web/CSS/Transitions/Computed/Transition.hpp
   include/Krystal.Web/CSS/Transitions/Computed/Transitions.hpp
+  include/Krystal.Web/CSS/Transitions/Computed/TransitionsNonInheritedData.hpp
   include/Krystal.Web/CSS/Transitions/CSSStartingStyleRule.hpp
   include/Krystal.Web/CSS/Transitions/Specified/SingleTransitionBehavior.hpp
   include/Krystal.Web/CSS/Transitions/Specified/SingleTransitionDelay.hpp
@@ -2034,19 +2034,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/ComputedStyleBase.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustom.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleProperties.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/FillData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/InheritedResourceData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/LayoutData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.cpp
   src/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.cpp
   src/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/SVGData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StopData.cpp
-  src/CSS/Cascade/ComputedStyle/Storage/StrokeData.cpp
   src/CSS/Cascade/CSSLayerBlockRule.cpp
   src/CSS/Cascade/CSSLayerStatementRule.cpp
   src/CSS/Cascade/CSSScopeRule.cpp

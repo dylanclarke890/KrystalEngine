@@ -30,7 +30,6 @@
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/MiscNonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp"
@@ -138,7 +137,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleBase::HasDisplayAffectedByAnimations() const noexcept
   {
-    return _nonInheritedData->MiscData->HasDisplayAffectedByAnimations;
+    return _nonInheritedData->RareData->HasDisplayAffectedByAnimations;
   }
 
   inline bool ComputedStyleBase::TransformStyleForcedToFlat() const noexcept
@@ -173,7 +172,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleBase::HasAttrContent() const noexcept
   {
-    return _nonInheritedData->MiscData->HasAttrContent;
+    return _nonInheritedData->RareData->HasAttrContent;
   }
 
   inline Maybe<size_t> ComputedStyleBase::UsedPositionOptionIndex() const noexcept
@@ -324,22 +323,22 @@ namespace krys::web::css
 
   inline const computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollTimelines;
+    return _nonInheritedData->RareData->UsedScrollAnimations.ScrollTimelines;
   }
 
   inline const computed::ViewTimelines &ComputedStyleBase::GetViewTimelines() const noexcept
   {
-    return _nonInheritedData->RareData->ViewTimelines;
+    return _nonInheritedData->RareData->UsedScrollAnimations.ViewTimelines;
   }
 
   inline const computed::Animations &ComputedStyleBase::Animations() const noexcept
   {
-    return _nonInheritedData->MiscData->Animations;
+    return _nonInheritedData->RareData->Animations.Animations;
   }
 
   inline const computed::Transitions &ComputedStyleBase::Transitions() const noexcept
   {
-    return _nonInheritedData->MiscData->Transitions;
+    return _nonInheritedData->RareData->Transitions.Transitions;
   }
 
   inline const computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const noexcept

@@ -58,6 +58,7 @@
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Order.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/FillStrokeInheritedData.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeDasharray.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeDashoffset.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp"
@@ -152,6 +153,7 @@
 #include "Krystal.Web/CSS/ScrollAnchoring/Computed/ScrollAnchoringNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ScrollAnimationsNonInheritedData.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -176,6 +178,7 @@
 #include "Krystal.Web/CSS/SVG/Computed/SVGCenterCoordinateComponent.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/SVGCoordinateComponent.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/SVGMarkerResource.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGNonInheritedData.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/SVGPathData.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/SVGRadius.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/SVGRadiusComponent.hpp"
@@ -381,199 +384,8 @@ namespace krys::web::css::computed
     return css::keywords::Normal {};
   }
 
-  KRYS_NODISCARD constexpr css::computed::ColorInterpolation InitialColorInterpolation() noexcept
-  {
-    return css::computed::ColorInterpolation::SRGB;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGCenterCoordinateComponent InitialCx() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGCenterCoordinateComponent InitialCy() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGPathData InitialD() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGPaint InitialFill() noexcept
-  {
-    return css::keywords::Black {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Opacity InitialFillOpacity() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_number;
-  }
-
-  KRYS_NODISCARD constexpr WindRule InitialFillRule() noexcept
-  {
-    return WindRule::NonZero;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGMarkerResource InitialMarkerEnd() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGMarkerResource InitialMarkerMid() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGMarkerResource InitialMarkerStart() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::PaintOrder InitialPaintOrder() noexcept
-  {
-    return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGRadius InitialR() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGRadiusComponent InitialRx() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGRadiusComponent InitialRy() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::ProgressTimelineAxes InitialScrollTimelineAxes() noexcept
-  {
-    return css::keywords::Block {};
-  }
-
-  KRYS_NODISCARD inline css::computed::ProgressTimelineNames InitialScrollTimelineNames() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::ShapeRendering InitialShapeRendering() noexcept
-  {
-    return css::computed::ShapeRendering::Auto;
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialStopColor() noexcept
-  {
-    return css::keywords::Black {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Opacity InitialStopOpacity() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGPaint InitialStroke() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::Color InitialStrokeColor() noexcept
-  {
-    return css::keywords::Transparent {};
-  }
-
-  KRYS_NODISCARD inline css::computed::StrokeDasharray InitialStrokeDashArray() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD inline css::computed::StrokeDashoffset InitialStrokeDashOffset() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_number;
-  }
-
-  KRYS_NODISCARD constexpr LineCap InitialCapStyle() noexcept
-  {
-    return LineCap::Butt;
-  }
-
-  KRYS_NODISCARD constexpr LineJoin InitialJoinStyle() noexcept
-  {
-    return LineJoin::Miter;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::StrokeMiterlimit InitialStrokeMiterLimit() noexcept
-  {
-    using namespace css::literals;
-    return 4_css_number;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::Opacity InitialStrokeOpacity() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_number;
-  }
-
-  KRYS_NODISCARD inline css::computed::StrokeWidth InitialStrokeWidth() noexcept
-  {
-    using namespace css::literals;
-    return 1_css_px;
-  }
-
-  KRYS_NODISCARD constexpr css::computed::TextAnchor InitialTextAnchor() noexcept
-  {
-    return css::computed::TextAnchor::Start;
-  }
-
-  KRYS_NODISCARD inline css::computed::NameScope InitialTimelineScope() noexcept
-  {
-    return css::keywords::None {};
-  }
-
-  KRYS_NODISCARD constexpr css::computed::VectorEffect InitialVectorEffect() noexcept
-  {
-    return css::computed::VectorEffect::None;
-  }
-
-  KRYS_NODISCARD inline css::computed::ProgressTimelineAxes InitialViewTimelineAxes() noexcept
-  {
-    return css::keywords::Block {};
-  }
-
-  KRYS_NODISCARD inline css::computed::ViewTimelineInset InitialViewTimelineInsets() noexcept
-  {
-    return css::keywords::Auto {};
-  }
-
-  KRYS_NODISCARD inline css::computed::ProgressTimelineNames InitialViewTimelineNames() noexcept
-  {
-    return css::keywords::None {};
-  }
-
   KRYS_NODISCARD constexpr css::computed::Visibility InitialVisibility() noexcept
   {
     return css::computed::Visibility::Visible;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGCoordinateComponent InitialX() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
-  }
-
-  KRYS_NODISCARD inline css::computed::SVGCoordinateComponent InitialY() noexcept
-  {
-    using namespace css::literals;
-    return 0_css_px;
   }
 }
