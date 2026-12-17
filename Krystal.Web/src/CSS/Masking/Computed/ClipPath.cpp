@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"

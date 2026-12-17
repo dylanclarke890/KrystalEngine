@@ -27,7 +27,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
@@ -316,7 +316,7 @@ namespace krys::web::css
 
   static Pair<PropertyId, bool>
     ApplyTryTacticsToInset(PropertyId propertyID, WritingMode writingMode,
-                           const StyleBuilderPositionTryFallback &fallback) noexcept
+                           const ComputedStyleBuilderPositionTryFallback &fallback) noexcept
   {
     bool isFlipped = false;
     for (auto tactic : fallback.Tactics)
@@ -383,7 +383,7 @@ namespace krys::web::css
   static LayoutUnit
     ComputeInsetValue(PropertyId insetPropertyID, const RenderBoxModelObject &anchorBox,
                       const RenderBox &anchorPositionedRenderer, AnchorFunctionSide anchorSide,
-                      const Maybe<StyleBuilderPositionTryFallback> &positionTryFallback) noexcept
+                      const Maybe<ComputedStyleBuilderPositionTryFallback> &positionTryFallback) noexcept
   {
     auto writingMode = anchorPositionedRenderer.GetWritingMode();
     bool isFlipped = false;

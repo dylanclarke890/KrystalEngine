@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Inline/Computed/VerticalAlign.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"

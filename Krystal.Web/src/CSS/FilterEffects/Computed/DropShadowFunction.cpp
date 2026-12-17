@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/FilterEffects/Computed/DropShadowFunction.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Specified/Types/DropShadowFunction.hpp"

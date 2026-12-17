@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Animations/Computed/SingleAnimationTimeline.hpp"
 
 #include "Krystal.Web/CSS/Animations/Specified/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::traits

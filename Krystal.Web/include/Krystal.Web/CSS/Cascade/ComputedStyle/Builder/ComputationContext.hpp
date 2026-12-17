@@ -49,7 +49,7 @@ namespace krys::web::css
     Inherit,
   };
 
-  struct StyleBuilderPositionTryFallback
+  struct ComputedStyleBuilderPositionTryFallback
   {
     RefPtr<const StyleProperties> Properties;
     List<computed::PositionTryFallbackTactic> Tactics;
@@ -63,14 +63,14 @@ namespace krys::web::css
     const ComputedStyle *RootElementStyle {};
     RefPtr<const web::Element> Element;
     StyleTreeResolutionState *TreeResolutionState {};
-    Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
+    Maybe<ComputedStyleBuilderPositionTryFallback> PositionTryFallback;
   };
 
   /// @brief What computing a property's value can depend on: the style so far, its parent's and root's, the
   /// element and document, and the declaration being applied.
   class ComputationContext : public CanMakeCheckedPtr<ComputationContext>
   {
-    friend class StyleBuilder;
+    friend class ComputedStyleBuilder;
     friend class ValueResolver;
     KRYS_NON_COPY_MOVABLE(ComputationContext);
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(ComputationContext);
@@ -79,7 +79,7 @@ namespace krys::web::css
     ComputedStyle &_style;
     ComputationInputs _inputs;
 
-    const ToLengthConversionData _cssToLengthConversionData;
+    const css::ToLengthConversionData _toLengthConversionData;
 
     std::bitset<TotalPropertyIdValues> _invalidAtComputedValueTimeProperties;
 
@@ -155,9 +155,9 @@ namespace krys::web::css
 
     void RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept;
 
-    KRYS_NODISCARD const ToLengthConversionData &CssToLengthConversionData() const noexcept
+    KRYS_NODISCARD const css::ToLengthConversionData &ToLengthConversionData() const noexcept
     {
-      return _cssToLengthConversionData;
+      return _toLengthConversionData;
     }
 
     KRYS_NODISCARD bool IsAuthorOrigin() const noexcept
@@ -180,7 +180,8 @@ namespace krys::web::css
       return _inputs.TreeResolutionState ? &_inputs.TreeResolutionState->AnchorPositionedStates : nullptr;
     }
 
-    KRYS_NODISCARD const Maybe<StyleBuilderPositionTryFallback> &GetPositionTryFallback() const noexcept
+    KRYS_NODISCARD const Maybe<ComputedStyleBuilderPositionTryFallback> &
+      GetPositionTryFallback() const noexcept
     {
       return _inputs.PositionTryFallback;
     }

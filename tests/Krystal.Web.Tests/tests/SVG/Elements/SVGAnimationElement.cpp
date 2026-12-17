@@ -2,7 +2,7 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/SVG/AnimationTestUtils.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSetElement.hpp"

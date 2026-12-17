@@ -31,7 +31,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Borders/ShadowInterpolation.hpp"
 #include "Krystal.Web/CSS/Borders/Specified/BoxShadow.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"

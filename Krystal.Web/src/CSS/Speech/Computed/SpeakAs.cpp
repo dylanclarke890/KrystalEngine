@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Speech/Computed/SpeakAs.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Speech/Specified/SpeakAs.hpp"
 
 namespace krys::web::css::traits

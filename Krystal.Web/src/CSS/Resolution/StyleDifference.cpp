@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"

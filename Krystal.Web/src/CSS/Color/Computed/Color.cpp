@@ -34,7 +34,7 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Color/ColorResolutionState.hpp"
@@ -316,7 +316,7 @@ namespace krys::web::css
   computed::Color ToComputedColor(const specified::Color &value, const ComputationContext &context) noexcept
   {
     return ToComputedColor(value, ShareRef(context.GetDocument()), context.Style(),
-                           context.CssToLengthConversionData());
+                           context.ToLengthConversionData());
   }
 }
 

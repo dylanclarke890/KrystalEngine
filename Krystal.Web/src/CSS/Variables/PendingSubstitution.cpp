@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/CSS/Variables/PendingSubstitution.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ValueResolver.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ValueResolver.hpp"
 #include "Krystal.Web/CSS/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/CSS/CSSOM/RuleType.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"

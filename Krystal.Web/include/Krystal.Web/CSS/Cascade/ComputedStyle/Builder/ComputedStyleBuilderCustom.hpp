@@ -28,7 +28,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
@@ -63,7 +63,7 @@ namespace krys::web::css
                                    const css::PropertySpecified<css::PropertyId::property> &) noexcept
 
   // Note that we assume the CSS parser only allows valid values.
-  class StyleBuilderCustom
+  class ComputedStyleBuilderCustom
   {
   public:
     // Custom handling of inherit, initial and value setting.
@@ -161,7 +161,7 @@ namespace krys::web::css
 
   // MARK: - Custom conversions
 
-  inline void StyleBuilderCustom::ApplyZoom(ComputationContext &context, computed::Zoom zoom) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyZoom(ComputationContext &context, computed::Zoom zoom) noexcept
   {
     // The used zoom is the parent's times this one, which setting the zoom multiplies it by.
     auto &style = context.Style();
@@ -173,18 +173,18 @@ namespace krys::web::css
     }
   }
 
-  inline void StyleBuilderCustom::ApplyInitialZoom(ComputationContext &context) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyInitialZoom(ComputationContext &context) noexcept
   {
     ApplyZoom(context, css::computed::InitialZoom());
   }
 
-  inline void StyleBuilderCustom::ApplyInheritZoom(ComputationContext &context) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyInheritZoom(ComputationContext &context) noexcept
   {
     ApplyZoom(context, context.ParentStyle().Zoom());
   }
 
-  inline void StyleBuilderCustom::ApplyValueZoom(ComputationContext &context,
-                                                 const specified::Zoom &value) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyValueZoom(ComputationContext &context,
+                                                         const specified::Zoom &value) noexcept
   {
     auto zoom = krys::SwitchOn(
       value, [&](const computed::Zoom::Number::CSS &number) -> computed::Zoom
@@ -196,8 +196,8 @@ namespace krys::web::css
     ApplyZoom(context, zoom.IsZero() ? computed::InitialZoom() : zoom);
   }
 
-  inline bool StyleBuilderCustom::ApplySystemFont(PropertyId id, ComputationContext &context,
-                                                  KeywordId keyword) noexcept
+  inline bool ComputedStyleBuilderCustom::ApplySystemFont(PropertyId id, ComputationContext &context,
+                                                          KeywordId keyword) noexcept
   {
     krys_debug_assert(parse_property::IsSystemFontShorthand(keyword));
     const auto &font =
@@ -224,19 +224,19 @@ namespace krys::web::css
     }
   }
 
-  inline void StyleBuilderCustom::ApplyInitialFontSize(ComputationContext &context) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyInitialFontSize(ComputationContext &context) noexcept
   {
     context.Font().SetSizeKeyword(KeywordId::Medium);
   }
 
-  inline void StyleBuilderCustom::ApplyInheritFontSize(ComputationContext &context) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyInheritFontSize(ComputationContext &context) noexcept
   {
     context.Font().InheritSize();
   }
 
   // When the CSS keyword "larger" is used, this function will attempt to match within the keyword
   // table, and failing that, will simply multiply by 1.2.
-  inline float StyleBuilderCustom::LargerFontSize(float size) noexcept
+  inline float ComputedStyleBuilderCustom::LargerFontSize(float size) noexcept
   {
     // FIXME: Figure out where we fall in the size ranges (xx-small to xxx-large) and scale up to
     // the next size level.
@@ -244,14 +244,15 @@ namespace krys::web::css
   }
 
   // Like the previous function, but for the keyword "smaller".
-  inline float StyleBuilderCustom::SmallerFontSize(float size) noexcept
+  inline float ComputedStyleBuilderCustom::SmallerFontSize(float size) noexcept
   {
     // FIXME: Figure out where we fall in the size ranges (xx-small to xxx-large) and scale down to
     // the next size level.
     return size / 1.2f;
   }
 
-  inline float StyleBuilderCustom::DetermineRubyTextSizeMultiplier(ComputationContext &context) noexcept
+  inline float
+    ComputedStyleBuilderCustom::DetermineRubyTextSizeMultiplier(ComputationContext &context) noexcept
   {
     // In a vertical ruby container, `inter-character` is the same as `over`.
     bool isInterCharacter = context.Style().RubyPosition() == computed::RubyPosition::InterCharacter
@@ -260,7 +261,7 @@ namespace krys::web::css
   }
 
   /// @see https://w3c.github.io/mathml-core/#the-math-script-level-property
-  inline float StyleBuilderCustom::DetermineMathDepthScale(ComputationContext &context) noexcept
+  inline float ComputedStyleBuilderCustom::DetermineMathDepthScale(ComputationContext &context) noexcept
   {
     // Each level down is 0.71 times the size, and each level up as much bigger.
     double levels =
@@ -286,8 +287,8 @@ namespace krys::web::css
            || !CollectDependencies(size).Properties.empty();
   }
 
-  inline void StyleBuilderCustom::ApplyValueFontSize(ComputationContext &context,
-                                                     const specified::FontSize &value) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyValueFontSize(ComputationContext &context,
+                                                             const specified::FontSize &value) noexcept
   {
     auto &font = context.Font();
     float parentSize = context.ParentStyle().GetFontDescription().SpecifiedSize;
@@ -302,9 +303,8 @@ namespace krys::web::css
       [&](const specified::LengthPercentage<NonNegative> &length)
       {
         // The font size is computed without the zoom, which the font gets when it's used.
-        auto size =
-          css::ToUsed<float>(ToComputed(length, context.CssToLengthConversionData().CopyForFontSize()),
-                             parentSize, ZoomFactor {1.0f, 1.0f});
+        auto size = css::ToUsed<float>(ToComputed(length, context.ToLengthConversionData().CopyForFontSize()),
+                                       parentSize, ZoomFactor {1.0f, 1.0f});
         if (IsRelativeToParentFontSize(length))
         {
           font.SetRelativeSize(size);
@@ -317,8 +317,8 @@ namespace krys::web::css
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.
-  inline void StyleBuilderCustom::ApplyValueColor(ComputationContext &context,
-                                                  const specified::Color &value) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyValueColor(ComputationContext &context,
+                                                          const specified::Color &value) noexcept
   {
     auto color = ToComputed<computed::Color>(value, context);
     context.Style().SetColor(color.ResolveColor(context.ParentStyle().Color()));
@@ -327,7 +327,7 @@ namespace krys::web::css
     context.Style().SetHasExplicitlySetColor(context.IsAuthorOrigin());
   }
 
-  inline void StyleBuilderCustom::ApplyInitialColor(ComputationContext &context) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyInitialColor(ComputationContext &context) noexcept
   {
     context.Style().SetColor(css::computed::InitialColor());
 
@@ -335,7 +335,7 @@ namespace krys::web::css
     context.Style().SetHasExplicitlySetColor(context.IsAuthorOrigin());
   }
 
-  inline void StyleBuilderCustom::ApplyInheritColor(ComputationContext &context) noexcept
+  inline void ComputedStyleBuilderCustom::ApplyInheritColor(ComputationContext &context) noexcept
   {
     context.Style().SetColor(context.ParentStyle().Color());
 

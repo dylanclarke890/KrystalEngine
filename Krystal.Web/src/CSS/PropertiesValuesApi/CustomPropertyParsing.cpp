@@ -30,7 +30,7 @@
 
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Color/Specified/Color.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageWrapper.hpp"

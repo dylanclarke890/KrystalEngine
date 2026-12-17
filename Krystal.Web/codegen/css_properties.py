@@ -71,7 +71,7 @@ def generate(args: argparse.Namespace):
             GeneratePropertyParsing,
             GenerateDescriptors,
             GeneratePropertyShorthandFunctions,
-            GenerateStyleBuilderLonghandTraits,
+            GenerateComputedStyleBuilderLonghandTraits,
             GenerateStyleExtractorGenerated,
             GenerateStyleInterpolationWrapperMap,
         ]
@@ -3130,8 +3130,8 @@ class GeneratePropertyShorthandFunctions:
                     to.write("return {};")
 
 
-# Generates `Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp`.
-class GenerateStyleBuilderLonghandTraits:
+# Generates `Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghandTraits.hpp`.
+class GenerateComputedStyleBuilderLonghandTraits:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
 
@@ -3141,15 +3141,15 @@ class GenerateStyleBuilderLonghandTraits:
 
     def generate(self):
         with open(
-            self.generation_context.output_hpp_path("Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp"), "w"
+            self.generation_context.output_hpp_path("Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghandTraits.hpp"), "w"
         ) as output_file:
             writer = Writer(output_file)
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
-                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp",
-                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp",
-                    "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderCustom.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp",
                     "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp",
                     "Krystal.Web/CSS/Properties/PropertyId.hpp",
                     "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
@@ -3166,7 +3166,7 @@ class GenerateStyleBuilderLonghandTraits:
 
     def _write_trait(self, to: Writer, id, base, members):
         to.write("template <>")
-        to.write(f"struct StyleBuilderLonghand<{id}> : {base}")
+        to.write(f"struct ComputedStyleBuilderLonghand<{id}> : {base}")
         to.write("{")
         with to.indent():
             for member in members:
@@ -3176,7 +3176,7 @@ class GenerateStyleBuilderLonghandTraits:
 
     @staticmethod
     def _custom_function(kind, property):
-        return f"&StyleBuilderCustom::Apply{kind}{property.id_without_prefix}"
+        return f"&ComputedStyleBuilderCustom::Apply{kind}{property.id_without_prefix}"
 
     def _trait(self, property):
         codegen = property.codegen_properties
@@ -3221,7 +3221,7 @@ class GenerateStyleBuilderLonghandTraits:
         return base, members
 
 
-# Generates `CSS/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp`.
+# Generates `CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorGenerated.cpp`.
 class GenerateStyleExtractorGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -3402,12 +3402,12 @@ class GenerateStyleExtractorGenerated:
         )
 
     def generate_style_extractor_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("CSS/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp",
+                for_header="Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorGenerated.hpp",
                 headers=[
                     "Krystal.Web/CSS/CSSOM/Property.hpp",
                     "Krystal.Web/CSS/Properties/PropertyId.hpp",
@@ -3415,8 +3415,8 @@ class GenerateStyleExtractorGenerated:
                     "Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
-                    "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorCustom.hpp",
-                    "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorState.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorCustom.hpp",
+                    "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorState.hpp",
                 ],
             )
 

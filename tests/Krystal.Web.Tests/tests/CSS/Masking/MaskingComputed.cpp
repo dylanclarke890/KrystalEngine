@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorder.hpp"

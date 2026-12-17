@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/CSS/FilterEffects/FilterEffectsParsing.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/CSS/Syntax/TokenRange.hpp"

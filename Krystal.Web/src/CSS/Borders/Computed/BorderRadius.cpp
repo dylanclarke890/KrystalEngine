@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/CSS/Values/Used/WidthAndHeight.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 

@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/FilterEffects/Computed/InvertFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Specified/Types/InvertFunction.hpp"

@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp"
 

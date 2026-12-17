@@ -28,7 +28,7 @@
 #include "Krystal.Web/CSS/Values/Units/UnitInfo.hpp"
 
 #include "Krystal.Web/CSS/Box/Specified/MarginEdge.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -41,9 +41,9 @@ namespace krys::web::css
   {
     if (isFontIndependentLength || context.UseSVGZoomRulesForLength())
     {
-      return context.CssToLengthConversionData();
+      return context.ToLengthConversionData();
     }
-    return context.CssToLengthConversionData().CopyWithAdjustedZoom(context.TextZoomFactor());
+    return context.ToLengthConversionData().CopyWithAdjustedZoom(context.TextZoomFactor());
   }
 }
 

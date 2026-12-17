@@ -33,7 +33,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"

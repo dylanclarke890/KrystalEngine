@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/MediaQueries/GenericMediaQueryEvaluator.hpp"
@@ -403,7 +403,7 @@ namespace krys::web::css::cq
         auto dummyStyle = ComputedStyle::Clone(*context.ConversionData.Style());
         auto dummyMatchResult = MatchResult::Create();
 
-        auto styleBuilder = StyleBuilder {dummyStyle, krys::move(inputs), *dummyMatchResult};
+        auto styleBuilder = ComputedStyleBuilder {dummyStyle, krys::move(inputs), *dummyMatchResult};
         return styleBuilder.Values().ResolveForContainerQuery(value);
       }
     };

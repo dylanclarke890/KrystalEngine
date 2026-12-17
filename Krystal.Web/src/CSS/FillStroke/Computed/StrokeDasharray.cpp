@@ -26,7 +26,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/Internals/StrokeLength.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/StrokeDasharray.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"

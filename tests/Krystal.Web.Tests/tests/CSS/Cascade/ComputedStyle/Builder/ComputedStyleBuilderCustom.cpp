@@ -1,10 +1,10 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderCustom.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
@@ -44,8 +44,8 @@ namespace krys::web::css::tests
         auto matched = MatchResult::Create();
         matched->AuthorDeclarations.push_back(
           MatchedProperties {.Properties = css::tests::ImmutableDeclarations(css)});
-        StyleBuilder builder {Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle},
-                              *matched};
+        ComputedStyleBuilder builder {
+          Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle}, *matched};
         builder.ApplyAllProperties();
       }
 
@@ -56,7 +56,8 @@ namespace krys::web::css::tests
     };
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: colours", "[Style][StyleBuilderCustom]")
+  TEST_CASE_METHOD(BuilderCustomFixture, "ComputedStyleBuilderCustom: colours",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     SECTION("currentcolor resolves to the parent's colour")
     {
@@ -115,8 +116,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: explicitly set flags",
-                   "[Style][StyleBuilderCustom]")
+  TEST_CASE_METHOD(BuilderCustomFixture, "ComputedStyleBuilderCustom: explicitly set flags",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     SECTION("Border radii")
     {
@@ -146,8 +147,9 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: line widths are zoomed when they're used",
-                   "[Style][StyleBuilderCustom]")
+  TEST_CASE_METHOD(BuilderCustomFixture,
+                   "ComputedStyleBuilderCustom: line widths are zoomed when they're used",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     // Widths are zero without a style.
     Apply(PropertyId::BorderTopStyle, u8"solid");
@@ -161,7 +163,8 @@ namespace krys::web::css::tests
     CHECK(css::ToUsed<float>(Style.OutlineWidth(), Style.UsedZoomForLength()) == 6);
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: counters", "[Style][StyleBuilderCustom]")
+  TEST_CASE_METHOD(BuilderCustomFixture, "ComputedStyleBuilderCustom: counters",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     SECTION("Increments add up")
     {
@@ -218,7 +221,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: font size", "[Style][StyleBuilderCustom]")
+  TEST_CASE_METHOD(BuilderCustomFixture, "ComputedStyleBuilderCustom: font size",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     auto specifiedSize = [&]
     {
@@ -274,7 +278,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: zoom", "[Style][StyleBuilderCustom]")
+  TEST_CASE_METHOD(BuilderCustomFixture, "ComputedStyleBuilderCustom: zoom",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     std::ignore = ParentStyle.SetUsedZoom(1.5f);
 
@@ -314,8 +319,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: spacing dirties the font",
-                   "[Style][StyleBuilderCustom]")
+  TEST_CASE_METHOD(BuilderCustomFixture, "ComputedStyleBuilderCustom: spacing dirties the font",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     CHECK_FALSE(Context->Font().IsOutOfDate());
     Apply(PropertyId::LetterSpacing, u8"2px");
@@ -327,8 +332,8 @@ namespace krys::web::css::tests
   }
 
   TEST_CASE_METHOD(BuilderCustomFixture,
-                   "StyleBuilderCustom: the writing mode dirties the font if it changes",
-                   "[Style][StyleBuilderCustom]")
+                   "ComputedStyleBuilderCustom: the writing mode dirties the font if it changes",
+                   "[Style][ComputedStyleBuilderCustom]")
   {
     SECTION("A value")
     {

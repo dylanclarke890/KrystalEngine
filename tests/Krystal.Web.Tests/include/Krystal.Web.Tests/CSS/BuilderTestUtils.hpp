@@ -5,8 +5,8 @@
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
@@ -34,8 +34,8 @@ namespace krys::web::css::tests
 {
   /// @brief Fixture for tests that convert parsed CSS values to computed values: a document, a style and its
   /// parent style, and a builder state over them.
-  /// @note The state has no current property (only `StyleBuilder` applies properties), so conversions that
-  /// read the property's id, origin or style scope are tested with `Build`.
+  /// @note The state has no current property (only `ComputedStyleBuilder` applies properties), so conversions
+  /// that read the property's id, origin or style scope are tested with `Build`.
   struct BuilderFixture
   {
     Ref<HTMLDocument> Document {CreateRef<HTMLDocument>()};
@@ -44,7 +44,7 @@ namespace krys::web::css::tests
       ComputedStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
     ComputedStyle Style {ComputedStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
     RefPtr<const web::Element> Element;
-    Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
+    Maybe<ComputedStyleBuilderPositionTryFallback> PositionTryFallback;
     UniquePtr<ComputationContext> Context;
 
     BuilderFixture() noexcept
@@ -107,12 +107,12 @@ namespace krys::web::css::tests
       auto matched = MatchResult::Create();
       matched->AuthorDeclarations.push_back(
         MatchedProperties {.Properties = properties->ImmutableCopyIfNeeded(), .StyleScopeOrdinal = scope});
-      StyleBuilder builder {Style,
-                            ComputationInputs {.Document = Document,
-                                               .ParentStyle = &ParentStyle,
-                                               .Element = Element,
-                                               .PositionTryFallback = PositionTryFallback},
-                            *matched};
+      ComputedStyleBuilder builder {Style,
+                                    ComputationInputs {.Document = Document,
+                                                       .ParentStyle = &ParentStyle,
+                                                       .Element = Element,
+                                                       .PositionTryFallback = PositionTryFallback},
+                                    *matched};
       builder.ApplyAllProperties();
     }
 

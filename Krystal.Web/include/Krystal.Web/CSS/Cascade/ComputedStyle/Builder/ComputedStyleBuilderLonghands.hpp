@@ -12,20 +12,21 @@ namespace krys::web::css
 namespace krys::web::css
 {
   /// @brief Applies longhand @p id's initial, inherited or specified value from @p declaration to the style
-  /// being built, as `StyleBuilderLonghand<id>` describes.
+  /// being built, as `ComputedStyleBuilderLonghand<id>` describes.
   void ApplyLonghand(PropertyId id, ComputationContext &, const Property &declaration,
                      ApplyValueType) noexcept;
 
-  /// @brief How the style builder applies property `Id`. The generated `StyleBuilderLonghandTraits.hpp`
-  /// specialises it for every property id with one of the kinds below, and may add:
+  /// @brief How the style builder applies property `Id`. The generated
+  /// `ComputedStyleBuilderLonghandTraits.hpp` specialises it for every property id with one of the kinds
+  /// below, and may add:
   /// - `HasExplicitlySet` and `SetHasExplicitlySet`, the style's flag that a value set the property, with
   ///   `ExplicitlySetOnlyByValues` when initial and inherit leave it alone (inherited properties).
   /// - `AffectsFont`: the font depends on the property, though the font description doesn't hold it.
   /// - `DisallowsInheritanceFastPath`: applying the property stops descendants inheriting by the fast path.
-  /// - `CustomApplyInitial`, `CustomApplyInherit` and `CustomApplyValue`: `StyleBuilderCustom` functions that
-  ///   apply that kind of value instead.
+  /// - `CustomApplyInitial`, `CustomApplyInherit` and `CustomApplyValue`: `ComputedStyleBuilderCustom`
+  ///   functions that apply that kind of value instead.
   template <PropertyId Id>
-  struct StyleBuilderLonghand;
+  struct ComputedStyleBuilderLonghand;
 
   /// @brief A property the builder doesn't apply itself: `Invalid`, and logical properties and cascade
   /// aliases, which apply as the properties they map to.
@@ -74,7 +75,7 @@ namespace krys::web::css
     constexpr static auto GetList = TGetList;
   };
 
-  /// @brief A longhand that `StyleBuilderCustom` applies entirely.
+  /// @brief A longhand that `ComputedStyleBuilderCustom` applies entirely.
   template <auto TApplyInitial, auto TApplyInherit, auto TApplyValue>
   struct CustomLonghand
   {

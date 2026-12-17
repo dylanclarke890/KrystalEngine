@@ -28,8 +28,8 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorState.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractorState.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
 

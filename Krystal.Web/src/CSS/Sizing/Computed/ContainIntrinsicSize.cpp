@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Sizing/Computed/ContainIntrinsicSize.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -50,7 +50,7 @@ namespace krys::web::css::traits
       },
       [&](const specified::Length<NonNegative> &length) -> Computed
       {
-        auto computed = Computed::Length {css::ToComputed(length, context.CssToLengthConversionData())};
+        auto computed = Computed::Length {css::ToComputed(length, context.ToLengthConversionData())};
         if (specified.Auto())
         {
           return {keywords::Auto {}, computed};

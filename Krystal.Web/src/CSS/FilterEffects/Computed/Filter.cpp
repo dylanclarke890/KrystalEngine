@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/FilterEffects/Specified/Filter.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/BlurFunction.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/BrightnessFunction.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/ContrastFunction.hpp"

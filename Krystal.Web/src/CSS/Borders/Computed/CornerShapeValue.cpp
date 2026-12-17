@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/CornerShapeValue.hpp"
 
 #include "Krystal.Web/CSS/Borders/Specified/CornerShapeValue.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 

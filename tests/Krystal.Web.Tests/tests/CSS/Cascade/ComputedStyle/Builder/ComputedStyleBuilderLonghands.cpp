@@ -1,8 +1,8 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
@@ -40,7 +40,7 @@ namespace krys::web::css::tests
   }
 
   TEST_CASE_METHOD(LonghandFixture, "ApplyLonghand: values, initial values and inheritance",
-                   "[Style][StyleBuilderLonghands]")
+                   "[Style][ComputedStyleBuilderLonghands]")
   {
     SECTION("A value is converted and set")
     {
@@ -86,7 +86,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(LonghandFixture, "ApplyLonghand: font properties", "[Style][StyleBuilderLonghands]")
+  TEST_CASE_METHOD(LonghandFixture, "ApplyLonghand: font properties",
+                   "[Style][ComputedStyleBuilderLonghands]")
   {
     SECTION("Font properties set the font description")
     {
@@ -113,7 +114,7 @@ namespace krys::web::css::tests
   }
 
   TEST_CASE_METHOD(LonghandFixture, "ApplyLonghand: coordinated value lists",
-                   "[Style][StyleBuilderLonghands]")
+                   "[Style][ComputedStyleBuilderLonghands]")
   {
     SECTION("A list fills the layers")
     {

@@ -34,9 +34,9 @@
 #include "Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionVisibilityChecks.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimationUpdates.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
@@ -1262,7 +1262,7 @@ namespace krys::web::css
   UniquePtr<ComputedStyle> StyleTreeResolver::ResolveAgainInDifferentContext(
     const ResolvedStyle &resolvedStyle, const Styleable &styleable, const ComputedStyle &parentStyle,
     EnumSet<PropertyCascade::PropertyType> properties,
-    Maybe<StyleBuilderPositionTryFallback> &&positionTryFallback,
+    Maybe<ComputedStyleBuilderPositionTryFallback> &&positionTryFallback,
     const StyleResolutionContext &resolutionContext) noexcept
   {
     krys_debug_assert(resolvedStyle.MatchResult);
@@ -1282,7 +1282,7 @@ namespace krys::web::css
     };
 
     auto styleBuilder =
-      StyleBuilder {*newStyle, krys::move(inputs), *resolvedStyle.MatchResult, {properties}};
+      ComputedStyleBuilder {*newStyle, krys::move(inputs), *resolvedStyle.MatchResult, {properties}};
 
     styleBuilder.ApplyAllProperties();
 
@@ -1330,9 +1330,9 @@ namespace krys::web::css
     HashSet<AnimatableCSSProperty> transitioning(transitioningProperties.begin(),
                                                  transitioningProperties.end());
 
-    auto styleBuilder = StyleBuilder {animatedStyle, krys::move(inputs),
-                                      matchResult,   {PropertyCascade::PropertyType::AfterAnimation},
-                                      &properties,   &transitioning};
+    auto styleBuilder = ComputedStyleBuilder {animatedStyle, krys::move(inputs),
+                                              matchResult,   {PropertyCascade::PropertyType::AfterAnimation},
+                                              &properties,   &transitioning};
 
     styleBuilder.ApplyAllProperties();
 
@@ -2255,7 +2255,8 @@ namespace krys::web::css
         });
     };
 
-    auto builderFallback = StyleBuilderPositionTryFallback {.Properties = resolveFallbackProperties()};
+    auto builderFallback =
+      ComputedStyleBuilderPositionTryFallback {.Properties = resolveFallbackProperties()};
     if (const auto &tactics = fallback.RuleAndTacticsFallback.Tactics)
     {
       builderFallback.Tactics.assign(tactics->begin(), tactics->end());

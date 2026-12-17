@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/AnchorScope.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Specified/TimelineScope.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 

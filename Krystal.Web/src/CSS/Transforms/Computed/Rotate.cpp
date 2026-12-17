@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Rotate.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"

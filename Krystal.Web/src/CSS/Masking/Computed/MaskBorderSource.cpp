@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorderSource.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"

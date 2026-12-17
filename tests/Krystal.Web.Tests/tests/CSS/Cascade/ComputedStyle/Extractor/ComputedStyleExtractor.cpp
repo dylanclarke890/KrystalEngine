@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"

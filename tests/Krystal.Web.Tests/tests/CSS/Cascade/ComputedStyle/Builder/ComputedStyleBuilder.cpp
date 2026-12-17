@@ -1,10 +1,10 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -44,8 +44,8 @@ namespace krys::web::css::tests
 
       void Build() noexcept
       {
-        StyleBuilder builder {Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle},
-                              *Matched};
+        ComputedStyleBuilder builder {
+          Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle}, *Matched};
         builder.ApplyAllProperties();
       }
 
@@ -88,10 +88,10 @@ namespace krys::web::css::tests
     };
   }
 
-  TEST_CASE_METHOD(
-    BuilderTestFixture, "StyleBuilder: the cascade",
-    "[Style][StyleBuilder][css-cascade-5:initial-values][css-cascade-5:initial][css-cascade-5:inherit]"
-    "[css-cascade-5:inherit-initial]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: the cascade",
+                   "[Style][ComputedStyleBuilder][css-cascade-5:initial-values][css-cascade-5:initial][css-"
+                   "cascade-5:inherit]"
+                   "[css-cascade-5:inherit-initial]")
   {
     SECTION("The winning declaration of each property is applied")
     {
@@ -180,8 +180,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: revert and revert-layer",
-                   "[Style][StyleBuilder][css-cascade-5:defaulting-keywords][css-cascade-5:default]"
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: revert and revert-layer",
+                   "[Style][ComputedStyleBuilder][css-cascade-5:defaulting-keywords][css-cascade-5:default]"
                    "[css-cascade-5:revert-layer]")
   {
     SECTION("revert rolls back to the user agent origin")
@@ -285,7 +285,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: var()", "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: var()", "[Style][ComputedStyleBuilder]")
   {
     SECTION("References are substituted")
     {
@@ -361,7 +361,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: registered custom properties", "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: registered custom properties",
+                   "[Style][ComputedStyleBuilder]")
   {
     SECTION("Values are computed with the syntax")
     {
@@ -405,8 +406,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: what fonts depend on and what depends on them",
-                   "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: what fonts depend on and what depends on them",
+                   "[Style][ComputedStyleBuilder]")
   {
     /// Gives both styles a font size of 20px that isn't a length, such as 125%, and is inherited.
     auto setRelativeSize = [&]
@@ -527,12 +528,12 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: custom properties for container queries",
-                   "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: custom properties for container queries",
+                   "[Style][ComputedStyleBuilder]")
   {
     Register(u8"--len", u8"<length>", false, u8"7px");
-    StyleBuilder builder {Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle},
-                          *Matched};
+    ComputedStyleBuilder builder {
+      Style, ComputationInputs {.Document = Document, .ParentStyle = &ParentStyle}, *Matched};
 
     auto resolve = [&](utf8_stringview name, css::GlobalKeyword keyword)
     {
@@ -566,8 +567,8 @@ namespace krys::web::css::tests
     CHECK(anyInitial->IsGuaranteedInvalid());
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: cycles between custom properties",
-                   "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: cycles between custom properties",
+                   "[Style][ComputedStyleBuilder]")
   {
     /// Gives the parent @p name with the value `parent`.
     auto setParentValue = [&](utf8_stringview name)
@@ -648,8 +649,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: CSS-wide keywords after substitution",
-                   "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: CSS-wide keywords after substitution",
+                   "[Style][ComputedStyleBuilder]")
   {
     SECTION("On other properties")
     {
@@ -691,25 +692,25 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: revert with position-try tactics",
-                   "[Style][StyleBuilder]")
+  TEST_CASE_METHOD(BuilderTestFixture, "ComputedStyleBuilder: revert with position-try tactics",
+                   "[Style][ComputedStyleBuilder]")
   {
-    PositionTryFallback =
-      StyleBuilderPositionTryFallback {nullptr, {css::computed::PositionTryFallbackTactic::FlipInline}};
+    PositionTryFallback = ComputedStyleBuilderPositionTryFallback {
+      nullptr, {css::computed::PositionTryFallbackTactic::FlipInline}};
     Matched->UserAgentDeclarations.push_back(Block(u8"left: 1px; right: 2px"));
     Matched->AuthorDeclarations.push_back(Block(u8"left: revert; right: 4px"));
-    StyleBuilder builder {Style,
-                          ComputationInputs {.Document = Document,
-                                             .ParentStyle = &ParentStyle,
-                                             .PositionTryFallback = PositionTryFallback},
-                          *Matched};
+    ComputedStyleBuilder builder {Style,
+                                  ComputationInputs {.Document = Document,
+                                                     .ParentStyle = &ParentStyle,
+                                                     .PositionTryFallback = PositionTryFallback},
+                                  *Matched};
     builder.ApplyAllProperties();
     // The values are the ones declared, and are then flipped.
     CHECK(Serialised(Style.Left()) == "4px");
     CHECK(Serialised(Style.Right()) == "1px");
   }
 
-  TEST_CASE("StyleBuilder: native appearance", "[Style][StyleBuilder]")
+  TEST_CASE("ComputedStyleBuilder: native appearance", "[Style][ComputedStyleBuilder]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>.red { background-color: red } .blue { color: blue }
       .revert { background-color: revert }</style>

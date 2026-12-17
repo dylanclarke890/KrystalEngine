@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/WillChange/Specified/WillChange.hpp"

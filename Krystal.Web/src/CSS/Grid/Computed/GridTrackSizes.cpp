@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Grid/Computed/GridTrackSizes.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Grid/Specified/GridTrackSizes.hpp"
 
 namespace krys::web::css::computed

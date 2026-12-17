@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/CSS/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -75,7 +75,7 @@ namespace krys::web::css::traits
   computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
     const specified::DynamicRangeLimitMixFunction &mix, const ComputationContext &context) noexcept
   {
-    return this->operator()(mix, context.CssToLengthConversionData());
+    return this->operator()(mix, context.ToLengthConversionData());
   }
 
   computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(

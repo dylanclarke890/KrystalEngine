@@ -26,7 +26,7 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Images/Specified/Image.hpp"
 #include "Krystal.Web/CSS/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"

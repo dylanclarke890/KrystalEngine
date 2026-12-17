@@ -182,7 +182,8 @@ namespace krys::web::css
                                                document.GetSettings().Values),
                     .Keyword = ident};
 
-          // As the style builder resolves them (StyleBuilderCustom::LargerFontSize and SmallerFontSize).
+          // As the style builder resolves them (ComputedStyleBuilderCustom::LargerFontSize and
+          // SmallerFontSize).
           case KeywordId::Larger:  return {.Size = parentSize * 1.2f, .Keyword = KeywordId::Invalid};
 
           case KeywordId::Smaller: return {.Size = parentSize / 1.2f, .Keyword = KeywordId::Invalid};
@@ -287,8 +288,7 @@ namespace krys::web::css
     // Map the font property longhands into the style.
     float parentSize = fontDescription.SpecifiedSize;
 
-    // Font family applied in the same way as StyleBuilderCustom::ApplyValueFontFamily
-    // Before mapping in a new font-family property, we should reset the generic family.
+    // A keyword size changes with the family, as in FontBuilder::MatchSizeToFamily.
     bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
 
     auto resolvedFamily = FontFamilyFromUnresolvedFontFamily(unresolvedFont.Family);

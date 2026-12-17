@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
@@ -15,7 +15,7 @@ namespace krys::web::css
   }
 
   ComputationContext::ComputationContext(ComputedStyle &style, ComputationInputs &&inputs) noexcept
-      : _style(style), _inputs(krys::move(inputs)), _cssToLengthConversionData(style, *this), _font(*this)
+      : _style(style), _inputs(krys::move(inputs)), _toLengthConversionData(style, *this), _font(*this)
   {
   }
 

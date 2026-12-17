@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/Types/PositionTryFallback.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserMode.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"

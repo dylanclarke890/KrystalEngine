@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/CSS/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/CSS/Align/Specified/Types/PositionalAlignment.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordVariant.hpp"
 
@@ -89,8 +89,9 @@ namespace krys::web::css
     return css::ResolveDirectionAwareProperty(flippedLogical(), writingMode);
   }
 
-  PropertyId ResolvePositionTryFallbackProperty(PropertyId propertyID, WritingMode writingMode,
-                                                const StyleBuilderPositionTryFallback &fallback) noexcept
+  PropertyId
+    ResolvePositionTryFallbackProperty(PropertyId propertyID, WritingMode writingMode,
+                                       const ComputedStyleBuilderPositionTryFallback &fallback) noexcept
   {
     krys_debug_assert(!css::IsLogicalPropertyGroupLogicalProperty(propertyID));
 
@@ -114,10 +115,9 @@ namespace krys::web::css
     return propertyID;
   }
 
-  KRYS_NODISCARD static KeywordId
-    ResolvePositionTryFallbackValueForSelfPosition(PropertyId propertyID, KeywordId position,
-                                                   WritingMode writingMode,
-                                                   const StyleBuilderPositionTryFallback &fallback) noexcept
+  KRYS_NODISCARD static KeywordId ResolvePositionTryFallbackValueForSelfPosition(
+    PropertyId propertyID, KeywordId position, WritingMode writingMode,
+    const ComputedStyleBuilderPositionTryFallback &fallback) noexcept
   {
     // Implements the bullet starting "For the self-alignment properties" from step 4 of
     // @see https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
@@ -229,7 +229,7 @@ namespace krys::web::css
   Maybe<Property>
     ResolvePositionTryFallbackSelfAlignment(PropertyId declared, PropertyId applied, const Property &property,
                                             WritingMode writingMode,
-                                            const StyleBuilderPositionTryFallback &fallback) noexcept
+                                            const ComputedStyleBuilderPositionTryFallback &fallback) noexcept
   {
     auto flip = [&](KeywordId position)
     {

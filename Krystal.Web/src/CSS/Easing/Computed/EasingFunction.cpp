@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Easing/Computed/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/CSS/Easing/Computed/LinearEasingFunction.hpp"
 #include "Krystal.Web/CSS/Easing/Computed/StepsEasingFunction.hpp"

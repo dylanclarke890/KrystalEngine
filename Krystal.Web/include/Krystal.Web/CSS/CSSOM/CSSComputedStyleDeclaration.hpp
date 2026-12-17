@@ -3,8 +3,8 @@
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
 
 namespace krys::web::css

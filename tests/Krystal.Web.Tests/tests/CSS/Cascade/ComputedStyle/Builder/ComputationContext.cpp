@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
@@ -35,15 +35,15 @@ namespace krys::web::css::tests
       CHECK_FALSE(Context->RootElementStyle());
       CHECK(&Context->GetDocument() == Document.get());
       CHECK_FALSE(Context->GetElement());
-      CHECK(Context->CssToLengthConversionData().Style() == &Style);
-      CHECK(Context->CssToLengthConversionData().ParentStyle() == &ParentStyle);
+      CHECK(Context->ToLengthConversionData().Style() == &Style);
+      CHECK(Context->ToLengthConversionData().ParentStyle() == &ParentStyle);
       CHECK(Context->TextZoomFactor() == 1.f);
     }
 
     SECTION("Without a current property")
     {
-      // Only `StyleBuilder` sets the current property (see the builder tests for the current property's
-      // origin and scope, and invalidity per property).
+      // Only `ComputedStyleBuilder` sets the current property (see the builder tests for the current
+      // property's origin and scope, and invalidity per property).
       CHECK(Context->CssPropertyId() == PropertyId::Invalid);
       CHECK_FALSE(Context->IsAuthorOrigin());
 

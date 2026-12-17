@@ -1,11 +1,11 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderCustom.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghandTraits.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
@@ -172,7 +172,7 @@ namespace krys::web::css
     void ApplyLonghandOf(ComputationContext &context, const Property &declaration,
                          ApplyValueType valueType) noexcept
     {
-      using Longhand = StyleBuilderLonghand<Id>;
+      using Longhand = ComputedStyleBuilderLonghand<Id>;
 
       if constexpr (DerivedFrom<Longhand, UnappliedLonghand>)
       {
@@ -207,8 +207,8 @@ namespace krys::web::css
     /// @brief Whether the font depends on property @p Id.
     template <PropertyId Id>
     constexpr bool IsForFont = Id == PropertyId::FontSize || Id == PropertyId::Zoom || requires {
-      StyleBuilderLonghand<Id>::IsHeldInFont;
-    } || requires { StyleBuilderLonghand<Id>::AffectsFont; };
+      ComputedStyleBuilderLonghand<Id>::IsHeldInFont;
+    } || requires { ComputedStyleBuilderLonghand<Id>::AffectsFont; };
 
     template <size_t... Ids>
     consteval bool AreFontPropertiesOrdered(std::index_sequence<Ids...>) noexcept
@@ -230,7 +230,7 @@ namespace krys::web::css
   {
     if (valueType == ApplyValueType::Value && declaration.IsSystemFont())
     {
-      if (StyleBuilderCustom::ApplySystemFont(id, context, declaration.KeywordId()))
+      if (ComputedStyleBuilderCustom::ApplySystemFont(id, context, declaration.KeywordId()))
       {
         return;
       }

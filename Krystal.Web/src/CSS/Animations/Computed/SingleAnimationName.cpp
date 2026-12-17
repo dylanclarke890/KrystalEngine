@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Animations/Computed/SingleAnimationName.hpp"
 
 #include "Krystal.Web/CSS/Animations/Specified/SingleAnimationName.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 
 namespace krys::web::css::traits
 {

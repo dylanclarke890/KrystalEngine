@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextEmphasisPosition.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Specified/TextEmphasisPosition.hpp"
 
 namespace krys::web::css::traits

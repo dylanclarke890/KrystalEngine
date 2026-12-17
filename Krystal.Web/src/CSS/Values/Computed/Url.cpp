@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Url.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 

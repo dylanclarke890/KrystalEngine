@@ -28,7 +28,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/CSS/Borders/Specified/LineWidth.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
@@ -103,7 +103,7 @@ namespace krys::web::css::traits
       [&](const auto &number) -> computed::LineWidth
       {
         specified::Length<NonNegative> length {number};
-        return css::ToComputed(length, context.CssToLengthConversionData());
+        return css::ToComputed(length, context.ToLengthConversionData());
       });
   }
 

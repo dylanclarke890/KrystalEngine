@@ -6,7 +6,7 @@
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web/CSS/Align/Computed/JustifyItems.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
@@ -62,11 +62,11 @@ namespace krys::web::css::tests
         auto matched = MatchResult::Create();
         matched->AuthorDeclarations.push_back(MatchedProperties {
           .Properties = css::tests::ParseDeclarations(css, Mode)->ImmutableCopyIfNeeded()});
-        StyleBuilder builder {*style,
-                              ComputationInputs {.Document = Document,
-                                                 .ParentStyle = parent ? parent : defaultStyle.get(),
-                                                 .Element = ShareRefPtr(element)},
-                              *matched};
+        ComputedStyleBuilder builder {*style,
+                                      ComputationInputs {.Document = Document,
+                                                         .ParentStyle = parent ? parent : defaultStyle.get(),
+                                                         .Element = ShareRefPtr(element)},
+                                      *matched};
         builder.ApplyAllProperties();
         return style;
       }

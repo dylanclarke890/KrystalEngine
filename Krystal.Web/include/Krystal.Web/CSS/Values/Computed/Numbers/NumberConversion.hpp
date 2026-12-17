@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
@@ -192,7 +192,7 @@ namespace krys::web::css::traits
 
     KRYS_NODISCARD T operator()(const Specified &value, const ComputationContext &context) noexcept
     {
-      return (*this)(value, context.CssToLengthConversionData());
+      return (*this)(value, context.ToLengthConversionData());
     }
 
     KRYS_NODISCARD T operator()(const specified::Number<> &value, const ComputationContext &context) noexcept

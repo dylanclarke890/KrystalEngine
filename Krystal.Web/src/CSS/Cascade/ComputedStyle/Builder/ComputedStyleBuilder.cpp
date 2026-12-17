@@ -1,9 +1,9 @@
-﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionTryTactics.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
@@ -34,21 +34,22 @@ namespace krys::web::css
     }
   }
 
-  StyleBuilder::StyleBuilder(ComputedStyle &style, ComputationInputs &&inputs, const MatchResult &matchResult,
-                             PropertyCascade::IncludedProperties &&includedProperties,
-                             const HashSet<AnimatableCSSProperty> *animatedProperties,
-                             const HashSet<AnimatableCSSProperty> *transitioningProperties) noexcept
+  ComputedStyleBuilder::ComputedStyleBuilder(
+    ComputedStyle &style, ComputationInputs &&inputs, const MatchResult &matchResult,
+    PropertyCascade::IncludedProperties &&includedProperties,
+    const HashSet<AnimatableCSSProperty> *animatedProperties,
+    const HashSet<AnimatableCSSProperty> *transitioningProperties) noexcept
       : _cascade(matchResult, krys::move(includedProperties), animatedProperties, FallbackProperties(inputs),
                  transitioningProperties),
         _context(CreateUnique<ComputationContext>(style, krys::move(inputs))), _values(*_context, _cascade)
   {
   }
 
-  StyleBuilder::~StyleBuilder() noexcept = default;
+  ComputedStyleBuilder::~ComputedStyleBuilder() noexcept = default;
 
 #pragma region Order
 
-  void StyleBuilder::ApplyAllProperties() noexcept
+  void ComputedStyleBuilder::ApplyAllProperties() noexcept
   {
     if (!_cascade.IsEmpty())
     {
@@ -57,7 +58,7 @@ namespace krys::web::css
     }
   }
 
-  void StyleBuilder::ApplyFirstProperties() noexcept
+  void ComputedStyleBuilder::ApplyFirstProperties() noexcept
   {
     // What's left out of a partial cascade is in the style already.
     if (_cascade.IsPartial())
@@ -72,7 +73,7 @@ namespace krys::web::css
     Apply(property_order::AfterFont);
   }
 
-  void StyleBuilder::ApplyRemainingProperties() noexcept
+  void ComputedStyleBuilder::ApplyRemainingProperties() noexcept
   {
     Apply(property_order::ListLengths);
     for (auto i = ToUnderlying(FirstNormalProperty); i <= ToUnderlying(LastNormalProperty); ++i)
@@ -96,7 +97,7 @@ namespace krys::web::css
     CompleteStyle();
   }
 
-  void StyleBuilder::Apply(Span<const PropertyId> ids) noexcept
+  void ComputedStyleBuilder::Apply(Span<const PropertyId> ids) noexcept
   {
     for (auto id : ids)
     {
@@ -107,7 +108,7 @@ namespace krys::web::css
     }
   }
 
-  void StyleBuilder::ApplyInterCharacterRuby() noexcept
+  void ComputedStyleBuilder::ApplyInterCharacterRuby() noexcept
   {
     auto &style = _context->Style();
     if (!computed::IsInterCharacterRubyText(style, _context->GetElement()))
@@ -123,7 +124,7 @@ namespace krys::web::css
     }
   }
 
-  void StyleBuilder::CompleteStyle() noexcept
+  void ComputedStyleBuilder::CompleteStyle() noexcept
   {
     // These depend on nothing but the declarations, so doing them here lets the styles that share the cached
     // result share them too. `AdjustComputedStyle` does the rest.
@@ -141,7 +142,8 @@ namespace krys::web::css
 
 #pragma region Values
 
-  void StyleBuilder::ApplyProperty(PropertyId declaredId, const PropertyCascade::Property &property) noexcept
+  void ComputedStyleBuilder::ApplyProperty(PropertyId declaredId,
+                                           const PropertyCascade::Property &property) noexcept
   {
     krys_debug_assert_msg(!css::IsShorthand(declaredId), "Shorthands are expanded when they're parsed");
     krys_debug_assert_msg(declaredId != PropertyId::Custom, "ValueResolver applies custom properties");
@@ -217,7 +219,8 @@ namespace krys::web::css
     DisableNativeAppearanceFor(id, property.Origin);
   }
 
-  void StyleBuilder::DisableNativeAppearanceFor(PropertyId id, PropertyCascade::Origin origin) noexcept
+  void ComputedStyleBuilder::DisableNativeAppearanceFor(PropertyId id,
+                                                        PropertyCascade::Origin origin) noexcept
   {
     const auto *element = _context->GetElement();
     if (origin == PropertyCascade::Origin::Author && element && used::ReplacesNativeAppearance(id, *element))

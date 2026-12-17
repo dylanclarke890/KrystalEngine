@@ -211,13 +211,14 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Box/BoxComputed.cpp
   tests/CSS/Box/BoxSpecified.cpp
   tests/CSS/Break/BreakComputed.cpp
-  tests/CSS/Cascade/Builder/ComputationContext.cpp
-  tests/CSS/Cascade/Builder/StyleBuilder.cpp
-  tests/CSS/Cascade/Builder/StyleBuilderCustom.cpp
-  tests/CSS/Cascade/Builder/StyleBuilderLonghands.cpp
   tests/CSS/Cascade/ComputedStyle/AdjustComputedStyle.cpp
+  tests/CSS/Cascade/ComputedStyle/Builder/ComputationContext.cpp
+  tests/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.cpp
+  tests/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderCustom.cpp
+  tests/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.cpp
   tests/CSS/Cascade/ComputedStyle/ComputedStyle.cpp
   tests/CSS/Cascade/ComputedStyle/ComputedStyleInitial.cpp
+  tests/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.cpp
   tests/CSS/Cascade/ComputedStyle/Storage/StyleDataGroups.cpp
   tests/CSS/Cascade/CSSLayerBlockRule.cpp
   tests/CSS/Cascade/CSSLayerStatementRule.cpp
@@ -261,7 +262,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/CSSOM/CSSStyleSheet.cpp
   tests/CSS/CSSOM/CSSStyleSheetObservableArray.cpp
   tests/CSS/CSSOM/DOMCSSNamespace.cpp
-  tests/CSS/CSSOM/Extractor/ComputedStyleExtractor.cpp
   tests/CSS/CSSOM/Markup.cpp
   tests/CSS/CSSOM/MediaList.cpp
   tests/CSS/CSSOM/Property.cpp

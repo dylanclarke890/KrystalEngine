@@ -287,7 +287,7 @@ namespace krys::web::css
       ResolveAgainInDifferentContext(const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                      const ComputedStyle &parentStyle,
                                      EnumSet<PropertyCascade::PropertyType> properties,
-                                     Maybe<StyleBuilderPositionTryFallback> &&positionTryFallback,
+                                     Maybe<ComputedStyleBuilderPositionTryFallback> &&positionTryFallback,
                                      const StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD const ComputedStyle &

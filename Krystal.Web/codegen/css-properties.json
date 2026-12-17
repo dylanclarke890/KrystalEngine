@@ -44,7 +44,7 @@
     "  (such as \"block-start\" or \"top\"), for logical properties and their physical counterparts",
     "  (https://drafts.csswg.org/css-logical-1/#logical-property-group).",
     "* \"style-builder-custom\": \"All\", or any of \"Initial\", \"Inherit\" and \"Value\" joined by \"|\": the builder calls",
-    "  StyleBuilderCustom's ApplyInitial<Name>, ApplyInherit<Name> or ApplyValue<Name> for those instead of the",
+    "  ComputedStyleBuilderCustom's ApplyInitial<Name>, ApplyInherit<Name> or ApplyValue<Name> for those instead of the",
     "  generated code.",
     "* \"skip-style-builder\": the builder doesn't apply the property.",
     "* \"inherited-fast-path\": the property can use inheritance's fast path, which setting it explicitly disables.",

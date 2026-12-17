@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariantNumeric.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontVariantNumeric.hpp"
 

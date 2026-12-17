@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionAnchor.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/PositionAnchor.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 
 namespace krys::web::css::traits
 {

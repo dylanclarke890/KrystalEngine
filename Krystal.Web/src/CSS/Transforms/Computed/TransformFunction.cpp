@@ -35,7 +35,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
@@ -75,7 +75,7 @@ namespace krys::web::css
           [&](LengthUnit unit) -> Result
           {
             return typename Result::Fixed {static_cast<float>(
-              css::CanonicalizeLength(literal->Value, unit, context.CssToLengthConversionData()))};
+              css::CanonicalizeLength(literal->Value, unit, context.ToLengthConversionData()))};
           });
       }
       return Result {ToComputed(value, context)};
@@ -87,7 +87,7 @@ namespace krys::web::css
       if (auto literal = value.GetLiteral())
       {
         return computed::Length<> {static_cast<float>(
-          css::CanonicalizeLength(literal->Value, literal->Unit, context.CssToLengthConversionData()))};
+          css::CanonicalizeLength(literal->Value, literal->Unit, context.ToLengthConversionData()))};
       }
       return ToComputed(value, context);
     }

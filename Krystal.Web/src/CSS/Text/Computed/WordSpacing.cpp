@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Text/Computed/WordSpacing.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 
@@ -36,7 +36,7 @@ namespace krys::web::css::traits
   {
     auto conversionData = [&]() -> ToLengthConversionData
     {
-      const auto &data = context.CssToLengthConversionData();
+      const auto &data = context.ToLengthConversionData();
       if (context.UseSVGZoomRulesForLength())
       {
         return data;

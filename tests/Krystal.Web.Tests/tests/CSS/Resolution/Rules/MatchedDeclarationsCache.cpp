@@ -56,9 +56,9 @@ namespace krys::web::css::tests
     SECTION("Writing mode")
     {
       auto verticalWritingMode = Matched(u8"writing-mode: vertical-rl");
-      StyleBuilder builder {*style,
-                            ComputationInputs {.Document = Document, .ParentStyle = parentStyle.get()},
-                            *verticalWritingMode};
+      ComputedStyleBuilder builder {
+        *style, ComputationInputs {.Document = Document, .ParentStyle = parentStyle.get()},
+        *verticalWritingMode};
       builder.ApplyAllProperties();
       CHECK_FALSE(MatchedDeclarationsCache::IsCacheable(x, *style, *parentStyle));
     }
@@ -125,7 +125,7 @@ namespace krys::web::css::tests
     {
       auto otherParent = DefaultStyle();
       auto hidden = Matched(u8"visibility: hidden");
-      StyleBuilder builder {
+      ComputedStyleBuilder builder {
         *otherParent, ComputationInputs {.Document = Document, .ParentStyle = parentStyle.get()}, *hidden};
       builder.ApplyAllProperties();
       auto result = cache.Find(hash, *matched, customProperties, *otherParent);

@@ -34,9 +34,9 @@
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/Animation.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
@@ -451,7 +451,7 @@ namespace krys::web::css
       collector.MatchUserRules();
     }
     collector.AddAuthorKeyframeRules(keyframe);
-    StyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
+    ComputedStyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
     builder.Values().SetIsForKeyframe();
     builder.ApplyAllProperties();
 
@@ -837,7 +837,7 @@ namespace krys::web::css
       }
     }
 
-    StyleBuilder builder(style, InputsFor(state), matchResult, krys::move(includedProperties));
+    ComputedStyleBuilder builder(style, InputsFor(state), matchResult, krys::move(includedProperties));
 
     builder.ApplyFirstProperties();
 

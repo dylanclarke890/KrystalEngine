@@ -30,8 +30,8 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ValueResolver.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ValueResolver.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
@@ -44,9 +44,9 @@ namespace krys::web::css
   /// winning value of each property, in the order
   /// that `property_order` lists. `ValueResolver` finds the values
   /// of custom properties and `revert`.
-  class StyleBuilder
+  class ComputedStyleBuilder
   {
-    KRYS_NON_COPY_MOVABLE(StyleBuilder);
+    KRYS_NON_COPY_MOVABLE(ComputedStyleBuilder);
 
   private:
     const PropertyCascade _cascade;
@@ -55,13 +55,13 @@ namespace krys::web::css
     ValueResolver _values;
 
   public:
-    StyleBuilder(
+    ComputedStyleBuilder(
       ComputedStyle &, ComputationInputs &&, const MatchResult &,
       PropertyCascade::IncludedProperties &&includedProperties = PropertyCascade::NormalProperties(),
       const HashSet<AnimatableCSSProperty> *animatedProperties = nullptr,
       const HashSet<AnimatableCSSProperty> *transitioningProperties = nullptr) noexcept;
 
-    ~StyleBuilder() noexcept;
+    ~ComputedStyleBuilder() noexcept;
 
     void ApplyAllProperties() noexcept;
 

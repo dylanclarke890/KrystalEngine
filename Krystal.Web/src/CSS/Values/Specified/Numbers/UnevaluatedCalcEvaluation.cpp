@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/CSS/Cascade/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/UnevaluatedCalc.hpp"
@@ -39,13 +39,13 @@ namespace krys::web::css::specified
 
   double UnevaluatedCalcBase::Evaluate(NumericKind kind, const ComputationContext &context) const noexcept
   {
-    return Evaluate(kind, context.CssToLengthConversionData(), {});
+    return Evaluate(kind, context.ToLengthConversionData(), {});
   }
 
   double UnevaluatedCalcBase::Evaluate(NumericKind kind, const ComputationContext &context,
                                        const SymbolTable &symbolTable) const noexcept
   {
-    return Evaluate(kind, context.CssToLengthConversionData(), symbolTable);
+    return Evaluate(kind, context.ToLengthConversionData(), symbolTable);
   }
 
   double UnevaluatedCalcBase::Evaluate(NumericKind kind,

@@ -28,7 +28,7 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/CSS/Variables/VariableReference.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/ValueResolver.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ValueResolver.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
