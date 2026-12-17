@@ -404,7 +404,7 @@ namespace krys::web::css::cq
         auto dummyMatchResult = MatchResult::Create();
 
         auto styleBuilder = StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
-        return styleBuilder.ResolveCustomPropertyForContainerQueries(value);
+        return styleBuilder.Values().ResolveForContainerQuery(value);
       }
     };
 

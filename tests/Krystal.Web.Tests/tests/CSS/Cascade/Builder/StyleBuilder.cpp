@@ -512,7 +512,7 @@ namespace krys::web::css::tests
 
     auto resolve = [&](utf8_stringview name, css::GlobalKeyword keyword)
     {
-      return builder.ResolveCustomPropertyForContainerQueries(
+      return builder.Values().ResolveForContainerQuery(
         css::specified::CustomProperty {.Name = CSSOMStringAtom {name}, .Value = keyword});
     };
 
@@ -523,6 +523,166 @@ namespace krys::web::css::tests
 
     CHECK(resolve(u8"--unregistered", css::GlobalKeyword::Initial)->IsGuaranteedInvalid());
     CHECK_FALSE(resolve(u8"--len", css::GlobalKeyword::Revert));
+    CHECK_FALSE(resolve(u8"--unregistered", css::GlobalKeyword::RevertLayer));
+
+    auto parentValue = css::computed::CustomProperty::CreateForVariableData(
+      u8"--unregistered", css::VariableData::Create(css::tests::Tokens {u8"parent"}.Tokenizer.Tokens()));
+    ParentStyle.SetCustomPropertyValue(parentValue, true);
+    CHECK(resolve(u8"--unregistered", css::GlobalKeyword::Inherit)->IsVariableData());
+    CHECK(resolve(u8"--unregistered", css::GlobalKeyword::Unset)->IsVariableData());
+    CHECK(ToNarrow(resolve(u8"--len", css::GlobalKeyword::Inherit)->PropertyValueSerialisation(Style))
+          == "7px");
+
+    // A registration can leave out the initial value if any value is allowed.
+    css::PropertyRule::Descriptor any {.Name = u8"--any", .Syntax = u8"*", .Inherits = false};
+    Document->StyleScope().GetCustomPropertyRegistry().RegisterFromStylesheet(any);
+    REQUIRE(Document->StyleScope().GetCustomPropertyRegistry().Get(u8"--any"));
+    auto anyInitial = resolve(u8"--any", css::GlobalKeyword::Initial);
+    REQUIRE(anyInitial);
+    CHECK(anyInitial->IsGuaranteedInvalid());
+  }
+
+  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: cycles between custom properties",
+                   "[Style][StyleBuilder]")
+  {
+    /// Gives the parent @p name with the value `parent`.
+    auto setParentValue = [&](utf8_stringview name)
+    {
+      ParentStyle.SetCustomPropertyValue(
+        css::computed::CustomProperty::CreateForVariableData(
+          CSSOMStringAtom {name},
+          css::VariableData::Create(css::tests::Tokens {u8"parent"}.Tokenizer.Tokens())),
+        true);
+      Style.SetCustomPropertyValue(ShareRef(*ParentStyle.CustomPropertyValue(CSSOMStringAtom {name})), true);
+    };
+
+    SECTION("Two cycles through the same property")
+    {
+      BuildAuthor(u8"--a: var(--b, 1) var(--c, 2); --b: var(--a, 3); --c: var(--a, 4); --d: var(--c, 5)");
+      CHECK(Custom(u8"--a") == "<invalid>");
+      CHECK(Custom(u8"--b") == "<invalid>");
+      CHECK(Custom(u8"--c") == "<invalid>");
+      CHECK(Custom(u8"--d") == "5");
+    }
+
+    SECTION("A cycle closed through a property that's already been resolved")
+    {
+      BuildAuthor(u8"--a: var(--b, 1) var(--e, 2); --b: var(--c, 3); --c: var(--a, 4); --e: var(--c, 5)");
+      CHECK(Custom(u8"--a") == "<invalid>");
+      CHECK(Custom(u8"--b") == "<invalid>");
+      CHECK(Custom(u8"--c") == "<invalid>");
+      CHECK(Custom(u8"--e") == "<invalid>");
+    }
+
+    SECTION("A cycle reached from outside")
+    {
+      BuildAuthor(u8"--out: var(--a, ok); --a: var(--b); --b: var(--c); --c: var(--b); --after: var(--out)");
+      CHECK(Custom(u8"--out") == "ok");
+      CHECK(Custom(u8"--after") == "ok");
+      CHECK(Custom(u8"--a") == "<invalid>");
+      CHECK(Custom(u8"--b") == "<invalid>");
+    }
+
+    SECTION("A cycle through an unused fallback")
+    {
+      BuildAuthor(u8"--ok: 1; --a: var(--ok, var(--a))");
+      CHECK(Custom(u8"--a") == "<invalid>");
+    }
+
+    SECTION("Inherited values don't hide a cycle")
+    {
+      setParentValue(u8"--a");
+      setParentValue(u8"--b");
+      BuildAuthor(u8"--a: var(--b, 1); --b: var(--a, 2)");
+      CHECK(Custom(u8"--a") == "<invalid>");
+      CHECK(Custom(u8"--b") == "<invalid>");
+    }
+
+    SECTION("A cycle closed by what revert goes back to")
+    {
+      setParentValue(u8"--a");
+      Matched->UserAgentDeclarations.push_back(Block(u8"--a: var(--b, 1)"));
+      Matched->AuthorDeclarations.push_back(Block(u8"--a: revert; --b: var(--a, 2)"));
+      Build();
+      CHECK(Custom(u8"--a") == "<invalid>");
+      CHECK(Custom(u8"--b") == "<invalid>");
+    }
+
+    SECTION("Registered properties in a cycle are unset")
+    {
+      Register(u8"--len", u8"<length>", false, u8"7px");
+      BuildAuthor(u8"--len: var(--x); --x: var(--len)");
+      CHECK(Custom(u8"--len") == "7px");
+      CHECK(Custom(u8"--x") == "<invalid>");
+    }
+
+    SECTION("font-size through several custom properties")
+    {
+      Register(u8"--f", u8"<length>", false, u8"1px");
+      BuildAuthor(u8"--f: 2em; --g: var(--f); font-size: var(--g, 30px); width: var(--f)");
+      CHECK(Style.ComputedFontSize() == 16);
+    }
+  }
+
+  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: CSS-wide keywords after substitution",
+                   "[Style][StyleBuilder]")
+  {
+    SECTION("On other properties")
+    {
+      ParentStyle.SetOpacity(css::computed::Opacity {0.75f});
+      Matched->UserAgentDeclarations.push_back(Block(u8"width: 3px"));
+      Matched->AuthorDeclarations.push_back(
+        Block(u8"opacity: var(--missing, inherit); width: var(--missing, revert)"));
+      Build();
+      CHECK(Style.Opacity() == css::computed::Opacity {0.75f});
+      CHECK(Style.HasExplicitlyInheritedProperties());
+      CHECK(Serialised(Style.Width()) == "3px");
+    }
+
+    SECTION("On unregistered custom properties")
+    {
+      Matched->UserAgentDeclarations.push_back(Block(u8"--ua: 1; --x: var(--ua) 2"));
+      Matched->AuthorDeclarations.push_back(Block(u8"--x: var(--missing, revert)"));
+      Build();
+      CHECK(Custom(u8"--x") == "1 2");
+    }
+
+    SECTION("On registered custom properties")
+    {
+      Register(u8"--len", u8"<length>", false, u8"7px");
+      ParentStyle.SetCustomPropertyValue(
+        css::computed::CustomProperty::CreateForValue(
+          u8"--len", css::computed::CustomPropertyValue {css::computed::Number<> {5}}),
+        false);
+      BuildAuthor(u8"--len: var(--missing, inherit)");
+      CHECK(Custom(u8"--len") == "5");
+    }
+
+    SECTION("Explicitly inherited custom properties are flagged if they don't inherit")
+    {
+      Register(u8"--len", u8"<length>", false, u8"7px");
+      BuildAuthor(u8"--len: inherit; --other: inherit");
+      CHECK(Custom(u8"--len") == "7px");
+      CHECK(Style.HasExplicitlyInheritedProperties());
+    }
+  }
+
+  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: revert with position-try tactics",
+                   "[Style][StyleBuilder]")
+  {
+    PositionTryFallback =
+      StyleBuilderPositionTryFallback {nullptr, {css::computed::PositionTryFallbackTactic::FlipInline}};
+    Matched->UserAgentDeclarations.push_back(Block(u8"left: 1px; right: 2px"));
+    Matched->AuthorDeclarations.push_back(Block(u8"left: revert; right: 4px"));
+    StyleBuilder builder {Style,
+                          StyleBuilderContext {.Document = Document,
+                                               .ParentStyle = &ParentStyle,
+                                               .PositionTryFallback = PositionTryFallback},
+                          *Matched};
+    builder.ApplyAllProperties();
+    // The values are the ones declared, and are then flipped.
+    CHECK(Serialised(Style.Left()) == "4px");
+    CHECK(Serialised(Style.Right()) == "1px");
   }
 
   TEST_CASE("StyleBuilder: native appearance", "[Style][StyleBuilder]")

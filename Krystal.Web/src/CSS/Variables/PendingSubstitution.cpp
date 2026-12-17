@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/CSS/Variables/PendingSubstitution.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ValueResolver.hpp"
 #include "Krystal.Web/CSS/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/CSS/CSSOM/RuleType.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
@@ -32,11 +32,11 @@
 
 namespace krys::web::css
 {
-  const Property *PendingSubstitution::ResolveProperty(StyleBuilder &builder,
+  const Property *PendingSubstitution::ResolveProperty(ValueResolver &resolver,
                                                        PropertyId propertyId) const noexcept
   {
     if (!_shorthandValue->ResolveAndCacheValue(
-          builder,
+          resolver,
           [this](const auto &data)
           {
             ParsedPropertyList parsedProperties;

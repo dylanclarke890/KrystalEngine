@@ -68,6 +68,7 @@ namespace krys::web::css
   class StyleBuilderState : public CanMakeCheckedPtr<StyleBuilderState>
   {
     friend class StyleBuilder;
+    friend class ValueResolver;
     KRYS_NON_COPY_MOVABLE(StyleBuilderState);
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleBuilderState);
 
@@ -141,7 +142,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD ScopeOrdinal StyleScopeOrdinal() const noexcept
     {
-      return _currentProperty->StyleScopeOrdinal;
+      return _currentProperty ? _currentProperty->StyleScopeOrdinal : ScopeOrdinal::Element;
     }
 
     KRYS_NODISCARD const List<CSSOMStringAtom> &RegisteredContentAttributes() const noexcept

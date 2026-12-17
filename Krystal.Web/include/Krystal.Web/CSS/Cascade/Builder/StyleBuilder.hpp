@@ -26,78 +26,31 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/ValueResolver.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
 
-namespace krys::web::css::specified
-{
-  struct CustomProperty;
-}
-
-namespace krys::web::css::computed
-{
-  class CustomProperty;
-}
-
 namespace krys::web::css
 {
-  enum class GlobalKeyword : uint8;
-
   struct MatchResult;
 
   /// @brief Builds a style from the declarations matched for an element: cascades them, then applies the
-  /// winning value of each property by priority, resolving `var()` references, custom properties (with cycle
-  /// detection) and `revert`/`revert-layer` along the way.
+  /// winning value of each property, the ones that others depend on first. `ValueResolver` finds the values
+  /// of custom properties and `revert`.
   class StyleBuilder
   {
     KRYS_NON_COPY_MOVABLE(StyleBuilder);
 
-    using ResolvedCustomProperty = Variant<Ref<const computed::CustomProperty>, GlobalKeyword>;
-
-    struct RollbackCascadeKey
-    {
-      uint32 Origin {0};
-      uint32 ScopeOrdinal {0};
-      uint32 CascadeLayerPriority {0};
-
-      KRYS_NODISCARD bool operator==(const RollbackCascadeKey &) const noexcept = default;
-    };
-
-    struct RollbackCascadeKeyHash
-    {
-      KRYS_NODISCARD size_t operator()(const RollbackCascadeKey &key) const noexcept;
-    };
-
-    enum class CustomPropertyCycleTracking : bool
-    {
-      Enabled,
-      Disabled,
-    };
-
   private:
     const PropertyCascade _cascade;
-    // Rollback cascades are built on demand to resolve 'revert' and 'revert-layer' keywords.
-    HashMap<RollbackCascadeKey, UniquePtr<const PropertyCascade>, RollbackCascadeKeyHash> _rollbackCascades;
-
     const UniquePtr<StyleBuilderState> _state;
 
-    // Custom properties applied, being applied, and found to be in a reference cycle.
-    HashSet<CSSOMStringAtom> _appliedCustomProperties;
-    HashSet<CSSOMStringAtom> _inProgressCustomProperties;
-    HashSet<CSSOMStringAtom> _inCycleCustomProperties;
-
-    // The properties being applied, which a registered custom property's value can't depend on.
-    std::bitset<TotalPropertyIdValues> _inProgressProperties;
-
-    bool _isBuildingKeyframeStyle {false};
+    ValueResolver _values;
 
   public:
     StyleBuilder(
@@ -118,25 +71,15 @@ namespace krys::web::css
 
     void AdjustAfterApplying() noexcept;
 
-    void ApplyProperty(PropertyId id) noexcept
+    /// @brief The values of custom properties in the style.
+    KRYS_NODISCARD ValueResolver &Values() noexcept
     {
-      ApplyProperties(id, id);
+      return _values;
     }
-
-    void ApplyCustomProperty(const CSSOMStringAtom &name) noexcept;
-
-    KRYS_NODISCARD RefPtr<const computed::CustomProperty>
-      ResolveCustomPropertyForContainerQueries(const specified::CustomProperty &) noexcept;
 
     KRYS_NODISCARD StyleBuilderState &State() noexcept
     {
       return *_state;
-    }
-
-    /// @brief Builds a `@keyframes` keyframe's style, where `revert-layer` keeps the base style's value.
-    void SetIsBuildingKeyframeStyle() noexcept
-    {
-      _isBuildingKeyframeStyle = true;
     }
 
     KRYS_NODISCARD HashSet<AnimatableCSSProperty> OverriddenAnimatedProperties() const noexcept
@@ -145,53 +88,16 @@ namespace krys::web::css
     }
 
   private:
-    void ApplyProperties(PropertyId firstProperty, PropertyId lastProperty) noexcept;
+    void ApplyProperties(PropertyId first, PropertyId last) noexcept;
 
     void ApplyLogicalGroupProperties() noexcept;
 
-    void ApplyCustomProperties() noexcept;
+    /// @brief Applies the value @p property declares to @p declaredId, or to the property that it stands for,
+    /// such as the physical one of a logical property.
+    void ApplyProperty(PropertyId declaredId, const PropertyCascade::Property &property) noexcept;
 
-    void ApplyCustomPropertyImpl(const CSSOMStringAtom &, const PropertyCascade::Property &) noexcept;
-
-    template <CustomPropertyCycleTracking trackCycles>
-    void ApplyPropertiesImpl(PropertyId firstProperty, PropertyId lastProperty) noexcept;
-
-    void ApplyCascadeProperty(const PropertyCascade::Property &) noexcept;
-
-    KRYS_NODISCARD bool ApplyRollbackCascadeProperty(const PropertyCascade &, PropertyId) noexcept;
-
-    KRYS_NODISCARD bool ApplyRollbackCascadeCustomProperty(const PropertyCascade &,
-                                                           const CSSOMStringAtom &) noexcept;
-
-    /// @brief Applies @p declaration's value to @p id, which may be a property it maps to, such as the
-    /// physical one of a logical property.
-    void ApplyProperty(PropertyId id, const Property &declaration, PropertyCascade::Origin) noexcept;
-
-    void ApplyCustomProperty(const CSSOMStringAtom &name, ResolvedCustomProperty &&) noexcept;
-
-    /// @brief How to apply CSS-wide @p keyword (none for a value) to a property that @p isInherited or not.
-    /// `revert` and `revert-layer` apply the property's value from their rollback cascade with
-    /// @p applyRollback, which returns false if it has none; nothing is left to apply if it had one.
-    template <typename TApplyRollback>
-    KRYS_NODISCARD Maybe<ApplyValueType> ValueTypeFor(Maybe<GlobalKeyword> keyword, bool isInherited,
-                                                      TApplyRollback applyRollback) noexcept;
+    void DisableNativeAppearanceFor(PropertyId id, PropertyCascade::Origin origin) noexcept;
 
     KRYS_NODISCARD const Property &ResolveInternalAutoBase(const Property &) noexcept;
-
-    /// @brief The declaration of @p id that substituting the references of @p declaration gives.
-    KRYS_NODISCARD Property ResolveVariableReferences(PropertyId id, const Property &declaration) noexcept;
-
-    KRYS_NODISCARD Maybe<ResolvedCustomProperty>
-      ResolveCustomPropertyValue(const specified::CustomProperty &) noexcept;
-
-    KRYS_NODISCARD const PropertyCascade *EnsureRollbackCascadeForRevert() noexcept;
-
-    KRYS_NODISCARD const PropertyCascade *EnsureRollbackCascadeForRevertLayer() noexcept;
-
-    /// @brief The rollback cascade with declarations up to @p maximumOrigin, and up to @p
-    /// maximumLayerPriority in @p scope if given, made the first time it's needed.
-    KRYS_NODISCARD const PropertyCascade *
-      EnsureRollbackCascade(PropertyCascade::Origin maximumOrigin, Maybe<ScopeOrdinal> scope = {},
-                            Maybe<CascadeLayerPriority> maximumLayerPriority = {}) noexcept;
   };
 }
