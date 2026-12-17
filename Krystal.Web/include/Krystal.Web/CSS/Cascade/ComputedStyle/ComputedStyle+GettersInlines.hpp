@@ -12,24 +12,23 @@ namespace krys::web::css
 
   inline bool ComputedStyle::ColumnSpanEqual(const ComputedStyle &other) const noexcept
   {
-    const auto &rareData = _nonInheritedData->RareData;
-    const auto &otherRareData = other._nonInheritedData->RareData;
-    return rareData.get() == otherRareData.get()
-           || rareData->Multicol.ColumnSpan == otherRareData->Multicol.ColumnSpan;
+    const auto &data = _nonInheritedData;
+    const auto &otherData = other._nonInheritedData;
+    return data.get() == otherData.get() || data->Multicol.ColumnSpan == otherData->Multicol.ColumnSpan;
   }
 
   inline bool ComputedStyle::ContainerTypeAndNamesEqual(const ComputedStyle &other) const noexcept
   {
-    return _nonInheritedData->RareData.get() == other._nonInheritedData->RareData.get()
+    return _nonInheritedData.get() == other._nonInheritedData.get()
            || (ContainerType() == other.ContainerType() && ContainerNames() == other.ContainerNames());
   }
 
   inline bool ComputedStyle::ScrollPaddingEqual(const ComputedStyle &other) const noexcept
   {
-    const auto &rareData = _nonInheritedData->RareData;
-    const auto &otherRareData = other._nonInheritedData->RareData;
-    return rareData.get() == otherRareData.get()
-           || rareData->ScrollSnap.ScrollPadding == otherRareData->ScrollSnap.ScrollPadding;
+    const auto &data = _nonInheritedData;
+    const auto &otherData = other._nonInheritedData;
+    return data.get() == otherData.get()
+           || data->ScrollSnap.ScrollPadding == otherData->ScrollSnap.ScrollPadding;
   }
 
   inline bool ComputedStyle::FontCascadeEqual(const ComputedStyle &other) const noexcept

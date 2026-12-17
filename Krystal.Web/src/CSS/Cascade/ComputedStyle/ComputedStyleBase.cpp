@@ -121,18 +121,18 @@ namespace krys::web::css
     auto &name = value->GetName();
     if (isInherited)
     {
-      if (const auto *existingValue = _rareInheritedData->CustomProperties.Get(name);
+      if (const auto *existingValue = _inheritedData->CustomProperties.Get(name);
           !existingValue || *existingValue != *value)
       {
-        _rareInheritedData.Access().CustomProperties.Set(name, krys::move(value));
+        _inheritedData.Access().CustomProperties.Set(name, krys::move(value));
       }
     }
     else
     {
-      if (const auto *existingValue = _nonInheritedData->RareData->CustomProperties.Get(name);
+      if (const auto *existingValue = _nonInheritedData->CustomProperties.Get(name);
           !existingValue || *existingValue != *value)
       {
-        _nonInheritedData.Access().RareData.Access().CustomProperties.Set(name, krys::move(value));
+        _nonInheritedData.Access().CustomProperties.Set(name, krys::move(value));
       }
     }
   }
@@ -161,9 +161,8 @@ namespace krys::web::css
 
   bool ComputedStyleBase::CustomPropertiesEqual(const ComputedStyleBase &other) const noexcept
   {
-    return _nonInheritedData->RareData->CustomProperties
-             == other._nonInheritedData->RareData->CustomProperties
-           && _rareInheritedData->CustomProperties == other._rareInheritedData->CustomProperties;
+    return _nonInheritedData->CustomProperties == other._nonInheritedData->CustomProperties
+           && _inheritedData->CustomProperties == other._inheritedData->CustomProperties;
   }
 
   void ComputedStyleBase::DeduplicateCustomProperties(const ComputedStyleBase &other) noexcept
@@ -177,15 +176,15 @@ namespace krys::web::css
       }
     };
 
-    deduplicate(_rareInheritedData, other._rareInheritedData);
-    deduplicate(_nonInheritedData->RareData, other._nonInheritedData->RareData);
+    deduplicate(_inheritedData, other._inheritedData);
+    deduplicate(_nonInheritedData, other._nonInheritedData);
   }
 
   // MARK: - Custom paint
 
   void ComputedStyleBase::AddCustomPaintWatchProperty(const CSSOMStringAtom &name) noexcept
   {
-    auto &data = _nonInheritedData.Access().RareData.Access();
+    auto &data = _nonInheritedData.Access();
     data.CustomPaintWatchedProperties.insert(name);
   }
 

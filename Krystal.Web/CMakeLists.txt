@@ -702,8 +702,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareInheritedData.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/Storage/RareNonInheritedData.hpp
   include/Krystal.Web/CSS/Cascade/CSSLayerBlockRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSLayerStatementRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSScopeRule.hpp

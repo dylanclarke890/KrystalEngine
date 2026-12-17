@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -110,11 +111,6 @@ namespace krys::web::css
   class ComputedStyle;
 }
 
-namespace krys
-{
-  class Colour;
-}
-
 namespace krys::web::css::computed
 {
   class CustomPropertyMap;
@@ -161,7 +157,6 @@ namespace krys::web::css::computed
   struct OverscrollNonInheritedData;
   struct PointerEventsNonInheritedData;
   struct PositionNonInheritedData;
-  struct RareInheritedData;
   struct RhythmNonInheritedData;
   struct RubyInheritedData;
   struct ScrollAnchoringNonInheritedData;
@@ -441,9 +436,9 @@ namespace krys::web
 
     protected:
       DataRef<computed::NonInheritedData> _nonInheritedData;
-      computed::NonInheritedFlags _nonInheritedFlags;
-      DataRef<computed::RareInheritedData> _rareInheritedData;
       DataRef<computed::InheritedData> _inheritedData;
+      Colour _color;
+      computed::NonInheritedFlags _nonInheritedFlags;
       computed::InheritedFlags _inheritedFlags;
       // The styles of the element's pseudo-elements, which aren't shared or copied with the style.
       UniquePtr<PseudoStyleCache> _cachedPseudoStyles;
@@ -476,8 +471,6 @@ namespace krys::web
 #pragma region The storage
 
       KRYS_NODISCARD inline const computed::NonInheritedData &NonInheritedData() const noexcept;
-
-      KRYS_NODISCARD inline const computed::RareInheritedData &RareInheritedData() const noexcept;
 
       KRYS_NODISCARD inline const computed::InheritedData &InheritedData() const noexcept;
 

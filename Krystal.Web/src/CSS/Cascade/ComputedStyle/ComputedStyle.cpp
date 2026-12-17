@@ -115,12 +115,12 @@ namespace krys::web::css
   bool
     ComputedStyle::DescendantAffectingNonInheritedPropertiesEqual(const ComputedStyle &other) const noexcept
   {
-    const auto &rareData = _nonInheritedData->RareData;
-    const auto &otherRareData = other._nonInheritedData->RareData;
+    const auto &data = _nonInheritedData;
+    const auto &otherData = other._nonInheritedData;
     return UsedAppearance() == other.UsedAppearance()
-           && (rareData.get() == otherRareData.get()
-               || (rareData->Align.AlignItems == otherRareData->Align.AlignItems
-                   && rareData->Align.JustifyItems == otherRareData->Align.JustifyItems));
+           && (data.get() == otherData.get()
+               || (data->Align.AlignItems == otherData->Align.AlignItems
+                   && data->Align.JustifyItems == otherData->Align.JustifyItems));
   }
 
   bool ComputedStyle::BorderAndBackgroundEqual(const ComputedStyle &other) const noexcept

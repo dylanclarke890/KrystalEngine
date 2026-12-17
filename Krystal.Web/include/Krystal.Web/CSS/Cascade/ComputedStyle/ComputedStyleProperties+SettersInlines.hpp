@@ -18,9 +18,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetColorScheme(bool value) noexcept
   {
-    if (value != _nonInheritedData->RareData->HasExplicitlySetColorScheme)
+    if (value != _nonInheritedData->HasExplicitlySetColorScheme)
     {
-      _nonInheritedData.Access().RareData.Access().HasExplicitlySetColorScheme = value;
+      _nonInheritedData.Access().HasExplicitlySetColorScheme = value;
     }
   }
 
@@ -42,17 +42,17 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetWritingMode(bool value) noexcept
   {
-    if (value != _nonInheritedData->RareData->HasExplicitlySetWritingMode)
+    if (value != _nonInheritedData->HasExplicitlySetWritingMode)
     {
-      _nonInheritedData.Access().RareData.Access().HasExplicitlySetWritingMode = value;
+      _nonInheritedData.Access().HasExplicitlySetWritingMode = value;
     }
   }
 
   inline void ComputedStyleProperties::SetHasExplicitlySetDirection(bool value) noexcept
   {
-    if (value != _nonInheritedData->RareData->HasExplicitlySetDirection)
+    if (value != _nonInheritedData->HasExplicitlySetDirection)
     {
-      _nonInheritedData.Access().RareData.Access().HasExplicitlySetDirection = value;
+      _nonInheritedData.Access().HasExplicitlySetDirection = value;
     }
   }
 
@@ -362,9 +362,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetColor(Colour value) noexcept
   {
-    if (value != _inheritedData->Color)
+    if (value != _color)
     {
-      _inheritedData.Access().Color = krys::move(value);
+      _color = krys::move(value);
     }
   }
 
@@ -1465,9 +1465,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetStrokeColor(bool value) noexcept
   {
-    if (value != _rareInheritedData->HasExplicitlySetStrokeColor)
+    if (value != _inheritedData->HasExplicitlySetStrokeColor)
     {
-      _rareInheritedData.Access().HasExplicitlySetStrokeColor = value;
+      _inheritedData.Access().HasExplicitlySetStrokeColor = value;
     }
   }
 
@@ -1529,9 +1529,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetStrokeWidth(bool value) noexcept
   {
-    if (value != _rareInheritedData->HasExplicitlySetStrokeWidth)
+    if (value != _inheritedData->HasExplicitlySetStrokeWidth)
     {
-      _rareInheritedData.Access().HasExplicitlySetStrokeWidth = value;
+      _inheritedData.Access().HasExplicitlySetStrokeWidth = value;
     }
   }
 
@@ -1978,9 +1978,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetBorderBottomLeftRadius(bool value) noexcept
   {
-    if (value != _nonInheritedData->RareData->HasExplicitlySetBorderBottomLeftRadius)
+    if (value != _nonInheritedData->HasExplicitlySetBorderBottomLeftRadius)
     {
-      _nonInheritedData.Access().RareData.Access().HasExplicitlySetBorderBottomLeftRadius = value;
+      _nonInheritedData.Access().HasExplicitlySetBorderBottomLeftRadius = value;
     }
   }
 
@@ -1995,9 +1995,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetBorderBottomRightRadius(bool value) noexcept
   {
-    if (value != _nonInheritedData->RareData->HasExplicitlySetBorderBottomRightRadius)
+    if (value != _nonInheritedData->HasExplicitlySetBorderBottomRightRadius)
     {
-      _nonInheritedData.Access().RareData.Access().HasExplicitlySetBorderBottomRightRadius = value;
+      _nonInheritedData.Access().HasExplicitlySetBorderBottomRightRadius = value;
     }
   }
 
@@ -2083,9 +2083,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetBorderTopLeftRadius(bool value) noexcept
   {
-    if (value != _nonInheritedData->RareData->HasExplicitlySetBorderTopLeftRadius)
+    if (value != _nonInheritedData->HasExplicitlySetBorderTopLeftRadius)
     {
-      _nonInheritedData.Access().RareData.Access().HasExplicitlySetBorderTopLeftRadius = value;
+      _nonInheritedData.Access().HasExplicitlySetBorderTopLeftRadius = value;
     }
   }
 
@@ -2100,9 +2100,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetHasExplicitlySetBorderTopRightRadius(bool value) noexcept
   {
-    if (value != _nonInheritedData->RareData->HasExplicitlySetBorderTopRightRadius)
+    if (value != _nonInheritedData->HasExplicitlySetBorderTopRightRadius)
     {
-      _nonInheritedData.Access().RareData.Access().HasExplicitlySetBorderTopRightRadius = value;
+      _nonInheritedData.Access().HasExplicitlySetBorderTopRightRadius = value;
     }
   }
 

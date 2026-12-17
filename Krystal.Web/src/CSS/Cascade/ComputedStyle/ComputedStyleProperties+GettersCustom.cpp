@@ -31,7 +31,7 @@ namespace krys::web::css
 {
   const Colour &ComputedStyleProperties::Color() const noexcept
   {
-    return _inheritedData->Color;
+    return _color;
   }
 
   computed::LineWidth ComputedStyleProperties::OutlineWidth() const noexcept

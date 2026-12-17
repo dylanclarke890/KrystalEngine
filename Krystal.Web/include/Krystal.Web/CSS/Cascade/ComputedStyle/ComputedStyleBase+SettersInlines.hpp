@@ -78,33 +78,33 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetUsesAnchorFunctions() noexcept
   {
-    if (!_nonInheritedData->RareData->UsesAnchorFunctions)
+    if (!_nonInheritedData->UsesAnchorFunctions)
     {
-      _nonInheritedData.Access().RareData.Access().UsesAnchorFunctions = true;
+      _nonInheritedData.Access().UsesAnchorFunctions = true;
     }
   }
 
   inline void ComputedStyleBase::SetAnchorFunctionScrollCompensatedAxes(EnumSet<BoxAxis> axes) noexcept
   {
-    if (_nonInheritedData->RareData->AnchorFunctionScrollCompensatedAxes != axes.ToRaw())
+    if (_nonInheritedData->AnchorFunctionScrollCompensatedAxes != axes.ToRaw())
     {
-      _nonInheritedData.Access().RareData.Access().AnchorFunctionScrollCompensatedAxes = axes.ToRaw();
+      _nonInheritedData.Access().AnchorFunctionScrollCompensatedAxes = axes.ToRaw();
     }
   }
 
   inline void ComputedStyleBase::SetHasDisplayAffectedByAnimations() noexcept
   {
-    if (!_nonInheritedData->RareData->HasDisplayAffectedByAnimations)
+    if (!_nonInheritedData->HasDisplayAffectedByAnimations)
     {
-      _nonInheritedData.Access().RareData.Access().HasDisplayAffectedByAnimations = true;
+      _nonInheritedData.Access().HasDisplayAffectedByAnimations = true;
     }
   }
 
   inline void ComputedStyleBase::SetHasAttrContent() noexcept
   {
-    if (!_nonInheritedData->RareData->HasAttrContent)
+    if (!_nonInheritedData->HasAttrContent)
     {
-      _nonInheritedData.Access().RareData.Access().HasAttrContent = true;
+      _nonInheritedData.Access().HasAttrContent = true;
     }
   }
 
@@ -155,49 +155,49 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetEffectiveInert(bool inert) noexcept
   {
-    if (_rareInheritedData->EffectiveInert != inert)
+    if (_inheritedData->EffectiveInert != inert)
     {
-      _rareInheritedData.Access().EffectiveInert = inert;
+      _inheritedData.Access().EffectiveInert = inert;
     }
   }
 
   inline void ComputedStyleBase::SetIsEffectivelyTransparent(bool transparent) noexcept
   {
-    if (_rareInheritedData->EffectivelyTransparent != transparent)
+    if (_inheritedData->EffectivelyTransparent != transparent)
     {
-      _rareInheritedData.Access().EffectivelyTransparent = transparent;
+      _inheritedData.Access().EffectivelyTransparent = transparent;
     }
   }
 
   inline void ComputedStyleBase::SetIsForceHidden() noexcept
   {
-    if (!_rareInheritedData->IsForceHidden)
+    if (!_inheritedData->IsForceHidden)
     {
-      _rareInheritedData.Access().IsForceHidden = true;
+      _inheritedData.Access().IsForceHidden = true;
     }
   }
 
   inline void ComputedStyleBase::SetAutoRevealsWhenFound() noexcept
   {
-    if (!_rareInheritedData->AutoRevealsWhenFound)
+    if (!_inheritedData->AutoRevealsWhenFound)
     {
-      _rareInheritedData.Access().AutoRevealsWhenFound = true;
+      _inheritedData.Access().AutoRevealsWhenFound = true;
     }
   }
 
   inline void ComputedStyleBase::SetInsideSubmitButton(bool inside) noexcept
   {
-    if (_rareInheritedData->InsideSubmitButton != inside)
+    if (_inheritedData->InsideSubmitButton != inside)
     {
-      _rareInheritedData.Access().InsideSubmitButton = inside;
+      _inheritedData.Access().InsideSubmitButton = inside;
     }
   }
 
   inline void ComputedStyleBase::SetLineBoxSizing(web::LineBoxSizing sizing) noexcept
   {
-    if (_rareInheritedData->LineBoxSizing != ToUnderlying(sizing))
+    if (_inheritedData->LineBoxSizing != ToUnderlying(sizing))
     {
-      _rareInheritedData.Access().LineBoxSizing = ToUnderlying(sizing);
+      _inheritedData.Access().LineBoxSizing = ToUnderlying(sizing);
     }
   }
 
@@ -211,25 +211,25 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetTransformStyleForcedToFlat(bool flat) noexcept
   {
-    if (_nonInheritedData->RareData->TransformStyleForcedToFlat != flat)
+    if (_nonInheritedData->TransformStyleForcedToFlat != flat)
     {
-      _nonInheritedData.Access().RareData.Access().TransformStyleForcedToFlat = flat;
+      _nonInheritedData.Access().TransformStyleForcedToFlat = flat;
     }
   }
 
   inline void ComputedStyleBase::SetNativeAppearanceDisabled(bool disabled) noexcept
   {
-    if (_nonInheritedData->RareData->NativeAppearanceDisabled != disabled)
+    if (_nonInheritedData->NativeAppearanceDisabled != disabled)
     {
-      _nonInheritedData.Access().RareData.Access().NativeAppearanceDisabled = disabled;
+      _nonInheritedData.Access().NativeAppearanceDisabled = disabled;
     }
   }
 
   inline void ComputedStyleBase::SetIsPopoverInvoker() noexcept
   {
-    if (!_nonInheritedData->RareData->IsPopoverInvoker)
+    if (!_nonInheritedData->IsPopoverInvoker)
     {
-      _nonInheritedData.Access().RareData.Access().IsPopoverInvoker = true;
+      _nonInheritedData.Access().IsPopoverInvoker = true;
     }
   }
 
@@ -250,9 +250,9 @@ namespace krys::web::css
     // The type is stored plus one, so that 0 is an element's style.
     _nonInheritedFlags.PseudoElementType = identifier ? ToUnderlying(identifier->Type) + 1 : 0;
     auto nameArgument = identifier ? krys::move(identifier->NameArgument) : CSSOMStringAtom {null};
-    if (_nonInheritedData->RareData->PseudoElementNameArgument != nameArgument)
+    if (_nonInheritedData->PseudoElementNameArgument != nameArgument)
     {
-      _nonInheritedData.Access().RareData.Access().PseudoElementNameArgument = krys::move(nameArgument);
+      _nonInheritedData.Access().PseudoElementNameArgument = krys::move(nameArgument);
     }
   }
 
@@ -262,17 +262,17 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetDeviceScaleFactor(float factor) noexcept
   {
-    if (_rareInheritedData->DeviceScaleFactor != factor)
+    if (_inheritedData->DeviceScaleFactor != factor)
     {
-      _rareInheritedData.Access().DeviceScaleFactor = factor;
+      _inheritedData.Access().DeviceScaleFactor = factor;
     }
   }
 
   inline void ComputedStyleBase::SetUseSVGZoomRulesForLength(bool use) noexcept
   {
-    if (_nonInheritedData->RareData->UseSVGZoomRulesForLength != use)
+    if (_nonInheritedData->UseSVGZoomRulesForLength != use)
     {
-      _nonInheritedData.Access().RareData.Access().UseSVGZoomRulesForLength = use;
+      _nonInheritedData.Access().UseSVGZoomRulesForLength = use;
     }
   }
 
@@ -433,390 +433,390 @@ namespace krys::web::css
 
   inline computed::AlignNonInheritedData &ComputedStyleBase::MutableAlignNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Align;
+    return _nonInheritedData.Access().Align;
   }
 
   inline computed::AnchorPositionNonInheritedData &
     ComputedStyleBase::MutableAnchorPositionNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().AnchorPosition;
+    return _nonInheritedData.Access().AnchorPosition.Access();
   }
 
   inline computed::AnimationsNonInheritedData &ComputedStyleBase::MutableAnimationsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Animations;
+    return _nonInheritedData.Access().Animations;
   }
 
   inline computed::BackgroundsNonInheritedData &
     ComputedStyleBase::MutableBackgroundsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Backgrounds;
+    return _nonInheritedData.Access().Backgrounds;
   }
 
   inline computed::BordersNonInheritedData &ComputedStyleBase::MutableBordersNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Borders;
+    return _nonInheritedData.Access().Borders.Access();
   }
 
   inline computed::BoxNonInheritedData &ComputedStyleBase::MutableBoxNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Box;
+    return _nonInheritedData.Access().Box;
   }
 
   inline computed::BreakInheritedData &ComputedStyleBase::MutableBreakInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Break;
+    return _inheritedData.Access().Break;
   }
 
   inline computed::BreakNonInheritedData &ComputedStyleBase::MutableBreakNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Break;
+    return _nonInheritedData.Access().Break;
   }
 
   inline computed::ColorAdjustInheritedData &ComputedStyleBase::MutableColorAdjustInheritedData() noexcept
   {
-    return _rareInheritedData.Access().ColorAdjust;
+    return _inheritedData.Access().ColorAdjust;
   }
 
   inline computed::ColorHDRInheritedData &ComputedStyleBase::MutableColorHDRInheritedData() noexcept
   {
-    return _rareInheritedData.Access().ColorHDR;
+    return _inheritedData.Access().ColorHDR;
   }
 
   inline computed::ColorNonInheritedData &ComputedStyleBase::MutableColorNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Color;
+    return _nonInheritedData.Access().Color;
   }
 
   inline computed::CompositingNonInheritedData &
     ComputedStyleBase::MutableCompositingNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Compositing;
+    return _nonInheritedData.Access().Compositing;
   }
 
   inline computed::ContainNonInheritedData &ComputedStyleBase::MutableContainNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Contain;
+    return _nonInheritedData.Access().Contain;
   }
 
   inline computed::ContentInheritedData &ComputedStyleBase::MutableContentInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Content;
+    return _inheritedData.Access().Content;
   }
 
   inline computed::ContentNonInheritedData &ComputedStyleBase::MutableContentNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Content;
+    return _nonInheritedData.Access().Content;
   }
 
   inline computed::CSS2NonInheritedData &ComputedStyleBase::MutableCSS2NonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().CSS2;
+    return _nonInheritedData.Access().CSS2;
   }
 
   inline computed::DisplayNonInheritedData &ComputedStyleBase::MutableDisplayNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Display;
+    return _nonInheritedData.Access().Display;
   }
 
   inline computed::FillStrokeInheritedData &ComputedStyleBase::MutableFillStrokeInheritedData() noexcept
   {
-    return _rareInheritedData.Access().FillStroke;
+    return _inheritedData.Access().FillStroke.Access();
   }
 
   inline computed::FilterEffectsInheritedData &ComputedStyleBase::MutableFilterEffectsInheritedData() noexcept
   {
-    return _rareInheritedData.Access().FilterEffects;
+    return _inheritedData.Access().FilterEffects;
   }
 
   inline computed::FilterEffectsNonInheritedData &
     ComputedStyleBase::MutableFilterEffectsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().FilterEffects;
+    return _nonInheritedData.Access().FilterEffects;
   }
 
   inline computed::FlexboxNonInheritedData &ComputedStyleBase::MutableFlexboxNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Flexbox;
+    return _nonInheritedData.Access().Flexbox;
   }
 
   inline computed::FontsInheritedData &ComputedStyleBase::MutableFontsInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Fonts;
+    return _inheritedData.Access().Fonts;
   }
 
   inline computed::FormsNonInheritedData &ComputedStyleBase::MutableFormsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Forms;
+    return _nonInheritedData.Access().Forms;
   }
 
   inline computed::GapsNonInheritedData &ComputedStyleBase::MutableGapsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Gaps;
+    return _nonInheritedData.Access().Gaps;
   }
 
   inline computed::GridNonInheritedData &ComputedStyleBase::MutableGridNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Grid;
+    return _nonInheritedData.Access().Grid.Access();
   }
 
   inline computed::ImagesInheritedData &ComputedStyleBase::MutableImagesInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Images;
+    return _inheritedData.Access().Images;
   }
 
   inline computed::ImagesNonInheritedData &ComputedStyleBase::MutableImagesNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Images;
+    return _nonInheritedData.Access().Images;
   }
 
   inline computed::InlineInheritedData &ComputedStyleBase::MutableInlineInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Inline;
+    return _inheritedData.Access().Inline;
   }
 
   inline computed::InlineNonInheritedData &ComputedStyleBase::MutableInlineNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Inline;
+    return _nonInheritedData.Access().Inline;
   }
 
   inline computed::ListsInheritedData &ComputedStyleBase::MutableListsInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Lists;
+    return _inheritedData.Access().Lists;
   }
 
   inline computed::ListsNonInheritedData &ComputedStyleBase::MutableListsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Lists;
+    return _nonInheritedData.Access().Lists;
   }
 
   inline computed::MaskingInheritedData &ComputedStyleBase::MutableMaskingInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Masking;
+    return _inheritedData.Access().Masking;
   }
 
   inline computed::MaskingNonInheritedData &ComputedStyleBase::MutableMaskingNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Masking;
+    return _nonInheritedData.Access().Masking.Access();
   }
 
   inline computed::MathMLInheritedData &ComputedStyleBase::MutableMathMLInheritedData() noexcept
   {
-    return _rareInheritedData.Access().MathML;
+    return _inheritedData.Access().MathML;
   }
 
   inline computed::MotionNonInheritedData &ComputedStyleBase::MutableMotionNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Motion;
+    return _nonInheritedData.Access().Motion;
   }
 
   inline computed::MulticolNonInheritedData &ComputedStyleBase::MutableMulticolNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Multicol;
+    return _nonInheritedData.Access().Multicol;
   }
 
   inline computed::OverflowInheritedData &ComputedStyleBase::MutableOverflowInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Overflow;
+    return _inheritedData.Access().Overflow;
   }
 
   inline computed::OverflowNonInheritedData &ComputedStyleBase::MutableOverflowNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Overflow;
+    return _nonInheritedData.Access().Overflow;
   }
 
   inline computed::OverscrollNonInheritedData &ComputedStyleBase::MutableOverscrollNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Overscroll;
+    return _nonInheritedData.Access().Overscroll;
   }
 
   inline computed::PointerEventsNonInheritedData &
     ComputedStyleBase::MutablePointerEventsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().PointerEvents;
+    return _nonInheritedData.Access().PointerEvents;
   }
 
   inline computed::PositionNonInheritedData &ComputedStyleBase::MutablePositionNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Position;
+    return _nonInheritedData.Access().Position;
   }
 
   inline computed::RhythmNonInheritedData &ComputedStyleBase::MutableRhythmNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Rhythm;
+    return _nonInheritedData.Access().Rhythm;
   }
 
   inline computed::RubyInheritedData &ComputedStyleBase::MutableRubyInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Ruby;
+    return _inheritedData.Access().Ruby;
   }
 
   inline computed::ScrollAnchoringNonInheritedData &
     ComputedStyleBase::MutableScrollAnchoringNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().ScrollAnchoring;
+    return _nonInheritedData.Access().ScrollAnchoring;
   }
 
   inline computed::ScrollAnimationsNonInheritedData &
     ComputedStyleBase::MutableScrollAnimationsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().ScrollAnimations;
+    return _nonInheritedData.Access().ScrollAnimations.Access();
   }
 
   inline computed::ScrollbarsInheritedData &ComputedStyleBase::MutableScrollbarsInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Scrollbars;
+    return _inheritedData.Access().Scrollbars;
   }
 
   inline computed::ScrollbarsNonInheritedData &ComputedStyleBase::MutableScrollbarsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Scrollbars;
+    return _nonInheritedData.Access().Scrollbars;
   }
 
   inline computed::ScrollSnapNonInheritedData &ComputedStyleBase::MutableScrollSnapNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().ScrollSnap;
+    return _nonInheritedData.Access().ScrollSnap;
   }
 
   inline computed::ShapesNonInheritedData &ComputedStyleBase::MutableShapesNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Shapes;
+    return _nonInheritedData.Access().Shapes;
   }
 
   inline computed::SizingNonInheritedData &ComputedStyleBase::MutableSizingNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Sizing;
+    return _nonInheritedData.Access().Sizing;
   }
 
   inline computed::SpeechInheritedData &ComputedStyleBase::MutableSpeechInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Speech;
+    return _inheritedData.Access().Speech;
   }
 
   inline computed::SVGInheritedData &ComputedStyleBase::MutableSVGInheritedData() noexcept
   {
-    return _rareInheritedData.Access().SVG;
+    return _inheritedData.Access().SVG.Access();
   }
 
   inline computed::SVGNonInheritedData &ComputedStyleBase::MutableSVGNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().SVG;
+    return _nonInheritedData.Access().SVG.Access();
   }
 
   inline computed::TablesInheritedData &ComputedStyleBase::MutableTablesInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Tables;
+    return _inheritedData.Access().Tables;
   }
 
   inline computed::TablesNonInheritedData &ComputedStyleBase::MutableTablesNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Tables;
+    return _nonInheritedData.Access().Tables;
   }
 
   inline computed::TextDecorationInheritedData &
     ComputedStyleBase::MutableTextDecorationInheritedData() noexcept
   {
-    return _rareInheritedData.Access().TextDecoration;
+    return _inheritedData.Access().TextDecoration;
   }
 
   inline computed::TextDecorationNonInheritedData &
     ComputedStyleBase::MutableTextDecorationNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().TextDecoration;
+    return _nonInheritedData.Access().TextDecoration;
   }
 
   inline computed::TextInheritedData &ComputedStyleBase::MutableTextInheritedData() noexcept
   {
-    return _rareInheritedData.Access().Text;
+    return _inheritedData.Access().Text;
   }
 
   inline computed::TextNonInheritedData &ComputedStyleBase::MutableTextNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Text;
+    return _nonInheritedData.Access().Text;
   }
 
   inline computed::TransformsNonInheritedData &ComputedStyleBase::MutableTransformsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Transforms;
+    return _nonInheritedData.Access().Transforms.Access();
   }
 
   inline computed::TransitionsNonInheritedData &
     ComputedStyleBase::MutableTransitionsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Transitions;
+    return _nonInheritedData.Access().Transitions;
   }
 
   inline computed::UIInheritedData &ComputedStyleBase::MutableUIInheritedData() noexcept
   {
-    return _rareInheritedData.Access().UI;
+    return _inheritedData.Access().UI;
   }
 
   inline computed::UINonInheritedData &ComputedStyleBase::MutableUINonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().UI;
+    return _nonInheritedData.Access().UI;
   }
 
   inline used::AnchorPositionNonInheritedData &
     ComputedStyleBase::MutableUsedAnchorPositionNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().UsedAnchorPosition;
+    return _nonInheritedData.Access().UsedAnchorPosition;
   }
 
   inline used::ContainInheritedData &ComputedStyleBase::MutableUsedContainInheritedData() noexcept
   {
-    return _rareInheritedData.Access().UsedContain;
+    return _inheritedData.Access().UsedContain;
   }
 
   inline used::CSS2NonInheritedData &ComputedStyleBase::MutableUsedCSS2NonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().UsedCSS2;
+    return _nonInheritedData.Access().UsedCSS2;
   }
 
   inline used::PointerEventsInheritedData &ComputedStyleBase::MutableUsedPointerEventsInheritedData() noexcept
   {
-    return _rareInheritedData.Access().UsedPointerEvents;
+    return _inheritedData.Access().UsedPointerEvents;
   }
 
   inline used::ScrollAnimationsNonInheritedData &
     ComputedStyleBase::MutableUsedScrollAnimationsNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().UsedScrollAnimations;
+    return _nonInheritedData.Access().UsedScrollAnimations;
   }
 
   inline used::TextDecorationInheritedData &
     ComputedStyleBase::MutableUsedTextDecorationInheritedData() noexcept
   {
-    return _rareInheritedData.Access().UsedTextDecoration;
+    return _inheritedData.Access().UsedTextDecoration;
   }
 
   inline used::UINonInheritedData &ComputedStyleBase::MutableUsedUINonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().UsedUI;
+    return _nonInheritedData.Access().UsedUI;
   }
 
   inline used::ViewportInheritedData &ComputedStyleBase::MutableUsedViewportInheritedData() noexcept
   {
-    return _rareInheritedData.Access().UsedViewport;
+    return _inheritedData.Access().UsedViewport;
   }
 
   inline computed::ViewportNonInheritedData &ComputedStyleBase::MutableViewportNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Viewport;
+    return _nonInheritedData.Access().Viewport;
   }
 
   inline computed::WillChangeNonInheritedData &ComputedStyleBase::MutableWillChangeNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().WillChange;
+    return _nonInheritedData.Access().WillChange;
   }
 
   inline computed::WritingModesInheritedData &ComputedStyleBase::MutableWritingModesInheritedData() noexcept
   {
-    return _rareInheritedData.Access().WritingModes;
+    return _inheritedData.Access().WritingModes;
   }
 
   inline computed::WritingModesNonInheritedData &
     ComputedStyleBase::MutableWritingModesNonInheritedData() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().WritingModes;
+    return _nonInheritedData.Access().WritingModes;
   }
 }

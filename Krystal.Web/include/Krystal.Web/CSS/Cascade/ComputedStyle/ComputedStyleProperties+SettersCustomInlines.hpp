@@ -95,9 +95,9 @@ namespace krys::web::css
     }
 
     bool isInSubtree = mode != BlendMode::Normal;
-    if (_rareInheritedData->IsInSubtreeWithBlendMode != isInSubtree)
+    if (_inheritedData->IsInSubtreeWithBlendMode != isInSubtree)
     {
-      _rareInheritedData.Access().IsInSubtreeWithBlendMode = isInSubtree;
+      _inheritedData.Access().IsInSubtreeWithBlendMode = isInSubtree;
     }
   }
 

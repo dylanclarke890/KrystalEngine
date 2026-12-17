@@ -15,7 +15,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetColorScheme() const noexcept
   {
-    return _nonInheritedData->RareData->HasExplicitlySetColorScheme;
+    return _nonInheritedData->HasExplicitlySetColorScheme;
   }
 
   inline css::computed::MathDepth ComputedStyleProperties::MathDepth() const noexcept
@@ -30,7 +30,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetWritingMode() const noexcept
   {
-    return _nonInheritedData->RareData->HasExplicitlySetWritingMode;
+    return _nonInheritedData->HasExplicitlySetWritingMode;
   }
 
   inline css::computed::Appearance ComputedStyleProperties::Appearance() const noexcept
@@ -40,7 +40,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetDirection() const noexcept
   {
-    return _nonInheritedData->RareData->HasExplicitlySetDirection;
+    return _nonInheritedData->HasExplicitlySetDirection;
   }
 
   constexpr css::computed::Display ComputedStyleProperties::Display() const noexcept
@@ -918,7 +918,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetStrokeColor() const noexcept
   {
-    return _rareInheritedData->HasExplicitlySetStrokeColor;
+    return _inheritedData->HasExplicitlySetStrokeColor;
   }
 
   inline const css::computed::StrokeDasharray &ComputedStyleProperties::StrokeDashArray() const noexcept
@@ -958,7 +958,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetStrokeWidth() const noexcept
   {
-    return _rareInheritedData->HasExplicitlySetStrokeWidth;
+    return _inheritedData->HasExplicitlySetStrokeWidth;
   }
 
   inline const css::computed::TabSize &ComputedStyleProperties::TabSize() const noexcept
@@ -1238,7 +1238,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderBottomLeftRadius() const noexcept
   {
-    return _nonInheritedData->RareData->HasExplicitlySetBorderBottomLeftRadius;
+    return _nonInheritedData->HasExplicitlySetBorderBottomLeftRadius;
   }
 
   inline const css::computed::BorderRadiusValue &
@@ -1249,7 +1249,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderBottomRightRadius() const noexcept
   {
-    return _nonInheritedData->RareData->HasExplicitlySetBorderBottomRightRadius;
+    return _nonInheritedData->HasExplicitlySetBorderBottomRightRadius;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderBottomStyle() const noexcept
@@ -1289,7 +1289,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderTopLeftRadius() const noexcept
   {
-    return _nonInheritedData->RareData->HasExplicitlySetBorderTopLeftRadius;
+    return _nonInheritedData->HasExplicitlySetBorderTopLeftRadius;
   }
 
   inline const css::computed::BorderRadiusValue &
@@ -1300,7 +1300,7 @@ namespace krys::web::css
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderTopRightRadius() const noexcept
   {
-    return _nonInheritedData->RareData->HasExplicitlySetBorderTopRightRadius;
+    return _nonInheritedData->HasExplicitlySetBorderTopRightRadius;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderTopStyle() const noexcept

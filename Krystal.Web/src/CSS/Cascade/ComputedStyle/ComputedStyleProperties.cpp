@@ -5,9 +5,9 @@ namespace krys::web::css
 {
   bool ComputedStyleProperties::operator==(const ComputedStyleProperties &other) const noexcept
   {
-    return _rareInheritedData == other._rareInheritedData && _inheritedFlags == other._inheritedFlags
+    return _inheritedData == other._inheritedData && _inheritedFlags == other._inheritedFlags
            && _nonInheritedData == other._nonInheritedData && _nonInheritedFlags == other._nonInheritedFlags
-           && _inheritedData == other._inheritedData;
+           && _color == other._color;
   }
 
   void ComputedStyleProperties::CopyNonInheritedFrom(const ComputedStyleProperties &other) noexcept
@@ -25,11 +25,11 @@ namespace krys::web::css
   {
     return _inheritedFlags.Visibility == other._inheritedFlags.Visibility
            && _inheritedFlags.HasExplicitlySetColor == other._inheritedFlags.HasExplicitlySetColor
-           && _inheritedData == other._inheritedData;
+           && _color == other._color;
   }
 
   bool ComputedStyleProperties::InheritedEqual(const ComputedStyleProperties &other) const noexcept
   {
-    return _rareInheritedData == other._rareInheritedData;
+    return _inheritedData == other._inheritedData;
   }
 }
