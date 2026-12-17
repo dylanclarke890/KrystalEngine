@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -399,5 +400,24 @@ namespace krys::web::css::tests
 
     CHECK(resolve(u8"--unregistered", css::GlobalKeyword::Initial)->IsGuaranteedInvalid());
     CHECK_FALSE(resolve(u8"--len", css::GlobalKeyword::Revert));
+  }
+
+  TEST_CASE("StyleBuilder: native appearance", "[Style][StyleBuilder]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>.red { background-color: red } .blue { color: blue }
+      .revert { background-color: revert }</style>
+      <button id=plain></button><button id=red class=red></button><button id=blue class=blue></button>
+      <button id=revert class=revert></button><p id=p class=red></p>)"};
+    auto isDisabled = [&](DOMStringView id)
+    {
+      return fixture.Resolve(fixture.ById(id)).Style->NativeAppearanceDisabled();
+    };
+
+    // The page's background replaces a control's, but the user agent's own doesn't.
+    CHECK_FALSE(isDisabled(u8"plain"));
+    CHECK(isDisabled(u8"red"));
+    CHECK_FALSE(isDisabled(u8"blue"));
+    CHECK_FALSE(isDisabled(u8"revert"));
+    CHECK_FALSE(isDisabled(u8"p"));
   }
 }

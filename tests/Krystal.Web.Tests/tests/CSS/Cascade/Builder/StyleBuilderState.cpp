@@ -6,6 +6,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
 
@@ -86,19 +87,19 @@ namespace krys::web::css::tests
     SECTION("Sibling count and index")
     {
       Reset(&ById(*document, u8"b"));
-      CHECK(State->SiblingCount() == 4);
-      CHECK(State->SiblingIndex() == 2);
+      CHECK(css::specified::calc::EvaluateSiblingCount(&*State) == 4);
+      CHECK(css::specified::calc::EvaluateSiblingIndex(&*State) == 2);
       CHECK(Style.UsesTreeCountingFunctions());
 
       Reset(&ById(*document, u8"a"));
-      CHECK(State->SiblingIndex() == 1);
+      CHECK(css::specified::calc::EvaluateSiblingIndex(&*State) == 1);
     }
 
     SECTION("The root element has no siblings to count")
     {
       Reset(document->DocumentElement().get());
-      CHECK(State->SiblingCount() == 1);
-      CHECK(State->SiblingIndex() == 1);
+      CHECK(css::specified::calc::EvaluateSiblingCount(&*State) == 1);
+      CHECK(css::specified::calc::EvaluateSiblingIndex(&*State) == 1);
       CHECK_FALSE(Style.UsesTreeCountingFunctions());
     }
 
@@ -179,23 +180,6 @@ namespace krys::web::css::tests
       State->SetWritingMode(StyleWritingMode::VerticalRl);
       CHECK(State->FontDirty());
     }
-  }
-
-  TEST_CASE_METHOD(BuilderFixture, "StyleBuilderState: native appearance", "[Style][StyleBuilderState]")
-  {
-    auto document = ParseDocument(u8"<!DOCTYPE html><body><button id=button></button><p id=p></p></body>");
-
-    Reset(&ById(*document, u8"p"));
-    State->DisableNativeAppearanceIfNeeded(PropertyId::BackgroundColor, PropertyCascade::Origin::Author);
-    CHECK_FALSE(Style.NativeAppearanceDisabled());
-
-    Reset(&ById(*document, u8"button"));
-    State->DisableNativeAppearanceIfNeeded(PropertyId::BackgroundColor, PropertyCascade::Origin::UserAgent);
-    CHECK_FALSE(Style.NativeAppearanceDisabled());
-    State->DisableNativeAppearanceIfNeeded(PropertyId::Color, PropertyCascade::Origin::Author);
-    CHECK_FALSE(Style.NativeAppearanceDisabled());
-    State->DisableNativeAppearanceIfNeeded(PropertyId::BackgroundColor, PropertyCascade::Origin::Author);
-    CHECK(Style.NativeAppearanceDisabled());
   }
 
   TEST_CASE("ComputedStyle: writing mode", "[Style][ComputedStyle]")

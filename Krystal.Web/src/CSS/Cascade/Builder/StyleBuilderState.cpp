@@ -31,42 +31,20 @@
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/CSS/CSSOM/Property.hpp"
-#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
-#include "Krystal.Web/CSS/Images/Computed/Gradient.hpp"
-#include "Krystal.Web/CSS/Images/Specified/Image.hpp"
-#include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
-#include "Krystal.Web/CSS/Values/Computed/Url.hpp"
-#include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
-#include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
-#include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
-#include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 
-#include "Krystal.Web/CSS/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include <algorithm>
-#include <numeric>
 
 namespace krys::web::css
 {
@@ -105,118 +83,6 @@ namespace krys::web::css
   {
     auto *svgElement = DynamicDowncast<SVGElement>(GetElement());
     return svgElement && !(Is<SVGSvgElement>(*svgElement) && svgElement->ParentNode());
-  }
-
-  RefPtr<StyleImage> StyleBuilderState::CreateStyleImage(const specified::Image &image) const noexcept
-  {
-    return krys::SwitchOn(
-      image,
-      [&](const Indirect<specified::ImageUrl> &heldUrl) -> RefPtr<StyleImage>
-      {
-        const auto &imageUrl = *heldUrl;
-        if (imageUrl.IsInvalid())
-        {
-          return StyleInvalidImage::Create();
-        }
-
-        // An image the document has already requested starts out loaded, so it isn't requested again.
-        auto location = ToComputed<computed::Url>(imageUrl.Location, *this);
-        CachedResourceHandle<CachedImage> cachedImage;
-        auto resourceUrl = MemoryCache::RemoveFragmentIdentifierIfNeeded(location.Resolved);
-        if (auto *resource = GetDocument().GetCachedResourceLoader().GetCachedResource(resourceUrl))
-        {
-          if (auto *loadedImage = DynamicDowncast<CachedImage>(*resource))
-          {
-            cachedImage = loadedImage;
-          }
-        }
-        return StyleCachedImage::Create(krys::move(location), imageUrl.InitiatorType,
-                                        krys::move(cachedImage));
-      },
-      [&](const Indirect<specified::Gradient> &gradient) -> RefPtr<StyleImage>
-      {
-        const VariantBase<specified::Gradient> &functions = *gradient;
-        return StyleGradientImage::Create(ToComputed<computed::Gradient>(functions, *this));
-      },
-      [&](const Indirect<specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
-      {
-        const auto &options = (*imageSet)->Options;
-        List<ImageCandidate> images;
-        images.reserve(options.size());
-        for (const auto &option : options)
-        {
-          Maybe<CSSOMString> type;
-          if (option.Type)
-          {
-            type = option.Type->Parameters;
-          }
-          images.push_back(ImageCandidate {CreateStyleImage(option.Source),
-                                           static_cast<float>(ToComputed(option.Density, *this).Value),
-                                           krys::move(type)});
-        }
-
-        // The images are kept in authored order for serialisation, with their indices sorted from the lowest
-        // resolution to the highest.
-        List<size_t> sortedIndices(images.size());
-        std::iota(sortedIndices.begin(), sortedIndices.end(), 0uz);
-        std::stable_sort(sortedIndices.begin(), sortedIndices.end(), [&images](size_t lhs, size_t rhs)
-                         { return images[lhs].ScaleFactor < images[rhs].ScaleFactor; });
-        return StyleImageSet::Create(krys::move(images), krys::move(sortedIndices));
-      },
-      [&](const Indirect<specified::CrossFadeFunction> &crossFade) -> RefPtr<StyleImage>
-      {
-        const auto &images = (*crossFade)->Images;
-        auto styleImageOf = [&](const specified::CrossFadeImage &image) -> RefPtr<StyleImage>
-        {
-          // FIXME: Colours, as solid colour images.
-          const auto *source = std::get_if<specified::Image>(&image.Source);
-          return source ? CreateStyleImage(*source) : StyleInvalidImage::Create();
-        };
-        auto weightOf = [&](const specified::CrossFadeImage &image) -> Maybe<double>
-        {
-          if (!image.Weight)
-          {
-            return null;
-          }
-          return ToComputed(*image.Weight, *this).Value / 100.0;
-        };
-
-        if (images.size() == 1uz)
-        {
-          // FIXME: A weight below 100% fades the image towards transparent.
-          return styleImageOf(images[0uz]);
-        }
-        if (images.size() != 2uz)
-        {
-          // FIXME: Blending more than two images.
-          return StyleInvalidImage::Create();
-        }
-
-        // Missing weights share what the others leave, and the weights are scaled to add up to 100%.
-        // FIXME: Weights adding up to less than 100%, which leave the rest transparent.
-        auto from = weightOf(images[0uz]);
-        auto to = weightOf(images[1uz]);
-        if (!from && !to)
-        {
-          from = to = 0.5;
-        }
-        else if (!from)
-        {
-          from = std::max(0.0, 1.0 - *to);
-        }
-        else if (!to)
-        {
-          to = std::max(0.0, 1.0 - *from);
-        }
-        auto total = *from + *to;
-        return StyleCrossfadeImage::Create(styleImageOf(images[0uz]), styleImageOf(images[1uz]),
-                                           total > 0 ? *to / total : 0.5);
-      },
-      [&](const Indirect<specified::FilterImageFunction> &filter) -> RefPtr<StyleImage>
-      {
-        return StyleFilterImage::Create(CreateStyleImage((*filter)->Source),
-                                        ToComputed<computed::Filter>((*filter)->Effects, *this));
-      });
   }
 
   void StyleBuilderState::RegisterContentAttribute(const CSSOMStringAtom &attributeLocalName) noexcept
@@ -380,97 +246,5 @@ namespace krys::web::css
   void StyleBuilderState::SetUsesContainerUnits() noexcept
   {
     _style.SetUsesContainerUnits();
-  }
-
-  double
-    StyleBuilderState::LookupCSSRandomBaseValue(const specified::calc::RandomCachingKey &key,
-                                                Maybe<keywords::ElementShared> elementShared) const noexcept
-  {
-    if (!elementShared)
-    {
-      return GetElement()->LookupCSSRandomBaseValue(_style.GetPseudoElementIdentifier(), key);
-    }
-
-    return GetDocument().LookupCSSRandomBaseValue(key);
-  }
-
-  // MARK: - Tree Counting Functions
-
-  uint32 StyleBuilderState::SiblingCount() noexcept
-  {
-    // @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-count
-
-    krys_debug_assert(GetElement());
-
-    RefPtr parent = ShareRefPtr(GetElement()->ParentElement());
-    if (!parent)
-    {
-      return 1;
-    }
-
-    _style.SetUsesTreeCountingFunctions();
-    parent->SetChildrenAffectedByBackwardPositionalRules();
-    parent->SetChildrenAffectedByForwardPositionalRules();
-
-    uint32 count = 1;
-    for (auto sibling = GetElement()->PreviousElementSibling(); sibling;
-         sibling = sibling->PreviousElementSibling())
-    {
-      ++count;
-    }
-    for (auto sibling = GetElement()->NextElementSibling(); sibling; sibling = sibling->NextElementSibling())
-    {
-      ++count;
-    }
-    return count;
-  }
-
-  uint32 StyleBuilderState::SiblingIndex() noexcept
-  {
-    // @see https://drafts.csswg.org/css-values-5/#funcdef-sibling-index
-
-    krys_debug_assert(GetElement());
-
-    RefPtr parent = ShareRefPtr(GetElement()->ParentElement());
-    if (!parent)
-    {
-      return 1;
-    }
-
-    _style.SetUsesTreeCountingFunctions();
-    parent->SetChildrenAffectedByBackwardPositionalRules();
-    parent->SetChildrenAffectedByForwardPositionalRules();
-
-    uint32 count = 1;
-    for (auto sibling = GetElement()->PreviousElementSibling(); sibling;
-         sibling = sibling->PreviousElementSibling())
-    {
-      ++count;
-    }
-    return count;
-  }
-
-  void StyleBuilderState::DisableNativeAppearanceIfNeeded(PropertyId propertyID,
-                                                          PropertyCascade::Origin origin) noexcept
-  {
-    auto shouldDisable = [&]
-    {
-      if (origin != PropertyCascade::Origin::Author)
-      {
-        return false;
-      }
-      if (!css::DisablesNativeAppearance(propertyID))
-      {
-        return false;
-      }
-      // FIXME: `Element::isDevolvableWidget()` comes with the form controls; the devolvable widgets are the
-      // elements the user agent style gives an appearance.
-      return RenderTheme::HasAppearanceForElementTypeFromUAStyle(*GetElement());
-    };
-
-    if (shouldDisable())
-    {
-      _style.SetNativeAppearanceDisabled(true);
-    }
   }
 }

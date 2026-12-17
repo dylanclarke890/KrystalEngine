@@ -77,10 +77,7 @@ namespace krys::web::css::traits
         return computed::ShapeOutside::ShapeAndShapeBox {.Shape = krys::move(shape), .Box = box};
       },
       [&](const specified::Image &image) -> computed::ShapeOutside
-      {
-        return computed::ShapeOutside::Image {
-          computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(image)}}};
-      });
+      { return computed::ShapeOutside::Image {css::ToComputed<computed::ImageWrapper>(image, state)}; });
   }
 
   bool Blend<computed::ShapeOutside>::CanBlend(const computed::ShapeOutside &a,

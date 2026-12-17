@@ -27,6 +27,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorFunctions.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/SymbolTable.hpp"
@@ -192,30 +193,12 @@ namespace krys::web::css::specified::calc
 
   Maybe<double> Evaluate(const SiblingCount &, const EvaluationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
-    {
-      return null;
-    }
-    if (!options.ConversionData->StyleBuilderState()->GetElement())
-    {
-      return null;
-    }
-
-    return options.ConversionData->StyleBuilderState()->SiblingCount();
+    return options.ConversionData ? EvaluateSiblingCount(options.ConversionData->StyleBuilderState()) : null;
   }
 
   Maybe<double> Evaluate(const SiblingIndex &, const EvaluationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
-    {
-      return null;
-    }
-    if (!options.ConversionData->StyleBuilderState()->GetElement())
-    {
-      return null;
-    }
-
-    return options.ConversionData->StyleBuilderState()->SiblingIndex();
+    return options.ConversionData ? EvaluateSiblingIndex(options.ConversionData->StyleBuilderState()) : null;
   }
 
   Maybe<double> Evaluate(const IndirectNode<Sum> &root, const EvaluationOptions &options) noexcept
@@ -272,14 +255,8 @@ namespace krys::web::css::specified::calc
       root->Sharing,
       [&](const Random::SharingOptions &sharingOptions) -> Maybe<double>
       {
-        if (!sharingOptions.ElementShared.has_value()
-            && !options.ConversionData->StyleBuilderState()->GetElement())
-        {
-          return null;
-        }
-
-        return options.ConversionData->StyleBuilderState()->LookupCSSRandomBaseValue(
-          RandomCachingKey {sharingOptions.Identifier}, sharingOptions.ElementShared);
+        return RandomBaseValue(*options.ConversionData->StyleBuilderState(),
+                               RandomCachingKey {sharingOptions.Identifier}, sharingOptions.ElementShared);
       },
       [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
       {

@@ -32,7 +32,6 @@
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 
 namespace krys::web::css
 {
@@ -66,13 +65,6 @@ namespace krys::web::css::traits
         | std::views::transform(
           [&](const specified::CursorImage &image)
           {
-            auto styleImage = state.CreateStyleImage(image.Source());
-            if (!styleImage)
-            {
-              state.SetCurrentPropertyInvalidAtComputedValueTime();
-              return computed::CursorImage {StyleInvalidImage::Create()};
-            }
-
             Maybe<PointI> hotSpot;
             if (image.HotSpot())
             {
@@ -88,7 +80,7 @@ namespace krys::web::css::traits
             const auto *heldUrl = std::get_if<Indirect<specified::ImageUrl>>(&image.Source());
             const auto *imageUrl = heldUrl ? &**heldUrl : nullptr;
             auto cursorImage = StyleCursorImage::Create(
-              Ref<StyleImage> {krys::move(styleImage)}, hotSpot,
+              css::ToComputed<computed::ImageWrapper>(image.Source(), state).Value, hotSpot,
               css::ToComputed<computed::Url>(imageUrl ? imageUrl->Location : specified::Url::None(), state));
 
             // Point outside the image is how we tell the cursor machinery there is no hot spot, and it should

@@ -76,15 +76,8 @@ namespace krys::web::css::traits
         item, [](const CSSOMString &string) -> Computed::ListItem { return Computed::Text {string}; },
         [&](const specified::AttrFunction &attr) -> Computed::ListItem
         { return Computed::Text {attributeText(attr)}; },
-        [&](const specified::Image &specifiedImage) -> Computed::ListItem
-        {
-          if (auto image = state.CreateStyleImage(specifiedImage))
-          {
-            return Computed::Image {computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
-          }
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return Computed::Text {CSSOMString {}};
-        },
+        [&](const specified::Image &image) -> Computed::ListItem
+        { return Computed::Image {css::ToComputed<computed::ImageWrapper>(image, state)}; },
         [&](const specified::CounterFunction &counter) -> Computed::ListItem
         {
           return Computed::Counter {GetPart<0>(counter.Parameters).Value, null,

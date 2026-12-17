@@ -36,19 +36,11 @@ namespace krys::web::css::traits
     ToComputed<computed::BorderImageSource>::operator()(const specified::ImageOrNone &value,
                                                         const StyleBuilderState &state) noexcept
   {
-    const auto *specified = std::get_if<specified::Image>(&value);
-    if (!specified)
+    if (const auto *image = std::get_if<specified::Image>(&value))
     {
-      return keywords::None {};
+      return css::ToComputed<computed::ImageWrapper>(*image, state);
     }
-
-    auto image = state.CreateStyleImage(*specified);
-    if (!image)
-    {
-      return keywords::None {};
-    }
-
-    return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
+    return keywords::None {};
   }
 
   bool Blend<computed::BorderImageSource>::CanBlend(const computed::BorderImageSource &a,

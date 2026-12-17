@@ -30,6 +30,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/AnchorFunctions.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/SymbolTable.hpp"
@@ -841,32 +842,16 @@ namespace krys::web::css::specified::calc
 
   Maybe<Child> Simplify(SiblingCount &, const SimplificationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
-    {
-      return null;
-    }
-    if (!options.ConversionData->StyleBuilderState()->GetElement())
-    {
-      return null;
-    }
-
-    return CreateChild(
-      Number {.Value = static_cast<double>(options.ConversionData->StyleBuilderState()->SiblingCount())});
+    auto value =
+      options.ConversionData ? EvaluateSiblingCount(options.ConversionData->StyleBuilderState()) : null;
+    return value ? Maybe<Child> {CreateChild(Number {.Value = *value})} : null;
   }
 
   Maybe<Child> Simplify(SiblingIndex &, const SimplificationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
-    {
-      return null;
-    }
-    if (!options.ConversionData->StyleBuilderState()->GetElement())
-    {
-      return null;
-    }
-
-    return CreateChild(
-      Number {.Value = static_cast<double>(options.ConversionData->StyleBuilderState()->SiblingIndex())});
+    auto value =
+      options.ConversionData ? EvaluateSiblingIndex(options.ConversionData->StyleBuilderState()) : null;
+    return value ? Maybe<Child> {CreateChild(Number {.Value = *value})} : null;
   }
 
   Maybe<Child> Simplify(Sum &root, const SimplificationOptions &options) noexcept
@@ -1834,14 +1819,9 @@ namespace krys::web::css::specified::calc
           root.Sharing,
           [&](const Random::SharingOptions &sharingOptions) -> Maybe<double>
           {
-            // A value that isn't element-shared is keyed on the element, so it needs one.
-            if (!sharingOptions.ElementShared.has_value()
-                && !options.ConversionData->StyleBuilderState()->GetElement())
-            {
-              return null;
-            }
-            return options.ConversionData->StyleBuilderState()->LookupCSSRandomBaseValue(
-              RandomCachingKey {sharingOptions.Identifier}, sharingOptions.ElementShared);
+            return RandomBaseValue(*options.ConversionData->StyleBuilderState(),
+                                   RandomCachingKey {sharingOptions.Identifier},
+                                   sharingOptions.ElementShared);
           },
           [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
           {

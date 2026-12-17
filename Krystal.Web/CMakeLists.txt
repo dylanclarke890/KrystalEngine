@@ -1722,6 +1722,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/UI/Specified/UserSelect.hpp
   include/Krystal.Web/CSS/UI/Used/AccentColor.hpp
   include/Krystal.Web/CSS/UI/Used/Inertness.hpp
+  include/Krystal.Web/CSS/UI/Used/NativeAppearance.hpp
   include/Krystal.Web/CSS/UI/Used/Outline.hpp
   include/Krystal.Web/CSS/UI/Used/PointerEvents.hpp
   include/Krystal.Web/CSS/UI/Used/UINonInheritedData.hpp
@@ -1791,6 +1792,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp
   include/Krystal.Web/CSS/Values/Specified/Attr.hpp
   include/Krystal.Web/CSS/Values/Specified/Calc/CalcType.hpp
+  include/Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp
   include/Krystal.Web/CSS/Values/Specified/Calc/Executor.hpp
   include/Krystal.Web/CSS/Values/Specified/Calc/Operator.hpp
   include/Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp
@@ -2221,6 +2223,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/HighlightApi/Highlight.cpp
   src/CSS/HighlightApi/HighlightRegistry.cpp
   src/CSS/Images/Computed/Gradient.cpp
+  src/CSS/Images/Computed/ImageConversion.cpp
   src/CSS/Images/Computed/ImageOrientation.cpp
   src/CSS/Images/Computed/ImageOrNone.cpp
   src/CSS/Images/Computed/ImageWrapper.cpp
@@ -2470,6 +2473,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/UI/Specified/Cursor.cpp
   src/CSS/UI/Used/AccentColor.cpp
   src/CSS/UI/Used/Inertness.cpp
+  src/CSS/UI/Used/NativeAppearance.cpp
   src/CSS/UI/Used/Outline.cpp
   src/CSS/UI/Used/PointerEvents.cpp
   src/CSS/UI/Used/UserModify.cpp
@@ -2492,6 +2496,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Values/Parsing/Primitives.cpp
   src/CSS/Values/Specified/Attr.cpp
   src/CSS/Values/Specified/Calc/CalcType.cpp
+  src/CSS/Values/Specified/Calc/ElementFunctions.cpp
   src/CSS/Values/Specified/Calc/Tree.cpp
   src/CSS/Values/Specified/Calc/TreeEvaluation.cpp
   src/CSS/Values/Specified/Calc/TreeParser.cpp

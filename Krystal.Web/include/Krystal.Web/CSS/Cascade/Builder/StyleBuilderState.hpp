@@ -47,17 +47,6 @@ namespace krys::web::css
 namespace krys::web
 {
   struct FontCascadeDescription;
-  class StyleImage;
-}
-
-namespace krys::web::css::specified
-{
-  struct Image;
-}
-
-namespace krys::web::css::specified::calc
-{
-  struct RandomCachingKey;
 }
 
 namespace krys::web::css::computed
@@ -205,8 +194,6 @@ namespace krys::web::css
       return _currentProperty->StyleScopeOrdinal;
     }
 
-    KRYS_NODISCARD RefPtr<StyleImage> CreateStyleImage(const specified::Image &) const noexcept;
-
     KRYS_NODISCARD const List<CSSOMStringAtom> &RegisteredContentAttributes() const noexcept
     {
       return _registeredContentAttributes;
@@ -233,14 +220,6 @@ namespace krys::web::css
     void SetUsesViewportUnits() noexcept;
 
     void SetUsesContainerUnits() noexcept;
-
-    KRYS_NODISCARD double LookupCSSRandomBaseValue(const specified::calc::RandomCachingKey &,
-                                                   Maybe<keywords::ElementShared>) const noexcept;
-
-    // Accessors for sibling information used by the sibling-count() and sibling-index() CSS functions.
-    KRYS_NODISCARD uint32 SiblingCount() noexcept;
-
-    KRYS_NODISCARD uint32 SiblingIndex() noexcept;
 
     KRYS_NODISCARD css::AnchorPositionedStates *AnchorPositionedStates() noexcept
     {
@@ -313,8 +292,6 @@ namespace krys::web::css
     inline void SetFontDescriptionVariantLigatures(computed::FontVariantLigatures) noexcept;
 
     inline void SetFontDescriptionVariantNumeric(computed::FontVariantNumeric) noexcept;
-
-    void DisableNativeAppearanceIfNeeded(PropertyId, PropertyCascade::Origin) noexcept;
 
   private:
     void AdjustStyleForInterCharacterRuby() noexcept;

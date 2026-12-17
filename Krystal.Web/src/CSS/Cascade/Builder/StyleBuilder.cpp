@@ -47,6 +47,7 @@
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/UI/InternalAutoBase.hpp"
+#include "Krystal.Web/CSS/UI/Used/NativeAppearance.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
@@ -421,9 +422,10 @@ namespace krys::web::css
     ApplyLonghand(id, *_state, *toApply, *valueType);
 
     bool isRevertOrRevertLayer = keyword == GlobalKeyword::Revert || keyword == GlobalKeyword::RevertLayer;
-    if (!isRevertOrRevertLayer)
+    if (!isRevertOrRevertLayer && cascadeOrigin == PropertyCascade::Origin::Author && _state->GetElement()
+        && used::ReplacesNativeAppearance(id, *_state->GetElement()))
     {
-      _state->DisableNativeAppearanceIfNeeded(id, cascadeOrigin);
+      style.SetNativeAppearanceDisabled(true);
     }
 
     if (keyword != GlobalKeyword::Unset && !isRevertOrRevertLayer

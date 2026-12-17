@@ -28,11 +28,17 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::css
 {
   class ComputedStyle;
+}
+
+namespace krys::web::css::specified
+{
+  struct Image;
 }
 
 namespace krys::web::css::lerp
@@ -56,6 +62,15 @@ namespace krys::web::css::computed
 
 namespace krys::web::css::traits
 {
+  /// @brief Makes the image that renders @p image. One that can't be rendered is still an image: an invalid
+  /// one.
+  template <>
+  struct ToComputed<computed::ImageWrapper>
+  {
+    KRYS_NODISCARD computed::ImageWrapper operator()(const specified::Image &image,
+                                                     const StyleBuilderState &state) noexcept;
+  };
+
   template <>
   struct Serialise<computed::ImageWrapper>
   {

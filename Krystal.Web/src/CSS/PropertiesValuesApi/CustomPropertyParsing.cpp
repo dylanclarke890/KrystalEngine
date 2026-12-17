@@ -225,15 +225,7 @@ namespace krys::web::css
           { return string; }, [&](const specified::Integer<> &integer) -> Maybe<computed::CustomPropertyValue>
           { return computed::Number<> {static_cast<double>(ToComputed(integer, builderState).Value)}; },
           [&](const specified::Image &image) -> Maybe<computed::CustomPropertyValue>
-          {
-            auto styleImage = builderState.CreateStyleImage(image);
-            if (!styleImage)
-            {
-              return null;
-            }
-            Ref<StyleImage> created = krys::move(styleImage);
-            return computed::ImageWrapper {krys::move(created)};
-          },
+          { return ToComputed<computed::ImageWrapper>(image, builderState); },
           [](const specified::TransformList &) -> Maybe<computed::CustomPropertyValue> { return null; },
           [&](const specified::Color &color) -> Maybe<computed::CustomPropertyValue>
           { return ToComputed<computed::Color>(color, builderState); },
