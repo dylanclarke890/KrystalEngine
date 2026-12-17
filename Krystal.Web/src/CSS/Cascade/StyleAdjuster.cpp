@@ -39,7 +39,6 @@
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/CSS/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
-#include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
@@ -729,20 +728,6 @@ namespace krys::web::css
     {
       AdjustThemeStyle(style, _parentStyle);
     }
-
-    if (css::used::Preserves3D(style))
-    {
-      bool forceToFlat = style.OverflowX() != computed::Overflow::Visible || !style.Opacity().IsOpaque()
-                         || style.OverflowY() != computed::Overflow::Visible || !style.Clip().IsAuto()
-                         || !style.ClipPath().IsNone() || !style.Filter().IsNone()
-                         || style.Isolation() != css::computed::Isolation::Auto
-                         || css::computed::HasMask(style) || !style.BackdropFilter().IsNone()
-                         || style.MixBlendMode() != computed::MixBlendMode::Normal;
-      style.SetTransformStyleForcedToFlat(forceToFlat);
-    }
-
-    style.SetIsEffectivelyTransparent(style.Opacity().IsTransparent()
-                                      || _parentStyle.IsEffectivelyTransparent());
 
     if (auto *element = DynamicDowncast<SVGElement>(_element.get()))
     {

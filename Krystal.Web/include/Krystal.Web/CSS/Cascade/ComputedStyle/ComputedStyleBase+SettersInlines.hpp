@@ -161,14 +161,6 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleBase::SetIsEffectivelyTransparent(bool transparent) noexcept
-  {
-    if (_inheritedData->EffectivelyTransparent != transparent)
-    {
-      _inheritedData.Access().EffectivelyTransparent = transparent;
-    }
-  }
-
   inline void ComputedStyleBase::SetIsForceHidden() noexcept
   {
     if (!_inheritedData->IsForceHidden)
@@ -206,14 +198,6 @@ namespace krys::web::css
     if (UsedAnchorPositionNonInheritedData().PositionOptionIndex != index)
     {
       MutableUsedAnchorPositionNonInheritedData().PositionOptionIndex = index;
-    }
-  }
-
-  inline void ComputedStyleBase::SetTransformStyleForcedToFlat(bool flat) noexcept
-  {
-    if (_nonInheritedData->TransformStyleForcedToFlat != flat)
-    {
-      _nonInheritedData.Access().TransformStyleForcedToFlat = flat;
     }
   }
 

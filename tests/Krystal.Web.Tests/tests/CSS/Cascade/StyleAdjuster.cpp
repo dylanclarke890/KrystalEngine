@@ -15,6 +15,7 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
@@ -254,17 +255,10 @@ namespace krys::web::css::tests
 
     SECTION("Flattening 3D transforms")
     {
-      CHECK_FALSE(Adjusted(u8"transform-style: preserve-3d", &div)->TransformStyleForcedToFlat());
-      CHECK(Adjusted(u8"transform-style: preserve-3d; opacity: 0.5", &div)->TransformStyleForcedToFlat());
-      CHECK(Adjusted(u8"transform-style: preserve-3d; overflow: hidden", &div)->TransformStyleForcedToFlat());
-    }
-
-    SECTION("Effective transparency")
-    {
-      auto transparent = Adjusted(u8"opacity: 0", &div);
-      CHECK(transparent->IsEffectivelyTransparent());
-      CHECK(Adjusted(u8"opacity: 1", &div, transparent.get())->IsEffectivelyTransparent());
-      CHECK_FALSE(Adjusted(u8"opacity: 0.1", &div)->IsEffectivelyTransparent());
+      CHECK(css::used::Preserves3D(*Adjusted(u8"transform-style: preserve-3d", &div)));
+      CHECK_FALSE(css::used::Preserves3D(*Adjusted(u8"transform-style: preserve-3d; opacity: 0.5", &div)));
+      CHECK_FALSE(
+        css::used::Preserves3D(*Adjusted(u8"transform-style: preserve-3d; overflow: hidden", &div)));
     }
   }
 

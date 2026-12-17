@@ -118,11 +118,6 @@ namespace krys::web::css
     return _inheritedData->EffectiveInert;
   }
 
-  inline bool ComputedStyleBase::IsEffectivelyTransparent() const noexcept
-  {
-    return _inheritedData->EffectivelyTransparent;
-  }
-
   inline web::LineBoxSizing ComputedStyleBase::LineBoxSizing() const noexcept
   {
     return static_cast<web::LineBoxSizing>(_inheritedData->LineBoxSizing);
@@ -146,11 +141,6 @@ namespace krys::web::css
   inline bool ComputedStyleBase::HasDisplayAffectedByAnimations() const noexcept
   {
     return _nonInheritedData->HasDisplayAffectedByAnimations;
-  }
-
-  inline bool ComputedStyleBase::TransformStyleForcedToFlat() const noexcept
-  {
-    return static_cast<bool>(_nonInheritedData->TransformStyleForcedToFlat);
   }
 
   inline bool ComputedStyleBase::UsesAnchorFunctions() const noexcept

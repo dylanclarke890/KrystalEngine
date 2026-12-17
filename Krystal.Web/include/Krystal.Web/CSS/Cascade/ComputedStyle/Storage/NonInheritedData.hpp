@@ -117,7 +117,6 @@ namespace krys::web::css::computed
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
     CSSOMStringAtom PseudoElementNameArgument {null};
     uint8 AnchorFunctionScrollCompensatedAxes : 2 {0};
-    bool TransformStyleForcedToFlat : 1 {false};
     bool NativeAppearanceDisabled : 1 {false};
     bool UsesAnchorFunctions : 1 {false};
     bool IsPopoverInvoker : 1 {false};

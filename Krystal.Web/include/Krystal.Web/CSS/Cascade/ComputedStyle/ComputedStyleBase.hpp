@@ -782,11 +782,6 @@ namespace krys::web
 
       inline void SetEffectiveInert(bool) noexcept;
 
-      /// @brief Whether the element or an ancestor has an opacity of 0.
-      KRYS_NODISCARD inline bool IsEffectivelyTransparent() const noexcept;
-
-      inline void SetIsEffectivelyTransparent(bool) noexcept;
-
       /// @brief Whether an ancestor has a blend mode; set with `SetMixBlendMode`.
       KRYS_NODISCARD inline bool IsInSubtreeWithBlendMode() const noexcept;
 
@@ -812,11 +807,6 @@ namespace krys::web
       KRYS_NODISCARD inline Maybe<size_t> UsedPositionOptionIndex() const noexcept;
 
       inline void SetUsedPositionOptionIndex(Maybe<size_t>) noexcept;
-
-      /// @brief Whether a grouping property made the used `transform-style` flat.
-      KRYS_NODISCARD inline bool TransformStyleForcedToFlat() const noexcept;
-
-      inline void SetTransformStyleForcedToFlat(bool) noexcept;
 
       KRYS_NODISCARD inline bool NativeAppearanceDisabled() const noexcept;
 

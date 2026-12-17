@@ -70,7 +70,6 @@ namespace krys::web::css::computed
     CustomPropertyMap CustomProperties;
     uint8 LineBoxSizing : EnumBitWidth<web::LineBoxSizing> {ToUnderlying(web::LineBoxSizing::Normal)};
     bool EffectiveInert : 1 {false};
-    bool EffectivelyTransparent : 1 {false};
     bool IsInSubtreeWithBlendMode : 1 {false};
     bool IsForceHidden : 1 {false};
     bool AutoRevealsWhenFound : 1 {false};
