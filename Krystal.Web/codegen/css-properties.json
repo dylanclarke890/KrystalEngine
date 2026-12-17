@@ -1808,7 +1808,7 @@
       "inherited": true,
       "initial": "nonzero",
       "codegen-properties": {
-        "computed-style-type": "WindRule",
+        "computed-style-type": "css::computed::ClipRule",
         "specified-type": "css::specified::ClipRule"
       }
     },
@@ -2095,7 +2095,7 @@
       "inherited": true,
       "initial": "nonzero",
       "codegen-properties": {
-        "computed-style-type": "WindRule",
+        "computed-style-type": "css::computed::FillRule",
         "specified-type": "css::specified::FillRule"
       }
     },
@@ -3006,7 +3006,7 @@
       "animation-type": "discrete",
       "initial": "auto",
       "codegen-properties": {
-        "computed-style-type": "web::OverflowAnchor",
+        "computed-style-type": "css::computed::OverflowAnchor",
         "specified-type": "css::specified::OverflowAnchor"
       }
     },
@@ -3082,7 +3082,7 @@
           "name": "overscroll-behavior",
           "resolver": "horizontal"
         },
-        "computed-style-type": "web::OverscrollBehavior",
+        "computed-style-type": "css::computed::OverscrollBehavior",
         "specified-type": "css::specified::OverscrollBehavior"
       }
     },
@@ -3095,7 +3095,7 @@
           "name": "overscroll-behavior",
           "resolver": "vertical"
         },
-        "computed-style-type": "web::OverscrollBehavior",
+        "computed-style-type": "css::computed::OverscrollBehavior",
         "specified-type": "css::specified::OverscrollBehavior"
       }
     },
@@ -3446,8 +3446,7 @@
       "inherited": true,
       "initial": "butt",
       "codegen-properties": {
-        "computed-style-name-for-methods": "CapStyle",
-        "computed-style-type": "LineCap",
+        "computed-style-type": "css::computed::StrokeLinecap",
         "specified-type": "css::specified::StrokeLinecap"
       }
     },
@@ -3456,8 +3455,7 @@
       "inherited": true,
       "initial": "miter",
       "codegen-properties": {
-        "computed-style-name-for-methods": "JoinStyle",
-        "computed-style-type": "LineJoin",
+        "computed-style-type": "css::computed::StrokeLinejoin",
         "specified-type": "css::specified::StrokeLinejoin",
         "comment": "SVG 2's values: Fill and Stroke 3's [ crop | arcs | miter ] || [ bevel | round | fallback ] isn't supported."
       }
@@ -4100,8 +4098,7 @@
       "animation-type": "discrete",
       "initial": "normal",
       "codegen-properties": {
-        "computed-style-name-for-methods": "BlendMode",
-        "computed-style-type": "krys::BlendMode",
+        "computed-style-type": "css::computed::MixBlendMode",
         "specified-type": "css::specified::MixBlendMode"
       }
     },

@@ -390,6 +390,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/ColorAdjust/Specified/PrintColorAdjust.hpp
   include/Krystal.Web/CSS/Compositing/Computed/CompositingNonInheritedData.hpp
   include/Krystal.Web/CSS/Compositing/Computed/Isolation.hpp
+  include/Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp
   include/Krystal.Web/CSS/Compositing/Specified/Isolation.hpp
   include/Krystal.Web/CSS/Compositing/Specified/MixBlendMode.hpp
   include/Krystal.Web/CSS/Contain/Specified/ContainerType.hpp
@@ -879,6 +880,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/FillStroke/Computed/FillRule.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/FillStrokeInheritedData.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/FillStrokeQueries.hpp
+  include/Krystal.Web/CSS/FillStroke/Computed/StrokeLinecap.hpp
+  include/Krystal.Web/CSS/FillStroke/Computed/StrokeLinejoin.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp
   include/Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp
   include/Krystal.Web/CSS/FilterEffects/Computed/BlurFunction.hpp
@@ -1089,6 +1092,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Lists/Specified/Types/CounterName.hpp
   include/Krystal.Web/CSS/Masking/Computed/Clip.hpp
   include/Krystal.Web/CSS/Masking/Computed/ClipPath.hpp
+  include/Krystal.Web/CSS/Masking/Computed/ClipRule.hpp
   include/Krystal.Web/CSS/Masking/Computed/MaskBorder.hpp
   include/Krystal.Web/CSS/Masking/Computed/MaskBorderOutset.hpp
   include/Krystal.Web/CSS/Masking/Computed/MaskBorderRepeat.hpp
@@ -1188,6 +1192,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/ScrollAnimations/Used/ScrollAnimationsNonInheritedData.hpp
   include/Krystal.Web/CSS/PointerEvents/Used/PointerEventsInheritedData.hpp
   include/Krystal.Web/CSS/TextDecoration/Used/TextDecorationInheritedData.hpp
+  include/Krystal.Web/CSS/Overscroll/Computed/OverscrollBehavior.hpp
   include/Krystal.Web/CSS/Overscroll/Computed/OverscrollNonInheritedData.hpp
   include/Krystal.Web/CSS/Overflow/OverflowParsing.hpp
   include/Krystal.Web/CSS/Overflow/Specified/BlockEllipsis.hpp
@@ -1246,6 +1251,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Ruby/Specified/RubyOverhang.hpp
   include/Krystal.Web/CSS/Ruby/Specified/RubyPosition.hpp
   include/Krystal.Web/CSS/ScrollAnchoring/Specified/OverflowAnchor.hpp
+  include/Krystal.Web/CSS/ScrollAnchoring/Computed/OverflowAnchor.hpp
   include/Krystal.Web/CSS/ScrollAnchoring/Computed/ScrollAnchoringNonInheritedData.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineAxes.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp

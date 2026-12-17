@@ -1,9 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Paint/BlendMode.hpp"
-#include "Krystal.Paint/StrokeStyle.hpp"
-#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/CSS/Align/Computed/AlignContent.hpp"
 #include "Krystal.Web/CSS/Align/Computed/AlignItems.hpp"

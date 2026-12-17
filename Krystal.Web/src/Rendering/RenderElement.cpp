@@ -2342,7 +2342,7 @@ namespace krys::web
 
   bool RenderElement::HasBlendMode() const noexcept
   {
-    return Style().BlendMode() != krys::BlendMode::Normal;
+    return Style().MixBlendMode() != css::computed::MixBlendMode::Normal;
   }
 
   bool RenderElement::IsTransparent() const noexcept
@@ -2359,7 +2359,7 @@ namespace krys::web
   {
     return !style.Opacity().IsOpaque() || css::computed::HasMask(style) || !style.ClipPath().IsNone()
            || !style.Filter().IsNone() || !style.BackdropFilter().IsNone()
-           || style.BlendMode() != krys::BlendMode::Normal;
+           || style.MixBlendMode() != css::computed::MixBlendMode::Normal;
   }
 
   RectF RenderElement::TransformReferenceBoxRect() const noexcept

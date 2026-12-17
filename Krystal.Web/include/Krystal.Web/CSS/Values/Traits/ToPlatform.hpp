@@ -42,7 +42,7 @@ namespace krys::web::css
   struct ToPlatformInvoker
   {
     template <typename StyleType, typename... Rest>
-    KRYS_NODISCARD decltype(auto) operator()(const StyleType &value, Rest &&...rest) const noexcept
+    KRYS_NODISCARD constexpr decltype(auto) operator()(const StyleType &value, Rest &&...rest) const noexcept
     {
       return ToPlatform<StyleType> {}(value, std::forward<Rest>(rest)...);
     }

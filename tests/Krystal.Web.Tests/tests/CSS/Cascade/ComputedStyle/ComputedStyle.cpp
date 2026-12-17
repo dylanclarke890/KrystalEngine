@@ -157,7 +157,7 @@ namespace krys::web::tests
     parent.SetColor(Colour {Red});
     parent.SetWidth(css::computed::PreferredSize {10_css_px});
     parent.SetDirection(text::TextDirection::RTL);
-    parent.SetFillRule(WindRule::EvenOdd);
+    parent.SetFillRule(css::computed::FillRule::Evenodd);
     parent.SetStopOpacity(css::computed::Opacity {0.5f});
 
     auto child = css::ComputedStyle::Create();
@@ -165,7 +165,7 @@ namespace krys::web::tests
     CHECK(child.Color() == Red);
     CHECK(child.GetWritingMode().IsBidiRTL());
     CHECK(child.Width() == css::computed::InitialWidth());
-    CHECK(child.FillRule() == WindRule::EvenOdd);
+    CHECK(child.FillRule() == css::computed::FillRule::Evenodd);
     CHECK(child.StopOpacity() == css::computed::InitialStopOpacity());
     CHECK(child.InheritedEqual(parent));
     CHECK(child.InheritedEqualFastPath(parent));

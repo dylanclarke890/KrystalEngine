@@ -160,7 +160,7 @@ namespace krys::web
       {
         context.SetAlpha(style.FillOpacity().Value.Value);
         context.SetFillGradient(ShareRef(*gradientData.Gradient), userspaceTransform);
-        context.SetFillRule(style.FillRule());
+        context.SetFillRule(css::ConvertToPlatform(style.FillRule()));
       }
       else if (resourceMode.contains(RenderSVGResourceMode::ApplyToStroke))
       {

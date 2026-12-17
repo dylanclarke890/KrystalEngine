@@ -216,7 +216,7 @@ namespace krys::web
     {
       context->SetAlpha(style.FillOpacity().Value.Value);
       context->SetFillPattern(ShareRef(*patternData->Pattern));
-      context->SetFillRule(style.FillRule());
+      context->SetFillRule(css::ConvertToPlatform(style.FillRule()));
     }
     else if (resourceMode.contains(RenderSVGResourceMode::ApplyToStroke))
     {

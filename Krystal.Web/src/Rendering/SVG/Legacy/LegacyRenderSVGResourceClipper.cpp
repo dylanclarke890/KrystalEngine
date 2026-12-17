@@ -182,7 +182,7 @@ namespace krys::web
       }
 
       clipPath = graphicsElement->ToClipPath();
-      clipRule = childRenderer->Style().ClipRule();
+      clipRule = css::ConvertToPlatform(childRenderer->Style().ClipRule());
     }
 
     // Only one visible shape/path was found. Directly continue clipping and transform the content to
@@ -381,7 +381,7 @@ namespace krys::web
         continue;
       }
 
-      WindRule newClipRule = style.ClipRule();
+      WindRule newClipRule = css::ConvertToPlatform(style.ClipRule());
       auto *useElement = DynamicDowncast<SVGUseElement>(*child);
       if (useElement)
       {
@@ -392,7 +392,7 @@ namespace krys::web
         }
         if (!useElement->HasAttribute(SVGNames::ClipRuleAttr().LocalName()))
         {
-          newClipRule = renderer->Style().ClipRule();
+          newClipRule = css::ConvertToPlatform(renderer->Style().ClipRule());
         }
       }
 

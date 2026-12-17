@@ -87,14 +87,14 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetBlendMode(krys::BlendMode mode) noexcept
+  inline void ComputedStyleProperties::SetMixBlendMode(css::computed::MixBlendMode mode) noexcept
   {
-    if (CompositingNonInheritedData().EffectiveBlendMode != mode)
+    if (CompositingNonInheritedData().MixBlendMode != mode)
     {
-      MutableCompositingNonInheritedData().EffectiveBlendMode = mode;
+      MutableCompositingNonInheritedData().MixBlendMode = mode;
     }
 
-    bool isInSubtree = mode != BlendMode::Normal;
+    bool isInSubtree = mode != computed::MixBlendMode::Normal;
     if (_inheritedData->IsInSubtreeWithBlendMode != isInSubtree)
     {
       _inheritedData.Access().IsInSubtreeWithBlendMode = isInSubtree;

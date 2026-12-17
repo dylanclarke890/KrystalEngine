@@ -76,17 +76,6 @@ namespace krys::web
     Yes,
   };
 
-  enum class OverflowAnchor : bool
-  {
-    Auto,
-    None,
-  };
-
-  consteval OverflowAnchor MaxEnumValue(OverflowAnchor) noexcept
-  {
-    return OverflowAnchor::None;
-  }
-
   enum class ScrollGranularity : uint8
   {
     Line,

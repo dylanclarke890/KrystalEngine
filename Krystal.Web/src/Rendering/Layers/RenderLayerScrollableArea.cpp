@@ -1757,7 +1757,7 @@ namespace krys::web
   {
     if (_layer.GetRenderBox())
     {
-      return _layer.Renderer().Style().OverscrollBehaviorX();
+      return css::ConvertToPlatform(_layer.Renderer().Style().OverscrollBehaviorX());
     }
     return OverscrollBehavior::Auto;
   }
@@ -1766,7 +1766,7 @@ namespace krys::web
   {
     if (_layer.GetRenderBox())
     {
-      return _layer.Renderer().Style().OverscrollBehaviorY();
+      return css::ConvertToPlatform(_layer.Renderer().Style().OverscrollBehaviorY());
     }
     return OverscrollBehavior::Auto;
   }

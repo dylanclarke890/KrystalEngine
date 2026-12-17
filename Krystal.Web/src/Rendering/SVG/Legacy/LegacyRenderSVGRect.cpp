@@ -157,7 +157,8 @@ namespace krys::web
     // miterlimits, the join style used might not be correct (e.g. a miterlimit
     // of 1.4142135 should result in bevel joins, but may be drawn using miter
     // joins).
-    return Style().StrokeDashArray().IsNone() && Style().JoinStyle() == LineJoin::Miter
+    return Style().StrokeDashArray().IsNone()
+           && Style().StrokeLinejoin() == css::computed::StrokeLinejoin::Miter
            && Style().StrokeMiterLimit().Value.Value >= 1.5;
   }
 

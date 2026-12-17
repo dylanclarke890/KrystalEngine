@@ -1,8 +1,15 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/FillRule.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeLinecap.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeLinejoin.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipRule.hpp"
+#include "Krystal.Web/CSS/Overscroll/Computed/OverscrollBehavior.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
+#include "Krystal.Web/CSS/ScrollAnchoring/Computed/OverflowAnchor.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/PlatformKeywords.hpp"
 
@@ -45,6 +52,34 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({FontVariantEmoji::Normal, FontVariantEmoji::Text, FontVariantEmoji::Emoji,
                         FontVariantEmoji::Unicode}));
       CHECK(RoundTrips({BlendMode::Normal, BlendMode::Multiply, BlendMode::PlusLighter}));
+      CHECK(RoundTrips({css::computed::MixBlendMode::Normal, css::computed::MixBlendMode::ColorDodge,
+                        css::computed::MixBlendMode::PlusLighter}));
+      CHECK(RoundTrips({css::computed::StrokeLinecap::Butt, css::computed::StrokeLinecap::Round,
+                        css::computed::StrokeLinecap::Square}));
+      CHECK(RoundTrips({css::computed::StrokeLinejoin::Miter, css::computed::StrokeLinejoin::Round,
+                        css::computed::StrokeLinejoin::Bevel}));
+      CHECK(RoundTrips({css::computed::OverscrollBehavior::Auto, css::computed::OverscrollBehavior::Contain,
+                        css::computed::OverscrollBehavior::None}));
+      CHECK(RoundTrips({css::computed::OverflowAnchor::Auto, css::computed::OverflowAnchor::None}));
+    }
+
+    SECTION("Conversions to the painting and scrolling enums")
+    {
+      for (auto mode = css::computed::MixBlendMode::Normal;;
+           mode = static_cast<css::computed::MixBlendMode>(ToUnderlying(mode) + 1))
+      {
+        CHECK(ToKeywordId(ConvertToPlatform(mode)) == ToKeywordId(mode));
+        if (mode == MaxEnumValue(css::computed::MixBlendMode {}))
+        {
+          break;
+        }
+      }
+      STATIC_CHECK(ConvertToPlatform(css::computed::FillRule::Evenodd) == WindRule::EvenOdd);
+      STATIC_CHECK(ConvertToPlatform(css::computed::ClipRule::Nonzero) == WindRule::NonZero);
+      STATIC_CHECK(ConvertToPlatform(css::computed::StrokeLinecap::Square) == LineCap::Square);
+      STATIC_CHECK(ConvertToPlatform(css::computed::StrokeLinejoin::Bevel) == LineJoin::Bevel);
+      STATIC_CHECK(ConvertToPlatform(css::computed::OverscrollBehavior::Contain)
+                   == OverscrollBehavior::Contain);
     }
 
     SECTION("Other names, and aliases")
@@ -70,7 +105,7 @@ namespace krys::web::css::tests
                         StyleWritingMode::VerticalLr, StyleWritingMode::SidewaysRl,
                         StyleWritingMode::SidewaysLr}));
       CHECK(RoundTrips({text::TextDirection::LTR, text::TextDirection::RTL}));
-      CHECK(RoundTrips({WindRule::NonZero, WindRule::EvenOdd}));
+      CHECK(RoundTrips({css::computed::FillRule::Nonzero, css::computed::FillRule::Evenodd}));
       CHECK(RoundTrips({css::computed::GeometryBox::MarginBox, css::computed::GeometryBox::BorderBox,
                         css::computed::GeometryBox::PaddingBox, css::computed::GeometryBox::ContentBox,
                         css::computed::GeometryBox::FillBox, css::computed::GeometryBox::StrokeBox,

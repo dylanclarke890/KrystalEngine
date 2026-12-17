@@ -282,7 +282,7 @@ namespace krys::web::css
     {
       return !style.Opacity().IsOpaque() || css::computed::HasTransformRelatedProperty(style)
              || css::computed::HasMask(style) || !style.ClipPath().IsNone() || !style.Filter().IsNone()
-             || !style.BackdropFilter().IsNone() || style.BlendMode() != krys::BlendMode::Normal
+             || !style.BackdropFilter().IsNone() || style.MixBlendMode() != computed::MixBlendMode::Normal
              || style.Isolation() != css::computed::Isolation::Auto
              || style.Position() == computed::PositionType::Sticky
              || style.Position() == computed::PositionType::Fixed
@@ -737,7 +737,7 @@ namespace krys::web::css
                          || !style.ClipPath().IsNone() || !style.Filter().IsNone()
                          || style.Isolation() != css::computed::Isolation::Auto
                          || css::computed::HasMask(style) || !style.BackdropFilter().IsNone()
-                         || style.BlendMode() != krys::BlendMode::Normal;
+                         || style.MixBlendMode() != computed::MixBlendMode::Normal;
       style.SetTransformStyleForcedToFlat(forceToFlat);
     }
 

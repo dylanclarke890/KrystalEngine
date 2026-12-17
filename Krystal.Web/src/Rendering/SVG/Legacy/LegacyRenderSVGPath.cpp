@@ -169,7 +169,7 @@ namespace krys::web
     {
       krys_debug_assert(!Style().Stroke().IsNone());
       float strokeWidth = StrokeWidth();
-      if (Style().CapStyle() == LineCap::Square)
+      if (Style().StrokeLinecap() == css::computed::StrokeLinecap::Square)
       {
         if (ZeroLengthSubpathRect(location, strokeWidth).Contains(point))
         {
@@ -178,7 +178,7 @@ namespace krys::web
       }
       else
       {
-        krys_debug_assert(Style().CapStyle() == LineCap::Round);
+        krys_debug_assert(Style().StrokeLinecap() == css::computed::StrokeLinecap::Round);
         PointF radiusVector(point.X() - location.X(), point.Y() - location.Y());
         if (radiusVector.LengthSquared() < strokeWidth * strokeWidth * .25f)
         {
@@ -193,7 +193,7 @@ namespace krys::web
   {
     // Spec(11.4): Any zero length subpath shall not be stroked if the "stroke-linecap" property has a value
     // of butt but shall be stroked if the "stroke-linecap" property has a value of round or square
-    return !Style().Stroke().IsNone() && Style().CapStyle() != LineCap::Butt;
+    return !Style().Stroke().IsNone() && Style().StrokeLinecap() != css::computed::StrokeLinecap::Butt;
   }
 
   Path *LegacyRenderSVGPath::ZeroLengthLinecapPath(const PointF &linecapPosition) const noexcept
@@ -201,7 +201,7 @@ namespace krys::web
     static Path tempPath;
 
     tempPath.Clear();
-    if (Style().CapStyle() == LineCap::Square)
+    if (Style().StrokeLinecap() == css::computed::StrokeLinecap::Square)
     {
       tempPath.AddRect(ZeroLengthSubpathRect(linecapPosition, StrokeWidth()));
     }

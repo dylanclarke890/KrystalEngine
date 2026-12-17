@@ -5,7 +5,6 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
-#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/AnimationDirection.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/AnimationFillMode.hpp"
@@ -20,12 +19,16 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/PrintColorAdjust.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/Isolation.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/CSS/CSS2/Computed/Clear.hpp"
 #include "Krystal.Web/CSS/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/FillRule.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeLinecap.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeLinejoin.hpp"
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexDirection.hpp"
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexWrap.hpp"
 #include "Krystal.Web/CSS/Forms/Computed/FieldSizing.hpp"
@@ -37,6 +40,7 @@
 #include "Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxTrim.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipRule.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskType.hpp"
 #include "Krystal.Web/CSS/MathML/Computed/MathShift.hpp"
 #include "Krystal.Web/CSS/MathML/Computed/MathStyle.hpp"
@@ -46,6 +50,7 @@
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/CSS/Overscroll/Computed/OverscrollBehavior.hpp"
 #include "Krystal.Web/CSS/Position/Computed/Overlay.hpp"
 #include "Krystal.Web/CSS/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
@@ -56,6 +61,7 @@
 #include "Krystal.Web/CSS/Ruby/Computed/RubyAlign.hpp"
 #include "Krystal.Web/CSS/Ruby/Computed/RubyOverhang.hpp"
 #include "Krystal.Web/CSS/Ruby/Computed/RubyPosition.hpp"
+#include "Krystal.Web/CSS/ScrollAnchoring/Computed/OverflowAnchor.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAxis.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAxisAlignType.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapStop.hpp"
@@ -770,7 +776,7 @@ namespace krys::web
 
       inline void SetIsEffectivelyTransparent(bool) noexcept;
 
-      /// @brief Whether an ancestor has a blend mode; set with `SetBlendMode`.
+      /// @brief Whether an ancestor has a blend mode; set with `SetMixBlendMode`.
       KRYS_NODISCARD inline bool IsInSubtreeWithBlendMode() const noexcept;
 
       /// @brief Whether the element is in a subtree hidden by `hidden=until-found`.

@@ -298,8 +298,8 @@ namespace krys::web::css
     inline void SetClipPath(css::computed::ClipPath) noexcept;
 
     // 'clip-rule'
-    KRYS_NODISCARD inline WindRule ClipRule() const noexcept;
-    inline void SetClipRule(WindRule) noexcept;
+    KRYS_NODISCARD inline css::computed::ClipRule ClipRule() const noexcept;
+    inline void SetClipRule(css::computed::ClipRule) noexcept;
 
     // 'color'
     KRYS_NODISCARD const Colour &Color() const noexcept;
@@ -418,8 +418,8 @@ namespace krys::web::css
     inline void SetFillOpacity(css::computed::Opacity) noexcept;
 
     // 'fill-rule'
-    KRYS_NODISCARD inline WindRule FillRule() const noexcept;
-    inline void SetFillRule(WindRule) noexcept;
+    KRYS_NODISCARD inline css::computed::FillRule FillRule() const noexcept;
+    inline void SetFillRule(css::computed::FillRule) noexcept;
 
     // 'filter'
     KRYS_NODISCARD inline const css::computed::Filter &Filter() const noexcept;
@@ -634,8 +634,8 @@ namespace krys::web::css
     inline void SetMaxLines(css::computed::MaxLines) noexcept;
 
     // 'mix-blend-mode'
-    KRYS_NODISCARD inline krys::BlendMode BlendMode() const noexcept;
-    inline void SetBlendMode(krys::BlendMode) noexcept;
+    KRYS_NODISCARD inline css::computed::MixBlendMode MixBlendMode() const noexcept;
+    inline void SetMixBlendMode(css::computed::MixBlendMode) noexcept;
 
     // 'object-fit'
     KRYS_NODISCARD inline css::computed::ObjectFit ObjectFit() const noexcept;
@@ -694,8 +694,8 @@ namespace krys::web::css
     inline void SetOutlineWidth(css::computed::LineWidth) noexcept;
 
     // 'overflow-anchor'
-    KRYS_NODISCARD inline web::OverflowAnchor OverflowAnchor() const noexcept;
-    inline void SetOverflowAnchor(web::OverflowAnchor) noexcept;
+    KRYS_NODISCARD inline css::computed::OverflowAnchor OverflowAnchor() const noexcept;
+    inline void SetOverflowAnchor(css::computed::OverflowAnchor) noexcept;
 
     // 'overflow-wrap'
     KRYS_NODISCARD inline css::computed::OverflowWrap OverflowWrap() const noexcept;
@@ -872,12 +872,12 @@ namespace krys::web::css
     inline void SetStrokeDashOffset(css::computed::StrokeDashoffset) noexcept;
 
     // 'stroke-linecap'
-    KRYS_NODISCARD inline LineCap CapStyle() const noexcept;
-    inline void SetCapStyle(LineCap) noexcept;
+    KRYS_NODISCARD inline css::computed::StrokeLinecap StrokeLinecap() const noexcept;
+    inline void SetStrokeLinecap(css::computed::StrokeLinecap) noexcept;
 
     // 'stroke-linejoin'
-    KRYS_NODISCARD inline LineJoin JoinStyle() const noexcept;
-    inline void SetJoinStyle(LineJoin) noexcept;
+    KRYS_NODISCARD inline css::computed::StrokeLinejoin StrokeLinejoin() const noexcept;
+    inline void SetStrokeLinejoin(css::computed::StrokeLinejoin) noexcept;
 
     // 'stroke-miterlimit'
     KRYS_NODISCARD inline css::computed::StrokeMiterlimit StrokeMiterLimit() const noexcept;
@@ -1251,12 +1251,12 @@ namespace krys::web::css
     inline void SetOverflowY(css::computed::Overflow) noexcept;
 
     // 'overscroll-behavior-x'
-    KRYS_NODISCARD inline web::OverscrollBehavior OverscrollBehaviorX() const noexcept;
-    inline void SetOverscrollBehaviorX(web::OverscrollBehavior) noexcept;
+    KRYS_NODISCARD inline css::computed::OverscrollBehavior OverscrollBehaviorX() const noexcept;
+    inline void SetOverscrollBehaviorX(css::computed::OverscrollBehavior) noexcept;
 
     // 'overscroll-behavior-y'
-    KRYS_NODISCARD inline web::OverscrollBehavior OverscrollBehaviorY() const noexcept;
-    inline void SetOverscrollBehaviorY(web::OverscrollBehavior) noexcept;
+    KRYS_NODISCARD inline css::computed::OverscrollBehavior OverscrollBehaviorY() const noexcept;
+    inline void SetOverscrollBehaviorY(css::computed::OverscrollBehavior) noexcept;
 
     // 'padding-bottom'
     KRYS_NODISCARD inline const css::computed::PaddingEdge &PaddingBottom() const noexcept;

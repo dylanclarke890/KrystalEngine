@@ -238,7 +238,7 @@ namespace krys::web::css
     return MaskingNonInheritedData().ClipPath;
   }
 
-  inline WindRule ComputedStyleProperties::ClipRule() const noexcept
+  inline css::computed::ClipRule ComputedStyleProperties::ClipRule() const noexcept
   {
     return MaskingInheritedData().ClipRule;
   }
@@ -368,7 +368,7 @@ namespace krys::web::css
     return FillStrokeInheritedData().FillOpacity;
   }
 
-  inline WindRule ComputedStyleProperties::FillRule() const noexcept
+  inline css::computed::FillRule ComputedStyleProperties::FillRule() const noexcept
   {
     return FillStrokeInheritedData().FillRule;
   }
@@ -638,9 +638,9 @@ namespace krys::web::css
     return OverflowNonInheritedData().MaxLines;
   }
 
-  inline krys::BlendMode ComputedStyleProperties::BlendMode() const noexcept
+  inline css::computed::MixBlendMode ComputedStyleProperties::MixBlendMode() const noexcept
   {
-    return CompositingNonInheritedData().EffectiveBlendMode;
+    return CompositingNonInheritedData().MixBlendMode;
   }
 
   inline css::computed::ObjectFit ComputedStyleProperties::ObjectFit() const noexcept
@@ -703,7 +703,7 @@ namespace krys::web::css
     return UINonInheritedData().OutlineStyle;
   }
 
-  inline web::OverflowAnchor ComputedStyleProperties::OverflowAnchor() const noexcept
+  inline css::computed::OverflowAnchor ComputedStyleProperties::OverflowAnchor() const noexcept
   {
     return ScrollAnchoringNonInheritedData().OverflowAnchor;
   }
@@ -931,14 +931,14 @@ namespace krys::web::css
     return FillStrokeInheritedData().StrokeDashOffset;
   }
 
-  inline LineCap ComputedStyleProperties::CapStyle() const noexcept
+  inline css::computed::StrokeLinecap ComputedStyleProperties::StrokeLinecap() const noexcept
   {
-    return FillStrokeInheritedData().CapStyle;
+    return FillStrokeInheritedData().StrokeLinecap;
   }
 
-  inline LineJoin ComputedStyleProperties::JoinStyle() const noexcept
+  inline css::computed::StrokeLinejoin ComputedStyleProperties::StrokeLinejoin() const noexcept
   {
-    return FillStrokeInheritedData().JoinStyle;
+    return FillStrokeInheritedData().StrokeLinejoin;
   }
 
   inline css::computed::StrokeMiterlimit ComputedStyleProperties::StrokeMiterLimit() const noexcept
@@ -1407,12 +1407,12 @@ namespace krys::web::css
     return OverflowNonInheritedData().OverflowY;
   }
 
-  inline web::OverscrollBehavior ComputedStyleProperties::OverscrollBehaviorX() const noexcept
+  inline css::computed::OverscrollBehavior ComputedStyleProperties::OverscrollBehaviorX() const noexcept
   {
     return OverscrollNonInheritedData().OverscrollBehaviorX;
   }
 
-  inline web::OverscrollBehavior ComputedStyleProperties::OverscrollBehaviorY() const noexcept
+  inline css::computed::OverscrollBehavior ComputedStyleProperties::OverscrollBehaviorY() const noexcept
   {
     return OverscrollNonInheritedData().OverscrollBehaviorY;
   }

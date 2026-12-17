@@ -386,7 +386,8 @@ namespace krys::web::css
     }
 
     // These properties affect the cached stroke bounding box rects.
-    if (a.FillStroke->CapStyle != b.FillStroke->CapStyle || a.FillStroke->JoinStyle != b.FillStroke->JoinStyle
+    if (a.FillStroke->StrokeLinecap != b.FillStroke->StrokeLinecap
+        || a.FillStroke->StrokeLinejoin != b.FillStroke->StrokeLinejoin
         || a.FillStroke->StrokeWidth != b.FillStroke->StrokeWidth
         || a.FillStroke->StrokeMiterLimit != b.FillStroke->StrokeMiterLimit)
     {
@@ -622,7 +623,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.Compositing.EffectiveBlendMode != b.Compositing.EffectiveBlendMode)
+    if (a.Compositing.MixBlendMode != b.Compositing.MixBlendMode)
     {
       return true;
     }
@@ -1153,7 +1154,8 @@ namespace krys::web::css
     {
       return true;
     }
-    if (after.OverflowAnchor() != before->OverflowAnchor() && after.OverflowAnchor() == OverflowAnchor::None)
+    if (after.OverflowAnchor() != before->OverflowAnchor()
+        && after.OverflowAnchor() == computed::OverflowAnchor::None)
     {
       return true;
     }

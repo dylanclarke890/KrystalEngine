@@ -32,12 +32,9 @@
 
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
-#include "Krystal.Paint/StrokeStyle.hpp"
-#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
-#include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -78,32 +75,6 @@ namespace krys
       {CompositeOperation::Replace, web::css::KeywordId::Replace},
       {CompositeOperation::Add, web::css::KeywordId::Add},
       {CompositeOperation::Accumulate, web::css::KeywordId::Accumulate},
-    });
-  }
-
-  consteval auto EnumKeywords(LineCap) noexcept
-  {
-    return web::css::KeywordTable<LineCap>({
-      {LineCap::Butt, web::css::KeywordId::Butt},
-      {LineCap::Round, web::css::KeywordId::Round},
-      {LineCap::Square, web::css::KeywordId::Square},
-    });
-  }
-
-  consteval auto EnumKeywords(LineJoin) noexcept
-  {
-    return web::css::KeywordTable<LineJoin>({
-      {LineJoin::Miter, web::css::KeywordId::Miter},
-      {LineJoin::Round, web::css::KeywordId::Round},
-      {LineJoin::Bevel, web::css::KeywordId::Bevel},
-    });
-  }
-
-  consteval auto EnumKeywords(WindRule) noexcept
-  {
-    return web::css::KeywordTable<WindRule>({
-      {WindRule::NonZero, web::css::KeywordId::Nonzero},
-      {WindRule::EvenOdd, web::css::KeywordId::Evenodd},
     });
   }
 }
@@ -186,23 +157,6 @@ namespace krys::web
       {Kerning::Auto, css::KeywordId::Auto},
       {Kerning::Normal, css::KeywordId::Normal},
       {Kerning::NoShift, css::KeywordId::None},
-    });
-  }
-
-  consteval auto EnumKeywords(OverflowAnchor) noexcept
-  {
-    return css::KeywordTable<OverflowAnchor>({
-      {OverflowAnchor::Auto, css::KeywordId::Auto},
-      {OverflowAnchor::None, css::KeywordId::None},
-    });
-  }
-
-  consteval auto EnumKeywords(OverscrollBehavior) noexcept
-  {
-    return css::KeywordTable<OverscrollBehavior>({
-      {OverscrollBehavior::Auto, css::KeywordId::Auto},
-      {OverscrollBehavior::Contain, css::KeywordId::Contain},
-      {OverscrollBehavior::None, css::KeywordId::None},
     });
   }
 

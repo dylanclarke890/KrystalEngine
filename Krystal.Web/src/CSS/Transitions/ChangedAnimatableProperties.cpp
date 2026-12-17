@@ -311,11 +311,11 @@ namespace krys::web::css
         {
           changingProperties.Set(css::PropertyId::StrokeColor);
         }
-        if (a.FillStroke->CapStyle != b.FillStroke->CapStyle)
+        if (a.FillStroke->StrokeLinecap != b.FillStroke->StrokeLinecap)
         {
           changingProperties.Set(css::PropertyId::StrokeLinecap);
         }
-        if (a.FillStroke->JoinStyle != b.FillStroke->JoinStyle)
+        if (a.FillStroke->StrokeLinejoin != b.FillStroke->StrokeLinejoin)
         {
           changingProperties.Set(css::PropertyId::StrokeLinejoin);
         }
@@ -791,7 +791,7 @@ namespace krys::web::css
       {
         changingProperties.Set(css::PropertyId::MaxLines);
       }
-      if (a.Compositing.EffectiveBlendMode != b.Compositing.EffectiveBlendMode)
+      if (a.Compositing.MixBlendMode != b.Compositing.MixBlendMode)
       {
         changingProperties.Set(css::PropertyId::MixBlendMode);
       }

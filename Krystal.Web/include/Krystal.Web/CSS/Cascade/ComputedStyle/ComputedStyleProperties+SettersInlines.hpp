@@ -352,7 +352,7 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetClipRule(WindRule value) noexcept
+  inline void ComputedStyleProperties::SetClipRule(css::computed::ClipRule value) noexcept
   {
     if (value != MaskingInheritedData().ClipRule)
     {
@@ -577,7 +577,7 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetFillRule(WindRule value) noexcept
+  inline void ComputedStyleProperties::SetFillRule(css::computed::FillRule value) noexcept
   {
     if (value != FillStrokeInheritedData().FillRule)
     {
@@ -1123,7 +1123,7 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetOverflowAnchor(web::OverflowAnchor value) noexcept
+  inline void ComputedStyleProperties::SetOverflowAnchor(css::computed::OverflowAnchor value) noexcept
   {
     if (value != ScrollAnchoringNonInheritedData().OverflowAnchor)
     {
@@ -1487,19 +1487,19 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetCapStyle(LineCap value) noexcept
+  inline void ComputedStyleProperties::SetStrokeLinecap(css::computed::StrokeLinecap value) noexcept
   {
-    if (value != FillStrokeInheritedData().CapStyle)
+    if (value != FillStrokeInheritedData().StrokeLinecap)
     {
-      MutableFillStrokeInheritedData().CapStyle = value;
+      MutableFillStrokeInheritedData().StrokeLinecap = value;
     }
   }
 
-  inline void ComputedStyleProperties::SetJoinStyle(LineJoin value) noexcept
+  inline void ComputedStyleProperties::SetStrokeLinejoin(css::computed::StrokeLinejoin value) noexcept
   {
-    if (value != FillStrokeInheritedData().JoinStyle)
+    if (value != FillStrokeInheritedData().StrokeLinejoin)
     {
-      MutableFillStrokeInheritedData().JoinStyle = value;
+      MutableFillStrokeInheritedData().StrokeLinejoin = value;
     }
   }
 
@@ -2278,7 +2278,8 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetOverscrollBehaviorX(web::OverscrollBehavior value) noexcept
+  inline void
+    ComputedStyleProperties::SetOverscrollBehaviorX(css::computed::OverscrollBehavior value) noexcept
   {
     if (value != OverscrollNonInheritedData().OverscrollBehaviorX)
     {
@@ -2286,7 +2287,8 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyleProperties::SetOverscrollBehaviorY(web::OverscrollBehavior value) noexcept
+  inline void
+    ComputedStyleProperties::SetOverscrollBehaviorY(css::computed::OverscrollBehavior value) noexcept
   {
     if (value != OverscrollNonInheritedData().OverscrollBehaviorY)
     {

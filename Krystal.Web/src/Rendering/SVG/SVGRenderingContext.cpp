@@ -138,7 +138,7 @@ namespace krys::web
     bool isRenderingMask = IsRenderingMaskImage(*_renderer);
     // RenderLayer takes care of root opacity.
     float opacity = (renderer.IsLegacyRenderSVGRoot() || isRenderingMask) ? 1 : style.Opacity().Value.Value;
-    bool hasBlendMode = style.BlendMode() != krys::BlendMode::Normal;
+    bool hasBlendMode = style.MixBlendMode() != css::computed::MixBlendMode::Normal;
     bool hasIsolation = style.Isolation() != css::computed::Isolation::Auto;
     bool isolateMaskForBlending = false;
 
@@ -161,7 +161,7 @@ namespace krys::web
         if (hasBlendMode)
         {
           _paintInfo->Context().SetCompositeOperation(_paintInfo->Context().CompositeOperation(),
-                                                      style.BlendMode());
+                                                      css::ConvertToPlatform(style.MixBlendMode()));
         }
 
         _paintInfo->Context().BeginTransparencyLayer(opacity);

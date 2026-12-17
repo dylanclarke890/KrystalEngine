@@ -5,7 +5,6 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Web/CSS/Align/Computed/AlignNonInheritedData.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/AnchorPositionNonInheritedData.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Used/AnchorPositionNonInheritedData.hpp"

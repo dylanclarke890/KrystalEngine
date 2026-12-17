@@ -1436,7 +1436,7 @@ namespace krys::web
     auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
     if (scrollingObject && GetRenderView())
     {
-      return scrollingObject->Style().OverscrollBehaviorX();
+      return css::ConvertToPlatform(scrollingObject->Style().OverscrollBehaviorX());
     }
     return OverscrollBehavior::Auto;
   }
@@ -1448,7 +1448,7 @@ namespace krys::web
     auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
     if (scrollingObject && GetRenderView())
     {
-      return scrollingObject->Style().OverscrollBehaviorY();
+      return css::ConvertToPlatform(scrollingObject->Style().OverscrollBehaviorY());
     }
     return OverscrollBehavior::Auto;
   }
