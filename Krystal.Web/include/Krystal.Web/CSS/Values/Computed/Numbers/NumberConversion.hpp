@@ -30,12 +30,14 @@
 #include "Krystal.Web/CSS/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumericVariant.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/CSS/Values/Units/UnitConversion.hpp"
+#include <cmath>
 
 namespace krys::web::css
 {
@@ -153,7 +155,10 @@ namespace krys::web::css::traits
       }
       else if constexpr (Specified::Kind == NumericKind::Integer)
       {
-        return {css::RoundForImpreciseConversion<V>(value.Value)};
+        // A value that isn't whole rounds to the nearest integer, and halves round up. One that V can't hold
+        // becomes the nearest it can.
+        // @see https://drafts.csswg.org/css-values-4/#numeric-ranges
+        return {ClampToRange<T::Range, V>(std::floor(value.Value + 0.5))};
       }
       else if constexpr (requires { Canonicalize(value); })
       {

@@ -17,6 +17,8 @@ namespace krys::web::css::tests
 
     CHECK(Convert<ZIndex, PropertyId::ZIndex>(u8"auto").IsAuto());
     CHECK(Convert<ZIndex, PropertyId::ZIndex>(u8"-3").TryValue() == ZIndex::Value {-3});
+    CHECK(Convert<ZIndex, PropertyId::ZIndex>(u8"2147483647").TryValue() == ZIndex::Value {2'147'483'647});
+    CHECK(Convert<ZIndex, PropertyId::ZIndex>(u8"99999999999").TryValue() == ZIndex::Value {2'147'483'647});
     CHECK(Serialised(ZIndex {css::keywords::Auto {}}) == "auto");
     CHECK(Serialised(ZIndex {7}) == "7");
     CHECK_FALSE(css::CanBlend(ZIndex {css::keywords::Auto {}}, ZIndex {1}));

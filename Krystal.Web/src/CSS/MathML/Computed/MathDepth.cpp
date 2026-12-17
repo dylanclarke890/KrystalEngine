@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/CSS/MathML/Computed/MathDepth.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
@@ -36,11 +37,15 @@ namespace krys::web::css::traits
   {
     auto parentDepth = state.ParentStyle().MathDepth().Value;
     return krys::SwitchOn(
-      value, [&](keywords::AutoAdd) -> computed::MathDepth
-      { return {parentDepth + (state.ParentStyle().MathStyle() == computed::MathStyle::Compact)}; },
+      value,
+      [&](keywords::AutoAdd) -> computed::MathDepth
+      {
+        return {
+          SaturatedSum<int32>(parentDepth, state.ParentStyle().MathStyle() == computed::MathStyle::Compact)};
+      },
       [&](const specified::Integer<> &depth) -> computed::MathDepth
       { return {css::ToComputed(depth, state).Value}; },
       [&](const specified::Function<keywords::Add, specified::Integer<>> &add) -> computed::MathDepth
-      { return {parentDepth + css::ToComputed(*add, state).Value}; });
+      { return {SaturatedSum<int32>(parentDepth, css::ToComputed(*add, state).Value)}; });
   }
 }

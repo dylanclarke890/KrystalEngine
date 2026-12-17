@@ -22,5 +22,7 @@ namespace krys::web::css::tests
           == css::computed::MathDepth {3});
     CHECK(Convert<css::computed::MathDepth, PropertyId::MathDepth>(u8"add(3)")
           == css::computed::MathDepth {5});
+    CHECK(Convert<css::computed::MathDepth, PropertyId::MathDepth>(u8"add(2147483647)")
+          == css::computed::MathDepth {2'147'483'647});
   }
 }
