@@ -925,14 +925,22 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontFamilyName.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontKerning.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontOpentypeTag.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontOpticalSizing.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontPalette.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontSizeAdjust.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontStyle.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontSynthesisSmallCaps.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontSynthesisStyle.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontSynthesisWeight.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontVariantAlternates.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontVariantCaps.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontVariantEastAsian.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontVariantEmoji.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontVariantLigatures.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontVariantNumeric.hpp
+  include/Krystal.Web/CSS/Fonts/Computed/FontVariantPosition.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontVariationSettings.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontWeight.hpp
   include/Krystal.Web/CSS/Fonts/Computed/FontWidth.hpp
@@ -1418,6 +1426,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/FillStroke/Computed/StrokeDashoffset.hpp
   include/Krystal.Web/CSS/FillStroke/Used/Stroke.hpp
   include/Krystal.Web/CSS/SVG/Computed/TextAnchor.hpp
+  include/Krystal.Web/CSS/SVG/Computed/TextRendering.hpp
   include/Krystal.Web/CSS/SVG/Computed/VectorEffect.hpp
   include/Krystal.Web/CSS/SVG/Specified/ColorInterpolation.hpp
   include/Krystal.Web/CSS/SVG/Specified/ShapeRendering.hpp

@@ -165,9 +165,11 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.SizeAdjust = sizeAdjust.Platform(); });
   }
 
-  inline void ComputedStyleProperties::SetFontOpticalSizing(web::FontOpticalSizing opticalSizing) noexcept
+  inline void
+    ComputedStyleProperties::SetFontOpticalSizing(computed::FontOpticalSizing opticalSizing) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.OpticalSizing = opticalSizing; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.OpticalSizing = ConvertToPlatform(opticalSizing); });
   }
 
   inline void ComputedStyleProperties::SetFontFamily(computed::FontFamily families) noexcept
@@ -213,24 +215,28 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Palette = value.TakePlatform(); });
   }
 
-  inline void ComputedStyleProperties::SetFontKerning(Kerning value) noexcept
+  inline void ComputedStyleProperties::SetFontKerning(computed::FontKerning value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.FontKerning = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.FontKerning = ConvertToPlatform(value); });
   }
 
-  inline void ComputedStyleProperties::SetFontSynthesisSmallCaps(FontSynthesisLonghandValue value) noexcept
+  inline void
+    ComputedStyleProperties::SetFontSynthesisSmallCaps(computed::FontSynthesisSmallCaps value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.Synthesis.SmallCaps = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Synthesis.SmallCaps = ConvertToPlatform(value); });
   }
 
-  inline void ComputedStyleProperties::SetFontSynthesisStyle(FontSynthesisLonghandValue value) noexcept
+  inline void ComputedStyleProperties::SetFontSynthesisStyle(computed::FontSynthesisStyle value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.Synthesis.Style = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Synthesis.Style = ConvertToPlatform(value); });
   }
 
-  inline void ComputedStyleProperties::SetFontSynthesisWeight(FontSynthesisLonghandValue value) noexcept
+  inline void ComputedStyleProperties::SetFontSynthesisWeight(computed::FontSynthesisWeight value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.Synthesis.Weight = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Synthesis.Weight = ConvertToPlatform(value); });
   }
 
   inline void
@@ -240,9 +246,10 @@ namespace krys::web::css
                           { font.Variants.Alternates = value.TakePlatform(); });
   }
 
-  inline void ComputedStyleProperties::SetFontVariantCaps(web::FontVariantCaps value) noexcept
+  inline void ComputedStyleProperties::SetFontVariantCaps(computed::FontVariantCaps value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Caps = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Variants.Caps = ConvertToPlatform(value); });
   }
 
   inline void ComputedStyleProperties::SetFontVariantEastAsian(computed::FontVariantEastAsian value) noexcept
@@ -251,9 +258,10 @@ namespace krys::web::css
                           { font.Variants.SetEastAsian(value.GetPlatform()); });
   }
 
-  inline void ComputedStyleProperties::SetFontVariantEmoji(web::FontVariantEmoji value) noexcept
+  inline void ComputedStyleProperties::SetFontVariantEmoji(computed::FontVariantEmoji value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Emoji = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Variants.Emoji = ConvertToPlatform(value); });
   }
 
   inline void ComputedStyleProperties::SetFontVariantLigatures(computed::FontVariantLigatures value) noexcept
@@ -268,9 +276,10 @@ namespace krys::web::css
                           { font.Variants.SetNumeric(value.GetPlatform()); });
   }
 
-  inline void ComputedStyleProperties::SetFontVariantPosition(web::FontVariantPosition value) noexcept
+  inline void ComputedStyleProperties::SetFontVariantPosition(computed::FontVariantPosition value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Position = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Variants.Position = ConvertToPlatform(value); });
   }
 
   inline void ComputedStyleProperties::SetLocale(computed::ContentLanguage value) noexcept
@@ -279,8 +288,9 @@ namespace krys::web::css
                           { font.Locale = FontLocale {value.TakePlatform()}; });
   }
 
-  inline void ComputedStyleProperties::SetTextRendering(TextRenderingMode value) noexcept
+  inline void ComputedStyleProperties::SetTextRendering(computed::TextRendering value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.RenderingMode = value; });
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.RenderingMode = ConvertToPlatform(value); });
   }
 }

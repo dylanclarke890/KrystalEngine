@@ -24,7 +24,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Enum.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include <utility>
 
 namespace krys::web::css
@@ -49,4 +53,18 @@ namespace krys::web::css
   };
 
   constexpr ToPlatformInvoker ConvertToPlatform {};
+
+  /// @brief The value of the enum @p TStyle that converts to @p platform; the reverse of `ConvertToPlatform`.
+  template <IsEnum TStyle>
+  KRYS_NODISCARD constexpr TStyle ConvertFromPlatform(auto platform) noexcept
+  {
+    for (auto value = uint32 {0}; value <= static_cast<uint32>(MaxEnumValue(TStyle {})); ++value)
+    {
+      if (ConvertToPlatform(static_cast<TStyle>(value)) == platform)
+      {
+        return static_cast<TStyle>(value);
+      }
+    }
+    krys_unreachable();
+  }
 }

@@ -17,7 +17,7 @@ namespace krys::web::css::computed
   bool BackgroundLayer::HasOpaqueImage(const RenderElement &renderer) const noexcept
   {
     // A blended image mixes with what's under it however opaque it is.
-    if (_blendMode != BlendMode::Normal)
+    if (_blendMode != computed::MixBlendMode::Normal)
     {
       return false;
     }

@@ -156,7 +156,7 @@ namespace krys::web::css::tests
     CHECK(layer.GetRepeat() == css::computed::FillRepeat::Repeat);
     CHECK(layer.GetSize() == css::computed::MaskLayer::InitialSize());
     CHECK(css::computed::MaskLayer::GetAttachment() == css::computed::FillAttachment::ScrollBackground);
-    CHECK(css::computed::MaskLayer::GetBlendMode() == BlendMode::Normal);
+    CHECK(css::computed::MaskLayer::GetBlendMode() == css::computed::MixBlendMode::Normal);
 
     layer.SetComposite(css::computed::MaskComposite::Intersect);
     layer.SetMaskMode(css::computed::MaskMode::Luminance);

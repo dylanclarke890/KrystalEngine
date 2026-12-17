@@ -31,6 +31,7 @@
 
 #include "Krystal.Web/CSS/Fonts/ResolveForFont.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantCaps.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
@@ -316,7 +317,8 @@ namespace krys::web::css
     fontDescription.Selection.Slope = resolvedFontStyle.Slope;
     fontDescription.StyleAxis = resolvedFontStyle.Axis;
 
-    fontDescription.Variants.Caps = *css::FromKeywordId<FontVariantCaps>(unresolvedFont.VariantCaps);
+    fontDescription.Variants.Caps =
+      css::ConvertToPlatform(*css::FromKeywordId<css::computed::FontVariantCaps>(unresolvedFont.VariantCaps));
 
     fontDescription.Selection.Weight =
       FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription);

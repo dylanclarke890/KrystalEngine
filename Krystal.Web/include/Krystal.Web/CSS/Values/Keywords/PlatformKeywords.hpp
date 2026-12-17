@@ -31,7 +31,6 @@
 #pragma once
 
 #include "Krystal.Maths/CompositeOperation.hpp"
-#include "Krystal.Paint/BlendMode.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
@@ -45,30 +44,6 @@
 
 namespace krys
 {
-  consteval auto EnumKeywords(BlendMode) noexcept
-  {
-    return web::css::KeywordTable<BlendMode>({
-      {BlendMode::Normal, web::css::KeywordId::Normal},
-      {BlendMode::Multiply, web::css::KeywordId::Multiply},
-      {BlendMode::Screen, web::css::KeywordId::Screen},
-      {BlendMode::Darken, web::css::KeywordId::Darken},
-      {BlendMode::Lighten, web::css::KeywordId::Lighten},
-      {BlendMode::Overlay, web::css::KeywordId::Overlay},
-      {BlendMode::ColorDodge, web::css::KeywordId::ColorDodge},
-      {BlendMode::ColorBurn, web::css::KeywordId::ColorBurn},
-      {BlendMode::HardLight, web::css::KeywordId::HardLight},
-      {BlendMode::SoftLight, web::css::KeywordId::SoftLight},
-      {BlendMode::Difference, web::css::KeywordId::Difference},
-      {BlendMode::Exclusion, web::css::KeywordId::Exclusion},
-      {BlendMode::Hue, web::css::KeywordId::Hue},
-      {BlendMode::Saturation, web::css::KeywordId::Saturation},
-      {BlendMode::Color, web::css::KeywordId::Color},
-      {BlendMode::Luminosity, web::css::KeywordId::Luminosity},
-      {BlendMode::PlusDarker, web::css::KeywordId::PlusDarker},
-      {BlendMode::PlusLighter, web::css::KeywordId::PlusLighter},
-    });
-  }
-
   consteval auto EnumKeywords(CompositeOperation) noexcept
   {
     return web::css::KeywordTable<CompositeOperation>({
@@ -92,14 +67,6 @@ namespace krys::text
 
 namespace krys::web
 {
-  consteval auto EnumKeywords(FontOpticalSizing) noexcept
-  {
-    return css::KeywordTable<FontOpticalSizing>({
-      {FontOpticalSizing::None, css::KeywordId::None},
-      {FontOpticalSizing::Auto, css::KeywordId::Auto},
-    });
-  }
-
   consteval auto EnumKeywords(FontSizeAdjust::Metric) noexcept
   {
     return css::KeywordTable<FontSizeAdjust::Metric>({
@@ -108,55 +75,6 @@ namespace krys::web
       {FontSizeAdjust::Metric::ChWidth, css::KeywordId::ChWidth},
       {FontSizeAdjust::Metric::IcWidth, css::KeywordId::IcWidth},
       {FontSizeAdjust::Metric::IcHeight, css::KeywordId::IcHeight},
-    });
-  }
-
-  consteval auto EnumKeywords(FontSynthesisLonghandValue) noexcept
-  {
-    return css::KeywordTable<FontSynthesisLonghandValue>({
-      {FontSynthesisLonghandValue::None, css::KeywordId::None},
-      {FontSynthesisLonghandValue::Auto, css::KeywordId::Auto},
-    });
-  }
-
-  consteval auto EnumKeywords(FontVariantCaps) noexcept
-  {
-    return css::KeywordTable<FontVariantCaps>({
-      {FontVariantCaps::Normal, css::KeywordId::Normal},
-      {FontVariantCaps::Small, css::KeywordId::SmallCaps},
-      {FontVariantCaps::AllSmall, css::KeywordId::AllSmallCaps},
-      {FontVariantCaps::Petite, css::KeywordId::PetiteCaps},
-      {FontVariantCaps::AllPetite, css::KeywordId::AllPetiteCaps},
-      {FontVariantCaps::Unicase, css::KeywordId::Unicase},
-      {FontVariantCaps::Titling, css::KeywordId::TitlingCaps},
-    });
-  }
-
-  consteval auto EnumKeywords(FontVariantEmoji) noexcept
-  {
-    return css::KeywordTable<FontVariantEmoji>({
-      {FontVariantEmoji::Normal, css::KeywordId::Normal},
-      {FontVariantEmoji::Text, css::KeywordId::Text},
-      {FontVariantEmoji::Emoji, css::KeywordId::Emoji},
-      {FontVariantEmoji::Unicode, css::KeywordId::Unicode},
-    });
-  }
-
-  consteval auto EnumKeywords(FontVariantPosition) noexcept
-  {
-    return css::KeywordTable<FontVariantPosition>({
-      {FontVariantPosition::Normal, css::KeywordId::Normal},
-      {FontVariantPosition::Subscript, css::KeywordId::Sub},
-      {FontVariantPosition::Superscript, css::KeywordId::Super},
-    });
-  }
-
-  consteval auto EnumKeywords(Kerning) noexcept
-  {
-    return css::KeywordTable<Kerning>({
-      {Kerning::Auto, css::KeywordId::Auto},
-      {Kerning::Normal, css::KeywordId::Normal},
-      {Kerning::NoShift, css::KeywordId::None},
     });
   }
 
@@ -177,16 +95,6 @@ namespace krys::web
       {TextOrientation::Mixed, css::KeywordId::Mixed},
       {TextOrientation::Upright, css::KeywordId::Upright},
       {TextOrientation::Sideways, css::KeywordId::Sideways},
-    });
-  }
-
-  consteval auto EnumKeywords(TextRenderingMode) noexcept
-  {
-    return css::KeywordTable<TextRenderingMode>({
-      {TextRenderingMode::Auto, css::KeywordId::Auto},
-      {TextRenderingMode::OptimizeSpeed, css::KeywordId::OptimizeSpeed},
-      {TextRenderingMode::OptimizeLegibility, css::KeywordId::OptimizeLegibility},
-      {TextRenderingMode::GeometricPrecision, css::KeywordId::GeometricPrecision},
     });
   }
 

@@ -143,9 +143,9 @@ namespace krys::web::css
     return {GetFontDescription().Selection.Slope, GetFontDescription().StyleAxis};
   }
 
-  inline FontOpticalSizing ComputedStyleProperties::FontOpticalSizing() const noexcept
+  inline computed::FontOpticalSizing ComputedStyleProperties::FontOpticalSizing() const noexcept
   {
-    return GetFontDescription().OpticalSizing;
+    return ConvertFromPlatform<computed::FontOpticalSizing>(GetFontDescription().OpticalSizing);
   }
 
   inline computed::FontFeatureSettings ComputedStyleProperties::FontFeatureSettings() const noexcept
@@ -168,24 +168,24 @@ namespace krys::web::css
     return GetFontDescription().Selection.Width;
   }
 
-  inline Kerning ComputedStyleProperties::FontKerning() const noexcept
+  inline computed::FontKerning ComputedStyleProperties::FontKerning() const noexcept
   {
-    return GetFontDescription().FontKerning;
+    return ConvertFromPlatform<computed::FontKerning>(GetFontDescription().FontKerning);
   }
 
-  inline FontSynthesisLonghandValue ComputedStyleProperties::FontSynthesisSmallCaps() const noexcept
+  inline computed::FontSynthesisSmallCaps ComputedStyleProperties::FontSynthesisSmallCaps() const noexcept
   {
-    return GetFontDescription().Synthesis.SmallCaps;
+    return ConvertFromPlatform<computed::FontSynthesisSmallCaps>(GetFontDescription().Synthesis.SmallCaps);
   }
 
-  inline FontSynthesisLonghandValue ComputedStyleProperties::FontSynthesisStyle() const noexcept
+  inline computed::FontSynthesisStyle ComputedStyleProperties::FontSynthesisStyle() const noexcept
   {
-    return GetFontDescription().Synthesis.Style;
+    return ConvertFromPlatform<computed::FontSynthesisStyle>(GetFontDescription().Synthesis.Style);
   }
 
-  inline FontSynthesisLonghandValue ComputedStyleProperties::FontSynthesisWeight() const noexcept
+  inline computed::FontSynthesisWeight ComputedStyleProperties::FontSynthesisWeight() const noexcept
   {
-    return GetFontDescription().Synthesis.Weight;
+    return ConvertFromPlatform<computed::FontSynthesisWeight>(GetFontDescription().Synthesis.Weight);
   }
 
   inline computed::FontVariantAlternates ComputedStyleProperties::FontVariantAlternates() const noexcept
@@ -193,9 +193,9 @@ namespace krys::web::css
     return GetFontDescription().Variants.Alternates;
   }
 
-  inline FontVariantCaps ComputedStyleProperties::FontVariantCaps() const noexcept
+  inline computed::FontVariantCaps ComputedStyleProperties::FontVariantCaps() const noexcept
   {
-    return GetFontDescription().Variants.Caps;
+    return ConvertFromPlatform<computed::FontVariantCaps>(GetFontDescription().Variants.Caps);
   }
 
   inline computed::FontVariantEastAsian ComputedStyleProperties::FontVariantEastAsian() const noexcept
@@ -203,9 +203,9 @@ namespace krys::web::css
     return GetFontDescription().Variants.EastAsian();
   }
 
-  inline FontVariantEmoji ComputedStyleProperties::FontVariantEmoji() const noexcept
+  inline computed::FontVariantEmoji ComputedStyleProperties::FontVariantEmoji() const noexcept
   {
-    return GetFontDescription().Variants.Emoji;
+    return ConvertFromPlatform<computed::FontVariantEmoji>(GetFontDescription().Variants.Emoji);
   }
 
   inline computed::FontVariantLigatures ComputedStyleProperties::FontVariantLigatures() const noexcept
@@ -218,14 +218,14 @@ namespace krys::web::css
     return GetFontDescription().Variants.Numeric();
   }
 
-  inline FontVariantPosition ComputedStyleProperties::FontVariantPosition() const noexcept
+  inline computed::FontVariantPosition ComputedStyleProperties::FontVariantPosition() const noexcept
   {
-    return GetFontDescription().Variants.Position;
+    return ConvertFromPlatform<computed::FontVariantPosition>(GetFontDescription().Variants.Position);
   }
 
-  inline TextRenderingMode ComputedStyleProperties::TextRendering() const noexcept
+  inline computed::TextRendering ComputedStyleProperties::TextRendering() const noexcept
   {
-    return GetFontDescription().RenderingMode;
+    return ConvertFromPlatform<computed::TextRendering>(GetFontDescription().RenderingMode);
   }
 
   inline computed::TextAutospace ComputedStyleProperties::TextAutospace() const noexcept

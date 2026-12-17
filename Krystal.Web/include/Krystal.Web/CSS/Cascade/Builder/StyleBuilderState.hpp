@@ -274,29 +274,29 @@ namespace krys::web::css
 
     inline void SetFontDescriptionFontStyle(computed::FontStyle) noexcept;
 
-    inline void SetFontDescriptionFontSynthesisSmallCaps(FontSynthesisLonghandValue) noexcept;
+    inline void SetFontDescriptionFontSynthesisSmallCaps(computed::FontSynthesisSmallCaps) noexcept;
 
-    inline void SetFontDescriptionFontSynthesisStyle(FontSynthesisLonghandValue) noexcept;
+    inline void SetFontDescriptionFontSynthesisStyle(computed::FontSynthesisStyle) noexcept;
 
-    inline void SetFontDescriptionFontSynthesisWeight(FontSynthesisLonghandValue) noexcept;
+    inline void SetFontDescriptionFontSynthesisWeight(computed::FontSynthesisWeight) noexcept;
 
-    inline void SetFontDescriptionKerning(Kerning) noexcept;
+    inline void SetFontDescriptionKerning(computed::FontKerning) noexcept;
 
-    inline void SetFontDescriptionOpticalSizing(FontOpticalSizing) noexcept;
+    inline void SetFontDescriptionOpticalSizing(computed::FontOpticalSizing) noexcept;
 
     inline void SetFontDescriptionSpecifiedLocale(computed::ContentLanguage) noexcept;
 
     inline void SetFontDescriptionTextAutospace(computed::TextAutospace) noexcept;
 
-    inline void SetFontDescriptionTextRenderingMode(TextRenderingMode) noexcept;
+    inline void SetFontDescriptionTextRenderingMode(computed::TextRendering) noexcept;
 
     inline void SetFontDescriptionTextSpacingTrim(computed::TextSpacingTrim) noexcept;
 
-    inline void SetFontDescriptionVariantCaps(FontVariantCaps) noexcept;
+    inline void SetFontDescriptionVariantCaps(computed::FontVariantCaps) noexcept;
 
-    inline void SetFontDescriptionVariantEmoji(FontVariantEmoji) noexcept;
+    inline void SetFontDescriptionVariantEmoji(computed::FontVariantEmoji) noexcept;
 
-    inline void SetFontDescriptionVariantPosition(FontVariantPosition) noexcept;
+    inline void SetFontDescriptionVariantPosition(computed::FontVariantPosition) noexcept;
 
     inline void SetFontDescriptionVariationSettings(computed::FontVariationSettings) noexcept;
 

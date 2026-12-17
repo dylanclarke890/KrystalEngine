@@ -328,7 +328,7 @@
         "font-description-name-for-methods": "TextRenderingMode",
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::TextRenderingMode",
+        "computed-style-type": "css::computed::TextRendering",
         "specified-type": "css::specified::TextRendering"
       }
     },
@@ -364,7 +364,7 @@
         "font-description-name-for-methods": "Kerning",
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::Kerning",
+        "computed-style-type": "css::computed::FontKerning",
         "specified-type": "css::specified::FontKerning"
       }
     },
@@ -400,7 +400,7 @@
         "font-description-name-for-methods": "VariantPosition",
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::FontVariantPosition",
+        "computed-style-type": "css::computed::FontVariantPosition",
         "specified-type": "css::specified::FontVariantPosition"
       }
     },
@@ -412,7 +412,7 @@
         "font-description-name-for-methods": "VariantCaps",
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::FontVariantCaps",
+        "computed-style-type": "css::computed::FontVariantCaps",
         "specified-type": "css::specified::FontVariantCaps"
       }
     },
@@ -460,7 +460,7 @@
         "font-description-name-for-methods": "VariantEmoji",
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::FontVariantEmoji",
+        "computed-style-type": "css::computed::FontVariantEmoji",
         "specified-type": "css::specified::FontVariantEmoji"
       }
     },
@@ -482,7 +482,7 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::FontSynthesisLonghandValue",
+        "computed-style-type": "css::computed::FontSynthesisWeight",
         "specified-type": "css::specified::FontSynthesisWeight"
       }
     },
@@ -493,7 +493,7 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::FontSynthesisLonghandValue",
+        "computed-style-type": "css::computed::FontSynthesisStyle",
         "specified-type": "css::specified::FontSynthesisStyle"
       }
     },
@@ -504,7 +504,7 @@
       "codegen-properties": {
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::FontSynthesisLonghandValue",
+        "computed-style-type": "css::computed::FontSynthesisSmallCaps",
         "specified-type": "css::specified::FontSynthesisSmallCaps"
       }
     },
@@ -516,7 +516,7 @@
         "font-description-name-for-methods": "OpticalSizing",
         "font-property": true,
         "high-priority": true,
-        "computed-style-type": "web::FontOpticalSizing",
+        "computed-style-type": "css::computed::FontOpticalSizing",
         "specified-type": "css::specified::FontOpticalSizing"
       }
     },
@@ -851,7 +851,7 @@
       "initial": "normal",
       "codegen-properties": {
         "coordinated-value-list-property": true,
-        "coordinated-value-list-property-item-type": "krys::BlendMode",
+        "coordinated-value-list-property-item-type": "css::computed::MixBlendMode",
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::MixBlendMode, 0>>"
       }

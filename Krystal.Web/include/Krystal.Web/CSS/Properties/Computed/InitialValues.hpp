@@ -70,13 +70,21 @@
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexShrink.hpp"
 #include "Krystal.Web/CSS/Flexbox/Computed/FlexWrap.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontKerning.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontOpticalSizing.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontPalette.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontSizeAdjust.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontStyle.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisSmallCaps.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisStyle.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisWeight.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariantAlternates.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantCaps.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariantEastAsian.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantEmoji.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariantLigatures.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariantNumeric.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantPosition.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontVariationSettings.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontWeight.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontWidth.hpp"
@@ -180,6 +188,7 @@
 #include "Krystal.Web/CSS/SVG/Computed/SVGRadius.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/SVGRadiusComponent.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/TextAnchor.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/TextRendering.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/VectorEffect.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/BorderCollapse.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/BorderSpacing.hpp"
@@ -261,16 +270,6 @@ namespace krys::web::css::computed
     return css::keywords::Normal {};
   }
 
-  KRYS_NODISCARD constexpr web::Kerning InitialFontKerning() noexcept
-  {
-    return web::Kerning::Auto;
-  }
-
-  KRYS_NODISCARD constexpr web::FontOpticalSizing InitialFontOpticalSizing() noexcept
-  {
-    return web::FontOpticalSizing::Auto;
-  }
-
   KRYS_NODISCARD inline css::computed::FontPalette InitialFontPalette() noexcept
   {
     return css::keywords::Normal {};
@@ -286,39 +285,14 @@ namespace krys::web::css::computed
     return css::keywords::Normal {};
   }
 
-  KRYS_NODISCARD constexpr web::FontSynthesisLonghandValue InitialFontSynthesisSmallCaps() noexcept
-  {
-    return web::FontSynthesisLonghandValue::Auto;
-  }
-
-  KRYS_NODISCARD constexpr web::FontSynthesisLonghandValue InitialFontSynthesisStyle() noexcept
-  {
-    return web::FontSynthesisLonghandValue::Auto;
-  }
-
-  KRYS_NODISCARD constexpr web::FontSynthesisLonghandValue InitialFontSynthesisWeight() noexcept
-  {
-    return web::FontSynthesisLonghandValue::Auto;
-  }
-
   KRYS_NODISCARD inline css::computed::FontVariantAlternates InitialFontVariantAlternates() noexcept
   {
     return css::keywords::Normal {};
   }
 
-  KRYS_NODISCARD constexpr web::FontVariantCaps InitialFontVariantCaps() noexcept
-  {
-    return web::FontVariantCaps::Normal;
-  }
-
   KRYS_NODISCARD constexpr css::computed::FontVariantEastAsian InitialFontVariantEastAsian() noexcept
   {
     return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr web::FontVariantEmoji InitialFontVariantEmoji() noexcept
-  {
-    return web::FontVariantEmoji::Normal;
   }
 
   KRYS_NODISCARD constexpr css::computed::FontVariantLigatures InitialFontVariantLigatures() noexcept
@@ -329,11 +303,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr css::computed::FontVariantNumeric InitialFontVariantNumeric() noexcept
   {
     return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr web::FontVariantPosition InitialFontVariantPosition() noexcept
-  {
-    return web::FontVariantPosition::Normal;
   }
 
   KRYS_NODISCARD inline css::computed::FontVariationSettings InitialFontVariationSettings() noexcept
@@ -349,11 +318,6 @@ namespace krys::web::css::computed
   KRYS_NODISCARD inline css::computed::FontWidth InitialFontWidth() noexcept
   {
     return css::keywords::Normal {};
-  }
-
-  KRYS_NODISCARD constexpr web::TextRenderingMode InitialTextRendering() noexcept
-  {
-    return web::TextRenderingMode::Auto;
   }
 
   KRYS_NODISCARD inline css::computed::ContentLanguage InitialLocale() noexcept

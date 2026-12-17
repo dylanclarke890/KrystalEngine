@@ -172,33 +172,38 @@ namespace krys::web::css
     SetFontDescriptionMember([](auto &font) -> auto & { return font.StyleAxis; }, fontStyle.PlatformAxis());
   }
 
-  inline void
-    StyleBuilderState::SetFontDescriptionFontSynthesisSmallCaps(FontSynthesisLonghandValue smallCaps) noexcept
+  inline void StyleBuilderState::SetFontDescriptionFontSynthesisSmallCaps(
+    computed::FontSynthesisSmallCaps smallCaps) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Synthesis.SmallCaps; }, smallCaps);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Synthesis.SmallCaps; },
+                             ConvertToPlatform(smallCaps));
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionFontSynthesisStyle(FontSynthesisLonghandValue style) noexcept
+    StyleBuilderState::SetFontDescriptionFontSynthesisStyle(computed::FontSynthesisStyle style) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Synthesis.Style; }, style);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Synthesis.Style; },
+                             ConvertToPlatform(style));
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionFontSynthesisWeight(FontSynthesisLonghandValue weight) noexcept
+    StyleBuilderState::SetFontDescriptionFontSynthesisWeight(computed::FontSynthesisWeight weight) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Synthesis.Weight; }, weight);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Synthesis.Weight; },
+                             ConvertToPlatform(weight));
   }
 
-  inline void StyleBuilderState::SetFontDescriptionKerning(Kerning kerning) noexcept
+  inline void StyleBuilderState::SetFontDescriptionKerning(computed::FontKerning kerning) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.FontKerning; }, kerning,
-                             &FontCascade::UpdateEnableKerning);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.FontKerning; },
+                             ConvertToPlatform(kerning), &FontCascade::UpdateEnableKerning);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionOpticalSizing(FontOpticalSizing opticalSizing) noexcept
+  inline void
+    StyleBuilderState::SetFontDescriptionOpticalSizing(computed::FontOpticalSizing opticalSizing) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.OpticalSizing; }, opticalSizing);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.OpticalSizing; },
+                             ConvertToPlatform(opticalSizing));
   }
 
   inline void
@@ -221,10 +226,11 @@ namespace krys::web::css
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionTextRenderingMode(TextRenderingMode textRenderingMode) noexcept
+    StyleBuilderState::SetFontDescriptionTextRenderingMode(computed::TextRendering textRenderingMode) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.RenderingMode; }, textRenderingMode,
-                             &FontCascade::UpdateEnableKerning, &FontCascade::UpdateRequiresShaping);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.RenderingMode; },
+                             ConvertToPlatform(textRenderingMode), &FontCascade::UpdateEnableKerning,
+                             &FontCascade::UpdateRequiresShaping);
   }
 
   inline void
@@ -234,22 +240,23 @@ namespace krys::web::css
                              textSpacingTrim.Platform());
   }
 
-  inline void StyleBuilderState::SetFontDescriptionVariantCaps(FontVariantCaps caps) noexcept
+  inline void StyleBuilderState::SetFontDescriptionVariantCaps(computed::FontVariantCaps caps) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.Caps; }, caps,
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.Caps; }, ConvertToPlatform(caps),
                              &FontCascade::UpdateRequiresShaping);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionVariantEmoji(FontVariantEmoji emoji) noexcept
+  inline void StyleBuilderState::SetFontDescriptionVariantEmoji(computed::FontVariantEmoji emoji) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.Emoji; }, emoji,
-                             &FontCascade::UpdateRequiresShaping);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.Emoji; },
+                             ConvertToPlatform(emoji), &FontCascade::UpdateRequiresShaping);
   }
 
-  inline void StyleBuilderState::SetFontDescriptionVariantPosition(FontVariantPosition position) noexcept
+  inline void
+    StyleBuilderState::SetFontDescriptionVariantPosition(computed::FontVariantPosition position) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.Position; }, position,
-                             &FontCascade::UpdateRequiresShaping);
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Variants.Position; },
+                             ConvertToPlatform(position), &FontCascade::UpdateRequiresShaping);
   }
 
   inline void StyleBuilderState::SetFontDescriptionVariationSettings(

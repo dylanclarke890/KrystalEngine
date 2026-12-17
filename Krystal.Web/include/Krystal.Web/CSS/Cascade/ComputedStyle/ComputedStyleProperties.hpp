@@ -50,12 +50,12 @@ namespace krys::web::css
     inline void SetFontFeatureSettings(css::computed::FontFeatureSettings) noexcept;
 
     // 'font-kerning'
-    KRYS_NODISCARD inline web::Kerning FontKerning() const noexcept;
-    inline void SetFontKerning(web::Kerning) noexcept;
+    KRYS_NODISCARD inline css::computed::FontKerning FontKerning() const noexcept;
+    inline void SetFontKerning(css::computed::FontKerning) noexcept;
 
     // 'font-optical-sizing'
-    KRYS_NODISCARD inline web::FontOpticalSizing FontOpticalSizing() const noexcept;
-    inline void SetFontOpticalSizing(web::FontOpticalSizing) noexcept;
+    KRYS_NODISCARD inline css::computed::FontOpticalSizing FontOpticalSizing() const noexcept;
+    inline void SetFontOpticalSizing(css::computed::FontOpticalSizing) noexcept;
 
     // 'font-palette'
     KRYS_NODISCARD inline css::computed::FontPalette FontPalette() const noexcept;
@@ -74,32 +74,32 @@ namespace krys::web::css
     inline void SetFontStyle(css::computed::FontStyle) noexcept;
 
     // 'font-synthesis-small-caps'
-    KRYS_NODISCARD inline web::FontSynthesisLonghandValue FontSynthesisSmallCaps() const noexcept;
-    inline void SetFontSynthesisSmallCaps(web::FontSynthesisLonghandValue) noexcept;
+    KRYS_NODISCARD inline css::computed::FontSynthesisSmallCaps FontSynthesisSmallCaps() const noexcept;
+    inline void SetFontSynthesisSmallCaps(css::computed::FontSynthesisSmallCaps) noexcept;
 
     // 'font-synthesis-style'
-    KRYS_NODISCARD inline web::FontSynthesisLonghandValue FontSynthesisStyle() const noexcept;
-    inline void SetFontSynthesisStyle(web::FontSynthesisLonghandValue) noexcept;
+    KRYS_NODISCARD inline css::computed::FontSynthesisStyle FontSynthesisStyle() const noexcept;
+    inline void SetFontSynthesisStyle(css::computed::FontSynthesisStyle) noexcept;
 
     // 'font-synthesis-weight'
-    KRYS_NODISCARD inline web::FontSynthesisLonghandValue FontSynthesisWeight() const noexcept;
-    inline void SetFontSynthesisWeight(web::FontSynthesisLonghandValue) noexcept;
+    KRYS_NODISCARD inline css::computed::FontSynthesisWeight FontSynthesisWeight() const noexcept;
+    inline void SetFontSynthesisWeight(css::computed::FontSynthesisWeight) noexcept;
 
     // 'font-variant-alternates'
     KRYS_NODISCARD inline css::computed::FontVariantAlternates FontVariantAlternates() const noexcept;
     inline void SetFontVariantAlternates(css::computed::FontVariantAlternates) noexcept;
 
     // 'font-variant-caps'
-    KRYS_NODISCARD inline web::FontVariantCaps FontVariantCaps() const noexcept;
-    inline void SetFontVariantCaps(web::FontVariantCaps) noexcept;
+    KRYS_NODISCARD inline css::computed::FontVariantCaps FontVariantCaps() const noexcept;
+    inline void SetFontVariantCaps(css::computed::FontVariantCaps) noexcept;
 
     // 'font-variant-east-asian'
     KRYS_NODISCARD inline css::computed::FontVariantEastAsian FontVariantEastAsian() const noexcept;
     inline void SetFontVariantEastAsian(css::computed::FontVariantEastAsian) noexcept;
 
     // 'font-variant-emoji'
-    KRYS_NODISCARD inline web::FontVariantEmoji FontVariantEmoji() const noexcept;
-    inline void SetFontVariantEmoji(web::FontVariantEmoji) noexcept;
+    KRYS_NODISCARD inline css::computed::FontVariantEmoji FontVariantEmoji() const noexcept;
+    inline void SetFontVariantEmoji(css::computed::FontVariantEmoji) noexcept;
 
     // 'font-variant-ligatures'
     KRYS_NODISCARD inline css::computed::FontVariantLigatures FontVariantLigatures() const noexcept;
@@ -110,8 +110,8 @@ namespace krys::web::css
     inline void SetFontVariantNumeric(css::computed::FontVariantNumeric) noexcept;
 
     // 'font-variant-position'
-    KRYS_NODISCARD inline web::FontVariantPosition FontVariantPosition() const noexcept;
-    inline void SetFontVariantPosition(web::FontVariantPosition) noexcept;
+    KRYS_NODISCARD inline css::computed::FontVariantPosition FontVariantPosition() const noexcept;
+    inline void SetFontVariantPosition(css::computed::FontVariantPosition) noexcept;
 
     // 'font-variation-settings'
     KRYS_NODISCARD inline css::computed::FontVariationSettings FontVariationSettings() const noexcept;
@@ -130,8 +130,8 @@ namespace krys::web::css
     inline bool SetTextOrientation(web::TextOrientation) noexcept;
 
     // 'text-rendering'
-    KRYS_NODISCARD inline web::TextRenderingMode TextRendering() const noexcept;
-    inline void SetTextRendering(web::TextRenderingMode) noexcept;
+    KRYS_NODISCARD inline css::computed::TextRendering TextRendering() const noexcept;
+    inline void SetTextRendering(css::computed::TextRendering) noexcept;
 
     // 'zoom'
     KRYS_NODISCARD inline css::computed::Zoom Zoom() const noexcept;
