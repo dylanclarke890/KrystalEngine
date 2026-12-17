@@ -99,7 +99,7 @@ namespace krys::web::css::tests
 
     PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
     CHECK_FALSE(cascade.IsEmpty());
-    CHECK_FALSE(cascade.ApplyLowPriorityOnly());
+    CHECK_FALSE(cascade.IsPartial());
 
     // Normal declarations: author over user over user agent; later over earlier.
     CHECK(Winner(cascade, PropertyId::Color) == "blue");
@@ -268,7 +268,7 @@ namespace krys::web::css::tests
       PropertyCascade::IncludedProperties included;
       included.Ids.push_back(PropertyId::Opacity);
       PropertyCascade cascade(*result, krys::move(included));
-      CHECK(cascade.ApplyLowPriorityOnly());
+      CHECK(cascade.IsPartial());
       CHECK(Winner(cascade, PropertyId::Opacity) == "0.5");
       CHECK_FALSE(Has(cascade, PropertyId::Color));
       CHECK_FALSE(Has(cascade, PropertyId::Width));

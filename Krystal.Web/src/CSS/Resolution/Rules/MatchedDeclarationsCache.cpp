@@ -114,8 +114,8 @@ namespace krys::web::css
     return true;
   }
 
-  bool MatchedDeclarationsCache::Entry::IsUsableAfterHighPriorityProperties(
-    const ComputedStyle &style) const noexcept
+  bool
+    MatchedDeclarationsCache::Entry::IsUsableAfterFirstProperties(const ComputedStyle &style) const noexcept
   {
     if (style.UsedZoom() != Style->UsedZoom())
     {

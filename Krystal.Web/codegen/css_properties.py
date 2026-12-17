@@ -278,11 +278,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("shorthand-pattern", allowed_types=[str]),
         Schema.Entry("shorthand-parser-pattern", allowed_types=[str]),
         Schema.Entry("shorthand-style-extractor-pattern", allowed_types=[str]),
-        Schema.Entry("top-priority", allowed_types=[bool], default_value=False),
-        Schema.Entry("top-priority-reason", allowed_types=[str]),
-        Schema.Entry("high-priority", allowed_types=[bool], default_value=False),
-        Schema.Entry("medium-priority", allowed_types=[bool], default_value=False),
-        Schema.Entry("sink-priority", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-parser", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-builder", allowed_types=[bool], default_value=False),
         Schema.Entry("skip-style-extractor", allowed_types=[bool], default_value=False),
@@ -336,11 +331,6 @@ class StylePropertyCodeGenProperties:
     shorthand_parser_pattern: str | None
     shorthand_style_extractor_pattern: str | None
 
-    top_priority: bool
-    top_priority_reason: str | None
-    high_priority: bool
-    medium_priority: bool
-    sink_priority: bool
 
     skip_parser: bool
     skip_style_builder: bool
@@ -468,30 +458,6 @@ class StylePropertyCodeGenProperties:
                 )
             json_value["shorthand-parser-pattern"] = json_value["shorthand-pattern"]
             json_value["shorthand-style-extractor-pattern"] = json_value["shorthand-pattern"]
-
-        if "top-priority" in json_value:
-            if "top-priority-reason" not in json_value:
-                raise Exception(f"{key_path} has top priority, but no reason justifying it.")
-            if "longhands" in json_value:
-                raise Exception(f"{key_path} is a shorthand, but has top priority.")
-            if "high-priority" in json_value:
-                raise Exception(f"{key_path} can't have conflicting top/high priority.")
-            if "medium-priority" in json_value:
-                raise Exception(f"{key_path} can't have conflicting top/medium priority.")
-
-        if "high-priority" in json_value:
-            if "medium-priority" in json_value:
-                raise Exception(f"{key_path} can't have conflicting high/medium priority.")
-            if "longhands" in json_value:
-                raise Exception(f"{key_path} is a shorthand, but has high priority.")
-
-        if "medium-priority" in json_value:
-            if "longhands" in json_value:
-                raise Exception(f"{key_path} is a shorthand, but has medium priority.")
-
-        if "sink-priority" in json_value:
-            if "longhands" in json_value:
-                raise Exception(f"{key_path} is a shorthand, but has sink priority.")
 
         StylePropertyCodeGenProperties._complete_name_family(json_value, "computed-style", property_name)
 
@@ -784,13 +750,13 @@ class StyleProperties:
         for property in self.properties:
             property.perform_fixups(self)
 
-    # Returns the set of all properties. Default decreasing priority and name sorting.
+    # Returns the set of all properties. Default sorting.
     @property
     def all(self):
         if not self._all:
             self._all = sorted(
                 self.properties,
-                key=functools.cmp_to_key(StyleProperties._sort_by_descending_priority_and_name),
+                key=functools.cmp_to_key(StyleProperties._sort_by_kind_and_name),
             )
         return self._all
 
@@ -809,12 +775,12 @@ class StyleProperties:
             )
         return self._all_computed
 
-    # Returns a generator for the set of properties that have an associate longhand, the so-called shorthands. Default decreasing priority and name sorting.
+    # Returns a generator for the set of properties that have an associate longhand, the so-called shorthands. Default sorting.
     @property
     def all_shorthands(self):
         return (property for property in self.all if property.codegen_properties.longhands)
 
-    # Returns a generator for the set of properties that do not have an associate longhand. Default decreasing priority and name sorting.
+    # Returns a generator for the set of properties that do not have an associate longhand. Default sorting.
     @property
     def all_non_shorthands(self):
         return (property for property in self.all if not property.codegen_properties.longhands)
@@ -829,7 +795,7 @@ class StyleProperties:
 
     # Default sorting algorithm for properties.
     @staticmethod
-    def _sort_by_descending_priority_and_name(a, b):
+    def _sort_by_kind_and_name(a, b):
         # Sort shorthands to the back
         a_is_shorthand = a.codegen_properties.longhands is not None
         b_is_shorthand = b.codegen_properties.longhands is not None
@@ -837,30 +803,6 @@ class StyleProperties:
             return 1
         if not a_is_shorthand and b_is_shorthand:
             return -1
-
-        # Sort longhands with top priority to the front
-        a_is_top_priority = a.codegen_properties.top_priority
-        b_is_top_priority = b.codegen_properties.top_priority
-        if a_is_top_priority and not b_is_top_priority:
-            return -1
-        if not a_is_top_priority and b_is_top_priority:
-            return 1
-
-        # Sort longhands with high priority to the front
-        a_is_high_priority = a.codegen_properties.high_priority
-        b_is_high_priority = b.codegen_properties.high_priority
-        if a_is_high_priority and not b_is_high_priority:
-            return -1
-        if not a_is_high_priority and b_is_high_priority:
-            return 1
-
-        # Sort longhands with medium priority to the front
-        a_is_medium_priority = a.codegen_properties.medium_priority
-        b_is_medium_priority = b.codegen_properties.medium_priority
-        if a_is_medium_priority and not b_is_medium_priority:
-            return -1
-        if not a_is_medium_priority and b_is_medium_priority:
-            return 1
 
         # Sort logical longhands in a logical property group to the back, before shorthands.
         a_is_in_logical_property_group_logical = (
@@ -888,14 +830,6 @@ class StyleProperties:
         if a_is_in_logical_property_group_physical and not b_is_in_logical_property_group_physical:
             return 1
         if not a_is_in_logical_property_group_physical and b_is_in_logical_property_group_physical:
-            return -1
-
-        # Sort sunken names at the end of their priority bucket.
-        a_is_sink_priority = a.codegen_properties.sink_priority
-        b_is_sink_priority = b.codegen_properties.sink_priority
-        if a_is_sink_priority and not b_is_sink_priority:
-            return 1
-        if not a_is_sink_priority and b_is_sink_priority:
             return -1
 
         return StyleProperties._sort_with_prefixed_properties_last(a, b)
@@ -938,11 +872,7 @@ class DescriptorCodeGenProperties:
         self.accepts_quirky_color = False
         self.accepts_quirky_length = False
 
-        # By defining these to None, we can utilize the shared sorting method, StyleProperties._sort_by_descending_priority_and_name.
-        self.top_priority = None
-        self.high_priority = None
-        self.medium_priority = None
-        self.sink_priority = None
+        # By defining this to None, we can utilize the shared sorting method, StyleProperties._sort_by_kind_and_name.
         self.logical_property_group = None
 
     def __str__(self):
@@ -1073,7 +1003,7 @@ class DescriptorSet:
         if not self._all:
             self._all = sorted(
                 self.descriptors,
-                key=functools.cmp_to_key(StyleProperties._sort_by_descending_priority_and_name),
+                key=functools.cmp_to_key(StyleProperties._sort_by_kind_and_name),
             )
         return self._all
 
@@ -1937,14 +1867,8 @@ class GeneratePropertyId:
     def _generate_property_id_hpp_property_constants(self, *, to: Writer):
         first_shorthand_property = None
         last_shorthand_property = None
-        first_top_priority_property = None
-        last_top_priority_property = None
-        first_high_priority_property = None
-        last_high_priority_property = None
-        first_medium_priority_property = None
-        last_medium_priority_property = None
-        first_low_priority_property = None
-        last_low_priority_property = None
+        first_normal_property = None
+        last_normal_property = None
         first_logical_group_physical_property = None
         last_logical_group_physical_property = None
         first_logical_group_logical_property = None
@@ -1966,22 +1890,10 @@ class GeneratePropertyId:
                     if not first_shorthand_property:
                         first_shorthand_property = property
                     last_shorthand_property = property
-                elif property.codegen_properties.top_priority:
-                    if not first_top_priority_property:
-                        first_top_priority_property = property
-                    last_top_priority_property = property
-                elif property.codegen_properties.high_priority:
-                    if not first_high_priority_property:
-                        first_high_priority_property = property
-                    last_high_priority_property = property
-                elif property.codegen_properties.medium_priority:
-                    if not first_medium_priority_property:
-                        first_medium_priority_property = property
-                    last_medium_priority_property = property
                 elif not property.codegen_properties.logical_property_group:
-                    if not first_low_priority_property:
-                        first_low_priority_property = property
-                    last_low_priority_property = property
+                    if not first_normal_property:
+                        first_normal_property = property
+                    last_normal_property = property
                 elif property.codegen_properties.logical_property_group.logic == "physical":
                     if not first_logical_group_physical_property:
                         first_logical_group_physical_property = property
@@ -1992,20 +1904,14 @@ class GeneratePropertyId:
                     last_logical_group_logical_property = property
                 else:
                     raise Exception(
-                        f"{property.id_without_scope} is not part of any priority bucket. {property.codegen_properties.logical_property_group}"
+                        f"{property.id_without_scope} has an unknown logical property group. {property.codegen_properties.logical_property_group}"
                     )
         to.newline()
 
         assert first_shorthand_property is not None
         assert last_shorthand_property is not None
-        assert first_top_priority_property is not None
-        assert last_top_priority_property is not None
-        assert first_high_priority_property is not None
-        assert last_high_priority_property is not None
-        assert first_medium_priority_property is not None
-        assert last_medium_priority_property is not None
-        assert first_low_priority_property is not None
-        assert last_low_priority_property is not None
+        assert first_normal_property is not None
+        assert last_normal_property is not None
         assert first_logical_group_physical_property is not None
         assert last_logical_group_physical_property is not None
         assert first_logical_group_logical_property is not None
@@ -2027,14 +1933,8 @@ class GeneratePropertyId:
         to.write(f"constexpr auto MaxPropertyNameLength = {max_length}uz;")
         to.newline()
 
-        to.write(f"constexpr auto FirstTopPriorityProperty = {first_top_priority_property.id};")
-        to.write(f"constexpr auto LastTopPriorityProperty = {last_top_priority_property.id};")
-        to.write(f"constexpr auto FirstHighPriorityProperty = {first_high_priority_property.id};")
-        to.write(f"constexpr auto LastHighPriorityProperty = {last_high_priority_property.id};")
-        to.write(f"constexpr auto FirstMediumPriorityProperty = {first_medium_priority_property.id};")
-        to.write(f"constexpr auto LastMediumPriorityProperty = {last_medium_priority_property.id};")
-        to.write(f"constexpr auto FirstLowPriorityProperty = {first_low_priority_property.id};")
-        to.write(f"constexpr auto LastLowPriorityProperty = {last_low_priority_property.id};")
+        to.write(f"constexpr auto FirstNormalProperty = {first_normal_property.id};")
+        to.write(f"constexpr auto LastNormalProperty = {last_normal_property.id};")
         to.write(f"constexpr auto FirstLogicalGroupPhysicalProperty = {first_logical_group_physical_property.id};")
         to.write(f"constexpr auto LastLogicalGroupPhysicalProperty = {last_logical_group_physical_property.id};")
         to.write(f"constexpr auto FirstLogicalGroupLogicalProperty = {first_logical_group_logical_property.id};")

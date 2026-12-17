@@ -39,9 +39,7 @@
     "* \"separator\": the separator of a list-valued property's values.",
     "",
     "Cascade and style building:",
-    "* \"top-priority\", \"high-priority\", \"medium-priority\", \"sink-priority\": the property is applied before the",
-    "  properties of lower priorities (or last in its group, for sink-priority). Font properties are high-priority,",
-    "  and high-priority properties can't take lengths. \"top-priority-reason\" is required with top-priority.",
+    "* The order properties are applied in is in PropertyOrder.hpp.",
     "* \"logical-property-group\": an object with the group's \"name\" (such as \"margin\") and the property's \"resolver\"",
     "  (such as \"block-start\" or \"top\"), for logical properties and their physical counterparts",
     "  (https://drafts.csswg.org/css-logical-1/#logical-property-group).",
@@ -194,7 +192,6 @@
         "computed-style-has-explicitly-set": true,
         "computed-style-getter": "ComputedDirection",
         "computed-style-type": "text::TextDirection",
-        "high-priority": true,
         "specified-type": "css::specified::Direction"
       }
     },
@@ -203,7 +200,6 @@
       "initial": "inline",
       "codegen-properties": {
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::Display",
         "specified-type": "css::specified::Display"
       }
@@ -223,7 +219,6 @@
       "initial-comment": "Current spec initial value is 'depends on user agent'",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontFamily",
         "specified-type": "css::specified::FontFamily"
       }
@@ -238,7 +233,6 @@
         "animation-wrapper-requires-override-parameters": [],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "high-priority": true,
         "computed-style-getter": "SpecifiedFontSize",
         "computed-style-type": "css::computed::FontSize",
         "specified-type": "css::specified::FontSize"
@@ -250,7 +244,6 @@
       "initial": "none",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "separator": " ",
         "computed-style-type": "css::computed::FontSizeAdjust",
         "specified-type": "css::specified::FontSizeAdjust",
@@ -264,7 +257,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontStyle",
         "specified-type": "css::specified::FontStyle"
       }
@@ -275,7 +267,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontWeight",
         "specified-type": "css::specified::FontWeight",
         "parser-function-allows-number-or-integer-input": true
@@ -287,7 +278,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontWidth",
         "specified-type": "css::specified::FontWidth"
       }
@@ -323,7 +313,6 @@
       "initial": "auto",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::TextRendering",
         "specified-type": "css::specified::TextRendering"
       }
@@ -334,7 +323,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontFeatureSettings",
         "specified-type": "css::specified::FontFeatureSettings"
       }
@@ -345,7 +333,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariationSettings",
         "specified-type": "css::specified::FontVariationSettings"
       }
@@ -356,7 +343,6 @@
       "initial": "auto",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontKerning",
         "specified-type": "css::specified::FontKerning"
       }
@@ -368,7 +354,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontPalette",
         "specified-type": "css::specified::FontPalette"
       }
@@ -379,7 +364,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariantLigatures",
         "specified-type": "css::specified::FontVariantLigatures"
       }
@@ -390,7 +374,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariantPosition",
         "specified-type": "css::specified::FontVariantPosition"
       }
@@ -401,7 +384,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariantCaps",
         "specified-type": "css::specified::FontVariantCaps"
       }
@@ -412,7 +394,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariantNumeric",
         "specified-type": "css::specified::FontVariantNumeric"
       }
@@ -423,7 +404,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariantAlternates",
         "specified-type": "css::specified::FontVariantAlternates"
       }
@@ -434,7 +414,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariantEastAsian",
         "specified-type": "css::specified::FontVariantEastAsian"
       }
@@ -445,7 +424,6 @@
       "initial": "normal",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontVariantEmoji",
         "specified-type": "css::specified::FontVariantEmoji"
       }
@@ -467,7 +445,6 @@
       "initial": "auto",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontSynthesisWeight",
         "specified-type": "css::specified::FontSynthesisWeight"
       }
@@ -478,7 +455,6 @@
       "initial": "auto",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontSynthesisStyle",
         "specified-type": "css::specified::FontSynthesisStyle"
       }
@@ -489,7 +465,6 @@
       "initial": "auto",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontSynthesisSmallCaps",
         "specified-type": "css::specified::FontSynthesisSmallCaps"
       }
@@ -500,7 +475,6 @@
       "initial": "auto",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::FontOpticalSizing",
         "specified-type": "css::specified::FontOpticalSizing"
       }
@@ -556,7 +530,6 @@
         "affected-by-all": false,
         "internal-only": true,
         "font-property": true,
-        "high-priority": true,
         "computed-style-type": "css::computed::ContentLanguage",
         "specified-type": "css::specified::ContentLanguage"
       }
@@ -569,7 +542,6 @@
         "affects-font": true,
         "computed-style-getter": "ComputedTextOrientation",
         "computed-style-type": "web::TextOrientation",
-        "high-priority": true,
         "specified-type": "css::specified::TextOrientation"
       }
     },
@@ -580,8 +552,6 @@
       "initial-comment": "Current spec initial value is 'normal'",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
-        "sink-priority": true,
         "computed-style-type": "css::computed::TextSpacingTrim",
         "specified-type": "css::specified::TextSpacingTrim",
         "specified-type-comment": "Current spec grammar is 'space-all | normal | space-first | trim-start | trim-both | trim-all | auto'"
@@ -594,8 +564,6 @@
       "initial-comment": "Current spec initial value is 'normal'",
       "codegen-properties": {
         "font-property": true,
-        "high-priority": true,
-        "sink-priority": true,
         "computed-style-type": "css::computed::TextAutospace",
         "specified-type": "css::specified::TextAutospace",
         "specified-type-comment": "Current spec grammar is 'normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]'"
@@ -611,8 +579,6 @@
         "computed-style-has-explicitly-set": true,
         "computed-style-getter": "ComputedWritingMode",
         "computed-style-type": "web::StyleWritingMode",
-        "top-priority": true,
-        "top-priority-reason": "This is top priority because vi/vb units (depending on writing-mode) may be used by other properties",
         "specified-type": "css::specified::WritingMode"
       }
     },
@@ -621,7 +587,6 @@
       "initial": "1",
       "codegen-properties": {
         "style-builder-custom": "All",
-        "high-priority": true,
         "computed-style-type": "css::computed::Zoom",
         "specified-type": "css::specified::Zoom",
         "parser-function-allows-number-or-integer-input": true
@@ -633,8 +598,6 @@
       "initial": "over",
       "initial-comment": "Current spec initial value is 'alternate'",
       "codegen-properties": {
-        "top-priority": true,
-        "top-priority-reason": "This is a top priority property to ensure that its value can be checked when determining a smart default font size', (<https://trac.webkit.org/browser/trunk/Source/WebCore/ChangeLog?rev=172861>).",
         "computed-style-type": "css::computed::RubyPosition",
         "specified-type": "css::specified::RubyPosition",
         "specified-type-comment": "Current spec grammar is '[ alternate || [ over | under ] ] | inter-character'"
@@ -872,7 +835,6 @@
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
         "disables-native-appearance": true,
-        "medium-priority": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>"
       }
@@ -2259,8 +2221,6 @@
         "animation-wrapper-requires-setter": "SetLetterSpacingFromAnimation",
         "style-extractor-custom": true,
         "affects-font": true,
-        "high-priority": true,
-        "sink-priority": true,
         "computed-style-getter": "ComputedLetterSpacing",
         "computed-style-type": "css::computed::LetterSpacing",
         "specified-type": "css::specified::LetterSpacing"
@@ -2607,7 +2567,6 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
-        "medium-priority": true,
         "separator": ",",
         "specified-type": "CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>"
       }
@@ -2693,8 +2652,6 @@
       "inherited": true,
       "initial": "0",
       "codegen-properties": {
-        "top-priority": true,
-        "top-priority-reason": "This is top priority since it affects 'font-size', which is 'high-priority'",
         "computed-style-type": "css::computed::MathDepth",
         "specified-type": "css::specified::MathDepth",
         "parser-function-allows-number-or-integer-input": true
@@ -3794,8 +3751,6 @@
         "animation-wrapper-requires-setter": "SetWordSpacingFromAnimation",
         "style-extractor-custom": true,
         "affects-font": true,
-        "high-priority": true,
-        "sink-priority": true,
         "computed-style-getter": "ComputedWordSpacing",
         "computed-style-type": "css::computed::WordSpacing",
         "specified-type": "css::specified::WordSpacing"
@@ -3831,7 +3786,6 @@
       "animation-type": "discrete",
       "initial": "none",
       "codegen-properties": {
-        "high-priority": true,
         "computed-style-type": "css::computed::Appearance",
         "specified-type": "css::specified::Appearance"
       }
@@ -4438,8 +4392,6 @@
       "codegen-properties": {
         "computed-style-has-explicitly-set": true,
         "computed-style-type": "css::computed::ColorScheme",
-        "top-priority": true,
-        "top-priority-reason": "This is a top priority property to ensure that its value can be checked when resolving colors.",
         "specified-type": "css::specified::ColorScheme"
       }
     },

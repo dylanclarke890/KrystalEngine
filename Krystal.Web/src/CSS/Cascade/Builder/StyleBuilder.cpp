@@ -1,40 +1,11 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- * Copyright (C) 2004-2005 Allan Sandfeld Jensen (kde@carewolf.com)
- * Copyright (C) 2006, 2007 Nicholas Shanks (webkit@nickshanks.com)
- * Copyright (C) 2005-2021 Apple Inc. All rights reserved.
- * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
- * Copyright (C) 2007, 2008 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
- * Copyright (c) 2011, Code Aurora Forum. All rights reserved.
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- * Copyright (C) 2012, 2013 Google Inc. All rights reserved.
- * Copyright (C) 2014 Igalia S.L.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionTryTactics.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
@@ -49,10 +20,10 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD const StyleProperties *
-      PositionTryFallbackProperties(const StyleBuilderContext &context) noexcept
+    KRYS_NODISCARD const StyleProperties *FallbackProperties(const StyleBuilderContext &context) noexcept
     {
-      return context.PositionTryFallback ? context.PositionTryFallback->Properties.get() : nullptr;
+      const auto &fallback = context.PositionTryFallback;
+      return fallback ? fallback->Properties.get() : nullptr;
     }
 
     /// @brief How `initial`, `inherit` or `unset` applies to a property that @p isInherited or not.
@@ -68,80 +39,91 @@ namespace krys::web::css
                              PropertyCascade::IncludedProperties &&includedProperties,
                              const HashSet<AnimatableCSSProperty> *animatedProperties,
                              const HashSet<AnimatableCSSProperty> *transitioningProperties) noexcept
-      : _cascade(matchResult, krys::move(includedProperties), animatedProperties,
-                 PositionTryFallbackProperties(context), transitioningProperties),
+      : _cascade(matchResult, krys::move(includedProperties), animatedProperties, FallbackProperties(context),
+                 transitioningProperties),
         _state(CreateUnique<StyleBuilderState>(style, krys::move(context))), _values(*_state, _cascade)
   {
   }
 
   StyleBuilder::~StyleBuilder() noexcept = default;
 
+#pragma region Order
+
   void StyleBuilder::ApplyAllProperties() noexcept
   {
-    if (_cascade.IsEmpty())
+    if (!_cascade.IsEmpty())
     {
-      return;
+      ApplyFirstProperties();
+      ApplyRemainingProperties();
     }
-
-    ApplyTopPriorityProperties();
-    ApplyHighPriorityProperties();
-    ApplyNonHighPriorityProperties();
-
-    AdjustAfterApplying();
   }
 
-  // Top priority properties affect resolution of high priority properties.
-  void StyleBuilder::ApplyTopPriorityProperties() noexcept
+  void StyleBuilder::ApplyFirstProperties() noexcept
   {
-    if (_cascade.ApplyLowPriorityOnly())
+    // What's left out of a partial cascade is in the style already.
+    if (_cascade.IsPartial())
     {
       return;
     }
 
-    ApplyProperties(FirstTopPriorityProperty, LastTopPriorityProperty);
+    Apply(property_order::BeforeFont);
+    ApplyInterCharacterRuby();
+    Apply(property_order::Font);
+    _state->Font().Update();
+    Apply(property_order::AfterFont);
+  }
 
-    auto &style = _state->Style();
-    if (computed::IsInterCharacterRubyText(style, _state->GetElement()))
+  void StyleBuilder::ApplyRemainingProperties() noexcept
+  {
+    Apply(property_order::ListLengths);
+    for (auto i = ToUnderlying(FirstNormalProperty); i <= ToUnderlying(LastNormalProperty); ++i)
     {
-      style.SetTextAlign(computed::TextAlign::Center);
-      if (!style.GetWritingMode().IsVerticalTypographic())
+      auto id = static_cast<PropertyId>(i);
+      if (_cascade.HasNormalProperty(id) && !property_order::IsOrdered(id))
       {
-        std::ignore = style.SetWritingMode(StyleWritingMode::VerticalLr);
-        _state->Font().Invalidate();
+        ApplyProperty(id, _cascade.NormalProperty(id));
+      }
+    }
+    // A logical property and the physical one it stands for are one property, so the last one declared has to
+    // be applied last. They also come after `position` and the rest of what `anchor()` depends on.
+    for (auto id : _cascade.LogicalGroupPropertyIds())
+    {
+      ApplyProperty(id, _cascade.LogicalGroupProperty(id));
+    }
+    _values.ResolveCustomProperties();
+    krys_debug_assert_msg(!_state->Font().IsOutOfDate(), "A property that the font depends on isn't ordered");
+
+    CompleteStyle();
+  }
+
+  void StyleBuilder::Apply(Span<const PropertyId> ids) noexcept
+  {
+    for (auto id : ids)
+    {
+      if (_cascade.HasNormalProperty(id))
+      {
+        ApplyProperty(id, _cascade.NormalProperty(id));
       }
     }
   }
 
-  // High priority properties may affect resolution of other properties (they are mostly font related).
-  void StyleBuilder::ApplyHighPriorityProperties() noexcept
+  void StyleBuilder::ApplyInterCharacterRuby() noexcept
   {
-    if (_cascade.ApplyLowPriorityOnly())
+    auto &style = _state->Style();
+    if (!computed::IsInterCharacterRubyText(style, _state->GetElement()))
     {
       return;
     }
-
-    ApplyProperties(FirstHighPriorityProperty, LastHighPriorityProperty);
-    _state->Font().Update();
-    // This needs to apply before other properties for the `lh` unit, but after updating the font.
-    ApplyProperties(PropertyId::LineHeight, PropertyId::LineHeight);
+    // The author's `text-align` is applied after this, and replaces it.
+    style.SetTextAlign(computed::TextAlign::Center);
+    if (!style.GetWritingMode().IsVerticalTypographic())
+    {
+      std::ignore = style.SetWritingMode(StyleWritingMode::VerticalLr);
+      _state->Font().Invalidate();
+    }
   }
 
-  void StyleBuilder::ApplyNonHighPriorityProperties() noexcept
-  {
-    krys_debug_assert(!_state->Font().IsOutOfDate());
-
-    // Medium priority properties (the coordinating list base properties) determine the lengths of the
-    // coordinated value lists, so they apply before the other properties of those lists.
-    ApplyProperties(FirstMediumPriorityProperty, LastMediumPriorityProperty);
-    ApplyProperties(FirstLowPriorityProperty, LastLowPriorityProperty);
-    ApplyLogicalGroupProperties();
-    // Any referenced custom properties are already resolved. This will resolve the remaining ones.
-    _values.ResolveCustomProperties();
-
-    krys_debug_assert(!_state->Font().IsOutOfDate());
-  }
-
-  void StyleBuilder::AdjustAfterApplying() noexcept
+  void StyleBuilder::CompleteStyle() noexcept
   {
     // These depend on nothing but the declarations, so doing them here lets the styles that share the cached
     // result share them too. `AdjustComputedStyle` does the rest.
@@ -155,27 +137,9 @@ namespace krys::web::css
     style.AdjustViewTimelines();
   }
 
-  void StyleBuilder::ApplyLogicalGroupProperties() noexcept
-  {
-    // Properties in a logical property group are applied in author specified order which is maintained
-    // separately for them.
-    for (auto id : _cascade.LogicalGroupPropertyIds())
-    {
-      ApplyProperty(id, _cascade.LogicalGroupProperty(id));
-    }
-  }
+#pragma endregion
 
-  void StyleBuilder::ApplyProperties(PropertyId first, PropertyId last) noexcept
-  {
-    for (auto i = ToUnderlying(first); i <= ToUnderlying(last); ++i)
-    {
-      auto id = static_cast<PropertyId>(i);
-      if (_cascade.HasNormalProperty(id))
-      {
-        ApplyProperty(id, _cascade.NormalProperty(id));
-      }
-    }
-  }
+#pragma region Values
 
   void StyleBuilder::ApplyProperty(PropertyId declaredId, const PropertyCascade::Property &property) noexcept
   {
@@ -185,7 +149,11 @@ namespace krys::web::css
     SetForScope current(_state->_currentProperty, &property);
     auto &style = _state->Style();
 
-    const auto *declaration = &ResolveInternalAutoBase(*property.Declaration);
+    const auto *declaration = property.Declaration;
+    if (const auto *autoBase = declaration->TryInternalAutoBase())
+    {
+      declaration = &autoBase->For(style.Appearance());
+    }
     // Holds the declaration if it isn't the one that won the cascade.
     Maybe<Property> replaced;
     if (declaration->HasVariableReferences())
@@ -258,17 +226,5 @@ namespace krys::web::css
     }
   }
 
-  const Property &StyleBuilder::ResolveInternalAutoBase(const Property &declaration) noexcept
-  {
-    const auto *autoBase = declaration.TryInternalAutoBase();
-    if (!autoBase)
-    {
-      return declaration;
-    }
-
-    auto appearance = _state->Style().Appearance();
-    return appearance == computed::Appearance::Base || appearance == computed::Appearance::BaseSelect
-             ? autoBase->Base()
-             : autoBase->Auto();
-  }
+#pragma endregion
 }

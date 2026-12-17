@@ -683,6 +683,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Break/Computed/Orphans.hpp
   include/Krystal.Web/CSS/Break/Computed/Widows.hpp
   include/Krystal.Web/CSS/Cascade/Inheritance.hpp
+  include/Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp

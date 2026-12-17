@@ -118,7 +118,7 @@ namespace krys::web::css::tests
       CHECK(result->InheritedEqual);
       CHECK(result->Entry.MatchResult.get() == matched.get());
       CHECK(*result->Entry.Style == *style);
-      CHECK(result->Entry.IsUsableAfterHighPriorityProperties(*style));
+      CHECK(result->Entry.IsUsableAfterFirstProperties(*style));
     }
 
     SECTION("Found with different inherited properties")
@@ -145,7 +145,7 @@ namespace krys::web::css::tests
       (void)zoomed->SetUsedZoom(2.0f);
       auto result = cache.Find(hash, *matched, customProperties, *parentStyle);
       REQUIRE(result);
-      CHECK_FALSE(result->Entry.IsUsableAfterHighPriorityProperties(*zoomed));
+      CHECK_FALSE(result->Entry.IsUsableAfterFirstProperties(*zoomed));
     }
 
     SECTION("Remove and invalidate")

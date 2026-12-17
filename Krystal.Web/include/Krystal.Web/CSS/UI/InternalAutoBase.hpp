@@ -3,6 +3,11 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 
+namespace krys::web::css::computed
+{
+  enum class Appearance : uint8;
+}
+
 namespace krys::web::css
 {
   /// @grammar -internal-auto-base() = -internal-auto-base( <auto value>, <base value> )
@@ -34,6 +39,9 @@ namespace krys::web::css
     {
       return _base;
     }
+
+    /// @brief The declaration that applies with @p appearance.
+    KRYS_NODISCARD const Property &For(computed::Appearance appearance) const noexcept;
 
     KRYS_NODISCARD CSSOMString CssText() const noexcept;
 

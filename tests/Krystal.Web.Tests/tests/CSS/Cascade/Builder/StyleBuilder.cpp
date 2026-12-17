@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
@@ -106,6 +107,29 @@ namespace krys::web::css::tests
       BuildAuthor(u8"width: 2em; font-size: 20px; line-height: 2");
       CHECK(Serialised(Style.Width()) == "40px");
       CHECK(Style.ComputedFontSize() == 20);
+    }
+
+    SECTION("The writing mode applies before the properties that depend on it")
+    {
+      BuildAuthor(u8"margin-block-start: 2px; writing-mode: vertical-rl");
+      CHECK(Serialised(Style.MarginRight()) == "2px");
+    }
+
+    SECTION("The zoom and line height apply before the lengths that depend on them")
+    {
+      BuildAuthor(u8"height: 1lh; line-height: 2em; font-size: 10px; zoom: 2");
+      CHECK(Serialised(Style.Height()) == "20px");
+      CHECK(Style.ComputedFontSize() == 20);
+    }
+
+    SECTION("Only what other properties depend on is ordered")
+    {
+      STATIC_CHECK(css::property_order::IsOrdered(PropertyId::WritingMode));
+      STATIC_CHECK(css::property_order::IsOrdered(PropertyId::FontSize));
+      STATIC_CHECK(css::property_order::IsOrdered(PropertyId::LineHeight));
+      STATIC_CHECK(css::property_order::IsOrdered(PropertyId::BackgroundImage));
+      STATIC_CHECK_FALSE(css::property_order::IsOrdered(PropertyId::Width));
+      STATIC_CHECK_FALSE(css::property_order::IsOrdered(PropertyId::Display));
     }
 
     SECTION("Global keywords")

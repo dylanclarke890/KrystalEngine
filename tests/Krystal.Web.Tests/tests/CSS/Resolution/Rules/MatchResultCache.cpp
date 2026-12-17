@@ -60,7 +60,7 @@ namespace krys::web::css::tests
       CHECK(Serialised(*style.Style, style.Style->Height()) == "2px");
     }
 
-    SECTION("Changed low-priority properties are applied alone")
+    SECTION("Changed properties that no others depend on are applied alone")
     {
       REQUIRE(x.SetInlineStyleProperty(css::PropertyId::Width, CSSOMString(u8"7px")));
       auto cached = cache.ResultWithCurrentInlineStyle(x);
@@ -86,7 +86,7 @@ namespace krys::web::css::tests
       CHECK(again->ChangedProperties.Ids.size() == 1u);
     }
 
-    SECTION("Changed high-priority properties apply every property")
+    SECTION("Changed properties that others depend on apply every property")
     {
       REQUIRE(x.SetInlineStyleProperty(css::PropertyId::Width, CSSOMString(u8"1em")));
       REQUIRE(x.SetInlineStyleProperty(css::PropertyId::Opacity, CSSOMString(u8"0.25")));

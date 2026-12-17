@@ -2,6 +2,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Web/CSS/Cascade/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
@@ -202,6 +203,23 @@ namespace krys::web::css
     {
       return {&ApplyLonghandOf<static_cast<PropertyId>(Ids)>...};
     }
+
+    /// @brief Whether the font depends on property @p Id.
+    template <PropertyId Id>
+    constexpr bool IsForFont = Id == PropertyId::FontSize || Id == PropertyId::Zoom || requires {
+      StyleBuilderLonghand<Id>::IsHeldInFont;
+    } || requires { StyleBuilderLonghand<Id>::AffectsFont; };
+
+    template <size_t... Ids>
+    consteval bool AreFontPropertiesOrdered(std::index_sequence<Ids...>) noexcept
+    {
+      return (
+        (!IsForFont<static_cast<PropertyId>(Ids)> || property_order::IsOrdered(static_cast<PropertyId>(Ids)))
+        && ...);
+    }
+
+    static_assert(AreFontPropertiesOrdered(std::make_index_sequence<TotalPropertyIdValues> {}),
+                  "Add the property to property_order::Font");
 
     constexpr auto ApplyLonghandTable =
       MakeApplyLonghandTable(std::make_index_sequence<TotalPropertyIdValues> {});

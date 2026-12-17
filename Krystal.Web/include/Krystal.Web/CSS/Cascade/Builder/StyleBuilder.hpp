@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
@@ -40,7 +41,8 @@ namespace krys::web::css
   struct MatchResult;
 
   /// @brief Builds a style from the declarations matched for an element: cascades them, then applies the
-  /// winning value of each property, the ones that others depend on first. `ValueResolver` finds the values
+  /// winning value of each property, in the order
+  /// that `property_order` lists. `ValueResolver` finds the values
   /// of custom properties and `revert`.
   class StyleBuilder
   {
@@ -63,13 +65,11 @@ namespace krys::web::css
 
     void ApplyAllProperties() noexcept;
 
-    void ApplyTopPriorityProperties() noexcept;
+    /// @brief Applies the properties that others depend on, up to the font and `line-height`.
+    void ApplyFirstProperties() noexcept;
 
-    void ApplyHighPriorityProperties() noexcept;
-
-    void ApplyNonHighPriorityProperties() noexcept;
-
-    void AdjustAfterApplying() noexcept;
+    /// @brief Applies the other properties, which completes the style.
+    void ApplyRemainingProperties() noexcept;
 
     /// @brief The values of custom properties in the style.
     KRYS_NODISCARD ValueResolver &Values() noexcept
@@ -88,16 +88,17 @@ namespace krys::web::css
     }
 
   private:
-    void ApplyProperties(PropertyId first, PropertyId last) noexcept;
+    /// @brief Applies those of @p ids that are declared, in order.
+    void Apply(Span<const PropertyId> ids) noexcept;
 
-    void ApplyLogicalGroupProperties() noexcept;
+    void ApplyInterCharacterRuby() noexcept;
+
+    void CompleteStyle() noexcept;
 
     /// @brief Applies the value @p property declares to @p declaredId, or to the property that it stands for,
     /// such as the physical one of a logical property.
     void ApplyProperty(PropertyId declaredId, const PropertyCascade::Property &property) noexcept;
 
     void DisableNativeAppearanceFor(PropertyId id, PropertyCascade::Origin origin) noexcept;
-
-    KRYS_NODISCARD const Property &ResolveInternalAutoBase(const Property &) noexcept;
   };
 }

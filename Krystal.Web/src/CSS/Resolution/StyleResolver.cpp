@@ -839,23 +839,18 @@ namespace krys::web::css
 
     StyleBuilder builder(style, GetBuilderContext(state), matchResult, krys::move(includedProperties));
 
-    // Top priority properties may affect resolution of high priority ones.
-    builder.ApplyTopPriorityProperties();
+    builder.ApplyFirstProperties();
 
-    // High priority properties may affect resolution of other properties (they are mostly font related).
-    builder.ApplyHighPriorityProperties();
-
-    if (cacheResult && !cacheResult->Entry.IsUsableAfterHighPriorityProperties(style))
+    if (cacheResult && !cacheResult->Entry.IsUsableAfterFirstProperties(style))
     {
-      // High-priority properties may affect resolution of other properties. Kick out the existing cache entry
-      // and try again.
+      // What the cached properties depend on is different here. Kick out the existing cache entry and try
+      // again.
       _matchedDeclarationsCache.Remove(cacheHash);
       ApplyMatchedProperties(state, matchResult, PropertyCascade::NormalProperties());
       return;
     }
 
-    builder.ApplyNonHighPriorityProperties();
-    builder.AdjustAfterApplying();
+    builder.ApplyRemainingProperties();
 
     SetGlobalStateAfterApplyingProperties(builder.State());
 
