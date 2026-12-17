@@ -9,6 +9,7 @@ namespace krys::web::css::used
   struct CSS2NonInheritedData
   {
     computed::ZIndex ZIndex {InitialZIndex()};
+    bool IgnoresFloat {false};
 
     KRYS_NODISCARD bool operator==(const CSS2NonInheritedData &) const noexcept = default;
   };

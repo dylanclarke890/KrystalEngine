@@ -777,6 +777,11 @@ namespace krys::web
 
       inline void SetUsedZIndex(computed::ZIndex) noexcept;
 
+      /// @brief The `float` that layout follows: `none` on flex and grid items, which don't float.
+      KRYS_NODISCARD inline computed::Float UsedFloat() const noexcept;
+
+      inline void SetIgnoresFloat(bool) noexcept;
+
       /// @brief Whether the element is inert, from `inert` or a modal dialog.
       KRYS_NODISCARD inline bool EffectiveInert() const noexcept;
 

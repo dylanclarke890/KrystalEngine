@@ -242,7 +242,7 @@ namespace krys::web::layout
     {
       return false;
     }
-    return _style.Floating() != css::computed::Float::None;
+    return _style.UsedFloat() != css::computed::Float::None;
   }
 
   bool Box::HasFloatClear() const noexcept

@@ -203,6 +203,11 @@ namespace krys::web::css
     return UsedPointerEventsInheritedData().TouchAction;
   }
 
+  inline computed::Float ComputedStyleBase::UsedFloat() const noexcept
+  {
+    return UsedCSS2NonInheritedData().IgnoresFloat ? computed::Float::None : CSS2NonInheritedData().Floating;
+  }
+
   inline computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
   {
     return UsedCSS2NonInheritedData().ZIndex;

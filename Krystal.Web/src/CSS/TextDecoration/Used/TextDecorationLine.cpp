@@ -9,7 +9,7 @@ namespace krys::web::css::used
   {
     // FIXME: The controls of media elements shouldn't be decorated, once there are any.
 
-    if (style.Floating() != computed::Float::None || computed::IsOutOfFlow(style.Position()))
+    if (style.UsedFloat() != computed::Float::None || computed::IsOutOfFlow(style.Position()))
     {
       return false;
     }

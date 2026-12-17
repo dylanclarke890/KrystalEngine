@@ -15,9 +15,21 @@ namespace krys::web::css::computed
     /// @see https://drafts.csswg.org/css-display-4/#unbox
     KRYS_NODISCARD bool CannotBeUnboxed(const Element &element) noexcept
     {
-      // FIXME: The specification lets `<g>`, `<use>`, `<tspan>` and `<textPath>` be unboxed, and nested
-      // `<svg>` elements.
-      if (Is<SVGElement>(element) || Is<MathMLElement>(element))
+      if (const auto *svgElement = DynamicDowncast<SVGElement>(element))
+      {
+        // FIXME: The specification lets `<switch>` be unboxed too, but its renderer is what picks the child.
+        switch (element.TagQualifiedName().TagName())
+        {
+          case TagName::a:
+          case TagName::g:
+          case TagName::textPath:
+          case TagName::tspan:
+          case TagName::use:      return false;
+          case TagName::svg:      return svgElement->IsOutermostSVGSVGElement();
+          default:                return true;
+        }
+      }
+      if (Is<MathMLElement>(element))
       {
         return true;
       }

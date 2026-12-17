@@ -193,6 +193,23 @@ namespace krys::web::css::tests
           == "20px");
   }
 
+  TEST_CASE("StyleTreeResolver: the principal direction", "[Style][StyleTreeResolver]")
+  {
+    auto viewDirection = [](utf8_string source)
+    {
+      ResolverFixture fixture {krys::move(source)};
+      fixture.Document->UpdateStyleIfNeeded();
+      return fixture.Document->RenderViewStyle().GetWritingMode().ComputedTextDirection();
+    };
+    using krys::text::TextDirection;
+    CHECK(viewDirection(u8"<!DOCTYPE html><html dir=rtl><body>") == TextDirection::RTL);
+    CHECK(viewDirection(u8"<!DOCTYPE html><html dir=rtl><body dir=ltr>") == TextDirection::LTR);
+    CHECK(viewDirection(u8"<!DOCTYPE html><html><body dir=rtl>") == TextDirection::RTL);
+    CHECK(viewDirection(u8"<!DOCTYPE html><html><body dir=rtl style='display: none'>") == TextDirection::LTR);
+    CHECK(viewDirection(u8"<!DOCTYPE html><html><body dir=rtl style='contain: layout'>")
+          == TextDirection::LTR);
+  }
+
   TEST_CASE("StyleTreeResolver: root-relative units of the document element's pseudo-elements",
             "[Style][StyleTreeResolver]")
   {

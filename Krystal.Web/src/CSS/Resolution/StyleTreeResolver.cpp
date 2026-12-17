@@ -719,7 +719,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.Floating() != computed::Float::None)
+    if (style.UsedFloat() != computed::Float::None)
     {
       return false;
     }
@@ -1752,12 +1752,13 @@ namespace krys::web::css
     // propagation of properties from the <body> element to the initial containing block, the viewport, or the
     // canvas background, is disabled."
     // @see https://drafts.csswg.org/css-contain-2/#contain-property
-    if (bodyStyle && !(used::Contain(*rootStyle).IsNone() && used::Contain(*bodyStyle).IsNone()))
+    if (bodyStyle
+        && (bodyStyle->Display() == computed::Display::None || !used::Contain(*rootStyle).IsNone()
+            || !used::Contain(*bodyStyle).IsNone()))
     {
       bodyStyle = nullptr;
     }
 
-    // <body> comes first for the writing mode, but the document element for the direction.
     auto writingMode = computed::InitialWritingMode();
     if (bodyStyle && bodyStyle->HasExplicitlySetWritingMode())
     {
@@ -1769,13 +1770,13 @@ namespace krys::web::css
     }
 
     auto direction = computed::InitialDirection();
-    if (rootStyle->HasExplicitlySetDirection())
-    {
-      direction = rootStyle->GetWritingMode().ComputedTextDirection();
-    }
-    else if (bodyStyle && bodyStyle->HasExplicitlySetDirection())
+    if (bodyStyle && bodyStyle->HasExplicitlySetDirection())
     {
       direction = bodyStyle->GetWritingMode().ComputedTextDirection();
+    }
+    else if (rootStyle->HasExplicitlySetDirection())
+    {
+      direction = rootStyle->GetWritingMode().ComputedTextDirection();
     }
 
     auto isPropagated = [&](const ComputedStyle &style)

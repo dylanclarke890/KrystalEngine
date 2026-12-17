@@ -2104,7 +2104,6 @@
       "initial": "none",
       "codegen-properties": {
         "computed-style-name-for-methods": "Floating",
-        "style-extractor-custom": true,
         "computed-style-type": "css::computed::Float",
         "specified-type": "css::specified::Float"
       }

@@ -814,7 +814,7 @@ namespace krys::web::layout
     // block formatting context root. PlacedFloats's root may be an ancestor block container with mismatching
     // inline direction.
     auto floatingBoxIsInLeftToRightDirection = Root().GetWritingMode().IsBidiLTR();
-    auto floatingValue = floatBox.Style().Floating();
+    auto floatingValue = floatBox.Style().UsedFloat();
     return floatingValue == css::computed::Float::InlineStart
            || (floatingBoxIsInLeftToRightDirection && floatingValue == css::computed::Float::Left)
            || (!floatingBoxIsInLeftToRightDirection && floatingValue == css::computed::Float::Right);
@@ -837,7 +837,7 @@ namespace krys::web::layout
       return IsStartPositioned(floatBox);
     }
 
-    auto floatingValue = floatBox.Style().Floating();
+    auto floatingValue = floatBox.Style().UsedFloat();
     if (floatingValue == css::computed::Float::InlineStart)
     {
       floatingValue = floatingContextIsLeftToRight ? css::computed::Float::Left : css::computed::Float::Right;

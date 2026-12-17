@@ -341,6 +341,11 @@ namespace krys::web::css
       AdjustBox(style, isDocumentElement);
     }
 
+    if (computed::IsOutOfFlow(style.Position()))
+    {
+      style.SetFloating(computed::Float::None);
+    }
+
     style.SetUsedZIndex(
       used::ZIndex(style, _parentBoxStyle, isDocumentElement || dom::IsInTopLayerOrBackdrop(style, element)));
 
@@ -424,9 +429,10 @@ namespace krys::web::css
 
     style.SetGridAutoFlowDirection(computed::GridAutoFlowDirection(style));
 
-    if (computed::IsFlexOrGridContainer(_parentBoxStyle.Display()))
+    bool isFlexOrGridItem = computed::IsFlexOrGridContainer(_parentBoxStyle.Display());
+    style.SetIgnoresFloat(isFlexOrGridItem && style.Floating() != computed::Float::None);
+    if (isFlexOrGridItem)
     {
-      style.SetFloating(computed::Float::None);
       style.SetEffectiveDisplay(computed::Blockify(style.Display()));
     }
 

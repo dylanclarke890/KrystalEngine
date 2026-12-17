@@ -76,7 +76,6 @@ namespace krys::web::css
 
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Direction);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WritingMode);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(Float);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Content);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(CaretColor);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(LetterSpacing);
@@ -574,17 +573,6 @@ namespace krys::web::css
       return;
     }
     Serialise(builder, state.Style.GetWritingMode().ComputedWritingMode(), state.Style);
-  }
-
-  inline void ComputedStyleExtractorCustom::ExtractFloatSerialisation(ComputedStyleExtractorState &state,
-                                                                      StringBuilder &builder) noexcept
-  {
-    if (css::computed::IsOutOfFlow(state.Style.Position()))
-    {
-      Serialise(builder, keywords::None {}, state.Style);
-      return;
-    }
-    Serialise(builder, state.Style.Floating(), state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractContentSerialisation(ComputedStyleExtractorState &state,

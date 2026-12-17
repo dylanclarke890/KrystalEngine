@@ -65,6 +65,8 @@ namespace krys::web::css::tests
     STATIC_CHECK(Blockify(Display::None) == Display::None);
 
     STATIC_CHECK(Inlinify(Display::Block) == Display::InlineBlock);
+    STATIC_CHECK(Inlinify(Display::FlowRoot) == Display::InlineBlock);
+    STATIC_CHECK(Inlinify(Display::TableCell) == Display::TableCell);
     STATIC_CHECK(Inlinify(Display::Table) == Display::InlineTable);
     STATIC_CHECK(Inlinify(Display::RubyBlock) == Display::Ruby);
     STATIC_CHECK(Inlinify(Display::RubyBase) == Display::RubyBase);

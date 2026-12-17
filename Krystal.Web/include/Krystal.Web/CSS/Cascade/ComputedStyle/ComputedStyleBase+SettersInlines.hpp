@@ -145,6 +145,14 @@ namespace krys::web::css
     }
   }
 
+  inline void ComputedStyleBase::SetIgnoresFloat(bool ignores) noexcept
+  {
+    if (UsedCSS2NonInheritedData().IgnoresFloat != ignores)
+    {
+      MutableUsedCSS2NonInheritedData().IgnoresFloat = ignores;
+    }
+  }
+
   inline void ComputedStyleBase::SetUsedZIndex(computed::ZIndex zIndex) noexcept
   {
     if (UsedCSS2NonInheritedData().ZIndex != zIndex)

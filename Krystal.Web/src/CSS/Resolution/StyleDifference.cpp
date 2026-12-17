@@ -490,7 +490,7 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.Position() != b.Position() || a.Floating() != b.Floating()
+    if (a.Position() != b.Position() || a.Floating() != b.Floating() || a.UsedFloat() != b.UsedFloat()
         || a.OriginalDisplay() != b.OriginalDisplay())
     {
       return true;

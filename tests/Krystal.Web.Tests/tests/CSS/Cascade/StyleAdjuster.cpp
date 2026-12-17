@@ -104,11 +104,17 @@ namespace krys::web::css::tests
       // <legend> is blockified.
       CHECK(Adjusted(u8"display: inline", &ById(u8"legend"))->Display() == css::computed::Display::Block);
 
-      // A flex or grid container blockifies its children and stops them floating.
+      // A flex or grid container blockifies its children, whose float computes as usual but has no effect.
       auto flex = Adjusted(u8"display: flex");
       auto child = Adjusted(u8"display: inline; float: left", &div, flex.get());
       CHECK(child->Display() == css::computed::Display::Block);
-      CHECK(child->Floating() == css::computed::Float::None);
+      CHECK(child->Floating() == css::computed::Float::Left);
+      CHECK(child->UsedFloat() == css::computed::Float::None);
+      CHECK(Adjusted(u8"float: left", &div)->UsedFloat() == css::computed::Float::Left);
+
+      // An out-of-flow box doesn't float.
+      CHECK(Adjusted(u8"position: absolute; float: left", &div)->Floating() == css::computed::Float::None);
+      CHECK(Adjusted(u8"position: relative; float: left", &div)->Floating() == css::computed::Float::Left);
 
       // The parent box style is the one that blockifies, not the parent style.
       auto block = Adjusted(u8"display: block");
@@ -135,6 +141,10 @@ namespace krys::web::css::tests
       auto ruby = Adjusted(u8"display: ruby", &ById(u8"ruby"));
       CHECK(Adjusted(u8"display: block", &div, ruby.get())->Display() == css::computed::Display::InlineBlock);
       CHECK(Adjusted(u8"display: flex", &div, ruby.get())->Display() == css::computed::Display::InlineFlex);
+      CHECK(Adjusted(u8"display: flow-root", &div, ruby.get())->Display()
+            == css::computed::Display::InlineBlock);
+      CHECK(Adjusted(u8"display: table-cell", &div, ruby.get())->Display()
+            == css::computed::Display::TableCell);
       CHECK(Adjusted(u8"display: block; position: absolute", &div, ruby.get())->Display()
             == css::computed::Display::Block);
 
@@ -156,6 +166,8 @@ namespace krys::web::css::tests
       CHECK(Adjusted(u8"display: contents", &ById(u8"img"))->Display() == css::computed::Display::None);
       CHECK(Adjusted(u8"display: contents", &ById(u8"textarea"))->Display() == css::computed::Display::None);
       CHECK(Adjusted(u8"display: contents", &ById(u8"svg"))->Display() == css::computed::Display::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"circle"))->Display() == css::computed::Display::None);
+      CHECK(Adjusted(u8"display: contents", &ById(u8"inner"))->Display() == css::computed::Display::Contents);
       // The document element is a block.
       CHECK(Adjusted(u8"display: contents", Document->DocumentElement().get())->Display()
             == css::computed::Display::Block);

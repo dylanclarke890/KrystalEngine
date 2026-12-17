@@ -786,9 +786,9 @@ namespace krys::web
       return;
     }
 
-    bool wasFloating = oldStyle.Floating() != css::computed::Float::None;
+    bool wasFloating = oldStyle.UsedFloat() != css::computed::Float::None;
     bool wasOutOfFlowPositioned = css::computed::IsOutOfFlow(oldStyle.Position());
-    bool isFloating = renderer.Style().Floating() != css::computed::Float::None;
+    bool isFloating = renderer.Style().UsedFloat() != css::computed::Float::None;
     bool isOutOfFlowPositioned = css::computed::IsOutOfFlow(renderer.Style().Position());
     bool startsAffectingParent = false;
     bool noLongerAffectsParent = false;
@@ -1071,7 +1071,7 @@ namespace krys::web
     Maybe<bool> shouldAllChildrenBeInline;
     for (auto *current = blockParent->FirstChild(); current; current = current->NextSibling())
     {
-      if (current->Style().Floating() != css::computed::Float::None
+      if (current->Style().UsedFloat() != css::computed::Float::None
           || css::computed::IsOutOfFlow(current->Style().Position()))
       {
         continue;

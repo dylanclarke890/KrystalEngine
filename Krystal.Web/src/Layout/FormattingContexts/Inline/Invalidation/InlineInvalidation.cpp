@@ -538,8 +538,8 @@ namespace krys::web::layout
 
       auto hasInlineItemTypeChanged =
         css::computed::IsOutOfFlow(oldStyle.Position()) != css::computed::IsOutOfFlow(newStyle.Position())
-        || (oldStyle.Floating() != css::computed::Float::None)
-             != (newStyle.Floating() != css::computed::Float::None)
+        || (oldStyle.UsedFloat() != css::computed::Float::None)
+             != (newStyle.UsedFloat() != css::computed::Float::None)
         || oldStyle.Display() != newStyle.Display();
       if (hasInlineItemTypeChanged)
       {

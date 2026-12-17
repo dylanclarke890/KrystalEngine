@@ -335,6 +335,68 @@ namespace krys::web::tests
     }
   }
 
+  TEST_CASE("RenderTreeBuilder: SVG elements with display: contents", "[Rendering][RenderTreeBuilder][SVG]")
+  {
+    PaintFixture fixture(u8R"(<!DOCTYPE html><svg id=svg width=100 height=100>
+      <defs><rect id=def width=5 height=5 /></defs>
+      <g id=g style="display: contents"><rect id=r width=10 height=10 /></g>
+      <svg id=inner style="display: contents"><rect id=s width=10 height=10 /></svg>
+      <use id=use href="#def" style="display: contents" />
+      <text id=text>a<tspan id=span style="display: contents">b<tspan id=nested>c</tspan></tspan></text>
+    </svg>)");
+    fixture.Frame->UpdateRendering();
+    auto renderer = [&](DOMStringView id)
+    {
+      return fixture.ById(id).Renderer();
+    };
+
+    // The elements have no boxes, and their children are their parents' instead.
+    for (auto id : {u8"g", u8"inner", u8"use", u8"span"})
+    {
+      CAPTURE(css::tests::ToNarrow(id));
+      CHECK_FALSE(renderer(id));
+    }
+    REQUIRE(renderer(u8"r"));
+    REQUIRE(renderer(u8"s"));
+    REQUIRE(renderer(u8"nested"));
+    CHECK(renderer(u8"s")->Parent() == renderer(u8"r")->Parent());
+    CHECK(renderer(u8"nested")->Parent() == renderer(u8"text"));
+
+    // Changing back gives them boxes again.
+    fixture.ById(u8"g").RemoveAttribute(u8"style");
+    fixture.Frame->UpdateRendering();
+    REQUIRE(renderer(u8"g"));
+    CHECK(renderer(u8"r")->Parent() == renderer(u8"g"));
+  }
+
+  TEST_CASE("RenderTreeBuilder: the parts of a table in a ruby base", "[Rendering][RenderTreeBuilder][Ruby]")
+  {
+    PaintFixture fixture(u8R"(<!DOCTYPE html><ruby id=ruby><span id=cell style="display: table-cell">a</span>
+      <rt>x</rt></ruby>)");
+    fixture.Frame->UpdateRendering();
+
+    // The cell gets an anonymous inline table.
+    auto *cell = DynamicDowncast<RenderTableCell>(fixture.ById(u8"cell").Renderer());
+    REQUIRE(cell);
+    REQUIRE(cell->Table());
+    CHECK(cell->Table()->IsAnonymous());
+    CHECK(cell->Table()->Style().Display() == css::computed::Display::InlineTable);
+    CHECK(cell->Table()->Parent()->Style().Display() == css::computed::Display::RubyBase);
+  }
+
+  TEST_CASE("RenderTreeBuilder: floated flex items don't float", "[Rendering][RenderTreeBuilder]")
+  {
+    PaintFixture fixture(u8R"(<!DOCTYPE html><div id=flex style="display: flex">
+      <div id=item style="float: left">x</div></div>)");
+    fixture.Frame->UpdateRendering();
+    CHECK_FALSE(fixture.ById(u8"item").Renderer()->IsFloating());
+
+    // They do once the parent isn't a flex container.
+    REQUIRE_FALSE(fixture.ById(u8"flex").SetAttribute(u8"style", u8"display: block").HasException());
+    fixture.Frame->UpdateRendering();
+    CHECK(fixture.ById(u8"item").Renderer()->IsFloating());
+  }
+
   TEST_CASE("RenderTreeBuilder: destroyed renderers are kept until the rendering update is over",
             "[Rendering][RenderTreeBuilder]")
   {

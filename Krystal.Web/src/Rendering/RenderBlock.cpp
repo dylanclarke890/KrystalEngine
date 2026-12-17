@@ -840,7 +840,7 @@ namespace krys::web
              && style.OverflowX() != css::computed::Overflow::Visible;
     };
 
-    return style.Floating() != css::computed::Float::None || css::computed::IsOutOfFlow(style.Position())
+    return style.UsedFloat() != css::computed::Float::None || css::computed::IsOutOfFlow(style.Position())
            || isBlockBoxWithPotentiallyScrollableOverflow()
            || css::used::Contain(style).Contains(css::computed::ContainValue::Layout)
            || style.ContainerType() != css::computed::ContainerType::Normal
@@ -938,8 +938,8 @@ namespace krys::web
     if (oldStyle)
     {
       RemoveOutOfFlowBoxesIfNeededOnStyleChange(*this, *oldStyle, newStyle);
-      if (IsLegend() && oldStyle->Floating() == css::computed::Float::None
-          && newStyle.Floating() != css::computed::Float::None)
+      if (IsLegend() && oldStyle->UsedFloat() == css::computed::Float::None
+          && newStyle.UsedFloat() != css::computed::Float::None)
       {
         SetIsExcludedFromNormalLayout(false);
       }

@@ -239,16 +239,17 @@ namespace krys::web::css::computed
   {
     switch (display)
     {
-      case Display::Block:     return Display::InlineBlock;
+      // These stay block containers.
+      case Display::Block:
+      case Display::FlowRoot:
+      case Display::ListItem:  return Display::InlineBlock;
       case Display::Table:     return Display::InlineTable;
       case Display::Flex:      return Display::InlineFlex;
       case Display::Grid:      return Display::InlineGrid;
       case Display::GridLanes: return Display::InlineGridLanes;
       case Display::RubyBlock: return Display::Ruby;
-      case Display::None:
-      case Display::Contents:  return display;
-      // FIXME: `flow-root` should become `inline-block`, and the parts of tables shouldn't change.
-      default:                 return IsInlineType(display) ? display : Display::Inline;
+      // Inline-level already, a part of a table, or no box.
+      default:                 return display;
     }
   }
 

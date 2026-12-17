@@ -9,7 +9,7 @@ namespace krys::web::css::used
     auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
     bool lineLeft = writingMode.IsLogicalLeftLineLeft();
     bool inlineStart = writingMode.IsLogicalLeftInlineStart();
-    switch (renderer.Style().Floating())
+    switch (renderer.Style().UsedFloat())
     {
       case computed::Float::None:        return FloatSide::None;
       case computed::Float::Left:        return lineLeft ? FloatSide::Left : FloatSide::Right;
