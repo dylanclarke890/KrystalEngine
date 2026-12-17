@@ -85,8 +85,6 @@ namespace krys::web::css
   private:
     void AdjustInternal(ComputedStyle &style) const noexcept;
 
-    void AdjustDisplayContentsStyle(ComputedStyle &style) const noexcept;
-
     void AdjustThemeStyle(ComputedStyle &style, const ComputedStyle &parentStyle) const noexcept;
   };
 }

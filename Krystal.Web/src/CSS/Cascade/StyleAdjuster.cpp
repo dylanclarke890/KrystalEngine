@@ -33,7 +33,10 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
+#include "Krystal.Web/CSS/Display/Computed/DisplayQueries.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/GridQueries.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/CSS/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
@@ -51,7 +54,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
-#include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
@@ -70,85 +72,6 @@ namespace krys::web::css
     KRYS_NODISCARD bool HasLocalName(const Element *element, TagName tagName) noexcept
     {
       return element && element->TagQualifiedName().TagName() == tagName;
-    }
-
-    /// @see https://www.w3.org/TR/css-display-3/#transformations
-    KRYS_NODISCARD computed::Display EquivalentBlockDisplay(const ComputedStyle &style) noexcept
-    {
-      switch (auto display = style.Display())
-      {
-        case computed::Display::Block:
-        case computed::Display::Table:
-        case computed::Display::Flex:
-        case computed::Display::Grid:
-        case computed::Display::GridLanes:
-        case computed::Display::FlowRoot:
-        case computed::Display::ListItem:
-        case computed::Display::RubyBlock:        return display;
-        case computed::Display::InlineTable:      return computed::Display::Table;
-        case computed::Display::InlineFlex:       return computed::Display::Flex;
-        case computed::Display::InlineGrid:       return computed::Display::Grid;
-        case computed::Display::InlineGridLanes:  return computed::Display::GridLanes;
-        case computed::Display::Ruby:             return computed::Display::RubyBlock;
-
-        case computed::Display::Inline:
-        case computed::Display::InlineBlock:
-        case computed::Display::TableRowGroup:
-        case computed::Display::TableHeaderGroup:
-        case computed::Display::TableFooterGroup:
-        case computed::Display::TableRow:
-        case computed::Display::TableColumnGroup:
-        case computed::Display::TableColumn:
-        case computed::Display::TableCell:
-        case computed::Display::TableCaption:
-        case computed::Display::RubyBase:
-        case computed::Display::RubyAnnotation:   return computed::Display::Block;
-
-        case computed::Display::Contents:         krys_debug_assert(false); return computed::Display::Contents;
-        case computed::Display::None:             krys_debug_assert(false); return computed::Display::None;
-      }
-      krys_debug_assert(false);
-      return computed::Display::Block;
-    }
-
-    /// @see https://www.w3.org/TR/css-display-3/#transformations
-    KRYS_NODISCARD computed::Display EquivalentInlineDisplay(const ComputedStyle &style) noexcept
-    {
-      switch (auto display = style.Display())
-      {
-        case computed::Display::Block:            return computed::Display::InlineBlock;
-        case computed::Display::Table:            return computed::Display::InlineTable;
-        case computed::Display::Flex:             return computed::Display::InlineFlex;
-        case computed::Display::Grid:             return computed::Display::InlineGrid;
-        case computed::Display::GridLanes:        return computed::Display::InlineGridLanes;
-        case computed::Display::RubyBlock:        return computed::Display::Ruby;
-
-        case computed::Display::Inline:
-        case computed::Display::InlineBlock:
-        case computed::Display::InlineTable:
-        case computed::Display::InlineFlex:
-        case computed::Display::InlineGrid:
-        case computed::Display::InlineGridLanes:
-        case computed::Display::Ruby:
-        case computed::Display::RubyBase:
-        case computed::Display::RubyAnnotation:   return display;
-
-        case computed::Display::FlowRoot:
-        case computed::Display::ListItem:
-        case computed::Display::TableRowGroup:
-        case computed::Display::TableHeaderGroup:
-        case computed::Display::TableFooterGroup:
-        case computed::Display::TableRow:
-        case computed::Display::TableColumnGroup:
-        case computed::Display::TableColumn:
-        case computed::Display::TableCell:
-        case computed::Display::TableCaption:     return computed::Display::Inline;
-
-        case computed::Display::Contents:         krys_debug_assert(false); return computed::Display::Contents;
-        case computed::Display::None:             krys_debug_assert(false); return computed::Display::None;
-      }
-      krys_debug_assert(false);
-      return computed::Display::Inline;
     }
 
     KRYS_NODISCARD bool ShouldInheritTextDecorationsInEffect(const ComputedStyle &style,
@@ -234,18 +157,6 @@ namespace krys::web::css
       return sharedTouchActions;
     }
 
-    KRYS_NODISCARD bool ShouldInlinifyForRuby(const ComputedStyle &style,
-                                              const ComputedStyle &parentBoxStyle) noexcept
-    {
-      auto parentDisplay = parentBoxStyle.Display();
-      auto hasRubyParent =
-        parentDisplay == computed::Display::Ruby || parentDisplay == computed::Display::RubyBlock
-        || parentDisplay == computed::Display::RubyAnnotation || parentDisplay == computed::Display::RubyBase;
-
-      return hasRubyParent && !css::computed::IsOutOfFlow(style.Position())
-             && style.Floating() == css::computed::Float::None;
-    }
-
     KRYS_NODISCARD bool HasUnsupportedRubyDisplay(computed::Display display, const Element *element) noexcept
     {
       // Only allow ruby elements to have ruby display types for now.
@@ -261,22 +172,6 @@ namespace krys::web::css
       }
     }
 
-    /// @see https://drafts.csswg.org/css-ruby-1/#bidi
-    KRYS_NODISCARD computed::UnicodeBidi ForceBidiIsolationForRuby(computed::UnicodeBidi unicodeBidi) noexcept
-    {
-      switch (unicodeBidi)
-      {
-        case computed::UnicodeBidi::Normal:
-        case computed::UnicodeBidi::Embed:
-        case computed::UnicodeBidi::Isolate:         return computed::UnicodeBidi::Isolate;
-        case computed::UnicodeBidi::Override:
-        case computed::UnicodeBidi::IsolateOverride: return computed::UnicodeBidi::IsolateOverride;
-        case computed::UnicodeBidi::Plaintext:       return computed::UnicodeBidi::Plaintext;
-      }
-      krys_debug_assert(false);
-      return computed::UnicodeBidi::Isolate;
-    }
-
     KRYS_NODISCARD bool ShouldTreatAutoZIndexAsZero(const ComputedStyle &style) noexcept
     {
       return !style.Opacity().IsOpaque() || css::computed::HasTransformRelatedProperty(style)
@@ -286,51 +181,6 @@ namespace krys::web::css
              || style.Position() == computed::PositionType::Sticky
              || style.Position() == computed::PositionType::Fixed
              || style.WillChange().CanCreateStackingContext();
-    }
-
-    KRYS_NODISCARD bool HasEffectiveDisplayNoneForDisplayContents(const Element &element) noexcept
-    {
-      // @see https://drafts.csswg.org/css-display-3/#unbox-svg
-      // FIXME: <g>, <use> and <tspan> have special (?) behavior for display:contents in the current draft
-      // spec.
-      if (Is<SVGElement>(element))
-      {
-        return true;
-      }
-      // Not sure MathML code can handle it.
-      if (Is<MathMLElement>(element))
-      {
-        return true;
-      }
-      if (!Is<HTMLElement>(element))
-      {
-        return false;
-      }
-
-      // @see https://drafts.csswg.org/css-display-3/#unbox-html
-      switch (element.TagQualifiedName().TagName())
-      {
-        case TagName::br:
-        case TagName::wbr:
-        case TagName::meter:
-        case TagName::applet:
-        case TagName::progress:
-        case TagName::canvas:
-        case TagName::embed:
-        case TagName::object:
-        case TagName::audio:
-        case TagName::iframe:
-        case TagName::img:
-        case TagName::video:
-        case TagName::frame:
-        case TagName::frameset:
-        case TagName::input:
-        case TagName::textarea:
-        case TagName::select:   return true;
-        default:                break;
-      }
-
-      return false;
     }
   }
 
@@ -414,12 +264,7 @@ namespace krys::web::css
 
   void StyleAdjuster::Adjust(ComputedStyle &style) const noexcept
   {
-    // The user agent's `* { overlay: none !important }` rule, and its `overlay: auto !important` rule for
-    // each element in the top layer that isn't pending removal.
-    // @see https://drafts.csswg.org/css-position-4/#overlay
-    auto *element = _element.get();
-    bool inTopLayer = element && element->IsInTopLayer() && !_document->IsPendingTopLayerRemoval(*element);
-    style.SetOverlay(inTopLayer ? computed::Overlay::Auto : computed::Overlay::None);
+    style.SetOverlay(computed::OverlayForElement(_element.get()));
 
     AdjustInternal(style);
   }
@@ -431,9 +276,12 @@ namespace krys::web::css
       style.SetLineBoxSizing(LineBoxSizing::Math);
     }
 
+    auto documentElement = _document->DocumentElement();
+    bool isDocumentElement = _element && documentElement.get() == _element.get();
+
     if (style.Display() == computed::Display::Contents)
     {
-      AdjustDisplayContentsStyle(style);
+      style.SetEffectiveDisplay(computed::DisplayForContents(style, _element.get(), isDocumentElement));
     }
 
     if (IsHTMLElement(_element.get(), TagName::frame) || IsHTMLElement(_element.get(), TagName::frameset))
@@ -443,8 +291,6 @@ namespace krys::web::css
       style.SetEffectiveDisplay(computed::Display::Block);
       style.SetFloating(computed::Float::None);
     }
-
-    auto documentElement = _document->DocumentElement();
 
     if (style.Display() != computed::Display::None && style.Display() != computed::Display::Contents)
     {
@@ -469,7 +315,7 @@ namespace krys::web::css
 
         if (IsHTMLElement(element, TagName::legend))
         {
-          style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
+          style.SetEffectiveDisplay(computed::Blockify(style.Display()));
         }
       }
 
@@ -480,31 +326,20 @@ namespace krys::web::css
                                     : computed::Display::Inline);
       }
 
-      // Top layer elements are always position: absolute; unless the position is set to fixed.
-      // @see https://fullscreen.spec.whatwg.org/#new-stacking-layer
-      if (_element.get() != documentElement.get() && style.Position() != computed::PositionType::Absolute
-          && style.Position() != computed::PositionType::Fixed
-          && dom::IsInTopLayerOrBackdrop(style, _element.get()))
+      if (!isDocumentElement && dom::IsInTopLayerOrBackdrop(style, _element.get()))
       {
-        style.SetPosition(computed::PositionType::Absolute);
+        style.SetPosition(computed::PositionInTopLayer(style.Position()));
       }
 
-      // Absolute/fixed positioned elements, floating elements and the document element need block-like
-      // outside display.
-      if (css::computed::IsOutOfFlow(style.Position()) || style.Floating() != css::computed::Float::None
-          || (_element && documentElement.get() == _element.get()))
+      if (computed::IsBlockified(style, isDocumentElement))
       {
-        style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
+        style.SetEffectiveDisplay(computed::Blockify(style.Display()));
       }
 
       AdjustFirstLetterStyle(style);
       AdjustFirstLineStyle(style);
 
-      // FIXME: Don't support this mutation for pseudo styles like first-letter or first-line, since it's not
-      // completely clear how that should work.
-      if (style.Display() == computed::Display::Inline && !style.GetPseudoElementType()
-          && style.GetWritingMode().ComputedWritingMode()
-               != _parentStyle.GetWritingMode().ComputedWritingMode())
+      if (computed::IsInlineBlockForWritingMode(style, _parentStyle))
       {
         style.SetEffectiveDisplay(computed::Display::InlineBlock);
       }
@@ -532,48 +367,23 @@ namespace krys::web::css
         style.SetWritingMode(_parentStyle.GetWritingMode().ComputedWritingMode());
       }
 
-      // FIXME: Adjust this once CSSWG clarifies exactly how the initial value should compute on other display
-      // types. For now, this gives mostly backwards-compatible behavior.
-      if (style.Display() == computed::Display::Grid || style.Display() == computed::Display::InlineGrid)
-      {
-        if (style.GridAutoFlow().GetDirection() == computed::GridAutoFlow::Direction::Normal)
-        {
-          style.SetGridAutoFlowDirection(computed::GridAutoFlow::Direction::Row);
-        }
-      }
-      else if (style.Display() == computed::Display::GridLanes
-               || style.Display() == computed::Display::InlineGridLanes)
-      {
-        if (style.GridAutoFlow().GetDirection() == computed::GridAutoFlow::Direction::Normal)
-        {
-          if (!style.GridTemplateRows().IsNone() && style.GridTemplateColumns().IsNone())
-          {
-            style.SetGridAutoFlowDirection(computed::GridAutoFlow::Direction::Column);
-          }
-          else
-          {
-            style.SetGridAutoFlowDirection(computed::GridAutoFlow::Direction::Row);
-          }
-        }
-      }
+      style.SetGridAutoFlowDirection(computed::GridAutoFlowDirection(style));
 
       // @see https://www.w3.org/TR/css-display/#transformations
       // "A parent with a grid or flex display value blockifies the box’s display type."
       if (css::computed::IsFlexOrGridContainer(_parentBoxStyle.Display()))
       {
         style.SetFloating(computed::Float::None);
-        style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
+        style.SetEffectiveDisplay(computed::Blockify(style.Display()));
       }
 
-      // @see https://www.w3.org/TR/css-ruby-1/#anon-gen-inlinize
-      if (ShouldInlinifyForRuby(style, _parentBoxStyle))
+      if (computed::IsInlinifiedByRuby(style, _parentBoxStyle))
       {
-        style.SetEffectiveDisplay(EquivalentInlineDisplay(style));
+        style.SetEffectiveDisplay(computed::Inlinify(style.Display()));
       }
-      // @see https://drafts.csswg.org/css-ruby-1/#bidi
-      if (css::computed::IsRubyContainerOrInternalRubyBox(style.Display()))
+      if (computed::IsRubyContainerOrInternalRubyBox(style.Display()))
       {
-        style.SetUnicodeBidi(ForceBidiIsolationForRuby(style.UnicodeBidi()));
+        style.SetUnicodeBidi(computed::IsolateForRuby(style.UnicodeBidi()));
       }
     }
 
@@ -604,8 +414,8 @@ namespace krys::web::css
     // transforms/masks/reflections.
     if (hasAutoSpecifiedZIndex)
     {
-      if ((_element && documentElement.get() == _element.get()) || hasTransformRelatedProperty(style)
-          || ShouldTreatAutoZIndexAsZero(style) || dom::IsInTopLayerOrBackdrop(style, _element.get()))
+      if (isDocumentElement || hasTransformRelatedProperty(style) || ShouldTreatAutoZIndexAsZero(style)
+          || dom::IsInTopLayerOrBackdrop(style, _element.get()))
       {
         style.SetUsedZIndex(0);
       }
@@ -785,28 +595,6 @@ namespace krys::web::css
     {
       style.ContainIntrinsicWidthAddAuto();
       style.ContainIntrinsicHeightAddAuto();
-    }
-  }
-
-  void StyleAdjuster::AdjustDisplayContentsStyle(ComputedStyle &style) const noexcept
-  {
-    bool isInTopLayer = dom::IsInTopLayerOrBackdrop(style, _element.get());
-    if (isInTopLayer || (_element && _document->DocumentElement().get() == _element.get()))
-    {
-      style.SetEffectiveDisplay(computed::Display::Block);
-      return;
-    }
-
-    if (!_element && style.GetPseudoElementType() != css::PseudoElementType::Before
-        && style.GetPseudoElementType() != css::PseudoElementType::After)
-    {
-      style.SetEffectiveDisplay(computed::Display::None);
-      return;
-    }
-
-    if (_element && HasEffectiveDisplayNoneForDisplayContents(*_element))
-    {
-      style.SetEffectiveDisplay(computed::Display::None);
     }
   }
 

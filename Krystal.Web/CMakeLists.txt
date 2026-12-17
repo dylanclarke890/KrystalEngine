@@ -864,6 +864,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CSSOMView/MediaQueryMatcher.hpp
   include/Krystal.Web/CSS/Display/Computed/Display.hpp
   include/Krystal.Web/CSS/Display/Computed/DisplayNonInheritedData.hpp
+  include/Krystal.Web/CSS/Display/Computed/DisplayQueries.hpp
   include/Krystal.Web/CSS/Display/Computed/Order.hpp
   include/Krystal.Web/CSS/Display/Computed/Visibility.hpp
   include/Krystal.Web/CSS/Display/Specified/Display.hpp
@@ -1005,6 +1006,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Grid/Computed/GridNonInheritedData.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridOrderedNamedLinesMap.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridPosition.hpp
+  include/Krystal.Web/CSS/Grid/Computed/GridQueries.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridTemplateAreas.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp
   include/Krystal.Web/CSS/Grid/Computed/GridTrackBreadth.hpp
@@ -1927,6 +1929,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CounterStyles/Specified/Types/CounterStyleRange.cpp
   src/CSS/CounterStyles/Specified/Types/CounterStyleSymbol.cpp
   src/CSS/Display/Computed/Display.cpp
+  src/CSS/Display/Computed/DisplayQueries.cpp
   src/CSS/Display/Computed/Visibility.cpp
   src/CSS/Display/Specified/Display.cpp
   src/CSS/Display/Used/Visibility.cpp
@@ -2199,6 +2202,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Grid/Computed/FitTolerance.cpp
   src/CSS/Grid/Computed/GridAutoFlow.cpp
   src/CSS/Grid/Computed/GridPosition.cpp
+  src/CSS/Grid/Computed/GridQueries.cpp
   src/CSS/Grid/Computed/GridTemplateAreas.cpp
   src/CSS/Grid/Computed/GridTemplateList.cpp
   src/CSS/Grid/Computed/GridTrackBreadth.cpp
