@@ -166,12 +166,7 @@ namespace krys::web::css
     // The used zoom is the parent's times this one, which setting the zoom multiplies it by.
     auto &style = context.Style();
     bool changed = style.SetUsedZoom(context.ParentStyle().UsedZoom());
-    // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
-    // @see https://drafts.csswg.org/css-viewport/#valdef-zoom-number
-    if (!zoom.IsZero())
-    {
-      changed |= style.SetZoom(zoom);
-    }
+    changed |= style.SetZoom(zoom);
     if (changed)
     {
       context.Font().Invalidate();
@@ -191,11 +186,14 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyValueZoom(ComputationContext &context,
                                                  const specified::Zoom &value) noexcept
   {
-    ApplyZoom(context, krys::SwitchOn(
-                         value, [&](const computed::Zoom::Number::CSS &number) -> computed::Zoom
-                         { return ToComputed<computed::Zoom::Number>(number, context); },
-                         [&](const computed::Zoom::Percentage::CSS &percentage) -> computed::Zoom
-                         { return ToComputed<computed::Zoom::Percentage>(percentage, context); }));
+    auto zoom = krys::SwitchOn(
+      value, [&](const computed::Zoom::Number::CSS &number) -> computed::Zoom
+      { return ToComputed<computed::Zoom::Number>(number, context); },
+      [&](const computed::Zoom::Percentage::CSS &percentage) -> computed::Zoom
+      { return ToComputed<computed::Zoom::Percentage>(percentage, context); });
+    // A zoom of 0 is treated as 1, for web compatibility.
+    // @see https://drafts.csswg.org/css-viewport-1/#propdef-zoom
+    ApplyZoom(context, zoom.IsZero() ? computed::InitialZoom() : zoom);
   }
 
   inline bool StyleBuilderCustom::ApplySystemFont(PropertyId id, ComputationContext &context,

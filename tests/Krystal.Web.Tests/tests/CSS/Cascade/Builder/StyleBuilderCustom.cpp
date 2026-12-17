@@ -289,12 +289,15 @@ namespace krys::web::css::tests
       CHECK(Style.Zoom() == css::computed::InitialZoom());
     }
 
-    SECTION("Zero is ignored, but the used zoom is still reset")
+    SECTION("Zero is 1")
     {
-      Apply(PropertyId::Zoom, u8"2");
-      Apply(PropertyId::Zoom, u8"0");
-      CHECK(css::ToUsed<float>(Style.Zoom()) == 2);
-      CHECK(Style.UsedZoom() == 1.5f);
+      for (auto zero : {u8"0", u8"0%"})
+      {
+        Apply(PropertyId::Zoom, u8"2");
+        Apply(PropertyId::Zoom, zero);
+        CHECK(Style.Zoom() == css::computed::InitialZoom());
+        CHECK(Style.UsedZoom() == 1.5f);
+      }
     }
 
     SECTION("Initial and inherited")
