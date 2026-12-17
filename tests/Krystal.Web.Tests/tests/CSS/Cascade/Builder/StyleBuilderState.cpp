@@ -174,12 +174,6 @@ namespace krys::web::css::tests
       CHECK(Style.GetFontDescription().Variants.DiscretionaryLigatures == web::FontVariantLigatures::Normal);
       CHECK(Style.GetFontDescription().Variants.ContextualAlternates == web::FontVariantLigatures::Yes);
     }
-
-    SECTION("The writing mode dirties the font")
-    {
-      State->SetWritingMode(StyleWritingMode::VerticalRl);
-      CHECK(State->FontDirty());
-    }
   }
 
   TEST_CASE("ComputedStyle: writing mode", "[Style][ComputedStyle]")

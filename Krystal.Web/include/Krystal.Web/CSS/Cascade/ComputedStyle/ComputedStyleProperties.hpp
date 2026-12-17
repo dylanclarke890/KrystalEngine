@@ -377,6 +377,18 @@ namespace krys::web::css
 
     // 'counter-set'
 
+    // 'counter-increment'
+    KRYS_NODISCARD inline const css::computed::CounterIncrement &CounterIncrement() const noexcept;
+    inline void SetCounterIncrement(css::computed::CounterIncrement) noexcept;
+
+    // 'counter-reset'
+    KRYS_NODISCARD inline const css::computed::CounterReset &CounterReset() const noexcept;
+    inline void SetCounterReset(css::computed::CounterReset) noexcept;
+
+    // 'counter-set'
+    KRYS_NODISCARD inline const css::computed::CounterSet &CounterSet() const noexcept;
+    inline void SetCounterSet(css::computed::CounterSet) noexcept;
+
     // 'cursor'
     KRYS_NODISCARD inline css::computed::Cursor Cursor() const noexcept;
     inline void SetCursor(css::computed::Cursor) noexcept;

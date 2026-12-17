@@ -39,7 +39,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Fonts/Computed/FontSize.hpp"
-#include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -245,41 +244,6 @@ namespace krys::web::css::lerp
                      const Context &context) const noexcept final
     {
       (destination.*_setter)(web::Blend((from.*_getter)(), (to.*_getter)(), context));
-    }
-  };
-
-  // MARK: - Other Custom Wrappers
-
-  class CounterWrapper final : public WrapperBase
-  {
-  private:
-    computed::CounterDirectives computed::Counters::*_list;
-
-  public:
-    CounterWrapper(PropertyId property, computed::CounterDirectives computed::Counters::*list) noexcept
-        : WrapperBase(property), _list(list)
-    {
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const ComputedStyle &, const ComputedStyle &,
-                                       CompositeOperation) const noexcept final
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD bool Equals(const ComputedStyle &a, const ComputedStyle &b) const noexcept final
-    {
-      return a.GetCounters().*_list == b.GetCounters().*_list;
-    }
-
-    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
-                     const Context &context) const noexcept final
-    {
-      krys_debug_assert(context.IsDiscrete);
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-
-      auto list = (context.Progress ? to : from).GetCounters().*_list;
-      destination.AccessCounters().*_list = krys::move(list);
     }
   };
 

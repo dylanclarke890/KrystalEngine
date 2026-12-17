@@ -171,6 +171,20 @@ namespace krys::web::css::tests
       CHECK_FALSE(Counter(u8"a").Reset);
     }
 
+    SECTION("The last reset or set of a counter wins")
+    {
+      Apply(PropertyId::CounterReset, u8"a 2 b a 3");
+      CHECK(Serialised(Style.CounterReset()) == "a 3 b 0");
+      Apply(PropertyId::CounterSet, u8"a 2 a 4");
+      CHECK(Counter(u8"a").Set == 4);
+    }
+
+    SECTION("Increments stop at the biggest integer")
+    {
+      Apply(PropertyId::CounterIncrement, u8"a 2147483646 a 5");
+      CHECK(Serialised(Style.CounterIncrement()) == "a 2147483647");
+    }
+
     SECTION("A new value replaces the previous one")
     {
       Apply(PropertyId::CounterReset, u8"a 2");
@@ -196,9 +210,8 @@ namespace krys::web::css::tests
 
     SECTION("Inherited")
     {
-      auto &parentDirectives = ParentStyle.AccessCounters();
-      parentDirectives.Reset = {{.Name = CSSOMStringAtom {u8"c"}, .Value = 1}};
-      parentDirectives.Set = {{.Name = CSSOMStringAtom {u8"c"}, .Value = 4}};
+      ParentStyle.SetCounterReset({{{.Name = CSSOMStringAtom {u8"c"}, .Value = 1}}});
+      ParentStyle.SetCounterSet({{{.Name = CSSOMStringAtom {u8"c"}, .Value = 4}}});
       ApplyInherit(PropertyId::CounterSet);
       CHECK(Counter(u8"c").Set == 4);
       CHECK_FALSE(Counter(u8"c").Reset);
@@ -306,5 +319,38 @@ namespace krys::web::css::tests
 
     Apply(PropertyId::WordSpacing, u8"1em");
     CHECK(Serialised(Style.ComputedWordSpacing()) == "16px");
+  }
+
+  TEST_CASE_METHOD(BuilderCustomFixture,
+                   "StyleBuilderCustom: the writing mode dirties the font if it changes",
+                   "[Style][StyleBuilderCustom]")
+  {
+    SECTION("A value")
+    {
+      Apply(PropertyId::WritingMode, u8"horizontal-tb");
+      CHECK_FALSE(State->FontDirty());
+      Apply(PropertyId::WritingMode, u8"vertical-rl");
+      CHECK(State->FontDirty());
+    }
+
+    SECTION("Initial")
+    {
+      std::ignore = Style.SetWritingMode(StyleWritingMode::VerticalRl);
+      ApplyInitial(PropertyId::WritingMode);
+      CHECK(State->FontDirty());
+    }
+
+    SECTION("Inherited")
+    {
+      std::ignore = ParentStyle.SetTextOrientation(TextOrientation::Upright);
+      ApplyInherit(PropertyId::TextOrientation);
+      CHECK(State->FontDirty());
+    }
+
+    SECTION("The direction doesn't")
+    {
+      Apply(PropertyId::Direction, u8"rtl");
+      CHECK_FALSE(State->FontDirty());
+    }
   }
 }

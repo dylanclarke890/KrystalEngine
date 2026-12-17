@@ -44,7 +44,6 @@
 #include "Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/CSS/Grid/OrderedNamedLinesCollector.hpp"
 #include "Krystal.Web/CSS/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/CSS/Lists/Specified/Types/CounterDirectives.hpp"
 #include "Krystal.Web/CSS/Motion/Computed/MotionQueries.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyShorthandFunctions.hpp"
@@ -98,9 +97,6 @@ namespace krys::web::css
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Width);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(MinHeight);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(MinWidth);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(CounterIncrement);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(CounterReset);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(CounterSet);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Transform);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(BorderImageWidth);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Translate);
@@ -1108,25 +1104,6 @@ namespace krys::web::css
     }
   }
 
-  inline void ExtractCounterSerialisation(ComputedStyleExtractorState &state, StringBuilder &builder,
-                                          const computed::CounterDirectives &directives) noexcept
-  {
-    if (directives.empty())
-    {
-      Serialise(builder, keywords::None {}, state.Style);
-      return;
-    }
-
-    CSSOMStringView separator = u8"";
-    for (const auto &directive : directives)
-    {
-      builder.Append(std::exchange(separator, u8" "));
-      Serialise(builder, CustomIdentifier {directive.Name}, state.Style);
-      builder.Append(u8' ');
-      Serialise(builder, computed::Integer<> {directive.Value}, state.Style);
-    }
-  }
-
   template <GridTrackSizingDirection direction>
   void ExtractGridTemplateSerialisation(ComputedStyleExtractorState &state, StringBuilder &builder) noexcept
   {
@@ -1714,32 +1691,12 @@ namespace krys::web::css
 
   // MARK: - Custom Extractors
 
-  inline void
-    ComputedStyleExtractorCustom::ExtractCounterIncrementSerialisation(ComputedStyleExtractorState &state,
-                                                                       StringBuilder &builder) noexcept
-  {
-    ExtractCounterSerialisation(state, builder, state.Style.GetCounters().Increment);
-  }
-
   inline void ComputedStyleExtractorCustom::ExtractCaretColorSerialisation(ComputedStyleExtractorState &state,
                                                                            StringBuilder &builder) noexcept
   {
     // The resolved value is the used one, so `auto` is a colour.
     // @see https://drafts.csswg.org/cssom-1/#resolved-values
     Serialise(builder, state.Style.CaretColor().ColorOrCurrentColor(), state.Style);
-  }
-
-  inline void
-    ComputedStyleExtractorCustom::ExtractCounterResetSerialisation(ComputedStyleExtractorState &state,
-                                                                   StringBuilder &builder) noexcept
-  {
-    ExtractCounterSerialisation(state, builder, state.Style.GetCounters().Reset);
-  }
-
-  inline void ComputedStyleExtractorCustom::ExtractCounterSetSerialisation(ComputedStyleExtractorState &state,
-                                                                           StringBuilder &builder) noexcept
-  {
-    ExtractCounterSerialisation(state, builder, state.Style.GetCounters().Set);
   }
 
   inline void

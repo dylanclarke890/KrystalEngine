@@ -377,9 +377,4 @@ namespace krys::web::css
   {
     return ListsNonInheritedData().Counters;
   }
-
-  computed::Counters &ComputedStyleBase::AccessCounters() noexcept
-  {
-    return MutableListsNonInheritedData().Counters;
-  }
 }

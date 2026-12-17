@@ -245,7 +245,10 @@ namespace krys::web
     struct BlockStepSize;
     struct BorderImage;
     struct BorderSide;
+    struct CounterIncrement;
+    struct CounterReset;
     struct Counters;
+    struct CounterSet;
     struct BorderImageOutset;
     struct BorderImageRepeat;
     struct BorderImageSlice;
@@ -1057,8 +1060,6 @@ namespace krys::web
 
       /// @brief `counter-reset`, `counter-increment` and `counter-set`.
       KRYS_NODISCARD const computed::Counters &GetCounters() const noexcept;
-
-      KRYS_NODISCARD computed::Counters &AccessCounters() noexcept;
 
 #pragma endregion
 

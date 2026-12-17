@@ -481,6 +481,30 @@ namespace krys::web::css
     }
   }
 
+  inline void ComputedStyleProperties::SetCounterIncrement(css::computed::CounterIncrement value) noexcept
+  {
+    if (value != ListsNonInheritedData().Counters.Increment)
+    {
+      MutableListsNonInheritedData().Counters.Increment = krys::move(value);
+    }
+  }
+
+  inline void ComputedStyleProperties::SetCounterReset(css::computed::CounterReset value) noexcept
+  {
+    if (value != ListsNonInheritedData().Counters.Reset)
+    {
+      MutableListsNonInheritedData().Counters.Reset = krys::move(value);
+    }
+  }
+
+  inline void ComputedStyleProperties::SetCounterSet(css::computed::CounterSet value) noexcept
+  {
+    if (value != ListsNonInheritedData().Counters.Set)
+    {
+      MutableListsNonInheritedData().Counters.Set = krys::move(value);
+    }
+  }
+
   inline void ComputedStyleProperties::SetContent(css::computed::Content value) noexcept
   {
     if (value != ContentNonInheritedData().Content)

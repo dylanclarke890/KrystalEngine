@@ -31,10 +31,10 @@ namespace krys::web::css::tests
   {
     css::computed::Counters lists;
     CHECK(lists.IsEmpty());
-    lists.Reset = {{.Name = CSSOMStringAtom {u8"b"}, .Value = 1},
-                   {.Name = CSSOMStringAtom {u8"a"}, .Value = 2}};
-    lists.Increment = {{.Name = CSSOMStringAtom {u8"a"}, .Value = 3},
-                       {.Name = CSSOMStringAtom {u8"c"}, .Value = 4}};
+    lists.Reset.Value = {{.Name = CSSOMStringAtom {u8"b"}, .Value = 1},
+                         {.Name = CSSOMStringAtom {u8"a"}, .Value = 2}};
+    lists.Increment.Value = {{.Name = CSSOMStringAtom {u8"a"}, .Value = 3},
+                             {.Name = CSSOMStringAtom {u8"c"}, .Value = 4}};
     CHECK_FALSE(lists.IsEmpty());
     CHECK(lists.EffectsOn(u8"a") == css::computed::CounterEffects {.Reset = 2, .Increment = 3});
     CHECK(lists.EffectsOn(u8"d") == css::computed::CounterEffects {});
@@ -44,7 +44,7 @@ namespace krys::web::css::tests
 
     auto copy = lists;
     CHECK(copy == lists);
-    copy.Set.push_back({.Name = CSSOMStringAtom {u8"a"}});
+    copy.Set.Value.push_back({.Name = CSSOMStringAtom {u8"a"}});
     CHECK_FALSE(copy == lists);
   }
 }

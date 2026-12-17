@@ -264,7 +264,10 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("affected-by-all", allowed_types=[bool], default_value=True),
         Schema.Entry("color-property", allowed_types=[bool], default_value=False),
         Schema.Entry("disables-native-appearance", allowed_types=[bool], default_value=False),
+        # Held in the font description.
         Schema.Entry("font-property", allowed_types=[bool], default_value=False),
+        # Held outside the font description, but the font depends on it.
+        Schema.Entry("affects-font", allowed_types=[bool], default_value=False),
         Schema.Entry("inherited-fast-path", allowed_types=[bool], default_value=False),
         Schema.Entry("parser-function", allowed_types=[str]),
         Schema.Entry(
@@ -325,6 +328,7 @@ class StylePropertyCodeGenProperties:
     color_property: bool
     disables_native_appearance: bool
     font_property: bool
+    affects_font: bool
     inherited_fast_path: bool
 
     parser_function: str | None
@@ -3316,6 +3320,8 @@ class GenerateStyleBuilderLonghandTraits:
             members.append(f"constexpr static auto SetHasExplicitlySet = &ComputedStyle::SetHasExplicitlySet{name};")
             # An inherited property's flag isn't reset or copied: only a value sets it.
             members.append(f"constexpr static bool ExplicitlySetOnlyByValues = {'true' if property.inherited else 'false'};")
+        if codegen.affects_font:
+            members.append("constexpr static bool AffectsFont = true;")
         if codegen.inherited_fast_path:
             members.append("constexpr static bool DisallowsInheritanceFastPath = true;")
         for kind in ("Initial", "Inherit", "Value"):

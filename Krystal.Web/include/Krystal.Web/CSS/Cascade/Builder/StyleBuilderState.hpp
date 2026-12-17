@@ -39,11 +39,6 @@
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include <bitset>
 
-namespace krys::web::css
-{
-  struct ComputedStyleDependencies;
-}
-
 namespace krys::web
 {
   struct FontCascadeDescription;
@@ -71,11 +66,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
-
-  void MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &,
-                                                    const ComputedStyleDependencies &) noexcept;
-
   enum class ApplyValueType : uint8
   {
     Value,
@@ -101,10 +91,6 @@ namespace krys::web::css
 
   class StyleBuilderState : public CanMakeCheckedPtr<StyleBuilderState>
   {
-    // See the comment in maybeUpdateFontForLetterSpacingOrWordSpacing() about why this needs to be a friend.
-    friend void MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &,
-                                                             const ComputedStyleDependencies &) noexcept;
-
     friend class StyleBuilder;
     KRYS_NON_COPY_MOVABLE(StyleBuilderState);
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleBuilderState);
@@ -164,10 +150,6 @@ namespace krys::web::css
 
     inline void SetUsedZoom(float) noexcept;
 
-    inline void SetWritingMode(StyleWritingMode) noexcept;
-
-    inline void SetTextOrientation(TextOrientation) noexcept;
-
     KRYS_NODISCARD bool FontDirty() const noexcept
     {
       return _fontDirty;
@@ -177,6 +159,9 @@ namespace krys::web::css
     {
       _fontDirty = true;
     }
+
+    /// @brief Brings the font up to date with the properties it depends on, if any has changed.
+    void UpdateFont() noexcept;
 
     KRYS_NODISCARD inline const FontCascadeDescription &GetFontDescription() const noexcept;
 
@@ -295,8 +280,6 @@ namespace krys::web::css
 
   private:
     void AdjustStyleForInterCharacterRuby() noexcept;
-
-    void UpdateFont() noexcept;
 
     /// @brief Sets the member of the font description that @p member returns to @p value. If that changes it,
     /// the font is dirty, and @p updates are called on the font cascade.

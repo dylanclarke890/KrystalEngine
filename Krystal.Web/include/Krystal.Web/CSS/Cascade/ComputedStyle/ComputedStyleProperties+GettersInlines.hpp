@@ -308,6 +308,21 @@ namespace krys::web::css
     return ContainNonInheritedData().ContainerType;
   }
 
+  inline const css::computed::CounterIncrement &ComputedStyleProperties::CounterIncrement() const noexcept
+  {
+    return ListsNonInheritedData().Counters.Increment;
+  }
+
+  inline const css::computed::CounterReset &ComputedStyleProperties::CounterReset() const noexcept
+  {
+    return ListsNonInheritedData().Counters.Reset;
+  }
+
+  inline const css::computed::CounterSet &ComputedStyleProperties::CounterSet() const noexcept
+  {
+    return ListsNonInheritedData().Counters.Set;
+  }
+
   inline const css::computed::Content &ComputedStyleProperties::Content() const noexcept
   {
     return ContentNonInheritedData().Content;

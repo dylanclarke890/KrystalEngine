@@ -48,16 +48,6 @@
 
 namespace krys::web::css
 {
-  inline void StyleBuilderState::SetTextOrientation(TextOrientation orientation) noexcept
-  {
-    _fontDirty |= _style.SetTextOrientation(orientation);
-  }
-
-  inline void StyleBuilderState::SetWritingMode(StyleWritingMode mode) noexcept
-  {
-    _fontDirty |= _style.SetWritingMode(mode);
-  }
-
   inline void StyleBuilderState::SetZoom(computed::Zoom zoom) noexcept
   {
     _fontDirty |= _style.SetZoom(zoom);

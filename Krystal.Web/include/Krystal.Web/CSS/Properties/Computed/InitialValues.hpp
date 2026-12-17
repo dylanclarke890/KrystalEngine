@@ -111,6 +111,7 @@
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxTrim.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/VerticalAlign.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListsInheritedData.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStylePosition.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"

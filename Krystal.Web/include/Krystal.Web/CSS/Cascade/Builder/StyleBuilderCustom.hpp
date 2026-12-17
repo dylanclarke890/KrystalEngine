@@ -35,11 +35,6 @@
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontSize.hpp"
-#include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
-#include "Krystal.Web/CSS/Lists/Specified/CounterIncrement.hpp"
-#include "Krystal.Web/CSS/Lists/Specified/CounterReset.hpp"
-#include "Krystal.Web/CSS/Lists/Specified/CounterSet.hpp"
-#include "Krystal.Web/CSS/Lists/Specified/Types/CounterDirectives.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Values/Computed/CoordinatedValueListValue.hpp"
@@ -54,9 +49,6 @@
 #include "Krystal.Web/CSS/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Viewport/Specified/Zoom.hpp"
-#include "Krystal.Web/CSS/WritingModes/Specified/Direction.hpp"
-#include "Krystal.Web/CSS/WritingModes/Specified/TextOrientation.hpp"
-#include "Krystal.Web/CSS/WritingModes/Specified/WritingMode.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
@@ -77,21 +69,9 @@ namespace krys::web::css
   public:
     // Custom handling of inherit, initial and value setting.
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Color);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterIncrement);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterReset);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterSet);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontFamily);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontSize);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(LetterSpacing);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(WordSpacing);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Zoom);
-
-    // Custom handling of value setting only.
-    static void ApplyValueDirection(StyleBuilderState &, const specified::Direction &) noexcept;
-
-    static void ApplyValueTextOrientation(StyleBuilderState &, const specified::TextOrientation &) noexcept;
-
-    static void ApplyValueWritingMode(StyleBuilderState &, const specified::WritingMode &) noexcept;
 
     /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
     /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
@@ -102,15 +82,6 @@ namespace krys::web::css
     static void ResetUsedZoom(StyleBuilderState &) noexcept;
 
     static void SetFontFamilies(StyleBuilderState &, computed::FontFamily) noexcept;
-
-    using CounterList = computed::CounterDirectives computed::Counters::*;
-
-    static void ApplyInitialCounter(StyleBuilderState &, CounterList) noexcept;
-
-    static void ApplyInheritCounter(StyleBuilderState &, CounterList) noexcept;
-
-    static void ApplyValueCounter(StyleBuilderState &, CounterList,
-                                  const specified::CounterDirectives &) noexcept;
 
     KRYS_NODISCARD static float LargerFontSize(float size) noexcept;
 
@@ -194,13 +165,6 @@ namespace krys::web::css
 
   // MARK: - Custom conversions
 
-  inline void StyleBuilderCustom::ApplyValueDirection(StyleBuilderState &builderState,
-                                                      const specified::Direction &value) noexcept
-  {
-    builderState.Style().SetDirection(ToComputed<text::TextDirection>(value));
-    builderState.Style().SetHasExplicitlySetDirection(true);
-  }
-
   inline void StyleBuilderCustom::ResetUsedZoom(StyleBuilderState &builderState) noexcept
   {
     // Reset the zoom in effect. This allows the setZoom method to accurately compute a new zoom in effect.
@@ -235,91 +199,6 @@ namespace krys::web::css
     {
       builderState.SetZoom(zoom);
     }
-  }
-
-  inline void
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &builderState,
-                                                 const ComputedStyleDependencies &dependencies) noexcept
-  {
-    // This is unfortunate.
-    // @see https://github.com/w3c/csswg-drafts/issues/5498
-    //
-    // From StyleBuilder's point of view, there's a dependency cycle:
-    // letter-spacing accepts an arbitrary <length>, which must be resolved against a font, which must
-    // be selected after all the properties that affect font selection are processed, but letter-spacing
-    // itself affects font selection because it can disable font features. StyleBuilder has some (valid)
-    // krys_debug_assert()s which would fire because of this cycle.
-    //
-    // There isn't *actually* a dependency cycle, though, as none of the font-relative units are
-    // actually sensitive to font features (luckily). The problem is that our StyleBuilder is only
-    // smart enough to consider fonts as one indivisible thing, rather than having the deeper
-    // understanding that different parts of fonts may or may not depend on each other.
-    //
-    // So, we update the font early here, so that if there is a font-relative unit inside the value,
-    // its font is updated and ready to go. In the worst case there might be a second call to
-    // updateFont() later, but that isn't bad for perf because 1. It only happens twice if there is
-    // actually a font-relative unit passed to letter-spacing or word-spacing, and 2. updateFont() internally
-    // has logic to only do work if the font is actually dirty.
-
-    // Only font-relative units add properties.
-    if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
-    {
-      builderState.UpdateFont();
-    }
-  }
-
-  inline void StyleBuilderCustom::ApplyInheritWordSpacing(StyleBuilderState &builderState) noexcept
-  {
-    builderState.Style().SetWordSpacing(builderState.ParentStyle().ComputedWordSpacing());
-    builderState.SetFontDirty();
-  }
-
-  inline void StyleBuilderCustom::ApplyInitialWordSpacing(StyleBuilderState &builderState) noexcept
-  {
-    builderState.Style().SetWordSpacing(css::computed::InitialWordSpacing());
-    builderState.SetFontDirty();
-  }
-
-  inline void StyleBuilderCustom::ApplyValueWordSpacing(StyleBuilderState &builderState,
-                                                        const specified::LetterOrWordSpacing &value) noexcept
-  {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
-    builderState.Style().SetWordSpacing(ToComputed<computed::WordSpacing>(value, builderState));
-    builderState.SetFontDirty();
-  }
-
-  inline void StyleBuilderCustom::ApplyInheritLetterSpacing(StyleBuilderState &builderState) noexcept
-  {
-    builderState.Style().SetLetterSpacing(builderState.ParentStyle().ComputedLetterSpacing());
-    builderState.SetFontDirty();
-  }
-
-  inline void StyleBuilderCustom::ApplyInitialLetterSpacing(StyleBuilderState &builderState) noexcept
-  {
-    builderState.Style().SetLetterSpacing(css::computed::InitialLetterSpacing());
-    builderState.SetFontDirty();
-  }
-
-  inline void
-    StyleBuilderCustom::ApplyValueLetterSpacing(StyleBuilderState &builderState,
-                                                const specified::LetterOrWordSpacing &value) noexcept
-  {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
-    builderState.Style().SetLetterSpacing(ToComputed<computed::LetterSpacing>(value, builderState));
-    builderState.SetFontDirty();
-  }
-
-  inline void StyleBuilderCustom::ApplyValueWritingMode(StyleBuilderState &builderState,
-                                                        const specified::WritingMode &value) noexcept
-  {
-    builderState.SetWritingMode(ToComputed<StyleWritingMode>(value));
-    builderState.Style().SetHasExplicitlySetWritingMode(true);
-  }
-
-  inline void StyleBuilderCustom::ApplyValueTextOrientation(StyleBuilderState &builderState,
-                                                            const specified::TextOrientation &value) noexcept
-  {
-    builderState.SetTextOrientation(ToComputed<TextOrientation>(value));
   }
 
   inline void StyleBuilderCustom::ApplyInitialFontFamily(StyleBuilderState &builderState) noexcept
@@ -409,104 +288,6 @@ namespace krys::web::css
       case PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
       default:                     return false;
     }
-  }
-
-  inline void StyleBuilderCustom::ApplyInitialCounter(StyleBuilderState &builderState,
-                                                      CounterList list) noexcept
-  {
-    if (!(builderState.Style().GetCounters().*list).empty())
-    {
-      (builderState.Style().AccessCounters().*list).clear();
-    }
-  }
-
-  inline void StyleBuilderCustom::ApplyInheritCounter(StyleBuilderState &builderState,
-                                                      CounterList list) noexcept
-  {
-    builderState.Style().AccessCounters().*list = builderState.ParentStyle().GetCounters().*list;
-  }
-
-  inline void StyleBuilderCustom::ApplyValueCounter(StyleBuilderState &builderState, CounterList list,
-                                                    const specified::CounterDirectives &value) noexcept
-  {
-    const auto *specified = std::get_if<SpaceSeparated<SmallList<specified::CounterDirective, 0>>>(&value);
-    if (!specified)
-    {
-      ApplyInitialCounter(builderState, list);
-      return;
-    }
-
-    computed::CounterDirectives directives;
-    for (const auto &directive : *specified)
-    {
-      const auto &name = directive.Name.Value;
-      auto counterValue = static_cast<int32>(ToComputed(directive.Value, builderState).Value);
-      auto existing = std::ranges::find(directives, name, &computed::CounterDirective::Name);
-      if (existing == directives.end())
-      {
-        directives.push_back({.Name = name, .Value = counterValue});
-      }
-      else if (list == &computed::Counters::Increment)
-      {
-        existing->Value = SaturatedSum(existing->Value, counterValue);
-      }
-      else
-      {
-        // @see https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
-        // Only the last value of a counter is used.
-        existing->Value = counterValue;
-      }
-    }
-    builderState.Style().AccessCounters().*list = krys::move(directives);
-  }
-
-  inline void StyleBuilderCustom::ApplyInitialCounterIncrement(StyleBuilderState &builderState) noexcept
-  {
-    ApplyInitialCounter(builderState, &computed::Counters::Increment);
-  }
-
-  inline void StyleBuilderCustom::ApplyInheritCounterIncrement(StyleBuilderState &builderState) noexcept
-  {
-    ApplyInheritCounter(builderState, &computed::Counters::Increment);
-  }
-
-  inline void
-    StyleBuilderCustom::ApplyValueCounterIncrement(StyleBuilderState &builderState,
-                                                   const specified::CounterIncrement &value) noexcept
-  {
-    ApplyValueCounter(builderState, &computed::Counters::Increment, value.Value);
-  }
-
-  inline void StyleBuilderCustom::ApplyInitialCounterReset(StyleBuilderState &builderState) noexcept
-  {
-    ApplyInitialCounter(builderState, &computed::Counters::Reset);
-  }
-
-  inline void StyleBuilderCustom::ApplyInheritCounterReset(StyleBuilderState &builderState) noexcept
-  {
-    ApplyInheritCounter(builderState, &computed::Counters::Reset);
-  }
-
-  inline void StyleBuilderCustom::ApplyValueCounterReset(StyleBuilderState &builderState,
-                                                         const specified::CounterReset &value) noexcept
-  {
-    ApplyValueCounter(builderState, &computed::Counters::Reset, value.Value);
-  }
-
-  inline void StyleBuilderCustom::ApplyInitialCounterSet(StyleBuilderState &builderState) noexcept
-  {
-    ApplyInitialCounter(builderState, &computed::Counters::Set);
-  }
-
-  inline void StyleBuilderCustom::ApplyInheritCounterSet(StyleBuilderState &builderState) noexcept
-  {
-    ApplyInheritCounter(builderState, &computed::Counters::Set);
-  }
-
-  inline void StyleBuilderCustom::ApplyValueCounterSet(StyleBuilderState &builderState,
-                                                       const specified::CounterSet &value) noexcept
-  {
-    ApplyValueCounter(builderState, &computed::Counters::Set, value.Value);
   }
 
   inline void StyleBuilderCustom::ApplyInitialFontSize(StyleBuilderState &builderState) noexcept

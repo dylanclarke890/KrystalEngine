@@ -8,6 +8,7 @@
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
+#include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
 #include <utility>
 
 namespace krys::web::css
@@ -24,6 +25,26 @@ namespace krys::web::css
       if constexpr (requires { TLonghand::SetFontDescription; })
       {
         (state.*TLonghand::SetFontDescription)(std::forward<TValue>(value));
+      }
+      else if constexpr (requires { TLonghand::AffectsFont; })
+      {
+        auto set = [&]
+        {
+          return (state.Style().*TLonghand::Set)(std::forward<TValue>(value));
+        };
+        if constexpr (SameType<decltype(set()), bool>)
+        {
+          // The setter says whether the value changed.
+          if (!set())
+          {
+            return;
+          }
+        }
+        else
+        {
+          set();
+        }
+        state.SetFontDirty();
       }
       else
       {
@@ -124,6 +145,18 @@ namespace krys::web::css
         }
         else
         {
+          if constexpr (requires { TLonghand::AffectsFont; })
+          {
+            // The font depends on `letter-spacing`, whose `em` in turn depends on the font. It isn't a cycle,
+            // as spacing only turns font features off and no unit depends on those, so the font is brought up
+            // to date for the units and again later for the spacing.
+            // @see https://github.com/w3c/csswg-drafts/issues/5498
+            auto dependencies = CollectDependencies(value);
+            if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
+            {
+              state.UpdateFont();
+            }
+          }
           SetLonghandValue<TLonghand>(state, ToComputed<typename TLonghand::Computed>(value, state));
         }
 

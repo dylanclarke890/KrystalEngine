@@ -190,7 +190,6 @@
       "initial": "ltr",
       "codegen-properties": {
         "affected-by-all": false,
-        "style-builder-custom": "Value",
         "style-extractor-custom": true,
         "computed-style-has-explicitly-set": true,
         "computed-style-getter": "ComputedDirection",
@@ -582,7 +581,7 @@
       "inherited": true,
       "initial": "mixed",
       "codegen-properties": {
-        "style-builder-custom": "Value",
+        "affects-font": true,
         "computed-style-getter": "ComputedTextOrientation",
         "computed-style-type": "web::TextOrientation",
         "high-priority": true,
@@ -622,7 +621,7 @@
       "inherited": true,
       "initial": "horizontal-tb",
       "codegen-properties": {
-        "style-builder-custom": "Value",
+        "affects-font": true,
         "style-extractor-custom": true,
         "computed-style-has-explicitly-set": true,
         "computed-style-getter": "ComputedWritingMode",
@@ -1963,13 +1962,8 @@
       "animation-type": "by computed value",
       "initial": "none",
       "codegen-properties": {
-        "animation-wrapper": "CounterWrapper",
-        "animation-wrapper-requires-override-parameters": [
-          "css::PropertyId::CounterIncrement",
-          "&css::computed::Counters::Increment"
-        ],
-        "style-builder-custom": "All",
-        "style-extractor-custom": true,
+        "animation-wrapper": "DiscreteWrapper",
+        "computed-style-type": "css::computed::CounterIncrement",
         "specified-type": "css::specified::CounterIncrement"
       }
     },
@@ -1977,13 +1971,8 @@
       "animation-type": "by computed value",
       "initial": "none",
       "codegen-properties": {
-        "animation-wrapper": "CounterWrapper",
-        "animation-wrapper-requires-override-parameters": [
-          "css::PropertyId::CounterReset",
-          "&css::computed::Counters::Reset"
-        ],
-        "style-builder-custom": "All",
-        "style-extractor-custom": true,
+        "animation-wrapper": "DiscreteWrapper",
+        "computed-style-type": "css::computed::CounterReset",
         "specified-type": "css::specified::CounterReset",
         "specified-type-comment": "Current spec grammar is '[ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none'"
       }
@@ -1992,13 +1981,8 @@
       "animation-type": "by computed value",
       "initial": "none",
       "codegen-properties": {
-        "animation-wrapper": "CounterWrapper",
-        "animation-wrapper-requires-override-parameters": [
-          "css::PropertyId::CounterSet",
-          "&css::computed::Counters::Set"
-        ],
-        "style-builder-custom": "All",
-        "style-extractor-custom": true,
+        "animation-wrapper": "DiscreteWrapper",
+        "computed-style-type": "css::computed::CounterSet",
         "specified-type": "css::specified::CounterSet"
       }
     },
@@ -2288,9 +2272,8 @@
         "accepts-quirky-length": true,
         "animation-wrapper-requires-getter": "ComputedLetterSpacing",
         "animation-wrapper-requires-setter": "SetLetterSpacingFromAnimation",
-        "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "font-property": true,
+        "affects-font": true,
         "high-priority": true,
         "sink-priority": true,
         "computed-style-getter": "ComputedLetterSpacing",
@@ -3824,9 +3807,8 @@
         "accepts-quirky-length": true,
         "animation-wrapper-requires-getter": "ComputedWordSpacing",
         "animation-wrapper-requires-setter": "SetWordSpacingFromAnimation",
-        "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "font-property": true,
+        "affects-font": true,
         "high-priority": true,
         "sink-priority": true,
         "computed-style-getter": "ComputedWordSpacing",
