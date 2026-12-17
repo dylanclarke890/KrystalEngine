@@ -32,28 +32,21 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
-#include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
+#include "Krystal.Web/CSS/Contain/Used/ContentVisibility.hpp"
+#include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Display/Computed/DisplayQueries.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridQueries.hpp"
-#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/CSS/PointerEvents/Used/TouchAction.hpp"
 #include "Krystal.Web/CSS/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/CSS/Selectors/UserAgentParts.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Used/TextDecorationLine.hpp"
+#include "Krystal.Web/CSS/UI/Used/Inertness.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
-#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLButtonElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
-#include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
@@ -74,89 +67,6 @@ namespace krys::web::css
       return element && element->TagQualifiedName().TagName() == tagName;
     }
 
-    KRYS_NODISCARD bool ShouldInheritTextDecorationsInEffect(const ComputedStyle &style,
-                                                             const Element *element) noexcept
-    {
-      if (style.Floating() != css::computed::Float::None || css::computed::IsOutOfFlow(style.Position()))
-      {
-        return false;
-      }
-
-      // FIXME: Media elements' user agent shadow roots (the media controls) stop text decorations, with
-      // media.
-
-      // Outermost <svg> roots are considered to be atomic inline-level.
-      if (auto *svgElement = DynamicDowncast<SVGElement>(element);
-          svgElement && svgElement->IsOutermostSVGSVGElement())
-      {
-        return false;
-      }
-
-      switch (style.Display())
-      {
-        case computed::Display::InlineTable:
-        case computed::Display::InlineBlock:
-        case computed::Display::InlineGrid:
-        case computed::Display::InlineGridLanes:
-        case computed::Display::InlineFlex:      return false;
-        default:                                 break;
-      };
-
-      return true;
-    }
-
-    KRYS_NODISCARD bool IsScrollableOverflow(computed::Overflow overflow) noexcept
-    {
-      return overflow == computed::Overflow::Scroll || overflow == computed::Overflow::Auto;
-    }
-
-    KRYS_NODISCARD computed::TouchAction
-      ComputeUsedTouchAction(const ComputedStyle &style, computed::TouchAction usedTouchAction) noexcept
-    {
-      // @see https://w3c.github.io/pointerevents/#determining-supported-touch-behavior
-      // "A touch behavior is supported if it conforms to the touch-action property of each element between
-      // the hit tested element and its nearest ancestor with the default touch behavior (including both the
-      // hit tested element and the element with the default touch behavior)."
-
-      bool hasDefaultTouchBehavior =
-        IsScrollableOverflow(style.OverflowX()) || IsScrollableOverflow(style.OverflowY());
-      if (hasDefaultTouchBehavior)
-      {
-        usedTouchAction = css::computed::InitialTouchAction();
-      }
-
-      auto touchAction = style.TouchAction();
-      if (touchAction == css::computed::InitialTouchAction())
-      {
-        return usedTouchAction;
-      }
-
-      if (usedTouchAction.IsNone() || touchAction.IsNone())
-      {
-        return keywords::None {};
-      }
-
-      auto usedTouchActionEnumSet = usedTouchAction.TryEnumSet();
-      if (!usedTouchActionEnumSet)
-      {
-        return touchAction;
-      }
-
-      auto touchActionEnumSet = touchAction.TryEnumSet();
-      if (!touchActionEnumSet)
-      {
-        return usedTouchAction;
-      }
-
-      computed::TouchActionValueEnumSet sharedTouchActions {**usedTouchActionEnumSet & **touchActionEnumSet};
-      if (sharedTouchActions.empty())
-      {
-        return keywords::None {};
-      }
-
-      return sharedTouchActions;
-    }
-
     KRYS_NODISCARD bool HasUnsupportedRubyDisplay(computed::Display display, const Element *element) noexcept
     {
       // Only allow ruby elements to have ruby display types for now.
@@ -172,15 +82,155 @@ namespace krys::web::css
       }
     }
 
-    KRYS_NODISCARD bool ShouldTreatAutoZIndexAsZero(const ComputedStyle &style) noexcept
+    // MARK: - Elements
+
+    /// @brief The rules for particular elements that their computed and used values don't cover.
+    void AdjustForElement(ComputedStyle &style, const Element &elementRef) noexcept
     {
-      return !style.Opacity().IsOpaque() || css::computed::HasTransformRelatedProperty(style)
-             || css::computed::HasMask(style) || !style.ClipPath().IsNone() || !style.Filter().IsNone()
-             || !style.BackdropFilter().IsNone() || style.MixBlendMode() != computed::MixBlendMode::Normal
-             || style.Isolation() != css::computed::Isolation::Auto
-             || style.Position() == computed::PositionType::Sticky
-             || style.Position() == computed::PositionType::Fixed
-             || style.WillChange().CanCreateStackingContext();
+      const auto *element = &elementRef;
+
+      // Textarea considers overflow visible as auto.
+      if (IsHTMLElement(element, TagName::textarea))
+      {
+        style.SetOverflowX(style.OverflowX() == computed::Overflow::Visible ? computed::Overflow::Auto
+                                                                            : style.OverflowX());
+        style.SetOverflowY(style.OverflowY() == computed::Overflow::Visible ? computed::Overflow::Auto
+                                                                            : style.OverflowY());
+      }
+
+      if (auto *input = DynamicDowncast<HTMLInputElement>(DynamicDowncast<HTMLElement>(element));
+          input && input->IsPasswordField())
+      {
+        style.SetTextSecurity(style.InputSecurity() == computed::InputSecurity::Auto
+                                ? computed::TextSecurity::Disc
+                                : computed::TextSecurity::None);
+      }
+
+      // Disallow -internal-user-modify on ::pseudo elements, except if that pseudo-element targets a slot,
+      // in which case we want the editability to be passed onto the slotted contents.
+      if (element->IsInUserAgentShadowTree() && element->UserAgentPart() != null
+          && !Is<HTMLSlotElement>(*element))
+      {
+        style.SetUserModify(computed::UserModify::ReadOnly);
+      }
+
+      if (IsHTMLElement(element, TagName::marquee))
+      {
+        // There is no marquee direction property, so marquees are horizontal.
+        // Make horizontal marquees not wrap.
+        style.SetWhiteSpaceCollapse(computed::WhiteSpaceCollapse::Collapse);
+        style.SetTextWrapMode(computed::TextWrapMode::NoWrap);
+        style.SetTextAlign(computed::TextAlign::Start);
+      }
+
+      // FIXME: Force-hide the element for its visibility adjustment (`VisibilityAdjustment::Subtree`);
+      // elements have no visibility adjustment.
+
+      if (element->InvokedPopover())
+      {
+        style.SetIsPopoverInvoker();
+      }
+
+      // The detailsAutoExpandEnabled setting is on by default.
+      if (element->IsInUserAgentShadowTree()
+          && element->UserAgentPart() == user_agent_parts::DetailsContent())
+      {
+        style.SetAutoRevealsWhenFound();
+      }
+
+      if (auto *htmlElement = DynamicDowncast<HTMLElement>(element);
+          htmlElement && htmlElement->IsHiddenUntilFound())
+      {
+        style.SetAutoRevealsWhenFound();
+      }
+    }
+
+    // MARK: - Rules that layout needs
+
+    // These keep styles to what the render tree can lay out, so they're to be looked at again when it's
+    // rewritten.
+
+    void AdjustFramesetForLayout(ComputedStyle &style, const Element *element) noexcept
+    {
+      if (!IsHTMLElement(element, TagName::frame) && !IsHTMLElement(element, TagName::frameset))
+      {
+        return;
+      }
+
+      // Framesets ignore display, position and float properties.
+      style.SetPosition(computed::PositionType::Static);
+      style.SetEffectiveDisplay(computed::Display::Block);
+      style.SetFloating(computed::Float::None);
+    }
+
+    void AdjustRubyForLayout(ComputedStyle &style, const Element *element) noexcept
+    {
+      // Ruby text does not support float or position. This might change with evolution of the
+      // specification.
+      if (IsHTMLElement(element, TagName::rt))
+      {
+        style.SetPosition(computed::PositionType::Static);
+        style.SetFloating(computed::Float::None);
+      }
+
+      if (HasUnsupportedRubyDisplay(style.Display(), element))
+      {
+        style.SetEffectiveDisplay(style.Display() == computed::Display::RubyBlock
+                                    ? computed::Display::Block
+                                    : computed::Display::Inline);
+      }
+    }
+
+    void AdjustTablePartForLayout(ComputedStyle &style, const ComputedStyle &parentStyle) noexcept
+    {
+      // After performing the display mutation, check table rows. We do not honor position:relative or
+      // position:sticky on table rows or cells. This has been established for position:relative in CSS2.1
+      // (and caused a crash in containingBlock() on some sites).
+      if ((style.Display() == computed::Display::TableHeaderGroup
+           || style.Display() == computed::Display::TableRowGroup
+           || style.Display() == computed::Display::TableFooterGroup
+           || style.Display() == computed::Display::TableRow)
+          && style.Position() == computed::PositionType::Relative)
+      {
+        style.SetPosition(computed::PositionType::Static);
+      }
+
+      // writing-mode does not apply to table row groups, table column groups, table rows, and table columns.
+      if (style.Display() == computed::Display::TableColumn
+          || style.Display() == computed::Display::TableColumnGroup
+          || style.Display() == computed::Display::TableFooterGroup
+          || style.Display() == computed::Display::TableHeaderGroup
+          || style.Display() == computed::Display::TableRow
+          || style.Display() == computed::Display::TableRowGroup)
+      {
+        style.SetWritingMode(parentStyle.GetWritingMode().ComputedWritingMode());
+      }
+    }
+
+    void AdjustTableOverflowForLayout(ComputedStyle &style) noexcept
+    {
+      // @see https://drafts.csswg.org/css2/#overflow
+      // Tables only support overflow:hidden and overflow:visible and ignore anything else. As a table is not
+      // a block container box the rules for resolving conflicting x and y values in CSS Overflow Module Level
+      // 3 do not apply. Arguably overflow-x and overflow-y aren't allowed on tables but all UAs allow it.
+      if (style.OverflowX() != computed::Overflow::Hidden)
+      {
+        style.SetOverflowX(computed::Overflow::Visible);
+      }
+      if (style.OverflowY() != computed::Overflow::Hidden)
+      {
+        style.SetOverflowY(computed::Overflow::Visible);
+      }
+      // If we are left with conflicting overflow values for the x and y axes on a table then resolve
+      // both to Overflow::Visible. This is interoperable behaviour but is not specced anywhere.
+      if (style.OverflowX() == computed::Overflow::Visible)
+      {
+        style.SetOverflowY(computed::Overflow::Visible);
+      }
+      else if (style.OverflowY() == computed::Overflow::Visible)
+      {
+        style.SetOverflowX(computed::Overflow::Visible);
+      }
     }
   }
 
@@ -198,7 +248,7 @@ namespace krys::web::css
 
     if (style.SpecifiedZIndex().IsAuto())
     {
-      if (ShouldTreatAutoZIndexAsZero(style))
+      if (used::HasStackingContextProperty(style))
       {
         style.SetUsedZIndex(0);
       }
@@ -271,223 +321,35 @@ namespace krys::web::css
 
   void StyleAdjuster::AdjustInternal(ComputedStyle &style) const noexcept
   {
-    if (_element && Is<MathMLMathElement>(*_element))
+    const auto *element = _element.get();
+    bool isDocumentElement = element && _document->DocumentElement().get() == element;
+
+    if (element && Is<MathMLMathElement>(*element))
     {
       style.SetLineBoxSizing(LineBoxSizing::Math);
     }
 
-    auto documentElement = _document->DocumentElement();
-    bool isDocumentElement = _element && documentElement.get() == _element.get();
-
     if (style.Display() == computed::Display::Contents)
     {
-      style.SetEffectiveDisplay(computed::DisplayForContents(style, _element.get(), isDocumentElement));
+      style.SetEffectiveDisplay(computed::DisplayForContents(style, element, isDocumentElement));
     }
 
-    if (IsHTMLElement(_element.get(), TagName::frame) || IsHTMLElement(_element.get(), TagName::frameset))
+    AdjustFramesetForLayout(style, element);
+
+    if (computed::GeneratesBox(style.Display()))
     {
-      // Framesets ignore display, position and float properties.
-      style.SetPosition(computed::PositionType::Static);
-      style.SetEffectiveDisplay(computed::Display::Block);
-      style.SetFloating(computed::Float::None);
+      AdjustBox(style, isDocumentElement);
     }
 
-    if (style.Display() != computed::Display::None && style.Display() != computed::Display::Contents)
+    style.SetUsedZIndex(
+      used::ZIndex(style, _parentBoxStyle, isDocumentElement || dom::IsInTopLayerOrBackdrop(style, element)));
+
+    if (element)
     {
-      if (auto *element = _element.get())
-      {
-        // Tables never support the -webkit-* values for text-align and will reset back to the default.
-        if (IsHTMLElement(element, TagName::table)
-            && (style.TextAlign() == computed::TextAlign::WebKitLeft
-                || style.TextAlign() == computed::TextAlign::WebKitCenter
-                || style.TextAlign() == computed::TextAlign::WebKitRight))
-        {
-          style.SetTextAlign(computed::TextAlign::Start);
-        }
-
-        // Ruby text does not support float or position. This might change with evolution of the
-        // specification.
-        if (IsHTMLElement(element, TagName::rt))
-        {
-          style.SetPosition(computed::PositionType::Static);
-          style.SetFloating(computed::Float::None);
-        }
-
-        if (IsHTMLElement(element, TagName::legend))
-        {
-          style.SetEffectiveDisplay(computed::Blockify(style.Display()));
-        }
-      }
-
-      if (HasUnsupportedRubyDisplay(style.Display(), _element.get()))
-      {
-        style.SetEffectiveDisplay(style.Display() == computed::Display::RubyBlock
-                                    ? computed::Display::Block
-                                    : computed::Display::Inline);
-      }
-
-      if (!isDocumentElement && dom::IsInTopLayerOrBackdrop(style, _element.get()))
-      {
-        style.SetPosition(computed::PositionInTopLayer(style.Position()));
-      }
-
-      if (computed::IsBlockified(style, isDocumentElement))
-      {
-        style.SetEffectiveDisplay(computed::Blockify(style.Display()));
-      }
-
-      AdjustFirstLetterStyle(style);
-      AdjustFirstLineStyle(style);
-
-      if (computed::IsInlineBlockForWritingMode(style, _parentStyle))
-      {
-        style.SetEffectiveDisplay(computed::Display::InlineBlock);
-      }
-
-      // After performing the display mutation, check table rows. We do not honor position:relative or
-      // position:sticky on table rows or cells. This has been established for position:relative in CSS2.1
-      // (and caused a crash in containingBlock() on some sites).
-      if ((style.Display() == computed::Display::TableHeaderGroup
-           || style.Display() == computed::Display::TableRowGroup
-           || style.Display() == computed::Display::TableFooterGroup
-           || style.Display() == computed::Display::TableRow)
-          && style.Position() == computed::PositionType::Relative)
-      {
-        style.SetPosition(computed::PositionType::Static);
-      }
-
-      // writing-mode does not apply to table row groups, table column groups, table rows, and table columns.
-      if (style.Display() == computed::Display::TableColumn
-          || style.Display() == computed::Display::TableColumnGroup
-          || style.Display() == computed::Display::TableFooterGroup
-          || style.Display() == computed::Display::TableHeaderGroup
-          || style.Display() == computed::Display::TableRow
-          || style.Display() == computed::Display::TableRowGroup)
-      {
-        style.SetWritingMode(_parentStyle.GetWritingMode().ComputedWritingMode());
-      }
-
-      style.SetGridAutoFlowDirection(computed::GridAutoFlowDirection(style));
-
-      // @see https://www.w3.org/TR/css-display/#transformations
-      // "A parent with a grid or flex display value blockifies the box’s display type."
-      if (css::computed::IsFlexOrGridContainer(_parentBoxStyle.Display()))
-      {
-        style.SetFloating(computed::Float::None);
-        style.SetEffectiveDisplay(computed::Blockify(style.Display()));
-      }
-
-      if (computed::IsInlinifiedByRuby(style, _parentBoxStyle))
-      {
-        style.SetEffectiveDisplay(computed::Inlinify(style.Display()));
-      }
-      if (computed::IsRubyContainerOrInternalRubyBox(style.Display()))
-      {
-        style.SetUnicodeBidi(computed::IsolateForRuby(style.UnicodeBidi()));
-      }
+      AdjustForElement(style, *element);
     }
 
-    auto hasAutoZIndex = [](const ComputedStyle &style, const ComputedStyle &parentBoxStyle)
-    {
-      if (style.SpecifiedZIndex().IsAuto())
-      {
-        return true;
-      }
-
-      // Make sure our z-index value is only applied if the object is positioned.
-      return style.Position() == computed::PositionType::Static
-             && !css::computed::IsFlexOrGridContainer(parentBoxStyle.Display());
-    };
-
-    bool hasAutoSpecifiedZIndex = hasAutoZIndex(style, _parentBoxStyle);
-
-    // FIXME: A hidden backface in a 3D context counts as a transform with the backface visibility
-    // interoperability setting (off by default).
-    auto hasTransformRelatedProperty = [](const ComputedStyle &style)
-    {
-      return css::computed::HasTransformRelatedProperty(style);
-    };
-
-    // Auto z-index becomes 0 for the root element and transparent objects. This prevents
-    // cases where objects that should be blended as a single unit end up with a non-transparent
-    // object wedged in between them. Auto z-index also becomes 0 for objects that specify
-    // transforms/masks/reflections.
-    if (hasAutoSpecifiedZIndex)
-    {
-      if (isDocumentElement || hasTransformRelatedProperty(style) || ShouldTreatAutoZIndexAsZero(style)
-          || dom::IsInTopLayerOrBackdrop(style, _element.get()))
-      {
-        style.SetUsedZIndex(0);
-      }
-      else
-      {
-        style.SetUsedZIndex(keywords::Auto {});
-      }
-    }
-    else
-    {
-      style.SetUsedZIndex(style.SpecifiedZIndex());
-    }
-
-    if (auto *element = _element.get())
-    {
-      // Textarea considers overflow visible as auto.
-      if (IsHTMLElement(element, TagName::textarea))
-      {
-        style.SetOverflowX(style.OverflowX() == computed::Overflow::Visible ? computed::Overflow::Auto
-                                                                            : style.OverflowX());
-        style.SetOverflowY(style.OverflowY() == computed::Overflow::Visible ? computed::Overflow::Auto
-                                                                            : style.OverflowY());
-      }
-
-      if (auto *input = DynamicDowncast<HTMLInputElement>(DynamicDowncast<HTMLElement>(element));
-          input && input->IsPasswordField())
-      {
-        style.SetTextSecurity(style.InputSecurity() == computed::InputSecurity::Auto
-                                ? computed::TextSecurity::Disc
-                                : computed::TextSecurity::None);
-      }
-
-      // Disallow -internal-user-modify on ::pseudo elements, except if that pseudo-element targets a slot,
-      // in which case we want the editability to be passed onto the slotted contents.
-      if (element->IsInUserAgentShadowTree() && element->UserAgentPart() != null
-          && !Is<HTMLSlotElement>(*element))
-      {
-        style.SetUserModify(computed::UserModify::ReadOnly);
-      }
-
-      if (IsHTMLElement(element, TagName::marquee))
-      {
-        // There is no marquee direction property, so marquees are horizontal.
-        // Make horizontal marquees not wrap.
-        style.SetWhiteSpaceCollapse(computed::WhiteSpaceCollapse::Collapse);
-        style.SetTextWrapMode(computed::TextWrapMode::NoWrap);
-        style.SetTextAlign(computed::TextAlign::Start);
-      }
-
-      // FIXME: Force-hide the element for its visibility adjustment (`VisibilityAdjustment::Subtree`);
-      // elements have no visibility adjustment.
-
-      if (element->InvokedPopover())
-      {
-        style.SetIsPopoverInvoker();
-      }
-
-      // The detailsAutoExpandEnabled setting is on by default.
-      if (element->IsInUserAgentShadowTree()
-          && element->UserAgentPart() == user_agent_parts::DetailsContent())
-      {
-        style.SetAutoRevealsWhenFound();
-      }
-
-      if (auto *htmlElement = DynamicDowncast<HTMLElement>(element);
-          htmlElement && htmlElement->IsHiddenUntilFound())
-      {
-        style.SetAutoRevealsWhenFound();
-      }
-    }
-
-    if (ShouldInheritTextDecorationsInEffect(style, _element.get()))
+    if (used::InheritsTextDecorationLines(style, element))
     {
       style.AddToTextDecorationLineInEffect(style.TextDecorationLine());
     }
@@ -496,106 +358,104 @@ namespace krys::web::css
       style.SetTextDecorationLineInEffect(computed::TextDecorationLine {style.TextDecorationLine()});
     }
 
-    bool overflowIsClipOrVisible =
-      computed::IsVisibleOrClip(style.OverflowY()) && computed::IsVisibleOrClip(style.OverflowX());
+    AdjustOverflow(style);
 
-    if (!overflowIsClipOrVisible
-        && (style.Display() == computed::Display::Table || style.Display() == computed::Display::InlineTable))
-    {
-      // @see https://drafts.csswg.org/css2/#overflow
-      // Tables only support overflow:hidden and overflow:visible and ignore anything else. As a table is not
-      // a block container box the rules for resolving conflicting x and y values in CSS Overflow Module Level
-      // 3 do not apply. Arguably overflow-x and overflow-y aren't allowed on tables but all UAs allow it.
-      if (style.OverflowX() != computed::Overflow::Hidden)
-      {
-        style.SetOverflowX(computed::Overflow::Visible);
-      }
-      if (style.OverflowY() != computed::Overflow::Hidden)
-      {
-        style.SetOverflowY(computed::Overflow::Visible);
-      }
-      // If we are left with conflicting overflow values for the x and y axes on a table then resolve
-      // both to Overflow::Visible. This is interoperable behaviour but is not specced anywhere.
-      if (style.OverflowX() == computed::Overflow::Visible)
-      {
-        style.SetOverflowY(computed::Overflow::Visible);
-      }
-      else if (style.OverflowY() == computed::Overflow::Visible)
-      {
-        style.SetOverflowX(computed::Overflow::Visible);
-      }
-    }
-    else
-    {
-      auto overflowX = computed::ResolveOverflow(style.OverflowX(), style.OverflowY());
-      style.SetOverflowY(computed::ResolveOverflow(style.OverflowY(), style.OverflowX()));
-      style.SetOverflowX(overflowX);
-    }
-
-    // Let the theme also have a crack at adjusting the style.
-    if (style.Appearance() != css::computed::Appearance::None
-        && style.Appearance() != css::computed::Appearance::Base)
+    if (style.Appearance() != computed::Appearance::None && style.Appearance() != computed::Appearance::Base)
     {
       AdjustThemeStyle(style, _parentStyle);
     }
 
-    if (auto *element = DynamicDowncast<SVGElement>(_element.get()))
+    if (const auto *svgElement = DynamicDowncast<SVGElement>(element))
     {
-      AdjustSVGElementStyle(style, *element);
+      AdjustSVGElementStyle(style, *svgElement);
     }
 
     style.SetJustifyItems(style.JustifyItems().ResolveLegacy(_parentBoxStyle.JustifyItems()));
+    style.SetUsedTouchAction(used::TouchAction(style, _parentStyle));
+    style.SetEffectiveInert(used::IsInert(style, element));
+    style.SetUsedContentVisibility(used::ContentVisibility(style, _parentStyle, element));
 
-    style.SetUsedTouchAction(ComputeUsedTouchAction(style, _parentStyle.UsedTouchAction()));
-
-    // Counterpart in Element::addToTopLayer/removeFromTopLayer!
-    auto hasInertAttribute = [](const Element *element) -> bool
-    {
-      return element && Is<HTMLElement>(*element) && element->HasAttribute(u8"inert");
-    };
-    // FIXME: Fullscreen elements, once there are any.
-    auto isInertSubtreeRoot = [&](const Element *element) -> bool
-    {
-      if (_document->ActiveModalDialog() && element && element == _document->DocumentElement().get())
-      {
-        return true;
-      }
-      return hasInertAttribute(element);
-    };
-    if (isInertSubtreeRoot(_element.get()))
-    {
-      style.SetEffectiveInert(true);
-    }
-    // @see https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element
-    // If a button element is the first child which is an element of a select element, then it is inert.
-    if (auto *button = DynamicDowncast<HTMLButtonElement>(_element.get());
-        button && Is<HTMLSelectElement>(button->ParentNode())
-        && dom::TreeTraversal::FirstElementChild(*button->ParentNode()) == button)
-    {
-      style.SetEffectiveInert(true);
-    }
-
-    if (auto *element = _element.get())
-    {
-      // Make sure the active dialog is interactable when the whole document is blocked by the modal dialog
-      if (element == _document->ActiveModalDialog() && !hasInertAttribute(element))
-      {
-        style.SetEffectiveInert(false);
-      }
-    }
-
-    if (_parentStyle.ContentVisibility() != computed::ContentVisibility::Hidden)
-    {
-      if (_element && css::used::IsSkippedContentRoot(style, *_element))
-      {
-        style.SetUsedContentVisibility(style.ContentVisibility());
-      }
-    }
     if (style.ContentVisibility() == computed::ContentVisibility::Auto)
     {
       style.ContainIntrinsicWidthAddAuto();
       style.ContainIntrinsicHeightAddAuto();
     }
+  }
+
+  void StyleAdjuster::AdjustBox(ComputedStyle &style, bool isDocumentElement) const noexcept
+  {
+    const auto *element = _element.get();
+
+    // Tables never support the -webkit-* values for text-align and will reset back to the default.
+    if (IsHTMLElement(element, TagName::table)
+        && (style.TextAlign() == computed::TextAlign::WebKitLeft
+            || style.TextAlign() == computed::TextAlign::WebKitCenter
+            || style.TextAlign() == computed::TextAlign::WebKitRight))
+    {
+      style.SetTextAlign(computed::TextAlign::Start);
+    }
+
+    if (IsHTMLElement(element, TagName::legend))
+    {
+      style.SetEffectiveDisplay(computed::Blockify(style.Display()));
+    }
+
+    AdjustRubyForLayout(style, element);
+
+    if (!isDocumentElement && dom::IsInTopLayerOrBackdrop(style, element))
+    {
+      style.SetPosition(computed::PositionInTopLayer(style.Position()));
+    }
+
+    if (computed::IsBlockified(style, isDocumentElement))
+    {
+      style.SetEffectiveDisplay(computed::Blockify(style.Display()));
+    }
+
+    AdjustFirstLetterStyle(style);
+    AdjustFirstLineStyle(style);
+
+    if (computed::IsInlineBlockForWritingMode(style, _parentStyle))
+    {
+      style.SetEffectiveDisplay(computed::Display::InlineBlock);
+    }
+
+    AdjustTablePartForLayout(style, _parentStyle);
+
+    style.SetGridAutoFlowDirection(computed::GridAutoFlowDirection(style));
+
+    if (computed::IsFlexOrGridContainer(_parentBoxStyle.Display()))
+    {
+      style.SetFloating(computed::Float::None);
+      style.SetEffectiveDisplay(computed::Blockify(style.Display()));
+    }
+
+    if (computed::IsInlinifiedByRuby(style, _parentBoxStyle))
+    {
+      style.SetEffectiveDisplay(computed::Inlinify(style.Display()));
+    }
+    if (computed::IsRubyContainerOrInternalRubyBox(style.Display()))
+    {
+      style.SetUnicodeBidi(computed::IsolateForRuby(style.UnicodeBidi()));
+    }
+  }
+
+  void StyleAdjuster::AdjustOverflow(ComputedStyle &style) noexcept
+  {
+    bool isTable =
+      style.Display() == computed::Display::Table || style.Display() == computed::Display::InlineTable;
+    bool clips =
+      !computed::IsVisibleOrClip(style.OverflowX()) || !computed::IsVisibleOrClip(style.OverflowY());
+    if (isTable && clips)
+    {
+      AdjustTableOverflowForLayout(style);
+      return;
+    }
+
+    auto overflowX = computed::ResolveOverflow(style.OverflowX(), style.OverflowY());
+    auto overflowY = computed::ResolveOverflow(style.OverflowY(), style.OverflowX());
+    style.SetOverflowX(overflowX);
+    style.SetOverflowY(overflowY);
   }
 
   void StyleAdjuster::AdjustSVGElementStyle(ComputedStyle &style, const SVGElement &svgElement) noexcept
@@ -660,107 +520,5 @@ namespace krys::web::css
         }
       }
     }
-  }
-
-  void StyleAdjuster::PropagateToDocumentElementAndInitialContainingBlock(StyleUpdate &update,
-                                                                          const Document &document) noexcept
-  {
-    auto body = document.Body();
-    auto *bodyStyle = body ? update.ElementStyle(*body) : nullptr;
-    auto *documentElementStyle = update.ElementStyle(*document.DocumentElement());
-
-    if (!documentElementStyle)
-    {
-      return;
-    }
-
-    // @see https://drafts.csswg.org/css-contain-2/#contain-property
-    // "Additionally, when any containments are active on either the HTML html or body elements, propagation
-    // of properties from the body element to the initial containing block, the viewport, or the canvas
-    // background, is disabled."
-    auto shouldPropagateFromBody = [&]
-    {
-      if (bodyStyle && !css::used::Contain(*bodyStyle).IsNone())
-      {
-        return false;
-      }
-      return css::used::Contain(*documentElementStyle).IsNone();
-    }();
-
-    auto writingMode = [&]
-    {
-      if (shouldPropagateFromBody && bodyStyle && bodyStyle->HasExplicitlySetWritingMode())
-      {
-        return bodyStyle->GetWritingMode().ComputedWritingMode();
-      }
-      if (documentElementStyle->HasExplicitlySetWritingMode())
-      {
-        return documentElementStyle->GetWritingMode().ComputedWritingMode();
-      }
-      return css::computed::InitialWritingMode();
-    }();
-
-    auto direction = [&]
-    {
-      if (documentElementStyle->HasExplicitlySetDirection())
-      {
-        return documentElementStyle->GetWritingMode().ComputedTextDirection();
-      }
-      if (shouldPropagateFromBody && bodyStyle && bodyStyle->HasExplicitlySetDirection())
-      {
-        return bodyStyle->GetWritingMode().ComputedTextDirection();
-      }
-      return css::computed::InitialDirection();
-    }();
-
-    // @see https://drafts.csswg.org/css-writing-modes-3/#icb
-    auto &renderViewStyle = document.RenderViewStyle();
-    auto viewWritingMode = renderViewStyle.GetWritingMode();
-    if (writingMode != viewWritingMode.ComputedWritingMode()
-        || direction != viewWritingMode.ComputedTextDirection())
-    {
-      auto newRootStyle = ComputedStyle::ClonePtr(renderViewStyle);
-      newRootStyle->SetWritingMode(writingMode);
-      newRootStyle->SetDirection(direction);
-      update.AddInitialContainingBlockUpdate(krys::move(newRootStyle));
-    }
-
-    // @see https://drafts.csswg.org/css-writing-modes-3/#principal-flow
-    if (writingMode != documentElementStyle->GetWritingMode().ComputedWritingMode()
-        || direction != documentElementStyle->GetWritingMode().ComputedTextDirection())
-    {
-      auto documentElement = const_cast<Document &>(document).DocumentElement();
-      auto *documentElementUpdate = update.GetElementUpdate(*documentElement);
-      if (!documentElementUpdate)
-      {
-        update.AddElement(*documentElement, nullptr, {ComputedStyle::ClonePtr(*documentElementStyle)});
-        documentElementUpdate = update.GetElementUpdate(*documentElement);
-      }
-      documentElementUpdate->Style->SetWritingMode(writingMode);
-      documentElementUpdate->Style->SetDirection(direction);
-      documentElementUpdate->Changes.Add(StyleChange::Inherited);
-    }
-  }
-
-  UniquePtr<ComputedStyle>
-    StyleAdjuster::RestoreUsedDocumentElementStyleToComputed(const ComputedStyle &style) noexcept
-  {
-    if (style.GetWritingMode().ComputedWritingMode() == css::computed::InitialWritingMode()
-        && style.GetWritingMode().ComputedTextDirection() == css::computed::InitialDirection())
-    {
-      return {};
-    }
-
-    auto adjusted = ComputedStyle::ClonePtr(style);
-    if (!style.HasExplicitlySetWritingMode())
-    {
-      adjusted->SetWritingMode(css::computed::InitialWritingMode());
-    }
-    if (!style.HasExplicitlySetDirection())
-    {
-      adjusted->SetDirection(css::computed::InitialDirection());
-    }
-
-    return adjusted;
   }
 }

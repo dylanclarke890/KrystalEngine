@@ -47,8 +47,6 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleUpdate;
-
   /// @brief Adjusts a computed style for its element and parent: blockification and inlinification, used
   /// z-index, overflow, text decorations in effect, and the element-specific rules.
   class StyleAdjuster
@@ -74,16 +72,13 @@ namespace krys::web::css
 
     static void AdjustSVGElementStyle(ComputedStyle &style, const SVGElement &svgElement) noexcept;
 
-    /// @brief Propagates the writing mode and direction of the document element (or `<body>`) to the initial
-    /// containing block and the document element's used style.
-    static void PropagateToDocumentElementAndInitialContainingBlock(StyleUpdate &update,
-                                                                    const Document &document) noexcept;
-
-    KRYS_NODISCARD static UniquePtr<ComputedStyle>
-      RestoreUsedDocumentElementStyleToComputed(const ComputedStyle &style) noexcept;
-
   private:
     void AdjustInternal(ComputedStyle &style) const noexcept;
+
+    /// @brief Adjusts the style of an element that generates a box.
+    void AdjustBox(ComputedStyle &style, bool isDocumentElement) const noexcept;
+
+    static void AdjustOverflow(ComputedStyle &style) noexcept;
 
     void AdjustThemeStyle(ComputedStyle &style, const ComputedStyle &parentStyle) const noexcept;
   };

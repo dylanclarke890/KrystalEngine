@@ -207,12 +207,22 @@ namespace krys::web::css
     /// @return The update to apply to the render tree, or null if nothing changed.
     KRYS_NODISCARD UniquePtr<StyleUpdate> Resolve() noexcept;
 
+    /// @brief The document element's style without the principal writing mode that `PropagateWritingMode`
+    /// gives it, or null if @p style already is.
+    KRYS_NODISCARD static UniquePtr<ComputedStyle>
+      StyleWithoutPropagatedWritingMode(const ComputedStyle &style) noexcept;
+
     KRYS_NODISCARD bool NeedsInterleavedLayout() const noexcept
     {
       return _needsInterleavedLayout;
     }
 
   private:
+    /// @brief Gives the initial containing block and the document element the principal writing mode: the
+    /// writing mode and direction set on the document element or `<body>`.
+    /// @see https://drafts.csswg.org/css-writing-modes-4/#principal-flow
+    void PropagateWritingMode() noexcept;
+
     KRYS_NODISCARD ResolvedStyle StyleForStyleable(const Styleable &styleable, ResolutionType resolutionType,
                                                    const StyleResolutionContext &resolutionContext,
                                                    const ComputedStyle *existingStyle) noexcept;

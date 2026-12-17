@@ -790,6 +790,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Contain/Used/Contain.hpp
   include/Krystal.Web/CSS/Contain/Used/ContainInheritedData.hpp
   include/Krystal.Web/CSS/Contain/Used/Containment.hpp
+  include/Krystal.Web/CSS/Contain/Used/ContentVisibility.hpp
   include/Krystal.Web/CSS/Content/Computed/Content.hpp
   include/Krystal.Web/CSS/Content/Computed/ContentInheritedData.hpp
   include/Krystal.Web/CSS/Content/Computed/ContentNonInheritedData.hpp
@@ -1203,7 +1204,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Overflow/Computed/TextOverflow.hpp
   include/Krystal.Web/CSS/ScrollAnimations/Used/ScrollAnimationsNonInheritedData.hpp
   include/Krystal.Web/CSS/PointerEvents/Used/PointerEventsInheritedData.hpp
+  include/Krystal.Web/CSS/PointerEvents/Used/TouchAction.hpp
   include/Krystal.Web/CSS/TextDecoration/Used/TextDecorationInheritedData.hpp
+  include/Krystal.Web/CSS/TextDecoration/Used/TextDecorationLine.hpp
   include/Krystal.Web/CSS/Overscroll/Computed/OverscrollBehavior.hpp
   include/Krystal.Web/CSS/Overscroll/Computed/OverscrollNonInheritedData.hpp
   include/Krystal.Web/CSS/Overflow/OverflowParsing.hpp
@@ -1718,6 +1721,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/UI/Specified/UserModify.hpp
   include/Krystal.Web/CSS/UI/Specified/UserSelect.hpp
   include/Krystal.Web/CSS/UI/Used/AccentColor.hpp
+  include/Krystal.Web/CSS/UI/Used/Inertness.hpp
   include/Krystal.Web/CSS/UI/Used/Outline.hpp
   include/Krystal.Web/CSS/UI/Used/PointerEvents.hpp
   include/Krystal.Web/CSS/UI/Used/UINonInheritedData.hpp
@@ -2105,6 +2109,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Contain/ContentVisibilityDocumentState.cpp
   src/CSS/Contain/Used/Contain.cpp
   src/CSS/Contain/Used/Containment.cpp
+  src/CSS/Contain/Used/ContentVisibility.cpp
   src/CSS/Content/Computed/Content.cpp
   src/CSS/Content/Computed/ContentQueries.cpp
   src/CSS/Content/Computed/Quotes.cpp
@@ -2116,6 +2121,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CSS2/Computed/ZIndex.cpp
   src/CSS/CSS2/Used/Clear.cpp
   src/CSS/CSS2/Used/Float.cpp
+  src/CSS/CSS2/Used/ZIndex.cpp
   src/CSS/CSSOM/CSSComputedStyleDeclaration.cpp
   src/CSS/CSSOM/CSSGroupingRule.cpp
   src/CSS/CSSOM/CSSImportRule.cpp
@@ -2275,6 +2281,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Overflow/OverflowParsing.cpp
   src/CSS/Overflow/Specified/ScrollbarGutter.cpp
   src/CSS/PointerEvents/Computed/TouchAction.cpp
+  src/CSS/PointerEvents/Used/TouchAction.cpp
   src/CSS/Position/Computed/Overlay.cpp
   src/CSS/Position/Computed/PositionQueries.cpp
   src/CSS/Position/Specified/InsetEdge.cpp
@@ -2386,6 +2393,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/TextDecoration/Computed/TextUnderlinePosition.cpp
   src/CSS/TextDecoration/Specified/Types/SingleTextShadow.cpp
   src/CSS/TextDecoration/TextDecorationParsing.cpp
+  src/CSS/TextDecoration/Used/TextDecorationLine.cpp
   src/CSS/Transforms/Computed/Perspective.cpp
   src/CSS/Transforms/Computed/Rotate.cpp
   src/CSS/Transforms/Computed/Scale.cpp
@@ -2461,6 +2469,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/UI/InternalAutoBase.cpp
   src/CSS/UI/Specified/Cursor.cpp
   src/CSS/UI/Used/AccentColor.cpp
+  src/CSS/UI/Used/Inertness.cpp
   src/CSS/UI/Used/Outline.cpp
   src/CSS/UI/Used/PointerEvents.cpp
   src/CSS/UI/Used/UserModify.cpp

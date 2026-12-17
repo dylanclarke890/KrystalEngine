@@ -40,6 +40,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
 #include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
@@ -1736,6 +1737,96 @@ namespace krys::web::css
     PopParentsToDepth(1);
   }
 
+  void StyleTreeResolver::PropagateWritingMode() noexcept
+  {
+    auto documentElement = _document->DocumentElement();
+    const auto *rootStyle = _update->ElementStyle(*documentElement);
+    if (!rootStyle)
+    {
+      return;
+    }
+
+    auto body = _document->Body();
+    const auto *bodyStyle = body ? _update->ElementStyle(*body) : nullptr;
+    // "Additionally, when any containments are active on either the HTML <html> or <body> elements,
+    // propagation of properties from the <body> element to the initial containing block, the viewport, or the
+    // canvas background, is disabled."
+    // @see https://drafts.csswg.org/css-contain-2/#contain-property
+    if (bodyStyle && !(used::Contain(*rootStyle).IsNone() && used::Contain(*bodyStyle).IsNone()))
+    {
+      bodyStyle = nullptr;
+    }
+
+    // <body> comes first for the writing mode, but the document element for the direction.
+    auto writingMode = computed::InitialWritingMode();
+    if (bodyStyle && bodyStyle->HasExplicitlySetWritingMode())
+    {
+      writingMode = bodyStyle->GetWritingMode().ComputedWritingMode();
+    }
+    else if (rootStyle->HasExplicitlySetWritingMode())
+    {
+      writingMode = rootStyle->GetWritingMode().ComputedWritingMode();
+    }
+
+    auto direction = computed::InitialDirection();
+    if (rootStyle->HasExplicitlySetDirection())
+    {
+      direction = rootStyle->GetWritingMode().ComputedTextDirection();
+    }
+    else if (bodyStyle && bodyStyle->HasExplicitlySetDirection())
+    {
+      direction = bodyStyle->GetWritingMode().ComputedTextDirection();
+    }
+
+    auto isPropagated = [&](const ComputedStyle &style)
+    {
+      return style.GetWritingMode().ComputedWritingMode() == writingMode
+             && style.GetWritingMode().ComputedTextDirection() == direction;
+    };
+
+    if (const auto &viewStyle = _document->RenderViewStyle(); !isPropagated(viewStyle))
+    {
+      auto style = ComputedStyle::ClonePtr(viewStyle);
+      style->SetWritingMode(writingMode);
+      style->SetDirection(direction);
+      _update->AddInitialContainingBlockUpdate(krys::move(style));
+    }
+
+    if (!isPropagated(*rootStyle))
+    {
+      if (!_update->GetElementUpdate(*documentElement))
+      {
+        _update->AddElement(*documentElement, nullptr, {ComputedStyle::ClonePtr(*rootStyle)});
+      }
+      auto *update = _update->GetElementUpdate(*documentElement);
+      update->Style->SetWritingMode(writingMode);
+      update->Style->SetDirection(direction);
+      update->Changes.Add(StyleChange::Inherited);
+    }
+  }
+
+  UniquePtr<ComputedStyle>
+    StyleTreeResolver::StyleWithoutPropagatedWritingMode(const ComputedStyle &style) noexcept
+  {
+    auto writingMode = style.GetWritingMode();
+    if (writingMode.ComputedWritingMode() == computed::InitialWritingMode()
+        && writingMode.ComputedTextDirection() == computed::InitialDirection())
+    {
+      return {};
+    }
+
+    auto result = ComputedStyle::ClonePtr(style);
+    if (!style.HasExplicitlySetWritingMode())
+    {
+      result->SetWritingMode(computed::InitialWritingMode());
+    }
+    if (!style.HasExplicitlySetDirection())
+    {
+      result->SetDirection(computed::InitialDirection());
+    }
+    return result;
+  }
+
   const ComputedStyle *StyleTreeResolver::ExistingStyle(const web::Element &element) noexcept
   {
     auto *style = element.RenderOrDisplayContentsStyle();
@@ -1744,7 +1835,7 @@ namespace krys::web::css
     {
       // Document element style may have got adjusted based on body style but we don't want to inherit those
       // adjustments.
-      _computedDocumentElementStyle = StyleAdjuster::RestoreUsedDocumentElementStyleToComputed(*style);
+      _computedDocumentElementStyle = StyleWithoutPropagatedWritingMode(*style);
       if (_computedDocumentElementStyle)
       {
         style = _computedDocumentElementStyle.get();
@@ -1956,7 +2047,7 @@ namespace krys::web::css
       _needsInterleavedLayout = true;
     }
 
-    StyleAdjuster::PropagateToDocumentElementAndInitialContainingBlock(*_update, *_document);
+    PropagateWritingMode();
 
     return krys::move(_update);
   }
