@@ -118,9 +118,88 @@ namespace krys
 namespace krys::web::css::computed
 {
   class CustomPropertyMap;
+  struct AlignNonInheritedData;
+  struct AnchorPositionNonInheritedData;
+  struct AnimationsNonInheritedData;
+  struct BackgroundsNonInheritedData;
+  struct BordersNonInheritedData;
+  struct BoxNonInheritedData;
+  struct BreakInheritedData;
+  struct BreakNonInheritedData;
+  struct ColorAdjustInheritedData;
+  struct ColorHDRInheritedData;
+  struct ColorNonInheritedData;
+  struct CompositingNonInheritedData;
+  struct ContainNonInheritedData;
+  struct ContentInheritedData;
+  struct ContentNonInheritedData;
+  struct CSS2NonInheritedData;
+  struct DisplayNonInheritedData;
+  struct FillStrokeInheritedData;
+  struct FilterEffectsInheritedData;
+  struct FilterEffectsNonInheritedData;
+  struct FlexboxNonInheritedData;
+  struct FontsInheritedData;
+  struct FormsNonInheritedData;
+  struct GapsNonInheritedData;
+  struct GridNonInheritedData;
+  struct ImagesInheritedData;
+  struct ImagesNonInheritedData;
   struct InheritedData;
+  struct InlineInheritedData;
+  struct InlineNonInheritedData;
+  struct ListsInheritedData;
+  struct ListsNonInheritedData;
+  struct MaskingInheritedData;
+  struct MaskingNonInheritedData;
+  struct MathMLInheritedData;
+  struct MotionNonInheritedData;
+  struct MulticolNonInheritedData;
   struct NonInheritedData;
+  struct OverflowInheritedData;
+  struct OverflowNonInheritedData;
+  struct OverscrollNonInheritedData;
+  struct PointerEventsNonInheritedData;
+  struct PositionNonInheritedData;
   struct RareInheritedData;
+  struct RhythmNonInheritedData;
+  struct RubyInheritedData;
+  struct ScrollAnchoringNonInheritedData;
+  struct ScrollAnimationsNonInheritedData;
+  struct ScrollbarsInheritedData;
+  struct ScrollbarsNonInheritedData;
+  struct ScrollSnapNonInheritedData;
+  struct ShapesNonInheritedData;
+  struct SizingNonInheritedData;
+  struct SpeechInheritedData;
+  struct SVGInheritedData;
+  struct SVGNonInheritedData;
+  struct TablesInheritedData;
+  struct TablesNonInheritedData;
+  struct TextDecorationInheritedData;
+  struct TextDecorationNonInheritedData;
+  struct TextInheritedData;
+  struct TextNonInheritedData;
+  struct TransformsNonInheritedData;
+  struct TransitionsNonInheritedData;
+  struct UIInheritedData;
+  struct UINonInheritedData;
+  struct ViewportNonInheritedData;
+  struct WillChangeNonInheritedData;
+  struct WritingModesInheritedData;
+  struct WritingModesNonInheritedData;
+}
+
+namespace krys::web::css::used
+{
+  struct AnchorPositionNonInheritedData;
+  struct ContainInheritedData;
+  struct CSS2NonInheritedData;
+  struct PointerEventsInheritedData;
+  struct ScrollAnimationsNonInheritedData;
+  struct TextDecorationInheritedData;
+  struct UINonInheritedData;
+  struct ViewportInheritedData;
 }
 
 namespace krys::web
@@ -401,6 +480,188 @@ namespace krys::web
       KRYS_NODISCARD inline const computed::RareInheritedData &RareInheritedData() const noexcept;
 
       KRYS_NODISCARD inline const computed::InheritedData &InheritedData() const noexcept;
+
+#pragma endregion
+
+#pragma region Module data
+
+      KRYS_NODISCARD inline const computed::AlignNonInheritedData &AlignNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::AnchorPositionNonInheritedData &
+        AnchorPositionNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::AnimationsNonInheritedData &
+        AnimationsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BackgroundsNonInheritedData &
+        BackgroundsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BordersNonInheritedData &BordersNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BoxNonInheritedData &BoxNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BreakInheritedData &BreakInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::BreakNonInheritedData &BreakNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ColorAdjustInheritedData &
+        ColorAdjustInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ColorHDRInheritedData &ColorHDRInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ColorNonInheritedData &ColorNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::CompositingNonInheritedData &
+        CompositingNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ContainNonInheritedData &ContainNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ContentInheritedData &ContentInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ContentNonInheritedData &ContentNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::CSS2NonInheritedData &CSS2NonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::DisplayNonInheritedData &DisplayNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::FillStrokeInheritedData &FillStrokeInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::FilterEffectsInheritedData &
+        FilterEffectsInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::FilterEffectsNonInheritedData &
+        FilterEffectsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::FlexboxNonInheritedData &FlexboxNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::FontsInheritedData &FontsInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::FormsNonInheritedData &FormsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::GapsNonInheritedData &GapsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::GridNonInheritedData &GridNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ImagesInheritedData &ImagesInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ImagesNonInheritedData &ImagesNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::InlineInheritedData &InlineInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::InlineNonInheritedData &InlineNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ListsInheritedData &ListsInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ListsNonInheritedData &ListsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::MaskingInheritedData &MaskingInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::MaskingNonInheritedData &MaskingNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::MathMLInheritedData &MathMLInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::MotionNonInheritedData &MotionNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::MulticolNonInheritedData &
+        MulticolNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::OverflowInheritedData &OverflowInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::OverflowNonInheritedData &
+        OverflowNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::OverscrollNonInheritedData &
+        OverscrollNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::PointerEventsNonInheritedData &
+        PointerEventsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::PositionNonInheritedData &
+        PositionNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::RhythmNonInheritedData &RhythmNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::RubyInheritedData &RubyInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ScrollAnchoringNonInheritedData &
+        ScrollAnchoringNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ScrollAnimationsNonInheritedData &
+        ScrollAnimationsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ScrollbarsInheritedData &ScrollbarsInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ScrollbarsNonInheritedData &
+        ScrollbarsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ScrollSnapNonInheritedData &
+        ScrollSnapNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ShapesNonInheritedData &ShapesNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::SizingNonInheritedData &SizingNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::SpeechInheritedData &SpeechInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::SVGInheritedData &SVGInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::SVGNonInheritedData &SVGNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TablesInheritedData &TablesInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TablesNonInheritedData &TablesNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TextDecorationInheritedData &
+        TextDecorationInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TextDecorationNonInheritedData &
+        TextDecorationNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TextInheritedData &TextInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TextNonInheritedData &TextNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TransformsNonInheritedData &
+        TransformsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::TransitionsNonInheritedData &
+        TransitionsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::UIInheritedData &UIInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::UINonInheritedData &UINonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::AnchorPositionNonInheritedData &
+        UsedAnchorPositionNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::ContainInheritedData &UsedContainInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::CSS2NonInheritedData &UsedCSS2NonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::PointerEventsInheritedData &
+        UsedPointerEventsInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::ScrollAnimationsNonInheritedData &
+        UsedScrollAnimationsNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::TextDecorationInheritedData &
+        UsedTextDecorationInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::UINonInheritedData &UsedUINonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const used::ViewportInheritedData &UsedViewportInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::ViewportNonInheritedData &
+        ViewportNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::WillChangeNonInheritedData &
+        WillChangeNonInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::WritingModesInheritedData &
+        WritingModesInheritedData() const noexcept;
+
+      KRYS_NODISCARD inline const computed::WritingModesNonInheritedData &
+        WritingModesNonInheritedData() const noexcept;
 
 #pragma endregion
 
@@ -797,6 +1058,184 @@ namespace krys::web
 #pragma endregion
 
     protected:
+#pragma region Module data, for writing
+
+      // These copy the group the data is in first, if another style shares it.
+
+      KRYS_NODISCARD inline computed::AlignNonInheritedData &MutableAlignNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::AnchorPositionNonInheritedData &
+        MutableAnchorPositionNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::AnimationsNonInheritedData &
+        MutableAnimationsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::BackgroundsNonInheritedData &
+        MutableBackgroundsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::BordersNonInheritedData &MutableBordersNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::BoxNonInheritedData &MutableBoxNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::BreakInheritedData &MutableBreakInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::BreakNonInheritedData &MutableBreakNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ColorAdjustInheritedData &MutableColorAdjustInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ColorHDRInheritedData &MutableColorHDRInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ColorNonInheritedData &MutableColorNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::CompositingNonInheritedData &
+        MutableCompositingNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ContainNonInheritedData &MutableContainNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ContentInheritedData &MutableContentInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ContentNonInheritedData &MutableContentNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::CSS2NonInheritedData &MutableCSS2NonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::DisplayNonInheritedData &MutableDisplayNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::FillStrokeInheritedData &MutableFillStrokeInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::FilterEffectsInheritedData &
+        MutableFilterEffectsInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::FilterEffectsNonInheritedData &
+        MutableFilterEffectsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::FlexboxNonInheritedData &MutableFlexboxNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::FontsInheritedData &MutableFontsInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::FormsNonInheritedData &MutableFormsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::GapsNonInheritedData &MutableGapsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::GridNonInheritedData &MutableGridNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ImagesInheritedData &MutableImagesInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ImagesNonInheritedData &MutableImagesNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::InlineInheritedData &MutableInlineInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::InlineNonInheritedData &MutableInlineNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ListsInheritedData &MutableListsInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ListsNonInheritedData &MutableListsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::MaskingInheritedData &MutableMaskingInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::MaskingNonInheritedData &MutableMaskingNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::MathMLInheritedData &MutableMathMLInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::MotionNonInheritedData &MutableMotionNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::MulticolNonInheritedData &MutableMulticolNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::OverflowInheritedData &MutableOverflowInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::OverflowNonInheritedData &MutableOverflowNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::OverscrollNonInheritedData &
+        MutableOverscrollNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::PointerEventsNonInheritedData &
+        MutablePointerEventsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::PositionNonInheritedData &MutablePositionNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::RhythmNonInheritedData &MutableRhythmNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::RubyInheritedData &MutableRubyInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ScrollAnchoringNonInheritedData &
+        MutableScrollAnchoringNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ScrollAnimationsNonInheritedData &
+        MutableScrollAnimationsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ScrollbarsInheritedData &MutableScrollbarsInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ScrollbarsNonInheritedData &
+        MutableScrollbarsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ScrollSnapNonInheritedData &
+        MutableScrollSnapNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ShapesNonInheritedData &MutableShapesNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::SizingNonInheritedData &MutableSizingNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::SpeechInheritedData &MutableSpeechInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::SVGInheritedData &MutableSVGInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::SVGNonInheritedData &MutableSVGNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TablesInheritedData &MutableTablesInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TablesNonInheritedData &MutableTablesNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TextDecorationInheritedData &
+        MutableTextDecorationInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TextDecorationNonInheritedData &
+        MutableTextDecorationNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TextInheritedData &MutableTextInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TextNonInheritedData &MutableTextNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TransformsNonInheritedData &
+        MutableTransformsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::TransitionsNonInheritedData &
+        MutableTransitionsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::UIInheritedData &MutableUIInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::UINonInheritedData &MutableUINonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::AnchorPositionNonInheritedData &
+        MutableUsedAnchorPositionNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::ContainInheritedData &MutableUsedContainInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::CSS2NonInheritedData &MutableUsedCSS2NonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::PointerEventsInheritedData &
+        MutableUsedPointerEventsInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::ScrollAnimationsNonInheritedData &
+        MutableUsedScrollAnimationsNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::TextDecorationInheritedData &
+        MutableUsedTextDecorationInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::UINonInheritedData &MutableUsedUINonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline used::ViewportInheritedData &MutableUsedViewportInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::ViewportNonInheritedData &MutableViewportNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::WillChangeNonInheritedData &
+        MutableWillChangeNonInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::WritingModesInheritedData &MutableWritingModesInheritedData() noexcept;
+
+      KRYS_NODISCARD inline computed::WritingModesNonInheritedData &
+        MutableWritingModesNonInheritedData() noexcept;
+
+#pragma endregion
+
       /// @brief Creates a style with every initial value.
       explicit ComputedStyleBase(CreateDefaultStyleTag) noexcept;
 

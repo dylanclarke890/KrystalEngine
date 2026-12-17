@@ -66,7 +66,7 @@ namespace krys::web::css
 {
   inline computed::Cursor ComputedStyleProperties::Cursor() const noexcept
   {
-    return _rareInheritedData->UI.Cursor;
+    return UIInheritedData().Cursor;
   }
 
   inline text::TextDirection ComputedStyleProperties::ComputedDirection() const noexcept
@@ -115,7 +115,7 @@ namespace krys::web::css
     {
       return computed::LineWidth {0_css_px};
     }
-    return _nonInheritedData->RareData->Multicol.ColumnRuleWidth;
+    return MulticolNonInheritedData().ColumnRuleWidth;
   }
 
   // FIXME: Support font properties.

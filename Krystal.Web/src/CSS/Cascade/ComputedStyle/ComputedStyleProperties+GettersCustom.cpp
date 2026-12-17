@@ -36,7 +36,7 @@ namespace krys::web::css
 
   computed::LineWidth ComputedStyleProperties::OutlineWidth() const noexcept
   {
-    const auto &ui = _nonInheritedData->RareData->UI;
+    const auto &ui = UINonInheritedData();
     if (ui.OutlineStyle == computed::OutlineStyle::None)
     {
       return 0_css_px;
@@ -51,7 +51,7 @@ namespace krys::web::css
 
   computed::Length<> ComputedStyleProperties::OutlineOffset() const noexcept
   {
-    const auto &ui = _nonInheritedData->RareData->UI;
+    const auto &ui = UINonInheritedData();
     if (ui.OutlineStyle == computed::OutlineStyle::Auto)
     {
       return computed::Length<> {

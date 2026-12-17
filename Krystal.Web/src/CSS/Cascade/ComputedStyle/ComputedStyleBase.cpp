@@ -193,7 +193,7 @@ namespace krys::web::css
 
   FontCascade &ComputedStyleBase::MutableFontCascadeWithoutUpdate() noexcept
   {
-    return _rareInheritedData.Access().Fonts.FontData.Access().FontCascade;
+    return MutableFontsInheritedData().FontData.Access().FontCascade;
   }
 
   void ComputedStyleBase::SetFontCascade(FontCascade fontCascade) noexcept
@@ -203,19 +203,19 @@ namespace krys::web::css
       return;
     }
 
-    _rareInheritedData.Access().Fonts.FontData.Access().FontCascade = krys::move(fontCascade);
+    MutableFontsInheritedData().FontData.Access().FontCascade = krys::move(fontCascade);
   }
 
   // MARK: - FontCascadeDescription support.
 
   const FontCascadeDescription &ComputedStyleBase::GetFontDescription() const noexcept
   {
-    return _rareInheritedData->Fonts.FontData->FontCascade.GetFontDescription();
+    return FontsInheritedData().FontData->FontCascade.GetFontDescription();
   }
 
   FontCascadeDescription &ComputedStyleBase::MutableFontDescriptionWithoutUpdate() noexcept
   {
-    auto &cascade = _rareInheritedData.Access().Fonts.FontData.Access().FontCascade;
+    auto &cascade = MutableFontsInheritedData().FontData.Access().FontCascade;
     return cascade.MutableFontDescription();
   }
 
@@ -241,14 +241,14 @@ namespace krys::web::css
       return false;
     }
 
-    auto &cascade = _rareInheritedData.Access().Fonts.FontData.Access().FontCascade;
+    auto &cascade = MutableFontsInheritedData().FontData.Access().FontCascade;
     cascade = FontCascade {krys::move(description), cascade};
     return true;
   }
 
   const FontMetrics &ComputedStyleBase::MetricsOfPrimaryFont() const noexcept
   {
-    return _rareInheritedData->Fonts.FontData->FontCascade.MetricsOfPrimaryFont();
+    return FontsInheritedData().FontData->FontCascade.MetricsOfPrimaryFont();
   }
 
   std::pair<FontOrientation, NonCJKGlyphOrientation> ComputedStyleBase::FontAndGlyphOrientation() noexcept
@@ -276,14 +276,14 @@ namespace krys::web::css
 
   const computed::LineHeight &ComputedStyleBase::SpecifiedLineHeight() const noexcept
   {
-    return _rareInheritedData->Inline.LineHeight;
+    return InlineInheritedData().LineHeight;
   }
 
   void ComputedStyleBase::SetLetterSpacingFromAnimation(computed::LetterSpacing value) noexcept
   {
-    if (value != _rareInheritedData->Fonts.FontData->LetterSpacing)
+    if (value != FontsInheritedData().FontData->LetterSpacing)
     {
-      _rareInheritedData.Access().Fonts.FontData.Access().LetterSpacing = krys::move(value);
+      MutableFontsInheritedData().FontData.Access().LetterSpacing = krys::move(value);
 
       SynchronizeLetterSpacingWithFontCascade();
     }
@@ -291,9 +291,9 @@ namespace krys::web::css
 
   void ComputedStyleBase::SetWordSpacingFromAnimation(computed::WordSpacing value) noexcept
   {
-    if (value != _rareInheritedData->Fonts.FontData->WordSpacing)
+    if (value != FontsInheritedData().FontData->WordSpacing)
     {
-      _rareInheritedData.Access().Fonts.FontData.Access().WordSpacing = krys::move(value);
+      MutableFontsInheritedData().FontData.Access().WordSpacing = krys::move(value);
 
       SynchronizeWordSpacingWithFontCascade();
     }
@@ -305,7 +305,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newLetterSpacing =
-      css::ToUsed<float>(_rareInheritedData->Fonts.FontData->LetterSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(FontsInheritedData().FontData->LetterSpacing, fontSize, UsedZoomForLength());
 
     if (newLetterSpacing != fontCascade.LetterSpacing())
     {
@@ -332,7 +332,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newLetterSpacing =
-      css::ToUsed<float>(_rareInheritedData->Fonts.FontData->LetterSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(FontsInheritedData().FontData->LetterSpacing, fontSize, UsedZoomForLength());
 
     if (newLetterSpacing != fontCascade.LetterSpacing())
     {
@@ -359,7 +359,7 @@ namespace krys::web::css
     auto fontSize = fontCascade.Size();
 
     auto newWordSpacing =
-      css::ToUsed<float>(_rareInheritedData->Fonts.FontData->WordSpacing, fontSize, UsedZoomForLength());
+      css::ToUsed<float>(FontsInheritedData().FontData->WordSpacing, fontSize, UsedZoomForLength());
 
     if (newWordSpacing != fontCascade.WordSpacing())
     {
@@ -376,11 +376,11 @@ namespace krys::web::css
 
   const computed::Counters &ComputedStyleBase::GetCounters() const noexcept
   {
-    return _nonInheritedData->RareData->Lists.Counters;
+    return ListsNonInheritedData().Counters;
   }
 
   computed::Counters &ComputedStyleBase::AccessCounters() noexcept
   {
-    return _nonInheritedData.Access().RareData.Access().Lists.Counters;
+    return MutableListsNonInheritedData().Counters;
   }
 }

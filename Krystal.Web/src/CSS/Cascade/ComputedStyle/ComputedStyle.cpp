@@ -96,10 +96,10 @@ namespace krys::web::css
 
   void ComputedStyle::CopyContentFrom(const ComputedStyle &other) noexcept
   {
-    const auto &content = other._nonInheritedData->RareData->Content.Content;
+    const auto &content = other.ContentNonInheritedData().Content;
     if (content.IsData())
     {
-      _nonInheritedData.Access().RareData.Access().Content.Content = content;
+      MutableContentNonInheritedData().Content = content;
     }
   }
 
@@ -192,7 +192,7 @@ namespace krys::web::css
       std::views::iota(0uz, names.size())
         | std::views::transform(
           [&](size_t i) { return ScrollTimeline::Create(names[i].Value.Value, axes[i % axes.size()]); }));
-    _nonInheritedData.Access().RareData.Access().UsedScrollAnimations.ScrollTimelines =
+    MutableUsedScrollAnimationsNonInheritedData().ScrollTimelines =
       computed::ScrollTimelines {krys::move(*timelines)};
   }
 
@@ -216,7 +216,7 @@ namespace krys::web::css
                              return ViewTimeline::Create(names[i].Value.Value, axes[i % axes.size()],
                                                          insets[i % insets.size()]);
                            }));
-    _nonInheritedData.Access().RareData.Access().UsedScrollAnimations.ViewTimelines =
+    MutableUsedScrollAnimationsNonInheritedData().ViewTimelines =
       computed::ViewTimelines {krys::move(*timelines)};
   }
 

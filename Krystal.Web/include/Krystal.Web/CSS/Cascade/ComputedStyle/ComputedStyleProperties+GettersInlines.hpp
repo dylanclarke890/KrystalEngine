@@ -10,7 +10,7 @@ namespace krys::web::css
 {
   inline css::computed::ColorScheme ComputedStyleProperties::ColorScheme() const noexcept
   {
-    return _rareInheritedData->ColorAdjust.ColorScheme;
+    return ColorAdjustInheritedData().ColorScheme;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetColorScheme() const noexcept
@@ -20,12 +20,12 @@ namespace krys::web::css
 
   inline css::computed::MathDepth ComputedStyleProperties::MathDepth() const noexcept
   {
-    return _rareInheritedData->MathML.MathDepth;
+    return MathMLInheritedData().MathDepth;
   }
 
   inline css::computed::RubyPosition ComputedStyleProperties::RubyPosition() const noexcept
   {
-    return _rareInheritedData->Ruby.RubyPosition;
+    return RubyInheritedData().RubyPosition;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetWritingMode() const noexcept
@@ -35,7 +35,7 @@ namespace krys::web::css
 
   inline css::computed::Appearance ComputedStyleProperties::Appearance() const noexcept
   {
-    return _nonInheritedData->RareData->UI.Appearance;
+    return UINonInheritedData().Appearance;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetDirection() const noexcept
@@ -45,202 +45,202 @@ namespace krys::web::css
 
   constexpr css::computed::Display ComputedStyleProperties::Display() const noexcept
   {
-    return _nonInheritedData->RareData->Display.EffectiveDisplay;
+    return DisplayNonInheritedData().EffectiveDisplay;
   }
 
   inline css::computed::Zoom ComputedStyleProperties::Zoom() const noexcept
   {
-    return _nonInheritedData->RareData->Viewport.Zoom;
+    return ViewportNonInheritedData().Zoom;
   }
 
   inline const css::computed::LetterSpacing &ComputedStyleProperties::ComputedLetterSpacing() const noexcept
   {
-    return _rareInheritedData->Fonts.FontData->LetterSpacing;
+    return FontsInheritedData().FontData->LetterSpacing;
   }
 
   inline const css::computed::WordSpacing &ComputedStyleProperties::ComputedWordSpacing() const noexcept
   {
-    return _rareInheritedData->Fonts.FontData->WordSpacing;
+    return FontsInheritedData().FontData->WordSpacing;
   }
 
   inline const css::computed::ColorOrAuto &ComputedStyleProperties::AccentColor() const noexcept
   {
-    return _rareInheritedData->UI.AccentColor;
+    return UIInheritedData().AccentColor;
   }
 
   inline css::computed::AlignContent ComputedStyleProperties::AlignContent() const noexcept
   {
-    return _nonInheritedData->RareData->Align.AlignContent;
+    return AlignNonInheritedData().AlignContent;
   }
 
   inline css::computed::AlignItems ComputedStyleProperties::AlignItems() const noexcept
   {
-    return _nonInheritedData->RareData->Align.AlignItems;
+    return AlignNonInheritedData().AlignItems;
   }
 
   inline css::computed::AlignSelf ComputedStyleProperties::AlignSelf() const noexcept
   {
-    return _nonInheritedData->RareData->Align.AlignSelf;
+    return AlignNonInheritedData().AlignSelf;
   }
 
   inline css::computed::AlignmentBaseline ComputedStyleProperties::AlignmentBaseline() const noexcept
   {
-    return _nonInheritedData->RareData->Inline.AlignmentBaseline;
+    return InlineNonInheritedData().AlignmentBaseline;
   }
 
   inline const css::computed::AnchorName &ComputedStyleProperties::AnchorNames() const noexcept
   {
-    return _nonInheritedData->RareData->AnchorPosition.AnchorNames;
+    return AnchorPositionNonInheritedData().AnchorNames;
   }
 
   inline const css::computed::NameScope &ComputedStyleProperties::AnchorScope() const noexcept
   {
-    return _nonInheritedData->RareData->AnchorPosition.AnchorScope;
+    return AnchorPositionNonInheritedData().AnchorScope;
   }
 
   inline const css::computed::AspectRatio &ComputedStyleProperties::AspectRatio() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.AspectRatio;
+    return SizingNonInheritedData().AspectRatio;
   }
 
   inline const css::computed::Filter &ComputedStyleProperties::BackdropFilter() const noexcept
   {
-    return _nonInheritedData->RareData->FilterEffects.BackdropFilter;
+    return FilterEffectsNonInheritedData().BackdropFilter;
   }
 
   inline css::computed::BackfaceVisibility ComputedStyleProperties::BackfaceVisibility() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.BackfaceVisibility;
+    return TransformsNonInheritedData().BackfaceVisibility;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BackgroundColor() const noexcept
   {
-    return _nonInheritedData->RareData->Backgrounds.BackgroundColor;
+    return BackgroundsNonInheritedData().BackgroundColor;
   }
 
   inline const css::computed::BaselineShift &ComputedStyleProperties::BaselineShift() const noexcept
   {
-    return _nonInheritedData->RareData->Inline.BaselineShift;
+    return InlineNonInheritedData().BaselineShift;
   }
 
   inline const css::computed::BlockEllipsis &ComputedStyleProperties::BlockEllipsis() const noexcept
   {
-    return _rareInheritedData->Overflow.BlockEllipsis;
+    return OverflowInheritedData().BlockEllipsis;
   }
 
   inline css::computed::BlockStepAlign ComputedStyleProperties::BlockStepAlign() const noexcept
   {
-    return _nonInheritedData->RareData->Rhythm.BlockStepAlign;
+    return RhythmNonInheritedData().BlockStepAlign;
   }
 
   inline css::computed::BlockStepInsert ComputedStyleProperties::BlockStepInsert() const noexcept
   {
-    return _nonInheritedData->RareData->Rhythm.BlockStepInsert;
+    return RhythmNonInheritedData().BlockStepInsert;
   }
 
   inline css::computed::BlockStepRound ComputedStyleProperties::BlockStepRound() const noexcept
   {
-    return _nonInheritedData->RareData->Rhythm.BlockStepRound;
+    return RhythmNonInheritedData().BlockStepRound;
   }
 
   inline const css::computed::BlockStepSize &ComputedStyleProperties::BlockStepSize() const noexcept
   {
-    return _nonInheritedData->RareData->Rhythm.BlockStepSize;
+    return RhythmNonInheritedData().BlockStepSize;
   }
 
   inline css::computed::BorderCollapse ComputedStyleProperties::BorderCollapse() const noexcept
   {
-    return _rareInheritedData->Tables.BorderCollapse;
+    return TablesInheritedData().BorderCollapse;
   }
 
   inline const css::computed::BorderImageOutset &ComputedStyleProperties::BorderImageOutset() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderImage.Outset;
+    return BordersNonInheritedData().BorderImage.Outset;
   }
 
   inline const css::computed::BorderImageRepeat &ComputedStyleProperties::BorderImageRepeat() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderImage.Repeat;
+    return BordersNonInheritedData().BorderImage.Repeat;
   }
 
   inline const css::computed::BorderImageSlice &ComputedStyleProperties::BorderImageSlice() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderImage.Slice;
+    return BordersNonInheritedData().BorderImage.Slice;
   }
 
   inline const css::computed::BorderImageSource &ComputedStyleProperties::BorderImageSource() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderImage.Source;
+    return BordersNonInheritedData().BorderImage.Source;
   }
 
   inline const css::computed::BorderImageWidth &ComputedStyleProperties::BorderImageWidth() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderImage.Width;
+    return BordersNonInheritedData().BorderImage.Width;
   }
 
   inline const css::computed::BorderSpacing &ComputedStyleProperties::BorderSpacing() const noexcept
   {
-    return _rareInheritedData->Tables.BorderSpacing;
+    return TablesInheritedData().BorderSpacing;
   }
 
   inline css::computed::BoxDecorationBreak ComputedStyleProperties::BoxDecorationBreak() const noexcept
   {
-    return _nonInheritedData->RareData->Break.BoxDecorationBreak;
+    return BreakNonInheritedData().BoxDecorationBreak;
   }
 
   inline const css::computed::BoxShadow &ComputedStyleProperties::BoxShadow() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BoxShadow;
+    return BordersNonInheritedData().BoxShadow;
   }
 
   inline css::computed::BoxSizing ComputedStyleProperties::BoxSizing() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.BoxSizing;
+    return SizingNonInheritedData().BoxSizing;
   }
 
   inline css::computed::BreakBetween ComputedStyleProperties::BreakAfter() const noexcept
   {
-    return _nonInheritedData->RareData->Break.BreakAfter;
+    return BreakNonInheritedData().BreakAfter;
   }
 
   inline css::computed::BreakBetween ComputedStyleProperties::BreakBefore() const noexcept
   {
-    return _nonInheritedData->RareData->Break.BreakBefore;
+    return BreakNonInheritedData().BreakBefore;
   }
 
   inline css::computed::BreakInside ComputedStyleProperties::BreakInside() const noexcept
   {
-    return _nonInheritedData->RareData->Break.BreakInside;
+    return BreakNonInheritedData().BreakInside;
   }
 
   inline css::computed::CaptionSide ComputedStyleProperties::CaptionSide() const noexcept
   {
-    return _rareInheritedData->Tables.CaptionSide;
+    return TablesInheritedData().CaptionSide;
   }
 
   inline const css::computed::ColorOrAuto &ComputedStyleProperties::CaretColor() const noexcept
   {
-    return _rareInheritedData->UI.CaretColor;
+    return UIInheritedData().CaretColor;
   }
 
   inline css::computed::Clear ComputedStyleProperties::Clear() const noexcept
   {
-    return _nonInheritedData->RareData->CSS2.Clear;
+    return CSS2NonInheritedData().Clear;
   }
 
   inline const css::computed::Clip &ComputedStyleProperties::Clip() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.Clip;
+    return MaskingNonInheritedData().Clip;
   }
 
   inline const css::computed::ClipPath &ComputedStyleProperties::ClipPath() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.ClipPath;
+    return MaskingNonInheritedData().ClipPath;
   }
 
   inline WindRule ComputedStyleProperties::ClipRule() const noexcept
   {
-    return _rareInheritedData->Masking.ClipRule;
+    return MaskingInheritedData().ClipRule;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetColor() const noexcept
@@ -250,670 +250,670 @@ namespace krys::web::css
 
   inline css::computed::ColorInterpolation ComputedStyleProperties::ColorInterpolation() const noexcept
   {
-    return _rareInheritedData->SVG.ColorInterpolation;
+    return SVGInheritedData().ColorInterpolation;
   }
 
   inline css::computed::ColorInterpolation ComputedStyleProperties::ColorInterpolationFilters() const noexcept
   {
-    return _rareInheritedData->FilterEffects.ColorInterpolationFilters;
+    return FilterEffectsInheritedData().ColorInterpolationFilters;
   }
 
   inline css::computed::ColumnCount ComputedStyleProperties::ColumnCount() const noexcept
   {
-    return _nonInheritedData->RareData->Multicol.ColumnCount;
+    return MulticolNonInheritedData().ColumnCount;
   }
 
   inline css::computed::ColumnFill ComputedStyleProperties::ColumnFill() const noexcept
   {
-    return _nonInheritedData->RareData->Multicol.ColumnFill;
+    return MulticolNonInheritedData().ColumnFill;
   }
 
   inline const css::computed::GapGutter &ComputedStyleProperties::ColumnGap() const noexcept
   {
-    return _nonInheritedData->RareData->Gaps.ColumnGap;
+    return GapsNonInheritedData().ColumnGap;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::ColumnRuleColor() const noexcept
   {
-    return _nonInheritedData->RareData->Multicol.ColumnRuleColor;
+    return MulticolNonInheritedData().ColumnRuleColor;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::ColumnRuleStyle() const noexcept
   {
-    return _nonInheritedData->RareData->Multicol.ColumnRuleStyle;
+    return MulticolNonInheritedData().ColumnRuleStyle;
   }
 
   inline css::computed::ColumnSpan ComputedStyleProperties::ColumnSpan() const noexcept
   {
-    return _nonInheritedData->RareData->Multicol.ColumnSpan;
+    return MulticolNonInheritedData().ColumnSpan;
   }
 
   inline css::computed::ColumnWidth ComputedStyleProperties::ColumnWidth() const noexcept
   {
-    return _nonInheritedData->RareData->Multicol.ColumnWidth;
+    return MulticolNonInheritedData().ColumnWidth;
   }
 
   inline css::computed::Contain ComputedStyleProperties::Contain() const noexcept
   {
-    return _nonInheritedData->RareData->Contain.Contain;
+    return ContainNonInheritedData().Contain;
   }
 
   inline const css::computed::ContainerName &ComputedStyleProperties::ContainerNames() const noexcept
   {
-    return _nonInheritedData->RareData->Contain.ContainerNames;
+    return ContainNonInheritedData().ContainerNames;
   }
 
   inline css::computed::ContainerType ComputedStyleProperties::ContainerType() const noexcept
   {
-    return _nonInheritedData->RareData->Contain.ContainerType;
+    return ContainNonInheritedData().ContainerType;
   }
 
   inline const css::computed::Content &ComputedStyleProperties::Content() const noexcept
   {
-    return _nonInheritedData->RareData->Content.Content;
+    return ContentNonInheritedData().Content;
   }
 
   inline css::computed::ContentVisibility ComputedStyleProperties::ContentVisibility() const noexcept
   {
-    return _nonInheritedData->RareData->Contain.ContentVisibility;
+    return ContainNonInheritedData().ContentVisibility;
   }
 
   inline css::computed::OverflowContinue ComputedStyleProperties::OverflowContinue() const noexcept
   {
-    return _nonInheritedData->RareData->Overflow.OverflowContinue;
+    return OverflowNonInheritedData().OverflowContinue;
   }
 
   inline const css::computed::SVGCenterCoordinateComponent &ComputedStyleProperties::Cx() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.Cx;
+    return SVGNonInheritedData().Cx;
   }
 
   inline const css::computed::SVGCenterCoordinateComponent &ComputedStyleProperties::Cy() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.Cy;
+    return SVGNonInheritedData().Cy;
   }
 
   inline const css::computed::SVGPathData &ComputedStyleProperties::D() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.D;
+    return SVGNonInheritedData().D;
   }
 
   inline css::computed::DominantBaseline ComputedStyleProperties::DominantBaseline() const noexcept
   {
-    return _rareInheritedData->Inline.DominantBaseline;
+    return InlineInheritedData().DominantBaseline;
   }
 
   inline const css::computed::DynamicRangeLimit &ComputedStyleProperties::DynamicRangeLimit() const noexcept
   {
-    return _rareInheritedData->ColorHDR.DynamicRangeLimit;
+    return ColorHDRInheritedData().DynamicRangeLimit;
   }
 
   inline css::computed::EmptyCells ComputedStyleProperties::EmptyCells() const noexcept
   {
-    return _rareInheritedData->Tables.EmptyCells;
+    return TablesInheritedData().EmptyCells;
   }
 
   inline css::computed::FieldSizing ComputedStyleProperties::FieldSizing() const noexcept
   {
-    return _nonInheritedData->RareData->Forms.FieldSizing;
+    return FormsNonInheritedData().FieldSizing;
   }
 
   inline const css::computed::SVGPaint &ComputedStyleProperties::Fill() const noexcept
   {
-    return _rareInheritedData->FillStroke.Fill;
+    return FillStrokeInheritedData().Fill;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::FillOpacity() const noexcept
   {
-    return _rareInheritedData->FillStroke.FillOpacity;
+    return FillStrokeInheritedData().FillOpacity;
   }
 
   inline WindRule ComputedStyleProperties::FillRule() const noexcept
   {
-    return _rareInheritedData->FillStroke.FillRule;
+    return FillStrokeInheritedData().FillRule;
   }
 
   inline const css::computed::Filter &ComputedStyleProperties::Filter() const noexcept
   {
-    return _nonInheritedData->RareData->FilterEffects.Filter;
+    return FilterEffectsNonInheritedData().Filter;
   }
 
   inline const css::computed::FitTolerance &ComputedStyleProperties::FitTolerance() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.FitTolerance;
+    return GridNonInheritedData().FitTolerance;
   }
 
   inline const css::computed::FlexBasis &ComputedStyleProperties::FlexBasis() const noexcept
   {
-    return _nonInheritedData->RareData->Flexbox.FlexBasis;
+    return FlexboxNonInheritedData().FlexBasis;
   }
 
   inline css::computed::FlexDirection ComputedStyleProperties::FlexDirection() const noexcept
   {
-    return _nonInheritedData->RareData->Flexbox.FlexDirection;
+    return FlexboxNonInheritedData().FlexDirection;
   }
 
   inline css::computed::FlexGrow ComputedStyleProperties::FlexGrow() const noexcept
   {
-    return _nonInheritedData->RareData->Flexbox.FlexGrow;
+    return FlexboxNonInheritedData().FlexGrow;
   }
 
   inline css::computed::FlexShrink ComputedStyleProperties::FlexShrink() const noexcept
   {
-    return _nonInheritedData->RareData->Flexbox.FlexShrink;
+    return FlexboxNonInheritedData().FlexShrink;
   }
 
   inline css::computed::FlexWrap ComputedStyleProperties::FlexWrap() const noexcept
   {
-    return _nonInheritedData->RareData->Flexbox.FlexWrap;
+    return FlexboxNonInheritedData().FlexWrap;
   }
 
   inline css::computed::Float ComputedStyleProperties::Floating() const noexcept
   {
-    return _nonInheritedData->RareData->CSS2.Floating;
+    return CSS2NonInheritedData().Floating;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::FloodColor() const noexcept
   {
-    return _nonInheritedData->RareData->FilterEffects.FloodColor;
+    return FilterEffectsNonInheritedData().FloodColor;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::FloodOpacity() const noexcept
   {
-    return _nonInheritedData->RareData->FilterEffects.FloodOpacity;
+    return FilterEffectsNonInheritedData().FloodOpacity;
   }
 
   inline const css::computed::GridTrackSizes &ComputedStyleProperties::GridAutoColumns() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridAutoColumns;
+    return GridNonInheritedData().GridAutoColumns;
   }
 
   inline css::computed::GridAutoFlow ComputedStyleProperties::GridAutoFlow() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridAutoFlow;
+    return GridNonInheritedData().GridAutoFlow;
   }
 
   inline const css::computed::GridTrackSizes &ComputedStyleProperties::GridAutoRows() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridAutoRows;
+    return GridNonInheritedData().GridAutoRows;
   }
 
   inline const css::computed::GridPosition &ComputedStyleProperties::GridItemColumnEnd() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridItemColumnEnd;
+    return GridNonInheritedData().GridItemColumnEnd;
   }
 
   inline const css::computed::GridPosition &ComputedStyleProperties::GridItemColumnStart() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridItemColumnStart;
+    return GridNonInheritedData().GridItemColumnStart;
   }
 
   inline const css::computed::GridPosition &ComputedStyleProperties::GridItemRowEnd() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridItemRowEnd;
+    return GridNonInheritedData().GridItemRowEnd;
   }
 
   inline const css::computed::GridPosition &ComputedStyleProperties::GridItemRowStart() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridItemRowStart;
+    return GridNonInheritedData().GridItemRowStart;
   }
 
   inline const css::computed::GridTemplateAreas &ComputedStyleProperties::GridTemplateAreas() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridTemplateAreas;
+    return GridNonInheritedData().GridTemplateAreas;
   }
 
   inline const css::computed::GridTemplateList &ComputedStyleProperties::GridTemplateColumns() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridTemplateColumns;
+    return GridNonInheritedData().GridTemplateColumns;
   }
 
   inline const css::computed::GridTemplateList &ComputedStyleProperties::GridTemplateRows() const noexcept
   {
-    return _nonInheritedData->RareData->Grid.GridTemplateRows;
+    return GridNonInheritedData().GridTemplateRows;
   }
 
   inline css::computed::HangingPunctuation ComputedStyleProperties::HangingPunctuation() const noexcept
   {
-    return _rareInheritedData->Text.HangingPunctuation;
+    return TextInheritedData().HangingPunctuation;
   }
 
   inline const css::computed::HyphenateCharacter &ComputedStyleProperties::HyphenateCharacter() const noexcept
   {
-    return _rareInheritedData->Text.HyphenateCharacter;
+    return TextInheritedData().HyphenateCharacter;
   }
 
   inline css::computed::HyphenateLimitChars ComputedStyleProperties::HyphenateLimitChars() const noexcept
   {
-    return _rareInheritedData->Text.HyphenateLimitChars;
+    return TextInheritedData().HyphenateLimitChars;
   }
 
   inline css::computed::HyphenateLimitLines ComputedStyleProperties::HyphenateLimitLines() const noexcept
   {
-    return _rareInheritedData->Text.HyphenateLimitLines;
+    return TextInheritedData().HyphenateLimitLines;
   }
 
   inline css::computed::Hyphens ComputedStyleProperties::Hyphens() const noexcept
   {
-    return _rareInheritedData->Text.Hyphens;
+    return TextInheritedData().Hyphens;
   }
 
   inline css::computed::ImageOrientation ComputedStyleProperties::ImageOrientation() const noexcept
   {
-    return _rareInheritedData->Images.ImageOrientation;
+    return ImagesInheritedData().ImageOrientation;
   }
 
   inline css::computed::ImageRendering ComputedStyleProperties::ImageRendering() const noexcept
   {
-    return _rareInheritedData->Images.ImageRendering;
+    return ImagesInheritedData().ImageRendering;
   }
 
   inline const css::computed::InitialLetter &ComputedStyleProperties::InitialLetter() const noexcept
   {
-    return _nonInheritedData->RareData->Inline.InitialLetter;
+    return InlineNonInheritedData().InitialLetter;
   }
 
   inline css::computed::InputSecurity ComputedStyleProperties::InputSecurity() const noexcept
   {
-    return _nonInheritedData->RareData->Forms.InputSecurity;
+    return FormsNonInheritedData().InputSecurity;
   }
 
   inline css::computed::Isolation ComputedStyleProperties::Isolation() const noexcept
   {
-    return _nonInheritedData->RareData->Compositing.Isolation;
+    return CompositingNonInheritedData().Isolation;
   }
 
   inline css::computed::JustifyContent ComputedStyleProperties::JustifyContent() const noexcept
   {
-    return _nonInheritedData->RareData->Align.JustifyContent;
+    return AlignNonInheritedData().JustifyContent;
   }
 
   inline css::computed::JustifyItems ComputedStyleProperties::JustifyItems() const noexcept
   {
-    return _nonInheritedData->RareData->Align.JustifyItems;
+    return AlignNonInheritedData().JustifyItems;
   }
 
   inline css::computed::JustifySelf ComputedStyleProperties::JustifySelf() const noexcept
   {
-    return _nonInheritedData->RareData->Align.JustifySelf;
+    return AlignNonInheritedData().JustifySelf;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::LightingColor() const noexcept
   {
-    return _nonInheritedData->RareData->FilterEffects.LightingColor;
+    return FilterEffectsNonInheritedData().LightingColor;
   }
 
   inline css::computed::LineBreak ComputedStyleProperties::LineBreak() const noexcept
   {
-    return _rareInheritedData->Text.LineBreak;
+    return TextInheritedData().LineBreak;
   }
 
   inline css::computed::LineFitEdge ComputedStyleProperties::LineFitEdge() const noexcept
   {
-    return _rareInheritedData->Inline.LineFitEdge;
+    return InlineInheritedData().LineFitEdge;
   }
 
   inline const css::computed::LineHeight &ComputedStyleProperties::LineHeight() const noexcept
   {
-    return _rareInheritedData->Inline.LineHeight;
+    return InlineInheritedData().LineHeight;
   }
 
   inline const css::computed::ImageOrNone &ComputedStyleProperties::ListStyleImage() const noexcept
   {
-    return _rareInheritedData->Lists.ListStyleImage;
+    return ListsInheritedData().ListStyleImage;
   }
 
   inline css::computed::ListStylePosition ComputedStyleProperties::ListStylePosition() const noexcept
   {
-    return _rareInheritedData->Lists.ListStylePosition;
+    return ListsInheritedData().ListStylePosition;
   }
 
   inline const css::computed::ListStyleType &ComputedStyleProperties::ListStyleType() const noexcept
   {
-    return _rareInheritedData->Lists.ListStyleType;
+    return ListsInheritedData().ListStyleType;
   }
 
   inline css::computed::MarginTrim ComputedStyleProperties::MarginTrim() const noexcept
   {
-    return _nonInheritedData->RareData->Box.MarginTrim;
+    return BoxNonInheritedData().MarginTrim;
   }
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerEnd() const noexcept
   {
-    return _rareInheritedData->SVG.MarkerEnd;
+    return SVGInheritedData().MarkerEnd;
   }
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerMid() const noexcept
   {
-    return _rareInheritedData->SVG.MarkerMid;
+    return SVGInheritedData().MarkerMid;
   }
 
   inline const css::computed::SVGMarkerResource &ComputedStyleProperties::MarkerStart() const noexcept
   {
-    return _rareInheritedData->SVG.MarkerStart;
+    return SVGInheritedData().MarkerStart;
   }
 
   inline const css::computed::MaskBorderOutset &ComputedStyleProperties::MaskBorderOutset() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskBorder.Outset;
+    return MaskingNonInheritedData().MaskBorder.Outset;
   }
 
   inline const css::computed::MaskBorderRepeat &ComputedStyleProperties::MaskBorderRepeat() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskBorder.Repeat;
+    return MaskingNonInheritedData().MaskBorder.Repeat;
   }
 
   inline const css::computed::MaskBorderSlice &ComputedStyleProperties::MaskBorderSlice() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskBorder.Slice;
+    return MaskingNonInheritedData().MaskBorder.Slice;
   }
 
   inline const css::computed::MaskBorderSource &ComputedStyleProperties::MaskBorderSource() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskBorder.Source;
+    return MaskingNonInheritedData().MaskBorder.Source;
   }
 
   inline const css::computed::MaskBorderWidth &ComputedStyleProperties::MaskBorderWidth() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskBorder.Width;
+    return MaskingNonInheritedData().MaskBorder.Width;
   }
 
   inline css::computed::MaskType ComputedStyleProperties::MaskType() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskType;
+    return MaskingNonInheritedData().MaskType;
   }
 
   inline css::computed::MathShift ComputedStyleProperties::MathShift() const noexcept
   {
-    return _rareInheritedData->MathML.MathShift;
+    return MathMLInheritedData().MathShift;
   }
 
   inline css::computed::MathStyle ComputedStyleProperties::MathStyle() const noexcept
   {
-    return _rareInheritedData->MathML.MathStyle;
+    return MathMLInheritedData().MathStyle;
   }
 
   inline css::computed::MaxLines ComputedStyleProperties::MaxLines() const noexcept
   {
-    return _nonInheritedData->RareData->Overflow.MaxLines;
+    return OverflowNonInheritedData().MaxLines;
   }
 
   inline krys::BlendMode ComputedStyleProperties::BlendMode() const noexcept
   {
-    return _nonInheritedData->RareData->Compositing.EffectiveBlendMode;
+    return CompositingNonInheritedData().EffectiveBlendMode;
   }
 
   inline css::computed::ObjectFit ComputedStyleProperties::ObjectFit() const noexcept
   {
-    return _nonInheritedData->RareData->Images.ObjectFit;
+    return ImagesNonInheritedData().ObjectFit;
   }
 
   inline const css::computed::ObjectPosition &ComputedStyleProperties::ObjectPosition() const noexcept
   {
-    return _nonInheritedData->RareData->Images.ObjectPosition;
+    return ImagesNonInheritedData().ObjectPosition;
   }
 
   inline const css::computed::OffsetAnchor &ComputedStyleProperties::OffsetAnchor() const noexcept
   {
-    return _nonInheritedData->RareData->Motion.OffsetAnchor;
+    return MotionNonInheritedData().OffsetAnchor;
   }
 
   inline const css::computed::OffsetDistance &ComputedStyleProperties::OffsetDistance() const noexcept
   {
-    return _nonInheritedData->RareData->Motion.OffsetDistance;
+    return MotionNonInheritedData().OffsetDistance;
   }
 
   inline const css::computed::OffsetPath &ComputedStyleProperties::OffsetPath() const noexcept
   {
-    return _nonInheritedData->RareData->Motion.OffsetPath;
+    return MotionNonInheritedData().OffsetPath;
   }
 
   inline const css::computed::OffsetPosition &ComputedStyleProperties::OffsetPosition() const noexcept
   {
-    return _nonInheritedData->RareData->Motion.OffsetPosition;
+    return MotionNonInheritedData().OffsetPosition;
   }
 
   inline const css::computed::OffsetRotate &ComputedStyleProperties::OffsetRotate() const noexcept
   {
-    return _nonInheritedData->RareData->Motion.OffsetRotate;
+    return MotionNonInheritedData().OffsetRotate;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::Opacity() const noexcept
   {
-    return _nonInheritedData->RareData->Color.Opacity;
+    return ColorNonInheritedData().Opacity;
   }
 
   inline css::computed::Order ComputedStyleProperties::Order() const noexcept
   {
-    return _nonInheritedData->RareData->Display.Order;
+    return DisplayNonInheritedData().Order;
   }
 
   inline css::computed::Orphans ComputedStyleProperties::Orphans() const noexcept
   {
-    return _rareInheritedData->Break.Orphans;
+    return BreakInheritedData().Orphans;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::OutlineColor() const noexcept
   {
-    return _nonInheritedData->RareData->UI.OutlineColor;
+    return UINonInheritedData().OutlineColor;
   }
 
   inline css::computed::OutlineStyle ComputedStyleProperties::OutlineStyle() const noexcept
   {
-    return _nonInheritedData->RareData->UI.OutlineStyle;
+    return UINonInheritedData().OutlineStyle;
   }
 
   inline web::OverflowAnchor ComputedStyleProperties::OverflowAnchor() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollAnchoring.OverflowAnchor;
+    return ScrollAnchoringNonInheritedData().OverflowAnchor;
   }
 
   inline css::computed::OverflowWrap ComputedStyleProperties::OverflowWrap() const noexcept
   {
-    return _rareInheritedData->Text.OverflowWrap;
+    return TextInheritedData().OverflowWrap;
   }
 
   inline css::computed::Overlay ComputedStyleProperties::Overlay() const noexcept
   {
-    return _nonInheritedData->RareData->Position.Overlay;
+    return PositionNonInheritedData().Overlay;
   }
 
   inline css::computed::PaintOrder ComputedStyleProperties::PaintOrder() const noexcept
   {
-    return _rareInheritedData->SVG.PaintOrder;
+    return SVGInheritedData().PaintOrder;
   }
 
   inline const css::computed::Perspective &ComputedStyleProperties::Perspective() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.Perspective;
+    return TransformsNonInheritedData().Perspective;
   }
 
   inline const css::computed::PerspectiveOrigin &ComputedStyleProperties::PerspectiveOrigin() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.PerspectiveOrigin;
+    return TransformsNonInheritedData().PerspectiveOrigin;
   }
 
   inline css::computed::PointerEvents ComputedStyleProperties::PointerEvents() const noexcept
   {
-    return _rareInheritedData->UI.PointerEvents;
+    return UIInheritedData().PointerEvents;
   }
 
   inline css::computed::PositionType ComputedStyleProperties::Position() const noexcept
   {
-    return _nonInheritedData->RareData->Position.Position;
+    return PositionNonInheritedData().Position;
   }
 
   inline const css::computed::PositionAnchor &ComputedStyleProperties::PositionAnchor() const noexcept
   {
-    return _nonInheritedData->RareData->AnchorPosition.PositionAnchor;
+    return AnchorPositionNonInheritedData().PositionAnchor;
   }
 
   inline css::computed::PositionArea ComputedStyleProperties::PositionArea() const noexcept
   {
-    return _nonInheritedData->RareData->AnchorPosition.PositionArea;
+    return AnchorPositionNonInheritedData().PositionArea;
   }
 
   inline const css::computed::PositionTryFallbacks &
     ComputedStyleProperties::PositionTryFallbacks() const noexcept
   {
-    return _nonInheritedData->RareData->AnchorPosition.PositionTryFallbacks;
+    return AnchorPositionNonInheritedData().PositionTryFallbacks;
   }
 
   inline css::computed::PositionTryOrder ComputedStyleProperties::PositionTryOrder() const noexcept
   {
-    return _nonInheritedData->RareData->AnchorPosition.PositionTryOrder;
+    return AnchorPositionNonInheritedData().PositionTryOrder;
   }
 
   inline css::computed::PositionVisibility ComputedStyleProperties::PositionVisibility() const noexcept
   {
-    return _nonInheritedData->RareData->AnchorPosition.PositionVisibility;
+    return AnchorPositionNonInheritedData().PositionVisibility;
   }
 
   inline css::computed::PrintColorAdjust ComputedStyleProperties::PrintColorAdjust() const noexcept
   {
-    return _rareInheritedData->ColorAdjust.PrintColorAdjust;
+    return ColorAdjustInheritedData().PrintColorAdjust;
   }
 
   inline const css::computed::Quotes &ComputedStyleProperties::Quotes() const noexcept
   {
-    return _rareInheritedData->Content.Quotes;
+    return ContentInheritedData().Quotes;
   }
 
   inline const css::computed::SVGRadius &ComputedStyleProperties::R() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.R;
+    return SVGNonInheritedData().R;
   }
 
   inline css::computed::Resize ComputedStyleProperties::Resize() const noexcept
   {
-    return _nonInheritedData->RareData->UI.Resize;
+    return UINonInheritedData().Resize;
   }
 
   inline const css::computed::Rotate &ComputedStyleProperties::Rotate() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.Rotate;
+    return TransformsNonInheritedData().Rotate;
   }
 
   inline const css::computed::GapGutter &ComputedStyleProperties::RowGap() const noexcept
   {
-    return _nonInheritedData->RareData->Gaps.RowGap;
+    return GapsNonInheritedData().RowGap;
   }
 
   inline css::computed::RubyAlign ComputedStyleProperties::RubyAlign() const noexcept
   {
-    return _rareInheritedData->Ruby.RubyAlign;
+    return RubyInheritedData().RubyAlign;
   }
 
   inline css::computed::RubyOverhang ComputedStyleProperties::RubyOverhang() const noexcept
   {
-    return _rareInheritedData->Ruby.RubyOverhang;
+    return RubyInheritedData().RubyOverhang;
   }
 
   inline const css::computed::SVGRadiusComponent &ComputedStyleProperties::Rx() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.Rx;
+    return SVGNonInheritedData().Rx;
   }
 
   inline const css::computed::SVGRadiusComponent &ComputedStyleProperties::Ry() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.Ry;
+    return SVGNonInheritedData().Ry;
   }
 
   inline const css::computed::Scale &ComputedStyleProperties::Scale() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.Scale;
+    return TransformsNonInheritedData().Scale;
   }
 
   inline css::computed::ScrollBehavior ComputedStyleProperties::ScrollBehavior() const noexcept
   {
-    return _nonInheritedData->RareData->Overflow.ScrollBehavior;
+    return OverflowNonInheritedData().ScrollBehavior;
   }
 
   inline const css::computed::ScrollSnapAlign &ComputedStyleProperties::ScrollSnapAlign() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollSnapAlign;
+    return ScrollSnapNonInheritedData().ScrollSnapAlign;
   }
 
   inline css::computed::ScrollSnapStop ComputedStyleProperties::ScrollSnapStop() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollSnapStop;
+    return ScrollSnapNonInheritedData().ScrollSnapStop;
   }
 
   inline const css::computed::ScrollSnapType &ComputedStyleProperties::ScrollSnapType() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollSnapType;
+    return ScrollSnapNonInheritedData().ScrollSnapType;
   }
 
   inline const css::computed::ProgressTimelineAxes &
     ComputedStyleProperties::ScrollTimelineAxes() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollAnimations.ScrollTimelineAxes;
+    return ScrollAnimationsNonInheritedData().ScrollTimelineAxes;
   }
 
   inline const css::computed::ProgressTimelineNames &
     ComputedStyleProperties::ScrollTimelineNames() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollAnimations.ScrollTimelineNames;
+    return ScrollAnimationsNonInheritedData().ScrollTimelineNames;
   }
 
   inline const css::computed::ScrollbarColor &ComputedStyleProperties::ScrollbarColor() const noexcept
   {
-    return _rareInheritedData->Scrollbars.ScrollbarColor;
+    return ScrollbarsInheritedData().ScrollbarColor;
   }
 
   inline const css::computed::ScrollbarGutter &ComputedStyleProperties::ScrollbarGutter() const noexcept
   {
-    return _nonInheritedData->RareData->Overflow.ScrollbarGutter;
+    return OverflowNonInheritedData().ScrollbarGutter;
   }
 
   inline css::computed::ScrollbarWidth ComputedStyleProperties::ScrollbarWidth() const noexcept
   {
-    return _nonInheritedData->RareData->Scrollbars.ScrollbarWidth;
+    return ScrollbarsNonInheritedData().ScrollbarWidth;
   }
 
   inline css::computed::ShapeImageThreshold ComputedStyleProperties::ShapeImageThreshold() const noexcept
   {
-    return _nonInheritedData->RareData->Shapes.ShapeImageThreshold;
+    return ShapesNonInheritedData().ShapeImageThreshold;
   }
 
   inline const css::computed::ShapeMargin &ComputedStyleProperties::ShapeMargin() const noexcept
   {
-    return _nonInheritedData->RareData->Shapes.ShapeMargin;
+    return ShapesNonInheritedData().ShapeMargin;
   }
 
   inline const css::computed::ShapeOutside &ComputedStyleProperties::ShapeOutside() const noexcept
   {
-    return _nonInheritedData->RareData->Shapes.ShapeOutside;
+    return ShapesNonInheritedData().ShapeOutside;
   }
 
   inline css::computed::ShapeRendering ComputedStyleProperties::ShapeRendering() const noexcept
   {
-    return _rareInheritedData->SVG.ShapeRendering;
+    return SVGInheritedData().ShapeRendering;
   }
 
   inline css::computed::SpeakAs ComputedStyleProperties::SpeakAs() const noexcept
   {
-    return _rareInheritedData->Speech.SpeakAs;
+    return SpeechInheritedData().SpeakAs;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::StopColor() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.StopColor;
+    return SVGNonInheritedData().StopColor;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::StopOpacity() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.StopOpacity;
+    return SVGNonInheritedData().StopOpacity;
   }
 
   inline const css::computed::SVGPaint &ComputedStyleProperties::Stroke() const noexcept
   {
-    return _rareInheritedData->FillStroke.Stroke;
+    return FillStrokeInheritedData().Stroke;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::StrokeColor() const noexcept
   {
-    return _rareInheritedData->FillStroke.StrokeColor;
+    return FillStrokeInheritedData().StrokeColor;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetStrokeColor() const noexcept
@@ -923,37 +923,37 @@ namespace krys::web::css
 
   inline const css::computed::StrokeDasharray &ComputedStyleProperties::StrokeDashArray() const noexcept
   {
-    return _rareInheritedData->FillStroke.StrokeDashArray;
+    return FillStrokeInheritedData().StrokeDashArray;
   }
 
   inline const css::computed::StrokeDashoffset &ComputedStyleProperties::StrokeDashOffset() const noexcept
   {
-    return _rareInheritedData->FillStroke.StrokeDashOffset;
+    return FillStrokeInheritedData().StrokeDashOffset;
   }
 
   inline LineCap ComputedStyleProperties::CapStyle() const noexcept
   {
-    return _rareInheritedData->FillStroke.CapStyle;
+    return FillStrokeInheritedData().CapStyle;
   }
 
   inline LineJoin ComputedStyleProperties::JoinStyle() const noexcept
   {
-    return _rareInheritedData->FillStroke.JoinStyle;
+    return FillStrokeInheritedData().JoinStyle;
   }
 
   inline css::computed::StrokeMiterlimit ComputedStyleProperties::StrokeMiterLimit() const noexcept
   {
-    return _rareInheritedData->FillStroke.StrokeMiterLimit;
+    return FillStrokeInheritedData().StrokeMiterLimit;
   }
 
   inline css::computed::Opacity ComputedStyleProperties::StrokeOpacity() const noexcept
   {
-    return _rareInheritedData->FillStroke.StrokeOpacity;
+    return FillStrokeInheritedData().StrokeOpacity;
   }
 
   inline const css::computed::StrokeWidth &ComputedStyleProperties::StrokeWidth() const noexcept
   {
-    return _rareInheritedData->FillStroke.StrokeWidth;
+    return FillStrokeInheritedData().StrokeWidth;
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetStrokeWidth() const noexcept
@@ -963,205 +963,205 @@ namespace krys::web::css
 
   inline const css::computed::TabSize &ComputedStyleProperties::TabSize() const noexcept
   {
-    return _rareInheritedData->Text.TabSize;
+    return TextInheritedData().TabSize;
   }
 
   inline css::computed::TableLayout ComputedStyleProperties::TableLayout() const noexcept
   {
-    return _nonInheritedData->RareData->Tables.TableLayout;
+    return TablesNonInheritedData().TableLayout;
   }
 
   inline css::computed::TextAlign ComputedStyleProperties::TextAlign() const noexcept
   {
-    return _rareInheritedData->Text.TextAlign;
+    return TextInheritedData().TextAlign;
   }
 
   inline css::computed::TextAlignLast ComputedStyleProperties::TextAlignLast() const noexcept
   {
-    return _rareInheritedData->Text.TextAlignLast;
+    return TextInheritedData().TextAlignLast;
   }
 
   inline css::computed::TextAnchor ComputedStyleProperties::TextAnchor() const noexcept
   {
-    return _rareInheritedData->SVG.TextAnchor;
+    return SVGInheritedData().TextAnchor;
   }
 
   inline css::computed::TextBoxEdge ComputedStyleProperties::TextBoxEdge() const noexcept
   {
-    return _rareInheritedData->Inline.TextBoxEdge;
+    return InlineInheritedData().TextBoxEdge;
   }
 
   inline css::computed::TextBoxTrim ComputedStyleProperties::TextBoxTrim() const noexcept
   {
-    return _nonInheritedData->RareData->Inline.TextBoxTrim;
+    return InlineNonInheritedData().TextBoxTrim;
   }
 
   inline css::computed::TextCombineUpright ComputedStyleProperties::TextCombine() const noexcept
   {
-    return _rareInheritedData->WritingModes.TextCombine;
+    return WritingModesInheritedData().TextCombine;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::TextDecorationColor() const noexcept
   {
-    return _nonInheritedData->RareData->TextDecoration.TextDecorationColor;
+    return TextDecorationNonInheritedData().TextDecorationColor;
   }
 
   inline css::computed::TextDecorationLine ComputedStyleProperties::TextDecorationLine() const noexcept
   {
-    return _nonInheritedData->RareData->TextDecoration.TextDecorationLine;
+    return TextDecorationNonInheritedData().TextDecorationLine;
   }
 
   inline css::computed::TextDecorationSkipInk ComputedStyleProperties::TextDecorationSkipInk() const noexcept
   {
-    return _rareInheritedData->TextDecoration.TextDecorationSkipInk;
+    return TextDecorationInheritedData().TextDecorationSkipInk;
   }
 
   inline css::computed::TextDecorationStyle ComputedStyleProperties::TextDecorationStyle() const noexcept
   {
-    return _nonInheritedData->RareData->TextDecoration.TextDecorationStyle;
+    return TextDecorationNonInheritedData().TextDecorationStyle;
   }
 
   inline const css::computed::TextDecorationThickness &
     ComputedStyleProperties::TextDecorationThickness() const noexcept
   {
-    return _nonInheritedData->RareData->TextDecoration.TextDecorationThickness;
+    return TextDecorationNonInheritedData().TextDecorationThickness;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::TextEmphasisColor() const noexcept
   {
-    return _rareInheritedData->TextDecoration.TextEmphasisColor;
+    return TextDecorationInheritedData().TextEmphasisColor;
   }
 
   inline css::computed::TextEmphasisPosition ComputedStyleProperties::TextEmphasisPosition() const noexcept
   {
-    return _rareInheritedData->TextDecoration.TextEmphasisPosition;
+    return TextDecorationInheritedData().TextEmphasisPosition;
   }
 
   inline const css::computed::TextEmphasisStyle &ComputedStyleProperties::TextEmphasisStyle() const noexcept
   {
-    return _rareInheritedData->TextDecoration.TextEmphasisStyle;
+    return TextDecorationInheritedData().TextEmphasisStyle;
   }
 
   inline css::computed::TextGroupAlign ComputedStyleProperties::TextGroupAlign() const noexcept
   {
-    return _nonInheritedData->RareData->Text.TextGroupAlign;
+    return TextNonInheritedData().TextGroupAlign;
   }
 
   inline const css::computed::TextIndent &ComputedStyleProperties::TextIndent() const noexcept
   {
-    return _rareInheritedData->Text.TextIndent;
+    return TextInheritedData().TextIndent;
   }
 
   inline css::computed::TextJustify ComputedStyleProperties::TextJustify() const noexcept
   {
-    return _rareInheritedData->Text.TextJustify;
+    return TextInheritedData().TextJustify;
   }
 
   inline css::computed::TextOverflow ComputedStyleProperties::TextOverflow() const noexcept
   {
-    return _nonInheritedData->RareData->Overflow.TextOverflow;
+    return OverflowNonInheritedData().TextOverflow;
   }
 
   inline const css::computed::TextShadow &ComputedStyleProperties::TextShadow() const noexcept
   {
-    return _rareInheritedData->TextDecoration.TextShadow;
+    return TextDecorationInheritedData().TextShadow;
   }
 
   inline css::computed::TextTransform ComputedStyleProperties::TextTransform() const noexcept
   {
-    return _rareInheritedData->Text.TextTransform;
+    return TextInheritedData().TextTransform;
   }
 
   inline const css::computed::TextUnderlineOffset &
     ComputedStyleProperties::TextUnderlineOffset() const noexcept
   {
-    return _rareInheritedData->TextDecoration.TextUnderlineOffset;
+    return TextDecorationInheritedData().TextUnderlineOffset;
   }
 
   inline css::computed::TextUnderlinePosition ComputedStyleProperties::TextUnderlinePosition() const noexcept
   {
-    return _rareInheritedData->TextDecoration.TextUnderlinePosition;
+    return TextDecorationInheritedData().TextUnderlinePosition;
   }
 
   inline css::computed::TextWrapMode ComputedStyleProperties::TextWrapMode() const noexcept
   {
-    return _rareInheritedData->Text.TextWrapMode;
+    return TextInheritedData().TextWrapMode;
   }
 
   inline css::computed::TextWrapStyle ComputedStyleProperties::TextWrapStyle() const noexcept
   {
-    return _rareInheritedData->Text.TextWrapStyle;
+    return TextInheritedData().TextWrapStyle;
   }
 
   inline const css::computed::NameScope &ComputedStyleProperties::TimelineScope() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollAnimations.TimelineScope;
+    return ScrollAnimationsNonInheritedData().TimelineScope;
   }
 
   inline css::computed::TouchAction ComputedStyleProperties::TouchAction() const noexcept
   {
-    return _nonInheritedData->RareData->PointerEvents.TouchAction;
+    return PointerEventsNonInheritedData().TouchAction;
   }
 
   inline const css::computed::Transform &ComputedStyleProperties::Transform() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.Transform;
+    return TransformsNonInheritedData().Transform;
   }
 
   inline css::computed::TransformBox ComputedStyleProperties::TransformBox() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.TransformBox;
+    return TransformsNonInheritedData().TransformBox;
   }
 
   inline const css::computed::TransformOrigin &ComputedStyleProperties::TransformOrigin() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.TransformOrigin;
+    return TransformsNonInheritedData().TransformOrigin;
   }
 
   inline css::computed::TransformStyle ComputedStyleProperties::TransformStyle3D() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.TransformStyle3D;
+    return TransformsNonInheritedData().TransformStyle3D;
   }
 
   inline const css::computed::Translate &ComputedStyleProperties::Translate() const noexcept
   {
-    return _nonInheritedData->RareData->Transforms.Translate;
+    return TransformsNonInheritedData().Translate;
   }
 
   inline css::computed::UnicodeBidi ComputedStyleProperties::UnicodeBidi() const noexcept
   {
-    return _nonInheritedData->RareData->WritingModes.UnicodeBidi;
+    return WritingModesNonInheritedData().UnicodeBidi;
   }
 
   inline css::computed::UserSelect ComputedStyleProperties::UserSelect() const noexcept
   {
-    return _rareInheritedData->UI.UserSelect;
+    return UIInheritedData().UserSelect;
   }
 
   inline css::computed::VectorEffect ComputedStyleProperties::VectorEffect() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.VectorEffect;
+    return SVGNonInheritedData().VectorEffect;
   }
 
   inline const css::computed::VerticalAlign &ComputedStyleProperties::VerticalAlign() const noexcept
   {
-    return _nonInheritedData->RareData->Inline.VerticalAlign;
+    return InlineNonInheritedData().VerticalAlign;
   }
 
   inline const css::computed::ProgressTimelineAxes &ComputedStyleProperties::ViewTimelineAxes() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollAnimations.ViewTimelineAxes;
+    return ScrollAnimationsNonInheritedData().ViewTimelineAxes;
   }
 
   inline const css::computed::ViewTimelineInset &ComputedStyleProperties::ViewTimelineInsets() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollAnimations.ViewTimelineInsets;
+    return ScrollAnimationsNonInheritedData().ViewTimelineInsets;
   }
 
   inline const css::computed::ProgressTimelineNames &
     ComputedStyleProperties::ViewTimelineNames() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollAnimations.ViewTimelineNames;
+    return ScrollAnimationsNonInheritedData().ViewTimelineNames;
   }
 
   inline css::computed::Visibility ComputedStyleProperties::Visibility() const noexcept
@@ -1171,69 +1171,69 @@ namespace krys::web::css
 
   inline css::computed::WhiteSpaceCollapse ComputedStyleProperties::WhiteSpaceCollapse() const noexcept
   {
-    return _rareInheritedData->Text.WhiteSpaceCollapse;
+    return TextInheritedData().WhiteSpaceCollapse;
   }
 
   inline css::computed::Widows ComputedStyleProperties::Widows() const noexcept
   {
-    return _rareInheritedData->Break.Widows;
+    return BreakInheritedData().Widows;
   }
 
   inline const css::computed::WillChange &ComputedStyleProperties::WillChange() const noexcept
   {
-    return _nonInheritedData->RareData->WillChange.WillChange;
+    return WillChangeNonInheritedData().WillChange;
   }
 
   inline css::computed::WordBreak ComputedStyleProperties::WordBreak() const noexcept
   {
-    return _rareInheritedData->Text.WordBreak;
+    return TextInheritedData().WordBreak;
   }
 
   inline const css::computed::SVGCoordinateComponent &ComputedStyleProperties::X() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.X;
+    return SVGNonInheritedData().X;
   }
 
   inline const css::computed::SVGCoordinateComponent &ComputedStyleProperties::Y() const noexcept
   {
-    return _nonInheritedData->RareData->SVG.Y;
+    return SVGNonInheritedData().Y;
   }
 
   inline css::computed::ZIndex ComputedStyleProperties::SpecifiedZIndex() const noexcept
   {
-    return _nonInheritedData->RareData->CSS2.SpecifiedZIndex;
+    return CSS2NonInheritedData().SpecifiedZIndex;
   }
 
   inline css::computed::TextDecorationLine
     ComputedStyleProperties::TextDecorationLineInEffect() const noexcept
   {
-    return _rareInheritedData->UsedTextDecoration.TextDecorationLineInEffect;
+    return UsedTextDecorationInheritedData().TextDecorationLineInEffect;
   }
 
   inline css::computed::TextSecurity ComputedStyleProperties::TextSecurity() const noexcept
   {
-    return _rareInheritedData->Text.TextSecurity;
+    return TextInheritedData().TextSecurity;
   }
 
   inline css::computed::UserDrag ComputedStyleProperties::UserDrag() const noexcept
   {
-    return _nonInheritedData->RareData->UI.UserDrag;
+    return UINonInheritedData().UserDrag;
   }
 
   inline css::computed::UserModify ComputedStyleProperties::UserModify() const noexcept
   {
-    return _rareInheritedData->UI.UserModify;
+    return UIInheritedData().UserModify;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderBottomColor() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderBottom.Color;
+    return BordersNonInheritedData().BorderBottom.Color;
   }
 
   inline const css::computed::BorderRadiusValue &
     ComputedStyleProperties::BorderBottomLeftRadius() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRadii.BottomLeft();
+    return BordersNonInheritedData().BorderRadii.BottomLeft();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderBottomLeftRadius() const noexcept
@@ -1244,7 +1244,7 @@ namespace krys::web::css
   inline const css::computed::BorderRadiusValue &
     ComputedStyleProperties::BorderBottomRightRadius() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRadii.BottomRight();
+    return BordersNonInheritedData().BorderRadii.BottomRight();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderBottomRightRadius() const noexcept
@@ -1254,37 +1254,37 @@ namespace krys::web::css
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderBottomStyle() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderBottom.Style;
+    return BordersNonInheritedData().BorderBottom.Style;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderLeftColor() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderLeft.Color;
+    return BordersNonInheritedData().BorderLeft.Color;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderLeftStyle() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderLeft.Style;
+    return BordersNonInheritedData().BorderLeft.Style;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderRightColor() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRight.Color;
+    return BordersNonInheritedData().BorderRight.Color;
   }
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderRightStyle() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRight.Style;
+    return BordersNonInheritedData().BorderRight.Style;
   }
 
   inline const css::computed::Color &ComputedStyleProperties::BorderTopColor() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderTop.Color;
+    return BordersNonInheritedData().BorderTop.Color;
   }
 
   inline const css::computed::BorderRadiusValue &ComputedStyleProperties::BorderTopLeftRadius() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRadii.TopLeft();
+    return BordersNonInheritedData().BorderRadii.TopLeft();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderTopLeftRadius() const noexcept
@@ -1295,7 +1295,7 @@ namespace krys::web::css
   inline const css::computed::BorderRadiusValue &
     ComputedStyleProperties::BorderTopRightRadius() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRadii.TopRight();
+    return BordersNonInheritedData().BorderRadii.TopRight();
   }
 
   inline bool ComputedStyleProperties::HasExplicitlySetBorderTopRightRadius() const noexcept
@@ -1305,191 +1305,191 @@ namespace krys::web::css
 
   inline css::computed::BorderStyle ComputedStyleProperties::BorderTopStyle() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderTop.Style;
+    return BordersNonInheritedData().BorderTop.Style;
   }
 
   inline const css::computed::InsetEdge &ComputedStyleProperties::Bottom() const noexcept
   {
-    return _nonInheritedData->RareData->Position.Inset->Bottom();
+    return PositionNonInheritedData().Inset->Bottom();
   }
 
   inline const css::computed::ContainIntrinsicSize &
     ComputedStyleProperties::ContainIntrinsicHeight() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.ContainIntrinsicHeight;
+    return SizingNonInheritedData().ContainIntrinsicHeight;
   }
 
   inline const css::computed::ContainIntrinsicSize &
     ComputedStyleProperties::ContainIntrinsicWidth() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.ContainIntrinsicWidth;
+    return SizingNonInheritedData().ContainIntrinsicWidth;
   }
 
   inline const css::computed::CornerShapeValue &
     ComputedStyleProperties::CornerBottomLeftShape() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.CornerShapes.BottomLeft();
+    return BordersNonInheritedData().CornerShapes.BottomLeft();
   }
 
   inline const css::computed::CornerShapeValue &
     ComputedStyleProperties::CornerBottomRightShape() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.CornerShapes.BottomRight();
+    return BordersNonInheritedData().CornerShapes.BottomRight();
   }
 
   inline const css::computed::CornerShapeValue &ComputedStyleProperties::CornerTopLeftShape() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.CornerShapes.TopLeft();
+    return BordersNonInheritedData().CornerShapes.TopLeft();
   }
 
   inline const css::computed::CornerShapeValue &ComputedStyleProperties::CornerTopRightShape() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.CornerShapes.TopRight();
+    return BordersNonInheritedData().CornerShapes.TopRight();
   }
 
   inline const css::computed::PreferredSize &ComputedStyleProperties::Height() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.Height;
+    return SizingNonInheritedData().Height;
   }
 
   inline const css::computed::InsetEdge &ComputedStyleProperties::Left() const noexcept
   {
-    return _nonInheritedData->RareData->Position.Inset->Left();
+    return PositionNonInheritedData().Inset->Left();
   }
 
   inline const css::computed::MarginEdge &ComputedStyleProperties::MarginBottom() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Margin->Bottom();
+    return BoxNonInheritedData().Margin->Bottom();
   }
 
   inline const css::computed::MarginEdge &ComputedStyleProperties::MarginLeft() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Margin->Left();
+    return BoxNonInheritedData().Margin->Left();
   }
 
   inline const css::computed::MarginEdge &ComputedStyleProperties::MarginRight() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Margin->Right();
+    return BoxNonInheritedData().Margin->Right();
   }
 
   inline const css::computed::MarginEdge &ComputedStyleProperties::MarginTop() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Margin->Top();
+    return BoxNonInheritedData().Margin->Top();
   }
 
   inline const css::computed::MaximumSize &ComputedStyleProperties::MaxHeight() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.MaxHeight;
+    return SizingNonInheritedData().MaxHeight;
   }
 
   inline const css::computed::MaximumSize &ComputedStyleProperties::MaxWidth() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.MaxWidth;
+    return SizingNonInheritedData().MaxWidth;
   }
 
   inline const css::computed::MinimumSize &ComputedStyleProperties::MinHeight() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.MinHeight;
+    return SizingNonInheritedData().MinHeight;
   }
 
   inline const css::computed::MinimumSize &ComputedStyleProperties::MinWidth() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.MinWidth;
+    return SizingNonInheritedData().MinWidth;
   }
 
   inline css::computed::Overflow ComputedStyleProperties::OverflowX() const noexcept
   {
-    return _nonInheritedData->RareData->Overflow.OverflowX;
+    return OverflowNonInheritedData().OverflowX;
   }
 
   inline css::computed::Overflow ComputedStyleProperties::OverflowY() const noexcept
   {
-    return _nonInheritedData->RareData->Overflow.OverflowY;
+    return OverflowNonInheritedData().OverflowY;
   }
 
   inline web::OverscrollBehavior ComputedStyleProperties::OverscrollBehaviorX() const noexcept
   {
-    return _nonInheritedData->RareData->Overscroll.OverscrollBehaviorX;
+    return OverscrollNonInheritedData().OverscrollBehaviorX;
   }
 
   inline web::OverscrollBehavior ComputedStyleProperties::OverscrollBehaviorY() const noexcept
   {
-    return _nonInheritedData->RareData->Overscroll.OverscrollBehaviorY;
+    return OverscrollNonInheritedData().OverscrollBehaviorY;
   }
 
   inline const css::computed::PaddingEdge &ComputedStyleProperties::PaddingBottom() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Padding->Bottom();
+    return BoxNonInheritedData().Padding->Bottom();
   }
 
   inline const css::computed::PaddingEdge &ComputedStyleProperties::PaddingLeft() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Padding->Left();
+    return BoxNonInheritedData().Padding->Left();
   }
 
   inline const css::computed::PaddingEdge &ComputedStyleProperties::PaddingRight() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Padding->Right();
+    return BoxNonInheritedData().Padding->Right();
   }
 
   inline const css::computed::PaddingEdge &ComputedStyleProperties::PaddingTop() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Padding->Top();
+    return BoxNonInheritedData().Padding->Top();
   }
 
   inline const css::computed::InsetEdge &ComputedStyleProperties::Right() const noexcept
   {
-    return _nonInheritedData->RareData->Position.Inset->Right();
+    return PositionNonInheritedData().Inset->Right();
   }
 
   inline const css::computed::ScrollMarginEdge &ComputedStyleProperties::ScrollMarginBottom() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollMargin->Bottom();
+    return ScrollSnapNonInheritedData().ScrollMargin->Bottom();
   }
 
   inline const css::computed::ScrollMarginEdge &ComputedStyleProperties::ScrollMarginLeft() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollMargin->Left();
+    return ScrollSnapNonInheritedData().ScrollMargin->Left();
   }
 
   inline const css::computed::ScrollMarginEdge &ComputedStyleProperties::ScrollMarginRight() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollMargin->Right();
+    return ScrollSnapNonInheritedData().ScrollMargin->Right();
   }
 
   inline const css::computed::ScrollMarginEdge &ComputedStyleProperties::ScrollMarginTop() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollMargin->Top();
+    return ScrollSnapNonInheritedData().ScrollMargin->Top();
   }
 
   inline const css::computed::ScrollPaddingEdge &ComputedStyleProperties::ScrollPaddingBottom() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollPadding->Bottom();
+    return ScrollSnapNonInheritedData().ScrollPadding->Bottom();
   }
 
   inline const css::computed::ScrollPaddingEdge &ComputedStyleProperties::ScrollPaddingLeft() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollPadding->Left();
+    return ScrollSnapNonInheritedData().ScrollPadding->Left();
   }
 
   inline const css::computed::ScrollPaddingEdge &ComputedStyleProperties::ScrollPaddingRight() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollPadding->Right();
+    return ScrollSnapNonInheritedData().ScrollPadding->Right();
   }
 
   inline const css::computed::ScrollPaddingEdge &ComputedStyleProperties::ScrollPaddingTop() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollPadding->Top();
+    return ScrollSnapNonInheritedData().ScrollPadding->Top();
   }
 
   inline const css::computed::InsetEdge &ComputedStyleProperties::Top() const noexcept
   {
-    return _nonInheritedData->RareData->Position.Inset->Top();
+    return PositionNonInheritedData().Inset->Top();
   }
 
   inline const css::computed::PreferredSize &ComputedStyleProperties::Width() const noexcept
   {
-    return _nonInheritedData->RareData->Sizing.Width;
+    return SizingNonInheritedData().Width;
   }
 
   inline const css::computed::PreferredSize &

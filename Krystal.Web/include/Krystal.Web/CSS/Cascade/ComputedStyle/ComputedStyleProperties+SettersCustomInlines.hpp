@@ -35,7 +35,7 @@ namespace krys::web::css
     {
       return false;
     }
-    _rareInheritedData.Access().WritingModes.WritingMode.SetTextDirection(bidiDirection);
+    MutableWritingModesInheritedData().WritingMode.SetTextDirection(bidiDirection);
     return true;
   }
 
@@ -45,7 +45,7 @@ namespace krys::web::css
     {
       return false;
     }
-    _rareInheritedData.Access().WritingModes.WritingMode.SetTextOrientation(textOrientation);
+    MutableWritingModesInheritedData().WritingMode.SetTextOrientation(textOrientation);
     return true;
   }
 
@@ -55,7 +55,7 @@ namespace krys::web::css
     {
       return false;
     }
-    _rareInheritedData.Access().WritingModes.WritingMode.SetWritingMode(mode);
+    MutableWritingModesInheritedData().WritingMode.SetWritingMode(mode);
     return true;
   }
 
@@ -68,11 +68,11 @@ namespace krys::web::css
     std::ignore =
       SetUsedZoom(ClampTo<float>(UsedZoom() * css::ToUsed<float>(zoom), minEffectiveZoom, maxEffectiveZoom));
 
-    if (CompareEqual(_nonInheritedData->RareData->Viewport.Zoom, zoom))
+    if (CompareEqual(ViewportNonInheritedData().Zoom, zoom))
     {
       return false;
     }
-    _nonInheritedData.Access().RareData.Access().Viewport.Zoom = zoom;
+    MutableViewportNonInheritedData().Zoom = zoom;
     return true;
   }
 
@@ -80,20 +80,18 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetAppearance(computed::Appearance appearance) noexcept
   {
-    if (_nonInheritedData->RareData->UI.Appearance != appearance
-        || _nonInheritedData->RareData->UsedUI.Appearance != appearance)
+    if (UINonInheritedData().Appearance != appearance || UsedUINonInheritedData().Appearance != appearance)
     {
-      auto &data = _nonInheritedData.Access().RareData.Access();
-      data.UI.Appearance = appearance;
-      data.UsedUI.Appearance = appearance;
+      MutableUINonInheritedData().Appearance = appearance;
+      MutableUsedUINonInheritedData().Appearance = appearance;
     }
   }
 
   inline void ComputedStyleProperties::SetBlendMode(krys::BlendMode mode) noexcept
   {
-    if (_nonInheritedData->RareData->Compositing.EffectiveBlendMode != mode)
+    if (CompositingNonInheritedData().EffectiveBlendMode != mode)
     {
-      _nonInheritedData.Access().RareData.Access().Compositing.EffectiveBlendMode = mode;
+      MutableCompositingNonInheritedData().EffectiveBlendMode = mode;
     }
 
     bool isInSubtree = mode != BlendMode::Normal;
@@ -105,10 +103,10 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetDisplay(computed::Display value) noexcept
   {
-    if (_nonInheritedData->RareData->Display.OriginalDisplay != value
-        || _nonInheritedData->RareData->Display.EffectiveDisplay != value)
+    if (DisplayNonInheritedData().OriginalDisplay != value
+        || DisplayNonInheritedData().EffectiveDisplay != value)
     {
-      auto &data = _nonInheritedData.Access().RareData.Access().Display;
+      auto &data = MutableDisplayNonInheritedData();
       data.OriginalDisplay = value;
       data.EffectiveDisplay = value;
     }
@@ -116,9 +114,9 @@ namespace krys::web::css
 
   inline void ComputedStyleProperties::SetCursor(computed::Cursor cursor) noexcept
   {
-    if (_rareInheritedData->UI.Cursor != cursor)
+    if (UIInheritedData().Cursor != cursor)
     {
-      _rareInheritedData.Access().UI.Cursor = krys::move(cursor);
+      MutableUIInheritedData().Cursor = krys::move(cursor);
     }
   }
 

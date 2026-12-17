@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 namespace krys::web::css
 {
@@ -33,13 +33,12 @@ namespace krys::web::css
   {
     if (style.UnicodeBidi() != parent.UnicodeBidi())
     {
-      style._nonInheritedData.Access().RareData.Access().WritingModes.UnicodeBidi = parent.UnicodeBidi();
+      style.MutableWritingModesNonInheritedData().UnicodeBidi = parent.UnicodeBidi();
     }
   }
 
   void Inheritance::InheritColumnProperties(ComputedStyle &style, const ComputedStyle &parent) noexcept
   {
-    style._nonInheritedData.Access().RareData.Access().Multicol =
-      parent._nonInheritedData->RareData->Multicol;
+    style.MutableMulticolNonInheritedData() = parent.MulticolNonInheritedData();
   }
 }

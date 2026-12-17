@@ -192,37 +192,37 @@ namespace krys::web::css
 
   inline Maybe<size_t> ComputedStyleBase::UsedPositionOptionIndex() const noexcept
   {
-    return _nonInheritedData->RareData->UsedAnchorPosition.PositionOptionIndex;
+    return UsedAnchorPositionNonInheritedData().PositionOptionIndex;
   }
 
   constexpr inline computed::Display ComputedStyleBase::OriginalDisplay() const noexcept
   {
-    return _nonInheritedData->RareData->Display.OriginalDisplay;
+    return DisplayNonInheritedData().OriginalDisplay;
   }
 
   inline computed::Display ComputedStyleBase::EffectiveDisplay() const noexcept
   {
-    return _nonInheritedData->RareData->Display.EffectiveDisplay;
+    return DisplayNonInheritedData().EffectiveDisplay;
   }
 
   inline computed::Appearance ComputedStyleBase::UsedAppearance() const noexcept
   {
-    return _nonInheritedData->RareData->UsedUI.Appearance;
+    return UsedUINonInheritedData().Appearance;
   }
 
   inline computed::ContentVisibility ComputedStyleBase::UsedContentVisibility() const noexcept
   {
-    return _rareInheritedData->UsedContain.ContentVisibility;
+    return UsedContainInheritedData().ContentVisibility;
   }
 
   inline computed::TouchAction ComputedStyleBase::UsedTouchAction() const noexcept
   {
-    return _rareInheritedData->UsedPointerEvents.TouchAction;
+    return UsedPointerEventsInheritedData().TouchAction;
   }
 
   inline computed::ZIndex ComputedStyleBase::UsedZIndex() const noexcept
   {
-    return _nonInheritedData->RareData->UsedCSS2.ZIndex;
+    return UsedCSS2NonInheritedData().ZIndex;
   }
 
   inline Maybe<css::PseudoElementType> ComputedStyleBase::GetPseudoElementType() const noexcept
@@ -274,7 +274,7 @@ namespace krys::web::css
 
   inline float ComputedStyleBase::UsedZoom() const noexcept
   {
-    return _rareInheritedData->UsedViewport.Zoom;
+    return UsedViewportInheritedData().Zoom;
   }
 
   inline ZoomFactor ComputedStyleBase::UsedZoomForLength() const noexcept
@@ -286,12 +286,12 @@ namespace krys::web::css
 
   inline WritingMode ComputedStyleBase::GetWritingMode() const noexcept
   {
-    return _rareInheritedData->WritingModes.WritingMode;
+    return WritingModesInheritedData().WritingMode;
   }
 
   inline const FontCascade &ComputedStyleBase::GetFontCascade() const noexcept
   {
-    return _rareInheritedData->Fonts.FontData->FontCascade;
+    return FontsInheritedData().FontData->FontCascade;
   }
 
   inline computed::ContentLanguage ComputedStyleBase::ComputedLocale() const noexcept
@@ -313,67 +313,67 @@ namespace krys::web::css
 
   inline const computed::InsetBox &ComputedStyleBase::GetInsetBox() const noexcept
   {
-    return _nonInheritedData->RareData->Position.Inset;
+    return PositionNonInheritedData().Inset;
   }
 
   inline const computed::MarginBox &ComputedStyleBase::GetMarginBox() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Margin;
+    return BoxNonInheritedData().Margin;
   }
 
   inline const computed::PaddingBox &ComputedStyleBase::GetPaddingBox() const noexcept
   {
-    return _nonInheritedData->RareData->Box.Padding;
+    return BoxNonInheritedData().Padding;
   }
 
   inline const computed::ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollMargin;
+    return ScrollSnapNonInheritedData().ScrollMargin;
   }
 
   inline const computed::ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const noexcept
   {
-    return _nonInheritedData->RareData->ScrollSnap.ScrollPadding;
+    return ScrollSnapNonInheritedData().ScrollPadding;
   }
 
   inline const computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const noexcept
   {
-    return _nonInheritedData->RareData->UsedScrollAnimations.ScrollTimelines;
+    return UsedScrollAnimationsNonInheritedData().ScrollTimelines;
   }
 
   inline const computed::ViewTimelines &ComputedStyleBase::GetViewTimelines() const noexcept
   {
-    return _nonInheritedData->RareData->UsedScrollAnimations.ViewTimelines;
+    return UsedScrollAnimationsNonInheritedData().ViewTimelines;
   }
 
   inline const computed::Animations &ComputedStyleBase::Animations() const noexcept
   {
-    return _nonInheritedData->RareData->Animations.Animations;
+    return AnimationsNonInheritedData().Animations;
   }
 
   inline const computed::Transitions &ComputedStyleBase::Transitions() const noexcept
   {
-    return _nonInheritedData->RareData->Transitions.Transitions;
+    return TransitionsNonInheritedData().Transitions;
   }
 
   inline const computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const noexcept
   {
-    return _nonInheritedData->RareData->Backgrounds.BackgroundLayers;
+    return BackgroundsNonInheritedData().BackgroundLayers;
   }
 
   inline const computed::MaskLayers &ComputedStyleBase::MaskLayers() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskLayers;
+    return MaskingNonInheritedData().MaskLayers;
   }
 
   inline const computed::MaskBorder &ComputedStyleBase::MaskBorder() const noexcept
   {
-    return _nonInheritedData->RareData->Masking.MaskBorder;
+    return MaskingNonInheritedData().MaskBorder;
   }
 
   inline const computed::BorderImage &ComputedStyleBase::BorderImage() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderImage;
+    return BordersNonInheritedData().BorderImage;
   }
 
   inline computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
@@ -384,13 +384,13 @@ namespace krys::web::css
 
   inline const computed::BorderRadius &ComputedStyleBase::BorderRadii() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRadii;
+    return BordersNonInheritedData().BorderRadii;
   }
 
   inline bool ComputedStyleBase::BorderEqual(const ComputedStyleBase &other) const noexcept
   {
-    const auto &a = _nonInheritedData->RareData->Borders;
-    const auto &b = other._nonInheritedData->RareData->Borders;
+    const auto &a = BordersNonInheritedData();
+    const auto &b = other.BordersNonInheritedData();
     return a.BorderTop == b.BorderTop && a.BorderRight == b.BorderRight && a.BorderBottom == b.BorderBottom
            && a.BorderLeft == b.BorderLeft && a.BorderRadii == b.BorderRadii
            && a.CornerShapes == b.CornerShapes && a.BorderImage == b.BorderImage;
@@ -398,30 +398,435 @@ namespace krys::web::css
 
   inline const computed::BorderSide &ComputedStyleBase::BorderBottom() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderBottom;
+    return BordersNonInheritedData().BorderBottom;
   }
 
   inline const computed::BorderSide &ComputedStyleBase::BorderLeft() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderLeft;
+    return BordersNonInheritedData().BorderLeft;
   }
 
   inline const computed::BorderSide &ComputedStyleBase::BorderRight() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderRight;
+    return BordersNonInheritedData().BorderRight;
   }
 
   inline const computed::BorderSide &ComputedStyleBase::BorderTop() const noexcept
   {
-    return _nonInheritedData->RareData->Borders.BorderTop;
+    return BordersNonInheritedData().BorderTop;
   }
 
   // MARK: - Other property accessors
 
   inline computed::CursorType ComputedStyleBase::GetCursorType() const noexcept
   {
-    return _rareInheritedData->UI.Cursor.Predefined;
+    return UIInheritedData().Cursor.Predefined;
   }
 
   // FIXME: Support descriptors
+
+  // MARK: - Module data
+
+  inline const computed::AlignNonInheritedData &ComputedStyleBase::AlignNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Align;
+  }
+
+  inline const computed::AnchorPositionNonInheritedData &
+    ComputedStyleBase::AnchorPositionNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->AnchorPosition;
+  }
+
+  inline const computed::AnimationsNonInheritedData &
+    ComputedStyleBase::AnimationsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Animations;
+  }
+
+  inline const computed::BackgroundsNonInheritedData &
+    ComputedStyleBase::BackgroundsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Backgrounds;
+  }
+
+  inline const computed::BordersNonInheritedData &ComputedStyleBase::BordersNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Borders;
+  }
+
+  inline const computed::BoxNonInheritedData &ComputedStyleBase::BoxNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Box;
+  }
+
+  inline const computed::BreakInheritedData &ComputedStyleBase::BreakInheritedData() const noexcept
+  {
+    return _rareInheritedData->Break;
+  }
+
+  inline const computed::BreakNonInheritedData &ComputedStyleBase::BreakNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Break;
+  }
+
+  inline const computed::ColorAdjustInheritedData &
+    ComputedStyleBase::ColorAdjustInheritedData() const noexcept
+  {
+    return _rareInheritedData->ColorAdjust;
+  }
+
+  inline const computed::ColorHDRInheritedData &ComputedStyleBase::ColorHDRInheritedData() const noexcept
+  {
+    return _rareInheritedData->ColorHDR;
+  }
+
+  inline const computed::ColorNonInheritedData &ComputedStyleBase::ColorNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Color;
+  }
+
+  inline const computed::CompositingNonInheritedData &
+    ComputedStyleBase::CompositingNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Compositing;
+  }
+
+  inline const computed::ContainNonInheritedData &ComputedStyleBase::ContainNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Contain;
+  }
+
+  inline const computed::ContentInheritedData &ComputedStyleBase::ContentInheritedData() const noexcept
+  {
+    return _rareInheritedData->Content;
+  }
+
+  inline const computed::ContentNonInheritedData &ComputedStyleBase::ContentNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Content;
+  }
+
+  inline const computed::CSS2NonInheritedData &ComputedStyleBase::CSS2NonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->CSS2;
+  }
+
+  inline const computed::DisplayNonInheritedData &ComputedStyleBase::DisplayNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Display;
+  }
+
+  inline const computed::FillStrokeInheritedData &ComputedStyleBase::FillStrokeInheritedData() const noexcept
+  {
+    return _rareInheritedData->FillStroke;
+  }
+
+  inline const computed::FilterEffectsInheritedData &
+    ComputedStyleBase::FilterEffectsInheritedData() const noexcept
+  {
+    return _rareInheritedData->FilterEffects;
+  }
+
+  inline const computed::FilterEffectsNonInheritedData &
+    ComputedStyleBase::FilterEffectsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->FilterEffects;
+  }
+
+  inline const computed::FlexboxNonInheritedData &ComputedStyleBase::FlexboxNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Flexbox;
+  }
+
+  inline const computed::FontsInheritedData &ComputedStyleBase::FontsInheritedData() const noexcept
+  {
+    return _rareInheritedData->Fonts;
+  }
+
+  inline const computed::FormsNonInheritedData &ComputedStyleBase::FormsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Forms;
+  }
+
+  inline const computed::GapsNonInheritedData &ComputedStyleBase::GapsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Gaps;
+  }
+
+  inline const computed::GridNonInheritedData &ComputedStyleBase::GridNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Grid;
+  }
+
+  inline const computed::ImagesInheritedData &ComputedStyleBase::ImagesInheritedData() const noexcept
+  {
+    return _rareInheritedData->Images;
+  }
+
+  inline const computed::ImagesNonInheritedData &ComputedStyleBase::ImagesNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Images;
+  }
+
+  inline const computed::InlineInheritedData &ComputedStyleBase::InlineInheritedData() const noexcept
+  {
+    return _rareInheritedData->Inline;
+  }
+
+  inline const computed::InlineNonInheritedData &ComputedStyleBase::InlineNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Inline;
+  }
+
+  inline const computed::ListsInheritedData &ComputedStyleBase::ListsInheritedData() const noexcept
+  {
+    return _rareInheritedData->Lists;
+  }
+
+  inline const computed::ListsNonInheritedData &ComputedStyleBase::ListsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Lists;
+  }
+
+  inline const computed::MaskingInheritedData &ComputedStyleBase::MaskingInheritedData() const noexcept
+  {
+    return _rareInheritedData->Masking;
+  }
+
+  inline const computed::MaskingNonInheritedData &ComputedStyleBase::MaskingNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Masking;
+  }
+
+  inline const computed::MathMLInheritedData &ComputedStyleBase::MathMLInheritedData() const noexcept
+  {
+    return _rareInheritedData->MathML;
+  }
+
+  inline const computed::MotionNonInheritedData &ComputedStyleBase::MotionNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Motion;
+  }
+
+  inline const computed::MulticolNonInheritedData &
+    ComputedStyleBase::MulticolNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Multicol;
+  }
+
+  inline const computed::OverflowInheritedData &ComputedStyleBase::OverflowInheritedData() const noexcept
+  {
+    return _rareInheritedData->Overflow;
+  }
+
+  inline const computed::OverflowNonInheritedData &
+    ComputedStyleBase::OverflowNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Overflow;
+  }
+
+  inline const computed::OverscrollNonInheritedData &
+    ComputedStyleBase::OverscrollNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Overscroll;
+  }
+
+  inline const computed::PointerEventsNonInheritedData &
+    ComputedStyleBase::PointerEventsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->PointerEvents;
+  }
+
+  inline const computed::PositionNonInheritedData &
+    ComputedStyleBase::PositionNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Position;
+  }
+
+  inline const computed::RhythmNonInheritedData &ComputedStyleBase::RhythmNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Rhythm;
+  }
+
+  inline const computed::RubyInheritedData &ComputedStyleBase::RubyInheritedData() const noexcept
+  {
+    return _rareInheritedData->Ruby;
+  }
+
+  inline const computed::ScrollAnchoringNonInheritedData &
+    ComputedStyleBase::ScrollAnchoringNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->ScrollAnchoring;
+  }
+
+  inline const computed::ScrollAnimationsNonInheritedData &
+    ComputedStyleBase::ScrollAnimationsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->ScrollAnimations;
+  }
+
+  inline const computed::ScrollbarsInheritedData &ComputedStyleBase::ScrollbarsInheritedData() const noexcept
+  {
+    return _rareInheritedData->Scrollbars;
+  }
+
+  inline const computed::ScrollbarsNonInheritedData &
+    ComputedStyleBase::ScrollbarsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Scrollbars;
+  }
+
+  inline const computed::ScrollSnapNonInheritedData &
+    ComputedStyleBase::ScrollSnapNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->ScrollSnap;
+  }
+
+  inline const computed::ShapesNonInheritedData &ComputedStyleBase::ShapesNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Shapes;
+  }
+
+  inline const computed::SizingNonInheritedData &ComputedStyleBase::SizingNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Sizing;
+  }
+
+  inline const computed::SpeechInheritedData &ComputedStyleBase::SpeechInheritedData() const noexcept
+  {
+    return _rareInheritedData->Speech;
+  }
+
+  inline const computed::SVGInheritedData &ComputedStyleBase::SVGInheritedData() const noexcept
+  {
+    return _rareInheritedData->SVG;
+  }
+
+  inline const computed::SVGNonInheritedData &ComputedStyleBase::SVGNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->SVG;
+  }
+
+  inline const computed::TablesInheritedData &ComputedStyleBase::TablesInheritedData() const noexcept
+  {
+    return _rareInheritedData->Tables;
+  }
+
+  inline const computed::TablesNonInheritedData &ComputedStyleBase::TablesNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Tables;
+  }
+
+  inline const computed::TextDecorationInheritedData &
+    ComputedStyleBase::TextDecorationInheritedData() const noexcept
+  {
+    return _rareInheritedData->TextDecoration;
+  }
+
+  inline const computed::TextDecorationNonInheritedData &
+    ComputedStyleBase::TextDecorationNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->TextDecoration;
+  }
+
+  inline const computed::TextInheritedData &ComputedStyleBase::TextInheritedData() const noexcept
+  {
+    return _rareInheritedData->Text;
+  }
+
+  inline const computed::TextNonInheritedData &ComputedStyleBase::TextNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Text;
+  }
+
+  inline const computed::TransformsNonInheritedData &
+    ComputedStyleBase::TransformsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Transforms;
+  }
+
+  inline const computed::TransitionsNonInheritedData &
+    ComputedStyleBase::TransitionsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Transitions;
+  }
+
+  inline const computed::UIInheritedData &ComputedStyleBase::UIInheritedData() const noexcept
+  {
+    return _rareInheritedData->UI;
+  }
+
+  inline const computed::UINonInheritedData &ComputedStyleBase::UINonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->UI;
+  }
+
+  inline const used::AnchorPositionNonInheritedData &
+    ComputedStyleBase::UsedAnchorPositionNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->UsedAnchorPosition;
+  }
+
+  inline const used::ContainInheritedData &ComputedStyleBase::UsedContainInheritedData() const noexcept
+  {
+    return _rareInheritedData->UsedContain;
+  }
+
+  inline const used::CSS2NonInheritedData &ComputedStyleBase::UsedCSS2NonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->UsedCSS2;
+  }
+
+  inline const used::PointerEventsInheritedData &
+    ComputedStyleBase::UsedPointerEventsInheritedData() const noexcept
+  {
+    return _rareInheritedData->UsedPointerEvents;
+  }
+
+  inline const used::ScrollAnimationsNonInheritedData &
+    ComputedStyleBase::UsedScrollAnimationsNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->UsedScrollAnimations;
+  }
+
+  inline const used::TextDecorationInheritedData &
+    ComputedStyleBase::UsedTextDecorationInheritedData() const noexcept
+  {
+    return _rareInheritedData->UsedTextDecoration;
+  }
+
+  inline const used::UINonInheritedData &ComputedStyleBase::UsedUINonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->UsedUI;
+  }
+
+  inline const used::ViewportInheritedData &ComputedStyleBase::UsedViewportInheritedData() const noexcept
+  {
+    return _rareInheritedData->UsedViewport;
+  }
+
+  inline const computed::ViewportNonInheritedData &
+    ComputedStyleBase::ViewportNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->Viewport;
+  }
+
+  inline const computed::WillChangeNonInheritedData &
+    ComputedStyleBase::WillChangeNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->WillChange;
+  }
+
+  inline const computed::WritingModesInheritedData &
+    ComputedStyleBase::WritingModesInheritedData() const noexcept
+  {
+    return _rareInheritedData->WritingModes;
+  }
+
+  inline const computed::WritingModesNonInheritedData &
+    ComputedStyleBase::WritingModesNonInheritedData() const noexcept
+  {
+    return _nonInheritedData->RareData->WritingModes;
+  }
 }
