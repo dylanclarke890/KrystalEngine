@@ -15,7 +15,6 @@ namespace krys::web::css::computed
     return web::OverscrollBehavior::Auto;
   }
 
-  /// @brief The computed values of CSS Overscroll Behavior's properties, none of which are inherited.
   struct OverscrollNonInheritedData
   {
     web::OverscrollBehavior OverscrollBehaviorX {InitialOverscrollBehaviorX()};

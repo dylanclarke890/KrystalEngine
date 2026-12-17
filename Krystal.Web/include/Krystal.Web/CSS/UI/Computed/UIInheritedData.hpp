@@ -19,7 +19,6 @@ namespace krys::web::css::computed
     return keywords::Auto {};
   }
 
-  /// @brief The computed values of CSS Basic User Interface's inherited properties.
   struct UIInheritedData
   {
     ColorOrAuto AccentColor {InitialAccentColor()};

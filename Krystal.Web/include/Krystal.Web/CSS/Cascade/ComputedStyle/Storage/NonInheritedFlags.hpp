@@ -6,10 +6,8 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed properties that aren't inherited that fit in a few bits, stored in the style itself.
   struct NonInheritedFlags
   {
-    // Not properties.
     bool UsesViewportUnits : 1;
     bool UsesContainerUnits : 1;
     bool UsesTreeCountingFunctions : 1;
@@ -22,12 +20,10 @@ namespace krys::web::css::computed
     uint8 PseudoElementType : EnumBitWidth<css::PseudoElementType> + 1;
     uint16 PseudoBits : ToUnderlying(MaxEnumValue(css::PseudoElementType {})) + 1;
 
-    /// @brief Initial values, and no state.
     NonInheritedFlags() noexcept;
 
     KRYS_NODISCARD bool operator==(const NonInheritedFlags &) const noexcept = default;
 
-    /// @brief Copies the style of @p other, leaving the state of the element.
     void CopyNonInheritedFrom(const NonInheritedFlags &other) noexcept;
   };
 }

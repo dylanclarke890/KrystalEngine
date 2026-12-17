@@ -8,7 +8,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Inline Layout's inherited properties.
   struct InlineInheritedData
   {
     computed::DominantBaseline DominantBaseline {InitialDominantBaseline()};

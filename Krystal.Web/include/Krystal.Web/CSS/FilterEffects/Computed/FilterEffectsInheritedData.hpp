@@ -10,7 +10,6 @@ namespace krys::web::css::computed
     return ColorInterpolation::LinearRGB;
   }
 
-  /// @brief The computed values of Filter Effects' inherited properties.
   struct FilterEffectsInheritedData
   {
     ColorInterpolation ColorInterpolationFilters {InitialColorInterpolationFilters()};

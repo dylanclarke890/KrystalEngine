@@ -21,10 +21,8 @@ namespace krys::web::css::computed
     return web::TextOrientation::Mixed;
   }
 
-  /// @brief The computed values of CSS Writing Modes' inherited properties.
   struct WritingModesInheritedData
   {
-    /// @brief `writing-mode`, `direction` and `text-orientation`, which layout reads together.
     web::WritingMode WritingMode {InitialWritingMode(), InitialDirection(), InitialTextOrientation()};
     TextCombineUpright TextCombine {InitialTextCombine()};
 

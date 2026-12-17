@@ -9,7 +9,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of SVG's inherited properties.
   struct SVGInheritedData
   {
     computed::ColorInterpolation ColorInterpolation {InitialColorInterpolation()};

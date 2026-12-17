@@ -10,7 +10,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Grid Layout's properties, none of which are inherited.
   struct GridNonInheritedData
   {
     computed::GridAutoFlow GridAutoFlow {InitialGridAutoFlow()};

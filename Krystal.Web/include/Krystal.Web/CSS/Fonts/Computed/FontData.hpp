@@ -35,7 +35,6 @@ namespace krys::web::css::computed
   class FontData : public RefCounted<FontData>
   {
   public:
-    // Copied only through Copy(), and never assigned.
     FontData &operator=(const FontData &) noexcept = delete;
 
     KRYS_NODISCARD static Ref<FontData> Create() noexcept

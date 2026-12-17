@@ -8,7 +8,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Rhythmic Sizing's properties, none of which are inherited.
   struct RhythmNonInheritedData
   {
     computed::BlockStepAlign BlockStepAlign {InitialBlockStepAlign()};

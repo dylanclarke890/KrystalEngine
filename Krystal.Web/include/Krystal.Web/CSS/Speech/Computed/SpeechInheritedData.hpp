@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Speech's properties, all of which are inherited.
   struct SpeechInheritedData
   {
     computed::SpeakAs SpeakAs {InitialSpeakAs()};

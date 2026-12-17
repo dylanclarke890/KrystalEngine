@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Text's properties that aren't inherited.
   struct TextNonInheritedData
   {
     computed::TextGroupAlign TextGroupAlign {InitialTextGroupAlign()};

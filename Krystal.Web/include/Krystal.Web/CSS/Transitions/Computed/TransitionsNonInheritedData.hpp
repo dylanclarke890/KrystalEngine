@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Transitions' properties, none of which are inherited.
   struct TransitionsNonInheritedData
   {
     computed::Transitions Transitions {keywords::All {}};

@@ -7,7 +7,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Box Model's properties, none of which are inherited.
   struct BoxNonInheritedData
   {
     MarginBox Margin {InitialMarginTop()};

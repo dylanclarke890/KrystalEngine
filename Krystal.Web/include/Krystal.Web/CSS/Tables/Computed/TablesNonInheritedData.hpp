@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Tables' properties that aren't inherited.
   struct TablesNonInheritedData
   {
     computed::TableLayout TableLayout {InitialTableLayout()};

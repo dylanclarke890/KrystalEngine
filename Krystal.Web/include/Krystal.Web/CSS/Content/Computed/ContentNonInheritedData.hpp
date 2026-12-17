@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Generated Content's properties that aren't inherited.
   struct ContentNonInheritedData
   {
     computed::Content Content {InitialContent()};

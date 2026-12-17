@@ -7,7 +7,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Positioned Layout's properties, none of which are inherited.
   struct PositionNonInheritedData
   {
     PositionType Position {InitialPosition()};

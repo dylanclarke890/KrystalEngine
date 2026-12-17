@@ -6,7 +6,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Images' inherited properties.
   struct ImagesInheritedData
   {
     computed::ImageOrientation ImageOrientation {InitialImageOrientation()};

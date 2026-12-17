@@ -27,7 +27,6 @@ namespace krys::web::css::computed
     return keywords::Medium {};
   }
 
-  /// @brief The computed values of CSS Basic User Interface's properties that aren't inherited.
   struct UINonInheritedData
   {
     computed::Appearance Appearance {InitialAppearance()};

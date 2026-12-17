@@ -12,7 +12,6 @@ namespace krys::web::css::computed
     return keywords::None {};
   }
 
-  /// @brief The computed values of CSS Lists' inherited properties.
   struct ListsInheritedData
   {
     ImageOrNone ListStyleImage {InitialListStyleImage()};

@@ -14,7 +14,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Masking's properties that aren't inherited.
   struct MaskingNonInheritedData
   {
     computed::Clip Clip {InitialClip()};

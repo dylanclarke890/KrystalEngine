@@ -7,7 +7,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of MathML's CSS properties, all of which are inherited.
   struct MathMLInheritedData
   {
     computed::MathDepth MathDepth {InitialMathDepth()};

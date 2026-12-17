@@ -9,7 +9,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Flexible Box Layout's properties, none of which are inherited.
   struct FlexboxNonInheritedData
   {
     computed::FlexBasis FlexBasis {InitialFlexBasis()};

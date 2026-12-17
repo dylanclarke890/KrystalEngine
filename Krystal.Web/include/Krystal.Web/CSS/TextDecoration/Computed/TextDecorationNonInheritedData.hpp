@@ -13,7 +13,6 @@ namespace krys::web::css::computed
     return keywords::Currentcolor {};
   }
 
-  /// @brief The computed values of CSS Text Decoration's properties that aren't inherited.
   struct TextDecorationNonInheritedData
   {
     Color TextDecorationColor {InitialTextDecorationColor()};

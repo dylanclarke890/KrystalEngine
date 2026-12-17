@@ -10,7 +10,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Box Sizing's properties, none of which are inherited.
   struct SizingNonInheritedData
   {
     computed::BoxSizing BoxSizing {InitialBoxSizing()};

@@ -6,7 +6,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Images' properties that aren't inherited.
   struct ImagesNonInheritedData
   {
     computed::ObjectFit ObjectFit {InitialObjectFit()};

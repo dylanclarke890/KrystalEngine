@@ -45,7 +45,6 @@ namespace krys::web::css::computed
     return 1_css_number;
   }
 
-  /// @brief The computed values of CSS Fill and Stroke's properties, all of which are inherited.
   struct FillStrokeInheritedData
   {
     SVGPaint Fill {InitialFill()};

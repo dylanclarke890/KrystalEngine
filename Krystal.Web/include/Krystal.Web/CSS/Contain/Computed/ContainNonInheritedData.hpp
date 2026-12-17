@@ -8,8 +8,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Containment's properties and the container properties, none of which
-  /// are inherited.
   struct ContainNonInheritedData
   {
     computed::Contain Contain {InitialContain()};

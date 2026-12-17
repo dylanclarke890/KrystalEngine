@@ -75,10 +75,8 @@ namespace krys::web::css::computed
     return keywords::Medium {};
   }
 
-  /// @brief The computed values of CSS Borders and Box Decorations' properties, none of which are inherited.
   struct BordersNonInheritedData
   {
-    // A side's own defaults are its properties' initial values.
     BorderSide BorderTop {};
     BorderSide BorderRight {};
     BorderSide BorderBottom {};

@@ -62,7 +62,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief Computed style storage, shared until written (`DataRef`).
   class RareNonInheritedData final : public RefCounted<RareNonInheritedData>
   {
   public:
@@ -116,7 +115,6 @@ namespace krys::web::css::computed
     ContainNonInheritedData Contain;
     GapsNonInheritedData Gaps;
 
-    // Not properties.
     DataRef<css::computed::CustomPropertyMap> CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
     CSSOMStringAtom PseudoElementNameArgument;

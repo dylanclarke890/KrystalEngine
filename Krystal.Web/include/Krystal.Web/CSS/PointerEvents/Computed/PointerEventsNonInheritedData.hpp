@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of Pointer Events' properties, none of which are inherited.
   struct PointerEventsNonInheritedData
   {
     computed::TouchAction TouchAction {InitialTouchAction()};

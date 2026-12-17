@@ -11,7 +11,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Anchor Positioning's properties, none of which are inherited.
   struct AnchorPositionNonInheritedData
   {
     AnchorName AnchorNames {InitialAnchorNames()};

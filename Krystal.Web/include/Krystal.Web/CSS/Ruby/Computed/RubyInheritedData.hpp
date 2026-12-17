@@ -7,7 +7,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Ruby's properties, all of which are inherited.
   struct RubyInheritedData
   {
     computed::RubyAlign RubyAlign {InitialRubyAlign()};

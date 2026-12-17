@@ -26,7 +26,6 @@ namespace krys::web::css::computed
     return keywords::Medium {};
   }
 
-  /// @brief The computed values of CSS Multi-column Layout's properties, none of which are inherited.
   struct MulticolNonInheritedData
   {
     computed::ColumnCount ColumnCount {InitialColumnCount()};

@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Scrollbars Styling's properties that aren't inherited.
   struct ScrollbarsNonInheritedData
   {
     computed::ScrollbarWidth ScrollbarWidth {InitialScrollbarWidth()};

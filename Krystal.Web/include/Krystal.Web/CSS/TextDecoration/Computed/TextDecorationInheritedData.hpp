@@ -16,7 +16,6 @@ namespace krys::web::css::computed
     return keywords::Currentcolor {};
   }
 
-  /// @brief The computed values of CSS Text Decoration's inherited properties.
   struct TextDecorationInheritedData
   {
     computed::TextDecorationSkipInk TextDecorationSkipInk {InitialTextDecorationSkipInk()};

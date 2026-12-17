@@ -10,7 +10,6 @@ namespace krys::web::css::computed
     return web::OverflowAnchor::Auto;
   }
 
-  /// @brief The computed values of CSS Scroll Anchoring's properties, none of which are inherited.
   struct ScrollAnchoringNonInheritedData
   {
     web::OverflowAnchor OverflowAnchor {InitialOverflowAnchor()};

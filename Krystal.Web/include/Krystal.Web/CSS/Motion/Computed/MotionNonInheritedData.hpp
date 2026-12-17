@@ -9,7 +9,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of Motion Path's properties, none of which are inherited.
   struct MotionNonInheritedData
   {
     computed::OffsetAnchor OffsetAnchor {InitialOffsetAnchor()};

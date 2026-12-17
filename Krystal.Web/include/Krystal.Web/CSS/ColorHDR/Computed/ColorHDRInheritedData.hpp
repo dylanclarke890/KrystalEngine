@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Color HDR's properties, all of which are inherited.
   struct ColorHDRInheritedData
   {
     computed::DynamicRangeLimit DynamicRangeLimit {InitialDynamicRangeLimit()};

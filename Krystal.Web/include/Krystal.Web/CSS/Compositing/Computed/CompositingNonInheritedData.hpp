@@ -11,8 +11,6 @@ namespace krys::web::css::computed
     return krys::BlendMode::Normal;
   }
 
-  /// @brief The computed values of Compositing and Blending's properties on a box, none of which are
-  /// inherited.
   struct CompositingNonInheritedData
   {
     krys::BlendMode EffectiveBlendMode {InitialBlendMode()};

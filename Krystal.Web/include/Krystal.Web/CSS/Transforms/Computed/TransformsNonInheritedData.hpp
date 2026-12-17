@@ -14,7 +14,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Transforms' properties, none of which are inherited.
   struct TransformsNonInheritedData
   {
     computed::Transform Transform {InitialTransform()};

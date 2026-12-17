@@ -10,7 +10,6 @@ namespace krys::web::css::computed
     return WindRule::NonZero;
   }
 
-  /// @brief The computed values of CSS Masking's inherited properties.
   struct MaskingInheritedData
   {
     WindRule ClipRule {InitialClipRule()};

@@ -9,7 +9,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Scroll Snap's properties, none of which are inherited.
   struct ScrollSnapNonInheritedData
   {
     ScrollMarginBox ScrollMargin {InitialScrollMarginTop()};

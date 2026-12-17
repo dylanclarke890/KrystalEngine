@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Scrollbars Styling's inherited properties.
   struct ScrollbarsInheritedData
   {
     computed::ScrollbarColor ScrollbarColor {InitialScrollbarColor()};

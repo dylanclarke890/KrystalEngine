@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Generated Content's inherited properties.
   struct ContentInheritedData
   {
     computed::Quotes Quotes {InitialQuotes()};

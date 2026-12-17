@@ -9,7 +9,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Inline Layout's properties that aren't inherited.
   struct InlineNonInheritedData
   {
     computed::VerticalAlign VerticalAlign {InitialVerticalAlign()};

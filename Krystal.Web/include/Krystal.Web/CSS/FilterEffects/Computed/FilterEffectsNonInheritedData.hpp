@@ -23,7 +23,6 @@ namespace krys::web::css::computed
     return keywords::White {};
   }
 
-  /// @brief The computed values of Filter Effects' properties that aren't inherited.
   struct FilterEffectsNonInheritedData
   {
     computed::Filter Filter {InitialFilter()};

@@ -6,7 +6,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Form Control Styling's properties, none of which are inherited.
   struct FormsNonInheritedData
   {
     computed::FieldSizing FieldSizing {InitialFieldSizing()};

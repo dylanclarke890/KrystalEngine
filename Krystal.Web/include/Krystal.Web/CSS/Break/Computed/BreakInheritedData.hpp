@@ -6,7 +6,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Fragmentation's inherited properties.
   struct BreakInheritedData
   {
     computed::Orphans Orphans {InitialOrphans()};

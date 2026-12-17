@@ -13,7 +13,6 @@ namespace krys::web::css::computed
     return keywords::None {};
   }
 
-  /// @brief The computed values of Scroll-driven Animations' properties, none of which are inherited.
   struct ScrollAnimationsNonInheritedData
   {
     ProgressTimelineNames ScrollTimelineNames {InitialScrollTimelineNames()};

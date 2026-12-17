@@ -7,7 +7,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Shapes' properties, none of which are inherited.
   struct ShapesNonInheritedData
   {
     computed::ShapeImageThreshold ShapeImageThreshold {InitialShapeImageThreshold()};

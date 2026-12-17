@@ -8,7 +8,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Tables' inherited properties.
   struct TablesInheritedData
   {
     computed::BorderCollapse BorderCollapse {InitialBorderCollapse()};

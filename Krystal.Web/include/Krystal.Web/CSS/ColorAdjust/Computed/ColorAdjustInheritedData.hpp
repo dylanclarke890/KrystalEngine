@@ -6,7 +6,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Color Adjustment's properties, all of which are inherited.
   struct ColorAdjustInheritedData
   {
     computed::ColorScheme ColorScheme {InitialColorScheme()};

@@ -36,11 +36,9 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief Computed style storage, shared until written (`DataRef`).
   class RareInheritedData final : public RefCounted<RareInheritedData>
   {
   public:
-    // Whether these properties were set explicitly, here to pack against the reference count.
     bool HasExplicitlySetStrokeColor : 1;
     bool HasExplicitlySetStrokeWidth : 1;
 
@@ -71,7 +69,6 @@ namespace krys::web::css::computed
     ColorHDRInheritedData ColorHDR;
     ColorAdjustInheritedData ColorAdjust;
 
-    // Not properties.
     float DeviceScaleFactor;
     DataRef<css::computed::CustomPropertyMap> CustomProperties;
     uint8 LineBoxSizing : EnumBitWidth<web::LineBoxSizing>;

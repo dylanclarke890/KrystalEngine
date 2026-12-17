@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Overflow's inherited properties.
   struct OverflowInheritedData
   {
     computed::BlockEllipsis BlockEllipsis {InitialBlockEllipsis()};

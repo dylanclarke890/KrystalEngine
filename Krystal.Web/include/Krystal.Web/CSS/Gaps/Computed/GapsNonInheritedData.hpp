@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Gaps' properties, none of which are inherited.
   struct GapsNonInheritedData
   {
     GapGutter ColumnGap {InitialColumnGap()};

@@ -11,7 +11,6 @@ namespace krys::web::css::computed
     return keywords::Transparent {};
   }
 
-  /// @brief The computed values of CSS Backgrounds' `background-*` properties, none of which are inherited.
   struct BackgroundsNonInheritedData
   {
     Color BackgroundColor {InitialBackgroundColor()};

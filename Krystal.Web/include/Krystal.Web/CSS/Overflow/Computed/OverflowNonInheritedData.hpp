@@ -10,7 +10,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Overflow's properties that aren't inherited.
   struct OverflowNonInheritedData
   {
     computed::Overflow OverflowX {InitialOverflowX()};

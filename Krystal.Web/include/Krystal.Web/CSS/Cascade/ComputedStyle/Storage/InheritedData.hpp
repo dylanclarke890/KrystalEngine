@@ -7,7 +7,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief Computed style storage, shared until written (`DataRef`).
   class InheritedData final : public RefCounted<InheritedData>
   {
   public:

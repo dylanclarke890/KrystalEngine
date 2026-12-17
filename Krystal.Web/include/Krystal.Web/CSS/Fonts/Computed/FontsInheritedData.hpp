@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Fonts' inherited properties.
   struct FontsInheritedData
   {
     DataRef<computed::FontData> FontData {computed::FontData::Create()};

@@ -23,7 +23,6 @@ namespace krys::web::css::computed
     return 1_css_number;
   }
 
-  /// @brief The computed values of SVG's properties that aren't inherited.
   struct SVGNonInheritedData
   {
     SVGCoordinateComponent X {InitialX()};

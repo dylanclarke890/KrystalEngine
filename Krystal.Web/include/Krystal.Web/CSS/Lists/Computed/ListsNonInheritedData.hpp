@@ -5,7 +5,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Lists' properties that aren't inherited.
   struct ListsNonInheritedData
   {
     computed::Counters Counters {};

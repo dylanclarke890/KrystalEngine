@@ -6,10 +6,8 @@
 
 namespace krys::web::css::used
 {
-  /// @brief The used values of Scroll-driven Animations' properties.
   struct ScrollAnimationsNonInheritedData
   {
-    /// @brief The timelines `scroll-timeline-*` and `view-timeline-*` create.
     computed::ScrollTimelines ScrollTimelines;
     computed::ViewTimelines ViewTimelines;
 

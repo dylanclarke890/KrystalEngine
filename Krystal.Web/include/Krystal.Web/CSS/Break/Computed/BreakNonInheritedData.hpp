@@ -7,7 +7,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Fragmentation's properties that aren't inherited.
   struct BreakNonInheritedData
   {
     BreakBetween BreakAfter {InitialBreakAfter()};

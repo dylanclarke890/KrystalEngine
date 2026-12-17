@@ -22,8 +22,6 @@
 
 namespace krys::web::css::computed
 {
-  /// @brief The computed values of CSS Text's inherited properties. `letter-spacing` and `word-spacing` are
-  /// in `FontData`.
   struct TextInheritedData
   {
     computed::TextAlign TextAlign {InitialTextAlign()};
