@@ -10,7 +10,7 @@ namespace krys::web::css
 
 namespace krys::web::css::used
 {
-  /// @brief The used `z-index` a style starts with, before the style adjuster works it out.
+  /// @brief The used `z-index` a style starts with, before `AdjustComputedStyle` works it out.
   KRYS_NODISCARD constexpr computed::ZIndex InitialZIndex() noexcept
   {
     return keywords::Auto {};
@@ -21,8 +21,9 @@ namespace krys::web::css::used
 
   /// @brief The used `z-index`: `auto` where it doesn't apply, and 0 in place of `auto` on a stacking
   /// context, which is painted with the positioned boxes.
-  /// @param isRootOrTopLayer Whether the box is the document element's, or in the top layer.
+  /// @param isFlexOrGridItem Whether `z-index` applies without the box being positioned.
+  /// @param isStackingContext Whether the box is a stacking context whatever its style says.
   /// @see https://drafts.csswg.org/css2/#propdef-z-index
-  KRYS_NODISCARD computed::ZIndex ZIndex(const ComputedStyle &style, const ComputedStyle &parentBoxStyle,
-                                         bool isRootOrTopLayer) noexcept;
+  KRYS_NODISCARD computed::ZIndex ZIndex(const ComputedStyle &style, bool isFlexOrGridItem,
+                                         bool isStackingContext) noexcept;
 }

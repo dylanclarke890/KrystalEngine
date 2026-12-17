@@ -211,11 +211,11 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Box/BoxComputed.cpp
   tests/CSS/Box/BoxSpecified.cpp
   tests/CSS/Break/BreakComputed.cpp
-  tests/CSS/Cascade/StyleAdjuster.cpp
   tests/CSS/Cascade/Builder/StyleBuilder.cpp
   tests/CSS/Cascade/Builder/StyleBuilderCustom.cpp
   tests/CSS/Cascade/Builder/StyleBuilderLonghands.cpp
   tests/CSS/Cascade/Builder/StyleBuilderState.cpp
+  tests/CSS/Cascade/ComputedStyle/AdjustComputedStyle.cpp
   tests/CSS/Cascade/ComputedStyle/ComputedStyle.cpp
   tests/CSS/Cascade/ComputedStyle/ComputedStyleInitial.cpp
   tests/CSS/Cascade/ComputedStyle/Storage/StyleDataGroups.cpp

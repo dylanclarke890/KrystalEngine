@@ -36,7 +36,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
-#include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
+#include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
@@ -155,7 +155,16 @@ namespace krys::web::css
 
   void StyleBuilder::AdjustAfterApplying() noexcept
   {
-    StyleAdjuster::AdjustFromBuilder(_state->Style());
+    // These depend on nothing but the declarations, so doing them here lets the styles that share the cached
+    // result share them too. `AdjustComputedStyle` does the rest.
+    auto &style = _state->Style();
+    style.SetUsedZIndex(used::ZIndex(style, false, false));
+    style.AdjustAnimations();
+    style.AdjustTransitions();
+    style.AdjustBackgroundLayers();
+    style.AdjustMaskLayers();
+    style.AdjustScrollTimelines();
+    style.AdjustViewTimelines();
   }
 
   void StyleBuilder::ApplyLogicalGroupProperties() noexcept

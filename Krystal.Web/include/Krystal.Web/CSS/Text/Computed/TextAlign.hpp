@@ -74,6 +74,13 @@ namespace krys::web::css::computed
     });
   }
 
+  /// @brief Whether @p textAlign is one of the user agent's own values, which align blocks as well as text.
+  KRYS_NODISCARD constexpr bool IsInternalTextAlign(TextAlign textAlign) noexcept
+  {
+    return textAlign == TextAlign::WebKitLeft || textAlign == TextAlign::WebKitRight
+           || textAlign == TextAlign::WebKitCenter;
+  }
+
   KRYS_NODISCARD constexpr TextAlign InitialTextAlign() noexcept
   {
     return TextAlign::Start;

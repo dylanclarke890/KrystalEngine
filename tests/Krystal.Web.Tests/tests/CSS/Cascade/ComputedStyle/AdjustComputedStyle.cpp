@@ -1,6 +1,7 @@
-﻿#include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
@@ -78,13 +79,14 @@ namespace krys::web::css::tests
         auto defaultStyle = StyleResolver::DefaultStyleForElement(*Document, nullptr);
         auto &parentStyle = parent ? *parent : *defaultStyle;
         auto style = Build(css, element, &parentStyle);
-        StyleAdjuster {*Document, parentStyle, parentBox, element}.Adjust(*style);
+        AdjustComputedStyle(*style,
+                            {.ParentStyle = parentStyle, .ParentBoxStyle = parentBox, .Element = element});
         return style;
       }
     };
   }
 
-  TEST_CASE_METHOD(AdjusterFixture, "StyleAdjuster: display", "[Style][StyleAdjuster]")
+  TEST_CASE_METHOD(AdjusterFixture, "AdjustComputedStyle: display", "[Style][AdjustComputedStyle]")
   {
     auto &div = ById(u8"div");
 
@@ -152,11 +154,6 @@ namespace krys::web::css::tests
       CHECK(ruby->UnicodeBidi() == css::computed::UnicodeBidi::Isolate);
       CHECK(Adjusted(u8"display: ruby; unicode-bidi: bidi-override", &ById(u8"ruby"))->UnicodeBidi()
             == css::computed::UnicodeBidi::IsolateOverride);
-
-      // Ruby text doesn't float or position.
-      auto rt = Adjusted(u8"float: left; position: relative", &ById(u8"rt"));
-      CHECK(rt->Floating() == css::computed::Float::None);
-      CHECK(rt->Position() == css::computed::PositionType::Static);
     }
 
     SECTION("display: contents")
@@ -209,7 +206,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(AdjusterFixture, "StyleAdjuster: z-index, overflow and stacking", "[Style][StyleAdjuster]")
+  TEST_CASE_METHOD(AdjusterFixture, "AdjustComputedStyle: z-index, overflow and stacking",
+                   "[Style][AdjustComputedStyle]")
   {
     auto &div = ById(u8"div");
 
@@ -275,7 +273,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(AdjusterFixture, "StyleAdjuster: inherited used values", "[Style][StyleAdjuster]")
+  TEST_CASE_METHOD(AdjusterFixture, "AdjustComputedStyle: inherited used values",
+                   "[Style][AdjustComputedStyle]")
   {
     auto &div = ById(u8"div");
 
@@ -340,22 +339,34 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(AdjusterFixture, "StyleAdjuster: elements", "[Style][StyleAdjuster]")
+  TEST_CASE_METHOD(AdjusterFixture, "AdjustComputedStyle: elements", "[Style][AdjustComputedStyle]")
   {
     auto &div = ById(u8"div");
+
+    SECTION("The used values follow the final computed ones")
+    {
+      // A flex item isn't a table row, so it can be offset.
+      auto flex = Adjusted(u8"display: flex");
+      auto item = Adjusted(u8"display: table-row; position: relative", &div, flex.get());
+      CHECK(item->Display() == css::computed::Display::Block);
+      CHECK(item->Position() == css::computed::PositionType::Relative);
+
+      // The theme makes an inline control an inline block, which its parent's underline doesn't reach.
+      auto underlined = Adjusted(u8"text-decoration-line: underline", &div);
+      auto control = Adjusted(u8"appearance: auto; display: inline", &ById(u8"password"), underlined.get());
+      CHECK(control->Display() == css::computed::Display::InlineBlock);
+      CHECK(control->TextDecorationLineInEffect().IsNone());
+
+      // SVG elements aren't positioned, so they don't stack or lose their parent's underline for it.
+      auto circle = Adjusted(u8"position: fixed", &ById(u8"circle"), underlined.get());
+      CHECK(circle->UsedZIndex().IsAuto());
+      CHECK(circle->TextDecorationLineInEffect() == underlined->TextDecorationLineInEffect());
+    }
 
     SECTION("Password fields")
     {
       CHECK(Adjusted(u8"", &ById(u8"password"))->TextSecurity() == css::computed::TextSecurity::Disc);
       CHECK(Adjusted(u8"", &div)->TextSecurity() == css::computed::TextSecurity::None);
-    }
-
-    SECTION("Marquees")
-    {
-      auto style = Adjusted(u8"white-space: pre-wrap; text-align: center", &ById(u8"marquee"));
-      CHECK(style->WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Collapse);
-      CHECK(style->TextWrapMode() == css::computed::TextWrapMode::NoWrap);
-      CHECK(style->TextAlign() == css::computed::TextAlign::Start);
     }
 
     SECTION("hidden=until-found")
@@ -403,7 +414,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(AdjusterFixture, "StyleAdjuster: content-visibility", "[Style][StyleAdjuster]")
+  TEST_CASE_METHOD(AdjusterFixture, "AdjustComputedStyle: content-visibility", "[Style][AdjustComputedStyle]")
   {
     // Elements are inline without the user agent sheet.
     auto &div = ById(u8"div");
@@ -449,24 +460,23 @@ namespace krys::web::css::tests
       css::used::ShouldApplySizeContainment(*Adjusted(u8"contain: size; display: table", &div), div));
   }
 
-  TEST_CASE_METHOD(AdjusterFixture, "StyleAdjuster: first-letter, first-line and the document element",
-                   "[Style][StyleAdjuster]")
+  TEST_CASE_METHOD(AdjusterFixture, "AdjustComputedStyle: first-letter, first-line and the document element",
+                   "[Style][AdjustComputedStyle]")
   {
-    auto firstLetter = Build(u8"display: block; float: left");
-    firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::FirstLetter});
-    StyleAdjuster::AdjustFirstLetterStyle(*firstLetter);
-    CHECK(firstLetter->Display() == css::computed::Display::Block);
-    firstLetter = Build(u8"display: block");
-    firstLetter->SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::FirstLetter});
-    StyleAdjuster::AdjustFirstLetterStyle(*firstLetter);
-    CHECK(firstLetter->Display() == css::computed::Display::Inline);
-
-    auto firstLine = Build(u8"display: block");
-    StyleAdjuster::AdjustFirstLineStyle(*firstLine);
-    CHECK(firstLine->Display() == css::computed::Display::Block);
-    firstLine->SetPseudoElementIdentifier(PseudoElementIdentifier {css::PseudoElementType::FirstLine});
-    StyleAdjuster::AdjustFirstLineStyle(*firstLine);
-    CHECK(firstLine->Display() == css::computed::Display::Inline);
+    auto displayOf = [&](utf8_stringview css, css::PseudoElementType type)
+    {
+      auto parent = Build(u8"");
+      auto style = Build(css);
+      style->SetPseudoElementIdentifier(PseudoElementIdentifier {type});
+      AdjustComputedStyle(*style, {.ParentStyle = *parent});
+      return style->Display();
+    };
+    CHECK(displayOf(u8"display: block; float: left", css::PseudoElementType::FirstLetter)
+          == css::computed::Display::Block);
+    CHECK(displayOf(u8"display: block", css::PseudoElementType::FirstLetter)
+          == css::computed::Display::Inline);
+    CHECK(displayOf(u8"display: block", css::PseudoElementType::FirstLine) == css::computed::Display::Inline);
+    CHECK(displayOf(u8"display: block", css::PseudoElementType::Before) == css::computed::Display::Block);
 
     // The document element's used writing mode and direction (propagated from <body>) are restored to its
     // computed ones.
@@ -481,6 +491,29 @@ namespace krys::web::css::tests
             ->GetWritingMode()
             .ComputedWritingMode()
           == StyleWritingMode::VerticalRl);
+  }
+
+  TEST_CASE("AdjustComputedStyle: what the user agent's style sheet holds elements to",
+            "[Style][AdjustComputedStyle]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html>
+      <marquee id=marquee style="white-space: pre-wrap; text-align: center"></marquee>
+      <ruby>a<rt id=rt style="float: left; position: relative">b</rt></ruby>)"};
+    auto marquee = fixture.Resolve(fixture.ById(u8"marquee"));
+    CHECK(marquee.Style->WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Collapse);
+    CHECK(marquee.Style->TextWrapMode() == css::computed::TextWrapMode::NoWrap);
+    CHECK(marquee.Style->TextAlign() == css::computed::TextAlign::Start);
+
+    auto rt = fixture.Resolve(fixture.ById(u8"rt"));
+    CHECK(rt.Style->Floating() == css::computed::Float::None);
+    CHECK(rt.Style->Position() == css::computed::PositionType::Static);
+
+    ResolverFixture frames {u8R"(<!DOCTYPE html>
+      <frameset id=frameset style="display: inline; float: left; position: absolute"></frameset>)"};
+    auto frameset = frames.Resolve(frames.ById(u8"frameset"));
+    CHECK(frameset.Style->Display() == css::computed::Display::Block);
+    CHECK(frameset.Style->Floating() == css::computed::Float::None);
+    CHECK(frameset.Style->Position() == css::computed::PositionType::Static);
   }
 
   TEST_CASE_METHOD(AdjusterFixture, "StyleChange: determining changes", "[Style][StyleChange]")

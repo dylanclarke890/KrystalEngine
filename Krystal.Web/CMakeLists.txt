@@ -682,12 +682,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Break/Computed/Orphans.hpp
   include/Krystal.Web/CSS/Break/Computed/Widows.hpp
   include/Krystal.Web/CSS/Cascade/Inheritance.hpp
-  include/Krystal.Web/CSS/Cascade/StyleAdjuster.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp
+  include/Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp
@@ -2050,10 +2050,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Break/Computed/Orphans.cpp
   src/CSS/Break/Computed/Widows.cpp
   src/CSS/Cascade/Inheritance.cpp
-  src/CSS/Cascade/StyleAdjuster.cpp
   src/CSS/Cascade/Builder/StyleBuilder.cpp
   src/CSS/Cascade/Builder/StyleBuilderLonghands.cpp
   src/CSS/Cascade/Builder/StyleBuilderState.cpp
+  src/CSS/Cascade/ComputedStyle/AdjustComputedStyle.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyle.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleBase.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustom.cpp

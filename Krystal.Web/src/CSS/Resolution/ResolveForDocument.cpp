@@ -30,7 +30,6 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"

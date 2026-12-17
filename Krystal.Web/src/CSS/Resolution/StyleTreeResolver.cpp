@@ -36,10 +36,10 @@
 #include "Krystal.Web/CSS/Animations/CSSAnimationUpdates.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
-#include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp"
@@ -237,9 +237,9 @@ namespace krys::web::css
     // adjusting.
     if (unadjustedStyle.MatchResult)
     {
-      StyleAdjuster adjuster(*_document, *resolutionContext.ParentStyle, resolutionContext.ParentBoxStyle,
-                             &element);
-      adjuster.Adjust(*style);
+      AdjustComputedStyle(*style, {.ParentStyle = *resolutionContext.ParentStyle,
+                                   .ParentBoxStyle = resolutionContext.ParentBoxStyle,
+                                   .Element = &element});
     }
 
     ResolvedStyle resolvedStyle {
@@ -1104,9 +1104,12 @@ namespace krys::web::css
         styleable.SetHasPropertiesOverridenAfterAnimation(!overriddenAnimatedProperties.empty());
       }
 
-      StyleAdjuster adjuster(*_document, *resolutionContext.ParentStyle, resolutionContext.ParentBoxStyle,
-                             !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr);
-      adjuster.AdjustAnimatedStyle(*animatedStyle, animationImpact);
+      AdjustAnimatedComputedStyle(
+        *animatedStyle,
+        {.ParentStyle = *resolutionContext.ParentStyle,
+         .ParentBoxStyle = resolutionContext.ParentBoxStyle,
+         .Element = !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr},
+        animationImpact.contains(AnimationImpact::ForcesStackingContext));
 
       return {krys::move(animatedStyle), animationImpact};
     };
@@ -1288,9 +1291,10 @@ namespace krys::web::css
       return nullptr;
     }
 
-    StyleAdjuster adjuster(*_document, parentStyle, resolutionContext.ParentBoxStyle,
-                           !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr);
-    adjuster.Adjust(*newStyle);
+    AdjustComputedStyle(*newStyle,
+                        {.ParentStyle = parentStyle,
+                         .ParentBoxStyle = resolutionContext.ParentBoxStyle,
+                         .Element = !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr});
 
     return newStyle;
   }

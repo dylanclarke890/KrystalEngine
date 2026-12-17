@@ -18,16 +18,14 @@ namespace krys::web::css::used
            || style.Isolation() != computed::Isolation::Auto || style.WillChange().CanCreateStackingContext();
   }
 
-  computed::ZIndex ZIndex(const ComputedStyle &style, const ComputedStyle &parentBoxStyle,
-                          bool isRootOrTopLayer) noexcept
+  computed::ZIndex ZIndex(const ComputedStyle &style, bool isFlexOrGridItem, bool isStackingContext) noexcept
   {
-    bool applies = style.Position() != computed::PositionType::Static
-                   || computed::IsFlexOrGridContainer(parentBoxStyle.Display());
+    bool applies = isFlexOrGridItem || style.Position() != computed::PositionType::Static;
     if (applies && !style.SpecifiedZIndex().IsAuto())
     {
       return style.SpecifiedZIndex();
     }
-    if (isRootOrTopLayer || HasStackingContextProperty(style))
+    if (isStackingContext || HasStackingContextProperty(style))
     {
       return 0;
     }
