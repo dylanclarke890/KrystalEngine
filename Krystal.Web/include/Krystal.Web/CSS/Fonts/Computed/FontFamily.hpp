@@ -209,6 +209,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const FontFamily &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline FontFamily InitialFontFamily() noexcept
+  {
+    return {generic_font_family_names::StandardFamily(), FontFamilyKind::Generic};
+  }
 }
 
 namespace krys::web::css::traits

@@ -5,6 +5,7 @@
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
+#include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
@@ -377,6 +378,128 @@ namespace krys::web::css::tests
       BuildAuthor(u8"--f: 2em; font-size: var(--f)");
       // font-size is invalid at computed-value time, so it inherits.
       CHECK(Style.ComputedFontSize() == ParentStyle.ComputedFontSize());
+    }
+  }
+
+  TEST_CASE_METHOD(BuilderTestFixture, "StyleBuilder: what fonts depend on and what depends on them",
+                   "[Style][StyleBuilder]")
+  {
+    /// Gives both styles a font size of 20px that isn't a length, such as 125%, and is inherited.
+    auto setRelativeSize = [&]
+    {
+      auto description = ParentStyle.GetFontDescription();
+      description.SetKeywordSizeFromIdentifier(css::KeywordId::Invalid);
+      description.SpecifiedSize = 20;
+      description.SetComputedSize(20);
+      ParentStyle.SetFontDescription(FontCascadeDescription {description});
+      Style.SetFontDescription(krys::move(description));
+    };
+
+    SECTION("font-size from a custom property")
+    {
+      BuildAuthor(u8"--size: 2em; font-size: var(--size); width: 1em");
+      CHECK(Style.ComputedFontSize() == 32);
+      CHECK(Serialised(Style.Width()) == "32px");
+    }
+
+    SECTION("font-size from a registered custom property")
+    {
+      Register(u8"--size", u8"<length>", false, u8"1px");
+      BuildAuthor(u8"--size: 25px; font-size: var(--size); width: 2em");
+      CHECK(Style.ComputedFontSize() == 25);
+      CHECK(Serialised(Style.Width()) == "50px");
+    }
+
+    SECTION("A custom property that needs the font, used by another font property")
+    {
+      Register(u8"--spacing", u8"<length>", false, u8"1px");
+      BuildAuthor(u8"letter-spacing: var(--spacing); --spacing: 0.5em; font-size: 20px");
+      CHECK(Custom(u8"--spacing") == "10px");
+      CHECK(Serialised(Style.ComputedLetterSpacing()) == "10px");
+      CHECK(Style.GetFontCascade().LetterSpacing() == 10);
+      CHECK(Style.GetFontDescription().DisableLigaturesForSpacing);
+    }
+
+    SECTION("A custom property uses the final size of a monospace font")
+    {
+      Register(u8"--len", u8"<length>", false, u8"1px");
+      BuildAuthor(u8"--len: 2em; font-family: monospace");
+      CHECK(Style.ComputedFontSize() == 13);
+      CHECK(Custom(u8"--len") == "26px");
+    }
+
+    SECTION("An inherited relative size is scaled once for a monospace font")
+    {
+      setRelativeSize();
+      BuildAuthor(u8"font-family: monospace");
+      CHECK(Style.ComputedFontSize() == 20 * 13.0f / 16);
+    }
+
+    SECTION("It's scaled once when spacing needs the font early too")
+    {
+      setRelativeSize();
+      BuildAuthor(u8"font-family: monospace; letter-spacing: 1em");
+      CHECK(Style.ComputedFontSize() == 20 * 13.0f / 16);
+      CHECK(Style.GetFontCascade().LetterSpacing() == 20 * 13.0f / 16);
+    }
+
+    SECTION("A length isn't scaled for a monospace font")
+    {
+      BuildAuthor(u8"font-family: monospace; font-size: 20px");
+      CHECK(Style.ComputedFontSize() == 20);
+    }
+
+    SECTION("A percentage is of the parent's size, and scaled for a monospace font")
+    {
+      BuildAuthor(u8"font-family: monospace; font-size: 200%");
+      CHECK(Style.ComputedFontSize() == 26);
+    }
+
+    SECTION("The initial family and size don't depend on the parent")
+    {
+      ParentStyle.SetFontFamily(
+        {css::generic_font_family_names::MonospaceFamily(), css::computed::FontFamilyKind::Generic});
+      Style.SetFontFamily(
+        {css::generic_font_family_names::MonospaceFamily(), css::computed::FontFamilyKind::Generic});
+      auto initial = ComputedStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr));
+      BuildAuthor(u8"font-family: initial; font-size: initial");
+      CHECK(Style.FontFamily() == initial.FontFamily());
+      CHECK(Style.ComputedFontSize() == 16);
+    }
+
+    SECTION("The size follows the zoom")
+    {
+      BuildAuthor(u8"zoom: 2; font-size: 10px");
+      CHECK(Style.GetFontDescription().SpecifiedSize == 10);
+      CHECK(Style.ComputedFontSize() == 20);
+      CHECK(Style.GetFontDescription().UsedZoomFactor == 2);
+    }
+
+    SECTION("An inherited size follows the zoom")
+    {
+      BuildAuthor(u8"zoom: 2");
+      CHECK(Style.GetFontDescription().SpecifiedSize == 16);
+      CHECK(Style.ComputedFontSize() == 32);
+    }
+
+    SECTION("The orientation follows the writing mode")
+    {
+      BuildAuthor(u8"writing-mode: vertical-rl; text-orientation: upright");
+      CHECK(Style.GetFontDescription().Orientation == FontOrientation::Vertical);
+      CHECK(Style.GetFontDescription().NonCJKOrientation == NonCJKGlyphOrientation::Upright);
+    }
+
+    SECTION("The furthest math depths")
+    {
+      ParentStyle.SetMathDepth(css::computed::MathDepth {-5});
+      BuildAuthor(u8"math-depth: 2147483647; font-size: math");
+      CHECK(Style.ComputedFontSize() == 0);
+    }
+
+    SECTION("Math depth scales the parent's size")
+    {
+      BuildAuthor(u8"math-depth: 1; font-size: math");
+      CHECK(Style.ComputedFontSize() == 16 * 0.71f);
     }
   }
 

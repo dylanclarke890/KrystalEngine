@@ -32,37 +32,13 @@
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyCascade.hpp"
+#include "Krystal.Web/CSS/Fonts/FontBuilder.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleTreeResolutionState.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include <bitset>
-
-namespace krys::web
-{
-  struct FontCascadeDescription;
-}
-
-namespace krys::web::css::computed
-{
-  struct ContentLanguage;
-  struct FontFamily;
-  struct FontFeatureSettings;
-  struct FontPalette;
-  struct FontSizeAdjust;
-  struct FontStyle;
-  struct FontVariantAlternates;
-  struct FontVariantEastAsian;
-  struct FontVariantLigatures;
-  struct FontVariantNumeric;
-  struct FontVariationSettings;
-  struct FontWeight;
-  struct FontWidth;
-  struct TextAutospace;
-  struct TextSpacingTrim;
-  struct Zoom;
-}
 
 namespace krys::web::css
 {
@@ -106,7 +82,8 @@ namespace krys::web::css
     // The declaration being applied, which the builder sets.
     const PropertyCascade::Property *_currentProperty {nullptr};
 
-    bool _fontDirty {false};
+    FontBuilder _font;
+
     List<CSSOMStringAtom> _registeredContentAttributes;
 
   public:
@@ -146,32 +123,20 @@ namespace krys::web::css
       return _context.Element.get();
     }
 
-    inline void SetZoom(computed::Zoom) noexcept;
-
-    inline void SetUsedZoom(float) noexcept;
-
-    KRYS_NODISCARD bool FontDirty() const noexcept
+    /// @brief The font of the style, which the font properties are set on.
+    KRYS_NODISCARD FontBuilder &Font() noexcept
     {
-      return _fontDirty;
+      return _font;
     }
-
-    void SetFontDirty() noexcept
-    {
-      _fontDirty = true;
-    }
-
-    /// @brief Brings the font up to date with the properties it depends on, if any has changed.
-    void UpdateFont() noexcept;
-
-    KRYS_NODISCARD inline const FontCascadeDescription &GetFontDescription() const noexcept;
-
-    KRYS_NODISCARD inline const FontCascadeDescription &ParentFontDescription() const noexcept;
 
     /// @brief The frame's text zoom, which the computed font size and spacing include.
     KRYS_NODISCARD float TextZoomFactor() const noexcept;
 
+    /// @brief Whether the style is for an SVG element. SVG scales as a whole when it's drawn, so the font
+    /// size and spacing in it don't include the zoom.
     KRYS_NODISCARD bool UseSVGZoomRules() const noexcept;
 
+    /// @brief As `UseSVGZoomRules`, for the lengths of other properties.
     KRYS_NODISCARD bool UseSVGZoomRulesForLength() const noexcept;
 
     KRYS_NODISCARD ScopeOrdinal StyleScopeOrdinal() const noexcept
@@ -215,83 +180,5 @@ namespace krys::web::css
     {
       return _context.PositionTryFallback;
     }
-
-    // FIXME: Copying a FontCascadeDescription is really inefficient. Migrate all callers to
-    // setFontDescriptionXXX() variants below, then remove these functions.
-    inline void SetFontDescription(FontCascadeDescription) noexcept;
-
-    void SetFontSize(FontCascadeDescription &, computed::FontSize) noexcept;
-
-    inline void SetFontDescriptionKeywordSizeFromIdentifier(KeywordId) noexcept;
-
-    inline void SetFontDescriptionIsAbsoluteSize(bool) noexcept;
-
-    inline void SetFontDescriptionFontSize(computed::FontSize) noexcept;
-
-    inline void SetFontDescriptionFamilies(computed::FontFamily) noexcept;
-
-    inline void SetFontDescriptionFeatureSettings(computed::FontFeatureSettings) noexcept;
-
-    inline void SetFontDescriptionFontPalette(computed::FontPalette) noexcept;
-
-    inline void SetFontDescriptionFontSizeAdjust(computed::FontSizeAdjust) noexcept;
-
-    inline void SetFontDescriptionFontStyle(computed::FontStyle) noexcept;
-
-    inline void SetFontDescriptionFontSynthesisSmallCaps(computed::FontSynthesisSmallCaps) noexcept;
-
-    inline void SetFontDescriptionFontSynthesisStyle(computed::FontSynthesisStyle) noexcept;
-
-    inline void SetFontDescriptionFontSynthesisWeight(computed::FontSynthesisWeight) noexcept;
-
-    inline void SetFontDescriptionKerning(computed::FontKerning) noexcept;
-
-    inline void SetFontDescriptionOpticalSizing(computed::FontOpticalSizing) noexcept;
-
-    inline void SetFontDescriptionSpecifiedLocale(computed::ContentLanguage) noexcept;
-
-    inline void SetFontDescriptionTextAutospace(computed::TextAutospace) noexcept;
-
-    inline void SetFontDescriptionTextRenderingMode(computed::TextRendering) noexcept;
-
-    inline void SetFontDescriptionTextSpacingTrim(computed::TextSpacingTrim) noexcept;
-
-    inline void SetFontDescriptionVariantCaps(computed::FontVariantCaps) noexcept;
-
-    inline void SetFontDescriptionVariantEmoji(computed::FontVariantEmoji) noexcept;
-
-    inline void SetFontDescriptionVariantPosition(computed::FontVariantPosition) noexcept;
-
-    inline void SetFontDescriptionVariationSettings(computed::FontVariationSettings) noexcept;
-
-    inline void SetFontDescriptionWeight(computed::FontWeight) noexcept;
-
-    inline void SetFontDescriptionWidth(computed::FontWidth) noexcept;
-
-    inline void SetFontDescriptionVariantAlternates(computed::FontVariantAlternates) noexcept;
-
-    inline void SetFontDescriptionVariantEastAsian(computed::FontVariantEastAsian) noexcept;
-
-    inline void SetFontDescriptionKeywordSize(uint32) noexcept;
-
-    inline void SetFontDescriptionVariantLigatures(computed::FontVariantLigatures) noexcept;
-
-    inline void SetFontDescriptionVariantNumeric(computed::FontVariantNumeric) noexcept;
-
-  private:
-    void AdjustStyleForInterCharacterRuby() noexcept;
-
-    /// @brief Sets the member of the font description that @p member returns to @p value. If that changes it,
-    /// the font is dirty, and @p updates are called on the font cascade.
-    template <typename TMember, typename TValue, typename... TUpdates>
-    void SetFontDescriptionMember(TMember member, TValue value, TUpdates... updates) noexcept;
-
-    void UpdateFontForZoomChange() noexcept;
-
-    void UpdateFontForGenericFamilyChange() noexcept;
-
-    void UpdateFontForOrientationChange() noexcept;
-
-    void UpdateFontForSizeChange() noexcept;
   };
 }

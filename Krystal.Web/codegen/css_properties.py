@@ -305,8 +305,6 @@ class StylePropertyCodeGenProperties:
         ),
         Schema.Entry("animation-wrapper-requires-override-parameters", allowed_types=[list]),
         Schema.Entry("animation-wrapper-requires-setter", allowed_types=[str]),
-        Schema.Entry("font-description-name-for-methods", allowed_types=[str]),
-        Schema.Entry("font-description-setter", allowed_types=[str]),
         Schema.Entry("computed-style-getter", allowed_types=[str]),
         Schema.Entry("computed-style-has-explicitly-set", allowed_types=[bool], default_value=False),
         Schema.Entry("computed-style-initial", allowed_types=[str]),
@@ -362,8 +360,6 @@ class StylePropertyCodeGenProperties:
     animation_wrapper_requires_override_parameters: list[str]
     animation_wrapper_requires_setter: str | None
 
-    font_description_name_for_methods: str | None
-    font_description_setter: str | None
 
     computed_style_getter: str | None
     computed_style_has_explicitly_set: bool
@@ -391,7 +387,7 @@ class StylePropertyCodeGenProperties:
     def _complete_name_family(json_value: dict, family_name: str, property_name: PropertyName):
         if f"{family_name}-name-for-methods" not in json_value:
             json_value[f"{family_name}-name-for-methods"] = property_name.name_for_methods
-            if family_name in ("computed-style", "font-description"):
+            if family_name == "computed-style":
                 # Non-standard and internal properties keep their `-webkit-` or `-internal-` prefix but not in
                 # their accessor names.
                 json_value[f"{family_name}-name-for-methods"] = (
@@ -498,9 +494,6 @@ class StylePropertyCodeGenProperties:
                 raise Exception(f"{key_path} is a shorthand, but has sink priority.")
 
         StylePropertyCodeGenProperties._complete_name_family(json_value, "computed-style", property_name)
-
-        if "font-property" in json_value:
-            StylePropertyCodeGenProperties._complete_name_family(json_value, "font-description", property_name)
 
         if "animation-wrapper-acceleration" in json_value:
             if json_value["animation-wrapper-acceleration"] != "always":
@@ -3257,7 +3250,6 @@ class GenerateStyleBuilderLonghandTraits:
                     "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp",
                     "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp",
                     "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp",
-                    "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp",
                     "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp",
                     "Krystal.Web/CSS/Properties/PropertyId.hpp",
                     "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
@@ -3308,8 +3300,7 @@ class GenerateStyleBuilderLonghandTraits:
                 f"&ComputedStyle::{property.method_name_for_get_coordinated_value_list}>"
             )
         elif codegen.font_property:
-            setter = codegen.font_description_setter.replace("set", "SetFontDescription", 1)
-            base = f"FontLonghand<{codegen.computed_style_type}, &ComputedStyle::{codegen.computed_style_getter}, &StyleBuilderState::{setter}, {initial}>"
+            base = f"FontLonghand<{codegen.computed_style_type}, &ComputedStyle::{codegen.computed_style_getter}, {initial}>"
         else:
             base = f"StoredLonghand<{codegen.computed_style_type}, &ComputedStyle::{codegen.computed_style_getter}, &ComputedStyle::{codegen.computed_style_setter}, {initial}>"
 

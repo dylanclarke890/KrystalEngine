@@ -3,7 +3,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
@@ -93,7 +92,7 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::FontWeight, u8"bold");
       CHECK(Style.FontWeight() == css::computed::FontWeight {700});
-      CHECK(State->FontDirty());
+      CHECK(State->Font().IsOutOfDate());
     }
 
     SECTION("Inherited")

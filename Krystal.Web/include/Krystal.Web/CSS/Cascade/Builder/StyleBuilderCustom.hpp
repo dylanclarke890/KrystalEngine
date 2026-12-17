@@ -29,7 +29,6 @@
 
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
@@ -69,7 +68,6 @@ namespace krys::web::css
   public:
     // Custom handling of inherit, initial and value setting.
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Color);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontFamily);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontSize);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Zoom);
 
@@ -79,9 +77,7 @@ namespace krys::web::css
                                                KeywordId keyword) noexcept;
 
   private:
-    static void ResetUsedZoom(StyleBuilderState &) noexcept;
-
-    static void SetFontFamilies(StyleBuilderState &, computed::FontFamily) noexcept;
+    static void ApplyZoom(StyleBuilderState &, computed::Zoom) noexcept;
 
     KRYS_NODISCARD static float LargerFontSize(float size) noexcept;
 
@@ -165,95 +161,41 @@ namespace krys::web::css
 
   // MARK: - Custom conversions
 
-  inline void StyleBuilderCustom::ResetUsedZoom(StyleBuilderState &builderState) noexcept
+  inline void StyleBuilderCustom::ApplyZoom(StyleBuilderState &builderState, computed::Zoom zoom) noexcept
   {
-    // Reset the zoom in effect. This allows the setZoom method to accurately compute a new zoom in effect.
-    builderState.SetUsedZoom(builderState.ParentStyle().UsedZoom());
+    // The used zoom is the parent's times this one, which setting the zoom multiplies it by.
+    auto &style = builderState.Style();
+    bool changed = style.SetUsedZoom(builderState.ParentStyle().UsedZoom());
+    // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
+    // @see https://drafts.csswg.org/css-viewport/#valdef-zoom-number
+    if (!zoom.IsZero())
+    {
+      changed |= style.SetZoom(zoom);
+    }
+    if (changed)
+    {
+      builderState.Font().Invalidate();
+    }
   }
 
   inline void StyleBuilderCustom::ApplyInitialZoom(StyleBuilderState &builderState) noexcept
   {
-    ResetUsedZoom(builderState);
-    builderState.SetZoom(css::computed::InitialZoom());
+    ApplyZoom(builderState, css::computed::InitialZoom());
   }
 
   inline void StyleBuilderCustom::ApplyInheritZoom(StyleBuilderState &builderState) noexcept
   {
-    ResetUsedZoom(builderState);
-    builderState.SetZoom(builderState.ParentStyle().Zoom());
+    ApplyZoom(builderState, builderState.ParentStyle().Zoom());
   }
 
   inline void StyleBuilderCustom::ApplyValueZoom(StyleBuilderState &builderState,
                                                  const specified::Zoom &value) noexcept
   {
-    ResetUsedZoom(builderState);
-
-    auto zoom = krys::SwitchOn(
-      value, [&](const computed::Zoom::Number::CSS &number) -> computed::Zoom
-      { return ToComputed<computed::Zoom::Number>(number, builderState); },
-      [&](const computed::Zoom::Percentage::CSS &percentage) -> computed::Zoom
-      { return ToComputed<computed::Zoom::Percentage>(percentage, builderState); });
-    // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
-    // @see https://drafts.csswg.org/css-viewport/#valdef-zoom-number
-    if (!zoom.IsZero())
-    {
-      builderState.SetZoom(zoom);
-    }
-  }
-
-  inline void StyleBuilderCustom::ApplyInitialFontFamily(StyleBuilderState &builderState) noexcept
-  {
-    auto &fontDescription = builderState.GetFontDescription();
-    auto initialDesc = FontCascadeDescription();
-
-    // We need to adjust the size to account for the generic family change from monospace to non-monospace.
-    if (fontDescription.UseFixedDefaultSize())
-    {
-      if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != KeywordId::Invalid)
-      {
-        builderState.SetFontDescriptionFontSize(computed::FontSize {
-          css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), false, builderState.GetDocument())});
-      }
-    }
-
-    if (!initialDesc.FirstFamily().View().empty())
-    {
-      builderState.SetFontDescriptionFamilies(
-        computed::FontFamily {List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
-    }
-  }
-
-  inline void StyleBuilderCustom::ApplyInheritFontFamily(StyleBuilderState &builderState) noexcept
-  {
-    builderState.SetFontDescriptionFamilies(builderState.ParentStyle().FontFamily());
-  }
-
-  inline void StyleBuilderCustom::SetFontFamilies(StyleBuilderState &builderState,
-                                                  computed::FontFamily families) noexcept
-  {
-    auto &fontDescription = builderState.GetFontDescription();
-
-    // Before mapping in a new font-family property, we should reset the generic family.
-    bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
-
-    builderState.SetFontDescriptionFamilies(krys::move(families));
-
-    if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
-    {
-      if (KeywordId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != KeywordId::Invalid)
-      {
-        builderState.SetFontDescriptionFontSize(computed::FontSize {css::FontSizeForKeyword(
-          static_cast<uint32>(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, builderState.GetDocument())});
-      }
-    }
-  }
-
-  inline void StyleBuilderCustom::ApplyValueFontFamily(StyleBuilderState &builderState,
-                                                       const specified::FontFamily &value) noexcept
-  {
-    SetFontFamilies(builderState, ToComputed<computed::FontFamily>(value, builderState));
+    ApplyZoom(builderState, krys::SwitchOn(
+                              value, [&](const computed::Zoom::Number::CSS &number) -> computed::Zoom
+                              { return ToComputed<computed::Zoom::Number>(number, builderState); },
+                              [&](const computed::Zoom::Percentage::CSS &percentage) -> computed::Zoom
+                              { return ToComputed<computed::Zoom::Percentage>(percentage, builderState); }));
   }
 
   inline bool StyleBuilderCustom::ApplySystemFont(PropertyId id, StyleBuilderState &builderState,
@@ -269,55 +211,30 @@ namespace krys::web::css
         // The host's family for the keyword, or else the standard family.
         if (font.Family == null || font.Family.View().empty())
         {
-          SetFontFamilies(builderState,
-                          {generic_font_family_names::StandardFamily(), computed::FontFamilyKind::Generic});
+          builderState.Font().Set(computed::InitialFontFamily());
         }
         else
         {
-          SetFontFamilies(builderState, {font.Family, computed::FontFamilyKind::Specified});
+          builderState.Font().Set(computed::FontFamily {font.Family, computed::FontFamilyKind::Specified});
         }
         return true;
       case PropertyId::FontSize:
-        builderState.SetFontDescriptionKeywordSizeFromIdentifier(KeywordId::Invalid);
-        builderState.SetFontDescriptionIsAbsoluteSize(true);
-        if (font.Size >= 0)
-        {
-          builderState.SetFontDescriptionFontSize(computed::FontSize {static_cast<float>(font.Size)});
-        }
+        builderState.Font().SetAbsoluteSize(font.Size >= 0 ? static_cast<float>(font.Size)
+                                                           : builderState.Font().Description().SpecifiedSize);
         return true;
-      case PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
+      case PropertyId::FontWeight: builderState.Font().Set(computed::FontWeight {font.Weight}); return true;
       default:                     return false;
     }
   }
 
   inline void StyleBuilderCustom::ApplyInitialFontSize(StyleBuilderState &builderState) noexcept
   {
-    auto fontDescription = builderState.GetFontDescription();
-    float size = css::FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium),
-                                         fontDescription.UseFixedDefaultSize(), builderState.GetDocument());
-
-    if (size < 0)
-    {
-      return;
-    }
-
-    fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
-    builderState.SetFontSize(fontDescription, computed::FontSize {size});
-    builderState.SetFontDescription(krys::move(fontDescription));
+    builderState.Font().SetSizeKeyword(KeywordId::Medium);
   }
 
   inline void StyleBuilderCustom::ApplyInheritFontSize(StyleBuilderState &builderState) noexcept
   {
-    const auto &parentFontDescription = builderState.ParentStyle().GetFontDescription();
-    float size = parentFontDescription.SpecifiedSize;
-
-    if (size < 0)
-    {
-      return;
-    }
-
-    builderState.SetFontDescriptionKeywordSize(parentFontDescription.KeywordSize);
-    builderState.SetFontDescriptionFontSize(computed::FontSize {size});
+    builderState.Font().InheritSize();
   }
 
   // When the CSS keyword "larger" is used, this function will attempt to match within the keyword
@@ -339,65 +256,19 @@ namespace krys::web::css
 
   inline float StyleBuilderCustom::DetermineRubyTextSizeMultiplier(StyleBuilderState &builderState) noexcept
   {
-    if (builderState.Style().RubyPosition() != css::computed::RubyPosition::InterCharacter)
-    {
-      return 0.5f;
-    }
-
-    auto rubyPosition = builderState.Style().RubyPosition();
-    if (rubyPosition == computed::RubyPosition::InterCharacter)
-    {
-      // If the writing mode of the enclosing ruby container is vertical, 'inter-character' value has the same
-      // effect as over.
-      return !builderState.ParentStyle().GetWritingMode().IsVerticalTypographic() ? 0.3f : 0.5f;
-    }
-
-    // Legacy inter-character behavior.
-    // FIXME: This hack is to ensure tone marks are the same size as
-    // the bopomofo. This code will go away if we make a special renderer
-    // for the tone marks eventually.
-    for (auto *ancestor = builderState.GetElement() ? builderState.GetElement()->ParentElement() : nullptr;
-         ancestor; ancestor = ancestor->ParentElement())
-    {
-      if (Is<HTMLElement>(*ancestor) && ancestor->TagQualifiedName().TagName() == TagName::rt)
-      {
-        return 1.0f;
-      }
-    }
-    return 0.25f;
+    // In a vertical ruby container, `inter-character` is the same as `over`.
+    bool isInterCharacter = builderState.Style().RubyPosition() == computed::RubyPosition::InterCharacter
+                            && !builderState.ParentStyle().GetWritingMode().IsVerticalTypographic();
+    return isInterCharacter ? 0.3f : 0.5f;
   }
 
   /// @see https://w3c.github.io/mathml-core/#the-math-script-level-property
   inline float StyleBuilderCustom::DetermineMathDepthScale(StyleBuilderState &builderState) noexcept
   {
-    // Step 1.
-    auto inherited = builderState.ParentStyle().MathDepth();
-    auto computed = builderState.Style().MathDepth();
-    float scale = 1.0f;
-    float scaleDown = 0.71f;
-
-    // Step 2.
-    if (inherited == computed)
-    {
-      return scale;
-    }
-    bool invertScaleFactor = false;
-    if (computed < inherited)
-    {
-      std::swap(computed, inherited);
-      invertScaleFactor = true;
-    }
-
-    // Step 3.
-    int exponent = computed.Value - inherited.Value;
-
-    // Step 4.
-
-    // Step 5.
-    scale *= static_cast<float>(std::pow(scaleDown, exponent));
-
-    // Step 6.
-    return invertScaleFactor ? 1.f / scale : scale;
+    // Each level down is 0.71 times the size, and each level up as much bigger.
+    double levels = static_cast<double>(builderState.Style().MathDepth().Value)
+                    - builderState.ParentStyle().MathDepth().Value;
+    return static_cast<float>(std::min<double>(std::pow(0.71f, levels), MaximumAllowedFontSize));
   }
 
   /// @brief Whether @p size, a `font-size`, depends on the parent's font: a percentage, or in its units.
@@ -421,46 +292,31 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyValueFontSize(StyleBuilderState &builderState,
                                                      const specified::FontSize &value) noexcept
   {
-    auto &fontDescription = builderState.GetFontDescription();
-    builderState.SetFontDescriptionKeywordSizeFromIdentifier(KeywordId::Invalid);
-
+    auto &font = builderState.Font();
     float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
-    bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
 
-    auto relativeToParent = [&](float size)
-    {
-      builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize);
-      return size;
-    };
-    auto size = krys::SwitchOn(
-      value, [&](keywords::Larger) { return relativeToParent(LargerFontSize(parentSize)); },
-      [&](keywords::Smaller) { return relativeToParent(SmallerFontSize(parentSize)); },
-      [&](keywords::Math) { return relativeToParent(DetermineMathDepthScale(builderState) * parentSize); },
+    krys::SwitchOn(
+      value, [&](keywords::Larger) { font.SetRelativeSize(LargerFontSize(parentSize)); },
+      [&](keywords::Smaller) { font.SetRelativeSize(SmallerFontSize(parentSize)); },
+      [&](keywords::Math) { font.SetRelativeSize(DetermineMathDepthScale(builderState) * parentSize); },
       [&](keywords::InternalRubyText)
-      { return relativeToParent(DetermineRubyTextSizeMultiplier(builderState) * parentSize); },
-      [&]<KeywordId C>(Keyword<C>)
-      {
-        builderState.SetFontDescriptionIsAbsoluteSize(false);
-        builderState.SetFontDescriptionKeywordSizeFromIdentifier(C);
-        return css::FontSizeForKeyword(static_cast<uint32>(C), fontDescription.UseFixedDefaultSize(),
-                                       builderState.GetDocument());
-      },
+      { font.SetRelativeSize(DetermineRubyTextSizeMultiplier(builderState) * parentSize); },
+      [&]<KeywordId C>(Keyword<C>) { font.SetSizeKeyword(C); },
       [&](const specified::LengthPercentage<NonNegative> &length)
       {
-        builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
-                                                      || !IsRelativeToParentFontSize(length));
         // The font size is computed without the zoom, which the font gets when it's used.
-        return css::ToUsed<float>(
-          ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()), parentSize,
-          ZoomFactor {1.0f, 1.0f});
+        auto size =
+          css::ToUsed<float>(ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()),
+                             parentSize, ZoomFactor {1.0f, 1.0f});
+        if (IsRelativeToParentFontSize(length))
+        {
+          font.SetRelativeSize(size);
+        }
+        else
+        {
+          font.SetAbsoluteSize(size);
+        }
       });
-
-    if (size < 0)
-    {
-      return;
-    }
-
-    builderState.SetFontDescriptionFontSize(computed::FontSize {size});
   }
 
   // For the color property, "currentcolor" is actually the inherited computed color.

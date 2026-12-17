@@ -2,7 +2,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
@@ -117,62 +116,6 @@ namespace krys::web::css::tests
       Reset(&ById(*document, u8"inner"));
       CHECK(State->UseSVGZoomRules());
       CHECK_FALSE(State->UseSVGZoomRulesForLength());
-    }
-  }
-
-  TEST_CASE_METHOD(BuilderFixture, "StyleBuilderState: font description", "[Style][StyleBuilderState]")
-  {
-    CHECK_FALSE(State->FontDirty());
-    CHECK(State->GetFontDescription().ComputedSize == 16);
-    CHECK(State->ParentFontDescription().ComputedSize == 16);
-
-    SECTION("Setting a value that's already set leaves the font clean")
-    {
-      State->SetFontDescriptionKeywordSizeFromIdentifier(css::KeywordId::Medium);
-      State->SetFontDescriptionIsAbsoluteSize(false);
-      State->SetFontDescriptionFontSize(css::computed::FontSize {16});
-      CHECK_FALSE(State->FontDirty());
-    }
-
-    SECTION("The font size sets the specified and computed sizes")
-    {
-      State->SetFontDescriptionFontSize(css::computed::FontSize {20});
-      CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().SpecifiedSize == 20);
-      CHECK(Style.GetFontDescription().ComputedSize == 20);
-    }
-
-    SECTION("The computed size follows the zoom")
-    {
-      State->SetUsedZoom(2);
-      CHECK(State->FontDirty());
-      State->SetFontDescriptionFontSize(css::computed::FontSize {10});
-      CHECK(Style.GetFontDescription().SpecifiedSize == 10);
-      CHECK(Style.GetFontDescription().ComputedSize == 20);
-      CHECK(Style.GetFontDescription().UsedZoomFactor == 2);
-
-      FontCascadeDescription description;
-      State->SetFontSize(description, css::computed::FontSize {5});
-      CHECK(description.SpecifiedSize == 5);
-      CHECK(description.ComputedSize == 10);
-    }
-
-    SECTION("Keyword sizes")
-    {
-      State->SetFontDescriptionKeywordSizeFromIdentifier(css::KeywordId::Large);
-      CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::Large);
-    }
-
-    SECTION("Variant groups set each of their parts")
-    {
-      State->SetFontDescriptionVariantLigatures(
-        css::computed::FontVariantLigatures {FontVariantLigaturesValues {
-          .Common = web::FontVariantLigatures::No, .Contextual = web::FontVariantLigatures::Yes}});
-      CHECK(State->FontDirty());
-      CHECK(Style.GetFontDescription().Variants.CommonLigatures == web::FontVariantLigatures::No);
-      CHECK(Style.GetFontDescription().Variants.DiscretionaryLigatures == web::FontVariantLigatures::Normal);
-      CHECK(Style.GetFontDescription().Variants.ContextualAlternates == web::FontVariantLigatures::Yes);
     }
   }
 

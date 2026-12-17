@@ -32,7 +32,6 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionTryTactics.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
@@ -46,6 +45,7 @@
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Ruby/Computed/RubyQueries.hpp"
 #include "Krystal.Web/CSS/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/CSS/UI/Used/NativeAppearance.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/GlobalKeyword.hpp"
@@ -122,7 +122,17 @@ namespace krys::web::css
     }
 
     ApplyProperties(FirstTopPriorityProperty, LastTopPriorityProperty);
-    _state->AdjustStyleForInterCharacterRuby();
+
+    auto &style = _state->Style();
+    if (computed::IsInterCharacterRubyText(style, _state->GetElement()))
+    {
+      style.SetTextAlign(computed::TextAlign::Center);
+      if (!style.GetWritingMode().IsVerticalTypographic())
+      {
+        std::ignore = style.SetWritingMode(StyleWritingMode::VerticalLr);
+        _state->Font().Invalidate();
+      }
+    }
   }
 
   // High priority properties may affect resolution of other properties (they are mostly font related).
@@ -134,14 +144,14 @@ namespace krys::web::css
     }
 
     ApplyProperties(FirstHighPriorityProperty, LastHighPriorityProperty);
-    _state->UpdateFont();
+    _state->Font().Update();
     // This needs to apply before other properties for the `lh` unit, but after updating the font.
     ApplyProperties(PropertyId::LineHeight, PropertyId::LineHeight);
   }
 
   void StyleBuilder::ApplyNonHighPriorityProperties() noexcept
   {
-    krys_debug_assert(!_state->FontDirty());
+    krys_debug_assert(!_state->Font().IsOutOfDate());
 
     // Medium priority properties (the coordinating list base properties) determine the lengths of the
     // coordinated value lists, so they apply before the other properties of those lists.
@@ -151,7 +161,7 @@ namespace krys::web::css
     // Any referenced custom properties are already resolved. This will resolve the remaining ones.
     ApplyCustomProperties();
 
-    krys_debug_assert(!_state->FontDirty());
+    krys_debug_assert(!_state->Font().IsOutOfDate());
   }
 
   void StyleBuilder::AdjustAfterApplying() noexcept
@@ -731,7 +741,7 @@ namespace krys::web::css
 
     if (isFontDependent)
     {
-      _state->UpdateFont();
+      _state->Font().Update();
     }
 
     return css::ParseCustomPropertyValue(name, registered->Syntax, resolvedData->TokenRange(), *_state,

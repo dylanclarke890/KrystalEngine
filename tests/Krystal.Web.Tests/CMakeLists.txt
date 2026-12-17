@@ -286,6 +286,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Fonts/CSSFontFeatureValuesRule.cpp
   tests/CSS/Fonts/CSSFontPaletteValuesRule.cpp
   tests/CSS/Fonts/CSSFontSelector.cpp
+  tests/CSS/Fonts/FontBuilder.cpp
   tests/CSS/Fonts/FontFace.cpp
   tests/CSS/Fonts/FontFaceSources.cpp
   tests/CSS/Fonts/FontsComputed.cpp

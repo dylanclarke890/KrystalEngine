@@ -222,14 +222,14 @@ namespace krys::web::css::tests
   {
     auto specifiedSize = [&]
     {
-      return State->GetFontDescription().SpecifiedSize;
+      return Style.GetFontDescription().SpecifiedSize;
     };
 
     SECTION("Lengths")
     {
       Apply(PropertyId::FontSize, u8"20px");
       CHECK(specifiedSize() == 20);
-      CHECK(State->GetFontDescription().IsAbsoluteSize);
+      CHECK(Style.GetFontDescription().IsAbsoluteSize);
     }
 
     SECTION("Relative to the parent")
@@ -248,11 +248,11 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::FontSize, u8"x-large");
       CHECK(specifiedSize() == 24);
-      CHECK(State->GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::XLarge);
+      CHECK(Style.GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::XLarge);
 
       ApplyInitial(PropertyId::FontSize);
       CHECK(specifiedSize() == 16);
-      CHECK(State->GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::Medium);
+      CHECK(Style.GetFontDescription().KeywordSizeAsIdentifier() == css::KeywordId::Medium);
     }
 
     SECTION("Inherited")
@@ -266,8 +266,10 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::FontSize, u8"medium");
       Apply(PropertyId::FontFamily, u8"monospace");
+      State->Font().Update();
       CHECK(specifiedSize() == 13);
       Apply(PropertyId::FontFamily, u8"serif");
+      State->Font().Update();
       CHECK(specifiedSize() == 16);
     }
   }
@@ -280,7 +282,7 @@ namespace krys::web::css::tests
     {
       Apply(PropertyId::Zoom, u8"2");
       CHECK(Style.UsedZoom() == 3);
-      CHECK(State->FontDirty());
+      CHECK(State->Font().IsOutOfDate());
 
       Apply(PropertyId::Zoom, u8"1");
       CHECK(Style.UsedZoom() == 1.5f);
@@ -312,10 +314,10 @@ namespace krys::web::css::tests
   TEST_CASE_METHOD(BuilderCustomFixture, "StyleBuilderCustom: spacing dirties the font",
                    "[Style][StyleBuilderCustom]")
   {
-    CHECK_FALSE(State->FontDirty());
+    CHECK_FALSE(State->Font().IsOutOfDate());
     Apply(PropertyId::LetterSpacing, u8"2px");
     CHECK(Serialised(Style.ComputedLetterSpacing()) == "2px");
-    CHECK(State->FontDirty());
+    CHECK(State->Font().IsOutOfDate());
 
     Apply(PropertyId::WordSpacing, u8"1em");
     CHECK(Serialised(Style.ComputedWordSpacing()) == "16px");
@@ -328,29 +330,29 @@ namespace krys::web::css::tests
     SECTION("A value")
     {
       Apply(PropertyId::WritingMode, u8"horizontal-tb");
-      CHECK_FALSE(State->FontDirty());
+      CHECK_FALSE(State->Font().IsOutOfDate());
       Apply(PropertyId::WritingMode, u8"vertical-rl");
-      CHECK(State->FontDirty());
+      CHECK(State->Font().IsOutOfDate());
     }
 
     SECTION("Initial")
     {
       std::ignore = Style.SetWritingMode(StyleWritingMode::VerticalRl);
       ApplyInitial(PropertyId::WritingMode);
-      CHECK(State->FontDirty());
+      CHECK(State->Font().IsOutOfDate());
     }
 
     SECTION("Inherited")
     {
       std::ignore = ParentStyle.SetTextOrientation(TextOrientation::Upright);
       ApplyInherit(PropertyId::TextOrientation);
-      CHECK(State->FontDirty());
+      CHECK(State->Font().IsOutOfDate());
     }
 
     SECTION("The direction doesn't")
     {
       Apply(PropertyId::Direction, u8"rtl");
-      CHECK_FALSE(State->FontDirty());
+      CHECK_FALSE(State->Font().IsOutOfDate());
     }
   }
 }

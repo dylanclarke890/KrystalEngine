@@ -50,15 +50,14 @@ namespace krys::web::css
     constexpr static auto Initial = TInitial;
   };
 
-  /// @brief A longhand held in the font description, written through the builder state's
-  /// @p TSetFontDescription so the font is updated.
-  template <typename TComputed, auto TGet, auto TSetFontDescription, auto TInitial>
+  /// @brief A longhand held in the font, written with the `FontBuilder::Set` for its type.
+  template <typename TComputed, auto TGet, auto TInitial>
   struct FontLonghand
   {
     using Computed = TComputed;
 
+    constexpr static bool IsHeldInFont = true;
     constexpr static auto Get = TGet;
-    constexpr static auto SetFontDescription = TSetFontDescription;
     constexpr static auto Initial = TInitial;
   };
 

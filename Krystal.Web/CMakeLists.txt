@@ -293,6 +293,7 @@ set(KRYSTAL_WEB_ANIMATION_SOURCES
   src/Animation/AnimationEffect.cpp
   src/CSS/Animations/CSSAnimationUpdates.cpp
   src/CSS/Animations/CSSAnimation.cpp
+  src/CSS/Ruby/Computed/RubyQueries.cpp
   src/CSS/Tables/Computed/TablesQueries.cpp
   src/CSS/Transitions/CSSTransitionUpdates.cpp
   src/CSS/Transitions/CSSTransition.cpp
@@ -686,7 +687,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghands.hpp
   include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp
-  include/Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp
@@ -955,6 +955,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Fonts/CSSFontPaletteValuesRule.hpp
   include/Krystal.Web/CSS/Fonts/CSSFontSelector.hpp
   include/Krystal.Web/CSS/Fonts/DocumentFontLoader.hpp
+  include/Krystal.Web/CSS/Fonts/FontBuilder.hpp
   include/Krystal.Web/CSS/Fonts/FontFace.hpp
   include/Krystal.Web/CSS/Fonts/FontFaceSet.hpp
   include/Krystal.Web/CSS/Fonts/FontFaceSource.hpp
@@ -1262,6 +1263,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Ruby/Computed/RubyInheritedData.hpp
   include/Krystal.Web/CSS/Ruby/Computed/RubyOverhang.hpp
   include/Krystal.Web/CSS/Ruby/Computed/RubyPosition.hpp
+  include/Krystal.Web/CSS/Ruby/Computed/RubyQueries.hpp
   include/Krystal.Web/CSS/Ruby/Specified/RubyAlign.hpp
   include/Krystal.Web/CSS/Ruby/Specified/RubyOverhang.hpp
   include/Krystal.Web/CSS/Ruby/Specified/RubyPosition.hpp
@@ -2196,6 +2198,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Fonts/CSSFontPaletteValuesRule.cpp
   src/CSS/Fonts/CSSFontSelector.cpp
   src/CSS/Fonts/DocumentFontLoader.cpp
+  src/CSS/Fonts/FontBuilder.cpp
   src/CSS/Fonts/FontFace.cpp
   src/CSS/Fonts/FontFaceSet.cpp
   src/CSS/Fonts/FontFaceSource.cpp

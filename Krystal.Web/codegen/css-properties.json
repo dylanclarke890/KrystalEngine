@@ -52,8 +52,8 @@
     "* \"inherited-fast-path\": the property can use inheritance's fast path, which setting it explicitly disables.",
     "* \"disables-native-appearance\": declaring it in the author origin turns off a widget's native appearance.",
     "* \"color-property\": the property takes a colour (IsColorProperty).",
-    "* \"font-property\": the property is stored in the FontDescription; \"font-description-name-for-methods\" and",
-    "  \"font-description-setter\" name its accessors there.",
+    "* \"font-property\": the property is held in the font description, where FontBuilder sets it.",
+    "* \"affects-font\": the font depends on the property, though the font description doesn't hold it.",
     "* \"coordinated-value-list-property\": the property is one of the lists of a coordinated value list (animations,",
     "  transitions, backgrounds, masks), with items of \"coordinated-value-list-property-item-type\".",
     "* \"internal-only\": the property is internal (see above).",
@@ -222,7 +222,7 @@
       "initial": "@initial-font-family",
       "initial-comment": "Current spec initial value is 'depends on user agent'",
       "codegen-properties": {
-        "style-builder-custom": "All",
+        "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontFamily",
         "specified-type": "css::specified::FontFamily"
@@ -274,7 +274,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "Weight",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontWeight",
@@ -287,7 +286,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "Width",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontWidth",
@@ -324,7 +322,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "font-description-name-for-methods": "TextRenderingMode",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::TextRendering",
@@ -336,7 +333,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "FeatureSettings",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontFeatureSettings",
@@ -348,7 +344,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariationSettings",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariationSettings",
@@ -360,7 +355,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "font-description-name-for-methods": "Kerning",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontKerning",
@@ -384,7 +378,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariantLigatures",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariantLigatures",
@@ -396,7 +389,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariantPosition",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariantPosition",
@@ -408,7 +400,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariantCaps",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariantCaps",
@@ -420,7 +411,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariantNumeric",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariantNumeric",
@@ -432,7 +422,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariantAlternates",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariantAlternates",
@@ -444,7 +433,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariantEastAsian",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariantEastAsian",
@@ -456,7 +444,6 @@
       "inherited": true,
       "initial": "normal",
       "codegen-properties": {
-        "font-description-name-for-methods": "VariantEmoji",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontVariantEmoji",
@@ -512,7 +499,6 @@
       "inherited": true,
       "initial": "auto",
       "codegen-properties": {
-        "font-description-name-for-methods": "OpticalSizing",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::FontOpticalSizing",
@@ -569,7 +555,6 @@
       "codegen-properties": {
         "affected-by-all": false,
         "internal-only": true,
-        "font-description-name-for-methods": "SpecifiedLocale",
         "font-property": true,
         "high-priority": true,
         "computed-style-type": "css::computed::ContentLanguage",

@@ -5,7 +5,6 @@
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderCustom.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderLonghandTraits.hpp"
 #include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyTraits.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
@@ -22,9 +21,9 @@ namespace krys::web::css
     template <typename TLonghand, typename TValue>
     void SetLonghandValue(StyleBuilderState &state, TValue &&value) noexcept
     {
-      if constexpr (requires { TLonghand::SetFontDescription; })
+      if constexpr (requires { TLonghand::IsHeldInFont; })
       {
-        (state.*TLonghand::SetFontDescription)(std::forward<TValue>(value));
+        state.Font().Set(static_cast<typename TLonghand::Computed>(std::forward<TValue>(value)));
       }
       else if constexpr (requires { TLonghand::AffectsFont; })
       {
@@ -44,7 +43,7 @@ namespace krys::web::css
         {
           set();
         }
-        state.SetFontDirty();
+        state.Font().Invalidate();
       }
       else
       {
@@ -154,7 +153,7 @@ namespace krys::web::css
             auto dependencies = CollectDependencies(value);
             if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
             {
-              state.UpdateFont();
+              state.Font().Update();
             }
           }
           SetLonghandValue<TLonghand>(state, ToComputed<typename TLonghand::Computed>(value, state));
