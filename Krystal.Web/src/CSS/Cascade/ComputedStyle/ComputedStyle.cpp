@@ -532,12 +532,6 @@ namespace krys::web::css
 
   // MARK: - Custom paint
 
-  void ComputedStyle::AddCustomPaintWatchProperty(const CSSOMStringAtom &name) noexcept
-  {
-    auto &data = _nonInheritedData.Access();
-    data.CustomPaintWatchedProperties.insert(name);
-  }
-
   // MARK: - FontCascade support.
 
   FontCascade &ComputedStyle::MutableFontCascadeWithoutUpdate() noexcept
@@ -714,11 +708,6 @@ namespace krys::web::css
     {
       fontCascade.SetWordSpacing(newWordSpacing);
     }
-  }
-
-  void ComputedStyle::SynchronizeWordSpacingWithFontCascadeWithoutUpdate() noexcept
-  {
-    SynchronizeWordSpacingWithFontCascade();
   }
 
   // MARK: - Other property accessors

@@ -211,14 +211,6 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyle::SetInsideSubmitButton(bool inside) noexcept
-  {
-    if (_inheritedData->InsideSubmitButton != inside)
-    {
-      _inheritedData.Access().InsideSubmitButton = inside;
-    }
-  }
-
   inline void ComputedStyle::SetLineBoxSizing(web::LineBoxSizing sizing) noexcept
   {
     if (_inheritedData->LineBoxSizing != ToUnderlying(sizing))
@@ -336,25 +328,9 @@ namespace krys::web::css
     return MutableBackgroundsNonInheritedData().BackgroundLayers.Access();
   }
 
-  inline void ComputedStyle::SetBackgroundLayers(computed::BackgroundLayers layers) noexcept
-  {
-    if (BackgroundsNonInheritedData().BackgroundLayers != layers)
-    {
-      MutableBackgroundsNonInheritedData().BackgroundLayers = krys::move(layers);
-    }
-  }
-
   inline computed::MaskLayers &ComputedStyle::EnsureMaskLayers() noexcept
   {
     return MutableMaskingNonInheritedData().MaskLayers.Access();
-  }
-
-  inline void ComputedStyle::SetMaskLayers(computed::MaskLayers layers) noexcept
-  {
-    if (MaskingNonInheritedData().MaskLayers != layers)
-    {
-      MutableMaskingNonInheritedData().MaskLayers = krys::move(layers);
-    }
   }
 
   inline void ComputedStyle::SetBorderTop(computed::BorderSide side) noexcept
@@ -402,38 +378,6 @@ namespace krys::web::css
     writable.TopRight() = radius;
     writable.BottomRight() = radius;
     writable.BottomLeft() = krys::move(radius);
-  }
-
-  inline void ComputedStyle::SetBorderImage(computed::BorderImage image) noexcept
-  {
-    if (BordersNonInheritedData().BorderImage != image)
-    {
-      MutableBordersNonInheritedData().BorderImage = krys::move(image);
-    }
-  }
-
-  inline void ComputedStyle::SetMaskBorder(computed::MaskBorder maskBorder) noexcept
-  {
-    if (MaskingNonInheritedData().MaskBorder != maskBorder)
-    {
-      MutableMaskingNonInheritedData().MaskBorder = krys::move(maskBorder);
-    }
-  }
-
-  inline void ComputedStyle::SetInsetBox(computed::InsetBox box) noexcept
-  {
-    if (PositionNonInheritedData().Inset != box)
-    {
-      MutablePositionNonInheritedData().Inset = krys::move(box);
-    }
-  }
-
-  inline void ComputedStyle::SetMarginBox(computed::MarginBox box) noexcept
-  {
-    if (BoxNonInheritedData().Margin != box)
-    {
-      MutableBoxNonInheritedData().Margin = krys::move(box);
-    }
   }
 
   inline void ComputedStyle::SetPaddingBox(computed::PaddingBox box) noexcept
@@ -1069,12 +1013,6 @@ namespace krys::web::css
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.Variants.Position = ConvertToPlatform(value); });
-  }
-
-  inline void ComputedStyle::SetLocale(computed::ContentLanguage value) noexcept
-  {
-    UpdateFontDescription([&](FontCascadeDescription &font)
-                          { font.Locale = FontLocale {value.TakePlatform()}; });
   }
 
   inline void ComputedStyle::SetTextRendering(computed::TextRendering value) noexcept
@@ -3515,202 +3453,6 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyle::SetBorderWidthStart(css::computed::LineWidth value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      if (GetWritingMode().IsInlineLeftToRight())
-      {
-        SetBorderLeftWidth(krys::move(value));
-      }
-      else
-      {
-        SetBorderRightWidth(krys::move(value));
-      }
-    }
-    else
-    {
-      if (GetWritingMode().IsInlineTopToBottom())
-      {
-        SetBorderTopWidth(krys::move(value));
-      }
-      else
-      {
-        SetBorderBottomWidth(krys::move(value));
-      }
-    }
-  }
-
-  inline void ComputedStyle::SetBorderWidthEnd(css::computed::LineWidth value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      if (GetWritingMode().IsInlineLeftToRight())
-      {
-        SetBorderRightWidth(krys::move(value));
-      }
-      else
-      {
-        SetBorderLeftWidth(krys::move(value));
-      }
-    }
-    else
-    {
-      if (GetWritingMode().IsInlineTopToBottom())
-      {
-        SetBorderBottomWidth(krys::move(value));
-      }
-      else
-      {
-        SetBorderTopWidth(krys::move(value));
-      }
-    }
-  }
-
-  inline void ComputedStyle::SetBorderWidthBefore(css::computed::LineWidth value) noexcept
-  {
-    switch (GetWritingMode().BlockDirection())
-    {
-      case FlowDirection::LeftToRight: return SetBorderLeftWidth(krys::move(value));
-      case FlowDirection::RightToLeft: return SetBorderRightWidth(krys::move(value));
-      case FlowDirection::TopToBottom: return SetBorderTopWidth(krys::move(value));
-      case FlowDirection::BottomToTop: return SetBorderBottomWidth(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetBorderWidthAfter(css::computed::LineWidth value) noexcept
-  {
-    switch (GetWritingMode().BlockDirection())
-    {
-      case FlowDirection::LeftToRight: return SetBorderRightWidth(krys::move(value));
-      case FlowDirection::RightToLeft: return SetBorderLeftWidth(krys::move(value));
-      case FlowDirection::TopToBottom: return SetBorderBottomWidth(krys::move(value));
-      case FlowDirection::BottomToTop: return SetBorderTopWidth(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetBorderWidthLogicalLeft(css::computed::LineWidth value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetBorderLeftWidth(krys::move(value));
-    }
-    else
-    {
-      SetBorderTopWidth(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetBorderWidthLogicalRight(css::computed::LineWidth value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetBorderRightWidth(krys::move(value));
-    }
-    else
-    {
-      SetBorderBottomWidth(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetInsetStart(css::computed::InsetEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      if (GetWritingMode().IsInlineLeftToRight())
-      {
-        SetLeft(krys::move(value));
-      }
-      else
-      {
-        SetRight(krys::move(value));
-      }
-    }
-    else
-    {
-      if (GetWritingMode().IsInlineTopToBottom())
-      {
-        SetTop(krys::move(value));
-      }
-      else
-      {
-        SetBottom(krys::move(value));
-      }
-    }
-  }
-
-  inline void ComputedStyle::SetInsetEnd(css::computed::InsetEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      if (GetWritingMode().IsInlineLeftToRight())
-      {
-        SetRight(krys::move(value));
-      }
-      else
-      {
-        SetLeft(krys::move(value));
-      }
-    }
-    else
-    {
-      if (GetWritingMode().IsInlineTopToBottom())
-      {
-        SetBottom(krys::move(value));
-      }
-      else
-      {
-        SetTop(krys::move(value));
-      }
-    }
-  }
-
-  inline void ComputedStyle::SetInsetBefore(css::computed::InsetEdge value) noexcept
-  {
-    switch (GetWritingMode().BlockDirection())
-    {
-      case FlowDirection::LeftToRight: return SetLeft(krys::move(value));
-      case FlowDirection::RightToLeft: return SetRight(krys::move(value));
-      case FlowDirection::TopToBottom: return SetTop(krys::move(value));
-      case FlowDirection::BottomToTop: return SetBottom(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetInsetAfter(css::computed::InsetEdge value) noexcept
-  {
-    switch (GetWritingMode().BlockDirection())
-    {
-      case FlowDirection::LeftToRight: return SetRight(krys::move(value));
-      case FlowDirection::RightToLeft: return SetLeft(krys::move(value));
-      case FlowDirection::TopToBottom: return SetBottom(krys::move(value));
-      case FlowDirection::BottomToTop: return SetTop(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetInsetLogicalLeft(css::computed::InsetEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetLeft(krys::move(value));
-    }
-    else
-    {
-      SetTop(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetInsetLogicalRight(css::computed::InsetEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetRight(krys::move(value));
-    }
-    else
-    {
-      SetBottom(krys::move(value));
-    }
-  }
-
   inline void ComputedStyle::SetMarginStart(css::computed::MarginEdge value) noexcept
   {
     if (GetWritingMode().IsHorizontal())
@@ -3785,54 +3527,6 @@ namespace krys::web::css
     }
   }
 
-  inline void ComputedStyle::SetMarginLogicalLeft(css::computed::MarginEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetMarginLeft(krys::move(value));
-    }
-    else
-    {
-      SetMarginTop(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetMarginLogicalRight(css::computed::MarginEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetMarginRight(krys::move(value));
-    }
-    else
-    {
-      SetMarginBottom(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetLogicalMaxWidth(css::computed::MaximumSize value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetMaxWidth(krys::move(value));
-    }
-    else
-    {
-      SetMaxHeight(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetLogicalMaxHeight(css::computed::MaximumSize value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetMaxHeight(krys::move(value));
-    }
-    else
-    {
-      SetMaxWidth(krys::move(value));
-    }
-  }
-
   inline void ComputedStyle::SetLogicalMinWidth(css::computed::MinimumSize value) noexcept
   {
     if (GetWritingMode().IsHorizontal())
@@ -3842,142 +3536,6 @@ namespace krys::web::css
     else
     {
       SetMinHeight(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetLogicalMinHeight(css::computed::MinimumSize value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetMinHeight(krys::move(value));
-    }
-    else
-    {
-      SetMinWidth(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetPaddingStart(css::computed::PaddingEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      if (GetWritingMode().IsInlineLeftToRight())
-      {
-        SetPaddingLeft(krys::move(value));
-      }
-      else
-      {
-        SetPaddingRight(krys::move(value));
-      }
-    }
-    else
-    {
-      if (GetWritingMode().IsInlineTopToBottom())
-      {
-        SetPaddingTop(krys::move(value));
-      }
-      else
-      {
-        SetPaddingBottom(krys::move(value));
-      }
-    }
-  }
-
-  inline void ComputedStyle::SetPaddingEnd(css::computed::PaddingEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      if (GetWritingMode().IsInlineLeftToRight())
-      {
-        SetPaddingRight(krys::move(value));
-      }
-      else
-      {
-        SetPaddingLeft(krys::move(value));
-      }
-    }
-    else
-    {
-      if (GetWritingMode().IsInlineTopToBottom())
-      {
-        SetPaddingBottom(krys::move(value));
-      }
-      else
-      {
-        SetPaddingTop(krys::move(value));
-      }
-    }
-  }
-
-  inline void ComputedStyle::SetPaddingBefore(css::computed::PaddingEdge value) noexcept
-  {
-    switch (GetWritingMode().BlockDirection())
-    {
-      case FlowDirection::LeftToRight: return SetPaddingLeft(krys::move(value));
-      case FlowDirection::RightToLeft: return SetPaddingRight(krys::move(value));
-      case FlowDirection::TopToBottom: return SetPaddingTop(krys::move(value));
-      case FlowDirection::BottomToTop: return SetPaddingBottom(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetPaddingAfter(css::computed::PaddingEdge value) noexcept
-  {
-    switch (GetWritingMode().BlockDirection())
-    {
-      case FlowDirection::LeftToRight: return SetPaddingRight(krys::move(value));
-      case FlowDirection::RightToLeft: return SetPaddingLeft(krys::move(value));
-      case FlowDirection::TopToBottom: return SetPaddingBottom(krys::move(value));
-      case FlowDirection::BottomToTop: return SetPaddingTop(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetPaddingLogicalLeft(css::computed::PaddingEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetPaddingLeft(krys::move(value));
-    }
-    else
-    {
-      SetPaddingTop(krys::move(value));
-    }
-  }
-
-  inline void ComputedStyle::SetPaddingLogicalRight(css::computed::PaddingEdge value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetPaddingRight(krys::move(value));
-    }
-    else
-    {
-      SetPaddingBottom(krys::move(value));
-    }
-  }
-
-  inline void
-    ComputedStyle::SetLogicalContainIntrinsicWidth(css::computed::ContainIntrinsicSize value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetContainIntrinsicWidth(krys::move(value));
-    }
-    else
-    {
-      SetContainIntrinsicHeight(krys::move(value));
-    }
-  }
-
-  inline void
-    ComputedStyle::SetLogicalContainIntrinsicHeight(css::computed::ContainIntrinsicSize value) noexcept
-  {
-    if (GetWritingMode().IsHorizontal())
-    {
-      SetContainIntrinsicHeight(krys::move(value));
-    }
-    else
-    {
-      SetContainIntrinsicWidth(krys::move(value));
     }
   }
 

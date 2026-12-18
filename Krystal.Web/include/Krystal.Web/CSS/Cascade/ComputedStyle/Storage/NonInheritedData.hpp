@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -114,7 +113,6 @@ namespace krys::web::css::computed
     GapsNonInheritedData Gaps;
 
     CustomPropertyMap CustomProperties;
-    HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
     CSSOMStringAtom PseudoElementNameArgument {null};
     uint8 AnchorFunctionScrollCompensatedAxes : 2 {0};
     bool NativeAppearanceDisabled : 1 {false};

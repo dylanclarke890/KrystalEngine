@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
@@ -874,50 +873,7 @@ namespace krys::web::css
            || a.UI.UserSelect != b.UI.UserSelect || a.Images.ImageRendering != b.Images.ImageRendering
            || a.UI.AccentColor != b.UI.AccentColor
            || a.Scrollbars.ScrollbarColor != b.Scrollbars.ScrollbarColor
-           || a.InsideSubmitButton != b.InsideSubmitButton
            || a.ColorAdjust.ColorScheme != b.ColorAdjust.ColorScheme;
-  }
-
-  static bool ChangedCustomPaintWatchedProperty(const ComputedStyle &a,
-                                                const computed::NonInheritedData &aData,
-                                                const ComputedStyle &b,
-                                                const computed::NonInheritedData &bData) noexcept
-  {
-    auto &propertiesA = aData.CustomPaintWatchedProperties;
-    auto &propertiesB = bData.CustomPaintWatchedProperties;
-
-    if (!propertiesA.empty() || !propertiesB.empty()) KRYS_UNLIKELY
-    {
-      // FIXME: We should not need to use Style::Extractor here.
-      ComputedStyleExtractor extractor(static_cast<Element *>(nullptr));
-
-      for (auto *watchPropertiesMap : {&propertiesA, &propertiesB})
-      {
-        for (auto &name : *watchPropertiesMap)
-        {
-          if (css::IsCustomPropertyName(name.View()))
-          {
-            auto *valueA = a.CustomPropertyValue(name);
-            auto *valueB = b.CustomPropertyValue(name);
-
-            if (valueA != valueB && (!valueA || !valueB || *valueA != *valueB))
-            {
-              return true;
-            }
-          }
-          else if (auto propertyId = css::PropertyIdFromName(name.View()); propertyId != PropertyId::Invalid)
-          {
-            if (extractor.PropertyValueSerialisationInStyle(a, propertyId)
-                != extractor.PropertyValueSerialisationInStyle(b, propertyId))
-            {
-              return true;
-            }
-          }
-        }
-      }
-    }
-
-    return false;
   }
 
   static bool ChangeRequiresRepaint(
@@ -972,11 +928,6 @@ namespace krys::web::css
 
     if (&a.InheritedData() != &b.InheritedData()
         && InheritedDataChangeRequiresRepaint(a.InheritedData(), b.InheritedData()))
-    {
-      return true;
-    }
-
-    if (ChangedCustomPaintWatchedProperty(a, a.NonInheritedData(), b, b.NonInheritedData()))
     {
       return true;
     }

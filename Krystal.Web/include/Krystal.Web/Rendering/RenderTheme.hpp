@@ -98,8 +98,6 @@ namespace krys::web
       Colour AnnotationHighlightBackgroundColor;
       Colour AnnotationHighlightForegroundColor;
 
-      Colour DefaultSubmitButtonTextColor;
-
       Colour SpellingMarkerColor;
       Colour DictationAlternativesMarkerColor;
       Colour AutocorrectionReplacementMarkerColor;
@@ -450,11 +448,6 @@ namespace krys::web
     virtual void AdjustTextControlInnerTextStyle(css::ComputedStyle &, const css::ComputedStyle &,
                                                  const web::Element *) const noexcept
     {
-    }
-
-    KRYS_NODISCARD virtual Colour SubmitButtonTextColor(const RenderText &) const noexcept
-    {
-      return Colour::black;
     }
 
     KRYS_NODISCARD virtual bool MayNeedBleedAvoidance(const css::ComputedStyle &) const noexcept

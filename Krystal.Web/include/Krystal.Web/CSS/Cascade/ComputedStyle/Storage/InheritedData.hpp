@@ -73,7 +73,6 @@ namespace krys::web::css::computed
     bool IsInSubtreeWithBlendMode : 1 {false};
     bool IsForceHidden : 1 {false};
     bool AutoRevealsWhenFound : 1 {false};
-    bool InsideSubmitButton : 1 {false};
     bool HasExplicitlySetStrokeColor : 1 {false};
     bool HasExplicitlySetStrokeWidth : 1 {false};
 

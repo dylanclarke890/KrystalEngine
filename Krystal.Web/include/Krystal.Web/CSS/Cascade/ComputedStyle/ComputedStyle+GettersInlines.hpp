@@ -131,11 +131,6 @@ namespace krys::web::css
     return static_cast<web::LineBoxSizing>(_inheritedData->LineBoxSizing);
   }
 
-  inline bool ComputedStyle::InsideSubmitButton() const noexcept
-  {
-    return _inheritedData->InsideSubmitButton;
-  }
-
   inline bool ComputedStyle::IsInSubtreeWithBlendMode() const noexcept
   {
     return _inheritedData->IsInSubtreeWithBlendMode;
@@ -239,11 +234,6 @@ namespace krys::web::css
     return EnumSet<css::PseudoElementType>::FromRaw(_nonInheritedFlags.PseudoBits).contains(pseudo);
   }
 
-  inline bool ComputedStyle::HasAnyPublicPseudoStyles() const noexcept
-  {
-    return _nonInheritedFlags.PseudoBits != 0;
-  }
-
   // MARK: - Custom properties
 
   inline const computed::CustomPropertyMap &ComputedStyle::InheritedCustomProperties() const noexcept
@@ -306,11 +296,6 @@ namespace krys::web::css
   }
 
   // MARK: - Aggregates
-
-  inline const computed::InsetBox &ComputedStyle::GetInsetBox() const noexcept
-  {
-    return PositionNonInheritedData().Inset;
-  }
 
   inline const computed::MarginBox &ComputedStyle::GetMarginBox() const noexcept
   {
@@ -2570,36 +2555,6 @@ namespace krys::web::css
   inline css::computed::LineWidth ComputedStyle::BorderWidthAfter() const noexcept
   {
     return BorderWidthAfter(GetWritingMode());
-  }
-
-  inline css::computed::LineWidth
-    ComputedStyle::BorderWidthLogicalLeft(WritingMode writingMode) const noexcept
-  {
-    if (writingMode.IsHorizontal())
-    {
-      return BorderLeftWidth();
-    }
-    return BorderTopWidth();
-  }
-
-  inline css::computed::LineWidth ComputedStyle::BorderWidthLogicalLeft() const noexcept
-  {
-    return BorderWidthLogicalLeft(GetWritingMode());
-  }
-
-  inline css::computed::LineWidth
-    ComputedStyle::BorderWidthLogicalRight(WritingMode writingMode) const noexcept
-  {
-    if (writingMode.IsHorizontal())
-    {
-      return BorderRightWidth();
-    }
-    return BorderBottomWidth();
-  }
-
-  inline css::computed::LineWidth ComputedStyle::BorderWidthLogicalRight() const noexcept
-  {
-    return BorderWidthLogicalRight(GetWritingMode());
   }
 
   inline const css::computed::InsetEdge &ComputedStyle::InsetStart(WritingMode writingMode) const noexcept

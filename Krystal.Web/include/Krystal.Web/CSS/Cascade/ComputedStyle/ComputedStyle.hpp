@@ -980,10 +980,6 @@ namespace krys::web::css
 
     inline void SetAutoRevealsWhenFound() noexcept;
 
-    KRYS_NODISCARD inline bool InsideSubmitButton() const noexcept;
-
-    inline void SetInsideSubmitButton(bool) noexcept;
-
     KRYS_NODISCARD inline web::LineBoxSizing LineBoxSizing() const noexcept;
 
     inline void SetLineBoxSizing(web::LineBoxSizing) noexcept;
@@ -1015,9 +1011,6 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<PseudoElementIdentifier> GetPseudoElementIdentifier() const noexcept;
 
     void SetPseudoElementIdentifier(Maybe<PseudoElementIdentifier>) noexcept;
-
-    /// @brief Whether rules matched any of the element's pseudo-elements.
-    KRYS_NODISCARD inline bool HasAnyPublicPseudoStyles() const noexcept;
 
     /// @brief Whether rules matched the element's pseudo-element @p type.
     KRYS_NODISCARD inline bool HasPseudoStyle(css::PseudoElementType type) const noexcept;
@@ -1059,9 +1052,6 @@ namespace krys::web::css
 
     /// @brief Shares @p other's custom properties where they're equal to these.
     void DeduplicateCustomProperties(const ComputedStyle &other) noexcept;
-
-    /// @brief Records that a paint worklet's image depends on the property named @p name.
-    void AddCustomPaintWatchProperty(const CSSOMStringAtom &name) noexcept;
 
 #pragma endregion
 
@@ -1131,8 +1121,6 @@ namespace krys::web::css
 
     void SynchronizeWordSpacingWithFontCascade() noexcept;
 
-    void SynchronizeWordSpacingWithFontCascadeWithoutUpdate() noexcept;
-
     KRYS_NODISCARD inline float UsedLetterSpacing() const noexcept;
 
     KRYS_NODISCARD inline float UsedWordSpacing() const noexcept;
@@ -1166,13 +1154,9 @@ namespace krys::web::css
 
     inline computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
-    inline void SetBackgroundLayers(computed::BackgroundLayers) noexcept;
-
     KRYS_NODISCARD inline const computed::MaskLayers &MaskLayers() const noexcept;
 
     inline computed::MaskLayers &EnsureMaskLayers() noexcept;
-
-    inline void SetMaskLayers(computed::MaskLayers) noexcept;
 
     KRYS_NODISCARD inline const computed::BorderSide &BorderTop() const noexcept;
 
@@ -1202,19 +1186,9 @@ namespace krys::web::css
 
     KRYS_NODISCARD inline const computed::BorderImage &BorderImage() const noexcept;
 
-    inline void SetBorderImage(computed::BorderImage) noexcept;
-
     KRYS_NODISCARD inline const computed::MaskBorder &MaskBorder() const noexcept;
 
-    inline void SetMaskBorder(computed::MaskBorder) noexcept;
-
-    KRYS_NODISCARD inline const computed::InsetBox &GetInsetBox() const noexcept;
-
-    inline void SetInsetBox(computed::InsetBox) noexcept;
-
     KRYS_NODISCARD inline const computed::MarginBox &GetMarginBox() const noexcept;
-
-    inline void SetMarginBox(computed::MarginBox) noexcept;
 
     KRYS_NODISCARD inline const computed::PaddingBox &GetPaddingBox() const noexcept;
 
@@ -1374,7 +1348,6 @@ namespace krys::web::css
 
     // '-internal-locale'
     KRYS_NODISCARD inline css::computed::ContentLanguage Locale() const noexcept;
-    inline void SetLocale(css::computed::ContentLanguage) noexcept;
 
     // 'letter-spacing'
     KRYS_NODISCARD inline const css::computed::LetterSpacing &ComputedLetterSpacing() const noexcept;
@@ -2578,20 +2551,10 @@ namespace krys::web::css
     KRYS_NODISCARD inline css::computed::LineWidth BorderWidthEnd(WritingMode) const noexcept;
     KRYS_NODISCARD inline css::computed::LineWidth BorderWidthBefore(WritingMode) const noexcept;
     KRYS_NODISCARD inline css::computed::LineWidth BorderWidthAfter(WritingMode) const noexcept;
-    KRYS_NODISCARD inline css::computed::LineWidth BorderWidthLogicalLeft(WritingMode) const noexcept;
-    KRYS_NODISCARD inline css::computed::LineWidth BorderWidthLogicalRight(WritingMode) const noexcept;
     KRYS_NODISCARD inline css::computed::LineWidth BorderWidthStart() const noexcept;
     KRYS_NODISCARD inline css::computed::LineWidth BorderWidthEnd() const noexcept;
     KRYS_NODISCARD inline css::computed::LineWidth BorderWidthBefore() const noexcept;
     KRYS_NODISCARD inline css::computed::LineWidth BorderWidthAfter() const noexcept;
-    KRYS_NODISCARD inline css::computed::LineWidth BorderWidthLogicalLeft() const noexcept;
-    KRYS_NODISCARD inline css::computed::LineWidth BorderWidthLogicalRight() const noexcept;
-    inline void SetBorderWidthStart(css::computed::LineWidth) noexcept;
-    inline void SetBorderWidthEnd(css::computed::LineWidth) noexcept;
-    inline void SetBorderWidthBefore(css::computed::LineWidth) noexcept;
-    inline void SetBorderWidthAfter(css::computed::LineWidth) noexcept;
-    inline void SetBorderWidthLogicalLeft(css::computed::LineWidth) noexcept;
-    inline void SetBorderWidthLogicalRight(css::computed::LineWidth) noexcept;
 
     // Logical getters and setters for 'inset' properties of type 'side'.
     KRYS_NODISCARD inline const css::computed::InsetEdge &InsetStart(WritingMode) const noexcept;
@@ -2606,12 +2569,6 @@ namespace krys::web::css
     KRYS_NODISCARD inline const css::computed::InsetEdge &InsetAfter() const noexcept;
     KRYS_NODISCARD inline const css::computed::InsetEdge &InsetLogicalLeft() const noexcept;
     KRYS_NODISCARD inline const css::computed::InsetEdge &InsetLogicalRight() const noexcept;
-    inline void SetInsetStart(css::computed::InsetEdge) noexcept;
-    inline void SetInsetEnd(css::computed::InsetEdge) noexcept;
-    inline void SetInsetBefore(css::computed::InsetEdge) noexcept;
-    inline void SetInsetAfter(css::computed::InsetEdge) noexcept;
-    inline void SetInsetLogicalLeft(css::computed::InsetEdge) noexcept;
-    inline void SetInsetLogicalRight(css::computed::InsetEdge) noexcept;
 
     // Logical getters and setters for 'margin' properties of type 'side'.
     KRYS_NODISCARD inline const css::computed::MarginEdge &MarginStart(WritingMode) const noexcept;
@@ -2630,16 +2587,12 @@ namespace krys::web::css
     inline void SetMarginEnd(css::computed::MarginEdge) noexcept;
     inline void SetMarginBefore(css::computed::MarginEdge) noexcept;
     inline void SetMarginAfter(css::computed::MarginEdge) noexcept;
-    inline void SetMarginLogicalLeft(css::computed::MarginEdge) noexcept;
-    inline void SetMarginLogicalRight(css::computed::MarginEdge) noexcept;
 
     // Logical getters and setters for 'max-size' properties of type 'axis'.
     KRYS_NODISCARD inline const css::computed::MaximumSize &LogicalMaxWidth(WritingMode) const noexcept;
     KRYS_NODISCARD inline const css::computed::MaximumSize &LogicalMaxHeight(WritingMode) const noexcept;
     KRYS_NODISCARD inline const css::computed::MaximumSize &LogicalMaxWidth() const noexcept;
     KRYS_NODISCARD inline const css::computed::MaximumSize &LogicalMaxHeight() const noexcept;
-    inline void SetLogicalMaxWidth(css::computed::MaximumSize) noexcept;
-    inline void SetLogicalMaxHeight(css::computed::MaximumSize) noexcept;
 
     // Logical getters and setters for 'min-size' properties of type 'axis'.
     KRYS_NODISCARD inline const css::computed::MinimumSize &LogicalMinWidth(WritingMode) const noexcept;
@@ -2647,7 +2600,6 @@ namespace krys::web::css
     KRYS_NODISCARD inline const css::computed::MinimumSize &LogicalMinWidth() const noexcept;
     KRYS_NODISCARD inline const css::computed::MinimumSize &LogicalMinHeight() const noexcept;
     inline void SetLogicalMinWidth(css::computed::MinimumSize) noexcept;
-    inline void SetLogicalMinHeight(css::computed::MinimumSize) noexcept;
 
     // Logical getters and setters for 'padding' properties of type 'side'.
     KRYS_NODISCARD inline const css::computed::PaddingEdge &PaddingStart(WritingMode) const noexcept;
@@ -2662,12 +2614,6 @@ namespace krys::web::css
     KRYS_NODISCARD inline const css::computed::PaddingEdge &PaddingAfter() const noexcept;
     KRYS_NODISCARD inline const css::computed::PaddingEdge &PaddingLogicalLeft() const noexcept;
     KRYS_NODISCARD inline const css::computed::PaddingEdge &PaddingLogicalRight() const noexcept;
-    inline void SetPaddingStart(css::computed::PaddingEdge) noexcept;
-    inline void SetPaddingEnd(css::computed::PaddingEdge) noexcept;
-    inline void SetPaddingBefore(css::computed::PaddingEdge) noexcept;
-    inline void SetPaddingAfter(css::computed::PaddingEdge) noexcept;
-    inline void SetPaddingLogicalLeft(css::computed::PaddingEdge) noexcept;
-    inline void SetPaddingLogicalRight(css::computed::PaddingEdge) noexcept;
 
     // Logical getters and setters for 'contain-intrinsic-size' properties of type 'axis'.
     KRYS_NODISCARD inline const css::computed::ContainIntrinsicSize &
@@ -2678,8 +2624,6 @@ namespace krys::web::css
       LogicalContainIntrinsicWidth() const noexcept;
     KRYS_NODISCARD inline const css::computed::ContainIntrinsicSize &
       LogicalContainIntrinsicHeight() const noexcept;
-    inline void SetLogicalContainIntrinsicWidth(css::computed::ContainIntrinsicSize) noexcept;
-    inline void SetLogicalContainIntrinsicHeight(css::computed::ContainIntrinsicSize) noexcept;
 
     // Operations on the whole style.
 

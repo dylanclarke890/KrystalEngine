@@ -79,7 +79,7 @@ namespace krys::web::css
 
     // Spacing can be a percentage of the size, and turns ligatures off.
     style.SynchronizeLetterSpacingWithFontCascadeWithoutUpdate();
-    style.SynchronizeWordSpacingWithFontCascadeWithoutUpdate();
+    style.SynchronizeWordSpacingWithFontCascade();
 
     style.GetFontCascade().Update(ShareRefPtr<FontSelector>(&_context.GetDocument().GetFontSelector()));
 

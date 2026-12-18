@@ -143,12 +143,6 @@ namespace krys::web
       return paintStyle;
     }
 
-    if (lineStyle.InsideSubmitButton())
-    {
-      paintStyle.FillColor = RenderTheme::Singleton().SubmitButtonTextColor(renderer);
-      return paintStyle;
-    }
-
     paintStyle.FillColor = lineStyle.ColorResolvingCurrentColor(css::PropertyId::Color);
 
     bool forceBackgroundToWhite = false;
