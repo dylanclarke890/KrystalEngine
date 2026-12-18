@@ -21,7 +21,7 @@ namespace krys::web::css::tests
 
   namespace
   {
-    const Colour Red {Colour::red};
+    const Colour ResolverRed {Colour::red};
   }
 
   TEST_CASE("StyleTreeResolver: resolves a document", "[Style][StyleTreeResolver]")
@@ -75,7 +75,7 @@ namespace krys::web::css::tests
       CHECK(c.HasDisplayContents());
       REQUIRE(c.RenderOrDisplayContentsStyle());
       CHECK(c.RenderOrDisplayContentsStyle()->Display() == css::computed::Display::Contents);
-      CHECK(Rendered(fixture.ById(u8"em")).Color() == Red);
+      CHECK(Rendered(fixture.ById(u8"em")).Color() == ResolverRed);
     }
   }
 
@@ -115,9 +115,9 @@ namespace krys::web::css::tests
       REQUIRE_FALSE(d.SetAttribute(u8"style", u8"color: rgb(255, 0, 0)").HasException());
       CHECK(d.StyleValidity() == StyleValidity::InlineStyleInvalid);
       CHECK(document.UpdateStyleIfNeeded());
-      CHECK(Rendered(d).Color() == Red);
+      CHECK(Rendered(d).Color() == ResolverRed);
       // The inherited change reaches the children.
-      CHECK(Rendered(*span).Color() == Red);
+      CHECK(Rendered(*span).Color() == ResolverRed);
     }
 
     SECTION("Presentational hints")
@@ -177,7 +177,7 @@ namespace krys::web::css::tests
           == "40px");
 
     // <body>'s colour becomes the document's text colour.
-    CHECK(document.TextColor() == Red);
+    CHECK(document.TextColor() == ResolverRed);
 
     // <body>'s writing mode propagates to the initial containing block and the document element's used style.
     CHECK(document.RenderViewStyle().GetWritingMode().ComputedWritingMode() == StyleWritingMode::VerticalRl);
@@ -248,14 +248,14 @@ namespace krys::web::css::tests
     CHECK(Rendered(fixture.ById(u8"a")).FirstChildState());
     CHECK(Rendered(fixture.ById(u8"a")).Color() == Blue);
     CHECK(fixture.ById(u8"b").ChildIndex() == 2);
-    CHECK(Rendered(fixture.ById(u8"b")).Color() == Red);
+    CHECK(Rendered(fixture.ById(u8"b")).Color() == ResolverRed);
     CHECK(fixture.ById(u8"e").StyleAffectedByEmpty());
     CHECK(Rendered(fixture.ById(u8"e")).EmptyState());
 
     auto &q = Rendered(fixture.ById(u8"q"));
     auto *before = q.GetCachedPseudoStyle({css::PseudoElementType::Before});
     REQUIRE(before);
-    CHECK(before->Color() == Red);
+    CHECK(before->Color() == ResolverRed);
     auto *firstLine = q.GetCachedPseudoStyle({css::PseudoElementType::FirstLine});
     REQUIRE(firstLine);
     CHECK(firstLine->Color() == Blue);
@@ -265,7 +265,7 @@ namespace krys::web::css::tests
     CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {css::PseudoElementType::Before})
           == beforeElement->BoxStyle());
     CHECK(fixture.ById(u8"q").ComputedStyle(PseudoElementIdentifier {css::PseudoElementType::Before})->Color()
-          == Red);
+          == ResolverRed);
   }
 
   TEST_CASE("StyleTreeResolver: shadow trees", "[Style][StyleTreeResolver][css-cascade-5:inheriting]")
@@ -290,7 +290,7 @@ namespace krys::web::css::tests
     REQUIRE_FALSE(shadow->AppendChild(*slot).HasException());
 
     document.UpdateStyleIfNeeded();
-    CHECK(Rendered(*inner).Color() == Red);
+    CHECK(Rendered(*inner).Color() == ResolverRed);
     CHECK(ResolverFixture::Serialised(Rendered(*inner), Rendered(*inner).Width()) == "5px");
     // The slotted element inherits from its slot, and the shadow tree's rules don't apply to it.
     CHECK(Rendered(fixture.ById(u8"light")).Color() == Blue);
@@ -332,7 +332,7 @@ namespace krys::web::css::tests
     CHECK(ResolverFixture::Serialised(p, p.Height()) == "5px");
 
     auto &q = Rendered(fixture.ById(u8"q"));
-    CHECK(q.Color() == Red);
+    CHECK(q.Color() == ResolverRed);
     CHECK(ResolverFixture::Serialised(q, q.Width()) == "auto");
     // A list applies if any of its queries is true, each against its own container.
     CHECK(ResolverFixture::Serialised(q, q.Height()) == "7px");

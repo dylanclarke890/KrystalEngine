@@ -12,7 +12,7 @@ namespace krys::web::dom::tests
   namespace
   {
     const Colour Blue {Colour::blue};
-    const Colour Red {Colour::red};
+    const Colour PseudoRed {Colour::red};
   }
 
   TEST_CASE("PseudoElement: ::before and ::after", "[DOM][PseudoElement]")
@@ -147,7 +147,7 @@ namespace krys::web::dom::tests
       REQUIRE(before);
       REQUIRE(before->Renderer());
       CHECK(before->Renderer()->Style().Color() == Blue);
-      CHECK(fixture.ById(id).Renderer()->Style().Color() != Red);
+      CHECK(fixture.ById(id).Renderer()->Style().Color() != PseudoRed);
     }
   }
 }

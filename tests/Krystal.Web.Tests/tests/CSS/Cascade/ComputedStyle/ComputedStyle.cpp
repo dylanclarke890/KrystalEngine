@@ -16,7 +16,7 @@ namespace krys::web::tests
 
   namespace
   {
-    const Colour Red {SRGBA<uint8> {255, 0, 0}};
+    const Colour ComputedRed {SRGBA<uint8> {255, 0, 0}};
     const Colour Blue {SRGBA<uint8> {0, 0, 255}};
   }
 
@@ -50,9 +50,9 @@ namespace krys::web::tests
     CHECK(style.Display() == css::computed::Display::Block);
     CHECK(style.OriginalDisplay() == css::computed::Display::Block);
 
-    style.SetColor(Colour {Red});
+    style.SetColor(Colour {ComputedRed});
     style.SetHasExplicitlySetColor(true);
-    CHECK(style.Color() == Red);
+    CHECK(style.Color() == ComputedRed);
     CHECK(style.HasExplicitlySetColor());
 
     style.SetWidth(css::computed::PreferredSize {10_css_px});
@@ -154,7 +154,7 @@ namespace krys::web::tests
   TEST_CASE("ComputedStyle: inheritance", "[Css][Cascade][ComputedStyle]")
   {
     auto parent = css::ComputedStyle::Create();
-    parent.SetColor(Colour {Red});
+    parent.SetColor(Colour {ComputedRed});
     parent.SetWidth(css::computed::PreferredSize {10_css_px});
     parent.SetDirection(text::TextDirection::RTL);
     parent.SetFillRule(css::computed::FillRule::Evenodd);
@@ -162,7 +162,7 @@ namespace krys::web::tests
 
     auto child = css::ComputedStyle::Create();
     css::Inheritance::Inherit(child, parent);
-    CHECK(child.Color() == Red);
+    CHECK(child.Color() == ComputedRed);
     CHECK(child.GetWritingMode().IsBidiRTL());
     CHECK(child.Width() == css::computed::InitialWidth());
     CHECK(child.FillRule() == css::computed::FillRule::Evenodd);
@@ -181,14 +181,14 @@ namespace krys::web::tests
 
     auto anonymous = CreateAnonymousStyleWithDisplay(parent, css::computed::Display::Block);
     CHECK(anonymous.Display() == css::computed::Display::Block);
-    CHECK(anonymous.Color() == Red);
+    CHECK(anonymous.Color() == ComputedRed);
 
     // Fast path inheritance copies only visibility and the inherited data's fast path properties.
     auto fast = css::ComputedStyle::Create();
     CHECK_FALSE(fast.InheritedEqualFastPath(parent));
     css::Inheritance::InheritFastPath(fast, parent);
     CHECK(fast.InheritedEqualFastPath(parent));
-    CHECK(fast.Color() == Red);
+    CHECK(fast.Color() == ComputedRed);
   }
 
   TEST_CASE("ComputedStyle: pseudo-element styles", "[Css][Cascade][ComputedStyle]")
@@ -223,15 +223,15 @@ namespace krys::web::tests
   TEST_CASE("ComputedStyle: colours", "[Css][Cascade][ComputedStyle]")
   {
     auto style = css::ComputedStyle::Create();
-    style.SetColor(Colour {Red});
+    style.SetColor(Colour {ComputedRed});
 
     // `currentcolor` resolves to `color`.
-    CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == Red);
-    CHECK(style.ColorResolvingCurrentColor(css::computed::Color::GetCurrentColor()) == Red);
-    CHECK(style.ColorResolvingCurrentColor(css::PropertyId::Color) == Red);
+    CHECK(style.ColorResolvingCurrentColor(css::PropertyId::BorderTopColor) == ComputedRed);
+    CHECK(style.ColorResolvingCurrentColor(css::computed::Color::GetCurrentColor()) == ComputedRed);
+    CHECK(style.ColorResolvingCurrentColor(css::PropertyId::Color) == ComputedRed);
 
     // Without an explicit stroke colour the stroke uses `color`.
-    CHECK(css::used::StrokeColor(style) == Red);
+    CHECK(css::used::StrokeColor(style) == ComputedRed);
     CHECK(css::used::StrokeWidth(style, SizeI {100, 100}) == 0);
 
     style.SetBorderTopColor(css::computed::Color {Colour {Blue}});

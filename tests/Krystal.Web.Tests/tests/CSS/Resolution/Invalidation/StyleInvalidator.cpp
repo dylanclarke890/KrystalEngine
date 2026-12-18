@@ -15,7 +15,7 @@ namespace krys::web::css::tests
 
   namespace
   {
-    const Colour Red {Colour::red};
+    const Colour InvalidatorRed {Colour::red};
   }
 
   TEST_CASE("StyleInvalidator: style sheet changes", "[Style][StyleInvalidator]")
@@ -26,7 +26,7 @@ namespace krys::web::css::tests
     document.UpdateStyleIfNeeded();
     auto &a = fixture.ById(u8"a");
     auto &b = fixture.ById(u8"b");
-    REQUIRE(Rendered(a).Color() == Red);
+    REQUIRE(Rendered(a).Color() == InvalidatorRed);
 
     SECTION("An added style sheet invalidates the elements its rules match")
     {
@@ -40,7 +40,7 @@ namespace krys::web::css::tests
 
       document.UpdateStyleIfNeeded();
       CHECK(Rendered(a).Color() == Blue);
-      CHECK(Rendered(b).Color() == Red);
+      CHECK(Rendered(b).Color() == InvalidatorRed);
 
       SECTION("A removed one rebuilds all style")
       {
@@ -49,7 +49,7 @@ namespace krys::web::css::tests
         CHECK(document.HasPendingFullStyleRebuild());
 
         document.UpdateStyleIfNeeded();
-        CHECK(Rendered(a).Color() == Red);
+        CHECK(Rendered(a).Color() == InvalidatorRed);
       }
     }
 
