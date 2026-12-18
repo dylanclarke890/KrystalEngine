@@ -5,7 +5,7 @@
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
 

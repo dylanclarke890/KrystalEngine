@@ -693,15 +693,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+ConstructionInlines.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+SettersInlines.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersCustomInlines.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp
-  include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorCustom.hpp
   include/Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractorGenerated.hpp
@@ -2062,9 +2053,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilderLonghands.cpp
   src/CSS/Cascade/ComputedStyle/Builder/ValueResolver.cpp
   src/CSS/Cascade/ComputedStyle/ComputedStyle.cpp
-  src/CSS/Cascade/ComputedStyle/ComputedStyleBase.cpp
-  src/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustom.cpp
-  src/CSS/Cascade/ComputedStyle/ComputedStyleProperties.cpp
   src/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.cpp
   src/CSS/Cascade/ComputedStyle/Storage/InheritedFlags.cpp
   src/CSS/Cascade/ComputedStyle/Storage/NonInheritedFlags.cpp
@@ -4822,8 +4810,6 @@ target_precompile_headers(Krystal.Web
     include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp
 
     include/Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp
-    include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp
-    include/Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp
     include/Krystal.Web/CSS/Resolution/StyleResolver.hpp
 )
 

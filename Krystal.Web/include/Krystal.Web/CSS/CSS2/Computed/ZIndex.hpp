@@ -31,8 +31,6 @@
 namespace krys::web::css
 {
   class ComputedStyle;
-  class ComputedStyleBase;
-  class ComputedStyleProperties;
 }
 
 namespace krys::web::css::computed
@@ -94,8 +92,6 @@ namespace krys::web::css::computed
     // `ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its
     // ok for `z-index` to only have `MAX_INT - 1` values, we can switch this out for
     // `ValueOrKeyword` with a custom `MarkableTraits`.
-    friend class ComputedStyleBase;
-    friend class ComputedStyleProperties;
     friend class ComputedStyle;
 
     constexpr ZIndex(bool isAuto, Value value) noexcept : _isAuto {isAuto}, _value {value}

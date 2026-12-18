@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include <cmath>
 
 namespace krys::web
