@@ -271,72 +271,6 @@ namespace krys::web::css
 
 #pragma endregion
 
-#pragma region Line height
-
-  float ComputedStyle::ComputedLineHeight() const noexcept
-  {
-    return ComputeLineHeight(LineHeight());
-  }
-
-  float ComputedStyle::ComputeLineHeight(const computed::LineHeight &lineHeight) const noexcept
-  {
-    // `normal` is the font's; percentages and calculations are of the font size.
-    return krys::SwitchOn(
-      lineHeight, [&](const keywords::Normal &) { return MetricsOfPrimaryFont().LineSpacing; },
-      [&](const computed::LineHeight::Fixed &fixed)
-      { return css::ToUsed<LayoutUnit>(fixed, UsedZoomForLength()).ToFloat(); },
-      [&](const computed::LineHeight::Percentage &percentage)
-      { return css::ToUsed<LayoutUnit>(percentage, LayoutUnit {ComputedFontSize()}).ToFloat(); },
-      [&](const computed::LineHeight::Calc &calc)
-      {
-        return css::ToUsed<LayoutUnit>(calc, LayoutUnit {ComputedFontSize()}, UsedZoomForLength()).ToFloat();
-      });
-  }
-
-#pragma endregion
-
-  const computed::BorderSide &ComputedStyle::BorderBefore(WritingMode writingMode) const noexcept
-  {
-    switch (writingMode.BlockDirection())
-    {
-      case FlowDirection::TopToBottom: return BorderTop();
-      case FlowDirection::BottomToTop: return BorderBottom();
-      case FlowDirection::LeftToRight: return BorderLeft();
-      case FlowDirection::RightToLeft: return BorderRight();
-    }
-    krys_unreachable();
-  }
-
-  const computed::BorderSide &ComputedStyle::BorderAfter(WritingMode writingMode) const noexcept
-  {
-    switch (writingMode.BlockDirection())
-    {
-      case FlowDirection::TopToBottom: return BorderBottom();
-      case FlowDirection::BottomToTop: return BorderTop();
-      case FlowDirection::LeftToRight: return BorderRight();
-      case FlowDirection::RightToLeft: return BorderLeft();
-    }
-    krys_unreachable();
-  }
-
-  const computed::BorderSide &ComputedStyle::BorderStart(WritingMode writingMode) const noexcept
-  {
-    if (writingMode.IsHorizontal())
-    {
-      return writingMode.IsInlineLeftToRight() ? BorderLeft() : BorderRight();
-    }
-    return writingMode.IsInlineTopToBottom() ? BorderTop() : BorderBottom();
-  }
-
-  const computed::BorderSide &ComputedStyle::BorderEnd(WritingMode writingMode) const noexcept
-  {
-    if (writingMode.IsHorizontal())
-    {
-      return writingMode.IsInlineLeftToRight() ? BorderRight() : BorderLeft();
-    }
-    return writingMode.IsInlineTopToBottom() ? BorderBottom() : BorderTop();
-  }
-
   const computed::Color &ComputedStyle::UnresolvedColorForProperty(PropertyId colorProperty) const noexcept
   {
     switch (colorProperty)
@@ -368,34 +302,6 @@ namespace krys::web::css
     krys_debug_assert_msg(false, "Not a colour property");
     static const NeverDestroyed<computed::Color> none {};
     return *none;
-  }
-
-  Colour ComputedStyle::ColorResolvingCurrentColor(PropertyId colorProperty) const noexcept
-  {
-    if (colorProperty == PropertyId::Color)
-    {
-      return Color();
-    }
-    const auto &color = UnresolvedColorForProperty(colorProperty);
-    if (!color.IsCurrentColor())
-    {
-      return ColorResolvingCurrentColor(color);
-    }
-    // Text decorations take the colour of the text's stroke, when it's visible.
-    if (colorProperty == PropertyId::TextDecorationColor && computed::HasPositiveStrokeWidth(*this))
-    {
-      auto stroke = ColorResolvingCurrentColor(used::StrokeColorProperty(*this));
-      if (stroke.IsVisible())
-      {
-        return stroke;
-      }
-    }
-    return Color();
-  }
-
-  Colour ComputedStyle::ColorResolvingCurrentColor(const computed::Color &color) const noexcept
-  {
-    return color.ResolveColor(Color());
   }
 
   ComputedStyle::~ComputedStyle() noexcept
@@ -712,11 +618,6 @@ namespace krys::web::css
 
   // MARK: - Other property accessors
 
-  const computed::Counters &ComputedStyle::GetCounters() const noexcept
-  {
-    return ListsNonInheritedData().Counters;
-  }
-
   bool ComputedStyle::operator==(const ComputedStyle &other) const noexcept
   {
     return _inheritedData == other._inheritedData && _inheritedFlags == other._inheritedFlags
@@ -747,9 +648,134 @@ namespace krys::web::css
     return _inheritedData == other._inheritedData;
   }
 
+#pragma region Borders
+
+  const computed::BorderSide &ComputedStyle::BorderBefore(WritingMode writingMode) const noexcept
+  {
+    switch (writingMode.BlockDirection())
+    {
+      case FlowDirection::TopToBottom: return BorderTop();
+      case FlowDirection::BottomToTop: return BorderBottom();
+      case FlowDirection::LeftToRight: return BorderLeft();
+      case FlowDirection::RightToLeft: return BorderRight();
+    }
+    krys_unreachable();
+  }
+
+  const computed::BorderSide &ComputedStyle::BorderAfter(WritingMode writingMode) const noexcept
+  {
+    switch (writingMode.BlockDirection())
+    {
+      case FlowDirection::TopToBottom: return BorderBottom();
+      case FlowDirection::BottomToTop: return BorderTop();
+      case FlowDirection::LeftToRight: return BorderRight();
+      case FlowDirection::RightToLeft: return BorderLeft();
+    }
+    krys_unreachable();
+  }
+
+  const computed::BorderSide &ComputedStyle::BorderStart(WritingMode writingMode) const noexcept
+  {
+    if (writingMode.IsHorizontal())
+    {
+      return writingMode.IsInlineLeftToRight() ? BorderLeft() : BorderRight();
+    }
+    return writingMode.IsInlineTopToBottom() ? BorderTop() : BorderBottom();
+  }
+
+  const computed::BorderSide &ComputedStyle::BorderEnd(WritingMode writingMode) const noexcept
+  {
+    if (writingMode.IsHorizontal())
+    {
+      return writingMode.IsInlineLeftToRight() ? BorderRight() : BorderLeft();
+    }
+    return writingMode.IsInlineTopToBottom() ? BorderBottom() : BorderTop();
+  }
+
+#pragma endregion
+
+#pragma region Color
+
   const Colour &ComputedStyle::Color() const noexcept
   {
     return _color;
+  }
+
+  Colour ComputedStyle::ColorResolvingCurrentColor(PropertyId colorProperty) const noexcept
+  {
+    if (colorProperty == PropertyId::Color)
+    {
+      return Color();
+    }
+    const auto &color = UnresolvedColorForProperty(colorProperty);
+    if (!color.IsCurrentColor())
+    {
+      return ColorResolvingCurrentColor(color);
+    }
+    // Text decorations take the colour of the text's stroke, when it's visible.
+    if (colorProperty == PropertyId::TextDecorationColor && computed::HasPositiveStrokeWidth(*this))
+    {
+      auto stroke = ColorResolvingCurrentColor(used::StrokeColorProperty(*this));
+      if (stroke.IsVisible())
+      {
+        return stroke;
+      }
+    }
+    return Color();
+  }
+
+  Colour ComputedStyle::ColorResolvingCurrentColor(const computed::Color &color) const noexcept
+  {
+    return color.ResolveColor(Color());
+  }
+
+#pragma endregion
+
+#pragma region Inline
+
+  float ComputedStyle::ComputedLineHeight() const noexcept
+  {
+    return ComputeLineHeight(LineHeight());
+  }
+
+  float ComputedStyle::ComputeLineHeight(const computed::LineHeight &lineHeight) const noexcept
+  {
+    // `normal` is the font's; percentages and calculations are of the font size.
+    return krys::SwitchOn(
+      lineHeight, [&](const keywords::Normal &) { return MetricsOfPrimaryFont().LineSpacing; },
+      [&](const computed::LineHeight::Fixed &fixed)
+      { return css::ToUsed<LayoutUnit>(fixed, UsedZoomForLength()).ToFloat(); },
+      [&](const computed::LineHeight::Percentage &percentage)
+      { return css::ToUsed<LayoutUnit>(percentage, LayoutUnit {ComputedFontSize()}).ToFloat(); },
+      [&](const computed::LineHeight::Calc &calc)
+      {
+        return css::ToUsed<LayoutUnit>(calc, LayoutUnit {ComputedFontSize()}, UsedZoomForLength()).ToFloat();
+      });
+  }
+
+#pragma endregion
+
+#pragma region Lists
+
+  const computed::Counters &ComputedStyle::GetCounters() const noexcept
+  {
+    return ListsNonInheritedData().Counters;
+  }
+
+#pragma endregion
+
+#pragma region UI
+
+  computed::Length<> ComputedStyle::OutlineOffset() const noexcept
+  {
+    const auto &ui = UINonInheritedData();
+    if (ui.OutlineStyle == computed::OutlineStyle::Auto)
+    {
+      return computed::Length<> {
+        ui.OutlineOffset.UnresolvedValue()
+        + RenderTheme::PlatformFocusRingOffset(ui.OutlineWidth.Value.UnresolvedValue())};
+    }
+    return ui.OutlineOffset;
   }
 
   computed::LineWidth ComputedStyle::OutlineWidth() const noexcept
@@ -767,15 +793,5 @@ namespace krys::web::css
     return ui.OutlineWidth;
   }
 
-  computed::Length<> ComputedStyle::OutlineOffset() const noexcept
-  {
-    const auto &ui = UINonInheritedData();
-    if (ui.OutlineStyle == computed::OutlineStyle::Auto)
-    {
-      return computed::Length<> {
-        ui.OutlineOffset.UnresolvedValue()
-        + RenderTheme::PlatformFocusRingOffset(ui.OutlineWidth.Value.UnresolvedValue())};
-    }
-    return ui.OutlineOffset;
-  }
+#pragma endregion
 }
