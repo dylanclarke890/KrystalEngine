@@ -9,6 +9,7 @@
 #include "Krystal.Web/DOM/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
+#include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
 
 namespace krys::web::dom::tests
 {
