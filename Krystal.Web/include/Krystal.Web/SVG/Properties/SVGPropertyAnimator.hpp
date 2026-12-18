@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAttributeAnimator.hpp"

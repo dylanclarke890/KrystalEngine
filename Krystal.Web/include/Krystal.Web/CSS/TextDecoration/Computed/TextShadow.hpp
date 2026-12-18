@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
@@ -66,6 +67,11 @@ namespace krys::web::css::computed
   {
     return LayoutUnit();
   }
+
+  KRYS_NODISCARD inline TextShadow InitialTextShadow() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -79,14 +85,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleTextShadow>
   {
     KRYS_NODISCARD computed::SingleTextShadow operator()(const specified::SingleTextShadow &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const specified::TextShadow &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

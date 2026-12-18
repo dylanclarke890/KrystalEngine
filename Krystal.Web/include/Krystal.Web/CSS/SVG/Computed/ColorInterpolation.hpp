@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {ColorInterpolation::SRGB, KeywordId::SRGB},
       {ColorInterpolation::LinearRGB, KeywordId::LinearRGB},
     });
+  }
+
+  KRYS_NODISCARD constexpr ColorInterpolation InitialColorInterpolation() noexcept
+  {
+    return ColorInterpolation::SRGB;
   }
 }

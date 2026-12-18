@@ -33,7 +33,7 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include <cmath>

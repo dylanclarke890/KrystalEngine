@@ -25,9 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
@@ -139,6 +141,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const BorderImageOutset &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline BorderImageOutset InitialBorderImageOutset() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_number;
+  }
 }
 
 namespace krys::web::css::traits
@@ -147,7 +155,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderImageOutset>
   {
     KRYS_NODISCARD computed::BorderImageOutset operator()(const specified::BorderImageOutset &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
   };
 
   template <>

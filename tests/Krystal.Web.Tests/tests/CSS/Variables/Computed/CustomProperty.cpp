@@ -80,31 +80,33 @@ namespace krys::web::css::tests
         CSSOMStringAtom {name}, css::computed::CustomPropertyValue {css::computed::Length<> {px}});
     };
 
-    auto root = css::computed::CustomPropertyMap::Create();
-    CHECK(root->Size() == 0);
-    root->Set(u8"--a", value(1));
-    root->Set(u8"--b", named(u8"--b", 2));
-    CHECK(root->Size() == 2);
-    CHECK(root->MayHaveAnimatableProperties());
-    REQUIRE(root->Get(u8"--a"));
-    CHECK(*root->Get(u8"--a") == *value(1));
-    CHECK_FALSE(root->Get(u8"--missing"));
+    css::computed::CustomPropertyMap root;
+    CHECK(root.Size() == 0);
+    CHECK(root == css::computed::CustomPropertyMap {});
+    CHECK_FALSE(root.MayHaveAnimatableProperties());
+    root.Set(u8"--a", value(1));
+    root.Set(u8"--b", named(u8"--b", 2));
+    CHECK(root.Size() == 2);
+    CHECK(root.MayHaveAnimatableProperties());
+    REQUIRE(root.Get(u8"--a"));
+    CHECK(*root.Get(u8"--a") == *value(1));
+    CHECK_FALSE(root.Get(u8"--missing"));
 
-    // A copy of the root references it as its parent; overriding a value doesn't change the size.
-    auto child = root->Copy();
-    CHECK(*child == *root);
-    child->Set(u8"--a", value(5));
-    CHECK(child->Size() == 2);
-    CHECK(*child->Get(u8"--a") == *value(5));
-    CHECK(*root->Get(u8"--a") == *value(1));
-    CHECK_FALSE(*child == *root);
+    // A changed copy of the root is a layer over it; overriding a value doesn't change the size.
+    auto child = root;
+    CHECK(child == root);
+    child.Set(u8"--a", value(5));
+    CHECK(child.Size() == 2);
+    CHECK(*child.Get(u8"--a") == *value(5));
+    CHECK(*root.Get(u8"--a") == *value(1));
+    CHECK_FALSE(child == root);
 
-    child->Set(u8"--c", named(u8"--c", 3));
-    CHECK(child->Size() == 3);
+    child.Set(u8"--c", named(u8"--c", 3));
+    CHECK(child.Size() == 3);
 
     // Iteration visits each property once, preferring the overriding value.
     uint32 count = 0;
-    child->ForEach(
+    child.ForEach(
       [&](const CSSOMStringAtom &name, const css::computed::CustomProperty &property)
       {
         ++count;
@@ -115,18 +117,19 @@ namespace krys::web::css::tests
         return IterationStatus::Continue;
       });
     CHECK(count == 3);
-    CHECK(child->NameAt(3) == null);
-    CHECK_FALSE(child->NameAt(0) == null);
+    CHECK(child.NameAt(3) == null);
+    CHECK_FALSE(child.NameAt(0) == null);
 
     // Data with equal values under different parents compares equal.
-    auto other = css::computed::CustomPropertyMap::Create();
-    other->Set(u8"--a", value(5));
-    other->Set(u8"--b", named(u8"--b", 2));
-    other->Set(u8"--c", named(u8"--c", 3));
-    CHECK(*other == *child);
+    css::computed::CustomPropertyMap other;
+    other.Set(u8"--a", value(5));
+    other.Set(u8"--b", named(u8"--b", 2));
+    other.Set(u8"--c", named(u8"--c", 3));
+    CHECK(other == child);
 
     // Copies of copies with many properties each stay correct past the layering depth.
-    auto deep = root->Copy();
+    auto deep = root;
+    List<css::computed::CustomPropertyMap> kept;
     for (int level = 0; level < 6; ++level)
     {
       for (int i = 0; i < 10; ++i)
@@ -135,18 +138,21 @@ namespace krys::web::css::tests
         text += static_cast<char8_t>(u8'0' + level);
         text += static_cast<char8_t>(u8'a' + i);
         auto name = CSSOMStringAtom {text};
-        deep->Set(name, css::computed::CustomProperty::CreateForValue(
-                          name, css::computed::CustomPropertyValue {css::computed::Length<> {float(level)}}));
+        deep.Set(name, css::computed::CustomProperty::CreateForValue(
+                         name, css::computed::CustomPropertyValue {css::computed::Length<> {float(level)}}));
       }
-      deep = deep->Copy();
+      // Keeping the last map makes the next change add a layer.
+      kept.push_back(deep);
     }
-    CHECK(deep->Size() == 62);
-    REQUIRE(deep->Get(u8"--p0d"));
-    CHECK(*deep->Get(u8"--a") == *value(1));
+    CHECK(deep.Size() == 62);
+    REQUIRE(deep.Get(u8"--p0d"));
+    CHECK(*deep.Get(u8"--a") == *value(1));
     uint32 visited = 0;
-    deep->ForEach([&](const CSSOMStringAtom &, const css::computed::CustomProperty &)
-                  { return ++visited, IterationStatus::Continue; });
+    deep.ForEach([&](const CSSOMStringAtom &, const css::computed::CustomProperty &)
+                 { return ++visited, IterationStatus::Continue; });
     CHECK(visited == 62);
+    CHECK(root.Size() == 2);
+    CHECK(kept.front().Size() == 12);
   }
 
   TEST_CASE("Custom property values: blending", "[Style][CustomProperty]")

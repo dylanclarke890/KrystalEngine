@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
@@ -41,7 +42,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -206,6 +207,11 @@ namespace krys::web::css::computed
       },
       [](const computed::ShapeOutside::Image &) { return css::computed::GeometryBox::ContentBox; });
   }
+
+  KRYS_NODISCARD inline ShapeOutside InitialShapeOutside() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -219,7 +225,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ShapeOutside>
   {
     KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 
   template <>

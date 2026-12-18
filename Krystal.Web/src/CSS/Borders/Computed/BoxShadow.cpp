@@ -31,7 +31,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Borders/ShadowInterpolation.hpp"
 #include "Krystal.Web/CSS/Borders/Specified/BoxShadow.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
@@ -84,33 +84,33 @@ namespace krys::web::css::traits
 {
   computed::SingleBoxShadow
     ToComputed<computed::SingleBoxShadow>::operator()(const specified::SingleBoxShadow &value,
-                                                      const StyleBuilderState &state) noexcept
+                                                      const ComputationContext &context) noexcept
   {
     const auto &lengths = value.Lengths();
     const auto &blurAndSpread = lengths.BlurAndSpread();
     return {
-      .Color = value.Color() ? css::ToComputed<computed::Color>(*value.Color(), state)
+      .Color = value.Color() ? css::ToComputed<computed::Color>(*value.Color(), context)
                              : computed::Color::GetCurrentColor(),
-      .Location = {css::ToComputed(lengths.X(), state), css::ToComputed(lengths.Y(), state)},
-      .Blur = blurAndSpread ? css::ToComputed(blurAndSpread->Blur(), state) : 0_css_px,
-      .Spread = blurAndSpread && blurAndSpread->Spread() ? css::ToComputed(*blurAndSpread->Spread(), state)
+      .Location = {css::ToComputed(lengths.X(), context), css::ToComputed(lengths.Y(), context)},
+      .Blur = blurAndSpread ? css::ToComputed(blurAndSpread->Blur(), context) : 0_css_px,
+      .Spread = blurAndSpread && blurAndSpread->Spread() ? css::ToComputed(*blurAndSpread->Spread(), context)
                                                          : 0_css_px,
       .Inset = value.Inset(),
     };
   }
 
   computed::BoxShadow ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
-                                                                  const StyleBuilderState &state) noexcept
+                                                                  const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::BoxShadow { return keywords::None {}; },
       [&](const typename specified::BoxShadow::List &list) -> computed::BoxShadow
       {
         return computed::BoxShadow::List(
-          std::from_range,
-          (list | std::views::reverse)
-            | std::views::transform([&](const specified::SingleBoxShadow &element)
-                                    { return css::ToComputed<computed::SingleBoxShadow>(element, state); }));
+          std::from_range, (list | std::views::reverse)
+                             | std::views::transform(
+                               [&](const specified::SingleBoxShadow &element)
+                               { return css::ToComputed<computed::SingleBoxShadow>(element, context); }));
       });
   }
 

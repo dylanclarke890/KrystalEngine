@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorderWidth.hpp"
 
 #include "Krystal.Web/CSS/Borders/Specified/BorderImageWidth.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -37,16 +37,16 @@ namespace krys::web::css::traits
 {
   computed::MaskBorderWidth
     ToComputed<computed::MaskBorderWidth>::operator()(const specified::BorderImageWidth &width,
-                                                      const StyleBuilderState &state) noexcept
+                                                      const ComputationContext &context) noexcept
   {
     auto convert = [&](const specified::BorderImageWidthValue &edge) -> computed::MaskBorderWidthValue
     {
       return krys::SwitchOn(
         edge, [](const keywords::Auto &keyword) -> computed::MaskBorderWidthValue { return keyword; },
         [&](const specified::LengthPercentage<NonNegative> &length) -> computed::MaskBorderWidthValue
-        { return computed::MaskBorderWidthValue::LengthPercentage {css::ToComputed(length, state)}; },
+        { return computed::MaskBorderWidthValue::LengthPercentage {css::ToComputed(length, context)}; },
         [&](const specified::Number<NonNegative> &number) -> computed::MaskBorderWidthValue
-        { return css::ToComputed<computed::MaskBorderWidthValue::Number>(number, state); });
+        { return css::ToComputed<computed::MaskBorderWidthValue::Number>(number, context); });
     };
     return computed::MaskBorderWidth {convert(width.Values->Top()), convert(width.Values->Right()),
                                       convert(width.Values->Bottom()), convert(width.Values->Left())};

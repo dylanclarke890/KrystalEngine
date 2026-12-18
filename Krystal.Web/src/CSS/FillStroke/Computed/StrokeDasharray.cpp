@@ -26,7 +26,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/Internals/StrokeLength.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/StrokeDasharray.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
@@ -41,17 +41,17 @@
 namespace krys::web::css
 {
   KRYS_NODISCARD static computed::StrokeDasharrayValue
-    ConvertDash(const StyleBuilderState &state, const specified::StrokeLength<NonNegative> &dash) noexcept
+    ConvertDash(const ComputationContext &context, const specified::StrokeLength<NonNegative> &dash) noexcept
   {
     using Length = computed::StrokeDasharrayValueLength;
     return krys::SwitchOn(
       dash, [&](const specified::LengthPercentage<NonNegative> &length)
-      { return computed::StrokeDasharrayValue {Length {ToComputed(length, state)}}; },
+      { return computed::StrokeDasharrayValue {Length {ToComputed(length, context)}}; },
       // A number is in pixels.
       [&](const specified::Number<NonNegative> &number)
       {
         return computed::StrokeDasharrayValue {
-          Length {Length::Fixed {static_cast<float>(ToComputed(number, state).Value)}}};
+          Length {Length::Fixed {static_cast<float>(ToComputed(number, context).Value)}}};
       });
   }
 }
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
 {
   computed::StrokeDasharray
     ToComputed<computed::StrokeDasharray>::operator()(const specified::StrokeDasharray &value,
-                                                      const StyleBuilderState &state) noexcept
+                                                      const ComputationContext &context) noexcept
   {
     using Dashes = CommaSeparated<SmallList<specified::StrokeLength<NonNegative>, 0>>;
     const auto *dashes = std::get_if<Dashes>(&value);
@@ -70,7 +70,7 @@ namespace krys::web::css::traits
     }
     return computed::StrokeDasharrayList {
       std::from_range,
-      *dashes | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
+      *dashes | std::views::transform([&](const auto &dash) { return ConvertDash(context, dash); })};
   }
 
   computed::StrokeDasharray

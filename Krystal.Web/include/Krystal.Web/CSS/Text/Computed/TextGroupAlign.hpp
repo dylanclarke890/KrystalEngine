@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -56,5 +57,10 @@ namespace krys::web::css::computed
       {TextGroupAlign::Right, KeywordId::Right},
       {TextGroupAlign::Center, KeywordId::Center},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextGroupAlign InitialTextGroupAlign() noexcept
+  {
+    return TextGroupAlign::None;
   }
 }

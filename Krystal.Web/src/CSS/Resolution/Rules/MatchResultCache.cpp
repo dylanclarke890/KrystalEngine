@@ -29,6 +29,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/PropertyOrder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
@@ -149,11 +150,8 @@ namespace krys::web::css
         return PropertyCascade::NormalProperties();
       }
 
-      // Only use partial applying with low-priority properties since we know changes to them can't
-      // affect values of other properties.
-      // FIXME: CSSPropertyLineHeight shouldn't be a low-priority property as others can depend on it via `lh`
-      // unit.
-      if (propertyId < FirstLowPriorityProperty || propertyId == css::PropertyId::LineHeight)
+      // Other properties' values can depend on this one, so they have to be applied again too.
+      if (property_order::IsOrdered(propertyId))
       {
         return PropertyCascade::NormalProperties();
       }

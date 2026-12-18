@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageRepeat.hpp"
 #include "Krystal.Web/CSS/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
@@ -93,6 +94,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool operator==(const MaskBorderRepeat &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline MaskBorderRepeat InitialMaskBorderRepeat() noexcept
+  {
+    return keywords::Stretch {};
+  }
 }
 
 namespace krys::web::css::traits

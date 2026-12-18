@@ -31,6 +31,7 @@
 
 #include "Krystal.Web/CSS/Fonts/ResolveForFont.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantCaps.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
@@ -177,11 +178,12 @@ namespace krys::web::css
           case KeywordId::XLarge:
           case KeywordId::XxLarge:
           case KeywordId::XxxLarge:
-            return {.Size = FontSizeForKeyword(ToUnderlying(ident), fontDescription.UseFixedDefaultSize(),
+            return {.Size = FontSizeForKeyword(ident, fontDescription.UseFixedDefaultSize(),
                                                document.GetSettings().Values),
                     .Keyword = ident};
 
-          // As the style builder resolves them (StyleBuilderCustom::LargerFontSize and SmallerFontSize).
+          // As the style builder resolves them (ComputedStyleBuilderCustom::LargerFontSize and
+          // SmallerFontSize).
           case KeywordId::Larger:  return {.Size = parentSize * 1.2f, .Keyword = KeywordId::Invalid};
 
           case KeywordId::Smaller: return {.Size = parentSize / 1.2f, .Keyword = KeywordId::Invalid};
@@ -286,8 +288,7 @@ namespace krys::web::css
     // Map the font property longhands into the style.
     float parentSize = fontDescription.SpecifiedSize;
 
-    // Font family applied in the same way as StyleBuilderCustom::ApplyValueFontFamily
-    // Before mapping in a new font-family property, we should reset the generic family.
+    // A keyword size changes with the family, as in FontBuilder::MatchSizeToFamily.
     bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
 
     auto resolvedFamily = FontFamilyFromUnresolvedFontFamily(unresolvedFont.Family);
@@ -304,8 +305,7 @@ namespace krys::web::css
       if (auto sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
           sizeIdentifier != KeywordId::Invalid)
       {
-        auto size =
-          FontSizeForKeyword(ToUnderlying(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, settings);
+        auto size = FontSizeForKeyword(sizeIdentifier, !oldFamilyUsedFixedDefaultSize, settings);
         fontDescription.SpecifiedSize = size;
         fontDescription.SetComputedSize(ComputedFontSizeFromSpecifiedSize(
           size, fontDescription.IsAbsoluteSize, 1.0f, MinimumFontSizeRule::None, settings));
@@ -316,7 +316,8 @@ namespace krys::web::css
     fontDescription.Selection.Slope = resolvedFontStyle.Slope;
     fontDescription.StyleAxis = resolvedFontStyle.Axis;
 
-    fontDescription.Variants.Caps = *css::FromKeywordId<FontVariantCaps>(unresolvedFont.VariantCaps);
+    fontDescription.Variants.Caps =
+      css::ConvertToPlatform(*css::FromKeywordId<css::computed::FontVariantCaps>(unresolvedFont.VariantCaps));
 
     fontDescription.Selection.Weight =
       FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription);

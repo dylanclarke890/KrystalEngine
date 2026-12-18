@@ -530,7 +530,7 @@ namespace krys::web::css
       auto initialPosition = gridItem.Style().GridItemStart(direction);
       auto finalPosition = gridItem.Style().GridItemEnd(direction);
 
-      // We must handle the placement error handling code here instead of in the StyleAdjuster because we
+      // We must handle the placement error handling code here instead of in `AdjustComputedStyle` because we
       // don't want to overwrite the specified values.
       if (initialPosition.IsSpan() && finalPosition.IsSpan())
       {

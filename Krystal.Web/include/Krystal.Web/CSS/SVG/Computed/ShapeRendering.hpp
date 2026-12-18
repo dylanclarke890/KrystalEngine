@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -52,5 +53,10 @@ namespace krys::web::css::computed
       {ShapeRendering::CrispEdges, KeywordId::Crispedges}, // "crispedges", not "crisp-edges"
       {ShapeRendering::GeometricPrecision, KeywordId::GeometricPrecision},
     });
+  }
+
+  KRYS_NODISCARD constexpr ShapeRendering InitialShapeRendering() noexcept
+  {
+    return ShapeRendering::Auto;
   }
 }

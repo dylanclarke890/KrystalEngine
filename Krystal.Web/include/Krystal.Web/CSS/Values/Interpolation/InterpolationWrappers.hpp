@@ -38,7 +38,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -58,12 +58,12 @@ namespace krys::web::css::lerp
   class StyleTypeWrapper : public WrapperBase
   {
   private:
-    TGetter (ComputedStyleProperties::*_getter)() const noexcept;
-    void (ComputedStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (ComputedStyle::*_getter)() const noexcept;
+    void (ComputedStyle::*_setter)(TSetter) noexcept;
 
   public:
-    StyleTypeWrapper(PropertyId property, TGetter (ComputedStyleProperties::*getter)() const noexcept,
-                     void (ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
+    StyleTypeWrapper(PropertyId property, TGetter (ComputedStyle::*getter)() const noexcept,
+                     void (ComputedStyle::*setter)(TSetter) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -121,12 +121,12 @@ namespace krys::web::css::lerp
   class DiscreteWrapper : public WrapperBase
   {
   private:
-    TGetter (ComputedStyleProperties::*_getter)() const noexcept;
-    void (ComputedStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (ComputedStyle::*_getter)() const noexcept;
+    void (ComputedStyle::*_setter)(TSetter) noexcept;
 
   public:
-    DiscreteWrapper(PropertyId property, TGetter (ComputedStyleProperties::*getter)() const noexcept,
-                    void (ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
+    DiscreteWrapper(PropertyId property, TGetter (ComputedStyle::*getter)() const noexcept,
+                    void (ComputedStyle::*setter)(TSetter) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -189,7 +189,8 @@ namespace krys::web::css::lerp
     void Interpolate(ComputedStyle &destination, const ComputedStyle &fromStyle, const ComputedStyle &toStyle,
                      const Context &context) const noexcept final
     {
-      destination.SetFontSize(Blend(fromStyle.ComputedFontSize(), toStyle.ComputedFontSize(), context));
+      destination.SetFontSize(
+        computed::FontSize {Blend(fromStyle.ComputedFontSize(), toStyle.ComputedFontSize(), context)});
     }
 
   private:
@@ -217,12 +218,12 @@ namespace krys::web::css::lerp
   class ColorWrapper final : public WrapperBase
   {
   private:
-    const Colour &(ComputedStyleProperties::*_getter)() const noexcept;
-    void (ComputedStyleProperties::*_setter)(Colour) noexcept;
+    const Colour &(ComputedStyle::*_getter)() const noexcept;
+    void (ComputedStyle::*_setter)(Colour) noexcept;
 
   public:
-    ColorWrapper(PropertyId property, const Colour &(ComputedStyleProperties::*getter)() const noexcept,
-                 void (ComputedStyleProperties::*setter)(Colour) noexcept) noexcept
+    ColorWrapper(PropertyId property, const Colour &(ComputedStyle::*getter)() const noexcept,
+                 void (ComputedStyle::*setter)(Colour) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -246,41 +247,6 @@ namespace krys::web::css::lerp
     }
   };
 
-  // MARK: - Other Custom Wrappers
-
-  class CounterWrapper final : public WrapperBase
-  {
-  private:
-    computed::CounterDirectives computed::Counters::*_list;
-
-  public:
-    CounterWrapper(PropertyId property, computed::CounterDirectives computed::Counters::*list) noexcept
-        : WrapperBase(property), _list(list)
-    {
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const ComputedStyle &, const ComputedStyle &,
-                                       CompositeOperation) const noexcept final
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD bool Equals(const ComputedStyle &a, const ComputedStyle &b) const noexcept final
-    {
-      return a.GetCounters().*_list == b.GetCounters().*_list;
-    }
-
-    void Interpolate(ComputedStyle &destination, const ComputedStyle &from, const ComputedStyle &to,
-                     const Context &context) const noexcept final
-    {
-      krys_debug_assert(context.IsDiscrete);
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-
-      auto list = (context.Progress ? to : from).GetCounters().*_list;
-      destination.AccessCounters().*_list = krys::move(list);
-    }
-  };
-
   // MARK: - CoordinatedValueList Wrappers
 
   /// @brief Interpolates a coordinating list property, such as `background-size`, whose values are in the
@@ -296,8 +262,8 @@ namespace krys::web::css::lerp
     using ConstAccessor = CoordinatedValueListPropertyConstAccessor<propertyId>;
     using Value = typename ConstAccessor::Type;
 
-    using ListGetter = const TList &(ComputedStyleBase::*)() const noexcept;
-    using ListAccessor = TList &(ComputedStyleBase::*)() noexcept;
+    using ListGetter = const TList &(ComputedStyle::*)() const noexcept;
+    using ListAccessor = TList &(ComputedStyle::*)() noexcept;
 
     /// @brief Whether the property decides how many of the list's items are used.
     constexpr static bool IsBaseProperty = propertyId == ListValue::BaseProperty.value;

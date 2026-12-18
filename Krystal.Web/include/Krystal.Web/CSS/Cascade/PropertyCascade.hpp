@@ -56,7 +56,7 @@ namespace krys::web::css
     KRYS_NON_COPY_MOVABLE(PropertyCascade);
 
   public:
-    using PropertyBitSet = std::bitset<ToUnderlying(LastLowPriorityProperty) + 1>;
+    using PropertyBitSet = std::bitset<ToUnderlying(LastNormalProperty) + 1>;
 
     enum class PropertyType : uint8
     {
@@ -89,7 +89,8 @@ namespace krys::web::css
     struct IncludedProperties
     {
       EnumSet<PropertyType> Types;
-      // Ids are mutually exclusive with types. They are low-priority only.
+      // Instead of the types, for a style that already has the other properties. None of these are ones that
+      // others depend on.
       SmallList<PropertyId, 4> Ids;
 
       KRYS_NODISCARD bool IsEmpty() const noexcept
@@ -144,14 +145,14 @@ namespace krys::web::css
 
     // The PropertyId enum is sorted like this:
     // 1. PropertyId::Invalid and PropertyId::Custom.
-    // 2. Normal longhand properties (high priority ones followed by low priority ones).
+    // 2. Normal longhand properties.
     // 3. Longhand properties in a logical property group.
     // 4. Shorthand properties.
     //
     // '_properties' is used for both normal and logical longhands, so it has size 'LastLogicalGroupProperty +
     // 1'. It could actually be 2 units smaller, but then we would have to subtract 'FirstProperty', which may
     // not be worth it. '_propertyIsPresent' is not used for logical group properties, so we only need to
-    // cover up to the last low priority one.
+    // cover up to the last normal one.
     Array<Property, ToUnderlying(LastLogicalGroupProperty) + 1> _properties {};
     PropertyBitSet _propertyIsPresent;
 
@@ -215,7 +216,8 @@ namespace krys::web::css
       return _propertyIsPresent;
     }
 
-    KRYS_NODISCARD bool ApplyLowPriorityOnly() const noexcept
+    /// @brief Whether it only has some properties, for a style that already has the others.
+    KRYS_NODISCARD bool IsPartial() const noexcept
     {
       return !_includedProperties.Ids.empty();
     }

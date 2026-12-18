@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Values/Computed/FunctionNotation.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
@@ -42,7 +43,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -148,6 +149,11 @@ namespace krys::web::css::computed
 
     Maybe<ClipRect> _value;
   };
+
+  KRYS_NODISCARD inline Clip InitialClip() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -155,7 +161,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Clip>
   {
-    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const ComputationContext &) noexcept;
   };
 
   template <>

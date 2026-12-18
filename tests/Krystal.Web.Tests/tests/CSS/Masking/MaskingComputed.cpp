@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/RepeatStyle.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskBorder.hpp"
@@ -156,7 +156,7 @@ namespace krys::web::css::tests
     CHECK(layer.GetRepeat() == css::computed::FillRepeat::Repeat);
     CHECK(layer.GetSize() == css::computed::MaskLayer::InitialSize());
     CHECK(css::computed::MaskLayer::GetAttachment() == css::computed::FillAttachment::ScrollBackground);
-    CHECK(css::computed::MaskLayer::GetBlendMode() == BlendMode::Normal);
+    CHECK(css::computed::MaskLayer::GetBlendMode() == css::computed::MixBlendMode::Normal);
 
     layer.SetComposite(css::computed::MaskComposite::Intersect);
     layer.SetMaskMode(css::computed::MaskMode::Luminance);

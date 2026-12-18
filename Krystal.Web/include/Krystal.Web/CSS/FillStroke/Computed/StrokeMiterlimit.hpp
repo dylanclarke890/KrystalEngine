@@ -25,7 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
@@ -53,6 +55,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr auto operator<=>(const StrokeMiterlimit &) const noexcept = default;
   };
+
+  KRYS_NODISCARD constexpr StrokeMiterlimit InitialStrokeMiterLimit() noexcept
+  {
+    using namespace css::literals;
+    return 4_css_number;
+  }
 }
 
 namespace krys::web::css::traits

@@ -43,7 +43,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css
@@ -61,7 +61,7 @@ namespace krys::web::css
   /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#calculation-of-computed-values
   KRYS_NODISCARD Maybe<Variant<Ref<const computed::CustomProperty>, GlobalKeyword>>
     ParseCustomPropertyValue(const CSSOMStringAtom &name, const CustomPropertySyntax &syntax,
-                             TokenRange tokens, StyleBuilderState &state,
+                             TokenRange tokens, ComputationContext &computationContext,
                              const ParserContext &context) noexcept;
 
   /// @brief Parses @p tokens as the `initial-value` of registered custom property @p name.
@@ -70,7 +70,7 @@ namespace krys::web::css
   /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#initial-value-descriptor
   KRYS_NODISCARD RefPtr<const computed::CustomProperty>
     ParseCustomPropertyInitialValue(const CSSOMStringAtom &name, const CustomPropertySyntax &syntax,
-                                    TokenRange tokens, StyleBuilderState &state,
+                                    TokenRange tokens, ComputationContext &computationContext,
                                     const ParserContext &context) noexcept;
 
   /// @brief What computing @p tokens, parsed with @p syntax, depends on, such as `em` on the font size;

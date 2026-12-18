@@ -26,7 +26,8 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorFunctions.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/SymbolTable.hpp"
@@ -192,30 +193,12 @@ namespace krys::web::css::specified::calc
 
   Maybe<double> Evaluate(const SiblingCount &, const EvaluationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
-    {
-      return null;
-    }
-    if (!options.ConversionData->StyleBuilderState()->GetElement())
-    {
-      return null;
-    }
-
-    return options.ConversionData->StyleBuilderState()->SiblingCount();
+    return options.ConversionData ? EvaluateSiblingCount(options.ConversionData->ComputationContext()) : null;
   }
 
   Maybe<double> Evaluate(const SiblingIndex &, const EvaluationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
-    {
-      return null;
-    }
-    if (!options.ConversionData->StyleBuilderState()->GetElement())
-    {
-      return null;
-    }
-
-    return options.ConversionData->StyleBuilderState()->SiblingIndex();
+    return options.ConversionData ? EvaluateSiblingIndex(options.ConversionData->ComputationContext()) : null;
   }
 
   Maybe<double> Evaluate(const IndirectNode<Sum> &root, const EvaluationOptions &options) noexcept
@@ -245,7 +228,7 @@ namespace krys::web::css::specified::calc
 
   Maybe<double> Evaluate(const IndirectNode<Random> &root, const EvaluationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
+    if (!options.ConversionData || !options.ConversionData->ComputationContext())
     {
       return null;
     }
@@ -272,14 +255,8 @@ namespace krys::web::css::specified::calc
       root->Sharing,
       [&](const Random::SharingOptions &sharingOptions) -> Maybe<double>
       {
-        if (!sharingOptions.ElementShared.has_value()
-            && !options.ConversionData->StyleBuilderState()->GetElement())
-        {
-          return null;
-        }
-
-        return options.ConversionData->StyleBuilderState()->LookupCSSRandomBaseValue(
-          RandomCachingKey {sharingOptions.Identifier}, sharingOptions.ElementShared);
+        return RandomBaseValue(*options.ConversionData->ComputationContext(),
+                               RandomCachingKey {sharingOptions.Identifier}, sharingOptions.ElementShared);
       },
       [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
       {
@@ -287,7 +264,7 @@ namespace krys::web::css::specified::calc
           [&](const specified::Number<ClosedUnitRange>::Literal &literal) -> Maybe<double>
           { return literal.Value; },
           [&](const specified::Number<ClosedUnitRange>::Calc &calc) -> Maybe<double>
-          { return calc.Evaluate(NumericKind::Number, *options.ConversionData->StyleBuilderState()); });
+          { return calc.Evaluate(NumericKind::Number, *options.ConversionData->ComputationContext()); });
       });
     if (!randomBaseValue)
     {
@@ -299,7 +276,7 @@ namespace krys::web::css::specified::calc
 
   Maybe<double> Evaluate(const IndirectNode<Anchor> &anchor, const EvaluationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
+    if (!options.ConversionData || !options.ConversionData->ComputationContext())
     {
       return null;
     }
@@ -317,7 +294,7 @@ namespace krys::web::css::specified::calc
 
     if (!result)
     {
-      options.ConversionData->StyleBuilderState()->SetCurrentPropertyInvalidAtComputedValueTime();
+      options.ConversionData->ComputationContext()->SetCurrentPropertyInvalidAtComputedValueTime();
     }
 
     return result;
@@ -326,21 +303,21 @@ namespace krys::web::css::specified::calc
   Maybe<double> Evaluate(const IndirectNode<AnchorSize> &anchorSize,
                          const EvaluationOptions &options) noexcept
   {
-    if (!options.ConversionData || !options.ConversionData->StyleBuilderState())
+    if (!options.ConversionData || !options.ConversionData->ComputationContext())
     {
       return null;
     }
 
-    auto builderState = options.ConversionData->StyleBuilderState();
+    auto context = options.ConversionData->ComputationContext();
 
     Maybe<computed::ScopedName> anchorSizeScopedName;
     if (anchorSize->ElementName != null)
     {
-      anchorSizeScopedName = computed::ScopedName {.Name = anchorSize->ElementName,
-                                                   .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName =
+        computed::ScopedName {.Name = anchorSize->ElementName, .ScopeOrdinal = context->StyleScopeOrdinal()};
     }
 
-    auto result = css::EvaluateAnchorSizeFunction(*builderState, anchorSizeScopedName, anchorSize->Dimension);
+    auto result = css::EvaluateAnchorSizeFunction(*context, anchorSizeScopedName, anchorSize->Dimension);
 
     if (!result && anchorSize->Fallback)
     {
@@ -349,7 +326,7 @@ namespace krys::web::css::specified::calc
 
     if (!result)
     {
-      options.ConversionData->StyleBuilderState()->SetCurrentPropertyInvalidAtComputedValueTime();
+      options.ConversionData->ComputationContext()->SetCurrentPropertyInvalidAtComputedValueTime();
     }
 
     return result;
@@ -402,7 +379,7 @@ namespace krys::web::css::specified::calc
 
   Maybe<double> EvaluateWithoutFallback(const Anchor &anchor, const EvaluationOptions &options) noexcept
   {
-    auto builderState = options.ConversionData->StyleBuilderState();
+    auto context = options.ConversionData->ComputationContext();
 
     auto side = krys::SwitchOn(
       anchor.Side, [&](const Child &percentage) -> css::AnchorFunctionSide
@@ -413,9 +390,9 @@ namespace krys::web::css::specified::calc
     if (anchor.ElementName != null)
     {
       anchorScopedName =
-        computed::ScopedName {.Name = anchor.ElementName, .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+        computed::ScopedName {.Name = anchor.ElementName, .ScopeOrdinal = context->StyleScopeOrdinal()};
     }
 
-    return css::EvaluateAnchorFunction(*builderState, anchorScopedName, side);
+    return css::EvaluateAnchorFunction(*context, anchorScopedName, side);
   }
 }

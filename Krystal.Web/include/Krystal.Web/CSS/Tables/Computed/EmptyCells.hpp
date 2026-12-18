@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
@@ -23,5 +24,10 @@ namespace krys::web::css::computed
       {EmptyCells::Show, KeywordId::Show},
       {EmptyCells::Hide, KeywordId::Hide},
     });
+  }
+
+  KRYS_NODISCARD constexpr EmptyCells InitialEmptyCells() noexcept
+  {
+    return EmptyCells::Show;
   }
 }

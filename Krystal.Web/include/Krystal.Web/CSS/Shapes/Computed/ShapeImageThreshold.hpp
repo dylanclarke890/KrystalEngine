@@ -24,11 +24,19 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
   // FIXME: Current spec has this defined as <opacity-value> (e.g. <number> | <percentage>).
   /// @see https://www.w3.org/TR/css-shapes/#propdef-shape-image-threshold
   using ShapeImageThreshold = computed::Number<ClosedUnitRangeClampBoth, float>;
+
+  KRYS_NODISCARD constexpr ShapeImageThreshold InitialShapeImageThreshold() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_number;
+  }
 }

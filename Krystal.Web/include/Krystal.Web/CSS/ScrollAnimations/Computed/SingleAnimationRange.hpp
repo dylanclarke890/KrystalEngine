@@ -34,7 +34,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -216,14 +216,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleAnimationRangeStart>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeStart operator()(const specified::SingleAnimationRange &,
-                                                                  const StyleBuilderState &) noexcept;
+                                                                  const ComputationContext &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::SingleAnimationRangeEnd>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeEnd operator()(const specified::SingleAnimationRange &,
-                                                                const StyleBuilderState &) noexcept;
+                                                                const ComputationContext &) noexcept;
   };
 }
 

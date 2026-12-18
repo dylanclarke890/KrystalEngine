@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Rotate.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -152,6 +153,11 @@ namespace krys::web::css::computed
     }
     return visitor(Function {*_value});
   }
+
+  KRYS_NODISCARD inline Rotate InitialRotate() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -159,7 +165,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Rotate>
   {
-    KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &,
+                                               const ComputationContext &) noexcept;
   };
 
   template <>

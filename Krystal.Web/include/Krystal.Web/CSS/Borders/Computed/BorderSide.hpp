@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Enum.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/LineWidth.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
@@ -14,9 +14,8 @@ namespace krys::web::css::computed
   /// @see https://drafts.csswg.org/css-backgrounds-3/#border-shorthands
   struct BorderSide
   {
-    // In the order of their properties, which the generated storage initialises them in.
     computed::Color Color {computed::Color::GetCurrentColor()};
-    uint8 Style : EnumBitWidth<BorderStyle> {ToUnderlying(BorderStyle::None)};
+    BorderStyle Style {BorderStyle::None};
     LineWidth Width {LineWidth::Length {3.0f}};
 
     /// @brief The computed `border-<side>-width`: 0 when the style is `none` or `hidden`.
@@ -26,27 +25,21 @@ namespace krys::web::css::computed
       return HasVisibleStyle() ? Width : LineWidth {0.0f};
     }
 
-    /// @brief The style, which is stored in fewer bits.
-    KRYS_NODISCARD BorderStyle GetStyle() const noexcept
-    {
-      return static_cast<BorderStyle>(Style);
-    }
-
     /// @brief Whether the style draws a line: anything but `none` and `hidden`.
     KRYS_NODISCARD bool HasVisibleStyle() const noexcept
     {
-      return GetStyle() > BorderStyle::Hidden;
+      return Style > BorderStyle::Hidden;
     }
 
     KRYS_NODISCARD bool HasHiddenStyle() const noexcept
     {
-      return GetStyle() == BorderStyle::Hidden;
+      return Style == BorderStyle::Hidden;
     }
 
     /// @brief Whether the border takes up space: a width, and a style other than `none`.
     KRYS_NODISCARD bool NonZero() const noexcept
     {
-      return Width && GetStyle() != BorderStyle::None;
+      return Width && Style != BorderStyle::None;
     }
 
     /// @brief Whether the colour is known to be fully transparent; `currentcolor` isn't known here.

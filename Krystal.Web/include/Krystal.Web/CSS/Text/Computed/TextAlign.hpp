@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Text/Specified/TextAlign.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -31,7 +32,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -72,6 +73,18 @@ namespace krys::web::css::computed
       {TextAlign::End, KeywordId::End},
     });
   }
+
+  /// @brief Whether @p textAlign is one of the user agent's own values, which align blocks as well as text.
+  KRYS_NODISCARD constexpr bool IsInternalTextAlign(TextAlign textAlign) noexcept
+  {
+    return textAlign == TextAlign::WebKitLeft || textAlign == TextAlign::WebKitRight
+           || textAlign == TextAlign::WebKitCenter;
+  }
+
+  KRYS_NODISCARD constexpr TextAlign InitialTextAlign() noexcept
+  {
+    return TextAlign::Start;
+  }
 }
 
 namespace krys::web::css::traits
@@ -81,6 +94,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextAlign>
   {
     KRYS_NODISCARD computed::TextAlign operator()(const specified::TextAlign &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
   };
 }

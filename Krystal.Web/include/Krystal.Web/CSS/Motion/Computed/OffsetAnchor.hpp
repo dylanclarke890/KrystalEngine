@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Position.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
@@ -38,7 +39,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -101,6 +102,11 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(_value, std::forward<F>(f)...);
   }
+
+  KRYS_NODISCARD inline OffsetAnchor InitialOffsetAnchor() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -109,7 +115,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetAnchor>
   {
     KRYS_NODISCARD computed::OffsetAnchor operator()(const specified::OffsetAnchor &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 
   template <>

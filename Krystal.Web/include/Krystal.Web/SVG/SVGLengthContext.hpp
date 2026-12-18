@@ -138,7 +138,7 @@ namespace krys::web
 
     KRYS_NODISCARD float ComputeNonCalcLength(float, css::LengthUnit) const noexcept;
 
-    KRYS_NODISCARD Maybe<css::ToLengthConversionData> CssConversionData() const noexcept;
+    KRYS_NODISCARD Maybe<css::ToLengthConversionData> ToLengthConversionData() const noexcept;
 
     KRYS_NODISCARD const SVGElement *Context() const noexcept;
 

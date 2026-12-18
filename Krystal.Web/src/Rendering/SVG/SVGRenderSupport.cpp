@@ -660,8 +660,8 @@ namespace krys::web
   {
     if (renderer.GetElement() && Is<SVGElement>(*renderer.GetElement())
         && (!oldStyle
-            || (renderer.Style().BlendMode() != krys::BlendMode::Normal)
-                 != (oldStyle->BlendMode() != krys::BlendMode::Normal)))
+            || (renderer.Style().MixBlendMode() != css::computed::MixBlendMode::Normal)
+                 != (oldStyle->MixBlendMode() != css::computed::MixBlendMode::Normal)))
     {
       SVGRenderSupport::UpdateMaskedAncestorShouldIsolateBlending(renderer);
     }
@@ -670,7 +670,7 @@ namespace krys::web
   bool SVGRenderSupport::IsolatesBlending(const css::ComputedStyle &style) noexcept
   {
     return css::computed::HasPositionedMask(style) || !style.Filter().IsNone()
-           || style.BlendMode() != krys::BlendMode::Normal || !style.Opacity().IsOpaque();
+           || style.MixBlendMode() != css::computed::MixBlendMode::Normal || !style.Opacity().IsOpaque();
   }
 
   void SVGRenderSupport::UpdateMaskedAncestorShouldIsolateBlending(const RenderElement &renderer) noexcept
@@ -695,7 +695,8 @@ namespace krys::web
       }
       if (css::computed::HasPositionedMask(*style))
       {
-        ancestor->SetShouldIsolateBlending(renderer.Style().BlendMode() != krys::BlendMode::Normal);
+        ancestor->SetShouldIsolateBlending(renderer.Style().MixBlendMode()
+                                           != css::computed::MixBlendMode::Normal);
       }
       return;
     }
@@ -713,9 +714,9 @@ namespace krys::web
 
     SVGLengthContext lengthContext(element);
     context.SetStrokeThickness(lengthContext.ValueForLength(style.StrokeWidth(), style.UsedZoomForLength()));
-    context.SetLineCap(style.CapStyle());
-    context.SetLineJoin(style.JoinStyle());
-    if (style.JoinStyle() == LineJoin::Miter)
+    context.SetLineCap(css::ConvertToPlatform(style.StrokeLinecap()));
+    context.SetLineJoin(css::ConvertToPlatform(style.StrokeLinejoin()));
+    if (style.StrokeLinejoin() == css::computed::StrokeLinejoin::Miter)
     {
       context.SetMiterLimit(style.StrokeMiterLimit().Value.Value);
     }
@@ -805,10 +806,11 @@ namespace krys::web
         {
           const auto &style = shape.Style();
           if (shape.GetShapeType() == LegacyRenderSVGShape::ShapeType::Path
-              && style.JoinStyle() == LineJoin::Miter)
+              && style.StrokeLinejoin() == css::computed::StrokeLinejoin::Miter)
           {
             auto miter = style.StrokeMiterLimit().Value.Value;
-            if (miter < std::numbers::sqrt2_v<float> && style.CapStyle() == LineCap::Square)
+            if (miter < std::numbers::sqrt2_v<float>
+                && style.StrokeLinecap() == css::computed::StrokeLinecap::Square)
             {
               delta *= std::numbers::sqrt2_v<float>;
             }
@@ -817,7 +819,7 @@ namespace krys::web
               delta *= std::max(miter, 1.0f);
             }
           }
-          else if (style.CapStyle() == LineCap::Square)
+          else if (style.StrokeLinecap() == css::computed::StrokeLinecap::Square)
           {
             delta *= std::numbers::sqrt2_v<float>;
           }

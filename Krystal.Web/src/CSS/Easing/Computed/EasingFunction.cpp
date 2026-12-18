@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Easing/Computed/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/CSS/Easing/Computed/LinearEasingFunction.hpp"
 #include "Krystal.Web/CSS/Easing/Computed/StepsEasingFunction.hpp"
@@ -199,10 +199,11 @@ namespace krys::web::css
 namespace krys::web::css
 {
   KRYS_NODISCARD static computed::EasingFunction
-    CreateEasingFunction(const StyleBuilderState &state, const specified::EasingFunction &function) noexcept
+    CreateEasingFunction(const ComputationContext &context,
+                         const specified::EasingFunction &function) noexcept
   {
     return css::EasingFunctionFor(function, [&](const auto &parameters)
-                                  { return CreateTimingFunction(state, parameters); });
+                                  { return CreateTimingFunction(context, parameters); });
   }
 }
 
@@ -210,9 +211,9 @@ namespace krys::web::css::traits
 {
   computed::EasingFunction
     ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
-                                                     const StyleBuilderState &state) noexcept
+                                                     const ComputationContext &context) noexcept
   {
-    return CreateEasingFunction(state, value);
+    return CreateEasingFunction(context, value);
   }
 
   void Serialise<computed::EasingFunction>::operator()(StringBuilder &builder,

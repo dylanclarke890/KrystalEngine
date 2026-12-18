@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/DOM/Collections/LiveHTMLCollection.hpp"

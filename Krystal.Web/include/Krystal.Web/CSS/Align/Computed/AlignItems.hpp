@@ -212,6 +212,11 @@ namespace krys::web::css::computed
   };
 
   static_assert(sizeof(AlignItems) == 1uz);
+
+  KRYS_NODISCARD constexpr AlignItems InitialAlignItems() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits

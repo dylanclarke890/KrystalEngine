@@ -52,11 +52,11 @@ namespace krys::web
       context->SetFillColor(_color);
       if (isRenderingMask)
       {
-        context->SetFillRule(style.ClipRule());
+        context->SetFillRule(css::ConvertToPlatform(style.ClipRule()));
       }
       else
       {
-        context->SetFillRule(style.FillRule());
+        context->SetFillRule(css::ConvertToPlatform(style.FillRule()));
       }
 
       if (resourceMode.contains(RenderSVGResourceMode::ApplyToText))

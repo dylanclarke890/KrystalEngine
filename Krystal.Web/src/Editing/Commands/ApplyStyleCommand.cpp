@@ -27,7 +27,7 @@
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"

@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -26,5 +27,10 @@ namespace krys::web::css::computed
       {ContainerType::Size, KeywordId::Size},
       {ContainerType::InlineSize, KeywordId::InlineSize},
     });
+  }
+
+  KRYS_NODISCARD constexpr ContainerType InitialContainerType() noexcept
+  {
+    return ContainerType::Normal;
   }
 }

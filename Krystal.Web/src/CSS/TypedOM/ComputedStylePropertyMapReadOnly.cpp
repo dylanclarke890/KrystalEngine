@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -72,8 +72,7 @@ namespace krys::web
     ComputedStylePropertyMapReadOnly::CustomPropertyValue(web::Document &document,
                                                           const CSSOMStringAtom &property) const noexcept
   {
-    UniquePtr<css::ComputedStyle> ownedStyle;
-    const auto *style = css::ComputedStyleExtractor(_element.get()).ComputeStyleForCustomProperty(ownedStyle);
+    const auto *style = css::ComputedStyleExtractor(_element.get()).StyleWithCustomProperties();
     const auto *value = style ? style->CustomPropertyValue(property) : nullptr;
     return value ? CSSStyleValueFactory::ReifyCustomProperty(document, *value, *style) : nullptr;
   }
@@ -86,8 +85,7 @@ namespace krys::web
     {
       return 0;
     }
-    std::ignore =
-      css::ComputedStyleExtractor::UpdateStyleIfNeededForProperty(*element, css::PropertyId::Custom);
+    css::ComputedStyleExtractor::UpdateStyleIfNeeded(*element);
     const auto *style = element->ComputedStyle();
     if (!style)
     {
@@ -108,8 +106,7 @@ namespace krys::web
     }
 
     // Brings the custom properties up to date.
-    std::ignore =
-      css::ComputedStyleExtractor::UpdateStyleIfNeededForProperty(*element, css::PropertyId::Custom);
+    css::ComputedStyleExtractor::UpdateStyleIfNeeded(*element);
     const auto *style = element->ComputedStyle();
     if (!style)
     {

@@ -49,7 +49,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -354,7 +354,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridTrackSize>
   {
     KRYS_NODISCARD computed::GridTrackSize operator()(const specified::GridTrackSize &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 
   template <>

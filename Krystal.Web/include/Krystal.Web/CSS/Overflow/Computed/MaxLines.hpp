@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Overflow/Specified/MaxLines.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeyword.hpp"
 
@@ -41,4 +42,9 @@ namespace krys::web::css::computed
       return IsKeyword();
     }
   };
+
+  KRYS_NODISCARD constexpr MaxLines InitialMaxLines() noexcept
+  {
+    return keywords::None {};
+  }
 }

@@ -34,12 +34,13 @@
 #include "Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionVisibilityChecks.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimationUpdates.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
-#include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
@@ -236,9 +237,9 @@ namespace krys::web::css
     // adjusting.
     if (unadjustedStyle.MatchResult)
     {
-      StyleAdjuster adjuster(*_document, *resolutionContext.ParentStyle, resolutionContext.ParentBoxStyle,
-                             &element);
-      adjuster.Adjust(*style);
+      AdjustComputedStyle(*style, {.ParentStyle = *resolutionContext.ParentStyle,
+                                   .ParentBoxStyle = resolutionContext.ParentBoxStyle,
+                                   .Element = &element});
     }
 
     ResolvedStyle resolvedStyle {
@@ -718,7 +719,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.Floating() != computed::Float::None)
+    if (style.UsedFloat() != computed::Float::None)
     {
       return false;
     }
@@ -1103,9 +1104,12 @@ namespace krys::web::css
         styleable.SetHasPropertiesOverridenAfterAnimation(!overriddenAnimatedProperties.empty());
       }
 
-      StyleAdjuster adjuster(*_document, *resolutionContext.ParentStyle, resolutionContext.ParentBoxStyle,
-                             !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr);
-      adjuster.AdjustAnimatedStyle(*animatedStyle, animationImpact);
+      AdjustAnimatedComputedStyle(
+        *animatedStyle,
+        {.ParentStyle = *resolutionContext.ParentStyle,
+         .ParentBoxStyle = resolutionContext.ParentBoxStyle,
+         .Element = !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr},
+        animationImpact.contains(AnimationImpact::ForcesStackingContext));
 
       return {krys::move(animatedStyle), animationImpact};
     };
@@ -1258,7 +1262,7 @@ namespace krys::web::css
   UniquePtr<ComputedStyle> StyleTreeResolver::ResolveAgainInDifferentContext(
     const ResolvedStyle &resolvedStyle, const Styleable &styleable, const ComputedStyle &parentStyle,
     EnumSet<PropertyCascade::PropertyType> properties,
-    Maybe<StyleBuilderPositionTryFallback> &&positionTryFallback,
+    Maybe<ComputedStyleBuilderPositionTryFallback> &&positionTryFallback,
     const StyleResolutionContext &resolutionContext) noexcept
   {
     krys_debug_assert(resolvedStyle.MatchResult);
@@ -1268,7 +1272,7 @@ namespace krys::web::css
     newStyle->SetPseudoElementIdentifier(resolvedStyle.Style->GetPseudoElementIdentifier());
     newStyle->CopyPseudoElementBitsFrom(*resolvedStyle.Style);
 
-    auto builderContext = StyleBuilderContext {
+    auto inputs = ComputationInputs {
       .Document = ShareRefPtr<const web::Document>(_document.get()),
       .ParentStyle = &parentStyle,
       .RootElementStyle = resolutionContext.DocumentElementStyle,
@@ -1278,7 +1282,7 @@ namespace krys::web::css
     };
 
     auto styleBuilder =
-      StyleBuilder {*newStyle, krys::move(builderContext), *resolvedStyle.MatchResult, {properties}};
+      ComputedStyleBuilder {*newStyle, krys::move(inputs), *resolvedStyle.MatchResult, {properties}};
 
     styleBuilder.ApplyAllProperties();
 
@@ -1287,9 +1291,10 @@ namespace krys::web::css
       return nullptr;
     }
 
-    StyleAdjuster adjuster(*_document, parentStyle, resolutionContext.ParentBoxStyle,
-                           !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr);
-    adjuster.Adjust(*newStyle);
+    AdjustComputedStyle(*newStyle,
+                        {.ParentStyle = parentStyle,
+                         .ParentBoxStyle = resolutionContext.ParentBoxStyle,
+                         .Element = !styleable.PseudoElementIdentifier ? &styleable.Element : nullptr});
 
     return newStyle;
   }
@@ -1313,7 +1318,7 @@ namespace krys::web::css
     const AnimatableCSSPropertySet &transitioningProperties, const MatchResult &matchResult,
     const web::Element &element, const StyleResolutionContext &resolutionContext) noexcept
   {
-    auto builderContext = StyleBuilderContext {
+    auto inputs = ComputationInputs {
       .Document = ShareRefPtr<const web::Document>(_document.get()),
       .ParentStyle = resolutionContext.ParentStyle,
       .RootElementStyle = resolutionContext.DocumentElementStyle,
@@ -1325,9 +1330,9 @@ namespace krys::web::css
     HashSet<AnimatableCSSProperty> transitioning(transitioningProperties.begin(),
                                                  transitioningProperties.end());
 
-    auto styleBuilder = StyleBuilder {animatedStyle, krys::move(builderContext),
-                                      matchResult,   {PropertyCascade::PropertyType::AfterAnimation},
-                                      &properties,   &transitioning};
+    auto styleBuilder = ComputedStyleBuilder {animatedStyle, krys::move(inputs),
+                                              matchResult,   {PropertyCascade::PropertyType::AfterAnimation},
+                                              &properties,   &transitioning};
 
     styleBuilder.ApplyAllProperties();
 
@@ -1736,6 +1741,97 @@ namespace krys::web::css
     PopParentsToDepth(1);
   }
 
+  void StyleTreeResolver::PropagateWritingMode() noexcept
+  {
+    auto documentElement = _document->DocumentElement();
+    const auto *rootStyle = _update->ElementStyle(*documentElement);
+    if (!rootStyle)
+    {
+      return;
+    }
+
+    auto body = _document->Body();
+    const auto *bodyStyle = body ? _update->ElementStyle(*body) : nullptr;
+    // "Additionally, when any containments are active on either the HTML <html> or <body> elements,
+    // propagation of properties from the <body> element to the initial containing block, the viewport, or the
+    // canvas background, is disabled."
+    // @see https://drafts.csswg.org/css-contain-2/#contain-property
+    if (bodyStyle
+        && (bodyStyle->Display() == computed::Display::None || !used::Contain(*rootStyle).IsNone()
+            || !used::Contain(*bodyStyle).IsNone()))
+    {
+      bodyStyle = nullptr;
+    }
+
+    auto writingMode = computed::InitialWritingMode();
+    if (bodyStyle && bodyStyle->HasExplicitlySetWritingMode())
+    {
+      writingMode = bodyStyle->GetWritingMode().ComputedWritingMode();
+    }
+    else if (rootStyle->HasExplicitlySetWritingMode())
+    {
+      writingMode = rootStyle->GetWritingMode().ComputedWritingMode();
+    }
+
+    auto direction = computed::InitialDirection();
+    if (bodyStyle && bodyStyle->HasExplicitlySetDirection())
+    {
+      direction = bodyStyle->GetWritingMode().ComputedTextDirection();
+    }
+    else if (rootStyle->HasExplicitlySetDirection())
+    {
+      direction = rootStyle->GetWritingMode().ComputedTextDirection();
+    }
+
+    auto isPropagated = [&](const ComputedStyle &style)
+    {
+      return style.GetWritingMode().ComputedWritingMode() == writingMode
+             && style.GetWritingMode().ComputedTextDirection() == direction;
+    };
+
+    if (const auto &viewStyle = _document->RenderViewStyle(); !isPropagated(viewStyle))
+    {
+      auto style = ComputedStyle::ClonePtr(viewStyle);
+      style->SetWritingMode(writingMode);
+      style->SetDirection(direction);
+      _update->AddInitialContainingBlockUpdate(krys::move(style));
+    }
+
+    if (!isPropagated(*rootStyle))
+    {
+      if (!_update->GetElementUpdate(*documentElement))
+      {
+        _update->AddElement(*documentElement, nullptr, {ComputedStyle::ClonePtr(*rootStyle)});
+      }
+      auto *update = _update->GetElementUpdate(*documentElement);
+      update->Style->SetWritingMode(writingMode);
+      update->Style->SetDirection(direction);
+      update->Changes.Add(StyleChange::Inherited);
+    }
+  }
+
+  UniquePtr<ComputedStyle>
+    StyleTreeResolver::StyleWithoutPropagatedWritingMode(const ComputedStyle &style) noexcept
+  {
+    auto writingMode = style.GetWritingMode();
+    if (writingMode.ComputedWritingMode() == computed::InitialWritingMode()
+        && writingMode.ComputedTextDirection() == computed::InitialDirection())
+    {
+      return {};
+    }
+
+    auto result = ComputedStyle::ClonePtr(style);
+    if (!style.HasExplicitlySetWritingMode())
+    {
+      result->SetWritingMode(computed::InitialWritingMode());
+    }
+    if (!style.HasExplicitlySetDirection())
+    {
+      result->SetDirection(computed::InitialDirection());
+    }
+    return result;
+  }
+
   const ComputedStyle *StyleTreeResolver::ExistingStyle(const web::Element &element) noexcept
   {
     auto *style = element.RenderOrDisplayContentsStyle();
@@ -1744,7 +1840,7 @@ namespace krys::web::css
     {
       // Document element style may have got adjusted based on body style but we don't want to inherit those
       // adjustments.
-      _computedDocumentElementStyle = StyleAdjuster::RestoreUsedDocumentElementStyleToComputed(*style);
+      _computedDocumentElementStyle = StyleWithoutPropagatedWritingMode(*style);
       if (_computedDocumentElementStyle)
       {
         style = _computedDocumentElementStyle.get();
@@ -1956,7 +2052,7 @@ namespace krys::web::css
       _needsInterleavedLayout = true;
     }
 
-    StyleAdjuster::PropagateToDocumentElementAndInitialContainingBlock(*_update, *_document);
+    PropagateWritingMode();
 
     return krys::move(_update);
   }
@@ -2159,7 +2255,8 @@ namespace krys::web::css
         });
     };
 
-    auto builderFallback = StyleBuilderPositionTryFallback {.Properties = resolveFallbackProperties()};
+    auto builderFallback =
+      ComputedStyleBuilderPositionTryFallback {.Properties = resolveFallbackProperties()};
     if (const auto &tactics = fallback.RuleAndTacticsFallback.Tactics)
     {
       builderFallback.Tactics.assign(tactics->begin(), tactics->end());

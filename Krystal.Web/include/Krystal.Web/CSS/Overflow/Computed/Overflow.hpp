@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -62,5 +63,32 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr bool IsNonVisibleOverflow(Overflow overflow) noexcept
   {
     return overflow == Overflow::Hidden || overflow == Overflow::Scroll || overflow == Overflow::Clip;
+  }
+
+  KRYS_NODISCARD constexpr bool IsVisibleOrClip(Overflow overflow) noexcept
+  {
+    return overflow == Overflow::Visible || overflow == Overflow::Clip;
+  }
+
+  /// @brief The computed value of one axis' @p overflow, given the other's: `visible` and `clip` compute to
+  /// `auto` and `hidden` unless the other axis is one of them too.
+  /// @see https://drafts.csswg.org/css-overflow-3/#overflow-properties
+  KRYS_NODISCARD constexpr Overflow ResolveOverflow(Overflow overflow, Overflow otherAxis) noexcept
+  {
+    if (!IsVisibleOrClip(overflow) || IsVisibleOrClip(otherAxis))
+    {
+      return overflow;
+    }
+    return overflow == Overflow::Visible ? Overflow::Auto : Overflow::Hidden;
+  }
+
+  KRYS_NODISCARD constexpr Overflow InitialOverflowX() noexcept
+  {
+    return Overflow::Visible;
+  }
+
+  KRYS_NODISCARD constexpr Overflow InitialOverflowY() noexcept
+  {
+    return Overflow::Visible;
   }
 }

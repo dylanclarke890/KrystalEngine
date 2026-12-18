@@ -43,7 +43,7 @@ namespace krys::web::css::tests
         css::specified::Position {css::specified::PositionFour {
           css::specified::FourComponentPositionHorizontal {css::keywords::XStart {}, 10_css_px},
           css::specified::FourComponentPositionVertical {css::keywords::YEnd {}, 5_css_px}}},
-        *State);
+        *Context);
       CHECK(Serialised(horizontal) == "10px calc(100% - 5px)");
 
       Style.SetDirection(text::TextDirection::RTL);
@@ -51,7 +51,7 @@ namespace krys::web::css::tests
         css::specified::Position {css::specified::PositionFour {
           css::specified::FourComponentPositionHorizontal {css::keywords::XStart {}, 10_css_px},
           css::specified::FourComponentPositionVertical {css::keywords::YStart {}, 0_css_percentage}}},
-        *State);
+        *Context);
       CHECK(Serialised(rtl) == "calc(100% - 10px) 0%");
     }
 

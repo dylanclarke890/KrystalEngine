@@ -1,15 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMiscNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/NonInheritedData.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 
@@ -20,117 +12,83 @@ namespace krys::web::tests
 
   TEST_CASE("Style data groups: initial values", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto box = StyleBoxData::Create();
-    CHECK(box->Width == css::computed::InitialWidth());
-    CHECK(box->MaxHeight == css::computed::InitialMaxHeight());
-    CHECK(box->SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
-    CHECK(box->UsedZIndex == css::used::InitialZIndex());
+    CHECK(ComputedStyle::DefaultStyleSingleton().Color() == css::computed::InitialColor());
 
-    auto multiCol = StyleMultiColData::Create();
-    CHECK(multiCol->ColumnCount == css::computed::InitialColumnCount());
-    CHECK(multiCol->ColumnRule.Width == css::computed::InitialColumnRuleWidth());
-    CHECK(static_cast<css::computed::BorderStyle>(multiCol->ColumnRule.Style)
-          == css::computed::InitialColumnRuleStyle());
+    css::computed::InheritedData inherited;
+    CHECK(inherited.Text.TabSize == css::computed::InitialTabSize());
+    CHECK(inherited.Inline.LineHeight == css::computed::InitialLineHeight());
+    CHECK(inherited.FillStroke->Fill == css::computed::InitialFill());
+    CHECK(inherited.FillStroke->StrokeWidth == css::computed::InitialStrokeWidth());
+    CHECK(inherited.WritingModes.WritingMode.ComputedWritingMode() == css::computed::InitialWritingMode());
+    CHECK(inherited.Fonts.FontData->LetterSpacing == css::computed::InitialLetterSpacing());
+    CHECK(inherited.UsedTextDecoration.TextDecorationLineInEffect.IsNone());
+    CHECK(inherited.MathML.MathDepth == css::computed::InitialMathDepth());
+    CHECK(inherited.Tables.BorderSpacing == css::computed::InitialBorderSpacing());
 
-    auto transform = StyleTransformData::Create();
-    CHECK(transform->Origin.X == css::computed::InitialTransformOrigin().X);
-    CHECK(transform->Origin.Z == css::computed::InitialTransformOrigin().Z);
+    css::computed::NonInheritedData nonInherited;
+    CHECK(nonInherited.Viewport.Zoom == css::computed::InitialZoom());
+    CHECK(nonInherited.AnchorPosition->AnchorScope == css::computed::InitialAnchorScope());
+    CHECK(nonInherited.Sizing.Width == css::computed::InitialWidth());
+    CHECK(nonInherited.Sizing.MaxHeight == css::computed::InitialMaxHeight());
+    CHECK(nonInherited.CSS2.SpecifiedZIndex == css::computed::InitialSpecifiedZIndex());
+    CHECK(nonInherited.UsedCSS2.ZIndex == css::used::InitialZIndex());
+    CHECK(nonInherited.Display.OriginalDisplay == css::computed::InitialDisplay());
+    CHECK(nonInherited.Display.EffectiveDisplay == css::computed::InitialDisplay());
+    CHECK(nonInherited.Multicol.ColumnCount == css::computed::InitialColumnCount());
+    CHECK(nonInherited.Multicol.ColumnRuleStyle == css::computed::InitialColumnRuleStyle());
+    CHECK(nonInherited.Multicol.ColumnRuleWidth == css::computed::InitialColumnRuleWidth());
+    // A box's initial value is the same on every edge.
+    CHECK(nonInherited.Box.Margin->Top() == css::computed::InitialMarginTop());
+    CHECK(nonInherited.Position.Inset->Left() == css::computed::InitialLeft());
+    CHECK(nonInherited.ScrollSnap.ScrollPadding->Bottom() == css::computed::InitialScrollPaddingBottom());
+    CHECK(nonInherited.UsedScrollAnimations.ScrollTimelines.empty());
+    CHECK(nonInherited.Animations.Animations.IsInitial());
+    CHECK(nonInherited.Transitions.Transitions.IsInitial());
+    CHECK(nonInherited.SVG->Rx == css::computed::InitialRx());
+    CHECK(nonInherited.SVG->StopColor == css::computed::InitialStopColor());
 
-    auto surround = StyleSurroundData::Create();
-    CHECK(surround->Margin->Top() == css::computed::InitialMarginTop());
-    CHECK(surround->Inset->Left() == css::computed::InitialLeft());
-    CHECK(surround->BorderRadii.BottomRight() == css::computed::InitialBorderBottomRightRadius());
-    CHECK_FALSE(surround->HasExplicitlySetBorderTopLeftRadius);
+    CHECK(nonInherited.Color.Opacity == css::computed::InitialOpacity());
+    CHECK(nonInherited.UI.Appearance == nonInherited.UsedUI.Appearance);
+    CHECK(nonInherited.Transforms->TransformOrigin == css::computed::InitialTransformOrigin());
     // A border side's defaults are its properties' initial values.
-    CHECK(surround->BorderTop == css::computed::BorderSide {});
-    CHECK(surround->BorderTop.Width == css::computed::InitialBorderTopWidth());
-    CHECK(surround->BorderImage->BorderImage.Source == css::computed::InitialBorderImageSource());
-
-    auto inherited = StyleInheritedData::Create();
-    CHECK(inherited->Color == css::computed::InitialColor());
-    CHECK(inherited->BorderSpacing == css::computed::InitialBorderSpacing());
-
-    auto rareInherited = StyleRareInheritedData::Create();
-    CHECK(rareInherited->TabSize == css::computed::InitialTabSize());
-    CHECK(rareInherited->MathDepth == css::computed::InitialMathDepth());
-
-    auto rareNonInherited = StyleRareNonInheritedData::Create();
-    CHECK(rareNonInherited->Zoom == css::computed::InitialZoom());
-    CHECK(rareNonInherited->AnchorScope == css::computed::InitialAnchorScope());
-    CHECK(rareNonInherited->ScrollTimelines.empty());
-
-    auto misc = StyleMiscNonInheritedData::Create();
-    CHECK(misc->Opacity == css::computed::InitialOpacity());
+    CHECK(nonInherited.Borders->BorderTop.Style == css::computed::InitialBorderTopStyle());
+    CHECK(nonInherited.Borders->BorderTop.Width == css::computed::InitialBorderTopWidth());
+    CHECK(nonInherited.Borders->BorderTop.Color == css::computed::InitialBorderTopColor());
+    CHECK(nonInherited.Borders->BorderRadii.BottomRight() == css::computed::InitialBorderBottomRightRadius());
+    CHECK(nonInherited.Borders->BorderImage.Source == css::computed::InitialBorderImageSource());
+    CHECK(nonInherited.Masking->MaskBorder.Slice == css::computed::InitialMaskBorderSlice());
+    CHECK_FALSE(nonInherited.HasExplicitlySetBorderTopLeftRadius);
   }
 
   TEST_CASE("Style data groups: copies and equality", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    auto data = StyleRareInheritedData::Create();
-    auto copy = data->Copy();
-    CHECK(copy.get() != data.get());
-    CHECK(*copy == *data);
+    css::computed::InheritedData data;
+    auto copy = data;
+    CHECK(copy == data);
 
-    copy->TabSize = css::computed::TabSize {4_css_number};
-    CHECK_FALSE(*copy == *data);
+    copy.Text.TabSize = css::computed::TabSize {4_css_number};
+    CHECK_FALSE(copy == data);
 
-    // Nested groups compare by value, not identity.
-    auto nonInherited = StyleNonInheritedData::Create();
-    auto other = StyleNonInheritedData::Create();
-    CHECK(*nonInherited == *other);
+    // Modules held by reference compare by value, not identity.
+    CHECK(css::computed::NonInheritedData {} == css::computed::NonInheritedData {});
   }
 
   TEST_CASE("Style data groups: copy on write", "[Css][Cascade][ComputedStyle][Storage]")
   {
-    DataRef<StyleNonInheritedData> first {StyleNonInheritedData::Create()};
+    DataRef<css::computed::NonInheritedData> first;
     auto second = first;
     CHECK(first.get() == second.get());
 
-    // Writing through one reference copies the shared data first, down the nested groups that are written.
-    second.Access().BoxData.Access().Width = css::computed::PreferredSize {10_css_px};
+    // Writing through one reference copies the shared data first, but not the modules held by reference.
+    second.Access().Sizing.Width = css::computed::PreferredSize {10_css_px};
     CHECK(first.get() != second.get());
-    CHECK(first->BoxData.get() != second->BoxData.get());
-    CHECK(first->RareData.get() == second->RareData.get());
-    CHECK(first->BoxData->Width == css::computed::InitialWidth());
-    CHECK(second->BoxData->Width == css::computed::PreferredSize {10_css_px});
+    CHECK(first->Sizing.Width == css::computed::InitialWidth());
+    CHECK(second->Sizing.Width == css::computed::PreferredSize {10_css_px});
+    CHECK(first->Grid.get() == second->Grid.get());
+
+    second.Access().Transforms.Access().BackfaceVisibility = css::computed::BackfaceVisibility::Hidden;
+    CHECK(first->Transforms.get() != second->Transforms.get());
+    CHECK(first->Transforms->BackfaceVisibility == css::computed::InitialBackfaceVisibility());
     CHECK_FALSE(first == second);
-  }
-
-  TEST_CASE("Style data groups: fast path inheritance", "[Css][Cascade][ComputedStyle][Storage]")
-  {
-    auto parent = StyleInheritedData::Create();
-    parent->Color = Colour {Colour::white};
-    parent->LineHeight = css::computed::LineHeight {20_css_px};
-
-    auto child = StyleInheritedData::Create();
-    CHECK_FALSE(child->InheritedEqualFastPath(*parent));
-    CHECK_FALSE(child->InheritedEqual(*parent));
-
-    child->InheritFromFastPath(*parent);
-    CHECK(child->InheritedEqualFastPath(*parent));
-    CHECK(child->Color == Colour {Colour::white});
-    // The line height isn't inherited through the fast path.
-    CHECK_FALSE(child->InheritedEqual(*parent));
-  }
-
-  TEST_CASE("SVG render style", "[Css][Cascade][ComputedStyle][Storage]")
-  {
-    auto defaults = SVGRenderStyle::Create();
-    auto style = SVGRenderStyle::Create();
-    // New styles share the groups of a single default style.
-    CHECK(style->FillData.get() == defaults->FillData.get());
-    CHECK(style->LayoutData.get() == defaults->LayoutData.get());
-    CHECK(*style == *defaults);
-    CHECK(style->InheritedEqual(*defaults));
-    CHECK(style->NonInheritedEqual(*defaults));
-    CHECK(style->FillData->Fill == css::computed::InitialFill());
-    CHECK(static_cast<WindRule>(style->InheritedFlags.ClipRule) == css::computed::InitialClipRule());
-
-    auto copy = style->Copy();
-    copy->InheritedFlags.FillRule = ToUnderlying(WindRule::EvenOdd);
-    CHECK_FALSE(copy->InheritedEqual(*style));
-    CHECK(copy->NonInheritedEqual(*style));
-
-    style->InheritFrom(*copy);
-    CHECK(style->InheritedEqual(*copy));
   }
 }

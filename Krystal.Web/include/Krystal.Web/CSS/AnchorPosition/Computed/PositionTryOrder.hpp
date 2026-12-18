@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -56,6 +57,11 @@ namespace krys::web::css::computed
       {PositionTryOrder::MostBlockSize, KeywordId::MostBlockSize},
       {PositionTryOrder::MostInlineSize, KeywordId::MostInlineSize},
     });
+  }
+
+  KRYS_NODISCARD constexpr PositionTryOrder InitialPositionTryOrder() noexcept
+  {
+    return PositionTryOrder::Normal;
   }
 }
 

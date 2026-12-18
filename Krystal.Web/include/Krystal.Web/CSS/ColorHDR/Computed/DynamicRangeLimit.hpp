@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/CompactVariant.hpp"
@@ -42,7 +43,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
   class ToLengthConversionData;
 }
 
@@ -152,6 +153,11 @@ namespace krys::web::css::computed
       [](const UniquePtr<DynamicRangeLimitMixFunction> &mix)
       { return Kind {CreateUnique<DynamicRangeLimitMixFunction>(*mix)}; });
   }
+
+  KRYS_NODISCARD inline DynamicRangeLimit InitialDynamicRangeLimit() noexcept
+  {
+    return keywords::NoLimit {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -160,7 +166,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::DynamicRangeLimit>
   {
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
 
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
                                                           const ToLengthConversionData &) noexcept;

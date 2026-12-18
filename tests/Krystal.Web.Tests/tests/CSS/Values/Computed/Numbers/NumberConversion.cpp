@@ -44,6 +44,30 @@ namespace krys::web::css::tests
     }
   }
 
+  TEST_CASE("Style conversions: integers", "[Style][NumberConversion]")
+  {
+    auto compute = []<typename T = int32>(double value, T = {})
+    {
+      return css::ToComputed<css::computed::Integer<css::All, T>>(css::IntegerLiteral<> {value}, Token).Value;
+    };
+
+    SECTION("Halves round up")
+    {
+      CHECK(compute(2.5) == 3);
+      CHECK(compute(-2.5) == -2);
+      CHECK(compute(-2.6) == -3);
+    }
+
+    SECTION("What doesn't fit becomes the nearest that does")
+    {
+      CHECK(compute(2'147'483'647) == 2'147'483'647);
+      CHECK(compute(99'999'999'999) == 2'147'483'647);
+      CHECK(compute(-2'147'483'648.0) == Limits<int32>::min());
+      CHECK(compute(-99'999'999'999) == Limits<int32>::min());
+      CHECK(compute(100'000, int16 {}) == 32'767);
+    }
+  }
+
   TEST_CASE("Style conversions: literal canonicalization", "[Style][NumberConversion]")
   {
     CHECK(css::ToComputed<css::computed::Integer<>>(css::IntegerLiteral<> {2.996}, Token)

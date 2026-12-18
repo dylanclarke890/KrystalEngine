@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
@@ -86,6 +87,11 @@ namespace krys::web::css::computed
   private:
     SpaceSeparated<Coalescing<Array<computed::Number<NonNegative, float>, 2>>> _value {0, 0};
   };
+
+  KRYS_NODISCARD constexpr InitialLetter InitialInitialLetter() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -94,7 +100,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::InitialLetter>
   {
     KRYS_NODISCARD computed::InitialLetter operator()(const specified::InitialLetter &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 
   template <>

@@ -13,7 +13,7 @@ namespace krys::web::css::tests
       STATIC_CHECK(css::computed::InitialDisplay() == css::computed::Display::Inline);
       // Keywords whose enumerator is spelled differently from the keyword.
       STATIC_CHECK(css::computed::InitialDirection() == text::TextDirection::LTR);
-      STATIC_CHECK(css::computed::InitialFillRule() == WindRule::NonZero);
+      STATIC_CHECK(css::computed::InitialFillRule() == css::computed::FillRule::Nonzero);
       STATIC_CHECK(css::computed::InitialFlexWrap() == css::computed::FlexWrap::NoWrap);
     }
 

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/LineHeight.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 
@@ -49,6 +50,11 @@ namespace krys::web::css::computed
         [&](const Calc &) -> size_t { return CombineFastHashes(3); });
     }
   };
+
+  KRYS_NODISCARD inline LineHeight InitialLineHeight() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -57,7 +63,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::LineHeight>
   {
     KRYS_NODISCARD computed::LineHeight operator()(const specified::LineHeight &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

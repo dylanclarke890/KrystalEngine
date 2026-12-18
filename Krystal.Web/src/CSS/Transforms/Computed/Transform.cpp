@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Transforms/Computed/Transform.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -64,7 +64,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::Transform ToComputed<computed::Transform>::operator()(const specified::Transform &value,
-                                                                  const StyleBuilderState &state) noexcept
+                                                                  const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> computed::Transform { return keyword; },
@@ -74,7 +74,7 @@ namespace krys::web::css::traits
           std::from_range, list
                              | std::views::transform(
                                [&](const specified::TransformFunction &function)
-                               { return css::ToComputed<computed::TransformFunction>(function, state); }))};
+                               { return css::ToComputed<computed::TransformFunction>(function, context); }))};
       });
   }
 

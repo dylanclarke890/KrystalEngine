@@ -31,18 +31,19 @@
 
 namespace krys::web::css
 {
-  struct StyleBuilderPositionTryFallback;
+  struct ComputedStyleBuilderPositionTryFallback;
 
   /// @brief The property that a declaration for @p property applies to once @p fallback's try tactics swap
   /// the box's sides and axes.
   /// @see https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic
-  KRYS_NODISCARD PropertyId ResolvePositionTryFallbackProperty(
-    PropertyId property, WritingMode writingMode, const StyleBuilderPositionTryFallback &fallback) noexcept;
+  KRYS_NODISCARD PropertyId
+    ResolvePositionTryFallbackProperty(PropertyId property, WritingMode writingMode,
+                                       const ComputedStyleBuilderPositionTryFallback &fallback) noexcept;
 
   /// @brief @p value, declared for @p declared (`align-self` or `justify-self`), as @p applied's value once
   /// @p fallback's tactics are applied; null if its position has no counterpart there.
   KRYS_NODISCARD Maybe<Property>
     ResolvePositionTryFallbackSelfAlignment(PropertyId declared, PropertyId applied, const Property &property,
                                             WritingMode writingMode,
-                                            const StyleBuilderPositionTryFallback &fallback) noexcept;
+                                            const ComputedStyleBuilderPositionTryFallback &fallback) noexcept;
 }

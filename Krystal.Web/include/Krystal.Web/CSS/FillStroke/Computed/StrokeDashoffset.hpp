@@ -24,8 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/StrokeDashoffset.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
@@ -66,6 +68,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const StrokeDashoffset &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline StrokeDashoffset InitialStrokeDashOffset() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_number;
+  }
 }
 
 namespace krys::web::css::traits
@@ -74,7 +82,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::StrokeDashoffset>
   {
     KRYS_NODISCARD computed::StrokeDashoffset operator()(const specified::StrokeDashoffset &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
   };
 
   template <>

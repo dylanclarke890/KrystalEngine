@@ -215,6 +215,48 @@ namespace krys::web::css::computed
            || display == Display::ListItem || display == Display::TableCell
            || display == Display::TableCaption;
   }
+
+  /// @brief The block-level display type @p display blockifies to.
+  /// @see https://drafts.csswg.org/css-display-4/#blockify
+  KRYS_NODISCARD constexpr Display Blockify(Display display) noexcept
+  {
+    switch (display)
+    {
+      case Display::InlineTable:     return Display::Table;
+      case Display::InlineFlex:      return Display::Flex;
+      case Display::InlineGrid:      return Display::Grid;
+      case Display::InlineGridLanes: return Display::GridLanes;
+      case Display::Ruby:            return Display::RubyBlock;
+      case Display::None:
+      case Display::Contents:        return display;
+      default:                       return IsBlockType(display) ? display : Display::Block;
+    }
+  }
+
+  /// @brief The inline-level display type @p display inlinifies to.
+  /// @see https://drafts.csswg.org/css-display-4/#inlinify
+  KRYS_NODISCARD constexpr Display Inlinify(Display display) noexcept
+  {
+    switch (display)
+    {
+      // These stay block containers.
+      case Display::Block:
+      case Display::FlowRoot:
+      case Display::ListItem:  return Display::InlineBlock;
+      case Display::Table:     return Display::InlineTable;
+      case Display::Flex:      return Display::InlineFlex;
+      case Display::Grid:      return Display::InlineGrid;
+      case Display::GridLanes: return Display::InlineGridLanes;
+      case Display::RubyBlock: return Display::Ruby;
+      // Inline-level already, a part of a table, or no box.
+      default:                 return display;
+    }
+  }
+
+  KRYS_NODISCARD constexpr Display InitialDisplay() noexcept
+  {
+    return Display::Inline;
+  }
 }
 
 namespace krys::web::css::traits

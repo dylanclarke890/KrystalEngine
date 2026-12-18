@@ -33,14 +33,14 @@
 namespace krys::web::css::traits
 {
   computed::Ray ToComputed<computed::Ray>::operator()(const specified::RayParameters &value,
-                                                      const StyleBuilderState &state) noexcept
+                                                      const ComputationContext &context) noexcept
   {
     return computed::Ray {
-      .Angle = css::ToComputed<computed::Angle<>>(value.Angle(), state),
+      .Angle = css::ToComputed<computed::Angle<>>(value.Angle(), context),
       .Size = value.Size().value_or(RaySize::ClosestSide),
       .Contain = value.Contain(),
       .Position = value.Position() ? Maybe<computed::Position> {css::ToComputed<computed::Position>(
-                                       value.Position()->Position(), state)}
+                                       value.Position()->Position(), context)}
                                    : null,
     };
   }

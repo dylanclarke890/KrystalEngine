@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/WillChange/Specified/WillChange.hpp"
@@ -178,7 +178,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   computed::WillChange ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
-                                                                    const StyleBuilderState &) noexcept
+                                                                    const ComputationContext &) noexcept
   {
     // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.

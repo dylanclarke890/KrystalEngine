@@ -27,35 +27,35 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Content/Specified/Content.hpp"
 #include "Krystal.Web/CSS/Images/Specified/Image.hpp"
 
 namespace krys::web::css::traits
 {
   computed::Content ToComputed<computed::Content>::operator()(const specified::Content &value,
-                                                              StyleBuilderState &state) noexcept
+                                                              ComputationContext &context) noexcept
   {
     using Computed = computed::Content;
 
     // FIXME: Replace with support for CSS Values 5 attr() substitution function.
     auto attributeText = [&](const specified::AttrFunction &attr) -> CSSOMString
     {
-      if (!state.Style().GetPseudoElementType())
+      if (!context.Style().GetPseudoElementType())
       {
-        state.Style().SetHasAttrContent();
+        context.Style().SetHasAttrContent();
       }
       else
       {
-        const_cast<ComputedStyle &>(state.ParentStyle()).SetHasAttrContent();
+        const_cast<ComputedStyle &>(context.ParentStyle()).SetHasAttrContent();
       }
 
       const auto &name = attr.Parameters.Name.Value;
-      const auto *element = state.GetElement();
+      const auto *element = context.GetElement();
       auto attributeValue = element ? element->GetAttributeNS(null, name) : null;
 
       // Register the fact that the attribute value affects the style.
-      state.RegisterContentAttribute(name);
+      context.RegisterContentAttribute(name);
 
       if (!attributeValue)
       {
@@ -76,15 +76,8 @@ namespace krys::web::css::traits
         item, [](const CSSOMString &string) -> Computed::ListItem { return Computed::Text {string}; },
         [&](const specified::AttrFunction &attr) -> Computed::ListItem
         { return Computed::Text {attributeText(attr)}; },
-        [&](const specified::Image &specifiedImage) -> Computed::ListItem
-        {
-          if (auto image = state.CreateStyleImage(specifiedImage))
-          {
-            return Computed::Image {computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
-          }
-          state.SetCurrentPropertyInvalidAtComputedValueTime();
-          return Computed::Text {CSSOMString {}};
-        },
+        [&](const specified::Image &image) -> Computed::ListItem
+        { return Computed::Image {css::ToComputed<computed::ImageWrapper>(image, context)}; },
         [&](const specified::CounterFunction &counter) -> Computed::ListItem
         {
           return Computed::Counter {GetPart<0>(counter.Parameters).Value, null,

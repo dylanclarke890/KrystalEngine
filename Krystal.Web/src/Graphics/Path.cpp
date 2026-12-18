@@ -102,14 +102,14 @@ namespace krys::web
   {
     if (!_data)
     {
-      _data.emplace(AdoptRef(*new detail::SharedPaintPath({})));
+      _data.emplace();
     }
-    return _data->Access().Path;
+    return _data->Access();
   }
 
   const krys::Path &Path::PaintPath() const noexcept
   {
-    return _data ? (*_data)->Path : EmptyPaintPath;
+    return _data ? **_data : EmptyPaintPath;
   }
 
   Path Path::FromPaintPath(krys::Path path) noexcept
@@ -117,7 +117,7 @@ namespace krys::web
     Path result;
     if (!path.IsEmpty())
     {
-      result._data.emplace(AdoptRef(*new detail::SharedPaintPath(krys::move(path))));
+      result._data.emplace(krys::move(path));
     }
     return result;
   }

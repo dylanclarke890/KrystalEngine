@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -36,7 +37,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -118,6 +119,11 @@ namespace krys::web::css::computed
   private:
     Maybe<PositionAreaValue> _value;
   };
+
+  KRYS_NODISCARD inline PositionArea InitialPositionArea() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -126,7 +132,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionArea>
   {
     KRYS_NODISCARD computed::PositionArea operator()(const specified::PositionArea &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 
   template <>

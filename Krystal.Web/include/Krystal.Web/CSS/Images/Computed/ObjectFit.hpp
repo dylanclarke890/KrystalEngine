@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -54,5 +55,10 @@ namespace krys::web::css::computed
       {ObjectFit::None, KeywordId::None},
       {ObjectFit::ScaleDown, KeywordId::ScaleDown},
     });
+  }
+
+  KRYS_NODISCARD constexpr ObjectFit InitialObjectFit() noexcept
+  {
+    return ObjectFit::Fill;
   }
 }

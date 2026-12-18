@@ -27,7 +27,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
@@ -316,7 +316,7 @@ namespace krys::web::css
 
   static Pair<PropertyId, bool>
     ApplyTryTacticsToInset(PropertyId propertyID, WritingMode writingMode,
-                           const StyleBuilderPositionTryFallback &fallback) noexcept
+                           const ComputedStyleBuilderPositionTryFallback &fallback) noexcept
   {
     bool isFlipped = false;
     for (auto tactic : fallback.Tactics)
@@ -383,7 +383,7 @@ namespace krys::web::css
   static LayoutUnit
     ComputeInsetValue(PropertyId insetPropertyID, const RenderBoxModelObject &anchorBox,
                       const RenderBox &anchorPositionedRenderer, AnchorFunctionSide anchorSide,
-                      const Maybe<StyleBuilderPositionTryFallback> &positionTryFallback) noexcept
+                      const Maybe<ComputedStyleBuilderPositionTryFallback> &positionTryFallback) noexcept
   {
     auto writingMode = anchorPositionedRenderer.GetWritingMode();
     bool isFlipped = false;
@@ -445,10 +445,10 @@ namespace krys::web::css
   // FIXME: The code should operate fully on host/pseudoElementIdentifier pairs and not use PseudoElements to
   // support pseudo-elements other than ::before/::after.
   static RefPtr<const web::Element>
-    AnchorPositionedElementOrPseudoElement(StyleBuilderState &builderState) noexcept
+    AnchorPositionedElementOrPseudoElement(ComputationContext &context) noexcept
   {
-    const auto *element = builderState.GetElement();
-    if (auto identifier = builderState.Style().GetPseudoElementIdentifier())
+    const auto *element = context.GetElement();
+    if (auto identifier = context.Style().GetPseudoElementIdentifier())
     {
       RefPtr<const web::Element> pseudoElement = element->PseudoElementIfExists(*identifier);
       return pseudoElement;
@@ -495,20 +495,20 @@ namespace krys::web::css
   }
 
   static RenderBoxModelObject *
-    FindAnchorForAnchorFunctionAndAttemptResolution(StyleBuilderState &builderState,
+    FindAnchorForAnchorFunctionAndAttemptResolution(ComputationContext &context,
                                                     Maybe<computed::ScopedName> anchorNameArgument) noexcept
   {
-    auto &style = builderState.Style();
+    auto &style = context.Style();
     style.SetUsesAnchorFunctions();
 
-    if (!builderState.AnchorPositionedStates())
+    if (!context.AnchorPositionedStates())
     {
       return nullptr;
     }
 
     auto isValid = [&]
     {
-      if (!builderState.GetElement())
+      if (!context.GetElement())
       {
         return false;
       }
@@ -529,10 +529,10 @@ namespace krys::web::css
       return nullptr;
     }
 
-    Ref<const web::Element> elementOrHost = ShareRef(*builderState.GetElement());
+    Ref<const web::Element> elementOrHost = ShareRef(*context.GetElement());
 
     // PseudoElement nodes are created on-demand by render tree builder so dont' work as keys here.
-    auto &anchorPositionedStates = *builderState.AnchorPositionedStates();
+    auto &anchorPositionedStates = *context.AnchorPositionedStates();
     auto &stateSlot = anchorPositionedStates[{elementOrHost, style.GetPseudoElementIdentifier()}];
     if (!stateSlot)
     {
@@ -570,7 +570,7 @@ namespace krys::web::css
       return nullptr;
     }
 
-    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(builderState);
+    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(context);
 
     auto *anchorPositionedRenderer = anchorPositionedElement ? anchorPositionedElement->Renderer() : nullptr;
     if (!anchorPositionedRenderer)
@@ -611,13 +611,12 @@ namespace krys::web::css
     return DynamicDowncast<RenderBoxModelObject>(anchorElement->Renderer());
   }
 
-  Maybe<double> EvaluateAnchorFunction(StyleBuilderState &builderState,
-                                       Maybe<computed::ScopedName> elementName,
+  Maybe<double> EvaluateAnchorFunction(ComputationContext &context, Maybe<computed::ScopedName> elementName,
                                        AnchorFunctionSide side) noexcept
   {
-    auto &style = builderState.Style();
+    auto &style = context.Style();
 
-    auto propertyID = builderState.CssPropertyId();
+    auto propertyID = context.CssPropertyId();
 
     // @see https://drafts.csswg.org/css-anchor-position-1/#anchor-valid
     auto isValidAnchor = [&]
@@ -653,14 +652,13 @@ namespace krys::web::css
       return null;
     }
 
-    auto *anchorRenderer =
-      FindAnchorForAnchorFunctionAndAttemptResolution(builderState, krys::move(elementName));
+    auto *anchorRenderer = FindAnchorForAnchorFunctionAndAttemptResolution(context, krys::move(elementName));
     if (!anchorRenderer)
     {
       return null;
     }
 
-    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(builderState);
+    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(context);
     if (!anchorPositionedElement)
     {
       return null;
@@ -678,7 +676,7 @@ namespace krys::web::css
 
     // Proceed with computing the inset value for the specified inset property.
     double insetValue = ComputeInsetValue(propertyID, *anchorRenderer, *anchorPositionedRenderer, side,
-                                          builderState.GetPositionTryFallback())
+                                          context.GetPositionTryFallback())
                           .ToDouble();
 
     // Adjust for CSS `zoom` property and page zoom.
@@ -746,12 +744,12 @@ namespace krys::web::css
       { return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Inline); });
   }
 
-  Maybe<double> EvaluateAnchorSizeFunction(StyleBuilderState &builderState,
+  Maybe<double> EvaluateAnchorSizeFunction(ComputationContext &context,
                                            Maybe<computed::ScopedName> elementName,
                                            Maybe<specified::AnchorSize> dimension) noexcept
   {
-    auto propertyID = builderState.CssPropertyId();
-    const auto &style = builderState.Style();
+    auto propertyID = context.CssPropertyId();
+    const auto &style = context.Style();
 
     auto isValidAnchorSize = [&]
     {
@@ -775,15 +773,14 @@ namespace krys::web::css
       return null;
     }
 
-    auto *anchorRenderer =
-      FindAnchorForAnchorFunctionAndAttemptResolution(builderState, krys::move(elementName));
+    auto *anchorRenderer = FindAnchorForAnchorFunctionAndAttemptResolution(context, krys::move(elementName));
     if (!anchorRenderer)
     {
       return null;
     }
 
     // Resolve the dimension (width or height) to return from the anchor positioned element.
-    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(builderState);
+    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(context);
     if (!anchorPositionedElement)
     {
       return null;
@@ -799,7 +796,7 @@ namespace krys::web::css
     auto physicalDimension = PhysicalAxisOfAnchorSize(resolvedDimension, anchorPositionedRenderer->Style(),
                                                       anchorPositionedContainerRenderer->Style());
 
-    if (const auto &fallback = builderState.GetPositionTryFallback())
+    if (const auto &fallback = context.GetPositionTryFallback())
     {
       // "For sizing properties, change the specified axis in anchor-size() functions to maintain the same
       // relative relationship to the new direction that they had to the old."

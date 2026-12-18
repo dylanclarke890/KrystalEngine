@@ -88,14 +88,14 @@ Status: reviewed (2026-12-11)
 ### [4.3. Specified Values](https://drafts.csswg.org/css-cascade-5/#specified)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder::ApplyProperty (defaulting); css::specified types.
+> Code: ComputedStyleBuilder::ApplyProperty (defaulting); css::specified types.
 
 - [x] [specified value](https://drafts.csswg.org/css-cascade-5/#specified-value) — The specified value is the value of a given property that the style sheet authors intended for that element. It is the result of putting the cascaded value through the defaulting processes, guaranteeing that a specified value exists for every property on every element.
 
 ### [4.4. Computed Values](https://drafts.csswg.org/css-cascade-5/#computed)
 
 Status: reviewed (2026-12-11)
-> Code: ToComputed into ComputedStyle (StyleBuilder).
+> Code: ToComputed into ComputedStyle (ComputedStyleBuilder).
 
 - [x] [computed value](https://drafts.csswg.org/css-cascade-5/#computed-value) — The computed value is the result of resolving the specified value as defined in the “Computed Value” line of the property definition table, generally absolutizing it in preparation for inheritance.
 
@@ -206,7 +206,7 @@ Status: reviewed (2026-12-11)
 ## [7. Defaulting](https://drafts.csswg.org/css-cascade-5/#defaulting)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder applies each winning declaration; properties without one keep the initial or inherited value their style starts with (StyleResolver).
+> Code: ComputedStyleBuilder applies each winning declaration; properties without one keep the initial or inherited value their style starts with (StyleResolver).
 
 ### [7.1. Initial Values](https://drafts.csswg.org/css-cascade-5/#initial-values)
 
@@ -223,37 +223,37 @@ Status: reviewed (2026-12-11)
 ### [7.3. Explicit Defaulting](https://drafts.csswg.org/css-cascade-5/#defaulting-keywords)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder::ValueTypeFor and ApplyProperty (css::GlobalKeyword).
+> Code: ComputedStyleBuilder::ValueTypeFor and ApplyProperty (css::GlobalKeyword).
 <!-- definitions: cascade-dependent-keyword -->
 
 #### [7.3.1. Resetting a Property: the initial keyword](https://drafts.csswg.org/css-cascade-5/#initial)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder::ValueTypeFor.
+> Code: ComputedStyleBuilder::ValueTypeFor.
 <!-- definitions: valdef-all-initial -->
 
 #### [7.3.2. Explicit Inheritance: the inherit keyword](https://drafts.csswg.org/css-cascade-5/#inherit)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder::ValueTypeFor.
+> Code: ComputedStyleBuilder::ValueTypeFor.
 <!-- definitions: valdef-all-inherit -->
 
 #### [7.3.3. Erasing All Declarations: the unset keyword](https://drafts.csswg.org/css-cascade-5/#inherit-initial)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder::ValueTypeFor.
+> Code: ComputedStyleBuilder::ValueTypeFor.
 <!-- definitions: valdef-all-unset -->
 
 #### [7.3.4. Rolling Back Cascade Origins: the revert keyword](https://drafts.csswg.org/css-cascade-5/#default)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder::EnsureRollbackCascadeForRevert; in the user agent origin it's unset. Keyframes collect the user agent and user rules to roll back to (StyleResolver::StyleForKeyframe).
+> Code: ComputedStyleBuilder::EnsureRollbackCascadeForRevert; in the user agent origin it's unset. Keyframes collect the user agent and user rules to roll back to (StyleResolver::StyleForKeyframe).
 <!-- definitions: valdef-all-revert -->
 
 #### [7.3.5. Rolling Back Cascade Layers: the revert-layer keyword](https://drafts.csswg.org/css-cascade-5/#revert-layer)
 
 Status: reviewed (2026-12-11)
-> Code: StyleBuilder::EnsureRollbackCascadeForRevertLayer and PropertyCascade's rollback filter (AddMatch); in keyframes the base style's value is kept.
+> Code: ComputedStyleBuilder::EnsureRollbackCascadeForRevertLayer and PropertyCascade's rollback filter (AddMatch); in keyframes the base style's value is kept.
 <!-- definitions: valdef-all-revert-layer -->
 
 #### [7.3.6. Rolling Back Rules: the revert-rule keyword](https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword)

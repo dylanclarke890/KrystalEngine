@@ -39,7 +39,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -125,7 +125,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontWidth>
   {
     KRYS_NODISCARD computed::FontWidth operator()(const specified::FontWidth &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
   };
 
   template <>

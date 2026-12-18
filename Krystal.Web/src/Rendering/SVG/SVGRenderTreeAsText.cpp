@@ -226,7 +226,7 @@ namespace krys::web
 
       const auto &style = renderer.Style();
       WriteIfNotDefault(ts, u8"opacity", style.FillOpacity().Value.Value, 1.0f);
-      WriteIfNotDefault(ts, u8"fill rule", style.FillRule(), WindRule::NonZero);
+      WriteIfNotDefault(ts, u8"fill rule", css::ConvertToPlatform(style.FillRule()), WindRule::NonZero);
       ts << u8"}]";
     }
 
@@ -252,8 +252,8 @@ namespace krys::web
       WriteIfNotDefault(ts, u8"opacity", style.StrokeOpacity().Value.Value, 1.0f);
       WriteIfNotDefault(ts, u8"stroke width", strokeWidth, 1.0);
       WriteIfNotDefault(ts, u8"miter limit", style.StrokeMiterLimit().Value.Value, 4.0f);
-      WriteIfNotDefault(ts, u8"line cap", style.CapStyle(), LineCap::Butt);
-      WriteIfNotDefault(ts, u8"line join", style.JoinStyle(), LineJoin::Miter);
+      WriteIfNotDefault(ts, u8"line cap", css::ConvertToPlatform(style.StrokeLinecap()), LineCap::Butt);
+      WriteIfNotDefault(ts, u8"line join", css::ConvertToPlatform(style.StrokeLinejoin()), LineJoin::Miter);
       WriteIfNotDefault(ts, u8"dash offset", dashOffset, 0.0);
       if (!dashArray.empty())
       {
@@ -298,7 +298,7 @@ namespace krys::web
         WriteSVGFillPaintingResource(ts, renderer, *fillPaintingResource);
       }
 
-      WriteIfNotDefault(ts, u8"clip rule", style.ClipRule(), WindRule::NonZero);
+      WriteIfNotDefault(ts, u8"clip rule", css::ConvertToPlatform(style.ClipRule()), WindRule::NonZero);
     }
 
     auto writeMarker = [&](utf8_stringview name, const css::computed::SVGMarkerResource &value)

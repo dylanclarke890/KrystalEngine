@@ -29,7 +29,10 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Maths/CompositeOperation.hpp"
+#include "Krystal.Web/CSS/Animations/Computed/AnimationComposition.hpp"
+#include "Krystal.Web/CSS/Animations/Computed/AnimationDirection.hpp"
+#include "Krystal.Web/CSS/Animations/Computed/AnimationFillMode.hpp"
+#include "Krystal.Web/CSS/Animations/Computed/AnimationPlayState.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/SingleAnimationDelay.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/SingleAnimationDuration.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/SingleAnimationIterationCount.hpp"
@@ -61,7 +64,7 @@ namespace krys::web::css::computed
   macro(css::computed::Animation, AnimationDirection, css::computed::AnimationDirection, direction, Direction) \
   macro(css::computed::Animation, AnimationFillMode, css::computed::AnimationFillMode, fillMode, FillMode)     \
   macro(css::computed::Animation, AnimationPlayState, css::computed::AnimationPlayState, playState, PlayState) \
-  macro(css::computed::Animation, AnimationComposition, CompositeOperation, compositeOperation, CompositeOperation)
+  macro(css::computed::Animation, AnimationComposition, css::computed::AnimationComposition, composition, Composition)
 
 #define KRYS_FOR_EACH_ANIMATION_SHORTHAND(macro) \
   macro(css::computed::Animation, AnimationRange, css::computed::SingleAnimationRange, range, Range)
@@ -90,7 +93,7 @@ namespace krys::web::css::computed
       uint8 _direction : 2;
       uint8 _fillMode : 2;
       uint8 _playState : 2;
-      uint8 _compositeOperation : 2;
+      uint8 _composition : 2;
 
       KRYS_FOR_EACH_ANIMATION_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_IS_SET_AND_IS_FILLED_MEMBERS)
 
@@ -163,9 +166,9 @@ namespace krys::web::css::computed
       return _data->_timingFunction;
     }
 
-    KRYS_NODISCARD CompositeOperation GetCompositeOperation() const noexcept
+    KRYS_NODISCARD AnimationComposition GetComposition() const noexcept
     {
-      return static_cast<CompositeOperation>(_data->_compositeOperation);
+      return static_cast<AnimationComposition>(_data->_composition);
     }
 
     KRYS_NODISCARD const SingleAnimationRangeStart &GetRangeStart() const noexcept
@@ -213,9 +216,9 @@ namespace krys::web::css::computed
       return AnimationPlayState::Running;
     }
 
-    KRYS_NODISCARD static CompositeOperation InitialCompositeOperation() noexcept
+    KRYS_NODISCARD static AnimationComposition InitialComposition() noexcept
     {
-      return CompositeOperation::Replace;
+      return AnimationComposition::Replace;
     }
 
     KRYS_NODISCARD static SingleAnimationTimeline InitialTimeline() noexcept

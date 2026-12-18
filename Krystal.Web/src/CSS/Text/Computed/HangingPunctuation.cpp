@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Text/Computed/HangingPunctuation.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Text/Specified/HangingPunctuation.hpp"
 
 namespace krys::web::css::traits

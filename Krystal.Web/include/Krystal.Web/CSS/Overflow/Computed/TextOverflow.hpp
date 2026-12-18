@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {TextOverflow::Clip, KeywordId::Clip},
       {TextOverflow::Ellipsis, KeywordId::Ellipsis},
     });
+  }
+
+  KRYS_NODISCARD constexpr TextOverflow InitialTextOverflow() noexcept
+  {
+    return TextOverflow::Clip;
   }
 }

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/UI/Specified/Resize.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
@@ -31,7 +32,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -64,6 +65,11 @@ namespace krys::web::css::computed
       {Resize::Inline, KeywordId::Inline},
     });
   }
+
+  KRYS_NODISCARD constexpr Resize InitialResize() noexcept
+  {
+    return Resize::None;
+  }
 }
 
 namespace krys::web::css::traits
@@ -72,6 +78,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Resize>
   {
-    KRYS_NODISCARD computed::Resize operator()(const specified::Resize &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Resize operator()(const specified::Resize &,
+                                               const ComputationContext &) noexcept;
   };
 }

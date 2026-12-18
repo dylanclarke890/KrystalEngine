@@ -30,16 +30,1335 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
-#include "Krystal.Web/CSS/Transitions/ChangedAnimatablePropertiesGenerated.hpp"
 
 namespace krys::web::css
 {
+  class ChangedAnimatablePropertiesFunctions final
+  {
+  public:
+    static void CollectInheritedData(const auto &a, const auto &b,
+                                     CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.UI.AccentColor != b.UI.AccentColor)
+      {
+        changingProperties.Set(css::PropertyId::AccentColor);
+      }
+      if (a.Overflow.BlockEllipsis != b.Overflow.BlockEllipsis)
+      {
+        changingProperties.Set(css::PropertyId::BlockEllipsis);
+      }
+      if (a.UI.CaretColor != b.UI.CaretColor)
+      {
+        changingProperties.Set(css::PropertyId::CaretColor);
+      }
+      if (a.ColorAdjust.ColorScheme != b.ColorAdjust.ColorScheme)
+      {
+        changingProperties.Set(css::PropertyId::ColorScheme);
+      }
+      if (a.ColorAdjust.PrintColorAdjust != b.ColorAdjust.PrintColorAdjust)
+      {
+        changingProperties.Set(css::PropertyId::PrintColorAdjust);
+      }
+      if (a.ColorHDR.DynamicRangeLimit != b.ColorHDR.DynamicRangeLimit)
+      {
+        changingProperties.Set(css::PropertyId::DynamicRangeLimit);
+      }
+      if (a.Text.HangingPunctuation != b.Text.HangingPunctuation)
+      {
+        changingProperties.Set(css::PropertyId::HangingPunctuation);
+      }
+      if (a.Text.HyphenateCharacter != b.Text.HyphenateCharacter)
+      {
+        changingProperties.Set(css::PropertyId::HyphenateCharacter);
+      }
+      if (a.Text.HyphenateLimitChars != b.Text.HyphenateLimitChars)
+      {
+        changingProperties.Set(css::PropertyId::HyphenateLimitChars);
+      }
+      if (a.Text.HyphenateLimitLines != b.Text.HyphenateLimitLines)
+      {
+        changingProperties.Set(css::PropertyId::HyphenateLimitLines);
+      }
+      if (a.Text.Hyphens != b.Text.Hyphens)
+      {
+        changingProperties.Set(css::PropertyId::Hyphens);
+      }
+      if (a.Images.ImageOrientation != b.Images.ImageOrientation)
+      {
+        changingProperties.Set(css::PropertyId::ImageOrientation);
+      }
+      if (a.Images.ImageRendering != b.Images.ImageRendering)
+      {
+        changingProperties.Set(css::PropertyId::ImageRendering);
+      }
+      if (a.Text.LineBreak != b.Text.LineBreak)
+      {
+        changingProperties.Set(css::PropertyId::LineBreak);
+      }
+      if (a.Inline.LineFitEdge != b.Inline.LineFitEdge)
+      {
+        changingProperties.Set(css::PropertyId::LineFitEdge);
+      }
+      if (a.Lists.ListStyleImage != b.Lists.ListStyleImage)
+      {
+        changingProperties.Set(css::PropertyId::ListStyleImage);
+      }
+      if (a.Lists.ListStyleType != b.Lists.ListStyleType)
+      {
+        changingProperties.Set(css::PropertyId::ListStyleType);
+      }
+      if (a.MathML.MathDepth != b.MathML.MathDepth)
+      {
+        changingProperties.Set(css::PropertyId::MathDepth);
+      }
+      if (a.Tables.BorderCollapse != b.Tables.BorderCollapse)
+      {
+        changingProperties.Set(css::PropertyId::BorderCollapse);
+      }
+      if (a.Tables.CaptionSide != b.Tables.CaptionSide)
+      {
+        changingProperties.Set(css::PropertyId::CaptionSide);
+      }
+      if (a.Tables.EmptyCells != b.Tables.EmptyCells)
+      {
+        changingProperties.Set(css::PropertyId::EmptyCells);
+      }
+      if (a.Tables.BorderSpacing != b.Tables.BorderSpacing)
+      {
+        changingProperties.Set(css::PropertyId::BorderSpacing);
+      }
+      if (a.Lists.ListStylePosition != b.Lists.ListStylePosition)
+      {
+        changingProperties.Set(css::PropertyId::ListStylePosition);
+      }
+      if (a.Text.TextAlign != b.Text.TextAlign)
+      {
+        changingProperties.Set(css::PropertyId::TextAlign);
+      }
+      if (a.Text.TextTransform != b.Text.TextTransform)
+      {
+        changingProperties.Set(css::PropertyId::TextTransform);
+      }
+      if (a.Text.TextWrapMode != b.Text.TextWrapMode)
+      {
+        changingProperties.Set(css::PropertyId::TextWrapMode);
+      }
+      if (a.Text.TextWrapStyle != b.Text.TextWrapStyle)
+      {
+        changingProperties.Set(css::PropertyId::TextWrapStyle);
+      }
+      if (a.Text.WhiteSpaceCollapse != b.Text.WhiteSpaceCollapse)
+      {
+        changingProperties.Set(css::PropertyId::WhiteSpaceCollapse);
+      }
+      if (a.Inline.LineHeight != b.Inline.LineHeight)
+      {
+        changingProperties.Set(css::PropertyId::LineHeight);
+      }
+      if (a.Fonts.FontData.get() != b.Fonts.FontData.get())
+      {
+        CollectFontData(*a.Fonts.FontData, *b.Fonts.FontData, changingProperties);
+      }
+      if (a.Masking.ClipRule != b.Masking.ClipRule)
+      {
+        changingProperties.Set(css::PropertyId::ClipRule);
+      }
+      if (a.FilterEffects.ColorInterpolationFilters != b.FilterEffects.ColorInterpolationFilters)
+      {
+        changingProperties.Set(css::PropertyId::ColorInterpolationFilters);
+      }
+      if (a.UI.Cursor != b.UI.Cursor)
+      {
+        changingProperties.Set(css::PropertyId::Cursor);
+      }
+      if (a.UI.PointerEvents != b.UI.PointerEvents)
+      {
+        changingProperties.Set(css::PropertyId::PointerEvents);
+      }
+      if (a.Inline.DominantBaseline != b.Inline.DominantBaseline)
+      {
+        changingProperties.Set(css::PropertyId::DominantBaseline);
+      }
+      if (a.Break.Orphans != b.Break.Orphans)
+      {
+        changingProperties.Set(css::PropertyId::Orphans);
+      }
+      if (a.Text.OverflowWrap != b.Text.OverflowWrap)
+      {
+        changingProperties.Set(css::PropertyId::OverflowWrap);
+      }
+      if (a.Content.Quotes != b.Content.Quotes)
+      {
+        changingProperties.Set(css::PropertyId::Quotes);
+      }
+      if (a.Ruby.RubyAlign != b.Ruby.RubyAlign)
+      {
+        changingProperties.Set(css::PropertyId::RubyAlign);
+      }
+      if (a.Ruby.RubyOverhang != b.Ruby.RubyOverhang)
+      {
+        changingProperties.Set(css::PropertyId::RubyOverhang);
+      }
+      if (a.Ruby.RubyPosition != b.Ruby.RubyPosition)
+      {
+        changingProperties.Set(css::PropertyId::RubyPosition);
+      }
+      if (a.Scrollbars.ScrollbarColor != b.Scrollbars.ScrollbarColor)
+      {
+        changingProperties.Set(css::PropertyId::ScrollbarColor);
+      }
+      if (a.Text.TabSize != b.Text.TabSize)
+      {
+        changingProperties.Set(css::PropertyId::TabSize);
+      }
+      if (a.Text.TextAlignLast != b.Text.TextAlignLast)
+      {
+        changingProperties.Set(css::PropertyId::TextAlignLast);
+      }
+      if (a.Inline.TextBoxEdge != b.Inline.TextBoxEdge)
+      {
+        changingProperties.Set(css::PropertyId::TextBoxEdge);
+      }
+      if (a.TextDecoration.TextDecorationSkipInk != b.TextDecoration.TextDecorationSkipInk)
+      {
+        changingProperties.Set(css::PropertyId::TextDecorationSkipInk);
+      }
+      if (a.TextDecoration.TextEmphasisColor != b.TextDecoration.TextEmphasisColor)
+      {
+        changingProperties.Set(css::PropertyId::TextEmphasisColor);
+      }
+      if (a.TextDecoration.TextEmphasisPosition != b.TextDecoration.TextEmphasisPosition)
+      {
+        changingProperties.Set(css::PropertyId::TextEmphasisPosition);
+      }
+      if (a.TextDecoration.TextEmphasisStyle != b.TextDecoration.TextEmphasisStyle)
+      {
+        changingProperties.Set(css::PropertyId::TextEmphasisStyle);
+      }
+      if (a.Text.TextIndent != b.Text.TextIndent)
+      {
+        changingProperties.Set(css::PropertyId::TextIndent);
+      }
+      if (a.Text.TextJustify != b.Text.TextJustify)
+      {
+        changingProperties.Set(css::PropertyId::TextJustify);
+      }
+      if (a.TextDecoration.TextShadow != b.TextDecoration.TextShadow)
+      {
+        changingProperties.Set(css::PropertyId::TextShadow);
+      }
+      if (a.TextDecoration.TextUnderlineOffset != b.TextDecoration.TextUnderlineOffset)
+      {
+        changingProperties.Set(css::PropertyId::TextUnderlineOffset);
+      }
+      if (a.TextDecoration.TextUnderlinePosition != b.TextDecoration.TextUnderlinePosition)
+      {
+        changingProperties.Set(css::PropertyId::TextUnderlinePosition);
+      }
+      if (a.Break.Widows != b.Break.Widows)
+      {
+        changingProperties.Set(css::PropertyId::Widows);
+      }
+      if (a.Text.WordBreak != b.Text.WordBreak)
+      {
+        changingProperties.Set(css::PropertyId::WordBreak);
+      }
+
+      // Non-animatable properties:
+      // SKIPPED '-internal-text-security' - not animatable (legacy)
+      // SKIPPED '-internal-user-modify' - not animatable (internal)
+      // SKIPPED 'math-shift' - not animatable
+      // SKIPPED 'math-style' - not animatable
+      // SKIPPED 'speak-as' - not animatable
+      // SKIPPED 'text-combine-upright' - not animatable
+      // SKIPPED 'user-select' - not animatable (needs triage)
+      // SKIPPED 'direction' - not animatable
+      // SKIPPED '-internal-text-decorations-in-effect' - not animatable (internal)
+      // SKIPPED 'text-orientation' - not animatable
+      // SKIPPED 'writing-mode' - not animatable
+
+      if (a.FillStroke.get() != b.FillStroke.get())
+      {
+        if (a.FillStroke->FillRule != b.FillStroke->FillRule)
+        {
+          changingProperties.Set(css::PropertyId::FillRule);
+        }
+        if (a.FillStroke->Fill != b.FillStroke->Fill)
+        {
+          changingProperties.Set(css::PropertyId::Fill);
+        }
+        if (a.FillStroke->FillOpacity != b.FillStroke->FillOpacity)
+        {
+          changingProperties.Set(css::PropertyId::FillOpacity);
+        }
+        if (a.FillStroke->Stroke != b.FillStroke->Stroke)
+        {
+          changingProperties.Set(css::PropertyId::Stroke);
+        }
+        if (a.FillStroke->StrokeDashArray != b.FillStroke->StrokeDashArray)
+        {
+          changingProperties.Set(css::PropertyId::StrokeDasharray);
+        }
+        if (a.FillStroke->StrokeDashOffset != b.FillStroke->StrokeDashOffset)
+        {
+          changingProperties.Set(css::PropertyId::StrokeDashoffset);
+        }
+        if (a.FillStroke->StrokeOpacity != b.FillStroke->StrokeOpacity)
+        {
+          changingProperties.Set(css::PropertyId::StrokeOpacity);
+        }
+        if (a.FillStroke->StrokeColor != b.FillStroke->StrokeColor)
+        {
+          changingProperties.Set(css::PropertyId::StrokeColor);
+        }
+        if (a.FillStroke->StrokeLinecap != b.FillStroke->StrokeLinecap)
+        {
+          changingProperties.Set(css::PropertyId::StrokeLinecap);
+        }
+        if (a.FillStroke->StrokeLinejoin != b.FillStroke->StrokeLinejoin)
+        {
+          changingProperties.Set(css::PropertyId::StrokeLinejoin);
+        }
+        if (a.FillStroke->StrokeMiterLimit != b.FillStroke->StrokeMiterLimit)
+        {
+          changingProperties.Set(css::PropertyId::StrokeMiterlimit);
+        }
+        if (a.FillStroke->StrokeWidth != b.FillStroke->StrokeWidth)
+        {
+          changingProperties.Set(css::PropertyId::StrokeWidth);
+        }
+      }
+
+      if (a.SVG.get() != b.SVG.get())
+      {
+        if (a.SVG->ColorInterpolation != b.SVG->ColorInterpolation)
+        {
+          changingProperties.Set(css::PropertyId::ColorInterpolation);
+        }
+        if (a.SVG->ShapeRendering != b.SVG->ShapeRendering)
+        {
+          changingProperties.Set(css::PropertyId::ShapeRendering);
+        }
+        if (a.SVG->TextAnchor != b.SVG->TextAnchor)
+        {
+          changingProperties.Set(css::PropertyId::TextAnchor);
+        }
+        if (a.SVG->MarkerEnd != b.SVG->MarkerEnd)
+        {
+          changingProperties.Set(css::PropertyId::MarkerEnd);
+        }
+        if (a.SVG->MarkerMid != b.SVG->MarkerMid)
+        {
+          changingProperties.Set(css::PropertyId::MarkerMid);
+        }
+        if (a.SVG->MarkerStart != b.SVG->MarkerStart)
+        {
+          changingProperties.Set(css::PropertyId::MarkerStart);
+        }
+        if (a.SVG->PaintOrder != b.SVG->PaintOrder)
+        {
+          changingProperties.Set(css::PropertyId::PaintOrder);
+        }
+      }
+    }
+
+    static void CollectInheritedFlags(const auto &a, const auto &b,
+                                      CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Visibility != b.Visibility)
+      {
+        changingProperties.Set(css::PropertyId::Visibility);
+      }
+    }
+
+    static void CollectMaskLayers(const auto &, const auto &,
+                                  CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      changingProperties.Set(css::PropertyId::InternalMaskPositionX);
+      changingProperties.Set(css::PropertyId::InternalMaskPositionY);
+      changingProperties.Set(css::PropertyId::MaskClip);
+      changingProperties.Set(css::PropertyId::MaskComposite);
+      changingProperties.Set(css::PropertyId::MaskImage);
+      changingProperties.Set(css::PropertyId::MaskMode);
+      changingProperties.Set(css::PropertyId::MaskOrigin);
+      changingProperties.Set(css::PropertyId::MaskRepeat);
+      changingProperties.Set(css::PropertyId::MaskSize);
+    }
+
+    static void CollectMulticol(const auto &a, const auto &b,
+                                CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.ColumnCount != b.ColumnCount)
+      {
+        changingProperties.Set(css::PropertyId::ColumnCount);
+      }
+      if (a.ColumnFill != b.ColumnFill)
+      {
+        changingProperties.Set(css::PropertyId::ColumnFill);
+      }
+      if (a.ColumnSpan != b.ColumnSpan)
+      {
+        changingProperties.Set(css::PropertyId::ColumnSpan);
+      }
+      if (a.ColumnWidth != b.ColumnWidth)
+      {
+        changingProperties.Set(css::PropertyId::ColumnWidth);
+      }
+      if (a.ColumnRuleColor != b.ColumnRuleColor)
+      {
+        changingProperties.Set(css::PropertyId::ColumnRuleColor);
+      }
+      if (a.ColumnRuleStyle != b.ColumnRuleStyle)
+      {
+        changingProperties.Set(css::PropertyId::ColumnRuleStyle);
+      }
+      if (a.ColumnRuleWidth != b.ColumnRuleWidth)
+      {
+        changingProperties.Set(css::PropertyId::ColumnRuleWidth);
+      }
+    }
+
+    static void CollectFlexbox(const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.FlexBasis != b.FlexBasis)
+      {
+        changingProperties.Set(css::PropertyId::FlexBasis);
+      }
+      if (a.FlexDirection != b.FlexDirection)
+      {
+        changingProperties.Set(css::PropertyId::FlexDirection);
+      }
+      if (a.FlexGrow != b.FlexGrow)
+      {
+        changingProperties.Set(css::PropertyId::FlexGrow);
+      }
+      if (a.FlexShrink != b.FlexShrink)
+      {
+        changingProperties.Set(css::PropertyId::FlexShrink);
+      }
+      if (a.FlexWrap != b.FlexWrap)
+      {
+        changingProperties.Set(css::PropertyId::FlexWrap);
+      }
+    }
+
+    static void CollectCounters(const auto &, const auto &, CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      changingProperties.Set(css::PropertyId::CounterIncrement);
+      changingProperties.Set(css::PropertyId::CounterReset);
+      changingProperties.Set(css::PropertyId::CounterSet);
+    }
+
+    static void CollectGrid(const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.GridAutoColumns != b.GridAutoColumns)
+      {
+        changingProperties.Set(css::PropertyId::GridAutoColumns);
+      }
+      if (a.GridAutoFlow != b.GridAutoFlow)
+      {
+        changingProperties.Set(css::PropertyId::GridAutoFlow);
+      }
+      if (a.GridAutoRows != b.GridAutoRows)
+      {
+        changingProperties.Set(css::PropertyId::GridAutoRows);
+      }
+      if (a.GridTemplateAreas != b.GridTemplateAreas)
+      {
+        changingProperties.Set(css::PropertyId::GridTemplateAreas);
+      }
+      if (a.GridTemplateColumns != b.GridTemplateColumns)
+      {
+        changingProperties.Set(css::PropertyId::GridTemplateColumns);
+      }
+      if (a.GridTemplateRows != b.GridTemplateRows)
+      {
+        changingProperties.Set(css::PropertyId::GridTemplateRows);
+      }
+    }
+
+    static void CollectGridItem(const auto &a, const auto &b,
+                                CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.GridItemColumnEnd != b.GridItemColumnEnd)
+      {
+        changingProperties.Set(css::PropertyId::GridColumnEnd);
+      }
+      if (a.GridItemColumnStart != b.GridItemColumnStart)
+      {
+        changingProperties.Set(css::PropertyId::GridColumnStart);
+      }
+      if (a.GridItemRowEnd != b.GridItemRowEnd)
+      {
+        changingProperties.Set(css::PropertyId::GridRowEnd);
+      }
+      if (a.GridItemRowStart != b.GridItemRowStart)
+      {
+        changingProperties.Set(css::PropertyId::GridRowStart);
+      }
+    }
+
+    static void CollectMaskBorder(const auto &a, const auto &b,
+                                  CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Outset != b.Outset)
+      {
+        changingProperties.Set(css::PropertyId::MaskBorderOutset);
+      }
+      if (a.Repeat != b.Repeat)
+      {
+        changingProperties.Set(css::PropertyId::MaskBorderRepeat);
+      }
+      if (a.Slice != b.Slice)
+      {
+        changingProperties.Set(css::PropertyId::MaskBorderSlice);
+      }
+      if (a.Source != b.Source)
+      {
+        changingProperties.Set(css::PropertyId::MaskBorderSource);
+      }
+      if (a.Width != b.Width)
+      {
+        changingProperties.Set(css::PropertyId::MaskBorderWidth);
+      }
+    }
+
+    static void CollectNonInheritedData(const auto &a, const auto &b,
+                                        CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Lists.Counters != b.Lists.Counters)
+      {
+        CollectCounters(a.Lists.Counters, b.Lists.Counters, changingProperties);
+      }
+
+      if (a.Rhythm.BlockStepAlign != b.Rhythm.BlockStepAlign)
+      {
+        changingProperties.Set(css::PropertyId::BlockStepAlign);
+      }
+      if (a.Rhythm.BlockStepInsert != b.Rhythm.BlockStepInsert)
+      {
+        changingProperties.Set(css::PropertyId::BlockStepInsert);
+      }
+      if (a.Rhythm.BlockStepRound != b.Rhythm.BlockStepRound)
+      {
+        changingProperties.Set(css::PropertyId::BlockStepRound);
+      }
+      if (a.Rhythm.BlockStepSize != b.Rhythm.BlockStepSize)
+      {
+        changingProperties.Set(css::PropertyId::BlockStepSize);
+      }
+      if (a.Sizing.BoxSizing != b.Sizing.BoxSizing)
+      {
+        changingProperties.Set(css::PropertyId::BoxSizing);
+      }
+      if (a.Sizing.Height != b.Sizing.Height)
+      {
+        changingProperties.Set(css::PropertyId::Height);
+      }
+      if (a.Sizing.MaxHeight != b.Sizing.MaxHeight)
+      {
+        changingProperties.Set(css::PropertyId::MaxHeight);
+      }
+      if (a.Sizing.MaxWidth != b.Sizing.MaxWidth)
+      {
+        changingProperties.Set(css::PropertyId::MaxWidth);
+      }
+      if (a.Sizing.MinHeight != b.Sizing.MinHeight)
+      {
+        changingProperties.Set(css::PropertyId::MinHeight);
+      }
+      if (a.Sizing.MinWidth != b.Sizing.MinWidth)
+      {
+        changingProperties.Set(css::PropertyId::MinWidth);
+      }
+      if (a.Sizing.Width != b.Sizing.Width)
+      {
+        changingProperties.Set(css::PropertyId::Width);
+      }
+      if (a.Inline.VerticalAlign != b.Inline.VerticalAlign)
+      {
+        changingProperties.Set(css::PropertyId::VerticalAlign);
+      }
+      if (a.CSS2.SpecifiedZIndex != b.CSS2.SpecifiedZIndex)
+      {
+        changingProperties.Set(css::PropertyId::ZIndex);
+      }
+      if (a.Sizing.AspectRatio != b.Sizing.AspectRatio)
+      {
+        changingProperties.Set(css::PropertyId::AspectRatio);
+      }
+      if (a.Display.Order != b.Display.Order)
+      {
+        changingProperties.Set(css::PropertyId::Order);
+      }
+      if (a.Tables.TableLayout != b.Tables.TableLayout)
+      {
+        changingProperties.Set(css::PropertyId::TableLayout);
+      }
+      if (a.Overflow.TextOverflow != b.Overflow.TextOverflow)
+      {
+        changingProperties.Set(css::PropertyId::TextOverflow);
+      }
+      if (a.CSS2.Clear != b.CSS2.Clear)
+      {
+        changingProperties.Set(css::PropertyId::Clear);
+      }
+      if (a.CSS2.Floating != b.CSS2.Floating)
+      {
+        changingProperties.Set(css::PropertyId::Float);
+      }
+      if (a.Display.EffectiveDisplay != b.Display.EffectiveDisplay)
+      {
+        changingProperties.Set(css::PropertyId::Display);
+      }
+      if (a.Overflow.OverflowX != b.Overflow.OverflowX)
+      {
+        changingProperties.Set(css::PropertyId::OverflowX);
+      }
+      if (a.Overflow.OverflowY != b.Overflow.OverflowY)
+      {
+        changingProperties.Set(css::PropertyId::OverflowY);
+      }
+      if (a.Position.Position != b.Position.Position)
+      {
+        changingProperties.Set(css::PropertyId::Position);
+      }
+      CollectFlexbox(a.Flexbox, b.Flexbox, changingProperties);
+      CollectMulticol(a.Multicol, b.Multicol, changingProperties);
+      CollectInset(a.Position.Inset, b.Position.Inset, changingProperties);
+      CollectMargin(a.Box.Margin, b.Box.Margin, changingProperties);
+      CollectPadding(a.Box.Padding, b.Box.Padding, changingProperties);
+
+      if (a.TextDecoration.TextDecorationLine != b.TextDecoration.TextDecorationLine)
+      {
+        changingProperties.Set(css::PropertyId::TextDecorationLine);
+      }
+      if (a.Inline.AlignmentBaseline != b.Inline.AlignmentBaseline)
+      {
+        changingProperties.Set(css::PropertyId::AlignmentBaseline);
+      }
+      if (a.Inline.BaselineShift != b.Inline.BaselineShift)
+      {
+        changingProperties.Set(css::PropertyId::BaselineShift);
+      }
+      if (a.FilterEffects.Filter != b.FilterEffects.Filter)
+      {
+        changingProperties.Set(css::PropertyId::Filter);
+      }
+      if (a.FilterEffects.BackdropFilter != b.FilterEffects.BackdropFilter)
+      {
+        changingProperties.Set(css::PropertyId::BackdropFilter);
+      }
+      if (a.UI.Appearance != b.UI.Appearance)
+      {
+        changingProperties.Set(css::PropertyId::Appearance);
+      }
+      if (a.Images.ObjectFit != b.Images.ObjectFit)
+      {
+        changingProperties.Set(css::PropertyId::ObjectFit);
+      }
+      if (a.Images.ObjectPosition != b.Images.ObjectPosition)
+      {
+        changingProperties.Set(css::PropertyId::ObjectPosition);
+      }
+      if (a.Color.Opacity != b.Color.Opacity)
+      {
+        changingProperties.Set(css::PropertyId::Opacity);
+      }
+      if (a.UI.Resize != b.UI.Resize)
+      {
+        changingProperties.Set(css::PropertyId::Resize);
+      }
+      if (a.Backgrounds.BackgroundLayers != b.Backgrounds.BackgroundLayers)
+      {
+        CollectBackgroundLayers(a.Backgrounds.BackgroundLayers, b.Backgrounds.BackgroundLayers,
+                                changingProperties);
+      }
+      if (a.Backgrounds.BackgroundColor != b.Backgrounds.BackgroundColor)
+      {
+        changingProperties.Set(css::PropertyId::BackgroundColor);
+      }
+      if (a.UI.OutlineColor != b.UI.OutlineColor)
+      {
+        changingProperties.Set(css::PropertyId::OutlineColor);
+      }
+      if (a.UI.OutlineOffset != b.UI.OutlineOffset)
+      {
+        changingProperties.Set(css::PropertyId::OutlineOffset);
+      }
+      if (a.UI.OutlineStyle != b.UI.OutlineStyle)
+      {
+        changingProperties.Set(css::PropertyId::OutlineStyle);
+      }
+      if (a.UI.OutlineWidth != b.UI.OutlineWidth)
+      {
+        changingProperties.Set(css::PropertyId::OutlineWidth);
+      }
+
+      if (a.FilterEffects.FloodColor != b.FilterEffects.FloodColor)
+      {
+        changingProperties.Set(css::PropertyId::FloodColor);
+      }
+      if (a.FilterEffects.FloodOpacity != b.FilterEffects.FloodOpacity)
+      {
+        changingProperties.Set(css::PropertyId::FloodOpacity);
+      }
+      if (a.FilterEffects.LightingColor != b.FilterEffects.LightingColor)
+      {
+        changingProperties.Set(css::PropertyId::LightingColor);
+      }
+      if (a.Align.AlignContent != b.Align.AlignContent)
+      {
+        changingProperties.Set(css::PropertyId::AlignContent);
+      }
+      if (a.Align.AlignItems != b.Align.AlignItems)
+      {
+        changingProperties.Set(css::PropertyId::AlignItems);
+      }
+      if (a.Align.AlignSelf != b.Align.AlignSelf)
+      {
+        changingProperties.Set(css::PropertyId::AlignSelf);
+      }
+      if (a.Align.JustifyContent != b.Align.JustifyContent)
+      {
+        changingProperties.Set(css::PropertyId::JustifyContent);
+      }
+      if (a.Align.JustifyItems != b.Align.JustifyItems)
+      {
+        changingProperties.Set(css::PropertyId::JustifyItems);
+      }
+      if (a.Align.JustifySelf != b.Align.JustifySelf)
+      {
+        changingProperties.Set(css::PropertyId::JustifySelf);
+      }
+      if (a.Break.BoxDecorationBreak != b.Break.BoxDecorationBreak)
+      {
+        changingProperties.Set(css::PropertyId::BoxDecorationBreak);
+      }
+      if (a.Break.BreakAfter != b.Break.BreakAfter)
+      {
+        changingProperties.Set(css::PropertyId::BreakAfter);
+      }
+      if (a.Break.BreakBefore != b.Break.BreakBefore)
+      {
+        changingProperties.Set(css::PropertyId::BreakBefore);
+      }
+      if (a.Break.BreakInside != b.Break.BreakInside)
+      {
+        changingProperties.Set(css::PropertyId::BreakInside);
+      }
+      if (a.Gaps.ColumnGap != b.Gaps.ColumnGap)
+      {
+        changingProperties.Set(css::PropertyId::ColumnGap);
+      }
+      if (a.Sizing.ContainIntrinsicHeight != b.Sizing.ContainIntrinsicHeight)
+      {
+        changingProperties.Set(css::PropertyId::ContainIntrinsicHeight);
+      }
+      if (a.Sizing.ContainIntrinsicWidth != b.Sizing.ContainIntrinsicWidth)
+      {
+        changingProperties.Set(css::PropertyId::ContainIntrinsicWidth);
+      }
+      if (a.Content.Content != b.Content.Content)
+      {
+        changingProperties.Set(css::PropertyId::Content);
+      }
+      if (a.Contain.ContentVisibility != b.Contain.ContentVisibility)
+      {
+        changingProperties.Set(css::PropertyId::ContentVisibility);
+      }
+      if (a.Overflow.OverflowContinue != b.Overflow.OverflowContinue)
+      {
+        changingProperties.Set(css::PropertyId::Continue);
+      }
+      if (a.Forms.FieldSizing != b.Forms.FieldSizing)
+      {
+        changingProperties.Set(css::PropertyId::FieldSizing);
+      }
+      if (a.Inline.InitialLetter != b.Inline.InitialLetter)
+      {
+        changingProperties.Set(css::PropertyId::InitialLetter);
+      }
+      if (a.Compositing.Isolation != b.Compositing.Isolation)
+      {
+        changingProperties.Set(css::PropertyId::Isolation);
+      }
+      if (a.Box.MarginTrim != b.Box.MarginTrim)
+      {
+        changingProperties.Set(css::PropertyId::MarginTrim);
+      }
+      if (a.Overflow.MaxLines != b.Overflow.MaxLines)
+      {
+        changingProperties.Set(css::PropertyId::MaxLines);
+      }
+      if (a.Compositing.MixBlendMode != b.Compositing.MixBlendMode)
+      {
+        changingProperties.Set(css::PropertyId::MixBlendMode);
+      }
+      if (a.Motion.OffsetAnchor != b.Motion.OffsetAnchor)
+      {
+        changingProperties.Set(css::PropertyId::OffsetAnchor);
+      }
+      if (a.Motion.OffsetDistance != b.Motion.OffsetDistance)
+      {
+        changingProperties.Set(css::PropertyId::OffsetDistance);
+      }
+      if (a.Motion.OffsetPath != b.Motion.OffsetPath)
+      {
+        changingProperties.Set(css::PropertyId::OffsetPath);
+      }
+      if (a.Motion.OffsetPosition != b.Motion.OffsetPosition)
+      {
+        changingProperties.Set(css::PropertyId::OffsetPosition);
+      }
+      if (a.Motion.OffsetRotate != b.Motion.OffsetRotate)
+      {
+        changingProperties.Set(css::PropertyId::OffsetRotate);
+      }
+      if (a.ScrollAnchoring.OverflowAnchor != b.ScrollAnchoring.OverflowAnchor)
+      {
+        changingProperties.Set(css::PropertyId::OverflowAnchor);
+      }
+      if (a.Position.Overlay != b.Position.Overlay)
+      {
+        changingProperties.Set(css::PropertyId::Overlay);
+      }
+      if (a.Gaps.RowGap != b.Gaps.RowGap)
+      {
+        changingProperties.Set(css::PropertyId::RowGap);
+      }
+      if (a.Overflow.ScrollBehavior != b.Overflow.ScrollBehavior)
+      {
+        changingProperties.Set(css::PropertyId::ScrollBehavior);
+      }
+      if (a.ScrollSnap.ScrollSnapAlign != b.ScrollSnap.ScrollSnapAlign)
+      {
+        changingProperties.Set(css::PropertyId::ScrollSnapAlign);
+      }
+      if (a.ScrollSnap.ScrollSnapStop != b.ScrollSnap.ScrollSnapStop)
+      {
+        changingProperties.Set(css::PropertyId::ScrollSnapStop);
+      }
+      if (a.ScrollSnap.ScrollSnapType != b.ScrollSnap.ScrollSnapType)
+      {
+        changingProperties.Set(css::PropertyId::ScrollSnapType);
+      }
+      if (a.Overflow.ScrollbarGutter != b.Overflow.ScrollbarGutter)
+      {
+        changingProperties.Set(css::PropertyId::ScrollbarGutter);
+      }
+      if (a.Scrollbars.ScrollbarWidth != b.Scrollbars.ScrollbarWidth)
+      {
+        changingProperties.Set(css::PropertyId::ScrollbarWidth);
+      }
+      if (a.Shapes.ShapeImageThreshold != b.Shapes.ShapeImageThreshold)
+      {
+        changingProperties.Set(css::PropertyId::ShapeImageThreshold);
+      }
+      if (a.Shapes.ShapeMargin != b.Shapes.ShapeMargin)
+      {
+        changingProperties.Set(css::PropertyId::ShapeMargin);
+      }
+      if (a.Shapes.ShapeOutside != b.Shapes.ShapeOutside)
+      {
+        changingProperties.Set(css::PropertyId::ShapeOutside);
+      }
+      if (a.Inline.TextBoxTrim != b.Inline.TextBoxTrim)
+      {
+        changingProperties.Set(css::PropertyId::TextBoxTrim);
+      }
+      if (a.TextDecoration.TextDecorationColor != b.TextDecoration.TextDecorationColor)
+      {
+        changingProperties.Set(css::PropertyId::TextDecorationColor);
+      }
+      if (a.TextDecoration.TextDecorationStyle != b.TextDecoration.TextDecorationStyle)
+      {
+        changingProperties.Set(css::PropertyId::TextDecorationStyle);
+      }
+      if (a.TextDecoration.TextDecorationThickness != b.TextDecoration.TextDecorationThickness)
+      {
+        changingProperties.Set(css::PropertyId::TextDecorationThickness);
+      }
+      if (a.Text.TextGroupAlign != b.Text.TextGroupAlign)
+      {
+        changingProperties.Set(css::PropertyId::TextGroupAlign);
+      }
+      if (a.PointerEvents.TouchAction != b.PointerEvents.TouchAction)
+      {
+        changingProperties.Set(css::PropertyId::TouchAction);
+      }
+
+      // Non-animatable properties:
+      // SKIPPED '-internal-user-drag' - not animatable (internal)
+      // SKIPPED 'contain' - not animatable
+      // SKIPPED 'container-name' - not animatable
+      // SKIPPED 'container-type' - not animatable
+      // SKIPPED 'input-security' - not animatable (needs triage)
+      // SKIPPED 'overscroll-behavior-x' - not animatable (needs triage)
+      // SKIPPED 'overscroll-behavior-y' - not animatable (needs triage)
+      // SKIPPED 'scroll-timeline-axis' - not animatable
+      // SKIPPED 'scroll-timeline-name' - not animatable
+      // SKIPPED 'timeline-scope' - not animatable
+      // SKIPPED 'view-timeline-axis' - not animatable
+      // SKIPPED 'view-timeline-inset' - not animatable (needs triage)
+      // SKIPPED 'view-timeline-name' - not animatable
+      // SKIPPED 'will-change' - not animatable
+      // SKIPPED 'zoom' - not animatable
+
+      if (a.AnchorPosition.get() != b.AnchorPosition.get())
+      {
+        if (a.AnchorPosition->AnchorNames != b.AnchorPosition->AnchorNames)
+        {
+          changingProperties.Set(css::PropertyId::AnchorName);
+        }
+        if (a.AnchorPosition->AnchorScope != b.AnchorPosition->AnchorScope)
+        {
+          changingProperties.Set(css::PropertyId::AnchorScope);
+        }
+        if (a.AnchorPosition->PositionAnchor != b.AnchorPosition->PositionAnchor)
+        {
+          changingProperties.Set(css::PropertyId::PositionAnchor);
+        }
+        if (a.AnchorPosition->PositionArea != b.AnchorPosition->PositionArea)
+        {
+          changingProperties.Set(css::PropertyId::PositionArea);
+        }
+        if (a.AnchorPosition->PositionTryFallbacks != b.AnchorPosition->PositionTryFallbacks)
+        {
+          changingProperties.Set(css::PropertyId::PositionTryFallbacks);
+        }
+        if (a.AnchorPosition->PositionTryOrder != b.AnchorPosition->PositionTryOrder)
+        {
+          changingProperties.Set(css::PropertyId::PositionTryOrder);
+        }
+        if (a.AnchorPosition->PositionVisibility != b.AnchorPosition->PositionVisibility)
+        {
+          changingProperties.Set(css::PropertyId::PositionVisibility);
+        }
+      }
+
+      if (a.Borders.get() != b.Borders.get())
+      {
+        if (a.Borders->BoxShadow != b.Borders->BoxShadow)
+        {
+          changingProperties.Set(css::PropertyId::BoxShadow);
+        }
+        CollectBorderImage(a.Borders->BorderImage, b.Borders->BorderImage, changingProperties);
+        CollectBorderBottom(a.Borders->BorderBottom, b.Borders->BorderBottom, changingProperties);
+        CollectBorderLeft(a.Borders->BorderLeft, b.Borders->BorderLeft, changingProperties);
+        CollectBorderRadii(a.Borders->BorderRadii, b.Borders->BorderRadii, changingProperties);
+        CollectBorderRight(a.Borders->BorderRight, b.Borders->BorderRight, changingProperties);
+        CollectBorderTop(a.Borders->BorderTop, b.Borders->BorderTop, changingProperties);
+        CollectCornerShapes(a.Borders->CornerShapes, b.Borders->CornerShapes, changingProperties);
+      }
+
+      if (a.Grid.get() != b.Grid.get())
+      {
+        CollectGrid(*a.Grid, *b.Grid, changingProperties);
+        CollectGridItem(*a.Grid, *b.Grid, changingProperties);
+        if (a.Grid->FitTolerance != b.Grid->FitTolerance)
+        {
+          changingProperties.Set(css::PropertyId::FitTolerance);
+        }
+      }
+
+      if (a.Masking.get() != b.Masking.get())
+      {
+        if (a.Masking->MaskLayers != b.Masking->MaskLayers)
+        {
+          CollectMaskLayers(a.Masking->MaskLayers, b.Masking->MaskLayers, changingProperties);
+        }
+        CollectMaskBorder(a.Masking->MaskBorder, b.Masking->MaskBorder, changingProperties);
+        if (a.Masking->MaskType != b.Masking->MaskType)
+        {
+          changingProperties.Set(css::PropertyId::MaskType);
+        }
+        if (a.Masking->Clip != b.Masking->Clip)
+        {
+          changingProperties.Set(css::PropertyId::Clip);
+        }
+        if (a.Masking->ClipPath != b.Masking->ClipPath)
+        {
+          changingProperties.Set(css::PropertyId::ClipPath);
+        }
+      }
+
+      if (a.SVG.get() != b.SVG.get())
+      {
+        if (a.SVG->VectorEffect != b.SVG->VectorEffect)
+        {
+          changingProperties.Set(css::PropertyId::VectorEffect);
+        }
+        if (a.SVG->Cx != b.SVG->Cx)
+        {
+          changingProperties.Set(css::PropertyId::Cx);
+        }
+        if (a.SVG->Cy != b.SVG->Cy)
+        {
+          changingProperties.Set(css::PropertyId::Cy);
+        }
+        if (a.SVG->D != b.SVG->D)
+        {
+          changingProperties.Set(css::PropertyId::D);
+        }
+        if (a.SVG->R != b.SVG->R)
+        {
+          changingProperties.Set(css::PropertyId::R);
+        }
+        if (a.SVG->Rx != b.SVG->Rx)
+        {
+          changingProperties.Set(css::PropertyId::Rx);
+        }
+        if (a.SVG->Ry != b.SVG->Ry)
+        {
+          changingProperties.Set(css::PropertyId::Ry);
+        }
+        if (a.SVG->X != b.SVG->X)
+        {
+          changingProperties.Set(css::PropertyId::X);
+        }
+        if (a.SVG->Y != b.SVG->Y)
+        {
+          changingProperties.Set(css::PropertyId::Y);
+        }
+        if (a.SVG->StopColor != b.SVG->StopColor)
+        {
+          changingProperties.Set(css::PropertyId::StopColor);
+        }
+        if (a.SVG->StopOpacity != b.SVG->StopOpacity)
+        {
+          changingProperties.Set(css::PropertyId::StopOpacity);
+        }
+      }
+
+      if (a.Transforms.get() != b.Transforms.get())
+      {
+        if (a.Transforms->BackfaceVisibility != b.Transforms->BackfaceVisibility)
+        {
+          changingProperties.Set(css::PropertyId::BackfaceVisibility);
+        }
+        if (a.Transforms->Transform != b.Transforms->Transform)
+        {
+          changingProperties.Set(css::PropertyId::Transform);
+        }
+        if (a.Transforms->TransformBox != b.Transforms->TransformBox)
+        {
+          changingProperties.Set(css::PropertyId::TransformBox);
+        }
+        if (a.Transforms->TransformOrigin != b.Transforms->TransformOrigin)
+        {
+          changingProperties.Set(css::PropertyId::TransformOrigin);
+        }
+        if (a.Transforms->Perspective != b.Transforms->Perspective)
+        {
+          changingProperties.Set(css::PropertyId::Perspective);
+        }
+        if (a.Transforms->PerspectiveOrigin != b.Transforms->PerspectiveOrigin)
+        {
+          changingProperties.Set(css::PropertyId::PerspectiveOrigin);
+        }
+        if (a.Transforms->Rotate != b.Transforms->Rotate)
+        {
+          changingProperties.Set(css::PropertyId::Rotate);
+        }
+        if (a.Transforms->Scale != b.Transforms->Scale)
+        {
+          changingProperties.Set(css::PropertyId::Scale);
+        }
+        if (a.Transforms->TransformStyle3D != b.Transforms->TransformStyle3D)
+        {
+          changingProperties.Set(css::PropertyId::TransformStyle);
+        }
+        if (a.Transforms->Translate != b.Transforms->Translate)
+        {
+          changingProperties.Set(css::PropertyId::Translate);
+        }
+      }
+    }
+
+    static void CollectBackgroundLayers(const auto &, const auto &,
+                                        CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      changingProperties.Set(css::PropertyId::BackgroundAttachment);
+      changingProperties.Set(css::PropertyId::BackgroundBlendMode);
+      changingProperties.Set(css::PropertyId::BackgroundClip);
+      changingProperties.Set(css::PropertyId::BackgroundImage);
+      changingProperties.Set(css::PropertyId::BackgroundOrigin);
+      changingProperties.Set(css::PropertyId::BackgroundPositionX);
+      changingProperties.Set(css::PropertyId::BackgroundPositionY);
+      changingProperties.Set(css::PropertyId::BackgroundRepeat);
+      changingProperties.Set(css::PropertyId::BackgroundSize);
+    }
+
+    static void CollectBorderImage(const auto &a, const auto &b,
+                                   CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Outset != b.Outset)
+      {
+        changingProperties.Set(css::PropertyId::BorderImageOutset);
+      }
+      if (a.Repeat != b.Repeat)
+      {
+        changingProperties.Set(css::PropertyId::BorderImageRepeat);
+      }
+      if (a.Slice != b.Slice)
+      {
+        changingProperties.Set(css::PropertyId::BorderImageSlice);
+      }
+      if (a.Source != b.Source)
+      {
+        changingProperties.Set(css::PropertyId::BorderImageSource);
+      }
+      if (a.Width != b.Width)
+      {
+        changingProperties.Set(css::PropertyId::BorderImageWidth);
+      }
+    }
+
+    static void CollectBorderBottom(const auto &a, const auto &b,
+                                    CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Color != b.Color)
+      {
+        changingProperties.Set(css::PropertyId::BorderBottomColor);
+      }
+      if (a.Style != b.Style)
+      {
+        changingProperties.Set(css::PropertyId::BorderBottomStyle);
+      }
+      if (a.Width != b.Width)
+      {
+        changingProperties.Set(css::PropertyId::BorderBottomWidth);
+      }
+    }
+
+    static void CollectBorderRadii(const auto &a, const auto &b,
+                                   CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.BottomLeft() != b.BottomLeft())
+      {
+        changingProperties.Set(css::PropertyId::BorderBottomLeftRadius);
+      }
+      if (a.BottomRight() != b.BottomRight())
+      {
+        changingProperties.Set(css::PropertyId::BorderBottomRightRadius);
+      }
+      if (a.TopLeft() != b.TopLeft())
+      {
+        changingProperties.Set(css::PropertyId::BorderTopLeftRadius);
+      }
+      if (a.TopRight() != b.TopRight())
+      {
+        changingProperties.Set(css::PropertyId::BorderTopRightRadius);
+      }
+    }
+
+    static void CollectBorderLeft(const auto &a, const auto &b,
+                                  CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Color != b.Color)
+      {
+        changingProperties.Set(css::PropertyId::BorderLeftColor);
+      }
+      if (a.Style != b.Style)
+      {
+        changingProperties.Set(css::PropertyId::BorderLeftStyle);
+      }
+      if (a.Width != b.Width)
+      {
+        changingProperties.Set(css::PropertyId::BorderLeftWidth);
+      }
+    }
+
+    static void CollectBorderRight(const auto &a, const auto &b,
+                                   CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Color != b.Color)
+      {
+        changingProperties.Set(css::PropertyId::BorderRightColor);
+      }
+      if (a.Style != b.Style)
+      {
+        changingProperties.Set(css::PropertyId::BorderRightStyle);
+      }
+      if (a.Width != b.Width)
+      {
+        changingProperties.Set(css::PropertyId::BorderRightWidth);
+      }
+    }
+
+    static void CollectBorderTop(const auto &a, const auto &b,
+                                 CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.Color != b.Color)
+      {
+        changingProperties.Set(css::PropertyId::BorderTopColor);
+      }
+      if (a.Style != b.Style)
+      {
+        changingProperties.Set(css::PropertyId::BorderTopStyle);
+      }
+      if (a.Width != b.Width)
+      {
+        changingProperties.Set(css::PropertyId::BorderTopWidth);
+      }
+    }
+
+    static void CollectInset(const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a->Bottom() != b->Bottom())
+      {
+        changingProperties.Set(css::PropertyId::Bottom);
+      }
+      if (a->Left() != b->Left())
+      {
+        changingProperties.Set(css::PropertyId::Left);
+      }
+      if (a->Right() != b->Right())
+      {
+        changingProperties.Set(css::PropertyId::Right);
+      }
+      if (a->Top() != b->Top())
+      {
+        changingProperties.Set(css::PropertyId::Top);
+      }
+    }
+
+    static void CollectCornerShapes(const auto &a, const auto &b,
+                                    CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.BottomLeft() != b.BottomLeft())
+      {
+        changingProperties.Set(css::PropertyId::CornerBottomLeftShape);
+      }
+      if (a.BottomRight() != b.BottomRight())
+      {
+        changingProperties.Set(css::PropertyId::CornerBottomRightShape);
+      }
+      if (a.TopLeft() != b.TopLeft())
+      {
+        changingProperties.Set(css::PropertyId::CornerTopLeftShape);
+      }
+      if (a.TopRight() != b.TopRight())
+      {
+        changingProperties.Set(css::PropertyId::CornerTopRightShape);
+      }
+    }
+
+    static void CollectMargin(const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a->Bottom() != b->Bottom())
+      {
+        changingProperties.Set(css::PropertyId::MarginBottom);
+      }
+      if (a->Left() != b->Left())
+      {
+        changingProperties.Set(css::PropertyId::MarginLeft);
+      }
+      if (a->Right() != b->Right())
+      {
+        changingProperties.Set(css::PropertyId::MarginRight);
+      }
+      if (a->Top() != b->Top())
+      {
+        changingProperties.Set(css::PropertyId::MarginTop);
+      }
+    }
+
+    static void CollectPadding(const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a->Bottom() != b->Bottom())
+      {
+        changingProperties.Set(css::PropertyId::PaddingBottom);
+      }
+      if (a->Left() != b->Left())
+      {
+        changingProperties.Set(css::PropertyId::PaddingLeft);
+      }
+      if (a->Right() != b->Right())
+      {
+        changingProperties.Set(css::PropertyId::PaddingRight);
+      }
+      if (a->Top() != b->Top())
+      {
+        changingProperties.Set(css::PropertyId::PaddingTop);
+      }
+    }
+
+    static void CollectFontCascade(const auto &, const auto &,
+                                   CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      changingProperties.Set(css::PropertyId::FontFamily);
+      changingProperties.Set(css::PropertyId::FontFeatureSettings);
+      changingProperties.Set(css::PropertyId::FontKerning);
+      changingProperties.Set(css::PropertyId::FontOpticalSizing);
+      changingProperties.Set(css::PropertyId::FontPalette);
+      changingProperties.Set(css::PropertyId::FontSize);
+      changingProperties.Set(css::PropertyId::FontSizeAdjust);
+      changingProperties.Set(css::PropertyId::FontStyle);
+      changingProperties.Set(css::PropertyId::FontSynthesisSmallCaps);
+      changingProperties.Set(css::PropertyId::FontSynthesisStyle);
+      changingProperties.Set(css::PropertyId::FontSynthesisWeight);
+      changingProperties.Set(css::PropertyId::FontVariantAlternates);
+      changingProperties.Set(css::PropertyId::FontVariantCaps);
+      changingProperties.Set(css::PropertyId::FontVariantEastAsian);
+      changingProperties.Set(css::PropertyId::FontVariantEmoji);
+      changingProperties.Set(css::PropertyId::FontVariantLigatures);
+      changingProperties.Set(css::PropertyId::FontVariantNumeric);
+      changingProperties.Set(css::PropertyId::FontVariantPosition);
+      changingProperties.Set(css::PropertyId::FontVariationSettings);
+      changingProperties.Set(css::PropertyId::FontWeight);
+      changingProperties.Set(css::PropertyId::FontWidth);
+      changingProperties.Set(css::PropertyId::TextAutospace);
+      changingProperties.Set(css::PropertyId::TextRendering);
+      changingProperties.Set(css::PropertyId::TextSpacingTrim);
+
+      // Non-animatable properties:
+      // SKIPPED '-internal-locale' - not animatable (legacy)
+    }
+
+    static void CollectFontData(const auto &a, const auto &b,
+                                CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a.FontCascade != b.FontCascade)
+      {
+        CollectFontCascade(a.FontCascade, b.FontCascade, changingProperties);
+      }
+
+      if (a.LetterSpacing != b.LetterSpacing)
+      {
+        changingProperties.Set(css::PropertyId::LetterSpacing);
+      }
+      if (a.WordSpacing != b.WordSpacing)
+      {
+        changingProperties.Set(css::PropertyId::WordSpacing);
+      }
+    }
+
+    static void Collect(const auto &a, const auto &b, CSSPropertiesBitSet &changingProperties) noexcept
+    {
+      if (a._color != b._color)
+      {
+        changingProperties.Set(css::PropertyId::Color);
+      }
+      if (a._nonInheritedData.get() != b._nonInheritedData.get())
+      {
+        CollectNonInheritedData(*a._nonInheritedData, *b._nonInheritedData, changingProperties);
+      }
+      if (a._inheritedData.get() != b._inheritedData.get())
+      {
+        CollectInheritedData(*a._inheritedData, *b._inheritedData, changingProperties);
+      }
+
+      CollectInheritedFlags(a._inheritedFlags, b._inheritedFlags, changingProperties);
+    }
+  };
+
   void ConservativelyCollectChangedAnimatableProperties(const ComputedStyle &a, const ComputedStyle &b,
                                                         CSSPropertiesBitSet &changingProperties) noexcept
   {
     // Check property values on ComputedStyle for changes.
-    ChangedAnimatablePropertiesGenerated::ConservativelyCollectChangedAnimatableProperties(
-      a, b, changingProperties);
+    ChangedAnimatablePropertiesFunctions::Collect(a, b, changingProperties);
 
     // Also, check some non-property and/or derived values on ComputedStyle for changes.
 

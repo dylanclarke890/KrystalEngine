@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/SerialiseSeparated.hpp"
@@ -207,6 +208,16 @@ namespace krys::web::css::computed
   };
 
   KRYS_NODISCARD bool ContainsCurrentColor(const computed::SVGPaint &) noexcept;
+
+  KRYS_NODISCARD inline SVGPaint InitialFill() noexcept
+  {
+    return keywords::Black {};
+  }
+
+  KRYS_NODISCARD inline SVGPaint InitialStroke() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -224,7 +235,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::SVGPaint>
   {
-    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, ComputationContext &) noexcept;
   };
 
   template <>

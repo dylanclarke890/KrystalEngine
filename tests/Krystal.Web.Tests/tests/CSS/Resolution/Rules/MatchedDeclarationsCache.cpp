@@ -56,9 +56,9 @@ namespace krys::web::css::tests
     SECTION("Writing mode")
     {
       auto verticalWritingMode = Matched(u8"writing-mode: vertical-rl");
-      StyleBuilder builder {*style,
-                            StyleBuilderContext {.Document = Document, .ParentStyle = parentStyle.get()},
-                            *verticalWritingMode};
+      ComputedStyleBuilder builder {
+        *style, ComputationInputs {.Document = Document, .ParentStyle = parentStyle.get()},
+        *verticalWritingMode};
       builder.ApplyAllProperties();
       CHECK_FALSE(MatchedDeclarationsCache::IsCacheable(x, *style, *parentStyle));
     }
@@ -118,15 +118,15 @@ namespace krys::web::css::tests
       CHECK(result->InheritedEqual);
       CHECK(result->Entry.MatchResult.get() == matched.get());
       CHECK(*result->Entry.Style == *style);
-      CHECK(result->Entry.IsUsableAfterHighPriorityProperties(*style));
+      CHECK(result->Entry.IsUsableAfterFirstProperties(*style));
     }
 
     SECTION("Found with different inherited properties")
     {
       auto otherParent = DefaultStyle();
       auto hidden = Matched(u8"visibility: hidden");
-      StyleBuilder builder {
-        *otherParent, StyleBuilderContext {.Document = Document, .ParentStyle = parentStyle.get()}, *hidden};
+      ComputedStyleBuilder builder {
+        *otherParent, ComputationInputs {.Document = Document, .ParentStyle = parentStyle.get()}, *hidden};
       builder.ApplyAllProperties();
       auto result = cache.Find(hash, *matched, customProperties, *otherParent);
       REQUIRE(result);
@@ -145,7 +145,7 @@ namespace krys::web::css::tests
       (void)zoomed->SetUsedZoom(2.0f);
       auto result = cache.Find(hash, *matched, customProperties, *parentStyle);
       REQUIRE(result);
-      CHECK_FALSE(result->Entry.IsUsableAfterHighPriorityProperties(*zoomed));
+      CHECK_FALSE(result->Entry.IsUsableAfterFirstProperties(*zoomed));
     }
 
     SECTION("Remove and invalidate")

@@ -1,0 +1,22 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/BaselineShift.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/InitialLetter.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/TextBoxTrim.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/VerticalAlign.hpp"
+
+namespace krys::web::css::computed
+{
+  struct InlineNonInheritedData
+  {
+    computed::VerticalAlign VerticalAlign {InitialVerticalAlign()};
+    computed::TextBoxTrim TextBoxTrim {InitialTextBoxTrim()};
+    computed::InitialLetter InitialLetter {InitialInitialLetter()};
+    computed::AlignmentBaseline AlignmentBaseline {InitialAlignmentBaseline()};
+    computed::BaselineShift BaselineShift {InitialBaselineShift()};
+
+    KRYS_NODISCARD bool operator==(const InlineNonInheritedData &) const noexcept = default;
+  };
+}

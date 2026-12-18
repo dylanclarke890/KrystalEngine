@@ -24,12 +24,26 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumericVariant.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
   /// @see https://svgwg.org/svg2-draft/geometry.html#X
   /// @see https://svgwg.org/svg2-draft/geometry.html#Y
   using SVGCoordinateComponent = computed::LengthPercentage<>;
+
+  KRYS_NODISCARD inline SVGCoordinateComponent InitialX() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline SVGCoordinateComponent InitialY() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }

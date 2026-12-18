@@ -78,7 +78,7 @@ namespace krys::web::css::tests
     CHECK(conversionData.ParentStyle() == nullptr);
     CHECK(conversionData.GetRenderView() == nullptr);
     CHECK(conversionData.ElementForContainerUnitResolution() == nullptr);
-    CHECK(conversionData.StyleBuilderState() == nullptr);
+    CHECK(conversionData.ComputationContext() == nullptr);
     CHECK(conversionData.Zoom() == 1.0f);
     CHECK(conversionData.PropertyToCompute() == css::PropertyId::Invalid);
     CHECK_FALSE(conversionData.ComputingFontSize());

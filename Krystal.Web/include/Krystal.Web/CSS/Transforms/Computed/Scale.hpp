@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Scale.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -146,6 +147,11 @@ namespace krys::web::css::computed
     }
     return visitor(Function {*_value});
   }
+
+  KRYS_NODISCARD inline Scale InitialScale() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -153,7 +159,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Scale>
   {
-    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const ComputationContext &) noexcept;
   };
 
   template <>

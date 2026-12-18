@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
@@ -24,5 +25,10 @@ namespace krys::web::css::computed
       {BorderCollapse::Separate, KeywordId::Separate},
       {BorderCollapse::Collapse, KeywordId::Collapse},
     });
+  }
+
+  KRYS_NODISCARD constexpr BorderCollapse InitialBorderCollapse() noexcept
+  {
+    return BorderCollapse::Separate;
   }
 }

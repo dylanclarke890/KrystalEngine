@@ -1,8 +1,25 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
+#include "Krystal.Web/CSS/Animations/Computed/AnimationComposition.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/FillRule.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeLinecap.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeLinejoin.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontKerning.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontOpticalSizing.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisSmallCaps.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisStyle.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisWeight.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantCaps.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantEmoji.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantPosition.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipRule.hpp"
+#include "Krystal.Web/CSS/Overscroll/Computed/OverscrollBehavior.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
+#include "Krystal.Web/CSS/ScrollAnchoring/Computed/OverflowAnchor.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/TextRendering.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/PlatformKeywords.hpp"
 
@@ -16,6 +33,21 @@ namespace krys::web::css::tests
       for (auto value : values)
       {
         if (FromKeywordId<T>(ToKeywordId(value)) != value)
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    /// @brief Whether each value of @p T has a keyword, and an engine value of its own.
+    template <typename T>
+    KRYS_NODISCARD bool ConvertsToPlatformAndBack()
+    {
+      for (uint32 i = 0; i <= static_cast<uint32>(MaxEnumValue(T {})); ++i)
+      {
+        auto value = static_cast<T>(i);
+        if (!RoundTrips({value}) || ConvertFromPlatform<T>(ConvertToPlatform(value)) != value)
         {
           return false;
         }
@@ -40,11 +72,44 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({css::computed::PointerEvents::Auto, css::computed::PointerEvents::None,
                         css::computed::PointerEvents::Stroke}));
       CHECK(RoundTrips({ScrollAxis::Block, ScrollAxis::Inline, ScrollAxis::X, ScrollAxis::Y}));
-      CHECK(
-        RoundTrips({CompositeOperation::Replace, CompositeOperation::Add, CompositeOperation::Accumulate}));
-      CHECK(RoundTrips({FontVariantEmoji::Normal, FontVariantEmoji::Text, FontVariantEmoji::Emoji,
-                        FontVariantEmoji::Unicode}));
-      CHECK(RoundTrips({BlendMode::Normal, BlendMode::Multiply, BlendMode::PlusLighter}));
+      CHECK(RoundTrips({css::computed::MixBlendMode::Normal, css::computed::MixBlendMode::ColorDodge,
+                        css::computed::MixBlendMode::PlusLighter}));
+      CHECK(RoundTrips({css::computed::StrokeLinecap::Butt, css::computed::StrokeLinecap::Round,
+                        css::computed::StrokeLinecap::Square}));
+      CHECK(RoundTrips({css::computed::StrokeLinejoin::Miter, css::computed::StrokeLinejoin::Round,
+                        css::computed::StrokeLinejoin::Bevel}));
+      CHECK(RoundTrips({css::computed::OverscrollBehavior::Auto, css::computed::OverscrollBehavior::Contain,
+                        css::computed::OverscrollBehavior::None}));
+      CHECK(RoundTrips({css::computed::OverflowAnchor::Auto, css::computed::OverflowAnchor::None}));
+    }
+
+    SECTION("Conversions to the engine's enums")
+    {
+      CHECK(ConvertsToPlatformAndBack<css::computed::AnimationComposition>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::MixBlendMode>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontKerning>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontOpticalSizing>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontSynthesisWeight>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontSynthesisStyle>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontSynthesisSmallCaps>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontVariantCaps>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontVariantEmoji>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::FontVariantPosition>());
+      CHECK(ConvertsToPlatformAndBack<css::computed::TextRendering>());
+      STATIC_CHECK(ConvertToPlatform(css::computed::MixBlendMode::PlusLighter) == BlendMode::PlusLighter);
+      STATIC_CHECK(ConvertToPlatform(css::computed::FontKerning::None) == Kerning::NoShift);
+      STATIC_CHECK(ConvertToPlatform(css::computed::FontSynthesisStyle::None)
+                   == FontSynthesisLonghandValue::None);
+      STATIC_CHECK(ConvertToPlatform(css::computed::FontVariantCaps::TitlingCaps)
+                   == FontVariantCaps::Titling);
+      STATIC_CHECK(ConvertToPlatform(css::computed::FontVariantPosition::Super)
+                   == FontVariantPosition::Superscript);
+      STATIC_CHECK(ConvertToPlatform(css::computed::FillRule::Evenodd) == WindRule::EvenOdd);
+      STATIC_CHECK(ConvertToPlatform(css::computed::ClipRule::Nonzero) == WindRule::NonZero);
+      STATIC_CHECK(ConvertToPlatform(css::computed::StrokeLinecap::Square) == LineCap::Square);
+      STATIC_CHECK(ConvertToPlatform(css::computed::StrokeLinejoin::Bevel) == LineJoin::Bevel);
+      STATIC_CHECK(ConvertToPlatform(css::computed::OverscrollBehavior::Contain)
+                   == OverscrollBehavior::Contain);
     }
 
     SECTION("Other names, and aliases")
@@ -70,20 +135,16 @@ namespace krys::web::css::tests
                         StyleWritingMode::VerticalLr, StyleWritingMode::SidewaysRl,
                         StyleWritingMode::SidewaysLr}));
       CHECK(RoundTrips({text::TextDirection::LTR, text::TextDirection::RTL}));
-      CHECK(RoundTrips({WindRule::NonZero, WindRule::EvenOdd}));
+      CHECK(RoundTrips({css::computed::FillRule::Nonzero, css::computed::FillRule::Evenodd}));
       CHECK(RoundTrips({css::computed::GeometryBox::MarginBox, css::computed::GeometryBox::BorderBox,
                         css::computed::GeometryBox::PaddingBox, css::computed::GeometryBox::ContentBox,
                         css::computed::GeometryBox::FillBox, css::computed::GeometryBox::StrokeBox,
                         css::computed::GeometryBox::ViewBox}));
       CHECK(RoundTrips({css::computed::ImageRendering::Auto, css::computed::ImageRendering::CrispEdges,
                         css::computed::ImageRendering::Pixelated}));
-      CHECK(RoundTrips({Kerning::Auto, Kerning::Normal, Kerning::NoShift}));
-      CHECK(RoundTrips({FontVariantCaps::Normal, FontVariantCaps::Small, FontVariantCaps::AllSmall,
-                        FontVariantCaps::Petite, FontVariantCaps::AllPetite, FontVariantCaps::Unicase,
-                        FontVariantCaps::Titling}));
 
       // Aliases map to their canonical value.
-      CHECK(FromKeywordId<Kerning>(KeywordId::None) == Kerning::NoShift);
+      CHECK(FromKeywordId<css::computed::FontKerning>(KeywordId::None) == css::computed::FontKerning::None);
       CHECK(FromKeywordId<css::computed::BreakBetween>(KeywordId::Left)
             == css::computed::BreakBetween::LeftPage);
 

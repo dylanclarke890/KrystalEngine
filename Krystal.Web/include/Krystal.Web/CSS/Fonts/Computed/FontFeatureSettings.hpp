@@ -34,7 +34,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -79,7 +79,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontFeatureSettings>
   {
     KRYS_NODISCARD computed::FontFeatureSettings operator()(const specified::FontFeatureSettings &,
-                                                            const StyleBuilderState &) noexcept;
+                                                            const ComputationContext &) noexcept;
   };
 
   template <>

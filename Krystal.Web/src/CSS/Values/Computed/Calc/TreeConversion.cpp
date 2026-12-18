@@ -24,9 +24,10 @@
 
 #include "Krystal.Web/CSS/Values/Computed/Calc/TreeConversion.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
+#include "Krystal.Web/CSS/Values/Specified/Calc/ElementFunctions.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Tree.hpp"
@@ -280,21 +281,17 @@ namespace krys::web::css::computed::calc
                            const ToComputedConversionOptions &options) noexcept
   {
     krys_debug_assert(options.Evaluation.ConversionData);
-    krys_debug_assert(options.Evaluation.ConversionData->StyleBuilderState());
+    krys_debug_assert(options.Evaluation.ConversionData->ComputationContext());
 
     return krys::SwitchOn(
       randomSharing,
       [&](const specified::calc::Random::SharingOptions &sharingOptions) -> Random::Fixed
       {
-        if (!sharingOptions.ElementShared.has_value())
-        {
-          krys_debug_assert(options.Evaluation.ConversionData->StyleBuilderState()->GetElement());
-        }
-
-        auto baseValue = options.Evaluation.ConversionData->StyleBuilderState()->LookupCSSRandomBaseValue(
+        auto baseValue = specified::calc::RandomBaseValue(
+          *options.Evaluation.ConversionData->ComputationContext(),
           specified::calc::RandomCachingKey {sharingOptions.Identifier}, sharingOptions.ElementShared);
-
-        return Random::Fixed {baseValue};
+        krys_debug_assert(baseValue);
+        return Random::Fixed {*baseValue};
       },
       [&](const specified::calc::Random::SharingFixed &sharingFixed) -> Random::Fixed
       {
@@ -304,7 +301,7 @@ namespace krys::web::css::computed::calc
           [&](const specified::Number<ClosedUnitRange>::Calc &calc) -> Random::Fixed
           {
             return Random::Fixed {
-              calc.Evaluate(NumericKind::Number, *options.Evaluation.ConversionData->StyleBuilderState())};
+              calc.Evaluate(NumericKind::Number, *options.Evaluation.ConversionData->ComputationContext())};
           });
       });
   }

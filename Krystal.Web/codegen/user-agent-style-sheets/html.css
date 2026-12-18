@@ -58,8 +58,10 @@ address, article, aside, div, footer, header, hgroup, main, nav, search, section
 /* https://html.spec.whatwg.org/multipage/rendering.html#the-marquee-element-2 */
 marquee {
     display: inline-block;
-    text-align: initial;
     overflow: hidden !important;
+    /* Not in the specification: the contents are a single line. */
+    text-align: start !important;
+    white-space: nowrap !important;
 }
 
 blockquote {
@@ -987,6 +989,12 @@ ruby, rt {
     text-indent: 0;
 }
 
+/* Not in the specification: annotations can't be taken out of their ruby. */
+rt {
+    float: none !important;
+    position: static !important;
+}
+
 ruby > rt {
     display: ruby-text;
     font-size: -internal-ruby-text;
@@ -1021,8 +1029,11 @@ details[open] > summary:first-of-type {
 }
 
 
+/* Not in the specification, which lays frames out on their own: they're blocks whatever the page says. */
 frameset, frame {
-    display: block;
+    display: block !important;
+    float: none !important;
+    position: static !important;
 }
 
 frameset {

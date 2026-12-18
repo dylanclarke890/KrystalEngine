@@ -32,9 +32,10 @@
 #include "Krystal.Web/CSS/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Easing/Computed/EasingFunction.hpp"
@@ -1139,7 +1140,7 @@ namespace krys::web
       }
 
       const auto &backingStyleAnimation = cssAnimation->BackingStyleAnimation();
-      auto defaultCompositeOperation = backingStyleAnimation.GetCompositeOperation();
+      auto defaultCompositeOperation = css::ConvertToPlatform(backingStyleAnimation.GetComposition());
       const auto &defaultTimingFunction = backingStyleAnimation.GetTimingFunction().Value;
 
       auto compositeOperation = keyframe.CompositeOperation().value_or(defaultCompositeOperation);

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/CSS/Contain/Computed/ContainerType.hpp"
@@ -114,6 +115,11 @@ namespace krys::web::css::computed
       return visitor(_value);
     }
   };
+
+  KRYS_NODISCARD constexpr Contain InitialContain() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

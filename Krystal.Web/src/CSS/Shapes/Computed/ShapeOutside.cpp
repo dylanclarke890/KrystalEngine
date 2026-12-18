@@ -26,7 +26,7 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Images/Specified/Image.hpp"
 #include "Krystal.Web/CSS/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -50,7 +50,7 @@ namespace krys::web::css::traits
 {
   computed::ShapeOutside
     ToComputed<computed::ShapeOutside>::operator()(const specified::ShapeOutside &shapeOutside,
-                                                   const StyleBuilderState &state) noexcept
+                                                   const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       shapeOutside, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },
@@ -69,7 +69,7 @@ namespace krys::web::css::traits
         {
           return computed::ShapeOutside::ShapeBox {box};
         }
-        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape(), state);
+        auto shape = css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape(), context);
         if (box == css::computed::GeometryBox::BoxMissing)
         {
           return computed::ShapeOutside::Shape {krys::move(shape)};
@@ -77,10 +77,7 @@ namespace krys::web::css::traits
         return computed::ShapeOutside::ShapeAndShapeBox {.Shape = krys::move(shape), .Box = box};
       },
       [&](const specified::Image &image) -> computed::ShapeOutside
-      {
-        return computed::ShapeOutside::Image {
-          computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(image)}}};
-      });
+      { return computed::ShapeOutside::Image {css::ToComputed<computed::ImageWrapper>(image, context)}; });
   }
 
   bool Blend<computed::ShapeOutside>::CanBlend(const computed::ShapeOutside &a,

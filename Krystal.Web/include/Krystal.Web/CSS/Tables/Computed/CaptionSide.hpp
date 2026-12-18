@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -24,5 +25,10 @@ namespace krys::web::css::computed
       {CaptionSide::Top, KeywordId::Top},
       {CaptionSide::Bottom, KeywordId::Bottom},
     });
+  }
+
+  KRYS_NODISCARD constexpr CaptionSide InitialCaptionSide() noexcept
+  {
+    return CaptionSide::Top;
   }
 }

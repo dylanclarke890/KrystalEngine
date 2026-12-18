@@ -25,10 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
@@ -46,6 +48,30 @@ namespace krys::web::css::computed
 
   /// @see https://drafts.csswg.org/css-box/#propdef-margin
   using MarginBox = SpaceSeparated<Coalescing<RectEdges<MarginEdge>>>;
+
+  KRYS_NODISCARD inline MarginEdge InitialMarginTop() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline MarginEdge InitialMarginRight() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline MarginEdge InitialMarginBottom() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline MarginEdge InitialMarginLeft() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }
 
 namespace krys::web::css::traits
@@ -54,7 +80,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MarginEdge>
   {
     KRYS_NODISCARD computed::MarginEdge operator()(const specified::MarginEdge &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

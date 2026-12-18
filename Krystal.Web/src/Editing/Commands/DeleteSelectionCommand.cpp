@@ -103,7 +103,7 @@ namespace krys::web
         return true;
       }
 
-      if (style.Floating() != css::computed::Float::None)
+      if (style.UsedFloat() != css::computed::Float::None)
       {
         return true;
       }

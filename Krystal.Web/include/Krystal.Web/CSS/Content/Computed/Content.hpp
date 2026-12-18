@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
@@ -42,7 +43,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -194,6 +195,11 @@ namespace krys::web::css::computed
                        ? Maybe<computed::CounterStyle> {Style}
                        : null}});
   }
+
+  KRYS_NODISCARD inline Content InitialContent() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -206,7 +212,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Content>
   {
-    KRYS_NODISCARD computed::Content operator()(const specified::Content &, StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Content operator()(const specified::Content &, ComputationContext &) noexcept;
   };
 
   template <>

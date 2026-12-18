@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/SVGPaint.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -46,16 +46,16 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   computed::SVGPaint ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
-                                                                StyleBuilderState &state) noexcept
+                                                                ComputationContext &context) noexcept
   {
     auto toColor = [&](const specified::Color &color) -> computed::Color
     {
       if (color.Keyword() == specified::KeywordColor {KeywordId::Currentcolor})
       {
-        state.Style().SetDisallowsInheritanceFastPath();
+        context.Style().SetDisallowsInheritanceFastPath();
         return computed::Color::GetCurrentColor();
       }
-      return css::ToComputed<computed::Color>(color, state);
+      return css::ToComputed<computed::Color>(color, context);
     };
 
     return krys::SwitchOn(
@@ -63,7 +63,7 @@ namespace krys::web::css::traits
       [&](const specified::Color &color) -> computed::SVGPaint { return toColor(color); },
       [&](const specified::SVGPaint::UrlAndFallback &paint) -> computed::SVGPaint
       {
-        auto url = css::ToComputed<computed::Url>(paint.Location(), state);
+        auto url = css::ToComputed<computed::Url>(paint.Location(), context);
         if (!paint.Fallback())
         {
           return url;

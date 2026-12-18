@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Transitions/ChangedAnimatableProperties.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationClient.hpp"

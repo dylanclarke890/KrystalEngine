@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumericVariant.hpp"
 
@@ -40,6 +41,16 @@ namespace krys::web::css::computed
       return HoldsAlternative<keywords::Auto>();
     }
   };
+
+  KRYS_NODISCARD inline SVGRadiusComponent InitialRx() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline SVGRadiusComponent InitialRy() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontFamily.hpp"

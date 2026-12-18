@@ -32,7 +32,7 @@
 #include "Krystal.Web/CSS/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 
@@ -110,7 +110,7 @@ namespace krys::web::css::traits
 {
   computed::GridPosition
     ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
-                                                   const StyleBuilderState &state) noexcept
+                                                   const ComputationContext &context) noexcept
   {
     using computed::GridPosition;
 
@@ -123,12 +123,12 @@ namespace krys::web::css::traits
       [](const CustomIdentifier &name) -> GridPosition { return name; },
       [&](const specified::GridLineNumber &number) -> GridPosition
       {
-        return GridPosition::Explicit {{css::ToComputed(number.Number, state).Value},
+        return GridPosition::Explicit {{css::ToComputed(number.Number, context).Value},
                                        nameOrNull(number.Name)};
       },
       [&](const specified::GridLineSpan &span) -> GridPosition
       {
-        auto number = span.Number ? css::ToComputed(*span.Number, state).Value : 1;
+        auto number = span.Number ? css::ToComputed(*span.Number, context).Value : 1;
         return GridPosition::Span {{number > 0 ? number : 1}, nameOrNull(span.Name)};
       });
   }

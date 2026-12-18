@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
@@ -40,7 +41,7 @@
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -90,6 +91,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const Cursor &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline Cursor InitialCursor() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -102,7 +108,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Cursor>
   {
-    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, ComputationContext &) noexcept;
   };
 
   template <>

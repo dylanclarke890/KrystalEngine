@@ -170,8 +170,9 @@ namespace krys::web
     // Blended layers are drawn into a buffer of their own, so they blend with each other and not with what's
     // under the element.
     // FIXME: Skipping the layers an opaque layer hides.
-    bool shouldDrawBackgroundInSeparateBuffer = std::ranges::any_of(
-      fillLayers.UsedValues(), [](const TLayer &layer) { return layer.GetBlendMode() != BlendMode::Normal; });
+    bool shouldDrawBackgroundInSeparateBuffer =
+      std::ranges::any_of(fillLayers.UsedValues(), [](const TLayer &layer)
+                          { return layer.GetBlendMode() != css::computed::MixBlendMode::Normal; });
 
     auto &context = _paintInfo.Context();
     auto baseBgColorUsage = BaseBackgroundColorUse;
@@ -655,7 +656,8 @@ namespace krys::web
         context.SetDrawLuminanceMask(isLuminanceMask);
 
         ImagePaintingOptions options = {
-          layerOp, layer.Layer.GetBlendMode(), _renderer.DecodingModeForImageDraw(*image, _paintInfo),
+          layerOp, css::ConvertToPlatform(layer.Layer.GetBlendMode()),
+          _renderer.DecodingModeForImageDraw(*image, _paintInfo),
           img::ImageOrientation::Orientation::FromImage,
           _renderer.ChooseInterpolationQuality(context, *image, &layer.Layer, geometry.TileSize)};
 

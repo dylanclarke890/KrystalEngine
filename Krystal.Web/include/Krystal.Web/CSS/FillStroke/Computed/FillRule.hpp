@@ -24,7 +24,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/CSS/Values/Traits/ToPlatform.hpp"
 
 namespace krys::web::css::computed
 {
@@ -47,4 +51,26 @@ namespace krys::web::css::computed
       {FillRule::Evenodd, KeywordId::Evenodd},
     });
   }
+
+  KRYS_NODISCARD constexpr FillRule InitialFillRule() noexcept
+  {
+    return FillRule::Nonzero;
+  }
+}
+
+namespace krys::web::css
+{
+  template <>
+  struct ToPlatform<computed::FillRule>
+  {
+    KRYS_NODISCARD constexpr krys::WindRule operator()(computed::FillRule value) const noexcept
+    {
+      switch (value)
+      {
+        case computed::FillRule::Nonzero: return krys::WindRule::NonZero;
+        case computed::FillRule::Evenodd: return krys::WindRule::EvenOdd;
+      }
+      krys_unreachable();
+    }
+  };
 }

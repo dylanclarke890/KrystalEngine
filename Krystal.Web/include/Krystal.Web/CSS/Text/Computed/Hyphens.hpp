@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {Hyphens::Manual, KeywordId::Manual},
       {Hyphens::Auto, KeywordId::Auto},
     });
+  }
+
+  KRYS_NODISCARD constexpr Hyphens InitialHyphens() noexcept
+  {
+    return Hyphens::Manual;
   }
 }

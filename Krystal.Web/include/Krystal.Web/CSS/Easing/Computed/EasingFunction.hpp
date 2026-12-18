@@ -33,7 +33,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -73,7 +73,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::EasingFunction>
   {
     KRYS_NODISCARD computed::EasingFunction operator()(const specified::EasingFunction &,
-                                                       const StyleBuilderState &) noexcept;
+                                                       const ComputationContext &) noexcept;
   };
 
   template <>

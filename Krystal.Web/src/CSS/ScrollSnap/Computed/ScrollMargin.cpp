@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollMargin.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -77,8 +77,8 @@ namespace krys::web::css::traits
 {
   computed::ScrollMarginEdge
     ToComputed<computed::ScrollMarginEdge>::operator()(const specified::Length<> &value,
-                                                       const StyleBuilderState &state) noexcept
+                                                       const ComputationContext &context) noexcept
   {
-    return computed::ScrollMarginEdge {css::ToComputed<computed::Length<>>(value, state)};
+    return computed::ScrollMarginEdge {css::ToComputed<computed::Length<>>(value, context)};
   }
 }

@@ -45,7 +45,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -116,6 +116,11 @@ namespace krys::web::css::computed
              && (Names.empty() || std::ranges::equal(Names, other.Names));
     }
   };
+
+  KRYS_NODISCARD inline NameScope InitialAnchorScope() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -124,10 +129,10 @@ namespace krys::web::css::traits
   struct ToComputed<computed::NameScope>
   {
     KRYS_NODISCARD computed::NameScope operator()(const specified::AnchorScope &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
 
     KRYS_NODISCARD computed::NameScope operator()(const specified::TimelineScope &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
   };
 
   template <>

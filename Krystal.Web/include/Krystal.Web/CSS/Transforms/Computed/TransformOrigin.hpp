@@ -30,10 +30,11 @@
 #include "Krystal.Web/CSS/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Shape.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -57,6 +58,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const TransformOrigin &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline TransformOrigin InitialTransformOrigin() noexcept
+  {
+    using namespace css::literals;
+    return {50_css_percentage, 50_css_percentage};
+  }
 }
 
 namespace krys::web::css::traits
@@ -77,6 +84,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TransformOrigin>
   {
     KRYS_NODISCARD computed::TransformOrigin operator()(const specified::TransformOrigin &,
-                                                        const StyleBuilderState &) noexcept;
+                                                        const ComputationContext &) noexcept;
   };
 }

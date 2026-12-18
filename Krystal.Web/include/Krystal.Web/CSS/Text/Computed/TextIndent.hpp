@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
@@ -32,6 +33,7 @@
 #include "Krystal.Web/CSS/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web
 {
@@ -40,7 +42,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -84,6 +86,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const TextIndent &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline TextIndent InitialTextIndent() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }
 
 namespace krys::web::css::traits
@@ -97,7 +105,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextIndent>
   {
     KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

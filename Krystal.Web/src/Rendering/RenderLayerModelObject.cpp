@@ -188,7 +188,7 @@ namespace krys::web
     }
     else if (Layer() && Layer()->Parent())
     {
-      if (oldStyle && oldStyle->BlendMode() != krys::BlendMode::Normal)
+      if (oldStyle && oldStyle->MixBlendMode() != css::computed::MixBlendMode::Normal)
       {
         Layer()->WillRemoveChildWithBlendMode();
       }

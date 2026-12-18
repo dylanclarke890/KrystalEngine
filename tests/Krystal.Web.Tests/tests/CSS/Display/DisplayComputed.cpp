@@ -52,6 +52,28 @@ namespace krys::web::css::tests
     CHECK(css::Blend(Display::Block, Display::Flex, BlendingContext {0.7, true}) == Display::Flex);
   }
 
+  TEST_CASE("display: blockifying and inlinifying", "[Style][Values][Display]")
+  {
+    using css::computed::Display;
+    STATIC_CHECK(Blockify(Display::Inline) == Display::Block);
+    STATIC_CHECK(Blockify(Display::InlineGridLanes) == Display::GridLanes);
+    STATIC_CHECK(Blockify(Display::Ruby) == Display::RubyBlock);
+    STATIC_CHECK(Blockify(Display::RubyAnnotation) == Display::Block);
+    STATIC_CHECK(Blockify(Display::TableCell) == Display::Block);
+    STATIC_CHECK(Blockify(Display::ListItem) == Display::ListItem);
+    STATIC_CHECK(Blockify(Display::FlowRoot) == Display::FlowRoot);
+    STATIC_CHECK(Blockify(Display::None) == Display::None);
+
+    STATIC_CHECK(Inlinify(Display::Block) == Display::InlineBlock);
+    STATIC_CHECK(Inlinify(Display::FlowRoot) == Display::InlineBlock);
+    STATIC_CHECK(Inlinify(Display::TableCell) == Display::TableCell);
+    STATIC_CHECK(Inlinify(Display::Table) == Display::InlineTable);
+    STATIC_CHECK(Inlinify(Display::RubyBlock) == Display::Ruby);
+    STATIC_CHECK(Inlinify(Display::RubyBase) == Display::RubyBase);
+    STATIC_CHECK(Inlinify(Display::InlineFlex) == Display::InlineFlex);
+    STATIC_CHECK(Inlinify(Display::Contents) == Display::Contents);
+  }
+
   TEST_CASE("visibility: blending", "[Style][Values][Display]")
   {
     using css::computed::Visibility;

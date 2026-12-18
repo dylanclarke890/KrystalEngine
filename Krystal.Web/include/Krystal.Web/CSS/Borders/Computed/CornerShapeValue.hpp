@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Borders/Specified/CornerShapeValue.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 
@@ -104,6 +105,26 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const CornerShapeValue &) const noexcept = default;
   };
+
+  KRYS_NODISCARD constexpr CornerShapeValue InitialCornerTopLeftShape() noexcept
+  {
+    return keywords::Round {};
+  }
+
+  KRYS_NODISCARD constexpr CornerShapeValue InitialCornerTopRightShape() noexcept
+  {
+    return keywords::Round {};
+  }
+
+  KRYS_NODISCARD constexpr CornerShapeValue InitialCornerBottomRightShape() noexcept
+  {
+    return keywords::Round {};
+  }
+
+  KRYS_NODISCARD constexpr CornerShapeValue InitialCornerBottomLeftShape() noexcept
+  {
+    return keywords::Round {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -112,7 +133,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::CornerShapeValue>
   {
     KRYS_NODISCARD computed::CornerShapeValue operator()(const specified::CornerShapeValue &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
   };
 
   template <>

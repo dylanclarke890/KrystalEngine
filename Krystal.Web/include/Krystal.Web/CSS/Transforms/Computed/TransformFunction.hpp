@@ -48,7 +48,7 @@ namespace krys::web
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::traits
@@ -57,7 +57,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TransformFunction>
   {
     KRYS_NODISCARD computed::TransformFunction operator()(const specified::TransformFunction &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
   };
 
   template <>

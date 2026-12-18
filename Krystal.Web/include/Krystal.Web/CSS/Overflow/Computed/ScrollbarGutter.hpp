@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
@@ -95,6 +96,11 @@ namespace krys::web::css::computed
 
     Type _type;
   };
+
+  KRYS_NODISCARD constexpr ScrollbarGutter InitialScrollbarGutter() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

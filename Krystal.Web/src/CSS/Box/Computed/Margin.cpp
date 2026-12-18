@@ -28,7 +28,7 @@
 #include "Krystal.Web/CSS/Values/Units/UnitInfo.hpp"
 
 #include "Krystal.Web/CSS/Box/Specified/MarginEdge.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -36,21 +36,22 @@
 namespace krys::web::css
 {
   /// @brief Margins in font-relative units grow with the text zoom, and those in absolute ones don't.
-  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const StyleBuilderState &state,
+  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const ComputationContext &context,
                                                                     bool isFontIndependentLength) noexcept
   {
-    if (isFontIndependentLength || state.UseSVGZoomRulesForLength())
+    if (isFontIndependentLength || context.UseSVGZoomRulesForLength())
     {
-      return state.CssToLengthConversionData();
+      return context.ToLengthConversionData();
     }
-    return state.CssToLengthConversionData().CopyWithAdjustedZoom(state.TextZoomFactor());
+    return context.ToLengthConversionData().CopyWithAdjustedZoom(context.TextZoomFactor());
   }
 }
 
 namespace krys::web::css::traits
 {
-  computed::MarginEdge ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
-                                                                    const StyleBuilderState &state) noexcept
+  computed::MarginEdge
+    ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                 const ComputationContext &context) noexcept
   {
     using computed::MarginEdge;
     using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;
@@ -63,7 +64,7 @@ namespace krys::web::css::traits
           [&](const SpecifiedNumeric::Literal &literal) -> MarginEdge
           {
             auto conversionData =
-              MarginConversionData(state, IsFontIndependentLength(ToUnitType(literal.Unit)));
+              MarginConversionData(context, IsFontIndependentLength(ToUnitType(literal.Unit)));
             auto computed = css::ToComputed(SpecifiedNumeric {literal}, conversionData);
             if (literal.Unit == LengthUnit::QuirkyEm)
             {
@@ -82,7 +83,7 @@ namespace krys::web::css::traits
                                      && !dependencies.ViewportDimensions && !dependencies.ContainerDimensions
                                      && !dependencies.Anchors;
             return MarginEdge {
-              css::ToComputed(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
+              css::ToComputed(SpecifiedNumeric {calc}, MarginConversionData(context, isFontIndependent))};
           });
       },
       [](keywords::Auto keyword) -> MarginEdge { return keyword; });

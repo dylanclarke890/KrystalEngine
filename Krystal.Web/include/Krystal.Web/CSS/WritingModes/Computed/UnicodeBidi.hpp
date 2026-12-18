@@ -70,4 +70,20 @@ namespace krys::web::css::computed
   {
     return unicodeBidi == UnicodeBidi::Override || unicodeBidi == UnicodeBidi::IsolateOverride;
   }
+
+  /// @brief What @p unicodeBidi computes to on ruby containers and internal ruby boxes, which are isolated.
+  /// @see https://drafts.csswg.org/css-ruby-1/#bidi
+  KRYS_NODISCARD constexpr UnicodeBidi IsolateForRuby(UnicodeBidi unicodeBidi) noexcept
+  {
+    if (IsIsolated(unicodeBidi))
+    {
+      return unicodeBidi;
+    }
+    return IsOverride(unicodeBidi) ? UnicodeBidi::IsolateOverride : UnicodeBidi::Isolate;
+  }
+
+  KRYS_NODISCARD constexpr UnicodeBidi InitialUnicodeBidi() noexcept
+  {
+    return UnicodeBidi::Normal;
+  }
 }

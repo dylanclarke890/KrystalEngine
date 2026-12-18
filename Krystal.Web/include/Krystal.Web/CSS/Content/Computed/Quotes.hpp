@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/String.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -61,6 +62,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const Quotes &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline Quotes InitialQuotes() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

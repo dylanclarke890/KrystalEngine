@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Url.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 
@@ -77,9 +77,9 @@ namespace krys::web::css::traits
   }
 
   computed::Url ToComputed<computed::Url>::operator()(const specified::Url &url,
-                                                      const StyleBuilderState &state) noexcept
+                                                      const ComputationContext &context) noexcept
   {
-    return css::ToComputedUrl(url, state.GetDocument());
+    return css::ToComputedUrl(url, context.GetDocument());
   }
 
   void Serialise<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ListOrDefault.hpp"
@@ -59,6 +60,16 @@ namespace krys::web::css::computed
     {
     }
   };
+
+  KRYS_NODISCARD inline ProgressTimelineAxes InitialScrollTimelineAxes() noexcept
+  {
+    return keywords::Block {};
+  }
+
+  KRYS_NODISCARD inline ProgressTimelineAxes InitialViewTimelineAxes() noexcept
+  {
+    return keywords::Block {};
+  }
 }
 
 namespace krys::web::css::traits

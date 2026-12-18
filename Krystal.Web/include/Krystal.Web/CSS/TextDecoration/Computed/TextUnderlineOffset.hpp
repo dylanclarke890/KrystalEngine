@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumericVariant.hpp"
 
@@ -41,6 +42,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD float Resolve(const ComputedStyle &, float autoValue = 0.0f) const noexcept;
   };
+
+  KRYS_NODISCARD inline TextUnderlineOffset InitialTextUnderlineOffset() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

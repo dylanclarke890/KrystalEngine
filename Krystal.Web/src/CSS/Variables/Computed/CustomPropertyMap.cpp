@@ -1,5 +1,8 @@
 ﻿#include "Krystal.Web/CSS/Variables/Computed/CustomPropertyMap.hpp"
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
 #include <algorithm>
 
 namespace krys::web::css::computed
@@ -12,43 +15,68 @@ namespace krys::web::css::computed
     constexpr size_t SmallCustomPropertyLayer = 8;
   }
 
-  Ref<CustomPropertyMap> CustomPropertyMap::Create() noexcept
+  struct CustomPropertyMap::Layer final : RefCounted<Layer>
   {
-    return AdoptRef(*new CustomPropertyMap);
+    RefPtr<const Layer> Base;
+    // The properties set on this layer, each of which hides its name in the layers below.
+    HashMap<CSSOMStringAtom, Ref<const CustomProperty>> Own;
+    // The number of distinct names over every layer.
+    uint32 Size {0};
+    // The number of layers below this one.
+    uint8 Depth {0};
+    bool MayHaveAnimatableProperties {false};
+
+    /// @brief A layer with @p other's properties, to change without changing it.
+    KRYS_NODISCARD static Ref<Layer> CreateFrom(const Layer &other) noexcept
+    {
+      auto layer = AdoptRef(*new Layer);
+      layer->Size = other.Size;
+      layer->MayHaveAnimatableProperties = other.MayHaveAnimatableProperties;
+
+      // A root layer (usually the document's) is shared by most styles, so it's always layered on. Otherwise
+      // a large one is, while it's shallow enough.
+      if (!other.Base
+          || (other.Depth < MaximumCustomPropertyMapDepth && other.Own.size() > SmallCustomPropertyLayer))
+      {
+        layer->Base = ShareRefPtr(&other);
+      }
+      else
+      {
+        layer->Base = other.Base;
+        layer->Own = other.Own;
+      }
+      layer->Depth = layer->Base->Depth + 1;
+      return layer;
+    }
+  };
+
+  CustomPropertyMap::CustomPropertyMap() noexcept = default;
+
+  CustomPropertyMap::CustomPropertyMap(const CustomPropertyMap &) noexcept = default;
+
+  CustomPropertyMap &CustomPropertyMap::operator=(const CustomPropertyMap &) noexcept = default;
+
+  CustomPropertyMap::CustomPropertyMap(CustomPropertyMap &&) noexcept = default;
+
+  CustomPropertyMap &CustomPropertyMap::operator=(CustomPropertyMap &&) noexcept = default;
+
+  CustomPropertyMap::~CustomPropertyMap() noexcept = default;
+
+  uint32 CustomPropertyMap::Size() const noexcept
+  {
+    return _top ? _top->Size : 0;
   }
 
-  Ref<CustomPropertyMap> CustomPropertyMap::Copy() const noexcept
+  bool CustomPropertyMap::MayHaveAnimatableProperties() const noexcept
   {
-    auto copy = Create();
-    copy->_size = _size;
-    copy->_mayHaveAnimatableProperties = _mayHaveAnimatableProperties;
-
-    // A root map with properties (usually the document's) is shared by most styles, so it's always layered
-    // on. Otherwise a large layer is, while it's shallow enough.
-    bool layerOnThis =
-      !_own.empty()
-      && (!_base || (_depth < MaximumCustomPropertyMapDepth && _own.size() > SmallCustomPropertyLayer));
-    if (layerOnThis)
-    {
-      copy->_base = ShareRefPtr(this);
-#if KRYS_DEBUG
-      _isBase = true;
-#endif
-    }
-    else
-    {
-      copy->_base = _base;
-      copy->_own = _own;
-    }
-    copy->_depth = copy->_base ? copy->_base->_depth + 1 : 0;
-    return copy;
+    return _top && _top->MayHaveAnimatableProperties;
   }
 
   const CustomProperty *CustomPropertyMap::Get(const CSSOMStringAtom &name) const noexcept
   {
-    for (const auto *layer = this; layer; layer = layer->_base.get())
+    for (const Layer *layer = _top.get(); layer; layer = layer->Base.get())
     {
-      if (auto it = layer->_own.find(name); it != layer->_own.end())
+      if (auto it = layer->Own.find(name); it != layer->Own.end())
       {
         return it->second.get();
       }
@@ -58,47 +86,50 @@ namespace krys::web::css::computed
 
   void CustomPropertyMap::Set(const CSSOMStringAtom &name, Ref<const CustomProperty> value) noexcept
   {
-#if KRYS_DEBUG
-    krys_debug_assert(!_isBase);
-#endif
-    krys_debug_assert(
-      [&]
-      {
-        const auto *current = Get(name);
-        return !current || *current != *value;
-      }());
+    const auto *current = Get(name);
+    krys_debug_assert(!current || *current != *value);
+    bool isNewName = !current;
 
-    _mayHaveAnimatableProperties = _mayHaveAnimatableProperties || value->IsAnimatable();
-    bool isNewName = !Get(name);
-    _own.insert_or_assign(name, krys::move(value));
+    if (!_top)
+    {
+      _top = AdoptRef(*new Layer);
+    }
+    else if (!_top->HasOneRef())
+    {
+      // Another map shares the layer, or has one over it.
+      _top = Layer::CreateFrom(*_top);
+    }
+
+    _top->MayHaveAnimatableProperties = _top->MayHaveAnimatableProperties || value->IsAnimatable();
+    _top->Own.insert_or_assign(name, krys::move(value));
     if (isNewName)
     {
-      ++_size;
+      ++_top->Size;
     }
   }
 
   bool CustomPropertyMap::operator==(const CustomPropertyMap &other) const noexcept
   {
-    if (this == &other)
+    if (_top == other._top)
     {
       return true;
     }
-    if (_size != other._size)
+    if (!_top || !other._top || _top->Size != other._top->Size)
     {
       return false;
     }
 
     // Over a shared base, only the own properties can differ: a layer never repeats its base's values.
-    if (_base == other._base)
+    if (_top->Base == other._top->Base)
     {
-      if (_own.size() != other._own.size())
+      if (_top->Own.size() != other._top->Own.size())
       {
         return false;
       }
-      for (const auto &[name, value] : _own)
+      for (const auto &[name, value] : _top->Own)
       {
-        auto it = other._own.find(name);
-        if (it == other._own.end() || *value != *it->second)
+        auto it = other._top->Own.find(name);
+        if (it == other._top->Own.end() || *value != *it->second)
         {
           return false;
         }
@@ -122,13 +153,13 @@ namespace krys::web::css::computed
   void CustomPropertyMap::Visit(const TVisitor &visitor) const noexcept
   {
     // Visits each layer from the top, skipping names a layer above has set.
-    SmallList<const CustomPropertyMap *, MaximumCustomPropertyMapDepth + 1> above;
-    for (const auto *layer = this; layer; layer = layer->_base.get())
+    SmallList<const Layer *, MaximumCustomPropertyMapDepth + 1> above;
+    for (const Layer *layer = _top.get(); layer; layer = layer->Base.get())
     {
-      for (const auto &[name, value] : layer->_own)
+      for (const auto &[name, value] : layer->Own)
       {
         bool hidden =
-          std::ranges::any_of(above, [&](const auto *upper) { return upper->_own.contains(name); });
+          std::ranges::any_of(above, [&](const auto *upper) { return upper->Own.contains(name); });
         if (!hidden && visitor(name, *value) == IterationStatus::Done)
         {
           return;

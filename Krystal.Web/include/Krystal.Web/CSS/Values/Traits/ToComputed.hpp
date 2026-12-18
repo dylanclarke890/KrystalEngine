@@ -6,7 +6,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
   class ToLengthConversionData;
 
   namespace traits
@@ -17,7 +17,7 @@ namespace krys::web::css
     /// template <>
     /// struct ToComputed<computed::X>
     /// {
-    ///   computed::X operator()(const specified::X &, const css::StyleBuilderState &) noexcept;
+    ///   computed::X operator()(const specified::X &, const css::ComputationContext &) noexcept;
     /// };
     ///
     /// The state is left out if it isn't needed.
@@ -26,7 +26,7 @@ namespace krys::web::css
   }
 
   /// @brief The @p T that the specified @p value computes to.
-  /// @param context The `StyleBuilderState`; where there isn't one, a `ToLengthConversionData`, or a
+  /// @param context The `ComputationContext`; where there isn't one, a `ToLengthConversionData`, or a
   /// `NoConversionDataRequiredTag` for values that don't depend on anything.
   // The context is for every member, so it's never forwarded.
   // NOLINTBEGIN(cppcoreguidelines-missing-std-forward)

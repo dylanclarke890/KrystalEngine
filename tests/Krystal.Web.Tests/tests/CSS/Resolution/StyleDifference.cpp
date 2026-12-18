@@ -13,6 +13,12 @@ namespace krys::web::css::tests
     </style>
     <div id=plain></div><div id=plain2></div>
     <div id=width style="width: 20px"></div>
+    <div id=cloned style="box-decoration-break: clone"></div>
+    <div id=stepped style="block-step-size: 20px"></div>
+    <div id=tolerant style="fit-tolerance: 20px"></div>
+    <div id=limited style="hyphenate-limit-lines: 2"></div>
+    <div id=shifted style="baseline-shift: 5px"></div>
+    <div id=spaced style="border-spacing: 20px"></div>
     <div id=background style="background-color: red"></div>
     <div id=background2 style="background-color: blue"></div>
     <div id=translucent style="opacity: 0.5"></div><div id=translucent2 style="opacity: 0.6"></div>
@@ -50,6 +56,28 @@ namespace krys::web::css::tests
     SECTION("Box size changes need layout")
     {
       CHECK(difference(u8"plain", u8"width") == StyleDifferenceResult::Layout);
+    }
+
+    SECTION("Fragmentation changes need layout")
+    {
+      CHECK(difference(u8"plain", u8"cloned") == StyleDifferenceResult::Layout);
+    }
+
+    SECTION("Block step changes need layout")
+    {
+      CHECK(difference(u8"plain", u8"stepped") == StyleDifferenceResult::Layout);
+    }
+
+    SECTION("Text changes need layout")
+    {
+      CHECK(difference(u8"plain", u8"limited") == StyleDifferenceResult::Layout);
+      CHECK(difference(u8"plain", u8"shifted") == StyleDifferenceResult::Layout);
+    }
+
+    SECTION("Grid and table changes need layout")
+    {
+      CHECK(difference(u8"plain", u8"tolerant") == StyleDifferenceResult::Layout);
+      CHECK(difference(u8"plain", u8"spaced") == StyleDifferenceResult::Layout);
     }
 
     SECTION("Opacity")

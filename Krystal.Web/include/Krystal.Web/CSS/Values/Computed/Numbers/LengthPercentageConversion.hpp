@@ -45,11 +45,11 @@ namespace krys::web::css::traits
   {
     using Specified = decltype(detail_length_percentage::SpecifiedOf(std::declval<const T *>()));
 
-    KRYS_NODISCARD T operator()(const Specified &value, const StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const Specified &value, const ComputationContext &context) noexcept
     {
       return krys::SwitchOn(
         value, [](const specified::PrimitiveKeyword auto &keyword) -> T { return T {keyword}; },
-        [&](const auto &number) -> T { return T {css::ToComputed(number, state)}; });
+        [&](const auto &number) -> T { return T {css::ToComputed(number, context)}; });
     }
   };
 }

@@ -34,7 +34,7 @@
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -63,5 +63,5 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   KRYS_NODISCARD computed::ViewFunction ToComputedViewFunction(const specified::ViewFunction &value,
-                                                               const StyleBuilderState &state) noexcept;
+                                                               const ComputationContext &context) noexcept;
 }

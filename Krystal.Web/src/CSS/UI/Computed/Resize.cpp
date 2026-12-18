@@ -24,20 +24,20 @@
 
 #include "Krystal.Web/CSS/UI/Computed/Resize.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::css::traits
 {
   computed::Resize ToComputed<computed::Resize>::operator()(const specified::Resize &value,
-                                                            const StyleBuilderState &state) noexcept
+                                                            const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value,
       [&](keywords::InternalTextareaAuto)
       {
-        return state.GetDocument().GetSettings().TextAreasAreResizable ? computed::Resize::Both
-                                                                       : computed::Resize::None;
+        return context.GetDocument().GetSettings().TextAreasAreResizable ? computed::Resize::Both
+                                                                         : computed::Resize::None;
       },
       [](auto keyword) { return FromKeyword<computed::Resize>(keyword); });
   }

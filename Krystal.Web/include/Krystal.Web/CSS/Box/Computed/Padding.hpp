@@ -25,10 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumericVariant.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
@@ -38,4 +40,28 @@ namespace krys::web::css::computed
 
   /// @see https://drafts.csswg.org/css-box/#propdef-padding
   using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
+
+  KRYS_NODISCARD inline PaddingEdge InitialPaddingTop() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline PaddingEdge InitialPaddingRight() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline PaddingEdge InitialPaddingBottom() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
+
+  KRYS_NODISCARD inline PaddingEdge InitialPaddingLeft() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }

@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/CSS/Position/Computed/PositionQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 
 namespace krys::web::css::computed
 {
@@ -25,5 +27,12 @@ namespace krys::web::css::computed
   bool HasStaticBlockPosition(const ComputedStyle &style, bool horizontal) noexcept
   {
     return horizontal ? HasAutoTopAndBottom(style) : HasAutoLeftAndRight(style);
+  }
+
+  Overlay OverlayForElement(const Element *element) noexcept
+  {
+    return element && element->IsInTopLayer() && !element->NodeDocument().IsPendingTopLayerRemoval(*element)
+             ? Overlay::Auto
+             : Overlay::None;
   }
 }

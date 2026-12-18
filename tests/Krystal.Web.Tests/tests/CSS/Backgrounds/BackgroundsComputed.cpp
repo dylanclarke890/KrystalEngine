@@ -98,8 +98,8 @@ namespace krys::web::css::tests
 
       // The initial values are css-backgrounds-3's, and a blend mode is part of a layer's value.
       css::computed::BackgroundLayer blended;
-      CHECK(blended.GetBlendMode() == BlendMode::Normal);
-      blended.SetBlendMode(BlendMode::Multiply);
+      CHECK(blended.GetBlendMode() == css::computed::MixBlendMode::Normal);
+      blended.SetBlendMode(css::computed::MixBlendMode::Multiply);
       CHECK(blended.IsBlendModeSet());
       CHECK_FALSE((blended == css::computed::BackgroundLayer {}));
 

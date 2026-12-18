@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -143,6 +144,11 @@ namespace krys::web::css::computed
     }
     return visitor(Function {*_value});
   }
+
+  KRYS_NODISCARD inline Translate InitialTranslate() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -151,7 +157,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Translate>
   {
     KRYS_NODISCARD computed::Translate operator()(const specified::Translate &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
   };
 
   template <>

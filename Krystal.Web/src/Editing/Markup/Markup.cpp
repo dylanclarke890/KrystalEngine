@@ -29,6 +29,7 @@
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/DOM/Nodes/Attr.hpp"

@@ -28,15 +28,11 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/CSS/Variables/VariableReference.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ValueResolver.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
-#include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
-#include "Krystal.Web/DOM/Nodes/Document.hpp"
 
 namespace krys::web::css
 {
@@ -76,7 +72,8 @@ namespace krys::web::css
   }
 
   auto VariableReference::ResolveVariableFallback(const CSSOMStringAtom &variableName, TokenRange range,
-                                                  KeywordId functionId, StyleBuilder &builder) const noexcept
+                                                  KeywordId functionId,
+                                                  ValueResolver &resolver) const noexcept
     -> Pair<FallbackResult, List<Token>>
   {
     krys_debug_assert(range.IsAtEnd() || range.Peek().Type() == TokenType::Comma);
@@ -88,12 +85,11 @@ namespace krys::web::css
 
     std::ignore = range.ConsumeIncludingWhitespace();
 
-    auto tokens = ResolveTokenRange(range, builder);
+    auto tokens = ResolveTokenRange(range, resolver);
 
     if (functionId == KeywordId::Var)
     {
-      const auto *registered =
-        builder.State().GetDocument().StyleScope().GetCustomPropertyRegistry().Get(variableName);
+      const auto *registered = resolver.Registration(variableName);
       if (registered && !registered->Syntax.IsUniversal())
       {
         // @see https://drafts.css-houdini.org/css-properties-values-api/#fallbacks-in-var-references
@@ -120,7 +116,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD const computed::CustomProperty *
       PropertyValueForVariableName(const CSSOMStringAtom &variableName, KeywordId functionId,
-                                   StyleBuilder &builder) noexcept
+                                   ValueResolver &resolver) noexcept
     {
       if (functionId == KeywordId::Env)
       {
@@ -129,15 +125,13 @@ namespace krys::web::css
         return nullptr;
       }
 
-      // Apply this variable first, in case it is still unresolved
-      builder.ApplyCustomProperty(variableName);
-
-      return builder.State().Style().CustomPropertyValue(variableName);
+      return resolver.CustomPropertyValue(variableName);
     }
   }
 
   bool VariableReference::ResolveVariableReference(TokenRange range, KeywordId functionId,
-                                                   List<Token> &tokens, StyleBuilder &builder) const noexcept
+                                                   List<Token> &tokens,
+                                                   ValueResolver &resolver) const noexcept
   {
     krys_debug_assert(functionId == KeywordId::Var || functionId == KeywordId::Env);
 
@@ -146,13 +140,14 @@ namespace krys::web::css
     auto variableName = CSSOMStringAtom(range.ConsumeIncludingWhitespace().IdentCodePoints());
 
     // Fallback has to be resolved even when not used to detect cycles and invalid syntax.
-    auto [fallbackResult, fallbackTokens] = ResolveVariableFallback(variableName, range, functionId, builder);
+    auto [fallbackResult, fallbackTokens] =
+      ResolveVariableFallback(variableName, range, functionId, resolver);
     if (fallbackResult == FallbackResult::Invalid)
     {
       return false;
     }
 
-    RefPtr property = ShareRefPtr(PropertyValueForVariableName(variableName, functionId, builder));
+    RefPtr property = ShareRefPtr(PropertyValueForVariableName(variableName, functionId, resolver));
 
     if (!property || property->IsGuaranteedInvalid())
     {
@@ -180,7 +175,7 @@ namespace krys::web::css
   }
 
   Maybe<List<Token>> VariableReference::ResolveTokenRange(TokenRange range,
-                                                          StyleBuilder &builder) const noexcept
+                                                          ValueResolver &resolver) const noexcept
   {
     List<Token> tokens;
     bool success = true;
@@ -189,7 +184,7 @@ namespace krys::web::css
       auto functionId = range.Peek().FunctionId();
       if (functionId == KeywordId::Var || functionId == KeywordId::Env)
       {
-        if (!ResolveVariableReference(range.ConsumeBlock(), functionId, tokens, builder))
+        if (!ResolveVariableReference(range.ConsumeBlock(), functionId, tokens, resolver))
         {
           success = false;
         }
@@ -242,7 +237,7 @@ namespace krys::web::css
     _simpleReference = SimpleReference {variableName, functionId};
   }
 
-  RefPtr<VariableData> VariableReference::TryResolveSimpleReference(StyleBuilder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::TryResolveSimpleReference(ValueResolver &resolver) const noexcept
   {
     if (!_simpleReference)
     {
@@ -252,7 +247,7 @@ namespace krys::web::css
     // Shortcut for the simple common case of property:var(--foo)
 
     RefPtr property = ShareRefPtr(
-      PropertyValueForVariableName(_simpleReference->Name, _simpleReference->FunctionId, builder));
+      PropertyValueForVariableName(_simpleReference->Name, _simpleReference->FunctionId, resolver));
     if (!property || !std::holds_alternative<Ref<VariableData>>(property->GetValue()))
     {
       return nullptr;
@@ -261,14 +256,14 @@ namespace krys::web::css
     return std::get<Ref<VariableData>>(property->GetValue());
   }
 
-  RefPtr<VariableData> VariableReference::ResolveVariableReferences(StyleBuilder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::ResolveVariableReferences(ValueResolver &resolver) const noexcept
   {
-    if (auto data = TryResolveSimpleReference(builder))
+    if (auto data = TryResolveSimpleReference(resolver))
     {
       return data;
     }
 
-    auto resolvedTokens = ResolveTokenRange(_data->TokenRange(), builder);
+    auto resolvedTokens = ResolveTokenRange(_data->TokenRange(), resolver);
     if (!resolvedTokens)
     {
       return nullptr;
@@ -277,10 +272,10 @@ namespace krys::web::css
     return VariableData::Create(TokenRange(*resolvedTokens), Context());
   }
 
-  const Property *VariableReference::ResolveProperty(StyleBuilder &builder,
+  const Property *VariableReference::ResolveProperty(ValueResolver &resolver,
                                                      PropertyId propertyId) const noexcept
   {
-    if (!ResolveAndCacheValue(builder,
+    if (!ResolveAndCacheValue(resolver,
                               [this, propertyId](const auto &data)
                               {
                                 _cachedProperty = PropertyParser::ParseStylePropertyLonghand(

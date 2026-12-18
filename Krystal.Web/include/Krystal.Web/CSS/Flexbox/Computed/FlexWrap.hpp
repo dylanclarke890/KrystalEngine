@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {FlexWrap::Wrap, KeywordId::Wrap},
       {FlexWrap::Reverse, KeywordId::WrapReverse},
     });
+  }
+
+  KRYS_NODISCARD constexpr FlexWrap InitialFlexWrap() noexcept
+  {
+    return FlexWrap::NoWrap;
   }
 }

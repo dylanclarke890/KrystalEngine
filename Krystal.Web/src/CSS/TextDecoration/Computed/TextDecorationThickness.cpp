@@ -28,7 +28,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Specified/TextDecorationThickness.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
@@ -58,7 +58,7 @@ namespace krys::web::css::traits
 {
   computed::TextDecorationThickness
     ToComputed<computed::TextDecorationThickness>::operator()(const specified::TextDecorationThickness &value,
-                                                              const StyleBuilderState &state) noexcept
+                                                              const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::TextDecorationThickness
@@ -70,7 +70,7 @@ namespace krys::web::css::traits
                             else
                             {
                               return computed::TextDecorationThicknessLength {
-                                css::ToComputed(specified::LengthPercentage<All> {value}, state)};
+                                css::ToComputed(specified::LengthPercentage<All> {value}, context)};
                             }
                           });
   }

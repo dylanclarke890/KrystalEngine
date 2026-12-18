@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Text/Specified/HyphenateCharacter.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/String.hpp"
@@ -49,4 +50,9 @@ namespace krys::web::css::computed
       return IsValue();
     }
   };
+
+  KRYS_NODISCARD inline HyphenateCharacter InitialHyphenateCharacter() noexcept
+  {
+    return keywords::Auto {};
+  }
 }

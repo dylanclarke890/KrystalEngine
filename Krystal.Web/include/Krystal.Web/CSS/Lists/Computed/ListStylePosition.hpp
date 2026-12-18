@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {ListStylePosition::Outside, KeywordId::Outside},
       {ListStylePosition::Inside, KeywordId::Inside},
     });
+  }
+
+  KRYS_NODISCARD constexpr ListStylePosition InitialListStylePosition() noexcept
+  {
+    return ListStylePosition::Outside;
   }
 }

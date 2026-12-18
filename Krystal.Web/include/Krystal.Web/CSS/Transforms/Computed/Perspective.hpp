@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Perspective.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeyword.hpp"
@@ -55,6 +56,11 @@ namespace krys::web::css::computed
   };
 
   static_assert(sizeof(Perspective) == sizeof(float));
+
+  KRYS_NODISCARD inline Perspective InitialPerspective() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

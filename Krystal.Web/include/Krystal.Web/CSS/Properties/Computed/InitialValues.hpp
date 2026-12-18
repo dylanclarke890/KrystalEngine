@@ -1,0 +1,343 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Text/TextDirection.hpp"
+#include "Krystal.Web/CSS/Align/Computed/AlignContent.hpp"
+#include "Krystal.Web/CSS/Align/Computed/AlignItems.hpp"
+#include "Krystal.Web/CSS/Align/Computed/AlignSelf.hpp"
+#include "Krystal.Web/CSS/Align/Computed/JustifyContent.hpp"
+#include "Krystal.Web/CSS/Align/Computed/JustifyItems.hpp"
+#include "Krystal.Web/CSS/Align/Computed/JustifySelf.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/NameScope.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionAnchor.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryFallbacks.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryOrder.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionVisibility.hpp"
+#include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderImageOutset.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderImageRepeat.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderImageSlice.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderImageSource.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderImageWidth.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BoxShadow.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/CornerShapeValue.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/LineWidth.hpp"
+#include "Krystal.Web/CSS/Box/Computed/Margin.hpp"
+#include "Krystal.Web/CSS/Box/Computed/MarginTrim.hpp"
+#include "Krystal.Web/CSS/Box/Computed/Padding.hpp"
+#include "Krystal.Web/CSS/Break/Computed/BoxDecorationBreak.hpp"
+#include "Krystal.Web/CSS/Break/Computed/BreakBetween.hpp"
+#include "Krystal.Web/CSS/Break/Computed/BreakInside.hpp"
+#include "Krystal.Web/CSS/Break/Computed/Orphans.hpp"
+#include "Krystal.Web/CSS/Break/Computed/Widows.hpp"
+#include "Krystal.Web/CSS/Color/Computed/Color.hpp"
+#include "Krystal.Web/CSS/Color/Computed/ColorOrAuto.hpp"
+#include "Krystal.Web/CSS/Color/Computed/Opacity.hpp"
+#include "Krystal.Web/CSS/ColorAdjust/Computed/ColorScheme.hpp"
+#include "Krystal.Web/CSS/ColorAdjust/Computed/PrintColorAdjust.hpp"
+#include "Krystal.Web/CSS/ColorHDR/Computed/DynamicRangeLimit.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/CompositingNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/Isolation.hpp"
+#include "Krystal.Web/CSS/Contain/Computed/Contain.hpp"
+#include "Krystal.Web/CSS/Contain/Computed/ContainerName.hpp"
+#include "Krystal.Web/CSS/Contain/Computed/ContainerType.hpp"
+#include "Krystal.Web/CSS/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/CSS/Content/Computed/Content.hpp"
+#include "Krystal.Web/CSS/Content/Computed/Quotes.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/ZIndex.hpp"
+#include "Krystal.Web/CSS/Display/Computed/Display.hpp"
+#include "Krystal.Web/CSS/Display/Computed/Order.hpp"
+#include "Krystal.Web/CSS/Display/Computed/Visibility.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/FillStrokeInheritedData.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeDasharray.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeDashoffset.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeMiterlimit.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp"
+#include "Krystal.Web/CSS/FillStroke/Computed/SVGPaint.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/FilterEffectsInheritedData.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/FilterEffectsNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Flexbox/Computed/FlexBasis.hpp"
+#include "Krystal.Web/CSS/Flexbox/Computed/FlexDirection.hpp"
+#include "Krystal.Web/CSS/Flexbox/Computed/FlexGrow.hpp"
+#include "Krystal.Web/CSS/Flexbox/Computed/FlexShrink.hpp"
+#include "Krystal.Web/CSS/Flexbox/Computed/FlexWrap.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontFeatureSettings.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontKerning.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontOpticalSizing.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontPalette.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSizeAdjust.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontStyle.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisSmallCaps.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisStyle.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontSynthesisWeight.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantAlternates.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantCaps.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantEastAsian.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantEmoji.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantLigatures.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantNumeric.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariantPosition.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontVariationSettings.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontWeight.hpp"
+#include "Krystal.Web/CSS/Fonts/Computed/FontWidth.hpp"
+#include "Krystal.Web/CSS/Forms/Computed/FieldSizing.hpp"
+#include "Krystal.Web/CSS/Forms/Computed/InputSecurity.hpp"
+#include "Krystal.Web/CSS/Gaps/Computed/GapGutter.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/FitTolerance.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/GridAutoFlow.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/GridTemplateAreas.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/GridTrackSizes.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrNone.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageRendering.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ObjectFit.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ObjectPosition.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/BaselineShift.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/InitialLetter.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/LineFitEdge.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/LineHeight.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/TextBoxTrim.hpp"
+#include "Krystal.Web/CSS/Inline/Computed/VerticalAlign.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListsInheritedData.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListStylePosition.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/Clip.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskBorderOutset.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskBorderRepeat.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskBorderSlice.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskBorderSource.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskBorderWidth.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingInheritedData.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskType.hpp"
+#include "Krystal.Web/CSS/MathML/Computed/MathDepth.hpp"
+#include "Krystal.Web/CSS/MathML/Computed/MathShift.hpp"
+#include "Krystal.Web/CSS/MathML/Computed/MathStyle.hpp"
+#include "Krystal.Web/CSS/Motion/Computed/OffsetAnchor.hpp"
+#include "Krystal.Web/CSS/Motion/Computed/OffsetDistance.hpp"
+#include "Krystal.Web/CSS/Motion/Computed/OffsetPath.hpp"
+#include "Krystal.Web/CSS/Motion/Computed/OffsetPosition.hpp"
+#include "Krystal.Web/CSS/Motion/Computed/OffsetRotate.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/ColumnCount.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/ColumnFill.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/ColumnSpan.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/ColumnWidth.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/MulticolNonInheritedData.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/BlockEllipsis.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/MaxLines.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/Overflow.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/OverflowContinue.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/ScrollbarGutter.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/ScrollBehavior.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/CSS/Overscroll/Computed/OverscrollNonInheritedData.hpp"
+#include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
+#include "Krystal.Web/CSS/Position/Computed/Inset.hpp"
+#include "Krystal.Web/CSS/Position/Computed/Overlay.hpp"
+#include "Krystal.Web/CSS/Position/Computed/PositionType.hpp"
+#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepAlign.hpp"
+#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepInsert.hpp"
+#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepRound.hpp"
+#include "Krystal.Web/CSS/Rhythm/Computed/BlockStepSize.hpp"
+#include "Krystal.Web/CSS/Ruby/Computed/RubyAlign.hpp"
+#include "Krystal.Web/CSS/Ruby/Computed/RubyOverhang.hpp"
+#include "Krystal.Web/CSS/Ruby/Computed/RubyPosition.hpp"
+#include "Krystal.Web/CSS/ScrollAnchoring/Computed/ScrollAnchoringNonInheritedData.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ScrollAnimationsNonInheritedData.hpp"
+#include "Krystal.Web/CSS/ScrollAnimations/Computed/ViewTimelineInset.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarColor.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollMargin.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollPadding.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapAlign.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapStop.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollSnapType.hpp"
+#include "Krystal.Web/CSS/Shapes/Computed/ShapeImageThreshold.hpp"
+#include "Krystal.Web/CSS/Shapes/Computed/ShapeMargin.hpp"
+#include "Krystal.Web/CSS/Shapes/Computed/ShapeOutside.hpp"
+#include "Krystal.Web/CSS/Sizing/Computed/AspectRatio.hpp"
+#include "Krystal.Web/CSS/Sizing/Computed/BoxSizing.hpp"
+#include "Krystal.Web/CSS/Sizing/Computed/ContainIntrinsicSize.hpp"
+#include "Krystal.Web/CSS/Sizing/Computed/MaximumSize.hpp"
+#include "Krystal.Web/CSS/Sizing/Computed/MinimumSize.hpp"
+#include "Krystal.Web/CSS/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/CSS/Speech/Computed/SpeakAs.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/ColorInterpolation.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/PaintOrder.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/ShapeRendering.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGCenterCoordinateComponent.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGCoordinateComponent.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGMarkerResource.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGNonInheritedData.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGPathData.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGRadius.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/SVGRadiusComponent.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/TextAnchor.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/TextRendering.hpp"
+#include "Krystal.Web/CSS/SVG/Computed/VectorEffect.hpp"
+#include "Krystal.Web/CSS/Tables/Computed/BorderCollapse.hpp"
+#include "Krystal.Web/CSS/Tables/Computed/BorderSpacing.hpp"
+#include "Krystal.Web/CSS/Tables/Computed/CaptionSide.hpp"
+#include "Krystal.Web/CSS/Tables/Computed/EmptyCells.hpp"
+#include "Krystal.Web/CSS/Tables/Computed/TableLayout.hpp"
+#include "Krystal.Web/CSS/Text/Computed/ContentLanguage.hpp"
+#include "Krystal.Web/CSS/Text/Computed/HangingPunctuation.hpp"
+#include "Krystal.Web/CSS/Text/Computed/HyphenateCharacter.hpp"
+#include "Krystal.Web/CSS/Text/Computed/HyphenateLimitChars.hpp"
+#include "Krystal.Web/CSS/Text/Computed/HyphenateLimitLines.hpp"
+#include "Krystal.Web/CSS/Text/Computed/Hyphens.hpp"
+#include "Krystal.Web/CSS/Text/Computed/LetterSpacing.hpp"
+#include "Krystal.Web/CSS/Text/Computed/LineBreak.hpp"
+#include "Krystal.Web/CSS/Text/Computed/OverflowWrap.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextAlign.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextAlignLast.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextAutospace.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextGroupAlign.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextIndent.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextJustify.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextSecurity.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextSpacingTrim.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextTransform.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextWrapMode.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextWrapStyle.hpp"
+#include "Krystal.Web/CSS/Text/Computed/WhiteSpaceCollapse.hpp"
+#include "Krystal.Web/CSS/Text/Computed/WordBreak.hpp"
+#include "Krystal.Web/CSS/Text/Computed/WordSpacing.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationInheritedData.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationLine.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationNonInheritedData.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationSkipInk.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationStyle.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationThickness.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextEmphasisPosition.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextEmphasisStyle.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextUnderlineOffset.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Computed/TextUnderlinePosition.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/BackfaceVisibility.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Perspective.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/PerspectiveOrigin.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformBox.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformOrigin.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformStyle.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/CSS/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/CSS/UI/Computed/Cursor.hpp"
+#include "Krystal.Web/CSS/UI/Computed/OutlineStyle.hpp"
+#include "Krystal.Web/CSS/UI/Computed/PointerEvents.hpp"
+#include "Krystal.Web/CSS/UI/Computed/Resize.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UIInheritedData.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UINonInheritedData.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UserDrag.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UserModify.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UserSelect.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
+#include "Krystal.Web/CSS/Viewport/Computed/Zoom.hpp"
+#include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
+#include "Krystal.Web/CSS/WritingModes/Computed/TextCombineUpright.hpp"
+#include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
+#include "Krystal.Web/CSS/WritingModes/Computed/WritingModesInheritedData.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
+#include "Krystal.Web/Text/TextFlags.hpp"
+#include "Krystal.Web/Text/WritingMode.hpp"
+
+// Each longhand's initial value, computed. Those defined with their types come from the headers above.
+
+namespace krys::web::css::computed
+{
+  KRYS_NODISCARD inline css::computed::FontFeatureSettings InitialFontFeatureSettings() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline css::computed::FontPalette InitialFontPalette() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline css::computed::FontSizeAdjust InitialFontSizeAdjust() noexcept
+  {
+    return css::keywords::None {};
+  }
+
+  KRYS_NODISCARD inline css::computed::FontStyle InitialFontStyle() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline css::computed::FontVariantAlternates InitialFontVariantAlternates() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD constexpr css::computed::FontVariantEastAsian InitialFontVariantEastAsian() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD constexpr css::computed::FontVariantLigatures InitialFontVariantLigatures() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD constexpr css::computed::FontVariantNumeric InitialFontVariantNumeric() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline css::computed::FontVariationSettings InitialFontVariationSettings() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline css::computed::FontWeight InitialFontWeight() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline css::computed::FontWidth InitialFontWidth() noexcept
+  {
+    return css::keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline css::computed::ContentLanguage InitialLocale() noexcept
+  {
+    return css::keywords::Auto {};
+  }
+
+  KRYS_NODISCARD constexpr css::computed::TextAutospace InitialTextAutospace() noexcept
+  {
+    return css::keywords::NoAutospace {};
+  }
+
+  KRYS_NODISCARD constexpr css::computed::TextSpacingTrim InitialTextSpacingTrim() noexcept
+  {
+    return css::keywords::SpaceAll {};
+  }
+
+  KRYS_NODISCARD constexpr css::computed::Visibility InitialVisibility() noexcept
+  {
+    return css::computed::Visibility::Visible;
+  }
+}

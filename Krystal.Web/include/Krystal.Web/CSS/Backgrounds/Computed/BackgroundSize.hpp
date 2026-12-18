@@ -156,7 +156,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BackgroundSize>
   {
     KRYS_NODISCARD computed::BackgroundSize operator()(const specified::BackgroundSize &,
-                                                       const StyleBuilderState &) noexcept;
+                                                       const ComputationContext &) noexcept;
   };
 
   template <>

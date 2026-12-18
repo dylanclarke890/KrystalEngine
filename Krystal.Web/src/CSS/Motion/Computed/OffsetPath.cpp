@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
@@ -43,8 +43,9 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::OffsetPath ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
-                                                                    const StyleBuilderState &state) noexcept
+  computed::OffsetPath
+    ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
+                                                 const ComputationContext &context) noexcept
   {
     auto offsetPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -66,14 +67,14 @@ namespace krys::web::css::traits
           [&](const specified::RayFunction &ray) -> computed::OffsetPath
           {
             return offsetPathOf(
-              RayPathOperation::Create(css::ToComputed<computed::RayFunction>(ray, state), box));
+              RayPathOperation::Create(css::ToComputed<computed::RayFunction>(ray, context), box));
           },
           [&](const specified::Url &url) -> computed::OffsetPath
-          { return offsetPathOf(css::ReferencePathOperationFor(state, url)); },
+          { return offsetPathOf(css::ReferencePathOperationFor(context, url)); },
           [&](const specified::BasicShape &shape) -> computed::OffsetPath
           {
             return offsetPathOf(
-              ShapePathOperation::Create(css::ToComputed<computed::BasicShape>(shape, state), box));
+              ShapePathOperation::Create(css::ToComputed<computed::BasicShape>(shape, context), box));
           });
       });
   }

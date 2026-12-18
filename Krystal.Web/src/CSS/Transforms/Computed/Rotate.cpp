@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Types/Tuple.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Transforms/Specified/Rotate.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -60,14 +60,14 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::Rotate ToComputed<computed::Rotate>::operator()(const specified::Rotate &value,
-                                                            const StyleBuilderState &state) noexcept
+                                                            const ComputationContext &context) noexcept
   {
     using computed::Rotate;
     using Type = computed::TransformFunctionType;
     auto rotation = [&](computed::Number<> x, computed::Number<> y, computed::Number<> z,
                         const specified::Angle<> &angle, Type type) -> Rotate
     {
-      return computed::TransformFunction(computed::RotateFunction {x, y, z, css::ToComputed(angle, state)},
+      return computed::TransformFunction(computed::RotateFunction {x, y, z, css::ToComputed(angle, context)},
                                          type);
     };
     return krys::SwitchOn(
@@ -80,9 +80,9 @@ namespace krys::web::css::traits
       { return rotation(0_css_number, 1_css_number, 0_css_number, GetPart<1>(y), Type::RotateY); },
       [&](const auto &vector) -> Rotate
       {
-        return rotation(css::ToComputed(GetPart<0>(vector), state),
-                        css::ToComputed(GetPart<1>(vector), state),
-                        css::ToComputed(GetPart<2>(vector), state), GetPart<3>(vector), Type::Rotate3D);
+        return rotation(css::ToComputed(GetPart<0>(vector), context),
+                        css::ToComputed(GetPart<1>(vector), context),
+                        css::ToComputed(GetPart<2>(vector), context), GetPart<3>(vector), Type::Rotate3D);
       });
   }
 

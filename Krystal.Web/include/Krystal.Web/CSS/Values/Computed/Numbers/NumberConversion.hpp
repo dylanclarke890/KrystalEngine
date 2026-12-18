@@ -26,16 +26,18 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumericVariant.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/CSS/Values/Units/UnitConversion.hpp"
+#include <cmath>
 
 namespace krys::web::css
 {
@@ -153,7 +155,10 @@ namespace krys::web::css::traits
       }
       else if constexpr (Specified::Kind == NumericKind::Integer)
       {
-        return {css::RoundForImpreciseConversion<V>(value.Value)};
+        // A value that isn't whole rounds to the nearest integer, and halves round up. One that V can't hold
+        // becomes the nearest it can.
+        // @see https://drafts.csswg.org/css-values-4/#numeric-ranges
+        return {ClampToRange<T::Range, V>(std::floor(value.Value + 0.5))};
       }
       else if constexpr (requires { Canonicalize(value); })
       {
@@ -185,16 +190,16 @@ namespace krys::web::css::traits
                             [&](const auto &alternative) -> T { return (*this)(alternative, context...); });
     }
 
-    KRYS_NODISCARD T operator()(const Specified &value, const StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const Specified &value, const ComputationContext &context) noexcept
     {
-      return (*this)(value, state.CssToLengthConversionData());
+      return (*this)(value, context.ToLengthConversionData());
     }
 
-    KRYS_NODISCARD T operator()(const specified::Number<> &value, const StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const specified::Number<> &value, const ComputationContext &context) noexcept
     requires IsClampedNumber
     {
       return {ClampToRange<T::Range, typename T::ResolvedValueType>(
-        ToComputed<computed::Number<>> {}(value, state).Value)};
+        ToComputed<computed::Number<>> {}(value, context).Value)};
     }
   };
 

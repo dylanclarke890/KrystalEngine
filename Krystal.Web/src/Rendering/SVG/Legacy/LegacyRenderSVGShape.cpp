@@ -384,7 +384,7 @@ namespace krys::web
 
   bool LegacyRenderSVGShape::IsPointInFill(const PointF &point) noexcept
   {
-    return ShapeDependentFillContains(point, Style().FillRule());
+    return ShapeDependentFillContains(point, css::ConvertToPlatform(Style().FillRule()));
   }
 
   bool LegacyRenderSVGShape::IsPointInStroke(const PointF &point) noexcept
@@ -437,10 +437,10 @@ namespace krys::web
                                    css::used::PointerEvents(Style()));
     if (VisibleToHitTesting(&request) || !hitRules.RequireVisible)
     {
-      WindRule fillRule = Style().FillRule();
+      WindRule fillRule = css::ConvertToPlatform(Style().FillRule());
       if (request.SVGClipContent())
       {
-        fillRule = Style().ClipRule();
+        fillRule = css::ConvertToPlatform(Style().ClipRule());
       }
       if ((hitRules.CanHitStroke && (!Style().Stroke().IsNone() || !hitRules.RequireStroke)
            && StrokeContains(localPoint, hitRules.RequireStroke))

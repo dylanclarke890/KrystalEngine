@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/PathOperationWrappers.hpp"
@@ -40,7 +41,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -231,6 +232,11 @@ namespace krys::web::css::computed
     }
     return {};
   }
+
+  KRYS_NODISCARD inline ClipPath InitialClipPath() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -239,7 +245,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ClipPath>
   {
     KRYS_NODISCARD computed::ClipPath operator()(const specified::ClipPath &,
-                                                 const StyleBuilderState &) noexcept;
+                                                 const ComputationContext &) noexcept;
   };
 
   template <>

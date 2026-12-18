@@ -37,9 +37,9 @@ namespace krys::web
 {
   namespace css
   {
-    class StyleBuilderState;
+    class ComputationContext;
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunction(const StyleBuilderState &,
+    KRYS_NODISCARD TimingFunction CreateTimingFunction(const ComputationContext &,
                                                        const specified::LinearEasingFunction &) noexcept;
 
     KRYS_NODISCARD TimingFunction

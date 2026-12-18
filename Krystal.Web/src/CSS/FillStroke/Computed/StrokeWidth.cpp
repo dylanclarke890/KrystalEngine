@@ -25,24 +25,25 @@
 
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeWidth.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FillStroke/Specified/StrokeWidth.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::StrokeWidth ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
-                                                                      const StyleBuilderState &state) noexcept
+  computed::StrokeWidth
+    ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
+                                                  const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::LengthPercentage<NonNegative> &length) -> computed::StrokeWidth
-      { return computed::StrokeWidthLength {css::ToComputed(length, state)}; },
+      { return computed::StrokeWidthLength {css::ToComputed(length, context)}; },
       // A number is in pixels.
       [&](const specified::Number<NonNegative> &number) -> computed::StrokeWidth
       {
         return computed::StrokeWidthLength {
-          computed::StrokeWidthLength::Fixed {static_cast<float>(css::ToComputed(number, state).Value)}};
+          computed::StrokeWidthLength::Fixed {static_cast<float>(css::ToComputed(number, context).Value)}};
       });
   }
 }

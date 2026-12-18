@@ -34,13 +34,13 @@
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/Animation.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
-#include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
@@ -285,7 +285,7 @@ namespace krys::web::css
       state.SetParentStyle(ComputedStyle::ClonePtr(*state.Style()));
     }
 
-    // StyleBuilderState::useSVGZoomRulesForLength equivalent
+    // ComputationContext::useSVGZoomRulesForLength equivalent
     if (auto *svgElement = DynamicDowncast<SVGElement>(element);
         svgElement && !(Is<SVGSvgElement>(*svgElement) && element.ParentNode()))
     {
@@ -300,13 +300,13 @@ namespace krys::web::css
     return state;
   }
 
-  StyleBuilderContext StyleResolver::GetBuilderContext(State &state) const noexcept
+  ComputationInputs StyleResolver::InputsFor(State &state) const noexcept
   {
-    return StyleBuilderContext {.Document = ShareRefPtr(&Document()),
-                                .ParentStyle = state.ParentStyle(),
-                                .RootElementStyle = state.RootElementStyle(),
-                                .Element = ShareRefPtr(state.Element()),
-                                .TreeResolutionState = state.GetTreeResolutionState()};
+    return ComputationInputs {.Document = ShareRefPtr(&Document()),
+                              .ParentStyle = state.ParentStyle(),
+                              .RootElementStyle = state.RootElementStyle(),
+                              .Element = ShareRefPtr(state.Element()),
+                              .TreeResolutionState = state.GetTreeResolutionState()};
   }
 
   UnadjustedStyle StyleResolver::UnadjustedStyleForElement(Element &element,
@@ -353,8 +353,8 @@ namespace krys::web::css
 
     auto style = krys::move(unadjustedStyle.Style);
 
-    StyleAdjuster adjuster(Document(), parentStyle, context.ParentBoxStyle, &element);
-    adjuster.Adjust(*style);
+    AdjustComputedStyle(
+      *style, {.ParentStyle = parentStyle, .ParentBoxStyle = context.ParentBoxStyle, .Element = &element});
 
     return {.Style = krys::move(style),
             .Relations = krys::move(unadjustedStyle.Relations),
@@ -451,13 +451,12 @@ namespace krys::web::css
       collector.MatchUserRules();
     }
     collector.AddAuthorKeyframeRules(keyframe);
-    StyleBuilder builder(*state.Style(), GetBuilderContext(state), collector.GetMatchResult());
-    builder.SetIsBuildingKeyframeStyle();
+    ComputedStyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
+    builder.Values().SetIsForKeyframe();
     builder.ApplyAllProperties();
 
-    StyleAdjuster adjuster(Document(), *state.ParentStyle(), nullptr,
-                           !pseudoElementIdentifier ? &element : nullptr);
-    adjuster.Adjust(*state.Style());
+    AdjustComputedStyle(*state.Style(), {.ParentStyle = *state.ParentStyle(),
+                                         .Element = !pseudoElementIdentifier ? &element : nullptr});
 
     return state.TakeStyle();
   }
@@ -491,7 +490,7 @@ namespace krys::web::css
     auto compositeOperationForKeyframe = [](const KeyframeRule &keyframe) -> CompositeOperation
     {
       return KeyframeRuleCompositeOperation(keyframe).value_or(
-        computed::Animation::InitialCompositeOperation());
+        ConvertToPlatform(computed::Animation::InitialComposition()));
     };
 
     auto timingFunctionForKeyframe = [&](const KeyframeRule &keyframe) -> TimingFunction
@@ -696,11 +695,10 @@ namespace krys::web::css
 
     ApplyMatchedProperties(state, collector.GetMatchResult(), PropertyCascade::NormalProperties());
 
-    StyleAdjuster adjuster(Document(), *state.ParentStyle(), context.ParentBoxStyle, nullptr);
-    adjuster.Adjust(*state.Style());
+    AdjustComputedStyle(*state.Style(),
+                        {.ParentStyle = *state.ParentStyle(), .ParentBoxStyle = context.ParentBoxStyle});
 
-    // FIXME: StyleAdjuster::adjustVisibilityForPseudoElement comes with the visibility adjustment of
-    // elements.
+    // FIXME: Hide the pseudo-elements of elements with a visibility adjustment, once there are any.
 
     return ResolvedStyle {state.TakeStyle(), nullptr, collector.ReleaseMatchResult()};
   }
@@ -715,10 +713,10 @@ namespace krys::web::css
     fontDescription.Families[0] = generic_font_family_names::StandardFamily();
     fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
 
-    auto size = FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium), false, document);
+    auto size = FontSizeForKeyword(KeywordId::Medium, false, document);
     fontDescription.SpecifiedSize = size;
     auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
-      size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), style.get(), document);
+      size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), *style, document);
     fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
 
     style->SetFontDescription(krys::move(fontDescription));
@@ -839,27 +837,22 @@ namespace krys::web::css
       }
     }
 
-    StyleBuilder builder(style, GetBuilderContext(state), matchResult, krys::move(includedProperties));
+    ComputedStyleBuilder builder(style, InputsFor(state), matchResult, krys::move(includedProperties));
 
-    // Top priority properties may affect resolution of high priority ones.
-    builder.ApplyTopPriorityProperties();
+    builder.ApplyFirstProperties();
 
-    // High priority properties may affect resolution of other properties (they are mostly font related).
-    builder.ApplyHighPriorityProperties();
-
-    if (cacheResult && !cacheResult->Entry.IsUsableAfterHighPriorityProperties(style))
+    if (cacheResult && !cacheResult->Entry.IsUsableAfterFirstProperties(style))
     {
-      // High-priority properties may affect resolution of other properties. Kick out the existing cache entry
-      // and try again.
+      // What the cached properties depend on is different here. Kick out the existing cache entry and try
+      // again.
       _matchedDeclarationsCache.Remove(cacheHash);
       ApplyMatchedProperties(state, matchResult, PropertyCascade::NormalProperties());
       return;
     }
 
-    builder.ApplyNonHighPriorityProperties();
-    builder.AdjustAfterApplying();
+    builder.ApplyRemainingProperties();
 
-    SetGlobalStateAfterApplyingProperties(builder.State());
+    SetGlobalStateAfterApplyingProperties(builder.Context());
 
     if (((cacheHash && !cacheResult) || (cacheResult && !cacheResult->InheritedEqual))
         && MatchedDeclarationsCache::IsCacheable(element, style, parentStyle))
@@ -868,14 +861,14 @@ namespace krys::web::css
     }
   }
 
-  void StyleResolver::SetGlobalStateAfterApplyingProperties(const StyleBuilderState &builderState) noexcept
+  void StyleResolver::SetGlobalStateAfterApplyingProperties(const ComputationContext &context) noexcept
   {
     // FIXME: This stuff should be somewhere else.
-    for (auto &contentAttribute : builderState.RegisteredContentAttributes())
+    for (auto &contentAttribute : context.RegisteredContentAttributes())
     {
       RuleSets().MutableFeatures().RegisterContentAttribute(contentAttribute);
     }
-    if (builderState.Style().UsesViewportUnits())
+    if (context.Style().UsesViewportUnits())
     {
       Document().SetHasStyleWithViewportUnits();
     }

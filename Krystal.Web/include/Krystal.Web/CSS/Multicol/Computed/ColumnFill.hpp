@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -48,5 +49,10 @@ namespace krys::web::css::computed
       {ColumnFill::Balance, KeywordId::Balance},
       {ColumnFill::Auto, KeywordId::Auto},
     });
+  }
+
+  KRYS_NODISCARD constexpr ColumnFill InitialColumnFill() noexcept
+  {
+    return ColumnFill::Balance;
   }
 }

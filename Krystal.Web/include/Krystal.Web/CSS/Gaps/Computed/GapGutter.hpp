@@ -39,6 +39,16 @@ namespace krys::web::css::computed
       return HoldsAlternative<keywords::Normal>();
     }
   };
+
+  KRYS_NODISCARD inline GapGutter InitialColumnGap() noexcept
+  {
+    return keywords::Normal {};
+  }
+
+  KRYS_NODISCARD inline GapGutter InitialRowGap() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits

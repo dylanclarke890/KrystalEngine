@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
@@ -23,5 +24,10 @@ namespace krys::web::css::computed
       {TableLayout::Auto, KeywordId::Auto},
       {TableLayout::Fixed, KeywordId::Fixed},
     });
+  }
+
+  KRYS_NODISCARD constexpr TableLayout InitialTableLayout() noexcept
+  {
+    return TableLayout::Auto;
   }
 }

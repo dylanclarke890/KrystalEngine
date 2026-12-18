@@ -2420,7 +2420,7 @@ namespace krys::web
       }
     }
 
-    BlendMode newBlendMode = Renderer().Style().BlendMode();
+    BlendMode newBlendMode = css::ConvertToPlatform(Renderer().Style().MixBlendMode());
     if (newBlendMode != _blendMode)
     {
       _blendMode = newBlendMode;

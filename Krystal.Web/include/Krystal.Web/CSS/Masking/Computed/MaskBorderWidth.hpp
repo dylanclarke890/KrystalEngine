@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -179,6 +180,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const MaskBorderWidth &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline MaskBorderWidth InitialMaskBorderWidth() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -187,7 +193,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MaskBorderWidth>
   {
     KRYS_NODISCARD computed::MaskBorderWidth operator()(const specified::BorderImageWidth &,
-                                                        const StyleBuilderState &) noexcept;
+                                                        const ComputationContext &) noexcept;
   };
 
   template <>

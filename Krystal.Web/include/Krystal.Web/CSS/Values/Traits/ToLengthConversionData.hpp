@@ -46,7 +46,7 @@ namespace krys::web
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css
@@ -61,7 +61,7 @@ namespace krys::web::css
     RefPtr<const Element> _elementForContainerUnitResolution;
     float _zoom {1.f};
     Maybe<PropertyId> _propertyToCompute;
-    CheckedPtr<css::StyleBuilderState> _styleBuilderState;
+    CheckedPtr<css::ComputationContext> _context;
     /// @brief Whether the style being built is the root element's own.
     bool _isRootElement {false};
 
@@ -77,7 +77,7 @@ namespace krys::web::css
     ToLengthConversionData &operator=(ToLengthConversionData &&) noexcept;
 
     /// @brief This is used during style building.
-    ToLengthConversionData(const ComputedStyle &, css::StyleBuilderState &) noexcept;
+    ToLengthConversionData(const ComputedStyle &, css::ComputationContext &) noexcept;
 
     ToLengthConversionData(const ComputedStyle &, const ComputedStyle *rootStyle,
                            const ComputedStyle *parentStyle, const web::RenderView *,
@@ -183,6 +183,6 @@ namespace krys::web::css
 
     void SetUsesContainerUnits() const noexcept;
 
-    KRYS_NODISCARD css::StyleBuilderState *StyleBuilderState() const noexcept;
+    KRYS_NODISCARD css::ComputationContext *ComputationContext() const noexcept;
   };
 }

@@ -26,14 +26,14 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 
 namespace krys::web::css::traits
 {
   computed::TextAlign ToComputed<computed::TextAlign>::operator()(const specified::TextAlign &value,
-                                                                  const StyleBuilderState &state) noexcept
+                                                                  const ComputationContext &context) noexcept
   {
-    auto &parentStyle = state.ParentStyle();
+    auto &parentStyle = context.ParentStyle();
 
     // User agents are expected to have a rule in their user agent stylesheet that matches 'th' elements that
     // have a parent node whose computed value for the 'text-align' property is its initial value, whose
@@ -51,9 +51,9 @@ namespace krys::web::css::traits
 
     auto matchParent = [&]
     {
-      const auto *element = state.GetElement();
+      const auto *element = context.GetElement();
 
-      if (element && element == state.GetDocument().DocumentElement().get())
+      if (element && element == context.GetDocument().DocumentElement().get())
       {
         return computed::TextAlign::Start;
       }

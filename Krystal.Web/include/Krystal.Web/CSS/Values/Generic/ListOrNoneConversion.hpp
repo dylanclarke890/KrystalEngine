@@ -41,16 +41,16 @@ namespace krys::web::css::traits
   {
     /// @brief `none`, or the list converted item by item.
     template <ListOrNoneDerived TValue>
-    KRYS_NODISCARD T operator()(const TValue &value, StyleBuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const TValue &value, ComputationContext &context) noexcept
     {
       return value.SwitchOn([](keywords::None) -> T { return keywords::None {}; },
                             [&](const typename TValue::List &list) -> T
-                            { return css::ToComputed<typename T::List>(list, state); });
+                            { return css::ToComputed<typename T::List>(list, context); });
     }
 
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
-                                StyleBuilderState &state) noexcept
+                                ComputationContext &context) noexcept
     {
       // An item is a OneOf, or a wrapper of a variant in its `Value`.
       const auto &first = [&]() -> const auto &
@@ -68,7 +68,7 @@ namespace krys::web::css::traits
       {
         return keywords::None {};
       }
-      return css::ToComputed<typename T::List>(value, state);
+      return css::ToComputed<typename T::List>(value, context);
     }
   };
 }

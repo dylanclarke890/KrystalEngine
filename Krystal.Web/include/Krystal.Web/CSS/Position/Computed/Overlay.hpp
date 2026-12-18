@@ -32,6 +32,11 @@ namespace krys::web::css::computed
       {Overlay::Auto, KeywordId::Auto},
     });
   }
+
+  KRYS_NODISCARD constexpr Overlay InitialOverlay() noexcept
+  {
+    return Overlay::None;
+  }
 }
 
 namespace krys::web::css::traits

@@ -208,7 +208,7 @@ namespace krys::web
       return ClampTo<float>(css::ComputeNonCalcLengthDouble(inputValue, unit, {}));
     }
 
-    auto conversionData = CssConversionData();
+    auto conversionData = ToLengthConversionData();
     if (!conversionData)
     {
       return 0.0f;
@@ -375,7 +375,7 @@ namespace krys::web
     }
   }
 
-  Maybe<css::ToLengthConversionData> SVGLengthContext::CssConversionData() const noexcept
+  Maybe<css::ToLengthConversionData> SVGLengthContext::ToLengthConversionData() const noexcept
   {
     auto element = ShareRefPtr(Context());
     if (!element)

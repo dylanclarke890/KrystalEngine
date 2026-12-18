@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/PathOperationWrappers.hpp"
@@ -44,7 +45,7 @@ namespace krys::web
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::specified
@@ -255,6 +256,11 @@ namespace krys::web::css::computed
     }
     return {};
   }
+
+  KRYS_NODISCARD inline OffsetPath InitialOffsetPath() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -263,7 +269,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetPath>
   {
     KRYS_NODISCARD computed::OffsetPath operator()(const specified::OffsetPath &,
-                                                   const StyleBuilderState &) noexcept;
+                                                   const ComputationContext &) noexcept;
   };
 
   template <>

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Inline/Computed/InitialLetter.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/InitialLetter.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 
@@ -33,15 +33,15 @@ namespace krys::web::css::traits
 {
   computed::InitialLetter
     ToComputed<computed::InitialLetter>::operator()(const specified::InitialLetter &value,
-                                                    const StyleBuilderState &state) noexcept
+                                                    const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal) -> computed::InitialLetter { return keywords::Normal {}; },
       [&](const auto &sizeAndSink) -> computed::InitialLetter
       {
         using Number = computed::Number<NonNegative, float>;
-        return {css::ToComputed<Number>(GetPart<0>(sizeAndSink), state),
-                css::ToComputed<Number>(GetPart<1>(sizeAndSink), state)};
+        return {css::ToComputed<Number>(GetPart<0>(sizeAndSink), context),
+                css::ToComputed<Number>(GetPart<1>(sizeAndSink), context)};
       });
   }
 }

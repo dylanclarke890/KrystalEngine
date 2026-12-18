@@ -64,7 +64,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Path>
   {
-    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const ComputationContext &) noexcept;
   };
 
   template <>

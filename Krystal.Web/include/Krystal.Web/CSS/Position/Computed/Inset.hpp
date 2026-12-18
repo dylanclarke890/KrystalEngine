@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Position/Specified/InsetEdge.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
@@ -45,6 +46,26 @@ namespace krys::web::css::computed
 
   /// @see https://drafts.csswg.org/css-position/#propdef-inset
   using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
+
+  KRYS_NODISCARD inline InsetEdge InitialTop() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline InsetEdge InitialRight() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline InsetEdge InitialBottom() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline InsetEdge InitialLeft() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

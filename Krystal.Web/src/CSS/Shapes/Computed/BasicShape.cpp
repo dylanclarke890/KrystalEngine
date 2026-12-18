@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
@@ -51,27 +51,28 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::BasicShape ToComputed<computed::BasicShape>::operator()(const specified::BasicShape &value,
-                                                                    const StyleBuilderState &state) noexcept
+  computed::BasicShape
+    ToComputed<computed::BasicShape>::operator()(const specified::BasicShape &value,
+                                                 const ComputationContext &context) noexcept
   {
     using computed::BasicShape;
     return krys::SwitchOn(
       value, [&](const Indirect<specified::PathFunction> &heldPath) -> BasicShape
-      { return css::ToComputed<computed::PathFunction>(*heldPath, state); },
+      { return css::ToComputed<computed::PathFunction>(*heldPath, context); },
       [&](const Indirect<specified::RectFunction> &heldRect) -> BasicShape
-      { return computed::InsetFunction {ToComputedInset(heldRect->Parameters, state)}; },
+      { return computed::InsetFunction {ToComputedInset(heldRect->Parameters, context)}; },
       [&](const Indirect<specified::XywhFunction> &heldXywh) -> BasicShape
-      { return computed::InsetFunction {ToComputedInset(heldXywh->Parameters, state)}; },
+      { return computed::InsetFunction {ToComputedInset(heldXywh->Parameters, context)}; },
       [&](const Indirect<specified::CircleFunction> &heldCircle) -> BasicShape
-      { return css::ToComputed<computed::CircleFunction>(*heldCircle, state); },
+      { return css::ToComputed<computed::CircleFunction>(*heldCircle, context); },
       [&](const Indirect<specified::EllipseFunction> &heldEllipse) -> BasicShape
-      { return css::ToComputed<computed::EllipseFunction>(*heldEllipse, state); },
+      { return css::ToComputed<computed::EllipseFunction>(*heldEllipse, context); },
       [&](const Indirect<specified::InsetFunction> &heldInset) -> BasicShape
-      { return css::ToComputed<computed::InsetFunction>(*heldInset, state); },
+      { return css::ToComputed<computed::InsetFunction>(*heldInset, context); },
       [&](const Indirect<specified::PolygonFunction> &heldPolygon) -> BasicShape
-      { return css::ToComputed<computed::PolygonFunction>(*heldPolygon, state); },
+      { return css::ToComputed<computed::PolygonFunction>(*heldPolygon, context); },
       [&](const Indirect<specified::ShapeFunction> &heldShape) -> BasicShape
-      { return css::ToComputed<computed::ShapeFunction>(*heldShape, state); });
+      { return css::ToComputed<computed::ShapeFunction>(*heldShape, context); });
   }
 
   void Serialise<computed::BasicShape>::operator()(StringBuilder &builder, const computed::BasicShape &value,

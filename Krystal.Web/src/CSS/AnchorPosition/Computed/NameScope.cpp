@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Specified/AnchorScope.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Specified/TimelineScope.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
@@ -39,11 +39,11 @@ namespace krys::web::css::traits
       specified::OneOf<keywords::None, keywords::All, CommaSeparated<SmallList<DashedIdentifier, 0>>>;
 
     KRYS_NODISCARD computed::NameScope ComputedNameScope(const SpecifiedNameScope &value,
-                                                         const StyleBuilderState &state) noexcept
+                                                         const ComputationContext &context) noexcept
     {
       return krys::SwitchOn(
         value, [](keywords::None) -> computed::NameScope { return keywords::None {}; },
-        [&](keywords::All) -> computed::NameScope { return {keywords::All {}, state.StyleScopeOrdinal()}; },
+        [&](keywords::All) -> computed::NameScope { return {keywords::All {}, context.StyleScopeOrdinal()}; },
         [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::NameScope
         {
           CommaSeparated<ListHashSet<CustomIdentifier>> set;
@@ -51,20 +51,20 @@ namespace krys::web::css::traits
           {
             set->insert(name);
           }
-          return {krys::move(set), state.StyleScopeOrdinal()};
+          return {krys::move(set), context.StyleScopeOrdinal()};
         });
     }
   }
 
   computed::NameScope ToComputed<computed::NameScope>::operator()(const specified::AnchorScope &value,
-                                                                  const StyleBuilderState &state) noexcept
+                                                                  const ComputationContext &context) noexcept
   {
-    return ComputedNameScope(value, state);
+    return ComputedNameScope(value, context);
   }
 
   computed::NameScope ToComputed<computed::NameScope>::operator()(const specified::TimelineScope &value,
-                                                                  const StyleBuilderState &state) noexcept
+                                                                  const ComputationContext &context) noexcept
   {
-    return ComputedNameScope(value, state);
+    return ComputedNameScope(value, context);
   }
 }

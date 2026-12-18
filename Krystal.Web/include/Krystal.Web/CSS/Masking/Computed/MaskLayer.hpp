@@ -5,6 +5,7 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/FillAttachment.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/RepeatStyle.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskComposite.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskMode.hpp"
@@ -123,9 +124,9 @@ namespace krys::web::css::computed
     }
 
     /// @brief Mask layers combine through `mask-composite`, not blend modes.
-    KRYS_NODISCARD constexpr static BlendMode GetBlendMode() noexcept
+    KRYS_NODISCARD constexpr static computed::MixBlendMode GetBlendMode() noexcept
     {
-      return BlendMode::Normal;
+      return computed::MixBlendMode::Normal;
     }
 
     // MARK: Initial values (css-masking-1's property definitions)

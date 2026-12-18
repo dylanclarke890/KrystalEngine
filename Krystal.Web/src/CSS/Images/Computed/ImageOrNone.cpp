@@ -26,29 +26,22 @@
 
 #include "Krystal.Web/CSS/Images/Computed/ImageOrNone.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::ImageOrNone ToComputed<computed::ImageOrNone>::operator()(const specified::ImageOrNone &value,
-                                                                      const StyleBuilderState &state) noexcept
+  computed::ImageOrNone
+    ToComputed<computed::ImageOrNone>::operator()(const specified::ImageOrNone &value,
+                                                  const ComputationContext &context) noexcept
   {
-    const auto *specified = std::get_if<specified::Image>(&value);
-    if (!specified)
+    if (const auto *image = std::get_if<specified::Image>(&value))
     {
-      return keywords::None {};
+      return css::ToComputed<computed::ImageWrapper>(*image, context);
     }
-
-    auto image = state.CreateStyleImage(*specified);
-    if (!image)
-    {
-      return keywords::None {};
-    }
-
-    return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
+    return keywords::None {};
   }
 
   bool Blend<computed::ImageOrNone>::CanBlend(const computed::ImageOrNone &a,

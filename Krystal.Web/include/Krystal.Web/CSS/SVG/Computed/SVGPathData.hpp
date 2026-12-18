@@ -30,6 +30,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/Types/PathFunction.hpp"
 
@@ -84,6 +85,11 @@ namespace krys::web::css::computed
   private:
     Maybe<computed::PathFunction> _path;
   };
+
+  KRYS_NODISCARD inline SVGPathData InitialD() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -92,7 +98,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SVGPathData>
   {
     KRYS_NODISCARD computed::SVGPathData operator()(const specified::SVGPathData &,
-                                                    const StyleBuilderState &) noexcept;
+                                                    const ComputationContext &) noexcept;
   };
 
   template <>

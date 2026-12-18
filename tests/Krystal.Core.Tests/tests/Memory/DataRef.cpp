@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Core/Memory/DataRef.hpp"
+#include "catch2/catch_template_test_macros.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
@@ -8,6 +9,13 @@ namespace krys::tests
 {
   namespace
   {
+    struct Plain
+    {
+      int Value {1};
+
+      KRYS_NODISCARD bool operator==(const Plain &) const noexcept = default;
+    };
+
     struct Counter : RefCounted<Counter>
     {
       int Value {0};
@@ -19,11 +27,6 @@ namespace krys::tests
       KRYS_NODISCARD static Ref<Counter> Create(int value) noexcept
       {
         return AdoptRef(*new Counter(value));
-      }
-
-      KRYS_NODISCARD Ref<Counter> Copy() const noexcept
-      {
-        return Create(Value);
       }
 
       KRYS_NODISCARD bool operator==(const Counter &other) const noexcept
@@ -50,11 +53,13 @@ namespace krys::tests
     };
   }
 
-  TEST_CASE("DataRef copies on write", "[DataRef]")
+  TEMPLATE_TEST_CASE("DataRef copies on write", "[DataRef]", DataRef<Plain>,
+                     (DataRef<Plain, ThreadSafeRefCounted>))
   {
-    DataRef<Counter> a {Counter::Create(1)};
+    TestType a;
+    REQUIRE(a->Value == 1);
     auto b = a;
-    // Copies share the data until one of them writes.
+    // Copies share the value until one of them writes.
     REQUIRE(a.get() == b.get());
     REQUIRE((a == b));
 
@@ -64,13 +69,13 @@ namespace krys::tests
     REQUIRE(b->Value == 2);
     REQUIRE_FALSE((a == b));
 
-    // Data that isn't shared is written in place.
+    // A value that isn't shared is written in place.
     const auto *before = b.get();
     b.Access().Value = 3;
     REQUIRE(b.get() == before);
 
-    // Separate data with equal values compares equal.
-    REQUIRE((DataRef<Counter> {Counter::Create(4)} == DataRef<Counter> {Counter::Create(4)}));
+    // Separate values that are equal compare equal.
+    REQUIRE((TestType {Plain {4}} == TestType {Plain {4}}));
   }
 
   TEST_CASE("TinyLRUCache keeps the most recently used values", "[TinyLRUCache]")

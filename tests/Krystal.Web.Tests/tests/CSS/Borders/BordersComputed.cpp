@@ -183,7 +183,7 @@ namespace krys::web::css::tests
     CHECK(initial.ComputedWidth() == css::computed::LineWidth {0.0f});
 
     css::computed::BorderSide solid;
-    solid.Style = static_cast<uint8>(css::computed::BorderStyle::Solid);
+    solid.Style = css::computed::BorderStyle::Solid;
     solid.Color = css::computed::Color {Colour {Colour::black}};
     CHECK(solid.NonZero());
     CHECK(solid.HasVisibleStyle());
@@ -198,7 +198,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(transparent.IsVisible());
 
     auto hidden = solid;
-    hidden.Style = static_cast<uint8>(css::computed::BorderStyle::Hidden);
+    hidden.Style = css::computed::BorderStyle::Hidden;
     CHECK(hidden.HasHiddenStyle());
     CHECK_FALSE(hidden.IsVisible());
 

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Easing/Computed/LinearEasingFunction.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 #include <algorithm>
@@ -168,11 +168,11 @@ namespace krys::web::css
     return LinearTimingFunction {krys::move(resolvedPoints)};
   }
 
-  TimingFunction CreateTimingFunction(const StyleBuilderState &state,
+  TimingFunction CreateTimingFunction(const ComputationContext &context,
                                       const specified::LinearEasingFunction &function) noexcept
   {
     return CreateTimingFunctionWithResolver(function, [&](const auto &value) -> double
-                                            { return ToComputed(value, state).Value; });
+                                            { return ToComputed(value, context).Value; });
   }
 
   TimingFunction CreateTimingFunctionDeprecated(const specified::LinearEasingFunction &function) noexcept

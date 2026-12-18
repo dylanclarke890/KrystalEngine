@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Lists/Specified/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/String.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"

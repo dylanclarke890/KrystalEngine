@@ -33,6 +33,7 @@
 #pragma once
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/CSS/Grid/GridPositionSide.hpp"
@@ -46,7 +47,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -192,6 +193,26 @@ namespace krys::web::css::computed
 
     static void SetMaxPositionForTesting(unsigned maxPosition) noexcept;
   };
+
+  KRYS_NODISCARD inline GridPosition InitialGridItemColumnStart() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline GridPosition InitialGridItemColumnEnd() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline GridPosition InitialGridItemRowStart() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline GridPosition InitialGridItemRowEnd() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -200,7 +221,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridPosition>
   {
     KRYS_NODISCARD computed::GridPosition operator()(const specified::GridLine &,
-                                                     const StyleBuilderState &) noexcept;
+                                                     const ComputationContext &) noexcept;
   };
 
   template <>

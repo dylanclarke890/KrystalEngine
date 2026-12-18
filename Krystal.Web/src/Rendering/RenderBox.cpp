@@ -524,7 +524,7 @@ namespace krys::web
       SetHasVisibleBoxDecorations(true);
     }
 
-    SetFloating(!IsOutOfFlowPositioned() && styleToUse.Floating() != css::computed::Float::None);
+    SetFloating(!IsOutOfFlowPositioned() && styleToUse.UsedFloat() != css::computed::Float::None);
 
     // We also handle <body> and <html>, whose overflow applies to the viewport.
     if (!(EffectiveOverflowX() == css::computed::Overflow::Visible

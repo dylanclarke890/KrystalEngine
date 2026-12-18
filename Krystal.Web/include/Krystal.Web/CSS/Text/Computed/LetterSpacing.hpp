@@ -31,7 +31,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -51,6 +51,11 @@ namespace krys::web::css::computed
     {
     }
   };
+
+  KRYS_NODISCARD inline LetterSpacing InitialLetterSpacing() noexcept
+  {
+    return keywords::Normal {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -59,7 +64,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::LetterSpacing>
   {
     KRYS_NODISCARD computed::LetterSpacing operator()(const specified::LetterSpacing &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 
   template <>

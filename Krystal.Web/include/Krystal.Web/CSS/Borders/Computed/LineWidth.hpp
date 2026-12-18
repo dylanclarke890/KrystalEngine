@@ -99,7 +99,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::LineWidth>
   {
     KRYS_NODISCARD computed::LineWidth operator()(const specified::LineWidth &,
-                                                  const StyleBuilderState &) noexcept;
+                                                  const ComputationContext &) noexcept;
   };
 
   /// @brief Serialises the width snapped as it's used, without the zoom, as `getComputedStyle()` reports it.

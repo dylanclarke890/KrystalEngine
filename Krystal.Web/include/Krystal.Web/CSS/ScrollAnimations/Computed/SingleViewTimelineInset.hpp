@@ -40,7 +40,7 @@
 namespace krys::web::css
 {
   class ComputedStyle;
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -93,7 +93,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleViewTimelineInset>
   {
     KRYS_NODISCARD computed::SingleViewTimelineInset operator()(const specified::SingleViewTimelineInset &,
-                                                                const StyleBuilderState &) noexcept;
+                                                                const ComputationContext &) noexcept;
   };
 }
 
@@ -101,7 +101,7 @@ namespace krys::web::css
 {
   KRYS_NODISCARD computed::SingleViewTimelineInset
     ToComputedInsetItem(const specified::SingleViewTimelineInset &item,
-                        const StyleBuilderState &state) noexcept;
+                        const ComputationContext &context) noexcept;
 }
 
 namespace krys::web::css::traits

@@ -398,9 +398,11 @@ namespace krys::web
   {
     auto table = CreateRenderer<RenderTable>(
       RenderObject::Type::Table, document,
-      CreateAnonymousStyleWithDisplay(style, style.Display() == css::computed::Display::Inline
-                                               ? css::computed::Display::InlineTable
-                                               : css::computed::Display::Table));
+      CreateAnonymousStyleWithDisplay(style,
+                                      (style.Display() == css::computed::Display::Inline
+                                       || css::computed::IsRubyContainerOrInternalRubyBox(style.Display()))
+                                        ? css::computed::Display::InlineTable
+                                        : css::computed::Display::Table));
     table->InitializeStyle();
     return table;
   }

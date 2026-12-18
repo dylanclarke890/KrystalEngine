@@ -48,6 +48,19 @@ namespace krys::web::css::tests
             == "stretch");
     }
 
+    SECTION("justify-items: legacy on its own computes from the parent's")
+    {
+      using css::computed::JustifyItems;
+      constexpr JustifyItems bare = css::computed::InitialJustifyItems();
+      constexpr JustifyItems right {css::keywords::Legacy {}, css::keywords::Right {}};
+      constexpr JustifyItems center {css::keywords::Center {}};
+      CHECK(bare.IsLegacyNone());
+      CHECK(bare.ResolveLegacy(right) == right);
+      CHECK(bare.ResolveLegacy(center).IsNormal());
+      CHECK(bare.ResolveLegacy(bare).IsNormal());
+      CHECK(center.ResolveLegacy(right) == center);
+    }
+
     SECTION("align-self and justify-self")
     {
       CHECK(RoundTripAlignment<css::computed::AlignSelf, PropertyId::AlignSelf>(*this, u8"auto") == "auto");

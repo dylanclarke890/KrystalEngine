@@ -736,12 +736,13 @@ namespace krys::web
     // FIXME: where is the blend mode updated when _ancestorClippingStacks come and go?
     if (_ancestorClippingStack)
     {
-      _ancestorClippingStack->Stack().front().ClippingLayer->SetBlendMode(style.BlendMode());
+      _ancestorClippingStack->Stack().front().ClippingLayer->SetBlendMode(
+        css::ConvertToPlatform(style.MixBlendMode()));
       _graphicsLayer->SetBlendMode(BlendMode::Normal);
     }
     else
     {
-      _graphicsLayer->SetBlendMode(style.BlendMode());
+      _graphicsLayer->SetBlendMode(css::ConvertToPlatform(style.MixBlendMode()));
     }
   }
 

@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Specified/TextDecorationThickness.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 
@@ -81,6 +82,11 @@ namespace krys::web::css::computed
   private:
     Variant<keywords::Auto, keywords::FromFont, TextDecorationThicknessLength> _value;
   };
+
+  KRYS_NODISCARD inline TextDecorationThickness InitialTextDecorationThickness() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -89,7 +95,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextDecorationThickness>
   {
     KRYS_NODISCARD computed::TextDecorationThickness operator()(const specified::TextDecorationThickness &,
-                                                                const StyleBuilderState &) noexcept;
+                                                                const ComputationContext &) noexcept;
   };
 
   template <>

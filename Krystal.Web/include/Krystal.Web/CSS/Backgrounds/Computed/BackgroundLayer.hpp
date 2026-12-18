@@ -5,6 +5,7 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/FillAttachment.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/RepeatStyle.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Values/Computed/CoordinatedValueListValue.hpp"
@@ -34,7 +35,7 @@ namespace krys::web::css::computed
   macro(css::computed::BackgroundLayer, BackgroundAttachment, css::computed::FillAttachment, attachment, Attachment) \
   macro(css::computed::BackgroundLayer, BackgroundClip, css::computed::FillBox, clip, Clip)                     \
   macro(css::computed::BackgroundLayer, BackgroundOrigin, css::computed::FillBox, origin, Origin)               \
-  macro(css::computed::BackgroundLayer, BackgroundBlendMode, BlendMode, blendMode, BlendMode)
+  macro(css::computed::BackgroundLayer, BackgroundBlendMode, css::computed::MixBlendMode, blendMode, BlendMode)
 
 #define KRYS_BACKGROUND_LAYER_PROPERTIES(macro) \
   KRYS_BACKGROUND_LAYER_REFERENCE_PROPERTIES(macro) \
@@ -54,7 +55,7 @@ namespace krys::web::css::computed
     computed::FillAttachment _attachment {InitialAttachment()};
     computed::FillBox _clip {InitialClip()};
     computed::FillBox _origin {InitialOrigin()};
-    BlendMode _blendMode {InitialBlendMode()};
+    computed::MixBlendMode _blendMode {InitialBlendMode()};
 
     KRYS_BACKGROUND_LAYER_PROPERTIES(KRYS_DECLARE_COORDINATED_VALUE_LIST_IS_SET_AND_IS_FILLED_MEMBERS)
 
@@ -109,7 +110,7 @@ namespace krys::web::css::computed
       return _origin;
     }
 
-    KRYS_NODISCARD BlendMode GetBlendMode() const noexcept
+    KRYS_NODISCARD computed::MixBlendMode GetBlendMode() const noexcept
     {
       return _blendMode;
     }
@@ -158,9 +159,9 @@ namespace krys::web::css::computed
       return computed::FillBox::PaddingBox;
     }
 
-    KRYS_NODISCARD constexpr static BlendMode InitialBlendMode() noexcept
+    KRYS_NODISCARD constexpr static computed::MixBlendMode InitialBlendMode() noexcept
     {
-      return BlendMode::Normal;
+      return computed::MixBlendMode::Normal;
     }
 
     // MARK: Queries

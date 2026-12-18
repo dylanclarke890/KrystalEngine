@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Break/Specified/Orphans.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeyword.hpp"
@@ -54,6 +55,11 @@ namespace krys::web::css::computed
       return TryValue();
     }
   };
+
+  KRYS_NODISCARD constexpr Orphans InitialOrphans() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

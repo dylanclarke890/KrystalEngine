@@ -47,10 +47,10 @@ namespace krys::web
 namespace krys::web::css
 {
   struct FilterValue;
-  class StyleBuilderState;
+  class ComputationContext;
 
   KRYS_NODISCARD specified::HueRotateFunction ToSpecifiedHueRotate(const krys::FilterFunction &) noexcept;
 
   KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::HueRotateFunction &,
-                                                         const StyleBuilderState &) noexcept;
+                                                         const ComputationContext &) noexcept;
 }

@@ -28,7 +28,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Specified/TextDecorationLine.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
@@ -36,12 +36,11 @@
 
 namespace krys::web::css::computed
 {
-  uint8 TextDecorationLine::AddOrReplaceIfNotNone(const TextDecorationLine &value) noexcept
+  void TextDecorationLine::AddOrReplaceIfNotNone(const TextDecorationLine &value) noexcept
   {
     value.SwitchOn([&](keywords::None) {}, [&](keywords::SpellingError) { SetSpellingError(); },
                    [&](keywords::GrammarError) { SetGrammarError(); },
                    [&](const EnumSet<TextDecorationLine::Flag> &newValue) { SetFlags(newValue); });
-    return _packed;
   }
 }
 

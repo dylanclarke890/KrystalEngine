@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -53,5 +54,10 @@ namespace krys::web::css::computed
       {BreakInside::AvoidColumn, KeywordId::AvoidColumn},
       {BreakInside::AvoidPage, KeywordId::AvoidPage},
     });
+  }
+
+  KRYS_NODISCARD constexpr BreakInside InitialBreakInside() noexcept
+  {
+    return BreakInside::Auto;
   }
 }

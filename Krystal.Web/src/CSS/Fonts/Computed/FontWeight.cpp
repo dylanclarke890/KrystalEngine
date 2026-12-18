@@ -27,7 +27,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -37,8 +37,9 @@
 
 namespace krys::web::css::traits
 {
-  computed::FontWeight ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
-                                                                    const StyleBuilderState &state) noexcept
+  computed::FontWeight
+    ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
+                                                 const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontWeight { return keyword; },
@@ -46,15 +47,15 @@ namespace krys::web::css::traits
       [&](keywords::Bolder) -> computed::FontWeight
       {
         return FontCascadeDescription::BolderWeight(
-          state.ParentStyle().GetFontDescription().Selection.Weight);
+          context.ParentStyle().GetFontDescription().Selection.Weight);
       },
       [&](keywords::Lighter) -> computed::FontWeight
       {
         return FontCascadeDescription::LighterWeight(
-          state.ParentStyle().GetFontDescription().Selection.Weight);
+          context.ParentStyle().GetFontDescription().Selection.Weight);
       },
       [&](const specified::FontWeightNumber &number) -> computed::FontWeight
-      { return css::ToComputed(number, state); });
+      { return css::ToComputed(number, context); });
   }
 
   computed::FontWeight Blend<computed::FontWeight>::operator()(const computed::FontWeight &a,

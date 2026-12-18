@@ -24,10 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
   /// @see https://drafts.csswg.org/css-display-4/#propdef-order
   using Order = computed::Integer<>;
+
+  KRYS_NODISCARD constexpr Order InitialOrder() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_number;
+  }
 }

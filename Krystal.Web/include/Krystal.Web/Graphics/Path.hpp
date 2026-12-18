@@ -49,36 +49,13 @@ namespace krys::web
   class GraphicsContext;
   class LayoutRoundedRect;
 
-  namespace detail
-  {
-    /// @brief A path's Krystal.Paint path, shared between copies of the path until one changes it.
-    struct SharedPaintPath final : ThreadSafeRefCounted<SharedPaintPath>
-    {
-      krys::Path Path;
-
-      explicit SharedPaintPath(krys::Path path) noexcept : Path(krys::move(path))
-      {
-      }
-
-      KRYS_NODISCARD Ref<SharedPaintPath> Copy() const noexcept
-      {
-        return AdoptRef(*new SharedPaintPath(Path));
-      }
-
-      KRYS_NODISCARD bool operator==(const SharedPaintPath &other) const noexcept
-      {
-        return Path == other.Path;
-      }
-    };
-  }
-
   /// @brief A path of lines and curves, with the shapes (rects, rounded rects, ellipses and arcs) CSS,
   /// SVG and the canvas add made of them, as Krystal.Paint draws it.
   /// @note Copies share the path until one changes it.
   class Path
   {
   private:
-    Maybe<DataRef<detail::SharedPaintPath>> _data;
+    Maybe<DataRef<krys::Path, ThreadSafeRefCounted>> _data;
 
   public:
     Path() noexcept = default;

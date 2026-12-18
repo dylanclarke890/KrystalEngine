@@ -30,7 +30,6 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/CSS/Cascade/StyleAdjuster.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
@@ -64,12 +63,11 @@ namespace krys::web::css
       fontDescription.Families[0] = generic_font_family_names::StandardFamily();
 
       fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
-      int32 size =
-        static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(KeywordId::Medium), false, document));
+      int32 size = static_cast<int32>(FontSizeForKeyword(KeywordId::Medium, false, document));
       fontDescription.SpecifiedSize = static_cast<float>(size);
       bool useSVGZoomRules = Is<SVGDocument>(document);
       auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
-        static_cast<float>(size), fontDescription.IsAbsoluteSize, useSVGZoomRules, &documentStyle, document);
+        static_cast<float>(size), fontDescription.IsAbsoluteSize, useSVGZoomRules, documentStyle, document);
       fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
 
       auto [fontOrientation, glyphOrientation] = documentStyle.FontAndGlyphOrientation();

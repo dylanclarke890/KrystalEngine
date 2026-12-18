@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -62,5 +63,10 @@ namespace krys::web::css::computed
       {DominantBaseline::TextBottom, KeywordId::TextBottom},
       {DominantBaseline::TextTop, KeywordId::TextTop},
     });
+  }
+
+  KRYS_NODISCARD constexpr DominantBaseline InitialDominantBaseline() noexcept
+  {
+    return DominantBaseline::Auto;
   }
 }

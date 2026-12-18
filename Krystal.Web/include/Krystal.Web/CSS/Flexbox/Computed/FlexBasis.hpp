@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Flexbox/Specified/FlexBasis.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 
@@ -88,6 +89,11 @@ namespace krys::web::css::computed
              || HoldsAlternative<keywords::Auto>();
     }
   };
+
+  KRYS_NODISCARD inline FlexBasis InitialFlexBasis() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

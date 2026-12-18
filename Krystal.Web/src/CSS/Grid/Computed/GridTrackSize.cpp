@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Grid/Computed/GridTrackSize.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::css::traits
 {
   computed::GridTrackSize
     ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
-                                                    const StyleBuilderState &state) noexcept
+                                                    const ComputationContext &context) noexcept
   {
     using computed::GridTrackBreadth;
     using computed::GridTrackSize;
@@ -45,9 +45,9 @@ namespace krys::web::css::traits
     {
       return krys::SwitchOn(
         breadth, [&](const specified::LengthPercentage<NonNegative> &length) -> GridTrackBreadth
-        { return computed::GridTrackBreadthLength {css::ToComputed(length, state)}; },
+        { return computed::GridTrackBreadthLength {css::ToComputed(length, context)}; },
         [&](const specified::Flex<NonNegative> &flex) -> GridTrackBreadth
-        { return css::ToComputed(flex, state); },
+        { return css::ToComputed(flex, context); },
         [](specified::PrimitiveKeyword auto keyword) -> GridTrackBreadth { return keyword; });
     };
     return krys::SwitchOn(
@@ -61,8 +61,8 @@ namespace krys::web::css::traits
       },
       [&](const specified::GridTrackFitContent &fitContent) -> GridTrackSize
       {
-        return GridTrackSize::FitContent {
-          .Parameters = computed::GridTrackFitContentLength {css::ToComputed(fitContent.Parameters, state)}};
+        return GridTrackSize::FitContent {.Parameters = computed::GridTrackFitContentLength {
+                                            css::ToComputed(fitContent.Parameters, context)}};
       });
   }
 

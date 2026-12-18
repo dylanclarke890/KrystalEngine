@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/CounterStyles/Computed/CounterStyle.hpp"
@@ -144,6 +145,11 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const ListStyleType &) const noexcept = default;
   };
+
+  KRYS_NODISCARD inline ListStyleType InitialListStyleType() noexcept
+  {
+    return keywords::Disc {};
+  }
 }
 
 namespace krys::web::css::traits

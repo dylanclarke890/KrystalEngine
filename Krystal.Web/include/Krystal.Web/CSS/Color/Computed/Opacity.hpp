@@ -25,14 +25,16 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Color/Specified/Opacity.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -75,6 +77,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr auto operator<=>(const Opacity &) const noexcept = default;
   };
+
+  KRYS_NODISCARD constexpr Opacity InitialOpacity() noexcept
+  {
+    using namespace css::literals;
+    return 1_css_number;
+  }
 }
 
 namespace krys::web::css::traits
@@ -83,7 +91,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Opacity>
   {
     KRYS_NODISCARD computed::Opacity operator()(const specified::Opacity &,
-                                                const StyleBuilderState &) noexcept;
+                                                const ComputationContext &) noexcept;
   };
 
   template <>

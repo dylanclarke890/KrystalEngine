@@ -64,7 +64,7 @@ namespace krys::web::css
       UniquePtr<const ComputedStyle> Style;
       UniquePtr<const ComputedStyle> ParentStyle;
 
-      KRYS_NODISCARD bool IsUsableAfterHighPriorityProperties(const ComputedStyle &) const noexcept;
+      KRYS_NODISCARD bool IsUsableAfterFirstProperties(const ComputedStyle &) const noexcept;
     };
 
     struct Result

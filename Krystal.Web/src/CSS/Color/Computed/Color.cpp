@@ -34,7 +34,7 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Color/ColorResolutionState.hpp"
@@ -313,11 +313,10 @@ namespace krys::web::css
     return ToComputedColor(value, resolutionState);
   }
 
-  computed::Color ToComputedColor(const specified::Color &value,
-                                  const StyleBuilderState &builderState) noexcept
+  computed::Color ToComputedColor(const specified::Color &value, const ComputationContext &context) noexcept
   {
-    return ToComputedColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
-                           builderState.CssToLengthConversionData());
+    return ToComputedColor(value, ShareRef(context.GetDocument()), context.Style(),
+                           context.ToLengthConversionData());
   }
 }
 
@@ -330,9 +329,9 @@ namespace krys::web::css::traits
   }
 
   computed::Color ToComputed<computed::Color>::operator()(const specified::Color &value,
-                                                          const StyleBuilderState &builderState) noexcept
+                                                          const ComputationContext &context) noexcept
   {
-    return css::ToComputedColor(value, builderState);
+    return css::ToComputedColor(value, context);
   }
 
   void Serialise<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,

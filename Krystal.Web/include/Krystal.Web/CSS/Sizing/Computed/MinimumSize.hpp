@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Sizing/Specified/MinimumSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Generic/WidthAndHeight.hpp"
@@ -85,6 +86,16 @@ namespace krys::web::css::computed
   };
 
   using MinimumSizePair = SpaceSeparated<WidthAndHeight<MinimumSize>>;
+
+  KRYS_NODISCARD inline MinimumSize InitialMinWidth() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline MinimumSize InitialMinHeight() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits

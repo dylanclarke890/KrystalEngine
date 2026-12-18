@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 
@@ -158,6 +159,11 @@ namespace krys::web::css::computed
             VerticalAlignLength>
       _value;
   };
+
+  KRYS_NODISCARD inline VerticalAlign InitialVerticalAlign() noexcept
+  {
+    return keywords::Baseline {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -166,7 +172,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::VerticalAlign>
   {
     KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
-                                                      const StyleBuilderState &) noexcept;
+                                                      const ComputationContext &) noexcept;
   };
 
   template <>

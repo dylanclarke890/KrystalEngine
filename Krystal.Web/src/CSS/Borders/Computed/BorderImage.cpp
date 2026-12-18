@@ -25,25 +25,7 @@
 
 #include "Krystal.Web/CSS/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
-
-namespace krys::web::css::computed
-{
-  BorderImage::BorderImage() noexcept
-      : Source {css::computed::InitialBorderImageSource()}, Slice {css::computed::InitialBorderImageSlice()},
-        Width {css::computed::InitialBorderImageWidth()}, Outset {css::computed::InitialBorderImageOutset()},
-        Repeat {css::computed::InitialBorderImageRepeat()}
-  {
-  }
-
-  BorderImage::BorderImage(BorderImageSource &&source, BorderImageSlice &&slice, BorderImageWidth &&width,
-                           BorderImageOutset &&outset, BorderImageRepeat &&repeat) noexcept
-      : Source {krys::move(source)}, Slice {krys::move(slice)}, Width {krys::move(width)},
-        Outset {krys::move(outset)}, Repeat {krys::move(repeat)}
-  {
-  }
-}
 
 namespace krys::web::css::traits
 {

@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordId.hpp"
 
@@ -52,7 +52,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   computed::ColorScheme ToComputed<computed::ColorScheme>::operator()(const specified::ColorScheme &value,
-                                                                      const StyleBuilderState &) noexcept
+                                                                      const ComputationContext &) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal) -> computed::ColorScheme { return keywords::Normal {}; },

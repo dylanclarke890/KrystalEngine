@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleViewTimelineInset.hpp"
@@ -36,7 +37,7 @@
 
 namespace krys::web::css
 {
-  class StyleBuilderState;
+  class ComputationContext;
 }
 
 namespace krys::web::css::computed
@@ -62,6 +63,11 @@ namespace krys::web::css::computed
     {
     }
   };
+
+  KRYS_NODISCARD inline ViewTimelineInset InitialViewTimelineInsets() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -71,7 +77,7 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ViewTimelineInset
       operator()(const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &,
-                 const StyleBuilderState &) noexcept;
+                 const ComputationContext &) noexcept;
   };
 
   template <>

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
@@ -97,6 +98,11 @@ namespace krys::web::css::computed
   private:
     Maybe<ScrollSnapContainer> _value;
   };
+
+  KRYS_NODISCARD constexpr ScrollSnapType InitialScrollSnapType() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

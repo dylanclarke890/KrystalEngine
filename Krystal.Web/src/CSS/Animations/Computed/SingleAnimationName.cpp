@@ -26,13 +26,13 @@
 #include "Krystal.Web/CSS/Animations/Computed/SingleAnimationName.hpp"
 
 #include "Krystal.Web/CSS/Animations/Specified/SingleAnimationName.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 
 namespace krys::web::css::traits
 {
   computed::SingleAnimationName
     ToComputed<computed::SingleAnimationName>::operator()(const specified::SingleAnimationName &value,
-                                                          const StyleBuilderState &state) noexcept
+                                                          const ComputationContext &context) noexcept
   {
     using computed::SingleAnimationName;
     return krys::SwitchOn(
@@ -40,7 +40,7 @@ namespace krys::web::css::traits
       [&](const specified::KeyframesName &name)
       {
         return SingleAnimationName {
-          computed::ScopedName {name.Name(), state.StyleScopeOrdinal(),
+          computed::ScopedName {name.Name(), context.StyleScopeOrdinal(),
                                 HoldsAlternative<CustomIdentifierExcluding<keywords::None>>(name)}};
       });
   }

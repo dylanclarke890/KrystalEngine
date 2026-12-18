@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/FontSizeAdjust.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
@@ -96,7 +96,7 @@ namespace krys::web::css::traits
 {
   computed::FontSizeAdjust
     ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
-                                                     const StyleBuilderState &state) noexcept
+                                                     const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
@@ -113,7 +113,7 @@ namespace krys::web::css::traits
             return {metric, keywords::FromFont {}};
           },
           [&](const specified::Number<NonNegative> &number) -> computed::FontSizeAdjust
-          { return {metric, css::ToComputed<computed::FontSizeAdjust::Number>(number, state)}; });
+          { return {metric, css::ToComputed<computed::FontSizeAdjust::Number>(number, context)}; });
       });
   }
 

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -73,5 +74,10 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr bool IsViewportConstrained(PositionType position) noexcept
   {
     return position == PositionType::Fixed || position == PositionType::Sticky;
+  }
+
+  KRYS_NODISCARD constexpr PositionType InitialPosition() noexcept
+  {
+    return PositionType::Static;
   }
 }

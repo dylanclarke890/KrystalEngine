@@ -25,7 +25,6 @@
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
@@ -81,22 +80,18 @@ namespace krys::web::css
         return false;
       }
 
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && a.NonInheritedData().MiscData->BoxShadow != b.NonInheritedData().MiscData->BoxShadow)
+      if (a.NonInheritedData().Borders->BoxShadow != b.NonInheritedData().Borders->BoxShadow)
       {
         return true;
       }
 
-      if (a.NonInheritedData().BackgroundData.get() != b.NonInheritedData().BackgroundData.get())
+      auto aHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(a);
+      auto bHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(b);
+      if (aHasOutlineInVisualOverflow != bHasOutlineInVisualOverflow
+          || (aHasOutlineInVisualOverflow && bHasOutlineInVisualOverflow
+              && css::used::OutlineSize(a) != css::used::OutlineSize(b)))
       {
-        auto aHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(a);
-        auto bHasOutlineInVisualOverflow = css::used::HasOutlineInVisualOverflow(b);
-        if (aHasOutlineInVisualOverflow != bHasOutlineInVisualOverflow
-            || (aHasOutlineInVisualOverflow && bHasOutlineInVisualOverflow
-                && css::used::OutlineSize(a) != css::used::OutlineSize(b)))
-        {
-          return true;
-        }
+        return true;
       }
 
       return false;
@@ -104,28 +99,28 @@ namespace krys::web::css
 
     auto textDecorationsDiffer = [&]
     {
-      if (a.GetInheritedFlags().TextDecorationLineInEffect
-          != b.GetInheritedFlags().TextDecorationLineInEffect)
+      if (a.TextDecorationLineInEffect() != b.TextDecorationLineInEffect())
       {
         return true;
       }
 
-      if (&a.NonInheritedData() != &b.NonInheritedData()
-          && a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
+      if (&a.NonInheritedData() != &b.NonInheritedData())
       {
-        if (a.NonInheritedData().RareData->TextDecorationStyle
-              != b.NonInheritedData().RareData->TextDecorationStyle
-            || a.NonInheritedData().RareData->TextDecorationThickness
-                 != b.NonInheritedData().RareData->TextDecorationThickness)
+        if (a.NonInheritedData().TextDecoration.TextDecorationStyle
+              != b.NonInheritedData().TextDecoration.TextDecorationStyle
+            || a.NonInheritedData().TextDecoration.TextDecorationThickness
+                 != b.NonInheritedData().TextDecoration.TextDecorationThickness)
         {
           return true;
         }
       }
 
-      if (&a.RareInheritedData() != &b.RareInheritedData())
+      if (&a.InheritedData() != &b.InheritedData())
       {
-        if (a.RareInheritedData().TextUnderlineOffset != b.RareInheritedData().TextUnderlineOffset
-            || a.RareInheritedData().TextUnderlinePosition != b.RareInheritedData().TextUnderlinePosition)
+        if (a.InheritedData().TextDecoration.TextUnderlineOffset
+              != b.InheritedData().TextDecoration.TextUnderlineOffset
+            || a.InheritedData().TextDecoration.TextUnderlinePosition
+                 != b.InheritedData().TextDecoration.TextUnderlinePosition)
         {
           return true;
         }
@@ -139,8 +134,8 @@ namespace krys::web::css
       return true;
     }
 
-    if (&a.RareInheritedData() != &b.RareInheritedData()
-        && a.RareInheritedData().TextShadow != b.RareInheritedData().TextShadow)
+    if (&a.InheritedData() != &b.InheritedData()
+        && a.InheritedData().TextDecoration.TextShadow != b.InheritedData().TextDecoration.TextShadow)
     {
       return true;
     }
@@ -163,94 +158,26 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresLayout(const SVGRenderStyle &a, const SVGRenderStyle &b) noexcept
-  {
-    // Markers influence layout, as marker boundaries are cached in RenderSVGPath.
-    if (a.InheritedResourceData != b.InheritedResourceData)
-    {
-      return true;
-    }
-
-    // All text related properties influence layout.
-    if (a.InheritedFlags.TextAnchor != b.InheritedFlags.TextAnchor
-        || a.NonInheritedFlags.AlignmentBaseline != b.NonInheritedFlags.AlignmentBaseline
-        || a.NonInheritedFlags.DominantBaseline != b.NonInheritedFlags.DominantBaseline)
-    {
-      return true;
-    }
-
-    // Text related properties influence layout.
-    if (a.MiscData->BaselineShift != b.MiscData->BaselineShift)
-    {
-      return true;
-    }
-
-    // The x and y properties influence layout.
-    if (a.LayoutData != b.LayoutData)
-    {
-      return true;
-    }
-
-    // Some stroke properties influence layout, as the cached stroke boundaries need to be recalculated.
-    if (!a.StrokeData->Stroke.HasSameType(b.StrokeData->Stroke)
-        || a.StrokeData->Stroke.UrlDisregardingType() != b.StrokeData->Stroke.UrlDisregardingType()
-        || a.StrokeData->StrokeDashArray != b.StrokeData->StrokeDashArray
-        || a.StrokeData->StrokeDashOffset != b.StrokeData->StrokeDashOffset)
-    {
-      return true;
-    }
-
-    // vector-effect influences layout.
-    if (a.NonInheritedFlags.VectorEffect != b.NonInheritedFlags.VectorEffect)
-    {
-      return true;
-    }
-
-    return false;
-  }
-
-  static bool MiscDataChangeRequiresLayout(
-    const StyleMiscNonInheritedData &a, const StyleMiscNonInheritedData &b,
+  static bool NonInheritedDataChangeRequiresLayout(
+    const computed::NonInheritedData &a, const computed::NonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
     krys_debug_assert(&a != &b);
 
-    if (a.UsedAppearance != b.UsedAppearance || a.TextOverflow != b.TextOverflow)
+    if (a.UsedUI != b.UsedUI || a.Transforms->Transform.IsNone() != b.Transforms->Transform.IsNone())
     {
       return true;
     }
 
-    if (a.FlexibleBox != b.FlexibleBox)
+    if (a.Transforms->Transform != b.Transforms->Transform
+        || a.Transforms->TransformBox != b.Transforms->TransformBox
+        || a.Transforms->TransformOrigin != b.Transforms->TransformOrigin)
     {
-      return true;
+      changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
+      // Don't return; keep looking for another change
     }
 
-    if (a.Order != b.Order || a.AlignItems != b.AlignItems || a.AlignContent != b.AlignContent
-        || a.AlignSelf != b.AlignSelf || a.JustifyItems != b.JustifyItems
-        || a.JustifyContent != b.JustifyContent || a.JustifySelf != b.JustifySelf)
-    {
-      return true;
-    }
-
-    if (a.MultiCol != b.MultiCol)
-    {
-      return true;
-    }
-
-    if (a.Transform.get() != b.Transform.get())
-    {
-      if (a.Transform->Transform.IsNone() != b.Transform->Transform.IsNone())
-      {
-        return true;
-      }
-      if (*a.Transform != *b.Transform)
-      {
-        changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
-        // Don't return; keep looking for another change
-      }
-    }
-
-    if (a.Opacity.IsOpaque() != b.Opacity.IsOpaque())
+    if (a.Color.Opacity.IsOpaque() != b.Color.Opacity.IsOpaque())
     {
       // FIXME: We would like to use SimplifiedLayout here, but we can't quite do that yet.
       // We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will need
@@ -260,102 +187,99 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.HasFilters() != b.HasFilters())
+    if (a.FilterEffects.Filter.IsNone() != b.FilterEffects.Filter.IsNone())
     {
       return true;
     }
 
-    if (a.AspectRatio != b.AspectRatio)
+    if (a.Align != b.Align)
     {
       return true;
     }
 
-    return false;
-  }
-
-  static bool RareDataChangeRequiresLayout(
-    const StyleRareNonInheritedData &a, const StyleRareNonInheritedData &b,
-    EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
-  {
-    krys_debug_assert(&a != &b);
-
-    if (a.InitialLetter != b.InitialLetter)
+    // SVG shapes' geometry. `vector-effect` changes how their stroke is measured.
+    if (a.SVG->X != b.SVG->X || a.SVG->Y != b.SVG->Y || a.SVG->Cx != b.SVG->Cx || a.SVG->Cy != b.SVG->Cy
+        || a.SVG->R != b.SVG->R || a.SVG->Rx != b.SVG->Rx || a.SVG->Ry != b.SVG->Ry || a.SVG->D != b.SVG->D
+        || a.SVG->VectorEffect != b.SVG->VectorEffect)
     {
       return true;
     }
 
-    if (a.ShapeMargin != b.ShapeMargin)
+    if (a.Inline != b.Inline || a.WritingModes != b.WritingModes || a.Display.Order != b.Display.Order
+        || a.Sizing.AspectRatio != b.Sizing.AspectRatio || a.Overflow.TextOverflow != b.Overflow.TextOverflow)
     {
       return true;
     }
 
-    if (a.ColumnGap != b.ColumnGap || a.RowGap != b.RowGap)
+    if (a.Shapes.ShapeMargin != b.Shapes.ShapeMargin)
+    {
+      return true;
+    }
+
+    if (a.Gaps != b.Gaps)
     {
       return true;
     }
 
     // If the counter directives change, trigger a relayout to re-calculate counter values and rebuild the
     // counter node tree.
-    if (a.Counters != b.Counters)
+    if (a.Lists.Counters != b.Lists.Counters)
     {
       return true;
     }
 
-    if (a.Scale != b.Scale || a.Rotate != b.Rotate || a.Translate != b.Translate)
+    if (a.Transforms->Scale != b.Transforms->Scale || a.Transforms->Rotate != b.Transforms->Rotate
+        || a.Transforms->Translate != b.Transforms->Translate)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
     }
 
-    if (a.OffsetPath != b.OffsetPath || a.OffsetPosition != b.OffsetPosition
-        || a.OffsetDistance != b.OffsetDistance || a.OffsetAnchor != b.OffsetAnchor
-        || a.OffsetRotate != b.OffsetRotate)
+    if (a.Motion != b.Motion)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Transform);
     }
 
-    if (a.Grid != b.Grid || a.GridItem != b.GridItem)
+    if (a.Flexbox != b.Flexbox || a.Grid != b.Grid || a.Multicol != b.Multicol)
     {
       return true;
     }
 
-    if (a.WillChange != b.WillChange)
+    if (a.WillChange.WillChange != b.WillChange.WillChange)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::WillChange);
       // Don't return; keep looking for another change
     }
 
-    if (a.BreakBefore != b.BreakBefore || a.BreakAfter != b.BreakAfter || a.BreakInside != b.BreakInside)
+    if (a.Break != b.Break || a.Rhythm != b.Rhythm)
     {
       return true;
     }
 
     // Whether an element in the top layer is rendered there changes its position and its layer's parent.
-    if (a.Overlay != b.Overlay)
+    if (a.Position.Overlay != b.Position.Overlay)
     {
       return true;
     }
 
-    if (a.Isolation != b.Isolation)
+    if (a.Compositing.Isolation != b.Compositing.Isolation)
     {
       // Ideally this would trigger a cheaper layout that just updates layer z-order trees
       // (webkit.org/b/190088).
       return true;
     }
 
-    if (a.BackdropFilter->BackdropFilter.IsNone() != b.BackdropFilter->BackdropFilter.IsNone())
+    if (a.FilterEffects.BackdropFilter.IsNone() != b.FilterEffects.BackdropFilter.IsNone())
     {
       return true;
     }
 
-    if (a.InputSecurity != b.InputSecurity)
+    if (a.Forms.InputSecurity != b.Forms.InputSecurity)
     {
       return true;
     }
 
-    auto usedContainA = css::used::Contain(computed::Contain::FromRaw(a.Contain),
-                                           static_cast<computed::ContainerType>(a.ContainerType));
-    auto usedContainB = css::used::Contain(computed::Contain::FromRaw(b.Contain),
-                                           static_cast<computed::ContainerType>(b.ContainerType));
+    auto usedContainA = css::used::Contain(a.Contain.Contain, a.Contain.ContainerType);
+    auto usedContainB = css::used::Contain(b.Contain.Contain, b.Contain.ContainerType);
     if (usedContainA.Contains(computed::ContainValue::Size)
           != usedContainB.Contains(computed::ContainValue::Size)
         || usedContainA.Contains(computed::ContainValue::InlineSize)
@@ -367,68 +291,57 @@ namespace krys::web::css
     }
 
     // content-visibility:hidden turns on contain:size which requires relayout.
-    if ((static_cast<computed::ContentVisibility>(a.ContentVisibility) == computed::ContentVisibility::Hidden)
-        != (static_cast<computed::ContentVisibility>(b.ContentVisibility)
-            == computed::ContentVisibility::Hidden))
-    {
-      return true;
-    }
-
-    if (a.ScrollPadding != b.ScrollPadding)
+    if ((a.Contain.ContentVisibility == computed::ContentVisibility::Hidden)
+        != (b.Contain.ContentVisibility == computed::ContentVisibility::Hidden))
     {
       return true;
     }
 
     // These move the snap positions, which are found in layout.
-    if (a.ScrollSnapType != b.ScrollSnapType || a.ScrollSnapAlign != b.ScrollSnapAlign
-        || a.ScrollSnapStop != b.ScrollSnapStop || a.ScrollMargin != b.ScrollMargin)
+    if (a.ScrollSnap != b.ScrollSnap)
     {
       return true;
     }
 
-    if (a.ContainIntrinsicWidth != b.ContainIntrinsicWidth
-        || a.ContainIntrinsicHeight != b.ContainIntrinsicHeight)
+    if (a.Sizing.ContainIntrinsicWidth != b.Sizing.ContainIntrinsicWidth
+        || a.Sizing.ContainIntrinsicHeight != b.Sizing.ContainIntrinsicHeight)
     {
       return true;
     }
 
-    if (a.MarginTrim != b.MarginTrim)
+    if (a.Box.MarginTrim != b.Box.MarginTrim)
     {
       return true;
     }
 
-    if (a.ScrollbarGutter != b.ScrollbarGutter)
+    if (a.Overflow.ScrollbarGutter != b.Overflow.ScrollbarGutter)
     {
       return true;
     }
 
-    if (a.ScrollbarWidth != b.ScrollbarWidth)
+    if (a.Scrollbars.ScrollbarWidth != b.Scrollbars.ScrollbarWidth)
     {
       return true;
     }
 
-    if (a.TextBoxTrim != b.TextBoxTrim)
+    if (a.Overflow.MaxLines != b.Overflow.MaxLines)
     {
       return true;
     }
 
-    if (a.MaxLines != b.MaxLines)
-    {
-      return true;
-    }
-
-    if (a.OverflowContinue != b.OverflowContinue)
+    if (a.Overflow.OverflowContinue != b.Overflow.OverflowContinue)
     {
       return true;
     }
 
     // CSS Anchor Positioning.
-    if (a.AnchorScope != b.AnchorScope || a.PositionArea != b.PositionArea)
+    if (a.AnchorPosition->AnchorScope != b.AnchorPosition->AnchorScope
+        || a.AnchorPosition->PositionArea != b.AnchorPosition->PositionArea)
     {
       return true;
     }
 
-    if (a.FieldSizing != b.FieldSizing)
+    if (a.Forms.FieldSizing != b.Forms.FieldSizing)
     {
       return true;
     }
@@ -436,35 +349,51 @@ namespace krys::web::css
     return false;
   }
 
-  static bool RareInheritedDataChangeRequiresLayout(const StyleRareInheritedData &a,
-                                                    const StyleRareInheritedData &b) noexcept
+  static bool InheritedDataChangeRequiresLayout(const computed::InheritedData &a,
+                                                const computed::InheritedData &b) noexcept
   {
     krys_debug_assert(&a != &b);
 
-    if (a.TextIndent != b.TextIndent || a.TextAlignLast != b.TextAlignLast || a.TextJustify != b.TextJustify
-        || a.TextBoxEdge != b.TextBoxEdge || a.LineFitEdge != b.LineFitEdge || a.UsedZoom != b.UsedZoom
-        || a.WordBreak != b.WordBreak || a.OverflowWrap != b.OverflowWrap || a.LineBreak != b.LineBreak
-        || a.TextSecurity != b.TextSecurity || a.Hyphens != b.Hyphens
-        || a.HyphenateLimitChars != b.HyphenateLimitChars || a.HyphenateCharacter != b.HyphenateCharacter
-        || a.RubyPosition != b.RubyPosition || a.RubyAlign != b.RubyAlign || a.RubyOverhang != b.RubyOverhang
-        || a.TextCombine != b.TextCombine || a.TextEmphasisStyle != b.TextEmphasisStyle
-        || a.TextEmphasisPosition != b.TextEmphasisPosition || a.TabSize != b.TabSize
-        || a.LineBoxSizing != b.LineBoxSizing || a.ImageOrientation != b.ImageOrientation
-        || a.HangingPunctuation != b.HangingPunctuation || a.UsedContentVisibility != b.UsedContentVisibility
-        || a.ListStyleType != b.ListStyleType || a.ListStyleImage != b.ListStyleImage
-        || a.BlockEllipsis != b.BlockEllipsis)
+    if (a.Text != b.Text || a.Inline != b.Inline || a.WritingModes != b.WritingModes || a.Fonts != b.Fonts
+        || a.UsedViewport.Zoom != b.UsedViewport.Zoom || a.Ruby.RubyPosition != b.Ruby.RubyPosition
+        || a.Ruby.RubyAlign != b.Ruby.RubyAlign || a.Ruby.RubyOverhang != b.Ruby.RubyOverhang
+        || a.TextDecoration.TextEmphasisStyle != b.TextDecoration.TextEmphasisStyle
+        || a.TextDecoration.TextEmphasisPosition != b.TextDecoration.TextEmphasisPosition
+        || a.LineBoxSizing != b.LineBoxSizing || a.Images.ImageOrientation != b.Images.ImageOrientation
+        || a.UsedContain.ContentVisibility != b.UsedContain.ContentVisibility
+        || a.Lists.ListStyleType != b.Lists.ListStyleType || a.Lists.ListStyleImage != b.Lists.ListStyleImage
+        || a.Overflow.BlockEllipsis != b.Overflow.BlockEllipsis
+        || a.Tables.BorderSpacing != b.Tables.BorderSpacing)
+    {
+      return true;
+    }
+
+    // Marker boundaries are cached in RenderSVGPath.
+    if (a.SVG->MarkerStart != b.SVG->MarkerStart || a.SVG->MarkerMid != b.SVG->MarkerMid
+        || a.SVG->MarkerEnd != b.SVG->MarkerEnd || a.SVG->TextAnchor != b.SVG->TextAnchor)
+    {
+      return true;
+    }
+
+    // Some stroke properties influence layout, as the cached stroke boundaries need to be recalculated.
+    if (!a.FillStroke->Stroke.HasSameType(b.FillStroke->Stroke)
+        || a.FillStroke->Stroke.UrlDisregardingType() != b.FillStroke->Stroke.UrlDisregardingType()
+        || a.FillStroke->StrokeDashArray != b.FillStroke->StrokeDashArray
+        || a.FillStroke->StrokeDashOffset != b.FillStroke->StrokeDashOffset)
     {
       return true;
     }
 
     // These properties affect the cached stroke bounding box rects.
-    if (a.CapStyle != b.CapStyle || a.JoinStyle != b.JoinStyle || a.StrokeWidth != b.StrokeWidth
-        || a.StrokeMiterLimit != b.StrokeMiterLimit)
+    if (a.FillStroke->StrokeLinecap != b.FillStroke->StrokeLinecap
+        || a.FillStroke->StrokeLinejoin != b.FillStroke->StrokeLinejoin
+        || a.FillStroke->StrokeWidth != b.FillStroke->StrokeWidth
+        || a.FillStroke->StrokeMiterLimit != b.FillStroke->StrokeMiterLimit)
     {
       return true;
     }
 
-    if (a.Quotes != b.Quotes)
+    if (a.Content.Quotes != b.Content.Quotes)
     {
       return true;
     }
@@ -476,83 +405,66 @@ namespace krys::web::css
     const ComputedStyle &a, const ComputedStyle &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (&a.SvgStyle() != &b.SvgStyle() && SvgDataChangeRequiresLayout(a.SvgStyle(), b.SvgStyle()))
-    {
-      return true;
-    }
-
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().BoxData.get() != b.NonInheritedData().BoxData.get())
+      if (a.NonInheritedData().Sizing.Width != b.NonInheritedData().Sizing.Width
+          || a.NonInheritedData().Sizing.MinWidth != b.NonInheritedData().Sizing.MinWidth
+          || a.NonInheritedData().Sizing.MaxWidth != b.NonInheritedData().Sizing.MaxWidth
+          || a.NonInheritedData().Sizing.Height != b.NonInheritedData().Sizing.Height
+          || a.NonInheritedData().Sizing.MinHeight != b.NonInheritedData().Sizing.MinHeight
+          || a.NonInheritedData().Sizing.MaxHeight != b.NonInheritedData().Sizing.MaxHeight)
       {
-        if (a.NonInheritedData().BoxData->Width != b.NonInheritedData().BoxData->Width
-            || a.NonInheritedData().BoxData->MinWidth != b.NonInheritedData().BoxData->MinWidth
-            || a.NonInheritedData().BoxData->MaxWidth != b.NonInheritedData().BoxData->MaxWidth
-            || a.NonInheritedData().BoxData->Height != b.NonInheritedData().BoxData->Height
-            || a.NonInheritedData().BoxData->MinHeight != b.NonInheritedData().BoxData->MinHeight
-            || a.NonInheritedData().BoxData->MaxHeight != b.NonInheritedData().BoxData->MaxHeight)
-        {
-          return true;
-        }
+        return true;
+      }
 
-        if (a.NonInheritedData().BoxData->VerticalAlign != b.NonInheritedData().BoxData->VerticalAlign)
-        {
-          return true;
-        }
+      if (a.NonInheritedData().Sizing.BoxSizing != b.NonInheritedData().Sizing.BoxSizing)
+      {
+        return true;
+      }
 
-        if (a.NonInheritedData().BoxData->BoxSizing != b.NonInheritedData().BoxData->BoxSizing)
-        {
-          return true;
-        }
+      if (a.NonInheritedData().UsedCSS2.ZIndex.IsAuto() != b.NonInheritedData().UsedCSS2.ZIndex.IsAuto())
+      {
+        return true;
+      }
 
-        if (a.NonInheritedData().BoxData->UsedZIndex.IsAuto()
-            != b.NonInheritedData().BoxData->UsedZIndex.IsAuto())
+      if (a.NonInheritedData().Box.Margin != b.NonInheritedData().Box.Margin)
+      {
+        return true;
+      }
+
+      if (a.NonInheritedData().Box.Padding != b.NonInheritedData().Box.Padding)
+      {
+        return true;
+      }
+
+      if (a.Position() != computed::PositionType::Static)
+      {
+        if (a.NonInheritedData().Position.Inset != b.NonInheritedData().Position.Inset)
         {
-          return true;
+          // FIXME: We would like to use SimplifiedLayout for relative positioning, but we can't quite do
+          // that yet. We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will
+          // need to add a selfNeedsSimplifiedLayout bit in order to not get confused and taint every line).
+          if (a.Position() != computed::PositionType::Absolute)
+          {
+            return true;
+          }
+
+          // Optimize for the case where a positioned layer is moving but not changing size.
+          if (!PositionChangeIsMovementOnly(a.NonInheritedData().Position.Inset,
+                                            b.NonInheritedData().Position.Inset,
+                                            a.NonInheritedData().Sizing.Width))
+          {
+            return true;
+          }
         }
       }
 
-      if (a.NonInheritedData().SurroundData.get() != b.NonInheritedData().SurroundData.get())
+      // If our border widths change, then we need to layout. Other changes to borders only necessitate a
+      // repaint.
+      if (a.BorderLeftWidth() != b.BorderLeftWidth() || a.BorderTopWidth() != b.BorderTopWidth()
+          || a.BorderBottomWidth() != b.BorderBottomWidth() || a.BorderRightWidth() != b.BorderRightWidth())
       {
-        if (a.NonInheritedData().SurroundData->Margin != b.NonInheritedData().SurroundData->Margin)
-        {
-          return true;
-        }
-
-        if (a.NonInheritedData().SurroundData->Padding != b.NonInheritedData().SurroundData->Padding)
-        {
-          return true;
-        }
-
-        // If our border widths change, then we need to layout. Other changes to borders only necessitate a
-        // repaint.
-        if (a.BorderLeftWidth() != b.BorderLeftWidth() || a.BorderTopWidth() != b.BorderTopWidth()
-            || a.BorderBottomWidth() != b.BorderBottomWidth() || a.BorderRightWidth() != b.BorderRightWidth())
-        {
-          return true;
-        }
-
-        if (a.Position() != computed::PositionType::Static)
-        {
-          if (a.NonInheritedData().SurroundData->Inset != b.NonInheritedData().SurroundData->Inset)
-          {
-            // FIXME: We would like to use SimplifiedLayout for relative positioning, but we can't quite do
-            // that yet. We need to make sure SimplifiedLayout can operate correctly on RenderInlines (we will
-            // need to add a selfNeedsSimplifiedLayout bit in order to not get confused and taint every line).
-            if (a.Position() != computed::PositionType::Absolute)
-            {
-              return true;
-            }
-
-            // Optimize for the case where a positioned layer is moving but not changing size.
-            if (!PositionChangeIsMovementOnly(a.NonInheritedData().SurroundData->Inset,
-                                              b.NonInheritedData().SurroundData->Inset,
-                                              a.NonInheritedData().BoxData->Width))
-            {
-              return true;
-            }
-          }
-        }
+        return true;
       }
     }
 
@@ -564,61 +476,36 @@ namespace krys::web::css
 
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && MiscDataChangeRequiresLayout(*a.NonInheritedData().MiscData, *b.NonInheritedData().MiscData,
-                                          changedContextSensitiveProperties))
-      {
-        return true;
-      }
-
-      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get()
-          && RareDataChangeRequiresLayout(*a.NonInheritedData().RareData, *b.NonInheritedData().RareData,
-                                          changedContextSensitiveProperties))
+      if (NonInheritedDataChangeRequiresLayout(a.NonInheritedData(), b.NonInheritedData(),
+                                               changedContextSensitiveProperties))
       {
         return true;
       }
     }
 
-    if (&a.RareInheritedData() != &b.RareInheritedData()
-        && RareInheritedDataChangeRequiresLayout(a.RareInheritedData(), b.RareInheritedData()))
+    if (&a.InheritedData() != &b.InheritedData()
+        && InheritedDataChangeRequiresLayout(a.InheritedData(), b.InheritedData()))
     {
       return true;
     }
 
-    if (&a.InheritedData() != &b.InheritedData())
-    {
-      if (a.InheritedData().LineHeight != b.InheritedData().LineHeight
-          || a.InheritedData().BorderSpacing != b.InheritedData().BorderSpacing)
-      {
-        return true;
-      }
-
-      if (a.InheritedData().FontData != b.InheritedData().FontData)
-      {
-        return true;
-      }
-    }
-
-    if (a.GetNonInheritedFlags().Position != b.GetNonInheritedFlags().Position
-        || a.GetNonInheritedFlags().Floating != b.GetNonInheritedFlags().Floating
-        || a.GetNonInheritedFlags().OriginalDisplay != b.GetNonInheritedFlags().OriginalDisplay)
+    if (a.Position() != b.Position() || a.Floating() != b.Floating() || a.UsedFloat() != b.UsedFloat()
+        || a.OriginalDisplay() != b.OriginalDisplay())
     {
       return true;
     }
 
-    if (static_cast<computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay) >= computed::Display::Table)
+    if (a.Display() >= computed::Display::Table)
     {
-      if (a.GetInheritedFlags().BorderCollapse != b.GetInheritedFlags().BorderCollapse
-          || a.GetInheritedFlags().EmptyCells != b.GetInheritedFlags().EmptyCells
-          || a.GetInheritedFlags().CaptionSide != b.GetInheritedFlags().CaptionSide
-          || a.TableLayout() != b.TableLayout())
+      if (a.BorderCollapse() != b.BorderCollapse() || a.EmptyCells() != b.EmptyCells()
+          || a.CaptionSide() != b.CaptionSide() || a.TableLayout() != b.TableLayout())
       {
         return true;
       }
 
       // In the collapsing border model, 'hidden' suppresses other borders, while 'none'
       // does not, so these style differences can be width differences.
-      if (a.GetInheritedFlags().BorderCollapse
+      if (a.BorderCollapse() == computed::BorderCollapse::Collapse
           && ((a.BorderTopStyle() == computed::BorderStyle::Hidden
                && b.BorderTopStyle() == computed::BorderStyle::None)
               || (a.BorderTopStyle() == computed::BorderStyle::None
@@ -640,35 +527,21 @@ namespace krys::web::css
       }
     }
 
-    if (static_cast<computed::Display>(a.GetNonInheritedFlags().EffectiveDisplay)
-        == computed::Display::ListItem)
+    if (a.Display() == computed::Display::ListItem)
     {
-      if (a.GetInheritedFlags().ListStylePosition != b.GetInheritedFlags().ListStylePosition
-          || a.RareInheritedData().ListStyleType != b.RareInheritedData().ListStyleType)
+      if (a.ListStylePosition() != b.ListStylePosition())
       {
         return true;
       }
     }
 
-    if (a.GetInheritedFlags().TextAlign != b.GetInheritedFlags().TextAlign
-        || a.GetInheritedFlags().TextTransform != b.GetInheritedFlags().TextTransform
-        || a.GetInheritedFlags().WhiteSpaceCollapse != b.GetInheritedFlags().WhiteSpaceCollapse
-        || a.GetInheritedFlags().TextWrapMode != b.GetInheritedFlags().TextWrapMode
-        || a.GetInheritedFlags().TextWrapStyle != b.GetInheritedFlags().TextWrapStyle
-        || a.GetNonInheritedFlags().Clear != b.GetNonInheritedFlags().Clear
-        || a.GetNonInheritedFlags().UnicodeBidi != b.GetNonInheritedFlags().UnicodeBidi)
-    {
-      return true;
-    }
-
-    if (a.GetWritingMode() != b.GetWritingMode())
+    if (a.Clear() != b.Clear())
     {
       return true;
     }
 
     // Overflow returns a layout hint.
-    if (a.GetNonInheritedFlags().OverflowX != b.GetNonInheritedFlags().OverflowX
-        || a.GetNonInheritedFlags().OverflowY != b.GetNonInheritedFlags().OverflowY)
+    if (a.OverflowX() != b.OverflowX() || a.OverflowY() != b.OverflowY())
     {
       return true;
     }
@@ -719,56 +592,49 @@ namespace krys::web::css
     }
 
     // Optimize for the case where a out-of-flow box is moving but not changing size.
-    return a.NonInheritedData().SurroundData->Inset != b.NonInheritedData().SurroundData->Inset
-           && PositionChangeIsMovementOnly(a.NonInheritedData().SurroundData->Inset,
-                                           b.NonInheritedData().SurroundData->Inset,
-                                           a.NonInheritedData().BoxData->Width);
+    return a.NonInheritedData().Position.Inset != b.NonInheritedData().Position.Inset
+           && PositionChangeIsMovementOnly(a.NonInheritedData().Position.Inset,
+                                           b.NonInheritedData().Position.Inset,
+                                           a.NonInheritedData().Sizing.Width);
   }
 
   // MARK: StyleDifferenceResult::RepaintLayer
 
-  static bool MiscDataChangeRequiresLayerRepaint(
-    const StyleMiscNonInheritedData &a, const StyleMiscNonInheritedData &b,
+  static bool NonInheritedDataChangeRequiresLayerRepaint(
+    const computed::NonInheritedData &a, const computed::NonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (a.Opacity != b.Opacity)
+    if (a.Color.Opacity != b.Color.Opacity)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Opacity);
       // Don't return true; keep looking for another change.
     }
 
-    if (a.Filter != b.Filter)
+    if (a.FilterEffects.Filter != b.FilterEffects.Filter)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Filter);
       // Don't return true; keep looking for another change.
     }
 
     // FIXME: In SVG this needs to trigger a layout.
-    if (a.Mask != b.Mask)
+    if (a.Masking->MaskLayers != b.Masking->MaskLayers)
     {
       return true;
     }
 
-    return false;
-  }
-
-  static bool RareDataChangeRequiresLayerRepaint(
-    const StyleRareNonInheritedData &a, const StyleRareNonInheritedData &b,
-    EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
-  {
-    if (a.EffectiveBlendMode != b.EffectiveBlendMode)
+    if (a.Compositing.MixBlendMode != b.Compositing.MixBlendMode)
     {
       return true;
     }
 
-    if (a.BackdropFilter != b.BackdropFilter)
+    if (a.FilterEffects.BackdropFilter != b.FilterEffects.BackdropFilter)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::Filter);
       // Don't return true; keep looking for another change.
     }
 
     // FIXME: In SVG this needs to trigger a layout.
-    if (a.MaskBorder != b.MaskBorder)
+    if (a.Masking->MaskBorder != b.Masking->MaskBorder)
     {
       return true;
     }
@@ -784,50 +650,34 @@ namespace krys::web::css
 
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().BoxData.get() != b.NonInheritedData().BoxData.get())
+      if (a.NonInheritedData().UsedCSS2.ZIndex != b.NonInheritedData().UsedCSS2.ZIndex)
       {
-        if (a.NonInheritedData().BoxData->UsedZIndex != b.NonInheritedData().BoxData->UsedZIndex)
-        {
-          return true;
-        }
+        return true;
       }
 
       if (a.Position() != computed::PositionType::Static)
       {
-        if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
+        if (a.NonInheritedData().Masking->Clip != b.NonInheritedData().Masking->Clip)
         {
-          if (a.NonInheritedData().RareData->Clip != b.NonInheritedData().RareData->Clip)
-          {
-            changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::ClipRect);
-            return true;
-          }
+          changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::ClipRect);
+          return true;
         }
       }
 
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && MiscDataChangeRequiresLayerRepaint(*a.NonInheritedData().MiscData,
-                                                *b.NonInheritedData().MiscData,
-                                                changedContextSensitiveProperties))
-      {
-        return true;
-      }
-
-      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get()
-          && RareDataChangeRequiresLayerRepaint(*a.NonInheritedData().RareData,
-                                                *b.NonInheritedData().RareData,
-                                                changedContextSensitiveProperties))
+      if (NonInheritedDataChangeRequiresLayerRepaint(a.NonInheritedData(), b.NonInheritedData(),
+                                                     changedContextSensitiveProperties))
       {
         return true;
       }
     }
 
-    if (&a.RareInheritedData() != &b.RareInheritedData()
-        && a.RareInheritedData().DynamicRangeLimit != b.RareInheritedData().DynamicRangeLimit)
+    if (&a.InheritedData() != &b.InheritedData()
+        && a.InheritedData().ColorHDR.DynamicRangeLimit != b.InheritedData().ColorHDR.DynamicRangeLimit)
     {
       return true;
     }
 
-    bool currentColorDiffers = a.InheritedData().Color != b.InheritedData().Color;
+    bool currentColorDiffers = a.Color() != b.Color();
     if (currentColorDiffers)
     {
       if (a.Filter().HasFilterThatRequiresRepaintForCurrentColorChange()
@@ -855,44 +705,46 @@ namespace krys::web::css
     return true;
   }
 
-  static bool OutlineIsVisible(const StyleBackgroundData::OutlineValues &outline) noexcept
+  static bool OutlineIsVisible(const computed::UINonInheritedData &ui) noexcept
   {
-    if (!outline.OutlineWidth
-        || static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::None)
+    if (!ui.OutlineWidth || ui.OutlineStyle == computed::OutlineStyle::None)
     {
       return false;
     }
-    const auto &color = outline.OutlineColor;
+    const auto &color = ui.OutlineColor;
     return !(color.IsResolvedColor() && color.GetResolvedColor().IsValid()
              && !color.GetResolvedColor().IsVisible());
   }
 
-  static bool IsEquivalentForPainting(const StyleBackgroundData &a, const StyleBackgroundData &b,
-                                      bool currentColorDiffers) noexcept
+  static bool BackgroundAndOutlineAreEquivalentForPainting(const computed::NonInheritedData &a,
+                                                           const computed::NonInheritedData &b,
+                                                           bool currentColorDiffers) noexcept
   {
     if (&a == &b)
     {
       krys_debug_assert(currentColorDiffers);
-      return !a.BackgroundColor.ContainsCurrentColor() && !a.Outline.OutlineColor.ContainsCurrentColor();
+      return !a.Backgrounds.BackgroundColor.ContainsCurrentColor()
+             && !a.UI.OutlineColor.ContainsCurrentColor();
     }
 
-    if (a.Background != b.Background || a.BackgroundColor != b.BackgroundColor)
+    if (a.Backgrounds != b.Backgrounds)
     {
       return false;
     }
-    if (currentColorDiffers && a.BackgroundColor.ContainsCurrentColor())
+    if (currentColorDiffers && a.Backgrounds.BackgroundColor.ContainsCurrentColor())
     {
       return false;
     }
-    if (!OutlineIsVisible(a.Outline) && !OutlineIsVisible(b.Outline))
+    if (!OutlineIsVisible(a.UI) && !OutlineIsVisible(b.UI))
     {
       return true;
     }
-    if (currentColorDiffers && a.Outline.OutlineColor.ContainsCurrentColor())
+    if (currentColorDiffers && a.UI.OutlineColor.ContainsCurrentColor())
     {
       return false;
     }
-    return a.Outline == b.Outline;
+    return a.UI.OutlineColor == b.UI.OutlineColor && a.UI.OutlineOffset == b.UI.OutlineOffset
+           && a.UI.OutlineStyle == b.UI.OutlineStyle && a.UI.OutlineWidth == b.UI.OutlineWidth;
   }
 
   static bool BorderContainsCurrentColor(const ComputedStyle &style) noexcept
@@ -911,7 +763,7 @@ namespace krys::web::css
   static bool BorderIsEquivalentForPainting(const ComputedStyle &a, const ComputedStyle &b,
                                             bool currentColorDiffers) noexcept
   {
-    if (a.NonInheritedData().SurroundData.get() == b.NonInheritedData().SurroundData.get())
+    if (&a.NonInheritedData() == &b.NonInheritedData())
     {
       krys_debug_assert(currentColorDiffers);
       return !BorderContainsCurrentColor(a);
@@ -947,98 +799,66 @@ namespace krys::web::css
     return false;
   }
 
-  static bool SvgDataChangeRequiresRepaint(const SVGRenderStyle &a, const SVGRenderStyle &b,
-                                           bool currentColorDiffers) noexcept
+  static bool PaintChangeRequiresRepaint(const computed::SVGPaint &a, const computed::SVGPaint &b,
+                                         bool currentColorDiffers) noexcept
   {
-    if (&a == &b)
-    {
-      krys_debug_assert(currentColorDiffers);
-      return ContainsCurrentColor(a.StrokeData->Stroke) || a.MiscData->FloodColor.ContainsCurrentColor()
-             || a.MiscData->LightingColor.ContainsCurrentColor() || ContainsCurrentColor(a.FillData->Fill);
-    }
-
-    if (a.StrokeData->StrokeOpacity != b.StrokeData->StrokeOpacity
-        || ColorChangeRequiresRepaint(a.StrokeData->Stroke.ColorDisregardingType(),
-                                      b.StrokeData->Stroke.ColorDisregardingType(), currentColorDiffers))
-    {
-      return true;
-    }
-
-    // Painting related properties only need repaints.
-    if (ColorChangeRequiresRepaint(a.MiscData->FloodColor, b.MiscData->FloodColor, currentColorDiffers)
-        || a.MiscData->FloodOpacity != b.MiscData->FloodOpacity
-        || ColorChangeRequiresRepaint(a.MiscData->LightingColor, b.MiscData->LightingColor,
-                                      currentColorDiffers))
-    {
-      return true;
-    }
-
-    // If fill data changes, we just need to repaint. Fill boundaries are not influenced by this, only by the
-    // Path, that RenderSVGPath contains.
-    if (!a.FillData->Fill.HasSameType(b.FillData->Fill)
-        || ColorChangeRequiresRepaint(a.FillData->Fill.ColorDisregardingType(),
-                                      b.FillData->Fill.ColorDisregardingType(), currentColorDiffers)
-        || a.FillData->Fill.UrlDisregardingType() != b.FillData->Fill.UrlDisregardingType()
-        || a.FillData->FillOpacity != b.FillData->FillOpacity)
-    {
-      return true;
-    }
-
-    // If gradient stops change, we just need to repaint. Style updates are already handled through
-    // RenderSVGGradientStop.
-    if (a.StopData != b.StopData)
-    {
-      return true;
-    }
-
-    // Changes of these flags only cause repaints.
-    if (a.InheritedFlags.ShapeRendering != b.InheritedFlags.ShapeRendering
-        || a.InheritedFlags.ClipRule != b.InheritedFlags.ClipRule
-        || a.InheritedFlags.FillRule != b.InheritedFlags.FillRule
-        || a.InheritedFlags.ColorInterpolation != b.InheritedFlags.ColorInterpolation
-        || a.InheritedFlags.ColorInterpolationFilters != b.InheritedFlags.ColorInterpolationFilters)
-    {
-      return true;
-    }
-
-    if (a.NonInheritedFlags.MaskType != b.NonInheritedFlags.MaskType)
-    {
-      return true;
-    }
-
-    return false;
+    return a != b || (currentColorDiffers && ContainsCurrentColor(a));
   }
 
-  static bool MiscDataChangeRequiresRepaint(const StyleMiscNonInheritedData &a,
-                                            const StyleMiscNonInheritedData &b,
-                                            EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
+  /// @brief Whether how SVG shapes and gradients are painted changed, leaving out what needs layout.
+  static bool SvgChangeRequiresRepaint(const ComputedStyle &a, const ComputedStyle &b,
+                                       bool currentColorDiffers) noexcept
   {
-    if (a.UserDrag != b.UserDrag || a.ObjectFit != b.ObjectFit || a.ObjectPosition != b.ObjectPosition)
+    if (currentColorDiffers || &a.InheritedData() != &b.InheritedData())
     {
-      return true;
+      const auto &paint = *a.InheritedData().FillStroke;
+      const auto &otherPaint = *b.InheritedData().FillStroke;
+      if (PaintChangeRequiresRepaint(paint.Stroke, otherPaint.Stroke, currentColorDiffers)
+          || PaintChangeRequiresRepaint(paint.Fill, otherPaint.Fill, currentColorDiffers)
+          || paint.StrokeOpacity != otherPaint.StrokeOpacity || paint.FillOpacity != otherPaint.FillOpacity
+          || paint.FillRule != otherPaint.FillRule)
+      {
+        return true;
+      }
     }
 
-    return false;
+    // Style updates for gradient stops are already handled through RenderSVGGradientStop.
+    return a.ShapeRendering() != b.ShapeRendering() || a.ColorInterpolation() != b.ColorInterpolation()
+           || a.StopColor() != b.StopColor() || a.StopOpacity() != b.StopOpacity();
   }
 
-  static bool RareDataChangeRequiresRepaint(
-    const StyleRareNonInheritedData &a, const StyleRareNonInheritedData &b,
+  /// @brief Whether the properties of the elements that define filters, clips and masks changed, which are
+  /// painted through the elements that refer to them.
+  static bool EffectDefinitionChangeRequiresRepaint(const ComputedStyle &a, const ComputedStyle &b,
+                                                    bool currentColorDiffers) noexcept
+  {
+    return ColorChangeRequiresRepaint(a.FloodColor(), b.FloodColor(), currentColorDiffers)
+           || a.FloodOpacity() != b.FloodOpacity()
+           || ColorChangeRequiresRepaint(a.LightingColor(), b.LightingColor(), currentColorDiffers)
+           || a.ColorInterpolationFilters() != b.ColorInterpolationFilters() || a.ClipRule() != b.ClipRule()
+           || a.MaskType() != b.MaskType();
+  }
+
+  static bool NonInheritedDataChangeRequiresRepaint(
+    const computed::NonInheritedData &a, const computed::NonInheritedData &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    if (a.ShapeOutside != b.ShapeOutside)
+    if (a.UI.UserDrag != b.UI.UserDrag || a.Images != b.Images
+        || a.Shapes.ShapeOutside != b.Shapes.ShapeOutside)
     {
       return true;
     }
 
     // FIXME: this should probably be moved to changeRequiresLayerRepaint().
-    if (a.ClipPath != b.ClipPath)
+    if (a.Masking->ClipPath != b.Masking->ClipPath)
     {
       changedContextSensitiveProperties.Add(StyleDifferenceContextSensitiveProperty::ClipPath);
       // Don't return true; keep looking for another change.
     }
 
-    if (a.TextDecorationStyle != b.TextDecorationStyle || a.TextDecorationColor != b.TextDecorationColor
-        || a.TextDecorationThickness != b.TextDecorationThickness)
+    if (a.TextDecoration.TextDecorationStyle != b.TextDecoration.TextDecorationStyle
+        || a.TextDecoration.TextDecorationColor != b.TextDecoration.TextDecorationColor
+        || a.TextDecoration.TextDecorationThickness != b.TextDecoration.TextDecorationThickness)
     {
       return true;
     }
@@ -1046,69 +866,30 @@ namespace krys::web::css
     return false;
   }
 
-  static bool RareInheritedDataChangeRequiresRepaint(const StyleRareInheritedData &a,
-                                                     const StyleRareInheritedData &b) noexcept
+  static bool InheritedDataChangeRequiresRepaint(const computed::InheritedData &a,
+                                                 const computed::InheritedData &b) noexcept
   {
-    return a.EffectiveInert != b.EffectiveInert || a.UserModify != b.UserModify
-           || a.UserSelect != b.UserSelect || a.ImageRendering != b.ImageRendering
-           || a.AccentColor != b.AccentColor || a.ScrollbarColor != b.ScrollbarColor
-           || a.InsideSubmitButton != b.InsideSubmitButton || a.ColorScheme != b.ColorScheme;
-  }
-
-  static bool ChangedCustomPaintWatchedProperty(const ComputedStyle &a,
-                                                const StyleRareNonInheritedData &aData,
-                                                const ComputedStyle &b,
-                                                const StyleRareNonInheritedData &bData) noexcept
-  {
-    auto &propertiesA = aData.CustomPaintWatchedProperties;
-    auto &propertiesB = bData.CustomPaintWatchedProperties;
-
-    if (!propertiesA.empty() || !propertiesB.empty()) KRYS_UNLIKELY
-    {
-      // FIXME: We should not need to use Style::Extractor here.
-      ComputedStyleExtractor extractor(static_cast<Element *>(nullptr));
-
-      for (auto *watchPropertiesMap : {&propertiesA, &propertiesB})
-      {
-        for (auto &name : *watchPropertiesMap)
-        {
-          if (css::IsCustomPropertyName(name.View()))
-          {
-            auto *valueA = a.CustomPropertyValue(name);
-            auto *valueB = b.CustomPropertyValue(name);
-
-            if (valueA != valueB && (!valueA || !valueB || *valueA != *valueB))
-            {
-              return true;
-            }
-          }
-          else if (auto propertyId = css::PropertyIdFromName(name.View()); propertyId != PropertyId::Invalid)
-          {
-            if (extractor.PropertyValueSerialisationInStyle(a, propertyId)
-                != extractor.PropertyValueSerialisationInStyle(b, propertyId))
-            {
-              return true;
-            }
-          }
-        }
-      }
-    }
-
-    return false;
+    return a.EffectiveInert != b.EffectiveInert || a.UI.UserModify != b.UI.UserModify
+           || a.UI.UserSelect != b.UI.UserSelect || a.Images.ImageRendering != b.Images.ImageRendering
+           || a.UI.AccentColor != b.UI.AccentColor
+           || a.Scrollbars.ScrollbarColor != b.Scrollbars.ScrollbarColor
+           || a.ColorAdjust.ColorScheme != b.ColorAdjust.ColorScheme;
   }
 
   static bool ChangeRequiresRepaint(
     const ComputedStyle &a, const ComputedStyle &b,
     EnumSet<StyleDifferenceContextSensitiveProperty> &changedContextSensitiveProperties) noexcept
   {
-    bool currentColorDiffers = a.InheritedData().Color != b.InheritedData().Color;
+    bool currentColorDiffers = a.Color() != b.Color();
 
-    if (currentColorDiffers || &a.SvgStyle() != &b.SvgStyle())
+    if (SvgChangeRequiresRepaint(a, b, currentColorDiffers))
     {
-      if (SvgDataChangeRequiresRepaint(a.SvgStyle(), b.SvgStyle(), currentColorDiffers))
-      {
-        return true;
-      }
+      return true;
+    }
+
+    if (EffectDefinitionChangeRequiresRepaint(a, b, currentColorDiffers))
+    {
+      return true;
     }
 
     if (!RequiresPainting(a) && !RequiresPainting(b))
@@ -1117,58 +898,36 @@ namespace krys::web::css
     }
 
     if (css::used::Visibility(a) != css::used::Visibility(b)
-        || a.GetInheritedFlags().PrintColorAdjust != b.GetInheritedFlags().PrintColorAdjust)
+        || a.InheritedData().ColorAdjust.PrintColorAdjust != b.InheritedData().ColorAdjust.PrintColorAdjust)
     {
       return true;
     }
 
     if (currentColorDiffers || &a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (currentColorDiffers
-          || a.NonInheritedData().BackgroundData.get() != b.NonInheritedData().BackgroundData.get())
+      if (!BackgroundAndOutlineAreEquivalentForPainting(a.NonInheritedData(), b.NonInheritedData(),
+                                                        currentColorDiffers))
       {
-        if (!IsEquivalentForPainting(*a.NonInheritedData().BackgroundData,
-                                     *b.NonInheritedData().BackgroundData, currentColorDiffers))
-        {
-          return true;
-        }
+        return true;
       }
 
-      if (currentColorDiffers
-          || a.NonInheritedData().SurroundData.get() != b.NonInheritedData().SurroundData.get())
+      if (!BorderIsEquivalentForPainting(a, b, currentColorDiffers))
       {
-        if (!BorderIsEquivalentForPainting(a, b, currentColorDiffers))
-        {
-          return true;
-        }
+        return true;
       }
     }
 
     if (&a.NonInheritedData() != &b.NonInheritedData())
     {
-      if (a.NonInheritedData().MiscData.get() != b.NonInheritedData().MiscData.get()
-          && MiscDataChangeRequiresRepaint(*a.NonInheritedData().MiscData, *b.NonInheritedData().MiscData,
-                                           changedContextSensitiveProperties))
-      {
-        return true;
-      }
-
-      if (a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get()
-          && RareDataChangeRequiresRepaint(*a.NonInheritedData().RareData, *b.NonInheritedData().RareData,
-                                           changedContextSensitiveProperties))
+      if (NonInheritedDataChangeRequiresRepaint(a.NonInheritedData(), b.NonInheritedData(),
+                                                changedContextSensitiveProperties))
       {
         return true;
       }
     }
 
-    if (&a.RareInheritedData() != &b.RareInheritedData()
-        && RareInheritedDataChangeRequiresRepaint(a.RareInheritedData(), b.RareInheritedData()))
-    {
-      return true;
-    }
-
-    if (ChangedCustomPaintWatchedProperty(a, *a.NonInheritedData().RareData, b,
-                                          *b.NonInheritedData().RareData))
+    if (&a.InheritedData() != &b.InheritedData()
+        && InheritedDataChangeRequiresRepaint(a.InheritedData(), b.InheritedData()))
     {
       return true;
     }
@@ -1182,27 +941,31 @@ namespace krys::web::css
                                           EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
     // FIXME: Does this code need to consider currentColorDiffers? webkit.org/b/266833
-    if (a.InheritedData().Color != b.InheritedData().Color)
+    if (a.Color() != b.Color())
     {
       return true;
     }
 
     // Note that we may reach this function with mutated text-decoration values (e.g. thickness), when visual
     // overflow recompute is not required. see `changeAffectsVisualOverflow`
-    if (a.GetInheritedFlags().TextDecorationLineInEffect != b.GetInheritedFlags().TextDecorationLineInEffect
-        || a.GetNonInheritedFlags().TextDecorationLine != b.GetNonInheritedFlags().TextDecorationLine)
+    if (a.TextDecorationLineInEffect() != b.TextDecorationLineInEffect()
+        || a.TextDecorationLine() != b.TextDecorationLine())
     {
       return true;
     }
 
-    if (&a.RareInheritedData() != &b.RareInheritedData())
+    if (&a.InheritedData() != &b.InheritedData())
     {
-      if (a.RareInheritedData().TextDecorationSkipInk != b.RareInheritedData().TextDecorationSkipInk
-          || a.RareInheritedData().TextEmphasisColor != b.RareInheritedData().TextEmphasisColor
-          || a.RareInheritedData().TextEmphasisStyle != b.RareInheritedData().TextEmphasisStyle
-          || a.RareInheritedData().StrokeColor != b.RareInheritedData().StrokeColor
-          || a.RareInheritedData().CaretColor != b.RareInheritedData().CaretColor
-          || a.RareInheritedData().TextUnderlineOffset != b.RareInheritedData().TextUnderlineOffset)
+      if (a.InheritedData().TextDecoration.TextDecorationSkipInk
+            != b.InheritedData().TextDecoration.TextDecorationSkipInk
+          || a.InheritedData().TextDecoration.TextEmphasisColor
+               != b.InheritedData().TextDecoration.TextEmphasisColor
+          || a.InheritedData().TextDecoration.TextEmphasisStyle
+               != b.InheritedData().TextDecoration.TextEmphasisStyle
+          || a.InheritedData().FillStroke->StrokeColor != b.InheritedData().FillStroke->StrokeColor
+          || a.InheritedData().UI.CaretColor != b.InheritedData().UI.CaretColor
+          || a.InheritedData().TextDecoration.TextUnderlineOffset
+               != b.InheritedData().TextDecoration.TextUnderlineOffset)
       {
         return true;
       }
@@ -1216,31 +979,30 @@ namespace krys::web::css
   static bool ChangeRequiresRecompositeLayer(const ComputedStyle &a, const ComputedStyle &b,
                                              EnumSet<StyleDifferenceContextSensitiveProperty> &) noexcept
   {
-    if (a.GetInheritedFlags().PointerEvents != b.GetInheritedFlags().PointerEvents)
+    if (a.InheritedData().UI.PointerEvents != b.InheritedData().UI.PointerEvents)
     {
       return true;
     }
 
-    if (&a.NonInheritedData() != &b.NonInheritedData()
-        && a.NonInheritedData().RareData.get() != b.NonInheritedData().RareData.get())
+    if (&a.NonInheritedData() != &b.NonInheritedData())
     {
       if (css::used::TransformStyle(a) != css::used::TransformStyle(b)
-          || a.NonInheritedData().RareData->BackfaceVisibility
-               != b.NonInheritedData().RareData->BackfaceVisibility
-          || a.NonInheritedData().RareData->Perspective != b.NonInheritedData().RareData->Perspective
-          || a.NonInheritedData().RareData->PerspectiveOrigin
-               != b.NonInheritedData().RareData->PerspectiveOrigin
-          || a.NonInheritedData().RareData->OverscrollBehaviorX
-               != b.NonInheritedData().RareData->OverscrollBehaviorX
-          || a.NonInheritedData().RareData->OverscrollBehaviorY
-               != b.NonInheritedData().RareData->OverscrollBehaviorY)
+          || a.NonInheritedData().Transforms->BackfaceVisibility
+               != b.NonInheritedData().Transforms->BackfaceVisibility
+          || a.NonInheritedData().Transforms->Perspective != b.NonInheritedData().Transforms->Perspective
+          || a.NonInheritedData().Transforms->PerspectiveOrigin
+               != b.NonInheritedData().Transforms->PerspectiveOrigin
+          || a.NonInheritedData().Overscroll.OverscrollBehaviorX
+               != b.NonInheritedData().Overscroll.OverscrollBehaviorX
+          || a.NonInheritedData().Overscroll.OverscrollBehaviorY
+               != b.NonInheritedData().Overscroll.OverscrollBehaviorY)
       {
         return true;
       }
     }
 
-    if (&a.RareInheritedData() != &b.RareInheritedData()
-        && a.RareInheritedData().EffectiveInert != b.RareInheritedData().EffectiveInert)
+    if (&a.InheritedData() != &b.InheritedData()
+        && a.InheritedData().EffectiveInert != b.InheritedData().EffectiveInert)
     {
       return true;
     }
@@ -1317,10 +1079,7 @@ namespace krys::web::css
   {
     bool colorDiffers = a.Color() != b.Color();
 
-    if (!colorDiffers
-        && (&a.NonInheritedData() == &b.NonInheritedData()
-            || a.NonInheritedData().SurroundData.get() == b.NonInheritedData().SurroundData.get()
-            || a.BorderEqual(b)))
+    if (!colorDiffers && (&a.NonInheritedData() == &b.NonInheritedData() || a.BorderEqual(b)))
     {
       return true;
     }
@@ -1335,16 +1094,19 @@ namespace krys::web::css
     {
       return false;
     }
-    const auto &box = after.NonInheritedData().BoxData;
-    const auto &beforeBox = before->NonInheritedData().BoxData;
-    if (box.get() != beforeBox.get()
-        && (box->Width != beforeBox->Width || box->MinWidth != beforeBox->MinWidth
-            || box->MaxWidth != beforeBox->MaxWidth || box->Height != beforeBox->Height
-            || box->MinHeight != beforeBox->MinHeight || box->MaxHeight != beforeBox->MaxHeight))
+    const auto &data = after.NonInheritedData();
+    const auto &beforeData = before->NonInheritedData();
+    const auto &sizing = data.Sizing;
+    const auto &beforeSizing = beforeData.Sizing;
+    if (&data != &beforeData
+        && (sizing.Width != beforeSizing.Width || sizing.MinWidth != beforeSizing.MinWidth
+            || sizing.MaxWidth != beforeSizing.MaxWidth || sizing.Height != beforeSizing.Height
+            || sizing.MinHeight != beforeSizing.MinHeight || sizing.MaxHeight != beforeSizing.MaxHeight))
     {
       return true;
     }
-    if (after.OverflowAnchor() != before->OverflowAnchor() && after.OverflowAnchor() == OverflowAnchor::None)
+    if (after.OverflowAnchor() != before->OverflowAnchor()
+        && after.OverflowAnchor() == computed::OverflowAnchor::None)
     {
       return true;
     }
@@ -1352,14 +1114,13 @@ namespace krys::web::css
     {
       return true;
     }
-    const auto &surround = after.NonInheritedData().SurroundData;
-    const auto &beforeSurround = before->NonInheritedData().SurroundData;
-    if (surround.get() != beforeSurround.get()
-        && (surround->Margin != beforeSurround->Margin || surround->Padding != beforeSurround->Padding))
+    if (&data != &beforeData
+        && (data.Box.Margin != beforeData.Box.Margin || data.Box.Padding != beforeData.Box.Padding))
     {
       return true;
     }
-    if (after.Position() != computed::PositionType::Static && surround->Inset != beforeSurround->Inset)
+    if (after.Position() != computed::PositionType::Static
+        && data.Position.Inset != beforeData.Position.Inset)
     {
       return true;
     }

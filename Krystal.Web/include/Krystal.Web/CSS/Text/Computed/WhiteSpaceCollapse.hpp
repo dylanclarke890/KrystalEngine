@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -65,5 +66,10 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr bool CollapsesWhiteSpace(WhiteSpaceCollapse collapse) noexcept
   {
     return collapse == WhiteSpaceCollapse::Collapse || collapse == WhiteSpaceCollapse::PreserveBreaks;
+  }
+
+  KRYS_NODISCARD constexpr WhiteSpaceCollapse InitialWhiteSpaceCollapse() noexcept
+  {
+    return WhiteSpaceCollapse::Collapse;
   }
 }

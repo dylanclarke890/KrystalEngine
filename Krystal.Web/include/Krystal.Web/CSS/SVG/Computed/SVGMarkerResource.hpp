@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeyword.hpp"
 
@@ -55,6 +56,21 @@ namespace krys::web::css::computed
       return TryValue();
     }
   };
+
+  KRYS_NODISCARD inline SVGMarkerResource InitialMarkerStart() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD inline SVGMarkerResource InitialMarkerMid() noexcept
+  {
+    return keywords::None {};
+  }
+
+  KRYS_NODISCARD inline SVGMarkerResource InitialMarkerEnd() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits
@@ -63,6 +79,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SVGMarkerResource>
   {
     KRYS_NODISCARD computed::SVGMarkerResource operator()(const specified::SVGMarkerResource &,
-                                                          const StyleBuilderState &) noexcept;
+                                                          const ComputationContext &) noexcept;
   };
 }

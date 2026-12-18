@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToPlatform.hpp"
@@ -53,6 +54,11 @@ namespace krys::web::css::computed
       {ScrollbarWidth::Thin, KeywordId::Thin},
       {ScrollbarWidth::None, KeywordId::None},
     });
+  }
+
+  KRYS_NODISCARD constexpr ScrollbarWidth InitialScrollbarWidth() noexcept
+  {
+    return ScrollbarWidth::Auto;
   }
 }
 

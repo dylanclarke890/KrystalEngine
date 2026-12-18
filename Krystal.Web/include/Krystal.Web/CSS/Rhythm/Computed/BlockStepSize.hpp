@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Rhythm/Specified/BlockStepSize.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
@@ -59,6 +60,11 @@ namespace krys::web::css::computed
       return TryValue();
     }
   };
+
+  KRYS_NODISCARD inline BlockStepSize InitialBlockStepSize() noexcept
+  {
+    return keywords::None {};
+  }
 }
 
 namespace krys::web::css::traits

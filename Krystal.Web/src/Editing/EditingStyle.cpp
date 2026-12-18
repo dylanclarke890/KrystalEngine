@@ -27,9 +27,9 @@
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/CSS/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
@@ -2632,8 +2632,7 @@ namespace krys::web
         auto cssPrimitiveEquivalent =
           static_cast<KeywordId>(legacyFontSize - 1 + static_cast<int32>(KeywordId::XSmall));
         if (mode == LegacyFontSizeMode::AlwaysUseLegacyFontSize
-            || css::FontSizeForKeyword(static_cast<uint32>(cssPrimitiveEquivalent),
-                                       shouldUseFixedFontDefaultSize, document)
+            || css::FontSizeForKeyword(cssPrimitiveEquivalent, shouldUseFixedFontDefaultSize, document)
                  == static_cast<float>(pixelFontSize))
         {
           return legacyFontSize;

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentage.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -42,6 +43,26 @@ namespace krys::web::css::computed
 
   /// @see https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
   using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
+
+  KRYS_NODISCARD inline ScrollPaddingEdge InitialScrollPaddingTop() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline ScrollPaddingEdge InitialScrollPaddingRight() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline ScrollPaddingEdge InitialScrollPaddingBottom() noexcept
+  {
+    return keywords::Auto {};
+  }
+
+  KRYS_NODISCARD inline ScrollPaddingEdge InitialScrollPaddingLeft() noexcept
+  {
+    return keywords::Auto {};
+  }
 }
 
 namespace krys::web::css

@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -50,5 +51,10 @@ namespace krys::web::css::computed
       {BoxDecorationBreak::Slice, KeywordId::Slice},
       {BoxDecorationBreak::Clone, KeywordId::Clone},
     });
+  }
+
+  KRYS_NODISCARD constexpr BoxDecorationBreak InitialBoxDecorationBreak() noexcept
+  {
+    return BoxDecorationBreak::Slice;
   }
 }

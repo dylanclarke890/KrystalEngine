@@ -27,21 +27,21 @@
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversion.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
 
 namespace krys::web::css
 {
   computed::ViewFunction ToComputedViewFunction(const specified::ViewFunction &value,
-                                                const StyleBuilderState &state) noexcept
+                                                const ComputationContext &context) noexcept
   {
     const auto &parameters = value.Parameters;
     auto axis = parameters ? parameters->Get<specified::ScrollTimelineAxis>() : null;
     auto insets = parameters ? parameters->Get<specified::SingleViewTimelineInset>() : null;
     return computed::ViewFunction {computed::ViewFunctionParameters {
       .Axis = axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
-      .Insets =
-        insets ? ToComputedInsetItem(*insets, state) : computed::SingleViewTimelineInset {keywords::Auto {}},
+      .Insets = insets ? ToComputedInsetItem(*insets, context)
+                       : computed::SingleViewTimelineInset {keywords::Auto {}},
     }};
   }
 }

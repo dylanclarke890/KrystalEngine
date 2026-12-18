@@ -131,8 +131,8 @@ namespace krys::web
     auto viewportSize = renderer.View().FrameView().Size();
     paintStyle.StrokeWidth = css::used::StrokeWidth(lineStyle, viewportSize);
     paintStyle.PaintOrder = lineStyle.PaintOrder();
-    paintStyle.Join = lineStyle.JoinStyle();
-    paintStyle.Cap = lineStyle.CapStyle();
+    paintStyle.Join = css::ConvertToPlatform(lineStyle.StrokeLinejoin());
+    paintStyle.Cap = css::ConvertToPlatform(lineStyle.StrokeLinecap());
     paintStyle.MiterLimit = lineStyle.StrokeMiterLimit().Value.Value;
 
     if (paintInfo.ForceTextColor())
@@ -140,12 +140,6 @@ namespace krys::web
       paintStyle.FillColor = paintInfo.ForcedTextColor();
       paintStyle.StrokeColor = paintInfo.ForcedTextColor();
       paintStyle.EmphasisMarkColor = paintInfo.ForcedTextColor();
-      return paintStyle;
-    }
-
-    if (lineStyle.InsideSubmitButton())
-    {
-      paintStyle.FillColor = RenderTheme::Singleton().SubmitButtonTextColor(renderer);
       return paintStyle;
     }
 

@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordEnum.hpp"
 
@@ -28,5 +29,10 @@ namespace krys::web::css::computed
       {RubyAlign::SpaceBetween, KeywordId::SpaceBetween},
       {RubyAlign::SpaceAround, KeywordId::SpaceAround},
     });
+  }
+
+  KRYS_NODISCARD constexpr RubyAlign InitialRubyAlign() noexcept
+  {
+    return RubyAlign::SpaceAround;
   }
 }

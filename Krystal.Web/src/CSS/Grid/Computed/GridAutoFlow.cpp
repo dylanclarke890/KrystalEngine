@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Grid/Computed/GridAutoFlow.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Grid/Specified/GridAutoFlow.hpp"
 
 namespace krys::web::css::traits

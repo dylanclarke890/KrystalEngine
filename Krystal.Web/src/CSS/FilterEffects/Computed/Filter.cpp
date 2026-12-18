@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/FilterEffects/Specified/Filter.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/BlurFunction.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/BrightnessFunction.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/ContrastFunction.hpp"
@@ -282,13 +282,15 @@ namespace krys::web::css::traits
       });
   }
 
-  computed::FilterValue ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
-                                                                      const StyleBuilderState &state) noexcept
+  computed::FilterValue
+    ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
+                                                  const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](const Indirect<specified::FilterReference> &reference) -> computed::FilterValue
-      { return css::CreateFilterValue(*reference, state); },
-      [&](const auto &function) -> computed::FilterValue { return css::CreateFilterValue(function, state); });
+      { return css::CreateFilterValue(*reference, context); },
+      [&](const auto &function) -> computed::FilterValue
+      { return css::CreateFilterValue(function, context); });
   }
 
   specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
@@ -307,7 +309,7 @@ namespace krys::web::css::traits
   }
 
   computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
-                                                            const StyleBuilderState &state) noexcept
+                                                            const ComputationContext &context) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> computed::Filter { return keyword; },
@@ -317,7 +319,7 @@ namespace krys::web::css::traits
           std::from_range,
           list
             | std::views::transform([&](const specified::FilterData &value)
-                                    { return css::ToComputed<computed::FilterValue>(value, state); }));
+                                    { return css::ToComputed<computed::FilterValue>(value, context); }));
       });
   }
 

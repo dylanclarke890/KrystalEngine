@@ -25,14 +25,22 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Values/Units/UnitConstant.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief The horizontal (`Width()`) and vertical (`Height()`) spacing between a table's cells.
   /// @see https://drafts.csswg.org/css-tables-3/#propdef-border-spacing
   using BorderSpacing = SpaceSeparated<Coalescing<WidthAndHeight<Length<NonNegative>>>>;
+
+  KRYS_NODISCARD constexpr BorderSpacing InitialBorderSpacing() noexcept
+  {
+    using namespace css::literals;
+    return 0_css_px;
+  }
 }

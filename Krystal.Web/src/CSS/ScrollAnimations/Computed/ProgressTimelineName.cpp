@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 
 namespace krys::web::css::traits

@@ -53,7 +53,7 @@ namespace krys::web::css::tests
         REQUIRE(value);
         CHECK(value->HasSpecified());
         return css::ToComputed<css::computed::MarginEdge>(css::SpecifiedValue<PropertyId::MarginTop>(*value),
-                                                          *State);
+                                                          *Context);
       };
       auto quirky = convert(PropertyId::MarginTop);
       CHECK(quirky.HasQuirk());

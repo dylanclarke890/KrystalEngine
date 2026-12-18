@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-#include "Krystal.Web/CSS/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/CSS/Inline/Specified/LineHeight.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageBlending.hpp"
@@ -39,11 +39,12 @@
 
 namespace krys::web::css::traits
 {
-  computed::LineHeight ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
-                                                                    const StyleBuilderState &state) noexcept
+  computed::LineHeight
+    ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                 const ComputationContext &context) noexcept
   {
-    auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.TextZoomFactor());
-    auto fontSize = state.Style().GetFontDescription().UnzoomedComputedSize();
+    auto conversionData = context.ToLengthConversionData().CopyForLineHeight(context.TextZoomFactor());
+    auto fontSize = context.Style().GetFontDescription().UnzoomedComputedSize();
     auto fixed = [](double length) -> computed::LineHeight
     {
       return computed::LineHeight::Fixed {ClampToRange<computed::LineHeight::Fixed::Range, float>(
@@ -80,7 +81,7 @@ namespace krys::web::css::traits
             // The calc()'s lengths already have the text zoom, and the `zoom` property applies when it's
             // used.
             return fixed(
-              calc.Calculation().Evaluate(fontSize, ZoomFactor {1.0f, state.Style().DeviceScaleFactor()}));
+              calc.Calculation().Evaluate(fontSize, ZoomFactor {1.0f, context.Style().DeviceScaleFactor()}));
           });
       });
   }
