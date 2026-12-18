@@ -181,7 +181,10 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   tests/CSS/Resolution/Rules/MatchResultCache.cpp
   tests/CSS/CSSOM/Rule.cpp
+  tests/CSS/Resolution/Rules/RuleFeature.cpp
   tests/CSS/Resolution/Rules/RuleSet.cpp
+  tests/CSS/Resolution/Rules/RuleSetBuilder.cpp
+  tests/CSS/Resolution/Rules/ScopeRuleSets.cpp
   tests/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
   tests/CSS/Resolution/Rules/UserAgentStyle.cpp
   tests/CSS/Resolution/StyleScope.cpp
