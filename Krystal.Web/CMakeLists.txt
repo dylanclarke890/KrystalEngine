@@ -515,7 +515,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp
   include/Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp
   include/Krystal.Web/CSS/Resolution/Rules/StyleSheetContentsCache.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp
   include/Krystal.Web/CSS/Resolution/StyleScope.hpp
   include/Krystal.Web/CSS/Selectors/SelectorFilter.hpp
   include/Krystal.Web/CSS/Resolution/Styleable.hpp
@@ -1974,7 +1974,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/Rules/RuleSetBuilder.cpp
   src/CSS/Resolution/Rules/ScopeRuleSets.cpp
   src/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
-  src/CSS/Resolution/Rules/UserAgentStyle.cpp
+  src/CSS/Resolution/Rules/UserAgentRules.cpp
   src/CSS/Resolution/StyleScope.cpp
   src/CSS/Selectors/SelectorFilter.cpp
   src/CSS/Resolution/Styleable.cpp

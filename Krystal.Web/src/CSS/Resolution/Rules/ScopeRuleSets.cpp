@@ -173,24 +173,20 @@ namespace krys::web::css
 
   void ScopeRuleSets::UpdateUserAgentMediaQueryStyleIfNeeded() const noexcept
   {
-    if (!UserAgentStyle::MediaQueryStyleSheet)
+    // Loading a user agent sheet builds new document media rules.
+    auto &userAgentRules = UserAgentRules::Singleton();
+    if (_userAgentMediaQueryStyle && _userAgentMediaQueryStyleVersion == userAgentRules.Version())
     {
       return;
     }
-
-    // Loading a user agent sheet builds a new media query sheet.
-    if (_userAgentMediaQueryStyle && _userAgentMediaQueryStyleVersion == UserAgentStyle::DefaultStyleVersion)
-    {
-      return;
-    }
-    _userAgentMediaQueryStyleVersion = UserAgentStyle::DefaultStyleVersion;
+    _userAgentMediaQueryStyleVersion = userAgentRules.Version();
 
     // Media queries on user agent sheet need to evaluated in document context. They behave like author sheets
     // in this respect.
     auto &mediaQueryEvaluator = _styleResolver.MediaQueryEvaluator();
     _userAgentMediaQueryStyle = RuleSet::Create();
     RuleSetBuilder builder(*_userAgentMediaQueryStyle, mediaQueryEvaluator, &_styleResolver);
-    builder.AddRulesFromSheet(*UserAgentStyle::MediaQueryStyleSheet);
+    builder.AddRulesFromSheet(userAgentRules.DocumentMediaRules());
   }
 
   RuleSet *ScopeRuleSets::UserStyle() const noexcept
@@ -363,11 +359,9 @@ namespace krys::web::css
     krys_assert(!_isInvalidatingStyleWithRuleSets);
 
     _features.Clear();
-    if (UserAgentStyle::DefaultStyle)
-    {
-      _features.Add(UserAgentStyle::DefaultStyle->Features());
-    }
-    _defaultStyleVersionOnFeatureCollection = UserAgentStyle::DefaultStyleVersion;
+    auto &userAgentRules = UserAgentRules::Singleton();
+    _features.Add(userAgentRules.ScreenRules().Features());
+    _defaultStyleVersionOnFeatureCollection = userAgentRules.Version();
 
     if (auto *userAgentMediaQueryStyle = UserAgentMediaQueryStyle())
     {

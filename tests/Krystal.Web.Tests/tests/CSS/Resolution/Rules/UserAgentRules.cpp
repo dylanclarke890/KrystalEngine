@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
@@ -87,55 +87,48 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("UserAgentStyle: the default style sheets", "[Style][UserAgentStyle]")
+  TEST_CASE("UserAgentRules: the default style sheets", "[Style][UserAgentRules]")
   {
-    UserAgentStyle::InitDefaultStyleSheet();
-
-    REQUIRE(UserAgentStyle::DefaultStyle);
-    REQUIRE(UserAgentStyle::DefaultQuirksStyle);
-    REQUIRE(UserAgentStyle::DefaultPrintStyle);
-    REQUIRE(UserAgentStyle::DefaultStyleVersion >= 2u);
+    auto &rules = UserAgentRules::Singleton();
+    REQUIRE(rules.Version() >= 1u);
 
     SECTION("Every rule of the sheets parses")
     {
-      // The default sheet is the HTML sheet followed by the theme's.
+      // The HTML sheet is followed by the theme's.
       RequireFullyParsed(CSSOMString(css::HTMLUserAgentStyleSheet)
                            + CSSOMString(RenderTheme::Singleton().ExtraDefaultStyleSheet()),
-                         UserAgentStyle::DefaultStyleSheet);
-      RequireFullyParsed(css::QuirksUserAgentStyleSheet, UserAgentStyle::QuirksStyleSheet);
-      RequireFullyParsed(css::CounterStylesUserAgentStyleSheet, UserAgentStyle::CounterStylesStyleSheet);
+                         rules.Sheet(UserAgentSheet::HTML));
+      RequireFullyParsed(css::QuirksUserAgentStyleSheet, rules.Sheet(UserAgentSheet::Quirks));
+      RequireFullyParsed(css::CounterStylesUserAgentStyleSheet, rules.Sheet(UserAgentSheet::CounterStyles));
     }
 
     SECTION("The rule sets hold the sheets' rules")
     {
-      REQUIRE(UserAgentStyle::DefaultStyle->RuleCount() > 100u);
-      REQUIRE(UserAgentStyle::DefaultQuirksStyle->RuleCount() > 0u);
-      REQUIRE(UserAgentStyle::DefaultStyle->TagRules(u8"div", true));
-      REQUIRE(UserAgentStyle::DefaultQuirksStyle->TagRules(u8"table", true));
+      REQUIRE(rules.ScreenRules().RuleCount() > 100u);
+      REQUIRE(rules.PrintRules().RuleCount() > 100u);
+      REQUIRE(rules.QuirksRules().RuleCount() > 0u);
+      REQUIRE(rules.ScreenRules().TagRules(u8"div", true));
+      REQUIRE(rules.QuirksRules().TagRules(u8"table", true));
       // The user agent sheets don't use IDs.
-      REQUIRE(UserAgentStyle::DefaultStyle->Features().IdsInRules.empty());
+      REQUIRE(rules.ScreenRules().Features().IdsInRules.empty());
     }
 
-    SECTION("Rules under non-trivial media queries are kept for the document to evaluate")
+    SECTION("Rules under media queries that depend on the document are kept for it to evaluate")
     {
-      REQUIRE(UserAgentStyle::MediaQueryStyleSheet);
-      for (auto &rule : UserAgentStyle::MediaQueryStyleSheet->ChildRules())
+      REQUIRE(rules.DocumentMediaRules().RuleCount() > 0u);
+      for (auto &rule : rules.DocumentMediaRules().ChildRules())
       {
         REQUIRE(rule->Type() == css::RuleType::Media);
       }
     }
 
-    SECTION("Initialising again does nothing")
+    SECTION("The rules are shared")
     {
-      auto *defaultStyle = UserAgentStyle::DefaultStyle;
-      auto version = UserAgentStyle::DefaultStyleVersion;
-      UserAgentStyle::InitDefaultStyleSheet();
-      REQUIRE(UserAgentStyle::DefaultStyle == defaultStyle);
-      REQUIRE(UserAgentStyle::DefaultStyleVersion == version);
+      REQUIRE(&UserAgentRules::Singleton() == &rules);
     }
   }
 
-  TEST_CASE("UserAgentStyle: hidden elements", "[Style][UserAgentStyle][html:hidden-elements]")
+  TEST_CASE("UserAgentRules: hidden elements", "[Style][UserAgentRules][html:hidden-elements]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>.revert { display: revert; }</style>
       <p id=hidden hidden></p><p id=reverted class=revert hidden></p><p id=found hidden=UNTIL-FOUND></p>
@@ -162,54 +155,54 @@ namespace krys::web::css::tests
     CHECK(style(u8"input")->Display() == computed::Display::None);
   }
 
-  TEST_CASE("UserAgentStyle: sheets added for elements", "[Style][UserAgentStyle]")
+  TEST_CASE("UserAgentRules: sheets added for elements", "[Style][UserAgentRules]")
   {
-    UserAgentStyle::InitDefaultStyleSheet();
+    auto &rules = UserAgentRules::Singleton();
     auto document = CreateRef<HTMLDocument>();
 
     SECTION("SVG and MathML")
     {
       auto svg = document->CreateElementNS(infra::namespaces::SVG, u8"svg").ReleaseValue();
-      UserAgentStyle::EnsureDefaultStyleSheetsForElement(*svg);
-      RequireFullyParsed(css::SVGUserAgentStyleSheet, UserAgentStyle::SVGStyleSheet);
+      rules.LoadSheetsFor(*svg);
+      RequireFullyParsed(css::SVGUserAgentStyleSheet, rules.Sheet(UserAgentSheet::SVG));
 
-      auto version = UserAgentStyle::DefaultStyleVersion;
-      UserAgentStyle::EnsureDefaultStyleSheetsForElement(*svg);
-      REQUIRE(UserAgentStyle::DefaultStyleVersion == version);
+      auto version = rules.Version();
+      rules.LoadSheetsFor(*svg);
+      REQUIRE(rules.Version() == version);
 
       auto math = document->CreateElementNS(infra::namespaces::MathML, u8"math").ReleaseValue();
-      UserAgentStyle::EnsureDefaultStyleSheetsForElement(*math);
-      RequireFullyParsed(css::MathMLUserAgentStyleSheet, UserAgentStyle::MathMLStyleSheet);
+      rules.LoadSheetsFor(*math);
+      RequireFullyParsed(css::MathMLUserAgentStyleSheet, rules.Sheet(UserAgentSheet::MathML));
       RequireFullyParsed(css::MathMLCoreExtrasUserAgentStyleSheet,
-                         UserAgentStyle::MathMLCoreExtrasStyleSheet);
+                         rules.Sheet(UserAgentSheet::MathMLCoreExtras));
       RequireFullyParsed(css::MathMLFontSizeMathUserAgentStyleSheet,
-                         UserAgentStyle::MathMLFontSizeMathStyleSheet);
+                         rules.Sheet(UserAgentSheet::MathMLFontSizeMath));
     }
 
     SECTION("Form controls and popovers")
     {
       auto input = document->CreateElement(u8"input").ReleaseValue();
-      UserAgentStyle::EnsureDefaultStyleSheetsForElement(*input);
+      rules.LoadSheetsFor(*input);
       RequireFullyParsed(css::HorizontalFormControlsUserAgentStyleSheet,
-                         UserAgentStyle::HorizontalFormControlsStyleSheet);
+                         rules.Sheet(UserAgentSheet::FormControls));
 
       auto popover = document->CreateElement(u8"div").ReleaseValue();
       REQUIRE_FALSE(popover->SetAttribute(u8"popover", u8"").HasException());
-      UserAgentStyle::EnsureDefaultStyleSheetsForElement(*popover);
-      RequireFullyParsed(css::PopoverUserAgentStyleSheet, UserAgentStyle::PopoverStyleSheet);
+      rules.LoadSheetsFor(*popover);
+      RequireFullyParsed(css::PopoverUserAgentStyleSheet, rules.Sheet(UserAgentSheet::Popover));
     }
   }
 
-  TEST_CASE("UserAgentStyle: sheets added for elements keep a fixed order", "[Style][UserAgentStyle]")
+  TEST_CASE("UserAgentRules: sheets added for elements keep a fixed order", "[Style][UserAgentRules]")
   {
-    UserAgentStyle::InitDefaultStyleSheet();
+    auto &rules = UserAgentRules::Singleton();
     auto document = CreateRef<HTMLDocument>();
 
     // Loaded the other way round from their order: the popover sheet comes after the form controls sheet.
     auto popover = document->CreateElement(u8"div").ReleaseValue();
     REQUIRE_FALSE(popover->SetAttribute(u8"popover", u8"").HasException());
-    UserAgentStyle::EnsureDefaultStyleSheetsForElement(*popover);
-    UserAgentStyle::EnsureDefaultStyleSheetsForElement(*document->CreateElement(u8"input").ReleaseValue());
+    rules.LoadSheetsFor(*popover);
+    rules.LoadSheetsFor(*document->CreateElement(u8"input").ReleaseValue());
 
     auto positions = [](const RuleSet::RuleEntryList *rules, const css::StyleSheetContents &sheet)
     {
@@ -228,18 +221,18 @@ namespace krys::web::css::tests
       REQUIRE_FALSE(found.empty());
       return found;
     };
-    auto &defaultStyle = *UserAgentStyle::DefaultStyle;
-    auto html = positions(defaultStyle.TagRules(u8"textarea", true), *UserAgentStyle::DefaultStyleSheet);
+    auto &defaultStyle = rules.ScreenRules();
+    auto html = positions(defaultStyle.TagRules(u8"textarea", true), *rules.Sheet(UserAgentSheet::HTML));
     auto formControls =
-      positions(defaultStyle.TagRules(u8"textarea", true), *UserAgentStyle::HorizontalFormControlsStyleSheet);
+      positions(defaultStyle.TagRules(u8"textarea", true), *rules.Sheet(UserAgentSheet::FormControls));
     auto popovers =
-      positions(defaultStyle.AttributeRules(u8"popover", true), *UserAgentStyle::PopoverStyleSheet);
+      positions(defaultStyle.AttributeRules(u8"popover", true), *rules.Sheet(UserAgentSheet::Popover));
     CHECK(std::ranges::max(html) < std::ranges::min(formControls));
     CHECK(std::ranges::max(formControls) < std::ranges::min(popovers));
   }
 
-  TEST_CASE("UserAgentStyle: a form that's a child of a table part isn't rendered",
-            "[Style][UserAgentStyle][html:tables-2]")
+  TEST_CASE("UserAgentRules: a form that's a child of a table part isn't rendered",
+            "[Style][UserAgentRules][html:tables-2]")
   {
     ResolverFixture fixture(
       u8"<!DOCTYPE html><table><form id=a></form><tr><td><form id=b></form></td></tr></table>", WithView::No);
@@ -263,8 +256,8 @@ namespace krys::web::css::tests
     CHECK(formStyle->Display() == css::computed::Display::Block);
   }
 
-  TEST_CASE("UserAgentStyle: the quirks mode rules",
-            "[Style][UserAgentStyle][html:flow-content-3][html:lists][html:tables-2][html:form-controls]["
+  TEST_CASE("UserAgentRules: the quirks mode rules",
+            "[Style][UserAgentRules][html:flow-content-3][html:lists][html:tables-2][html:form-controls]["
             "html:images-3]")
   {
     const utf8_string markup =

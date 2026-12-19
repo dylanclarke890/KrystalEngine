@@ -184,7 +184,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Resolution/Rules/RuleSetBuilder.cpp
   tests/CSS/Resolution/Rules/ScopeRuleSets.cpp
   tests/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
-  tests/CSS/Resolution/Rules/UserAgentStyle.cpp
+  tests/CSS/Resolution/Rules/UserAgentRules.cpp
   tests/CSS/Resolution/StyleScope.cpp
   tests/CSS/Selectors/SelectorFilter.cpp
   tests/CSS/Resolution/StyleTreeResolver.cpp

@@ -53,7 +53,7 @@
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/CSS/Selectors/MutableSelector.hpp"
@@ -170,7 +170,7 @@ namespace krys::web::css
 
   void StyleResolver::Initialize() noexcept
   {
-    UserAgentStyle::InitDefaultStyleSheet();
+    (void)UserAgentRules::Singleton();
 
     // construct document root element default style. this is needed
     // to evaluate media queries that contain relative constraints, like "screen and (max-width: 10em)"
@@ -303,7 +303,7 @@ namespace krys::web::css
     auto state = InitializeStateAndStyle(element, context);
     auto &style = *state.Style();
 
-    UserAgentStyle::EnsureDefaultStyleSheetsForElement(element);
+    UserAgentRules::Singleton().LoadSheetsFor(element);
 
     ElementRuleCollector collector(element, _ruleSets, context.SelectorMatchingState);
     collector.SetMedium(_mediaQueryEvaluator);

@@ -35,7 +35,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorList.hpp"
 
 namespace krys::web
@@ -202,7 +202,7 @@ namespace krys::web::css
 
   inline const RuleFeatureSet &ScopeRuleSets::Features() const noexcept
   {
-    if (_defaultStyleVersionOnFeatureCollection < UserAgentStyle::DefaultStyleVersion)
+    if (_defaultStyleVersionOnFeatureCollection < UserAgentRules::Singleton().Version())
     {
       CollectFeatures();
     }

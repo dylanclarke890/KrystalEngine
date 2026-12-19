@@ -41,7 +41,7 @@
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
@@ -534,12 +534,11 @@ namespace krys::web::css
     // The user agent's rule sets are one origin, sorted together: the default sheets, the quirks sheet in
     // quirks mode, then the default sheets' rules under media queries the document evaluates.
     ClearMatchedRules();
-    auto *userAgentStyleSheet =
-      _isPrintStyle ? UserAgentStyle::DefaultPrintStyle : UserAgentStyle::DefaultStyle;
-    CollectMatchingUARules(*userAgentStyleSheet, 0);
+    auto &userAgentRules = UserAgentRules::Singleton();
+    CollectMatchingUARules(_isPrintStyle ? userAgentRules.PrintRules() : userAgentRules.ScreenRules(), 0);
     if (Element().NodeDocument().InQuirksMode())
     {
-      CollectMatchingUARules(*UserAgentStyle::DefaultQuirksStyle, 1);
+      CollectMatchingUARules(userAgentRules.QuirksRules(), 1);
     }
     if (_userAgentMediaQueryStyle)
     {

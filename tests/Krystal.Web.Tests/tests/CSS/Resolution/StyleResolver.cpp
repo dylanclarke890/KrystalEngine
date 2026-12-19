@@ -12,7 +12,7 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
@@ -53,7 +53,6 @@ namespace krys::web::css::tests
     REQUIRE(&resolver.Document() == document.get());
     REQUIRE(resolver.GetScopeType() == StyleResolver::ScopeType::Document);
     REQUIRE_FALSE(resolver.IsSharedBetweenShadowTrees());
-    REQUIRE(UserAgentStyle::DefaultStyle);
 
     auto &ruleSets = resolver.RuleSets();
     REQUIRE(ruleSets.IsAuthorStyleDefined());
