@@ -57,7 +57,7 @@ namespace krys::web::css
   }
 
   PropertyCascade::PropertyCascade(
-    const PropertyCascade &parent, Origin maximumOrigin, Maybe<ScopeOrdinal> rollbackScope,
+    const PropertyCascade &parent, Origin maximumOrigin, Maybe<TreeContext> rollbackScope,
     Maybe<CascadeLayerPriority> maximumCascadeLayerPriorityForRollback) noexcept
       : _matchResult(parent._matchResult),
         // Include all properties to the rollback cascade, lower prority layers may not get included
@@ -125,7 +125,7 @@ namespace krys::web::css
   {
     property.Id = id;
     property.Origin = origin;
-    property.StyleScopeOrdinal = matchedProperties.StyleScopeOrdinal;
+    property.TreeContext = matchedProperties.TreeContext;
     property.CascadeLayerPriority = matchedProperties.CascadeLayerPriority;
     property.FromStyleAttribute = matchedProperties.FromStyleAttribute;
     property.Declaration = &declaration;
@@ -238,7 +238,7 @@ namespace krys::web::css
   {
     auto includePropertiesForRollback = [&]
     {
-      if (_rollbackScope && matchedProperties.StyleScopeOrdinal > *_rollbackScope)
+      if (_rollbackScope && matchedProperties.TreeContext > *_rollbackScope)
       {
         return true;
       }
@@ -498,7 +498,7 @@ namespace krys::web::css
     struct ImportantMatch
     {
       uint32 Index;
-      ScopeOrdinal Ordinal;
+      TreeContext Ordinal;
       CascadeLayerPriority LayerPriority;
       css::FromStyleAttribute FromStyleAttribute;
     };
@@ -517,11 +517,10 @@ namespace krys::web::css
         continue;
       }
 
-      importantMatches.push_back({i, matchedProperties.StyleScopeOrdinal,
-                                  matchedProperties.CascadeLayerPriority,
+      importantMatches.push_back({i, matchedProperties.TreeContext, matchedProperties.CascadeLayerPriority,
                                   matchedProperties.FromStyleAttribute});
 
-      if (matchedProperties.StyleScopeOrdinal != ScopeOrdinal::Element
+      if (matchedProperties.TreeContext != TreeContext::Element
           || matchedProperties.CascadeLayerPriority != RuleSet::CascadeLayerPriorityForUnlayered)
       {
         hasMatchesFromOtherScopesOrLayers = true;

@@ -7,7 +7,7 @@
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/ClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/IdChangeInvalidation.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/DOM/Nodes/StyledElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLStyleElement.hpp"

@@ -86,7 +86,7 @@ namespace krys::web::css
       _element->InvalidateStyle();
     }
 
-    auto collect = [&](const ScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
+    auto collect = [&](const TreeScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
     {
       auto *invalidationRuleSets = ruleSets.AttributeInvalidationRuleSets(attributeNameForLookups);
       if (!invalidationRuleSets)

@@ -482,7 +482,7 @@ namespace krys::web::css
   {
     const auto &requestedPseudoElement = checkingContext.RequestedPseudoElement();
     LocalContext context(selector, element, requestedPseudoElement);
-    if (checkingContext.StyleScopeOrdinal == ScopeOrdinal::Shadow)
+    if (checkingContext.TreeContext == TreeContext::Shadow)
     {
       // A rule from the element's own shadow tree sees it as a featureless host.
       krys_debug_assert(dom::TreeTraversal::GetShadowRoot(element));
@@ -719,15 +719,15 @@ namespace krys::web::css
         }
         else if (relation == SelectorRelation::ShadowPartDescendant)
         {
-          next = checkingContext.StyleScopeOrdinal == ScopeOrdinal::Element
+          next = checkingContext.TreeContext == TreeContext::Element
                    ? dom::TreeTraversal::ShadowHost(*context.Element)
-                   : css::HostForScopeOrdinal(*context.Element, checkingContext.StyleScopeOrdinal);
+                   : css::HostForTreeContext(*context.Element, checkingContext.TreeContext);
           // ::part() rules from the element's own scope can only match if they apply to :host.
-          nextContext.MustMatchHostPseudoClass = checkingContext.StyleScopeOrdinal == ScopeOrdinal::Element;
+          nextContext.MustMatchHostPseudoClass = checkingContext.TreeContext == TreeContext::Element;
         }
         else
         {
-          next = css::AssignedSlotForScopeOrdinal(*context.Element, checkingContext.StyleScopeOrdinal);
+          next = css::AssignedSlotForTreeContext(*context.Element, checkingContext.TreeContext);
         }
         if (!next)
         {
@@ -953,11 +953,11 @@ namespace krys::web::css
                            const Element &element) noexcept
     {
       auto names = PartNames(element);
-      if (checkingContext.StyleScopeOrdinal == ScopeOrdinal::Element)
+      if (checkingContext.TreeContext == TreeContext::Element)
       {
         return names;
       }
-      const auto *ruleScopeHost = css::HostForScopeOrdinal(element, checkingContext.StyleScopeOrdinal);
+      const auto *ruleScopeHost = css::HostForTreeContext(element, checkingContext.TreeContext);
       List<CSSOMStringAtom> translated;
       for (const auto &name : names)
       {

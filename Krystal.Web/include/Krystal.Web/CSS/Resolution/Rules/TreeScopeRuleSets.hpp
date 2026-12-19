@@ -56,9 +56,9 @@ namespace krys::web::css
   /// the user agent rules whose media queries depend on the document, and the features invalidation looks
   /// up in them and in the shared user agent rules.
   /// @note There are no user style sheets, so no user origin.
-  class ScopeRuleSets
+  class TreeScopeRuleSets
   {
-    KRYS_NON_COPY_MOVABLE(ScopeRuleSets);
+    KRYS_NON_COPY_MOVABLE(TreeScopeRuleSets);
 
     template <typename T>
     using AtomMap = HashMap<CSSOMStringAtom, UniquePtr<T>>;
@@ -96,25 +96,25 @@ namespace krys::web::css
     mutable FeatureCaches _caches;
 
   public:
-    explicit ScopeRuleSets(StyleResolver &resolver) noexcept;
+    explicit TreeScopeRuleSets(StyleResolver &resolver) noexcept;
 
-    ~ScopeRuleSets() noexcept;
+    ~TreeScopeRuleSets() noexcept;
 
-    KRYS_NODISCARD bool IsAuthorStyleDefined() const noexcept
+    KRYS_NODISCARD bool AreAuthorRulesDefined() const noexcept
     {
       return _isAuthorStyleDefined;
     }
 
-    KRYS_NODISCARD RuleSet &AuthorStyle() const noexcept
+    KRYS_NODISCARD RuleSet &AuthorRules() const noexcept
     {
       return *_authorRules;
     }
 
     /// @brief The user agent rules under `@media` rules that depend on the document.
-    KRYS_NODISCARD RuleSet *UserAgentMediaQueryStyle() const noexcept;
+    KRYS_NODISCARD RuleSet *UserAgentMediaRules() const noexcept;
 
     /// @brief The rules of @p origin this tree has: none for the user origin.
-    KRYS_NODISCARD RuleSet *StyleForDeclarationOrigin(DeclarationOrigin origin) noexcept;
+    KRYS_NODISCARD RuleSet *RulesForOrigin(DeclarationOrigin origin) noexcept;
 
     KRYS_NODISCARD const RuleFeatureSet &Features() const noexcept;
 
@@ -151,12 +151,12 @@ namespace krys::web::css
     KRYS_NODISCARD SelectorsForStyleAttribute GetSelectorsForStyleAttribute() const noexcept;
 
     /// @brief Drops the author rules, before the style sheets are added again.
-    void ResetAuthorStyle() noexcept;
+    void ResetAuthorRules() noexcept;
 
     void AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
                                  const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept;
 
-    void ResetUserAgentMediaQueryStyle() noexcept;
+    void ResetUserAgentMediaRules() noexcept;
 
     KRYS_NODISCARD bool HasViewportDependentMediaQueries() const noexcept;
 
@@ -180,7 +180,7 @@ namespace krys::web::css
     }
 
     /// @brief Whether @p predicate is true of the author rules.
-    KRYS_NODISCARD bool HasMatchingAuthorStyle(const Func<bool(RuleSet &)> &predicate) noexcept
+    KRYS_NODISCARD bool AuthorRulesMatch(const Func<bool(RuleSet &)> &predicate) noexcept
     {
       return predicate(*_authorRules);
     }
@@ -195,7 +195,7 @@ namespace krys::web::css
     void RegisterAtRules(const List<Ref<Rule>> &atRules) noexcept;
   };
 
-  inline const RuleFeatureSet &ScopeRuleSets::Features() const noexcept
+  inline const RuleFeatureSet &TreeScopeRuleSets::Features() const noexcept
   {
     if (_featuresUserAgentVersion != UserAgentRules::Singleton().Version())
     {

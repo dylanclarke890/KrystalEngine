@@ -325,32 +325,32 @@ namespace krys::web::css
     _matchResultCache = nullptr;
   }
 
-  StyleScope *StyleScope::ForOrdinal(Element &element, ScopeOrdinal ordinal) noexcept
+  StyleScope *StyleScope::ForOrdinal(Element &element, TreeContext ordinal) noexcept
   {
     if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
     {
       return pseudoElement->HostElement() ? ForOrdinal(*pseudoElement->HostElement(), ordinal) : nullptr;
     }
 
-    if (ordinal == ScopeOrdinal::Element)
+    if (ordinal == TreeContext::Element)
     {
       return &ForNode(element);
     }
-    if (ordinal == ScopeOrdinal::Shadow)
+    if (ordinal == TreeContext::Shadow)
     {
       auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(element);
       return shadowRoot ? &shadowRoot->StyleScope() : nullptr;
     }
-    if (ordinal <= ScopeOrdinal::ContainingHost)
+    if (ordinal <= TreeContext::ContainingHost)
     {
-      auto *host = HostForScopeOrdinal(element, ordinal);
+      auto *host = HostForTreeContext(element, ordinal);
       return host ? &ForNode(*host) : nullptr;
     }
-    auto *slot = AssignedSlotForScopeOrdinal(element, ordinal);
+    auto *slot = AssignedSlotForTreeContext(element, ordinal);
     return slot ? &ForNode(*slot) : nullptr;
   }
 
-  const StyleScope *StyleScope::ForOrdinal(const Element &element, ScopeOrdinal ordinal) noexcept
+  const StyleScope *StyleScope::ForOrdinal(const Element &element, TreeContext ordinal) noexcept
   {
     return ForOrdinal(const_cast<Element &>(element), ordinal);
   }
@@ -840,7 +840,7 @@ namespace krys::web::css
     {
       GetCustomPropertyRegistry().ClearRegisteredFromStylesheets();
       GetCounterStyleRegistry().ClearAuthorCounterStyles();
-      _resolver->RuleSets().ResetAuthorStyle();
+      _resolver->RuleSets().ResetAuthorRules();
       _resolver->AppendAuthorStyleSheets(activeStyleSheets);
     }
     else
@@ -1176,22 +1176,22 @@ namespace krys::web::css
     return &ForNode(*_shadowRoot->Host());
   }
 
-  HTMLSlotElement *AssignedSlotForScopeOrdinal(const Element &element, ScopeOrdinal scopeOrdinal) noexcept
+  HTMLSlotElement *AssignedSlotForTreeContext(const Element &element, TreeContext treeContext) noexcept
   {
-    krys_debug_assert(scopeOrdinal >= ScopeOrdinal::FirstSlot);
+    krys_debug_assert(treeContext >= TreeContext::FirstSlot);
     auto *slot = dom::SlotAlgorithms::GetAssignedSlot(element);
-    for (auto scopeDepth = ScopeOrdinal::FirstSlot; slot && scopeDepth != scopeOrdinal; ++scopeDepth)
+    for (auto scopeDepth = TreeContext::FirstSlot; slot && scopeDepth != treeContext; ++scopeDepth)
     {
       slot = dom::SlotAlgorithms::GetAssignedSlot(*slot);
     }
     return slot;
   }
 
-  Element *HostForScopeOrdinal(const Element &element, ScopeOrdinal scopeOrdinal) noexcept
+  Element *HostForTreeContext(const Element &element, TreeContext treeContext) noexcept
   {
-    krys_debug_assert(scopeOrdinal <= ScopeOrdinal::ContainingHost);
+    krys_debug_assert(treeContext <= TreeContext::ContainingHost);
     auto *host = dom::TreeTraversal::ShadowHost(element);
-    for (auto scopeDepth = ScopeOrdinal::ContainingHost; host && scopeDepth != scopeOrdinal; --scopeDepth)
+    for (auto scopeDepth = TreeContext::ContainingHost; host && scopeDepth != treeContext; --scopeDepth)
     {
       host = dom::TreeTraversal::ShadowHost(*host);
     }

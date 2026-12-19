@@ -38,9 +38,9 @@
 namespace krys::web::css
 {
   ContainerQueryEvaluator::ContainerQueryEvaluator(const Element &element, SelectionMode selectionMode,
-                                                   ScopeOrdinal scopeOrdinal,
+                                                   TreeContext treeContext,
                                                    ContainerQueryEvaluationState *evaluationState) noexcept
-      : _element(ShareRef(element)), _selectionMode(selectionMode), _scopeOrdinal(scopeOrdinal),
+      : _element(ShareRef(element)), _selectionMode(selectionMode), _treeContext(treeContext),
         _evaluationState(evaluationState)
   {
   }
@@ -91,7 +91,7 @@ namespace krys::web::css
     }
 
     auto container = SelectContainer(containerQuery.RequiredAxes, containerQuery.Name.ToString(), *_element,
-                                     _selectionMode, _scopeOrdinal, _evaluationState);
+                                     _selectionMode, _treeContext, _evaluationState);
     if (!container)
     {
       return null;
@@ -121,7 +121,7 @@ namespace krys::web::css
   RefPtr<const Element>
     ContainerQueryEvaluator::SelectContainer(EnumSet<cq::Axis> requiredAxes, const CSSOMString &name,
                                              const Element &element, SelectionMode selectionMode,
-                                             ScopeOrdinal scopeOrdinal,
+                                             TreeContext treeContext,
                                              const ContainerQueryEvaluationState *evaluationState) noexcept
   {
     // "For each element, the query container to be queried is selected from among the element’s
@@ -183,12 +183,12 @@ namespace krys::web::css
                                                     ? dom::TreeTraversal::ShadowHost(*originatingElement)
                                                     : dom::TreeTraversal::ShadowHost(element);
                                      auto isHost = host == &candidateElement;
-                                     if (scopedName.ScopeOrdinal == ScopeOrdinal::Shadow && isHost)
+                                     if (scopedName.TreeContext == TreeContext::Shadow && isHost)
                                      {
                                        return true;
                                      }
                                      // Otherwise names from the inner scopes are ignored.
-                                     return scopedName.ScopeOrdinal <= ScopeOrdinal::Element;
+                                     return scopedName.TreeContext <= TreeContext::Element;
                                    };
                                    return isNameFromAllowedScope(scopedName)
                                           && scopedName.Name.View() == name;
@@ -209,12 +209,12 @@ namespace krys::web::css
       }
 
       // ::slotted() selectors can query containers inside the shadow tree, including the slot itself.
-      if (scopeOrdinal >= ScopeOrdinal::FirstSlot && scopeOrdinal <= ScopeOrdinal::SlotLimit)
+      if (treeContext >= TreeContext::FirstSlot && treeContext <= TreeContext::SlotLimit)
       {
-        return AssignedSlotForScopeOrdinal(element, scopeOrdinal);
+        return AssignedSlotForTreeContext(element, treeContext);
       }
 
-      if (scopeOrdinal == ScopeOrdinal::Element && dom::SlotAlgorithms::GetAssignedSlot(element))
+      if (treeContext == TreeContext::Element && dom::SlotAlgorithms::GetAssignedSlot(element))
       {
         return dom::SlotAlgorithms::GetAssignedSlot(element);
       }

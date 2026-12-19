@@ -95,7 +95,7 @@ namespace krys::web::css::tests
     /// @brief Builds the style from `property: value`, declared by the author in `scope`, as the resolver
     /// would: the conversions see the property being applied.
     void Build(css::PropertyId property, utf8_stringview value,
-               ScopeOrdinal scope = ScopeOrdinal::Element) noexcept
+               TreeContext scope = TreeContext::Element) noexcept
     {
       utf8_string declaration {css::ToString(property)};
       declaration += u8": ";
@@ -106,7 +106,7 @@ namespace krys::web::css::tests
 
       auto matched = MatchResult::Create();
       matched->AuthorDeclarations.push_back(
-        MatchedProperties {.Properties = properties->ImmutableCopyIfNeeded(), .StyleScopeOrdinal = scope});
+        MatchedProperties {.Properties = properties->ImmutableCopyIfNeeded(), .TreeContext = scope});
       ComputedStyleBuilder builder {Style,
                                     ComputationInputs {.Document = Document,
                                                        .ParentStyle = &ParentStyle,

@@ -33,7 +33,7 @@ namespace krys::web::css
   ResolvedScopedName ResolvedScopedName::CreateFromScopedName(const Element &element,
                                                               const computed::ScopedName &scopedName) noexcept
   {
-    const auto *scope = StyleScope::ForOrdinal(element, scopedName.ScopeOrdinal);
+    const auto *scope = StyleScope::ForOrdinal(element, scopedName.TreeContext);
     krys_debug_assert(scope);
 
     return ResolvedScopedName {scopedName.Name, scope ? scope->Identifier() : ScopeIdentifier {}};

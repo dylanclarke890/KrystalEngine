@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -45,7 +45,7 @@ namespace krys::web::css
     }
 
     auto &shadowRuleSets = shadowRoot->StyleScope().GetResolver().RuleSets();
-    bool hasHostPseudoClassRule = shadowRuleSets.HasMatchingAuthorStyle(
+    bool hasHostPseudoClassRule = shadowRuleSets.AuthorRulesMatch(
       [&](RuleSet &style)
       {
         return !style.Rules(RuleBucket::Host).empty() || style.HasHostPseudoClassRulesMatchingInShadowTree();
@@ -67,8 +67,8 @@ namespace krys::web::css
     for (auto &assignedShadowRoot : assignedShadowRoots)
     {
       auto &ruleSets = assignedShadowRoot->StyleScope().GetResolver().RuleSets();
-      if (!ruleSets.HasMatchingAuthorStyle([](RuleSet &style)
-                                           { return !style.Rules(RuleBucket::Slotted).empty(); }))
+      if (!ruleSets.AuthorRulesMatch([](RuleSet &style)
+                                     { return !style.Rules(RuleBucket::Slotted).empty(); }))
       {
         continue;
       }
@@ -90,8 +90,8 @@ namespace krys::web::css
       auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(element);
       if (shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
       {
-        if (ruleSets.HasMatchingAuthorStyle([](RuleSet &style)
-                                            { return style.HasRules(KeyedRuleBucket::UserAgentPart); }))
+        if (ruleSets.AuthorRulesMatch([](RuleSet &style)
+                                      { return style.HasRules(KeyedRuleBucket::UserAgentPart); }))
         {
           return true;
         }

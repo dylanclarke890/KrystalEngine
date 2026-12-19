@@ -143,9 +143,9 @@ namespace krys::web::css
     /// @brief As `UseSVGZoomRules`, for the lengths of other properties.
     KRYS_NODISCARD bool UseSVGZoomRulesForLength() const noexcept;
 
-    KRYS_NODISCARD ScopeOrdinal StyleScopeOrdinal() const noexcept
+    KRYS_NODISCARD css::TreeContext TreeContext() const noexcept
     {
-      return _currentProperty ? _currentProperty->StyleScopeOrdinal : ScopeOrdinal::Element;
+      return _currentProperty ? _currentProperty->TreeContext : TreeContext::Element;
     }
 
     KRYS_NODISCARD const List<CSSOMStringAtom> &RegisteredContentAttributes() const noexcept

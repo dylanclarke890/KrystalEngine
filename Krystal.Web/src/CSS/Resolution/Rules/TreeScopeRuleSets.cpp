@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
@@ -108,17 +108,17 @@ namespace krys::web::css
     }
   }
 
-  ScopeRuleSets::ScopeRuleSets(StyleResolver &resolver) noexcept
+  TreeScopeRuleSets::TreeScopeRuleSets(StyleResolver &resolver) noexcept
       : _resolver(resolver), _authorRules(RuleSet::Create())
   {
   }
 
-  ScopeRuleSets::~ScopeRuleSets() noexcept
+  TreeScopeRuleSets::~TreeScopeRuleSets() noexcept
   {
     krys_assert(!_isInvalidatingStyleWithRuleSets);
   }
 
-  RuleSet *ScopeRuleSets::UserAgentMediaQueryStyle() const noexcept
+  RuleSet *TreeScopeRuleSets::UserAgentMediaRules() const noexcept
   {
     auto &userAgentRules = UserAgentRules::Singleton();
     if (!_userAgentMediaRules || _userAgentMediaRulesVersion != userAgentRules.Version())
@@ -134,58 +134,58 @@ namespace krys::web::css
     return _userAgentMediaRules.get();
   }
 
-  RuleSet *ScopeRuleSets::StyleForDeclarationOrigin(DeclarationOrigin origin) noexcept
+  RuleSet *TreeScopeRuleSets::RulesForOrigin(DeclarationOrigin origin) noexcept
   {
     switch (origin)
     {
       case DeclarationOrigin::Author:    return &*_authorRules;
       case DeclarationOrigin::User:      return nullptr;
-      case DeclarationOrigin::UserAgent: return UserAgentMediaQueryStyle();
+      case DeclarationOrigin::UserAgent: return UserAgentMediaRules();
     }
     krys_debug_assert(false);
     return nullptr;
   }
 
-  SmallList<RuleSet *, 2> ScopeRuleSets::RuleSets() const noexcept
+  SmallList<RuleSet *, 2> TreeScopeRuleSets::RuleSets() const noexcept
   {
-    return {&*_authorRules, UserAgentMediaQueryStyle()};
+    return {&*_authorRules, UserAgentMediaRules()};
   }
 
-  void ScopeRuleSets::ResetAuthorStyle() noexcept
+  void TreeScopeRuleSets::ResetAuthorRules() noexcept
   {
     _isAuthorStyleDefined = true;
     _authorRules = RuleSet::Create();
     _shadowTreeCounterStyles.ClearAuthorCounterStyles();
   }
 
-  void ScopeRuleSets::ResetUserAgentMediaQueryStyle() noexcept
+  void TreeScopeRuleSets::ResetUserAgentMediaRules() noexcept
   {
     _userAgentMediaRules = nullptr;
   }
 
-  bool ScopeRuleSets::HasViewportDependentMediaQueries() const noexcept
+  bool TreeScopeRuleSets::HasViewportDependentMediaQueries() const noexcept
   {
     return std::ranges::any_of(RuleSets(), &RuleSet::HasViewportDependentMediaQueries);
   }
 
-  bool ScopeRuleSets::HasContainerQueries() const noexcept
+  bool TreeScopeRuleSets::HasContainerQueries() const noexcept
   {
     return std::ranges::any_of(RuleSets(), &RuleSet::HasContainerQueries);
   }
 
-  bool ScopeRuleSets::HasScopeRules() const noexcept
+  bool TreeScopeRuleSets::HasScopeRules() const noexcept
   {
     return std::ranges::any_of(RuleSets(), &RuleSet::HasScopeRules);
   }
 
-  bool ScopeRuleSets::MediaQueryResultsChanged(const mq::MediaQueryEvaluator &evaluator) noexcept
+  bool TreeScopeRuleSets::MediaQueryResultsChanged(const mq::MediaQueryEvaluator &evaluator) noexcept
   {
     return std::ranges::any_of(RuleSets(), [&](const RuleSet *ruleSet)
                                { return ruleSet->MediaQueryResultsChanged(evaluator); });
   }
 
-  void ScopeRuleSets::AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
-                                              const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
+  void TreeScopeRuleSets::AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
+                                                  const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
   {
     // Shrinking copies every bucket, so only a rule set built from scratch is shrunk; one appended to keeps
     // its spare capacity for the next append.
@@ -210,7 +210,7 @@ namespace krys::web::css
     CollectFeatures();
   }
 
-  void ScopeRuleSets::RegisterAtRules(const List<Ref<Rule>> &atRules) noexcept
+  void TreeScopeRuleSets::RegisterAtRules(const List<Ref<Rule>> &atRules) noexcept
   {
     bool isShadowTree = _resolver.GetScopeType() == StyleResolver::ScopeType::ShadowTree;
     auto &document = _resolver.Document();
@@ -256,7 +256,7 @@ namespace krys::web::css
     }
   }
 
-  void ScopeRuleSets::CollectFeatures() const noexcept
+  void TreeScopeRuleSets::CollectFeatures() const noexcept
   {
     krys_assert(!_isInvalidatingStyleWithRuleSets);
 
@@ -278,7 +278,7 @@ namespace krys::web::css
     _caches.ScopeBreakingHasRules = RuleSetOf(_features.ScopeBreakingHasPseudoClassRules);
   }
 
-  void ScopeRuleSets::RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept
+  void TreeScopeRuleSets::RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept
   {
     if (_contentAttributeNames.insert(attributeName).second)
     {
@@ -287,36 +287,37 @@ namespace krys::web::css
   }
 
   const List<InvalidationRuleSet> *
-    ScopeRuleSets::IdInvalidationRuleSets(const CSSOMStringAtom &id) const noexcept
+    TreeScopeRuleSets::IdInvalidationRuleSets(const CSSOMStringAtom &id) const noexcept
   {
     return InvalidationRuleSetsFor(_caches.IdRules, _features.IdRules, id);
   }
 
   const List<InvalidationRuleSet> *
-    ScopeRuleSets::ClassInvalidationRuleSets(const CSSOMStringAtom &className) const noexcept
+    TreeScopeRuleSets::ClassInvalidationRuleSets(const CSSOMStringAtom &className) const noexcept
   {
     return InvalidationRuleSetsFor(_caches.ClassRules, _features.ClassRules, className);
   }
 
   const List<InvalidationRuleSet> *
-    ScopeRuleSets::AttributeInvalidationRuleSets(const CSSOMStringAtom &attributeName) const noexcept
+    TreeScopeRuleSets::AttributeInvalidationRuleSets(const CSSOMStringAtom &attributeName) const noexcept
   {
     return InvalidationRuleSetsFor(_caches.AttributeRules, _features.AttributeRules, attributeName);
   }
 
-  const List<InvalidationRuleSet> *ScopeRuleSets::PseudoClassInvalidationRuleSets(
+  const List<InvalidationRuleSet> *TreeScopeRuleSets::PseudoClassInvalidationRuleSets(
     const PseudoClassInvalidationKey &pseudoClassKey) const noexcept
   {
     return InvalidationRuleSetsFor(_caches.PseudoClassRules, _features.PseudoClassRules, pseudoClassKey);
   }
 
-  const List<InvalidationRuleSet> *
-    ScopeRuleSets::HasPseudoClassInvalidationRuleSets(const PseudoClassInvalidationKey &key) const noexcept
+  const List<InvalidationRuleSet> *TreeScopeRuleSets::HasPseudoClassInvalidationRuleSets(
+    const PseudoClassInvalidationKey &key) const noexcept
   {
     return InvalidationRuleSetsFor(_caches.HasPseudoClassRules, _features.HasPseudoClassRules, key);
   }
 
-  const HashSet<CSSOMStringAtom> &ScopeRuleSets::CustomPropertyNamesInStyleContainerQueries() const noexcept
+  const HashSet<CSSOMStringAtom> &
+    TreeScopeRuleSets::CustomPropertyNamesInStyleContainerQueries() const noexcept
   {
     auto &names = _caches.CustomPropertyNamesInStyleContainerQueries;
     if (!names)
@@ -340,7 +341,7 @@ namespace krys::web::css
     return *names;
   }
 
-  SelectorsForStyleAttribute ScopeRuleSets::GetSelectorsForStyleAttribute() const noexcept
+  SelectorsForStyleAttribute TreeScopeRuleSets::GetSelectorsForStyleAttribute() const noexcept
   {
     auto &cached = _caches.SelectorsForStyleAttribute;
     if (!cached)

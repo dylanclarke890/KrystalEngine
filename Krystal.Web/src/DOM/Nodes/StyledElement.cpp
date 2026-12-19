@@ -76,7 +76,7 @@ namespace krys::web
   {
     // A style already made mutable (it has a CSSOM wrapper, or was changed) is reparsed in place, so the
     // wrapper stays valid. Otherwise the text is parsed into a new immutable block, which the matched
-    // declarations cache can keep (ElementRuleCollector only caches an immutable inline style).
+    // declarations cache can keep (MatchedDeclarationsCollector only caches an immutable inline style).
     if (auto *mutableStyleProperties = DynamicDowncast<css::MutableStyleProperties>(_inlineStyle.get()))
     {
       mutableStyleProperties->ParseDeclaration(CSSOMString(newStyleString),

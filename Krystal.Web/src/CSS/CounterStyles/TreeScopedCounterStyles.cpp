@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"

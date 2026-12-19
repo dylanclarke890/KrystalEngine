@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
@@ -10,8 +10,8 @@
 #include "Krystal.Web/CSS/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::css
   struct MatchRequest
   {
     const css::RuleSet &RuleSet;
-    ScopeOrdinal Context {ScopeOrdinal::Element};
+    TreeContext Context {TreeContext::Element};
     uint8 RuleSetIndex {0};
     /// @brief Whether the rules are `::part()` rules of an enclosing tree, which affects container queries.
     bool IsForParts {false};
@@ -68,17 +68,19 @@ namespace krys::web::css
     return Position < other.Position;
   }
 
-  ElementRuleCollector::ElementRuleCollector(const web::Element &element, const ScopeRuleSets &ruleSets,
-                                             SelectorMatchingState *selectorMatchingState,
-                                             SelectorChecker::Mode mode) noexcept
-      : ElementRuleCollector(element, ruleSets.AuthorStyle(), selectorMatchingState, mode)
+  MatchedDeclarationsCollector::MatchedDeclarationsCollector(const web::Element &element,
+                                                             const TreeScopeRuleSets &ruleSets,
+                                                             SelectorMatchingState *selectorMatchingState,
+                                                             SelectorChecker::Mode mode) noexcept
+      : MatchedDeclarationsCollector(element, ruleSets.AuthorRules(), selectorMatchingState, mode)
   {
-    _userAgentMediaQueryStyle = ShareRefPtr(ruleSets.UserAgentMediaQueryStyle());
+    _userAgentMediaQueryStyle = ShareRefPtr(ruleSets.UserAgentMediaRules());
   }
 
-  ElementRuleCollector::ElementRuleCollector(const web::Element &element, const RuleSet &authorStyle,
-                                             SelectorMatchingState *selectorMatchingState,
-                                             SelectorChecker::Mode mode) noexcept
+  MatchedDeclarationsCollector::MatchedDeclarationsCollector(const web::Element &element,
+                                                             const RuleSet &authorStyle,
+                                                             SelectorMatchingState *selectorMatchingState,
+                                                             SelectorChecker::Mode mode) noexcept
       : _element(ShareRef(element)), _authorStyle(ShareRef(authorStyle)),
         _selectorMatchingState(selectorMatchingState), _mode(mode),
         _result(MatchResult::Create(IsLink(element)))
@@ -88,39 +90,40 @@ namespace krys::web::css
       || _selectorMatchingState->SelectorFilter.ParentStackIsConsistent(element.ParentNode()));
   }
 
-  ElementRuleCollector::~ElementRuleCollector() noexcept = default;
+  MatchedDeclarationsCollector::~MatchedDeclarationsCollector() noexcept = default;
 
-  void ElementRuleCollector::SetMedium(const mq::MediaQueryEvaluator &medium) noexcept
+  void MatchedDeclarationsCollector::SetMedium(const mq::MediaQueryEvaluator &medium) noexcept
   {
     _isPrintStyle = medium.IsPrintMedia();
   }
 
-  const MatchResult &ElementRuleCollector::GetMatchResult() const noexcept
+  const MatchResult &MatchedDeclarationsCollector::GetMatchResult() const noexcept
   {
     krys_debug_assert(_mode == SelectorChecker::Mode::ResolvingStyle);
     return *_result;
   }
 
-  Ref<MatchResult> ElementRuleCollector::ReleaseMatchResult() noexcept
+  Ref<MatchResult> MatchedDeclarationsCollector::ReleaseMatchResult() noexcept
   {
     return krys::move(_result);
   }
 
-  const List<RefPtr<const StyleRule>> &ElementRuleCollector::MatchedRuleList() const noexcept
+  const List<RefPtr<const StyleRule>> &MatchedDeclarationsCollector::MatchedRuleList() const noexcept
   {
     krys_debug_assert(_mode == SelectorChecker::Mode::CollectingRules);
     return _matchedRuleList;
   }
 
-  void ElementRuleCollector::ClearMatchedRules() noexcept
+  void MatchedDeclarationsCollector::ClearMatchedRules() noexcept
   {
     _matchedRules.clear();
     _transferredRuleCount = 0;
   }
 
-  void ElementRuleCollector::MatchAllRules(bool matchAuthorStyles, bool includeSMILProperties) noexcept
+  void MatchedDeclarationsCollector::MatchAllRules(bool matchAuthorStyles,
+                                                   bool includeSMILProperties) noexcept
   {
-    MatchUARules();
+    MatchUserAgentRules();
     AddPresentationalHints();
     if (!matchAuthorStyles)
     {
@@ -134,12 +137,12 @@ namespace krys::web::css
     // The style attribute sits after the rules of the element's own tree, and before those of the trees it's
     // in a shadow tree of, whose normal declarations win over it.
     // @see https://drafts.csswg.org/css-cascade-5/#cascade-context
-    TransferMatchedRules(DeclarationOrigin::Author, ScopeOrdinal::Element);
+    TransferMatchedRules(DeclarationOrigin::Author, TreeContext::Element);
     AddInlineStyle(includeSMILProperties);
     TransferMatchedRules(DeclarationOrigin::Author);
   }
 
-  void ElementRuleCollector::MatchUARules() noexcept
+  void MatchedDeclarationsCollector::MatchUserAgentRules() noexcept
   {
     // The user agent's rule sets are one origin, sorted together: the shared rules, the quirks mode rules in
     // quirks mode, then the shared rules under media queries the document evaluates.
@@ -157,26 +160,26 @@ namespace krys::web::css
     SortAndTransferMatchedRules(DeclarationOrigin::UserAgent);
   }
 
-  void ElementRuleCollector::MatchAuthorRules() noexcept
+  void MatchedDeclarationsCollector::MatchAuthorRules() noexcept
   {
     ClearMatchedRules();
     CollectAuthorRules();
     SortAndTransferMatchedRules(DeclarationOrigin::Author);
   }
 
-  bool ElementRuleCollector::MatchesAnyAuthorRules() noexcept
+  bool MatchedDeclarationsCollector::MatchesAnyAuthorRules() noexcept
   {
     ClearMatchedRules();
     CollectAuthorRules();
     return !_matchedRules.empty();
   }
 
-  void ElementRuleCollector::CollectUserAgentRules(const RuleSet &rules, uint8 ruleSetIndex) noexcept
+  void MatchedDeclarationsCollector::CollectUserAgentRules(const RuleSet &rules, uint8 ruleSetIndex) noexcept
   {
     CollectFromRuleSet({.RuleSet = rules, .RuleSetIndex = ruleSetIndex});
   }
 
-  void ElementRuleCollector::CollectAuthorRules() noexcept
+  void MatchedDeclarationsCollector::CollectAuthorRules() noexcept
   {
     krys_debug_assert_msg(!(StopsAtFirstMatch() && _pseudoElementRequest),
                           "Invalidation matches elements, not pseudo-elements.");
@@ -201,12 +204,12 @@ namespace krys::web::css
     }
   }
 
-  void ElementRuleCollector::CollectHostRules() noexcept
+  void MatchedDeclarationsCollector::CollectHostRules() noexcept
   {
     // `:host` rules are in the shadow tree the element hosts.
     auto &shadowRules =
-      dom::TreeTraversal::GetShadowRoot(Element())->StyleScope().GetResolver().RuleSets().AuthorStyle();
-    MatchRequest request {.RuleSet = shadowRules, .Context = ScopeOrdinal::Shadow};
+      dom::TreeTraversal::GetShadowRoot(Element())->StyleScope().GetResolver().RuleSets().AuthorRules();
+    MatchRequest request {.RuleSet = shadowRules, .Context = TreeContext::Shadow};
     if (shadowRules.HasHostOrScopePseudoClassRulesInUniversalBucket())
     {
       CollectFromList(&shadowRules.Rules(RuleBucket::Universal), request);
@@ -214,28 +217,28 @@ namespace krys::web::css
     CollectFromList(&shadowRules.Rules(RuleBucket::Host), request);
   }
 
-  void ElementRuleCollector::CollectSlottedRules() noexcept
+  void MatchedDeclarationsCollector::CollectSlottedRules() noexcept
   {
     // `::slotted()` rules are in the shadow tree of the slot the element is assigned to, and of the slots
     // that slot is assigned to in turn.
-    auto context = ScopeOrdinal::FirstSlot;
+    auto context = TreeContext::FirstSlot;
     for (auto *slot = dom::SlotAlgorithms::GetAssignedSlot(Element()); slot;
          slot = dom::SlotAlgorithms::GetAssignedSlot(*slot), ++context)
     {
       auto &ruleSets = StyleScope::ForNode(*slot).GetResolver().RuleSets();
-      if (ruleSets.IsAuthorStyleDefined())
+      if (ruleSets.AreAuthorRulesDefined())
       {
-        CollectFromList(&ruleSets.AuthorStyle().Rules(RuleBucket::Slotted),
-                        {.RuleSet = ruleSets.AuthorStyle(), .Context = context});
+        CollectFromList(&ruleSets.AuthorRules().Rules(RuleBucket::Slotted),
+                        {.RuleSet = ruleSets.AuthorRules(), .Context = context});
       }
-      if (context == ScopeOrdinal::SlotLimit)
+      if (context == TreeContext::SlotLimit)
       {
         break;
       }
     }
   }
 
-  void ElementRuleCollector::CollectPartRules() noexcept
+  void MatchedDeclarationsCollector::CollectPartRules() noexcept
   {
     // A user agent part is matched as its host's part.
     auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(Element());
@@ -248,37 +251,37 @@ namespace krys::web::css
     }
 
     // `::part()` rules are in the trees around the part's, as far out as `exportparts` exposes it.
-    auto context = ScopeOrdinal::Element;
+    auto context = TreeContext::Element;
     for (const auto *element = &partElement; element;
          element = dom::TreeTraversal::ShadowHost(*element), --context)
     {
       auto &ruleSets = StyleScope::ForNode(const_cast<web::Element &>(*element)).GetResolver().RuleSets();
-      if (ruleSets.IsAuthorStyleDefined())
+      if (ruleSets.AreAuthorRulesDefined())
       {
-        CollectFromList(&ruleSets.AuthorStyle().Rules(RuleBucket::Part),
-                        {.RuleSet = ruleSets.AuthorStyle(), .Context = context, .IsForParts = true});
+        CollectFromList(&ruleSets.AuthorRules().Rules(RuleBucket::Part),
+                        {.RuleSet = ruleSets.AuthorRules(), .Context = context, .IsForParts = true});
       }
       bool exportsParts =
         element == &partElement || !dom::TreeTraversal::GetShadowRoot(*element)->GetPartMappings().empty();
-      if (!exportsParts || context == ScopeOrdinal::ContainingHostLimit)
+      if (!exportsParts || context == TreeContext::ContainingHostLimit)
       {
         break;
       }
     }
   }
 
-  void ElementRuleCollector::CollectUserAgentPartRulesFromHost() noexcept
+  void MatchedDeclarationsCollector::CollectUserAgentPartRulesFromHost() noexcept
   {
     // User agent parts are exposed to the host's tree.
     auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(Element());
     if (shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
     {
-      auto &hostRules = StyleScope::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().AuthorStyle();
-      CollectUserAgentPartRules({.RuleSet = hostRules, .Context = ScopeOrdinal::ContainingHost});
+      auto &hostRules = StyleScope::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().AuthorRules();
+      CollectUserAgentPartRules({.RuleSet = hostRules, .Context = TreeContext::ContainingHost});
     }
   }
 
-  void ElementRuleCollector::CollectFromRuleSet(const MatchRequest &request) noexcept
+  void MatchedDeclarationsCollector::CollectFromRuleSet(const MatchRequest &request) noexcept
   {
     auto &element = Element();
     auto &rules = request.RuleSet;
@@ -337,7 +340,7 @@ namespace krys::web::css
     CollectFromList(&rules.Rules(RuleBucket::Universal), request);
   }
 
-  void ElementRuleCollector::CollectUserAgentPartRules(const MatchRequest &request) noexcept
+  void MatchedDeclarationsCollector::CollectUserAgentPartRules(const MatchRequest &request) noexcept
   {
     krys_debug_assert(Element().IsInUserAgentShadowTree());
     // FIXME: ::cue rules for WebVTT elements, with media.
@@ -347,8 +350,8 @@ namespace krys::web::css
     }
   }
 
-  void ElementRuleCollector::CollectFromList(const RuleSet::RuleEntryList *rules,
-                                             const MatchRequest &request) noexcept
+  void MatchedDeclarationsCollector::CollectFromList(const RuleSet::RuleEntryList *rules,
+                                                     const MatchRequest &request) noexcept
   {
     if (!rules)
     {
@@ -405,8 +408,9 @@ namespace krys::web::css
     }
   }
 
-  bool ElementRuleCollector::SelectorMatches(const RuleEntry &entry, uint32 &specificity,
-                                             ScopeOrdinal context, const ScopingRoot *scopingRoot) noexcept
+  bool MatchedDeclarationsCollector::SelectorMatches(const RuleEntry &entry, uint32 &specificity,
+                                                     TreeContext context,
+                                                     const ScopingRoot *scopingRoot) noexcept
   {
     // A selector that is one simple selector matches every HTML element its bucket is looked up for.
     if (auto bucketMatch = entry.BucketMatch();
@@ -422,7 +426,7 @@ namespace krys::web::css
     {
       checkingContext.SetRequestedPseudoElement(_pseudoElementRequest->Identifier());
     }
-    checkingContext.StyleScopeOrdinal = context;
+    checkingContext.TreeContext = context;
     checkingContext.SelectorMatchingState = _selectorMatchingState;
     if (scopingRoot)
     {
@@ -440,8 +444,8 @@ namespace krys::web::css
     return matches;
   }
 
-  bool ElementRuleCollector::ContainerQueriesMatch(const RuleEntry &entry,
-                                                   const MatchRequest &request) const noexcept
+  bool MatchedDeclarationsCollector::ContainerQueriesMatch(const RuleEntry &entry,
+                                                           const MatchRequest &request) const noexcept
   {
     auto queries = request.RuleSet.ContainerQueriesFor(entry);
     if (queries.empty())
@@ -473,8 +477,9 @@ namespace krys::web::css
       { return std::ranges::any_of(*list, [&](const auto &query) { return evaluator.Evaluate(query); }); });
   }
 
-  Maybe<ElementRuleCollector::ScopingRoots>
-    ElementRuleCollector::ScopingRootsFor(const RuleEntry &entry, const MatchRequest &request) const noexcept
+  Maybe<MatchedDeclarationsCollector::ScopingRoots>
+    MatchedDeclarationsCollector::ScopingRootsFor(const RuleEntry &entry,
+                                                  const MatchRequest &request) const noexcept
   {
     ScopingRoots roots;
     if (!request.RuleSet.HasScopeRules())
@@ -483,7 +488,7 @@ namespace krys::web::css
     }
 
     SelectorChecker::CheckingContext context(_mode);
-    context.StyleScopeOrdinal = request.Context;
+    context.TreeContext = request.Context;
     // Each `@scope` rule, from the outermost in, scopes the next: its roots are within the outer one's.
     // @see https://drafts.csswg.org/css-cascade-6/#scope-atrule
     for (const auto *rule : request.RuleSet.ScopeRulesFor(entry))
@@ -508,9 +513,9 @@ namespace krys::web::css
     return roots;
   }
 
-  ElementRuleCollector::ScopingRoots
-    ElementRuleCollector::ExplicitScopingRoots(const SelectorList &scopeStart, const ScopingRoots &outerRoots,
-                                               const SelectorChecker::CheckingContext &context) const noexcept
+  MatchedDeclarationsCollector::ScopingRoots MatchedDeclarationsCollector::ExplicitScopingRoots(
+    const SelectorList &scopeStart, const ScopingRoots &outerRoots,
+    const SelectorChecker::CheckingContext &context) const noexcept
   {
     SelectorChecker checker(Element().NodeDocument());
     ScopingRoots roots;
@@ -523,7 +528,7 @@ namespace krys::web::css
       bool isHost = dom::TreeTraversal::GetShadowRoot(*ancestor) != nullptr;
       if (isHost)
       {
-        ancestorContext.StyleScopeOrdinal = ScopeOrdinal::Shadow;
+        ancestorContext.TreeContext = TreeContext::Shadow;
       }
 
       auto matchesWithin = [&](const Selector &selector, const ScopingRoot *outer)
@@ -556,8 +561,8 @@ namespace krys::web::css
     return roots;
   }
 
-  const ElementRuleCollector::ScopingRoots &
-    ElementRuleCollector::ImplicitScopingRoots(const ScopeRule &rule) const noexcept
+  const MatchedDeclarationsCollector::ScopingRoots &
+    MatchedDeclarationsCollector::ImplicitScopingRoots(const ScopeRule &rule) const noexcept
   {
     auto sheet = rule.GetStyleSheetContents();
     const StyleSheetContents *rootSheet = sheet ? sheet->RootStyleSheet() : nullptr;
@@ -633,9 +638,9 @@ namespace krys::web::css
     return roots;
   }
 
-  ElementRuleCollector::ScopingRoots
-    ElementRuleCollector::WithoutLimitedRoots(const ScopingRoots &roots, const SelectorList &scopeEnd,
-                                              const SelectorChecker::CheckingContext &context) const noexcept
+  MatchedDeclarationsCollector::ScopingRoots MatchedDeclarationsCollector::WithoutLimitedRoots(
+    const ScopingRoots &roots, const SelectorList &scopeEnd,
+    const SelectorChecker::CheckingContext &context) const noexcept
   {
     // "An element is in scope if it is an inclusive descendant of the scoping root, and it is not an
     // inclusive descendant of a scoping limit." A limit is between the root and the element, inclusive.
@@ -671,8 +676,9 @@ namespace krys::web::css
     return inScope;
   }
 
-  void ElementRuleCollector::AddMatchedRule(const RuleEntry &entry, uint32 specificity, uint32 scopeProximity,
-                                            const MatchRequest &request) noexcept
+  void MatchedDeclarationsCollector::AddMatchedRule(const RuleEntry &entry, uint32 specificity,
+                                                    uint32 scopeProximity,
+                                                    const MatchRequest &request) noexcept
   {
     _matchedRules.push_back({.Entry = &entry,
                              .Key = {.Context = request.Context,
@@ -683,7 +689,8 @@ namespace krys::web::css
                                      .Position = entry.Position()}});
   }
 
-  List<MatchedProperties> &ElementRuleCollector::DeclarationsForOrigin(DeclarationOrigin origin) noexcept
+  List<MatchedProperties> &
+    MatchedDeclarationsCollector::DeclarationsForOrigin(DeclarationOrigin origin) noexcept
   {
     switch (origin)
     {
@@ -695,15 +702,15 @@ namespace krys::web::css
     return _result->AuthorDeclarations;
   }
 
-  void ElementRuleCollector::SortAndTransferMatchedRules(DeclarationOrigin origin) noexcept
+  void MatchedDeclarationsCollector::SortAndTransferMatchedRules(DeclarationOrigin origin) noexcept
   {
     std::ranges::sort(_matchedRules,
                       [](const MatchedRule &a, const MatchedRule &b) { return a.Key < b.Key; });
     TransferMatchedRules(origin);
   }
 
-  void ElementRuleCollector::TransferMatchedRules(DeclarationOrigin origin,
-                                                  Maybe<ScopeOrdinal> downTo) noexcept
+  void MatchedDeclarationsCollector::TransferMatchedRules(DeclarationOrigin origin,
+                                                          Maybe<TreeContext> downTo) noexcept
   {
     bool isCollectingRules = _mode == SelectorChecker::Mode::CollectingRules;
     if (!isCollectingRules)
@@ -730,9 +737,10 @@ namespace krys::web::css
     }
   }
 
-  void ElementRuleCollector::AddElementStyleProperties(const StyleProperties *properties,
-                                                       CascadeLayerPriority priority, IsCacheable isCacheable,
-                                                       FromStyleAttribute fromStyleAttribute) noexcept
+  void MatchedDeclarationsCollector::AddElementStyleProperties(const StyleProperties *properties,
+                                                               CascadeLayerPriority priority,
+                                                               IsCacheable isCacheable,
+                                                               FromStyleAttribute fromStyleAttribute) noexcept
   {
     if (!properties || properties->empty())
     {
@@ -745,7 +753,7 @@ namespace krys::web::css
     AddMatchedProperties(krys::move(matched), DeclarationOrigin::Author);
   }
 
-  void ElementRuleCollector::AddPresentationalHints() noexcept
+  void MatchedDeclarationsCollector::AddPresentationalHints() noexcept
   {
     // Presentational hints are author declarations below every layer.
     // @see https://html.spec.whatwg.org/multipage/rendering.html#presentational-hints
@@ -768,7 +776,7 @@ namespace krys::web::css
                               RuleSet::CascadeLayerPriorityForPresentationalHints);
   }
 
-  void ElementRuleCollector::AddInlineStyle(bool includeSMILProperties) noexcept
+  void MatchedDeclarationsCollector::AddInlineStyle(bool includeSMILProperties) noexcept
   {
     auto *styledElement = DynamicDowncast<StyledElement>(Element());
     if (!styledElement)
@@ -789,8 +797,8 @@ namespace krys::web::css
     }
   }
 
-  void ElementRuleCollector::AddMatchedProperties(MatchedProperties &&matchedProperties,
-                                                  DeclarationOrigin origin) noexcept
+  void MatchedDeclarationsCollector::AddMatchedProperties(MatchedProperties &&matchedProperties,
+                                                          DeclarationOrigin origin) noexcept
   {
     auto &declarations = DeclarationsForOrigin(origin);
     // The same block twice in a row adds nothing.
@@ -817,7 +825,7 @@ namespace krys::web::css
     declarations.push_back(krys::move(matchedProperties));
   }
 
-  void ElementRuleCollector::AddAuthorKeyframeRules(const KeyframeRule &keyframe) noexcept
+  void MatchedDeclarationsCollector::AddAuthorKeyframeRules(const KeyframeRule &keyframe) noexcept
   {
     krys_debug_assert(_result->AuthorDeclarations.empty());
     auto allowlist = _pseudoElementRequest

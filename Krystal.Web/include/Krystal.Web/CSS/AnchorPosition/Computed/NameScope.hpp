@@ -30,7 +30,7 @@
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
@@ -73,19 +73,19 @@ namespace krys::web::css::computed
     {
     }
 
-    NameScope(keywords::All, css::ScopeOrdinal scopeOrdinal) noexcept
-        : Type {NameScope::Type::All}, ScopeOrdinal {scopeOrdinal}
+    NameScope(keywords::All, css::TreeContext treeContext) noexcept
+        : Type {NameScope::Type::All}, TreeContext {treeContext}
     {
     }
 
-    NameScope(CommaSeparated<ListHashSet<CustomIdentifier>> &&names, css::ScopeOrdinal scopeOrdinal) noexcept
-        : Type {NameScope::Type::Ident}, Names {krys::move(names)}, ScopeOrdinal {scopeOrdinal}
+    NameScope(CommaSeparated<ListHashSet<CustomIdentifier>> &&names, css::TreeContext treeContext) noexcept
+        : Type {NameScope::Type::Ident}, Names {krys::move(names)}, TreeContext {treeContext}
     {
     }
 
     NameScope::Type Type {NameScope::Type::None};
     CommaSeparated<ListHashSet<CustomIdentifier>> Names;
-    css::ScopeOrdinal ScopeOrdinal {css::ScopeOrdinal::Element};
+    css::TreeContext TreeContext {css::TreeContext::Element};
 
     template <typename... F>
     constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
@@ -109,7 +109,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const NameScope &other) const noexcept
     {
       return Type == other.Type
-             && ScopeOrdinal == other.ScopeOrdinal
+             && TreeContext == other.TreeContext
              // Two name lists are equal if they contain the same values in the same order.
              // FIXME: This is not symmetrical in the case that other.Names.isEmpty() is true, but
              // Names.isEmpty() is false.

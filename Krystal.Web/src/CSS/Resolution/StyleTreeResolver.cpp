@@ -2245,7 +2245,7 @@ namespace krys::web::css
         styleable.Element, *fallback.RuleAndTacticsFallback.Rule,
         [](const StyleScope &scope, const CSSOMStringAtom &name) -> RefPtr<const StyleProperties>
         {
-          const auto &ruleSet = scope.ResolverIfExists()->RuleSets().AuthorStyle();
+          const auto &ruleSet = scope.ResolverIfExists()->RuleSets().AuthorRules();
           auto rule = ruleSet.PositionTryRuleForName(name);
           if (!rule)
           {

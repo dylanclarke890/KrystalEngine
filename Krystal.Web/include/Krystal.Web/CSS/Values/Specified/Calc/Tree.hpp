@@ -1137,7 +1137,7 @@ namespace krys::web::css::specified::calc
 
     /// @grammar anchor() = anchor( <anchor-name>? && <anchor-side>, <length-percentage>? )
 
-    // Can't use computed::ScopedName here, since the scope ordinal is not available at
+    // Can't use computed::ScopedName here, since the tree context is not available at
     // parsing time.
     CSSOMStringAtom ElementName;
     AnchorSide Side;
@@ -1161,7 +1161,7 @@ namespace krys::web::css::specified::calc
     /// @grammar <anchor-name> = <dashed-ident>
     /// @grammar <anchor-size> = width | height | block | inline | self-block | self-inline
 
-    // Can't use computed::ScopedName here, since the scope ordinal is not available at
+    // Can't use computed::ScopedName here, since the tree context is not available at
     // parsing time.
     CSSOMStringAtom ElementName;            // <anchor-name>
     Maybe<specified::AnchorSize> Dimension; // <anchor-size>

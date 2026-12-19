@@ -45,7 +45,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/CSS/Shadow/ScopeIdentifier.hpp"
-#include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -354,9 +354,9 @@ namespace krys::web::css
 
     /// @brief The scope @p ordinal names from @p element (its own, its shadow root's, a host's or a slot's),
     /// if any.
-    KRYS_NODISCARD static StyleScope *ForOrdinal(Element &element, ScopeOrdinal ordinal) noexcept;
+    KRYS_NODISCARD static StyleScope *ForOrdinal(Element &element, TreeContext ordinal) noexcept;
 
-    KRYS_NODISCARD static const StyleScope *ForOrdinal(const Element &element, ScopeOrdinal ordinal) noexcept;
+    KRYS_NODISCARD static const StyleScope *ForOrdinal(const Element &element, TreeContext ordinal) noexcept;
 
     /// @brief Dereferences the tree-scoped name @p reference: calls @p function with the scope it's from,
     /// then with each scope of the hosts above, until it returns a truthy result.
@@ -455,7 +455,7 @@ namespace krys::web::css
     // "Whenever a tree-scoped reference is dereferenced to find the CSS construct it is referencing, first
     // search only the tree-scoped names associated with the same root as the tree-scoped reference must be
     // searched."
-    const auto *firstScope = StyleScope::ForOrdinal(element, reference.ScopeOrdinal);
+    const auto *firstScope = StyleScope::ForOrdinal(element, reference.TreeContext);
     if (!firstScope)
     {
       return ReturnType {};
@@ -479,10 +479,10 @@ namespace krys::web::css
     return ReturnType {};
   }
 
-  /// @return The slot @p scopeOrdinal slots up the assignment chain from @p element, if any.
-  KRYS_NODISCARD HTMLSlotElement *AssignedSlotForScopeOrdinal(const Element &element,
-                                                              ScopeOrdinal scopeOrdinal) noexcept;
+  /// @return The slot @p treeContext slots up the assignment chain from @p element, if any.
+  KRYS_NODISCARD HTMLSlotElement *AssignedSlotForTreeContext(const Element &element,
+                                                             TreeContext treeContext) noexcept;
 
-  /// @return The shadow host @p scopeOrdinal scopes up from @p element, if any.
-  KRYS_NODISCARD Element *HostForScopeOrdinal(const Element &element, ScopeOrdinal scopeOrdinal) noexcept;
+  /// @return The shadow host @p treeContext scopes up from @p element, if any.
+  KRYS_NODISCARD Element *HostForTreeContext(const Element &element, TreeContext treeContext) noexcept;
 }

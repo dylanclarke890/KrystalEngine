@@ -39,7 +39,7 @@
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementRequest.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchedDeclarationsCache.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleTreeResolutionState.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorEnums.hpp"
 
@@ -127,7 +127,7 @@ namespace krys::web::css
     WeakPtr<web::Document> _document;
     const ScopeType _scopeType;
 
-    ScopeRuleSets _ruleSets;
+    TreeScopeRuleSets _ruleSets;
 
     KeyframesRuleMap _keyframesRuleMap;
 
@@ -136,7 +136,7 @@ namespace krys::web::css
 
     MatchedDeclarationsCache _matchedDeclarationsCache;
 
-    bool _matchAuthorAndUserStyles {true};
+    bool _matchAuthorStyles {true};
     bool _isSharedBetweenShadowTrees {false};
 
     StyleResolver(web::Document &document, ScopeType scopeType) noexcept;
@@ -172,12 +172,12 @@ namespace krys::web::css
 
     void AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets) noexcept;
 
-    KRYS_NODISCARD ScopeRuleSets &RuleSets() noexcept
+    KRYS_NODISCARD TreeScopeRuleSets &RuleSets() noexcept
     {
       return _ruleSets;
     }
 
-    KRYS_NODISCARD const ScopeRuleSets &RuleSets() const noexcept
+    KRYS_NODISCARD const TreeScopeRuleSets &RuleSets() const noexcept
     {
       return _ruleSets;
     }

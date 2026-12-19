@@ -107,7 +107,7 @@ namespace krys::web::css
   void PseudoClassChangeInvalidation::CollectRuleSets(const PseudoClassInvalidationKey &key, Value value,
                                                       InvalidationScope invalidationScope) noexcept
   {
-    auto collect = [&](const ScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
+    auto collect = [&](const TreeScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
     {
       auto *invalidationRuleSets = ruleSets.PseudoClassInvalidationRuleSets(key);
       if (!invalidationRuleSets)

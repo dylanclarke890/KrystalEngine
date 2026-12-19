@@ -177,13 +177,13 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/CounterStyles/CounterStyleRule.cpp
   tests/CSS/CSSOM/DescriptorRules.cpp
   tests/CSS/Animations/KeyframesRule.cpp
-  tests/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   tests/CSS/Resolution/Rules/MatchResultCache.cpp
+  tests/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   tests/CSS/CSSOM/Rule.cpp
   tests/CSS/Resolution/Rules/RuleSet.cpp
   tests/CSS/Resolution/Rules/RuleSetBuilder.cpp
-  tests/CSS/Resolution/Rules/ScopeRuleSets.cpp
   tests/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
+  tests/CSS/Resolution/Rules/TreeScopeRuleSets.cpp
   tests/CSS/Resolution/Rules/UserAgentRules.cpp
   tests/CSS/Resolution/StyleScope.cpp
   tests/CSS/Selectors/SelectorFilter.cpp
@@ -224,7 +224,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Cascade/CSSLayerBlockRule.cpp
   tests/CSS/Cascade/CSSLayerStatementRule.cpp
   tests/CSS/Cascade/CSSScopeRule.cpp
-  tests/CSS/Cascade/ElementRuleCollector.cpp
+  tests/CSS/Cascade/MatchedDeclarationsCollector.cpp
   tests/CSS/Cascade/PropertyCascade.cpp
   tests/CSS/Cascade/PropertyInitialValues.cpp
   tests/CSS/Cascade/PropertyShorthand.cpp

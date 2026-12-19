@@ -24,7 +24,7 @@ namespace krys::web::css::tests
   {
     struct BlockOptions
     {
-      ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
+      css::TreeContext TreeContext {css::TreeContext::Element};
       css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
       CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
     };
@@ -32,7 +32,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD MatchedProperties Block(utf8_stringview css, const BlockOptions &options = {})
     {
       return MatchedProperties {.Properties = ImmutableDeclarations(css),
-                                .StyleScopeOrdinal = options.StyleScopeOrdinal,
+                                .TreeContext = options.TreeContext,
                                 .FromStyleAttribute = options.FromStyleAttribute,
                                 .CascadeLayerPriority = options.CascadeLayerPriority};
     }

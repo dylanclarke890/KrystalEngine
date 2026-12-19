@@ -43,7 +43,7 @@ namespace krys::web::css::traits
     {
       return krys::SwitchOn(
         value, [](keywords::None) -> computed::NameScope { return keywords::None {}; },
-        [&](keywords::All) -> computed::NameScope { return {keywords::All {}, context.StyleScopeOrdinal()}; },
+        [&](keywords::All) -> computed::NameScope { return {keywords::All {}, context.TreeContext()}; },
         [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::NameScope
         {
           CommaSeparated<ListHashSet<CustomIdentifier>> set;
@@ -51,7 +51,7 @@ namespace krys::web::css::traits
           {
             set->insert(name);
           }
-          return {krys::move(set), context.StyleScopeOrdinal()};
+          return {krys::move(set), context.TreeContext()};
         });
     }
   }

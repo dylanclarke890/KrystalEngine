@@ -130,7 +130,7 @@ Status: reviewed (2026-12-11)
 ## [5. Filtering](https://drafts.csswg.org/css-cascade-5/#filtering)
 
 Status: reviewed (2026-12-11)
-> Code: ScopeRuleSets (sheets that apply), RuleSetBuilder (conditional rules), ElementRuleCollector (matching, with scoping); the parser drops unknown properties and invalid values.
+> Code: TreeScopeRuleSets (sheets that apply), RuleSetBuilder (conditional rules), MatchedDeclarationsCollector (matching, with scoping); the parser drops unknown properties and invalid values.
 
 ## [6. Cascading](https://drafts.csswg.org/css-cascade-5/#cascading)
 
@@ -140,7 +140,7 @@ Status: unreviewed
 ### [6.1. Cascade Sorting Order](https://drafts.csswg.org/css-cascade-5/#cascade-sort)
 
 Status: reviewed (2026-12-11)
-> Code: ElementRuleCollector's CompareRules sorts each origin's rules by context (ScopeOrdinal, outer last), layer, specificity, then scope proximity (css-cascade-6) and position; the style attribute's declarations follow its own tree's rules (AddElementInlineStyleProperties). PropertyCascade::BuildCascade adds declarations so the later one wins: normal by origin, then the position fallback origin, then important in reverse origin order, which AddImportantMatches re-sorts (inner context, the style attribute, then the earlier layer last). Animations are applied separately; PropertyType::AfterAnimation reapplies important declarations over them, except over transitions (ShouldApplyAfterAnimation).
+> Code: MatchedDeclarationsCollector's CompareRules sorts each origin's rules by context (TreeContext, outer last), layer, specificity, then scope proximity (css-cascade-6) and position; the style attribute's declarations follow its own tree's rules (AddElementInlineStyleProperties). PropertyCascade::BuildCascade adds declarations so the later one wins: normal by origin, then the position fallback origin, then important in reverse origin order, which AddImportantMatches re-sorts (inner context, the style attribute, then the earlier layer last). Animations are applied separately; PropertyType::AfterAnimation reapplies important declarations over them, except over transitions (ShouldApplyAfterAnimation).
 <!-- definitions: encapsulation-contexts output-of-the-cascade -->
 
 ### [6.2. Cascading Origins](https://drafts.csswg.org/css-cascade-5/#cascading-origins)
@@ -158,7 +158,7 @@ Status: reviewed (2026-12-11)
 ### [6.4. Cascade Layers](https://drafts.csswg.org/css-cascade-5/#layering)
 
 Status: reviewed (2026-12-11)
-> Code: RuleSetBuilder gives each style rule its layer (RuleSet::CascadeLayerPriorityFor), which ElementRuleCollector's CompareRules and PropertyCascade sort by. At-rules that change the resolver (@keyframes, @font-face, @property, @counter-style, @position-try, @font-palette-values, @font-feature-values) come back from RuleSetBuilder::Finish in layer order for ScopeRuleSets to register; after an earlier build, earlier ones from layers above the new ones come again, to keep winning.
+> Code: RuleSetBuilder gives each style rule its layer (RuleSet::CascadeLayerPriorityFor), which MatchedDeclarationsCollector's CompareRules and PropertyCascade sort by. At-rules that change the resolver (@keyframes, @font-face, @property, @counter-style, @position-try, @font-palette-values, @font-feature-values) come back from RuleSetBuilder::Finish in layer order for TreeScopeRuleSets to register; after an earlier build, earlier ones from layers above the new ones come again, to keep winning.
 <!-- definitions: cascade-layers -->
 
 #### [6.4.1. Declaring Cascade Layers](https://drafts.csswg.org/css-cascade-5/#layer-declaration)
@@ -200,7 +200,7 @@ Status: reviewed (2026-12-11)
 ### [6.5. Precedence of Non-CSS Presentational Hints](https://drafts.csswg.org/css-cascade-5/#preshint)
 
 Status: reviewed (2026-12-11)
-> Code: hints are author-origin declarations below every author layer (RuleSet::CascadeLayerPriorityForPresentationalHints), added first by ElementRuleCollector::MatchAllRules: above user declarations, rolled back by revert like author ones, and kept by revert-layer. HTML's user agent style sheet rules (dir, hidden) are in html.css, not hints.
+> Code: hints are author-origin declarations below every author layer (RuleSet::CascadeLayerPriorityForPresentationalHints), added first by MatchedDeclarationsCollector::MatchAllRules: above user declarations, rolled back by revert like author ones, and kept by revert-layer. HTML's user agent style sheet rules (dir, hidden) are in html.css, not hints.
 <!-- definitions: author-presentational-hint-origin -->
 
 ## [7. Defaulting](https://drafts.csswg.org/css-cascade-5/#defaulting)

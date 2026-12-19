@@ -344,7 +344,7 @@ namespace krys::web::css::tests
       auto &scope = document->StyleScope();
       scope.FlushPendingUpdate();
       CHECK_FALSE(scope.ResolverIfExists());
-      CHECK(scope.GetResolver().RuleSets().AuthorStyle().RuleCount() == 1);
+      CHECK(scope.GetResolver().RuleSets().AuthorRules().RuleCount() == 1);
     }
   }
 

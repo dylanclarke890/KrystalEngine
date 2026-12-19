@@ -10,7 +10,7 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
-#include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 
 namespace krys::web
 {
@@ -117,7 +117,7 @@ namespace krys::web::css
       /// affects a `:has()`.
       bool MatchesAllHasScopes {false};
       /// @brief Which tree, relative to the element's, the rule being matched came from.
-      ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
+      css::TreeContext TreeContext {css::TreeContext::Element};
       /// @brief Caches of `:has()` results shared across matches, if any.
       css::SelectorMatchingState *SelectorMatchingState {nullptr};
 

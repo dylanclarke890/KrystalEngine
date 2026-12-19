@@ -504,17 +504,17 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/ImportRule.hpp
   include/Krystal.Web/CSS/Animations/KeyframeRule.hpp
   include/Krystal.Web/CSS/Animations/KeyframesRule.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/MatchedDeclarationsCache.hpp
   include/Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/MatchedDeclarationsCache.hpp
   include/Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp
   include/Krystal.Web/CSS/CSSOM/Rule.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp
   include/Krystal.Web/CSS/CSSOM/RuleType.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp
   include/Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp
   include/Krystal.Web/CSS/Resolution/Rules/StyleSheetContentsCache.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp
   include/Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp
   include/Krystal.Web/CSS/Resolution/StyleScope.hpp
   include/Krystal.Web/CSS/Selectors/SelectorFilter.hpp
@@ -706,8 +706,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/CSSLayerStatementRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSScopeRule.hpp
   include/Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp
-  include/Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp
   include/Krystal.Web/CSS/Cascade/MatchResult.hpp
+  include/Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp
   include/Krystal.Web/CSS/Cascade/PropertyCascade.hpp
   include/Krystal.Web/CSS/Cascade/PropertyInitialValues.hpp
   include/Krystal.Web/CSS/Cascade/PropertyShorthand.hpp
@@ -1327,7 +1327,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp
   include/Krystal.Web/CSS/Shadow/ResolvedScopedName.hpp
   include/Krystal.Web/CSS/Shadow/ScopeIdentifier.hpp
-  include/Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp
+  include/Krystal.Web/CSS/Shadow/TreeContext.hpp
   include/Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp
   include/Krystal.Web/CSS/Shapes/Computed/ShapeImageThreshold.hpp
   include/Krystal.Web/CSS/Shapes/Computed/ShapeMargin.hpp
@@ -1966,15 +1966,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/ImportRule.cpp
   src/CSS/Animations/KeyframeRule.cpp
   src/CSS/Animations/KeyframesRule.cpp
-  src/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   src/CSS/Resolution/Rules/MatchResultCache.cpp
+  src/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   src/CSS/AnchorPosition/PositionTryRule.cpp
   src/CSS/CSSOM/Rule.cpp
   src/CSS/Resolution/Rules/RuleEntry.cpp
   src/CSS/Resolution/Rules/RuleSet.cpp
   src/CSS/Resolution/Rules/RuleSetBuilder.cpp
-  src/CSS/Resolution/Rules/ScopeRuleSets.cpp
   src/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
+  src/CSS/Resolution/Rules/TreeScopeRuleSets.cpp
   src/CSS/Resolution/Rules/UserAgentRules.cpp
   src/CSS/Resolution/StyleScope.cpp
   src/CSS/Selectors/SelectorFilter.cpp
@@ -2059,7 +2059,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/CSSLayerBlockRule.cpp
   src/CSS/Cascade/CSSLayerStatementRule.cpp
   src/CSS/Cascade/CSSScopeRule.cpp
-  src/CSS/Cascade/ElementRuleCollector.cpp
+  src/CSS/Cascade/MatchedDeclarationsCollector.cpp
   src/CSS/Cascade/PropertyCascade.cpp
   src/CSS/Cascade/PropertyInitialValues.cpp
   src/CSS/Cascade/PropertyShorthand.cpp

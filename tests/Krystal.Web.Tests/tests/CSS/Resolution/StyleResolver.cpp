@@ -35,7 +35,7 @@ namespace krys::web::css::tests
   {
     KRYS_NODISCARD bool HasClassRule(const StyleResolver &resolver, utf8_stringview className)
     {
-      return resolver.RuleSets().AuthorStyle().Rules(KeyedRuleBucket::Class, Atom(className)) != nullptr;
+      return resolver.RuleSets().AuthorRules().Rules(KeyedRuleBucket::Class, Atom(className)) != nullptr;
     }
   }
 
@@ -55,14 +55,13 @@ namespace krys::web::css::tests
     REQUIRE_FALSE(resolver.IsSharedBetweenShadowTrees());
 
     auto &ruleSets = resolver.RuleSets();
-    REQUIRE(ruleSets.IsAuthorStyleDefined());
-    REQUIRE(ruleSets.AuthorStyle().RuleCount() == 2u);
+    REQUIRE(ruleSets.AreAuthorRulesDefined());
+    REQUIRE(ruleSets.AuthorRules().RuleCount() == 2u);
     // Without a view, only the media type of the evaluator is unknown, so `screen` doesn't match.
     REQUIRE_FALSE(HasClassRule(resolver, u8"c"));
-    REQUIRE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorStyle());
-    REQUIRE_FALSE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::User));
-    REQUIRE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::UserAgent)
-            == ruleSets.UserAgentMediaQueryStyle());
+    REQUIRE(ruleSets.RulesForOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorRules());
+    REQUIRE_FALSE(ruleSets.RulesForOrigin(DeclarationOrigin::User));
+    REQUIRE(ruleSets.RulesForOrigin(DeclarationOrigin::UserAgent) == ruleSets.UserAgentMediaRules());
 
     SECTION("Selectors in the rules are looked up")
     {
@@ -81,7 +80,7 @@ namespace krys::web::css::tests
       scope.FlushPendingUpdate();
       REQUIRE(scope.ResolverIfExists() == &resolver);
       REQUIRE(HasClassRule(resolver, u8"d"));
-      REQUIRE(ruleSets.AuthorStyle().RuleCount() == 3u);
+      REQUIRE(ruleSets.AuthorRules().RuleCount() == 3u);
     }
 
     SECTION("Sheets inserted before others reset the author style")
@@ -92,9 +91,9 @@ namespace krys::web::css::tests
       scope.FlushPendingUpdate();
       REQUIRE(scope.ResolverIfExists() == &resolver);
       REQUIRE(HasClassRule(resolver, u8"e"));
-      REQUIRE(resolver.RuleSets().AuthorStyle().RuleCount() == 3u);
+      REQUIRE(resolver.RuleSets().AuthorRules().RuleCount() == 3u);
       // The inserted rule comes first.
-      REQUIRE(resolver.RuleSets().AuthorStyle().Rules(KeyedRuleBucket::Class, Atom(u8"e"))->front().Position()
+      REQUIRE(resolver.RuleSets().AuthorRules().Rules(KeyedRuleBucket::Class, Atom(u8"e"))->front().Position()
               == 0u);
     }
 

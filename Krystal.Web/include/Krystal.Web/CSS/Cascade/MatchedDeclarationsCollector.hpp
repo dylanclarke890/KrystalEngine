@@ -14,7 +14,7 @@
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
-#include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 #include <limits>
 
 namespace krys::web::css
@@ -39,7 +39,7 @@ namespace krys::web::css
 {
   enum class DeclarationOrigin : uint8;
   struct MatchRequest;
-  class ScopeRuleSets;
+  class TreeScopeRuleSets;
   struct SelectorMatchingState;
 
   /// @brief A matched rule's place in the cascade within its origin, with the fields in the order the cascade
@@ -49,7 +49,7 @@ namespace krys::web::css
   {
     /// @brief The shadow-including context the rule is from; for normal declarations, the outer context
     /// wins, so the lower ordinal.
-    ScopeOrdinal Context;
+    TreeContext Context;
     CascadeLayerPriority LayerPriority;
     uint32 Specificity {0};
     /// @brief The hops from the element to its scoping root; the fewest wins.
@@ -75,14 +75,14 @@ namespace krys::web::css
   /// (`::slotted()`) and those of the trees its parts are exposed to (`::part()`).
   ///
   /// It's used in one of three ways, chosen by its mode:
-  /// - Resolving style: `MatchAllRules()`, or `MatchUARules()` and `MatchAuthorRules()`, then
+  /// - Resolving style: `MatchAllRules()`, or `MatchUserAgentRules()` and `MatchAuthorRules()`, then
   ///   `GetMatchResult()`, the declarations of each origin in cascade order.
   /// - Collecting rules (`SelectorChecker::Mode::CollectingRules`): the same, then `MatchedRuleList()`.
   /// - Invalidation (`SelectorChecker::Mode::StyleInvalidation`): `MatchesAnyAuthorRules()`, which stops at
   ///   the first match.
-  class ElementRuleCollector
+  class MatchedDeclarationsCollector
   {
-    KRYS_NON_COPYABLE(ElementRuleCollector);
+    KRYS_NON_COPYABLE(MatchedDeclarationsCollector);
 
     struct ScopingRoot
     {
@@ -114,16 +114,16 @@ namespace krys::web::css
     EnumSet<css::PseudoElementType> _matchedPseudoElements;
 
   public:
-    ElementRuleCollector(const web::Element &element, const ScopeRuleSets &ruleSets,
-                         SelectorMatchingState *selectorMatchingState,
-                         SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
+    MatchedDeclarationsCollector(const web::Element &element, const TreeScopeRuleSets &ruleSets,
+                                 SelectorMatchingState *selectorMatchingState,
+                                 SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
 
     /// @brief Matches author rules from @p authorStyle only, for invalidation rule sets.
-    ElementRuleCollector(const web::Element &element, const RuleSet &authorStyle,
-                         SelectorMatchingState *selectorMatchingState,
-                         SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
+    MatchedDeclarationsCollector(const web::Element &element, const RuleSet &authorStyle,
+                                 SelectorMatchingState *selectorMatchingState,
+                                 SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
 
-    ~ElementRuleCollector() noexcept;
+    ~MatchedDeclarationsCollector() noexcept;
 
     void SetPseudoElementRequest(const Maybe<PseudoElementRequest> &request) noexcept
     {
@@ -138,7 +138,7 @@ namespace krys::web::css
     /// the trees it's in a shadow tree of.
     void MatchAllRules(bool matchAuthorStyles, bool includeSMILProperties) noexcept;
 
-    void MatchUARules() noexcept;
+    void MatchUserAgentRules() noexcept;
 
     void MatchAuthorRules() noexcept;
 
@@ -203,7 +203,7 @@ namespace krys::web::css
 
     /// @brief Whether the selector of @p entry matches, with @p scopingRoot as `:scope`, setting
     /// @p specificity.
-    KRYS_NODISCARD bool SelectorMatches(const RuleEntry &entry, uint32 &specificity, ScopeOrdinal context,
+    KRYS_NODISCARD bool SelectorMatches(const RuleEntry &entry, uint32 &specificity, TreeContext context,
                                         const ScopingRoot *scopingRoot) noexcept;
 
     KRYS_NODISCARD bool ContainerQueriesMatch(const RuleEntry &entry,
@@ -236,7 +236,7 @@ namespace krys::web::css
 
     /// @brief Adds the matched rules not added yet to the result, up to the first from a context below
     /// @p downTo.
-    void TransferMatchedRules(DeclarationOrigin origin, Maybe<ScopeOrdinal> downTo = {}) noexcept;
+    void TransferMatchedRules(DeclarationOrigin origin, Maybe<TreeContext> downTo = {}) noexcept;
 
     void AddElementStyleProperties(const StyleProperties *properties, CascadeLayerPriority priority,
                                    IsCacheable isCacheable = IsCacheable::Yes,

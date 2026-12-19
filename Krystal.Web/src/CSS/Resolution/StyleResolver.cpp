@@ -38,8 +38,8 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
+#include "Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
@@ -206,8 +206,8 @@ namespace krys::web::css
       _mediaQueryEvaluator = mq::MediaQueryEvaluator {view->MediaType(), Document(), _rootDefaultStyle.get()};
     }
 
-    _ruleSets.ResetAuthorStyle();
-    _ruleSets.ResetUserAgentMediaQueryStyle();
+    _ruleSets.ResetAuthorRules();
+    _ruleSets.ResetUserAgentMediaRules();
   }
 
   StyleResolver::~StyleResolver() noexcept = default;
@@ -304,16 +304,16 @@ namespace krys::web::css
 
     UserAgentRules::Singleton().LoadSheetsFor(element);
 
-    ElementRuleCollector collector(element, _ruleSets, context.SelectorMatchingState);
+    MatchedDeclarationsCollector collector(element, _ruleSets, context.SelectorMatchingState);
     collector.SetMedium(_mediaQueryEvaluator);
 
     if (matchingBehavior == RuleMatchingBehavior::MatchOnlyUserAgentRules)
     {
-      collector.MatchUARules();
+      collector.MatchUserAgentRules();
     }
     else
     {
-      collector.MatchAllRules(_matchAuthorAndUserStyles,
+      collector.MatchAllRules(_matchAuthorStyles,
                               matchingBehavior != RuleMatchingBehavior::MatchAllRulesExcludingSMIL);
     }
 
@@ -420,7 +420,7 @@ namespace krys::web::css
     state.SetStyle(ComputedStyle::ClonePtr(elementStyle));
     state.SetParentStyle(ComputedStyle::ClonePtr(context.ParentStyle ? *context.ParentStyle : elementStyle));
 
-    ElementRuleCollector collector(element, _ruleSets, context.SelectorMatchingState);
+    MatchedDeclarationsCollector collector(element, _ruleSets, context.SelectorMatchingState);
 
     auto pseudoElementIdentifier = elementStyle.GetPseudoElementIdentifier();
     if (pseudoElementIdentifier)
@@ -432,7 +432,7 @@ namespace krys::web::css
     {
       // In the animation origin, 'revert' rolls back to the user origin, so the rules below it are needed.
       collector.SetMedium(_mediaQueryEvaluator);
-      collector.MatchUARules();
+      collector.MatchUserAgentRules();
     }
     collector.AddAuthorKeyframeRules(keyframe);
     ComputedStyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
@@ -651,12 +651,12 @@ namespace krys::web::css
       state.SetParentStyle(ComputedStyle::ClonePtr(*state.Style()));
     }
 
-    ElementRuleCollector collector(element, _ruleSets, context.SelectorMatchingState);
+    MatchedDeclarationsCollector collector(element, _ruleSets, context.SelectorMatchingState);
     collector.SetPseudoElementRequest(pseudoElementRequest);
     collector.SetMedium(_mediaQueryEvaluator);
-    collector.MatchUARules();
+    collector.MatchUserAgentRules();
 
-    if (_matchAuthorAndUserStyles)
+    if (_matchAuthorStyles)
     {
       collector.MatchAuthorRules();
     }
@@ -718,7 +718,8 @@ namespace krys::web::css
       return {};
     }
 
-    ElementRuleCollector collector(*element, _ruleSets, nullptr, SelectorChecker::Mode::CollectingRules);
+    MatchedDeclarationsCollector collector(*element, _ruleSets, nullptr,
+                                           SelectorChecker::Mode::CollectingRules);
     if (pseudoElementIdentifier)
     {
       collector.SetPseudoElementRequest(*pseudoElementIdentifier);
@@ -726,10 +727,10 @@ namespace krys::web::css
     collector.SetMedium(_mediaQueryEvaluator);
     if (rulesToInclude & UserAgentCSSRules)
     {
-      collector.MatchUARules();
+      collector.MatchUserAgentRules();
     }
 
-    if (_matchAuthorAndUserStyles && (rulesToInclude & AuthorCSSRules))
+    if (_matchAuthorStyles && (rulesToInclude & AuthorCSSRules))
     {
       collector.MatchAuthorRules();
     }
