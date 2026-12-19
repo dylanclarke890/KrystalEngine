@@ -44,6 +44,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"

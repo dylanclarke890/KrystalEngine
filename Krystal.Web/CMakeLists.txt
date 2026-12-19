@@ -203,6 +203,7 @@ set(KRYSTAL_WEB_ACCESSIBILITY_HEADERS
   include/Krystal.Web/Accessibility/AXMockObject.hpp
   include/Krystal.Web/Accessibility/AXNodeObject.hpp
   include/Krystal.Web/Accessibility/AXObject.hpp
+  include/Krystal.Web/Accessibility/AXObjectTypes.hpp
   include/Krystal.Web/Accessibility/AXProgressIndicator.hpp
   include/Krystal.Web/Accessibility/AXRenderObject.hpp
   include/Krystal.Web/Accessibility/AXRole.hpp

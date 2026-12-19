@@ -63,6 +63,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/Accessibility/AXObjectTypes.hpp"
 #include "Krystal.Web/Accessibility/AXRole.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Editing/CharacterRange.hpp"
@@ -84,93 +85,6 @@ namespace krys::web
   class FrameView;
   class Node;
   class RenderObject;
-
-  /// @brief Why an accessibility object is being detached from its cache.
-  enum class AXDetachmentType : uint8
-  {
-    CacheDestroyed,
-    ElementDestroyed,
-    ElementChanged,
-  };
-
-  consteval AXDetachmentType MaxEnumValue(AXDetachmentType) noexcept
-  {
-    return AXDetachmentType::ElementChanged;
-  }
-
-  /// @brief Whether an object must be in the tree, must be left out, or is left to the usual rules.
-  enum class AXObjectInclusion : uint8
-  {
-    IncludeObject,
-    IgnoreObject,
-    DefaultBehavior,
-  };
-
-  consteval AXObjectInclusion MaxEnumValue(AXObjectInclusion) noexcept
-  {
-    return AXObjectInclusion::DefaultBehavior;
-  }
-
-  /// @brief A checkbox's, radio button's or toggle button's state.
-  enum class AXButtonState : uint8
-  {
-    Off,
-    On,
-    Mixed,
-  };
-
-  consteval AXButtonState MaxEnumValue(AXButtonState) noexcept
-  {
-    return AXButtonState::Mixed;
-  }
-
-  /// @brief Which way a slider, scroll bar, list and so on runs.
-  enum class AXOrientation : uint8
-  {
-    Undefined,
-    Vertical,
-    Horizontal,
-  };
-
-  consteval AXOrientation MaxEnumValue(AXOrientation) noexcept
-  {
-    return AXOrientation::Horizontal;
-  }
-
-  /// @brief How one object relates to another (each relation has its reverse, such as `LabeledBy` and
-  /// `LabelFor`): set up by ARIA's relation attributes, a label's control, and a cell's headers.
-  enum class AXRelation : uint8
-  {
-    None,
-    ActiveDescendant,
-    ActiveDescendantOf,
-    ControlledBy,
-    ControllerFor,
-    DescribedBy,
-    DescriptionFor,
-    Details,
-    DetailsFor,
-    ErrorMessage,
-    ErrorMessageFor,
-    FlowsFrom,
-    FlowsTo,
-    Headers,
-    HeaderFor,
-    LabeledBy,
-    LabelFor,
-    OwnedBy,
-    OwnerFor,
-  };
-
-  consteval AXRelation MaxEnumValue(AXRelation) noexcept
-  {
-    return AXRelation::OwnerFor;
-  }
-
-  /// @brief An accessibility object's identifier, unique within its cache.
-  enum class AXId : uint64
-  {
-  };
 
   /// @brief An <mmultiscripts> element's scripts, as subscript and superscript pairs.
   using AXMathMultiscriptPairs = List<Pair<AXObject *, AXObject *>>;

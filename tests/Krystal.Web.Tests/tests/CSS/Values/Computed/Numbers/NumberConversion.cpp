@@ -31,8 +31,8 @@ namespace krys::web::css::tests
       css::ParserContext context {css::ParserMode::HTMLStandard};
       css::PropertyParserState state {.Context = context};
       auto tokens = tokenizer.Tokens();
-      auto value = css::specified::calc::Value::Parse(tokens, state, kind, css::All, css::AllowedSymbols {},
-                                                      css::NumberParsingOptions {});
+      auto value =
+        css::specified::calc::Value::Parse(tokens, state, kind, css::All, css::NumberParsingOptions {});
       REQUIRE(value);
       return CalcType {*value};
     }
