@@ -9,10 +9,8 @@ namespace krys::web::css::tests
     CHECK(user_agent_parts::DetailsContent().View() == u8"details-content");
     CHECK(user_agent_parts::FileSelectorButton().View() == u8"file-selector-button");
     CHECK(user_agent_parts::Placeholder().View() == u8"placeholder");
-  }
 
-  TEST_CASE("UserAgentParts(atoms)", "[CSS][Selectors][UserAgentParts]")
-  {
+    // Atoms.
     CHECK(&user_agent_parts::Placeholder() == &user_agent_parts::Placeholder());
     CHECK(user_agent_parts::Placeholder() == u8"placeholder");
   }

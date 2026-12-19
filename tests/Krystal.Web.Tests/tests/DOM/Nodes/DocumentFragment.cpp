@@ -53,20 +53,6 @@ namespace krys::web::dom::tests
     CHECK(Downcast<HTMLTemplateElement>(*templateElement).TemplateContents().Host() == templateElement.get());
   }
 
-  TEST_CASE("Node.nodeType: a DocumentFragment is a DOCUMENT_FRAGMENT_NODE",
-            "[DOM][DocumentFragment][dom:dom-node-nodetype][dom:dom-node-document_fragment_node]")
-  {
-    DocumentFragmentTestData data;
-    REQUIRE(data.Node->NodeType() == NodeType::DOCUMENT_FRAGMENT_NODE);
-  }
-
-  TEST_CASE("Node.nodeName: a DocumentFragment's is #document-fragment",
-            "[DOM][DocumentFragment][dom:dom-node-nodename]")
-  {
-    DocumentFragmentTestData data;
-    REQUIRE(data.Node->NodeName() == u8"#document-fragment");
-  }
-
   TEST_CASE("Node.textContent: a DocumentFragment's is its descendant text, which setting it replaces",
             "[DOM][DocumentFragment][dom:dom-node-textcontent][dom:get-text-content][dom:set-text-content]["
             "dom:string-replace-all]")

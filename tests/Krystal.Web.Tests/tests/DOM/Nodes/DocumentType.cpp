@@ -26,12 +26,16 @@ namespace krys::web::dom::tests
 
   TEST_CASE("Create a doctype: a doctype in the document, with the name and IDs, which default to empty",
             "[DOM][DocumentType][dom:interface-documenttype][dom:create-a-doctype][dom:concept-doctype]"
-            "[dom:concept-doctype-name][dom:concept-doctype-publicid][dom:concept-doctype-systemid]")
+            "[dom:concept-doctype-name][dom:concept-doctype-publicid][dom:concept-doctype-systemid]"
+            "[dom:dom-documenttype-name][dom:dom-documenttype-publicid][dom:dom-documenttype-systemid]")
   {
     DocumentTypeTestData data(u8"html", u8"-//W3C//DTD HTML 4.01//EN",
                               u8"http://www.w3.org/TR/html4/strict.dtd");
     CHECK(&data.DocType->NodeDocument() == data.Document.get());
     CHECK(data.DocType->ParentNode() == nullptr);
+    CHECK(data.DocType->Name() == u8"html");
+    CHECK(data.DocType->PublicId() == u8"-//W3C//DTD HTML 4.01//EN");
+    CHECK(data.DocType->SystemId() == u8"http://www.w3.org/TR/html4/strict.dtd");
 
     // The parser's doctype, without IDs.
     auto context = CreateRef<HTMLDocument>();
@@ -42,41 +46,5 @@ namespace krys::web::dom::tests
     CHECK(doctype->PublicId().empty());
     CHECK(doctype->SystemId().empty());
     CHECK(&doctype->NodeDocument() == parsed.get());
-  }
-
-  TEST_CASE("Node.nodeType: a DocumentType is a DOCUMENT_TYPE_NODE",
-            "[DOM][DocumentType][dom:dom-node-nodetype][dom:dom-node-document_type_node]")
-  {
-    DocumentTypeTestData data(u8"html", u8"-//W3C//DTD HTML 4.01//EN",
-                              u8"http://www.w3.org/TR/html4/strict.dtd");
-    REQUIRE(data.DocType->NodeType() == NodeType::DOCUMENT_TYPE_NODE);
-  }
-
-  TEST_CASE("DocumentType.name: the name", "[DOM][DocumentType][dom:dom-documenttype-name]")
-  {
-    DocumentTypeTestData data(u8"html", u8"-//W3C//DTD HTML 4.01//EN",
-                              u8"http://www.w3.org/TR/html4/strict.dtd");
-    REQUIRE(data.DocType->Name() == u8"html");
-  }
-
-  TEST_CASE("DocumentType.publicId: the public ID", "[DOM][DocumentType][dom:dom-documenttype-publicid]")
-  {
-    DocumentTypeTestData data(u8"html", u8"-//W3C//DTD HTML 4.01//EN",
-                              u8"http://www.w3.org/TR/html4/strict.dtd");
-    REQUIRE(data.DocType->PublicId() == u8"-//W3C//DTD HTML 4.01//EN");
-  }
-
-  TEST_CASE("DocumentType.systemId: the system ID", "[DOM][DocumentType][dom:dom-documenttype-systemid]")
-  {
-    DocumentTypeTestData data(u8"html", u8"-//W3C//DTD HTML 4.01//EN",
-                              u8"http://www.w3.org/TR/html4/strict.dtd");
-    REQUIRE(data.DocType->SystemId() == u8"http://www.w3.org/TR/html4/strict.dtd");
-  }
-
-  TEST_CASE("Node.nodeName: a DocumentType's is its name", "[DOM][DocumentType][dom:dom-node-nodename]")
-  {
-    DocumentTypeTestData data(u8"html", u8"-//W3C//DTD HTML 4.01//EN",
-                              u8"http://www.w3.org/TR/html4/strict.dtd");
-    REQUIRE(data.DocType->NodeName() == u8"html");
   }
 }

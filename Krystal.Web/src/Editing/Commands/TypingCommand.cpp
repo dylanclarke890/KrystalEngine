@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"
+#include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
 #include "Krystal.Web/DOM/Events/ScopedEventQueue.hpp"

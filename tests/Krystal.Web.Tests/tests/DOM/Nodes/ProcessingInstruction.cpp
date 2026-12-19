@@ -188,18 +188,4 @@ namespace krys::web::dom::tests
     CHECK(copy.Data() == u8"a='1'");
     CHECK(copy.GetAttribute(u8"a") == u8"1");
   }
-
-  TEST_CASE("Node.nodeName: a ProcessingInstruction's is its target",
-            "[DOM][ProcessingInstruction][dom:dom-node-nodename]")
-  {
-    ProcessingInstructionTestData data(u8"test-target", u8"Hello, world!");
-    REQUIRE(data.Node->NodeName() == u8"test-target");
-  }
-
-  TEST_CASE("Node.nodeType: a ProcessingInstruction is a PROCESSING_INSTRUCTION_NODE",
-            "[DOM][ProcessingInstruction][dom:dom-node-nodetype][dom:dom-node-processing_instruction_node]")
-  {
-    ProcessingInstructionTestData data(u8"test-target", u8"Hello, world!");
-    REQUIRE(data.Node->NodeType() == NodeType::PROCESSING_INSTRUCTION_NODE);
-  }
 }

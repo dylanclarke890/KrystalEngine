@@ -8,7 +8,7 @@ namespace krys::web::ax::tests
 {
   namespace
   {
-    KRYS_NODISCARD bool Contains(const AXObject::AXChildrenVector &objects, const AXObject &object) noexcept
+    KRYS_NODISCARD bool TableContains(const AXObject::AXChildrenVector &objects, const AXObject &object) noexcept
     {
       return std::ranges::any_of(objects, [&](const auto &candidate) { return candidate.get() == &object; });
     }
@@ -36,11 +36,11 @@ namespace krys::web::ax::tests
     {
       CHECK(row->Role() == AXRole::Row);
       CHECK(row->ParentObjectUnignored() == &table);
-      CHECK(Contains(table.Children(), *row));
+      CHECK(TableContains(table.Children(), *row));
     }
     REQUIRE(table.Columns().size() == 2);
     CHECK(table.Columns()[0]->IsIgnored());
-    CHECK_FALSE(Contains(table.Children(), *table.Columns()[0]));
+    CHECK_FALSE(TableContains(table.Children(), *table.Columns()[0]));
 
     auto &c11 = page.Object(u8"c11");
     CHECK(c11.Role() == AXRole::Cell);

@@ -45,7 +45,6 @@ namespace krys::web::css::computed::calc
 
 namespace krys::web::css
 {
-  class AllowedSymbols;
   class SymbolTable;
   class TokenRange;
   class ToLengthConversionData;
@@ -72,7 +71,7 @@ namespace krys::web::css::specified::calc
 
   public:
     KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, NumericKind, NumericRange,
-                                              AllowedSymbols, NumberParsingOptions) noexcept;
+                                              NumberParsingOptions) noexcept;
 
     KRYS_NODISCARD static Ref<Value> Create(const computed::calc::Value &) noexcept;
 

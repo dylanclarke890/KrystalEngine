@@ -24,6 +24,7 @@
 #include "Krystal.Web/CSS/Fonts/CSSFontFaceRule.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontFeatureValuesRule.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontPaletteValuesRule.hpp"
+#include "Krystal.Web/CSS/Fonts/Specified/FontFaceSources.hpp"
 #include "Krystal.Web/CSS/Mixins/CSSFunctionDeclarations.hpp"
 #include "Krystal.Web/CSS/Mixins/CSSFunctionRule.hpp"
 #include "Krystal.Web/CSS/Mixins/FunctionRule.hpp"
@@ -34,6 +35,7 @@
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Transitions/CSSStartingStyleRule.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
+#include "Krystal.Web/Loader/Cache/CachedFont.hpp"
 #include <algorithm>
 #include <functional>
 #include <memory>
@@ -545,14 +547,22 @@ namespace krys::web::css
     return text;
   }
 
-  bool FontFaceRule::MayDependOnBaseUrl() const noexcept
-  {
-    return MayDependOnBaseUrlIn(_descriptors->Src);
-  }
-
   bool FontFaceRule::TraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept
   {
-    return TraverseSubresourcesIn(handler, _descriptors->Src);
+    if (!_descriptors->Src)
+    {
+      return false;
+    }
+    for (const auto &source : _descriptors->Src->Value)
+    {
+      const auto *url = std::get_if<specified::FontFaceSrcUrl>(&source);
+      const auto *font = url ? url->LoadedFont() : nullptr;
+      if (font && handler(*font))
+      {
+        return true;
+      }
+    }
+    return false;
   }
 
 #pragma endregion

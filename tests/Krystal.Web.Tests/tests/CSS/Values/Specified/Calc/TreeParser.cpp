@@ -53,8 +53,9 @@ namespace krys::web::css::specified::calc::tests
         .CurrentProperty = options.Property,
       };
 
-      parsed.Result =
-        Value::Parse(tokens, state, options.Kind, options.Range, options.Symbols, options.NumberOptions);
+      auto numberOptions = options.NumberOptions;
+      numberOptions.Symbols = &options.Symbols;
+      parsed.Result = Value::Parse(tokens, state, options.Kind, options.Range, numberOptions);
       parsed.AtEnd = tokens.IsAtEnd();
       parsed.RandomFunctionCount = state.CSSRandomFunctionCount;
       return parsed;

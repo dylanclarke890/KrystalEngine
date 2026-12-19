@@ -62,7 +62,6 @@ target_precompile_headers(Krystal.Web.Tests
     <catch2/catch_test_macros.hpp>
     <catch2/matchers/catch_matchers_floating_point.hpp>
 
-    <Krystal.Web/DOM/Internals/Iterators/SubtreeRanges.hpp>
     <Krystal.Web/DOM/Nodes/Attr.hpp>
     <Krystal.Web/DOM/Nodes/Document.hpp>
     <Krystal.Web/DOM/Events/EventTarget.hpp>
@@ -77,7 +76,6 @@ target_precompile_headers(Krystal.Web.Tests
     <Krystal.Web/HTML/Parser/CharacterReference.hpp>
     <Krystal.Web/HTML/Parser/Tokenizer.hpp>
 	<Krystal.Web/Graphics/DisplayLists/DisplayList.hpp>
-	<Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp>
 
     <Krystal.Web.Tests/CSS/ResolverTestUtils.hpp>
 )
@@ -303,7 +301,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Grid/GridTemplateComputed.cpp
   tests/CSS/HighlightApi/Highlight.cpp
   tests/CSS/Images/ImagesComputed.cpp
-  tests/CSS/Images/ImageSpecified.cpp
   tests/CSS/Images/ImagesParsing.cpp
   tests/CSS/Images/ImagesSpecified.cpp
   tests/CSS/Inline/InlineComputed.cpp
@@ -436,7 +433,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Values/Traits/Blend.cpp
   tests/CSS/Values/Traits/CollectDependencies.cpp
   tests/CSS/Values/Traits/Conversions.cpp
-  tests/CSS/Values/Traits/MayDependOnBaseUrlIn.cpp
   tests/CSS/Values/Traits/Parse.cpp
   tests/CSS/Values/Traits/Serialise.cpp
   tests/CSS/Values/Traits/Shape.cpp

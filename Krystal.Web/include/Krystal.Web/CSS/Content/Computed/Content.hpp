@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/CSS/CounterStyles/Computed/CounterStyle.hpp"
@@ -175,10 +176,10 @@ namespace krys::web::css::computed
 
     using CounterFunction =
       FunctionNotation<KeywordId::Counter,
-                       CommaSeparated<Tuple<CustomIdentifier, Maybe<computed::CounterStyle>>>>;
+                       CommaSeparated<AggregateTuple<CustomIdentifier, Maybe<computed::CounterStyle>>>>;
     using CountersFunction = FunctionNotation<
       KeywordId::Counters,
-      CommaSeparated<Tuple<CustomIdentifier, CSSOMStringAtom, Maybe<computed::CounterStyle>>>>;
+      CommaSeparated<AggregateTuple<CustomIdentifier, CSSOMStringAtom, Maybe<computed::CounterStyle>>>>;
 
     if (Separator.View().empty())
     {

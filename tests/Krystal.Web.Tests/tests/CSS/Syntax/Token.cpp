@@ -199,17 +199,12 @@ namespace krys::web::css::tests
     CHECK(TokenizeOne(u8"\"red\"").KeywordId() == KeywordId::Invalid);
     CHECK(TokenizeOne(u8"#red").KeywordId() == KeywordId::Invalid);
     CHECK(TokenizeOne(u8"1").KeywordId() == KeywordId::Invalid);
-  }
 
-  TEST_CASE("Token::KeywordId(case-insensitive)", "[CSS][Token]")
-  {
     // Keywords are ASCII case-insensitive.
     CHECK(TokenizeOne(u8"RED").KeywordId() == KeywordId::Red);
     CHECK(TokenizeOne(u8"Auto").KeywordId() == KeywordId::Auto);
-  }
 
-  TEST_CASE("Token::KeywordId(cached)", "[CSS][Token]")
-  {
+    // Cached.
     Token token {TokenType::Ident, utf32_stringview(U"red")};
     CHECK(token.KeywordId() == KeywordId::Red);
     CHECK(token.KeywordId() == KeywordId::Red);
@@ -231,10 +226,8 @@ namespace krys::web::css::tests
 
     // Only function tokens have a function keyword.
     CHECK(TokenizeOne(u8"calc").FunctionId() == KeywordId::Invalid);
-  }
 
-  TEST_CASE("Token::FunctionId(case-insensitive)", "[CSS][Token]")
-  {
+    // Case-insensitive.
     CHECK(TokenizeOne(u8"CALC(").FunctionId() == KeywordId::Calc);
   }
 
@@ -247,10 +240,7 @@ namespace krys::web::css::tests
     // Only ident tokens name a property.
     CHECK(TokenizeOne(u8"\"color\"").PropertyId() == PropertyId::Invalid);
     CHECK(TokenizeOne(u8"color(").PropertyId() == PropertyId::Invalid);
-  }
 
-  TEST_CASE("Token::PropertyId(case-insensitive)", "[CSS][Token]")
-  {
     // Property names are ASCII case-insensitive.
     CHECK(TokenizeOne(u8"COLOR").PropertyId() == PropertyId::Color);
   }

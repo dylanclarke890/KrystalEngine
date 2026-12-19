@@ -7,18 +7,17 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("NumericRange(constants)", "[CSS][Primitives][NumericRange]")
+  TEST_CASE("NumericRange", "[CSS][Primitives][NumericRange]")
   {
+    // Constants.
     STATIC_CHECK(All.Min == -NumericRange::Inf);
     STATIC_CHECK(All.Max == NumericRange::Inf);
     STATIC_CHECK(NonNegative == NumericRange {0, NumericRange::Inf});
     STATIC_CHECK(Positive.Min == 1);
     STATIC_CHECK(ClosedUnitRangeClampUpper.ClampOptions == NumericRangeClampOptions::ClampUpper);
     STATIC_CHECK(ClosedUnitRange != ClosedUnitRangeClampBoth);
-  }
 
-  TEST_CASE("NumericRange(ClampToRange)", "[CSS][Primitives][NumericRange]")
-  {
+    // ClampToRange.
     STATIC_CHECK(ClampToRange<ClosedUnitRange, float>(1.5) == 1.0f);
     STATIC_CHECK(ClampToRange<ClosedUnitRange, float>(-0.5) == 0.0f);
     STATIC_CHECK(ClampToRange<ClosedUnitRange, double>(0.25) == 0.25);

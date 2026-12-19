@@ -84,14 +84,16 @@ namespace krys::web::css::traits
       }
       if (!z->IsKnownZero())
       {
-        return create(SpaceSeparated<Tuple<LengthPercentage, LengthPercentage, specified::Length<>>> {
-          krys::move(*x), krys::move(*y), krys::move(*z)});
+        return create(
+          SpaceSeparated<AggregateTuple<LengthPercentage, LengthPercentage, specified::Length<>>> {
+            krys::move(*x), krys::move(*y), krys::move(*z)});
       }
     }
     if (yIsZero)
     {
       return create(krys::move(*x));
     }
-    return create(SpaceSeparated<Tuple<LengthPercentage, LengthPercentage>> {krys::move(*x), krys::move(*y)});
+    return create(
+      SpaceSeparated<AggregateTuple<LengthPercentage, LengthPercentage>> {krys::move(*x), krys::move(*y)});
   }
 }

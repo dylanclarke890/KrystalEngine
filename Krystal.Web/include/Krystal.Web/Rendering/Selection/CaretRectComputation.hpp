@@ -26,12 +26,13 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web
 {
   class RenderObject;
+
+  struct InlineBoxAndOffset;
 
   enum class CaretRectMode : bool
   {

@@ -9,6 +9,7 @@
 #include "Krystal.Web/DOM/Nodes/ProcessingInstruction.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
+#include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
 
 namespace krys::web::dom::tests
 {
@@ -25,7 +26,33 @@ namespace krys::web::dom::tests
             Range(Document->CreateRange())
       {
       }
+
+      /// @brief Appends @p count new elements to `Node`, returning them.
+      List<Ref<TestElement>> AppendChildren(size_t count)
+      {
+        List<Ref<TestElement>> children;
+        for (size_t i = 0uz; i < count; ++i)
+        {
+          children.push_back(CreateRef<TestElement>(*Document));
+          REQUIRE_FALSE(Node->AppendChild(*children.back()).HasException());
+        }
+        return children;
+      }
+
+      /// @brief Appends `Node` to the document, so that ranges in it share the document's root.
+      void Connect()
+      {
+        REQUIRE_FALSE(Document->AppendChild(*Node).HasException());
+      }
     };
+
+    /// @brief Whether @p range is from (@p startNode, @p startOffset) to (@p endNode, @p endOffset).
+    bool RangeBoundariesAre(const Range &range, const Node &startNode, uint64 startOffset,
+                            const Node &endNode, uint64 endOffset)
+    {
+      return range.StartContainer() == &startNode && range.StartOffset() == startOffset
+             && range.EndContainer() == &endNode && range.EndOffset() == endOffset;
+    }
   }
 
   TEST_CASE(
@@ -78,1235 +105,207 @@ namespace krys::web::dom::tests
             "[DOM][Range][dom:dom-range-commonancestorcontainer][dom:get-the-common-ancestor]")
   {
     RangeTestData data;
-
     auto textNode1 = data.Document->CreateTextNode(u8"test1");
     auto textNode2 = data.Document->CreateTextNode(u8"test2");
-
     REQUIRE_FALSE(data.Node->AppendChild(*textNode1).HasException());
     REQUIRE_FALSE(data.Node->AppendChild(*textNode2).HasException());
-
     REQUIRE_FALSE(data.Range->SetStart(*textNode1, 0).HasException());
     REQUIRE_FALSE(data.Range->SetEnd(*textNode2, 0).HasException());
-
-    REQUIRE(data.Range->CommonAncestorContainer() == data.Node);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*textNode1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*textNode2).HasException());
+    CHECK(data.Range->CommonAncestorContainer() == data.Node);
   }
 
-  TEST_CASE("Range.setStart(): sets the start, and the end too if the start would be after it",
-            "[DOM][Range][dom:dom-range-setstart][dom:concept-range-bp-set]")
-  {
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      RangeTestData data;
-
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      auto setStartResult = data.Range->SetStart(*doctype.Value(), 0);
-      REQUIRE(setStartResult.HasException());
-      REQUIRE(setStartResult.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("IndexSizeError if offset is greater than the length of the node's data")
-    {
-      RangeTestData data;
-
-      auto textNode = data.Document->CreateTextNode(u8"test");
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-      auto setStartResult = data.Range->SetStart(*textNode, 5);
-      REQUIRE(setStartResult.HasException());
-      REQUIRE(setStartResult.GetException().Code() == ExceptionCode::IndexSizeError);
-    }
-
-    SECTION("Set start boundary point to the given node and offset")
-    {
-      RangeTestData data;
-
-      auto textNode = data.Document->CreateTextNode(u8"test");
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-      auto setStartResult = data.Range->SetStart(*textNode, 2);
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == textNode);
-      REQUIRE(data.Range->StartOffset() == 2);
-    }
-
-    SECTION("If the new start boundary point is after the end boundary point, set the end boundary point to "
-            "be the same as the start boundary point")
-    {
-      RangeTestData data;
-
-      auto textNode = data.Document->CreateTextNode(u8"test");
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-      auto setStartResult = data.Range->SetStart(*textNode, 2);
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == textNode);
-      REQUIRE(data.Range->StartOffset() == 2);
-      REQUIRE(data.Range->EndContainer() == textNode);
-      REQUIRE(data.Range->EndOffset() == 2);
-    }
-
-    SECTION("If the new start boundary point is in a different root than the end boundary point, set the end "
-            "boundary point to be the same as the start boundary point")
-    {
-      RangeTestData data;
-      RangeTestData otherData;
-
-      auto setStartResult = data.Range->SetStart(*otherData.Node, 0uz);
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == otherData.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == otherData.Node);
-      REQUIRE(data.Range->EndOffset() == 0uz);
-    }
-  }
-
-  TEST_CASE("Range.setEnd(): sets the end, and the start too if the end would be before it",
-            "[DOM][Range][dom:dom-range-setend][dom:concept-range-bp-set]")
-  {
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      RangeTestData data;
-
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      auto setEndResult = data.Range->SetEnd(*doctype.Value(), 0);
-      REQUIRE(setEndResult.HasException());
-      REQUIRE(setEndResult.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("IndexSizeError if offset is greater than the length of the node's data")
-    {
-      RangeTestData data;
-
-      auto textNode = data.Document->CreateTextNode(u8"test");
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-      auto setEndResult = data.Range->SetEnd(*textNode, 5);
-      REQUIRE(setEndResult.HasException());
-      REQUIRE(setEndResult.GetException().Code() == ExceptionCode::IndexSizeError);
-    }
-
-    SECTION("Set end boundary point to the given node and offset")
-    {
-      RangeTestData data;
-
-      auto textNode = data.Document->CreateTextNode(u8"test");
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-      auto setEndResult = data.Range->SetEnd(*textNode, 2);
-      REQUIRE_FALSE(setEndResult.HasException());
-      REQUIRE(data.Range->StartContainer() == textNode);
-      REQUIRE(data.Range->StartOffset() == 2);
-    }
-
-    SECTION("If the new end boundary point is after the start boundary point, set the start boundary point to"
-            "be the same as the end boundary point")
-    {
-      RangeTestData data;
-
-      auto textNode = data.Document->CreateTextNode(u8"test");
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-      auto setEndResult = data.Range->SetEnd(*textNode, 2);
-      REQUIRE_FALSE(setEndResult.HasException());
-      REQUIRE(data.Range->StartContainer() == textNode);
-      REQUIRE(data.Range->StartOffset() == 2);
-      REQUIRE(data.Range->EndContainer() == textNode);
-      REQUIRE(data.Range->EndOffset() == 2);
-    }
-
-    SECTION(
-      "If the new end boundary point is in a different root than the start boundary point, set the start"
-      "boundary point to be the same as the end boundary point")
-    {
-      RangeTestData data;
-      RangeTestData otherData;
-
-      auto setEndResult = data.Range->SetEnd(*otherData.Node, 0uz);
-      REQUIRE_FALSE(setEndResult.HasException());
-      REQUIRE(data.Range->StartContainer() == otherData.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == otherData.Node);
-      REQUIRE(data.Range->EndOffset() == 0uz);
-    }
-  }
-
-  TEST_CASE("Range.setStartBefore(): sets the start to before the node in its parent",
-            "[DOM][Range][dom:dom-range-setstartbefore]")
-  {
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      RangeTestData data;
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-      auto result = data.Range->SetStartBefore(*doctype.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("InvalidNodeTypeError if node does not have a parent")
-    {
-      RangeTestData data;
-
-      auto orphanNode = data.Document->CreateElement(u8"orphan");
-      REQUIRE_FALSE(orphanNode.HasException());
-
-      auto result = data.Range->SetStartBefore(*orphanNode.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("Set start boundary point to be before the given node")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-
-      auto child2 = data.Document->CreateElement(u8"child2");
-      REQUIRE_FALSE(child2.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto result = data.Range->SetStartBefore(*child2.Value());
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-    }
-
-    SECTION("If the new start boundary point is after the end boundary point, set the end boundary point to "
-            "be the same as the start boundary point")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      auto child2 = data.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetStartBefore(*child2.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-
-    SECTION("If the new start boundary point is in a different root than the end boundary point, set the end "
-            "boundary point to be the same as the start boundary point")
-    {
-      RangeTestData data;
-      RangeTestData otherData;
-
-      auto child1 = otherData.Document->CreateElement(u8"child1");
-      auto child2 = otherData.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetStartBefore(*child2.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-  }
-
-  TEST_CASE("Range.setEndBefore(): sets the end to before the node in its parent",
-            "[DOM][Range][dom:dom-range-setendbefore]")
-  {
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      RangeTestData data;
-
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      auto result = data.Range->SetEndBefore(*doctype.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("InvalidNodeTypeError if node does not have a parent")
-    {
-      RangeTestData data;
-
-      auto orphanNode = data.Document->CreateElement(u8"orphan");
-      REQUIRE_FALSE(orphanNode.HasException());
-
-      auto result = data.Range->SetEndBefore(*orphanNode.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("Set end boundary point to be before the given node")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-
-      auto child2 = data.Document->CreateElement(u8"child2");
-      REQUIRE_FALSE(child2.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto result = data.Range->SetEndBefore(*child2.Value());
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-    }
-
-    SECTION(
-      "If the new end boundary point is after the start boundary point, set the start boundary point to "
-      "be the same as the end boundary point")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      auto child2 = data.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetEndBefore(*child2.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-
-    SECTION(
-      "If the new end boundary point is in a different root than the start boundary point, set the start "
-      "boundary point to be the same as the end boundary point")
-    {
-      RangeTestData data;
-      RangeTestData otherData;
-
-      auto child1 = otherData.Document->CreateElement(u8"child1");
-      auto child2 = otherData.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetEndBefore(*child2.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-  }
-
-  TEST_CASE("Range.setStartAfter(): sets the start to after the node in its parent",
-            "[DOM][Range][dom:dom-range-setstartafter]")
-  {
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      RangeTestData data;
-
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      auto result = data.Range->SetStartAfter(*doctype.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("InvalidNodeTypeError if node does not have a parent")
-    {
-      RangeTestData data;
-
-      auto orphanNode = data.Document->CreateElement(u8"orphan");
-      REQUIRE_FALSE(orphanNode.HasException());
-
-      auto result = data.Range->SetStartAfter(*orphanNode.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("Set start boundary point to be before the given node")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-
-      auto child2 = data.Document->CreateElement(u8"child2");
-      REQUIRE_FALSE(child2.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto result = data.Range->SetStartAfter(*child1.Value());
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-    }
-
-    SECTION("If the new start boundary point is after the end boundary point, set the end boundary point to "
-            "be the same as the start boundary point")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      auto child2 = data.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetStartAfter(*child1.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-
-    SECTION("If the new start boundary point is in a different root than the end boundary point, set the end "
-            "boundary point to be the same as the start boundary point")
-    {
-      RangeTestData data;
-      RangeTestData otherData;
-
-      auto child1 = otherData.Document->CreateElement(u8"child1");
-      auto child2 = otherData.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetStartAfter(*child1.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-  }
-
-  TEST_CASE("Range.setEndAfter(): sets the end to after the node in its parent",
-            "[DOM][Range][dom:dom-range-setendafter]")
-  {
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      RangeTestData data;
-
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      auto result = data.Range->SetEndAfter(*doctype.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("InvalidNodeTypeError if node does not have a parent")
-    {
-      RangeTestData data;
-
-      auto orphanNode = data.Document->CreateElement(u8"orphan");
-      REQUIRE_FALSE(orphanNode.HasException());
-
-      auto result = data.Range->SetEndAfter(*orphanNode.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("Set end boundary point to be before the given node")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-
-      auto child2 = data.Document->CreateElement(u8"child2");
-      REQUIRE_FALSE(child2.HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto result = data.Range->SetEndAfter(*child1.Value());
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-    }
-
-    SECTION(
-      "If the new end boundary point is after the start boundary point, set the start boundary point to "
-      "be the same as the end boundary point")
-    {
-      RangeTestData data;
-
-      auto child1 = data.Document->CreateElement(u8"child1");
-      auto child2 = data.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetEndAfter(*child1.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-
-    SECTION(
-      "If the new end boundary point is in a different root than the start boundary point, set the start "
-      "boundary point to be the same as the end boundary point")
-    {
-      RangeTestData data;
-      RangeTestData otherData;
-
-      auto child1 = otherData.Document->CreateElement(u8"child1");
-      auto child2 = otherData.Document->CreateElement(u8"child1");
-
-      REQUIRE_FALSE(child1.HasException());
-      REQUIRE_FALSE(child2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2.Value()).HasException());
-
-      auto setStartResult = data.Range->SetEndAfter(*child1.Value());
-      REQUIRE_FALSE(setStartResult.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 1uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2.Value()).HasException());
-    }
-  }
-
-  TEST_CASE("Range.collapsed: whether its start is its end", "[DOM][Range][dom:dom-range-collapsed]")
+  TEST_CASE("Range.setStart() and setEnd(): set the boundary point, and the other too if it would be out of "
+            "order or in another tree",
+            "[DOM][Range][dom:dom-range-setstart][dom:dom-range-setend][dom:concept-range-bp-set]")
   {
     RangeTestData data;
+    auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
+    auto textNode = data.Document->CreateTextNode(u8"test");
+    REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
 
-    SECTION("True if the start and end boundary points are the same")
+    CHECK(data.Range->SetStart(*doctype, 0) == ExceptionCode::InvalidNodeTypeError);
+    CHECK(data.Range->SetEnd(*doctype, 0) == ExceptionCode::InvalidNodeTypeError);
+    CHECK(data.Range->SetStart(*textNode, 5) == ExceptionCode::IndexSizeError);
+    CHECK(data.Range->SetEnd(*textNode, 5) == ExceptionCode::IndexSizeError);
+
+    // The range starts in the document, which `Node` isn't in, so the other boundary point follows.
+    SECTION("setStart()")
     {
-      REQUIRE(data.Range->Collapsed());
+      REQUIRE_FALSE(data.Range->SetStart(*textNode, 2).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *textNode, 2, *textNode, 2));
     }
 
-    SECTION("False if the start and end boundary points are different")
+    SECTION("setEnd()")
     {
-      auto child1 = CreateRef<TestElement>(*data.Document);
-      auto child2 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*child1, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*child2, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->Collapsed());
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    }
-  }
-
-  TEST_CASE("Range.collapse(): sets the end to the start, or the start to the end",
-            "[DOM][Range][dom:dom-range-collapse]")
-  {
-    RangeTestData data;
-
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-
-    REQUIRE_FALSE(data.Range->SetStart(*child1, 0uz).HasException());
-    REQUIRE_FALSE(data.Range->SetEnd(*child2, 0uz).HasException());
-
-    SECTION("collapses to the start boundary point if the argument is true")
-    {
-      data.Range->Collapse(true);
-      REQUIRE(data.Range->Collapsed());
-      REQUIRE(data.Range->StartContainer() == child1);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == child1);
-      REQUIRE(data.Range->EndOffset() == 0uz);
+      REQUIRE_FALSE(data.Range->SetEnd(*textNode, 2).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *textNode, 2, *textNode, 2));
     }
 
-    SECTION("collapses to the end boundary point if the argument is false")
+    SECTION("into another tree")
     {
-      data.Range->Collapse(false);
-      REQUIRE(data.Range->Collapsed());
-      REQUIRE(data.Range->StartContainer() == child2);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == child2);
-      REQUIRE(data.Range->EndOffset() == 0uz);
-    }
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-  }
-
-  TEST_CASE("Range.selectNode(): selects the node within it",
-            "[DOM][Range][dom:dom-range-selectnode][dom:concept-range-select]")
-  {
-    RangeTestData data;
-
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-      auto result = data.Range->SelectNode(*doctype.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("InvalidNodeTypeError if node does not have a parent")
-    {
-      auto orphanNode = data.Document->CreateElement(u8"orphan");
-      REQUIRE_FALSE(orphanNode.HasException());
-
-      auto result = data.Range->SelectNode(*orphanNode.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("Selects the given node")
-    {
-      auto child = CreateRef<TestElement>(*data.Document);
-      REQUIRE_FALSE(data.Node->AppendChild(*child).HasException());
-
-      auto result = data.Range->SelectNode(*child);
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child).HasException());
-    }
-  }
-
-  TEST_CASE("Range.selectNodeContents(): from the start to the end of the node",
-            "[DOM][Range][dom:dom-range-selectnodecontents]")
-  {
-    RangeTestData data;
-
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      auto result = data.Range->SelectNodeContents(*doctype.Value());
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("Selects the contents of the given node")
-    {
-      auto child1 = CreateRef<TestElement>(*data.Document);
-      auto child2 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-
-      auto result = data.Range->SelectNodeContents(*child1);
-      REQUIRE_FALSE(result.HasException());
-
-      REQUIRE(data.Range->StartContainer() == child1);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == child1);
-      REQUIRE(data.Range->EndOffset() == 0uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
+      RangeTestData otherData;
+      REQUIRE_FALSE(data.Range->SetStart(*otherData.Node, 0uz).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *otherData.Node, 0, *otherData.Node, 0));
+      REQUIRE_FALSE(data.Range->SetEnd(*data.Node, 0uz).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 0, *data.Node, 0));
     }
   }
 
   TEST_CASE(
-    "Range.compareBoundaryPoints(): the position of one of its boundary points relative to another range's",
-    "[DOM][Range][dom:dom-range-compareboundarypoints]")
+    "Range.setStartBefore(), setStartAfter(), setEndBefore() and setEndAfter(): set the boundary "
+    "point before or after the node in its parent",
+    "[DOM][Range][dom:dom-range-setstartbefore][dom:dom-range-setstartafter][dom:dom-range-setendbefore]"
+    "[dom:dom-range-setendafter]")
   {
     RangeTestData data;
+    auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
+    auto orphan = data.Document->CreateElement(u8"orphan").ReleaseValue();
+    auto children = data.AppendChildren(2);
 
-    SECTION("WrongDocumentError if otherRange is from a different document")
+    // A doctype, or a node without a parent, has no place to set the boundary point in.
+    for (Node *node : {static_cast<Node *>(doctype.get()), static_cast<Node *>(orphan.get())})
     {
-      auto document = CreateRef<HTMLDocument>();
-      auto otherRange = document->CreateRange();
-      auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::StartToStart, *otherRange);
-
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::WrongDocumentError);
+      CHECK(data.Range->SetStartBefore(*node) == ExceptionCode::InvalidNodeTypeError);
+      CHECK(data.Range->SetStartAfter(*node) == ExceptionCode::InvalidNodeTypeError);
+      CHECK(data.Range->SetEndBefore(*node) == ExceptionCode::InvalidNodeTypeError);
+      CHECK(data.Range->SetEndAfter(*node) == ExceptionCode::InvalidNodeTypeError);
     }
 
-    SECTION("NotSupportedError if BoundaryPointComparator is out of range")
+    // The range starts in the document, which `Node` isn't in, so the other boundary point follows.
+    SECTION("setStartBefore()")
     {
-      auto result = data.Range->CompareBoundaryPoints(static_cast<BoundaryPointComparator>(4), *data.Range);
-      REQUIRE(result == ExceptionCode::NotSupportedError);
+      REQUIRE_FALSE(data.Range->SetStartBefore(*children[1]).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 1, *data.Node, 1));
     }
 
-    auto otherRange = data.Document->CreateRange();
-
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-    auto child3 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-
-    SECTION("StartToStart")
+    SECTION("setStartAfter()")
     {
-      SECTION(
-        "Returns strong_ordering::less if the boundary point of this range is before the boundary point "
-        "of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetStart(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetStart(*child2, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::StartToStart, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::less);
-      }
-
-      SECTION("Returns strong_ordering::equal if the boundary point of this range is equal to the boundary "
-              "point of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetStart(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetStart(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::StartToStart, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::equal);
-      }
-
-      SECTION(
-        "Returns strong_ordering::greater if the boundary point of this range is after the boundary point of "
-        "otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetStart(*child2, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetStart(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::StartToStart, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::greater);
-      }
+      REQUIRE_FALSE(data.Range->SetStartAfter(*children[0]).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 1, *data.Node, 1));
     }
 
-    SECTION("StartToEnd")
+    SECTION("setEndBefore()")
     {
-      SECTION(
-        "Returns strong_ordering::less if the boundary point of this range is before the boundary point "
-        "of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetStart(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetEnd(*child2, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::StartToEnd, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::less);
-      }
-
-      SECTION("Returns strong_ordering::equal if the boundary point of this range is equal to the boundary "
-              "point of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetStart(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetEnd(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::StartToEnd, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::equal);
-      }
-
-      SECTION(
-        "Returns strong_ordering::greater if the boundary point of this range is after the boundary point of "
-        "otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetStart(*child2, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetEnd(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::StartToEnd, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::greater);
-      }
+      REQUIRE_FALSE(data.Range->SetEndBefore(*children[1]).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 1, *data.Node, 1));
     }
 
-    SECTION("EndToEnd")
+    SECTION("setEndAfter()")
     {
-      SECTION(
-        "Returns strong_ordering::less if the boundary point of this range is before the boundary point "
-        "of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetEnd(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetEnd(*child2, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::EndToEnd, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::less);
-      }
-
-      SECTION("Returns strong_ordering::equal if the boundary point of this range is equal to the boundary "
-              "point of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetEnd(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetEnd(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::EndToEnd, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::equal);
-      }
-
-      SECTION(
-        "Returns strong_ordering::greater if the boundary point of this range is after the boundary point of "
-        "otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetEnd(*child2, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetEnd(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::EndToEnd, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::greater);
-      }
+      REQUIRE_FALSE(data.Range->SetEndAfter(*children[0]).HasException());
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 1, *data.Node, 1));
     }
-
-    SECTION("EndToStart")
-    {
-      SECTION(
-        "Returns strong_ordering::less if the boundary point of this range is before the boundary point "
-        "of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetEnd(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetStart(*child2, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::EndToStart, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::less);
-      }
-
-      SECTION("Returns strong_ordering::equal if the boundary point of this range is equal to the boundary "
-              "point of otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetEnd(*child1, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetStart(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::EndToStart, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::equal);
-      }
-
-      SECTION(
-        "Returns strong_ordering::greater if the boundary point of this range is after the boundary point of "
-        "otherRange")
-      {
-        REQUIRE_FALSE(data.Range->SetEnd(*child2, 0uz).HasException());
-        REQUIRE_FALSE(otherRange->SetStart(*child1, 0uz).HasException());
-
-        auto result = data.Range->CompareBoundaryPoints(BoundaryPointComparator::EndToStart, *otherRange);
-        REQUIRE_FALSE(result.HasException());
-        REQUIRE(result.Value() == std::strong_ordering::greater);
-      }
-    }
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
   }
 
-  TEST_CASE("Range.deleteContents(): removes what it contains, collapsing it",
-            "[DOM][Range][dom:dom-range-deletecontents]")
+  TEST_CASE("Range.collapsed and collapse(): whether its start is its end, and setting one to the other",
+            "[DOM][Range][dom:dom-range-collapsed][dom:dom-range-collapse]")
+  {
+    RangeTestData data;
+    CHECK(data.Range->Collapsed());
+
+    auto children = data.AppendChildren(2);
+    REQUIRE_FALSE(data.Range->SetStart(*children[0], 0uz).HasException());
+    REQUIRE_FALSE(data.Range->SetEnd(*children[1], 0uz).HasException());
+    CHECK_FALSE(data.Range->Collapsed());
+
+    SECTION("to the start")
+    {
+      data.Range->Collapse(true);
+      CHECK(data.Range->Collapsed());
+      CHECK(RangeBoundariesAre(*data.Range, *children[0], 0, *children[0], 0));
+    }
+
+    SECTION("to the end")
+    {
+      data.Range->Collapse(false);
+      CHECK(data.Range->Collapsed());
+      CHECK(RangeBoundariesAre(*data.Range, *children[1], 0, *children[1], 0));
+    }
+  }
+
+  TEST_CASE(
+    "Range.selectNode() and selectNodeContents(): the node within its parent, or its contents",
+    "[DOM][Range][dom:dom-range-selectnode][dom:concept-range-select][dom:dom-range-selectnodecontents]")
+  {
+    RangeTestData data;
+    auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
+    CHECK(data.Range->SelectNode(*doctype) == ExceptionCode::InvalidNodeTypeError);
+    CHECK(data.Range->SelectNodeContents(*doctype) == ExceptionCode::InvalidNodeTypeError);
+    CHECK(data.Range->SelectNode(*data.Document->CreateElement(u8"orphan").ReleaseValue())
+          == ExceptionCode::InvalidNodeTypeError);
+
+    auto children = data.AppendChildren(2);
+    REQUIRE_FALSE(data.Range->SelectNode(*children[0]).HasException());
+    CHECK(RangeBoundariesAre(*data.Range, *data.Node, 0, *data.Node, 1));
+    REQUIRE_FALSE(data.Range->SelectNodeContents(*children[0]).HasException());
+    CHECK(RangeBoundariesAre(*data.Range, *children[0], 0, *children[0], 0));
+  }
+
+  TEST_CASE(
+    "Range.deleteContents(), extractContents() and cloneContents(): remove, move or copy what it "
+    "contains",
+    "[DOM][Range][dom:dom-range-deletecontents][dom:dom-range-extractcontents][dom:concept-range-extract]"
+    "[dom:dom-range-clonecontents][dom:concept-range-clone]")
   {
     RangeTestData data;
 
-    SECTION("When start and end container are the same and it is a CharacterData node, deletes the content "
-            "from start to end offset")
+    SECTION("A collapsed range gives an empty fragment")
+    {
+      CHECK(data.Range->ExtractContents().ReleaseValue()->ChildNodes()->Length() == 0uz);
+      CHECK(data.Range->CloneContents().ReleaseValue()->ChildNodes()->Length() == 0uz);
+    }
+
+    SECTION("Within one CharacterData node, its data from the start to the end offset")
     {
       auto textNode = data.Document->CreateTextNode(u8"Hello, world!");
-
       REQUIRE_FALSE(data.Range->SetStart(*textNode, 7uz).HasException());
       REQUIRE_FALSE(data.Range->SetEnd(*textNode, 12uz).HasException());
 
+      auto clone = data.Range->CloneContents().ReleaseValue();
+      REQUIRE(clone->ChildNodes()->Length() == 1uz);
+      REQUIRE(Is<Text>(clone->FirstChild()));
+      CHECK(Downcast<Text>(*clone->FirstChild()).Data() == u8"world");
+      CHECK(textNode->Data() == u8"Hello, world!");
+      CHECK(RangeBoundariesAre(*data.Range, *textNode, 7, *textNode, 12));
+
+      auto extracted = data.Range->ExtractContents().ReleaseValue();
+      REQUIRE(extracted->ChildNodes()->Length() == 1uz);
+      REQUIRE(Is<Text>(extracted->FirstChild()));
+      CHECK(Downcast<Text>(*extracted->FirstChild()).Data() == u8"world");
+      CHECK(textNode->Data() == u8"Hello, !");
+      CHECK(RangeBoundariesAre(*data.Range, *textNode, 7, *textNode, 7));
+
+      REQUIRE_FALSE(data.Range->SetEnd(*textNode, 8uz).HasException());
       REQUIRE_FALSE(data.Range->DeleteContents().HasException());
-
-      REQUIRE(textNode->Data() == u8"Hello, !");
-      REQUIRE(data.Range->StartContainer() == textNode);
-      REQUIRE(data.Range->StartOffset() == 7uz);
-      REQUIRE(data.Range->EndContainer() == textNode);
-      REQUIRE(data.Range->EndOffset() == 7uz);
+      CHECK(textNode->Data() == u8"Hello, ");
+      CHECK(RangeBoundariesAre(*data.Range, *textNode, 7, *textNode, 7));
     }
 
-    SECTION("Deletes the content between the start and end boundary points")
+    SECTION("Children between the boundary points")
     {
-      auto child1 = CreateRef<TestElement>(*data.Document);
-      auto child2 = CreateRef<TestElement>(*data.Document);
-      auto child3 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-
+      auto children = data.AppendChildren(3);
       REQUIRE_FALSE(data.Range->SetStart(*data.Node, 0uz).HasException());
       REQUIRE_FALSE(data.Range->SetEnd(*data.Node, 2uz).HasException());
 
+      // Cloning copies the first two children and changes nothing.
+      CHECK(data.Range->CloneContents().ReleaseValue()->ChildNodes()->Length() == 2uz);
+      CHECK(data.Node->ChildNodes()->Length() == 3uz);
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 0, *data.Node, 2));
+
+      // Extracting moves them, collapsing the range.
+      auto extracted = data.Range->ExtractContents().ReleaseValue();
+      REQUIRE(extracted->ChildNodes()->Length() == 2uz);
+      CHECK(extracted->ChildNodes()->Item(0uz) == children[0]);
+      CHECK(extracted->ChildNodes()->Item(1uz) == children[1]);
+      REQUIRE(data.Node->ChildNodes()->Length() == 1uz);
+      CHECK(data.Node->ChildNodes()->Item(0uz) == children[2]);
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 0, *data.Node, 0));
+
+      // Deleting removes them.
+      REQUIRE_FALSE(data.Range->SetEnd(*data.Node, 1uz).HasException());
       REQUIRE_FALSE(data.Range->DeleteContents().HasException());
-
-      REQUIRE(data.Node->ChildNodes()->Length() == 1uz);
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 0uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
-    }
-  }
-
-  TEST_CASE("Range.extractContents(): moves what it contains into a fragment",
-            "[DOM][Range][dom:dom-range-extractcontents][dom:concept-range-extract]")
-  {
-    RangeTestData data;
-
-    SECTION("Collapsed range returns an empty document fragment")
-    {
-      auto result = data.Range->ExtractContents();
-      REQUIRE_FALSE(result.HasException());
-
-      auto &fragment = result.Value();
-      REQUIRE(fragment->ChildNodes()->Length() == 0uz);
-    }
-
-    SECTION("When start and end container are the same and it is a CharacterData node, extracts the content "
-            "from start to end offset into a document fragment")
-    {
-      auto textNode = data.Document->CreateTextNode(u8"Hello, world!");
-
-      REQUIRE_FALSE(data.Range->SetStart(*textNode, 7uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*textNode, 12uz).HasException());
-
-      auto result = data.Range->ExtractContents();
-      REQUIRE_FALSE(result.HasException());
-
-      auto &fragment = result.Value();
-      REQUIRE(fragment->ChildNodes()->Length() == 1uz);
-
-      auto extractedTextNode = fragment->ChildNodes()->Item(0uz);
-      REQUIRE(extractedTextNode);
-      REQUIRE(extractedTextNode->NodeType() == NodeType::TEXT_NODE);
-
-      REQUIRE(Downcast<Text>(extractedTextNode.get())->Data() == u8"world");
-      REQUIRE(textNode->Data() == u8"Hello, !");
-
-      REQUIRE(data.Range->StartContainer() == textNode);
-      REQUIRE(data.Range->StartOffset() == 7uz);
-      REQUIRE(data.Range->EndContainer() == textNode);
-      REQUIRE(data.Range->EndOffset() == 7uz);
-    }
-
-    SECTION("Extracts the content between the start and end boundary points into a document fragment")
-    {
-      auto child1 = CreateRef<TestElement>(*data.Document);
-      auto child2 = CreateRef<TestElement>(*data.Document);
-      auto child3 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*data.Node, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*data.Node, 2uz).HasException());
-
-      auto result = data.Range->ExtractContents();
-      REQUIRE_FALSE(result.HasException());
-
-      auto &fragment = result.Value();
-      REQUIRE(fragment->ChildNodes()->Length() == 2uz);
-
-      auto extractedChild1 = fragment->ChildNodes()->Item(0uz);
-      REQUIRE(extractedChild1);
-      REQUIRE(extractedChild1 == child1);
-
-      auto extractedChild2 = fragment->ChildNodes()->Item(1uz);
-      REQUIRE(extractedChild2);
-      REQUIRE(extractedChild2 == child2);
-      REQUIRE(data.Node->ChildNodes()->Length() == 1uz);
-      REQUIRE(data.Node->ChildNodes()->Item(0uz) == child3);
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 0uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
-    }
-  }
-
-  TEST_CASE("Range.cloneContents(): copies what it contains into a fragment",
-            "[DOM][Range][dom:dom-range-clonecontents][dom:concept-range-clone]")
-  {
-    RangeTestData data;
-
-    SECTION("Collapsed range returns an empty document fragment")
-    {
-      auto result = data.Range->CloneContents();
-      REQUIRE_FALSE(result.HasException());
-
-      auto &fragment = result.Value();
-      REQUIRE(fragment->ChildNodes()->Length() == 0uz);
-    }
-
-    SECTION("When start and end container are the same and it is a CharacterData node, clones the content "
-            "from start to end offset into a text node appended to a document fragment")
-    {
-      auto textNode = data.Document->CreateTextNode(u8"Hello, world!");
-
-      REQUIRE_FALSE(data.Range->SetStart(*textNode, 7uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*textNode, 12uz).HasException());
-
-      auto result = data.Range->CloneContents();
-      REQUIRE_FALSE(result.HasException());
-
-      auto &fragment = result.Value();
-      REQUIRE(fragment->ChildNodes()->Length() == 1uz);
-
-      auto extractedTextNode = fragment->ChildNodes()->Item(0uz);
-      REQUIRE(extractedTextNode);
-      REQUIRE(extractedTextNode->NodeType() == NodeType::TEXT_NODE);
-
-      REQUIRE(Downcast<Text>(extractedTextNode.get())->Data() == u8"world");
-      REQUIRE(textNode->Data() == u8"Hello, world!");
-
-      REQUIRE(data.Range->StartContainer() == textNode);
-      REQUIRE(data.Range->StartOffset() == 7uz);
-      REQUIRE(data.Range->EndContainer() == textNode);
-      REQUIRE(data.Range->EndOffset() == 12uz);
-    }
-
-    SECTION("Clones the content between the start and end boundary points into a document fragment")
-    {
-      auto child1 = CreateRef<TestElement>(*data.Document);
-      auto child2 = CreateRef<TestElement>(*data.Document);
-      auto child3 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*data.Node, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*data.Node, 2uz).HasException());
-
-      auto result = data.Range->CloneContents();
-      REQUIRE_FALSE(result.HasException());
-
-      auto &fragment = result.Value();
-      REQUIRE(fragment->ChildNodes()->Length() == 2uz);
-
-      REQUIRE(data.Node->ChildNodes()->Length() == 3uz);
-      REQUIRE(data.Node->ChildNodes()->Item(0uz) == child1);
-      REQUIRE(data.Node->ChildNodes()->Item(1uz) == child2);
-      REQUIRE(data.Node->ChildNodes()->Item(2uz) == child3);
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 2uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
-    }
-  }
-
-  TEST_CASE("Range.insertNode(): inserts the node at its start",
-            "[DOM][Range][dom:dom-range-insertnode][dom:concept-range-insert]")
-  {
-    RangeTestData data;
-    auto newNode = CreateRef<TestElement>(*data.Document);
-
-    SECTION("HierarchyRequestError if start container is a ProcessingInstruction node")
-    {
-      auto node = *data.Document->CreateProcessingInstruction(u8"target", u8"data");
-      REQUIRE_FALSE(data.Range->SetStart(*node, 0uz).HasException());
-      REQUIRE(data.Range->InsertNode(*node) == ExceptionCode::HierarchyRequestError);
-    }
-
-    SECTION("HierarchyRequestError if start container is a Comment node")
-    {
-      auto node = CreateRef<Comment>(*data.Document, u8"data");
-      REQUIRE_FALSE(data.Range->SetStart(*node, 0uz).HasException());
-      REQUIRE(data.Range->InsertNode(*node) == ExceptionCode::HierarchyRequestError);
-    }
-
-    SECTION("HierarchyRequestError if start container is a Text node with a null parent")
-    {
-      auto node = CreateRef<Text>(*data.Document, u8"data");
-      REQUIRE_FALSE(data.Range->SetStart(*node, 0uz).HasException());
-      REQUIRE(data.Range->InsertNode(*node) == ExceptionCode::HierarchyRequestError);
-    }
-
-    SECTION("HierarchyRequestError if newNode is the start container")
-    {
-      REQUIRE_FALSE(data.Range->SetStart(*newNode, 0uz).HasException());
-      REQUIRE(data.Range->InsertNode(*newNode) == ExceptionCode::HierarchyRequestError);
-    }
-
-    SECTION("Inserts the node at the start boundary point")
-    {
-      REQUIRE_FALSE(data.Node->AppendChild(*newNode).HasException());
-      REQUIRE_FALSE(data.Range->SetStart(*data.Node, 0uz).HasException());
-
-      REQUIRE_FALSE(data.Range->InsertNode(*newNode).HasException());
-
-      REQUIRE(data.Node->ChildNodes()->Length() == 1uz);
-      REQUIRE(data.Node->ChildNodes()->Item(0uz) == newNode);
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-      REQUIRE_FALSE(data.Node->RemoveChild(*newNode).HasException());
-    }
-  }
-
-  TEST_CASE("Range.surroundContents(): moves what it contains into the new parent, which it then selects",
-            "[DOM][Range][dom:dom-range-surroundcontents]")
-  {
-    RangeTestData data;
-    auto newNode = CreateRef<TestElement>(*data.Document);
-
-    SECTION("InvalidStateError if range partially contains a non-Text node")
-    {
-      auto comment = CreateRef<Comment>(*data.Document, u8"Hello, world!");
-      auto otherChild = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*comment).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*otherChild).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*comment, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*otherChild, 0uz).HasException());
-
-      REQUIRE(data.Range->SurroundContents(*newNode) == ExceptionCode::InvalidStateError);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*comment).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*otherChild).HasException());
-    }
-
-    SECTION("InvalidNodeTypeError if newParent is a Document node")
-    {
-      auto document = CreateRef<HTMLDocument>();
-      REQUIRE(data.Range->SurroundContents(*document) == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("InvalidNodeTypeError if newParent is a DocumentFragment node")
-    {
-      auto fragment = CreateRef<DocumentFragment>(*data.Document);
-      REQUIRE(data.Range->SurroundContents(*fragment) == ExceptionCode::InvalidNodeTypeError);
-    }
-
-    SECTION("Surrounds the contents of the range with the given node")
-    {
-      auto child1 = CreateRef<TestElement>(*data.Document);
-      auto child2 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*data.Node, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*data.Node, 2uz).HasException());
-
-      REQUIRE_FALSE(data.Range->SurroundContents(*newNode).HasException());
-
-      REQUIRE(data.Node->ChildNodes()->Length() == 1uz);
-      REQUIRE(data.Node->ChildNodes()->Item(0uz) == newNode);
-
-      REQUIRE(newNode->ChildNodes()->Length() == 2uz);
-      REQUIRE(newNode->ChildNodes()->Item(0uz) == child1);
-      REQUIRE(newNode->ChildNodes()->Item(1uz) == child2);
-
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*newNode).HasException());
-      REQUIRE_FALSE(newNode->RemoveChild(*child1).HasException());
-      REQUIRE_FALSE(newNode->RemoveChild(*child2).HasException());
-    }
-
-    SECTION("newParent's children are replaced with the contents of the range")
-    {
-      auto child1 = CreateRef<TestElement>(*data.Document);
-      auto child2 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*data.Node, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*data.Node, 2uz).HasException());
-
-      auto newNodeChild1 = CreateRef<TestElement>(*data.Document);
-      auto newNodeChild2 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(newNode->AppendChild(*newNodeChild1).HasException());
-      REQUIRE_FALSE(newNode->AppendChild(*newNodeChild2).HasException());
-
-      REQUIRE_FALSE(data.Range->SurroundContents(*newNode).HasException());
-
-      REQUIRE(data.Node->ChildNodes()->Length() == 1uz);
-      REQUIRE(data.Node->ChildNodes()->Item(0uz) == newNode);
-
-      REQUIRE(newNode->ChildNodes()->Length() == 2uz);
-      REQUIRE(newNode->ChildNodes()->Item(0uz) == child1);
-      REQUIRE(newNode->ChildNodes()->Item(1uz) == child2);
-
-      REQUIRE(data.Range->StartContainer() == data.Node);
-      REQUIRE(data.Range->StartOffset() == 0uz);
-
-      REQUIRE(data.Range->EndContainer() == data.Node);
-      REQUIRE(data.Range->EndOffset() == 1uz);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*newNode).HasException());
-      REQUIRE_FALSE(newNode->RemoveChild(*child1).HasException());
-      REQUIRE_FALSE(newNode->RemoveChild(*child2).HasException());
+      CHECK(data.Node->ChildNodes()->Length() == 0uz);
+      CHECK(RangeBoundariesAre(*data.Range, *data.Node, 0, *data.Node, 0));
     }
   }
 
@@ -1314,328 +313,96 @@ namespace krys::web::dom::tests
             "[DOM][Range][dom:dom-range-clonerange]")
   {
     RangeTestData data;
-
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-    auto child3 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-
-    REQUIRE_FALSE(data.Range->SetStart(*child1, 0uz).HasException());
-    REQUIRE_FALSE(data.Range->SetEnd(*child3, 0uz).HasException());
+    auto children = data.AppendChildren(3);
+    REQUIRE_FALSE(data.Range->SetStart(*children[0], 0uz).HasException());
+    REQUIRE_FALSE(data.Range->SetEnd(*children[2], 0uz).HasException());
 
     auto clone = data.Range->CloneRange();
-
-    REQUIRE(clone->StartContainer() == data.Range->StartContainer());
-    REQUIRE(clone->StartOffset() == data.Range->StartOffset());
-    REQUIRE(clone->EndContainer() == data.Range->EndContainer());
-    REQUIRE(clone->EndOffset() == data.Range->EndOffset());
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
+    CHECK(clone.get() != data.Range.get());
+    CHECK(RangeBoundariesAre(*clone, *children[0], 0, *children[2], 0));
   }
 
-  TEST_CASE("Range.isPointInRange(): whether the point is between its start and end, inclusive",
-            "[DOM][Range][dom:dom-range-ispointinrange]")
+  TEST_CASE("Range.isPointInRange() and comparePoint(): whether the point is before, in or after it",
+            "[DOM][Range][dom:dom-range-ispointinrange][dom:dom-range-comparepoint]")
   {
     RangeTestData data;
+    data.Connect();
+    auto children = data.AppendChildren(5);
 
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-    auto child3 = CreateRef<TestElement>(*data.Document);
-    auto child4 = CreateRef<TestElement>(*data.Document);
-    auto child5 = CreateRef<TestElement>(*data.Document);
+    // Another tree: isPointInRange() is false before checking the node and offset; comparePoint() throws.
+    auto otherDocument = CreateRef<HTMLDocument>();
+    auto otherNode = CreateRef<TestElement>(*otherDocument);
+    auto otherDoctype =
+      otherDocument->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
+    CHECK(data.Range->IsPointInRange(*otherNode, 0uz) == false);
+    CHECK(data.Range->IsPointInRange(*otherDoctype, 0uz) == false);
+    CHECK(data.Range->IsPointInRange(*otherNode, 99uz) == false);
+    CHECK(data.Range->ComparePoint(*otherNode, 0uz) == ExceptionCode::WrongDocumentError);
 
-    REQUIRE_FALSE(data.Document->AppendChild(*data.Node).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child4).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child5).HasException());
+    // A doctype, or an offset past the node's length, throws.
+    auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
+    REQUIRE_FALSE(data.Document->InsertBefore(*doctype, data.Node.get()).HasException());
+    CHECK(data.Range->IsPointInRange(*doctype, 0uz) == ExceptionCode::InvalidNodeTypeError);
+    CHECK(data.Range->ComparePoint(*doctype, 0uz) == ExceptionCode::InvalidNodeTypeError);
+    CHECK(data.Range->IsPointInRange(*children[2], 1uz) == ExceptionCode::IndexSizeError);
+    CHECK(data.Range->ComparePoint(*children[2], 1uz) == ExceptionCode::IndexSizeError);
 
-    SECTION("False if node is in another tree, before checking the node and offset")
-    {
-      auto otherDocument = CreateRef<HTMLDocument>();
-      auto otherNode = CreateRef<TestElement>(*otherDocument);
-      auto result = data.Range->IsPointInRange(*otherNode, 0uz);
-      REQUIRE_FALSE(result.HasException());
-      CHECK_FALSE(result.Value());
-
-      auto doctype = otherDocument->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
-      result = data.Range->IsPointInRange(*doctype, 0uz);
-      REQUIRE_FALSE(result.HasException());
-      CHECK_FALSE(result.Value());
-      result = data.Range->IsPointInRange(*otherNode, 99uz);
-      REQUIRE_FALSE(result.HasException());
-      CHECK_FALSE(result.Value());
-    }
-
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      REQUIRE_FALSE(data.Document->InsertBefore(*doctype.Value(), data.Node.get()).HasException());
-
-      auto result = data.Range->IsPointInRange(*doctype.Value(), 0uz);
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::InvalidNodeTypeError);
-
-      REQUIRE_FALSE(data.Document->RemoveChild(*doctype.Value()).HasException());
-    }
-
-    SECTION("IndexSizeError if offset is greater than the length of the node")
-    {
-      auto result = data.Range->IsPointInRange(*child3, 1uz);
-      REQUIRE(result.HasException());
-      REQUIRE(result.GetException().Code() == ExceptionCode::IndexSizeError);
-    }
-
-    REQUIRE_FALSE(data.Range->SetStart(*child2, 0uz).HasException());
-    REQUIRE_FALSE(data.Range->SetEnd(*child4, 0uz).HasException());
-
-    SECTION("True if the point is between the start and end boundary points")
-    {
-      REQUIRE(data.Range->IsPointInRange(*child3, 0uz) == true);
-    }
-    SECTION("False if the point is before the start boundary point")
-    {
-      REQUIRE(data.Range->IsPointInRange(*child1, 0uz) == false);
-    }
-    SECTION("False if the point is after the end boundary point")
-    {
-      REQUIRE(data.Range->IsPointInRange(*child5, 0uz) == false);
-    }
-    SECTION("True if the point is at the start boundary point")
-    {
-      REQUIRE(data.Range->IsPointInRange(*child2, 0uz) == true);
-    }
-    SECTION("True if the point is at the end boundary point")
-    {
-      REQUIRE(data.Range->IsPointInRange(*child4, 0uz) == true);
-    }
-
-    REQUIRE_FALSE(data.Document->RemoveChild(*data.Node).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child4).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child5).HasException());
-  }
-
-  TEST_CASE("Range.comparePoint(): whether the point is before, in or after it",
-            "[DOM][Range][dom:dom-range-comparepoint]")
-  {
-    RangeTestData data;
-
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-    auto child3 = CreateRef<TestElement>(*data.Document);
-    auto child4 = CreateRef<TestElement>(*data.Document);
-    auto child5 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Document->AppendChild(*data.Node).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child4).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child5).HasException());
-
-    SECTION("WrongDocumentError if node is from a different document")
-    {
-      auto otherDocument = CreateRef<HTMLDocument>();
-      auto otherNode = CreateRef<TestElement>(*otherDocument);
-      auto result = data.Range->ComparePoint(*otherNode, 0uz);
-
-      REQUIRE(result.HasException());
-      REQUIRE(result == ExceptionCode::WrongDocumentError);
-    }
-
-    SECTION("InvalidNodeTypeError if node is a DocumentType")
-    {
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-
-      REQUIRE_FALSE(data.Document->InsertBefore(*doctype.Value(), data.Node.get()).HasException());
-
-      auto result = data.Range->ComparePoint(*doctype.Value(), 0uz);
-      REQUIRE(result.HasException());
-      REQUIRE(result == ExceptionCode::InvalidNodeTypeError);
-
-      REQUIRE_FALSE(data.Document->RemoveChild(*doctype.Value()).HasException());
-    }
-
-    SECTION("IndexSizeError if offset is greater than the length of the node")
-    {
-      auto result = data.Range->ComparePoint(*child3, 1uz);
-      REQUIRE(result.HasException());
-      REQUIRE(result == ExceptionCode::IndexSizeError);
-    }
-
-    REQUIRE_FALSE(data.Range->SetStart(*child2, 0uz).HasException());
-    REQUIRE_FALSE(data.Range->SetEnd(*child4, 0uz).HasException());
-
-    SECTION("Equal if the point is between the start and end boundary points")
-    {
-      REQUIRE(data.Range->ComparePoint(*child3, 0uz) == std::strong_ordering::equal);
-    }
-    SECTION("Less if the point is before the start boundary point")
-    {
-      REQUIRE(data.Range->ComparePoint(*child1, 0uz) == std::strong_ordering::less);
-    }
-    SECTION("Greater if the point is after the end boundary point")
-    {
-      REQUIRE(data.Range->ComparePoint(*child5, 0uz) == std::strong_ordering::greater);
-    }
-    SECTION("Equal if the point is at the start boundary point")
-    {
-      REQUIRE(data.Range->ComparePoint(*child2, 0uz) == std::strong_ordering::equal);
-    }
-    SECTION("Equal if the point is at the end boundary point")
-    {
-      REQUIRE(data.Range->ComparePoint(*child4, 0uz) == std::strong_ordering::equal);
-    }
-
-    REQUIRE_FALSE(data.Document->RemoveChild(*data.Node).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child4).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child5).HasException());
+    // From the second child to the fourth, inclusive.
+    REQUIRE_FALSE(data.Range->SetStart(*children[1], 0uz).HasException());
+    REQUIRE_FALSE(data.Range->SetEnd(*children[3], 0uz).HasException());
+    CHECK(data.Range->IsPointInRange(*children[0], 0uz) == false);
+    CHECK(data.Range->IsPointInRange(*children[1], 0uz) == true);
+    CHECK(data.Range->IsPointInRange(*children[2], 0uz) == true);
+    CHECK(data.Range->IsPointInRange(*children[3], 0uz) == true);
+    CHECK(data.Range->IsPointInRange(*children[4], 0uz) == false);
+    CHECK(data.Range->ComparePoint(*children[0], 0uz) == std::strong_ordering::less);
+    CHECK(data.Range->ComparePoint(*children[1], 0uz) == std::strong_ordering::equal);
+    CHECK(data.Range->ComparePoint(*children[2], 0uz) == std::strong_ordering::equal);
+    CHECK(data.Range->ComparePoint(*children[3], 0uz) == std::strong_ordering::equal);
+    CHECK(data.Range->ComparePoint(*children[4], 0uz) == std::strong_ordering::greater);
   }
 
   TEST_CASE("Range.intersectsNode(): whether any of the node is in it",
             "[DOM][Range][dom:dom-range-intersectsnode]")
   {
     RangeTestData data;
-
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-    auto child3 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child3).HasException());
-
-    REQUIRE_FALSE(data.Range->SetStart(*child2, 0uz).HasException());
-    REQUIRE_FALSE(data.Range->SetEnd(*child2, 0uz).HasException());
-    SECTION("True if the node intersects with the range")
-    {
-      REQUIRE(data.Range->IntersectsNode(*child2) == true);
-    }
-    SECTION("False if the node does not intersect with the range")
-    {
-      REQUIRE(data.Range->IntersectsNode(*child1) == false);
-      REQUIRE(data.Range->IntersectsNode(*child3) == false);
-    }
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child3).HasException());
+    auto children = data.AppendChildren(3);
+    REQUIRE_FALSE(data.Range->SetStart(*children[1], 0uz).HasException());
+    REQUIRE_FALSE(data.Range->SetEnd(*children[1], 0uz).HasException());
+    CHECK(data.Range->IntersectsNode(*children[1]));
+    CHECK_FALSE(data.Range->IntersectsNode(*children[0]));
+    CHECK_FALSE(data.Range->IntersectsNode(*children[2]));
   }
 
   TEST_CASE("Range: its stringification is the text it contains", "[DOM][Range][dom:dom-range-stringifier]")
   {
     RangeTestData data;
-
-    SECTION("When start and end container are the same and it is not a Text node, returns an empty string")
+    auto stringify = [&](Node &startNode, uint64 startOffset, Node &endNode, uint64 endOffset)
     {
-      auto element = data.Document->CreateElement(u8"div");
-      REQUIRE_FALSE(element.HasException());
+      REQUIRE_FALSE(data.Range->SetStart(startNode, startOffset).HasException());
+      REQUIRE_FALSE(data.Range->SetEnd(endNode, endOffset).HasException());
+      return data.Range->ToString().ReleaseValue();
+    };
 
-      REQUIRE_FALSE(data.Range->SetStart(*element.Value(), 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*element.Value(), 0uz).HasException());
+    // Within one node: its data from the start to the end offset if it's a Text node, else nothing.
+    auto element = data.Document->CreateElement(u8"div").ReleaseValue();
+    CHECK(stringify(*element, 0, *element, 0).empty());
+    auto text = data.Document->CreateTextNode(u8"Hello, world!");
+    CHECK(stringify(*text, 7, *text, 12) == u8"world");
+    CHECK(text->Data() == u8"Hello, world!");
 
-      auto result = data.Range->ToString();
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(result == u8"");
-    }
-
-    SECTION("When start and end container are the same and it is a Text node, returns the content "
-            "from start to end offset")
-    {
-      auto textNode = data.Document->CreateTextNode(u8"Hello, world!");
-
-      REQUIRE_FALSE(data.Range->SetStart(*textNode, 7uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*textNode, 12uz).HasException());
-
-      auto result = data.Range->ToString();
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(result == u8"world");
-
-      REQUIRE(textNode->Data() == u8"Hello, world!");
-    }
-
-    SECTION("When start is a partially contained text node, returns the substringed content")
-    {
-      auto textNode = data.Document->CreateTextNode(u8"Hello, world!");
-      auto element = data.Document->CreateElement(u8"div");
-      REQUIRE_FALSE(element.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*element.Value()).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*textNode, 7uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*element.Value(), 0uz).HasException());
-
-      auto result = data.Range->ToString();
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(result == u8"world!");
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*textNode).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*element.Value()).HasException());
-    }
-
-    SECTION("When range contains text nodes and non-text nodes, returns the concatenation of the text "
-            "content of the contained text nodes")
-    {
-      auto textNode1 = data.Document->CreateTextNode(u8"Hello, ");
-      auto textNode2 = data.Document->CreateTextNode(u8"nested text");
-      auto textNode3 = data.Document->CreateTextNode(u8"World!");
-
-      auto element = data.Document->CreateElement(u8"div");
-      REQUIRE_FALSE(element.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*element.Value()).HasException());
-      REQUIRE_FALSE(element->AppendChild(*textNode2).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode3).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*textNode1, 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*textNode3, 6uz).HasException());
-
-      auto result = data.Range->ToString();
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(result == u8"Hello, nested textWorld!");
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*textNode1).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*element.Value()).HasException());
-      REQUIRE_FALSE(element->RemoveChild(*textNode2).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*textNode3).HasException());
-    }
-
-    SECTION("When end is a partially contained text node, returns the substringed content")
-    {
-      auto textNode = data.Document->CreateTextNode(u8"Hello, world!");
-      auto element = data.Document->CreateElement(u8"div");
-      REQUIRE_FALSE(element.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*element.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-      REQUIRE_FALSE(data.Range->SetStart(*element.Value(), 0uz).HasException());
-      REQUIRE_FALSE(data.Range->SetEnd(*textNode, 5uz).HasException());
-
-      auto result = data.Range->ToString();
-      REQUIRE_FALSE(result.HasException());
-      REQUIRE(result == u8"Hello");
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*element.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*textNode).HasException());
-    }
+    // Across nodes: the contained part of a partially contained Text node at either end, and every contained
+    // Text node's data.
+    auto first = data.Document->CreateTextNode(u8"Hello, ");
+    auto nested = data.Document->CreateTextNode(u8"nested text");
+    auto last = data.Document->CreateTextNode(u8"World!");
+    REQUIRE_FALSE(data.Node->AppendChild(*first).HasException());
+    REQUIRE_FALSE(data.Node->AppendChild(*element).HasException());
+    REQUIRE_FALSE(element->AppendChild(*nested).HasException());
+    REQUIRE_FALSE(data.Node->AppendChild(*last).HasException());
+    CHECK(stringify(*first, 0, *last, 6) == u8"Hello, nested textWorld!");
+    CHECK(stringify(*first, 2, *element, 0) == u8"llo, ");
+    CHECK(stringify(*element, 1, *last, 5) == u8"World");
   }
 
   TEST_CASE(
@@ -1706,8 +473,9 @@ namespace krys::web::dom::tests
   }
 
   TEST_CASE(
-    "Range: new Range() is a live range collapsed at the start of the document",
-    "[DOM][Range][dom:interface-range][dom:dom-range-range][dom:concept-live-range][dom:concept-range-root]")
+    "Range: new Range() and createRange() give a live range collapsed at the start of the document",
+    "[DOM][Range][dom:interface-range][dom:dom-range-range][dom:concept-live-range][dom:concept-range-root]"
+    "[dom:dom-document-createrange]")
   {
     ConnectedTestData data;
     auto range = data.Document->CreateRange();
@@ -1743,7 +511,7 @@ namespace krys::web::dom::tests
     CHECK(around->CloneContents().ReleaseValue()->ChildNodes()->Length() == 1u);
   }
 
-  TEST_CASE("Range.compareBoundaryPoints(): START_TO_END compares its end with the other's start",
+  TEST_CASE("Range.compareBoundaryPoints(): one of its boundary points against one of another range's",
             "[DOM][Range][dom:dom-range-compareboundarypoints]")
   {
     ConnectedTestData data;
@@ -1764,7 +532,11 @@ namespace krys::web::dom::tests
     CHECK(compare(*first, BoundaryPointComparator::EndToStart, *third) == std::strong_ordering::less);
     CHECK(compare(*third, BoundaryPointComparator::EndToStart, *first) == std::strong_ordering::greater);
     CHECK(compare(*first, BoundaryPointComparator::StartToStart, *second) == std::strong_ordering::less);
+    CHECK(compare(*first, BoundaryPointComparator::StartToStart, *first) == std::strong_ordering::equal);
+    CHECK(compare(*second, BoundaryPointComparator::StartToStart, *first) == std::strong_ordering::greater);
     CHECK(compare(*first, BoundaryPointComparator::EndToEnd, *second) == std::strong_ordering::less);
+    CHECK(compare(*first, BoundaryPointComparator::EndToEnd, *first) == std::strong_ordering::equal);
+    CHECK(compare(*second, BoundaryPointComparator::EndToEnd, *first) == std::strong_ordering::greater);
 
     SECTION("An invalid how throws a NotSupportedError, even for a range in another tree")
     {
@@ -1825,8 +597,10 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE("Range.insertNode(): into a Text node it splits it; a collapsed range grows to include the node",
-            "[DOM][Range][dom:concept-range-insert]")
+  TEST_CASE(
+    "Range.insertNode(): inserts the node at its start, splitting a Text node; a collapsed range grows "
+    "to include it",
+    "[DOM][Range][dom:dom-range-insertnode][dom:concept-range-insert]")
   {
     ConnectedTestData data;
     auto range = data.RangeOf(*data.BText, 1, *data.BText, 1);
@@ -1838,8 +612,16 @@ namespace krys::web::dom::tests
     CHECK(range->EndContainer() == data.B.get());
     CHECK(range->EndOffset() == 2uz);
 
-    SECTION("A comment, or the node itself, as the start throws a HierarchyRequestError")
+    SECTION("A comment, processing instruction, orphan Text node, or the node itself, as the start throws a "
+            "HierarchyRequestError")
     {
+      auto pi = data.Document->CreateProcessingInstruction(u8"target", u8"data").ReleaseValue();
+      CHECK(data.RangeOf(*pi, 0, *pi, 0)->InsertNode(*data.Document->CreateElement(u8"s").ReleaseValue())
+            == ExceptionCode::HierarchyRequestError);
+      auto orphanText = data.Document->CreateTextNode(u8"data");
+      CHECK(data.RangeOf(*orphanText, 0, *orphanText, 0)->InsertNode(*orphanText)
+            == ExceptionCode::HierarchyRequestError);
+
       auto comment = data.Document->CreateComment(u8"c");
       REQUIRE_FALSE(data.U->AppendChild(*comment).HasException());
       auto inComment = data.RangeOf(*comment, 0, *comment, 0);
@@ -1854,7 +636,7 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE("Range.surroundContents(): a partially contained element throws an InvalidStateError",
+  TEST_CASE("Range.surroundContents(): moves what it contains into the new parent, which it then selects",
             "[DOM][Range][dom:dom-range-surroundcontents]")
   {
     ConnectedTestData data;
@@ -1874,5 +656,21 @@ namespace krys::web::dom::tests
     CHECK(inText->StartContainer() == data.B.get());
     CHECK(inText->StartOffset() == 1uz);
     CHECK(inText->EndOffset() == 2uz);
+
+    // The new parent's children are replaced with what the range contains: here, <i> and <u>.
+    auto around = data.RangeOf(*data.Div, 1, *data.Div, 3);
+    auto wrapper = data.Document->CreateElement(u8"span").ReleaseValue();
+    REQUIRE_FALSE(wrapper->AppendChild(*data.Document->CreateElement(u8"old").ReleaseValue()).HasException());
+    REQUIRE_FALSE(around->SurroundContents(*wrapper).HasException());
+    CHECK(wrapper->InnerHTML().ReleaseValue() == u8"<i id=\"i\">ii</i><u id=\"u\"></u>");
+    CHECK(wrapper->ParentNode() == data.Div.get());
+    CHECK(around->StartContainer() == data.Div.get());
+    CHECK(around->StartOffset() == 1uz);
+    CHECK(around->EndOffset() == 2uz);
+
+    // A document, doctype or fragment can't be the new parent.
+    CHECK(around->SurroundContents(*CreateRef<HTMLDocument>()) == ExceptionCode::InvalidNodeTypeError);
+    CHECK(around->SurroundContents(*data.Document->CreateDocumentFragment())
+          == ExceptionCode::InvalidNodeTypeError);
   }
 }

@@ -8,9 +8,7 @@
 #include "Krystal.Web/CSS/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Url.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 
 namespace krys::web
@@ -93,21 +91,5 @@ namespace krys::web::css::traits
     constexpr void operator()(ComputedStyleDependencies &, const specified::FontFaceSrcUrl &) noexcept
     {
     }
-  };
-
-  template <>
-  struct MayDependOnBaseUrlIn<specified::FontFaceSrcUrl>
-  {
-    KRYS_NODISCARD bool operator()(const specified::FontFaceSrcUrl &value) const noexcept
-    {
-      return specified::MayDependOnBaseUrl(value.Location());
-    }
-  };
-
-  template <>
-  struct TraverseSubresourcesIn<specified::FontFaceSrcUrl>
-  {
-    KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                   const specified::FontFaceSrcUrl &value) const noexcept;
   };
 }

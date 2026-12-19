@@ -89,56 +89,29 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE("Attr.ownerElement: its element", "[DOM][Attr][dom:dom-attr-ownerelement]")
+  TEST_CASE("Attr.ownerElement, specified, nodeValue and textContent: its element, always true, and its "
+            "value, which setting either sets",
+            "[DOM][Attr][dom:dom-attr-ownerelement][dom:dom-attr-specified][dom:dom-node-nodevalue]"
+            "[dom:dom-node-textcontent][dom:get-text-content][dom:set-text-content]")
   {
     TestElementFixture data;
     auto attr = data.Document->CreateAttribute(u8"test-attr").ReleaseValue();
     CHECK(attr->OwnerElement() == nullptr);
+    CHECK(attr->Specified());
+    CHECK(attr->NodeValue() == u8"");
+    CHECK(attr->TextContent() == u8"");
 
     REQUIRE_FALSE(data.Node->SetAttributeNode(*attr).HasException());
     CHECK(attr->OwnerElement() == data.Node.get());
-
-    REQUIRE_FALSE(data.Node->RemoveAttributeNode(*attr).HasException());
-    CHECK(attr->OwnerElement() == nullptr);
-  }
-
-  TEST_CASE("Attr.specified: always true", "[DOM][Attr][dom:dom-attr-specified]")
-  {
-    TestElementFixture data;
-    auto attr = data.Document->CreateAttribute(u8"test-attr").ReleaseValue();
     CHECK(attr->Specified());
-    REQUIRE_FALSE(data.Node->SetAttributeNode(*attr).HasException());
-    CHECK(attr->Specified());
-  }
-
-  TEST_CASE("Node.nodeName: an Attr's is its qualified name", "[DOM][Attr][dom:dom-node-nodename]")
-  {
-    TestElementFixture data;
-    auto attr = data.Document->CreateAttributeNS(u8"http://example.com/ns", u8"ns:test-attr").ReleaseValue();
-    CHECK(attr->NodeName() == u8"ns:test-attr");
-  }
-
-  TEST_CASE("Node.nodeValue: an Attr's is its value, which setting it sets",
-            "[DOM][Attr][dom:dom-node-nodevalue]")
-  {
-    TestElementFixture data;
-    auto attr = data.Document->CreateAttribute(u8"test-attr").ReleaseValue();
-    CHECK(attr->NodeValue() == u8"");
-    REQUIRE_FALSE(data.Node->SetAttributeNode(*attr).HasException());
     REQUIRE_FALSE(attr->NodeValue(u8"test-value").HasException());
     CHECK(attr->NodeValue() == u8"test-value");
     CHECK(data.Node->GetAttribute(u8"test-attr") == u8"test-value");
-  }
+    REQUIRE_FALSE(attr->TextContent(u8"other").HasException());
+    CHECK(attr->TextContent() == u8"other");
+    CHECK(data.Node->GetAttribute(u8"test-attr") == u8"other");
 
-  TEST_CASE("Node.textContent: an Attr's is its value, which setting it sets",
-            "[DOM][Attr][dom:dom-node-textcontent][dom:get-text-content][dom:set-text-content]")
-  {
-    TestElementFixture data;
-    auto attr = data.Document->CreateAttribute(u8"test-attr").ReleaseValue();
-    CHECK(attr->TextContent() == u8"");
-    REQUIRE_FALSE(data.Node->SetAttributeNode(*attr).HasException());
-    REQUIRE_FALSE(attr->TextContent(u8"test-value").HasException());
-    CHECK(attr->TextContent() == u8"test-value");
-    CHECK(data.Node->GetAttribute(u8"test-attr") == u8"test-value");
+    REQUIRE_FALSE(data.Node->RemoveAttributeNode(*attr).HasException());
+    CHECK(attr->OwnerElement() == nullptr);
   }
 }

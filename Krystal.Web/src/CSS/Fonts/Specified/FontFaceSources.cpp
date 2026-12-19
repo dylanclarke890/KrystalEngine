@@ -149,13 +149,6 @@ namespace krys::web::css::traits
       builder.Append(u8')');
     }
   }
-
-  bool TraverseSubresourcesIn<specified::FontFaceSrcUrl>::operator()(
-    const Func<bool(const CachedResource &)> &handler, const specified::FontFaceSrcUrl &value) const noexcept
-  {
-    const auto *font = value.LoadedFont();
-    return font && handler(*font);
-  }
 }
 
 namespace krys::web::css::parse_property

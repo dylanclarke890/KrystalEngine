@@ -55,30 +55,24 @@ namespace krys::web::dom::tests
     CHECK_FALSE(point == BoundaryPoint {data.Grandchild, 2});
   }
 
-  TEST_CASE("Position of a boundary point: in the same node, by offset",
+  TEST_CASE("Position of a boundary point: by offset in the same node, by tree order in different nodes, and "
+            "in an ancestor, after a descendant only if past its child",
             "[DOM][BoundaryPoint][dom:concept-range-bp-position][dom:concept-range-bp-before]"
             "[dom:concept-range-bp-equal][dom:concept-range-bp-after]")
   {
     PositionTestData data;
+    // In the same node, by offset.
     CHECK(CompareBoundaryPoints(*data.Text, 1, *data.Text, 1) == std::strong_ordering::equal);
     CHECK(CompareBoundaryPoints(*data.Text, 1, *data.Text, 3) == std::strong_ordering::less);
     CHECK(CompareBoundaryPoints(*data.Text, 3, *data.Text, 1) == std::strong_ordering::greater);
-  }
 
-  TEST_CASE("Position of a boundary point: in different nodes, by tree order, whatever the offsets",
-            "[DOM][BoundaryPoint][dom:concept-range-bp-position]")
-  {
-    PositionTestData data;
+    // In different nodes, by tree order, whatever the offsets.
     CHECK(CompareBoundaryPoints(*data.ChildA, 1, *data.ChildB, 0) == std::strong_ordering::less);
     CHECK(CompareBoundaryPoints(*data.Text, 4, *data.ChildB, 0) == std::strong_ordering::less);
     // nodeB is following nodeA, so the position is the reverse of the other way round.
     CHECK(CompareBoundaryPoints(*data.ChildB, 0, *data.Text, 4) == std::strong_ordering::greater);
-  }
 
-  TEST_CASE("Position of a boundary point: in an ancestor, after a descendant only if past its child",
-            "[DOM][BoundaryPoint][dom:concept-range-bp-position]")
-  {
-    PositionTestData data;
+    // In an ancestor, after a descendant only if past its child.
     // The descendant is in the parent's child at index 0 (childA).
     CHECK(CompareBoundaryPoints(*data.Parent, 0, *data.Text, 2) == std::strong_ordering::less);
     CHECK(CompareBoundaryPoints(*data.Parent, 1, *data.Text, 2) == std::strong_ordering::greater);

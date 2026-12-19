@@ -28,12 +28,13 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
-#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
+#include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
 {
   class LegacyRenderSVGResourceClipper;
+  class RenderLayer;
 
   /// @brief A renderer that may have a layer.
   class RenderLayerModelObject : public RenderElement

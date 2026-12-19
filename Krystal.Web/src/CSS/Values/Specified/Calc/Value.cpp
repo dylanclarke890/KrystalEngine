@@ -180,13 +180,12 @@ namespace krys::web::css::specified::calc
   }
 
   RefPtr<Value> Value::Parse(TokenRange &tokens, PropertyParserState &state, NumericKind kind,
-                             NumericRange range, AllowedSymbols symbolsAllowed,
-                             NumberParsingOptions numberOptions) noexcept
+                             NumericRange range, NumberParsingOptions numberOptions) noexcept
   {
     auto parserOptions = ParserOptions {
       .Kind = kind,
       .Range = range,
-      .AllowedSymbols = krys::move(symbolsAllowed),
+      .AllowedSymbols = numberOptions.Symbols ? *numberOptions.Symbols : AllowedSymbols {},
       .NumberOptions = numberOptions,
     };
     auto simplificationOptions = SimplificationOptions {

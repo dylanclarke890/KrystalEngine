@@ -34,6 +34,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"

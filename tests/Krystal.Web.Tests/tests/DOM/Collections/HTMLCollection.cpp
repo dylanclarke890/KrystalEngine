@@ -20,175 +20,67 @@ namespace krys::web::dom::tests
       return true;
     };
 
+    /// @brief Two empty Text children, then two named elements with IDs, in a connected element.
     struct HTMLCollectionTestData
     {
       Ref<Document> Document;
       Ref<TestElement> Element;
-      Ref<Text> TextChild1;
-      Ref<Text> TextChild2;
       Ref<TestElement> ElementChild1;
       Ref<TestElement> ElementChild2;
       Ref<HTMLCollection> Collection;
 
-      HTMLCollectionTestData(LiveHTMLCollectionFilterFunc &&filter = DefaultFilter) noexcept
+      HTMLCollectionTestData() noexcept
           : Document(CreateRef<HTMLDocument>()), Element(CreateRef<TestElement>(*Document)),
-            TextChild1(CreateRef<Text>(*Document, u8"")), TextChild2(CreateRef<Text>(*Document, u8"")),
             ElementChild1(CreateRef<TestElement>(*Document)),
             ElementChild2(CreateRef<TestElement>(*Document)),
-            Collection(CreateRef<LiveHTMLCollection>(*Element, krys::move(filter)))
+            Collection(CreateRef<LiveHTMLCollection>(*Element, DefaultFilter))
       {
         REQUIRE_FALSE(Document->AppendChild(*Element).HasException());
-        REQUIRE_FALSE(Element->AppendChild(*TextChild1).HasException());
-        REQUIRE_FALSE(Element->AppendChild(*TextChild2).HasException());
+        REQUIRE_FALSE(Element->AppendChild(*CreateRef<Text>(*Document, u8"")).HasException());
+        REQUIRE_FALSE(Element->AppendChild(*CreateRef<Text>(*Document, u8"")).HasException());
         REQUIRE_FALSE(Element->AppendChild(*ElementChild1).HasException());
         REQUIRE_FALSE(Element->AppendChild(*ElementChild2).HasException());
-
         REQUIRE_FALSE(ElementChild1->SetAttribute(u8"name", u8"element-name-1").HasException());
         REQUIRE_FALSE(ElementChild1->SetAttribute(u8"id", u8"element-id-1").HasException());
-
         REQUIRE_FALSE(ElementChild2->SetAttribute(u8"name", u8"element-name-2").HasException());
         REQUIRE_FALSE(ElementChild2->SetAttribute(u8"id", u8"element-id-2").HasException());
-      }
-
-      ~HTMLCollectionTestData() noexcept
-      {
-        if (Element->ParentNode())
-        {
-          REQUIRE_FALSE(Element->ParentNode()->RemoveChild(*Element).HasException());
-        }
-        if (TextChild1->ParentNode())
-        {
-          REQUIRE_FALSE(TextChild1->ParentNode()->RemoveChild(*TextChild1).HasException());
-        }
-
-        if (TextChild2->ParentNode())
-        {
-          REQUIRE_FALSE(TextChild2->ParentNode()->RemoveChild(*TextChild2).HasException());
-        }
-
-        if (ElementChild1->ParentNode())
-        {
-          REQUIRE_FALSE(ElementChild1->ParentNode()->RemoveChild(*ElementChild1).HasException());
-        }
-
-        if (ElementChild2->ParentNode())
-        {
-          REQUIRE_FALSE(ElementChild2->ParentNode()->RemoveChild(*ElementChild2).HasException());
-        }
       }
     };
   }
 
-  TEST_CASE("HTMLCollection.length: the number of elements",
-            "[DOM][HTMLCollection][dom:interface-htmlcollection][dom:dom-htmlcollection-length]")
+  TEST_CASE("HTMLCollection.length and item(): the number of elements and the indexth, or null, which its "
+            "indexed getter gives too",
+            "[DOM][HTMLCollection][dom:interface-htmlcollection][dom:dom-htmlcollection-length]"
+            "[dom:dom-htmlcollection-item]")
   {
     HTMLCollectionTestData data;
+    auto &collection = *data.Collection;
+    CHECK(collection.Length() == 2uz);
+    CHECK(collection.Item(0uz) == data.ElementChild1);
+    CHECK(collection.Item(1uz) == data.ElementChild2);
+    CHECK(collection.Item(2uz) == nullptr);
+    CHECK(collection[0uz] == data.ElementChild1);
+    CHECK(collection[1uz] == data.ElementChild2);
+    CHECK(collection[2uz] == nullptr);
 
-    REQUIRE(data.Collection->Length() == 2uz);
     REQUIRE_FALSE(data.Element->RemoveChild(*data.ElementChild1).HasException());
-    REQUIRE(data.Collection->Length() == 1uz);
+    CHECK(collection.Length() == 1uz);
   }
 
-  TEST_CASE("HTMLCollection[]: the indexth element, or null",
-            "[DOM][HTMLCollection][dom:dom-htmlcollection-item]")
-  {
-    HTMLCollectionTestData data;
-
-    auto result = data.Collection->Item(0uz);
-    REQUIRE(result != nullptr);
-    REQUIRE(result == data.ElementChild1);
-
-    result = data.Collection->Item(1uz);
-    REQUIRE(result != nullptr);
-    REQUIRE(result == data.ElementChild2);
-
-    result = data.Collection->Item(2uz);
-    REQUIRE(result == nullptr);
-  }
-
-  TEST_CASE("HTMLCollection[index]: as item()", "[DOM][HTMLCollection][dom:dom-htmlcollection-item]")
-  {
-    HTMLCollectionTestData data;
-    auto &collection = *data.Collection;
-
-    auto result = collection[0uz];
-    REQUIRE(result != nullptr);
-    REQUIRE(result == data.ElementChild1);
-
-    result = collection[1uz];
-    REQUIRE(result != nullptr);
-    REQUIRE(result == data.ElementChild2);
-
-    result = collection[2uz];
-    REQUIRE(result == nullptr);
-  }
-
-  TEST_CASE("HTMLCollection.namedItem(): the first element with the key as its ID or name",
-            "[DOM][HTMLCollection][dom:dom-htmlcollection-nameditem-key]")
-  {
-    HTMLCollectionTestData data;
-
-    SECTION("Search by name")
-    {
-      auto result = data.Collection->NamedItem(u8"element-name-1");
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild1);
-
-      result = data.Collection->NamedItem(u8"element-name-2");
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild2);
-
-      result = data.Collection->NamedItem(u8"non-existent-name");
-      REQUIRE(result == nullptr);
-    }
-
-    SECTION("Search by id")
-    {
-      auto result = data.Collection->NamedItem(u8"element-id-1");
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild1);
-
-      result = data.Collection->NamedItem(u8"element-id-2");
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild2);
-
-      result = data.Collection->NamedItem(u8"non-existent-id");
-      REQUIRE(result == nullptr);
-    }
-  }
-
-  TEST_CASE("HTMLCollection[name]: as namedItem()",
+  TEST_CASE("HTMLCollection.namedItem(): the first element with the key as its ID or name, which its named "
+            "getter gives too",
             "[DOM][HTMLCollection][dom:dom-htmlcollection-nameditem-key]")
   {
     HTMLCollectionTestData data;
     auto &collection = *data.Collection;
-
-    SECTION("Search by name")
+    for (auto [key, element] : {std::pair {u8"element-name-1", data.ElementChild1.get()},
+                                {u8"element-name-2", data.ElementChild2.get()},
+                                {u8"element-id-1", data.ElementChild1.get()},
+                                {u8"element-id-2", data.ElementChild2.get()},
+                                {u8"non-existent", static_cast<TestElement *>(nullptr)}})
     {
-      auto result = collection[u8"element-name-1"];
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild1);
-
-      result = collection[u8"element-name-2"];
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild2);
-
-      result = collection[u8"non-existent-name"];
-      REQUIRE(result == nullptr);
-    }
-
-    SECTION("Search by id")
-    {
-      auto result = collection[u8"element-id-1"];
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild1);
-
-      result = collection[u8"element-id-2"];
-      REQUIRE(result != nullptr);
-      REQUIRE(result == data.ElementChild2);
-
-      result = collection[u8"non-existent-id"];
-      REQUIRE(result == nullptr);
+      CHECK(collection.NamedItem(key) == element);
+      CHECK(collection[key] == element);
     }
   }
 

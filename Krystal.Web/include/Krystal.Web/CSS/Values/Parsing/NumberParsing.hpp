@@ -36,7 +36,6 @@
 #include "Krystal.Web/CSS/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/CSS/Values/Parsing/PropertyParserState.hpp"
-#include "Krystal.Web/CSS/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
@@ -165,8 +164,7 @@ namespace krys::web::css::traits
                                                const NumberParsingOptions &options) noexcept
     {
       auto rangeCopy = tokens;
-      auto value = specified::calc::Value::Parse(
-        rangeCopy, state, T::Kind, T::Range, options.Symbols ? *options.Symbols : AllowedSymbols {}, options);
+      auto value = specified::calc::Value::Parse(rangeCopy, state, T::Kind, T::Range, options);
       if (!value)
       {
         return null;

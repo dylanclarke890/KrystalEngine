@@ -11,7 +11,7 @@ namespace krys::web::tests
 {
   namespace
   {
-    constexpr auto Red = Colour::red;
+    constexpr auto SchemeRed = Colour::red;
     constexpr auto Blue = Colour::blue;
 
     /// @brief A page showing paragraphs coloured `light-dark(red, blue)`, one for each `color-scheme`.
@@ -68,24 +68,24 @@ namespace krys::web::tests
     auto &document = fixture.Document();
     REQUIRE(document.Frame());
 
-    CHECK(fixture.ColorOf(u8"normal") == Red);
-    CHECK(fixture.ColorOf(u8"both") == Red);
+    CHECK(fixture.ColorOf(u8"normal") == SchemeRed);
+    CHECK(fixture.ColorOf(u8"both") == SchemeRed);
     CHECK(fixture.ColorOf(u8"dark") == Blue);
-    CHECK(fixture.ColorOf(u8"light") == Red);
+    CHECK(fixture.ColorOf(u8"light") == SchemeRed);
     CHECK_FALSE(document.UseDarkAppearance(nullptr));
     CHECK(document.StyleColorOptions(nullptr) == css::ColorOptions {});
 
     fixture.SetHostDark(true);
     CHECK(document.Frame()->UseDarkAppearance());
-    CHECK(fixture.ColorOf(u8"normal") == Red);
+    CHECK(fixture.ColorOf(u8"normal") == SchemeRed);
     CHECK(fixture.ColorOf(u8"both") == Blue);
     CHECK(fixture.ColorOf(u8"dark") == Blue);
-    CHECK(fixture.ColorOf(u8"light") == Red);
+    CHECK(fixture.ColorOf(u8"light") == SchemeRed);
     CHECK(document.StyleColorOptions(fixture.ById(u8"both").BoxStyle())
           == css::ColorOption::UseDarkAppearance);
 
     fixture.SetHostDark(false);
-    CHECK(fixture.ColorOf(u8"both") == Red);
+    CHECK(fixture.ColorOf(u8"both") == SchemeRed);
   }
 
   TEST_CASE("<meta name=color-scheme> sets the document's colour scheme",
@@ -99,11 +99,11 @@ namespace krys::web::tests
     {
       auto meta = fixture.AddMeta(u8"color-scheme", u8"light dark");
       CHECK(document.ResolvedColorScheme(nullptr) == EnumSet<css::computed::ColorSchemeValue> {Light, Dark});
-      CHECK(fixture.ColorOf(u8"normal") == Red);
+      CHECK(fixture.ColorOf(u8"normal") == SchemeRed);
       fixture.SetHostDark(true);
       CHECK(fixture.ColorOf(u8"normal") == Blue);
       // A style's own colour scheme wins.
-      CHECK(fixture.ColorOf(u8"light") == Red);
+      CHECK(fixture.ColorOf(u8"light") == SchemeRed);
     }
 
     SECTION("dark alone is dark on a light host")
@@ -114,14 +114,14 @@ namespace krys::web::tests
       // Renaming the element or removing it drops its colour scheme.
       REQUIRE_FALSE(meta->SetAttribute(u8"name", u8"description").HasException());
       CHECK(document.ResolvedColorScheme(nullptr).empty());
-      CHECK(fixture.ColorOf(u8"normal") == Red);
+      CHECK(fixture.ColorOf(u8"normal") == SchemeRed);
       // The legacy name supported-color-schemes isn't the standard's.
       REQUIRE_FALSE(meta->SetAttribute(u8"name", u8"supported-color-schemes").HasException());
-      CHECK(fixture.ColorOf(u8"normal") == Red);
+      CHECK(fixture.ColorOf(u8"normal") == SchemeRed);
       REQUIRE_FALSE(meta->SetAttribute(u8"name", u8"color-scheme").HasException());
       CHECK(fixture.ColorOf(u8"normal") == Blue);
       REQUIRE_FALSE(fixture.ById(u8"head").RemoveChild(*meta).HasException());
-      CHECK(fixture.ColorOf(u8"normal") == Red);
+      CHECK(fixture.ColorOf(u8"normal") == SchemeRed);
     }
 
     SECTION("the first valid one counts")

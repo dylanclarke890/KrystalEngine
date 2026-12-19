@@ -17,6 +17,10 @@ namespace krys::web::tests
 
     CHECK(FontTaggedSetting<float> {text::ToFontTag("wght"), 0.5f}.Enabled());
     CHECK_FALSE(FontTaggedSetting<float> {text::ToFontTag("wght"), 0.0f}.Enabled());
+
+    FastHash<FontFeature> settingHash;
+    CHECK(settingHash(on) == settingHash({text::ToFontTag("liga"), 1}));
+    CHECK(settingHash(on) != settingHash(off));
   }
 
   TEST_CASE("FontTaggedSettings(insert)", "[Graphics][FontTaggedSettings]")
@@ -76,12 +80,5 @@ namespace krys::web::tests
     CHECK(a == b);
     b.insert({text::ToFontTag("wght"), 400.0f});
     CHECK_FALSE(a == b);
-  }
-
-  TEST_CASE("FontTaggedSetting(hash)", "[Graphics][FontTaggedSettings]")
-  {
-    FastHash<FontFeature> settingHash;
-    CHECK(settingHash({text::ToFontTag("liga"), 1}) == settingHash({text::ToFontTag("liga"), 1}));
-    CHECK(settingHash({text::ToFontTag("liga"), 1}) != settingHash({text::ToFontTag("liga"), 0}));
   }
 }

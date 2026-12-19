@@ -214,11 +214,8 @@ namespace krys::web::css::tests
       CHECK_FALSE(ParseDeclaredProperty(PropertyId::Width, u8"var(--x)").AddHash(seed));
     }
 
-    SECTION("URLs and dependencies")
+    SECTION("Dependencies")
     {
-      CHECK(ParseDeclaredProperty(PropertyId::ListStyleImage, u8"url(a.png)").MayDependOnBaseUrl());
-      CHECK_FALSE(ParseDeclaredProperty(PropertyId::ListStyleImage, u8"none").MayDependOnBaseUrl());
-
       ComputedStyleDependencies dependencies;
       ParseDeclaredProperty(PropertyId::Width, u8"1px").CollectDependencies(dependencies);
       CHECK(dependencies.Properties.empty());

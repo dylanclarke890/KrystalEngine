@@ -24,33 +24,25 @@ namespace krys::web::css::tests
     CHECK(Format(1.5) == "1.5");
     CHECK(Format(-0.25) == "-0.25");
     CHECK(Format(1e21) == "1000000000000000000000");
-  }
 
-  TEST_CASE("FormatCSSNumberValue(rounds to 6 decimal places)", "[CSS][NumberSerialisation]")
-  {
+    // Rounds to 6 decimal places.
     CHECK(Format(0.1234564) == "0.123456");
     CHECK(Format(0.1234566) == "0.123457");
     CHECK(Format(1.0 / 3.0) == "0.333333");
     CHECK(Format(44.9999999) == "45");
     CHECK(Format(0.0000004) == "0");
-  }
 
-  TEST_CASE("FormatCSSNumberValue(negative zero)", "[CSS][NumberSerialisation]")
-  {
+    // Negative zero.
     CHECK(Format(-0.0) == "0");
     // Rounds to -0 at 6 decimal places.
     CHECK(Format(-0.0000001) == "0");
-  }
 
-  TEST_CASE("FormatCSSNumberValue(suffix)", "[CSS][NumberSerialisation]")
-  {
+    // Suffix.
     CHECK(Format(10.0, u8"px") == "10px");
     CHECK(Format(1.5, u8"em") == "1.5em");
     CHECK(Format(50.0, u8"%") == "50%");
-  }
 
-  TEST_CASE("FormatCSSNumberValue(non-finite)", "[CSS][NumberSerialisation]")
-  {
+    // Non-finite.
     constexpr double infinity = std::numeric_limits<double>::infinity();
 
     CHECK(Format(infinity) == "infinity");
@@ -61,10 +53,8 @@ namespace krys::web::css::tests
     CHECK(Format(infinity, u8"px") == "infinity * 1px");
     CHECK(Format(-infinity, u8"deg") == "-infinity * 1deg");
     CHECK(Format(std::numeric_limits<double>::quiet_NaN(), u8"%") == "NaN * 1%");
-  }
 
-  TEST_CASE("FormatCSSNumberValue(appends)", "[CSS][NumberSerialisation]")
-  {
+    // Appends.
     StringBuilder builder;
     builder.Append(u8"width: ");
     FormatCSSNumberValue(builder, SerialisableNumber {.Value = 2.5, .Suffix = u8"px"});

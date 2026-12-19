@@ -279,14 +279,6 @@ namespace krys::web::css::tests
     sheet->ParserAppendRule(Ref<Rule>(media));
     sheet->ParserAppendRule(Ref<Rule>(nested));
 
-    SECTION("MayDependOnBaseURL")
-    {
-      CHECK(sheet->MayDependOnBaseUrl());
-      auto plain = StyleSheetContents::Create();
-      plain->ParserAppendRule(CreateStyleRule(u8".a", u8"color: red"));
-      CHECK_FALSE(plain->MayDependOnBaseUrl());
-    }
-
     SECTION("TraverseSubresources")
     {
       // Nothing is loaded yet.
@@ -306,16 +298,11 @@ namespace krys::web::css::tests
       plain->CheckLoaded();
       CHECK(plain->LoadCompleted());
       CHECK(plain->IsCacheable());
-      CHECK(plain->IsCacheableWithNoBaseUrlDependency());
 
       plain->AddedToMemoryCache();
       CHECK(plain->IsInMemoryCache());
       plain->RemovedFromMemoryCache();
       CHECK_FALSE(plain->IsInMemoryCache());
-
-      plain->ParserAppendRule(CreateStyleRule(u8".b", u8"background-image: url(a.png)"));
-      CHECK(plain->IsCacheable());
-      CHECK_FALSE(plain->IsCacheableWithNoBaseUrlDependency());
 
       plain->SetMutable();
       CHECK_FALSE(plain->IsCacheable());

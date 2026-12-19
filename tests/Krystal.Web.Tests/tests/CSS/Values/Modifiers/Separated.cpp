@@ -106,7 +106,7 @@ namespace krys::web::css::tests
     CHECK(GetPart<3>(edges) == 4);
 
     auto created = CreateSpaceSeparated(1, 2.5f);
-    STATIC_CHECK(SameType<decltype(created), SpaceSeparated<Tuple<int, float>>>);
+    STATIC_CHECK(SameType<decltype(created), SpaceSeparated<AggregateTuple<int, float>>>);
     CHECK(GetPart<1>(created) == 2.5f);
   }
 

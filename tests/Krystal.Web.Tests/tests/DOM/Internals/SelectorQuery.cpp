@@ -96,6 +96,9 @@ namespace krys::web::dom::tests
       REQUIRE(QueryAllIds(*fragment, u8"i") == u8"i1 i2");
       REQUIRE(QueryAllIds(*fragment, u8"i > i") == u8"i2");
       REQUIRE(QueryAllIds(*fragment, u8":scope").empty());
+      // The fragment is the parent of its top-level elements for :scope.
+      REQUIRE(QueryAllIds(*fragment, u8":scope > i") == u8"i1");
+      REQUIRE(QueryAllIds(*fragment, u8":scope i") == u8"i1 i2");
     }
 
     SECTION("The node itself is never a result")
@@ -122,6 +125,7 @@ namespace krys::web::dom::tests
       REQUIRE(QueryAllIds(*document, u8"p") == u8"b d f");
       REQUIRE(QueryAllIds(*shadow, u8"p") == u8"inner");
       REQUIRE(QueryAllIds(*shadow, u8":host > p") == u8"inner");
+      REQUIRE(QueryAllIds(*shadow, u8":scope > p") == u8"inner");
       REQUIRE(QueryAllIds(*shadow, u8"div > p").empty());
     }
 
@@ -135,28 +139,6 @@ namespace krys::web::dom::tests
       REQUIRE(QueryAllIds(*document, u8"|*") == u8"nons");
       REQUIRE(QueryAllIds(*document, u8"|*, |p") == u8"nons");
     }
-  }
-
-  TEST_CASE("Scope-match: a fragment or shadow root is the parent of its top-level elements for :scope",
-            "[DOM][SelectorQuery][dom:scope-match-a-selectors-string]")
-  {
-    auto document = ParseDocument(u8"<!DOCTYPE html><div id=host></div>");
-    auto fragment = document->CreateDocumentFragment();
-    auto first = document->CreateElement(u8"i").ReleaseValue();
-    REQUIRE_FALSE(first->SetAttribute(u8"id", u8"i1").HasException());
-    auto second = document->CreateElement(u8"i").ReleaseValue();
-    REQUIRE_FALSE(second->SetAttribute(u8"id", u8"i2").HasException());
-    REQUIRE_FALSE(fragment->AppendChild(*first).HasException());
-    REQUIRE_FALSE(first->AppendChild(*second).HasException());
-
-    auto shadow = ById(*document, u8"host").AttachShadow({}).ReleaseValue();
-    auto inner = document->CreateElement(u8"p").ReleaseValue();
-    REQUIRE_FALSE(inner->SetAttribute(u8"id", u8"inner").HasException());
-    REQUIRE_FALSE(shadow->AppendChild(*inner).HasException());
-
-    CHECK(QueryAllIds(*fragment, u8":scope > i") == u8"i1");
-    CHECK(QueryAllIds(*fragment, u8":scope i") == u8"i1 i2");
-    CHECK(QueryAllIds(*shadow, u8":scope > p") == u8"inner");
   }
 
   TEST_CASE("Scope-match: an invalid selector throws a SyntaxError",

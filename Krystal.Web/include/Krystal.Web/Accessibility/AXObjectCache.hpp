@@ -32,8 +32,9 @@
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Accessibility/AXNotifications.hpp"
-#include "Krystal.Web/Accessibility/AXObject.hpp"
-#include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
+#include "Krystal.Web/Accessibility/AXObjectTypes.hpp"
+#include "Krystal.Web/Accessibility/AXRole.hpp"
+#include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 
 namespace krys::web::css
 {
@@ -52,8 +53,10 @@ namespace krys::web
   class RenderElement;
   class RenderObject;
   class Scrollbar;
+  class VisibleSelection;
 
   class AXNodeObject;
+  class AXObject;
   class AXRenderObject;
 
   /// @brief A document's accessibility tree: creates the accessibility object for each node or renderer

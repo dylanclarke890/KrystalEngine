@@ -31,7 +31,6 @@
 #include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/EditingBoundary.hpp"
-#include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -40,6 +39,8 @@
 namespace krys::web
 {
   class RenderObject;
+
+  struct InlineBoxAndOffset;
 
   /// @brief A position where a caret can go: a candidate position canonicalised among the positions that
   /// render in the same place, with the affinity that tells which line it's on when it's at a line wrap.

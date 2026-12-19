@@ -32,21 +32,14 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Shape.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <type_traits>
 #include <utility>
 #include <variant>
-
-namespace krys::web
-{
-  class CachedResource;
-}
 
 namespace krys::web::css
 {
@@ -141,27 +134,6 @@ namespace krys::web::css
       {
         krys::SwitchOn(value,
                        [&](const auto &alternative) { css::CollectDependencies(dependencies, alternative); });
-      }
-    };
-
-    template <VariantLike T>
-    struct MayDependOnBaseUrlIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const T &value) const noexcept
-      {
-        return krys::SwitchOn(value,
-                              [](const auto &alternative) { return css::MayDependOnBaseUrlIn(alternative); });
-      }
-    };
-
-    template <VariantLike T>
-    struct TraverseSubresourcesIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                     const T &value) const noexcept
-      {
-        return krys::SwitchOn(value, [&](const auto &alternative)
-                              { return css::TraverseSubresourcesIn(handler, alternative); });
       }
     };
   }

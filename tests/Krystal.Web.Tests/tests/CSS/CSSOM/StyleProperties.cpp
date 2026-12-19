@@ -224,14 +224,6 @@ namespace krys::web::css::tests
     CHECK(isImplicit(PropertyId::ContainIntrinsicHeight));
   }
 
-  TEST_CASE("StyleProperties::MayDependOnBaseURL", "[CSS][Properties][StyleProperties]")
-  {
-    CHECK(ParseDeclarations(u8"background-image: url(a.png)")->MayDependOnBaseUrl());
-    CHECK(ParseDeclarations(u8"color: red; background: blue url(a.png)")->MayDependOnBaseUrl());
-    CHECK_FALSE(ParseDeclarations(u8"background-image: url(#a)")->MayDependOnBaseUrl());
-    CHECK_FALSE(ParseDeclarations(u8"color: red; width: 1px")->MayDependOnBaseUrl());
-  }
-
   TEST_CASE("MutableStyleProperties::SetProperty", "[CSS][Properties][StyleProperties]")
   {
     SECTION("A keyword")

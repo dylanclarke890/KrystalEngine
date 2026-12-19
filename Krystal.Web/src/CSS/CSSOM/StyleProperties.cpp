@@ -238,18 +238,6 @@ namespace krys::web::css
     return CSSOMStringAtom(AsText());
   }
 
-  bool StyleProperties::TraverseSubresources(
-    KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept
-  {
-    return std::ranges::any_of(*this, [&](const Property &property)
-                               { return property.TraverseSubresources(handler); });
-  }
-
-  bool StyleProperties::MayDependOnBaseUrl() const noexcept
-  {
-    return std::ranges::any_of(*this, &Property::MayDependOnBaseUrl);
-  }
-
   bool StyleProperties::HasSameValue(const Property &property) const noexcept
   {
     auto index = FindPropertyIndex(property.Id());

@@ -27,6 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
@@ -103,8 +104,8 @@ namespace krys::web::css
   template <typename... Ts>
   KRYS_NODISCARD constexpr auto CreateSpaceSeparated(Ts &&...parts) noexcept
   {
-    using Parts = Tuple<remove_cvref_t<Ts>...>;
-    return SpaceSeparated<Parts>(Parts(std::forward<Ts>(parts)...));
+    using Parts = AggregateTuple<remove_cvref_t<Ts>...>;
+    return SpaceSeparated<Parts>(Parts {std::forward<Ts>(parts)...});
   }
 }
 

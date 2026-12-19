@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
@@ -32,20 +33,16 @@
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/OptionalLike.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Shape.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <array>
 #include <type_traits>
 #include <utility>
 
 namespace krys::web
 {
-  class CachedResource;
-
   template <typename T>
   class RectEdges;
 }
@@ -62,6 +59,11 @@ namespace krys::web::css
   {
   };
 
+  template <typename... Ts>
+  struct traits::Shape<AggregateTuple<Ts...>> : traits::StandardTupleShape<sizeof...(Ts)>
+  {
+  };
+
   template <typename T, size_t N>
   struct traits::Shape<std::array<T, N>> : traits::StandardTupleShape<N>
   {
@@ -72,7 +74,15 @@ namespace krys::web::css
   {
   };
 
-  template <typename TTuple, typename... TContext>
+  namespace detail
+  {
+    /// @brief Stands for every part, as `SerialiseOnTupleLike`'s count.
+    constexpr inline size_t AllParts = static_cast<size_t>(-1);
+  }
+
+  /// @brief Serialises @p value's parts (only the first @p Count, if given), with @p separator between those
+  /// written.
+  template <size_t Count = detail::AllParts, typename TTuple, typename... TContext>
   void SerialiseOnTupleLike(StringBuilder &builder, const TTuple &value,
                             // Passed to each element's conversion, so never forwarded.
                             // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
@@ -96,7 +106,10 @@ namespace krys::web::css
         Serialise(builder, element, context...);
       });
 
-    ApplyToParts([&](const auto &...x) { (..., caller(x)); }, value);
+    [&]<size_t... I>(std::index_sequence<I...>)
+    {
+      (..., caller(GetPart<I>(value)));
+    }(std::make_index_sequence<Count == detail::AllParts ? PartCount<TTuple> : Count> {});
   }
 
   template <typename TTuple, typename... TContext>
@@ -107,8 +120,7 @@ namespace krys::web::css
     {
       if (GetPart<0>(value) != GetPart<1>(value))
       {
-        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
-                             std::forward<TContext>(context)...);
+        SerialiseOnTupleLike<2uz>(builder, value, separator, std::forward<TContext>(context)...);
         return;
       }
 
@@ -118,23 +130,19 @@ namespace krys::web::css
     {
       if (GetPart<3>(value) != GetPart<1>(value))
       {
-        SerialiseOnTupleLike(
-          builder, Tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value), GetPart<3>(value)},
-          separator, std::forward<TContext>(context)...);
+        SerialiseOnTupleLike<4uz>(builder, value, separator, std::forward<TContext>(context)...);
         return;
       }
 
       if (GetPart<2>(value) != GetPart<0>(value))
       {
-        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value), GetPart<2>(value)},
-                             separator, std::forward<TContext>(context)...);
+        SerialiseOnTupleLike<3uz>(builder, value, separator, std::forward<TContext>(context)...);
         return;
       }
 
       if (GetPart<1>(value) != GetPart<0>(value))
       {
-        SerialiseOnTupleLike(builder, Tuple {GetPart<0>(value), GetPart<1>(value)}, separator,
-                             std::forward<TContext>(context)...);
+        SerialiseOnTupleLike<2uz>(builder, value, separator, std::forward<TContext>(context)...);
         return;
       }
       Serialise(builder, GetPart<0>(value), std::forward<TContext>(context)...);
@@ -164,27 +172,6 @@ namespace krys::web::css
       {
         ApplyToParts([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); },
                      value);
-      }
-    };
-
-    template <TupleLike T>
-    struct MayDependOnBaseUrlIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const T &value) const noexcept
-      {
-        return ApplyToParts([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); },
-                            value);
-      }
-    };
-
-    template <TupleLike T>
-    struct TraverseSubresourcesIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                     const T &value) const noexcept
-      {
-        return ApplyToParts([&](const auto &...part)
-                            { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
       }
     };
   }

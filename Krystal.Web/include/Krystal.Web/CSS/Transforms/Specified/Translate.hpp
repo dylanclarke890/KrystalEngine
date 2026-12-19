@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
@@ -16,8 +17,8 @@ namespace krys::web::css::specified
   /// @brief In its shortest form: without trailing lengths known to be zero.
   /// @see https://drafts.csswg.org/css-transforms-2/#propdef-translate
   struct Translate : OneOf<keywords::None, LengthPercentage<>,
-                           SpaceSeparated<Tuple<LengthPercentage<>, LengthPercentage<>>>,
-                           SpaceSeparated<Tuple<LengthPercentage<>, LengthPercentage<>, Length<>>>>
+                           SpaceSeparated<AggregateTuple<LengthPercentage<>, LengthPercentage<>>>,
+                           SpaceSeparated<AggregateTuple<LengthPercentage<>, LengthPercentage<>, Length<>>>>
   {
     using OneOf::OneOf;
   };

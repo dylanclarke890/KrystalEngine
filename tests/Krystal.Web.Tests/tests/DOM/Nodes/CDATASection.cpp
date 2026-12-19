@@ -38,17 +38,4 @@ namespace krys::web::dom::tests
     // It's still a Text node to the methods it inherits.
     CHECK(data.Node->WholeText() == u8"Hello, world!");
   }
-
-  TEST_CASE("Node.nodeName: a CDATASection's is #cdata-section", "[DOM][CDATASection][dom:dom-node-nodename]")
-  {
-    CDATASectionTestData data(u8"Hello, world!");
-    REQUIRE(data.Node->NodeName() == u8"#cdata-section");
-  }
-
-  TEST_CASE("Node.nodeType: a CDATASection is a CDATA_SECTION_NODE",
-            "[DOM][CDATASection][dom:dom-node-nodetype][dom:dom-node-cdata_section_node]")
-  {
-    CDATASectionTestData data(u8"Hello, world!");
-    REQUIRE(data.Node->NodeType() == NodeType::CDATA_SECTION_NODE);
-  }
 }

@@ -3,10 +3,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include <cstddef>
-#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -27,6 +25,16 @@ namespace krys::web::css
   consteval ShapeKind MaxEnumValue(ShapeKind) noexcept
   {
     return ShapeKind::Range;
+  }
+
+  namespace detail
+  {
+    /// @brief The @p I-th of @p Ms, picked without instantiating a tuple of them.
+    template <size_t I, auto M, auto... Ms>
+    constexpr inline auto NthValue = NthValue<I - 1uz, Ms...>;
+
+    template <auto M, auto... Ms>
+    constexpr inline auto NthValue<0uz, M, Ms...> = M;
   }
 
   namespace traits
@@ -56,7 +64,15 @@ namespace krys::web::css
       template <size_t I, typename T>
       KRYS_NODISCARD constexpr static decltype(auto) Get(const T &value) noexcept
       {
-        return std::invoke(std::get<I>(Tuple {Ms...}), value);
+        constexpr auto member = detail::NthValue<I, Ms...>;
+        if constexpr (IsMemberObjectPointer<decltype(member)>)
+        {
+          return (value.*member);
+        }
+        else
+        {
+          return (value.*member)();
+        }
       }
     };
 

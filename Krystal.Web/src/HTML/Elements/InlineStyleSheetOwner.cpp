@@ -214,7 +214,7 @@ namespace krys::web::html
     css::StyleSheetContentsCache::Key cacheKey {text, InlineSheetParserContext(element)};
     if (auto cachedContents = css::StyleSheetContentsCache::Singleton().Get(cacheKey))
     {
-      krys_debug_assert(cachedContents->IsCacheableWithNoBaseUrlDependency());
+      krys_debug_assert(cachedContents->IsCacheable());
       auto sheet = CSSStyleSheet::CreateInline(cachedContents, element);
       _sheet = sheet;
       SetUpInlineSheet(*sheet, element, krys::move(mediaQueries));
@@ -235,7 +235,7 @@ namespace krys::web::html
     // With no imports it's loaded now; otherwise once they are.
     contents->CheckLoaded();
 
-    if (contents->IsCacheableWithNoBaseUrlDependency())
+    if (contents->IsCacheable())
     {
       css::StyleSheetContentsCache::Singleton().Add(krys::move(cacheKey), contents);
     }

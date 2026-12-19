@@ -15,25 +15,30 @@ namespace krys::web::dom::tests
 {
   using web::tests::TextNodeFilter;
 
-  TEST_CASE("NodeIterator.root: its root",
-            "[DOM][NodeIterator][dom:interface-nodeiterator][dom:dom-nodeiterator-root]")
+  namespace
   {
-    TestElementFixture data;
-
-    auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, ShowAll, nullptr);
-    REQUIRE(&nodeIterator->Root() == data.Node);
+    /// @brief Checks that a step of @p iterator returns @p expected and leaves the pointer before or after
+    /// it.
+    void CheckIteratorStep(NodeIterator &iterator, bool forward, const Node *expected)
+    {
+      auto result = forward ? iterator.NextNode() : iterator.PreviousNode();
+      REQUIRE_FALSE(result.HasException());
+      CHECK(result.Value().get() == expected);
+      CHECK(iterator.PointerBeforeReferenceNode() == !forward);
+    }
   }
 
   TEST_CASE(
-    "NodeIterator.referenceNode and pointerBeforeReferenceNode: its reference, initially before its root",
-    "[DOM][NodeIterator][dom:dom-nodeiterator-referencenode][dom:dom-nodeiterator-pointerbeforereferencenode]"
+    "NodeIterator: its root and reference, initially before its root",
+    "[DOM][NodeIterator][dom:interface-nodeiterator][dom:dom-nodeiterator-root]"
+    "[dom:dom-nodeiterator-referencenode][dom:dom-nodeiterator-pointerbeforereferencenode]"
     "[dom:nodeiterator-reference][dom:node-pointer][dom:node-pointer-node][dom:node-pointer-pointer-before]")
   {
     TestElementFixture data;
-
     auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, ShowAll, nullptr);
-    REQUIRE(&nodeIterator->ReferenceNode() == data.Node);
-    REQUIRE(nodeIterator->PointerBeforeReferenceNode());
+    CHECK(&nodeIterator->Root() == data.Node);
+    CHECK(&nodeIterator->ReferenceNode() == data.Node);
+    CHECK(nodeIterator->PointerBeforeReferenceNode());
   }
 
   TEST_CASE("NodeIterator.nextNode() and previousNode(): traverse its iterator collection in tree order",
@@ -45,167 +50,64 @@ namespace krys::web::dom::tests
     SECTION("root with no children")
     {
       auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, ShowAll, nullptr);
-
-      auto nextNodeResult = nodeIterator->NextNode();
-      REQUIRE_FALSE(nextNodeResult.HasException());
-      REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(nextNodeResult.Value() == data.Node);
-
-      nextNodeResult = nodeIterator->NextNode();
-      REQUIRE_FALSE(nextNodeResult.HasException());
-      REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(nextNodeResult.Value() == nullptr);
-
-      auto previousNodeResult = nodeIterator->PreviousNode();
-      REQUIRE_FALSE(previousNodeResult.HasException());
-      REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(previousNodeResult.Value() == data.Node);
+      CheckIteratorStep(*nodeIterator, true, data.Node.get());
+      CheckIteratorStep(*nodeIterator, true, nullptr);
+      CheckIteratorStep(*nodeIterator, false, data.Node.get());
     }
 
     SECTION("root with children")
     {
-      auto sibling1 = data.Document->CreateElement(u8"sibling1");
-      REQUIRE_FALSE(sibling1.HasException());
-
-      auto sibling2 = data.Document->CreateElement(u8"sibling2");
-      REQUIRE_FALSE(sibling2.HasException());
-
-      REQUIRE_FALSE(data.Node->AppendChild(*sibling1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*sibling2.Value()).HasException());
+      auto first = data.Document->CreateElement(u8"sibling1").ReleaseValue();
+      auto second = data.Document->CreateElement(u8"sibling2").ReleaseValue();
+      REQUIRE_FALSE(data.Node->AppendChild(*first).HasException());
+      REQUIRE_FALSE(data.Node->AppendChild(*second).HasException());
 
       auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, ShowAll, nullptr);
+      CheckIteratorStep(*nodeIterator, true, data.Node.get());
+      CheckIteratorStep(*nodeIterator, true, first.get());
+      CheckIteratorStep(*nodeIterator, true, second.get());
+      CheckIteratorStep(*nodeIterator, false, second.get());
+      CheckIteratorStep(*nodeIterator, false, first.get());
+      CheckIteratorStep(*nodeIterator, false, data.Node.get());
+      CheckIteratorStep(*nodeIterator, false, nullptr);
+    }
 
-      auto nextNodeResult = nodeIterator->NextNode();
-      REQUIRE_FALSE(nextNodeResult.HasException());
-      REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(nextNodeResult.Value() == data.Node);
+    SECTION("Nothing precedes the root, even when it has a previous sibling")
+    {
+      auto parent = CreateRef<TestElement>(*data.Document);
+      REQUIRE_FALSE(parent->AppendChild(*CreateRef<TestElement>(*data.Document)).HasException());
+      REQUIRE_FALSE(parent->AppendChild(*data.Node).HasException());
 
-      nextNodeResult = nodeIterator->NextNode();
-      REQUIRE_FALSE(nextNodeResult.HasException());
-      REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(nextNodeResult.Value() == sibling1.Value());
-
-      nextNodeResult = nodeIterator->NextNode();
-      REQUIRE_FALSE(nextNodeResult.HasException());
-      REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(nextNodeResult.Value() == sibling2.Value());
-
-      auto previousNodeResult = nodeIterator->PreviousNode();
-      REQUIRE_FALSE(previousNodeResult.HasException());
-      REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(previousNodeResult.Value() == sibling2.Value());
-
-      previousNodeResult = nodeIterator->PreviousNode();
-      REQUIRE_FALSE(previousNodeResult.HasException());
-      REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(previousNodeResult.Value() == sibling1.Value());
-
-      previousNodeResult = nodeIterator->PreviousNode();
-      REQUIRE_FALSE(previousNodeResult.HasException());
-      REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(previousNodeResult.Value() == data.Node);
-
-      previousNodeResult = nodeIterator->PreviousNode();
-      REQUIRE_FALSE(previousNodeResult.HasException());
-      REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-      REQUIRE(previousNodeResult.Value() == nullptr);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*sibling1.Value()).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*sibling2.Value()).HasException());
+      auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, ShowAll, nullptr);
+      CHECK(nodeIterator->PreviousNode().ReleaseValue() == nullptr);
+      CHECK(&nodeIterator->ReferenceNode() == data.Node.get());
     }
   }
 
-  TEST_CASE("NodeIterator traversal: nothing precedes the root, even when it has a previous sibling",
-            "[DOM][NodeIterator][dom:concept-nodeiterator-traverse]")
+  TEST_CASE("NodeIterator traversal: only nodes its whatToShow shows and its filter accepts are returned",
+            "[DOM][NodeIterator][dom:concept-nodeiterator-traverse][dom:dom-nodeiterator-whattoshow]"
+            "[dom:dom-nodeiterator-filter]")
   {
     TestElementFixture data;
-    auto parent = CreateRef<TestElement>(*data.Document);
-    auto sibling = CreateRef<TestElement>(*data.Document);
-    REQUIRE_FALSE(parent->AppendChild(*sibling).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*data.Node).HasException());
+    REQUIRE_FALSE(
+      data.Node->AppendChild(*data.Document->CreateElement(u8"sibling1").ReleaseValue()).HasException());
+    auto text = data.Document->CreateTextNode(u8"sibling2");
+    REQUIRE_FALSE(data.Node->AppendChild(*text).HasException());
 
-    auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, ShowAll, nullptr);
-    auto previousNodeResult = nodeIterator->PreviousNode();
-    REQUIRE_FALSE(previousNodeResult.HasException());
-    CHECK(previousNodeResult.Value() == nullptr);
-    CHECK(&nodeIterator->ReferenceNode() == data.Node.get());
-  }
-
-  TEST_CASE("NodeIterator traversal: only nodes its filter accepts are returned",
-            "[DOM][NodeIterator][dom:concept-nodeiterator-traverse][dom:dom-nodeiterator-filter]")
-  {
-    TestElementFixture data;
-    auto sibling1 = data.Document->CreateElement(u8"sibling1");
-    REQUIRE_FALSE(sibling1.HasException());
-
-    auto sibling2 = data.Document->CreateTextNode(u8"sibling2");
-    REQUIRE_FALSE(data.Node->AppendChild(*sibling1.Value()).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*sibling2).HasException());
+    auto shown = data.Document->CreateNodeIterator(*data.Node, WhatToShowFlag::SHOW_TEXT);
+    CHECK(shown->WhatToShow() == WhatToShowFlag::SHOW_TEXT);
 
     RefPtr<NodeFilter> filter = CreateRefPtr<TextNodeFilter>();
-    auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, ShowAll, RefPtr {filter});
-    CHECK(nodeIterator->Filter() == filter.get());
+    auto accepted = data.Document->CreateNodeIterator(*data.Node, ShowAll, RefPtr {filter});
+    CHECK(accepted->Filter() == filter.get());
 
-    auto nextNodeResult = nodeIterator->NextNode();
-    REQUIRE_FALSE(nextNodeResult.HasException());
-    REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(nextNodeResult.Value() == sibling2);
-
-    nextNodeResult = nodeIterator->NextNode();
-    REQUIRE_FALSE(nextNodeResult.HasException());
-    REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(nextNodeResult.Value() == nullptr);
-
-    auto previousNodeResult = nodeIterator->PreviousNode();
-    REQUIRE_FALSE(previousNodeResult.HasException());
-    REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(previousNodeResult.Value() == sibling2);
-
-    previousNodeResult = nodeIterator->PreviousNode();
-    REQUIRE_FALSE(previousNodeResult.HasException());
-    REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(previousNodeResult.Value() == nullptr);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*sibling1.Value()).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*sibling2).HasException());
-  }
-
-  TEST_CASE("NodeIterator traversal: only nodes its whatToShow shows are returned",
-            "[DOM][NodeIterator][dom:concept-nodeiterator-traverse][dom:dom-nodeiterator-whattoshow]")
-  {
-    TestElementFixture data;
-    auto sibling1 = data.Document->CreateElement(u8"sibling1");
-    REQUIRE_FALSE(sibling1.HasException());
-
-    auto sibling2 = data.Document->CreateTextNode(u8"sibling2");
-    REQUIRE_FALSE(data.Node->AppendChild(*sibling1.Value()).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*sibling2).HasException());
-
-    auto nodeIterator = data.Document->CreateNodeIterator(*data.Node, WhatToShowFlag::SHOW_TEXT);
-    CHECK(nodeIterator->WhatToShow() == WhatToShowFlag::SHOW_TEXT);
-
-    auto nextNodeResult = nodeIterator->NextNode();
-    REQUIRE_FALSE(nextNodeResult.HasException());
-    REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(nextNodeResult.Value() == sibling2);
-
-    nextNodeResult = nodeIterator->NextNode();
-    REQUIRE_FALSE(nextNodeResult.HasException());
-    REQUIRE_FALSE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(nextNodeResult.Value() == nullptr);
-
-    auto previousNodeResult = nodeIterator->PreviousNode();
-    REQUIRE_FALSE(previousNodeResult.HasException());
-    REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(previousNodeResult.Value() == sibling2);
-
-    previousNodeResult = nodeIterator->PreviousNode();
-    REQUIRE_FALSE(previousNodeResult.HasException());
-    REQUIRE(nodeIterator->PointerBeforeReferenceNode());
-    REQUIRE(previousNodeResult.Value() == nullptr);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*sibling1.Value()).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*sibling2).HasException());
+    for (auto *iterator : {shown.get(), accepted.get()})
+    {
+      CheckIteratorStep(*iterator, true, text.get());
+      CheckIteratorStep(*iterator, true, nullptr);
+      CheckIteratorStep(*iterator, false, text.get());
+      CheckIteratorStep(*iterator, false, nullptr);
+    }
   }
 
   TEST_CASE(

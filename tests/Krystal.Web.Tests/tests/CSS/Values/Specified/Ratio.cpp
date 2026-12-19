@@ -6,25 +6,22 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("Ratio(defaults)", "[CSS][Primitives][Ratio]")
+  TEST_CASE("Ratio", "[CSS][Primitives][Ratio]")
   {
+    // Defaults.
     css::specified::Ratio ratio {2_css_number};
 
     CHECK(GetPart<0>(ratio) == 2_css_number);
     CHECK(GetPart<1>(ratio) == 1_css_number);
-  }
 
-  TEST_CASE("Ratio(equality)", "[CSS][Primitives][Ratio]")
-  {
+    // Equality.
     CHECK(css::specified::Ratio {16_css_number, 9_css_number}
           == css::specified::Ratio {16_css_number, 9_css_number});
     CHECK(css::specified::Ratio {2_css_number} == css::specified::Ratio {2_css_number, 1_css_number});
     CHECK_FALSE(css::specified::Ratio {16_css_number, 9_css_number}
                 == css::specified::Ratio {9_css_number, 16_css_number});
-  }
 
-  TEST_CASE("Ratio(Serialise)", "[CSS][Primitives][Ratio]")
-  {
+    // Serialise.
     CHECK(Serialise(css::specified::Ratio {16_css_number, 9_css_number}) == u8"16 / 9");
     CHECK(Serialise(css::specified::Ratio {1.5_css_number, 0.5_css_number}) == u8"1.5 / 0.5");
     // The denominator is always serialised, even when it was omitted.

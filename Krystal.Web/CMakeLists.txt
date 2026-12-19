@@ -203,6 +203,7 @@ set(KRYSTAL_WEB_ACCESSIBILITY_HEADERS
   include/Krystal.Web/Accessibility/AXMockObject.hpp
   include/Krystal.Web/Accessibility/AXNodeObject.hpp
   include/Krystal.Web/Accessibility/AXObject.hpp
+  include/Krystal.Web/Accessibility/AXObjectTypes.hpp
   include/Krystal.Web/Accessibility/AXProgressIndicator.hpp
   include/Krystal.Web/Accessibility/AXRenderObject.hpp
   include/Krystal.Web/Accessibility/AXRole.hpp
@@ -1832,7 +1833,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Values/Traits/Internals/RangeLike.hpp
   include/Krystal.Web/CSS/Values/Traits/Internals/TupleLike.hpp
   include/Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp
-  include/Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp
   include/Krystal.Web/CSS/Values/Traits/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/CSS/Values/Traits/Parse.hpp
   include/Krystal.Web/CSS/Values/Traits/Serialise.hpp
@@ -1842,7 +1842,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Values/Traits/ToPlatform.hpp
   include/Krystal.Web/CSS/Values/Traits/ToSpecified.hpp
   include/Krystal.Web/CSS/Values/Traits/ToUsed.hpp
-  include/Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp
   include/Krystal.Web/CSS/Values/Units/AnglePercentageUnit.hpp
   include/Krystal.Web/CSS/Values/Units/AngleUnit.hpp
   include/Krystal.Web/CSS/Values/Units/FlexUnit.hpp

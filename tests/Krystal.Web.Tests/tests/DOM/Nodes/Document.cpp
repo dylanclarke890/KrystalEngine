@@ -264,19 +264,17 @@ namespace krys::web::dom::tests
       CHECK(Is<MouseEvent>(*create(u8"MouseEvents")));
       CHECK(Is<KeyboardEvent>(*create(u8"KEYBOARDEVENT")));
     }
-  }
 
-  TEST_CASE("Document.createEvent(): names outside its table throw",
-            "[DOM][Document][Event][dom:dom-document-createevent]")
-  {
-    auto document = CreateRef<HTMLDocument>();
-    for (auto name : {u8"", u8"foo", u8"mouseeventz", u8"devicemotionevent", u8"deviceorientationevent",
-                      u8"wheelevent", u8"keyboardevents", u8"popstateevent", u8"mutationevent",
-                      u8"storageevent", u8"beforeunloadevent", u8"hashchangeevent"})
+    SECTION("Names outside it throw")
     {
-      auto event = document->CreateEvent(name);
-      REQUIRE(event.HasException());
-      CHECK(event.GetException().Code() == ExceptionCode::NotSupportedError);
+      for (auto name : {u8"", u8"foo", u8"mouseeventz", u8"devicemotionevent", u8"deviceorientationevent",
+                        u8"wheelevent", u8"keyboardevents", u8"popstateevent", u8"mutationevent",
+                        u8"storageevent", u8"beforeunloadevent", u8"hashchangeevent"})
+      {
+        auto event = document->CreateEvent(name);
+        REQUIRE(event.HasException());
+        CHECK(event.GetException().Code() == ExceptionCode::NotSupportedError);
+      }
     }
   }
 
@@ -385,15 +383,6 @@ namespace krys::web::dom::tests
     CHECK(Is<HTMLDocument>(*html));
   }
 
-  TEST_CASE("Document.implementation: the document's DOMImplementation, the same each time",
-            "[DOM][Document][dom:dom-document-implementation]")
-  {
-    auto document = CreateRef<Document>();
-    CHECK(&document->Implementation() == &document->Implementation());
-    auto doctype = document->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
-    CHECK(&doctype->NodeDocument() == document.get());
-  }
-
   TEST_CASE(
     "Document.compatMode: BackCompat in quirks mode, otherwise CSS1Compat",
     "[DOM][Document][dom:dom-document-compatmode][dom:concept-document-mode][dom:concept-document-quirks]"
@@ -418,15 +407,20 @@ namespace krys::web::dom::tests
     CHECK(noQuirks->CompatMode() == u8"CSS1Compat");
   }
 
-  TEST_CASE("Document.doctype and documentElement: the doctype child and the element child, or null",
-            "[DOM][Document][dom:dom-document-doctype][dom:dom-document-documentelement]")
+  TEST_CASE(
+    "Document.implementation, doctype and documentElement: its DOMImplementation, the same each time, "
+    "and the doctype child and the element child, or null",
+    "[DOM][Document][dom:dom-document-implementation][dom:dom-document-doctype]"
+    "[dom:dom-document-documentelement]")
   {
     auto document = CreateRef<Document>();
+    CHECK(&document->Implementation() == &document->Implementation());
     CHECK(document->DocType() == nullptr);
     CHECK(document->DocumentElement() == nullptr);
 
     auto comment = document->CreateComment(u8"c");
     auto doctype = document->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
+    CHECK(&doctype->NodeDocument() == document.get());
     auto element = document->CreateElement(u8"root").ReleaseValue();
     REQUIRE_FALSE(document->AppendChild(*comment).HasException());
     REQUIRE_FALSE(document->AppendChild(*doctype).HasException());
@@ -720,18 +714,6 @@ namespace krys::web::dom::tests
     CHECK(document->CreateAttributeNS(null, u8"p:a").GetException().Code() == ExceptionCode::NamespaceError);
     CHECK(document->CreateAttributeNS(u8"urn:x", u8"xmlns").GetException().Code()
           == ExceptionCode::NamespaceError);
-  }
-
-  TEST_CASE("Document.createRange(): a live range collapsed at the start of the document",
-            "[DOM][Document][dom:dom-document-createrange]")
-  {
-    auto document = CreateRef<HTMLDocument>();
-    auto range = document->CreateRange();
-    CHECK(range->StartContainer() == document.get());
-    CHECK(range->StartOffset() == 0u);
-    CHECK(range->EndContainer() == document.get());
-    CHECK(range->EndOffset() == 0u);
-    CHECK(range->Collapsed());
   }
 
   TEST_CASE("Document.createNodeIterator() and createTreeWalker(): rooted at root, with what to show and the "

@@ -10,20 +10,6 @@
 
 namespace krys::web::dom::tests
 {
-  namespace
-  {
-    struct CommentTestData
-    {
-      Ref<web::Document> Document;
-      Ref<Comment> Node;
-
-      CommentTestData(DOMString &&value)
-          : Document(CreateRef<web::Document>()), Node(CreateRef<Comment>(*Document, krys::move(value)))
-      {
-      }
-    };
-  }
-
   TEST_CASE("Comment: constructed, or created as a comment node, with the data in the document",
             "[DOM][Comment][dom:interface-comment][dom:dom-comment-comment][dom:create-a-comment-node]")
   {
@@ -40,18 +26,5 @@ namespace krys::web::dom::tests
     CHECK(&created->NodeDocument() == document.get());
     // Any data is allowed, even what would end the comment in markup.
     CHECK(document->CreateComment(u8"a --> b")->Data() == u8"a --> b");
-  }
-
-  TEST_CASE("Node.nodeName: a Comment's is #comment", "[DOM][Comment][dom:dom-node-nodename]")
-  {
-    CommentTestData data(u8"Hello, world!");
-    REQUIRE(data.Node->NodeName() == u8"#comment");
-  }
-
-  TEST_CASE("Node.nodeType: a Comment is a COMMENT_NODE",
-            "[DOM][Comment][dom:dom-node-nodetype][dom:dom-node-comment_node]")
-  {
-    CommentTestData data(u8"Hello, world!");
-    REQUIRE(data.Node->NodeType() == NodeType::COMMENT_NODE);
   }
 }

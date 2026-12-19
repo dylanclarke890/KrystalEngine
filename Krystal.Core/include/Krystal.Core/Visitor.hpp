@@ -34,32 +34,17 @@
 
 namespace krys
 {
-  /// @see http://stackoverflow.com/questions/25338795/is-there-a-name-for-this-tuple-creation-idiom
-  template <typename A, typename... B>
-  struct Visitor : Visitor<A>, Visitor<B...>
+  /// @brief The overload set of @p F's call operators. An aggregate, so making one makes no constructors.
+  template <typename... F>
+  struct Visitor : F...
   {
-    Visitor(A a, B... b) noexcept : Visitor<A>(a), Visitor<B...>(b...)
-    {
-    }
-
-    using Visitor<A>::operator();
-    using Visitor<B...>::operator();
-  };
-
-  template <typename A>
-  struct Visitor<A> : A
-  {
-    Visitor(A a) noexcept : A(a)
-    {
-    }
-
-    using A::operator();
+    using F::operator()...;
   };
 
   template <typename... F>
   KRYS_ALWAYS_INLINE Visitor<F...> CreateVisitor(F... f) noexcept
   {
-    return Visitor<F...>(f...);
+    return Visitor<F...> {krys::move(f)...};
   }
 
   // Macros to implement switching over an integer range in chunks of 32.
@@ -166,12 +151,42 @@ namespace krys
   concept DerivedFromOrConvertibleTo =
     std::is_base_of_v<Base, Derived> || std::is_convertible_v<Derived, Base>;
 
+  namespace detail
+  {
+    /// @brief Calls @p f with the alternative @p v holds, by a switch on its index rather than `std::visit`,
+    /// which makes several functions per alternative (a dispatcher, `std::invoke`, `std::forward`) where this
+    /// makes none.
+    template <size_t Minimum, size_t Maximum, typename V, typename F>
+    KRYS_ALWAYS_INLINE constexpr decltype(auto) SwitchOnAlternative(V &&v, F &f) noexcept
+    {
+#define KRYS_SWITCH_ON_CASE(Min, Max, N)                                                                     \
+  f(static_cast<decltype(std::get<Min + N>(std::forward<V>(v)))>(*std::get_if<Min + N>(&v)))
+#define KRYS_SWITCH_ON_NEXT(Min, Max) SwitchOnAlternative<Min, Max>(std::forward<V>(v), f)
+
+      KRYS_UNROLLED_32_CASE_VISIT_SWITCH(v.index(), Minimum, Maximum, KRYS_SWITCH_ON_CASE,
+                                         KRYS_SWITCH_ON_NEXT)
+
+#undef KRYS_SWITCH_ON_NEXT
+#undef KRYS_SWITCH_ON_CASE
+    }
+  }
+
   template <class V, class... F>
   requires(!HasSwitchOn<V>)
-  KRYS_ALWAYS_INLINE constexpr auto SwitchOn(V &&v, F &&...f) noexcept
-    -> decltype(std::visit(CreateVisitor(std::forward<F>(f)...), AsVariant(std::forward<V>(v))))
+  KRYS_ALWAYS_INLINE constexpr decltype(auto) SwitchOn(V &&v, F &&...f) noexcept
   {
-    return std::visit(CreateVisitor(std::forward<F>(f)...), AsVariant(std::forward<V>(v)));
+    using Base = decltype(AsVariant(std::forward<V>(v)));
+    constexpr auto Size = std::variant_size_v<remove_cvref_t<Base>>;
+    if constexpr (sizeof...(F) == 1uz)
+    {
+      // A single handler needs no overload set.
+      return detail::SwitchOnAlternative<0, Size>(static_cast<Base>(AsVariant(std::forward<V>(v))), f...);
+    }
+    else
+    {
+      Visitor<remove_cvref_t<F>...> visitor {std::forward<F>(f)...};
+      return detail::SwitchOnAlternative<0, Size>(static_cast<Base>(AsVariant(std::forward<V>(v))), visitor);
+    }
   }
 
   template <class V, class... F>

@@ -69,164 +69,73 @@ namespace krys::web::dom::tests
       REQUIRE(Is<krys::web::Text>(fragment.LastChild()));
       auto &textNode = Downcast<krys::web::Text>(*fragment.LastChild());
       REQUIRE(textNode.Data() == u8"Hello");
-
-      REQUIRE_FALSE(element.Remove().HasException());
-      REQUIRE_FALSE(textNode.Remove().HasException());
     }
   }
 
-  TEST_CASE("firstElementChild: the first child that is an element",
-            "[DOM][ParentNode][dom:dom-parentnode-firstelementchild]")
+  TEST_CASE("firstElementChild, lastElementChild and childElementCount: the first and last children that are "
+            "elements, and how many there are",
+            "[DOM][ParentNode][dom:dom-parentnode-firstelementchild][dom:dom-parentnode-lastelementchild]"
+            "[dom:dom-parentnode-childelementcount]")
   {
     auto document = CreateRef<HTMLDocument>();
-
     Ref<Element> parent = document->CreateElement(u8"div").Value();
-    Ref<krys::web::Text> child1 = document->CreateTextNode(u8"Hello");
-    Ref<Element> child2 = document->CreateElement(u8"span").Value();
-    Ref<Element> child3 = document->CreateElement(u8"p").Value();
+    auto check = [&](const Element *first, const Element *last, size_t count)
+    {
+      CHECK(mixins::ParentNode::FirstElementChild(*parent).get() == first);
+      CHECK(mixins::ParentNode::LastElementChild(*parent).get() == last);
+      CHECK(mixins::ParentNode::ChildElementCount(*parent) == count);
+    };
+    check(nullptr, nullptr, 0);
 
-    REQUIRE(mixins::ParentNode::FirstElementChild(*parent) == nullptr);
+    REQUIRE_FALSE(parent->AppendChild(*document->CreateTextNode(u8"Hello")).HasException());
+    check(nullptr, nullptr, 0);
 
-    REQUIRE_FALSE(parent->AppendChild(*child1).HasException());
-    REQUIRE(mixins::ParentNode::FirstElementChild(*parent) == nullptr);
+    Ref<Element> span = document->CreateElement(u8"span").Value();
+    REQUIRE_FALSE(parent->AppendChild(*span).HasException());
+    check(span.get(), span.get(), 1);
 
-    REQUIRE_FALSE(parent->AppendChild(*child2).HasException());
-    REQUIRE(mixins::ParentNode::FirstElementChild(*parent) == child2);
-
-    REQUIRE_FALSE(parent->AppendChild(*child3).HasException());
-    REQUIRE(mixins::ParentNode::FirstElementChild(*parent) == child2);
-
-    REQUIRE_FALSE(child1->Remove().HasException());
-    REQUIRE_FALSE(child2->Remove().HasException());
-    REQUIRE_FALSE(child3->Remove().HasException());
+    Ref<Element> p = document->CreateElement(u8"p").Value();
+    REQUIRE_FALSE(parent->AppendChild(*p).HasException());
+    check(span.get(), p.get(), 2);
   }
 
-  TEST_CASE("lastElementChild: the last child that is an element",
-            "[DOM][ParentNode][dom:dom-parentnode-lastelementchild]")
-  {
-    auto document = CreateRef<HTMLDocument>();
-
-    Ref<Element> parent = document->CreateElement(u8"div").Value();
-    Ref<krys::web::Text> child1 = document->CreateTextNode(u8"Hello");
-    Ref<Element> child2 = document->CreateElement(u8"span").Value();
-    Ref<Element> child3 = document->CreateElement(u8"p").Value();
-
-    REQUIRE(mixins::ParentNode::LastElementChild(*parent) == nullptr);
-
-    REQUIRE_FALSE(parent->AppendChild(*child1).HasException());
-    REQUIRE(mixins::ParentNode::LastElementChild(*parent) == nullptr);
-
-    REQUIRE_FALSE(parent->AppendChild(*child2).HasException());
-    REQUIRE(mixins::ParentNode::LastElementChild(*parent) == child2);
-
-    REQUIRE_FALSE(parent->AppendChild(*child3).HasException());
-    REQUIRE(mixins::ParentNode::LastElementChild(*parent) == child3);
-
-    REQUIRE_FALSE(child1->Remove().HasException());
-    REQUIRE_FALSE(child2->Remove().HasException());
-    REQUIRE_FALSE(child3->Remove().HasException());
-  }
-
-  TEST_CASE("childElementCount: the number of children that are elements",
-            "[DOM][ParentNode][dom:dom-parentnode-childelementcount]")
+  TEST_CASE(
+    "prepend(), append(), replaceChildren() and moveBefore(): the nodes, with strings as text, before "
+    "the first child, after the last, or in place of all of them; or the node moved before the child",
+    "[DOM][ParentNode][dom:dom-parentnode-prepend][dom:dom-parentnode-append]"
+    "[dom:dom-parentnode-replacechildren][dom:dom-parentnode-movebefore]")
   {
     auto document = CreateRef<HTMLDocument>();
     Ref<Element> parent = document->CreateElement(u8"div").Value();
-    Ref<krys::web::Text> child1 = document->CreateTextNode(u8"Hello");
-    Ref<Element> child2 = document->CreateElement(u8"span").Value();
-    Ref<Element> child3 = document->CreateElement(u8"p").Value();
+    Ref<Element> span = document->CreateElement(u8"span").Value();
+    Ref<Element> p = document->CreateElement(u8"p").Value();
+    auto lastIsText = [&](DOMStringView data)
+    {
+      return parent->LastChild()->NodeType() == NodeType::TEXT_NODE
+             && parent->LastChild()->NodeValue() == data;
+    };
 
-    REQUIRE(mixins::ParentNode::ChildElementCount(*parent) == 0uz);
+    REQUIRE_FALSE(mixins::ParentNode::Append(*parent, {span, u8"text"}).HasException());
+    CHECK(parent->FirstChild() == span);
+    CHECK(lastIsText(u8"text"));
 
-    REQUIRE_FALSE(parent->AppendChild(*child1).HasException());
-    REQUIRE(mixins::ParentNode::ChildElementCount(*parent) == 0uz);
+    REQUIRE_FALSE(mixins::ParentNode::Prepend(*parent, {p, u8"first"}).HasException());
+    CHECK(parent->FirstChild() == p);
+    CHECK(p->NextSibling()->NodeValue() == u8"first");
+    CHECK(lastIsText(u8"text"));
 
-    REQUIRE_FALSE(parent->AppendChild(*child2).HasException());
-    REQUIRE(mixins::ParentNode::ChildElementCount(*parent) == 1uz);
+    REQUIRE_FALSE(mixins::ParentNode::ReplaceChildren(*parent, {span, u8"text"}).HasException());
+    CHECK(parent->FirstChild() == span);
+    CHECK(lastIsText(u8"text"));
+    CHECK(parent->ChildNodes()->Length() == 2u);
 
-    REQUIRE_FALSE(parent->AppendChild(*child3).HasException());
-    REQUIRE(mixins::ParentNode::ChildElementCount(*parent) == 2uz);
+    REQUIRE_FALSE(mixins::ParentNode::ReplaceChildren(*parent, {p, span}).HasException());
+    CHECK(parent->FirstChild() == p);
+    CHECK(parent->LastChild() == span);
 
-    REQUIRE_FALSE(child1->Remove().HasException());
-    REQUIRE_FALSE(child2->Remove().HasException());
-    REQUIRE_FALSE(child3->Remove().HasException());
-  }
-
-  TEST_CASE("prepend(): the nodes, with strings as text, before the first child",
-            "[DOM][ParentNode][dom:dom-parentnode-prepend]")
-  {
-    auto document = CreateRef<HTMLDocument>();
-    Ref<Element> parent = document->CreateElement(u8"div").Value();
-    Ref<Element> element = document->CreateElement(u8"span").Value();
-
-    REQUIRE_FALSE(mixins::ParentNode::Prepend(*parent, {element, u8"text"}).HasException());
-    REQUIRE(parent->FirstChild() == element);
-    REQUIRE(parent->LastChild()->NodeType() == NodeType::TEXT_NODE);
-    REQUIRE(parent->LastChild()->NodeValue() == u8"text");
-
-    REQUIRE_FALSE(element->Remove().HasException());
-  }
-
-  TEST_CASE("append(): the nodes, with strings as text, after the last child",
-            "[DOM][ParentNode][dom:dom-parentnode-append]")
-  {
-    auto document = CreateRef<HTMLDocument>();
-    Ref<Element> parent = document->CreateElement(u8"div").Value();
-    Ref<Element> element = document->CreateElement(u8"span").Value();
-
-    REQUIRE_FALSE(mixins::ParentNode::Append(*parent, {element, u8"text"}).HasException());
-    REQUIRE(parent->FirstChild() == element);
-    REQUIRE(parent->LastChild()->NodeType() == NodeType::TEXT_NODE);
-    REQUIRE(parent->LastChild()->NodeValue() == u8"text");
-
-    REQUIRE_FALSE(element->Remove().HasException());
-  }
-
-  TEST_CASE("replaceChildren(): the nodes, with strings as text, in place of all the children",
-            "[DOM][ParentNode][dom:dom-parentnode-replacechildren]")
-  {
-    auto document = CreateRef<HTMLDocument>();
-
-    Ref<Element> parent = document->CreateElement(u8"div").Value();
-    Ref<Element> element1 = document->CreateElement(u8"span").Value();
-    Ref<Element> element2 = document->CreateElement(u8"p").Value();
-
-    REQUIRE_FALSE(mixins::ParentNode::ReplaceChildren(*parent, {element1, u8"text"}).HasException());
-
-    REQUIRE(parent->FirstChild() == element1);
-    REQUIRE(parent->LastChild()->NodeType() == NodeType::TEXT_NODE);
-    REQUIRE(parent->LastChild()->NodeValue() == u8"text");
-
-    REQUIRE_FALSE(mixins::ParentNode::ReplaceChildren(*parent, {element2}).HasException());
-
-    REQUIRE(parent->FirstChild() == element2);
-    REQUIRE(parent->LastChild() == element2);
-
-    REQUIRE_FALSE(element1->Remove().HasException());
-    REQUIRE_FALSE(element2->Remove().HasException());
-  }
-
-  TEST_CASE("moveBefore(): moves the node before the child, or after it if it's the node",
-            "[DOM][ParentNode][dom:dom-parentnode-movebefore]")
-  {
-    auto document = CreateRef<HTMLDocument>();
-    Ref<Element> parent = document->CreateElement(u8"div").Value();
-    Ref<Element> element1 = document->CreateElement(u8"span").Value();
-    Ref<Element> element2 = document->CreateElement(u8"p").Value();
-
-    REQUIRE_FALSE(parent->AppendChild(*element1).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*element2).HasException());
-
-    REQUIRE(parent->FirstChild() == element1);
-    REQUIRE(parent->LastChild() == element2);
-
-    REQUIRE_FALSE(mixins::ParentNode::MoveBefore(*parent, *element2, element1.get()).HasException());
-
-    REQUIRE(parent->FirstChild() == element2);
-    REQUIRE(parent->LastChild() == element1);
-
-    REQUIRE_FALSE(element1->Remove().HasException());
-    REQUIRE_FALSE(element2->Remove().HasException());
+    REQUIRE_FALSE(mixins::ParentNode::MoveBefore(*parent, *span, p.get()).HasException());
+    CHECK(parent->FirstChild() == span);
+    CHECK(parent->LastChild() == p);
   }
 
   TEST_CASE("children: a live collection of the element children",

@@ -58,6 +58,9 @@ namespace krys::web::tests
 
     STATIC_CHECK(ToLayoutPoint(LayoutSize(1, 2)) == LayoutPoint(1, 2));
     STATIC_CHECK(ToLayoutSize(LayoutPoint(1, 2)) == LayoutSize(1, 2));
+    CHECK(LayoutPoint(PointD(1.5, 2.25)) == LayoutPoint(LayoutUnit(1.5), LayoutUnit(2.25)));
+    PointD fromLayout = LayoutPoint(LayoutUnit(1.5), LayoutUnit(-2.25));
+    CHECK(fromLayout == PointD(1.5, -2.25));
 
     constexpr LayoutPoint fractional(LayoutUnit(1.5f), LayoutUnit(-1.25f));
     STATIC_CHECK(FlooredPointI(fractional) == PointI(1, -2));
@@ -95,12 +98,5 @@ namespace krys::web::tests
     CHECK(Blend(PointI(0, 4), PointI(4, 8), context) == PointI(1, 5));
     CHECK(Blend(PointF(0.0f, 4.0f), PointF(4.0f, 8.0f), context) == PointF(1.0f, 5.0f));
     CHECK(Blend(LayoutPoint(0, 4), LayoutPoint(4, 8), context) == LayoutPoint(1, 5));
-  }
-
-  TEST_CASE("LayoutPoint: conversions to and from PointD", "[Graphics][LayoutPoint]")
-  {
-    CHECK(LayoutPoint(PointD(1.5, 2.25)) == LayoutPoint(LayoutUnit(1.5), LayoutUnit(2.25)));
-    PointD fromLayout = LayoutPoint(LayoutUnit(1.5), LayoutUnit(-2.25));
-    CHECK(fromLayout == PointD(1.5, -2.25));
   }
 }

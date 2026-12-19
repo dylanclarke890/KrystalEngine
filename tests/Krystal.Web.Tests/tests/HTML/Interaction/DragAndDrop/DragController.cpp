@@ -12,6 +12,7 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Platform/Pasteboard/DragData.hpp"
+#include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include <algorithm>
 
 namespace krys::web::tests

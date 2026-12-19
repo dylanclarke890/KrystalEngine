@@ -5,7 +5,6 @@
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Url.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
@@ -52,15 +51,6 @@ namespace krys::web::css::traits
   {
     void operator()(ComputedStyleDependencies &, const specified::ImageUrl &) noexcept
     {
-    }
-  };
-
-  template <>
-  struct MayDependOnBaseUrlIn<specified::ImageUrl>
-  {
-    KRYS_NODISCARD bool operator()(const specified::ImageUrl &value) const noexcept
-    {
-      return !value.IsInvalid() && specified::MayDependOnBaseUrl(value.Location);
     }
   };
 }

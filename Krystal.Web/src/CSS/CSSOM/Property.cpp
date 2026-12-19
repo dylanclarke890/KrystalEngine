@@ -329,26 +329,4 @@ namespace krys::web::css
       autoBase->Base().CollectDependencies(dependencies);
     }
   }
-
-  bool Property::MayDependOnBaseUrl() const noexcept
-  {
-    if (HasSpecified())
-    {
-      return VTable().MayDependOnBaseUrl(Specified());
-    }
-    const auto *autoBase = TryInternalAutoBase();
-    return autoBase && (autoBase->Auto().MayDependOnBaseUrl() || autoBase->Base().MayDependOnBaseUrl());
-  }
-
-  bool Property::TraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept
-  {
-    if (HasSpecified())
-    {
-      return VTable().TraverseSubresources(Specified(), handler);
-    }
-    const auto *autoBase = TryInternalAutoBase();
-    return autoBase
-           && (autoBase->Auto().TraverseSubresources(handler)
-               || autoBase->Base().TraverseSubresources(handler));
-  }
 }

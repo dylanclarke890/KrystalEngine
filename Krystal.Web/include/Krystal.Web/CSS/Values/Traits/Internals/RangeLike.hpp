@@ -28,12 +28,10 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Shape.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <algorithm>
 #include <ranges>
 #include <utility>
@@ -51,11 +49,6 @@ namespace krys
 
   template <typename T, unsigned N>
   class SmallList;
-}
-
-namespace krys::web
-{
-  class CachedResource;
 }
 
 namespace krys::web::css
@@ -110,26 +103,6 @@ namespace krys::web::css
         {
           css::CollectDependencies(dependencies, item);
         }
-      }
-    };
-
-    template <RangeLike T>
-    struct MayDependOnBaseUrlIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const T &value) const noexcept
-      {
-        return std::ranges::any_of(value, [](const auto &item) { return css::MayDependOnBaseUrlIn(item); });
-      }
-    };
-
-    template <RangeLike T>
-    struct TraverseSubresourcesIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                     const T &value) const noexcept
-      {
-        return std::ranges::any_of(value, [&](const auto &item)
-                                   { return css::TraverseSubresourcesIn(handler, item); });
       }
     };
   }

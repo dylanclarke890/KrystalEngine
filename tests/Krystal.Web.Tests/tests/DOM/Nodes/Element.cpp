@@ -18,20 +18,6 @@
 
 namespace krys::web::dom::tests
 {
-  TEST_CASE("Node.nodeName: an Element's is its HTML-uppercased qualified name",
-            "[DOM][Element][dom:dom-node-nodename]")
-  {
-    TestElementFixture data;
-    REQUIRE(data.Node->NodeName() == u8"TEST-ELEMENT");
-  }
-
-  TEST_CASE("Node.nodeType: an Element is an ELEMENT_NODE",
-            "[DOM][Element][dom:dom-node-nodetype][dom:dom-node-element_node]")
-  {
-    TestElementFixture data;
-    REQUIRE(data.Node->NodeType() == NodeType::ELEMENT_NODE);
-  }
-
   TEST_CASE("Element: namespaceURI, prefix and localName are its qualified name's parts",
             "[DOM][Element][dom:interface-element][dom:concept-element][dom:concept-element-namespace]"
             "[dom:concept-element-namespace-prefix][dom:concept-element-local-name]"
@@ -150,48 +136,59 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE("Element.hasAttributes() and attributes: whether it has attributes, and their NamedNodeMap",
+  TEST_CASE("Element's attribute getters: hasAttributes(), attributes, getAttributeNames(), getAttribute(), "
+            "hasAttribute() and getAttributeNode(), by qualified name or by namespace",
             "[DOM][Element][dom:dom-element-hasattributes][dom:dom-element-attributes]"
-            "[dom:concept-element-attribute]")
+            "[dom:concept-element-attribute][dom:dom-element-getattributenames][dom:dom-element-getattribute]"
+            "[dom:dom-element-getattributens][dom:dom-element-hasattribute][dom:dom-element-hasattributens]"
+            "[dom:concept-element-attribute-has][dom:dom-element-getattributenode]"
+            "[dom:dom-element-getattributenodens]")
   {
     TestElementFixture data;
-    auto &attributes = data.Node->Attributes();
-    CHECK(&data.Node->Attributes() == &attributes);
-    CHECK_FALSE(data.Node->HasAttributes());
+    auto &element = *data.Node;
+    auto &attributes = element.Attributes();
+    CHECK(&element.Attributes() == &attributes);
+    CHECK_FALSE(element.HasAttributes());
     CHECK(attributes.Length() == 0uz);
+    CHECK(element.GetAttributeNames().empty());
+    CHECK_FALSE(element.GetAttribute(u8"test-attr").has_value());
+    CHECK_FALSE(element.GetAttributeNS(TestNamespace, u8"test-attr").has_value());
+    CHECK_FALSE(element.HasAttribute(u8"test-attr"));
+    CHECK_FALSE(element.HasAttributeNS(TestNamespace, u8"test-attr"));
+    CHECK(element.GetAttributeNode(u8"test-attr") == nullptr);
+    CHECK(element.GetAttributeNodeNS(TestNamespace, u8"test-attr") == nullptr);
 
-    REQUIRE_FALSE(data.Node->SetAttribute(u8"test-attr", u8"test-value").HasException());
-    CHECK(data.Node->HasAttributes());
-    REQUIRE(attributes.Length() == 1uz);
+    REQUIRE_FALSE(element.SetAttribute(u8"test-attr", u8"test-value").HasException());
+    REQUIRE_FALSE(element.SetAttributeNS(TestNamespace, u8"x:test-attr", u8"ns").HasException());
+    REQUIRE_FALSE(element.SetAttribute(u8"test-attr", u8"").HasException());
+
+    CHECK(element.HasAttributes());
+    REQUIRE(attributes.Length() == 2uz);
     CHECK(attributes.Item(0)->Name() == u8"test-attr");
-    CHECK(attributes.Item(0)->Value() == u8"test-value");
-  }
+    CHECK(attributes.Item(0)->Value() == u8"");
+    // In order, the change of value keeping the first one's place.
+    CHECK(element.GetAttributeNames() == List<DOMString> {u8"test-attr", u8"x:test-attr"});
 
-  TEST_CASE("Element.getAttributeNames(): the qualified names of its attributes, in order",
-            "[DOM][Element][dom:dom-element-getattributenames]")
-  {
-    TestElementFixture data;
-    CHECK(data.Node->GetAttributeNames().empty());
-    REQUIRE_FALSE(data.Node->SetAttribute(u8"b", u8"1").HasException());
-    REQUIRE_FALSE(data.Node->SetAttributeNS(TestNamespace, u8"x:a", u8"2").HasException());
-    REQUIRE_FALSE(data.Node->SetAttribute(u8"b", u8"3").HasException());
+    // By qualified name, lowercased for an HTML element in an HTML document.
+    CHECK(element.GetAttribute(u8"TEST-ATTR") == u8"");
+    CHECK(element.GetAttribute(u8"x:test-attr") == u8"ns");
+    CHECK(element.HasAttribute(u8"TEST-ATTR"));
+    CHECK(element.HasAttribute(u8"x:test-attr"));
+    CHECK_FALSE(element.HasAttribute(u8"other"));
+    auto *attr = element.GetAttributeNode(u8"TEST-ATTR");
+    REQUIRE(attr != nullptr);
+    CHECK(attr->Value() == u8"");
+    CHECK(attr->OwnerElement() == data.Node.get());
 
-    CHECK(data.Node->GetAttributeNames() == List<DOMString> {u8"b", u8"x:a"});
-  }
-
-  TEST_CASE("Element.getAttribute() and getAttributeNS(): the attribute's value, or null",
-            "[DOM][Element][dom:dom-element-getattribute][dom:dom-element-getattributens]")
-  {
-    TestElementFixture data;
-    CHECK_FALSE(data.Node->GetAttribute(u8"test-attr").has_value());
-    CHECK_FALSE(data.Node->GetAttributeNS(TestNamespace, u8"test-attr").has_value());
-
-    REQUIRE_FALSE(data.Node->SetAttribute(u8"test-attr", u8"").HasException());
-    REQUIRE_FALSE(data.Node->SetAttributeNS(TestNamespace, u8"x:test-attr", u8"ns").HasException());
-    CHECK(data.Node->GetAttribute(u8"TEST-ATTR") == u8"");
-    CHECK(data.Node->GetAttribute(u8"x:test-attr") == u8"ns");
-    CHECK(data.Node->GetAttributeNS(DOMStringAtom::Empty(), u8"test-attr") == u8"");
-    CHECK(data.Node->GetAttributeNS(TestNamespace, u8"test-attr") == u8"ns");
+    // By namespace and local name, the empty namespace being null.
+    CHECK(element.GetAttributeNS(DOMStringAtom::Empty(), u8"test-attr") == u8"");
+    CHECK(element.GetAttributeNS(TestNamespace, u8"test-attr") == u8"ns");
+    CHECK(element.HasAttributeNS(DOMStringAtom::Empty(), u8"test-attr"));
+    CHECK(element.HasAttributeNS(TestNamespace, u8"test-attr"));
+    CHECK_FALSE(element.HasAttributeNS(TestNamespace, u8"other"));
+    auto *nsAttr = element.GetAttributeNodeNS(TestNamespace, u8"test-attr");
+    REQUIRE(nsAttr != nullptr);
+    CHECK(nsAttr->Value() == u8"ns");
   }
 
   TEST_CASE("Element.setAttribute(): changes the first attribute with the name, or appends one",
@@ -333,43 +330,6 @@ namespace krys::web::dom::tests
       REQUIRE(result.HasException());
       CHECK(result.GetException().Code() == ExceptionCode::InvalidCharacterError);
     }
-  }
-
-  TEST_CASE("Element.hasAttribute() and hasAttributeNS(): whether it has the attribute",
-            "[DOM][Element][dom:dom-element-hasattribute][dom:dom-element-hasattributens]"
-            "[dom:concept-element-attribute-has]")
-  {
-    TestElementFixture data;
-    CHECK_FALSE(data.Node->HasAttribute(u8"test-attr"));
-    CHECK_FALSE(data.Node->HasAttributeNS(TestNamespace, u8"test-attr"));
-
-    REQUIRE_FALSE(data.Node->SetAttribute(u8"test-attr", u8"").HasException());
-    REQUIRE_FALSE(data.Node->SetAttributeNS(TestNamespace, u8"x:other", u8"").HasException());
-    CHECK(data.Node->HasAttribute(u8"TEST-ATTR"));
-    CHECK(data.Node->HasAttribute(u8"x:other"));
-    CHECK_FALSE(data.Node->HasAttribute(u8"other"));
-    CHECK(data.Node->HasAttributeNS(DOMStringAtom::Empty(), u8"test-attr"));
-    CHECK(data.Node->HasAttributeNS(TestNamespace, u8"other"));
-    CHECK_FALSE(data.Node->HasAttributeNS(TestNamespace, u8"test-attr"));
-  }
-
-  TEST_CASE("Element.getAttributeNode() and getAttributeNodeNS(): the attribute, or null",
-            "[DOM][Element][dom:dom-element-getattributenode][dom:dom-element-getattributenodens]")
-  {
-    TestElementFixture data;
-    CHECK(data.Node->GetAttributeNode(u8"test-attr") == nullptr);
-    CHECK(data.Node->GetAttributeNodeNS(TestNamespace, u8"test-attr") == nullptr);
-
-    REQUIRE_FALSE(data.Node->SetAttribute(u8"test-attr", u8"test-value").HasException());
-    REQUIRE_FALSE(data.Node->SetAttributeNS(TestNamespace, u8"x:test-attr", u8"ns").HasException());
-
-    auto *attr = data.Node->GetAttributeNode(u8"TEST-ATTR");
-    REQUIRE(attr != nullptr);
-    CHECK(attr->Value() == u8"test-value");
-    CHECK(attr->OwnerElement() == data.Node.get());
-    auto *nsAttr = data.Node->GetAttributeNodeNS(TestNamespace, u8"test-attr");
-    REQUIRE(nsAttr != nullptr);
-    CHECK(nsAttr->Value() == u8"ns");
   }
 
   TEST_CASE("Element.setAttributeNode() and setAttributeNodeNS(): set the attribute, returning the old one",

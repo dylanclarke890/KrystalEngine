@@ -5,6 +5,7 @@
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"

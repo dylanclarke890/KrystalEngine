@@ -9,16 +9,12 @@ namespace krys::web::css::tests
     CHECK(PropertyIdFromName(u8"color") == PropertyId::Color);
     CHECK(PropertyIdFromName(u8"margin-top") == PropertyId::MarginTop);
     CHECK(PropertyIdFromName(u8"not-a-property") == PropertyId::Invalid);
-  }
 
-  TEST_CASE("PropertyIdFromName(case-insensitive)", "[CSS][KeywordLookup]")
-  {
+    // Case-insensitive.
     CHECK(PropertyIdFromName(u8"COLOR") == PropertyId::Color);
     CHECK(PropertyIdFromName(u8"Margin-Top") == PropertyId::MarginTop);
-  }
 
-  TEST_CASE("PropertyIdFromName(invalid input)", "[CSS][KeywordLookup]")
-  {
+    // Invalid input.
     CHECK(PropertyIdFromName(u8"") == PropertyId::Invalid);
     CHECK(PropertyIdFromName(CSSOMString(MaxPropertyNameLength + 1uz, u8'a')) == PropertyId::Invalid);
     CHECK(PropertyIdFromName(u8"colör") == PropertyId::Invalid);
@@ -32,17 +28,13 @@ namespace krys::web::css::tests
     CHECK(KeywordIdFromName(u8"-webkit-link") == KeywordId::WebkitLink);
     CHECK(KeywordIdFromName(u8"-webkit-auto") == KeywordId::Invalid);
     CHECK(KeywordIdFromName(u8"not-a-keyword") == KeywordId::Invalid);
-  }
 
-  TEST_CASE("KeywordIdFromName(case-insensitive)", "[CSS][KeywordLookup]")
-  {
+    // Case-insensitive.
     CHECK(KeywordIdFromName(u8"RED") == KeywordId::Red);
     CHECK(KeywordIdFromName(u8"Auto") == KeywordId::Auto);
     CHECK(KeywordIdFromName(u8"-WEBKIT-LINK") == KeywordId::WebkitLink);
-  }
 
-  TEST_CASE("KeywordIdFromName(invalid input)", "[CSS][KeywordLookup]")
-  {
+    // Invalid input.
     CHECK(KeywordIdFromName(u8"") == KeywordId::Invalid);
     CHECK(KeywordIdFromName(CSSOMString(MaxValueKeywordLength + 1uz, u8'a')) == KeywordId::Invalid);
     CHECK(KeywordIdFromName(u8"réd") == KeywordId::Invalid);

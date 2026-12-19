@@ -85,27 +85,4 @@ namespace krys::web::css::tests
     REQUIRE(unresolved.Resolved.IsNull());
     CHECK(FontFaceSrcUrl {krys::move(unresolved), {}, {}} == make(u8"https://example.com/a.woff", {}, {}));
   }
-
-  TEST_CASE("FontFaceSources base URL and subresources", "[CSS][Fonts][FontFaceSources]")
-  {
-    auto dependsOnBase = [](utf8_stringview url)
-    {
-      return MayDependOnBaseUrlIn(
-        Sources(FontFaceSrcLocal {u8"Arial"}, FontFaceSrcUrl {FontUrl(url), {}, {}}));
-    };
-    CHECK(dependsOnBase(u8"a.woff"));
-    CHECK_FALSE(dependsOnBase(u8"#font"));
-    CHECK_FALSE(dependsOnBase(u8"data:font/woff2;base64,AAAA"));
-    CHECK_FALSE(MayDependOnBaseUrlIn(Sources(FontFaceSrcLocal {u8"Arial"})));
-
-    // No font is loaded, so there are no subresources.
-    bool called = false;
-    Func<bool(const CachedResource &)> handler = [&](const CachedResource &)
-    {
-      called = true;
-      return true;
-    };
-    CHECK_FALSE(TraverseSubresourcesIn(handler, Sources(FontFaceSrcUrl {FontUrl(u8"a.woff"), {}, {}})));
-    CHECK_FALSE(called);
-  }
 }

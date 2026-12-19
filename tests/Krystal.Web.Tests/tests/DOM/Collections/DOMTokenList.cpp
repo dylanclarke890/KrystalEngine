@@ -40,266 +40,128 @@ namespace krys::web::dom::tests
   }
 
   TEST_CASE(
-    "DOMTokenList.length: the size of its token set",
-    "[DOM][DOMTokenList][dom:interface-domtokenlist][dom:dom-domtokenlist-length][dom:concept-dtl-tokens]")
+    "DOMTokenList.length, item() and contains(): the size of its token set, the token at the index "
+    "or null past the end, which its indexed getter gives too, and whether the token is in it",
+    "[DOM][DOMTokenList][dom:interface-domtokenlist][dom:dom-domtokenlist-length][dom:concept-dtl-tokens]"
+    "[dom:dom-domtokenlist-item][dom:dom-domtokenlist-contains]")
   {
     DOMTokenListTestData data;
-    REQUIRE(data.TokenList.Length() == 0uz);
+    auto &list = data.TokenList;
+    CHECK(list.Length() == 0uz);
+    CHECK_FALSE(list.Item(0).has_value());
+    CHECK_FALSE(list[0].has_value());
+    CHECK_FALSE(list.Contains(u8"foo"));
 
-    REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-    REQUIRE(data.TokenList.Length() == 1uz);
-
-    REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-    REQUIRE(data.TokenList.Length() == 2uz);
-
-    REQUIRE_FALSE(data.TokenList.Remove(u8"bar").HasException());
-    REQUIRE(data.TokenList.Length() == 1uz);
-
-    REQUIRE_FALSE(data.TokenList.Remove(u8"foo").HasException());
-    REQUIRE(data.TokenList.Length() == 0uz);
+    REQUIRE_FALSE(list.Add(u8"foo").HasException());
+    CHECK(list.Length() == 1uz);
+    REQUIRE_FALSE(list.Add(u8"bar").HasException());
+    CHECK(list.Length() == 2uz);
+    CHECK(list.Item(0) == u8"foo");
+    CHECK(list.Item(1) == u8"bar");
+    CHECK_FALSE(list.Item(2).has_value());
+    CHECK(list[0] == u8"foo");
+    CHECK(list[1] == u8"bar");
+    CHECK_FALSE(list[2].has_value());
+    CHECK(list.Contains(u8"foo"));
+    CHECK(list.Contains(u8"bar"));
+    CHECK_FALSE(list.Contains(u8"baz"));
   }
 
-  TEST_CASE("DOMTokenList[]: the token at the index, or null past the end",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-item]")
+  TEST_CASE("DOMTokenList.add(), remove(), toggle() and replace(): change the token set, then update the "
+            "attribute",
+            "[DOM][DOMTokenList][dom:dom-domtokenlist-add][dom:dom-domtokenlist-remove]"
+            "[dom:dom-domtokenlist-toggle][dom:dom-domtokenlist-replace][dom:concept-dtl-update]")
   {
     DOMTokenListTestData data;
-
-    REQUIRE_FALSE(data.TokenList.Item(0).has_value());
-    REQUIRE_FALSE(data.TokenList.Item(1).has_value());
-
-    REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-    REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-
-    REQUIRE(data.TokenList.Item(0) == u8"foo");
-    REQUIRE(data.TokenList.Item(1) == u8"bar");
-
-    REQUIRE_FALSE(data.TokenList.Item(2).has_value());
-  }
-
-  TEST_CASE("DOMTokenList: its indexed getter is item()", "[DOM][DOMTokenList][dom:dom-domtokenlist-item]")
-  {
-    DOMTokenListTestData data;
-
-    REQUIRE_FALSE(data.TokenList[0].has_value());
-    REQUIRE_FALSE(data.TokenList[1].has_value());
-
-    REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-    REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-
-    REQUIRE(data.TokenList[0] == u8"foo");
-    REQUIRE(data.TokenList[1] == u8"bar");
-
-    REQUIRE_FALSE(data.TokenList.Item(2).has_value());
-  }
-
-  TEST_CASE("DOMTokenList.contains(): whether the token is in its token set",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-contains]")
-  {
-    DOMTokenListTestData data;
-
-    REQUIRE_FALSE(data.TokenList.Contains(u8"foo"));
-    REQUIRE_FALSE(data.TokenList.Contains(u8"bar"));
-
-    REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-    REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-
-    REQUIRE(data.TokenList.Contains(u8"foo"));
-    REQUIRE(data.TokenList.Contains(u8"bar"));
-
-    REQUIRE_FALSE(data.TokenList.Contains(u8"baz"));
-  }
-
-  TEST_CASE("DOMTokenList.add(): appends each token not already in it, then updates the attribute",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-add][dom:concept-dtl-update]")
-  {
-    DOMTokenListTestData data;
-
-    SECTION("Happy path")
+    auto &list = data.TokenList;
+    auto classIs = [&](DOMStringView value)
     {
-      REQUIRE(data.TokenList.Length() == 0uz);
-      REQUIRE(data.TokenList.Item(0).has_value() == false);
+      return data.Element->GetAttribute(u8"class") == value;
+    };
 
-      REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-      REQUIRE(data.TokenList.Length() == 1uz);
-      REQUIRE(data.TokenList.Contains(u8"foo"));
-      REQUIRE(data.TokenList.Item(0) == u8"foo");
-      REQUIRE(data.Element->GetAttribute(u8"class") == u8"foo");
-
-      REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-      REQUIRE(data.TokenList.Length() == 1uz);
-
-      REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-      REQUIRE(data.TokenList.Length() == 2uz);
-
-      REQUIRE(data.Element->GetAttribute(u8"class") == u8"foo bar");
+    SECTION("add() appends each token not already in it")
+    {
+      REQUIRE_FALSE(list.Add(u8"foo").HasException());
+      CHECK(list.Item(0) == u8"foo");
+      CHECK(classIs(u8"foo"));
+      REQUIRE_FALSE(list.Add(u8"foo").HasException());
+      CHECK(list.Length() == 1uz);
+      REQUIRE_FALSE(list.Add(u8"bar").HasException());
+      CHECK(list.Length() == 2uz);
+      CHECK(classIs(u8"foo bar"));
     }
 
-    SECTION("Invalid tokens")
+    SECTION("remove() removes each token")
     {
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      auto result = data.TokenList.Add(u8"foo bar");
-      REQUIRE(
-        (result.HasException() && result.GetException().Code() == ExceptionCode::InvalidCharacterError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      result = data.TokenList.Add(u8"");
-      REQUIRE((result.HasException() && result.GetException().Code() == ExceptionCode::SyntaxError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-    }
-  }
-
-  TEST_CASE("DOMTokenList.remove(): removes each token, then updates the attribute",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-remove][dom:concept-dtl-update]")
-  {
-    DOMTokenListTestData data;
-
-    SECTION("Happy path")
-    {
-      REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-      REQUIRE(data.TokenList.Length() == 1uz);
-
-      REQUIRE_FALSE(data.TokenList.Remove(u8"foo").HasException());
-      REQUIRE(data.TokenList.Length() == 0uz);
-      REQUIRE_FALSE(data.TokenList.Contains(u8"foo"));
-      REQUIRE(data.Element->GetAttribute(u8"class") == u8"");
-
-      REQUIRE_FALSE(data.TokenList.Remove(u8"foo").HasException());
-      REQUIRE(data.TokenList.Length() == 0uz);
+      REQUIRE_FALSE(list.Add(u8"foo").HasException());
+      REQUIRE_FALSE(list.Remove(u8"foo").HasException());
+      CHECK(list.Length() == 0uz);
+      CHECK_FALSE(list.Contains(u8"foo"));
+      CHECK(classIs(u8""));
+      REQUIRE_FALSE(list.Remove(u8"foo").HasException());
+      CHECK(list.Length() == 0uz);
     }
 
-    SECTION("Invalid tokens")
+    SECTION("toggle() removes or appends the token, or as force says")
     {
-      REQUIRE(data.TokenList.Length() == 0uz);
+      auto onlyBar = [&]
+      {
+        return list.Length() == 1uz && list.Item(0) == u8"bar";
+      };
+      REQUIRE_FALSE(list.Toggle(u8"bar").HasException());
+      CHECK(onlyBar());
+      REQUIRE_FALSE(list.Toggle(u8"bar", true).HasException());
+      CHECK(onlyBar());
+      REQUIRE_FALSE(list.Remove(u8"bar").HasException());
+      REQUIRE_FALSE(list.Toggle(u8"bar", true).HasException());
+      CHECK(onlyBar());
+      REQUIRE_FALSE(list.Toggle(u8"bar").HasException());
+      CHECK(list.Length() == 0uz);
+      REQUIRE_FALSE(list.Toggle(u8"bar", false).HasException());
+      CHECK(list.Length() == 0uz);
+      REQUIRE_FALSE(list.Add(u8"bar").HasException());
+      REQUIRE_FALSE(list.Toggle(u8"bar", false).HasException());
+      CHECK(list.Length() == 0uz);
+    }
 
-      auto result = data.TokenList.Remove(u8"foo bar");
-      REQUIRE(
-        (result.HasException() && result.GetException().Code() == ExceptionCode::InvalidCharacterError));
-      REQUIRE(data.TokenList.Length() == 0uz);
+    SECTION("replace() replaces the token with the new one")
+    {
+      REQUIRE_FALSE(list.Add(List<DOMString> {u8"foo", u8"bar"}).HasException());
+      REQUIRE_FALSE(list.Replace(u8"foo", u8"baz").HasException());
+      CHECK(list.Length() == 2uz);
+      CHECK_FALSE(list.Contains(u8"foo"));
+      CHECK(list.Contains(u8"baz"));
+      CHECK(classIs(u8"baz bar"));
+    }
 
-      result = data.TokenList.Remove(u8"");
-      REQUIRE((result.HasException() && result.GetException().Code() == ExceptionCode::SyntaxError));
-      REQUIRE(data.TokenList.Length() == 0uz);
+    SECTION("An empty token throws a SyntaxError, and one with whitespace an InvalidCharacterError")
+    {
+      CHECK(list.Add(u8"foo bar") == ExceptionCode::InvalidCharacterError);
+      CHECK(list.Add(u8"") == ExceptionCode::SyntaxError);
+      CHECK(list.Remove(u8"foo bar") == ExceptionCode::InvalidCharacterError);
+      CHECK(list.Remove(u8"") == ExceptionCode::SyntaxError);
+      CHECK(list.Toggle(u8"foo bar") == ExceptionCode::InvalidCharacterError);
+      CHECK(list.Toggle(u8"") == ExceptionCode::SyntaxError);
+      CHECK(list.Replace(u8"foo bar", u8"foo") == ExceptionCode::InvalidCharacterError);
+      CHECK(list.Replace(u8"", u8"foo") == ExceptionCode::SyntaxError);
+      CHECK(list.Replace(u8"foo", u8"foo bar") == ExceptionCode::InvalidCharacterError);
+      CHECK(list.Replace(u8"foo", u8"") == ExceptionCode::SyntaxError);
+      CHECK(list.Length() == 0uz);
     }
   }
 
-  TEST_CASE("DOMTokenList.toggle(): removes or appends the token, or as force says",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-toggle]")
-  {
-    DOMTokenListTestData data;
-
-    SECTION("Happy path")
-    {
-      REQUIRE_FALSE(data.TokenList.Toggle(u8"bar").HasException());
-      REQUIRE(data.TokenList.Length() == 1uz);
-      REQUIRE(data.TokenList.Contains(u8"bar"));
-      REQUIRE(data.TokenList.Item(0) == u8"bar");
-
-      REQUIRE_FALSE(data.TokenList.Toggle(u8"bar", true).HasException());
-      REQUIRE(data.TokenList.Length() == 1uz);
-      REQUIRE(data.TokenList.Contains(u8"bar"));
-      REQUIRE(data.TokenList.Item(0) == u8"bar");
-
-      REQUIRE_FALSE(data.TokenList.Remove(u8"bar").HasException());
-      REQUIRE_FALSE(data.TokenList.Toggle(u8"bar", true).HasException());
-      REQUIRE(data.TokenList.Length() == 1uz);
-      REQUIRE(data.TokenList.Contains(u8"bar"));
-      REQUIRE(data.TokenList.Item(0) == u8"bar");
-
-      REQUIRE_FALSE(data.TokenList.Toggle(u8"bar").HasException());
-      REQUIRE(data.TokenList.Length() == 0uz);
-      REQUIRE_FALSE(data.TokenList.Contains(u8"bar"));
-
-      REQUIRE_FALSE(data.TokenList.Toggle(u8"bar", false).HasException());
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-      REQUIRE_FALSE(data.TokenList.Toggle(u8"bar", false).HasException());
-      REQUIRE(data.TokenList.Length() == 0uz);
-    }
-
-    SECTION("Invalid tokens")
-    {
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      auto result = data.TokenList.Toggle(u8"foo bar");
-      REQUIRE(
-        (result.HasException() && result.GetException().Code() == ExceptionCode::InvalidCharacterError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      result = data.TokenList.Toggle(u8"");
-      REQUIRE((result.HasException() && result.GetException().Code() == ExceptionCode::SyntaxError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-    }
-  }
-
-  TEST_CASE("DOMTokenList.replace(): replaces the token with the new one",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-replace]")
-  {
-    DOMTokenListTestData data;
-
-    SECTION("Happy path")
-    {
-      REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-      REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-      REQUIRE(data.TokenList.Length() == 2uz);
-
-      REQUIRE(data.Element->GetAttribute(u8"class") == u8"foo bar");
-
-      REQUIRE_FALSE(data.TokenList.Replace(u8"foo", u8"baz").HasException());
-      REQUIRE(data.TokenList.Length() == 2uz);
-      REQUIRE_FALSE(data.TokenList.Contains(u8"foo"));
-      REQUIRE(data.TokenList.Contains(u8"baz"));
-
-      REQUIRE(data.Element->GetAttribute(u8"class") == u8"baz bar");
-    }
-
-    SECTION("Invalid tokens")
-    {
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      auto result = data.TokenList.Replace(u8"foo bar", u8"foo");
-      REQUIRE(
-        (result.HasException() && result.GetException().Code() == ExceptionCode::InvalidCharacterError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      result = data.TokenList.Replace(u8"", u8"foo");
-      REQUIRE((result.HasException() && result.GetException().Code() == ExceptionCode::SyntaxError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      result = data.TokenList.Replace(u8"foo", u8"foo bar");
-      REQUIRE(
-        (result.HasException() && result.GetException().Code() == ExceptionCode::InvalidCharacterError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-
-      result = data.TokenList.Replace(u8"foo", u8"");
-      REQUIRE((result.HasException() && result.GetException().Code() == ExceptionCode::SyntaxError));
-      REQUIRE(data.TokenList.Length() == 0uz);
-    }
-  }
-
-  TEST_CASE("DOMTokenList.value: gets and sets its attribute value",
+  TEST_CASE("DOMTokenList.value: gets its attribute value, unparsed, and sets it",
             "[DOM][DOMTokenList][dom:dom-domtokenlist-value][dom:concept-dtl-serialize]")
   {
     DOMTokenListTestData data;
-    REQUIRE(data.TokenList.Value().empty());
-    REQUIRE_FALSE(data.TokenList.Add(u8"foo").HasException());
-    REQUIRE_FALSE(data.TokenList.Add(u8"bar").HasException());
-    REQUIRE(data.TokenList.Value() == u8"foo bar");
+    CHECK(data.TokenList.Value().empty());
+    REQUIRE_FALSE(data.TokenList.Add(List<DOMString> {u8"foo", u8"bar"}).HasException());
+    CHECK(data.TokenList.Value() == u8"foo bar");
 
-    data.TokenList.Value(u8"baz qux");
-    REQUIRE(data.TokenList.Value() == u8"baz qux");
-    REQUIRE(data.Element->GetAttribute(u8"class") == u8"baz qux");
-  }
-
-  TEST_CASE("DOMTokenList.supports(): throws a TypeError when its attribute defines no supported tokens",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-supports][dom:concept-domtokenlist-validation]"
-            "[dom:concept-supported-tokens]")
-  {
-    DOMTokenListTestData data;
-    auto supports = data.TokenList.Supports(u8"foo");
-    REQUIRE(supports.HasException());
-    CHECK(supports.GetException().Code() == ExceptionCode::TypeError);
+    data.TokenList.Value(u8" b  a b ");
+    CHECK(data.TokenList.Value() == u8" b  a b ");
+    CHECK(data.Element->GetAttribute(u8"class") == u8" b  a b ");
+    CHECK(data.TokenList.Length() == 2uz);
   }
 
   namespace
@@ -501,15 +363,6 @@ namespace krys::web::dom::tests
     CHECK(data.Element->GetAttribute(u8"class") == u8"");
   }
 
-  TEST_CASE("DOMTokenList.value: its serialize steps give the attribute value, unparsed",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-value][dom:concept-dtl-serialize]")
-  {
-    DOMTokenListTestData data;
-    data.TokenList.Value(u8" b  a b ");
-    CHECK(data.TokenList.Value() == u8" b  a b ");
-    CHECK(data.TokenList.Length() == 2uz);
-  }
-
   TEST_CASE("DOMTokenList.supports(): an element's supported tokens, compared ASCII case-insensitively",
             "[DOM][DOMTokenList][dom:dom-domtokenlist-supports][dom:concept-domtokenlist-validation]"
             "[dom:concept-supported-tokens]")
@@ -556,8 +409,22 @@ namespace krys::web::dom::tests
       CHECK(link.Blocking().Supports(u8"render").ReleaseValue());
     }
 
-    SECTION("No supported tokens: part, link's sizes and output's htmlFor")
+    SECTION("link's relList: the link types Krystal.Web processes")
     {
+      auto linkDocument = newDocument();
+      auto &link = CreateHTML<HTMLLinkElement>(*linkDocument, u8"link");
+      CHECK(link.RelList().Supports(u8"stylesheet").ReleaseValue());
+      CHECK(link.RelList().Supports(u8"Alternate").ReleaseValue());
+      CHECK_FALSE(link.RelList().Supports(u8"nonsense").ReleaseValue());
+      CHECK_FALSE(link.RelList().Supports(u8"preload").ReleaseValue());
+    }
+
+    SECTION("No supported tokens throws a TypeError: classList, part, link's sizes and output's htmlFor")
+    {
+      auto classDocument = newDocument();
+      CHECK(CreateHTML<Element>(*classDocument, u8"div").ClassList().Supports(u8"foo")
+            == ExceptionCode::TypeError);
+
       auto divDocument = newDocument();
       CHECK(CreateHTML<Element>(*divDocument, u8"div").Part().Supports(u8"a").HasException());
 
@@ -568,16 +435,5 @@ namespace krys::web::dom::tests
       auto &output = CreateHTML<HTMLOutputElement>(*outputDocument, u8"output");
       CHECK(output.HtmlFor().Supports(u8"a").HasException());
     }
-  }
-
-  TEST_CASE("DOMTokenList.supports(): link's relList supports the link types Krystal.Web processes",
-            "[DOM][DOMTokenList][dom:dom-domtokenlist-supports]")
-  {
-    auto linkDocument = CreateRef<HTMLDocument>();
-    auto &link = CreateHTML<HTMLLinkElement>(*linkDocument, u8"link");
-    CHECK(link.RelList().Supports(u8"stylesheet").ReleaseValue());
-    CHECK(link.RelList().Supports(u8"Alternate").ReleaseValue());
-    CHECK_FALSE(link.RelList().Supports(u8"nonsense").ReleaseValue());
-    CHECK_FALSE(link.RelList().Supports(u8"preload").ReleaseValue());
   }
 }

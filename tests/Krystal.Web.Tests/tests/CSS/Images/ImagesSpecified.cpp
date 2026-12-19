@@ -4,6 +4,8 @@
 #include "Krystal.Web.Tests/CSS/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/Images/Specified/Gradient.hpp"
+#include "Krystal.Web/CSS/Images/Specified/Image.hpp"
+#include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
@@ -69,6 +71,14 @@ namespace krys::web::css::tests
       return css::specified::Function<keywords::ConicGradient, css::specified::ConicGradient> {
         css::specified::ConicGradient {
           .ColourInterpolationMethod = method, .GradientBox = krys::move(box), .Stops = AngularRedBlue()}};
+    }
+
+    css::specified::Image SpecifiedImageAt(utf8_stringview url, CSSOMStringAtom initiatorType = null)
+    {
+      auto location = *css::specified::CompleteUrl(
+        CSSOMString {url}, ParserContext {ParserMode::HTMLStandard, net::Url {u8"https://example.com/"}});
+      return css::specified::Image {css::specified::ImageUrl {.Location = krys::move(location),
+                                                              .InitiatorType = krys::move(initiatorType)}};
     }
   }
 
@@ -219,5 +229,28 @@ namespace krys::web::css::tests
                                 .Size = css::specified::RadialGradient::Circle::Length {2_css_em}}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
+  }
+
+  TEST_CASE("Image: a url() or a gradient, serialised and compared as what it holds", "[CSS][Images][Image]")
+  {
+    auto value = SpecifiedImageAt(u8"images/a.png");
+    CHECK(SerialiseForTest(value) == u8"url(\"images/a.png\")");
+
+    // An already-resolved URL is also its text.
+    CHECK(SerialiseForTest((css::specified::ImageAtUrl(net::Url {u8"https://example.com/a.png"})))
+          == u8"url(\"https://example.com/a.png\")");
+
+    // An image that can't be shown serialises as nothing.
+    CHECK(SerialiseForTest((css::specified::Image {css::specified::ImageUrl::Invalid()})).empty());
+
+    // The initiator type isn't compared.
+    CHECK(value == SpecifiedImageAt(u8"images/a.png", u8"body"));
+    CHECK_FALSE(value == SpecifiedImageAt(u8"images/b.png"));
+
+    auto gradient = css::specified::Image {Linear(css::VerticalSide::Top)};
+    CHECK(SerialiseForTest(gradient) == u8"linear-gradient(to top, red, blue)");
+    CHECK(gradient == css::specified::Image {Linear(css::VerticalSide::Top)});
+    CHECK_FALSE(gradient == css::specified::Image {Linear(css::VerticalSide::Bottom)});
+    CHECK_FALSE(gradient == value);
   }
 }

@@ -92,12 +92,13 @@ namespace krys::web::css::traits
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> Translate { return keyword; }, [&](const LengthPercentage &x)
       { return translation(toComputed(x), 0_css_px, 0_css_px, Type::Translate); },
-      [&](const SpaceSeparated<Tuple<LengthPercentage, LengthPercentage>> &lengths)
+      [&](const SpaceSeparated<AggregateTuple<LengthPercentage, LengthPercentage>> &lengths)
       {
         return translation(toComputed(GetPart<0>(lengths)), toComputed(GetPart<1>(lengths)), 0_css_px,
                            Type::Translate);
       },
-      [&](const SpaceSeparated<Tuple<LengthPercentage, LengthPercentage, specified::Length<>>> &lengths)
+      [&](const SpaceSeparated<AggregateTuple<LengthPercentage, LengthPercentage, specified::Length<>>>
+            &lengths)
       {
         return translation(toComputed(GetPart<0>(lengths)), toComputed(GetPart<1>(lengths)),
                            css::ToComputed(GetPart<2>(lengths), context), Type::Translate3D);

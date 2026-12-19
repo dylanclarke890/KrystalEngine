@@ -158,23 +158,26 @@ namespace krys::web::dom::tests
     CHECK(observer->TakeRecords().size() == 1uz);
   }
 
-  TEST_CASE("Node.nodeValue: character data's is its data, which setting it replaces",
-            "[DOM][CharacterData][dom:dom-node-nodevalue]")
+  TEST_CASE("Node.nodeValue and textContent: character data's are its data, which setting either replaces",
+            "[DOM][CharacterData][dom:dom-node-nodevalue][dom:dom-node-textcontent][dom:get-text-content]"
+            "[dom:set-text-content]")
   {
-    CharacterDataTestData data;
-    CHECK(data.Node->NodeValue() == u8"Hello, world!");
-    REQUIRE_FALSE(data.Node->NodeValue(u8"New value").HasException());
-    CHECK(data.Node->NodeValue() == u8"New value");
-    data.CheckRanges(0, 0, 0);
-  }
+    SECTION("nodeValue")
+    {
+      CharacterDataTestData data;
+      CHECK(data.Node->NodeValue() == u8"Hello, world!");
+      REQUIRE_FALSE(data.Node->NodeValue(u8"New value").HasException());
+      CHECK(data.Node->NodeValue() == u8"New value");
+      data.CheckRanges(0, 0, 0);
+    }
 
-  TEST_CASE("Node.textContent: character data's is its data, which setting it replaces",
-            "[DOM][CharacterData][dom:dom-node-textcontent][dom:get-text-content][dom:set-text-content]")
-  {
-    CharacterDataTestData data;
-    CHECK(data.Node->TextContent() == u8"Hello, world!");
-    REQUIRE_FALSE(data.Node->TextContent(u8"New value").HasException());
-    CHECK(data.Node->TextContent() == u8"New value");
-    data.CheckRanges(0, 0, 0);
+    SECTION("textContent")
+    {
+      CharacterDataTestData data;
+      CHECK(data.Node->TextContent() == u8"Hello, world!");
+      REQUIRE_FALSE(data.Node->TextContent(u8"New value").HasException());
+      CHECK(data.Node->TextContent() == u8"New value");
+      data.CheckRanges(0, 0, 0);
+    }
   }
 }
