@@ -80,7 +80,6 @@ namespace krys::web::css
                                              SelectorMatchingState *selectorMatchingState,
                                              SelectorChecker::Mode mode) noexcept
       : _element(ShareRef(element)), _authorStyle(ShareRef(ruleSets.AuthorStyle())),
-        _userStyle(ShareRefPtr(ruleSets.UserStyle())),
         _userAgentMediaQueryStyle(ShareRefPtr(ruleSets.UserAgentMediaQueryStyle())),
         _selectorMatchingState(selectorMatchingState), _mode(mode),
         _result(MatchResult::Create(css::IsLink(element)))

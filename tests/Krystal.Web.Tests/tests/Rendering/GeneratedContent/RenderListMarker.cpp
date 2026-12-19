@@ -2,6 +2,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Mixins/NonElementParentNode.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
@@ -160,11 +162,24 @@ namespace krys::web::tests
   (length 3)))");
   }
 
-  // FIXME: @counter-style names in a shadow tree are dropped; they should be scoped to that tree.
-  TEST_CASE("RenderListMarker: a shadow tree's own counter style",
-            "[Rendering][RenderListMarker][!shouldfail]")
+  namespace
   {
-    ResolverFixture fixture {u8"<!DOCTYPE html><div id=host></div>"};
+    /// @brief The marker text of the list item @p id in @p root.
+    KRYS_NODISCARD utf8_string ShadowListMarkerText(ContainerNode &root, DOMStringView id)
+    {
+      auto item = dom::mixins::NonElementParentNode::GetElementById(root, id);
+      REQUIRE(item);
+      auto *marker = Downcast<RenderListItem>(*item->Renderer()).MarkerRenderer();
+      REQUIRE(marker);
+      return utf8_string(marker->TextWithSuffix());
+    }
+  }
+
+  TEST_CASE("RenderListMarker: counter styles of shadow trees",
+            "[Rendering][RenderListMarker][css-scoping:shadow-names]")
+  {
+    ResolverFixture fixture {
+      u8"<!DOCTYPE html><div id=host></div><ol style='list-style-type: stars'><li id=outside>a</li></ol>"};
     auto shadow = fixture.ById(u8"host").AttachShadow({}).ReleaseValue();
     REQUIRE_FALSE(
       shadow
@@ -173,10 +188,23 @@ namespace krys::web::tests
         .HasException());
     (void)fixture.Document->UpdateLayout();
 
-    auto item = shadow->GetElementById(u8"item");
-    REQUIRE(item);
-    auto *marker = Downcast<RenderListItem>(*item->Renderer()).MarkerRenderer();
-    REQUIRE(marker);
-    CHECK(marker->TextWithSuffix() == u8"* ");
+    // A shadow tree's counter style is its own: the document's list falls back to decimal.
+    CHECK(ShadowListMarkerText(*shadow, u8"item") == u8"* ");
+    CHECK(ShadowListMarkerText(*fixture.Document, u8"outside") == u8"1. ");
+  }
+
+  // FIXME: A shadow tree's counter style can't extend or fall back to the document's author counter styles.
+  TEST_CASE("RenderListMarker: a shadow tree's counter style extending the document's",
+            "[Rendering][RenderListMarker][!shouldfail]")
+  {
+    ResolverFixture fixture {u8"<!DOCTYPE html><style>@counter-style outer { system: cyclic; symbols: '+'; "
+                             u8"suffix: ' '; }</style><div id=host></div>"};
+    auto shadow = fixture.ById(u8"host").AttachShadow({}).ReleaseValue();
+    REQUIRE_FALSE(shadow
+                    ->SetHTMLUnsafe(u8"<style>@counter-style inner { system: extends outer; }"
+                                    u8"ol { list-style-type: inner }</style><ol><li id=item>a</li></ol>")
+                    .HasException());
+    (void)fixture.Document->UpdateLayout();
+    CHECK(ShadowListMarkerText(*shadow, u8"item") == u8"+ ");
   }
 }

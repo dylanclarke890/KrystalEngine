@@ -68,6 +68,11 @@ namespace krys::web::css
       return !_authorCounterStyles.empty();
     }
 
+    KRYS_NODISCARD bool HasAuthorCounterStyle(const CSSOMStringAtom &name) const noexcept
+    {
+      return _authorCounterStyles.contains(name);
+    }
+
     void ClearAuthorCounterStyles() noexcept;
 
     KRYS_NODISCARD bool operator==(const CounterStyleRegistry &other) const noexcept;

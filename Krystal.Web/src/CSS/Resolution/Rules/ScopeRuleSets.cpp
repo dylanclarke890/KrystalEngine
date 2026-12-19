@@ -1,37 +1,10 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- *           (C) 2004-2005 Allan Sandfeld Jensen (kde@carewolf.com)
- * Copyright (C) 2006, 2007 Nicholas Shanks (webkit@nickshanks.com)
- * Copyright (C) 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012 Apple Inc. All rights reserved.
- * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
- * Copyright (C) 2007, 2008 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
- * Copyright (c) 2011, Code Aurora Forum. All rights reserved.
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- * Copyright (C) 2013 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframesRule.hpp"
 #include "Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/CSS/Conditional/ContainerQuery.hpp"
-#include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
@@ -44,175 +17,99 @@
 #include "Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include <algorithm>
-#include <ranges>
 
 namespace krys::web::css
 {
   namespace
   {
-    /// @brief Registers the at-rules a rule set builder returns with @p resolver, in their order.
-    void RegisterAtRules(StyleResolver &resolver, const List<Ref<Rule>> &atRules) noexcept
+    /// @brief A rule set of the rules of @p features, or none without any.
+    KRYS_NODISCARD RefPtr<RuleSet> RuleSetOf(const List<RuleFeature> &features) noexcept
     {
-      bool isShadowTree = resolver.GetScopeType() == StyleResolver::ScopeType::ShadowTree;
-      for (auto &atRule : atRules)
-      {
-        if (auto *fontFaceRule = DynamicDowncast<FontFaceRule>(*atRule))
-        {
-          resolver.Document().GetFontSelector().AddFontFaceRule(*fontFaceRule, false);
-          resolver.InvalidateMatchedDeclarationsCache();
-        }
-        else if (auto *fontPaletteValuesRule = DynamicDowncast<FontPaletteValuesRule>(*atRule))
-        {
-          resolver.Document().GetFontSelector().AddFontPaletteValuesRule(*fontPaletteValuesRule);
-          resolver.InvalidateMatchedDeclarationsCache();
-        }
-        else if (auto *fontFeatureValuesRule = DynamicDowncast<FontFeatureValuesRule>(*atRule))
-        {
-          resolver.Document().GetFontSelector().AddFontFeatureValuesRule(*fontFeatureValuesRule);
-          resolver.InvalidateMatchedDeclarationsCache();
-        }
-        else if (auto *keyframesRule = DynamicDowncast<KeyframesRule>(*atRule))
-        {
-          resolver.AddKeyframeStyle(ShareRef(*keyframesRule));
-        }
-        else if (auto *counterStyleRule = DynamicDowncast<CounterStyleRule>(*atRule))
-        {
-          // FIXME: A shadow tree's counter styles should be registered for that tree, not dropped.
-          if (!isShadowTree)
-          {
-            resolver.Document().StyleScope().GetCounterStyleRegistry().AddCounterStyle(
-              counterStyleRule->Descriptors());
-          }
-        }
-        else if (auto *propertyRule = DynamicDowncast<PropertyRule>(*atRule))
-        {
-          // "A @property is invalid if it occurs in a stylesheet inside of a shadow tree, and must be
-          // ignored."
-          // @see https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
-          if (!isShadowTree)
-          {
-            resolver.Document().StyleScope().GetCustomPropertyRegistry().RegisterFromStylesheet(
-              propertyRule->GetDescriptor());
-          }
-        }
-      }
-    }
-  }
-
-  namespace
-  {
-    template <typename TRules>
-    KRYS_NODISCARD RefPtr<RuleSet> MakeRuleSet(const TRules &rules) noexcept
-    {
-      size_t size = rules.size();
-      if (!size)
+      if (features.empty())
       {
         return nullptr;
       }
       auto ruleSet = RuleSet::Create();
-      for (size_t i = 0; i < size; ++i)
+      for (auto &feature : features)
       {
-        ruleSet->AddRule(*rules[i].StyleRule, rules[i].SelectorIndex, rules[i].SelectorListIndex);
+        ruleSet->AddRule(*feature.StyleRule, feature.SelectorIndex, feature.SelectorListIndex);
       }
       ruleSet->ShrinkToFit();
       return ruleSet;
     }
 
-    template <typename TKey, typename TRuleFeatureVector, typename TRuleSetMap, typename TFeatureMap>
-    const List<InvalidationRuleSet> *EnsureInvalidationRuleSets(const TKey &key, TRuleSetMap &ruleSetMap,
-                                                                const TFeatureMap &ruleFeatures) noexcept
+    /// @brief The invalidation rule sets for @p key: its features' rules in one rule set per match element
+    /// and negation, built the first time they're asked for.
+    template <typename TCache, typename TFeatures, typename TKey>
+    const List<InvalidationRuleSet> *InvalidationRuleSetsFor(TCache &cache, const TFeatures &featureMap,
+                                                             const TKey &key) noexcept
     {
-      if (auto it = ruleSetMap.find(key); it != ruleSetMap.end())
+      if (auto it = cache.find(key); it != cache.end())
       {
         return it->second.get();
       }
-
-      auto &invalidationRuleSets = ruleSetMap[key];
-
-      auto featuresIt = ruleFeatures.find(key);
-      if (featuresIt == ruleFeatures.end())
+      auto &cached = cache[key];
+      auto features = featureMap.find(key);
+      if (features == featureMap.end())
       {
         return nullptr;
       }
-      auto &features = *featuresIt->second;
 
-      struct Builder
+      using Feature = remove_cvref_t<decltype(features->second->front())>;
+      constexpr bool hasInvalidationSelectors = SameType<Feature, RuleFeatureWithInvalidationSelector>;
+
+      struct Group
       {
-        RefPtr<RuleSet> RuleSet;
-        List<const SelectorList *> InvalidationSelectors;
-        css::MatchElement MatchElement;
-        css::IsNegation IsNegation;
+        Ref<RuleSet> Rules;
+        List<const SelectorList *> Selectors;
+        MatchElement Match;
+        IsNegation Negation;
       };
 
-      List<Builder> builders;
-
-      for (auto &feature : features)
+      List<Group> groups;
+      for (auto &feature : *features->second)
       {
-        auto it = std::ranges::find_if(builders,
-                                       [&](const Builder &builder)
-                                       {
-                                         return builder.MatchElement == feature.MatchElement
-                                                && builder.IsNegation == feature.IsNegation;
-                                       });
-        if (it == builders.end())
+        auto group = std::ranges::find_if(
+          groups, [&](const Group &group)
+          { return group.Match == feature.MatchElement && group.Negation == feature.IsNegation; });
+        if (group == groups.end())
         {
-          builders.push_back(Builder {
-            .RuleSet = RuleSet::Create(),
-            .InvalidationSelectors = {},
-            .MatchElement = feature.MatchElement,
-            .IsNegation = feature.IsNegation,
-          });
-          it = builders.end() - 1;
+          groups.push_back(
+            {.Rules = RuleSet::Create(), .Match = feature.MatchElement, .Negation = feature.IsNegation});
+          group = groups.end() - 1;
         }
-        auto &builder = *it;
+        group->Rules->AddRule(*feature.StyleRule, feature.SelectorIndex, feature.SelectorListIndex);
 
-        builder.RuleSet->AddRule(*feature.StyleRule, feature.SelectorIndex, feature.SelectorListIndex);
-
-        if constexpr (std::is_same_v<typename TRuleFeatureVector::value_type,
-                                     RuleFeatureWithInvalidationSelector>)
+        if constexpr (hasInvalidationSelectors)
         {
-          auto alreadyContains = [&](const SelectorList &invalidationSelector)
+          // Repeats are usually close together, so only the last few are compared.
+          constexpr size_t recentCount = 8;
+          auto &selectors = group->Selectors;
+          auto recent =
+            std::ranges::subrange(selectors.end() - std::min(selectors.size(), recentCount), selectors.end());
+          if (std::ranges::none_of(recent, [&](const SelectorList *selector)
+                                   { return *selector == feature.InvalidationSelector; }))
           {
-            constexpr auto maximumSearchCount = 8;
-            auto count = 0;
-            for (auto *existing : builder.InvalidationSelectors | std::views::reverse)
-            {
-              if (++count > maximumSearchCount)
-              {
-                break;
-              }
-              if (invalidationSelector == *existing)
-              {
-                return true;
-              }
-            }
-            return false;
-          };
-
-          if (!alreadyContains(feature.InvalidationSelector))
-          {
-            builder.InvalidationSelectors.push_back(&feature.InvalidationSelector);
+            selectors.push_back(&feature.InvalidationSelector);
           }
         }
       }
 
-      invalidationRuleSets = CreateUnique<List<InvalidationRuleSet>>();
-      for (auto &builder : builders)
+      cached = CreateUnique<List<InvalidationRuleSet>>();
+      for (auto &group : groups)
       {
-        builder.RuleSet->ShrinkToFit();
-        invalidationRuleSets->push_back(InvalidationRuleSet {
-          .RuleSet = krys::move(builder.RuleSet),
-          .InvalidationSelectors = SelectorList::Join(builder.InvalidationSelectors),
-          .MatchElement = builder.MatchElement,
-          .IsNegation = builder.IsNegation,
-        });
+        group.Rules->ShrinkToFit();
+        cached->push_back({.RuleSet = krys::move(group.Rules),
+                           .InvalidationSelectors = SelectorList::Join(group.Selectors),
+                           .MatchElement = group.Match,
+                           .IsNegation = group.Negation});
       }
-      return invalidationRuleSets.get();
+      return cached.get();
     }
   }
 
-  ScopeRuleSets::ScopeRuleSets(StyleResolver &styleResolver) noexcept
-      : _authorStyle(RuleSet::Create()), _styleResolver(styleResolver)
+  ScopeRuleSets::ScopeRuleSets(StyleResolver &resolver) noexcept
+      : _resolver(resolver), _authorRules(RuleSet::Create())
   {
   }
 
@@ -223,212 +120,162 @@ namespace krys::web::css
 
   RuleSet *ScopeRuleSets::UserAgentMediaQueryStyle() const noexcept
   {
-    UpdateUserAgentMediaQueryStyleIfNeeded();
-    return _userAgentMediaQueryStyle.get();
-  }
-
-  void ScopeRuleSets::UpdateUserAgentMediaQueryStyleIfNeeded() const noexcept
-  {
-    // Loading a user agent sheet builds new document media rules.
     auto &userAgentRules = UserAgentRules::Singleton();
-    if (_userAgentMediaQueryStyle && _userAgentMediaQueryStyleVersion == userAgentRules.Version())
+    if (!_userAgentMediaRules || _userAgentMediaRulesVersion != userAgentRules.Version())
     {
-      return;
+      // Like author sheets, these are evaluated for the document.
+      _userAgentMediaRulesVersion = userAgentRules.Version();
+      _userAgentMediaRules = RuleSet::Create();
+      RuleSetBuilder builder(*_userAgentMediaRules, _resolver.MediaQueryEvaluator());
+      builder.AddSheet(userAgentRules.DocumentMediaRules());
+      auto atRules = builder.Finish();
+      krys_debug_assert_msg(atRules.empty(), "The user agent sheets have no at-rules under @media.");
     }
-    _userAgentMediaQueryStyleVersion = userAgentRules.Version();
-
-    // Media queries on user agent sheet need to evaluated in document context. They behave like author sheets
-    // in this respect.
-    auto &mediaQueryEvaluator = _styleResolver.MediaQueryEvaluator();
-    _userAgentMediaQueryStyle = RuleSet::Create();
-    RuleSetBuilder builder(*_userAgentMediaQueryStyle, mediaQueryEvaluator);
-    builder.AddSheet(userAgentRules.DocumentMediaRules());
-    RegisterAtRules(_styleResolver, builder.Finish());
-  }
-
-  RuleSet *ScopeRuleSets::UserStyle() const noexcept
-  {
-    if (_usesSharedUserStyle)
-    {
-      return _styleResolver.Document().StyleScope().GetResolver().RuleSets().UserStyle();
-    }
-    return _userStyle.get();
+    return _userAgentMediaRules.get();
   }
 
   RuleSet *ScopeRuleSets::StyleForDeclarationOrigin(DeclarationOrigin origin) noexcept
   {
     switch (origin)
     {
-      case DeclarationOrigin::Author:    return _authorStyle.get();
-      case DeclarationOrigin::User:      return UserStyle();
+      case DeclarationOrigin::Author:    return &*_authorRules;
+      case DeclarationOrigin::User:      return nullptr;
       case DeclarationOrigin::UserAgent: return UserAgentMediaQueryStyle();
     }
     krys_debug_assert(false);
     return nullptr;
   }
 
-  void ScopeRuleSets::InitializeUserStyle() noexcept
+  SmallList<RuleSet *, 2> ScopeRuleSets::RuleSets() const noexcept
   {
-    auto userStyle = RuleSet::Create();
-
-    // FIXME: Add the rules of the page user style sheet and the injected and document user style sheets, once
-    // there are user style sheets (ExtensionStyleSheets).
-
-    if (userStyle->RuleCount() > 0)
-    {
-      _userStyle = krys::move(userStyle);
-    }
+    return {&*_authorRules, UserAgentMediaQueryStyle()};
   }
 
   void ScopeRuleSets::ResetAuthorStyle() noexcept
   {
     _isAuthorStyleDefined = true;
-    _authorStyle = RuleSet::Create();
+    _authorRules = RuleSet::Create();
+    _shadowTreeCounterStyles.ClearAuthorCounterStyles();
   }
 
   void ScopeRuleSets::ResetUserAgentMediaQueryStyle() noexcept
   {
-    _userAgentMediaQueryStyle = nullptr;
+    _userAgentMediaRules = nullptr;
   }
 
   bool ScopeRuleSets::HasViewportDependentMediaQueries() const noexcept
   {
-    if (_authorStyle->HasViewportDependentMediaQueries())
-    {
-      return true;
-    }
-    if (_userStyle && _userStyle->HasViewportDependentMediaQueries())
-    {
-      return true;
-    }
-    if (_userAgentMediaQueryStyle && _userAgentMediaQueryStyle->HasViewportDependentMediaQueries())
-    {
-      return true;
-    }
-
-    return false;
+    return std::ranges::any_of(RuleSets(), &RuleSet::HasViewportDependentMediaQueries);
   }
 
   bool ScopeRuleSets::HasContainerQueries() const noexcept
   {
-    if (_authorStyle->HasContainerQueries())
-    {
-      return true;
-    }
-    if (_userStyle && _userStyle->HasContainerQueries())
-    {
-      return true;
-    }
-    if (_userAgentMediaQueryStyle && _userAgentMediaQueryStyle->HasContainerQueries())
-    {
-      return true;
-    }
-
-    return false;
+    return std::ranges::any_of(RuleSets(), &RuleSet::HasContainerQueries);
   }
 
   bool ScopeRuleSets::HasScopeRules() const noexcept
   {
-    if (_authorStyle->HasScopeRules())
-    {
-      return true;
-    }
-    if (_userStyle && _userStyle->HasScopeRules())
-    {
-      return true;
-    }
-    if (_userAgentMediaQueryStyle && _userAgentMediaQueryStyle->HasScopeRules())
-    {
-      return true;
-    }
-
-    return false;
+    return std::ranges::any_of(RuleSets(), &RuleSet::HasScopeRules);
   }
 
   bool ScopeRuleSets::MediaQueryResultsChanged(const mq::MediaQueryEvaluator &evaluator) noexcept
   {
-    auto changed = [&](const RuleSet *ruleSet)
-    {
-      return ruleSet && ruleSet->MediaQueryResultsChanged(evaluator);
-    };
-    return changed(&AuthorStyle()) || changed(UserStyle()) || changed(UserAgentMediaQueryStyle());
+    return std::ranges::any_of(RuleSets(), [&](const RuleSet *ruleSet)
+                               { return ruleSet->MediaQueryResultsChanged(evaluator); });
   }
 
   void ScopeRuleSets::AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
                                               const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
   {
+    // Shrinking copies every bucket, so only a rule set built from scratch is shrunk; one appended to keeps
+    // its spare capacity for the next append.
+    auto shrinkToFit =
+      _authorRules->RuleCount() ? RuleSetBuilder::ShrinkToFit::No : RuleSetBuilder::ShrinkToFit::Yes;
+    RuleSetBuilder builder(*_authorRules, mediaQueryEvaluator);
+    CSSStyleSheet *previous = nullptr;
+    for (auto &sheet : styleSheets)
     {
-      // Shrinking copies every bucket, so only a rule set built from scratch is shrunk; appending to one
-      // keeps the spare capacity for the next append.
-      auto shrinkToFit =
-        _authorStyle->RuleCount() ? RuleSetBuilder::ShrinkToFit::No : RuleSetBuilder::ShrinkToFit::Yes;
-      RuleSetBuilder builder(*_authorStyle, mediaQueryEvaluator);
-
-      RefPtr<CSSStyleSheet> previous;
-      for (auto &cssSheet : styleSheets)
+      krys_debug_assert(!sheet->Disabled());
+      // Pages can repeat the same <style> many times over; a repeat right after itself adds nothing.
+      bool repeatsPrevious = previous && &previous->Contents() == &sheet->Contents()
+                             && previous->MediaQueries().empty() && sheet->MediaQueries().empty();
+      if (repeatsPrevious)
       {
-        krys_debug_assert(!cssSheet->Disabled());
-
-        // In some cases, we have many identical <style> tags. To avoid pathological behavior, we check the
-        // one-previous <style> and skip adding a new one when the content is exact same to the previous one.
-        if (previous)
-        {
-          if (&previous->Contents() == &cssSheet->Contents() && previous->MediaQueries().empty()
-              && cssSheet->MediaQueries().empty())
-          {
-            continue;
-          }
-        }
-
-        builder.AddSheet(cssSheet->Contents(), cssSheet->MediaQueries());
-
-        previous = cssSheet;
+        continue;
       }
-      RegisterAtRules(_styleResolver, builder.Finish(shrinkToFit));
+      builder.AddSheet(sheet->Contents(), sheet->MediaQueries());
+      previous = sheet.get();
     }
-
+    RegisterAtRules(builder.Finish(shrinkToFit));
     CollectFeatures();
+  }
+
+  void ScopeRuleSets::RegisterAtRules(const List<Ref<Rule>> &atRules) noexcept
+  {
+    bool isShadowTree = _resolver.GetScopeType() == StyleResolver::ScopeType::ShadowTree;
+    auto &document = _resolver.Document();
+    for (auto &atRule : atRules)
+    {
+      if (auto *fontFaceRule = DynamicDowncast<FontFaceRule>(*atRule))
+      {
+        document.GetFontSelector().AddFontFaceRule(*fontFaceRule, false);
+        _resolver.InvalidateMatchedDeclarationsCache();
+      }
+      else if (auto *fontPaletteValuesRule = DynamicDowncast<FontPaletteValuesRule>(*atRule))
+      {
+        document.GetFontSelector().AddFontPaletteValuesRule(*fontPaletteValuesRule);
+        _resolver.InvalidateMatchedDeclarationsCache();
+      }
+      else if (auto *fontFeatureValuesRule = DynamicDowncast<FontFeatureValuesRule>(*atRule))
+      {
+        document.GetFontSelector().AddFontFeatureValuesRule(*fontFeatureValuesRule);
+        _resolver.InvalidateMatchedDeclarationsCache();
+      }
+      else if (auto *keyframesRule = DynamicDowncast<KeyframesRule>(*atRule))
+      {
+        _resolver.AddKeyframeStyle(ShareRef(*keyframesRule));
+      }
+      else if (auto *counterStyleRule = DynamicDowncast<CounterStyleRule>(*atRule))
+      {
+        // Counter style names are tree-scoped: a shadow tree's are its own.
+        // @see https://drafts.csswg.org/css-scoping/#shadow-names
+        auto &registry =
+          isShadowTree ? _shadowTreeCounterStyles : document.StyleScope().GetCounterStyleRegistry();
+        registry.AddCounterStyle(counterStyleRule->Descriptors());
+      }
+      else if (auto *propertyRule = DynamicDowncast<PropertyRule>(*atRule))
+      {
+        // "A @property is invalid if it occurs in a stylesheet inside of a shadow tree, and must be ignored."
+        // @see https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
+        if (!isShadowTree)
+        {
+          document.StyleScope().GetCustomPropertyRegistry().RegisterFromStylesheet(
+            propertyRule->GetDescriptor());
+        }
+      }
+    }
   }
 
   void ScopeRuleSets::CollectFeatures() const noexcept
   {
     krys_assert(!_isInvalidatingStyleWithRuleSets);
 
-    _features.Clear();
     auto &userAgentRules = UserAgentRules::Singleton();
+    _featuresUserAgentVersion = userAgentRules.Version();
+    _features.Clear();
     _features.Add(userAgentRules.ScreenRules().Features());
-    _defaultStyleVersionOnFeatureCollection = userAgentRules.Version();
-
-    if (auto *userAgentMediaQueryStyle = UserAgentMediaQueryStyle())
+    for (auto *ruleSet : RuleSets())
     {
-      _features.Add(userAgentMediaQueryStyle->Features());
-    }
-
-    if (_authorStyle)
-    {
-      _features.Add(_authorStyle->Features());
-    }
-    if (auto *userStyle = UserStyle())
-    {
-      _features.Add(userStyle->Features());
+      _features.Add(ruleSet->Features());
     }
     for (auto &attributeName : _contentAttributeNames)
     {
       _features.RegisterContentAttribute(attributeName);
     }
-
-    _scopeBreakingHasPseudoClassInvalidationRuleSet = MakeRuleSet(_features.ScopeBreakingHasPseudoClassRules);
-
-    _idInvalidationRuleSets.clear();
-    _classInvalidationRuleSets.clear();
-    _attributeInvalidationRuleSets.clear();
-    _pseudoClassInvalidationRuleSets.clear();
-    _hasPseudoClassInvalidationRuleSets.clear();
-
-    _customPropertyNamesInStyleContainerQueries = null;
-    _cachedSelectorsForStyleAttribute = null;
-
     _features.ShrinkToFit();
+
+    _caches = {};
+    _caches.ScopeBreakingHasRules = RuleSetOf(_features.ScopeBreakingHasPseudoClassRules);
   }
 
   void ScopeRuleSets::RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept
@@ -442,113 +289,77 @@ namespace krys::web::css
   const List<InvalidationRuleSet> *
     ScopeRuleSets::IdInvalidationRuleSets(const CSSOMStringAtom &id) const noexcept
   {
-    return EnsureInvalidationRuleSets<CSSOMStringAtom, RuleFeatureVector>(id, _idInvalidationRuleSets,
-                                                                          _features.IdRules);
+    return InvalidationRuleSetsFor(_caches.IdRules, _features.IdRules, id);
   }
 
   const List<InvalidationRuleSet> *
     ScopeRuleSets::ClassInvalidationRuleSets(const CSSOMStringAtom &className) const noexcept
   {
-    return EnsureInvalidationRuleSets<CSSOMStringAtom, RuleFeatureVector>(
-      className, _classInvalidationRuleSets, _features.ClassRules);
+    return InvalidationRuleSetsFor(_caches.ClassRules, _features.ClassRules, className);
   }
 
   const List<InvalidationRuleSet> *
     ScopeRuleSets::AttributeInvalidationRuleSets(const CSSOMStringAtom &attributeName) const noexcept
   {
-    return EnsureInvalidationRuleSets<CSSOMStringAtom, List<RuleFeatureWithInvalidationSelector>>(
-      attributeName, _attributeInvalidationRuleSets, _features.AttributeRules);
+    return InvalidationRuleSetsFor(_caches.AttributeRules, _features.AttributeRules, attributeName);
   }
 
   const List<InvalidationRuleSet> *ScopeRuleSets::PseudoClassInvalidationRuleSets(
     const PseudoClassInvalidationKey &pseudoClassKey) const noexcept
   {
-    return EnsureInvalidationRuleSets<PseudoClassInvalidationKey, RuleFeatureVector>(
-      pseudoClassKey, _pseudoClassInvalidationRuleSets, _features.PseudoClassRules);
+    return InvalidationRuleSetsFor(_caches.PseudoClassRules, _features.PseudoClassRules, pseudoClassKey);
   }
 
   const List<InvalidationRuleSet> *
     ScopeRuleSets::HasPseudoClassInvalidationRuleSets(const PseudoClassInvalidationKey &key) const noexcept
   {
-    return EnsureInvalidationRuleSets<PseudoClassInvalidationKey, List<RuleFeatureWithInvalidationSelector>>(
-      key, _hasPseudoClassInvalidationRuleSets, _features.HasPseudoClassRules);
+    return InvalidationRuleSetsFor(_caches.HasPseudoClassRules, _features.HasPseudoClassRules, key);
   }
 
   const HashSet<CSSOMStringAtom> &ScopeRuleSets::CustomPropertyNamesInStyleContainerQueries() const noexcept
   {
-    if (!_customPropertyNamesInStyleContainerQueries)
+    auto &names = _caches.CustomPropertyNamesInStyleContainerQueries;
+    if (!names)
     {
-      HashSet<CSSOMStringAtom> propertyNames;
-
-      auto collectPropertyNames = [&](RuleSet *ruleSet)
+      names.emplace();
+      for (auto &rule : _authorRules->ContainerQueryRules())
       {
-        if (!ruleSet)
+        for (const auto &query : rule->ContainerQueries())
         {
-          return;
-        }
-        for (auto &rule : ruleSet->ContainerQueryRules())
-        {
-          for (const auto &query : rule->ContainerQueries())
-          {
-            mq::TraverseFeatures(query.Condition,
-                                 [&](const mq::Feature &containerFeature)
+          mq::TraverseFeatures(query.Condition,
+                               [&](const mq::Feature &feature)
+                               {
+                                 if (IsCustomPropertyName(feature.Name.View()))
                                  {
-                                   if (css::IsCustomPropertyName(containerFeature.Name.View()))
-                                   {
-                                     propertyNames.insert(containerFeature.Name);
-                                   }
-                                 });
-          }
+                                   names->insert(feature.Name);
+                                 }
+                               });
         }
-      };
-
-      collectPropertyNames(&AuthorStyle());
-      collectPropertyNames(UserStyle());
-
-      _customPropertyNamesInStyleContainerQueries = krys::move(propertyNames);
+      }
     }
-    return *_customPropertyNamesInStyleContainerQueries;
+    return *names;
   }
 
   SelectorsForStyleAttribute ScopeRuleSets::GetSelectorsForStyleAttribute() const noexcept
   {
-    auto compute = [&]
+    auto &cached = _caches.SelectorsForStyleAttribute;
+    if (!cached)
     {
       auto *ruleSets = AttributeInvalidationRuleSets(u8"style");
       if (!ruleSets)
       {
-        return SelectorsForStyleAttribute::None;
+        cached = SelectorsForStyleAttribute::None;
       }
-      for (auto &ruleSet : *ruleSets)
+      else if (std::ranges::all_of(*ruleSets, [](const InvalidationRuleSet &ruleSet)
+                                   { return ruleSet.MatchElement == MatchElement::Subject; }))
       {
-        if (ruleSet.MatchElement != css::MatchElement::Subject)
-        {
-          return SelectorsForStyleAttribute::NonSubjectPosition;
-        }
+        cached = SelectorsForStyleAttribute::SubjectPositionOnly;
       }
-      return SelectorsForStyleAttribute::SubjectPositionOnly;
-    };
-
-    if (!_cachedSelectorsForStyleAttribute)
-    {
-      _cachedSelectorsForStyleAttribute = compute();
+      else
+      {
+        cached = SelectorsForStyleAttribute::NonSubjectPosition;
+      }
     }
-
-    return *_cachedSelectorsForStyleAttribute;
-  }
-
-  bool ScopeRuleSets::HasMatchingUserOrAuthorStyle(const Func<bool(RuleSet &)> &predicate) noexcept
-  {
-    if (_authorStyle && predicate(*_authorStyle))
-    {
-      return true;
-    }
-
-    if (auto *userStyle = UserStyle(); userStyle && predicate(*userStyle))
-    {
-      return true;
-    }
-
-    return false;
+    return *cached;
   }
 }

@@ -809,6 +809,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp
   include/Krystal.Web/CSS/CounterStyles/CounterStylesParsing.hpp
   include/Krystal.Web/CSS/CounterStyles/CSSCounterStyleRule.hpp
+  include/Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp
   include/Krystal.Web/CSS/CSS2/Computed/ZIndex.hpp
   include/Krystal.Web/CSS/CSS2/Specified/ZIndex.hpp
   include/Krystal.Web/CSS/CSS2/Used/CSS2NonInheritedData.hpp
@@ -2113,6 +2114,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CounterStyles/CounterStyleRegistry.cpp
   src/CSS/CounterStyles/CounterStylesParsing.cpp
   src/CSS/CounterStyles/CSSCounterStyleRule.cpp
+  src/CSS/CounterStyles/TreeScopedCounterStyles.cpp
   src/CSS/CSS2/Computed/ZIndex.cpp
   src/CSS/CSS2/Used/Clear.cpp
   src/CSS/CSS2/Used/Float.cpp

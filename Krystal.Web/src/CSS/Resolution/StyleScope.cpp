@@ -200,7 +200,6 @@ namespace krys::web::css
 
     _document->GetFontSelector().BuildStarted();
 
-    _resolver->RuleSets().InitializeUserStyle();
     _resolver->AppendAuthorStyleSheets(_activeStyleSheets);
 
     _document->GetFontSelector().BuildCompleted();
@@ -230,7 +229,6 @@ namespace krys::web::css
 
       _resolver = StyleResolver::Create(*_document, StyleResolver::ScopeType::ShadowTree);
 
-      _resolver->RuleSets().SetUsesSharedUserStyle(!IsForUserAgentShadowTree());
       _resolver->AppendAuthorStyleSheets(_activeStyleSheets);
 
       _isUpdatingStyleResolver = isUpdatingStyleResolver;

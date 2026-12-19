@@ -51,13 +51,13 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Missing
 
-- No user or extension style sheets: `ScopeRuleSets::InitializeUserStyle` adds nothing and `css::StyleScope` has no injected author sheets (FIXMEs), and user style sheets' `@import`s and load options aren't handled.
+- No user or extension style sheets: `ScopeRuleSets` has no user origin and `css::StyleScope` has no injected author sheets (FIXME), and user style sheets' `@import`s and load options aren't handled.
 
 ## Style (cascade and computed values)
 
 ### Bugs
 
-- `@counter-style` rules in a shadow tree are dropped, and counter style names are looked up only in the document's registry (`StyleScope::GetCounterStyleRegistry`), where CSS Scoping makes them tree-scoped names (FIXME in `ScopeRuleSets.cpp`; test in `tests/Rendering/GeneratedContent/RenderListMarker.cpp`).
+- A shadow tree's `@counter-style` rules can't `extends` or fall back to the document's author counter styles, and counter style names are looked up from the element's tree rather than from the tree of the style sheet that named them (`ResolvedCounterStyleFor` in `TreeScopedCounterStyles.cpp`; FIXME and test in `tests/Rendering/GeneratedContent/RenderListMarker.cpp`).
 
 ### Missing
 

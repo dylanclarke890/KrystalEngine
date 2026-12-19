@@ -722,15 +722,15 @@ namespace krys::web::css
     auto *resolver = shadowRoot.StyleScope().ResolverIfExists();
 
     if (!resolver
-        || resolver->RuleSets().HasMatchingUserOrAuthorStyle(
-          [](RuleSet &style) { return !style.Rules(RuleBucket::Host).empty(); }))
+        || resolver->RuleSets().HasMatchingAuthorStyle([](RuleSet &style)
+                                                       { return !style.Rules(RuleBucket::Host).empty(); }))
     {
       host.InvalidateStyleInternal();
     }
 
     if (!resolver
-        || resolver->RuleSets().HasMatchingUserOrAuthorStyle(
-          [](RuleSet &style) { return !style.Rules(RuleBucket::Slotted).empty(); }))
+        || resolver->RuleSets().HasMatchingAuthorStyle([](RuleSet &style)
+                                                       { return !style.Rules(RuleBucket::Slotted).empty(); }))
     {
       for (auto *shadowChild = dom::TreeTraversal::FirstElementChild(host); shadowChild;
            shadowChild = dom::TreeTraversal::NextElementSibling(*shadowChild))

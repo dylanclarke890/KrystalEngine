@@ -30,6 +30,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
@@ -584,6 +585,10 @@ namespace krys::web
     if (!counterStyle)
     {
       return nullptr;
+    }
+    if (auto *listItem = ListItem(); listItem && listItem->GetNode())
+    {
+      return css::ResolvedCounterStyleFor(*listItem->GetNode(), counterStyle->Identifier.Value);
     }
     return GetDocument().StyleScope().GetCounterStyleRegistry().ResolvedCounterStyle(*counterStyle);
   }

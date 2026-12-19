@@ -31,7 +31,6 @@ namespace krys::web::css::tests
     CHECK(ruleSets.AuthorStyle().Rules(KeyedRuleBucket::Class, Atom(u8"a")));
     CHECK(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorStyle());
     // There are no user style sheets.
-    CHECK_FALSE(ruleSets.UserStyle());
     CHECK_FALSE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::User));
 
     CHECK(ruleSets.HasScopeRules());

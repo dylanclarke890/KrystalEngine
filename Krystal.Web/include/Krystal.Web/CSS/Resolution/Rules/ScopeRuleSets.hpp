@@ -1,26 +1,4 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- * Copyright (C) 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011 Apple Inc. All rights reserved.
- * Copyright (C) 2013 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
@@ -33,6 +11,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
@@ -53,18 +32,19 @@ namespace krys::web::css
   enum class DeclarationOrigin : uint8;
   class StyleResolver;
 
+  /// @brief The rules with one feature that share where a change to it can affect elements, for
+  /// invalidation to match the elements there against.
   struct InvalidationRuleSet
   {
     RefPtr<css::RuleSet> RuleSet;
-    // Invalidation selectors are used for attribute selector and :has() invalidation.
-    // For attributes selectors it contains the simple selectors for fast testing of whether an attribute
-    // mutation may have an effect. For :has() it contains the complex argument selectors for testing if
-    // adding or removing a node may affect :has() matching. Otherwise the list is empty.
+    /// @brief For attributes, the attribute selectors, to test whether a change to the attribute can matter;
+    /// for `:has()`, its arguments, to test whether an inserted or removed element can. Otherwise empty.
     SelectorList InvalidationSelectors;
     css::MatchElement MatchElement;
     css::IsNegation IsNegation;
   };
 
+  /// @brief Where selectors on the `style` attribute are.
   enum class SelectorsForStyleAttribute : uint8
   {
     None,
@@ -72,8 +52,10 @@ namespace krys::web::css
     NonSubjectPosition,
   };
 
-  /// @brief The rule sets of a resolver: author, user and the document-dependent user agent rules, and the
-  /// features and invalidation rule sets collected from them and the default style.
+  /// @brief The rules of a document or shadow tree, for its resolver: the author rules of its style sheets,
+  /// the user agent rules whose media queries depend on the document, and the features invalidation looks
+  /// up in them and in the shared user agent rules.
+  /// @note There are no user style sheets, so no user origin.
   class ScopeRuleSets
   {
     KRYS_NON_COPY_MOVABLE(ScopeRuleSets);
@@ -83,35 +65,38 @@ namespace krys::web::css
     template <typename T>
     using PseudoClassMap = HashMap<PseudoClassInvalidationKey, UniquePtr<T>, PseudoClassInvalidationKeyHash>;
 
+    /// @brief What's worked out from the features when first asked for, until they're collected again.
+    struct FeatureCaches
+    {
+      RefPtr<RuleSet> ScopeBreakingHasRules;
+      AtomMap<List<InvalidationRuleSet>> IdRules;
+      AtomMap<List<InvalidationRuleSet>> ClassRules;
+      AtomMap<List<InvalidationRuleSet>> AttributeRules;
+      PseudoClassMap<List<InvalidationRuleSet>> PseudoClassRules;
+      PseudoClassMap<List<InvalidationRuleSet>> HasPseudoClassRules;
+      Maybe<HashSet<CSSOMStringAtom>> CustomPropertyNamesInStyleContainerQueries;
+      Maybe<SelectorsForStyleAttribute> SelectorsForStyleAttribute;
+    };
+
   private:
-    RefPtr<RuleSet> _authorStyle;
-    mutable RefPtr<RuleSet> _userAgentMediaQueryStyle;
-    RefPtr<RuleSet> _userStyle;
-
-    StyleResolver &_styleResolver;
-    mutable RuleFeatureSet _features;
-    HashSet<CSSOMStringAtom> _contentAttributeNames;
-    mutable RefPtr<RuleSet> _scopeBreakingHasPseudoClassInvalidationRuleSet;
-    mutable AtomMap<List<InvalidationRuleSet>> _idInvalidationRuleSets;
-    mutable AtomMap<List<InvalidationRuleSet>> _classInvalidationRuleSets;
-    mutable AtomMap<List<InvalidationRuleSet>> _attributeInvalidationRuleSets;
-    mutable PseudoClassMap<List<InvalidationRuleSet>> _pseudoClassInvalidationRuleSets;
-    mutable PseudoClassMap<List<InvalidationRuleSet>> _hasPseudoClassInvalidationRuleSets;
-
-    mutable Maybe<HashSet<CSSOMStringAtom>> _customPropertyNamesInStyleContainerQueries;
-
-    mutable Maybe<SelectorsForStyleAttribute> _cachedSelectorsForStyleAttribute;
-
-    mutable uint32 _defaultStyleVersionOnFeatureCollection {0};
-    mutable uint32 _userAgentMediaQueryStyleVersion {0};
-
-    bool _usesSharedUserStyle {false};
+    StyleResolver &_resolver;
+    Ref<RuleSet> _authorRules;
     bool _isAuthorStyleDefined {false};
-
+    /// @brief The counter styles of a shadow tree's `@counter-style` rules; a document's are its scope's.
+    CounterStyleRegistry _shadowTreeCounterStyles;
+    /// @brief Attributes `attr()` reads in `content`, kept over collecting the features again.
+    HashSet<CSSOMStringAtom> _contentAttributeNames;
     bool _isInvalidatingStyleWithRuleSets {false};
 
+    // Built when first needed, and again once the shared user agent rules change.
+    mutable RefPtr<RuleSet> _userAgentMediaRules;
+    mutable uint32 _userAgentMediaRulesVersion {0};
+    mutable RuleFeatureSet _features;
+    mutable uint32 _featuresUserAgentVersion {0};
+    mutable FeatureCaches _caches;
+
   public:
-    explicit ScopeRuleSets(StyleResolver &styleResolver) noexcept;
+    explicit ScopeRuleSets(StyleResolver &resolver) noexcept;
 
     ~ScopeRuleSets() noexcept;
 
@@ -120,22 +105,28 @@ namespace krys::web::css
       return _isAuthorStyleDefined;
     }
 
-    KRYS_NODISCARD RuleSet *UserAgentMediaQueryStyle() const noexcept;
-
     KRYS_NODISCARD RuleSet &AuthorStyle() const noexcept
     {
-      return *_authorStyle;
+      return *_authorRules;
     }
 
-    KRYS_NODISCARD RuleSet *UserStyle() const noexcept;
+    /// @brief The user agent rules under `@media` rules that depend on the document.
+    KRYS_NODISCARD RuleSet *UserAgentMediaQueryStyle() const noexcept;
 
+    /// @brief The rules of @p origin this tree has: none for the user origin.
     KRYS_NODISCARD RuleSet *StyleForDeclarationOrigin(DeclarationOrigin origin) noexcept;
 
     KRYS_NODISCARD const RuleFeatureSet &Features() const noexcept;
 
+    /// @brief The counter styles of this shadow tree's `@counter-style` rules.
+    KRYS_NODISCARD CounterStyleRegistry &ShadowTreeCounterStyles() noexcept
+    {
+      return _shadowTreeCounterStyles;
+    }
+
     KRYS_NODISCARD RuleSet *ScopeBreakingHasPseudoClassInvalidationRuleSet() const noexcept
     {
-      return _scopeBreakingHasPseudoClassInvalidationRuleSet.get();
+      return _caches.ScopeBreakingHasRules.get();
     }
 
     KRYS_NODISCARD const List<InvalidationRuleSet> *
@@ -153,18 +144,13 @@ namespace krys::web::css
     KRYS_NODISCARD const List<InvalidationRuleSet> *
       HasPseudoClassInvalidationRuleSets(const PseudoClassInvalidationKey &key) const noexcept;
 
+    /// @brief The custom properties `style()` container queries test.
     KRYS_NODISCARD const HashSet<CSSOMStringAtom> &
       CustomPropertyNamesInStyleContainerQueries() const noexcept;
 
     KRYS_NODISCARD SelectorsForStyleAttribute GetSelectorsForStyleAttribute() const noexcept;
 
-    void SetUsesSharedUserStyle(bool b) noexcept
-    {
-      _usesSharedUserStyle = b;
-    }
-
-    void InitializeUserStyle() noexcept;
-
+    /// @brief Drops the author rules, before the style sheets are added again.
     void ResetAuthorStyle() noexcept;
 
     void AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
@@ -193,17 +179,25 @@ namespace krys::web::css
       return {_isInvalidatingStyleWithRuleSets, true};
     }
 
-    KRYS_NODISCARD bool HasMatchingUserOrAuthorStyle(const Func<bool(RuleSet &)> &predicate) noexcept;
+    /// @brief Whether @p predicate is true of the author rules.
+    KRYS_NODISCARD bool HasMatchingAuthorStyle(const Func<bool(RuleSet &)> &predicate) noexcept
+    {
+      return predicate(*_authorRules);
+    }
 
   private:
+    /// @brief The rule sets of this tree.
+    KRYS_NODISCARD SmallList<RuleSet *, 2> RuleSets() const noexcept;
+
     void CollectFeatures() const noexcept;
 
-    void UpdateUserAgentMediaQueryStyleIfNeeded() const noexcept;
+    /// @brief Registers @p atRules, from `RuleSetBuilder::Finish()`, with the resolver.
+    void RegisterAtRules(const List<Ref<Rule>> &atRules) noexcept;
   };
 
   inline const RuleFeatureSet &ScopeRuleSets::Features() const noexcept
   {
-    if (_defaultStyleVersionOnFeatureCollection < UserAgentRules::Singleton().Version())
+    if (_featuresUserAgentVersion != UserAgentRules::Singleton().Version())
     {
       CollectFeatures();
     }

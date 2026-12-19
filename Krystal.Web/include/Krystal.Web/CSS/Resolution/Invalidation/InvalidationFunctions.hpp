@@ -45,7 +45,7 @@ namespace krys::web::css
     }
 
     auto &shadowRuleSets = shadowRoot->StyleScope().GetResolver().RuleSets();
-    bool hasHostPseudoClassRule = shadowRuleSets.HasMatchingUserOrAuthorStyle(
+    bool hasHostPseudoClassRule = shadowRuleSets.HasMatchingAuthorStyle(
       [&](RuleSet &style)
       {
         return !style.Rules(RuleBucket::Host).empty() || style.HasHostPseudoClassRulesMatchingInShadowTree();
@@ -67,8 +67,8 @@ namespace krys::web::css
     for (auto &assignedShadowRoot : assignedShadowRoots)
     {
       auto &ruleSets = assignedShadowRoot->StyleScope().GetResolver().RuleSets();
-      if (!ruleSets.HasMatchingUserOrAuthorStyle([](RuleSet &style)
-                                                 { return !style.Rules(RuleBucket::Slotted).empty(); }))
+      if (!ruleSets.HasMatchingAuthorStyle([](RuleSet &style)
+                                           { return !style.Rules(RuleBucket::Slotted).empty(); }))
       {
         continue;
       }
@@ -90,8 +90,8 @@ namespace krys::web::css
       auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(element);
       if (shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
       {
-        if (ruleSets.HasMatchingUserOrAuthorStyle([](RuleSet &style)
-                                                  { return style.HasRules(KeyedRuleBucket::UserAgentPart); }))
+        if (ruleSets.HasMatchingAuthorStyle([](RuleSet &style)
+                                            { return style.HasRules(KeyedRuleBucket::UserAgentPart); }))
         {
           return true;
         }
