@@ -162,7 +162,7 @@ namespace krys::web::html
     }
 
   private:
-    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept final;
 

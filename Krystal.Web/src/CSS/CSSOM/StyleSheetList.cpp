@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/CSS/CSSOM/StyleSheetList.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheet.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 
@@ -22,22 +22,22 @@ namespace krys::web
     return AdoptRef(*new StyleSheetList(shadowRoot));
   }
 
-  css::StyleScope *StyleSheetList::OwnerStyleScope() const noexcept
+  css::TreeScopeStyle *StyleSheetList::OwnerTreeScopeStyle() const noexcept
   {
     if (auto *document = DynamicDowncast<Document>(_owner.get()))
     {
-      return &document->StyleScope();
+      return &document->TreeScopeStyle();
     }
     if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(_owner.get()))
     {
-      return &shadowRoot->StyleScope();
+      return &shadowRoot->TreeScopeStyle();
     }
     return nullptr;
   }
 
   const List<RefPtr<StyleSheet>> &StyleSheetList::StyleSheets() const noexcept
   {
-    if (auto *scope = OwnerStyleScope())
+    if (auto *scope = OwnerTreeScopeStyle())
     {
       return scope->StyleSheetsForStyleSheetList();
     }
@@ -62,7 +62,7 @@ namespace krys::web
 
   void StyleSheetList::Detach() noexcept
   {
-    if (auto *scope = OwnerStyleScope())
+    if (auto *scope = OwnerTreeScopeStyle())
     {
       _detachedStyleSheets = scope->StyleSheetsForStyleSheetList();
     }

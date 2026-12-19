@@ -9,7 +9,7 @@
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
@@ -60,7 +60,7 @@ namespace krys::web::css
 
   const RegisteredCustomProperty *ValueResolver::Registration(const CSSOMStringAtom &name) const noexcept
   {
-    return _context.GetDocument().StyleScope().GetCustomPropertyRegistry().Get(name);
+    return _context.GetDocument().TreeScopeStyle().GetCustomPropertyRegistry().Get(name);
   }
 
   void ValueResolver::ResolveCustomProperty(const CSSOMStringAtom &name) noexcept
@@ -326,14 +326,14 @@ namespace krys::web::css
     const auto &property = *_context._currentProperty;
 
     auto origin = property.Origin;
-    Maybe<ScopeOrdinal> scope;
+    Maybe<TreeContext> scope;
     Maybe<CascadeLayerPriority> layer;
     if (keyword == GlobalKeyword::RevertLayer && property.CascadeLayerPriority)
     {
       // The style attribute is above every layer, so it goes back to the highest. From the lowest layer it's
       // the origin before, as `revert` is.
       bool isStyleAttribute = property.FromStyleAttribute == FromStyleAttribute::Yes;
-      scope = property.StyleScopeOrdinal;
+      scope = property.TreeContext;
       layer = static_cast<CascadeLayerPriority>(property.CascadeLayerPriority - (isStyleAttribute ? 0 : 1));
     }
     else

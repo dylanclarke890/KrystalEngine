@@ -67,7 +67,7 @@ namespace krys::web::css
 
     _element->InvalidateStyle();
 
-    auto collect = [&](const ScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
+    auto collect = [&](const TreeScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
     {
       // This could be easily optimized for fine-grained descendant invalidation similar to
       // ClassChangeInvalidation. However using ids for dynamic styling is rare and this is probably not worth
@@ -101,7 +101,7 @@ namespace krys::web::css
 
     if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(*_element))
     {
-      collect(shadowRoot->StyleScope().GetResolver().RuleSets(), MatchElement::Host);
+      collect(shadowRoot->TreeScopeStyle().GetResolver().RuleSets(), MatchElement::Host);
     }
   }
 

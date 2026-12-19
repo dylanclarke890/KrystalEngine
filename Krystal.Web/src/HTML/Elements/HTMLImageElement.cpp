@@ -702,10 +702,8 @@ namespace krys::web
       }
 
       auto &document = NodeDocument();
-      auto documentElement = document.DocumentElement();
       css::mq::MediaQueryEvaluator evaluator(
-        document.Printing() ? css::mq::PrintAtom() : css::mq::ScreenAtom(), document,
-        documentElement ? documentElement->ComputedStyle() : nullptr);
+        document.Printing() ? css::mq::PrintAtom() : css::mq::ScreenAtom(), document);
       auto &queries = source->ParsedMediaAttribute(document);
 
       // 5f. If child has a media attribute, and its value does not match the environment, continue to the

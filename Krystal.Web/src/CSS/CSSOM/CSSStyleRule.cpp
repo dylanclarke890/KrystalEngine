@@ -9,7 +9,7 @@
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleData.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/CSS/Syntax/Parser.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
@@ -58,7 +58,7 @@ namespace krys::web
 
     // 3. Otherwise, if the algorithm returns a null value, do nothing.
     // (Nor for selectors too long for the style system's rules; a parsed style sheet splits them into rules.)
-    if (!selectors || selectors->ComponentCount() > css::RuleData::MaximumSelectorComponentCount)
+    if (!selectors || selectors->ComponentCount() > css::RuleEntry::MaximumSelectorComponentCount)
     {
       return;
     }

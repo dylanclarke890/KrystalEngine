@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/CSS/CSSOMTestUtils.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
@@ -132,7 +132,7 @@ namespace krys::web::css::tests
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><style>a {}</style>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     auto sheet = ConstructedSheetWithText(*document);
 
     SECTION("After the owned sheets, but not in the style sheet list")
@@ -166,18 +166,6 @@ namespace krys::web::css::tests
       REQUIRE(document->StyleSheets().Length() == 1u);
     }
 
-    SECTION("Titled sheets need the preferred set")
-    {
-      sheet->SetTitle(u8"Other");
-      REQUIRE_FALSE(document->SetAdoptedStyleSheets({sheet}).HasException());
-      RunTasks();
-      REQUIRE_FALSE(scope.ActiveStyleSheetsContains(*sheet));
-
-      scope.SetPreferredStylesheetSetName(u8"Other");
-      scope.FlushPendingUpdate();
-      REQUIRE(scope.ActiveStyleSheetsContains(*sheet));
-    }
-
     SECTION("In a shadow root")
     {
       auto host = document->CreateElement(u8"div").ReleaseValue();
@@ -187,7 +175,7 @@ namespace krys::web::css::tests
 
       REQUIRE_FALSE(shadow->SetAdoptedStyleSheets({sheet}).HasException());
       RunTasks();
-      REQUIRE(shadow->StyleScope().ActiveStyleSheetsContains(*sheet));
+      REQUIRE(shadow->TreeScopeStyle().ActiveStyleSheetsContains(*sheet));
       REQUIRE_FALSE(scope.ActiveStyleSheetsContains(*sheet));
       REQUIRE(shadow->StyleSheets().Length() == 0u);
 

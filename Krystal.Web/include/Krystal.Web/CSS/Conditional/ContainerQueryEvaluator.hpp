@@ -30,7 +30,7 @@
 #include "Krystal.Web/CSS/Conditional/ContainerQuery.hpp"
 #include "Krystal.Web/CSS/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
-#include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 
 namespace krys::web
 {
@@ -62,11 +62,11 @@ namespace krys::web::css
   private:
     Ref<const Element> _element;
     const SelectionMode _selectionMode;
-    const ScopeOrdinal _scopeOrdinal;
+    const TreeContext _treeContext;
     ContainerQueryEvaluationState *_evaluationState {nullptr};
 
   public:
-    ContainerQueryEvaluator(const Element &element, SelectionMode selectionMode, ScopeOrdinal scopeOrdinal,
+    ContainerQueryEvaluator(const Element &element, SelectionMode selectionMode, TreeContext treeContext,
                             ContainerQueryEvaluationState *evaluationState) noexcept;
 
     KRYS_NODISCARD bool Evaluate(const cq::ContainerQuery &containerQuery) const noexcept;
@@ -76,7 +76,7 @@ namespace krys::web::css
     KRYS_NODISCARD static RefPtr<const Element>
       SelectContainer(EnumSet<cq::Axis> requiredAxes, const CSSOMString &name, const Element &element,
                       SelectionMode selectionMode = SelectionMode::Element,
-                      ScopeOrdinal scopeOrdinal = ScopeOrdinal::Element,
+                      TreeContext treeContext = TreeContext::Element,
                       const ContainerQueryEvaluationState *evaluationState = nullptr) noexcept;
 
   private:

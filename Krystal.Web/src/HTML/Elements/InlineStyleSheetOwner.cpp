@@ -5,7 +5,7 @@
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/StyleSheetContentsCache.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/DOM/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -58,9 +58,9 @@ namespace krys::web::html
     return _loading || (_sheet && _sheet->IsLoading());
   }
 
-  css::StyleScope *InlineStyleSheetOwner::StyleScope() noexcept
+  css::TreeScopeStyle *InlineStyleSheetOwner::TreeScopeStyle() noexcept
   {
-    return _styleScope.get();
+    return _treeScopeStyle.get();
   }
 
 #pragma region Loading
@@ -71,7 +71,7 @@ namespace krys::web::html
     {
       return false;
     }
-    if (auto *scope = _styleScope.get())
+    if (auto *scope = _treeScopeStyle.get())
     {
       scope->RemovePendingSheet(element);
     }
@@ -80,7 +80,7 @@ namespace krys::web::html
 
   void InlineStyleSheetOwner::StartLoadingDynamicSheet(Element &element) noexcept
   {
-    if (auto *scope = _styleScope.get(); scope && !scope->HasPendingSheet(element))
+    if (auto *scope = _treeScopeStyle.get(); scope && !scope->PendingSheets().Contains(element))
     {
       scope->AddPendingSheet(element);
     }
@@ -92,9 +92,9 @@ namespace krys::web::html
 
   void InlineStyleSheetOwner::InsertedIntoDocument(Element &element) noexcept
   {
-    auto &scope = css::StyleScope::ForNode(element);
-    _styleScope = CreateWeakPtr(&scope);
-    scope.AddStyleSheetCandidateNode(element, !element.IsFinishedParsingChildren());
+    auto &scope = css::TreeScopeStyle::ForNode(element);
+    _treeScopeStyle = CreateWeakPtr(&scope);
+    scope.AddStyleSheetOwnerNode(element, !element.IsFinishedParsingChildren());
     if (element.IsFinishedParsingChildren())
     {
       UpdateSheetFromChildText(element);
@@ -103,13 +103,13 @@ namespace krys::web::html
 
   void InlineStyleSheetOwner::RemovedFromDocument(Element &element) noexcept
   {
-    if (auto *scope = _styleScope.get())
+    if (auto *scope = _treeScopeStyle.get())
     {
-      if (scope->HasPendingSheet(element))
+      if (scope->PendingSheets().Contains(element))
       {
         scope->RemovePendingSheet(element);
       }
-      scope->RemoveStyleSheetCandidateNode(element);
+      scope->RemoveStyleSheetOwnerNode(element);
     }
     if (_sheet)
     {
@@ -123,9 +123,9 @@ namespace krys::web::html
     {
       _sheet->ClearOwnerNode();
     }
-    if (auto *scope = _styleScope.get())
+    if (auto *scope = _treeScopeStyle.get())
     {
-      scope->RemoveStyleSheetCandidateNode(element);
+      scope->RemoveStyleSheetOwnerNode(element);
     }
   }
 
@@ -168,9 +168,9 @@ namespace krys::web::html
     }
     if (_sheet)
     {
-      if (_sheet->IsLoading() && _styleScope)
+      if (_sheet->IsLoading() && _treeScopeStyle)
       {
-        _styleScope->RemovePendingSheet(element);
+        _treeScopeStyle->RemovePendingSheet(element);
       }
       ClearSheet();
     }
@@ -205,7 +205,7 @@ namespace krys::web::html
       styleElement->PotentiallyBlockRendering(mediaQueries);
     }
 
-    if (auto *scope = _styleScope.get())
+    if (auto *scope = _treeScopeStyle.get())
     {
       scope->AddPendingSheet(element);
     }

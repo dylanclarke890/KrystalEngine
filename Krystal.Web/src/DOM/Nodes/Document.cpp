@@ -28,15 +28,16 @@
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
-#include "Krystal.Web/CSS/Resolution/ResolveForDocument.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/SizingQueries.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
@@ -713,7 +714,7 @@ namespace krys::web
     // Set this's origin to the origin of current global object's associated Document. (Skipped: documents
     // have no origin.)
     _nodeFlags.Add(dom::NodeFlag::IsConnected);
-    _styleScope = CreateUnique<css::StyleScope>(*this);
+    _treeScopeStyle = CreateUnique<css::TreeScopeStyle>(*this);
     _selection = CreateUnique<FrameSelection>(this);
     _editor = CreateUnique<web::Editor>(*this);
   }
@@ -2283,7 +2284,8 @@ namespace krys::web
       // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
       auto lastSuccessfulPositionOptionMap =
         css::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
-      StyleScope().SetLastSuccessfulPositionOptionIndexMap(krys::move(lastSuccessfulPositionOptionMap));
+      TreeScopeStyle().AnchorPositioning().SetLastSuccessfulPositionOptionIndexes(
+        krys::move(lastSuccessfulPositionOptionMap));
     }
 
     if (!HasResizeObservers() && !_resizeObserverForContainIntrinsicSize && !_contentVisibilityDocumentState)
@@ -2933,7 +2935,7 @@ namespace krys::web
       //    content attribute.
       if (!content.empty())
       {
-        StyleScope().SetPreferredStylesheetSetName(DOMString(content));
+        TreeScopeStyle().ChangePreferredStyleSheetSetName(DOMString(content));
       }
       return;
     }
@@ -2952,7 +2954,7 @@ namespace krys::web
     _contentLanguage = krys::move(language);
 
     // Recalculate style so language is used when selecting the initial font, and :lang() matches.
-    StyleScope().DidChangeStyleSheetEnvironment();
+    TreeScopeStyle().DidChangeStyleSheetEnvironment();
   }
 
   void Document::DispatchPagehideEvent(bool persisted) noexcept
@@ -3426,7 +3428,7 @@ namespace krys::web
     {
       return false;
     }
-    if (StyleScope().HasPendingSheetsBeforeBody())
+    if (TreeScopeStyle().PendingSheets().AnyBeforeBody())
     {
       return false;
     }
@@ -3441,7 +3443,7 @@ namespace krys::web
 
   void Document::UpdateViewportUnitsOnResize() noexcept
   {
-    StyleScope().DidChangeViewportSize();
+    TreeScopeStyle().DidChangeViewportSize();
   }
 
   bool Document::HitTest(const HitTestRequest &request, HitTestResult &result) noexcept
@@ -4412,7 +4414,7 @@ namespace krys::web
 
   bool Document::HaveStylesheetsLoaded() const noexcept
   {
-    return !const_cast<Document *>(this)->StyleScope().HasPendingSheets() || _ignorePendingStylesheets;
+    return !const_cast<Document *>(this)->TreeScopeStyle().PendingSheets().Any() || _ignorePendingStylesheets;
   }
 
   void Document::DidRemoveAllPendingStylesheet() noexcept
@@ -4558,7 +4560,7 @@ namespace krys::web
   {
     if (!_initialContainingBlockStyle)
     {
-      _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(css::ResolveForDocument(*this));
+      _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(css::InitialContainingBlockStyleFor(*this));
     }
     return _initialContainingBlockStyle.get();
   }
@@ -4592,7 +4594,7 @@ namespace krys::web
       }
     }
 
-    StyleScope().FlushPendingUpdate();
+    TreeScopeStyle().FlushPendingUpdate();
     if (auto *frameView = View())
     {
       frameView->WillRecalcStyle();
@@ -4613,7 +4615,7 @@ namespace krys::web
         // Style resolution sets it again if it leaves elements unstyled.
         _hasNodesWithMissingStyle = false;
 
-        auto newStyle = css::ResolveForDocument(*this);
+        auto newStyle = css::InitialContainingBlockStyleFor(*this);
 
         auto documentChanges = _initialContainingBlockStyle
                                  ? css::DetermineChanges(newStyle, *_initialContainingBlockStyle)
@@ -4696,7 +4698,7 @@ namespace krys::web
 
   bool Document::UpdateStyleIfNeeded() noexcept
   {
-    StyleScope().FlushPendingUpdate();
+    TreeScopeStyle().FlushPendingUpdate();
 
     if (!NeedsStyleRecalc())
     {
@@ -4724,7 +4726,7 @@ namespace krys::web
       return true;
     }
 
-    if (StyleScope().HasPendingUpdate())
+    if (TreeScopeStyle().HasPendingUpdate())
     {
       return true;
     }
@@ -4803,12 +4805,12 @@ namespace krys::web
     Maybe<css::ComputedStyle> updatedDocumentStyle;
     if (!parentStyle && _needsFullStyleRebuild)
     {
-      updatedDocumentStyle.emplace(css::ResolveForDocument(*this));
+      updatedDocumentStyle.emplace(css::InitialContainingBlockStyleFor(*this));
       parentStyle = &*updatedDocumentStyle;
     }
 
     SetForScope change(_ignorePendingStylesheets, true);
-    auto resolver = ShareRef(css::StyleScope::ForNode(element).GetResolver());
+    auto resolver = ShareRef(css::TreeScopeStyle::ForNode(element).GetResolver());
 
     auto elementStyle = resolver->StyleForElement(element, {parentStyle});
     if (pseudoElementIdentifier)
@@ -4902,7 +4904,7 @@ namespace krys::web
 
   void Document::InvalidateMatchedPropertiesCacheAndForceStyleRecalc() noexcept
   {
-    StyleScope().InvalidateMatchedDeclarationsCache();
+    TreeScopeStyle().InvalidateMatchedDeclarationsCache();
 
     ScheduleFullStyleRebuild();
   }

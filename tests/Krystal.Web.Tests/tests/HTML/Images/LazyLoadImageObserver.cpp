@@ -33,7 +33,7 @@ namespace krys::web::tests
         auto parser = CreateRef<html::DocumentParser>(*Document);
         parser->InputStream().Append(u8"<!DOCTYPE html>" + krys::move(markup), IsEOF::Yes);
         parser->PumpTokenizer();
-        Document->StyleScope().FlushPendingUpdate();
+        Document->TreeScopeStyle().FlushPendingUpdate();
       }
 
       KRYS_NODISCARD web::Frame &Frame() const noexcept

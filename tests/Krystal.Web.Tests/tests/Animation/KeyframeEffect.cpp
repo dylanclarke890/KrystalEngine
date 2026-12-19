@@ -9,7 +9,7 @@
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertySyntax.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -270,7 +270,7 @@ namespace krys::web::tests
     // Its initial value and inheritance may have changed, so the keyframes are made again when next needed.
     auto syntax = css::CustomPropertySyntax::Parse(u8"<length>");
     REQUIRE(syntax);
-    auto &registry = fixture.Document->StyleScope().GetCustomPropertyRegistry();
+    auto &registry = fixture.Document->TreeScopeStyle().GetCustomPropertyRegistry();
     REQUIRE(registry.RegisterFromAPI({.Name = u8"--x", .Syntax = *syntax}));
     CHECK(custom->GetBlendingKeyframes().Size() == 0);
     CHECK(other->GetBlendingKeyframes().Size() == 2);

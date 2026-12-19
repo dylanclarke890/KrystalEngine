@@ -49,7 +49,7 @@
 #include "Krystal.Web/CSS/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/CSS/Fonts/Specified/UnicodeRanges.hpp"
 #include "Krystal.Web/CSS/Properties/Descriptors.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToLengthConversionData.hpp"
@@ -675,7 +675,7 @@ namespace krys::web::css
   bool CSSFontSelector::IsSimpleFontSelectorForDescription() const noexcept
   {
     // FIXME: remove this when we fix counter style rules mutation.
-    if (_document && _document->StyleScope().GetCounterStyleRegistry().HasAuthorCounterStyles())
+    if (_document && _document->TreeScopeStyle().GetCounterStyleRegistry().HasAuthorCounterStyles())
     {
       return false;
     }

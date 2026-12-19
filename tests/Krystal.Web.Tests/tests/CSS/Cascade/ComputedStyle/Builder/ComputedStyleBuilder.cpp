@@ -8,7 +8,7 @@
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
@@ -24,7 +24,7 @@ namespace krys::web::css::tests
   {
     struct BlockOptions
     {
-      ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
+      css::TreeContext TreeContext {css::TreeContext::Element};
       css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
       CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
     };
@@ -32,7 +32,7 @@ namespace krys::web::css::tests
     KRYS_NODISCARD MatchedProperties Block(utf8_stringview css, const BlockOptions &options = {})
     {
       return MatchedProperties {.Properties = ImmutableDeclarations(css),
-                                .StyleScopeOrdinal = options.StyleScopeOrdinal,
+                                .TreeContext = options.TreeContext,
                                 .FromStyleAttribute = options.FromStyleAttribute,
                                 .CascadeLayerPriority = options.CascadeLayerPriority};
     }
@@ -82,8 +82,8 @@ namespace krys::web::css::tests
                                                   .Inherits = inherits,
                                                   .InitialValue =
                                                     css::VariableData::Create(tokens.Tokenizer.Tokens())};
-        Document->StyleScope().GetCustomPropertyRegistry().RegisterFromStylesheet(descriptor);
-        REQUIRE(Document->StyleScope().GetCustomPropertyRegistry().Get(CSSOMStringAtom {name}));
+        Document->TreeScopeStyle().GetCustomPropertyRegistry().RegisterFromStylesheet(descriptor);
+        REQUIRE(Document->TreeScopeStyle().GetCustomPropertyRegistry().Get(CSSOMStringAtom {name}));
       }
     };
   }
@@ -383,7 +383,7 @@ namespace krys::web::css::tests
       Register(u8"--len", u8"<length>", true, u8"7px");
       ParentStyle.SetCustomPropertyValue(
         Ref<const css::computed::CustomProperty> {
-          Document->StyleScope().GetCustomPropertyRegistry().Get(u8"--len")->InitialValue},
+          Document->TreeScopeStyle().GetCustomPropertyRegistry().Get(u8"--len")->InitialValue},
         true);
       BuildAuthor(u8"--other: red; --len: var(--other)");
       // Inherited, so unset is the parent's value.
@@ -560,8 +560,8 @@ namespace krys::web::css::tests
 
     // A registration can leave out the initial value if any value is allowed.
     css::PropertyRule::Descriptor any {.Name = u8"--any", .Syntax = u8"*", .Inherits = false};
-    Document->StyleScope().GetCustomPropertyRegistry().RegisterFromStylesheet(any);
-    REQUIRE(Document->StyleScope().GetCustomPropertyRegistry().Get(u8"--any"));
+    Document->TreeScopeStyle().GetCustomPropertyRegistry().RegisterFromStylesheet(any);
+    REQUIRE(Document->TreeScopeStyle().GetCustomPropertyRegistry().Get(u8"--any"));
     auto anyInitial = resolve(u8"--any", css::GlobalKeyword::Initial);
     REQUIRE(anyInitial);
     CHECK(anyInitial->IsGuaranteedInvalid());

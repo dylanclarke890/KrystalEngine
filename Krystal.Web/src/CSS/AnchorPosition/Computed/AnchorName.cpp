@@ -15,10 +15,10 @@ namespace krys::web::css::traits
       [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::AnchorName
       {
         return computed::AnchorName::List(
-          std::from_range, names
-                             | std::views::transform(
-                               [&](const DashedIdentifier &name)
-                               { return computed::ScopedName {name.Value, context.StyleScopeOrdinal()}; }));
+          std::from_range,
+          names
+            | std::views::transform([&](const DashedIdentifier &name)
+                                    { return computed::ScopedName {name.Value, context.TreeContext()}; }));
       });
   }
 }

@@ -2,11 +2,15 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/StyleTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/ClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/IdChangeInvalidation.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/DOM/Nodes/StyledElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLStyleElement.hpp"
 
 namespace krys::web::css::tests
 {
@@ -144,5 +148,26 @@ namespace krys::web::css::tests
       document.UpdateStyleIfNeeded();
       CHECK(ResolverFixture::Serialised(Rendered(i), Rendered(i).Width()) == "5px");
     }
+  }
+
+  TEST_CASE("AttributeChangeInvalidation: attributes generated content reads", "[Style][Invalidation]")
+  {
+    ResolverFixture fixture {
+      u8R"(<!DOCTYPE html><style>p::before { content: attr(data-x) }</style><p id=p data-x=a></p>)"};
+    auto &document = *fixture.Document;
+    document.UpdateStyleIfNeeded();
+    auto &p = fixture.ById(u8"p");
+    auto &ruleSets = fixture.GetResolver().RuleSets();
+    REQUIRE(ruleSets.Features().ContentAttributeNamesInRules.contains(Atom(u8"data-x")));
+
+    // A new style sheet collects the features again without restyling the element: the registration stays.
+    auto style = CreateStyle(document, u8".unrelated { color: red }");
+    REQUIRE_FALSE(document.Body()->AppendChild(*style).HasException());
+    document.UpdateStyleIfNeeded();
+    CHECK(p.StyleValidity() == StyleValidity::Valid);
+    CHECK(ruleSets.Features().ContentAttributeNamesInRules.contains(Atom(u8"data-x")));
+
+    REQUIRE_FALSE(p.SetAttribute(u8"data-x", u8"b").HasException());
+    CHECK(p.StyleValidity() != StyleValidity::Valid);
   }
 }

@@ -3,7 +3,7 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/HasSelectorFilter.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
+#include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
@@ -59,8 +59,8 @@ namespace krys::web::css::tests
     // Single-argument :is() and :where() are looked into.
     REQUIRE(HashCount(hashes(u8":is(.a) span")) == 1u);
     REQUIRE(HashCount(hashes(u8":is(.a, .b) span")) == 0u);
-    // At most four, preferring IDs, attributes and classes over tags.
-    REQUIRE(HashCount(hashes(u8"a b c d e span")) == 4u);
+    // At most three, preferring IDs, attributes and classes over tags.
+    REQUIRE(HashCount(hashes(u8"a b c d e span")) == 3u);
     REQUIRE(hashes(u8"#x .y span") == hashes(u8".y #x span"));
     // Duplicates are dropped.
     REQUIRE(HashCount(hashes(u8".a .a span")) == 1u);

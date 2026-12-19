@@ -31,19 +31,19 @@ namespace krys::web::css::tests
   TEST_CASE("NameScope", "[Style][NameScope]")
   {
     auto none = css::computed::NameScope {css::keywords::None {}};
-    auto all = css::computed::NameScope {css::keywords::All {}, ScopeOrdinal::Element};
-    auto names = css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element};
+    auto all = css::computed::NameScope {css::keywords::All {}, TreeContext::Element};
+    auto names = css::computed::NameScope {Names({u8"--a", u8"--b"}), TreeContext::Element};
 
     CHECK(Alternative(none) == 0);
     CHECK(Alternative(all) == 1);
     CHECK(Alternative(names) == 2);
     // An empty name list behaves as `none`.
-    CHECK(Alternative(css::computed::NameScope {Names({}), ScopeOrdinal::Element}) == 0);
+    CHECK(Alternative(css::computed::NameScope {Names({}), TreeContext::Element}) == 0);
 
-    CHECK(names == css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
+    CHECK(names == css::computed::NameScope {Names({u8"--a", u8"--b"}), TreeContext::Element});
     // Order matters.
-    CHECK_FALSE(names == css::computed::NameScope {Names({u8"--b", u8"--a"}), ScopeOrdinal::Element});
-    CHECK_FALSE(names == css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Shadow});
+    CHECK_FALSE(names == css::computed::NameScope {Names({u8"--b", u8"--a"}), TreeContext::Element});
+    CHECK_FALSE(names == css::computed::NameScope {Names({u8"--a", u8"--b"}), TreeContext::Shadow});
     CHECK_FALSE(none == all);
   }
 
@@ -54,11 +54,11 @@ namespace krys::web::css::tests
 
     // Names are scoped to the declaration's style scope.
     Build(css::PropertyId::AnchorScope, u8"all");
-    CHECK(Style.AnchorScope() == css::computed::NameScope {css::keywords::All {}, ScopeOrdinal::Element});
-    Build(css::PropertyId::AnchorScope, u8"--a", ScopeOrdinal::Shadow);
-    CHECK(Style.AnchorScope() == css::computed::NameScope {Names({u8"--a"}), ScopeOrdinal::Shadow});
+    CHECK(Style.AnchorScope() == css::computed::NameScope {css::keywords::All {}, TreeContext::Element});
+    Build(css::PropertyId::AnchorScope, u8"--a", TreeContext::Shadow);
+    CHECK(Style.AnchorScope() == css::computed::NameScope {Names({u8"--a"}), TreeContext::Shadow});
     Build(css::PropertyId::TimelineScope, u8"--a, --b");
     CHECK(Style.TimelineScope()
-          == css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
+          == css::computed::NameScope {Names({u8"--a", u8"--b"}), TreeContext::Element});
   }
 }

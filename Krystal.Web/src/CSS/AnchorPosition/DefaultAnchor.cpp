@@ -28,7 +28,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/Internals/ImplicitAnchorElementName.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
@@ -133,7 +133,8 @@ namespace krys::web::css
       return nullptr;
     }
 
-    auto &anchorPositionedMap = box.GetDocument().StyleScope().AnchorPositionedToAnchorMap();
+    auto &anchorPositionedMap =
+      box.GetDocument().TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap();
     auto it = anchorPositionedMap.find(element);
     if (it == anchorPositionedMap.end() || it->second.Element.get() != element)
     {

@@ -37,4 +37,9 @@ namespace krys::web::css
     User,
     Author,
   };
+
+  consteval DeclarationOrigin MaxEnumValue(DeclarationOrigin) noexcept
+  {
+    return DeclarationOrigin::Author;
+  }
 }

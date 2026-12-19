@@ -36,7 +36,7 @@
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformList.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationClient.hpp"
@@ -133,7 +133,7 @@ namespace krys::web::css::lerp
       }
 
       bool isInherited =
-        client.Document()->StyleScope().GetCustomPropertyRegistry().IsInherited(customProperty);
+        client.Document()->TreeScopeStyle().GetCustomPropertyRegistry().IsInherited(customProperty);
       destination.SetCustomPropertyValue(InterpolatedCustomProperty(*fromValue, *toValue, context),
                                          isInherited);
     }

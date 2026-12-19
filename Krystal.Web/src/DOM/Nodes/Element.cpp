@@ -15,11 +15,12 @@
 #include "Krystal.Web/CSS/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp"
+#include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/CSS/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
@@ -2349,7 +2350,7 @@ namespace krys::web
     krys_debug_assert(IsConnected());
 
     auto document = ShareRef(NodeDocument());
-    document->StyleScope().FlushPendingUpdate();
+    document->TreeScopeStyle().FlushPendingUpdate();
 
     bool isInDisplayNoneTree = false;
 
@@ -2681,14 +2682,14 @@ namespace krys::web
            != Editability::ReadOnly;
   }
 
-  Maybe<css::UnadjustedStyle> Element::ResolveCustomStyle(const css::StyleResolutionContext &,
-                                                          const css::ComputedStyle *) noexcept
+  Maybe<css::ResolvedStyle> Element::ResolveCustomStyle(const css::StyleResolutionContext &,
+                                                        const css::ComputedStyle *) noexcept
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
     return null;
   }
 
-  css::UnadjustedStyle Element::ResolveStyle(const css::StyleResolutionContext &resolutionContext) noexcept
+  css::ResolvedStyle Element::ResolveStyle(const css::StyleResolutionContext &resolutionContext) noexcept
   {
     return StyleResolver().UnadjustedStyleForElement(*this, resolutionContext);
   }
@@ -2988,7 +2989,7 @@ namespace krys::web
     // With :has() in use, a change can restyle elements outside the subtree, so an invalid subtree isn't
     // enough to know nothing else needs resolving.
     if (StyleValidity() >= css::StyleValidity::SubtreeInvalid
-        && !css::StyleScope::ForNode(*this).UsesHasPseudoClass())
+        && !css::TreeScopeStyle::ForNode(*this).UsesHasPseudoClass())
     {
       return false;
     }
@@ -3009,10 +3010,10 @@ namespace krys::web
   {
     if (auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*this))
     {
-      return shadowRoot->StyleScope().GetResolver();
+      return shadowRoot->TreeScopeStyle().GetResolver();
     }
 
-    return NodeDocument().StyleScope().GetResolver();
+    return NodeDocument().TreeScopeStyle().GetResolver();
   }
 
   void dom::InvalidateForSiblingCombinators(Element *sibling) noexcept

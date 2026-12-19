@@ -5,7 +5,7 @@
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 
 namespace krys::web::css::tests
@@ -19,7 +19,7 @@ namespace krys::web::css::tests
 
       CounterStyleFixture()
       {
-        css::UserAgentStyle::InitDefaultStyleSheet();
+        (void)css::UserAgentRules::Singleton();
       }
 
       void Add(utf8_stringview text)

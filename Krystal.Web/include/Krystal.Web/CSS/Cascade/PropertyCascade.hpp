@@ -108,7 +108,7 @@ namespace krys::web::css
     {
       PropertyId Id {PropertyId::Invalid};
       PropertyCascade::Origin Origin {PropertyCascade::Origin::UserAgent};
-      ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
+      css::TreeContext TreeContext {css::TreeContext::Element};
       css::CascadeLayerPriority CascadeLayerPriority {0};
       css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
       /// @brief The declaration that won, which the matched properties own.
@@ -137,7 +137,7 @@ namespace krys::web::css
     const MatchResult &_matchResult;
     const IncludedProperties _includedProperties;
     const Origin _maximumOrigin;
-    const Maybe<ScopeOrdinal> _rollbackScope;
+    const Maybe<TreeContext> _rollbackScope;
     const Maybe<css::CascadeLayerPriority> _maximumCascadeLayerPriorityForRollback;
 
     Maybe<AnimationLayer> _animationLayer;
@@ -172,7 +172,7 @@ namespace krys::web::css
                     const HashSet<AnimatableCSSProperty> *transitioningProperties = nullptr) noexcept;
 
     PropertyCascade(const PropertyCascade &parent, Origin maximumOrigin,
-                    Maybe<ScopeOrdinal> rollbackScope = {},
+                    Maybe<TreeContext> rollbackScope = {},
                     Maybe<css::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback = {}) noexcept;
 
     ~PropertyCascade() noexcept;

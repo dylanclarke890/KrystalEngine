@@ -3,15 +3,9 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
-
-namespace krys::web::css
-{
-  class ComputedStyle;
-}
 
 namespace krys::web
 {
@@ -73,6 +67,6 @@ namespace krys::web::css
   private:
     /// @brief The document element's style from the user agent's rules alone, which media features such as
     /// `em` lengths resolve against; null without a document element or frame.
-    KRYS_NODISCARD UniquePtr<ComputedStyle> DocumentElementUserAgentStyle() const noexcept;
+    KRYS_NODISCARD bool CanEvaluate() const noexcept;
   };
 }

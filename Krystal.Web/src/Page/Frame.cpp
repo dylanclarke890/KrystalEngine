@@ -7,7 +7,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
@@ -842,12 +842,12 @@ namespace krys::web
     ForEachDocument(
       [](web::Document &document)
       {
-        if (auto *styleResolver = document.StyleScope().ResolverIfExists())
+        if (auto *styleResolver = document.TreeScopeStyle().ResolverIfExists())
         {
           styleResolver->InvalidateMatchedDeclarationsCache();
         }
         document.ScheduleFullStyleRebuild();
-        document.StyleScope().DidChangeStyleSheetEnvironment();
+        document.TreeScopeStyle().DidChangeStyleSheetEnvironment();
         document.ScheduleRenderingUpdate(RenderingUpdateStep::MediaQueryEvaluation);
       });
   }

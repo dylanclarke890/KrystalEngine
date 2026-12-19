@@ -8,7 +8,7 @@
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
@@ -60,7 +60,7 @@ namespace krys::web::tests
         auto parser = CreateRef<html::DocumentParser>(*Document);
         parser->InputStream().Append(krys::move(markup), IsEOF::Yes);
         parser->PumpTokenizer();
-        Document->StyleScope().FlushPendingUpdate();
+        Document->TreeScopeStyle().FlushPendingUpdate();
         TestFrame->UpdateRendering();
       }
 

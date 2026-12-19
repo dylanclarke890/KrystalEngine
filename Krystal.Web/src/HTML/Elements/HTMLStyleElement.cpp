@@ -4,8 +4,7 @@
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/ResolveForDocument.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
@@ -138,7 +137,7 @@ namespace krys::web
       {
         sheet->SetMediaQueries(
           css::mq::MediaQueryParser::Parse(newValue.View(), NodeDocument().CssParserContext()));
-        if (auto *scope = _styleSheetOwner.StyleScope())
+        if (auto *scope = _styleSheetOwner.TreeScopeStyle())
         {
           scope->DidChangeStyleSheetContents();
         }
@@ -153,7 +152,7 @@ namespace krys::web
       // The type decides whether there's a sheet at all.
       _styleSheetOwner.SetContentType(newValue);
       _styleSheetOwner.ChildrenChanged(*this);
-      if (auto *scope = _styleSheetOwner.StyleScope())
+      if (auto *scope = _styleSheetOwner.TreeScopeStyle())
       {
         scope->DidChangeStyleSheetContents();
       }
@@ -204,19 +203,16 @@ namespace krys::web
       return;
     }
 
-    // Its media must match the environment, which is resolved against the document's style when it has a
-    // render tree.
+    // Its media must match the environment; until the document has a render tree, only the media type is
+    // known.
     auto &document = NodeDocument();
     if (!mediaQueries.empty())
     {
-      Maybe<css::ComputedStyle> documentStyle;
-      if (document.HasLivingRenderTree())
-      {
-        documentStyle = css::ResolveForDocument(document);
-      }
       auto *frameView = document.View();
-      css::mq::MediaQueryEvaluator evaluator(frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen"),
-                                             document, documentStyle ? &*documentStyle : nullptr);
+      auto mediaType = frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen");
+      auto evaluator = document.HasLivingRenderTree()
+                         ? css::mq::MediaQueryEvaluator {mediaType, document}
+                         : css::mq::MediaQueryEvaluator {mediaType, css::mq::EvaluationResult::Unknown};
       if (!evaluator.Evaluate(mediaQueries))
       {
         return;

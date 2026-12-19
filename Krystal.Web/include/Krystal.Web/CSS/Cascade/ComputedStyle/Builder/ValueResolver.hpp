@@ -58,7 +58,7 @@ namespace krys::web::css
     struct Rollback
     {
       PropertyCascade::Origin Origin;
-      Maybe<ScopeOrdinal> Scope;
+      Maybe<TreeContext> Scope;
       Maybe<CascadeLayerPriority> Layer;
       UniquePtr<const PropertyCascade> Cascade;
     };

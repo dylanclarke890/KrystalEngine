@@ -30,8 +30,9 @@
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
@@ -793,6 +794,14 @@ namespace krys::web
 
   Ref<css::CounterStyle> RenderCounter::GetCounterStyle() const noexcept
   {
-    return GetDocument().StyleScope().GetCounterStyleRegistry().ResolvedCounterStyle(_counter.Style);
+    // The counter's text is in the generated content of the nearest element up the render tree.
+    for (const RenderObject *renderer = this; renderer; renderer = renderer->Parent())
+    {
+      if (auto *node = renderer->GetNode())
+      {
+        return css::ResolvedCounterStyleFor(*node, _counter.Style.Identifier.Value);
+      }
+    }
+    return GetDocument().TreeScopeStyle().GetCounterStyleRegistry().ResolvedCounterStyle(_counter.Style);
   }
 }

@@ -50,7 +50,7 @@
 #include "Krystal.Web/CSS/Resolution/PendingResources.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
@@ -1120,15 +1120,15 @@ namespace krys::web
       }
 
       const auto &backingStyleAnimation = cssAnimation->BackingStyleAnimation();
-      auto *styleScope = css::StyleScope::ForOrdinal(
-        *_target, backingStyleAnimation.GetName().TryKeyframesName()->ScopeOrdinal);
-      if (!styleScope)
+      auto *treeScopeStyle = css::TreeScopeStyle::ForTreeContext(
+        *_target, backingStyleAnimation.GetName().TryKeyframesName()->TreeContext);
+      if (!treeScopeStyle)
       {
         return {};
       }
 
-      return styleScope->GetResolver().KeyframeRulesForName(computedBlendingKeyframes.KeyframesName(),
-                                                            &backingStyleAnimation.GetTimingFunction().Value);
+      return treeScopeStyle->GetResolver().KeyframeRulesForName(
+        computedBlendingKeyframes.KeyframesName(), &backingStyleAnimation.GetTimingFunction().Value);
     }();
 
     auto matchingStyleRuleKeyframe = [&](const BlendingKeyframe &keyframe) -> css::KeyframeRule *
@@ -1199,8 +1199,7 @@ namespace krys::web
       {
         pseudoElementRequest = css::PseudoElementRequest(*_pseudoElementIdentifier);
       }
-      auto matchingRules = _target->StyleResolver().PseudoStyleRulesForElement(
-        target.get(), pseudoElementRequest, css::StyleResolver::AllCSSRules);
+      auto matchingRules = _target->StyleResolver().StyleRulesForElement(*target, pseudoElementRequest);
       for (const auto &matchedRule : matchingRules)
       {
         (void)styleProperties->MergeAndOverrideOnConflict(matchedRule->Properties());
@@ -1719,9 +1718,9 @@ namespace krys::web
     BlendingKeyframes blendingKeyframes(KeyframesIdentifier {backingStyleAnimationName->Name});
     if (_target)
     {
-      (void)css::StyleScope::ResolveTreeScopedReference(
+      (void)css::TreeScopeStyle::ResolveTreeScopedReference(
         *_target, *backingStyleAnimationName,
-        [&](const css::StyleScope &scope, const CSSOMStringAtom &)
+        [&](const css::TreeScopeStyle &scope, const CSSOMStringAtom &)
         {
           krys_debug_assert(scope.ResolverIfExists());
           return scope.ResolverIfExists()->KeyframeStylesForAnimation(

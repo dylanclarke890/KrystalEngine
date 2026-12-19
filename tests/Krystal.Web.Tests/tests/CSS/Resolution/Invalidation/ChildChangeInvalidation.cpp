@@ -127,7 +127,7 @@ namespace krys::web::css::tests
     document.UpdateStyleIfNeeded();
     auto &d = fixture.ById(u8"d");
     auto &s = fixture.ById(u8"s");
-    REQUIRE(document.StyleScope().UsesHasPseudoClass());
+    REQUIRE(document.TreeScopeStyle().UsesHasPseudoClass());
     REQUIRE_FALSE(IsBlue(d));
 
     SECTION("Inserted and removed children")

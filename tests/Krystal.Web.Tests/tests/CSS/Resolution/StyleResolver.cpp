@@ -12,8 +12,8 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
@@ -35,7 +35,7 @@ namespace krys::web::css::tests
   {
     KRYS_NODISCARD bool HasClassRule(const StyleResolver &resolver, utf8_stringview className)
     {
-      return resolver.RuleSets().AuthorStyle().ClassRules(Atom(className)) != nullptr;
+      return resolver.RuleSets().AuthorRules().Rules(KeyedRuleBucket::Class, Atom(className)) != nullptr;
     }
   }
 
@@ -44,7 +44,7 @@ namespace krys::web::css::tests
     RunTasks();
     auto document =
       ParseDocument(u8"<!DOCTYPE html><style>.a {} #b {}</style><style>@media screen { .c {} }</style>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
     REQUIRE_FALSE(scope.ResolverIfExists());
 
@@ -53,22 +53,20 @@ namespace krys::web::css::tests
     REQUIRE(&resolver.Document() == document.get());
     REQUIRE(resolver.GetScopeType() == StyleResolver::ScopeType::Document);
     REQUIRE_FALSE(resolver.IsSharedBetweenShadowTrees());
-    REQUIRE(UserAgentStyle::DefaultStyle);
 
     auto &ruleSets = resolver.RuleSets();
-    REQUIRE(ruleSets.IsAuthorStyleDefined());
-    REQUIRE(ruleSets.AuthorStyle().RuleCount() == 2u);
+    REQUIRE(ruleSets.AreAuthorRulesDefined());
+    REQUIRE(ruleSets.AuthorRules().RuleCount() == 2u);
     // Without a view, only the media type of the evaluator is unknown, so `screen` doesn't match.
     REQUIRE_FALSE(HasClassRule(resolver, u8"c"));
-    REQUIRE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorStyle());
-    REQUIRE_FALSE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::User));
-    REQUIRE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::UserAgent)
-            == ruleSets.UserAgentMediaQueryStyle());
+    REQUIRE(ruleSets.RulesForOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorRules());
+    REQUIRE_FALSE(ruleSets.RulesForOrigin(DeclarationOrigin::User));
+    REQUIRE(ruleSets.RulesForOrigin(DeclarationOrigin::UserAgent) == ruleSets.UserAgentMediaRules());
 
     SECTION("Selectors in the rules are looked up")
     {
-      REQUIRE(resolver.HasSelectorForId(Atom(u8"b")));
-      REQUIRE_FALSE(resolver.HasSelectorForId(Atom(u8"a")));
+      REQUIRE(ruleSets.Features().IdsInRules.contains(Atom(u8"b")));
+      REQUIRE_FALSE(ruleSets.Features().IdsInRules.contains(Atom(u8"a")));
       // The features include the default style's.
       REQUIRE(ruleSets.Features().PseudoClasses.contains(css::SelectorPseudoClass::FocusVisible));
       REQUIRE(ruleSets.Features().ClassRules.contains(Atom(u8"a")));
@@ -82,7 +80,7 @@ namespace krys::web::css::tests
       scope.FlushPendingUpdate();
       REQUIRE(scope.ResolverIfExists() == &resolver);
       REQUIRE(HasClassRule(resolver, u8"d"));
-      REQUIRE(ruleSets.AuthorStyle().RuleCount() == 3u);
+      REQUIRE(ruleSets.AuthorRules().RuleCount() == 3u);
     }
 
     SECTION("Sheets inserted before others reset the author style")
@@ -93,9 +91,10 @@ namespace krys::web::css::tests
       scope.FlushPendingUpdate();
       REQUIRE(scope.ResolverIfExists() == &resolver);
       REQUIRE(HasClassRule(resolver, u8"e"));
-      REQUIRE(resolver.RuleSets().AuthorStyle().RuleCount() == 3u);
+      REQUIRE(resolver.RuleSets().AuthorRules().RuleCount() == 3u);
       // The inserted rule comes first.
-      REQUIRE(resolver.RuleSets().AuthorStyle().ClassRules(Atom(u8"e"))->front().Position() == 0u);
+      REQUIRE(resolver.RuleSets().AuthorRules().Rules(KeyedRuleBucket::Class, Atom(u8"e"))->front().Position()
+              == 0u);
     }
 
     SECTION("Removing a sheet reconstructs the resolver")
@@ -128,7 +127,7 @@ namespace krys::web::css::tests
                                   u8"@keyframes spin { from {} to {} }"
                                   u8"@font-face { font-family: f; src: local(f); }"
                                   u8"</style>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
     auto &resolver = scope.GetResolver();
 
@@ -146,8 +145,9 @@ namespace krys::web::css::tests
       REQUIRE(sheet->ChildRules().size() == 3uz);
       auto ruleSet = RuleSet::Create();
       {
-        RuleSetBuilder builder(*ruleSet, resolver.MediaQueryEvaluator(), &resolver);
-        builder.AddRulesFromSheet(*sheet);
+        RuleSetBuilder builder(*ruleSet, resolver.MediaQueryEvaluator());
+        builder.AddSheet(*sheet);
+        (void)builder.Finish();
       }
       REQUIRE(ruleSet->RuleCount() == 0u);
       REQUIRE(ruleSet->PositionTryRuleForName(Atom(u8"--q")));
@@ -174,39 +174,39 @@ namespace krys::web::css::tests
       auto host = document->GetElementById(id);
       auto shadow = host->AttachShadow({}).ReleaseValue();
       REQUIRE_FALSE(shadow->AppendChild(*CreateStyle(*document, krys::move(text))).HasException());
-      shadow->StyleScope().FlushPendingUpdate();
+      shadow->TreeScopeStyle().FlushPendingUpdate();
       return shadow;
     };
     auto one = attach(u8"one", u8".s {} @counter-style shadow { system: cyclic; symbols: z; }");
     auto two = attach(u8"two", u8".s {} @counter-style shadow { system: cyclic; symbols: z; }");
     auto three = attach(u8"three", u8".t {}");
 
-    auto &first = one->StyleScope().GetResolver();
+    auto &first = one->TreeScopeStyle().GetResolver();
     REQUIRE(first.GetScopeType() == StyleResolver::ScopeType::ShadowTree);
     REQUIRE(HasClassRule(first, u8"s"));
     REQUIRE_FALSE(first.IsSharedBetweenShadowTrees());
 
-    auto &second = two->StyleScope().GetResolver();
+    auto &second = two->TreeScopeStyle().GetResolver();
     REQUIRE(&second == &first);
     REQUIRE(first.IsSharedBetweenShadowTrees());
 
-    auto &third = three->StyleScope().GetResolver();
+    auto &third = three->TreeScopeStyle().GetResolver();
     REQUIRE(&third != &first);
     REQUIRE(HasClassRule(third, u8"t"));
 
     // Shadow trees can't add counter styles.
-    REQUIRE_FALSE(document->StyleScope().GetCounterStyleRegistry().HasAuthorCounterStyles());
-    REQUIRE_FALSE(one->StyleScope().GetCounterStyleRegistry().HasAuthorCounterStyles());
+    REQUIRE_FALSE(document->TreeScopeStyle().GetCounterStyleRegistry().HasAuthorCounterStyles());
+    REQUIRE_FALSE(one->TreeScopeStyle().GetCounterStyleRegistry().HasAuthorCounterStyles());
 
     SECTION("A changed shadow tree gets its own resolver")
     {
       REQUIRE_FALSE(two->AppendChild(*CreateStyle(*document, u8".u {}")).HasException());
-      two->StyleScope().FlushPendingUpdate();
-      REQUIRE_FALSE(two->StyleScope().ResolverIfExists());
-      auto &changed = two->StyleScope().GetResolver();
+      two->TreeScopeStyle().FlushPendingUpdate();
+      REQUIRE_FALSE(two->TreeScopeStyle().ResolverIfExists());
+      auto &changed = two->TreeScopeStyle().GetResolver();
       REQUIRE(&changed != &first);
       REQUIRE(HasClassRule(changed, u8"u"));
-      REQUIRE(&one->StyleScope().GetResolver() == &first);
+      REQUIRE(&one->TreeScopeStyle().GetResolver() == &first);
     }
   }
 
@@ -223,31 +223,38 @@ namespace krys::web::css::tests
     frame->CreateView({800, 600});
     frame->SetDocument(ShareRefPtr<web::Document>(document.get()));
     (void)document->UpdateLayout();
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
     auto &resolver = scope.GetResolver();
 
-    REQUIRE(resolver.HasViewportDependentMediaQueries());
+    REQUIRE(resolver.RuleSets().HasViewportDependentMediaQueries());
     REQUIRE(HasClassRule(resolver, u8"screen"));
-    // Rules under queries that can change are added, and enabled while the query matches.
-    auto &wide = resolver.RuleSets().AuthorStyle().ClassRules(Atom(u8"wide"))->front();
-    REQUIRE_FALSE(wide.IsEnabled());
-    REQUIRE_FALSE(resolver.EvaluateDynamicMediaQueries());
+    // Only rules under queries that match are added.
+    REQUIRE_FALSE(HasClassRule(resolver, u8"wide"));
+    REQUIRE_FALSE(resolver.MediaQueryResultsChanged());
 
+    // A changed result rebuilds the rule sets.
     frame->View()->Resize({1'200, 600});
-    auto changes = resolver.EvaluateDynamicMediaQueries();
-    REQUIRE(changes);
-    REQUIRE(changes->ChangeType == DynamicMediaQueryEvaluationChanges::Type::InvalidateStyle);
-    REQUIRE(changes->InvalidationRuleSets.size() == 1uz);
-    REQUIRE(changes->InvalidationRuleSets[0].RuleSet->ClassRules(Atom(u8"wide")));
-    REQUIRE(wide.IsEnabled());
+    REQUIRE(resolver.MediaQueryResultsChanged());
+    scope.EvaluateMediaQueriesForViewportChange();
+    scope.FlushPendingUpdate();
+    REQUIRE(HasClassRule(scope.GetResolver(), u8"wide"));
+    REQUIRE_FALSE(scope.GetResolver().MediaQueryResultsChanged());
+  }
 
-    // The invalidation rule set is reused for the same change.
-    frame->View()->Resize({800, 600});
-    auto back = resolver.EvaluateDynamicMediaQueries();
-    REQUIRE(back);
-    REQUIRE(back->InvalidationRuleSets[0].RuleSet == changes->InvalidationRuleSets[0].RuleSet);
-    REQUIRE_FALSE(wide.IsEnabled());
+  TEST_CASE("StyleResolver: relative units in media queries use the initial values",
+            "[Style][StyleResolver][mediaqueries-4:units]")
+  {
+    RunTasks();
+    // At 100px, 20em would be 2000px; at the initial 16px, it's 320px.
+    auto document = ParseDocument(u8"<!DOCTYPE html><style>html { font-size: 100px; overflow: hidden }"
+                                  u8"@media (min-width: 20em) { .em {} }</style>");
+    auto frame = web::Frame::Create();
+    frame->CreateView({800, 600});
+    frame->SetDocument(ShareRefPtr<web::Document>(document.get()));
+    (void)document->UpdateLayout();
+    document->TreeScopeStyle().FlushPendingUpdate();
+    REQUIRE(HasClassRule(document->TreeScopeStyle().GetResolver(), u8"em"));
   }
 
   namespace
@@ -300,13 +307,6 @@ namespace krys::web::css::tests
 
       auto body = Resolve(*Document->Body());
       CHECK(Serialised(*body.Style, body.Style->MarginTop()) == "8px");
-    }
-
-    SECTION("Only user agent rules")
-    {
-      auto a = Resolve(ById(u8"a"), RuleMatchingBehavior::MatchOnlyUserAgentRules);
-      CHECK(Serialised(*a.Style, a.Style->Width()) == "auto");
-      CHECK(a.Style->Display() == css::computed::Display::Block);
     }
 
     SECTION("StyleRelationList")
@@ -377,25 +377,16 @@ namespace krys::web::css::tests
     SECTION("Matched rules")
     {
       auto &a = ById(u8"a");
-      auto author = GetResolver().StyleRulesForElement(&a, StyleResolver::AuthorCSSRules);
+      auto author = GetResolver().StyleRulesForElement(a, null, {DeclarationOrigin::Author});
       CHECK(author.size() == 2u);
-      auto all = GetResolver().StyleRulesForElement(&a);
+      auto all = GetResolver().StyleRulesForElement(a);
       CHECK(all.size() > author.size());
-      CHECK(GetResolver().StyleRulesForElement(nullptr).empty());
+      CHECK(GetResolver().StyleRulesForElement(a, null, {DeclarationOrigin::UserAgent}).size()
+            == all.size() - author.size());
 
-      auto before = GetResolver().PseudoStyleRulesForElement(
-        &ById(u8"p"), PseudoElementRequest {css::PseudoElementType::Before}, StyleResolver::AuthorCSSRules);
+      auto before = GetResolver().StyleRulesForElement(
+        ById(u8"p"), PseudoElementRequest {css::PseudoElementType::Before}, {DeclarationOrigin::Author});
       CHECK(before.size() == 1u);
-    }
-
-    SECTION("The root default style only has user agent rules")
-    {
-      // The resolver was created after the document was parsed.
-      Document->StyleScope().ClearResolver();
-      auto *root = GetResolver().RootDefaultStyle();
-      REQUIRE(root);
-      CHECK(root->ComputedFontSize() == 16);
-      CHECK(root->Display() == css::computed::Display::Block);
     }
 
     SECTION("Viewport units are recorded on the document")

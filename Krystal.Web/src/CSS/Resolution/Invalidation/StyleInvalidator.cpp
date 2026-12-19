@@ -27,14 +27,14 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
 #include "Krystal.Web/CSS/Cascade/ImportRule.hpp"
+#include "Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -153,13 +153,12 @@ namespace krys::web::css
       return;
     }
 
-    RuleSetBuilder ruleSetBuilder(*_ownedRuleSet, mediaQueryEvaluator, nullptr,
-                                  RuleSetBuilder::ShrinkToFit::Disable);
-
+    RuleSetBuilder ruleSetBuilder(*_ownedRuleSet, mediaQueryEvaluator);
     for (auto &sheet : sheets)
     {
-      ruleSetBuilder.AddRulesFromSheet(*sheet);
+      ruleSetBuilder.AddSheet(*sheet);
     }
+    (void)ruleSetBuilder.Finish(RuleSetBuilder::ShrinkToFit::No);
 
     _ruleInformation = CollectRuleInformation();
   }
@@ -177,11 +176,11 @@ namespace krys::web::css
     RuleInformation information;
     for (auto &ruleSet : _ruleSets)
     {
-      if (!ruleSet.RuleSet->SlottedPseudoElementRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Slotted).empty())
       {
         information.HasSlottedPseudoElementRules = true;
       }
-      if (!ruleSet.RuleSet->HostPseudoClassRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Host).empty())
       {
         information.HasHostPseudoClassRules = true;
       }
@@ -189,15 +188,15 @@ namespace krys::web::css
       {
         information.HasHostPseudoClassRulesMatchingInShadowTree = true;
       }
-      if (ruleSet.RuleSet->HasUserAgentPartRules())
+      if (ruleSet.RuleSet->HasRules(KeyedRuleBucket::UserAgentPart))
       {
         information.HasUserAgentPartRules = true;
       }
-      if (!ruleSet.RuleSet->CuePseudoRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Cue).empty())
       {
         information.HasCuePseudoElementRules = true;
       }
-      if (!ruleSet.RuleSet->PartPseudoElementRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Part).empty())
       {
         information.HasPartPseudoElementRules = true;
       }
@@ -227,8 +226,8 @@ namespace krys::web::css
       {
         for (auto &ruleSet : _ruleSets)
         {
-          ElementRuleCollector ruleCollector(element, *ruleSet.RuleSet, selectorMatchingState,
-                                             SelectorChecker::Mode::StyleInvalidation);
+          MatchedDeclarationsCollector ruleCollector(element, *ruleSet.RuleSet, selectorMatchingState,
+                                                     SelectorChecker::Mode::StyleInvalidation);
 
           auto matches = ruleCollector.MatchesAnyAuthorRules();
           if (ruleSet.IsNegation == IsNegation::No ? matches : !matches)
@@ -314,7 +313,7 @@ namespace krys::web::css
     InvalidateStyleForTree(*documentElement, &selectorMatchingState);
   }
 
-  void StyleInvalidator::InvalidateStyle(StyleScope &scope) noexcept
+  void StyleInvalidator::InvalidateStyle(TreeScopeStyle &scope) noexcept
   {
     if (_dirtiesAllStyle)
     {
@@ -627,7 +626,7 @@ namespace krys::web::css
       }
       for (auto &ruleSet : _ruleSets)
       {
-        if (ruleSet.RuleSet->UserAgentPartRules(part))
+        if (ruleSet.RuleSet->Rules(KeyedRuleBucket::UserAgentPart, part))
         {
           descendant->InvalidateStyleInternal();
         }
@@ -684,7 +683,7 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateWithMatchElementRuleSets(
     Element &element, const MatchElementRuleSets &matchElementRuleSets) noexcept
   {
-    SetForScope isInvalidating(element.StyleResolver().RuleSets().IsInvalidatingStyleWithRuleSets(), true);
+    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingTreeScopeStyle();
 
     for (auto &[matchElement, ruleSets] : matchElementRuleSets)
     {
@@ -696,12 +695,12 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateWithScopeBreakingHasPseudoClassRuleSet(Element &element,
                                                                           const RuleSet *ruleSet) noexcept
   {
-    SetForScope isInvalidating(element.StyleResolver().RuleSets().IsInvalidatingStyleWithRuleSets(), true);
+    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingTreeScopeStyle();
     StyleInvalidator invalidator(InvalidationRuleSetVector {{ShareRefPtr(ruleSet)}});
     invalidator.InvalidateStyleWithMatchElement(element, MatchElement::HasScopeBreaking);
   }
 
-  void StyleInvalidator::InvalidateAllStyle(StyleScope &scope) noexcept
+  void StyleInvalidator::InvalidateAllStyle(TreeScopeStyle &scope) noexcept
   {
     if (auto *shadowRoot = scope.ShadowRoot())
     {
@@ -720,18 +719,18 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateHostAndSlottedStyleIfNeeded(ShadowRoot &shadowRoot) noexcept
   {
     auto &host = *shadowRoot.Host();
-    auto *resolver = shadowRoot.StyleScope().ResolverIfExists();
+    auto *resolver = shadowRoot.TreeScopeStyle().ResolverIfExists();
 
     if (!resolver
-        || resolver->RuleSets().HasMatchingUserOrAuthorStyle(
-          [](RuleSet &style) { return !style.HostPseudoClassRules().empty(); }))
+        || resolver->RuleSets().AuthorRulesMatch([](RuleSet &style)
+                                                 { return !style.Rules(RuleBucket::Host).empty(); }))
     {
       host.InvalidateStyleInternal();
     }
 
     if (!resolver
-        || resolver->RuleSets().HasMatchingUserOrAuthorStyle(
-          [](RuleSet &style) { return !style.SlottedPseudoElementRules().empty(); }))
+        || resolver->RuleSets().AuthorRulesMatch([](RuleSet &style)
+                                                 { return !style.Rules(RuleBucket::Slotted).empty(); }))
     {
       for (auto *shadowChild = dom::TreeTraversal::FirstElementChild(host); shadowChild;
            shadowChild = dom::TreeTraversal::NextElementSibling(*shadowChild))

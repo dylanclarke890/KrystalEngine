@@ -50,7 +50,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  class StyleScope;
+  class TreeScopeStyle;
 
   /// @brief The custom properties registered in a scope, from the API and from `@property` rules, and a style
   /// holding their initial values.
@@ -72,7 +72,7 @@ namespace krys::web::css
     };
 
   private:
-    StyleScope &_scope;
+    TreeScopeStyle &_scope;
 
     HashMap<CSSOMStringAtom, UniquePtr<RegisteredCustomProperty>> _propertiesFromAPI;
     HashMap<CSSOMStringAtom, UniquePtr<RegisteredCustomProperty>> _propertiesFromStylesheet;
@@ -81,7 +81,7 @@ namespace krys::web::css
     mutable bool _hasInvalidPrototypeStyle {false};
 
   public:
-    explicit CustomPropertyRegistry(StyleScope &) noexcept;
+    explicit CustomPropertyRegistry(TreeScopeStyle &) noexcept;
 
     ~CustomPropertyRegistry() noexcept;
 

@@ -1912,7 +1912,7 @@ namespace krys::web::css::specified::calc
     if (anchorSize.ElementName != null)
     {
       anchorSizeScopedName =
-        computed::ScopedName {.Name = anchorSize.ElementName, .ScopeOrdinal = context->StyleScopeOrdinal()};
+        computed::ScopedName {.Name = anchorSize.ElementName, .TreeContext = context->TreeContext()};
     }
 
     auto result = css::EvaluateAnchorSizeFunction(*context, anchorSizeScopedName, anchorSize.Dimension);

@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/LoadTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"

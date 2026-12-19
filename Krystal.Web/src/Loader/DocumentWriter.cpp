@@ -32,7 +32,7 @@
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/SharedBuffer.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Algorithms/DocumentAlgorithms.hpp"
 #include "Krystal.Web/DOM/Nodes/DOMImplementation.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
@@ -300,7 +300,7 @@ namespace krys::web
     {
       if (auto *document = protectedFrame->Document())
       {
-        document->StyleScope().FlushPendingUpdate();
+        document->TreeScopeStyle().FlushPendingUpdate();
       }
     }
   }

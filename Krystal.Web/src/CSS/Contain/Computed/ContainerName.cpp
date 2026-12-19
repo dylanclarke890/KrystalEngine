@@ -16,10 +16,10 @@ namespace krys::web::css::traits
       [&](const auto &names) -> computed::ContainerName
       {
         return computed::ContainerNameList(
-          std::from_range, names
-                             | std::views::transform(
-                               [&](const specified::SingleContainerName &name)
-                               { return computed::ScopedName {name.Value, context.StyleScopeOrdinal()}; }));
+          std::from_range,
+          names
+            | std::views::transform([&](const specified::SingleContainerName &name)
+                                    { return computed::ScopedName {name.Value, context.TreeContext()}; }));
       });
   }
 }

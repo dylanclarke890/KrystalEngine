@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleDeclaration.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
@@ -64,7 +64,7 @@ namespace krys::web::tests
         auto parser = CreateRef<html::DocumentParser>(*Document);
         parser->InputStream().Append(krys::move(markup), IsEOF::Yes);
         parser->PumpTokenizer();
-        Document->StyleScope().FlushPendingUpdate();
+        Document->TreeScopeStyle().FlushPendingUpdate();
         Frame->UpdateRendering();
       }
 

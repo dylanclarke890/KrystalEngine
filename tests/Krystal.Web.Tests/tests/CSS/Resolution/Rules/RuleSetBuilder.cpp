@@ -2,7 +2,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/StyleTestUtils.hpp"
+#include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp"
+#include "Krystal.Web/CSS/Animations/KeyframesRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
@@ -26,100 +28,106 @@ namespace krys::web::css::tests
       return screen;
     }
 
-    /// @brief Adds @p sheet to @p ruleSet as a resolver does.
-    void RuleSetBuilderTestAdd(RuleSet &ruleSet, const StyleSheetContents &sheet, StyleResolver &resolver)
+    /// @brief Adds @p sheet to @p ruleSet, returning the at-rules to register.
+    List<Ref<Rule>>
+      RuleSetBuilderTestAdd(RuleSet &ruleSet, const StyleSheetContents &sheet,
+                            const mq::MediaQueryEvaluator &evaluator = RuleSetBuilderTestScreen())
     {
-      RuleSetBuilder builder(ruleSet, RuleSetBuilderTestScreen(), &resolver);
-      builder.AddRulesFromSheet(sheet);
+      RuleSetBuilder builder(ruleSet, evaluator);
+      builder.AddSheet(sheet);
+      return builder.Finish();
     }
 
-    KRYS_NODISCARD const RuleData &RuleSetBuilderTestClassRule(const RuleSet &ruleSet, utf8_stringview name)
+    KRYS_NODISCARD const RuleEntry &RuleSetBuilderTestClassRule(const RuleSet &ruleSet, utf8_stringview name)
     {
-      auto *rules = ruleSet.ClassRules(Atom(name));
+      auto *rules = ruleSet.Rules(KeyedRuleBucket::Class, Atom(name));
       REQUIRE(rules);
       REQUIRE(rules->size() == 1uz);
       return rules->front();
     }
+
+    /// @brief The names of @p rules, all `@keyframes`.
+    KRYS_NODISCARD List<std::string> RuleSetBuilderTestKeyframesNames(const List<Ref<Rule>> &rules)
+    {
+      List<std::string> names;
+      for (auto &rule : rules)
+      {
+        names.push_back(css::tests::ToNarrow(Downcast<KeyframesRule>(*rule).Name().View()));
+      }
+      return names;
+    }
   }
 
-  TEST_CASE("RuleSetBuilder: media queries that can change", "[Style][RuleSetBuilder]")
+  TEST_CASE("RuleSetBuilder: media queries", "[Style][RuleSetBuilder]")
   {
-    css::tests::ResolverFixture fixture {u8"<!DOCTYPE html><body></body>", css::tests::WithView::No};
-    auto &resolver = fixture.GetResolver();
-
-    SECTION("Rules in them are added, and enabled while the queries are true")
+    SECTION("Rules are added while their queries match")
     {
-      auto sheet = ParseSheet(u8"@media (min-width: 1px) { .a {} .b {} } .c {}");
+      auto sheet =
+        ParseSheet(u8"@media (min-width: 1px) { .a {} @layer x { .b {} } .c { @layer y { .d {} } } }"
+                   u8".e {}");
       auto ruleSet = RuleSet::Create();
-      RuleSetBuilderTestAdd(*ruleSet, *sheet, resolver);
+      (void)RuleSetBuilderTestAdd(*ruleSet, *sheet);
+      CHECK_FALSE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a")));
+      CHECK_FALSE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b")));
+      CHECK_FALSE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"d")));
+      CHECK(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"e")));
 
-      CHECK_FALSE(RuleSetBuilderTestClassRule(*ruleSet, u8"a").IsEnabled());
-      CHECK_FALSE(RuleSetBuilderTestClassRule(*ruleSet, u8"b").IsEnabled());
-      CHECK(RuleSetBuilderTestClassRule(*ruleSet, u8"c").IsEnabled());
-
-      auto changes = ruleSet->EvaluateDynamicMediaQueryRules(RuleSetBuilderTestMatchingScreen());
-      REQUIRE(changes);
-      CHECK(changes->ChangeType == DynamicMediaQueryEvaluationChanges::Type::InvalidateStyle);
-      CHECK(RuleSetBuilderTestClassRule(*ruleSet, u8"a").IsEnabled());
-      CHECK(RuleSetBuilderTestClassRule(*ruleSet, u8"b").IsEnabled());
-
-      // The changes carry a rule set of the affected rules, to find the elements to restyle.
-      REQUIRE(changes->InvalidationRuleSets.size() == 1uz);
-      auto &invalidation = *changes->InvalidationRuleSets.front().RuleSet;
-      CHECK(invalidation.ClassRules(Atom(u8"a")));
-      CHECK(invalidation.ClassRules(Atom(u8"b")));
-      CHECK_FALSE(invalidation.ClassRules(Atom(u8"c")));
-
-      // Nothing changes when the queries give the same results.
-      CHECK_FALSE(ruleSet->EvaluateDynamicMediaQueryRules(RuleSetBuilderTestMatchingScreen()));
-
-      // Changing back uses the same invalidation rule set.
-      auto changesBack = ruleSet->EvaluateDynamicMediaQueryRules(RuleSetBuilderTestScreen());
-      REQUIRE(changesBack);
-      CHECK_FALSE(RuleSetBuilderTestClassRule(*ruleSet, u8"a").IsEnabled());
-      CHECK(changesBack->InvalidationRuleSets.front().RuleSet
-            == changes->InvalidationRuleSets.front().RuleSet);
+      auto matching = RuleSet::Create();
+      (void)RuleSetBuilderTestAdd(*matching, *sheet, RuleSetBuilderTestMatchingScreen());
+      CHECK(matching->Rules(KeyedRuleBucket::Class, Atom(u8"a")));
+      // The layers in them, nested in style rules too, are declared only then.
+      CHECK(matching->CascadeLayerPriorityFor(RuleSetBuilderTestClassRule(*matching, u8"b"))
+            < RuleSet::CascadeLayerPriorityForUnlayered);
+      CHECK(matching->CascadeLayerPriorityFor(RuleSetBuilderTestClassRule(*matching, u8"d"))
+            > matching->CascadeLayerPriorityFor(RuleSetBuilderTestClassRule(*matching, u8"b")));
     }
 
-    SECTION("Layers in them need the style to be reset")
+    SECTION("A changed result means building the rule set again")
     {
-      auto sheet = ParseSheet(u8"@media (min-width: 1px) { @layer x { .a {} } } .b {}");
+      auto sheet = ParseSheet(u8"@media (min-width: 1px) { .a {} } @media screen { .b {} }");
       auto ruleSet = RuleSet::Create();
-      RuleSetBuilderTestAdd(*ruleSet, *sheet, resolver);
-
-      // The queries are evaluated once instead, and are false.
-      CHECK_FALSE(ruleSet->ClassRules(Atom(u8"a")));
-      CHECK(ruleSet->ClassRules(Atom(u8"b")));
-
-      auto changes = ruleSet->EvaluateDynamicMediaQueryRules(RuleSetBuilderTestMatchingScreen());
-      REQUIRE(changes);
-      CHECK(changes->ChangeType == DynamicMediaQueryEvaluationChanges::Type::ResetStyle);
-      CHECK(changes->InvalidationRuleSets.empty());
+      (void)RuleSetBuilderTestAdd(*ruleSet, *sheet);
+      CHECK(ruleSet->HasViewportDependentMediaQueries());
+      CHECK_FALSE(ruleSet->MediaQueryResultsChanged(RuleSetBuilderTestScreen()));
+      CHECK(ruleSet->MediaQueryResultsChanged(RuleSetBuilderTestMatchingScreen()));
     }
 
-    SECTION("Without a resolver they're evaluated once, and a change resets the style")
+    SECTION("Media types can't change")
     {
-      auto sheet = ParseSheet(u8"@media (min-width: 1px) { .a {} }");
+      auto sheet = ParseSheet(u8"@media screen { .b {} }");
       auto ruleSet = RuleSet::Create();
-      {
-        RuleSetBuilder builder(*ruleSet, RuleSetBuilderTestScreen());
-        builder.AddRulesFromSheet(*sheet);
-      }
-      CHECK_FALSE(ruleSet->ClassRules(Atom(u8"a")));
-      auto changes = ruleSet->EvaluateDynamicMediaQueryRules(RuleSetBuilderTestMatchingScreen());
-      REQUIRE(changes);
-      CHECK(changes->ChangeType == DynamicMediaQueryEvaluationChanges::Type::ResetStyle);
+      (void)RuleSetBuilderTestAdd(*ruleSet, *sheet);
+      CHECK_FALSE(ruleSet->HasViewportDependentMediaQueries());
+      CHECK_FALSE(ruleSet->MediaQueryResultsChanged(RuleSetBuilderTestMatchingScreen()));
     }
+  }
+
+  TEST_CASE("RuleSetBuilder: at-rules to register come in layer order",
+            "[Style][RuleSetBuilder][css-cascade-5:layering]")
+  {
+    auto ruleSet = RuleSet::Create();
+    auto first = ParseSheet(u8"@layer a, b; @keyframes k1 {} @layer b { @keyframes k2 {} }"
+                            u8"@layer a { @keyframes k3 {} }");
+    CHECK(RuleSetBuilderTestKeyframesNames(RuleSetBuilderTestAdd(*ruleSet, *first))
+          == List<std::string> {"k3", "k2", "k1"});
+
+    // Earlier ones from layers above the new ones come again after them, to keep winning.
+    auto second = ParseSheet(u8"@layer a { @keyframes k4 {} }");
+    CHECK(RuleSetBuilderTestKeyframesNames(RuleSetBuilderTestAdd(*ruleSet, *second))
+          == List<std::string> {"k4", "k2", "k1"});
+
+    // Nothing new, nothing to register.
+    auto third = ParseSheet(u8".x {}");
+    CHECK(RuleSetBuilderTestAdd(*ruleSet, *third).empty());
   }
 
   TEST_CASE("RuleSetBuilder: adding to a rule set keeps its layers", "[Style][RuleSetBuilder]")
   {
-    css::tests::ResolverFixture fixture {u8"<!DOCTYPE html><body></body>", css::tests::WithView::No};
     auto ruleSet = RuleSet::Create();
     auto first = ParseSheet(u8"@layer a, b; @layer a { .a {} }");
     auto second = ParseSheet(u8"@layer b { .b {} } @layer a { .a2 {} } @layer c { .c {} }");
-    RuleSetBuilderTestAdd(*ruleSet, *first, fixture.GetResolver());
-    RuleSetBuilderTestAdd(*ruleSet, *second, fixture.GetResolver());
+    (void)RuleSetBuilderTestAdd(*ruleSet, *first);
+    (void)RuleSetBuilderTestAdd(*ruleSet, *second);
 
     auto priority = [&](utf8_stringview name)
     {
@@ -133,10 +141,9 @@ namespace krys::web::css::tests
 
   TEST_CASE("RuleSetBuilder: @position-try", "[Style][RuleSetBuilder][css-anchor-position-1:fallback-rule]")
   {
-    css::tests::ResolverFixture fixture {u8"<!DOCTYPE html><body></body>", css::tests::WithView::No};
     auto sheet = ParseSheet(u8"@position-try --p { top: 1px; } @position-try --p { top: 2px; }");
     auto ruleSet = RuleSet::Create();
-    RuleSetBuilderTestAdd(*ruleSet, *sheet, fixture.GetResolver());
+    (void)RuleSetBuilderTestAdd(*ruleSet, *sheet);
 
     // The last one in document order wins.
     auto rule = ruleSet->PositionTryRuleForName(Atom(u8"--p"));

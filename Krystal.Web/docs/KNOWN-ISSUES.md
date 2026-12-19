@@ -47,16 +47,18 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - `@counter-style`'s `system` takes the user agent sheet's non-standard `-internal-*` systems there (disclosure triangles, Chinese and Ethiopic numbering; `CounterStyleSystemDescriptor`), which standard systems or predefined styles should replace.
 - `text-align` takes the user agent sheet's non-standard `-internal-left`, `-internal-right`, `-internal-center` and `-internal-th-center` there (`TextAlign`), for the `align` attribute and `<th>`.
 - The non-standard `-internal-text-security` property (`TextSecurity`) draws password fields' text as discs, which a standard mechanism should replace.
+- Sheets outside the preferred style sheet set don't apply, but their `disabled` reads false: CSSOM sets their disabled flag when they're added and when another set is enabled (`TreeScopeStyleSheets` decides at collection instead; FIXME).
 - `-webkit-focus-ring-color` is still a color in the user agent sheet and in quirks mode (`ColorParsing.cpp`), though non-standard features are dropped: the sheet needs a standard colour for focus rings before it can go.
 
 ### Missing
 
-- No user or extension style sheets: `ScopeRuleSets::InitializeUserStyle` adds nothing and `css::StyleScope` has no injected author sheets (FIXMEs), and user style sheets' `@import`s and load options aren't handled.
+- No user or extension style sheets: `TreeScopeRuleSets` has no user origin and `css::TreeScopeStyle` has no injected author sheets (FIXME), and user style sheets' `@import`s and load options aren't handled.
 
 ## Style (cascade and computed values)
 
 ### Bugs
 
+- A shadow tree's `@counter-style` rules can't `extends` or fall back to the document's author counter styles, and counter style names are looked up from the element's tree rather than from the tree of the style sheet that named them (`ResolvedCounterStyleFor` in `TreeScopedCounterStyles.cpp`; FIXME and test in `tests/Rendering/GeneratedContent/RenderListMarker.cpp`).
 
 ### Missing
 

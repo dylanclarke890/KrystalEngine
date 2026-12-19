@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/StyleTestUtils.hpp"
@@ -20,19 +20,18 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ScopeRuleSets: the rule sets of each origin", "[Style][ScopeRuleSets]")
+  TEST_CASE("TreeScopeRuleSets: the rule sets of each origin", "[Style][TreeScopeRuleSets]")
   {
     auto fixture =
       ScopeRuleSetsTestDocument(u8".a {} @scope (.s) { .b {} } @container (min-width: 1px) { .c {} }"
                                 u8"@media (min-width: 1px) { .d {} }");
     auto &ruleSets = fixture.GetResolver().RuleSets();
 
-    CHECK(ruleSets.IsAuthorStyleDefined());
-    CHECK(ruleSets.AuthorStyle().ClassRules(Atom(u8"a")));
-    CHECK(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorStyle());
+    CHECK(ruleSets.AreAuthorRulesDefined());
+    CHECK(ruleSets.AuthorRules().Rules(KeyedRuleBucket::Class, Atom(u8"a")));
+    CHECK(ruleSets.RulesForOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorRules());
     // There are no user style sheets.
-    CHECK_FALSE(ruleSets.UserStyle());
-    CHECK_FALSE(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::User));
+    CHECK_FALSE(ruleSets.RulesForOrigin(DeclarationOrigin::User));
 
     CHECK(ruleSets.HasScopeRules());
     CHECK(ruleSets.HasContainerQueries());
@@ -52,17 +51,17 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ScopeRuleSets: identical style sheets in a row are added once", "[Style][ScopeRuleSets]")
+  TEST_CASE("TreeScopeRuleSets: identical style sheets in a row are added once", "[Style][TreeScopeRuleSets]")
   {
     css::tests::ResolverFixture fixture {u8"<!DOCTYPE html><style>.a {}</style><style>.a {}</style>"
                                          u8"<style>.b {}</style><style>.a {}</style><body></body>",
                                          css::tests::WithView::No};
-    auto &authorStyle = fixture.GetResolver().RuleSets().AuthorStyle();
-    CHECK(authorStyle.ClassRules(Atom(u8"a"))->size() == 2uz);
+    auto &authorStyle = fixture.GetResolver().RuleSets().AuthorRules();
+    CHECK(authorStyle.Rules(KeyedRuleBucket::Class, Atom(u8"a"))->size() == 2uz);
     CHECK(authorStyle.RuleCount() == 3u);
   }
 
-  TEST_CASE("ScopeRuleSets: invalidation rule sets", "[Style][ScopeRuleSets]")
+  TEST_CASE("TreeScopeRuleSets: invalidation rule sets", "[Style][TreeScopeRuleSets]")
   {
     auto fixture = ScopeRuleSetsTestDocument(u8".a .x {} .a {} .a.y {} :not(.a) {} :has(#i) {}"
                                              u8"[data-v=a] {} [data-v=b] .z {} [data-v=a] p {}"
@@ -128,7 +127,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ScopeRuleSets: :has() arguments that reach outside it", "[Style][ScopeRuleSets]")
+  TEST_CASE("TreeScopeRuleSets: :has() arguments that reach outside it", "[Style][TreeScopeRuleSets]")
   {
     auto fixture = ScopeRuleSetsTestDocument(u8":has(:is(.m .n)) {} .p {}");
     auto *ruleSet = fixture.GetResolver().RuleSets().ScopeBreakingHasPseudoClassInvalidationRuleSet();
@@ -136,7 +135,7 @@ namespace krys::web::css::tests
     CHECK(ruleSet->RuleCount() == 1u);
   }
 
-  TEST_CASE("ScopeRuleSets: selectors for the style attribute", "[Style][ScopeRuleSets]")
+  TEST_CASE("TreeScopeRuleSets: selectors for the style attribute", "[Style][TreeScopeRuleSets]")
   {
     auto selectorsFor = [](utf8_stringview text)
     {
@@ -148,7 +147,7 @@ namespace krys::web::css::tests
     CHECK(selectorsFor(u8"[style] {} [style] p {}") == SelectorsForStyleAttribute::NonSubjectPosition);
   }
 
-  TEST_CASE("ScopeRuleSets: custom properties in style container queries", "[Style][ScopeRuleSets]")
+  TEST_CASE("TreeScopeRuleSets: custom properties in style container queries", "[Style][TreeScopeRuleSets]")
   {
     auto fixture =
       ScopeRuleSetsTestDocument(u8"@container style(--foo: 1) { .a {} } @container (min-width: 1px) {}");

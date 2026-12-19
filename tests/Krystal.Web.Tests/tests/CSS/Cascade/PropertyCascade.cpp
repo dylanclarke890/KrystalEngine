@@ -3,9 +3,9 @@
 #include "Krystal.Web.Tests/CSS/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
-#include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
+#include "Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
@@ -23,7 +23,7 @@ namespace krys::web::css::tests
   {
     struct CascadeBlockOptions
     {
-      ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
+      css::TreeContext TreeContext {css::TreeContext::Element};
       css::CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
       css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
       EnumSet<UsedRuleType> UsedRuleTypes;
@@ -36,7 +36,7 @@ namespace krys::web::css::tests
     {
       return MatchedProperties {.Properties = ImmutableDeclarations(css),
                                 .AllowlistType = options.AllowlistType,
-                                .StyleScopeOrdinal = options.StyleScopeOrdinal,
+                                .TreeContext = options.TreeContext,
                                 .FromStyleAttribute = options.FromStyleAttribute,
                                 .CascadeLayerPriority = options.CascadeLayerPriority,
                                 .UsedRuleTypes = options.UsedRuleTypes,
@@ -166,15 +166,15 @@ namespace krys::web::css::tests
     {
       // Match results list declarations in reverse tree context order: the slot's shadow tree first.
       result->AuthorDeclarations.push_back(
-        CascadeBlock(u8"color: red !important; width: 1px", {.StyleScopeOrdinal = ScopeOrdinal::FirstSlot}));
+        CascadeBlock(u8"color: red !important; width: 1px", {.TreeContext = TreeContext::FirstSlot}));
       result->AuthorDeclarations.push_back(CascadeBlock(u8"color: green !important; width: 2px"));
       result->AuthorDeclarations.push_back(
-        CascadeBlock(u8"color: blue !important", {.StyleScopeOrdinal = ScopeOrdinal::ContainingHost}));
+        CascadeBlock(u8"color: blue !important", {.TreeContext = TreeContext::ContainingHost}));
 
       PropertyCascade cascade(*result, PropertyCascade::NormalProperties());
       CHECK(Winner(cascade, PropertyId::Width) == "2px");
       CHECK(Winner(cascade, PropertyId::Color) == "red");
-      CHECK(Get(cascade, PropertyId::Color).StyleScopeOrdinal == ScopeOrdinal::FirstSlot);
+      CHECK(Get(cascade, PropertyId::Color).TreeContext == TreeContext::FirstSlot);
     }
   }
 
@@ -364,13 +364,13 @@ namespace krys::web::css::tests
     SECTION("revert-layer rolls back to the layers below")
     {
       // revert-layer in layer 1: layer 0 and the lower origins.
-      PropertyCascade rollback(cascade, Origin::Author, ScopeOrdinal::Element, 0);
+      PropertyCascade rollback(cascade, Origin::Author, TreeContext::Element, 0);
       CHECK(Winner(rollback, PropertyId::Color) == "red");
       CHECK(Winner(rollback, PropertyId::Width) == "2px");
       CHECK(Winner(rollback, PropertyId::Height) == "1px");
 
       // revert-layer in the unlayered rules: every layer, but not the style attribute.
-      PropertyCascade unlayered(cascade, Origin::Author, ScopeOrdinal::Element,
+      PropertyCascade unlayered(cascade, Origin::Author, TreeContext::Element,
                                 RuleSet::CascadeLayerPriorityForUnlayered - 1);
       CHECK(Winner(unlayered, PropertyId::Color) == "blue");
       CHECK(Winner(unlayered, PropertyId::Width) == "3px");
@@ -379,14 +379,14 @@ namespace krys::web::css::tests
     SECTION("revert-layer keeps the declarations of later scopes")
     {
       auto scoped = MatchResult::Create();
-      scoped->AuthorDeclarations.push_back(CascadeBlock(
-        u8"color: red", {.StyleScopeOrdinal = ScopeOrdinal::FirstSlot, .CascadeLayerPriority = 1}));
+      scoped->AuthorDeclarations.push_back(
+        CascadeBlock(u8"color: red", {.TreeContext = TreeContext::FirstSlot, .CascadeLayerPriority = 1}));
       scoped->AuthorDeclarations.push_back(CascadeBlock(u8"color: blue", {.CascadeLayerPriority = 1}));
       PropertyCascade scopedCascade(*scoped, PropertyCascade::NormalProperties());
 
-      PropertyCascade rollback(scopedCascade, Origin::Author, ScopeOrdinal::Element, 0);
+      PropertyCascade rollback(scopedCascade, Origin::Author, TreeContext::Element, 0);
       CHECK(Winner(rollback, PropertyId::Color) == "red");
-      PropertyCascade rollbackForSlot(scopedCascade, Origin::Author, ScopeOrdinal::FirstSlot, 0);
+      PropertyCascade rollbackForSlot(scopedCascade, Origin::Author, TreeContext::FirstSlot, 0);
       CHECK_FALSE(Has(rollbackForSlot, PropertyId::Color));
     }
 
@@ -508,7 +508,8 @@ namespace krys::web::css::tests
     auto element = document->GetElementById(u8"p");
     REQUIRE(element);
 
-    ElementRuleCollector collector(*element, StyleScope::ForNode(*element).GetResolver().RuleSets(), nullptr);
+    MatchedDeclarationsCollector collector(
+      *element, TreeScopeStyle::ForNode(*element).GetResolver().RuleSets(), nullptr);
     collector.MatchAllRules(true, false);
     auto result = collector.ReleaseMatchResult();
 

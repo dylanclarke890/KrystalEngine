@@ -191,7 +191,7 @@ namespace krys::web::css
       return type == ClassChangeType::Add ? isNegation == IsNegation::No : isNegation == IsNegation::Yes;
     };
 
-    auto collect = [&](const ScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
+    auto collect = [&](const TreeScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
     {
       for (auto &classChange : classChanges)
       {
@@ -223,7 +223,7 @@ namespace krys::web::css
 
     if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(*_element))
     {
-      collect(shadowRoot->StyleScope().GetResolver().RuleSets(), MatchElement::Host);
+      collect(shadowRoot->TreeScopeStyle().GetResolver().RuleSets(), MatchElement::Host);
     }
   }
 

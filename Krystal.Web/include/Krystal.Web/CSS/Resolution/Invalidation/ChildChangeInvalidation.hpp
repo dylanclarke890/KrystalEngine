@@ -30,7 +30,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 
@@ -99,7 +99,7 @@ namespace krys::web::css
     ContainerNode &container, const ContainerNode::ChildChange &childChange) noexcept
       : _parentElement(ShareRefPtr(DynamicDowncast<Element>(container))), _childChange(childChange),
         _isEnabled(_parentElement && _parentElement->NeedsStyleInvalidation()),
-        _needsHasInvalidation(_isEnabled && StyleScope::ForNode(*_parentElement).UsesHasPseudoClass()),
+        _needsHasInvalidation(_isEnabled && TreeScopeStyle::ForNode(*_parentElement).UsesHasPseudoClass()),
         _wasEmpty(!container.FirstChild())
   {
     if (!_isEnabled)

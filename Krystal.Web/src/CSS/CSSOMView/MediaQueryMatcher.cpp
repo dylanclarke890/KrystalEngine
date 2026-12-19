@@ -1,11 +1,7 @@
 ﻿#include "Krystal.Web/CSS/CSSOMView/MediaQueryMatcher.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/CSSOMView/MediaQueryList.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -70,12 +66,11 @@ namespace krys::web::css
     krys_debug_assert(_document);
     ++_evaluationRound;
 
-    auto style = DocumentElementUserAgentStyle();
-    if (!style)
+    if (!CanEvaluate())
     {
       return;
     }
-    mq::MediaQueryEvaluator evaluator {MediaType(), *_document, style.get()};
+    mq::MediaQueryEvaluator evaluator {MediaType(), *_document};
 
     // A change listener can add or remove lists, or destroy the document.
     auto lists = _mediaQueryLists;
@@ -94,12 +89,7 @@ namespace krys::web::css
 
   bool MediaQueryMatcher::Evaluate(const mq::MediaQueryList &queries) const noexcept
   {
-    auto style = DocumentElementUserAgentStyle();
-    if (!style)
-    {
-      return false;
-    }
-    return mq::MediaQueryEvaluator {MediaType(), *_document, style.get()}.Evaluate(queries);
+    return CanEvaluate() && mq::MediaQueryEvaluator {MediaType(), *_document}.Evaluate(queries);
   }
 
   CSSOMStringAtom MediaQueryMatcher::MediaType() const noexcept
@@ -111,16 +101,9 @@ namespace krys::web::css
     return _document->Frame()->View()->MediaType();
   }
 
-  UniquePtr<ComputedStyle> MediaQueryMatcher::DocumentElementUserAgentStyle() const noexcept
+  bool MediaQueryMatcher::CanEvaluate() const noexcept
   {
-    if (!_document || !_document->Frame() || !_document->DocumentElement())
-    {
-      return nullptr;
-    }
-    return _document->StyleScope()
-      .GetResolver()
-      .StyleForElement(*_document->DocumentElement(), {_document->InitialContainingBlockStyle()},
-                       RuleMatchingBehavior::MatchOnlyUserAgentRules)
-      .Style;
+    // Lists match nothing until the document is in a frame and has a root.
+    return _document && _document->Frame() && _document->DocumentElement();
   }
 }

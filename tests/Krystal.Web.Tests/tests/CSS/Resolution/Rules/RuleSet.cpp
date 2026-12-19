@@ -6,6 +6,7 @@
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/CSS/Cascade/ImportRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
@@ -29,64 +30,65 @@ namespace krys::web::css::tests
       auto ruleSet = RuleSet::Create();
       {
         RuleSetBuilder builder(*ruleSet, screen);
-        builder.AddRulesFromSheet(sheet);
+        builder.AddSheet(sheet);
+        (void)builder.Finish();
       }
       return ruleSet;
     }
 
-    KRYS_NODISCARD std::string Text(const RuleData &ruleData)
+    KRYS_NODISCARD std::string Text(const RuleEntry &ruleEntry)
     {
-      return ToNarrow(ruleData.Selector()->SelectorText());
+      return ToNarrow(ruleEntry.Selector()->SelectorText());
     }
 
     /// @brief The selectors of @p rules, in order.
-    KRYS_NODISCARD List<std::string> Texts(const RuleSet::RuleDataVector *rules)
+    KRYS_NODISCARD List<std::string> Texts(const RuleSet::RuleEntryList *rules)
     {
       List<std::string> texts;
       if (rules)
       {
-        for (auto &ruleData : *rules)
+        for (auto &ruleEntry : *rules)
         {
-          texts.push_back(Text(ruleData));
+          texts.push_back(Text(ruleEntry));
         }
       }
       return texts;
     }
 
-    /// @brief The only rule data in @p ruleSet whose selector is @p text, in any bucket.
-    KRYS_NODISCARD const RuleData &Find(const RuleSet &ruleSet, utf8_stringview selector)
+    /// @brief The only rule entry in @p ruleSet whose selector is @p text, in any bucket.
+    KRYS_NODISCARD const RuleEntry &Find(const RuleSet &ruleSet, utf8_stringview selector)
     {
-      const RuleData *found = nullptr;
-      auto search = [&](const RuleSet::RuleDataVector *rules)
+      const RuleEntry *found = nullptr;
+      auto search = [&](const RuleSet::RuleEntryList *rules)
       {
         if (!rules)
         {
           return;
         }
-        for (auto &ruleData : *rules)
+        for (auto &ruleEntry : *rules)
         {
-          if (ruleData.Selector()->SelectorText() == selector)
+          if (ruleEntry.Selector()->SelectorText() == selector)
           {
             REQUIRE_FALSE(found);
-            found = &ruleData;
+            found = &ruleEntry;
           }
         }
       };
-      search(ruleSet.UniversalRules());
-      search(ruleSet.RootElementRules());
-      search(ruleSet.LinkPseudoClassRules());
-      search(ruleSet.FocusPseudoClassRules());
-      search(&ruleSet.HostPseudoClassRules());
-      search(&ruleSet.SlottedPseudoElementRules());
-      search(&ruleSet.PartPseudoElementRules());
-      search(&ruleSet.CuePseudoRules());
+      search(&ruleSet.Rules(RuleBucket::Universal));
+      search(&ruleSet.Rules(RuleBucket::Root));
+      search(&ruleSet.Rules(RuleBucket::Link));
+      search(&ruleSet.Rules(RuleBucket::Focus));
+      search(&ruleSet.Rules(RuleBucket::Host));
+      search(&ruleSet.Rules(RuleBucket::Slotted));
+      search(&ruleSet.Rules(RuleBucket::Part));
+      search(&ruleSet.Rules(RuleBucket::Cue));
       for (auto name : {u8"x", u8"a", u8"b", u8"c", u8"div", u8"span", u8"p", u8"title", u8"cue"})
       {
-        search(ruleSet.IdRules(Atom(name)));
-        search(ruleSet.ClassRules(Atom(name)));
-        search(ruleSet.TagRules(Atom(name), true));
-        search(ruleSet.AttributeRules(Atom(name), true));
-        search(ruleSet.UserAgentPartRules(Atom(name)));
+        search(ruleSet.Rules(KeyedRuleBucket::Id, Atom(name)));
+        search(ruleSet.Rules(KeyedRuleBucket::Class, Atom(name)));
+        search(ruleSet.Rules(KeyedRuleBucket::TagNameLowercase, Atom(name)));
+        search(ruleSet.Rules(KeyedRuleBucket::AttributeNameLowercase, Atom(name)));
+        search(ruleSet.Rules(KeyedRuleBucket::UserAgentPart, Atom(name)));
       }
       REQUIRE(found);
       return *found;
@@ -104,41 +106,47 @@ namespace krys::web::css::tests
 
     REQUIRE(ruleSet->RuleCount() == 21u);
 
-    REQUIRE(Texts(ruleSet->IdRules(Atom(u8"x"))) == List<std::string> {"#x"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::Id, Atom(u8"x"))) == List<std::string> {"#x"});
     // The class bucket with fewer rules is chosen: .b had none when .a.b was added, so it went into .a.
-    REQUIRE(Texts(ruleSet->ClassRules(Atom(u8"a"))) == List<std::string> {".a.b"});
-    REQUIRE(Texts(ruleSet->ClassRules(Atom(u8"b"))) == List<std::string> {".b"});
-    REQUIRE(Texts(ruleSet->AttributeRules(Atom(u8"title"), true)) == List<std::string> {"[title]"});
-    REQUIRE(Texts(ruleSet->AttributeRules(Atom(u8"title"), false)) == List<std::string> {"[title]"});
-    REQUIRE(Texts(ruleSet->TagRules(Atom(u8"div"), true)) == List<std::string> {"div"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))) == List<std::string> {".a.b"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b"))) == List<std::string> {".b"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::AttributeNameLowercase, Atom(u8"title")))
+            == List<std::string> {"[title]"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::AttributeName, Atom(u8"title")))
+            == List<std::string> {"[title]"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::TagNameLowercase, Atom(u8"div")))
+            == List<std::string> {"div"});
     // Only the subject (rightmost compound) is bucketed.
-    REQUIRE(Texts(ruleSet->TagRules(Atom(u8"span"), true)) == List<std::string> {".a span", "span"});
-    REQUIRE(Texts(ruleSet->TagRules(Atom(u8"p"), true)) == List<std::string> {"p"});
-    REQUIRE(Texts(ruleSet->LinkPseudoClassRules()) == List<std::string> {":link"});
-    REQUIRE(Texts(ruleSet->FocusPseudoClassRules()) == List<std::string> {":focus"});
-    REQUIRE(Texts(ruleSet->FocusVisiblePseudoClassRules()) == List<std::string> {":focus-visible"});
-    REQUIRE(Texts(ruleSet->RootElementRules()) == List<std::string> {":root"});
-    REQUIRE(Texts(&ruleSet->HostPseudoClassRules()) == List<std::string> {":host"});
-    REQUIRE(Texts(&ruleSet->SlottedPseudoElementRules()) == List<std::string> {"::slotted(p)"});
-    REQUIRE(Texts(&ruleSet->PartPseudoElementRules()) == List<std::string> {"::part(p)"});
-    REQUIRE(Texts(ruleSet->UserAgentPartRules(Atom(u8"cue"))) == List<std::string> {"::cue"});
-    REQUIRE(Texts(&ruleSet->CuePseudoRules()) == List<std::string> {"::cue(b)"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::TagNameLowercase, Atom(u8"span")))
+            == List<std::string> {".a span", "span"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::TagNameLowercase, Atom(u8"p"))) == List<std::string> {"p"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Link)) == List<std::string> {":link"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Focus)) == List<std::string> {":focus"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::FocusVisible)) == List<std::string> {":focus-visible"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Root)) == List<std::string> {":root"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Host)) == List<std::string> {":host"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Slotted)) == List<std::string> {"::slotted(p)"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Part)) == List<std::string> {"::part(p)"});
+    REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::UserAgentPart, Atom(u8"cue")))
+            == List<std::string> {"::cue"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Cue)) == List<std::string> {"::cue(b)"});
     // `[style]` isn't bucketed: the style attribute is synchronised lazily.
-    REQUIRE(Texts(ruleSet->UniversalRules()) == List<std::string> {"*", "[style]", ":scope", ":is(:host)"});
+    REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Universal))
+            == List<std::string> {"*", "[style]", ":scope", ":is(:host)"});
 
-    REQUIRE(ruleSet->HasAttributeRules());
-    REQUIRE(ruleSet->HasUserAgentPartRules());
+    REQUIRE(ruleSet->HasRules(KeyedRuleBucket::AttributeName));
+    REQUIRE(ruleSet->HasRules(KeyedRuleBucket::UserAgentPart));
     REQUIRE(ruleSet->HasHostOrScopePseudoClassRulesInUniversalBucket());
     REQUIRE_FALSE(ruleSet->HasHostPseudoClassRulesMatchingInShadowTree());
 
     SECTION("Rules keep their position and index in their rule")
     {
       auto &p = Find(*ruleSet, u8"p");
-      auto &span = *ruleSet->TagRules(Atom(u8"span"), true)->begin();
+      auto &span = *ruleSet->Rules(KeyedRuleBucket::TagNameLowercase, Atom(u8"span"))->begin();
       REQUIRE(Text(span) == ".a span");
       REQUIRE(p.SelectorListIndex() == 0u);
       REQUIRE(p.SelectorIndex() == 0u);
-      auto &secondSpan = (*ruleSet->TagRules(Atom(u8"span"), true))[1];
+      auto &secondSpan = (*ruleSet->Rules(KeyedRuleBucket::TagNameLowercase, Atom(u8"span")))[1];
       REQUIRE(secondSpan.SelectorListIndex() == 1u);
       REQUIRE(&secondSpan.StyleRule() == &p.StyleRule());
       REQUIRE(secondSpan.Position() == p.Position() + 1);
@@ -151,7 +159,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("RuleSet: rule data", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: rule entries", "[Style][RuleSet]")
   {
     auto sheet = ParseSheet(u8"* {} div {} #x {} .a {} :link {} div span {} span::marker {} ::cue {}"
                             u8"::cue(b) {} .a > .b span {} :visited {} p::before {}");
@@ -159,12 +167,14 @@ namespace krys::web::css::tests
 
     SECTION("Rules that can match on their subject alone are flagged")
     {
-      REQUIRE(Find(*ruleSet, u8"*").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::Universal);
-      REQUIRE(Find(*ruleSet, u8"div").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassC);
-      REQUIRE(Find(*ruleSet, u8"#x").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassA);
-      REQUIRE(Find(*ruleSet, u8".a").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassB);
-      REQUIRE(Find(*ruleSet, u8":link").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassB);
-      REQUIRE(Find(*ruleSet, u8"div span").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::None);
+      REQUIRE(Find(*ruleSet, u8"*").BucketMatch() == BucketMatch::Universal);
+      REQUIRE(Find(*ruleSet, u8"div").BucketMatch() == BucketMatch::Type);
+      REQUIRE(Find(*ruleSet, u8"#x").BucketMatch() == BucketMatch::Id);
+      REQUIRE(Find(*ruleSet, u8".a").BucketMatch() == BucketMatch::Class);
+      REQUIRE(Find(*ruleSet, u8":link").BucketMatch() == BucketMatch::Class);
+      // Only the selector checker knows whether a link is visited.
+      REQUIRE(Find(*ruleSet, u8":visited").BucketMatch() == BucketMatch::None);
+      REQUIRE(Find(*ruleSet, u8"div span").BucketMatch() == BucketMatch::None);
     }
 
     SECTION("Pseudo-element rules")
@@ -177,22 +187,27 @@ namespace krys::web::css::tests
       REQUIRE(Find(*ruleSet, u8"div").GetPropertyAllowlist() == PropertyAllowlist::None);
     }
 
+    SECTION("Pseudo-elements in a selector's arguments don't set its allow-list")
+    {
+      // `:is(li::marker, .x) .y`: the pseudo-element matches nothing in `:is()`, so the rule styles elements.
+      auto nested = ParseSheet(u8"li::marker, .x { & .y:hover {} }");
+      auto nestedRuleSet = Build(*nested);
+      auto &rule = nestedRuleSet->Rules(KeyedRuleBucket::Class, Atom(u8"y"))->front();
+      CAPTURE(Text(rule));
+      REQUIRE(rule.GetPropertyAllowlist() == PropertyAllowlist::None);
+    }
+
     SECTION("Ancestor identifiers are kept for the selector filter")
     {
-      REQUIRE(Find(*ruleSet, u8"div").DescendantSelectorIdentifierHashes()[0] == 0u);
-      auto &hashes = Find(*ruleSet, u8"div span").DescendantSelectorIdentifierHashes();
+      REQUIRE(Find(*ruleSet, u8"div").AncestorHashes()[0] == 0u);
+      auto &hashes = Find(*ruleSet, u8"div span").AncestorHashes();
       REQUIRE(hashes[0] != 0u);
       REQUIRE(hashes[1] == 0u);
       // Classes are preferred over tags, and every ancestor compound is collected.
-      auto &deep = Find(*ruleSet, u8".a > .b span").DescendantSelectorIdentifierHashes();
+      auto &deep = Find(*ruleSet, u8".a > .b span").AncestorHashes();
       REQUIRE(deep[0] != 0u);
       REQUIRE(deep[1] != 0u);
       REQUIRE(deep[2] == 0u);
-    }
-
-    SECTION("Rules are enabled")
-    {
-      REQUIRE(Find(*ruleSet, u8"div").IsEnabled());
     }
   }
 
@@ -206,7 +221,7 @@ namespace krys::web::css::tests
 
     auto priority = [&](utf8_stringview className)
     {
-      auto *rules = ruleSet->ClassRules(Atom(className));
+      auto *rules = ruleSet->Rules(KeyedRuleBucket::Class, Atom(className));
       REQUIRE(rules);
       REQUIRE(rules->size() == 1uz);
       return ruleSet->CascadeLayerPriorityFor(rules->front());
@@ -226,8 +241,10 @@ namespace krys::web::css::tests
     {
       auto anonymous = ParseSheet(u8"@layer { .a {} } @layer { .b {} }");
       auto anonymousRuleSet = Build(*anonymous);
-      auto a = anonymousRuleSet->CascadeLayerPriorityFor(anonymousRuleSet->ClassRules(Atom(u8"a"))->front());
-      auto b = anonymousRuleSet->CascadeLayerPriorityFor(anonymousRuleSet->ClassRules(Atom(u8"b"))->front());
+      auto a = anonymousRuleSet->CascadeLayerPriorityFor(
+        anonymousRuleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))->front());
+      auto b = anonymousRuleSet->CascadeLayerPriorityFor(
+        anonymousRuleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b"))->front());
       REQUIRE(b > a);
     }
 
@@ -240,13 +257,48 @@ namespace krys::web::css::tests
       auto importsRuleSet = Build(*imports);
       auto layerPriority = [&](utf8_stringview className)
       {
-        return importsRuleSet->CascadeLayerPriorityFor(importsRuleSet->ClassRules(Atom(className))->front());
+        return importsRuleSet->CascadeLayerPriorityFor(
+          importsRuleSet->Rules(KeyedRuleBucket::Class, Atom(className))->front());
       };
       // b is declared by the import, before a.
       REQUIRE(layerPriority(u8"a") > layerPriority(u8"b"));
       // The print import's conditions are false, so c is declared by its @layer rule, after a.
       REQUIRE(layerPriority(u8"c") > layerPriority(u8"a"));
     }
+  }
+
+  TEST_CASE("RuleSet: rules share the context of their grouping rules", "[Style][RuleSet]")
+  {
+    auto sheet = ParseSheet(u8"@layer l { .a {} .b {} } .c {} @container (width > 1px) { @layer l { .d {} } }"
+                            u8"@scope (.s) { .e {} } @layer l { .f {} }");
+    auto ruleSet = Build(*sheet);
+    auto context = [&](utf8_stringview className)
+    {
+      return ruleSet->Rules(KeyedRuleBucket::Class, Atom(className))->front().ContextId();
+    };
+
+    // Rules with no grouping rules around them have none.
+    REQUIRE(context(u8"c") == 0u);
+    // Rules next to each other in the same grouping rules share one.
+    REQUIRE(context(u8"a") != 0u);
+    REQUIRE(context(u8"a") == context(u8"b"));
+    // Each kind of grouping rule is kept apart.
+    REQUIRE(context(u8"d") != context(u8"a"));
+    REQUIRE(
+      ruleSet->CascadeLayerPriorityFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"d"))->front())
+      == ruleSet->CascadeLayerPriorityFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))->front()));
+    REQUIRE(ruleSet->ContainerQueriesFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"d"))->front()).size()
+            == 1uz);
+    REQUIRE(ruleSet->ScopeRulesFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"e"))->front()).size()
+            == 1uz);
+    REQUIRE(ruleSet->CascadeLayerPriorityFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"e"))->front())
+            == RuleSet::CascadeLayerPriorityForUnlayered);
+    // The same layer again later is the same layer.
+    REQUIRE(
+      ruleSet->CascadeLayerPriorityFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"f"))->front())
+      == ruleSet->CascadeLayerPriorityFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))->front()));
+    REQUIRE(
+      ruleSet->ContainerQueriesFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"f"))->front()).empty());
   }
 
   TEST_CASE("RuleSet: conditional rules", "[Style][RuleSet]")
@@ -256,10 +308,10 @@ namespace krys::web::css::tests
       auto sheet =
         ParseSheet(u8"@media print { .a {} } @media screen { .b {} } @media (min-width: 1px) { .c {} }");
       auto ruleSet = Build(*sheet);
-      REQUIRE_FALSE(ruleSet->ClassRules(Atom(u8"a")));
-      REQUIRE(ruleSet->ClassRules(Atom(u8"b")));
+      REQUIRE_FALSE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a")));
+      REQUIRE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b")));
       // Without a view, viewport features don't match.
-      REQUIRE_FALSE(ruleSet->ClassRules(Atom(u8"c")));
+      REQUIRE_FALSE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"c")));
       REQUIRE(ruleSet->HasViewportDependentMediaQueries());
     }
 
@@ -267,8 +319,8 @@ namespace krys::web::css::tests
     {
       auto sheet = ParseSheet(u8"@supports (display: grid) { .a {} } @supports (nonsense: 1) { .b {} }");
       auto ruleSet = Build(*sheet);
-      REQUIRE(ruleSet->ClassRules(Atom(u8"a")));
-      REQUIRE_FALSE(ruleSet->ClassRules(Atom(u8"b")));
+      REQUIRE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a")));
+      REQUIRE_FALSE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b")));
     }
 
     SECTION("Container queries are recorded")
@@ -278,22 +330,28 @@ namespace krys::web::css::tests
       auto ruleSet = Build(*sheet);
       REQUIRE(ruleSet->HasContainerQueries());
       REQUIRE(ruleSet->ContainerQueryRules().size() == 2uz);
-      auto queries = ruleSet->ContainerQueriesFor(ruleSet->ClassRules(Atom(u8"a"))->front());
+      auto queries =
+        ruleSet->ContainerQueriesFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))->front());
       REQUIRE(queries.size() == 2uz);
       // Innermost first.
       REQUIRE(queries[0]->front().Name == null);
       REQUIRE(queries[1]->front().Name == Atom(u8"card"));
-      REQUIRE(ruleSet->ContainerQueriesFor(ruleSet->ClassRules(Atom(u8"b"))->front()).empty());
+      REQUIRE(
+        ruleSet->ContainerQueriesFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b"))->front()).empty());
     }
 
     SECTION("Starting style rules are marked")
     {
       auto sheet = ParseSheet(u8"@starting-style { .a {} } .b {}");
       auto ruleSet = Build(*sheet);
-      REQUIRE(
-        ruleSet->ClassRules(Atom(u8"a"))->front().UsedRuleTypes().contains(UsedRuleType::StartingStyle));
-      REQUIRE_FALSE(
-        ruleSet->ClassRules(Atom(u8"b"))->front().UsedRuleTypes().contains(UsedRuleType::StartingStyle));
+      REQUIRE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))
+                ->front()
+                .UsedRuleTypes()
+                .contains(UsedRuleType::StartingStyle));
+      REQUIRE_FALSE(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b"))
+                      ->front()
+                      .UsedRuleTypes()
+                      .contains(UsedRuleType::StartingStyle));
       REQUIRE(ruleSet->Features().HasStartingStyleRules);
     }
   }
@@ -304,10 +362,10 @@ namespace krys::web::css::tests
     {
       auto sheet = ParseSheet(u8".a { color: red; .b { } & > .c { } color: blue; }");
       auto ruleSet = Build(*sheet);
-      REQUIRE(Texts(ruleSet->ClassRules(Atom(u8"b"))) == List<std::string> {".a .b"});
-      REQUIRE(Texts(ruleSet->ClassRules(Atom(u8"c"))) == List<std::string> {".a > .c"});
+      REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b"))) == List<std::string> {".a .b"});
+      REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"c"))) == List<std::string> {".a > .c"});
       // The parent rule and the declarations after the nested rules both use the parent's selector.
-      REQUIRE(Texts(ruleSet->ClassRules(Atom(u8"a"))) == List<std::string> {".a", ".a"});
+      REQUIRE(Texts(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))) == List<std::string> {".a", ".a"});
     }
 
     SECTION("@scope rules are recorded")
@@ -315,13 +373,13 @@ namespace krys::web::css::tests
       auto sheet = ParseSheet(u8"@scope (.s) to (.e) { .a {} color: red; } .b {}");
       auto ruleSet = Build(*sheet);
       REQUIRE(ruleSet->HasScopeRules());
-      auto scopes = ruleSet->ScopeRulesFor(ruleSet->ClassRules(Atom(u8"a"))->front());
+      auto scopes = ruleSet->ScopeRulesFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"a"))->front());
       REQUIRE(scopes.size() == 1uz);
       REQUIRE(ToNarrow(scopes[0]->ScopeStart().SelectorsText()) == ".s");
       REQUIRE(ToNarrow(scopes[0]->ScopeEnd().SelectorsText()) == ".e");
-      REQUIRE(ruleSet->ScopeRulesFor(ruleSet->ClassRules(Atom(u8"b"))->front()).empty());
+      REQUIRE(ruleSet->ScopeRulesFor(ruleSet->Rules(KeyedRuleBucket::Class, Atom(u8"b"))->front()).empty());
       // Declarations directly in @scope apply to the scoping root.
-      REQUIRE(Texts(ruleSet->UniversalRules()) == List<std::string> {":where(:scope)"});
+      REQUIRE(Texts(&ruleSet->Rules(RuleBucket::Universal)) == List<std::string> {":where(:scope)"});
     }
   }
 
@@ -364,11 +422,17 @@ namespace krys::web::css::tests
       combined.Add(features);
       REQUIRE(combined.ClassRules.at(Atom(u8"a"))->size() == 2uz);
       REQUIRE(combined.UsesFirstLineRules);
+      REQUIRE(combined.UsesHasPseudoClass());
 
       combined.Clear();
       REQUIRE(combined.ClassRules.empty());
       REQUIRE(combined.IdsInRules.empty());
       REQUIRE_FALSE(combined.UsesFirstLineRules);
+      REQUIRE_FALSE(combined.UsesHasPseudoClass());
+      for (uint32 i = 0; i < MatchElementCount; ++i)
+      {
+        REQUIRE_FALSE(combined.UsesMatchElement(static_cast<MatchElement>(i)));
+      }
     }
 
     SECTION("Selectors that differ only by a pseudo-element are collected once")
@@ -379,12 +443,12 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("RuleSet: resolver mutating rules", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: at-rules", "[Style][RuleSet]")
   {
-    // Without a resolver, at-rules that change the resolver are skipped.
+    // At-rules aren't style rules; `@position-try` rules are kept by name.
     auto sheet = ParseSheet(u8"@keyframes k { from {} } @position-try --p { top: 0; } .a {}");
     auto ruleSet = Build(*sheet);
-    REQUIRE_FALSE(ruleSet->PositionTryRuleForName(Atom(u8"--p")));
+    REQUIRE(ruleSet->PositionTryRuleForName(Atom(u8"--p")));
     REQUIRE(ruleSet->RuleCount() == 1u);
   }
 
@@ -412,5 +476,27 @@ namespace krys::web::css::tests
     REQUIRE_FALSE(document.Body()->AppendChild(*style).HasException());
     document.UpdateStyleIfNeeded();
     CHECK(keyframesText() == "--n: unlayered;");
+
+    SECTION("Earlier at-rules are registered again only to stay ahead of new ones")
+    {
+      auto &fontSelector = document.GetFontSelector();
+      auto append = [&](utf8_stringview text)
+      {
+        auto sheet = document.CreateElement(u8"style").ReleaseValue();
+        REQUIRE_FALSE(sheet->TextContent(DOMString(text)).HasException());
+        REQUIRE_FALSE(document.Body()->AppendChild(*sheet).HasException());
+        document.UpdateStyleIfNeeded();
+      };
+      append(u8"@layer b { @font-face { font-family: f; src: local(f); } }");
+      auto version = fontSelector.Version();
+
+      // No new at-rules: nothing is registered.
+      append(u8".x { color: red; }");
+      CHECK(fontSelector.Version() == version);
+
+      // An unlayered @font-face wins over the layered one by coming later.
+      append(u8"@font-face { font-family: g; src: local(g); }");
+      CHECK(fontSelector.Version() == version + 1);
+    }
   }
 }

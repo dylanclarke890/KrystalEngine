@@ -21,8 +21,8 @@ namespace krys::web::css
   class SelectorFilter
   {
   public:
-    /// @brief A selector's hashes for `FastRejectSelector`: up to four, ending at the first zero.
-    using Hashes = Array<uint32, 4>;
+    /// @brief A selector's hashes for `FastRejectSelector`: up to three, ending at the first zero.
+    using Hashes = Array<uint32, 3>;
 
     /// @brief A selector's identifier hashes by kind.
     struct CollectedSelectorHashes

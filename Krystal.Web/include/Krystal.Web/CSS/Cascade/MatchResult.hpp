@@ -34,7 +34,7 @@
 #include "Krystal.Web/CSS/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
-#include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 #include <algorithm>
 
 namespace krys::web::css
@@ -57,7 +57,7 @@ namespace krys::web::css
   {
     Ref<const StyleProperties> Properties;
     PropertyAllowlist AllowlistType {PropertyAllowlist::None};
-    ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
+    css::TreeContext TreeContext {css::TreeContext::Element};
     css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
     css::CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
     EnumSet<UsedRuleType> UsedRuleTypes;
@@ -66,7 +66,7 @@ namespace krys::web::css
     KRYS_NODISCARD friend bool operator==(const MatchedProperties &a, const MatchedProperties &b) noexcept
     {
       return a.Properties.get() == b.Properties.get() && a.AllowlistType == b.AllowlistType
-             && a.StyleScopeOrdinal == b.StyleScopeOrdinal && a.FromStyleAttribute == b.FromStyleAttribute
+             && a.TreeContext == b.TreeContext && a.FromStyleAttribute == b.FromStyleAttribute
              && a.CascadeLayerPriority == b.CascadeLayerPriority && a.UsedRuleTypes == b.UsedRuleTypes
              && a.IsCacheable == b.IsCacheable;
     }
@@ -166,7 +166,7 @@ namespace krys
 
       return krys::CombineFastHashes(
         matchedProperties.Properties.get(), ToUnderlying(matchedProperties.AllowlistType),
-        ToUnderlying(matchedProperties.StyleScopeOrdinal), ToUnderlying(matchedProperties.FromStyleAttribute),
+        ToUnderlying(matchedProperties.TreeContext), ToUnderlying(matchedProperties.FromStyleAttribute),
         matchedProperties.CascadeLayerPriority, matchedProperties.UsedRuleTypes.ToRaw());
     }
   };

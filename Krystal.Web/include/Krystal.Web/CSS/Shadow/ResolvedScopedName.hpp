@@ -55,7 +55,7 @@ namespace krys::web::css
     {
     }
 
-    /// @brief Creates a ResolvedScopedName from a ScopedName by resolving the scope ordinal into the concrete
+    /// @brief Creates a ResolvedScopedName from a ScopedName by resolving the tree context into the concrete
     /// style scope.
     KRYS_NODISCARD static ResolvedScopedName
       CreateFromScopedName(const Element &element, const computed::ScopedName &scopedName) noexcept;

@@ -29,8 +29,8 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 
 namespace krys::web::css
 {
@@ -39,9 +39,9 @@ namespace krys::web::css
     bool KeyframesRuleExistsForAnimation(web::Element &element,
                                          const computed::ScopedName &animationName) noexcept
     {
-      return StyleScope::ResolveTreeScopedReference(
+      return TreeScopeStyle::ResolveTreeScopedReference(
         element, animationName,
-        [](const StyleScope &scope, const CSSOMStringAtom &name) -> bool
+        [](const TreeScopeStyle &scope, const CSSOMStringAtom &name) -> bool
         {
           if (auto *resolver = scope.ResolverIfExists())
           {

@@ -3,24 +3,24 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("ScopeOrdinal", "[Style][ScopeOrdinal]")
+  TEST_CASE("TreeContext", "[Style][TreeContext]")
   {
-    auto ordinal = ScopeOrdinal::Element;
+    auto ordinal = TreeContext::Element;
     ++ordinal;
-    CHECK(ordinal == ScopeOrdinal::FirstSlot);
+    CHECK(ordinal == TreeContext::FirstSlot);
     --ordinal;
     --ordinal;
-    CHECK(ordinal == ScopeOrdinal::ContainingHost);
-    STATIC_CHECK(ScopeOrdinal::ContainingHostLimit < ScopeOrdinal::ContainingHost);
-    STATIC_CHECK(ScopeOrdinal::SlotLimit < ScopeOrdinal::Shadow);
+    CHECK(ordinal == TreeContext::ContainingHost);
+    STATIC_CHECK(TreeContext::ContainingHostLimit < TreeContext::ContainingHost);
+    STATIC_CHECK(TreeContext::SlotLimit < TreeContext::Shadow);
   }
 
   TEST_CASE("ScopedName", "[Style][ScopedName]")
   {
     auto name = css::computed::ScopedName {.Name = u8"--a"};
-    CHECK(name.ScopeOrdinal == ScopeOrdinal::Element);
+    CHECK(name.TreeContext == TreeContext::Element);
     CHECK(name.IsIdentifier);
     CHECK(name == css::computed::ScopedName {.Name = u8"--a"});
-    CHECK_FALSE(name == css::computed::ScopedName {.Name = u8"--a", .ScopeOrdinal = ScopeOrdinal::Shadow});
+    CHECK_FALSE(name == css::computed::ScopedName {.Name = u8"--a", .TreeContext = TreeContext::Shadow});
   }
 }

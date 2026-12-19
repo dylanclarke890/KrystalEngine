@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -107,9 +107,9 @@ namespace krys::web::css
       AddPossibleRebuildRoot(element, parent);
     }
 
-    if (elementUpdate.Style && StyleScope::UsesViewportUnits(*elementUpdate.Style))
+    if (elementUpdate.Style && TreeScopeStyle::UsesViewportUnits(*elementUpdate.Style))
     {
-      StyleScope::ForNode(element).AddElementWithViewportUnits(element);
+      TreeScopeStyle::ForNode(element).AddElementWithViewportUnits(element);
     }
 
     _elements.emplace(ShareRefPtr<const Element>(&element), krys::move(elementUpdate));

@@ -129,7 +129,7 @@ namespace krys::web::mathml::tests
     CHECK(miSpan->Renderer() != nullptr);
   }
 
-  TEST_CASE("MathMLElement: the MathML Core style sheets", "[MathML][UserAgentStyle]")
+  TEST_CASE("MathMLElement: the MathML Core style sheets", "[MathML][UserAgentRules]")
   {
     ResolverFixture fixture {
       u8"<!DOCTYPE html><style>math { font-size: 20px }</style><math>"

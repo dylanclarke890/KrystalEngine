@@ -11,7 +11,7 @@
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/StyleSheetContentsCache.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/Parser.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -25,13 +25,13 @@ namespace krys::web
   namespace
   {
     /// @brief The style scope of a document or shadow root that adopted a sheet.
-    KRYS_NODISCARD css::StyleScope &AdoptingStyleScope(ContainerNode &treeScope) noexcept
+    KRYS_NODISCARD css::TreeScopeStyle &AdoptingTreeScopeStyle(ContainerNode &treeScope) noexcept
     {
       if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(treeScope))
       {
-        return shadowRoot->StyleScope();
+        return shadowRoot->TreeScopeStyle();
       }
-      return Downcast<Document>(treeScope).StyleScope();
+      return Downcast<Document>(treeScope).TreeScopeStyle();
     }
 
     /// @brief A style sheet's live list of rules, which keeps the sheet alive while it's referenced.
@@ -85,7 +85,7 @@ namespace krys::web
   {
     if (auto *parent = ParentStyleSheet())
     {
-      _styleScope = CreateWeakPtr(parent->StyleScope());
+      _treeScopeStyle = CreateWeakPtr(parent->TreeScopeStyle());
     }
     _contents->RegisterClient(this);
   }
@@ -93,7 +93,7 @@ namespace krys::web
   CSSStyleSheet::CSSStyleSheet(Ref<css::StyleSheetContents> &&contents, Node &ownerNode,
                                bool isOriginClean) noexcept
       : _contents(krys::move(contents)), _isOriginClean(isOriginClean),
-        _styleScope(CreateWeakPtr(&css::StyleScope::ForNode(ownerNode))),
+        _treeScopeStyle(CreateWeakPtr(&css::TreeScopeStyle::ForNode(ownerNode))),
         _ownerNode(CreateWeakPtr(&ownerNode))
   {
     _contents->RegisterClient(this);
@@ -211,7 +211,7 @@ namespace krys::web
       return;
     }
     _isDisabled = disabled;
-    ForEachStyleScope([](css::StyleScope &scope) { scope.DidChangeActiveStyleSheetCandidates(); });
+    ForEachTreeScopeStyle([](css::TreeScopeStyle &scope) { scope.DidChangeActiveStyleSheetCandidates(); });
   }
 
   CSSImportRule *CSSStyleSheet::OwnerRule() const noexcept
@@ -445,7 +445,7 @@ namespace krys::web
     {
       _adoptingTreeScopes.push_back(CreateWeakPtr(&treeScope));
     }
-    AdoptingStyleScope(treeScope).DidChangeActiveStyleSheetCandidates();
+    AdoptingTreeScopeStyle(treeScope).DidChangeActiveStyleSheetCandidates();
   }
 
   void CSSStyleSheet::RemoveAdoptingTreeScope(ContainerNode &treeScope) noexcept
@@ -453,7 +453,7 @@ namespace krys::web
     krys_debug_assert(Is<Document>(treeScope) || Is<ShadowRoot>(treeScope));
     std::erase_if(_adoptingTreeScopes,
                   [&](const WeakPtr<ContainerNode> &scope) { return !scope || scope.get() == &treeScope; });
-    AdoptingStyleScope(treeScope).DidChangeStyleSheetContents();
+    AdoptingTreeScopeStyle(treeScope).DidChangeStyleSheetContents();
   }
 
   uint32 CSSStyleSheet::Length() const noexcept
@@ -515,9 +515,9 @@ namespace krys::web
     return const_cast<CSSStyleSheet &>(*this).RootStyleSheet();
   }
 
-  css::StyleScope *CSSStyleSheet::StyleScope() noexcept
+  css::TreeScopeStyle *CSSStyleSheet::TreeScopeStyle() noexcept
   {
-    return _styleScope.get();
+    return _treeScopeStyle.get();
   }
 
   void CSSStyleSheet::SetMediaQueries(css::mq::MediaQueryList mediaQueries) noexcept
@@ -567,8 +567,8 @@ namespace krys::web
   {
     krys_debug_assert(_contents->IsMutable());
     krys_debug_assert(_contents->HasOneClient());
-    ForEachStyleScope(
-      [&](css::StyleScope &scope)
+    ForEachTreeScopeStyle(
+      [&](css::TreeScopeStyle &scope)
       {
         // Rules added to a sheet that isn't active yet only make it a candidate again; inserted keyframes go
         // straight to the resolver.
@@ -609,8 +609,8 @@ namespace krys::web
 
   void CSSStyleSheet::DidMutate() noexcept
   {
-    ForEachStyleScope(
-      [&](css::StyleScope &scope)
+    ForEachTreeScopeStyle(
+      [&](css::TreeScopeStyle &scope)
       {
         scope.DidChangeStyleSheetContents();
         _wasMutated = true;
@@ -668,10 +668,11 @@ namespace krys::web
                                    [](const WeakPtr<ContainerNode> &treeScope) { return !!treeScope; });
   }
 
-  void CSSStyleSheet::ForEachStyleScope(KRYS_NOESCAPE const Func<void(css::StyleScope &)> &apply) noexcept
+  void CSSStyleSheet::ForEachTreeScopeStyle(
+    KRYS_NOESCAPE const Func<void(css::TreeScopeStyle &)> &apply) noexcept
   {
     // A sheet in a document or shadow root updates its scope; an adopted sheet, every scope that adopted it.
-    if (auto *scope = StyleScope())
+    if (auto *scope = TreeScopeStyle())
     {
       apply(*scope);
       return;
@@ -680,7 +681,7 @@ namespace krys::web
     {
       if (treeScope)
       {
-        apply(AdoptingStyleScope(*treeScope));
+        apply(AdoptingTreeScopeStyle(*treeScope));
       }
     }
   }

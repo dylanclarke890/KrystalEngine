@@ -6,7 +6,7 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -39,7 +39,7 @@ namespace krys::web::tests
         auto parser = CreateRef<html::DocumentParser>(*Document);
         parser->InputStream().Append(u8"<!DOCTYPE html><div id=target></div>", IsEOF::Yes);
         parser->PumpTokenizer();
-        Document->StyleScope().FlushPendingUpdate();
+        Document->TreeScopeStyle().FlushPendingUpdate();
         TestFrame->UpdateRendering();
 
         auto target = Document->GetElementById(u8"target");

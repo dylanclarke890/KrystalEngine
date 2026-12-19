@@ -41,7 +41,7 @@ namespace krys::web::css::tests
     REQUIRE(sheet->ParentStyleSheet() == nullptr);
     REQUIRE(sheet->OwnerDocument() == nullptr);
     REQUIRE(sheet->ConstructorDocument() == nullptr);
-    REQUIRE(sheet->StyleScope() == nullptr);
+    REQUIRE(sheet->TreeScopeStyle() == nullptr);
     REQUIRE(&sheet->RootStyleSheet() == sheet.get());
     REQUIRE_FALSE(sheet->WasConstructedByJS());
     REQUIRE_FALSE(sheet->IsLoading());
@@ -219,7 +219,7 @@ namespace krys::web::css::tests
       auto sheet = CSSStyleSheet::Create(Ref<StyleSheetContents>(contents), *text);
       REQUIRE(sheet->OwnerNode() == text.get());
       REQUIRE(sheet->OwnerDocument() == document.get());
-      REQUIRE(sheet->StyleScope() == &document->StyleScope());
+      REQUIRE(sheet->TreeScopeStyle() == &document->TreeScopeStyle());
       REQUIRE_FALSE(sheet->IsDetached());
       REQUIRE(sheet->CanAccessRules());
 

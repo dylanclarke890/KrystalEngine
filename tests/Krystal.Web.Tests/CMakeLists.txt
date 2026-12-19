@@ -167,25 +167,25 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Resolution/StyleDifference.cpp
   tests/CSS/Resolution/Invalidation/AttributeChangeInvalidation.cpp
   tests/CSS/Resolution/Invalidation/ChildChangeInvalidation.cpp
-  tests/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   tests/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.cpp
+  tests/CSS/Resolution/Invalidation/RuleFeature.cpp
+  tests/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   tests/CSS/Values/Keywords/KeywordLookup.cpp
   tests/CSS/Values/Parsing/ParseString.cpp
-  tests/CSS/Resolution/ResolveForDocument.cpp
+  tests/CSS/Resolution/InitialContainingBlockStyle.cpp
   tests/CSS/Resolution/StyleResolver.cpp
   tests/CSS/CounterStyles/CounterStyleRule.cpp
   tests/CSS/CSSOM/DescriptorRules.cpp
   tests/CSS/Animations/KeyframesRule.cpp
-  tests/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   tests/CSS/Resolution/Rules/MatchResultCache.cpp
+  tests/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   tests/CSS/CSSOM/Rule.cpp
-  tests/CSS/Resolution/Rules/RuleFeature.cpp
   tests/CSS/Resolution/Rules/RuleSet.cpp
   tests/CSS/Resolution/Rules/RuleSetBuilder.cpp
-  tests/CSS/Resolution/Rules/ScopeRuleSets.cpp
   tests/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
-  tests/CSS/Resolution/Rules/UserAgentStyle.cpp
-  tests/CSS/Resolution/StyleScope.cpp
+  tests/CSS/Resolution/Rules/TreeScopeRuleSets.cpp
+  tests/CSS/Resolution/TreeScopeStyle.cpp
+  tests/CSS/Resolution/Rules/UserAgentRules.cpp
   tests/CSS/Selectors/SelectorFilter.cpp
   tests/CSS/Resolution/StyleTreeResolver.cpp
   tests/CSS/Align/AlignComputed.cpp
@@ -224,7 +224,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Cascade/CSSLayerBlockRule.cpp
   tests/CSS/Cascade/CSSLayerStatementRule.cpp
   tests/CSS/Cascade/CSSScopeRule.cpp
-  tests/CSS/Cascade/ElementRuleCollector.cpp
+  tests/CSS/Cascade/MatchedDeclarationsCollector.cpp
   tests/CSS/Cascade/PropertyCascade.cpp
   tests/CSS/Cascade/PropertyInitialValues.cpp
   tests/CSS/Cascade/PropertyShorthand.cpp
@@ -273,6 +273,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/CSSOM/StyleProperties.cpp
   tests/CSS/CSSOM/StyleSheetContents.cpp
   tests/CSS/CSSOM/StyleSheetList.cpp
+  tests/CSS/CSSOM/TreeScopeStyleSheets.cpp
   tests/CSS/CSSOMView/MediaQueryList.cpp
   tests/CSS/Display/DisplayComputed.cpp
   tests/CSS/Display/DisplaySpecified.cpp

@@ -1002,7 +1002,7 @@ namespace krys::web
     }
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     SVGElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                    const css::ComputedStyle *) noexcept
   {

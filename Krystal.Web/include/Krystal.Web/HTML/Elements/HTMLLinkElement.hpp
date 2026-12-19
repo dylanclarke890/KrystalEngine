@@ -17,7 +17,7 @@ namespace krys::web
 namespace krys::web::css
 {
   struct ParserContext;
-  class StyleScope;
+  class TreeScopeStyle;
   class StyleSheetContents;
 }
 
@@ -49,7 +49,7 @@ namespace krys::web
 
     RefPtr<CSSStyleSheet> _sheet;
     CachedResourceHandle<CachedCSSStyleSheet> _cachedSheet;
-    WeakPtr<css::StyleScope> _styleScope;
+    WeakPtr<css::TreeScopeStyle> _treeScopeStyle;
     net::Url _url;
     Maybe<DOMString> _type;
     DOMString _media;

@@ -86,7 +86,7 @@ namespace krys::web::css
       _element->InvalidateStyle();
     }
 
-    auto collect = [&](const ScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
+    auto collect = [&](const TreeScopeRuleSets &ruleSets, Maybe<MatchElement> onlyMatchElement = null)
     {
       auto *invalidationRuleSets = ruleSets.AttributeInvalidationRuleSets(attributeNameForLookups);
       if (!invalidationRuleSets)
@@ -134,7 +134,7 @@ namespace krys::web::css
 
     if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(*_element))
     {
-      collect(shadowRoot->StyleScope().GetResolver().RuleSets(), MatchElement::Host);
+      collect(shadowRoot->TreeScopeStyle().GetResolver().RuleSets(), MatchElement::Host);
     }
   }
 

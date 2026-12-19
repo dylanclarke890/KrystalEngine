@@ -46,7 +46,7 @@ namespace krys::web::html
 
 namespace krys::web::css
 {
-  class StyleScope;
+  class TreeScopeStyle;
 }
 
 namespace krys::web
@@ -102,7 +102,7 @@ namespace krys::web
 
   protected:
     /// @brief Created by the document or shadow root's constructor.
-    UniquePtr<css::StyleScope> _styleScope;
+    UniquePtr<css::TreeScopeStyle> _treeScopeStyle;
 
     /// @param rootNode The document or shadow root itself.
     /// @param registry Shared by the document or shadow root; null for none.
@@ -270,9 +270,9 @@ namespace krys::web
     }
 
     /// @brief The style sheet bookkeeping of this document or shadow root.
-    KRYS_NODISCARD css::StyleScope &StyleScope() const noexcept
+    KRYS_NODISCARD css::TreeScopeStyle &TreeScopeStyle() const noexcept
     {
-      return *_styleScope;
+      return *_treeScopeStyle;
     }
 
   private:

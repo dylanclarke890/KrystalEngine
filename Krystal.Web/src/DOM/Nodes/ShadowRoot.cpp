@@ -32,7 +32,7 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -57,7 +57,7 @@ namespace krys::web
   {
     _nodeFlags.Add(dom::NodeFlag::IsInShadowTree);
     _containingShadowRoot = this;
-    _styleScope = CreateUnique<css::StyleScope>(*this);
+    _treeScopeStyle = CreateUnique<css::TreeScopeStyle>(*this);
   }
 
   ShadowRoot::~ShadowRoot() noexcept
@@ -397,7 +397,7 @@ namespace krys::web
 
     if (!GetAdoptedStyleSheets().empty())
     {
-      StyleScope().DidChangeActiveStyleSheetCandidates();
+      TreeScopeStyle().DidChangeActiveStyleSheetCandidates();
     }
   }
 
@@ -415,7 +415,7 @@ namespace krys::web
     (void)SetAdoptedStyleSheets({});
 
     // Style scopes are document specific.
-    _styleScope = CreateUnique<css::StyleScope>(*this);
+    _treeScopeStyle = CreateUnique<css::TreeScopeStyle>(*this);
   }
 
 #pragma endregion

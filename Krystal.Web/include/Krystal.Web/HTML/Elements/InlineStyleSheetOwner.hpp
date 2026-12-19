@@ -14,7 +14,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  class StyleScope;
+  class TreeScopeStyle;
 }
 
 namespace krys::web::html
@@ -36,7 +36,7 @@ namespace krys::web::html
     DOMStringAtom _media {null};
     RefPtr<CSSStyleSheet> _sheet;
     /// @brief The scope the element was last connected in.
-    WeakPtr<css::StyleScope> _styleScope;
+    WeakPtr<css::TreeScopeStyle> _treeScopeStyle;
 
   public:
     InlineStyleSheetOwner() noexcept;
@@ -62,7 +62,7 @@ namespace krys::web::html
     KRYS_NODISCARD bool IsLoading() const noexcept;
 
     /// @brief The scope the element was last connected in, or null if it never was (or the scope is gone).
-    KRYS_NODISCARD css::StyleScope *StyleScope() noexcept;
+    KRYS_NODISCARD css::TreeScopeStyle *TreeScopeStyle() noexcept;
 
     /// @brief Takes the element off its scope's pending sheets once the sheet has loaded.
     /// @return Whether it had: false while the sheet or its imports are still loading.

@@ -488,41 +488,42 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Resolution/Invalidation/HasSelectorFilter.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/IdChangeInvalidation.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/InvalidationFunctions.hpp
-  include/Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/PseudoClassStateInvalidation.hpp
+  include/Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp
+  include/Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp
   include/Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp
   include/Krystal.Web/CSS/Values/Parsing/ParseString.hpp
+  include/Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp
   include/Krystal.Web/CSS/Resolution/PendingResources.hpp
-  include/Krystal.Web/CSS/Resolution/StyleRelations.hpp
+  include/Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp
   include/Krystal.Web/CSS/Resolution/ResolvedStyle.hpp
-  include/Krystal.Web/CSS/Resolution/ResolveForDocument.hpp
+  include/Krystal.Web/CSS/Resolution/StyleRelations.hpp
   include/Krystal.Web/CSS/Resolution/StyleResolver.hpp
   include/Krystal.Web/CSS/CounterStyles/CounterStyleRule.hpp
   include/Krystal.Web/CSS/Mixins/FunctionRule.hpp
   include/Krystal.Web/CSS/Cascade/ImportRule.hpp
   include/Krystal.Web/CSS/Animations/KeyframeRule.hpp
   include/Krystal.Web/CSS/Animations/KeyframesRule.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/MatchedDeclarationsCache.hpp
   include/Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/MatchedDeclarationsCache.hpp
   include/Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp
   include/Krystal.Web/CSS/CSSOM/Rule.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/RuleData.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp
   include/Krystal.Web/CSS/CSSOM/RuleType.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp
   include/Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp
   include/Krystal.Web/CSS/Resolution/Rules/StyleSheetContentsCache.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp
-  include/Krystal.Web/CSS/Resolution/StyleScope.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp
+  include/Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp
   include/Krystal.Web/CSS/Selectors/SelectorFilter.hpp
-  include/Krystal.Web/CSS/Resolution/Styleable.hpp
   include/Krystal.Web/CSS/Resolution/StyleTreeResolutionState.hpp
   include/Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp
   include/Krystal.Web/CSS/Resolution/StyleUpdate.hpp
   include/Krystal.Web/CSS/Resolution/StyleValidity.hpp
+  include/Krystal.Web/CSS/Resolution/Styleable.hpp
   include/Krystal.Web/CSS/Align/AlignParsing.hpp
   include/Krystal.Web/CSS/Align/Computed/AlignContent.hpp
   include/Krystal.Web/CSS/Align/Computed/AlignItems.hpp
@@ -541,6 +542,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorPositionParsing.hpp
+  include/Krystal.Web/CSS/AnchorPosition/AnchorPositioningTracker.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/AnchorPositionNonInheritedData.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/PositionAnchor.hpp
@@ -706,8 +708,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Cascade/CSSLayerStatementRule.hpp
   include/Krystal.Web/CSS/Cascade/CSSScopeRule.hpp
   include/Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp
-  include/Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp
   include/Krystal.Web/CSS/Cascade/MatchResult.hpp
+  include/Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp
   include/Krystal.Web/CSS/Cascade/PropertyCascade.hpp
   include/Krystal.Web/CSS/Cascade/PropertyInitialValues.hpp
   include/Krystal.Web/CSS/Cascade/PropertyShorthand.hpp
@@ -766,6 +768,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Conditional/ContainerQueryEvaluator.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryFeatures.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryParser.hpp
+  include/Krystal.Web/CSS/Conditional/ContainerSizeTracker.hpp
   include/Krystal.Web/CSS/Conditional/CSSConditionRule.hpp
   include/Krystal.Web/CSS/Conditional/CSSContainerRule.hpp
   include/Krystal.Web/CSS/Conditional/CSSMediaRule.hpp
@@ -809,6 +812,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp
   include/Krystal.Web/CSS/CounterStyles/CounterStylesParsing.hpp
   include/Krystal.Web/CSS/CounterStyles/CSSCounterStyleRule.hpp
+  include/Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp
   include/Krystal.Web/CSS/CSS2/Computed/ZIndex.hpp
   include/Krystal.Web/CSS/CSS2/Specified/ZIndex.hpp
   include/Krystal.Web/CSS/CSS2/Used/CSS2NonInheritedData.hpp
@@ -837,6 +841,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp
   include/Krystal.Web/CSS/CSSOM/ParsedPropertyList.hpp
   include/Krystal.Web/CSS/CSSOM/ParserIdioms.hpp
+  include/Krystal.Web/CSS/CSSOM/PendingStyleSheets.hpp
   include/Krystal.Web/CSS/CSSOM/Property.hpp
   include/Krystal.Web/CSS/CSSOM/PropertyFlag.hpp
   include/Krystal.Web/CSS/CSSOM/PropertySetCSSDescriptors.hpp
@@ -852,6 +857,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CSSOM/StyleSheet.hpp
   include/Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp
   include/Krystal.Web/CSS/CSSOM/StyleSheetList.hpp
+  include/Krystal.Web/CSS/CSSOM/TreeScopeStyleSheets.hpp
   include/Krystal.Web/CSS/CSSOM/TypedNumber.hpp
   include/Krystal.Web/CSS/CSSOM/ValueNumber.hpp
   include/Krystal.Web/CSS/CSSOMView/MediaQueryList.hpp
@@ -1326,7 +1332,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp
   include/Krystal.Web/CSS/Shadow/ResolvedScopedName.hpp
   include/Krystal.Web/CSS/Shadow/ScopeIdentifier.hpp
-  include/Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp
+  include/Krystal.Web/CSS/Shadow/TreeContext.hpp
   include/Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp
   include/Krystal.Web/CSS/Shapes/Computed/ShapeImageThreshold.hpp
   include/Krystal.Web/CSS/Shapes/Computed/ShapeMargin.hpp
@@ -1886,6 +1892,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/WritingModes/Specified/TextOrientation.hpp
   include/Krystal.Web/CSS/WritingModes/Specified/UnicodeBidi.hpp
   include/Krystal.Web/CSS/WritingModes/Specified/WritingMode.hpp
+  include/Krystal.Web/CSS/WritingModes/PrincipalWritingMode.hpp
   include/Krystal.Web/CSS/WritingModes/WritingModesParsing.hpp
   include/Krystal.Web/CSS/WillChange/Computed/WillChange.hpp
   include/Krystal.Web/CSS/WillChange/Computed/WillChangeNonInheritedData.hpp
@@ -1951,35 +1958,39 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/Invalidation/ClassChangeInvalidation.cpp
   src/CSS/Resolution/Invalidation/HasSelectorFilter.cpp
   src/CSS/Resolution/Invalidation/IdChangeInvalidation.cpp
-  src/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   src/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.cpp
   src/CSS/Resolution/Invalidation/PseudoClassStateInvalidation.cpp
+  src/CSS/Resolution/Invalidation/RuleFeature.cpp
+  src/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   src/CSS/Values/Keywords/KeywordLookup.cpp
+  src/CSS/Resolution/InitialContainingBlockStyle.cpp
   src/CSS/Resolution/PendingResources.cpp
+  src/CSS/Resolution/PostResolutionCallbacks.cpp
   src/CSS/Resolution/StyleRelations.cpp
-  src/CSS/Resolution/ResolveForDocument.cpp
   src/CSS/Resolution/StyleResolver.cpp
   src/CSS/CounterStyles/CounterStyleRule.cpp
   src/CSS/Mixins/FunctionRule.cpp
   src/CSS/Cascade/ImportRule.cpp
   src/CSS/Animations/KeyframeRule.cpp
   src/CSS/Animations/KeyframesRule.cpp
-  src/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   src/CSS/Resolution/Rules/MatchResultCache.cpp
+  src/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   src/CSS/AnchorPosition/PositionTryRule.cpp
   src/CSS/CSSOM/Rule.cpp
-  src/CSS/Resolution/Rules/RuleData.cpp
-  src/CSS/Resolution/Rules/RuleFeature.cpp
+  src/CSS/Resolution/Rules/RuleEntry.cpp
   src/CSS/Resolution/Rules/RuleSet.cpp
   src/CSS/Resolution/Rules/RuleSetBuilder.cpp
-  src/CSS/Resolution/Rules/ScopeRuleSets.cpp
   src/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
-  src/CSS/Resolution/Rules/UserAgentStyle.cpp
-  src/CSS/Resolution/StyleScope.cpp
+  src/CSS/Resolution/Rules/TreeScopeRuleSets.cpp
+  src/CSS/Resolution/TreeScopeStyle.cpp
+  src/CSS/Resolution/Rules/UserAgentRules.cpp
   src/CSS/Selectors/SelectorFilter.cpp
-  src/CSS/Resolution/Styleable.cpp
+  src/CSS/Resolution/StyleTreeResolver+AnchorPositioning.cpp
+  src/CSS/Resolution/StyleTreeResolver+Animations.cpp
+  src/CSS/Resolution/StyleTreeResolver+PseudoElements.cpp
   src/CSS/Resolution/StyleTreeResolver.cpp
   src/CSS/Resolution/StyleUpdate.cpp
+  src/CSS/Resolution/Styleable.cpp
   src/CSS/Align/AlignParsing.cpp
   src/CSS/Align/Specified/Types/BaselinePosition.cpp
   src/CSS/Align/Computed/AlignContent.cpp
@@ -1995,6 +2006,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/AnchorPosition/AnchorResolution.cpp
   src/CSS/AnchorPosition/AnchorScrollAdjuster.cpp
   src/CSS/AnchorPosition/AnchorPositionParsing.cpp
+  src/CSS/AnchorPosition/AnchorPositioningTracker.cpp
   src/CSS/AnchorPosition/Computed/AnchorName.cpp
   src/CSS/AnchorPosition/Computed/NameScope.cpp
   src/CSS/AnchorPosition/Computed/PositionAnchor.cpp
@@ -2058,7 +2070,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Cascade/CSSLayerBlockRule.cpp
   src/CSS/Cascade/CSSLayerStatementRule.cpp
   src/CSS/Cascade/CSSScopeRule.cpp
-  src/CSS/Cascade/ElementRuleCollector.cpp
+  src/CSS/Cascade/MatchedDeclarationsCollector.cpp
   src/CSS/Cascade/PropertyCascade.cpp
   src/CSS/Cascade/PropertyInitialValues.cpp
   src/CSS/Cascade/PropertyShorthand.cpp
@@ -2091,6 +2103,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Conditional/ContainerQueryEvaluator.cpp
   src/CSS/Conditional/ContainerQueryFeatures.cpp
   src/CSS/Conditional/ContainerQueryParser.cpp
+  src/CSS/Conditional/ContainerSizeTracker.cpp
   src/CSS/Conditional/CSSConditionRule.cpp
   src/CSS/Conditional/CSSContainerRule.cpp
   src/CSS/Conditional/CSSMediaRule.cpp
@@ -2113,6 +2126,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CounterStyles/CounterStyleRegistry.cpp
   src/CSS/CounterStyles/CounterStylesParsing.cpp
   src/CSS/CounterStyles/CSSCounterStyleRule.cpp
+  src/CSS/CounterStyles/TreeScopedCounterStyles.cpp
   src/CSS/CSS2/Computed/ZIndex.cpp
   src/CSS/CSS2/Used/Clear.cpp
   src/CSS/CSS2/Used/Float.cpp
@@ -2133,6 +2147,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CSSOM/Markup.cpp
   src/CSS/CSSOM/MediaList.cpp
   src/CSS/CSSOM/MutableStyleProperties.cpp
+  src/CSS/CSSOM/PendingStyleSheets.cpp
   src/CSS/CSSOM/Property.cpp
   src/CSS/CSSOM/PropertySetCSSDescriptors.cpp
   src/CSS/CSSOM/PropertyValueVTable.cpp
@@ -2143,6 +2158,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CSSOM/StyleProperties.cpp
   src/CSS/CSSOM/StyleSheetContents.cpp
   src/CSS/CSSOM/StyleSheetList.cpp
+  src/CSS/CSSOM/TreeScopeStyleSheets.cpp
   src/CSS/CSSOM/TypedNumber.cpp
   src/CSS/CSSOMView/MediaQueryList.cpp
   src/CSS/CSSOMView/MediaQueryListEvent.cpp
@@ -2517,6 +2533,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Viewport/Used/Zoom.cpp
   src/CSS/WillChange/Computed/WillChange.cpp
   src/CSS/WillChange/Specified/Types/AnimateableFeature.cpp
+  src/CSS/WritingModes/PrincipalWritingMode.cpp
   src/CSS/WritingModes/WritingModesParsing.cpp
   src/Geometry/DOMMatrix.cpp
   src/Geometry/DOMMatrixReadOnly.cpp

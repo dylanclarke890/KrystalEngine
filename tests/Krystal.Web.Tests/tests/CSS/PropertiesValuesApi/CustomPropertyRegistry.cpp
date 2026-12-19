@@ -6,7 +6,7 @@
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
@@ -64,7 +64,7 @@ namespace krys::web::css::tests
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html>");
-    auto &registry = document->StyleScope().GetCustomPropertyRegistry();
+    auto &registry = document->TreeScopeStyle().GetCustomPropertyRegistry();
 
     SECTION("Unregistered properties are inherited")
     {
@@ -131,7 +131,7 @@ namespace krys::web::css::tests
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html>");
-    auto &registry = document->StyleScope().GetCustomPropertyRegistry();
+    auto &registry = document->TreeScopeStyle().GetCustomPropertyRegistry();
 
     SECTION("Parsing")
     {
@@ -190,7 +190,7 @@ namespace krys::web::css::tests
       ParseDocument(u8"<!DOCTYPE html><div id=host></div><style>"
                     u8"@property --x { syntax: '<length>'; inherits: false; initial-value: 5px }"
                     u8"</style>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
     std::ignore = scope.GetResolver();
 
@@ -213,11 +213,11 @@ namespace krys::web::css::tests
       auto style = CreateRef<HTMLStyleElement>(*document);
       REQUIRE_FALSE(style->TextContent(u8"@property --y { syntax: '*'; inherits: true }").HasException());
       REQUIRE_FALSE(shadow->AppendChild(*style).HasException());
-      shadow->StyleScope().FlushPendingUpdate();
-      std::ignore = shadow->StyleScope().GetResolver();
+      shadow->TreeScopeStyle().FlushPendingUpdate();
+      std::ignore = shadow->TreeScopeStyle().GetResolver();
 
       CHECK_FALSE(registry.Get(Atom(u8"--y")));
-      CHECK_FALSE(shadow->StyleScope().GetCustomPropertyRegistry().Get(Atom(u8"--y")));
+      CHECK_FALSE(shadow->TreeScopeStyle().GetCustomPropertyRegistry().Get(Atom(u8"--y")));
     }
   }
 }

@@ -137,6 +137,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 ### From the specs
 
 - A table with a caption has one client rect, covering both, as in Chrome; CSSOM View gives the table box and the caption box a rect each.
+- An alternative style sheet without a title never applies, as in Chrome; CSSOM's add a CSS style sheet enables every untitled sheet (`TreeScopeStyleSheets::Collect`).
 - An `xml-stylesheet` processing instruction after the root element, outside the prolog, still loads its sheet, and one without an `href` loads the document itself as its sheet, as in Chrome; CSSOM loads neither (`ProcessingInstruction::CheckStyleSheet`).
 - A quoted generic family (`"serif"`) serialises unquoted (`SerialiseFontFamily` quotes only what isn't an identifier), so it reads back as the generic.
 - Some shorthand serialisations differ from other browsers': `background-size: 10px` is `10px auto`, `animation: none` serialises as `auto`, `outline: none` as `currentcolor`, `offset: none` as `normal`.
@@ -144,7 +145,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - An empty string keyframes name (`animation-name: ""`) becomes an empty `<custom-ident>` that serialises as nothing.
 - `@supports` condition text is trimmed of ASCII whitespace and the vertical tab.
 - `CSSStyleSheet.insertRule()` throws an `InvalidStateError` for any `@namespace` rule it can't insert, as Chrome does, where the specification throws a `HierarchyRequestError` for one placed after other rules (`CSSStyleSheet::InsertRule`).
-- Setting `selectorText` to a selector list of more than 8,192 components (`css::RuleData::MaximumSelectorComponentCount`) does nothing; a parsed style sheet splits such a rule into several.
+- Setting `selectorText` to a selector list of more than 8,192 components (`css::RuleEntry::MaximumSelectorComponentCount`) does nothing; a parsed style sheet splits such a rule into several.
 - `MediaQueryList.matches` evaluates its queries again when the environment may have changed since they were last evaluated, as browsers do, where the specification returns the matches state as the last rendering update left it; `change` events still wait for the update (`MediaQueryList::Matches`).
 - `getComputedStyle()`'s declarations are empty only while the element is disconnected (`CSSComputedStyleDeclaration::HasDeclarations`): an element outside the flat tree, such as an unassigned child of a shadow host, or in a document without a frame, still has its resolved values.
 - `CSS.registerProperty()` (`DOMCSSNamespace::RegisterProperty`) throws a `SyntaxError` for a syntax other than `*` without an initial value, as Chrome and WebKit do and as `@property` requires, where the specification now gives it the guaranteed-invalid value. `CSS.supports()` and `CSS.registerProperty()` take the document that stands in for the global.

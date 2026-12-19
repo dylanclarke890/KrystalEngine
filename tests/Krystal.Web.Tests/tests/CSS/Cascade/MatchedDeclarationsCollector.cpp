@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
@@ -8,13 +8,14 @@
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/Parser.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -41,19 +42,19 @@ namespace krys::web::css::tests
       auto shadow = host.AttachShadow({.Mode = mode}).ReleaseValue();
       REQUIRE_FALSE(
         shadow->AppendChild(*CreateStyle(host.NodeDocument(), krys::move(styleText))).HasException());
-      shadow->StyleScope().FlushPendingUpdate();
+      shadow->TreeScopeStyle().FlushPendingUpdate();
       return shadow;
     }
 
-    KRYS_NODISCARD ScopeRuleSets &RuleSetsFor(web::Element &element)
+    KRYS_NODISCARD TreeScopeRuleSets &RuleSetsFor(web::Element &element)
     {
-      return StyleScope::ForNode(element).GetResolver().RuleSets();
+      return TreeScopeStyle::ForNode(element).GetResolver().RuleSets();
     }
 
     KRYS_NODISCARD Ref<MatchResult> MatchAll(web::Element &element,
                                              const Maybe<PseudoElementRequest> &request = {})
     {
-      ElementRuleCollector collector(element, RuleSetsFor(element), nullptr);
+      MatchedDeclarationsCollector collector(element, RuleSetsFor(element), nullptr);
       collector.SetPseudoElementRequest(request);
       collector.MatchAllRules(true, false);
       return collector.ReleaseMatchResult();
@@ -90,8 +91,8 @@ namespace krys::web::css::tests
     using Strings = std::vector<std::string>;
   }
 
-  TEST_CASE("ElementRuleCollector: declarations in cascade order",
-            "[Style][ElementRuleCollector][css-cascade-5:cascade-sort]")
+  TEST_CASE("MatchedDeclarationsCollector: declarations in cascade order",
+            "[Style][MatchedDeclarationsCollector][css-cascade-5:cascade-sort]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -119,28 +120,24 @@ namespace krys::web::css::tests
 
     for (auto &matchedProperties : result->AuthorDeclarations)
     {
-      REQUIRE(matchedProperties.StyleScopeOrdinal == ScopeOrdinal::Element);
+      REQUIRE(matchedProperties.TreeContext == TreeContext::Element);
       REQUIRE(matchedProperties.CascadeLayerPriority == RuleSet::CascadeLayerPriorityForUnlayered);
       REQUIRE(matchedProperties.FromStyleAttribute == FromStyleAttribute::No);
       REQUIRE(matchedProperties.IsCacheable == IsCacheable::Yes);
       REQUIRE(matchedProperties.AllowlistType == PropertyAllowlist::None);
     }
 
-    SECTION("Empty rules are skipped unless asked for")
+    SECTION("Empty rules are skipped")
     {
-      ElementRuleCollector collector(p, RuleSetsFor(p), nullptr, css::SelectorChecker::Mode::CollectingRules);
+      MatchedDeclarationsCollector collector(p, RuleSetsFor(p), nullptr,
+                                             css::SelectorChecker::Mode::CollectingRules);
       collector.MatchAuthorRules();
       REQUIRE(collector.MatchedRuleList().size() == 7u);
-
-      ElementRuleCollector withEmpty(p, RuleSetsFor(p), nullptr, css::SelectorChecker::Mode::CollectingRules);
-      withEmpty.SetIncludeEmptyRules(true);
-      withEmpty.MatchAuthorRules();
-      REQUIRE(withEmpty.MatchedRuleList().size() == 8u);
     }
 
     SECTION("Author rules only")
     {
-      ElementRuleCollector collector(p, RuleSetsFor(p), nullptr);
+      MatchedDeclarationsCollector collector(p, RuleSetsFor(p), nullptr);
       REQUIRE(collector.MatchesAnyAuthorRules());
       collector.MatchAuthorRules();
       REQUIRE(collector.GetMatchResult().UserAgentDeclarations.empty());
@@ -148,20 +145,20 @@ namespace krys::web::css::tests
 
       auto div = CreateElement(*document, u8"div");
       REQUIRE_FALSE(document->Body()->AppendChild(*div).HasException());
-      ElementRuleCollector divCollector(*div, RuleSetsFor(*div), nullptr);
+      MatchedDeclarationsCollector divCollector(*div, RuleSetsFor(*div), nullptr);
       REQUIRE(divCollector.MatchesAnyAuthorRules());
 
       auto span = CreateElement(*document, u8"span");
       REQUIRE_FALSE(document->Body()->AppendChild(*span).HasException());
       // The universal rule matches every element.
-      ElementRuleCollector spanCollector(*span, RuleSetsFor(*span), nullptr);
+      MatchedDeclarationsCollector spanCollector(*span, RuleSetsFor(*span), nullptr);
       spanCollector.MatchAuthorRules();
       REQUIRE(MatchedNames(spanCollector.GetMatchResult().AuthorDeclarations) == Strings {"universal"});
     }
 
     SECTION("Without author and user styles only the user agent rules match")
     {
-      ElementRuleCollector collector(p, RuleSetsFor(p), nullptr);
+      MatchedDeclarationsCollector collector(p, RuleSetsFor(p), nullptr);
       collector.MatchAllRules(false, false);
       REQUIRE(collector.GetMatchResult().AuthorDeclarations.empty());
       REQUIRE_FALSE(collector.GetMatchResult().UserAgentDeclarations.empty());
@@ -169,15 +166,15 @@ namespace krys::web::css::tests
 
     SECTION("A rule set of its own")
     {
-      auto &ruleSets = RuleSetsFor(p).AuthorStyle();
-      ElementRuleCollector collector(p, ruleSets, nullptr);
+      auto &ruleSets = RuleSetsFor(p).AuthorRules();
+      MatchedDeclarationsCollector collector(p, ruleSets, nullptr);
       collector.MatchAuthorRules();
       REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations).size() == 7u);
     }
   }
 
-  TEST_CASE("ElementRuleCollector: cascade layers and inline style",
-            "[Style][ElementRuleCollector][css-cascade-5:cascade-sort]")
+  TEST_CASE("MatchedDeclarationsCollector: cascade layers and inline style",
+            "[Style][MatchedDeclarationsCollector][css-cascade-5:cascade-sort]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -215,8 +212,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ElementRuleCollector: user agent rules",
-            "[Style][ElementRuleCollector][css-cascade-5:cascading-origins]")
+  TEST_CASE("MatchedDeclarationsCollector: user agent rules",
+            "[Style][MatchedDeclarationsCollector][css-cascade-5:cascading-origins]")
   {
     RunTasks();
 
@@ -230,12 +227,34 @@ namespace krys::web::css::tests
       REQUIRE(quirksResult->UserAgentDeclarations.size() > standardsResult->UserAgentDeclarations.size());
     }
 
+    SECTION("The user agent's rule sets are sorted together, by specificity first")
+    {
+      auto quirks = ParseWithStyleSheets(u8"<table><form id=f></form></table>");
+      REQUIRE(quirks->InQuirksMode());
+      auto &form = ById(*quirks, u8"f");
+      MatchedDeclarationsCollector collector(form, RuleSetsFor(form), nullptr,
+                                             css::SelectorChecker::Mode::CollectingRules);
+      collector.MatchUserAgentRules();
+      Strings selectors;
+      for (auto &rule : collector.MatchedRuleList())
+      {
+        selectors.push_back(ToNarrow(rule->GetSelectorList().SelectorsText()));
+      }
+      // The quirks sheet's `form` comes after the default sheet's, but before the default sheet's more
+      // specific rule.
+      REQUIRE(selectors.size() == 3uz);
+      CHECK(selectors[0] == "form");
+      CHECK(selectors[1] == "form");
+      CHECK(selectors[2].find("> form") != std::string::npos);
+    }
+
     SECTION("Links")
     {
-      auto document = ParseWithStyleSheets(
-        u8"<!DOCTYPE html><style>:link { --n: link; }</style><a id=a href=x></a><a id=b></a>");
+      auto document = ParseWithStyleSheets(u8"<!DOCTYPE html><style>:link { --n: link; } :visited { --n: "
+                                           u8"visited; }</style><a id=a href=x></a><a id=b></a>");
       auto link = MatchAll(ById(*document, u8"a"));
       REQUIRE(link->IsForLink);
+      // Links aren't visited: `:visited` is in the link bucket, but doesn't match from it.
       REQUIRE(MatchedNames(link->AuthorDeclarations) == Strings {"link"});
 
       auto anchor = MatchAll(ById(*document, u8"b"));
@@ -256,7 +275,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ElementRuleCollector: shadow trees", "[Style][ElementRuleCollector][css-cascade-5:cascade-sort]")
+  TEST_CASE("MatchedDeclarationsCollector: shadow trees",
+            "[Style][MatchedDeclarationsCollector][css-cascade-5:cascade-sort]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -286,14 +306,14 @@ namespace krys::web::css::tests
       auto result = MatchAll(host);
       // Rules from the host's shadow tree come before the host's own scope; inline style after both.
       REQUIRE(MatchedNames(result->AuthorDeclarations) == Strings {"host", "document", "inline"});
-      REQUIRE(Find(result->AuthorDeclarations, u8"host")->StyleScopeOrdinal == ScopeOrdinal::Shadow);
+      REQUIRE(Find(result->AuthorDeclarations, u8"host")->TreeContext == TreeContext::Shadow);
     }
 
     SECTION("::slotted() rules")
     {
       auto result = MatchAll(ById(*document, u8"slotted"));
       REQUIRE(MatchedNames(result->AuthorDeclarations) == Strings {"slotted", "light"});
-      REQUIRE(Find(result->AuthorDeclarations, u8"slotted")->StyleScopeOrdinal == ScopeOrdinal::FirstSlot);
+      REQUIRE(Find(result->AuthorDeclarations, u8"slotted")->TreeContext == TreeContext::FirstSlot);
     }
 
     SECTION("::part() rules")
@@ -301,12 +321,13 @@ namespace krys::web::css::tests
       auto result = MatchAll(*inner);
       // Rules from the host's scope override the shadow tree's own.
       REQUIRE(MatchedNames(result->AuthorDeclarations) == Strings {"shadow", "part"});
-      REQUIRE(Find(result->AuthorDeclarations, u8"part")->StyleScopeOrdinal == ScopeOrdinal::ContainingHost);
-      REQUIRE(Find(result->AuthorDeclarations, u8"shadow")->StyleScopeOrdinal == ScopeOrdinal::Element);
+      REQUIRE(Find(result->AuthorDeclarations, u8"part")->TreeContext == TreeContext::ContainingHost);
+      REQUIRE(Find(result->AuthorDeclarations, u8"shadow")->TreeContext == TreeContext::Element);
     }
   }
 
-  TEST_CASE("ElementRuleCollector: parts exported with exportparts", "[Style][ElementRuleCollector]")
+  TEST_CASE("MatchedDeclarationsCollector: parts exported with exportparts",
+            "[Style][MatchedDeclarationsCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -350,7 +371,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ElementRuleCollector: @scope", "[Style][ElementRuleCollector]")
+  TEST_CASE("MatchedDeclarationsCollector: @scope", "[Style][MatchedDeclarationsCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -379,10 +400,53 @@ namespace krys::web::css::tests
 
     // :scope matches the scoping root.
     REQUIRE(MatchedNames(MatchAll(ById(*document, u8"i1"))->AuthorDeclarations) == Strings {"root"});
+
+    SECTION("An ancestor matching several <scope-start> selectors is one scoping root")
+    {
+      auto both = ParseWithStyleSheets(
+        u8"<!DOCTYPE html><style>@scope (.a, div) { p { --n: x; } }</style><div class=a><p id=p></p></div>");
+      auto &p = ById(*both, u8"p");
+      MatchedDeclarationsCollector collector(p, RuleSetsFor(p), nullptr,
+                                             css::SelectorChecker::Mode::CollectingRules);
+      collector.MatchAuthorRules();
+      REQUIRE(collector.MatchedRuleList().size() == 1uz);
+    }
+
+    SECTION("Rules of one sheet share its implicit scoping root, and nest scopes in it")
+    {
+      auto nested = ParseWithStyleSheets(
+        u8"<!DOCTYPE html><div><style>@scope { p { --n: one; } } @scope { @scope (.y) { p { --n: two; } } }"
+        u8"</style><div class=y><p id=p></p></div></div><div class=y><p id=q></p></div>");
+      // The nearer root wins: `.y` is one up, the style's parent two.
+      REQUIRE(MatchedNames(MatchAll(ById(*nested, u8"p"))->AuthorDeclarations) == Strings {"one", "two"});
+      // `.y` outside the implicit scope isn't a root.
+      REQUIRE(MatchedNames(MatchAll(ById(*nested, u8"q"))->AuthorDeclarations).empty());
+    }
+
+    SECTION("A sheet with no parent element scopes to its tree: the shadow host, or the document")
+    {
+      auto host = CreateElement(*document, u8"div");
+      REQUIRE_FALSE(document->Body()->AppendChild(*host).HasException());
+      auto shadow = AttachShadow(*host, u8"@scope { p { --n: shadow; } :scope { --n: host; } }");
+      auto inner = CreateElement(*document, u8"p");
+      REQUIRE_FALSE(shadow->AppendChild(*inner).HasException());
+      REQUIRE(MatchedNames(MatchAll(*inner)->AuthorDeclarations) == Strings {"shadow"});
+      REQUIRE(MatchedNames(MatchAll(*host)->AuthorDeclarations) == Strings {"host"});
+
+      // A constructed sheet adopted by the document scopes the whole document; the nearer implicit scope
+      // still wins.
+      auto sheet = CSSStyleSheet::Create(*document, {}).ReleaseValue();
+      REQUIRE_FALSE(sheet->ReplaceSync(u8"@scope { p { --n: adopted; } }").HasException());
+      REQUIRE_FALSE(document->SetAdoptedStyleSheets({sheet}).HasException());
+      document->TreeScopeStyle().FlushPendingUpdate();
+      REQUIRE(MatchedNames(MatchAll(ById(*document, u8"f"))->AuthorDeclarations) == Strings {"adopted"});
+      REQUIRE(MatchedNames(MatchAll(ById(*document, u8"e"))->AuthorDeclarations)
+              == Strings {"adopted", "implicit"});
+    }
   }
 
-  TEST_CASE("ElementRuleCollector: @container rules match when their queries are true",
-            "[Style][ElementRuleCollector]")
+  TEST_CASE("MatchedDeclarationsCollector: @container rules match when their queries are true",
+            "[Style][MatchedDeclarationsCollector]")
   {
     // Shown in a view and laid out, so the size container has a box to query.
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
@@ -402,7 +466,7 @@ namespace krys::web::css::tests
     REQUIRE(MatchedNames(MatchAll(fixture.ById(u8"o"))->AuthorDeclarations) == Strings {"plain"});
   }
 
-  TEST_CASE("ElementRuleCollector: pseudo-elements", "[Style][ElementRuleCollector]")
+  TEST_CASE("MatchedDeclarationsCollector: pseudo-elements", "[Style][MatchedDeclarationsCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -416,7 +480,7 @@ namespace krys::web::css::tests
 
     SECTION("Without a request, the pseudo-elements that have rules are reported")
     {
-      ElementRuleCollector collector(p, RuleSetsFor(p), nullptr);
+      MatchedDeclarationsCollector collector(p, RuleSetsFor(p), nullptr);
       collector.MatchAllRules(true, false);
       REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations) == Strings {"element"});
       REQUIRE(collector.MatchedPseudoElements().contains(css::PseudoElementType::Before));
@@ -443,7 +507,7 @@ namespace krys::web::css::tests
       auto keyframes = css::Parser::ParseKeyframeRule(u8"from { color: red }", css::ParserContext(*document));
       REQUIRE(keyframes);
 
-      ElementRuleCollector collector(p, RuleSetsFor(p), nullptr);
+      MatchedDeclarationsCollector collector(p, RuleSetsFor(p), nullptr);
       collector.SetPseudoElementRequest(PseudoElementRequest(css::PseudoElementType::Marker));
       collector.AddAuthorKeyframeRules(*keyframes);
       auto &declarations = collector.GetMatchResult().AuthorDeclarations;
@@ -453,7 +517,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("ElementRuleCollector: matching state and relations", "[Style][ElementRuleCollector]")
+  TEST_CASE("MatchedDeclarationsCollector: matching state and relations",
+            "[Style][MatchedDeclarationsCollector]")
   {
     RunTasks();
     auto document = ParseWithStyleSheets(u8R"(<!DOCTYPE html><style>
@@ -465,7 +530,7 @@ namespace krys::web::css::tests
 
     SelectorMatchingState state;
     state.SelectorFilter.PushParentInitializingIfNeeded(*p.ParentElement());
-    ElementRuleCollector collector(p, RuleSetsFor(p), &state);
+    MatchedDeclarationsCollector collector(p, RuleSetsFor(p), &state);
     collector.MatchAllRules(true, false);
     REQUIRE(MatchedNames(collector.GetMatchResult().AuthorDeclarations) == Strings {"descendant", "second"});
     REQUIRE_FALSE(collector.StyleRelations().empty());

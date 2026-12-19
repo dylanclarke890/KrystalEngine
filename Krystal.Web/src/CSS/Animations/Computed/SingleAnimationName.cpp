@@ -40,7 +40,7 @@ namespace krys::web::css::traits
       [&](const specified::KeyframesName &name)
       {
         return SingleAnimationName {
-          computed::ScopedName {name.Name(), context.StyleScopeOrdinal(),
+          computed::ScopedName {name.Name(), context.TreeContext(),
                                 HoldsAlternative<CustomIdentifierExcluding<keywords::None>>(name)}};
       });
   }

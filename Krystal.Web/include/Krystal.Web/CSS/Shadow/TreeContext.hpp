@@ -31,33 +31,34 @@
 
 namespace krys::web::css
 {
-  // This is used to identify style scopes that can affect an element.
-  // Scopes are in tree-of-trees order. Styles from earlier scopes win over later ones (modulo !important).
-  enum class ScopeOrdinal : int8
+  /// @brief Which tree's rules a declaration comes from, relative to the element it applies to: the cascade's
+  /// context step. For normal declarations, those from outer trees win.
+  /// @see https://drafts.csswg.org/css-cascade-5/#cascade-context
+  enum class TreeContext : int8
   {
     ContainingHostLimit = Limits<int8>::min(),
-    // ::part rules and author-exposed UA pseudo classes from the host tree scope. Values less than
-    // ContainingHost indicate enclosing scopes.
+    /// @brief The tree around the element's tree: its `::part()` rules and the user agent parts it can style.
+    /// Lower values are trees further out.
     ContainingHost = -1,
-    // Normal rules in the same tree where the element is.
+    /// @brief The element's own tree.
     Element = 0,
-    // ::slotted rules in the parent's shadow tree. Values greater than FirstSlot indicate subsequent slots in
-    // the chain.
+    /// @brief The shadow tree of the slot the element is assigned to (`::slotted()`). Higher values are the
+    /// trees of the slots that slot is assigned to in turn.
     FirstSlot = 1,
     SlotLimit = Limits<int8>::max() - 1,
-    // :host rules in element's own shadow tree.
+    /// @brief The shadow tree the element hosts (`:host`).
     Shadow = Limits<int8>::max(),
   };
 
-  constexpr ScopeOrdinal &operator++(ScopeOrdinal &ordinal) noexcept
+  constexpr TreeContext &operator++(TreeContext &context) noexcept
   {
-    krys_debug_assert(ordinal < ScopeOrdinal::SlotLimit);
-    return ordinal = static_cast<ScopeOrdinal>(ToUnderlying(ordinal) + 1);
+    krys_debug_assert(context < TreeContext::SlotLimit);
+    return context = static_cast<TreeContext>(ToUnderlying(context) + 1);
   }
 
-  constexpr ScopeOrdinal &operator--(ScopeOrdinal &ordinal) noexcept
+  constexpr TreeContext &operator--(TreeContext &context) noexcept
   {
-    krys_debug_assert(ordinal > ScopeOrdinal::ContainingHostLimit);
-    return ordinal = static_cast<ScopeOrdinal>(ToUnderlying(ordinal) - 1);
+    krys_debug_assert(context > TreeContext::ContainingHostLimit);
+    return context = static_cast<TreeContext>(ToUnderlying(context) - 1);
   }
 }

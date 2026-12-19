@@ -50,7 +50,7 @@ namespace krys::web::html
     KRYS_NODISCARD RenderPtr<RenderElement>
       CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
-    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
@@ -66,7 +66,7 @@ namespace krys::web::html
     KRYS_NODISCARD static Ref<TextControlInnerElement> Create(Document &document) noexcept;
 
   private:
-    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
@@ -103,7 +103,7 @@ namespace krys::web::html
     KRYS_NODISCARD RenderPtr<RenderElement>
       CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
 
-    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
@@ -119,7 +119,7 @@ namespace krys::web::html
     KRYS_NODISCARD static Ref<TextControlPlaceholderElement> Create(Document &document) noexcept;
 
   private:
-    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
@@ -150,7 +150,7 @@ namespace krys::web::html
     }
 
   private:
-    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept override;
   };
@@ -169,7 +169,7 @@ namespace krys::web::html
     void DefaultEventHandler(Event &event) noexcept override;
 
   private:
-    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept override;
   };

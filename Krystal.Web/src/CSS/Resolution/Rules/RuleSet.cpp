@@ -1,39 +1,8 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- *           (C) 2004-2005 Allan Sandfeld Jensen (kde@carewolf.com)
- * Copyright (C) 2006, 2007 Nicholas Shanks (webkit@nickshanks.com)
- * Copyright (C) 2005-2021 Apple Inc. All rights reserved.
- * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
- * Copyright (C) 2007, 2008 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
- * Copyright (c) 2011, Code Aurora Forum. All rights reserved.
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- * Copyright (C) 2012 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
-#include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorList.hpp"
-#include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include <algorithm>
 
@@ -41,107 +10,95 @@ namespace krys::web::css
 {
   namespace
   {
-    void ShrinkRulesToFit(RuleSet::RuleDataVector &rules) noexcept
+    KRYS_NODISCARD bool IsPseudoClass(const Selector &component, SelectorPseudoClass pseudoClass) noexcept
     {
-      if (rules.capacity() == rules.size())
-      {
-        return;
-      }
-      RuleSet::RuleDataVector shrunk(rules.begin(), rules.end());
-      rules.swap(shrunk);
+      return component.Match() == SelectorMatch::PseudoClass && component.PseudoClass() == pseudoClass;
     }
 
-    KRYS_NODISCARD size_t RulesCountForName(const RuleSet::AtomRuleMap &map,
-                                            const CSSOMStringAtom &name) noexcept
+    /// @brief Whether `:host` in @p rightmost's complex selector, or in a selector argument, is in the
+    /// leftmost of several compound selectors, as in `:host .a`: it then matches the host while an element
+    /// of its shadow tree is matched.
+    KRYS_NODISCARD bool HostMatchesFromShadowTree(const Selector &rightmost) noexcept
     {
-      if (auto it = map.find(name); it != map.end())
+      bool severalCompounds = false;
+      bool hostInCompound = false;
+      for (const auto *component = &rightmost; component;
+           component = component->PrecedingComplexSelectorComponent())
       {
-        return it->second->size();
-      }
-      return 0;
-    }
-
-    // FIXME: Maybe we can unify both following functions
-    KRYS_NODISCARD bool
-      HasHostOrScopePseudoClassSubjectInSelectorList(const SelectorList *selectorList) noexcept
-    {
-      if (!selectorList)
-      {
-        return false;
-      }
-
-      for (auto &selector : *selectorList)
-      {
-        if (selector.IsHostPseudoClass() || selector.IsScopePseudoClass())
+        if (IsPseudoClass(*component, SelectorPseudoClass::Host))
+        {
+          hostInCompound = true;
+        }
+        if (const auto *arguments = component->SubSelectors();
+            arguments && std::ranges::any_of(*arguments, HostMatchesFromShadowTree))
         {
           return true;
         }
-
-        if (HasHostOrScopePseudoClassSubjectInSelectorList(selector.SubSelectors()))
+        if (component->PrecedingComplexSelectorComponent()
+            && component->Relation() != SelectorRelation::Compounding)
         {
-          return true;
+          severalCompounds = true;
+          hostInCompound = false;
         }
       }
-
-      return false;
+      return severalCompounds && hostInCompound;
     }
 
-    KRYS_NODISCARD bool IsHostSelectorMatchingInShadowTree(const Selector &startSelector) noexcept
+    /// @brief Whether a selector of @p arguments, or of their own arguments, has `:host` or `:scope` as its
+    /// rightmost component.
+    KRYS_NODISCARD bool ArgumentsHaveHostOrScopeSubject(const SelectorList *arguments) noexcept
     {
-      auto isHostSelectorMatchingInShadowTreeInSelectorList = [](const SelectorList *selectorList)
-      {
-        if (!selectorList || selectorList->IsEmpty())
-        {
-          return false;
-        }
-        for (auto &selector : *selectorList)
-        {
-          if (IsHostSelectorMatchingInShadowTree(selector))
-          {
-            return true;
-          }
-        }
-        return false;
-      };
-
-      bool hasOnlyOneCompound = true;
-      bool hasHostInLastCompound = false;
-      for (auto *selector = &startSelector; selector;
-           selector = selector->PrecedingComplexSelectorComponent())
-      {
-        if (selector->Match() == SelectorMatch::PseudoClass
-            && selector->PseudoClass() == SelectorPseudoClass::Host)
-        {
-          hasHostInLastCompound = true;
-        }
-        if (isHostSelectorMatchingInShadowTreeInSelectorList(selector->SubSelectors()))
-        {
-          return true;
-        }
-        if (selector->PrecedingComplexSelectorComponent()
-            && selector->Relation() != SelectorRelation::Compounding)
-        {
-          hasOnlyOneCompound = false;
-          hasHostInLastCompound = false;
-        }
-      }
-      return !hasOnlyOneCompound && hasHostInLastCompound;
+      return arguments
+             && std::ranges::any_of(*arguments,
+                                    [](const Selector &selector)
+                                    {
+                                      return selector.IsHostPseudoClass() || selector.IsScopePseudoClass()
+                                             || ArgumentsHaveHostOrScopeSubject(selector.SubSelectors());
+                                    });
     }
 
-    KRYS_NODISCARD bool ShouldHaveBucketForAttributeName(const Selector &attributeSelector) noexcept
+    /// @brief Whether an attribute selector can key a bucket. Elements don't keep `style` and animated SVG
+    /// attributes up to date until asked, so matching doesn't look up buckets by them.
+    KRYS_NODISCARD bool HasAttributeBucket(const Selector &attributeSelector) noexcept
     {
-      // Don't make buckets for lazy attributes since we don't want to synchronize.
-      if (attributeSelector.Attribute().LocalNameLower().View() == u8"style")
-      {
-        return false;
-      }
-      if (SVGElement::AnimatableAttributeForName(attributeSelector.Attribute().LocalName().View())
-          != dom::NullQualifiedName())
-      {
-        return false;
-      }
-      return true;
+      const auto &name = attributeSelector.Attribute();
+      return name.LocalNameLower().View() != u8"style"
+             && SVGElement::AnimatableAttributeForName(name.LocalName().View()) == dom::NullQualifiedName();
     }
+
+    KRYS_NODISCARD bool IsAttributeSelector(const Selector &component) noexcept
+    {
+      switch (component.Match())
+      {
+        case SelectorMatch::AttributeEquals:
+        case SelectorMatch::AttributeExists:
+        case SelectorMatch::AttributeIncludes:
+        case SelectorMatch::AttributeDash:
+        case SelectorMatch::AttributeSubstring:
+        case SelectorMatch::AttributePrefix:
+        case SelectorMatch::AttributeSuffix:    return true;
+        default:                                return false;
+      }
+    }
+
+    /// @brief The components of a subject that can choose its bucket, in the order they're preferred.
+    struct SubjectBuckets
+    {
+      const Selector *Cue {nullptr};
+      const Selector *Slotted {nullptr};
+      const Selector *Part {nullptr};
+      const Selector *UserAgentPart {nullptr};
+      const Selector *Host {nullptr};
+      const Selector *Id {nullptr};
+      const Selector *Class {nullptr};
+      size_t ClassRuleCount {0};
+      const Selector *Attribute {nullptr};
+      const Selector *Link {nullptr};
+      const Selector *Focus {nullptr};
+      const Selector *FocusVisible {nullptr};
+      const Selector *Root {nullptr};
+      const Selector *Tag {nullptr};
+    };
   }
 
   RuleSet::RuleSet() noexcept = default;
@@ -153,479 +110,261 @@ namespace krys::web::css
     return AdoptRef(*new RuleSet);
   }
 
-  void RuleSet::AddToRuleSet(const CSSOMStringAtom &key, AtomRuleMap &map, const RuleData &ruleData) noexcept
-  {
-    if (key == null)
-    {
-      return;
-    }
-    auto &rules = map[key];
-    if (!rules)
-    {
-      rules = CreateUnique<RuleDataVector>();
-    }
-    rules->push_back(ruleData);
-  }
-
   void RuleSet::AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex) noexcept
   {
-    RuleData ruleData(rule, selectorIndex, selectorListIndex, _ruleCount, {});
-    // This path is used when building invalidation RuleSets, no need to collect features (nullptr
-    // CollectionContext).
-    AddRule(krys::move(ruleData), 0, 0, 0, nullptr);
+    AddRule(rule, selectorIndex, selectorListIndex, {}, {}, nullptr);
   }
 
-  void RuleSet::AddRule(RuleData ruleData, CascadeLayerIdentifier cascadeLayerIdentifier,
-                        ContainerQueryIdentifier containerQueryIdentifier,
-                        ScopeRuleIdentifier scopeRuleIdentifier,
+  RuleContextId RuleSet::ContextIdFor(RuleContext context) noexcept
+  {
+    if (context == RuleContext {})
+    {
+      return 0;
+    }
+    if (_ruleContexts.back() != context)
+    {
+      _ruleContexts.push_back(context);
+    }
+    return static_cast<RuleContextId>(_ruleContexts.size() - 1);
+  }
+
+  void RuleSet::AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex,
+                        EnumSet<UsedRuleType> usedRuleTypes, RuleContext context,
                         RuleFeatureSet::CollectionContext *featureCollectionContext) noexcept
   {
-    krys_debug_assert(ruleData.Position() == _ruleCount);
-
+    RuleEntry entry(rule, selectorIndex, selectorListIndex, _ruleCount, ContextIdFor(context), usedRuleTypes);
     ++_ruleCount;
 
-    auto storeIdentifier = [&](auto identifier, auto &container)
-    {
-      if (identifier)
-      {
-        container.resize(_ruleCount, 0);
-        container.back() = identifier;
-      }
-    };
-    storeIdentifier(cascadeLayerIdentifier, _cascadeLayerIdentifierForRulePosition);
-    storeIdentifier(containerQueryIdentifier, _containerQueryIdentifierForRulePosition);
-    storeIdentifier(scopeRuleIdentifier, _scopeRuleIdentifierForRulePosition);
-
-    const auto scopeRules = ScopeRulesFor(ruleData);
     if (featureCollectionContext)
     {
-      _features.CollectFeatures(*featureCollectionContext, ruleData, scopeRules);
+      _features.CollectFeatures(*featureCollectionContext, entry, ScopeRulesFor(entry));
     }
-
-    size_t classBucketSize = 0;
-    const Selector *idSelector = nullptr;
-    const Selector *tagSelector = nullptr;
-    const Selector *classSelector = nullptr;
-    const Selector *attributeSelector = nullptr;
-    const Selector *linkSelector = nullptr;
-    const Selector *focusSelector = nullptr;
-    const Selector *focusVisibleSelector = nullptr;
-    const Selector *rootElementSelector = nullptr;
-    const Selector *hostPseudoClassSelector = nullptr;
-    const Selector *customPseudoElementSelector = nullptr;
-    const Selector *slottedPseudoElementSelector = nullptr;
-    const Selector *partPseudoElementSelector = nullptr;
-    const Selector *cuePseudoElementSelector = nullptr;
-    const Selector *selector = ruleData.Selector();
-    do
+    if (!_hasHostPseudoClassRulesMatchingInShadowTree)
     {
-      switch (selector->Match())
+      _hasHostPseudoClassRulesMatchingInShadowTree = HostMatchesFromShadowTree(*entry.Selector());
+    }
+    AddToBucket(krys::move(entry));
+  }
+
+  void RuleSet::AddToBucket(RuleEntry entry) noexcept
+  {
+    auto &classRules = _keyedRules[static_cast<size_t>(KeyedRuleBucket::Class)];
+    auto classRuleCount = [&](const CSSOMStringAtom &name) -> size_t
+    {
+      auto it = classRules.find(name);
+      return it == classRules.end() ? 0 : it->second.size();
+    };
+
+    // Look at the subject's components, stopping at the first combinator.
+    SubjectBuckets subject;
+    for (const auto *component = entry.Selector(); component;
+         component = component->Relation() == SelectorRelation::Compounding
+                       ? component->PrecedingComplexSelectorComponent()
+                       : nullptr)
+    {
+      switch (component->Match())
       {
-        case SelectorMatch::Id: idSelector = selector; break;
+        case SelectorMatch::Id: subject.Id = component; break;
         case SelectorMatch::Class:
-        {
-          auto &className = selector->Value();
-          if (!classSelector)
+          // The class with the fewest rules so far keeps buckets even; one with none can't be beaten.
+          if (!subject.Class
+              || (subject.ClassRuleCount && classRuleCount(component->Value()) < subject.ClassRuleCount))
           {
-            classSelector = selector;
-            classBucketSize = RulesCountForName(_classRules, className);
-          }
-          else if (classBucketSize)
-          {
-            auto newClassBucketSize = RulesCountForName(_classRules, className);
-            if (newClassBucketSize < classBucketSize)
-            {
-              classSelector = selector;
-              classBucketSize = newClassBucketSize;
-            }
-          }
-          break;
-        }
-        case SelectorMatch::AttributeEquals:
-        case SelectorMatch::AttributeExists:
-        case SelectorMatch::AttributeIncludes:
-        case SelectorMatch::AttributeDash:
-        case SelectorMatch::AttributeSubstring:
-        case SelectorMatch::AttributePrefix:
-        case SelectorMatch::AttributeSuffix:
-          if (ShouldHaveBucketForAttributeName(*selector))
-          {
-            attributeSelector = selector;
+            subject.Class = component;
+            subject.ClassRuleCount = classRuleCount(component->Value());
           }
           break;
         case SelectorMatch::Type:
-          if (selector->TagQualifiedName().LocalName() != dom::StarAtom())
+          if (component->TagQualifiedName().LocalName() != dom::StarAtom())
           {
-            tagSelector = selector;
+            subject.Tag = component;
           }
           break;
         case SelectorMatch::PseudoElement:
-          switch (selector->PseudoElement())
+          switch (component->PseudoElement())
           {
-            case SelectorPseudoElement::UserAgentPart: customPseudoElementSelector = selector; break;
-            case SelectorPseudoElement::Slotted:       slottedPseudoElementSelector = selector; break;
-            case SelectorPseudoElement::Part:          partPseudoElementSelector = selector; break;
-            case SelectorPseudoElement::Cue:           cuePseudoElementSelector = selector; break;
+            case SelectorPseudoElement::Cue:           subject.Cue = component; break;
+            case SelectorPseudoElement::Slotted:       subject.Slotted = component; break;
+            case SelectorPseudoElement::Part:          subject.Part = component; break;
+            case SelectorPseudoElement::UserAgentPart: subject.UserAgentPart = component; break;
             default:                                   break;
           }
           break;
         case SelectorMatch::PseudoClass:
-          switch (selector->PseudoClass())
+          switch (component->PseudoClass())
           {
             case SelectorPseudoClass::Link:
             case SelectorPseudoClass::Visited:
-            case SelectorPseudoClass::AnyLink:      linkSelector = selector; break;
-            case SelectorPseudoClass::Focus:        focusSelector = selector; break;
-            case SelectorPseudoClass::FocusVisible: focusVisibleSelector = selector; break;
-            case SelectorPseudoClass::Host:         hostPseudoClassSelector = selector; break;
-            case SelectorPseudoClass::Root:         rootElementSelector = selector; break;
+            case SelectorPseudoClass::AnyLink:      subject.Link = component; break;
+            case SelectorPseudoClass::Focus:        subject.Focus = component; break;
+            case SelectorPseudoClass::FocusVisible: subject.FocusVisible = component; break;
+            case SelectorPseudoClass::Root:         subject.Root = component; break;
+            case SelectorPseudoClass::Host:         subject.Host = component; break;
             case SelectorPseudoClass::Scope:        _hasHostOrScopePseudoClassRulesInUniversalBucket = true; break;
             default:
-              if (HasHostOrScopePseudoClassSubjectInSelectorList(selector->SubSelectors()))
+              if (ArgumentsHaveHostOrScopeSubject(component->SubSelectors()))
               {
                 _hasHostOrScopePseudoClassRulesInUniversalBucket = true;
               }
               break;
           }
           break;
-        case SelectorMatch::None:
-        case SelectorMatch::ForgivingUnknown:
-        case SelectorMatch::ForgivingUnknownNestContaining:
-        case SelectorMatch::HasScope:
-        case SelectorMatch::NestingParent:                  break;
+        default:
+          if (IsAttributeSelector(*component) && HasAttributeBucket(*component))
+          {
+            subject.Attribute = component;
+          }
+          break;
       }
-      // We only process the subject (rightmost compound selector).
-      if (selector->Relation() != SelectorRelation::Compounding)
+    }
+
+    auto add = [&](RuleBucket bucket)
+    {
+      _rules[static_cast<size_t>(bucket)].push_back(krys::move(entry));
+    };
+    auto addKeyed = [&](KeyedRuleBucket bucket, const CSSOMStringAtom &key)
+    {
+      if (key != null)
       {
-        break;
+        _keyedRules[static_cast<size_t>(bucket)][key].push_back(entry);
       }
-      selector = selector->PrecedingComplexSelectorComponent();
-    } while (selector);
+    };
 
-    if (!_hasHostPseudoClassRulesMatchingInShadowTree)
+    // The selector filter holds the ancestors in the element's own tree, so it can't reject selectors that
+    // match across shadow boundaries.
+    if (subject.Cue)
     {
-      _hasHostPseudoClassRulesMatchingInShadowTree = IsHostSelectorMatchingInShadowTree(*ruleData.Selector());
+      add(RuleBucket::Cue);
     }
-
-    if (cuePseudoElementSelector)
+    else if (subject.Slotted)
     {
-      _cuePseudoRules.push_back(ruleData);
-      return;
+      entry.DisableAncestorFilter();
+      add(RuleBucket::Slotted);
     }
-
-    if (slottedPseudoElementSelector)
+    else if (subject.Part)
     {
-      // ::slotted pseudo elements work accross shadow boundary making filtering difficult.
-      ruleData.DisableSelectorFiltering();
-      _slottedPseudoElementRules.push_back(ruleData);
-      return;
+      entry.DisableAncestorFilter();
+      add(RuleBucket::Part);
     }
-
-    if (partPseudoElementSelector)
+    else if (subject.UserAgentPart)
     {
-      // Filtering doesn't work accross shadow boundaries.
-      ruleData.DisableSelectorFiltering();
-      _partPseudoElementRules.push_back(ruleData);
-      return;
-    }
-
-    if (customPseudoElementSelector)
-    {
-      // FIXME: Custom pseudo elements are handled by the shadow tree's selector filter. It doesn't know about
-      // the main DOM.
-      ruleData.DisableSelectorFiltering();
-
-      auto *nextSelector = customPseudoElementSelector->PrecedingComplexSelectorComponent();
-      if (nextSelector && nextSelector->Match() == SelectorMatch::PseudoElement
-          && nextSelector->PseudoElement() == SelectorPseudoElement::Part)
-      {
-        // Handle selectors like ::part(foo)::placeholder with the part codepath.
-        _partPseudoElementRules.push_back(ruleData);
-        return;
-      }
-
-      AddToRuleSet(customPseudoElementSelector->Value(), _userAgentPartRules, ruleData);
+      entry.DisableAncestorFilter();
+      addKeyed(KeyedRuleBucket::UserAgentPart, subject.UserAgentPart->Value());
       // FIXME: Clone `::cue` rules into rules for the cue background box (`::-internal-cue-background`), once
       // there are WebVTT cues.
-      return;
     }
-
-    if (hostPseudoClassSelector)
+    else if (subject.Host)
     {
-      _hostPseudoClassRules.push_back(ruleData);
-      return;
+      add(RuleBucket::Host);
     }
-
-    if (idSelector)
+    else if (subject.Id)
     {
-      AddToRuleSet(idSelector->Value(), _idRules, ruleData);
-      return;
+      addKeyed(KeyedRuleBucket::Id, subject.Id->Value());
     }
-
-    if (classSelector)
+    else if (subject.Class)
     {
-      AddToRuleSet(classSelector->Value(), _classRules, ruleData);
-      return;
+      addKeyed(KeyedRuleBucket::Class, subject.Class->Value());
     }
-
-    if (attributeSelector)
+    else if (subject.Attribute)
     {
-      AddToRuleSet(attributeSelector->Attribute().LocalName(), _attributeLocalNameRules, ruleData);
-      AddToRuleSet(attributeSelector->Attribute().LocalNameLower(), _attributeLowercaseLocalNameRules,
-                   ruleData);
-      return;
+      addKeyed(KeyedRuleBucket::AttributeName, subject.Attribute->Attribute().LocalName());
+      addKeyed(KeyedRuleBucket::AttributeNameLowercase, subject.Attribute->Attribute().LocalNameLower());
     }
-
-    if (linkSelector)
+    else if (subject.Link)
     {
-      _linkPseudoClassRules.push_back(ruleData);
-      return;
+      add(RuleBucket::Link);
     }
-
-    if (focusSelector)
+    else if (subject.Focus)
     {
-      _focusPseudoClassRules.push_back(ruleData);
-      return;
+      add(RuleBucket::Focus);
     }
-
-    if (focusVisibleSelector)
+    else if (subject.FocusVisible)
     {
-      _focusVisiblePseudoClassRules.push_back(ruleData);
-      return;
+      add(RuleBucket::FocusVisible);
     }
-
-    if (rootElementSelector)
+    else if (subject.Root)
     {
-      _rootElementRules.push_back(ruleData);
-      return;
+      add(RuleBucket::Root);
     }
-
-    if (tagSelector)
+    else if (subject.Tag)
     {
-      AddToRuleSet(tagSelector->TagQualifiedName().LocalName(), _tagLocalNameRules, ruleData);
-      AddToRuleSet(tagSelector->TagLocalNameLower(), _tagLowercaseLocalNameRules, ruleData);
-      return;
+      addKeyed(KeyedRuleBucket::TagName, subject.Tag->TagQualifiedName().LocalName());
+      addKeyed(KeyedRuleBucket::TagNameLowercase, subject.Tag->TagLocalNameLower());
     }
-
-    // If we didn't find a specialized map to stick it in, file under universal rules.
-    _universalRules.push_back(ruleData);
-  }
-
-  template <typename TFunction>
-  void RuleSet::TraverseRuleDatas(TFunction function) noexcept
-  {
-    auto traverseVector = [&](auto &vector)
+    else
     {
-      for (auto &ruleData : vector)
-      {
-        function(ruleData);
-      }
-    };
-
-    auto traverseMap = [&](auto &map)
-    {
-      for (auto &[key, ruleDatas] : map)
-      {
-        traverseVector(*ruleDatas);
-      }
-    };
-
-    traverseMap(_idRules);
-    traverseMap(_classRules);
-    traverseMap(_attributeLocalNameRules);
-    traverseMap(_attributeLowercaseLocalNameRules);
-    traverseMap(_tagLocalNameRules);
-    traverseMap(_tagLowercaseLocalNameRules);
-    traverseMap(_userAgentPartRules);
-    traverseVector(_linkPseudoClassRules);
-    traverseVector(_cuePseudoRules);
-    traverseVector(_hostPseudoClassRules);
-    traverseVector(_slottedPseudoElementRules);
-    traverseVector(_partPseudoElementRules);
-    traverseVector(_focusPseudoClassRules);
-    traverseVector(_focusVisiblePseudoClassRules);
-    traverseVector(_rootElementRules);
-    traverseVector(_universalRules);
-  }
-
-  template <typename TFunction>
-  void RuleSet::TraverseRuleDatas(TFunction function) const noexcept
-  {
-    const_cast<RuleSet &>(*this).TraverseRuleDatas([&](const RuleData &ruleData) { function(ruleData); });
-  }
-
-  Maybe<DynamicMediaQueryEvaluationChanges>
-    RuleSet::EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept
-  {
-    auto collectedChanges = EvaluateDynamicMediaQueryRules(evaluator, 0);
-
-    if (collectedChanges.RequiredFullReset)
-    {
-      return DynamicMediaQueryEvaluationChanges {DynamicMediaQueryEvaluationChanges::Type::ResetStyle};
+      add(RuleBucket::Universal);
     }
-
-    if (collectedChanges.ChangedQueryIndexes.empty())
-    {
-      return {};
-    }
-
-    auto it = _mediaQueryInvalidationRuleSetCache.find(collectedChanges.ChangedQueryIndexes);
-    if (it == _mediaQueryInvalidationRuleSetCache.end())
-    {
-      auto ruleSet = RuleSet::Create();
-      {
-        const mq::MediaQueryEvaluator screenEvaluator {CSSOMStringAtom(u8"screen"),
-                                                       mq::EvaluationResult::True};
-        RuleSetBuilder builder(*ruleSet, screenEvaluator);
-        for (auto *rules : collectedChanges.AffectedRules)
-        {
-          for (auto &rule : *rules)
-          {
-            builder.AddStyleRule(*rule);
-          }
-        }
-      }
-      it =
-        _mediaQueryInvalidationRuleSetCache.emplace(collectedChanges.ChangedQueryIndexes, krys::move(ruleSet))
-          .first;
-    }
-
-    DynamicMediaQueryEvaluationChanges changes {DynamicMediaQueryEvaluationChanges::Type::InvalidateStyle};
-    changes.InvalidationRuleSets.push_back(RuleSetAndNegation {.RuleSet = it->second});
-    return changes;
-  }
-
-  RuleSet::CollectedMediaQueryChanges
-    RuleSet::EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator,
-                                            size_t startIndex) noexcept
-  {
-    CollectedMediaQueryChanges collectedChanges;
-
-    HashMap<size_t, bool> affectedRulePositionsAndResults;
-
-    for (size_t i = startIndex; i < _dynamicMediaQueryRules.size(); ++i)
-    {
-      auto &dynamicRules = _dynamicMediaQueryRules[i];
-      bool result = true;
-      for (auto &queryList : dynamicRules.MediaQueries)
-      {
-        if (!evaluator.Evaluate(queryList))
-        {
-          result = false;
-          break;
-        }
-      }
-
-      if (result != dynamicRules.Result)
-      {
-        dynamicRules.Result = result;
-
-        if (dynamicRules.RequiresFullReset)
-        {
-          collectedChanges.RequiredFullReset = true;
-          continue;
-        }
-
-        for (auto position : dynamicRules.AffectedRulePositions)
-        {
-          affectedRulePositionsAndResults.try_emplace(position, result);
-        }
-
-        collectedChanges.ChangedQueryIndexes.push_back(i);
-        collectedChanges.AffectedRules.push_back(&dynamicRules.AffectedRules);
-      }
-    }
-
-    if (affectedRulePositionsAndResults.empty())
-    {
-      return collectedChanges;
-    }
-
-    TraverseRuleDatas(
-      [&](RuleData &ruleData)
-      {
-        if (auto it = affectedRulePositionsAndResults.find(ruleData.Position());
-            it != affectedRulePositionsAndResults.end())
-        {
-          ruleData.SetEnabled(it->second);
-        }
-      });
-
-    return collectedChanges;
   }
 
   void RuleSet::ShrinkToFit() noexcept
   {
-    auto shrinkMapVectorsToFit = [](AtomRuleMap &map)
+    auto shrink = [](RuleEntryList &rules)
     {
-      for (auto &[key, vector] : map)
+      if (rules.capacity() != rules.size())
       {
-        ShrinkRulesToFit(*vector);
+        RuleEntryList shrunk(rules.begin(), rules.end());
+        rules.swap(shrunk);
       }
     };
-
-    shrinkMapVectorsToFit(_idRules);
-    shrinkMapVectorsToFit(_classRules);
-    shrinkMapVectorsToFit(_attributeLocalNameRules);
-    shrinkMapVectorsToFit(_attributeLowercaseLocalNameRules);
-    shrinkMapVectorsToFit(_tagLocalNameRules);
-    shrinkMapVectorsToFit(_tagLowercaseLocalNameRules);
-    shrinkMapVectorsToFit(_userAgentPartRules);
-    ShrinkRulesToFit(_linkPseudoClassRules);
-    ShrinkRulesToFit(_cuePseudoRules);
-    ShrinkRulesToFit(_hostPseudoClassRules);
-    ShrinkRulesToFit(_slottedPseudoElementRules);
-    ShrinkRulesToFit(_partPseudoElementRules);
-    ShrinkRulesToFit(_focusPseudoClassRules);
-    ShrinkRulesToFit(_focusVisiblePseudoClassRules);
-    ShrinkRulesToFit(_rootElementRules);
-    ShrinkRulesToFit(_universalRules);
+    for (auto &bucket : _keyedRules)
+    {
+      for (auto &[key, rules] : bucket)
+      {
+        shrink(rules);
+      }
+    }
+    for (auto &rules : _rules)
+    {
+      shrink(rules);
+    }
 
     _features.ShrinkToFit();
-
-    for (auto &rule : _dynamicMediaQueryRules)
-    {
-      rule.ShrinkToFit();
-    }
-    _dynamicMediaQueryRules.shrink_to_fit();
-
+    _ruleContexts.shrink_to_fit();
     _cascadeLayers.shrink_to_fit();
-    _cascadeLayerIdentifierForRulePosition.shrink_to_fit();
-    _containerQueries.shrink_to_fit();
-    _containerQueryIdentifierForRulePosition.shrink_to_fit();
-    _resolverMutatingRules.shrink_to_fit();
+    _containerRules.shrink_to_fit();
+    _scopeRules.shrink_to_fit();
+    _layeredAtRules.shrink_to_fit();
+    _changeableMediaQueries.shrink_to_fit();
+  }
+
+  bool RuleSet::MediaQueryResultsChanged(const mq::MediaQueryEvaluator &evaluator) const noexcept
+  {
+    return std::ranges::any_of(_changeableMediaQueries, [&](const EvaluatedMediaQuery &query)
+                               { return evaluator.Evaluate(query.Queries) != query.Result; });
+  }
+
+  SmallList<const cq::ContainerQueryList *, 4>
+    RuleSet::ContainerQueriesFor(const RuleEntry &entry) const noexcept
+  {
+    SmallList<const cq::ContainerQueryList *, 4> queries;
+    for (auto id = _ruleContexts[entry.ContextId()].ContainerRule; id; id = _containerRules[id - 1].Parent)
+    {
+      queries.push_back(&_containerRules[id - 1].Rule->ContainerQueries());
+    }
+    return queries;
   }
 
   List<Ref<const ContainerRule>> RuleSet::ContainerQueryRules() const noexcept
   {
     List<Ref<const ContainerRule>> rules;
-    rules.reserve(_containerQueries.size());
-    for (auto &entry : _containerQueries)
+    rules.reserve(_containerRules.size());
+    for (auto &containerRule : _containerRules)
     {
-      rules.push_back(entry.ContainerRule);
+      rules.push_back(containerRule.Rule);
     }
     return rules;
   }
 
-  List<Ref<const ScopeRule>> RuleSet::ScopeRulesFor(const RuleData &ruleData) const noexcept
+  SmallList<const ScopeRule *, 4> RuleSet::ScopeRulesFor(const RuleEntry &entry) const noexcept
   {
-    if (_scopeRuleIdentifierForRulePosition.size() <= ruleData.Position())
+    SmallList<const ScopeRule *, 4> scopes;
+    for (auto id = _ruleContexts[entry.ContextId()].ScopeRule; id; id = _scopeRules[id - 1].Parent)
     {
-      return {};
+      scopes.push_back(&*_scopeRules[id - 1].Rule);
     }
-
-    List<Ref<const ScopeRule>> queries;
-    auto identifier = _scopeRuleIdentifierForRulePosition[ruleData.Position()];
-    while (identifier)
-    {
-      auto &query = _scopeRules[identifier - 1];
-      queries.push_back(query.ScopeRule);
-      identifier = query.Parent;
-    };
-
-    // Order scopes from outermost to innermost.
-    std::ranges::reverse(queries);
-    return queries;
+    std::ranges::reverse(scopes);
+    return scopes;
   }
 
   RefPtr<const PositionTryRule> RuleSet::PositionTryRuleForName(const CSSOMStringAtom &name) const noexcept

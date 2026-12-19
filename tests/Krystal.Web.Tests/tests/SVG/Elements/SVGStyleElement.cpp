@@ -9,7 +9,7 @@
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/MediaList.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 
 namespace krys::web::svg::tests
@@ -62,7 +62,7 @@ namespace krys::web::svg::tests
     CHECK(sheet->CssRules()->Length() == 2u);
     REQUIRE(document->StyleSheets().Length() == 1u);
     CHECK(document->StyleSheets().Item(0) == sheet);
-    CHECK(document->StyleScope().ActiveStyleSheetsContains(*sheet));
+    CHECK(document->TreeScopeStyle().ActiveStyleSheetsContains(*sheet));
 
     SECTION("title")
     {
@@ -77,7 +77,7 @@ namespace krys::web::svg::tests
       style->Media(u8"print");
       CHECK(style->Media() == u8"print");
       CHECK(ToNarrow(style->Sheet()->Media()->MediaText()) == "print");
-      CHECK(document->StyleScope().HasPendingUpdate());
+      CHECK(document->TreeScopeStyle().HasPendingUpdate());
     }
 
     SECTION("type")
@@ -98,8 +98,8 @@ namespace krys::web::svg::tests
       style->Disabled(true);
       CHECK(style->Disabled());
       CHECK(style->Sheet()->Disabled());
-      document->StyleScope().FlushPendingUpdate();
-      CHECK_FALSE(document->StyleScope().ActiveStyleSheetsContains(*style->Sheet()));
+      document->TreeScopeStyle().FlushPendingUpdate();
+      CHECK_FALSE(document->TreeScopeStyle().ActiveStyleSheetsContains(*style->Sheet()));
     }
 
     SECTION("Removing the element removes its sheet")
@@ -118,7 +118,7 @@ namespace krys::web::svg::tests
     auto style = CreateRef<SVGStyleElement>(*fixture.Document);
     REQUIRE_FALSE(style->TextContent(u8"p { margin-left: 7px }").HasException());
     REQUIRE_FALSE(fixture.ById(u8"s").AppendChild(*style).HasException());
-    fixture.Document->StyleScope().FlushPendingUpdate();
+    fixture.Document->TreeScopeStyle().FlushPendingUpdate();
 
     auto resolved = fixture.Resolve(fixture.ById(u8"p"));
     CHECK(ResolverFixture::Serialised(*resolved.Style, resolved.Style->MarginLeft()) == "7px");

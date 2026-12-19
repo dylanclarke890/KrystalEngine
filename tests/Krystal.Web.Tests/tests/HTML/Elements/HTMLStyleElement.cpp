@@ -8,7 +8,7 @@
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/MediaList.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
@@ -74,7 +74,7 @@ namespace krys::web::html::tests
       auto style = document->DocumentElement()->FirstElementChild()->FirstElementChild();
       REQUIRE(sheet->OwnerNode() == style.get());
       REQUIRE(RuleCount(*sheet) == 2u);
-      REQUIRE(document->StyleScope().ActiveStyleSheetsContains(*sheet));
+      REQUIRE(document->TreeScopeStyle().ActiveStyleSheetsContains(*sheet));
     }
 
     SECTION("Sheets are in tree order")
@@ -122,7 +122,7 @@ namespace krys::web::html::tests
       REQUIRE(style->Sheet() == nullptr);
       REQUIRE(sheet->OwnerNode() == nullptr);
       REQUIRE(document->StyleSheets().Length() == 0u);
-      REQUIRE_FALSE(document->StyleScope().ActiveStyleSheetsContains(*sheet));
+      REQUIRE_FALSE(document->TreeScopeStyle().ActiveStyleSheetsContains(*sheet));
     }
 
     SECTION("Only CSS is a style sheet")
@@ -147,7 +147,7 @@ namespace krys::web::html::tests
 
       REQUIRE_FALSE(style->SetAttribute(u8"media", u8"screen and (min-width: 1px)").HasException());
       REQUIRE(ToNarrow(style->Sheet()->Media()->MediaText()) == "screen and (min-width: 1px)");
-      REQUIRE(document->StyleScope().HasPendingUpdate());
+      REQUIRE(document->TreeScopeStyle().HasPendingUpdate());
     }
 
     SECTION("The title attribute")
@@ -169,8 +169,8 @@ namespace krys::web::html::tests
       style->Disabled(true);
       REQUIRE(style->Disabled());
       REQUIRE(style->Sheet()->Disabled());
-      document->StyleScope().FlushPendingUpdate();
-      REQUIRE(document->StyleScope().ActiveStyleSheets().empty());
+      document->TreeScopeStyle().FlushPendingUpdate();
+      REQUIRE(document->TreeScopeStyle().ActiveStyleSheets().empty());
       REQUIRE(document->StyleSheets().Length() == 1u);
 
       auto unconnected = CreateStyle(*document, u8"a {}");

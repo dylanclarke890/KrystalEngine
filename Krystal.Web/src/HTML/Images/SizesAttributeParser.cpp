@@ -108,13 +108,11 @@ namespace krys::web::html
   bool SizesAttributeParser::MediaConditionMatches(const css::mq::MediaQuery &mediaCondition) const noexcept
   {
     // A Media Condition cannot have a media type other than screen.
-    auto *renderer = _document->GetRenderView();
-    if (!renderer)
+    if (!_document->GetRenderView())
     {
       return false;
     }
-    auto &style = renderer->Style();
-    return css::mq::MediaQueryEvaluator {css::mq::ScreenAtom(), *_document, &style}.Evaluate(mediaCondition);
+    return css::mq::MediaQueryEvaluator {css::mq::ScreenAtom(), *_document}.Evaluate(mediaCondition);
   }
 
   bool SizesAttributeParser::Parse(css::TokenRange range, const css::ParserContext &context) noexcept

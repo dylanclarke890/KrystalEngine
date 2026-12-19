@@ -28,7 +28,7 @@
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
+#include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/CustomIdentifier.hpp"
 #include "Krystal.Web/CSS/Values/Identifiers/String.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
@@ -44,7 +44,7 @@ namespace krys::web::css::computed
   struct ScopedName
   {
     CSSOMStringAtom Name;
-    css::ScopeOrdinal ScopeOrdinal {css::ScopeOrdinal::Element};
+    css::TreeContext TreeContext {css::TreeContext::Element};
     bool IsIdentifier {true};
 
     template <typename... F>

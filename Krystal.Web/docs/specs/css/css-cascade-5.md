@@ -26,7 +26,7 @@ Status: n/a (introductory)
 ## [2. Importing Style Sheets: the @import rule](https://drafts.csswg.org/css-cascade-5/#at-import)
 
 Status: reviewed (2026-12-11)
-> Code: Parser::ConsumeImportRule; StyleSheetContents keeps imports before the other rules (with @layer statements before them); RuleSetBuilder::AddRulesFromSheetContents adds an imported sheet's rules in place of the rule.
+> Code: Parser::ConsumeImportRule; StyleSheetContents keeps imports before the other rules (with @layer statements before them); RuleSetBuilder::AddSheetContents adds an imported sheet's rules in place of the rule.
 <!-- definitions: at-ruledef-import -->
 
 ### [2.1. Conditional @import Rules](https://drafts.csswg.org/css-cascade-5/#conditional-import)
@@ -130,7 +130,7 @@ Status: reviewed (2026-12-11)
 ## [5. Filtering](https://drafts.csswg.org/css-cascade-5/#filtering)
 
 Status: reviewed (2026-12-11)
-> Code: ScopeRuleSets (sheets that apply), RuleSetBuilder (conditional rules), ElementRuleCollector (matching, with scoping); the parser drops unknown properties and invalid values.
+> Code: TreeScopeRuleSets (sheets that apply), RuleSetBuilder (conditional rules), MatchedDeclarationsCollector (matching, with scoping); the parser drops unknown properties and invalid values.
 
 ## [6. Cascading](https://drafts.csswg.org/css-cascade-5/#cascading)
 
@@ -140,7 +140,7 @@ Status: unreviewed
 ### [6.1. Cascade Sorting Order](https://drafts.csswg.org/css-cascade-5/#cascade-sort)
 
 Status: reviewed (2026-12-11)
-> Code: ElementRuleCollector's CompareRules sorts each origin's rules by context (ScopeOrdinal, outer last), layer, specificity, then scope proximity (css-cascade-6) and position; the style attribute's declarations follow its own tree's rules (AddElementInlineStyleProperties). PropertyCascade::BuildCascade adds declarations so the later one wins: normal by origin, then the position fallback origin, then important in reverse origin order, which AddImportantMatches re-sorts (inner context, the style attribute, then the earlier layer last). Animations are applied separately; PropertyType::AfterAnimation reapplies important declarations over them, except over transitions (ShouldApplyAfterAnimation).
+> Code: MatchedDeclarationsCollector's CompareRules sorts each origin's rules by context (TreeContext, outer last), layer, specificity, then scope proximity (css-cascade-6) and position; the style attribute's declarations follow its own tree's rules (AddElementInlineStyleProperties). PropertyCascade::BuildCascade adds declarations so the later one wins: normal by origin, then the position fallback origin, then important in reverse origin order, which AddImportantMatches re-sorts (inner context, the style attribute, then the earlier layer last). Animations are applied separately; PropertyType::AfterAnimation reapplies important declarations over them, except over transitions (ShouldApplyAfterAnimation).
 <!-- definitions: encapsulation-contexts output-of-the-cascade -->
 
 ### [6.2. Cascading Origins](https://drafts.csswg.org/css-cascade-5/#cascading-origins)
@@ -158,29 +158,29 @@ Status: reviewed (2026-12-11)
 ### [6.4. Cascade Layers](https://drafts.csswg.org/css-cascade-5/#layering)
 
 Status: reviewed (2026-12-11)
-> Code: RuleSetBuilder gives each style rule its layer (RuleSet::CascadeLayerPriorityFor), which ElementRuleCollector's CompareRules and PropertyCascade sort by. At-rules that change the resolver (@keyframes, @font-face, @property, @counter-style, @position-try, @font-palette-values, @font-feature-values) are added in layer order by RuleSetBuilder::AddMutatingRulesToResolver, again for every build once there are layers.
+> Code: RuleSetBuilder gives each style rule its layer (RuleSet::CascadeLayerPriorityFor), which MatchedDeclarationsCollector's CompareRules and PropertyCascade sort by. At-rules that change the resolver (@keyframes, @font-face, @property, @counter-style, @position-try, @font-palette-values, @font-feature-values) come back from RuleSetBuilder::Finish in layer order for TreeScopeRuleSets to register; after an earlier build, earlier ones from layers above the new ones come again, to keep winning.
 <!-- definitions: cascade-layers -->
 
 #### [6.4.1. Declaring Cascade Layers](https://drafts.csswg.org/css-cascade-5/#layer-declaration)
 
 Status: reviewed (2026-12-11)
-> Code: RuleSetBuilder::AddRulesFromSheetContents (@import layer, also when its sheet isn't loaded, under its conditions) and AddChildRule (@layer block and statement).
+> Code: RuleSetBuilder::AddSheetContents (@import layer, also when its sheet isn't loaded, under its conditions) and AddRule (@layer block and statement).
 
 #### [6.4.2. Layer Naming and Nesting](https://drafts.csswg.org/css-cascade-5/#layer-names)
 
 Status: reviewed (2026-12-11)
-> Code: ConsumeCascadeLayerName in CSS/Syntax/Parser.cpp (rejects the CSS-wide keywords); RuleSetBuilder::PushCascadeLayer resolves nested names.
+> Code: ConsumeCascadeLayerName in CSS/Syntax/Parser.cpp (rejects the CSS-wide keywords); RuleSetBuilder::EnterLayer resolves nested names.
 <!-- definitions: layer-name -->
 
 ##### [6.4.2.1. Anonymous Layers](https://drafts.csswg.org/css-cascade-5/#unnamed-layers)
 
 Status: reviewed (2026-12-11)
-> Code: RuleSetBuilder::PushCascadeLayer gives an anonymous segment a random 64-bit name.
+> Code: RuleSetBuilder::EnterLayer makes each anonymous layer a new layer that no name refers to.
 
 #### [6.4.3. Layer Ordering](https://drafts.csswg.org/css-cascade-5/#layer-ordering)
 
 Status: reviewed (2026-12-11)
-> Code: RuleSetBuilder::UpdateCascadeLayerPriorities (first declaration order, nested layers below their parent's own rules, unlayered highest). Layers in false @media/@supports and conditional @import aren't declared; layers in @container and @scope always are.
+> Code: RuleSetBuilder::SetLayerPriorities (first declaration order, nested layers below their parent's own rules, unlayered highest). Layers in false @media/@supports and conditional @import aren't declared; layers in @container and @scope always are.
 
 #### [6.4.4. Declaring Layers Inline: the @layer rule](https://drafts.csswg.org/css-cascade-5/#at-layer)
 
@@ -190,7 +190,7 @@ Status: reviewed (2026-12-11)
 ##### [6.4.4.1. Assigning Styles Inline: the @layer block at-rule](https://drafts.csswg.org/css-cascade-5/#layer-block)
 
 Status: reviewed (2026-12-11)
-> Code: Parser::ConsumeLayerRule and RuleSetBuilder::AddChildRule.
+> Code: Parser::ConsumeLayerRule and RuleSetBuilder::AddRule.
 
 ##### [6.4.4.2. Declaring Without Styles: the @layer statement at-rule](https://drafts.csswg.org/css-cascade-5/#layer-empty)
 
@@ -200,7 +200,7 @@ Status: reviewed (2026-12-11)
 ### [6.5. Precedence of Non-CSS Presentational Hints](https://drafts.csswg.org/css-cascade-5/#preshint)
 
 Status: reviewed (2026-12-11)
-> Code: hints are author-origin declarations below every author layer (RuleSet::CascadeLayerPriorityForPresentationalHints), added first by ElementRuleCollector::MatchAllRules: above user declarations, rolled back by revert like author ones, and kept by revert-layer. HTML's user agent style sheet rules (dir, hidden) are in html.css, not hints.
+> Code: hints are author-origin declarations below every author layer (RuleSet::CascadeLayerPriorityForPresentationalHints), added first by MatchedDeclarationsCollector::MatchAllRules: above user declarations, rolled back by revert like author ones, and kept by revert-layer. HTML's user agent style sheet rules (dir, hidden) are in html.css, not hints.
 <!-- definitions: author-presentational-hint-origin -->
 
 ## [7. Defaulting](https://drafts.csswg.org/css-cascade-5/#defaulting)

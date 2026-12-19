@@ -63,7 +63,7 @@ namespace krys::web::css::tests
         auto &view = *Frame->View();
         view.Resize(ViewSize);
         view.SetMediaType(ViewMediaType);
-        return mq::MediaQueryEvaluator {mediaType, *Document, &RootStyle}.Evaluate(ParseMediaQueries(text));
+        return mq::MediaQueryEvaluator {mediaType, *Document}.Evaluate(ParseMediaQueries(text));
       }
     };
   }
@@ -172,25 +172,18 @@ namespace krys::web::css::tests
     SECTION("No view: the condition is unknown")
     {
       fixture.Frame->SetView(nullptr);
-      mq::MediaQueryEvaluator evaluator {Screen(), *fixture.Document, &fixture.RootStyle};
+      mq::MediaQueryEvaluator evaluator {Screen(), *fixture.Document};
       CHECK_FALSE(evaluator.Evaluate(ParseMediaQueries(u8"(width)")));
       CHECK_FALSE(evaluator.Evaluate(ParseMediaQueries(u8"not all and (width)")));
       CHECK(evaluator.Evaluate(ParseMediaQueries(u8"screen")));
     }
 
-    SECTION("No root element: the condition is unknown")
+    SECTION("No root element: the condition is evaluated, relative units against the initial values")
     {
       auto document = CreateRef<Document>();
       auto frame = ShowInFrame(*document);
-      mq::MediaQueryEvaluator evaluator {Screen(), *document, &fixture.RootStyle};
-      CHECK_FALSE(evaluator.Evaluate(ParseMediaQueries(u8"(width)")));
-      CHECK_FALSE(evaluator.Evaluate(ParseMediaQueries(u8"not all and (width)")));
-    }
-
-    SECTION("No root style: unknown (the static result defaults to unknown)")
-    {
-      mq::MediaQueryEvaluator evaluator {Screen(), *fixture.Document, nullptr};
-      CHECK_FALSE(evaluator.Evaluate(ParseMediaQueries(u8"(width)")));
+      mq::MediaQueryEvaluator evaluator {Screen(), *document};
+      CHECK(evaluator.Evaluate(ParseMediaQueries(u8"(width)")));
       CHECK_FALSE(evaluator.Evaluate(ParseMediaQueries(u8"not all and (width)")));
     }
   }

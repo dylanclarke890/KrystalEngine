@@ -54,7 +54,7 @@ namespace krys::web::css
       Maybe<Property> PropertyIfUnchanged;
     };
 
-    KRYS_NODISCARD UnadjustedStyle Copy(const UnadjustedStyle &other) noexcept
+    KRYS_NODISCARD ResolvedStyle Copy(const ResolvedStyle &other) noexcept
     {
       return {.Style = ComputedStyle::ClonePtr(*other.Style),
               .Relations = other.Relations ? CreateUnique<StyleRelationList>(*other.Relations)
@@ -68,11 +68,11 @@ namespace krys::web::css
     // Entries are keyed by address: the element they were made for, so a new element at the same address
     // doesn't use them.
     WeakPtr<const web::Element> Element;
-    css::UnadjustedStyle UnadjustedStyle;
+    css::ResolvedStyle UnadjustedStyle;
     Ref<const MutableStyleProperties> InlineStyle;
     List<OriginalInlineProperty> OriginalInlineProperties;
 
-    Entry(const web::Element &element, css::UnadjustedStyle &&unadjustedStyle,
+    Entry(const web::Element &element, css::ResolvedStyle &&unadjustedStyle,
           const MutableStyleProperties &inlineStyle) noexcept
         : Element(CreateWeakPtr(&element)), UnadjustedStyle(krys::move(unadjustedStyle)),
           InlineStyle(ShareRef(inlineStyle))
@@ -217,7 +217,7 @@ namespace krys::web::css
     Inheritance::InheritFastPath(*entry->UnadjustedStyle.Style, parentStyle);
   }
 
-  void MatchResultCache::Set(const Element &element, const UnadjustedStyle &unadjustedStyle) noexcept
+  void MatchResultCache::Set(const Element &element, const ResolvedStyle &unadjustedStyle) noexcept
   {
     // For now we cache match results if there is mutable inline style. This way we can avoid
     // selector matching when it gets mutated again.

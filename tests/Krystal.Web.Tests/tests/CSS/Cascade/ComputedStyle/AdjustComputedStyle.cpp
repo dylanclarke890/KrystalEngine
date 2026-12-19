@@ -16,8 +16,8 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
+#include "Krystal.Web/CSS/WritingModes/PrincipalWritingMode.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
@@ -480,16 +480,14 @@ namespace krys::web::css::tests
 
     // The document element's used writing mode and direction (propagated from <body>) are restored to its
     // computed ones.
-    CHECK_FALSE(StyleTreeResolver::StyleWithoutPropagatedWritingMode(*Build(u8"")));
+    CHECK_FALSE(StyleWithoutPropagatedWritingMode(*Build(u8"")));
     auto used = Build(u8"");
     std::ignore = used->SetWritingMode(StyleWritingMode::VerticalRl);
-    auto restored = StyleTreeResolver::StyleWithoutPropagatedWritingMode(*used);
+    auto restored = StyleWithoutPropagatedWritingMode(*used);
     REQUIRE(restored);
     CHECK(restored->GetWritingMode().ComputedWritingMode() == StyleWritingMode::HorizontalTb);
     auto explicitlySet = Build(u8"writing-mode: vertical-rl");
-    CHECK(StyleTreeResolver::StyleWithoutPropagatedWritingMode(*explicitlySet)
-            ->GetWritingMode()
-            .ComputedWritingMode()
+    CHECK(StyleWithoutPropagatedWritingMode(*explicitlySet)->GetWritingMode().ComputedWritingMode()
           == StyleWritingMode::VerticalRl);
   }
 
