@@ -4,7 +4,6 @@
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
@@ -781,17 +780,14 @@ namespace krys::web
     }
 
     auto &document = NodeDocument();
-    Maybe<css::ComputedStyle> documentStyle;
-    if (document.HasLivingRenderTree())
-    {
-      documentStyle = css::InitialContainingBlockStyleFor(document);
-    }
     auto mediaQueryList = css::mq::MediaQueryParser::Parse(_media, document.CssParserContext());
-
     auto *frameView = document.View();
     krys_debug_assert(frameView);
-    css::mq::MediaQueryEvaluator evaluator(frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen"),
-                                           document, documentStyle ? &*documentStyle : nullptr);
+    auto mediaType = frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen");
+    // Until the document has a render tree, only the media type is known.
+    auto evaluator = document.HasLivingRenderTree()
+                       ? css::mq::MediaQueryEvaluator {mediaType, document}
+                       : css::mq::MediaQueryEvaluator {mediaType, css::mq::EvaluationResult::Unknown};
     return evaluator.Evaluate(mediaQueryList);
   }
 

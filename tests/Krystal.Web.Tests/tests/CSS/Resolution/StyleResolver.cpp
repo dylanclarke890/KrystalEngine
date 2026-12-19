@@ -65,8 +65,8 @@ namespace krys::web::css::tests
 
     SECTION("Selectors in the rules are looked up")
     {
-      REQUIRE(resolver.HasSelectorForId(Atom(u8"b")));
-      REQUIRE_FALSE(resolver.HasSelectorForId(Atom(u8"a")));
+      REQUIRE(ruleSets.Features().IdsInRules.contains(Atom(u8"b")));
+      REQUIRE_FALSE(ruleSets.Features().IdsInRules.contains(Atom(u8"a")));
       // The features include the default style's.
       REQUIRE(ruleSets.Features().PseudoClasses.contains(css::SelectorPseudoClass::FocusVisible));
       REQUIRE(ruleSets.Features().ClassRules.contains(Atom(u8"a")));
@@ -227,7 +227,7 @@ namespace krys::web::css::tests
     scope.FlushPendingUpdate();
     auto &resolver = scope.GetResolver();
 
-    REQUIRE(resolver.HasViewportDependentMediaQueries());
+    REQUIRE(resolver.RuleSets().HasViewportDependentMediaQueries());
     REQUIRE(HasClassRule(resolver, u8"screen"));
     // Only rules under queries that match are added.
     REQUIRE_FALSE(HasClassRule(resolver, u8"wide"));
@@ -240,6 +240,21 @@ namespace krys::web::css::tests
     scope.FlushPendingUpdate();
     REQUIRE(HasClassRule(scope.GetResolver(), u8"wide"));
     REQUIRE_FALSE(scope.GetResolver().MediaQueryResultsChanged());
+  }
+
+  TEST_CASE("StyleResolver: relative units in media queries use the initial values",
+            "[Style][StyleResolver][mediaqueries-4:units]")
+  {
+    RunTasks();
+    // At 100px, 20em would be 2000px; at the initial 16px, it's 320px.
+    auto document = ParseDocument(u8"<!DOCTYPE html><style>html { font-size: 100px; overflow: hidden }"
+                                  u8"@media (min-width: 20em) { .em {} }</style>");
+    auto frame = web::Frame::Create();
+    frame->CreateView({800, 600});
+    frame->SetDocument(ShareRefPtr<web::Document>(document.get()));
+    (void)document->UpdateLayout();
+    document->StyleScope().FlushPendingUpdate();
+    REQUIRE(HasClassRule(document->StyleScope().GetResolver(), u8"em"));
   }
 
   namespace
@@ -292,13 +307,6 @@ namespace krys::web::css::tests
 
       auto body = Resolve(*Document->Body());
       CHECK(Serialised(*body.Style, body.Style->MarginTop()) == "8px");
-    }
-
-    SECTION("Only user agent rules")
-    {
-      auto a = Resolve(ById(u8"a"), RuleMatchingBehavior::MatchOnlyUserAgentRules);
-      CHECK(Serialised(*a.Style, a.Style->Width()) == "auto");
-      CHECK(a.Style->Display() == css::computed::Display::Block);
     }
 
     SECTION("StyleRelationList")
@@ -369,25 +377,16 @@ namespace krys::web::css::tests
     SECTION("Matched rules")
     {
       auto &a = ById(u8"a");
-      auto author = GetResolver().StyleRulesForElement(&a, StyleResolver::AuthorCSSRules);
+      auto author = GetResolver().StyleRulesForElement(a, null, {DeclarationOrigin::Author});
       CHECK(author.size() == 2u);
-      auto all = GetResolver().StyleRulesForElement(&a);
+      auto all = GetResolver().StyleRulesForElement(a);
       CHECK(all.size() > author.size());
-      CHECK(GetResolver().StyleRulesForElement(nullptr).empty());
+      CHECK(GetResolver().StyleRulesForElement(a, null, {DeclarationOrigin::UserAgent}).size()
+            == all.size() - author.size());
 
-      auto before = GetResolver().PseudoStyleRulesForElement(
-        &ById(u8"p"), PseudoElementRequest {css::PseudoElementType::Before}, StyleResolver::AuthorCSSRules);
+      auto before = GetResolver().StyleRulesForElement(
+        ById(u8"p"), PseudoElementRequest {css::PseudoElementType::Before}, {DeclarationOrigin::Author});
       CHECK(before.size() == 1u);
-    }
-
-    SECTION("The root default style only has user agent rules")
-    {
-      // The resolver was created after the document was parsed.
-      Document->StyleScope().ClearResolver();
-      auto *root = GetResolver().RootDefaultStyle();
-      REQUIRE(root);
-      CHECK(root->ComputedFontSize() == 16);
-      CHECK(root->Display() == css::computed::Display::Block);
     }
 
     SECTION("Viewport units are recorded on the document")

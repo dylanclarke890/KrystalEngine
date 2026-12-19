@@ -1,28 +1,7 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- * Copyright (C) 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013 Apple Inc. All rights
- * reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
@@ -34,6 +13,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframesRule.hpp"
+#include "Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/CSS/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
@@ -48,13 +28,6 @@ namespace krys
   class TimingFunction;
 }
 
-namespace krys::web::css
-{
-  class ComputedStyle;
-  class MutableStyleProperties;
-  class StyleRule;
-}
-
 namespace krys::web
 {
   class BlendingKeyframe;
@@ -63,61 +36,57 @@ namespace krys::web
   class Document;
   class Element;
 
-  // MatchOnlyUserAgentRules is used in media queries, where relative units
-  // are interpreted according to the document root element style, and styled only
-  // from the User Agent Stylesheet rules.
+  /// @brief Which declarations an element's style is built from.
   enum class RuleMatchingBehavior : uint8
   {
     MatchAllRules,
+    /// @brief All but the declarations SMIL animations add to an SVG element.
     MatchAllRulesExcludingSMIL,
-    MatchOnlyUserAgentRules,
   };
 }
 
 namespace krys::web::css
 {
-  struct CachedMatchResult;
-  struct SelectorMatchingState;
-  struct ComputationInputs;
   class ComputationContext;
+  class ComputedStyle;
+  class StyleRule;
+  struct CachedMatchResult;
+  struct ComputationInputs;
   struct ResolvedStyle;
+  struct SelectorMatchingState;
 
+  /// @brief What an element's style is resolved in: the styles around it, and the state of the tree
+  /// resolution it's part of.
   struct StyleResolutionContext
   {
+    /// @brief The style it inherits from; null for the document's default style.
     const ComputedStyle *ParentStyle;
+    /// @brief The style of its nearest ancestor that generates a box, for adjustments that depend on it.
     const ComputedStyle *ParentBoxStyle {nullptr};
-    // This needs to be provided during style resolution when up-to-date document element style is not
-    // available via DOM.
+    /// @brief The document element's style, for root-relative units, when the element doesn't hold it yet.
     const ComputedStyle *DocumentElementStyle {nullptr};
     css::SelectorMatchingState *SelectorMatchingState {nullptr};
     StyleTreeResolutionState *TreeResolutionState {nullptr};
-
+    /// @brief Whether the element is the root of an SVG `<use>` element's shadow tree, which inherits as the
+    /// document element would.
     bool IsSVGUseTreeRoot {false};
   };
 
   using KeyframesRuleMap = HashMap<CSSOMStringAtom, RefPtr<KeyframesRule>>;
 
-  /// @brief Resolves the style of the elements of a document or of shadow trees from the rule sets of their
-  /// style sheets.
+  /// @brief Builds the styles of a document's or a shadow tree's elements: matches its rule sets, cascades
+  /// the declarations and computes the values, reusing earlier styles built from the same declarations.
   class StyleResolver : public RefCounted<StyleResolver>, public CanMakeWeakPtr<StyleResolver>
   {
     KRYS_NON_COPY_MOVABLE(StyleResolver);
 
   public:
-    // Style resolvers are shared between shadow trees with identical styles. That's why we don't simply
-    // provide a Style::Scope.
+    /// @brief Whether the resolver is a document's, or shadow trees' (which share one when their style
+    /// sheets are the same).
     enum class ScopeType : bool
     {
       Document,
       ShadowTree,
-    };
-
-    // These methods will give back the set of rules that matched for a given element (or a pseudo-element).
-    enum CSSRuleFilter : uint32
-    {
-      UserAgentCSSRules = 1 << 1,
-      AuthorCSSRules = 1 << 2,
-      AllCSSRules = UserAgentCSSRules | AuthorCSSRules,
     };
 
   private:
@@ -125,17 +94,10 @@ namespace krys::web::css
 
     WeakPtr<web::Document> _document;
     const ScopeType _scopeType;
-
     TreeScopeRuleSets _ruleSets;
-
     KeyframesRuleMap _keyframesRuleMap;
-
     mq::MediaQueryEvaluator _mediaQueryEvaluator;
-    UniquePtr<ComputedStyle> _rootDefaultStyle;
-
     MatchedDeclarationsCache _matchedDeclarationsCache;
-
-    bool _matchAuthorStyles {true};
     bool _isSharedBetweenShadowTrees {false};
 
     StyleResolver(web::Document &document, ScopeType scopeType) noexcept;
@@ -145,18 +107,23 @@ namespace krys::web::css
 
     KRYS_NODISCARD static Ref<StyleResolver> Create(web::Document &document, ScopeType scopeType) noexcept;
 
+    /// @brief @p element's style from its matched declarations, before AdjustComputedStyle.
     KRYS_NODISCARD ResolvedStyle
       UnadjustedStyleForElement(Element &element, const StyleResolutionContext &context,
                                 RuleMatchingBehavior = RuleMatchingBehavior::MatchAllRules) noexcept;
 
+    /// @brief @p element's style from declarations matched earlier, applying again only those that changed,
+    /// before AdjustComputedStyle.
     KRYS_NODISCARD ResolvedStyle UnadjustedStyleForCachedMatchResult(Element &element,
                                                                      const StyleResolutionContext &context,
                                                                      CachedMatchResult cachedResult) noexcept;
 
+    /// @brief @p element's style.
     KRYS_NODISCARD ResolvedStyle
       StyleForElement(Element &element, const StyleResolutionContext &context,
                       RuleMatchingBehavior = RuleMatchingBehavior::MatchAllRules) noexcept;
 
+    /// @brief The style of @p element's pseudo-element, or nothing if no declarations apply to it.
     KRYS_NODISCARD Maybe<ResolvedStyle>
       StyleForPseudoElement(Element &element, const PseudoElementRequest &pseudoElementRequest,
                             const StyleResolutionContext &context) noexcept;
@@ -187,7 +154,26 @@ namespace krys::web::css
       return _mediaQueryEvaluator;
     }
 
+    /// @brief Whether a media query that decided which rules the rule sets hold gives another result now.
+    KRYS_NODISCARD bool MediaQueryResultsChanged() noexcept;
+
+    /// @brief The style rules that match @p element, or its @p pseudoElement, from @p origins, in cascade
+    /// order.
+    KRYS_NODISCARD List<RefPtr<const StyleRule>>
+      StyleRulesForElement(const Element &element, const Maybe<PseudoElementRequest> &pseudoElement = null,
+                           EnumSet<DeclarationOrigin> origins = {DeclarationOrigin::UserAgent,
+                                                                 DeclarationOrigin::Author}) noexcept;
+
+    /// @brief Makes @p rule the `@keyframes` rule for its name, replacing an earlier one.
+    void AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept;
+
     KRYS_NODISCARD bool IsAnimationNameValid(const CSSOMString &name) const noexcept;
+
+    /// @brief The keyframes of the `@keyframes` rule named @p animationName, with those for the same offset,
+    /// timing function and composition merged.
+    KRYS_NODISCARD List<Ref<KeyframeRule>>
+      KeyframeRulesForName(const CSSOMStringAtom &animationName,
+                           const TimingFunction *defaultTimingFunction) const noexcept;
 
     /// @brief Fills @p list with the keyframes of the `@keyframes` rule it names, each with its style.
     /// @return Whether there's such a rule.
@@ -201,30 +187,6 @@ namespace krys::web::css
       StyleForKeyframe(Element &element, const ComputedStyle &elementStyle,
                        const StyleResolutionContext &context, const KeyframeRule &keyframe,
                        BlendingKeyframe &blendingKeyframe) const noexcept;
-
-    KRYS_NODISCARD List<RefPtr<const StyleRule>>
-      StyleRulesForElement(const Element *element, uint32 rulesToInclude = AllCSSRules) noexcept;
-
-    KRYS_NODISCARD List<RefPtr<const StyleRule>>
-      PseudoStyleRulesForElement(const Element *element,
-                                 const Maybe<PseudoElementRequest> &pseudoElementIdentifier,
-                                 uint32 rulesToInclude = AllCSSRules) noexcept;
-
-    KRYS_NODISCARD bool HasSelectorForId(const CSSOMStringAtom &idValue) const noexcept;
-
-    KRYS_NODISCARD bool HasSelectorForAttribute(const Element &element,
-                                                const CSSOMStringAtom &attributeName) const noexcept;
-
-    KRYS_NODISCARD bool HasViewportDependentMediaQueries() const noexcept;
-
-    /// @brief Whether a media query that decided which rules the rule sets hold gives another result now.
-    KRYS_NODISCARD bool MediaQueryResultsChanged() noexcept;
-
-    void AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept;
-
-    KRYS_NODISCARD List<Ref<KeyframeRule>>
-      KeyframeRulesForName(const CSSOMStringAtom &animationName,
-                           const TimingFunction *defaultTimingFunction) const noexcept;
 
     /// @brief A style with the initial values and the document's default font (`medium`), for @p element
     /// (which may be null).
@@ -260,23 +222,21 @@ namespace krys::web::css
       _isSharedBetweenShadowTrees = true;
     }
 
-    KRYS_NODISCARD const ComputedStyle *RootDefaultStyle() const noexcept
-    {
-      return _rootDefaultStyle.get();
-    }
-
   private:
-    void Initialize() noexcept;
-
-    KRYS_NODISCARD State InitializeStateAndStyle(const Element &element,
-                                                 const StyleResolutionContext &context,
-                                                 UniquePtr<ComputedStyle> &&initialStyle = {}) noexcept;
+    /// @brief The state to build @p element's style in, starting from @p initialStyle, or from what it
+    /// inherits.
+    KRYS_NODISCARD State InitialState(const Element &element, const StyleResolutionContext &context,
+                                      UniquePtr<ComputedStyle> &&initialStyle = {}) noexcept;
 
     KRYS_NODISCARD ComputationInputs InputsFor(State &state) const noexcept;
 
+    /// @brief Cascades and applies @p matchResult's declarations, copying what it can from a cached style
+    /// built from the same ones.
     void ApplyMatchedProperties(State &state, const MatchResult &matchResult,
                                 PropertyCascade::IncludedProperties &&includedProperties) noexcept;
 
-    void SetGlobalStateAfterApplyingProperties(const ComputationContext &context) noexcept;
+    /// @brief Notes what the style just built depends on beyond its declarations: the attributes `attr()`
+    /// read, and the viewport.
+    void NoteDependencies(const ComputationContext &context) noexcept;
   };
 }

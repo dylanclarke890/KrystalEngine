@@ -1199,8 +1199,7 @@ namespace krys::web
       {
         pseudoElementRequest = css::PseudoElementRequest(*_pseudoElementIdentifier);
       }
-      auto matchingRules = _target->StyleResolver().PseudoStyleRulesForElement(
-        target.get(), pseudoElementRequest, css::StyleResolver::AllCSSRules);
+      auto matchingRules = _target->StyleResolver().StyleRulesForElement(*target, pseudoElementRequest);
       for (const auto &matchedRule : matchingRules)
       {
         (void)styleProperties->MergeAndOverrideOnConflict(matchedRule->Properties());

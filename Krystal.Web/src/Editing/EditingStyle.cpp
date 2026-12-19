@@ -1720,7 +1720,7 @@ namespace krys::web
   namespace
   {
     KRYS_NODISCARD Ref<css::MutableStyleProperties>
-      StyleFromMatchedRulesForElement(Element &element, uint32 rulesToInclude) noexcept
+      StyleFromMatchedRulesForElement(Element &element, EnumSet<css::DeclarationOrigin> origins) noexcept
     {
       auto style = css::MutableStyleProperties::Create();
 
@@ -1729,7 +1729,7 @@ namespace krys::web
         return style;
       }
 
-      for (auto &matchedRule : element.StyleResolver().StyleRulesForElement(&element, rulesToInclude))
+      for (auto &matchedRule : element.StyleResolver().StyleRulesForElement(element, null, origins))
       {
         (void)style->MergeAndOverrideOnConflict(matchedRule->Properties());
       }
@@ -1740,7 +1740,7 @@ namespace krys::web
 
   void EditingStyle::MergeStyleFromRules(StyledElement &element) noexcept
   {
-    auto styleFromMatchedRules = StyleFromMatchedRulesForElement(element, css::StyleResolver::AuthorCSSRules);
+    auto styleFromMatchedRules = StyleFromMatchedRulesForElement(element, {css::DeclarationOrigin::Author});
     // Styles from the inline style declaration, held in the variable "style", take precedence
     // over those from matched rules.
     if (_mutableStyle)
@@ -1828,7 +1828,8 @@ namespace krys::web
   Ref<css::MutableStyleProperties>
     EditingStyle::RemoveInlineStyleRedundantDueToMatchedRules(StyledElement &element) noexcept
   {
-    auto styleFromMatchedRules = StyleFromMatchedRulesForElement(element, css::StyleResolver::AllCSSRules);
+    auto styleFromMatchedRules = StyleFromMatchedRulesForElement(
+      element, {css::DeclarationOrigin::UserAgent, css::DeclarationOrigin::Author});
     if (!styleFromMatchedRules->empty())
     {
       _mutableStyle = GetPropertiesNotIn(*_mutableStyle, *styleFromMatchedRules);
@@ -1960,7 +1961,7 @@ namespace krys::web
       return;
     }
 
-    auto defaultStyle = StyleFromMatchedRulesForElement(element, css::StyleResolver::UserAgentCSSRules);
+    auto defaultStyle = StyleFromMatchedRulesForElement(element, {css::DeclarationOrigin::UserAgent});
 
     RemovePropertiesInStyle(*_mutableStyle, *defaultStyle);
   }

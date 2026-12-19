@@ -30,10 +30,8 @@
 
 namespace krys::web::css::mq
 {
-  MediaQueryEvaluator::MediaQueryEvaluator(CSSOMStringAtom mediaType, const Document &document,
-                                           const ComputedStyle *rootElementStyle) noexcept
-      : GenericMediaQueryEvaluator(), _mediaType(krys::move(mediaType)), _document(CreateWeakPtr(&document)),
-        _rootElementStyle(rootElementStyle)
+  MediaQueryEvaluator::MediaQueryEvaluator(CSSOMStringAtom mediaType, const Document &document) noexcept
+      : GenericMediaQueryEvaluator(), _mediaType(krys::move(mediaType)), _document(CreateWeakPtr(&document))
   {
   }
 
@@ -78,20 +76,18 @@ namespace krys::web::css::mq
       }
 
       auto document = ShareRefPtr(_document.get());
-      if (!document || !_rootElementStyle)
+      if (!document)
       {
         return _staticMediaConditionResult;
       }
-
-      if (!document->View() || !document->DocumentElement())
+      if (!document->View())
       {
         return EvaluationResult::Unknown;
       }
 
+      auto &initialStyle = *document->InitialContainingBlockStyle();
       FeatureEvaluationContext context {
-        CreateWeakRef(*document),
-        {*_rootElementStyle, _rootElementStyle, nullptr, document->GetRenderView()},
-        nullptr};
+        CreateWeakRef(*document), {initialStyle, &initialStyle, nullptr, document->GetRenderView()}, nullptr};
       return EvaluateCondition(*query.Condition, context);
     }();
 

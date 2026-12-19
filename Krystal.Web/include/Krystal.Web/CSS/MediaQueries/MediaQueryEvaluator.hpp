@@ -28,11 +28,6 @@
 #include "Krystal.Web/CSS/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
 
-namespace krys::web::css
-{
-  class ComputedStyle;
-}
-
 namespace krys::web
 {
   class Document;
@@ -41,17 +36,18 @@ namespace krys::web
 namespace krys::web::css::mq
 {
   /// @brief Evaluates media queries against a document, or against a fixed result when there's no document.
+  /// @note "Relative length units in media queries are based on the initial value, which means that units are
+  /// never based on results of declarations": they resolve against the initial containing block's style.
+  /// @see https://drafts.csswg.org/mediaqueries-4/#units
   class MediaQueryEvaluator : public GenericMediaQueryEvaluator<MediaQueryEvaluator>
   {
   private:
     CSSOMStringAtom _mediaType;
     WeakPtr<const Document> _document;
-    const ComputedStyle *_rootElementStyle {nullptr}; // NOTE: must outlive evaluator.
     EvaluationResult _staticMediaConditionResult {EvaluationResult::Unknown};
 
   public:
-    MediaQueryEvaluator(CSSOMStringAtom mediaType, const Document &document,
-                        const ComputedStyle *rootElementStyle) noexcept;
+    MediaQueryEvaluator(CSSOMStringAtom mediaType, const Document &document) noexcept;
 
     explicit MediaQueryEvaluator(CSSOMStringAtom mediaType = null,
                                  EvaluationResult mediaConditionResult = EvaluationResult::False) noexcept;

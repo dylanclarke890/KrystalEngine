@@ -1,33 +1,4 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- * Copyright (C) 2004-2005 Allan Sandfeld Jensen (kde@carewolf.com)
- * Copyright (C) 2006, 2007 Nicholas Shanks (webkit@nickshanks.com)
- * Copyright (C) 2005-2019 Apple Inc. All rights reserved.
- * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
- * Copyright (C) 2007, 2008 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
- * Copyright (c) 2011, Code Aurora Forum. All rights reserved.
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- * Copyright (C) 2012, 2013 Google Inc. All rights reserved.
- * Copyright (C) 2014 Igalia S.L.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
@@ -52,76 +23,53 @@
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/CSS/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/CSS/Selectors/SelectorList.hpp"
 #include "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
-#include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include <algorithm>
 
 namespace krys::web::css
 {
+  /// @brief What one element's style is built from and into.
   class StyleResolver::State
   {
   private:
-    const Element *_element {};
+    const web::Element *_element;
     UniquePtr<ComputedStyle> _style;
-    const ComputedStyle *_parentStyle {};
+    const ComputedStyle *_parentStyle;
     UniquePtr<const ComputedStyle> _ownedParentStyle;
-    const ComputedStyle *_rootElementStyle {};
-    StyleTreeResolutionState *_treeResolutionState {};
+    const ComputedStyle *_rootElementStyle;
+    StyleTreeResolutionState *_treeResolutionState;
 
   public:
-    State() noexcept = default;
-
-    State(const Element &element, const ComputedStyle *parentStyle, const ComputedStyle *documentElementStyle,
-          StyleTreeResolutionState *treeResolutionState, bool isPseudoElement = false) noexcept
-        : _element(&element), _parentStyle(parentStyle), _treeResolutionState(treeResolutionState)
+    State(const web::Element &element, const StyleResolutionContext &context,
+          bool isForPseudoElement) noexcept
+        : _element(&element), _parentStyle(context.ParentStyle),
+          _treeResolutionState(context.TreeResolutionState)
     {
       krys_debug_assert(element.IsConnected());
-
+      // Root-relative units use the document element's style; for the document element itself (though not
+      // its pseudo-elements), and before there's one, they use the initial containing block's.
       auto &document = element.NodeDocument();
       auto documentElement = document.DocumentElement();
-      if (!documentElement || (documentElement.get() == &element && !isPseudoElement))
-      // NOLINTNEXTLINE(bugprone-branch-clone): the fallbacks, in order.
+      const ComputedStyle *rootStyle = nullptr;
+      if (documentElement && (documentElement.get() != &element || isForPseudoElement))
       {
-        _rootElementStyle = document.InitialContainingBlockStyle();
+        rootStyle = context.DocumentElementStyle ? context.DocumentElementStyle : documentElement->BoxStyle();
       }
-      else if (documentElementStyle)
-      {
-        _rootElementStyle = documentElementStyle;
-      }
-      else if (auto *documentElementBoxStyle = documentElement->BoxStyle())
-      {
-        _rootElementStyle = documentElementBoxStyle;
-      }
-      else
-      {
-        _rootElementStyle = document.InitialContainingBlockStyle();
-      }
+      _rootElementStyle = rootStyle ? rootStyle : document.InitialContainingBlockStyle();
     }
-
-    State(State &&) noexcept = default;
-
-    State &operator=(State &&) noexcept = default;
 
     KRYS_NODISCARD const web::Element *Element() const noexcept
     {
       return _element;
-    }
-
-    void SetStyle(UniquePtr<ComputedStyle> style) noexcept
-    {
-      _style = krys::move(style);
     }
 
     KRYS_NODISCARD ComputedStyle *Style() const noexcept
@@ -129,15 +77,14 @@ namespace krys::web::css
       return _style.get();
     }
 
+    void SetStyle(UniquePtr<ComputedStyle> style) noexcept
+    {
+      _style = krys::move(style);
+    }
+
     KRYS_NODISCARD UniquePtr<ComputedStyle> TakeStyle() noexcept
     {
       return krys::move(_style);
-    }
-
-    void SetParentStyle(UniquePtr<ComputedStyle> parentStyle) noexcept
-    {
-      _ownedParentStyle = krys::move(parentStyle);
-      _parentStyle = _ownedParentStyle.get();
     }
 
     KRYS_NODISCARD const ComputedStyle *ParentStyle() const noexcept
@@ -145,12 +92,18 @@ namespace krys::web::css
       return _parentStyle;
     }
 
+    void SetParentStyle(UniquePtr<const ComputedStyle> parentStyle) noexcept
+    {
+      _ownedParentStyle = krys::move(parentStyle);
+      _parentStyle = _ownedParentStyle.get();
+    }
+
     KRYS_NODISCARD const ComputedStyle *RootElementStyle() const noexcept
     {
       return _rootElementStyle;
     }
 
-    KRYS_NODISCARD StyleTreeResolutionState *GetTreeResolutionState() const noexcept
+    KRYS_NODISCARD StyleTreeResolutionState *TreeResolutionState() const noexcept
     {
       return _treeResolutionState;
     }
@@ -164,48 +117,11 @@ namespace krys::web::css
   StyleResolver::StyleResolver(web::Document &document, ScopeType scopeType) noexcept
       : _document(CreateWeakPtr(&document)), _scopeType(scopeType), _ruleSets(*this)
   {
-    Initialize();
-  }
-
-  void StyleResolver::Initialize() noexcept
-  {
-    (void)UserAgentRules::Singleton();
-
-    // construct document root element default style. this is needed
-    // to evaluate media queries that contain relative constraints, like "screen and (max-width: 10em)"
-    // This is here instead of constructor, because when constructor is run,
-    // document doesn't have documentElement
-    // NOTE: this assumes that element that gets passed to styleForElement -call
-    // is always from the document that owns the style selector
-    auto *view = Document().View();
-    if (view)
+    // Without a view, there's nothing for media queries to match.
+    if (auto *view = document.View())
     {
-      _mediaQueryEvaluator = mq::MediaQueryEvaluator {view->MediaType()};
+      _mediaQueryEvaluator = mq::MediaQueryEvaluator {view->MediaType(), document};
     }
-    else
-    {
-      _mediaQueryEvaluator = mq::MediaQueryEvaluator {};
-    }
-
-    if (auto documentElement = Document().DocumentElement())
-    {
-      _rootDefaultStyle = StyleForElement(*documentElement, {Document().InitialContainingBlockStyle()},
-                                          RuleMatchingBehavior::MatchOnlyUserAgentRules)
-                            .Style;
-      // Turn off assertion against font lookups during style resolver initialization. We may need root style
-      // font for media queries.
-      auto &fontSelector = Document().GetFontSelector();
-      fontSelector.IncrementIsComputingRootStyleFont();
-      _rootDefaultStyle->GetFontCascade().Update(ShareRefPtr<FontSelector>(&fontSelector));
-      std::ignore = _rootDefaultStyle->GetFontCascade().PrimaryFont();
-      fontSelector.DecrementIsComputingRootStyleFont();
-    }
-
-    if (_rootDefaultStyle && view)
-    {
-      _mediaQueryEvaluator = mq::MediaQueryEvaluator {view->MediaType(), Document(), _rootDefaultStyle.get()};
-    }
-
     _ruleSets.ResetAuthorRules();
     _ruleSets.ResetUserAgentMediaRules();
   }
@@ -225,7 +141,7 @@ namespace krys::web::css
   void StyleResolver::AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets) noexcept
   {
     _ruleSets.AppendAuthorStyleSheets(styleSheets, _mediaQueryEvaluator);
-
+    // The sheets may have added web fonts, which the view's font can use.
     if (Document().GetRenderView())
     {
       Document().RenderViewStyle().GetFontCascade().Update(
@@ -233,19 +149,15 @@ namespace krys::web::css
     }
   }
 
-  void StyleResolver::AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept
+  bool StyleResolver::MediaQueryResultsChanged() noexcept
   {
-    const auto animationName = rule->Name();
-    _keyframesRuleMap.insert_or_assign(animationName, krys::move(rule));
-    Document().KeyframesRuleDidChange(animationName.ToString());
+    return _ruleSets.MediaQueryResultsChanged(_mediaQueryEvaluator);
   }
 
-  auto StyleResolver::InitializeStateAndStyle(const Element &element, const StyleResolutionContext &context,
-                                              UniquePtr<ComputedStyle> &&initialStyle) noexcept -> State
+  auto StyleResolver::InitialState(const Element &element, const StyleResolutionContext &context,
+                                   UniquePtr<ComputedStyle> &&initialStyle) noexcept -> State
   {
-    auto state =
-      State {element, context.ParentStyle, context.DocumentElementStyle, context.TreeResolutionState};
-
+    State state {element, context, false};
     if (initialStyle)
     {
       state.SetStyle(krys::move(initialStyle));
@@ -254,10 +166,10 @@ namespace krys::web::css
     {
       state.SetStyle(ComputedStyle::CreatePtrWithRegisteredInitialValues(
         Document().StyleScope().GetCustomPropertyRegistry()));
+      // The document element's style holds the registered custom properties' initial values, so it doesn't
+      // inherit custom properties.
       if (&element == Document().DocumentElement().get() && !context.IsSVGUseTreeRoot)
       {
-        // Initial values for custom properties are inserted to the document element style. Don't overwrite
-        // them.
         Inheritance::InheritIgnoringCustomProperties(*state.Style(), *state.ParentStyle());
       }
       else
@@ -271,374 +183,92 @@ namespace krys::web::css
       state.SetParentStyle(ComputedStyle::ClonePtr(*state.Style()));
     }
 
-    // ComputationContext::useSVGZoomRulesForLength equivalent
+    // SVG elements other than an outermost <svg> size lengths without the zoom.
     if (auto *svgElement = DynamicDowncast<SVGElement>(element);
         svgElement && !(Is<SVGSvgElement>(*svgElement) && element.ParentNode()))
     {
       state.Style()->SetUseSVGZoomRulesForLength(true);
     }
-
-    if (css::IsLink(element))
+    if (IsLink(element))
     {
       state.Style()->SetIsLink(true);
     }
-
     return state;
   }
 
   ComputationInputs StyleResolver::InputsFor(State &state) const noexcept
   {
-    return ComputationInputs {.Document = ShareRefPtr(&Document()),
-                              .ParentStyle = state.ParentStyle(),
-                              .RootElementStyle = state.RootElementStyle(),
-                              .Element = ShareRefPtr(state.Element()),
-                              .TreeResolutionState = state.GetTreeResolutionState()};
+    return {.Document = ShareRefPtr(&Document()),
+            .ParentStyle = state.ParentStyle(),
+            .RootElementStyle = state.RootElementStyle(),
+            .Element = ShareRefPtr(state.Element()),
+            .TreeResolutionState = state.TreeResolutionState()};
   }
 
   ResolvedStyle StyleResolver::UnadjustedStyleForElement(Element &element,
                                                          const StyleResolutionContext &context,
                                                          RuleMatchingBehavior matchingBehavior) noexcept
   {
-    auto state = InitializeStateAndStyle(element, context);
+    auto state = InitialState(element, context);
     auto &style = *state.Style();
-
     UserAgentRules::Singleton().LoadSheetsFor(element);
 
     MatchedDeclarationsCollector collector(element, _ruleSets, context.SelectorMatchingState);
     collector.SetMedium(_mediaQueryEvaluator);
-
-    if (matchingBehavior == RuleMatchingBehavior::MatchOnlyUserAgentRules)
+    collector.MatchAllRules(true, matchingBehavior != RuleMatchingBehavior::MatchAllRulesExcludingSMIL);
+    if (auto pseudoElements = collector.MatchedPseudoElements())
     {
-      collector.MatchUserAgentRules();
+      style.SetHasPseudoStyles(pseudoElements);
     }
-    else
-    {
-      collector.MatchAllRules(_matchAuthorStyles,
-                              matchingBehavior != RuleMatchingBehavior::MatchAllRulesExcludingSMIL);
-    }
-
-    if (collector.MatchedPseudoElements())
-    {
-      style.SetHasPseudoStyles(collector.MatchedPseudoElements());
-    }
-
-    auto elementStyleRelations = CommitRelationsToStyle(style, element, collector.StyleRelations());
-
+    auto relations = CommitRelationsToStyle(style, element, collector.StyleRelations());
     ApplyMatchedProperties(state, collector.GetMatchResult(), PropertyCascade::NormalProperties());
-
     return {.Style = state.TakeStyle(),
-            .Relations = krys::move(elementStyleRelations),
+            .Relations = krys::move(relations),
             .MatchResult = collector.ReleaseMatchResult()};
-  }
-
-  ResolvedStyle StyleResolver::StyleForElement(Element &element, const StyleResolutionContext &context,
-                                               RuleMatchingBehavior matchingBehavior) noexcept
-  {
-    auto unadjustedStyle = UnadjustedStyleForElement(element, context, matchingBehavior);
-    auto &parentStyle = context.ParentStyle ? *context.ParentStyle : ComputedStyle::DefaultStyleSingleton();
-
-    auto style = krys::move(unadjustedStyle.Style);
-
-    AdjustComputedStyle(
-      *style, {.ParentStyle = parentStyle, .ParentBoxStyle = context.ParentBoxStyle, .Element = &element});
-
-    return {.Style = krys::move(style),
-            .Relations = krys::move(unadjustedStyle.Relations),
-            .MatchResult = krys::move(unadjustedStyle.MatchResult)};
   }
 
   ResolvedStyle StyleResolver::UnadjustedStyleForCachedMatchResult(Element &element,
                                                                    const StyleResolutionContext &context,
                                                                    CachedMatchResult cachedResult) noexcept
   {
-    auto &unadjustedStyle = cachedResult.UnadjustedStyle;
-
+    auto &cached = cachedResult.UnadjustedStyle;
     if (cachedResult.ChangedProperties.IsEmpty())
     {
-      // The cached result can be used as-is.
-      return krys::move(unadjustedStyle);
+      return krys::move(cached);
     }
 
-    bool applyPartially = !cachedResult.ChangedProperties.Ids.empty();
-
-    auto state =
-      InitializeStateAndStyle(element, context, applyPartially ? krys::move(unadjustedStyle.Style) : nullptr);
-    if (!applyPartially)
+    // With only some properties changed, they're applied over the cached style; otherwise the style is built
+    // again from the cached declarations.
+    bool applyChangesOnly = !cachedResult.ChangedProperties.Ids.empty();
+    auto state = InitialState(element, context, applyChangesOnly ? krys::move(cached.Style) : nullptr);
+    if (!applyChangesOnly)
     {
-      state.Style()->CopyPseudoElementBitsFrom(*unadjustedStyle.Style);
-      CopyRelations(*state.Style(), *unadjustedStyle.Style);
+      state.Style()->CopyPseudoElementBitsFrom(*cached.Style);
+      CopyRelations(*state.Style(), *cached.Style);
     }
-
-    ApplyMatchedProperties(state, *unadjustedStyle.MatchResult, krys::move(cachedResult.ChangedProperties));
-
+    ApplyMatchedProperties(state, *cached.MatchResult, krys::move(cachedResult.ChangedProperties));
     return {.Style = state.TakeStyle(),
-            .Relations = krys::move(unadjustedStyle.Relations),
-            .MatchResult = unadjustedStyle.MatchResult};
+            .Relations = krys::move(cached.Relations),
+            .MatchResult = cached.MatchResult};
   }
 
-  UniquePtr<ComputedStyle> StyleResolver::StyleForKeyframe(Element &element,
-                                                           const ComputedStyle &elementStyle,
-                                                           const StyleResolutionContext &context,
-                                                           const KeyframeRule &keyframe,
-                                                           BlendingKeyframe &blendingKeyframe) const noexcept
+  ResolvedStyle StyleResolver::StyleForElement(Element &element, const StyleResolutionContext &context,
+                                               RuleMatchingBehavior matchingBehavior) noexcept
   {
-    // Add all the animating properties to the keyframe.
-    bool hasRevert = false;
-    for (const auto &property : keyframe.Properties())
-    {
-      auto unresolvedProperty = property.Id();
-      // The animation-composition and animation-timing-function within keyframes are special
-      // because they are not animated; they just describe the composite operation and timing
-      // function between this keyframe and the next.
-      if (css::IsLogicalPropertyGroupLogicalProperty(unresolvedProperty))
-      {
-        blendingKeyframe.SetContainsDirectionAwareProperty(true);
-      }
-      auto resolvedProperty =
-        css::ResolveDirectionAwareProperty(unresolvedProperty, elementStyle.GetWritingMode());
-      if (resolvedProperty != PropertyId::AnimationTimingFunction
-          && resolvedProperty != PropertyId::AnimationComposition)
-      {
-        if (const auto *customProperty = property.TryGet<specified::CustomProperty>())
-        {
-          blendingKeyframe.AddProperty(customProperty->Name);
-        }
-        else
-        {
-          blendingKeyframe.AddProperty(resolvedProperty);
-        }
-      }
-      if (property.KeywordId() == KeywordId::Revert)
-      {
-        hasRevert = true;
-      }
-    }
-
-    auto state = State(element, nullptr, context.DocumentElementStyle, context.TreeResolutionState,
-                       elementStyle.GetPseudoElementIdentifier().has_value());
-
-    state.SetStyle(ComputedStyle::ClonePtr(elementStyle));
-    state.SetParentStyle(ComputedStyle::ClonePtr(context.ParentStyle ? *context.ParentStyle : elementStyle));
-
-    MatchedDeclarationsCollector collector(element, _ruleSets, context.SelectorMatchingState);
-
-    auto pseudoElementIdentifier = elementStyle.GetPseudoElementIdentifier();
-    if (pseudoElementIdentifier)
-    {
-      collector.SetPseudoElementRequest(PseudoElementRequest {*pseudoElementIdentifier});
-    }
-
-    if (hasRevert)
-    {
-      // In the animation origin, 'revert' rolls back to the user origin, so the rules below it are needed.
-      collector.SetMedium(_mediaQueryEvaluator);
-      collector.MatchUserAgentRules();
-    }
-    collector.AddAuthorKeyframeRules(keyframe);
-    ComputedStyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
-    builder.Values().SetIsForKeyframe();
-    builder.ApplyAllProperties();
-
-    AdjustComputedStyle(*state.Style(), {.ParentStyle = *state.ParentStyle(),
-                                         .Element = !pseudoElementIdentifier ? &element : nullptr});
-
-    return state.TakeStyle();
-  }
-
-  bool StyleResolver::IsAnimationNameValid(const CSSOMString &name) const noexcept
-  {
-    auto atom = CSSOMStringAtom(name);
-    return _keyframesRuleMap.contains(atom);
-  }
-
-  List<Ref<KeyframeRule>>
-    StyleResolver::KeyframeRulesForName(const CSSOMStringAtom &animationName,
-                                        const TimingFunction *defaultTimingFunction) const noexcept
-  {
-    if (animationName.View().empty())
-    {
-      return {};
-    }
-
-    auto it = _keyframesRuleMap.find(animationName);
-    if (it == _keyframesRuleMap.end())
-    {
-      return {};
-    }
-
-    auto compositeOperationForKeyframe = [](const KeyframeRule &keyframe) -> CompositeOperation
-    {
-      return KeyframeRuleCompositeOperation(keyframe).value_or(
-        ConvertToPlatform(computed::Animation::InitialComposition()));
-    };
-
-    auto timingFunctionForKeyframe = [&](const KeyframeRule &keyframe) -> TimingFunction
-    {
-      if (auto timingFunctionProperty =
-            keyframe.Properties().GetProperty(PropertyId::AnimationTimingFunction))
-      {
-        if (auto timingFunction = CreateTimingFunctionDeprecated(*timingFunctionProperty))
-        {
-          return krys::move(*timingFunction);
-        }
-      }
-      if (defaultTimingFunction)
-      {
-        return *defaultTimingFunction;
-      }
-      return CubicBezierTimingFunction::Ease();
-    };
-
-    const auto &keyframes = it->second->Keyframes();
-
-    struct KeyframeUniqueKey
-    {
-      KeyframeRule::Key Key;
-      krys::TimingFunction TimingFunction;
-      CompositeOperation CompositeOperation;
-
-      KRYS_NODISCARD bool operator==(const KeyframeUniqueKey &) const noexcept = default;
-    };
-
-    auto hasDuplicateKeys = [&]() -> bool
-    {
-      List<KeyframeUniqueKey> uniqueKeyframeKeys;
-      for (const auto &keyframe : keyframes)
-      {
-        auto compositeOperation = compositeOperationForKeyframe(*keyframe);
-        auto timingFunction = timingFunctionForKeyframe(*keyframe);
-        for (auto key : keyframe->Keys())
-        {
-          KeyframeUniqueKey uniqueKey {key, timingFunction, compositeOperation};
-          if (std::ranges::find(uniqueKeyframeKeys, uniqueKey) != uniqueKeyframeKeys.end())
-          {
-            return true;
-          }
-          uniqueKeyframeKeys.push_back(krys::move(uniqueKey));
-        }
-      }
-      return false;
-    }();
-
-    if (!hasDuplicateKeys)
-    {
-      return keyframes;
-    }
-
-    // Merge keyframes with a similar offset and timing function ensuring that merged keyframes
-    // move to the end of the list if the offset is a timeline range.
-    List<Ref<KeyframeRule>> deduplicatedKeyframes;
-    List<Pair<KeyframeUniqueKey, Ref<KeyframeRule>>> keyframesMap;
-    for (const auto &originalKeyframe : keyframes)
-    {
-      auto compositeOperation = compositeOperationForKeyframe(*originalKeyframe);
-      auto timingFunction = timingFunctionForKeyframe(*originalKeyframe);
-      for (auto key : originalKeyframe->Keys())
-      {
-        KeyframeUniqueKey uniqueKey {key, timingFunction, compositeOperation};
-        auto existing =
-          std::ranges::find_if(keyframesMap, [&](const auto &entry) { return entry.first == uniqueKey; });
-        if (existing != keyframesMap.end())
-        {
-          Ref<KeyframeRule> existingStyleRuleKeyframe = existing->second;
-          existingStyleRuleKeyframe->MutableProperties().MergeAndOverrideOnConflict(
-            originalKeyframe->Properties());
-          if (existingStyleRuleKeyframe->Keys()[0].RangeName == KeywordId::Normal)
-          {
-            continue;
-          }
-          std::erase_if(deduplicatedKeyframes, [&](const Ref<KeyframeRule> &styleRuleKeyframe)
-                        { return &*styleRuleKeyframe == &*existingStyleRuleKeyframe; });
-          deduplicatedKeyframes.push_back(existingStyleRuleKeyframe);
-        }
-        else
-        {
-          auto styleRuleKeyframe = KeyframeRule::Create(MutableStyleProperties::Create());
-          styleRuleKeyframe->SetKey(key);
-          styleRuleKeyframe->MutableProperties().MergeAndOverrideOnConflict(originalKeyframe->Properties());
-          keyframesMap.emplace_back(krys::move(uniqueKey), styleRuleKeyframe);
-          deduplicatedKeyframes.push_back(styleRuleKeyframe);
-        }
-      }
-    }
-
-    return deduplicatedKeyframes;
-  }
-
-  bool StyleResolver::KeyframeStylesForAnimation(Element &element, const ComputedStyle &elementStyle,
-                                                 const StyleResolutionContext &context,
-                                                 BlendingKeyframes &list,
-                                                 const TimingFunction *defaultTimingFunction) const noexcept
-  {
-    list.Clear();
-
-    auto keyframeRules = KeyframeRulesForName(list.KeyframesName(), defaultTimingFunction);
-    if (keyframeRules.empty())
-    {
-      return false;
-    }
-
-    // Construct and populate the style for each keyframe.
-    for (const auto &keyframeRule : keyframeRules)
-    {
-      // Add this keyframe style to all the indicated key times
-      for (const auto &key : keyframeRule->Keys())
-      {
-        BlendingKeyframe blendingKeyframe(
-          {ConvertKeywordIdToSingleAnimationRangeName(key.RangeName), key.Offset}, nullptr);
-        blendingKeyframe.SetStyle(
-          StyleForKeyframe(element, elementStyle, context, *keyframeRule, blendingKeyframe));
-        if (auto timingFunctionProperty =
-              keyframeRule->Properties().GetProperty(PropertyId::AnimationTimingFunction))
-        {
-          blendingKeyframe.SetTimingFunction(CreateTimingFunctionDeprecated(*timingFunctionProperty));
-        }
-        if (auto compositeOperation = KeyframeRuleCompositeOperation(*keyframeRule))
-        {
-          blendingKeyframe.SetCompositeOperation(*compositeOperation);
-        }
-        list.Insert(krys::move(blendingKeyframe));
-        list.UpdatePropertiesMetadata(keyframeRule->Properties());
-      }
-    }
-
-    return true;
-  }
-
-  bool StyleResolver::HasSelectorForId(const CSSOMStringAtom &idValue) const noexcept
-  {
-    krys_debug_assert(!idValue.View().empty());
-    return _ruleSets.Features().IdsInRules.contains(idValue);
-  }
-
-  bool StyleResolver::HasSelectorForAttribute(const Element &element,
-                                              const CSSOMStringAtom &attributeName) const noexcept
-  {
-    krys_debug_assert(!attributeName.View().empty());
-    if (Is<HTMLElement>(element) && Is<HTMLDocument>(element.NodeDocument()))
-    {
-      return _ruleSets.Features().AttributeLowercaseLocalNamesInRules.contains(attributeName);
-    }
-    return _ruleSets.Features().AttributeLocalNamesInRules.contains(attributeName);
-  }
-
-  bool StyleResolver::HasViewportDependentMediaQueries() const noexcept
-  {
-    return _ruleSets.HasViewportDependentMediaQueries();
-  }
-
-  bool StyleResolver::MediaQueryResultsChanged() noexcept
-  {
-    return _ruleSets.MediaQueryResultsChanged(_mediaQueryEvaluator);
+    auto resolved = UnadjustedStyleForElement(element, context, matchingBehavior);
+    AdjustComputedStyle(
+      *resolved.Style,
+      {.ParentStyle = context.ParentStyle ? *context.ParentStyle : ComputedStyle::DefaultStyleSingleton(),
+       .ParentBoxStyle = context.ParentBoxStyle,
+       .Element = &element});
+    return resolved;
   }
 
   Maybe<ResolvedStyle> StyleResolver::StyleForPseudoElement(Element &element,
                                                             const PseudoElementRequest &pseudoElementRequest,
                                                             const StyleResolutionContext &context) noexcept
   {
-    auto state =
-      State(element, context.ParentStyle, context.DocumentElementStyle, context.TreeResolutionState, true);
-
+    State state {element, context, true};
     if (state.ParentStyle())
     {
       state.SetStyle(ComputedStyle::CreatePtrWithRegisteredInitialValues(
@@ -655,14 +285,9 @@ namespace krys::web::css
     collector.SetPseudoElementRequest(pseudoElementRequest);
     collector.SetMedium(_mediaQueryEvaluator);
     collector.MatchUserAgentRules();
-
-    if (_matchAuthorStyles)
-    {
-      collector.MatchAuthorRules();
-    }
-
+    collector.MatchAuthorRules();
     krys_debug_assert(!collector.MatchedPseudoElements());
-
+    // A pseudo-element no declarations apply to doesn't exist.
     if (collector.GetMatchResult().IsEmpty())
     {
       return {};
@@ -670,14 +295,9 @@ namespace krys::web::css
 
     state.Style()->SetPseudoElementIdentifier(
       Maybe<PseudoElementIdentifier> {pseudoElementRequest.Identifier()});
-
     ApplyMatchedProperties(state, collector.GetMatchResult(), PropertyCascade::NormalProperties());
-
     AdjustComputedStyle(*state.Style(),
                         {.ParentStyle = *state.ParentStyle(), .ParentBoxStyle = context.ParentBoxStyle});
-
-    // FIXME: Hide the pseudo-elements of elements with a visibility adjustment, once there are any.
-
     return ResolvedStyle {state.TakeStyle(), nullptr, collector.ReleaseMatchResult()};
   }
 
@@ -690,52 +310,236 @@ namespace krys::web::css
     FontCascadeDescription fontDescription;
     fontDescription.Families[0] = generic_font_family_names::StandardFamily();
     fontDescription.SetKeywordSizeFromIdentifier(KeywordId::Medium);
-
     auto size = FontSizeForKeyword(KeywordId::Medium, false, document);
     fontDescription.SpecifiedSize = size;
-    auto computedFontSize = ComputedFontSizeFromSpecifiedSize(
+    auto computedSize = ComputedFontSizeFromSpecifiedSize(
       size, fontDescription.IsAbsoluteSize, element && Is<SVGElement>(*element), *style, document);
-    fontDescription.SetComputedSize(computedFontSize.Size, computedFontSize.UsedZoomFactor);
-
+    fontDescription.SetComputedSize(computedSize.Size, computedSize.UsedZoomFactor);
     style->SetFontDescription(krys::move(fontDescription));
-
     return style;
   }
 
-  List<RefPtr<const StyleRule>> StyleResolver::StyleRulesForElement(const Element *element,
-                                                                    uint32 rulesToInclude) noexcept
-  {
-    return PseudoStyleRulesForElement(element, {}, rulesToInclude);
-  }
-
   List<RefPtr<const StyleRule>>
-    StyleResolver::PseudoStyleRulesForElement(const Element *element,
-                                              const Maybe<PseudoElementRequest> &pseudoElementIdentifier,
-                                              uint32 rulesToInclude) noexcept
+    StyleResolver::StyleRulesForElement(const Element &element,
+                                        const Maybe<PseudoElementRequest> &pseudoElement,
+                                        EnumSet<DeclarationOrigin> origins) noexcept
   {
-    if (!element)
-    {
-      return {};
-    }
-
-    MatchedDeclarationsCollector collector(*element, _ruleSets, nullptr,
+    MatchedDeclarationsCollector collector(element, _ruleSets, nullptr,
                                            SelectorChecker::Mode::CollectingRules);
-    if (pseudoElementIdentifier)
+    if (pseudoElement)
     {
-      collector.SetPseudoElementRequest(*pseudoElementIdentifier);
+      collector.SetPseudoElementRequest(*pseudoElement);
     }
     collector.SetMedium(_mediaQueryEvaluator);
-    if (rulesToInclude & UserAgentCSSRules)
+    if (origins.contains(DeclarationOrigin::UserAgent))
     {
       collector.MatchUserAgentRules();
     }
-
-    if (_matchAuthorStyles && (rulesToInclude & AuthorCSSRules))
+    if (origins.contains(DeclarationOrigin::Author))
     {
       collector.MatchAuthorRules();
     }
-
     return collector.MatchedRuleList();
+  }
+
+  void StyleResolver::AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept
+  {
+    auto name = rule->Name();
+    _keyframesRuleMap.insert_or_assign(name, krys::move(rule));
+    Document().KeyframesRuleDidChange(name.ToString());
+  }
+
+  bool StyleResolver::IsAnimationNameValid(const CSSOMString &name) const noexcept
+  {
+    return _keyframesRuleMap.contains(CSSOMStringAtom(name));
+  }
+
+  List<Ref<KeyframeRule>>
+    StyleResolver::KeyframeRulesForName(const CSSOMStringAtom &animationName,
+                                        const TimingFunction *defaultTimingFunction) const noexcept
+  {
+    auto it = animationName.View().empty() ? _keyframesRuleMap.end() : _keyframesRuleMap.find(animationName);
+    if (it == _keyframesRuleMap.end())
+    {
+      return {};
+    }
+    const auto &keyframes = it->second->Keyframes();
+
+    // Keyframes for the same offset are one keyframe, whose declarations cascade, unless their timing
+    // functions or compositions differ.
+    // @see https://drafts.csswg.org/css-animations-2/#keyframes
+    struct KeyframeIdentity
+    {
+      KeyframeRule::Key Key;
+      krys::TimingFunction TimingFunction;
+      CompositeOperation CompositeOperation;
+
+      KRYS_NODISCARD bool operator==(const KeyframeIdentity &) const noexcept = default;
+    };
+
+    auto timingFunctionOf = [&](const KeyframeRule &keyframe) -> TimingFunction
+    {
+      if (auto property = keyframe.Properties().GetProperty(PropertyId::AnimationTimingFunction))
+      {
+        if (auto timingFunction = CreateTimingFunctionDeprecated(*property))
+        {
+          return krys::move(*timingFunction);
+        }
+      }
+      return defaultTimingFunction ? *defaultTimingFunction : CubicBezierTimingFunction::Ease();
+    };
+    auto compositeOperationOf = [](const KeyframeRule &keyframe)
+    {
+      return KeyframeRuleCompositeOperation(keyframe).value_or(
+        ConvertToPlatform(computed::Animation::InitialComposition()));
+    };
+    List<Pair<KeyframeIdentity, const KeyframeRule *>> identities;
+    for (const auto &keyframe : keyframes)
+    {
+      auto timingFunction = timingFunctionOf(*keyframe);
+      auto compositeOperation = compositeOperationOf(*keyframe);
+      for (auto key : keyframe->Keys())
+      {
+        identities.emplace_back(KeyframeIdentity {key, timingFunction, compositeOperation}, &*keyframe);
+      }
+    }
+    bool hasDuplicates = false;
+    for (size_t i = 0; i < identities.size() && !hasDuplicates; ++i)
+    {
+      hasDuplicates =
+        std::ranges::any_of(identities.begin() + static_cast<ptrdiff_t>(i) + 1, identities.end(),
+                            [&](const auto &other) { return other.first == identities[i].first; });
+    }
+    if (!hasDuplicates)
+    {
+      return keyframes;
+    }
+
+    // Each identity gets one keyframe with one key, in the order they first appear; a merged keyframe for a
+    // timeline range moves to the last place it appears.
+    List<Ref<KeyframeRule>> merged;
+    List<Pair<KeyframeIdentity, Ref<KeyframeRule>>> byIdentity;
+    for (auto &[identity, keyframe] : identities)
+    {
+      auto existing =
+        std::ranges::find_if(byIdentity, [&](const auto &entry) { return entry.first == identity; });
+      if (existing == byIdentity.end())
+      {
+        auto single = KeyframeRule::Create(MutableStyleProperties::Create());
+        single->SetKey(identity.Key);
+        single->MutableProperties().MergeAndOverrideOnConflict(keyframe->Properties());
+        byIdentity.emplace_back(identity, single);
+        merged.push_back(krys::move(single));
+        continue;
+      }
+      Ref<KeyframeRule> single = existing->second;
+      single->MutableProperties().MergeAndOverrideOnConflict(keyframe->Properties());
+      if (single->Keys()[0].RangeName != KeywordId::Normal)
+      {
+        std::erase_if(merged, [&](const Ref<KeyframeRule> &other) { return &*other == &*single; });
+        merged.push_back(krys::move(single));
+      }
+    }
+    return merged;
+  }
+
+  bool StyleResolver::KeyframeStylesForAnimation(Element &element, const ComputedStyle &elementStyle,
+                                                 const StyleResolutionContext &context,
+                                                 BlendingKeyframes &list,
+                                                 const TimingFunction *defaultTimingFunction) const noexcept
+  {
+    list.Clear();
+    auto keyframeRules = KeyframeRulesForName(list.KeyframesName(), defaultTimingFunction);
+    if (keyframeRules.empty())
+    {
+      return false;
+    }
+
+    for (const auto &keyframeRule : keyframeRules)
+    {
+      auto timingFunctionProperty =
+        keyframeRule->Properties().GetProperty(PropertyId::AnimationTimingFunction);
+      auto compositeOperation = KeyframeRuleCompositeOperation(*keyframeRule);
+      for (const auto &key : keyframeRule->Keys())
+      {
+        BlendingKeyframe keyframe({ConvertKeywordIdToSingleAnimationRangeName(key.RangeName), key.Offset},
+                                  nullptr);
+        keyframe.SetStyle(StyleForKeyframe(element, elementStyle, context, *keyframeRule, keyframe));
+        if (timingFunctionProperty)
+        {
+          keyframe.SetTimingFunction(CreateTimingFunctionDeprecated(*timingFunctionProperty));
+        }
+        if (compositeOperation)
+        {
+          keyframe.SetCompositeOperation(*compositeOperation);
+        }
+        list.Insert(krys::move(keyframe));
+        list.UpdatePropertiesMetadata(keyframeRule->Properties());
+      }
+    }
+    return true;
+  }
+
+  UniquePtr<ComputedStyle> StyleResolver::StyleForKeyframe(Element &element,
+                                                           const ComputedStyle &elementStyle,
+                                                           const StyleResolutionContext &context,
+                                                           const KeyframeRule &keyframe,
+                                                           BlendingKeyframe &blendingKeyframe) const noexcept
+  {
+    // The keyframe animates the properties it declares, except `animation-timing-function` and
+    // `animation-composition`, which describe how it blends towards the next keyframe.
+    bool hasRevert = false;
+    for (const auto &property : keyframe.Properties())
+    {
+      auto id = property.Id();
+      if (IsLogicalPropertyGroupLogicalProperty(id))
+      {
+        blendingKeyframe.SetContainsDirectionAwareProperty(true);
+      }
+      auto physicalId = ResolveDirectionAwareProperty(id, elementStyle.GetWritingMode());
+      if (physicalId != PropertyId::AnimationTimingFunction && physicalId != PropertyId::AnimationComposition)
+      {
+        if (const auto *customProperty = property.TryGet<specified::CustomProperty>())
+        {
+          blendingKeyframe.AddProperty(customProperty->Name);
+        }
+        else
+        {
+          blendingKeyframe.AddProperty(physicalId);
+        }
+      }
+      hasRevert = hasRevert || property.KeywordId() == KeywordId::Revert;
+    }
+
+    auto pseudoElementIdentifier = elementStyle.GetPseudoElementIdentifier();
+    State state {element,
+                 {.ParentStyle = nullptr,
+                  .DocumentElementStyle = context.DocumentElementStyle,
+                  .TreeResolutionState = context.TreeResolutionState},
+                 pseudoElementIdentifier.has_value()};
+    state.SetStyle(ComputedStyle::ClonePtr(elementStyle));
+    state.SetParentStyle(ComputedStyle::ClonePtr(context.ParentStyle ? *context.ParentStyle : elementStyle));
+
+    MatchedDeclarationsCollector collector(element, _ruleSets, context.SelectorMatchingState);
+    if (pseudoElementIdentifier)
+    {
+      collector.SetPseudoElementRequest(PseudoElementRequest {*pseudoElementIdentifier});
+    }
+    // `revert` in the animation origin rolls back to the user agent's declarations.
+    // @see https://drafts.csswg.org/css-cascade-5/#default
+    if (hasRevert)
+    {
+      collector.SetMedium(_mediaQueryEvaluator);
+      collector.MatchUserAgentRules();
+    }
+    collector.AddAuthorKeyframeRules(keyframe);
+
+    ComputedStyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
+    builder.Values().SetIsForKeyframe();
+    builder.ApplyAllProperties();
+    AdjustComputedStyle(*state.Style(), {.ParentStyle = *state.ParentStyle(),
+                                         .Element = pseudoElementIdentifier ? nullptr : &element});
+    return state.TakeStyle();
   }
 
   void StyleResolver::InvalidateMatchedDeclarationsCache() noexcept
@@ -755,44 +559,31 @@ namespace krys::web::css
     auto &style = *state.Style();
     auto &parentStyle = *state.ParentStyle();
     auto &element = *state.Element();
+    auto &inheritedCustomProperties = parentStyle.InheritedCustomProperties();
 
-    auto cacheHash =
-      MatchedDeclarationsCache::ComputeHash(matchResult, parentStyle.InheritedCustomProperties());
-
-    auto cacheResult = _matchedDeclarationsCache.Find(cacheHash, matchResult,
-                                                      parentStyle.InheritedCustomProperties(), parentStyle);
-
-    auto hasUsableEntry = cacheResult && MatchedDeclarationsCache::IsCacheable(element, style, parentStyle);
-    if (hasUsableEntry)
+    auto hash = MatchedDeclarationsCache::ComputeHash(matchResult, inheritedCustomProperties);
+    auto cached = _matchedDeclarationsCache.Find(hash, matchResult, inheritedCustomProperties, parentStyle);
+    if (cached && MatchedDeclarationsCache::IsCacheable(element, style, parentStyle))
     {
-      auto &cacheEntry = cacheResult->Entry;
-      bool inheritedEqual = cacheResult->InheritedEqual;
-      // We can build up the style by copying non-inherited properties from an earlier style object built
-      // using the same exact style declarations. We then only need to apply the inherited properties, if any,
-      // as their values can depend on the element context. This is fast and saves memory by reusing the style
-      // data structures.
-      style.CopyNonInheritedFrom(*cacheEntry.Style);
-      krys_debug_assert(style.Zoom() == css::computed::InitialZoom());
-
-      bool hasExplicitlyInherited = cacheEntry.Style->HasExplicitlyInheritedProperties();
-      bool explicitlyInheritedEqual =
-        !hasExplicitlyInherited || parentStyle.NonInheritedEqual(*cacheEntry.ParentStyle);
-
-      if (inheritedEqual)
+      // A style built from the same declarations has the same non-inherited values; so does it have the same
+      // inherited ones if its parent's are the same. What's left is applied: the inherited properties if the
+      // parents differ, the explicitly inherited ones if their non-inherited values differ, and those the
+      // cache can't hold.
+      auto &entry = cached->Entry;
+      style.CopyNonInheritedFrom(*entry.Style);
+      krys_debug_assert(style.Zoom() == computed::InitialZoom());
+      if (cached->InheritedEqual)
       {
-        // If the cache item parent style has identical inherited properties to the current parent style then
-        // the resulting style will be identical too. We copy the inherited properties over from the cache and
-        // are done.
-        Inheritance::Inherit(style, *cacheEntry.Style);
+        Inheritance::Inherit(style, *entry.Style);
       }
 
       includedProperties = {};
-
-      if (!inheritedEqual)
+      if (!cached->InheritedEqual)
       {
         includedProperties.Types.Add(PropertyCascade::PropertyType::Inherited);
       }
-      if (!explicitlyInheritedEqual)
+      if (entry.Style->HasExplicitlyInheritedProperties()
+          && !parentStyle.NonInheritedEqual(*entry.ParentStyle))
       {
         includedProperties.Types.Add(PropertyCascade::PropertyType::ExplicitlyInherited);
       }
@@ -800,7 +591,6 @@ namespace krys::web::css
       {
         includedProperties.Types.Add(PropertyCascade::PropertyType::NonCacheable);
       }
-
       if (includedProperties.IsEmpty())
       {
         return;
@@ -808,36 +598,33 @@ namespace krys::web::css
     }
 
     ComputedStyleBuilder builder(style, InputsFor(state), matchResult, krys::move(includedProperties));
-
     builder.ApplyFirstProperties();
-
-    if (cacheResult && !cacheResult->Entry.IsUsableAfterFirstProperties(style))
+    // The first properties decide how the rest resolve; if they differ from the cached style's, its values
+    // don't hold here, so it's dropped and the style built in full.
+    if (cached && !cached->Entry.IsUsableAfterFirstProperties(style))
     {
-      // What the cached properties depend on is different here. Kick out the existing cache entry and try
-      // again.
-      _matchedDeclarationsCache.Remove(cacheHash);
+      _matchedDeclarationsCache.Remove(hash);
       ApplyMatchedProperties(state, matchResult, PropertyCascade::NormalProperties());
       return;
     }
-
     builder.ApplyRemainingProperties();
+    NoteDependencies(builder.Context());
 
-    SetGlobalStateAfterApplyingProperties(builder.Context());
-
-    if (((cacheHash && !cacheResult) || (cacheResult && !cacheResult->InheritedEqual))
-        && MatchedDeclarationsCache::IsCacheable(element, style, parentStyle))
+    bool isNewToCache = hash && (!cached || !cached->InheritedEqual);
+    if (isNewToCache && MatchedDeclarationsCache::IsCacheable(element, style, parentStyle))
     {
-      _matchedDeclarationsCache.Add(style, parentStyle, cacheHash, matchResult);
+      _matchedDeclarationsCache.Add(style, parentStyle, hash, matchResult);
     }
   }
 
-  void StyleResolver::SetGlobalStateAfterApplyingProperties(const ComputationContext &context) noexcept
+  void StyleResolver::NoteDependencies(const ComputationContext &context) noexcept
   {
-    // FIXME: This stuff should be somewhere else.
+    // Changing an attribute `attr()` read restyles the elements whose rules use it.
     for (auto &contentAttribute : context.RegisteredContentAttributes())
     {
-      RuleSets().RegisterContentAttribute(contentAttribute);
+      _ruleSets.RegisterContentAttribute(contentAttribute);
     }
+    // Resizing the viewport restyles only documents whose styles use viewport units.
     if (context.Style().UsesViewportUnits())
     {
       Document().SetHasStyleWithViewportUnits();
