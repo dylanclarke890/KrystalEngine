@@ -4,59 +4,25 @@
 
 namespace krys::tests
 {
-  TEST_CASE("StringAtom - different strings do not compare equal", "[StringAtom]")
+  TEST_CASE("StringAtom - atoms compare equal when their text is, and give it back", "[StringAtom]")
   {
-    StringAtom str1 = u8"hello";
-    StringAtom str2 = u8"world";
+    StringAtom hello = u8"hello";
+    StringAtom copy = hello;
+    CHECK(hello == copy);
+    CHECK(hello == StringAtom(u8"hello"));
+    CHECK(hello != StringAtom(u8"world"));
+    CHECK(StringAtom::Empty() == StringAtom(u8""));
 
-    REQUIRE(str1 != str2);
-  }
-
-  TEST_CASE("StringAtom - the same string compares equal", "[StringAtom]")
-  {
-    StringAtom str1 = u8"hello";
-    StringAtom str2 = str1;
-
-    REQUIRE(str1 == str2);
-  }
-
-  TEST_CASE("StringAtom - different strings with the same text compare equal", "[StringAtom]")
-  {
-    StringAtom str1 = u8"hello";
-    StringAtom str2 = u8"hello";
-
-    REQUIRE(str1 == str2);
-  }
-
-  TEST_CASE("StringAtom - empty strings compare equal", "[StringAtom]")
-  {
-    StringAtom str1 = StringAtom::Empty();
-    StringAtom str2 = u8"";
-    REQUIRE(str1 == str2);
-  }
-
-  TEST_CASE("StringAtom - View returns correct string", "[StringAtom]")
-  {
-    utf8_stringview text = u8"example";
-    StringAtom atomStr {text};
-    REQUIRE(atomStr.View() == text);
-  }
-
-  TEST_CASE("StringAtom - ToString copies the string", "[StringAtom]")
-  {
-    StringAtom atom = u8"copied";
-    CHECK(atom.ToString() == u8"copied");
-    CHECK(StringAtom().ToString().empty());
-  }
-
-  TEST_CASE("StringAtom - incrementally created string compares equal", "[StringAtom]")
-  {
+    // However the string was built.
     utf8_string original = u8"incremental";
-    utf8_string temp = original.substr(0, 5); // "incre"
-    temp += original.substr(5);               // "mental"
-    StringAtom atomStr1 {original};
-    StringAtom atomStr2 {krys::move(temp)};
-    REQUIRE(atomStr1 == atomStr2);
+    utf8_string temp = original.substr(0, 5);
+    temp += original.substr(5);
+    CHECK(StringAtom {original} == StringAtom {krys::move(temp)});
+
+    utf8_stringview text = u8"example";
+    CHECK(StringAtom {text}.View() == text);
+    CHECK(StringAtom(u8"copied").ToString() == u8"copied");
+    CHECK(StringAtom().ToString().empty());
   }
 
   TEST_CASE("StringAtom - the null atom reads as empty", "[StringAtom]")

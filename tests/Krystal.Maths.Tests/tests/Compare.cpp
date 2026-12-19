@@ -3,51 +3,36 @@
 
 namespace krys::tests
 {
-  TEST_CASE("LessThan", "[Compare]")
+  TEST_CASE("Compare: component-wise comparisons of vectors and matrices", "[Compare]")
   {
-    REQUIRE(LessThan(Vec4i(1), Vec4i(2)) == Vec4b(true));
-    REQUIRE(LessThan(Vec4i(2), Vec4i(1)) == Vec4b(false));
-    REQUIRE(LessThan(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(false));
-    REQUIRE(LessThan(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(true));
-  }
+    CHECK(LessThan(Vec4i(1), Vec4i(2)) == Vec4b(true));
+    CHECK(LessThan(Vec4i(2), Vec4i(1)) == Vec4b(false));
+    CHECK(LessThan(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(false));
+    CHECK(LessThan(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(true));
 
-  TEST_CASE("LessThanOrEqual", "[Compare]")
-  {
-    REQUIRE(LessThanOrEqual(Vec4i(1), Vec4i(2)) == Vec4b(true));
-    REQUIRE(LessThanOrEqual(Vec4i(2), Vec4i(1)) == Vec4b(false));
-    REQUIRE(LessThanOrEqual(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(true));
-    REQUIRE(LessThanOrEqual(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(true));
-  }
+    CHECK(LessThanOrEqual(Vec4i(1), Vec4i(2)) == Vec4b(true));
+    CHECK(LessThanOrEqual(Vec4i(2), Vec4i(1)) == Vec4b(false));
+    CHECK(LessThanOrEqual(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(true));
+    CHECK(LessThanOrEqual(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(true));
 
-  TEST_CASE("Equal", "[Compare]")
-  {
-    REQUIRE(Equal(Vec4i(1), Vec4i(1)) == Vec4b(true));
-    REQUIRE(Equal(Vec4i(1), Vec4i(2)) == Vec4b(false));
-    REQUIRE(Equal(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(true));
-    REQUIRE(Equal(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(false));
-  }
+    CHECK(Equal(Vec4i(1), Vec4i(1)) == Vec4b(true));
+    CHECK(Equal(Vec4i(1), Vec4i(2)) == Vec4b(false));
+    CHECK(Equal(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(true));
+    CHECK(Equal(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(false));
 
-  TEST_CASE("NotEqual", "[Compare]")
-  {
-    REQUIRE(NotEqual(Vec4i(1), Vec4i(1)) == Vec4b(false));
-    REQUIRE(NotEqual(Vec4i(1), Vec4i(2)) == Vec4b(true));
-    REQUIRE(NotEqual(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(false));
-    REQUIRE(NotEqual(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(true));
-  }
+    CHECK(NotEqual(Vec4i(1), Vec4i(1)) == Vec4b(false));
+    CHECK(NotEqual(Vec4i(1), Vec4i(2)) == Vec4b(true));
+    CHECK(NotEqual(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(false));
+    CHECK(NotEqual(Mat4x4i(1), Mat4x4i(2)) == Mat4x4b(true));
 
-  TEST_CASE("GreaterThan", "[Compare]")
-  {
-    REQUIRE(GreaterThan(Vec4i(2), Vec4i(1)) == Vec4b(true));
-    REQUIRE(GreaterThan(Vec4i(1), Vec4i(2)) == Vec4b(false));
-    REQUIRE(GreaterThan(Mat4x4i(2), Mat4x4i(1)) == Mat4x4b(true));
-    REQUIRE(GreaterThan(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(false));
-  }
+    CHECK(GreaterThan(Vec4i(2), Vec4i(1)) == Vec4b(true));
+    CHECK(GreaterThan(Vec4i(1), Vec4i(2)) == Vec4b(false));
+    CHECK(GreaterThan(Mat4x4i(2), Mat4x4i(1)) == Mat4x4b(true));
+    CHECK(GreaterThan(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(false));
 
-  TEST_CASE("GreaterThanOrEqual", "[Compare]")
-  {
-    REQUIRE(GreaterThanOrEqual(Vec4i(2), Vec4i(1)) == Vec4b(true));
-    REQUIRE(GreaterThanOrEqual(Vec4i(1), Vec4i(2)) == Vec4b(false));
-    REQUIRE(GreaterThanOrEqual(Mat4x4i(2), Mat4x4i(1)) == Mat4x4b(true));
-    REQUIRE(GreaterThanOrEqual(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(true));
+    CHECK(GreaterThanOrEqual(Vec4i(2), Vec4i(1)) == Vec4b(true));
+    CHECK(GreaterThanOrEqual(Vec4i(1), Vec4i(2)) == Vec4b(false));
+    CHECK(GreaterThanOrEqual(Mat4x4i(2), Mat4x4i(1)) == Mat4x4b(true));
+    CHECK(GreaterThanOrEqual(Mat4x4i(1), Mat4x4i(1)) == Mat4x4b(true));
   }
 }

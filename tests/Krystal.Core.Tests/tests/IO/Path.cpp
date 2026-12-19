@@ -6,123 +6,70 @@ namespace krys::io::tests
 {
   using path = std::filesystem::path;
 
-  TEST_CASE("Path Constructor - Default", "[IO]")
+  TEST_CASE("Path: construction, copies and moves", "[IO]")
   {
-    krys::io::Path p("");
-    REQUIRE_FALSE(p);
-    REQUIRE(p.ToString().empty());
-    REQUIRE(p.ParentPath().ToString().empty());
-    REQUIRE(p.Filename().ToString().empty());
-    REQUIRE(p.Extension().ToString().empty());
-  }
+    krys::io::Path empty("");
+    CHECK_FALSE(empty);
+    CHECK(empty.ToString().empty());
+    CHECK(empty.ParentPath().ToString().empty());
+    CHECK(empty.Filename().ToString().empty());
+    CHECK(empty.Extension().ToString().empty());
 
-  TEST_CASE("Path Constructor - String", "[IO]")
-  {
     krys::io::Path p("foo/bar.txt");
-    REQUIRE(p);
-    REQUIRE(p.ToString() == "foo/bar.txt");
+    CHECK(p);
+    CHECK(p.ToString() == "foo/bar.txt");
+
+    const krys::io::Path &copy(p);
+    CHECK(copy.ToString() == "foo/bar.txt");
+    krys::io::Path moved(krys::move(p));
+    CHECK(moved.ToString() == "foo/bar.txt");
   }
 
-  TEST_CASE("Path Constructor - Copy", "[IO]")
+  TEST_CASE("Path: /, /=, == and !=", "[IO]")
   {
-    krys::io::Path p1("dir/file");
-    const krys::io::Path &p2(p1);
-    REQUIRE(p2.ToString() == "dir/file");
-  }
+    auto joined = krys::io::Path("foo") / krys::io::Path("baz");
+    CHECK(joined.ToString() == "foo/baz");
+    CHECK(joined / krys::io::Path("bar.txt") == krys::io::Path("foo/baz/bar.txt"));
 
-  TEST_CASE("Path Constructor - Move", "[IO]")
-  {
-    krys::io::Path p1("dir/file");
-    krys::io::Path p2(krys::move(p1));
-    REQUIRE(p2.ToString() == "dir/file");
-  }
-
-  TEST_CASE("Path Operator - /", "[IO]")
-  {
-    krys::io::Path p1("foo");
-    krys::io::Path p2("baz");
-    auto p3 = p1 / p2;
-    REQUIRE(p3.ToString() == "foo/baz");
-    REQUIRE(p3 / krys::io::Path("bar.txt") == krys::io::Path("foo/baz/bar.txt"));
-  }
-
-  TEST_CASE("Path Operator - /=", "[IO]")
-  {
     krys::io::Path p("foo");
     p /= krys::io::Path("bar.txt");
-    REQUIRE(p.ToString() == "foo/bar.txt");
+    CHECK(p.ToString() == "foo/bar.txt");
+
+    CHECK(krys::io::Path("a/b") == krys::io::Path("a/b"));
+    CHECK_FALSE(krys::io::Path("a/b") == krys::io::Path("a/c"));
+    CHECK(krys::io::Path("a/b") != krys::io::Path("a/c"));
+    CHECK_FALSE(krys::io::Path("a/b") != krys::io::Path("a/b"));
   }
 
-  TEST_CASE("Path Operator - ==", "[IO]")
+  TEST_CASE("Path: its parent path, filename and extension", "[IO]")
   {
-    REQUIRE(krys::io::Path("a/b") == krys::io::Path("a/b"));
-    REQUIRE_FALSE(krys::io::Path("a/b") == krys::io::Path("a/c"));
+    CHECK(krys::io::Path("a/b/c.txt").ParentPath().ToString() == "a/b");
+
+    CHECK(krys::io::Path("a/b/c.txt").Filename().ToString() == "c.txt");
+    CHECK(krys::io::Path("a/b/").Filename().ToString().empty());
+    CHECK(krys::io::Path("a/file.txt").HasFilename());
+    CHECK_FALSE(krys::io::Path("a/").HasFilename());
+
+    CHECK(krys::io::Path("file.txt").Extension().ToString() == ".txt");
+    CHECK(krys::io::Path("file").Extension().ToString().empty());
+    CHECK(krys::io::Path("file.txt").HasExtension());
+    CHECK_FALSE(krys::io::Path("file").HasExtension());
   }
 
-  TEST_CASE("Path Operator - !=", "[IO]")
+  TEST_CASE("Path: StartsWith, RelativePath and Normalise", "[IO]")
   {
-    REQUIRE(krys::io::Path("a/b") != krys::io::Path("a/c"));
-    REQUIRE_FALSE(krys::io::Path("a/b") != krys::io::Path("a/b"));
-  }
+    using krys::io::Path;
 
-  TEST_CASE("Path Method - ParentPath", "[IO]")
-  {
-    krys::io::Path p("a/b/c.txt");
-    REQUIRE(p.ParentPath().ToString() == "a/b");
-  }
+    CHECK(Path("a/b/c.txt").StartsWith(Path("a/b")));
+    CHECK_FALSE(Path("a/b/c.txt").StartsWith(Path("x/y")));
 
-  TEST_CASE("Path Method - Filename", "[IO]")
-  {
-    krys::io::Path p1("a/b/c.txt");
-    REQUIRE(p1.Filename().ToString() == "c.txt");
+    CHECK(Path("a/b/c.txt").RelativePath(Path("a")).ToString() == "b/c.txt");
+    CHECK(Path("a/b/c.txt").RelativePath(Path("x/y")).ToString() == "../../a/b/c.txt");
+    CHECK(Path("a").RelativePath(Path("a")).ToString() == ".");
+    CHECK(Path("a").RelativePath(Path("")).ToString() == "a");
 
-    krys::io::Path p2("a/b/");
-    REQUIRE(p2.Filename().ToString().empty());
-  }
-
-  TEST_CASE("Path Method - HasFilename", "[IO]")
-  {
-    REQUIRE(krys::io::Path("a/file.txt").HasFilename());
-    REQUIRE_FALSE(krys::io::Path("a/").HasFilename());
-  }
-
-  TEST_CASE("Path Method - Extension", "[IO]")
-  {
-    krys::io::Path p1("file.txt");
-    REQUIRE(p1.Extension().ToString() == ".txt");
-
-    krys::io::Path p2("file");
-    REQUIRE(p2.Extension().ToString().empty());
-  }
-
-  TEST_CASE("Path Method - HasExtension", "[IO]")
-  {
-    REQUIRE(krys::io::Path("file.txt").HasExtension());
-    REQUIRE_FALSE(krys::io::Path("file").HasExtension());
-  }
-
-  TEST_CASE("Path Method - StartsWith", "[IO]")
-  {
-    REQUIRE(krys::io::Path("a/b/c.txt").StartsWith(krys::io::Path("a/b")));
-    REQUIRE_FALSE(krys::io::Path("a/b/c.txt").StartsWith(krys::io::Path("x/y")));
-  }
-
-  TEST_CASE("Path Method - RelativePath", "[IO]")
-  {
-    using namespace krys::io;
-
-    REQUIRE(Path("a/b/c.txt").RelativePath(Path("a")).ToString() == "b/c.txt");
-    REQUIRE(Path("a/b/c.txt").RelativePath(Path("x/y")).ToString() == "../../a/b/c.txt");
-
-    // Edge cases
-    REQUIRE(Path("a").RelativePath(Path("a")).ToString() == ".");
-    REQUIRE(Path("a").RelativePath(Path("")).ToString() == "a");
-  }
-
-  TEST_CASE("Path Method - Normalise", "[IO]")
-  {
-    REQUIRE(krys::io::Path("a/./b").Normalise().ToString() == string("a/b"));
-    REQUIRE(krys::io::Path("a/b/../c").Normalise().ToString() == string("a/c"));
-    REQUIRE(krys::io::Path("a//b").Normalise().ToString() == string("a/b"));
+    CHECK(Path("a/./b").Normalise().ToString() == string("a/b"));
+    CHECK(Path("a/b/../c").Normalise().ToString() == string("a/c"));
+    CHECK(Path("a//b").Normalise().ToString() == string("a/b"));
   }
 }
