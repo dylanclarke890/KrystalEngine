@@ -111,13 +111,6 @@ namespace krys::web::dom::tests
     CHECK(attr->Specified());
   }
 
-  TEST_CASE("Node.nodeName: an Attr's is its qualified name", "[DOM][Attr][dom:dom-node-nodename]")
-  {
-    TestElementFixture data;
-    auto attr = data.Document->CreateAttributeNS(u8"http://example.com/ns", u8"ns:test-attr").ReleaseValue();
-    CHECK(attr->NodeName() == u8"ns:test-attr");
-  }
-
   TEST_CASE("Node.nodeValue: an Attr's is its value, which setting it sets",
             "[DOM][Attr][dom:dom-node-nodevalue]")
   {

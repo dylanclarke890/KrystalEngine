@@ -18,20 +18,6 @@
 
 namespace krys::web::dom::tests
 {
-  TEST_CASE("Node.nodeName: an Element's is its HTML-uppercased qualified name",
-            "[DOM][Element][dom:dom-node-nodename]")
-  {
-    TestElementFixture data;
-    REQUIRE(data.Node->NodeName() == u8"TEST-ELEMENT");
-  }
-
-  TEST_CASE("Node.nodeType: an Element is an ELEMENT_NODE",
-            "[DOM][Element][dom:dom-node-nodetype][dom:dom-node-element_node]")
-  {
-    TestElementFixture data;
-    REQUIRE(data.Node->NodeType() == NodeType::ELEMENT_NODE);
-  }
-
   TEST_CASE("Element: namespaceURI, prefix and localName are its qualified name's parts",
             "[DOM][Element][dom:interface-element][dom:concept-element][dom:concept-element-namespace]"
             "[dom:concept-element-namespace-prefix][dom:concept-element-local-name]"

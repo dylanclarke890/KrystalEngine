@@ -95,10 +95,23 @@ namespace krys::web::dom::tests
     CHECK(std::to_underlying(NodeType::DOCUMENT_FRAGMENT_NODE) == 11);
   }
 
-  TEST_CASE("Node.nodeName: a Document's is #document", "[DOM][Node][dom:dom-node-nodename]")
+  TEST_CASE("Node.nodeName: each interface's name", "[DOM][Node][dom:dom-node-nodename]")
   {
-    CHECK(CreateRef<Document>()->NodeName() == u8"#document");
+    auto document = CreateRef<XMLDocument>();
+    CHECK(document->NodeName() == u8"#document");
     CHECK(CreateRef<HTMLDocument>()->NodeName() == u8"#document");
+    // An element's is its qualified name, uppercased if it's an HTML element in an HTML document.
+    CHECK(CreateRef<TestElement>(*CreateRef<HTMLDocument>())->NodeName() == u8"TEST-ELEMENT");
+    CHECK(document->CreateAttributeNS(u8"http://example.com/ns", u8"ns:test-attr").ReleaseValue()->NodeName()
+          == u8"ns:test-attr");
+    CHECK(document->CreateTextNode(u8"a")->NodeName() == u8"#text");
+    CHECK(document->CreateCDATASection(u8"a").ReleaseValue()->NodeName() == u8"#cdata-section");
+    CHECK(document->CreateProcessingInstruction(u8"test-target", u8"b").ReleaseValue()->NodeName()
+          == u8"test-target");
+    CHECK(document->CreateComment(u8"a")->NodeName() == u8"#comment");
+    CHECK(document->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue()->NodeName()
+          == u8"html");
+    CHECK(document->CreateDocumentFragment()->NodeName() == u8"#document-fragment");
   }
 
   TEST_CASE("Node.baseURI: the node document's base URL, serialised", "[DOM][Node][dom:dom-node-baseuri]")

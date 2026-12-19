@@ -65,21 +65,4 @@ namespace krys::web::dom::tests
     CHECK(Downcast<Text>(*last).WholeText() == u8"Hello, world!");
     CHECK(document->CreateTextNode(u8"alone")->WholeText() == u8"alone");
   }
-
-  TEST_CASE("Node.nodeName: a Text's is #text", "[DOM][Text][dom:dom-node-nodename]")
-  {
-    auto doc = CreateRef<Document>();
-    auto textNode = CreateRef<Text>(*doc, u8"Hello, world!");
-
-    REQUIRE(textNode->NodeName() == u8"#text");
-  }
-
-  TEST_CASE("Node.nodeType: a Text is a TEXT_NODE",
-            "[DOM][Text][dom:dom-node-nodetype][dom:dom-node-text_node]")
-  {
-    auto doc = CreateRef<Document>();
-    auto textNode = CreateRef<Text>(*doc, u8"Hello, world!");
-
-    REQUIRE(textNode->NodeType() == NodeType::TEXT_NODE);
-  }
 }
