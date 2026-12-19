@@ -97,10 +97,8 @@ namespace krys::web::css::tests
     CHECK(FindPseudoElementName(u8"marker") == SelectorPseudoElement::Marker);
     CHECK(FindPseudoElementName(u8"Highlight") == SelectorPseudoElement::Highlight);
     CHECK(FindPseudoElementName(u8"cue") == SelectorPseudoElement::Cue);
-  }
 
-  TEST_CASE("FindPseudoElementName(user agent parts)", "[CSS][Selectors][SelectorPseudoTypeMap]")
-  {
+    // User agent parts.
     CHECK(FindPseudoElementName(u8"placeholder") == SelectorPseudoElement::UserAgentPart);
     CHECK(FindPseudoElementName(u8"PLACEHOLDER") == SelectorPseudoElement::UserAgentPart);
     CHECK(FindPseudoElementName(u8"file-selector-button") == SelectorPseudoElement::UserAgentPart);
@@ -108,10 +106,8 @@ namespace krys::web::css::tests
     // The controls' internal parts, which parse only in user agent sheets.
     CHECK(FindPseudoElementName(u8"-webkit-slider-thumb") == SelectorPseudoElement::UserAgentPart);
     CHECK(FindPseudoElementName(u8"-webkit-progress-value") == SelectorPseudoElement::UserAgentPart);
-  }
 
-  TEST_CASE("FindPseudoElementName(unsupported)", "[CSS][Selectors][SelectorPseudoTypeMap]")
-  {
+    // Unsupported.
     CHECK_FALSE(FindPseudoElementName(u8""));
     CHECK_FALSE(FindPseudoElementName(u8"hover"));
     CHECK_FALSE(FindPseudoElementName(u8"not-a-pseudo-element"));

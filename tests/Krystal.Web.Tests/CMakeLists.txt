@@ -301,7 +301,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Grid/GridTemplateComputed.cpp
   tests/CSS/HighlightApi/Highlight.cpp
   tests/CSS/Images/ImagesComputed.cpp
-  tests/CSS/Images/ImageSpecified.cpp
   tests/CSS/Images/ImagesParsing.cpp
   tests/CSS/Images/ImagesSpecified.cpp
   tests/CSS/Inline/InlineComputed.cpp

@@ -15,8 +15,9 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("PathFunction(Serialise)", "[CSS][Shapes][PathFunction]")
+  TEST_CASE("PathFunction", "[CSS][Shapes][PathFunction]")
   {
+    // Serialise.
     CHECK(SerialiseForTest(MakePath(u8"M 0 0 L 10 10")) == u8"path(\"M 0 0 L 10 10\")");
     // The path data is written back out in a canonical form.
     CHECK(SerialiseForTest(MakePath(u8"M0,0l10-10z")) == u8"path(\"M 0 0 l 10 -10 Z\")");
@@ -28,10 +29,8 @@ namespace krys::web::css::tests
           == u8"path(\"M 0 0\")");
     CHECK(SerialiseForTest(MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Evenodd {}}))
           == u8"path(evenodd, \"M 0 0\")");
-  }
 
-  TEST_CASE("PathFunction(Equality)", "[CSS][Shapes][PathFunction]")
-  {
+    // Equality.
     CHECK(MakePath(u8"M 0 0 L 10 10") == MakePath(u8"M0,0L10,10"));
     CHECK(MakePath(u8"M 0 0 L 10 10") != MakePath(u8"M 0 0 L 10 11"));
     CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Evenodd {}}));
@@ -39,10 +38,8 @@ namespace krys::web::css::tests
     CHECK(MakePath(u8"M 0 0") != MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Nonzero {}}));
     // Relative and absolute commands are different paths, even if they draw the same thing.
     CHECK(MakePath(u8"M 0 0 L 10 10") != MakePath(u8"M 0 0 l 10 10"));
-  }
 
-  TEST_CASE("PathFunction(Dependencies)", "[CSS][Shapes][PathFunction]")
-  {
+    // Dependencies.
     CHECK(CollectDependencies(MakePath(u8"M 0 0", css::specified::FillRule {css::keywords::Evenodd {}}))
             .Properties.empty());
   }
