@@ -424,174 +424,49 @@ namespace krys::web::html::tests
     REQUIRE(output == expectedOutput);
   }
 
-  TEST_CASE("ParseTreeConstructionTests - single test case with errors", "[HTML][TreeConstruction]")
+  TEST_CASE(
+    "ParseTreeConstructionTests: each #data starts a test, with its data, fragment context, scripting "
+    "mode and expected document",
+    "[HTML][TreeConstruction]")
   {
+    REQUIRE(Parse("").empty());
+
     auto tests = Parse("#data\n"
                        "<div></div>\n"
+                       "#script-on\n"
                        "#errors\n"
                        "(1,1): expected-doctype-but-got-start-tag\n"
                        "#document\n"
                        "| <html>\n"
                        "|   <head>\n"
                        "|   <body>\n"
-                       "|     <div>");
-
-    REQUIRE(tests.size() == 1);
-
-    CHECK(tests[0].Input == u8"<div></div>");
-    CHECK(tests[0].Expected
-          == u8"#document\n"
-             u8"| <html>\n"
-             u8"|   <head>\n"
-             u8"|   <body>\n"
-             u8"|     <div>");
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - errors section may be empty", "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
+                       "|     <div>\n"
+                       // The errors section may be empty.
+                       "#data\n"
                        "<!DOCTYPE html>\n"
                        "#errors\n"
                        "#document\n"
                        "| <!DOCTYPE html>\n"
                        "| <html>\n"
                        "|   <head>\n"
-                       "|   <body>\n");
-
-    REQUIRE(tests.size() == 1);
-
-    CHECK(tests[0].Input == u8"<!DOCTYPE html>");
-    CHECK(tests[0].Expected
-          == u8"#document\n"
-             u8"| <!DOCTYPE html>\n"
-             u8"| <html>\n"
-             u8"|   <head>\n"
-             u8"|   <body>");
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - #new-errors section is skipped", "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
+                       "|   <body>\n"
+                       // #new-errors, and keywords it doesn't know, are skipped.
+                       "#data\n"
                        "<div foo=`bar`>\n"
                        "#errors\n"
                        "(1,10): equals-in-unquoted-attribute-value\n"
                        "#new-errors\n"
                        "(1:10) unexpected-character-in-unquoted-attribute-value\n"
-                       "#document\n"
-                       "| <html>\n"
-                       "|   <head>\n"
-                       "|   <body>\n"
-                       "|     <div>\n"
-                       "|       foo=\"`bar`\"\n");
-
-    REQUIRE(tests.size() == 1);
-
-    CHECK(tests[0].Input == u8"<div foo=`bar`>");
-    CHECK(tests[0].Expected
-          == u8"#document\n"
-             u8"| <html>\n"
-             u8"|   <head>\n"
-             u8"|   <body>\n"
-             u8"|     <div>\n"
-             u8"|       foo=\"`bar`\"");
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - unknown # keyword is skipped", "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
-                       "<p>hello</p>\n"
-                       "#errors\n"
                        "#unknown-section\n"
                        "this line should be ignored\n"
                        "#document\n"
                        "| <html>\n"
                        "|   <head>\n"
                        "|   <body>\n"
-                       "|     <p>\n"
-                       "|       \"hello\"");
-
-    REQUIRE(tests.size() == 1);
-
-    CHECK(tests[0].Input == u8"<p>hello</p>");
-    CHECK(tests[0].Expected
-          == u8"#document\n"
-             u8"| <html>\n"
-             u8"|   <head>\n"
-             u8"|   <body>\n"
-             u8"|     <p>\n"
-             u8"|       \"hello\"");
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - multiple test cases separated by blank lines",
-            "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
-                       "<p>one</p>\n"
-                       "#errors\n"
-                       "#document\n"
-                       "| <html>\n"
-                       "|   <head>\n"
-                       "|   <body>\n"
-                       "|     <p>\n"
-                       "|       \"one\""
-                       "\n"
+                       "|     <div>\n"
+                       "|       foo=\"`bar`\"\n"
+                       // Multi-line data is kept, and so are attributes in the expected document.
                        "#data\n"
-                       "<p>two</p>\n"
-                       "#errors\n"
-                       "#document\n"
-                       "| <html>\n"
-                       "|   <head>\n"
-                       "|   <body>\n"
-                       "|     <p>\n"
-                       "|       \"two\"");
-
-    REQUIRE(tests.size() == 2);
-
-    CHECK(tests[0].Input == u8"<p>one</p>");
-    CHECK(tests[0].Expected
-          == u8"#document\n"
-             u8"| <html>\n"
-             u8"|   <head>\n"
-             u8"|   <body>\n"
-             u8"|     <p>\n"
-             u8"|       \"one\"");
-
-    CHECK(tests[1].Input == u8"<p>two</p>");
-    CHECK(tests[1].Expected
-          == u8"#document\n"
-             u8"| <html>\n"
-             u8"|   <head>\n"
-             u8"|   <body>\n"
-             u8"|     <p>\n"
-             u8"|       \"two\"");
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - last test case without trailing blank line",
-            "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
-                       "<span></span>\n"
-                       "#errors\n"
-                       "#document\n"
-                       "| <html>\n"
-                       "|   <head>\n"
-                       "|   <body>\n"
-                       "|     <span>");
-
-    REQUIRE(tests.size() == 1);
-
-    CHECK(tests[0].Input == u8"<span></span>");
-    CHECK(tests[0].Expected
-          == u8"#document\n"
-             u8"| <html>\n"
-             u8"|   <head>\n"
-             u8"|   <body>\n"
-             u8"|     <span>");
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - multi-line data is preserved", "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
                        "<div>\n"
                        "  text\n"
                        "</div>\n"
@@ -601,62 +476,8 @@ namespace krys::web::html::tests
                        "|   <head>\n"
                        "|   <body>\n"
                        "|     <div>\n"
-                       "|       \"\\n  text\\n\"\n");
-
-    REQUIRE(tests.size() == 1);
-
-    CHECK(tests[0].Input == u8"<div>\n  text\n</div>");
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - empty stream produces no tests", "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("");
-    REQUIRE(tests.empty());
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - #script-on/off sets ScriptingEnabled", "[HTML][TreeConstruction]")
-  {
-    SECTION("ScriptingEnabled is true when #script-on is present")
-    {
-      auto tests = Parse("#data\n"
-                         "<div></div>\n"
-                         "#script-on\n"
-                         "#errors\n"
-                         "(1,1): expected-doctype-but-got-start-tag\n"
-                         "#document\n"
-                         "| <html>\n"
-                         "|   <head>\n"
-                         "|   <body>\n"
-                         "|     <div>\n");
-
-      REQUIRE(tests.size() == 1);
-      CHECK(tests[0].ScriptingMode.has_value());
-      CHECK(tests[0].ScriptingMode.value() == ParserScriptingMode::Normal);
-    }
-
-    SECTION("ScriptingEnabled is false when #script-off is present")
-    {
-      auto tests = Parse("#data\n"
-                         "<div></div>\n"
-                         "#script-off\n"
-                         "#errors\n"
-                         "(1,1): expected-doctype-but-got-start-tag\n"
-                         "#document\n"
-                         "| <html>\n"
-                         "|   <head>\n"
-                         "|   <body>\n"
-                         "|     <div>\n");
-
-      REQUIRE(tests.size() == 1);
-      CHECK(tests[0].ScriptingMode.has_value());
-      CHECK(tests[0].ScriptingMode.value() == ParserScriptingMode::Disabled);
-    }
-  }
-
-  TEST_CASE("ParseTreeConstructionTests - element attributes are captured in expected document",
-            "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
+                       "|       \"\\n  text\\n\"\n"
+                       "#data\n"
                        "<div bar=\"ZZ&gt;YY\"></div>\n"
                        "#errors\n"
                        "(1,20): expected-doctype-but-got-start-tag\n"
@@ -665,41 +486,76 @@ namespace krys::web::html::tests
                        "|   <head>\n"
                        "|   <body>\n"
                        "|     <div>\n"
-                       "|       bar=\"ZZ>YY\"\n");
+                       "|       bar=\"ZZ>YY\"\n"
+                       "\n"
+                       // A blank line between tests, or none.
+                       "#data\n"
+                       "<li>Item</li>\n"
+                       "#document-fragment\n"
+                       "ul\n"
+                       "#script-off\n"
+                       "#errors\n"
+                       "#document\n"
+                       "| <li>\n"
+                       "|   \"Item\"\n"
+                       "#data\n"
+                       "<span></span>\n"
+                       "#errors\n"
+                       "#document\n"
+                       "| <html>\n"
+                       "|   <head>\n"
+                       "|   <body>\n"
+                       "|     <span>");
+    REQUIRE(tests.size() == 7);
 
-    REQUIRE(tests.size() == 1);
-
-    CHECK(tests[0].Input == u8"<div bar=\"ZZ&gt;YY\"></div>");
+    CHECK(tests[0].Input == u8"<div></div>");
     CHECK(tests[0].Expected
+          == u8"#document\n"
+             u8"| <html>\n"
+             u8"|   <head>\n"
+             u8"|   <body>\n"
+             u8"|     <div>");
+    CHECK(tests[0].ScriptingMode == ParserScriptingMode::Normal);
+
+    CHECK(tests[1].Input == u8"<!DOCTYPE html>");
+    CHECK(tests[1].Expected
+          == u8"#document\n"
+             u8"| <!DOCTYPE html>\n"
+             u8"| <html>\n"
+             u8"|   <head>\n"
+             u8"|   <body>");
+
+    CHECK(tests[2].Input == u8"<div foo=`bar`>");
+    CHECK(tests[2].Expected
+          == u8"#document\n"
+             u8"| <html>\n"
+             u8"|   <head>\n"
+             u8"|   <body>\n"
+             u8"|     <div>\n"
+             u8"|       foo=\"`bar`\"");
+
+    CHECK(tests[3].Input == u8"<div>\n  text\n</div>");
+
+    CHECK(tests[4].Input == u8"<div bar=\"ZZ&gt;YY\"></div>");
+    CHECK(tests[4].Expected
           == u8"#document\n"
              u8"| <html>\n"
              u8"|   <head>\n"
              u8"|   <body>\n"
              u8"|     <div>\n"
              u8"|       bar=\"ZZ>YY\"");
-  }
 
-  TEST_CASE("ParseTreeConstructionTests - #document-fragment sets fragment context",
-            "[HTML][TreeConstruction]")
-  {
-    auto tests = Parse("#data\n"
-                       "<li>Item</li>\n"
-                       "#document-fragment\n"
-                       "ul\n"
-                       "#errors\n"
-                       "(1,1): expected-doctype-but-got-start-tag\n"
-                       "#document\n"
-                       "| <html>\n"
-                       "|   <head>\n"
-                       "|   <body>\n"
-                       "|     <ul>\n"
-                       "|       <li>\n"
-                       "|         \"Item\"\n");
+    CHECK(tests[5].Input == u8"<li>Item</li>");
+    CHECK(tests[5].FragmentContext == u8"ul");
+    CHECK(tests[5].ScriptingMode == ParserScriptingMode::Disabled);
 
-    REQUIRE(tests.size() == 1);
-    CHECK(tests[0].Input == u8"<li>Item</li>");
-    CHECK(tests[0].FragmentContext.has_value());
-    CHECK(tests[0].FragmentContext.value() == u8"ul");
+    CHECK(tests[6].Input == u8"<span></span>");
+    CHECK(tests[6].Expected
+          == u8"#document\n"
+             u8"| <html>\n"
+             u8"|   <head>\n"
+             u8"|   <body>\n"
+             u8"|     <span>");
   }
 }
 
