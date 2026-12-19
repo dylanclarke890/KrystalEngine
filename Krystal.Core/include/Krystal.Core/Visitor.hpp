@@ -34,32 +34,17 @@
 
 namespace krys
 {
-  /// @see http://stackoverflow.com/questions/25338795/is-there-a-name-for-this-tuple-creation-idiom
-  template <typename A, typename... B>
-  struct Visitor : Visitor<A>, Visitor<B...>
+  /// @brief The overload set of @p F's call operators. An aggregate, so making one makes no constructors.
+  template <typename... F>
+  struct Visitor : F...
   {
-    Visitor(A a, B... b) noexcept : Visitor<A>(a), Visitor<B...>(b...)
-    {
-    }
-
-    using Visitor<A>::operator();
-    using Visitor<B...>::operator();
-  };
-
-  template <typename A>
-  struct Visitor<A> : A
-  {
-    Visitor(A a) noexcept : A(a)
-    {
-    }
-
-    using A::operator();
+    using F::operator()...;
   };
 
   template <typename... F>
   KRYS_ALWAYS_INLINE Visitor<F...> CreateVisitor(F... f) noexcept
   {
-    return Visitor<F...>(f...);
+    return Visitor<F...> {krys::move(f)...};
   }
 
   // Macros to implement switching over an integer range in chunks of 32.
@@ -190,10 +175,18 @@ namespace krys
   requires(!HasSwitchOn<V>)
   KRYS_ALWAYS_INLINE constexpr decltype(auto) SwitchOn(V &&v, F &&...f) noexcept
   {
-    auto visitor = CreateVisitor(std::forward<F>(f)...);
     using Base = decltype(AsVariant(std::forward<V>(v)));
-    return detail::SwitchOnAlternative<0, std::variant_size_v<remove_cvref_t<Base>>>(
-      static_cast<Base>(AsVariant(std::forward<V>(v))), visitor);
+    constexpr auto Size = std::variant_size_v<remove_cvref_t<Base>>;
+    if constexpr (sizeof...(F) == 1uz)
+    {
+      // A single handler needs no overload set.
+      return detail::SwitchOnAlternative<0, Size>(static_cast<Base>(AsVariant(std::forward<V>(v))), f...);
+    }
+    else
+    {
+      Visitor<remove_cvref_t<F>...> visitor {std::forward<F>(f)...};
+      return detail::SwitchOnAlternative<0, Size>(static_cast<Base>(AsVariant(std::forward<V>(v))), visitor);
+    }
   }
 
   template <class V, class... F>
