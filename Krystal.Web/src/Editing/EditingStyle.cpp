@@ -1828,8 +1828,7 @@ namespace krys::web
   Ref<css::MutableStyleProperties>
     EditingStyle::RemoveInlineStyleRedundantDueToMatchedRules(StyledElement &element) noexcept
   {
-    auto styleFromMatchedRules =
-      StyleFromMatchedRulesForElement(element, css::StyleResolver::AllButEmptyCSSRules);
+    auto styleFromMatchedRules = StyleFromMatchedRulesForElement(element, css::StyleResolver::AllCSSRules);
     if (!styleFromMatchedRules->empty())
     {
       _mutableStyle = GetPropertiesNotIn(*_mutableStyle, *styleFromMatchedRules);
@@ -1961,7 +1960,7 @@ namespace krys::web
       return;
     }
 
-    auto defaultStyle = StyleFromMatchedRulesForElement(element, css::StyleResolver::UAAndUserCSSRules);
+    auto defaultStyle = StyleFromMatchedRulesForElement(element, css::StyleResolver::UserAgentCSSRules);
 
     RemovePropertiesInStyle(*_mutableStyle, *defaultStyle);
   }

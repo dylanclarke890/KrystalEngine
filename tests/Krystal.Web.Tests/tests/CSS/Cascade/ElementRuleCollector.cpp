@@ -127,16 +127,11 @@ namespace krys::web::css::tests
       REQUIRE(matchedProperties.AllowlistType == PropertyAllowlist::None);
     }
 
-    SECTION("Empty rules are skipped unless asked for")
+    SECTION("Empty rules are skipped")
     {
       ElementRuleCollector collector(p, RuleSetsFor(p), nullptr, css::SelectorChecker::Mode::CollectingRules);
       collector.MatchAuthorRules();
       REQUIRE(collector.MatchedRuleList().size() == 7u);
-
-      ElementRuleCollector withEmpty(p, RuleSetsFor(p), nullptr, css::SelectorChecker::Mode::CollectingRules);
-      withEmpty.SetIncludeEmptyRules(true);
-      withEmpty.MatchAuthorRules();
-      REQUIRE(withEmpty.MatchedRuleList().size() == 8u);
     }
 
     SECTION("Author rules only")
@@ -411,6 +406,17 @@ namespace krys::web::css::tests
       ElementRuleCollector collector(p, RuleSetsFor(p), nullptr, css::SelectorChecker::Mode::CollectingRules);
       collector.MatchAuthorRules();
       REQUIRE(collector.MatchedRuleList().size() == 1uz);
+    }
+
+    SECTION("Rules of one sheet share its implicit scoping root, and nest scopes in it")
+    {
+      auto nested = ParseWithStyleSheets(
+        u8"<!DOCTYPE html><div><style>@scope { p { --n: one; } } @scope { @scope (.y) { p { --n: two; } } }"
+        u8"</style><div class=y><p id=p></p></div></div><div class=y><p id=q></p></div>");
+      // The nearer root wins: `.y` is one up, the style's parent two.
+      REQUIRE(MatchedNames(MatchAll(ById(*nested, u8"p"))->AuthorDeclarations) == Strings {"one", "two"});
+      // `.y` outside the implicit scope isn't a root.
+      REQUIRE(MatchedNames(MatchAll(ById(*nested, u8"q"))->AuthorDeclarations).empty());
     }
 
     SECTION("A sheet with no parent element scopes to its tree: the shadow host, or the document")

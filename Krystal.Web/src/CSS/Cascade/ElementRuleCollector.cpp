@@ -1,34 +1,5 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- *           (C) 2004-2005 Allan Sandfeld Jensen (kde@carewolf.com)
- * Copyright (C) 2006, 2007 Nicholas Shanks (webkit@nickshanks.com)
- * Copyright (C) 2005-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
- * Copyright (C) 2007, 2008 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
- * Copyright (c) 2011, Code Aurora Forum. All rights reserved.
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- * Copyright (C) 2012 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
+﻿#include "Krystal.Web/CSS/Cascade/ElementRuleCollector.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp"
@@ -62,31 +33,47 @@
 
 namespace krys::web::css
 {
+  /// @brief A rule set to collect from, and where its rules sit in the cascade.
   struct MatchRequest
   {
     const css::RuleSet &RuleSet;
-    ScopeOrdinal StyleScopeOrdinal;
+    ScopeOrdinal Context {ScopeOrdinal::Element};
     uint8 RuleSetIndex {0};
-    bool MatchingPartPseudoElementRules {false};
-
-    explicit MatchRequest(const css::RuleSet &ruleSet,
-                          ScopeOrdinal styleScopeOrdinal = ScopeOrdinal::Element) noexcept
-        : RuleSet(ruleSet), StyleScopeOrdinal(styleScopeOrdinal)
-    {
-    }
+    /// @brief Whether the rules are `::part()` rules of an enclosing tree, which affects container queries.
+    bool IsForParts {false};
   };
+
+  bool CascadeSortKey::operator<(const CascadeSortKey &other) const noexcept
+  {
+    if (Context != other.Context)
+    {
+      return Context > other.Context;
+    }
+    if (LayerPriority != other.LayerPriority)
+    {
+      return LayerPriority < other.LayerPriority;
+    }
+    if (Specificity != other.Specificity)
+    {
+      return Specificity < other.Specificity;
+    }
+    if (ScopeProximity != other.ScopeProximity)
+    {
+      return ScopeProximity > other.ScopeProximity;
+    }
+    if (RuleSetIndex != other.RuleSetIndex)
+    {
+      return RuleSetIndex < other.RuleSetIndex;
+    }
+    return Position < other.Position;
+  }
 
   ElementRuleCollector::ElementRuleCollector(const web::Element &element, const ScopeRuleSets &ruleSets,
                                              SelectorMatchingState *selectorMatchingState,
                                              SelectorChecker::Mode mode) noexcept
-      : _element(ShareRef(element)), _authorStyle(ShareRef(ruleSets.AuthorStyle())),
-        _userAgentMediaQueryStyle(ShareRefPtr(ruleSets.UserAgentMediaQueryStyle())),
-        _selectorMatchingState(selectorMatchingState), _mode(mode),
-        _result(MatchResult::Create(css::IsLink(element)))
+      : ElementRuleCollector(element, ruleSets.AuthorStyle(), selectorMatchingState, mode)
   {
-    krys_debug_assert(
-      !_selectorMatchingState
-      || _selectorMatchingState->SelectorFilter.ParentStackIsConsistent(element.ParentNode()));
+    _userAgentMediaQueryStyle = ShareRefPtr(ruleSets.UserAgentMediaQueryStyle());
   }
 
   ElementRuleCollector::ElementRuleCollector(const web::Element &element, const RuleSet &authorStyle,
@@ -94,7 +81,7 @@ namespace krys::web::css
                                              SelectorChecker::Mode mode) noexcept
       : _element(ShareRef(element)), _authorStyle(ShareRef(authorStyle)),
         _selectorMatchingState(selectorMatchingState), _mode(mode),
-        _result(MatchResult::Create(css::IsLink(element)))
+        _result(MatchResult::Create(IsLink(element)))
   {
     krys_debug_assert(
       !_selectorMatchingState
@@ -125,184 +112,575 @@ namespace krys::web::css
     return _matchedRuleList;
   }
 
-  inline void ElementRuleCollector::AddMatchedRule(const RuleEntry &ruleEntry, uint32 specificity,
-                                                   uint32 scopingRootDistance,
-                                                   const MatchRequest &matchRequest) noexcept
-  {
-    auto cascadeLayerPriority = matchRequest.RuleSet.CascadeLayerPriorityFor(ruleEntry);
-    _matchedRules.push_back({&ruleEntry, specificity, scopingRootDistance, matchRequest.StyleScopeOrdinal,
-                             cascadeLayerPriority, matchRequest.RuleSetIndex});
-  }
-
   void ElementRuleCollector::ClearMatchedRules() noexcept
   {
     _matchedRules.clear();
-    _matchedRuleTransferIndex = 0;
+    _transferredRuleCount = 0;
   }
 
-  inline void ElementRuleCollector::AddElementStyleProperties(const StyleProperties *propertySet,
-                                                              CascadeLayerPriority priority,
-                                                              IsCacheable isCacheable,
-                                                              FromStyleAttribute fromStyleAttribute) noexcept
+  void ElementRuleCollector::MatchAllRules(bool matchAuthorStyles, bool includeSMILProperties) noexcept
   {
-    if (!propertySet || propertySet->empty())
+    MatchUARules();
+    AddPresentationalHints();
+    if (!matchAuthorStyles)
     {
       return;
     }
 
-    auto matchedProperty = MatchedProperties {ShareRef(*propertySet)};
-    matchedProperty.CascadeLayerPriority = priority;
-    matchedProperty.FromStyleAttribute = fromStyleAttribute;
-    matchedProperty.IsCacheable = isCacheable;
-    AddMatchedProperties(krys::move(matchedProperty), DeclarationOrigin::Author);
+    ClearMatchedRules();
+    CollectAuthorRules();
+    std::ranges::sort(_matchedRules,
+                      [](const MatchedRule &a, const MatchedRule &b) { return a.Key < b.Key; });
+    // The style attribute sits after the rules of the element's own tree, and before those of the trees it's
+    // in a shadow tree of, whose normal declarations win over it.
+    // @see https://drafts.csswg.org/css-cascade-5/#cascade-context
+    TransferMatchedRules(DeclarationOrigin::Author, ScopeOrdinal::Element);
+    AddInlineStyle(includeSMILProperties);
+    TransferMatchedRules(DeclarationOrigin::Author);
   }
 
-  bool ElementRuleCollector::IsFirstMatchModeAndHasMatchedAnyRules() const noexcept
+  void ElementRuleCollector::MatchUARules() noexcept
   {
-    return _mode == SelectorChecker::Mode::StyleInvalidation && !_matchedRules.empty();
-  }
-
-  void ElementRuleCollector::CollectMatchingRules(DeclarationOrigin origin) noexcept
-  {
-    switch (origin)
+    // The user agent's rule sets are one origin, sorted together: the shared rules, the quirks mode rules in
+    // quirks mode, then the shared rules under media queries the document evaluates.
+    ClearMatchedRules();
+    auto &userAgentRules = UserAgentRules::Singleton();
+    CollectUserAgentRules(_isPrintStyle ? userAgentRules.PrintRules() : userAgentRules.ScreenRules(), 0);
+    if (Element().NodeDocument().InQuirksMode())
     {
-      case DeclarationOrigin::Author:
-      {
-        MatchRequest matchRequest(*_authorStyle);
-        CollectMatchingRules(matchRequest);
-        if (IsFirstMatchModeAndHasMatchedAnyRules())
-        {
-          return;
-        }
-        break;
-      }
-
-      case DeclarationOrigin::User:
-        if (_userStyle)
-        {
-          MatchRequest matchRequest(*_userStyle);
-          CollectMatchingRules(matchRequest);
-          if (IsFirstMatchModeAndHasMatchedAnyRules())
-          {
-            return;
-          }
-        }
-        break;
-
-      case DeclarationOrigin::UserAgent: krys_debug_assert(false); return;
+      CollectUserAgentRules(userAgentRules.QuirksRules(), 1);
     }
+    if (_userAgentMediaQueryStyle)
+    {
+      CollectUserAgentRules(*_userAgentMediaQueryStyle, 2);
+    }
+    SortAndTransferMatchedRules(DeclarationOrigin::UserAgent);
+  }
 
+  void ElementRuleCollector::MatchAuthorRules() noexcept
+  {
+    ClearMatchedRules();
+    CollectAuthorRules();
+    SortAndTransferMatchedRules(DeclarationOrigin::Author);
+  }
+
+  bool ElementRuleCollector::MatchesAnyAuthorRules() noexcept
+  {
+    ClearMatchedRules();
+    CollectAuthorRules();
+    return !_matchedRules.empty();
+  }
+
+  void ElementRuleCollector::CollectUserAgentRules(const RuleSet &rules, uint8 ruleSetIndex) noexcept
+  {
+    CollectFromRuleSet({.RuleSet = rules, .RuleSetIndex = ruleSetIndex});
+  }
+
+  void ElementRuleCollector::CollectAuthorRules() noexcept
+  {
+    krys_debug_assert_msg(!(StopsAtFirstMatch() && _pseudoElementRequest),
+                          "Invalidation matches elements, not pseudo-elements.");
+
+    CollectFromRuleSet({.RuleSet = *_authorStyle});
     auto *parent = Element().ParentElement();
-    if (parent && dom::TreeTraversal::GetShadowRoot(*parent))
+    if (!HasStoppedAtFirstMatch() && parent && dom::TreeTraversal::GetShadowRoot(*parent))
     {
-      MatchSlottedPseudoElementRules(origin);
-      if (IsFirstMatchModeAndHasMatchedAnyRules())
-      {
-        return;
-      }
+      CollectSlottedRules();
     }
-
-    if (dom::TreeTraversal::GetShadowRoot(Element()))
+    if (!HasStoppedAtFirstMatch() && dom::TreeTraversal::GetShadowRoot(Element()))
     {
-      MatchHostPseudoClassRules(origin);
-      if (IsFirstMatchModeAndHasMatchedAnyRules())
-      {
-        return;
-      }
+      CollectHostRules();
     }
-
-    if (dom::TreeTraversal::ContainingShadowRoot(Element()))
+    if (!HasStoppedAtFirstMatch() && dom::TreeTraversal::ContainingShadowRoot(Element()))
     {
-      MatchUserAgentPartRules(origin);
-      if (IsFirstMatchModeAndHasMatchedAnyRules())
+      CollectUserAgentPartRulesFromHost();
+      if (!HasStoppedAtFirstMatch())
       {
-        return;
+        CollectPartRules();
       }
-      MatchPartPseudoElementRules(origin);
     }
   }
 
-  void ElementRuleCollector::CollectMatchingUserAgentPartRules(const MatchRequest &matchRequest) noexcept
+  void ElementRuleCollector::CollectHostRules() noexcept
   {
-    krys_debug_assert(Element().IsInUserAgentShadowTree());
-
-    auto &rules = matchRequest.RuleSet;
-    // FIXME: ::cue rules for WebVTT elements, with media.
-    if (auto part = Element().UserAgentPart(); !part.View().empty())
+    // `:host` rules are in the shadow tree the element hosts.
+    auto &shadowRules =
+      dom::TreeTraversal::GetShadowRoot(Element())->StyleScope().GetResolver().RuleSets().AuthorStyle();
+    MatchRequest request {.RuleSet = shadowRules, .Context = ScopeOrdinal::Shadow};
+    if (shadowRules.HasHostOrScopePseudoClassRulesInUniversalBucket())
     {
-      CollectMatchingRulesForList(rules.Rules(KeyedRuleBucket::UserAgentPart, part), matchRequest);
+      CollectFromList(&shadowRules.Rules(RuleBucket::Universal), request);
+    }
+    CollectFromList(&shadowRules.Rules(RuleBucket::Host), request);
+  }
+
+  void ElementRuleCollector::CollectSlottedRules() noexcept
+  {
+    // `::slotted()` rules are in the shadow tree of the slot the element is assigned to, and of the slots
+    // that slot is assigned to in turn.
+    auto context = ScopeOrdinal::FirstSlot;
+    for (auto *slot = dom::SlotAlgorithms::GetAssignedSlot(Element()); slot;
+         slot = dom::SlotAlgorithms::GetAssignedSlot(*slot), ++context)
+    {
+      auto &ruleSets = StyleScope::ForNode(*slot).GetResolver().RuleSets();
+      if (ruleSets.IsAuthorStyleDefined())
+      {
+        CollectFromList(&ruleSets.AuthorStyle().Rules(RuleBucket::Slotted),
+                        {.RuleSet = ruleSets.AuthorStyle(), .Context = context});
+      }
+      if (context == ScopeOrdinal::SlotLimit)
+      {
+        break;
+      }
     }
   }
 
-  void ElementRuleCollector::CollectMatchingRules(const MatchRequest &matchRequest) noexcept
+  void ElementRuleCollector::CollectPartRules() noexcept
   {
-    krys_debug_assert_msg(
-      !(_mode == SelectorChecker::Mode::StyleInvalidation && _pseudoElementRequest),
-      "When in StyleInvalidation or SharingRules, SelectorChecker does not try to match the pseudo ID. While "
-      "ElementRuleCollector supports matching a particular pseudoId in this case, this would indicate a "
-      "error at "
-      "the call site since matching a particular element should be unnecessary.");
+    // A user agent part is matched as its host's part.
+    auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(Element());
+    bool isUserAgentPart =
+      shadowRoot->Mode() == dom::ShadowRootMode::UserAgent && Element().UserAgentPart() != null;
+    const auto &partElement = isUserAgentPart ? *dom::TreeTraversal::ShadowHost(Element()) : Element();
+    if (!partElement.HasAttribute(u8"part") || !dom::TreeTraversal::ContainingShadowRoot(partElement))
+    {
+      return;
+    }
 
+    // `::part()` rules are in the trees around the part's, as far out as `exportparts` exposes it.
+    auto context = ScopeOrdinal::Element;
+    for (const auto *element = &partElement; element;
+         element = dom::TreeTraversal::ShadowHost(*element), --context)
+    {
+      auto &ruleSets = StyleScope::ForNode(const_cast<web::Element &>(*element)).GetResolver().RuleSets();
+      if (ruleSets.IsAuthorStyleDefined())
+      {
+        CollectFromList(&ruleSets.AuthorStyle().Rules(RuleBucket::Part),
+                        {.RuleSet = ruleSets.AuthorStyle(), .Context = context, .IsForParts = true});
+      }
+      bool exportsParts =
+        element == &partElement || !dom::TreeTraversal::GetShadowRoot(*element)->GetPartMappings().empty();
+      if (!exportsParts || context == ScopeOrdinal::ContainingHostLimit)
+      {
+        break;
+      }
+    }
+  }
+
+  void ElementRuleCollector::CollectUserAgentPartRulesFromHost() noexcept
+  {
+    // User agent parts are exposed to the host's tree.
+    auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(Element());
+    if (shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
+    {
+      auto &hostRules = StyleScope::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().AuthorStyle();
+      CollectUserAgentPartRules({.RuleSet = hostRules, .Context = ScopeOrdinal::ContainingHost});
+    }
+  }
+
+  void ElementRuleCollector::CollectFromRuleSet(const MatchRequest &request) noexcept
+  {
     auto &element = Element();
+    auto &rules = request.RuleSet;
     auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(element);
     if (shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
     {
-      CollectMatchingUserAgentPartRules(matchRequest);
+      CollectUserAgentPartRules(request);
     }
 
+    // HTML elements in HTML documents match names case-insensitively, through the lowercase buckets.
     bool isHTML = Is<HTMLElement>(element) && Is<HTMLDocument>(element.NodeDocument());
-
-    // We need to collect the rules for id, class, tag, and everything else into a buffer and
-    // then sort the buffer.
-    auto id = element.IdForStyleResolution();
-    if (!id.empty())
+    if (auto id = element.IdForStyleResolution(); !id.empty())
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.Rules(KeyedRuleBucket::Id, CSSOMStringAtom(id)),
-                                  matchRequest);
+      CollectFromList(rules.Rules(KeyedRuleBucket::Id, CSSOMStringAtom(id)), request);
     }
     for (auto &className : element.ClassNames())
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.Rules(KeyedRuleBucket::Class, className),
-                                  matchRequest);
+      CollectFromList(rules.Rules(KeyedRuleBucket::Class, className), request);
     }
-    if (element.HasAttributes() && matchRequest.RuleSet.HasRules(KeyedRuleBucket::AttributeName))
+    if (element.HasAttributes() && rules.HasRules(KeyedRuleBucket::AttributeName))
     {
-      SmallList<const RuleSet::RuleEntryList *, 4> ruleVectors;
+      auto bucket = isHTML ? KeyedRuleBucket::AttributeNameLowercase : KeyedRuleBucket::AttributeName;
+      // Matching can change the attributes (lazy ones are brought up to date), so look the buckets up first.
+      SmallList<const RuleSet::RuleEntryList *, 4> attributeRules;
       for (auto &attribute : element.AttributeList())
       {
-        if (auto *rules = matchRequest.RuleSet.Rules(isHTML ? KeyedRuleBucket::AttributeNameLowercase
-                                                            : KeyedRuleBucket::AttributeName,
-                                                     attribute->LocalName()))
+        if (auto *found = rules.Rules(bucket, attribute->LocalName()))
         {
-          ruleVectors.push_back(rules);
+          attributeRules.push_back(found);
         }
       }
-      for (auto *rules : ruleVectors)
+      for (auto *found : attributeRules)
       {
-        CollectMatchingRulesForList(rules, matchRequest);
+        CollectFromList(found, request);
       }
     }
-    if (css::IsLink(element))
+    if (IsLink(element))
     {
-      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Link), matchRequest);
+      CollectFromList(&rules.Rules(RuleBucket::Link), request);
     }
-    if (css::MatchesFocusPseudoClass(element))
+    if (MatchesFocusPseudoClass(element))
     {
-      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Focus), matchRequest);
+      CollectFromList(&rules.Rules(RuleBucket::Focus), request);
     }
-    if (css::MatchesFocusVisiblePseudoClass(element))
+    if (MatchesFocusVisiblePseudoClass(element))
     {
-      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::FocusVisible), matchRequest);
+      CollectFromList(&rules.Rules(RuleBucket::FocusVisible), request);
     }
     if (&element == element.NodeDocument().DocumentElement().get())
     {
-      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Root), matchRequest);
+      CollectFromList(&rules.Rules(RuleBucket::Root), request);
     }
-    CollectMatchingRulesForList(
-      matchRequest.RuleSet.Rules(isHTML ? KeyedRuleBucket::TagNameLowercase : KeyedRuleBucket::TagName,
-                                 element.LocalName()),
-      matchRequest);
-    CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Universal), matchRequest);
+    CollectFromList(
+      rules.Rules(isHTML ? KeyedRuleBucket::TagNameLowercase : KeyedRuleBucket::TagName, element.LocalName()),
+      request);
+    CollectFromList(&rules.Rules(RuleBucket::Universal), request);
+  }
+
+  void ElementRuleCollector::CollectUserAgentPartRules(const MatchRequest &request) noexcept
+  {
+    krys_debug_assert(Element().IsInUserAgentShadowTree());
+    // FIXME: ::cue rules for WebVTT elements, with media.
+    if (auto part = Element().UserAgentPart(); !part.View().empty())
+    {
+      CollectFromList(request.RuleSet.Rules(KeyedRuleBucket::UserAgentPart, part), request);
+    }
+  }
+
+  void ElementRuleCollector::CollectFromList(const RuleSet::RuleEntryList *rules,
+                                             const MatchRequest &request) noexcept
+  {
+    if (!rules)
+    {
+      return;
+    }
+    for (auto &entry : *rules)
+    {
+      // Cheap rejections first: a pseudo-element request, the ancestor filter, nothing to apply.
+      if (_pseudoElementRequest && !entry.CanMatchPseudoElement())
+      {
+        continue;
+      }
+      if (_selectorMatchingState
+          && _selectorMatchingState->SelectorFilter.FastRejectSelector(entry.AncestorHashes()))
+      {
+        continue;
+      }
+      if (entry.StyleRule().Properties().empty())
+      {
+        continue;
+      }
+      if (request.RuleSet.HasContainerQueries() && !ContainerQueriesMatch(entry, request))
+      {
+        continue;
+      }
+
+      auto scopingRoots = ScopingRootsFor(entry, request);
+      if (!scopingRoots)
+      {
+        continue;
+      }
+
+      uint32 specificity = 0;
+      if (scopingRoots->empty())
+      {
+        if (SelectorMatches(entry, specificity, request.Context, nullptr))
+        {
+          AddMatchedRule(entry, specificity, std::numeric_limits<uint32>::max(), request);
+        }
+        if (HasStoppedAtFirstMatch())
+        {
+          return;
+        }
+        continue;
+      }
+      // The rule applies once for each scoping root it matches within, each with its proximity.
+      for (auto &root : *scopingRoots)
+      {
+        if (SelectorMatches(entry, specificity, request.Context, &root))
+        {
+          AddMatchedRule(entry, specificity, root.Proximity, request);
+        }
+      }
+    }
+  }
+
+  bool ElementRuleCollector::SelectorMatches(const RuleEntry &entry, uint32 &specificity,
+                                             ScopeOrdinal context, const ScopingRoot *scopingRoot) noexcept
+  {
+    // A selector that is one simple selector matches every HTML element its bucket is looked up for.
+    if (auto bucketMatch = entry.BucketMatch();
+        bucketMatch != BucketMatch::None && Is<HTMLElement>(Element()))
+    {
+      krys_debug_assert_msg(!_pseudoElementRequest, "Bucket matches can't match pseudo-elements.");
+      specificity = SpecificityOf(bucketMatch);
+      return true;
+    }
+
+    SelectorChecker::CheckingContext checkingContext(_mode);
+    if (_pseudoElementRequest)
+    {
+      checkingContext.SetRequestedPseudoElement(_pseudoElementRequest->Identifier());
+    }
+    checkingContext.StyleScopeOrdinal = context;
+    checkingContext.SelectorMatchingState = _selectorMatchingState;
+    if (scopingRoot)
+    {
+      checkingContext.Scope = scopingRoot->Root;
+    }
+
+    const auto &selector = *entry.Selector();
+    bool matches = SelectorChecker(Element().NodeDocument()).Match(selector, Element(), checkingContext);
+    if (matches)
+    {
+      specificity = selector.ComputeSpecificity();
+    }
+    _matchedPseudoElements.Add(checkingContext.PublicPseudoElements);
+    _styleRelations.append_range(checkingContext.StyleRelations);
+    return matches;
+  }
+
+  bool ElementRuleCollector::ContainerQueriesMatch(const RuleEntry &entry,
+                                                   const MatchRequest &request) const noexcept
+  {
+    auto queries = request.RuleSet.ContainerQueriesFor(entry);
+    if (queries.empty())
+    {
+      return true;
+    }
+
+    // Which container a query looks for depends on whether it's for a part, a pseudo-element or the element.
+    auto selectionMode = ContainerQueryEvaluator::SelectionMode::Element;
+    if (request.IsForParts)
+    {
+      selectionMode = ContainerQueryEvaluator::SelectionMode::PartPseudoElement;
+    }
+    else if (entry.CanMatchPseudoElement()
+             && !ComplexSelectorMatchesElementBackedPseudoElement(*entry.Selector()))
+    {
+      selectionMode = ContainerQueryEvaluator::SelectionMode::PseudoElement;
+    }
+    auto *evaluationState =
+      _selectorMatchingState ? &_selectorMatchingState->ContainerQueryEvaluationState : nullptr;
+    ContainerQueryEvaluator evaluator(Element(), selectionMode, request.Context, evaluationState);
+
+    // "Style rules defined on an element inside multiple nested container queries apply when all of the
+    // wrapping container queries are true for that element." "A container query list is true if any of its
+    // component <container-condition>s are true."
+    // @see https://drafts.csswg.org/css-conditional-5/#container-rule
+    return std::ranges::all_of(
+      queries, [&](const cq::ContainerQueryList *list)
+      { return std::ranges::any_of(*list, [&](const auto &query) { return evaluator.Evaluate(query); }); });
+  }
+
+  Maybe<ElementRuleCollector::ScopingRoots>
+    ElementRuleCollector::ScopingRootsFor(const RuleEntry &entry, const MatchRequest &request) const noexcept
+  {
+    ScopingRoots roots;
+    if (!request.RuleSet.HasScopeRules())
+    {
+      return roots;
+    }
+
+    SelectorChecker::CheckingContext context(_mode);
+    context.StyleScopeOrdinal = request.Context;
+    // Each `@scope` rule, from the outermost in, scopes the next: its roots are within the outer one's.
+    // @see https://drafts.csswg.org/css-cascade-6/#scope-atrule
+    for (const auto *rule : request.RuleSet.ScopeRulesFor(entry))
+    {
+      if (!rule->ScopeStart().IsEmpty())
+      {
+        roots = ExplicitScopingRoots(rule->ScopeStart(), roots, context);
+      }
+      else
+      {
+        roots = ImplicitScopingRoots(*rule);
+      }
+      if (!rule->ScopeEnd().IsEmpty())
+      {
+        roots = WithoutLimitedRoots(roots, rule->ScopeEnd(), context);
+      }
+      if (roots.empty())
+      {
+        return null;
+      }
+    }
+    return roots;
+  }
+
+  ElementRuleCollector::ScopingRoots
+    ElementRuleCollector::ExplicitScopingRoots(const SelectorList &scopeStart, const ScopingRoots &outerRoots,
+                                               const SelectorChecker::CheckingContext &context) const noexcept
+  {
+    SelectorChecker checker(Element().NodeDocument());
+    ScopingRoots roots;
+    uint32 proximity = 0;
+    // The element's inclusive ancestors, up to its tree's shadow host.
+    for (const web::Element *ancestor = &Element(); ancestor;
+         ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor), ++proximity)
+    {
+      auto ancestorContext = context;
+      bool isHost = dom::TreeTraversal::GetShadowRoot(*ancestor) != nullptr;
+      if (isHost)
+      {
+        ancestorContext.StyleScopeOrdinal = ScopeOrdinal::Shadow;
+      }
+
+      auto matchesWithin = [&](const Selector &selector, const ScopingRoot *outer)
+      {
+        if (outer)
+        {
+          ancestorContext.Scope = outer->Root;
+        }
+        return checker.Match(selector, *ancestor, ancestorContext);
+      };
+      auto matches = [&](const Selector &selector)
+      {
+        if (outerRoots.empty())
+        {
+          return matchesWithin(selector, nullptr);
+        }
+        return std::ranges::any_of(outerRoots,
+                                   [&](const ScopingRoot &outer) { return matchesWithin(selector, &outer); });
+      };
+      // An ancestor is a root once, however many selectors (or outer roots) it matches.
+      if (std::ranges::any_of(scopeStart, matches))
+      {
+        roots.push_back({ShareRefPtr(ancestor), proximity});
+      }
+      if (isHost)
+      {
+        break;
+      }
+    }
+    return roots;
+  }
+
+  const ElementRuleCollector::ScopingRoots &
+    ElementRuleCollector::ImplicitScopingRoots(const ScopeRule &rule) const noexcept
+  {
+    auto sheet = rule.GetStyleSheetContents();
+    const StyleSheetContents *rootSheet = sheet ? sheet->RootStyleSheet() : nullptr;
+    auto [it, isNew] = _implicitScopingRoots.try_emplace(rootSheet);
+    auto &roots = it->second;
+    if (!isNew || !rootSheet)
+    {
+      return roots;
+    }
+
+    // A root scopes the element if the element is its inclusive descendant. The proximity is the number of
+    // elements up to it, crossing into shadow hosts; a tree root is one past the element at its top.
+    auto addIfAncestor = [&](const ContainerNode &root)
+    {
+      uint32 proximity = 0;
+      for (const web::Element *ancestor = &Element(); ancestor;
+           ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor), ++proximity)
+      {
+        if (ancestor == &root)
+        {
+          roots.push_back({ShareRefPtr(&root), proximity});
+          return;
+        }
+        if (!Is<web::Element>(root) && ancestor->ParentNode() == &root)
+        {
+          roots.push_back({ShareRefPtr(&root), proximity + 1});
+          return;
+        }
+      }
+    };
+    // "If no such element exists and the containing node tree is a shadow tree, then the scoping root is the
+    // shadow host. Otherwise, the scoping root is the root of the containing node tree."
+    auto addTreeRoot = [&](const ContainerNode &treeRoot)
+    {
+      if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(treeRoot))
+      {
+        if (auto *host = shadowRoot->Host())
+        {
+          addIfAncestor(*host);
+        }
+        return;
+      }
+      addIfAncestor(treeRoot);
+    };
+
+    // "If no <scope-start> is specified, the scoping root is the parent element of the owner node of the
+    // stylesheet where the @scope rule is defined."
+    // @see https://drafts.csswg.org/css-cascade-6/#scope-limits
+    for (auto *client : rootSheet->Clients())
+    {
+      if (auto *owner = client->OwnerNode())
+      {
+        if (auto *parentElement = owner->ParentElement())
+        {
+          addIfAncestor(*parentElement);
+        }
+        else if (auto *parent = owner->ParentNode())
+        {
+          addTreeRoot(*parent);
+        }
+        continue;
+      }
+      // A constructed style sheet has no owner node: it's in each tree that adopts it.
+      for (auto &treeScope : client->AdoptingTreeScopes())
+      {
+        if (auto *treeRoot = treeScope.get();
+            treeRoot && &treeRoot->NodeDocument() == &Element().NodeDocument())
+        {
+          addTreeRoot(*treeRoot);
+        }
+      }
+    }
+    return roots;
+  }
+
+  ElementRuleCollector::ScopingRoots
+    ElementRuleCollector::WithoutLimitedRoots(const ScopingRoots &roots, const SelectorList &scopeEnd,
+                                              const SelectorChecker::CheckingContext &context) const noexcept
+  {
+    // "An element is in scope if it is an inclusive descendant of the scoping root, and it is not an
+    // inclusive descendant of a scoping limit." A limit is between the root and the element, inclusive.
+    SelectorChecker checker(Element().NodeDocument());
+    auto limited = [&](const ScopingRoot &root)
+    {
+      auto limitContext = context;
+      limitContext.Scope = root.Root;
+      for (const web::Element *ancestor = &Element(); ancestor;
+           ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor))
+      {
+        if (std::ranges::any_of(scopeEnd, [&](const Selector &selector)
+                                { return checker.Match(selector, *ancestor, limitContext); }))
+        {
+          return true;
+        }
+        if (ancestor == root.Root.get())
+        {
+          return false;
+        }
+      }
+      return false;
+    };
+
+    ScopingRoots inScope;
+    for (auto &root : roots)
+    {
+      if (!limited(root))
+      {
+        inScope.push_back(root);
+      }
+    }
+    return inScope;
+  }
+
+  void ElementRuleCollector::AddMatchedRule(const RuleEntry &entry, uint32 specificity, uint32 scopeProximity,
+                                            const MatchRequest &request) noexcept
+  {
+    _matchedRules.push_back({.Entry = &entry,
+                             .Key = {.Context = request.Context,
+                                     .LayerPriority = request.RuleSet.CascadeLayerPriorityFor(entry),
+                                     .Specificity = specificity,
+                                     .ScopeProximity = scopeProximity,
+                                     .RuleSetIndex = request.RuleSetIndex,
+                                     .Position = entry.Position()}});
   }
 
   List<MatchedProperties> &ElementRuleCollector::DeclarationsForOrigin(DeclarationOrigin origin) noexcept
@@ -319,763 +697,95 @@ namespace krys::web::css
 
   void ElementRuleCollector::SortAndTransferMatchedRules(DeclarationOrigin origin) noexcept
   {
-    if (_matchedRules.empty())
-    {
-      return;
-    }
-
-    SortMatchedRules();
-
+    std::ranges::sort(_matchedRules,
+                      [](const MatchedRule &a, const MatchedRule &b) { return a.Key < b.Key; });
     TransferMatchedRules(origin);
   }
 
   void ElementRuleCollector::TransferMatchedRules(DeclarationOrigin origin,
-                                                  Maybe<ScopeOrdinal> fromScope) noexcept
+                                                  Maybe<ScopeOrdinal> downTo) noexcept
   {
-    if (_mode != SelectorChecker::Mode::CollectingRules)
+    bool isCollectingRules = _mode == SelectorChecker::Mode::CollectingRules;
+    if (!isCollectingRules)
     {
       DeclarationsForOrigin(origin).reserve(_matchedRules.size());
     }
-
-    for (; _matchedRuleTransferIndex < _matchedRules.size(); ++_matchedRuleTransferIndex)
+    for (; _transferredRuleCount < _matchedRules.size(); ++_transferredRuleCount)
     {
-      auto &matchedRule = _matchedRules[_matchedRuleTransferIndex];
-      if (fromScope && matchedRule.StyleScopeOrdinal < *fromScope)
+      auto &matched = _matchedRules[_transferredRuleCount];
+      if (downTo && matched.Key.Context < *downTo)
       {
         break;
       }
-
-      if (_mode == SelectorChecker::Mode::CollectingRules)
+      const auto &rule = matched.Entry->StyleRule();
+      if (isCollectingRules)
       {
-        _matchedRuleList.push_back(ShareRefPtr(&matchedRule.Entry->StyleRule()));
+        _matchedRuleList.push_back(ShareRefPtr(&rule));
         continue;
       }
-
-      AddMatchedProperties(
-        {
-          ShareRef(matchedRule.Entry->StyleRule().Properties()),
-          matchedRule.Entry->GetPropertyAllowlist(),
-          matchedRule.StyleScopeOrdinal,
-          FromStyleAttribute::No,
-          matchedRule.CascadeLayerPriority,
-          matchedRule.Entry->UsedRuleTypes(),
-        },
-        origin);
+      AddMatchedProperties({ShareRef(rule.Properties()), matched.Entry->GetPropertyAllowlist(),
+                            matched.Key.Context, FromStyleAttribute::No, matched.Key.LayerPriority,
+                            matched.Entry->UsedRuleTypes()},
+                           origin);
     }
   }
 
-  void ElementRuleCollector::MatchAuthorRules() noexcept
+  void ElementRuleCollector::AddElementStyleProperties(const StyleProperties *properties,
+                                                       CascadeLayerPriority priority, IsCacheable isCacheable,
+                                                       FromStyleAttribute fromStyleAttribute) noexcept
   {
-    ClearMatchedRules();
-
-    CollectMatchingRules(DeclarationOrigin::Author);
-
-    SortAndTransferMatchedRules(DeclarationOrigin::Author);
-  }
-
-  bool ElementRuleCollector::MatchesAnyAuthorRules() noexcept
-  {
-    ClearMatchedRules();
-
-    CollectMatchingRules(DeclarationOrigin::Author);
-
-    return !_matchedRules.empty();
-  }
-
-  void ElementRuleCollector::MatchUserAgentPartRules(DeclarationOrigin origin) noexcept
-  {
-    krys_debug_assert(Element().IsInShadowTree());
-    auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(Element());
-    if (!shadowRoot || shadowRoot->Mode() != dom::ShadowRootMode::UserAgent)
+    if (!properties || properties->empty())
     {
       return;
     }
+    MatchedProperties matched {ShareRef(*properties)};
+    matched.CascadeLayerPriority = priority;
+    matched.FromStyleAttribute = fromStyleAttribute;
+    matched.IsCacheable = isCacheable;
+    AddMatchedProperties(krys::move(matched), DeclarationOrigin::Author);
+  }
 
-    // Look up user agent parts also from the host scope style as they are web-exposed.
-    auto *hostRules =
-      StyleScope::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().StyleForDeclarationOrigin(origin);
-    if (!hostRules)
+  void ElementRuleCollector::AddPresentationalHints() noexcept
+  {
+    // Presentational hints are author declarations below every layer.
+    // @see https://html.spec.whatwg.org/multipage/rendering.html#presentational-hints
+    auto *styledElement = DynamicDowncast<StyledElement>(Element());
+    if (!styledElement)
     {
       return;
     }
-
-    MatchRequest hostRequest {*hostRules, ScopeOrdinal::ContainingHost};
-    CollectMatchingUserAgentPartRules(hostRequest);
+    if (auto *hints = styledElement->PresentationalHintStyle())
+    {
+      // SVG presentation attributes are seldom shared between elements, so caching every one would mostly
+      // fill the matched declarations cache; only hints several elements hold are cached whole.
+      constexpr static uint32 sharedHintReferenceCount = 4;
+      bool cacheWhole = !Is<SVGElement>(*styledElement) || hints->GetRefCount() > sharedHintReferenceCount;
+      AddElementStyleProperties(hints, RuleSet::CascadeLayerPriorityForPresentationalHints,
+                                cacheWhole ? IsCacheable::Yes : IsCacheable::Partially);
+    }
+    // Table hints that depend on several attributes come after the others.
+    AddElementStyleProperties(styledElement->AdditionalPresentationalHintStyle(),
+                              RuleSet::CascadeLayerPriorityForPresentationalHints);
   }
 
-  void ElementRuleCollector::MatchHostPseudoClassRules(DeclarationOrigin origin) noexcept
-  {
-    auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(Element());
-    krys_debug_assert(shadowRoot);
-
-    auto *shadowRules = shadowRoot->StyleScope().GetResolver().RuleSets().StyleForDeclarationOrigin(origin);
-    if (!shadowRules)
-    {
-      return;
-    }
-
-    auto collect = [&](const RuleSet::RuleEntryList &rules)
-    {
-      if (rules.empty())
-      {
-        return;
-      }
-
-      MatchRequest hostMatchRequest {*shadowRules, ScopeOrdinal::Shadow};
-      CollectMatchingRulesForList(&rules, hostMatchRequest);
-    };
-
-    if (shadowRules->HasHostOrScopePseudoClassRulesInUniversalBucket())
-    {
-      collect(shadowRules->Rules(RuleBucket::Universal));
-    }
-
-    collect(shadowRules->Rules(RuleBucket::Host));
-  }
-
-  void ElementRuleCollector::MatchSlottedPseudoElementRules(DeclarationOrigin origin) noexcept
-  {
-    auto *slot = dom::SlotAlgorithms::GetAssignedSlot(Element());
-    auto styleScopeOrdinal = ScopeOrdinal::FirstSlot;
-
-    for (; slot; slot = dom::SlotAlgorithms::GetAssignedSlot(*slot), ++styleScopeOrdinal)
-    {
-      auto &styleScope = StyleScope::ForNode(*slot);
-      if (!styleScope.GetResolver().RuleSets().IsAuthorStyleDefined())
-      {
-        continue;
-      }
-
-      auto *scopeRules = styleScope.GetResolver().RuleSets().StyleForDeclarationOrigin(origin);
-      if (!scopeRules)
-      {
-        continue;
-      }
-
-      MatchRequest scopeMatchRequest(*scopeRules, styleScopeOrdinal);
-      CollectMatchingRulesForList(&scopeRules->Rules(RuleBucket::Slotted), scopeMatchRequest);
-
-      if (styleScopeOrdinal == ScopeOrdinal::SlotLimit)
-      {
-        break;
-      }
-    }
-  }
-
-  void ElementRuleCollector::MatchPartPseudoElementRules(DeclarationOrigin origin) noexcept
-  {
-    if (!dom::TreeTraversal::ContainingShadowRoot(Element()))
-    {
-      return;
-    }
-
-    bool isUserAgentPart =
-      dom::TreeTraversal::ContainingShadowRoot(Element())->Mode() == dom::ShadowRootMode::UserAgent
-      && Element().UserAgentPart() != null;
-
-    auto &partMatchingElement = isUserAgentPart ? *dom::TreeTraversal::ShadowHost(Element()) : Element();
-    // An element without a part attribute has no part names.
-    if (!partMatchingElement.HasAttribute(u8"part")
-        || !dom::TreeTraversal::ContainingShadowRoot(partMatchingElement))
-    {
-      return;
-    }
-
-    MatchPartPseudoElementRulesForScope(partMatchingElement, origin);
-  }
-
-  void ElementRuleCollector::MatchPartPseudoElementRulesForScope(const web::Element &partMatchingElement,
-                                                                 DeclarationOrigin origin) noexcept
-  {
-    auto *element = &partMatchingElement;
-    auto styleScopeOrdinal = ScopeOrdinal::Element;
-
-    for (; element; element = dom::TreeTraversal::ShadowHost(*element), --styleScopeOrdinal)
-    {
-      auto &styleScope = StyleScope::ForNode(const_cast<web::Element &>(*element));
-      if (!styleScope.GetResolver().RuleSets().IsAuthorStyleDefined())
-      {
-        continue;
-      }
-
-      auto *hostRules = styleScope.GetResolver().RuleSets().StyleForDeclarationOrigin(origin);
-      if (!hostRules)
-      {
-        continue;
-      }
-
-      MatchRequest scopeMatchRequest(*hostRules, styleScopeOrdinal);
-      scopeMatchRequest.MatchingPartPseudoElementRules = true;
-
-      CollectMatchingRulesForList(&hostRules->Rules(RuleBucket::Part), scopeMatchRequest);
-
-      // Element may only be exposed to styling from enclosing scopes via exportparts attributes.
-      if (element != &partMatchingElement
-          && dom::TreeTraversal::GetShadowRoot(*element)->GetPartMappings().empty())
-      {
-        break;
-      }
-
-      if (styleScopeOrdinal == ScopeOrdinal::ContainingHostLimit)
-      {
-        break;
-      }
-    }
-  }
-
-  void ElementRuleCollector::MatchUserRules() noexcept
-  {
-    ClearMatchedRules();
-
-    CollectMatchingRules(DeclarationOrigin::User);
-
-    SortAndTransferMatchedRules(DeclarationOrigin::User);
-  }
-
-  void ElementRuleCollector::MatchUARules() noexcept
-  {
-    // The user agent's rule sets are one origin, sorted together: the default sheets, the quirks sheet in
-    // quirks mode, then the default sheets' rules under media queries the document evaluates.
-    ClearMatchedRules();
-    auto &userAgentRules = UserAgentRules::Singleton();
-    CollectMatchingUARules(_isPrintStyle ? userAgentRules.PrintRules() : userAgentRules.ScreenRules(), 0);
-    if (Element().NodeDocument().InQuirksMode())
-    {
-      CollectMatchingUARules(userAgentRules.QuirksRules(), 1);
-    }
-    if (_userAgentMediaQueryStyle)
-    {
-      CollectMatchingUARules(*_userAgentMediaQueryStyle, 2);
-    }
-    SortAndTransferMatchedRules(DeclarationOrigin::UserAgent);
-  }
-
-  void ElementRuleCollector::CollectMatchingUARules(const RuleSet &rules, uint8 ruleSetIndex) noexcept
-  {
-    MatchRequest matchRequest(rules);
-    matchRequest.RuleSetIndex = ruleSetIndex;
-    CollectMatchingRules(matchRequest);
-  }
-
-  inline bool ElementRuleCollector::RuleMatches(const RuleEntry &ruleEntry, uint32 &specificity,
-                                                ScopeOrdinal styleScopeOrdinal,
-                                                const Maybe<ScopingRootWithDistance> &scopingRoot) noexcept
-  {
-    // We know a sufficiently simple single part selector matches simply because we found it from the rule
-    // hash when filtering the RuleSet. This is limited to HTML only so we don't need to check the namespace
-    // (because of tag name match).
-    auto bucketMatch = ruleEntry.BucketMatch();
-    if (bucketMatch != BucketMatch::None && Is<HTMLElement>(Element()))
-    {
-      krys_debug_assert_msg(
-        !_pseudoElementRequest,
-        "If we match based on the rule hash while collecting for a particular pseudo element "
-        "ID, we would add incorrect rules for that pseudo element ID. We should never end in "
-        "RuleMatches() with a pseudo element if the ruleEntry cannot match any pseudo element.");
-
-      specificity = SpecificityOf(bucketMatch);
-      return true;
-    }
-
-    SelectorChecker::CheckingContext context(_mode);
-    if (_pseudoElementRequest)
-    {
-      auto &pseudoElementIdentifier = _pseudoElementRequest->Identifier();
-      context.SetRequestedPseudoElement(pseudoElementIdentifier);
-    }
-    context.StyleScopeOrdinal = styleScopeOrdinal;
-    context.SelectorMatchingState = _selectorMatchingState;
-    if (scopingRoot)
-    {
-      context.Scope = scopingRoot->ScopingRoot;
-    }
-
-    auto *selector = ruleEntry.Selector();
-    // Slow path.
-    SelectorChecker selectorChecker(Element().NodeDocument());
-    bool selectorMatches = selectorChecker.Match(*selector, Element(), context);
-    if (selectorMatches)
-    {
-      specificity = selector->ComputeSpecificity();
-    }
-
-    _matchedPseudoElements.Add(context.PublicPseudoElements);
-    _styleRelations.append_range(context.StyleRelations);
-
-    return selectorMatches;
-  }
-
-  void ElementRuleCollector::CollectMatchingRulesForList(const RuleSet::RuleEntryList *rules,
-                                                         const MatchRequest &matchRequest) noexcept
-  {
-    if (!rules)
-    {
-      return;
-    }
-
-    for (auto &ruleEntry : *rules)
-    {
-      if (!ruleEntry.CanMatchPseudoElement() && _pseudoElementRequest)
-      {
-        continue;
-      }
-
-      if (_selectorMatchingState
-          && _selectorMatchingState->SelectorFilter.FastRejectSelector(ruleEntry.AncestorHashes()))
-      {
-        continue;
-      }
-
-      // A rule with no declarations has nothing to apply, unless the caller asks for every rule.
-      if (ruleEntry.StyleRule().Properties().empty() && !_shouldIncludeEmptyRules)
-      {
-        continue;
-      }
-
-      if (matchRequest.RuleSet.HasContainerQueries() && !ContainerQueriesMatch(ruleEntry, matchRequest))
-      {
-        continue;
-      }
-
-      Maybe<ScopingRoots> scopingRoots;
-      if (matchRequest.RuleSet.HasScopeRules())
-      {
-        auto [result, roots] = ScopeRulesMatch(ruleEntry, matchRequest);
-        if (!result)
-        {
-          continue;
-        }
-        scopingRoots = krys::move(roots);
-      }
-
-      auto addRuleIfMatches = [&](const ScopingRootWithDistance &scopingRootWithDistance = {})
-      {
-        uint32 specificity {0};
-        if (RuleMatches(ruleEntry, specificity, matchRequest.StyleScopeOrdinal, scopingRootWithDistance))
-        {
-          AddMatchedRule(ruleEntry, specificity, scopingRootWithDistance.Distance, matchRequest);
-        }
-      };
-
-      if (scopingRoots)
-      {
-        for (auto &scopingRoot : *scopingRoots)
-        {
-          addRuleIfMatches(scopingRoot);
-        }
-        continue;
-      }
-
-      addRuleIfMatches();
-      if (IsFirstMatchModeAndHasMatchedAnyRules())
-      {
-        return;
-      }
-    }
-  }
-
-  bool ElementRuleCollector::ContainerQueriesMatch(const RuleEntry &ruleEntry,
-                                                   const MatchRequest &matchRequest) const noexcept
-  {
-    auto queries = matchRequest.RuleSet.ContainerQueriesFor(ruleEntry);
-
-    if (queries.empty())
-    {
-      return true;
-    }
-
-    // Style bits indicating which pseudo-elements match are set during regular element matching. Container
-    // queries need to be evaluate in the right mode.
-    auto selectionMode = [&]
-    {
-      if (matchRequest.MatchingPartPseudoElementRules)
-      {
-        return ContainerQueryEvaluator::SelectionMode::PartPseudoElement;
-      }
-      if (ruleEntry.CanMatchPseudoElement()
-          && !css::ComplexSelectorMatchesElementBackedPseudoElement(*ruleEntry.Selector()))
-      {
-        return ContainerQueryEvaluator::SelectionMode::PseudoElement;
-      }
-      return ContainerQueryEvaluator::SelectionMode::Element;
-    }();
-
-    auto *containerQueryEvaluationState =
-      _selectorMatchingState ? &_selectorMatchingState->ContainerQueryEvaluationState : nullptr;
-
-    // "Style rules defined on an element inside multiple nested container queries apply when all of the
-    // wrapping container queries are true for that element."
-    ContainerQueryEvaluator evaluator(Element(), selectionMode, matchRequest.StyleScopeOrdinal,
-                                      containerQueryEvaluationState);
-    // "A container query list is true if any of its component <container-condition>s are true."
-    for (const auto *list : queries)
-    {
-      if (std::ranges::none_of(*list, [&](const auto &query) { return evaluator.Evaluate(query); }))
-      {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  std::pair<bool, Maybe<ElementRuleCollector::ScopingRoots>>
-    ElementRuleCollector::ScopeRulesMatch(const RuleEntry &ruleEntry,
-                                          const MatchRequest &matchRequest) const noexcept
-  {
-    auto scopeRules = matchRequest.RuleSet.ScopeRulesFor(ruleEntry);
-
-    if (scopeRules.empty())
-    {
-      return {true, {}};
-    }
-
-    SelectorChecker checker(Element().NodeDocument());
-    SelectorChecker::CheckingContext context(_mode);
-    context.StyleScopeOrdinal = matchRequest.StyleScopeOrdinal;
-
-    ScopingRoots scopingRoots;
-    auto isWithinScope = [&](const ScopeRule &rule)
-    {
-      auto previousScopingRoots = krys::move(scopingRoots);
-      // The last rule (=innermost @scope rule) determines the scoping roots
-      scopingRoots.clear();
-
-      auto findScopingRoots = [&](const SelectorList &selectorList)
-      {
-        uint32 distance = 0;
-        const web::Element *ancestor = &Element();
-        bool shadowHostCrossed = false;
-        while (ancestor && !shadowHostCrossed)
-        {
-          auto subContext = context;
-          if (dom::TreeTraversal::GetShadowRoot(*ancestor))
-          {
-            subContext.StyleScopeOrdinal = ScopeOrdinal::Shadow;
-            shadowHostCrossed = true;
-          }
-          // An ancestor is a scoping root once, however many of the selectors (or outer roots) it matches.
-          auto matchesWithin =
-            [&](const Selector &selector, const ScopingRootWithDistance *previousScopingRoot)
-          {
-            if (previousScopingRoot)
-            {
-              subContext.Scope = previousScopingRoot->ScopingRoot;
-            }
-            return checker.Match(selector, *ancestor, subContext);
-          };
-          auto matches = [&](const Selector &selector)
-          {
-            if (previousScopingRoots.empty())
-            {
-              return matchesWithin(selector, nullptr);
-            }
-            return std::ranges::any_of(previousScopingRoots, [&](const ScopingRootWithDistance &previous)
-                                       { return matchesWithin(selector, &previous); });
-          };
-          for (auto &selector : selectorList)
-          {
-            if (matches(selector))
-            {
-              scopingRoots.push_back({ShareRefPtr(ancestor), distance});
-              break;
-            }
-          }
-
-          ++distance;
-          ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor);
-        }
-      };
-
-      // An element is in scope if:
-      //     It is an inclusive descendant of the scoping root, and
-      //     It is not an inclusive descendant of a scoping limit.
-      auto isWithinScopingRootsAndScopeEnd = [&](const SelectorList &scopeEnd)
-      {
-        auto match = [&](const ContainerNode *scopingRoot, const Selector &selector)
-        {
-          auto subContext = context;
-          subContext.Scope = ShareRefPtr(scopingRoot);
-          const web::Element *ancestor = &Element();
-          while (ancestor)
-          {
-            if (checker.Match(selector, *ancestor, subContext))
-            {
-              return true;
-            }
-            if (ancestor == scopingRoot)
-            {
-              // The end of the scope can't be an ancestor of the start of the scope.
-              return false;
-            }
-            ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor);
-          }
-          return false;
-        };
-
-        ScopingRoots scopingRootsWithinScope;
-        for (auto &scopingRootWithDistance : scopingRoots)
-        {
-          bool anyScopingLimitMatch = false;
-          for (auto &selector : scopeEnd)
-          {
-            if (match(scopingRootWithDistance.ScopingRoot.get(), selector))
-            {
-              anyScopingLimitMatch = true;
-              break;
-            }
-          }
-          if (!anyScopingLimitMatch)
-          {
-            scopingRootsWithinScope.push_back(scopingRootWithDistance);
-          }
-        }
-        return scopingRootsWithinScope;
-      };
-
-      auto &scopeStart = rule.ScopeStart();
-      if (!scopeStart.IsEmpty())
-      {
-        findScopingRoots(scopeStart);
-        if (scopingRoots.empty())
-        {
-          return false;
-        }
-      }
-      else
-      {
-        // The scoping root is the parent element of the owner node of the stylesheet where the @scope rule is
-        // defined. (If no such element exists, then the scoping root is the root of the containing node tree.
-        auto styleSheetContents = rule.GetStyleSheetContents();
-        if (!styleSheetContents)
-        {
-          return false;
-        }
-
-        auto *rootStyleSheet = styleSheetContents->RootStyleSheet();
-        krys_debug_assert(rootStyleSheet);
-        if (!rootStyleSheet)
-        {
-          return false;
-        }
-
-        // "If no <scope-start> is specified, the scoping root is the parent element of the owner node of the
-        // stylesheet where the @scope rule is defined. (If no such element exists and the containing node
-        // tree is a shadow tree, then the scoping root is the shadow host. Otherwise, the scoping root is the
-        // root of the containing node tree.)"
-        // @see https://drafts.csswg.org/css-cascade-6/#scope-limits
-        auto appendImplicitScopingRoot = [&](const CSSStyleSheet &client)
-        {
-          // Only a root the element is an inclusive descendant of scopes it. The proximity is the number of
-          // elements up to the root, crossing into the shadow host; a document root is one past the document
-          // element.
-          auto addScopingRootWithDistance = [&](const ContainerNode &scopingRoot)
-          {
-            uint32 distance = 0;
-            for (const web::Element *ancestor = &Element(); ancestor;
-                 ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor), ++distance)
-            {
-              if (ancestor == &scopingRoot)
-              {
-                scopingRoots.push_back({ShareRefPtr(&scopingRoot), distance});
-                return;
-              }
-              if (!Is<web::Element>(scopingRoot) && ancestor->ParentNode() == &scopingRoot)
-              {
-                scopingRoots.push_back({ShareRefPtr(&scopingRoot), distance + 1});
-                return;
-              }
-            }
-          };
-
-          // The scoping root for a sheet with no parent element in the tree it's in.
-          auto addTreeRoot = [&](const ContainerNode &treeRoot)
-          {
-            if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(treeRoot))
-            {
-              if (auto *shadowHost = shadowRoot->Host())
-              {
-                addScopingRootWithDistance(*shadowHost);
-              }
-              return;
-            }
-            addScopingRootWithDistance(treeRoot);
-          };
-
-          if (auto *owner = client.OwnerNode())
-          {
-            if (auto *parentElement = owner->ParentElement())
-            {
-              addScopingRootWithDistance(*parentElement);
-            }
-            else if (auto *parent = owner->ParentNode())
-            {
-              addTreeRoot(*parent);
-            }
-            return;
-          }
-
-          // A constructed style sheet has no owner node: each tree adopting it is one it's in.
-          for (auto &adoptingTreeScope : client.AdoptingTreeScopes())
-          {
-            auto *treeRoot = adoptingTreeScope.get();
-            if (treeRoot && &treeRoot->NodeDocument() == &Element().NodeDocument())
-            {
-              addTreeRoot(*treeRoot);
-            }
-          }
-        };
-
-        // Each client might act as a scoping root.
-        for (auto *client : rootStyleSheet->Clients())
-        {
-          appendImplicitScopingRoot(*client);
-        }
-        if (scopingRoots.empty())
-        {
-          return false;
-        }
-      }
-
-      auto &scopeEnd = rule.ScopeEnd();
-      if (!scopeEnd.IsEmpty())
-      {
-        auto scopingRootsWithinScope = isWithinScopingRootsAndScopeEnd(scopeEnd);
-        if (scopingRootsWithinScope.empty())
-        {
-          return false;
-        }
-        scopingRoots = krys::move(scopingRootsWithinScope);
-      }
-      // element is in the @scope donut
-      return true;
-    };
-
-    // We need to respect each nested @scope to collect this rule
-    for (auto &rule : scopeRules)
-    {
-      if (!isWithinScope(*rule))
-      {
-        return {false, {}};
-      }
-    }
-
-    return {true, krys::move(scopingRoots)};
-  }
-
-  namespace
-  {
-    KRYS_NODISCARD bool CompareRules(const MatchedRule &r1, const MatchedRule &r2) noexcept
-    {
-      // For normal properties the earlier scope wins. This may be reversed by !important which is handled
-      // when resolving cascade.
-      if (r1.StyleScopeOrdinal != r2.StyleScopeOrdinal)
-      {
-        return r1.StyleScopeOrdinal > r2.StyleScopeOrdinal;
-      }
-
-      if (r1.CascadeLayerPriority != r2.CascadeLayerPriority)
-      {
-        return r1.CascadeLayerPriority < r2.CascadeLayerPriority;
-      }
-
-      if (r1.Specificity != r2.Specificity)
-      {
-        return r1.Specificity < r2.Specificity;
-      }
-
-      // Rule with the smallest distance has priority.
-      if (r1.ScopingRootDistance != r2.ScopingRootDistance)
-      {
-        return r2.ScopingRootDistance < r1.ScopingRootDistance;
-      }
-
-      if (r1.RuleSetIndex != r2.RuleSetIndex)
-      {
-        return r1.RuleSetIndex < r2.RuleSetIndex;
-      }
-      return r1.Entry->Position() < r2.Entry->Position();
-    }
-  }
-
-  void ElementRuleCollector::SortMatchedRules() noexcept
-  {
-    std::ranges::sort(_matchedRules, CompareRules);
-  }
-
-  void ElementRuleCollector::MatchAllRules(bool matchAuthorAndUserStyles, bool includeSMILProperties) noexcept
-  {
-    MatchUARules();
-
-    // Now we check user sheet rules.
-    if (matchAuthorAndUserStyles)
-    {
-      MatchUserRules();
-    }
-
-    if (auto *styledElement = DynamicDowncast<StyledElement>(Element()))
-    {
-      if (auto *presentationalHintStyle = styledElement->PresentationalHintStyle())
-      {
-        // @see https://html.spec.whatwg.org/multipage/rendering.html#presentational-hints
-
-        // Presentation attributes in SVG elements tend to be unique and not restyled often. Avoid bloating
-        // the cache.
-        // FIXME: Refcount is an imperfect proxy for sharing within a single document.
-        constexpr static auto matchedDeclarationsCacheSharingThreshold = 4;
-        bool allowFullCaching =
-          !Is<SVGElement>(*styledElement)
-          || presentationalHintStyle->GetRefCount() > matchedDeclarationsCacheSharingThreshold;
-
-        auto isCacheable = allowFullCaching ? IsCacheable::Yes : IsCacheable::Partially;
-        AddElementStyleProperties(presentationalHintStyle,
-                                  RuleSet::CascadeLayerPriorityForPresentationalHints, isCacheable);
-      }
-
-      // Tables and table cells share an additional presentation style that must be applied
-      // after all attributes, since their style depends on the values of multiple attributes.
-      AddElementStyleProperties(styledElement->AdditionalPresentationalHintStyle(),
-                                RuleSet::CascadeLayerPriorityForPresentationalHints);
-    }
-
-    if (matchAuthorAndUserStyles)
-    {
-      ClearMatchedRules();
-
-      CollectMatchingRules(DeclarationOrigin::Author);
-      SortMatchedRules();
-
-      TransferMatchedRules(DeclarationOrigin::Author, ScopeOrdinal::Element);
-
-      // Inline style behaves as if it has higher specificity than any rule.
-      AddElementInlineStyleProperties(includeSMILProperties);
-
-      // Rules from the host scopes override inline style.
-      TransferMatchedRules(DeclarationOrigin::Author);
-    }
-  }
-
-  void ElementRuleCollector::AddElementInlineStyleProperties(bool includeSMILProperties) noexcept
+  void ElementRuleCollector::AddInlineStyle(bool includeSMILProperties) noexcept
   {
     auto *styledElement = DynamicDowncast<StyledElement>(Element());
     if (!styledElement)
     {
       return;
     }
-
     if (auto *inlineStyle = styledElement->InlineStyle())
     {
-      auto isInlineStyleCacheable = inlineStyle->IsMutable() ? IsCacheable::No : IsCacheable::Yes;
+      // A mutable inline style can change without the element being restyled through its attribute.
       AddElementStyleProperties(inlineStyle, RuleSet::CascadeLayerPriorityForUnlayered,
-                                isInlineStyleCacheable, FromStyleAttribute::Yes);
+                                inlineStyle->IsMutable() ? IsCacheable::No : IsCacheable::Yes,
+                                FromStyleAttribute::Yes);
     }
-
-    if (includeSMILProperties)
+    if (auto *svgElement = DynamicDowncast<SVGElement>(Element()); svgElement && includeSMILProperties)
     {
-      if (auto *svgElement = DynamicDowncast<SVGElement>(Element()))
-      {
-        AddElementStyleProperties(svgElement->AnimatedSMILStyleProperties(),
-                                  RuleSet::CascadeLayerPriorityForUnlayered, IsCacheable::No);
-      }
+      AddElementStyleProperties(svgElement->AnimatedSMILStyleProperties(),
+                                RuleSet::CascadeLayerPriorityForUnlayered, IsCacheable::No);
     }
   }
 
@@ -1083,17 +793,15 @@ namespace krys::web::css
                                                   DeclarationOrigin origin) noexcept
   {
     auto &declarations = DeclarationsForOrigin(origin);
+    // The same block twice in a row adds nothing.
     if (!declarations.empty() && declarations.back() == matchedProperties)
     {
-      // It might also be beneficial to overwrite the previous declaration (insteading of appending) if it
-      // affects the same exact properties.
       return;
     }
     if (matchedProperties.UsedRuleTypes.contains(UsedRuleType::StartingStyle))
     {
       _result->UsedRuleTypes.Add(UsedRuleType::StartingStyle);
     }
-
     if (matchedProperties.IsCacheable == IsCacheable::Partially && !_result->IsCompletelyNonCacheable)
     {
       for (const auto &property : *matchedProperties.Properties)
@@ -1106,16 +814,15 @@ namespace krys::web::css
       _result->IsCompletelyNonCacheable = true;
       _result->NonCacheablePropertyIds.clear();
     }
-
     declarations.push_back(krys::move(matchedProperties));
   }
 
   void ElementRuleCollector::AddAuthorKeyframeRules(const KeyframeRule &keyframe) noexcept
   {
     krys_debug_assert(_result->AuthorDeclarations.empty());
-    auto propertyAllowlist = _pseudoElementRequest
-                               ? PropertyAllowlistForPseudoElement(_pseudoElementRequest->GetType())
-                               : PropertyAllowlist::None;
-    _result->AuthorDeclarations.push_back({ShareRef(keyframe.Properties()), propertyAllowlist});
+    auto allowlist = _pseudoElementRequest
+                       ? PropertyAllowlistForPseudoElement(_pseudoElementRequest->GetType())
+                       : PropertyAllowlist::None;
+    _result->AuthorDeclarations.push_back({ShareRef(keyframe.Properties()), allowlist});
   }
 }

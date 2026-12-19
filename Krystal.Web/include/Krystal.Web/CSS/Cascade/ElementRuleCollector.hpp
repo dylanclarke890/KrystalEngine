@@ -1,29 +1,8 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- * Copyright (C) 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2013, 2014 Apple Inc. All rights
- * reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
@@ -37,13 +16,12 @@
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"
 #include "Krystal.Web/CSS/Shadow/ScopeOrdinal.hpp"
 #include <limits>
-#include <utility>
 
 namespace krys::web::css
 {
   class KeyframeRule;
-  class SelectorList;
   class StyleRule;
+  class StyleSheetContents;
 }
 
 namespace krys::web::css::mq
@@ -64,46 +42,70 @@ namespace krys::web::css
   class ScopeRuleSets;
   struct SelectorMatchingState;
 
+  /// @brief A matched rule's place in the cascade within its origin, with the fields in the order the cascade
+  /// compares them.
+  /// @see https://drafts.csswg.org/css-cascade-6/#cascade-sort
+  struct CascadeSortKey
+  {
+    /// @brief The shadow-including context the rule is from; for normal declarations, the outer context
+    /// wins, so the lower ordinal.
+    ScopeOrdinal Context;
+    CascadeLayerPriority LayerPriority;
+    uint32 Specificity {0};
+    /// @brief The hops from the element to its scoping root; the fewest wins.
+    uint32 ScopeProximity {std::numeric_limits<uint32>::max()};
+    /// @brief Which of the origin's rule sets the rule is from, as the user agent has several.
+    uint8 RuleSetIndex {0};
+    /// @brief The order of appearance within the rule set.
+    uint32 Position {0};
+
+    /// @brief Whether this key comes before @p other in cascade order, so a declaration with it loses to one
+    /// with @p other.
+    KRYS_NODISCARD bool operator<(const CascadeSortKey &other) const noexcept;
+  };
+
   struct MatchedRule
   {
     const css::RuleEntry *Entry {nullptr};
-    uint32 Specificity {0};
-    uint32 ScopingRootDistance {0};
-    ScopeOrdinal StyleScopeOrdinal;
-    css::CascadeLayerPriority CascadeLayerPriority;
-    /// @brief Which of an origin's rule sets the rule is from, in order of appearance (the user agent has
-    /// several); positions only order rules of the same set.
-    uint8 RuleSetIndex {0};
+    CascadeSortKey Key;
   };
 
-  /// @brief Collects the rules that match an element (or one of its pseudo-elements) from the rule sets that
-  /// can style it, and turns them into declaration blocks per origin, in cascade order.
+  /// @brief Finds the rules that match an element (or one of its pseudo-elements) in the rule sets that can
+  /// style it: its tree's, the shadow tree it hosts (`:host`), those of the slots it's assigned to
+  /// (`::slotted()`) and those of the trees its parts are exposed to (`::part()`).
+  ///
+  /// It's used in one of three ways, chosen by its mode:
+  /// - Resolving style: `MatchAllRules()`, or `MatchUARules()` and `MatchAuthorRules()`, then
+  ///   `GetMatchResult()`, the declarations of each origin in cascade order.
+  /// - Collecting rules (`SelectorChecker::Mode::CollectingRules`): the same, then `MatchedRuleList()`.
+  /// - Invalidation (`SelectorChecker::Mode::StyleInvalidation`): `MatchesAnyAuthorRules()`, which stops at
+  ///   the first match.
   class ElementRuleCollector
   {
     KRYS_NON_COPYABLE(ElementRuleCollector);
 
-    struct ScopingRootWithDistance
+    struct ScopingRoot
     {
-      RefPtr<const ContainerNode> ScopingRoot;
-      uint32 Distance {std::numeric_limits<uint32>::max()};
+      RefPtr<const ContainerNode> Root;
+      uint32 Proximity {std::numeric_limits<uint32>::max()};
     };
 
-    using ScopingRoots = SmallList<ScopingRootWithDistance, 2>;
+    using ScopingRoots = SmallList<ScopingRoot, 2>;
 
   private:
     const Ref<const web::Element> _element;
     Ref<const RuleSet> _authorStyle;
-    RefPtr<const RuleSet> _userStyle;
     RefPtr<const RuleSet> _userAgentMediaQueryStyle;
     SelectorMatchingState *_selectorMatchingState;
-
-    bool _shouldIncludeEmptyRules {false};
+    const SelectorChecker::Mode _mode {SelectorChecker::Mode::ResolvingStyle};
     bool _isPrintStyle {false};
     Maybe<PseudoElementRequest> _pseudoElementRequest;
-    const SelectorChecker::Mode _mode {SelectorChecker::Mode::ResolvingStyle};
 
     SmallList<MatchedRule, 64> _matchedRules;
-    size_t _matchedRuleTransferIndex {0};
+    /// @brief How many of the sorted matched rules are in the result already.
+    size_t _transferredRuleCount {0};
+    /// @brief The implicit scoping roots of each style sheet with `@scope` rules without `<scope-start>`.
+    mutable HashMap<const StyleSheetContents *, ScopingRoots> _implicitScopingRoots;
 
     // Output.
     List<RefPtr<const StyleRule>> _matchedRuleList;
@@ -116,41 +118,37 @@ namespace krys::web::css
                          SelectorMatchingState *selectorMatchingState,
                          SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
 
+    /// @brief Matches author rules from @p authorStyle only, for invalidation rule sets.
     ElementRuleCollector(const web::Element &element, const RuleSet &authorStyle,
                          SelectorMatchingState *selectorMatchingState,
                          SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
 
     ~ElementRuleCollector() noexcept;
 
-    void SetIncludeEmptyRules(bool value) noexcept
-    {
-      _shouldIncludeEmptyRules = value;
-    }
-
-    void MatchAllRules(bool matchAuthorAndUserStyles, bool includeSMILProperties) noexcept;
-
-    void MatchUARules() noexcept;
-
-    void MatchAuthorRules() noexcept;
-
-    void MatchUserRules() noexcept;
-
-    KRYS_NODISCARD bool MatchesAnyAuthorRules() noexcept;
-
     void SetPseudoElementRequest(const Maybe<PseudoElementRequest> &request) noexcept
     {
       _pseudoElementRequest = request;
     }
 
+    /// @brief Uses the user agent rules for @p medium's media type.
     void SetMedium(const mq::MediaQueryEvaluator &medium) noexcept;
+
+    /// @brief Matches the user agent rules, the element-attached styles and, with @p matchAuthorStyles, the
+    /// author rules, with the inline style placed between the rules of the element's own tree and those of
+    /// the trees it's in a shadow tree of.
+    void MatchAllRules(bool matchAuthorStyles, bool includeSMILProperties) noexcept;
+
+    void MatchUARules() noexcept;
+
+    void MatchAuthorRules() noexcept;
+
+    KRYS_NODISCARD bool MatchesAnyAuthorRules() noexcept;
 
     KRYS_NODISCARD const MatchResult &GetMatchResult() const noexcept;
 
     KRYS_NODISCARD Ref<MatchResult> ReleaseMatchResult() noexcept;
 
     KRYS_NODISCARD const List<RefPtr<const StyleRule>> &MatchedRuleList() const noexcept;
-
-    void ClearMatchedRules() noexcept;
 
     KRYS_NODISCARD EnumSet<css::PseudoElementType> MatchedPseudoElements() const noexcept
     {
@@ -162,65 +160,92 @@ namespace krys::web::css
       return _styleRelations;
     }
 
+    /// @brief Uses @p keyframe's declarations as the author ones, to resolve a keyframe's style.
     void AddAuthorKeyframeRules(const KeyframeRule &keyframe) noexcept;
 
   private:
-    void AddElementStyleProperties(const StyleProperties *propertySet, CascadeLayerPriority priority,
-                                   IsCacheable isCacheable = IsCacheable::Yes,
-                                   FromStyleAttribute fromStyleAttribute = FromStyleAttribute::No) noexcept;
+    KRYS_NODISCARD const web::Element &Element() const noexcept
+    {
+      return *_element;
+    }
 
-    void CollectMatchingUARules(const RuleSet &rules, uint8 ruleSetIndex) noexcept;
+    KRYS_NODISCARD bool StopsAtFirstMatch() const noexcept
+    {
+      return _mode == SelectorChecker::Mode::StyleInvalidation;
+    }
 
-    void AddElementInlineStyleProperties(bool includeSMILProperties) noexcept;
+    KRYS_NODISCARD bool HasStoppedAtFirstMatch() const noexcept
+    {
+      return StopsAtFirstMatch() && !_matchedRules.empty();
+    }
 
-    void MatchUserAgentPartRules(DeclarationOrigin origin) noexcept;
+    void ClearMatchedRules() noexcept;
 
-    void MatchHostPseudoClassRules(DeclarationOrigin origin) noexcept;
+    /// @brief Collects the author rules from every tree that can style the element.
+    void CollectAuthorRules() noexcept;
 
-    void MatchSlottedPseudoElementRules(DeclarationOrigin origin) noexcept;
+    void CollectUserAgentRules(const RuleSet &rules, uint8 ruleSetIndex) noexcept;
 
-    void MatchPartPseudoElementRules(DeclarationOrigin origin) noexcept;
+    void CollectHostRules() noexcept;
 
-    void MatchPartPseudoElementRulesForScope(const web::Element &partMatchingElement,
-                                             DeclarationOrigin origin) noexcept;
+    void CollectSlottedRules() noexcept;
 
-    void CollectMatchingRules(DeclarationOrigin origin) noexcept;
+    void CollectPartRules() noexcept;
 
-    void CollectMatchingRules(const MatchRequest &matchRequest) noexcept;
+    void CollectUserAgentPartRulesFromHost() noexcept;
 
-    void CollectMatchingUserAgentPartRules(const MatchRequest &matchRequest) noexcept;
+    /// @brief Collects the rules of @p request's rule set in the buckets the element can match.
+    void CollectFromRuleSet(const MatchRequest &request) noexcept;
 
-    void CollectMatchingRulesForList(const RuleSet::RuleEntryList *rules,
-                                     const MatchRequest &matchRequest) noexcept;
+    void CollectUserAgentPartRules(const MatchRequest &request) noexcept;
 
-    KRYS_NODISCARD bool IsFirstMatchModeAndHasMatchedAnyRules() const noexcept;
+    void CollectFromList(const RuleSet::RuleEntryList *rules, const MatchRequest &request) noexcept;
 
-    KRYS_NODISCARD bool RuleMatches(const RuleEntry &ruleEntry, uint32 &specificity,
-                                    ScopeOrdinal styleScopeOrdinal,
-                                    const Maybe<ScopingRootWithDistance> &scopingRoot = {}) noexcept;
+    /// @brief Whether the selector of @p entry matches, with @p scopingRoot as `:scope`, setting
+    /// @p specificity.
+    KRYS_NODISCARD bool SelectorMatches(const RuleEntry &entry, uint32 &specificity, ScopeOrdinal context,
+                                        const ScopingRoot *scopingRoot) noexcept;
 
-    KRYS_NODISCARD bool ContainerQueriesMatch(const RuleEntry &ruleEntry,
-                                              const MatchRequest &matchRequest) const noexcept;
+    KRYS_NODISCARD bool ContainerQueriesMatch(const RuleEntry &entry,
+                                              const MatchRequest &request) const noexcept;
 
-    KRYS_NODISCARD std::pair<bool, Maybe<ScopingRoots>>
-      ScopeRulesMatch(const RuleEntry &ruleEntry, const MatchRequest &matchRequest) const noexcept;
+    /// @brief The roots of the `@scope` rules around @p entry the element is in scope of, or none if it's out
+    /// of scope of one; an empty list without `@scope` rules.
+    KRYS_NODISCARD Maybe<ScopingRoots> ScopingRootsFor(const RuleEntry &entry,
+                                                       const MatchRequest &request) const noexcept;
 
-    void SortMatchedRules() noexcept;
+    /// @brief The element's inclusive ancestors matching @p scopeStart, within one of @p outerRoots if any.
+    KRYS_NODISCARD ScopingRoots
+      ExplicitScopingRoots(const SelectorList &scopeStart, const ScopingRoots &outerRoots,
+                           const SelectorChecker::CheckingContext &context) const noexcept;
+
+    /// @brief The scoping roots of `@scope` rules without `<scope-start>` in the sheet of @p rule.
+    KRYS_NODISCARD const ScopingRoots &ImplicitScopingRoots(const ScopeRule &rule) const noexcept;
+
+    /// @brief @p roots without those whose scope ends at or above the element, at @p scopeEnd.
+    KRYS_NODISCARD ScopingRoots
+      WithoutLimitedRoots(const ScopingRoots &roots, const SelectorList &scopeEnd,
+                          const SelectorChecker::CheckingContext &context) const noexcept;
+
+    void AddMatchedRule(const RuleEntry &entry, uint32 specificity, uint32 scopeProximity,
+                        const MatchRequest &request) noexcept;
 
     KRYS_NODISCARD List<MatchedProperties> &DeclarationsForOrigin(DeclarationOrigin origin) noexcept;
 
     void SortAndTransferMatchedRules(DeclarationOrigin origin) noexcept;
 
-    void TransferMatchedRules(DeclarationOrigin origin, Maybe<ScopeOrdinal> fromScope = {}) noexcept;
+    /// @brief Adds the matched rules not added yet to the result, up to the first from a context below
+    /// @p downTo.
+    void TransferMatchedRules(DeclarationOrigin origin, Maybe<ScopeOrdinal> downTo = {}) noexcept;
 
-    void AddMatchedRule(const RuleEntry &ruleEntry, uint32 specificity, uint32 scopingRootDistance,
-                        const MatchRequest &matchRequest) noexcept;
+    void AddElementStyleProperties(const StyleProperties *properties, CascadeLayerPriority priority,
+                                   IsCacheable isCacheable = IsCacheable::Yes,
+                                   FromStyleAttribute fromStyleAttribute = FromStyleAttribute::No) noexcept;
+
+    void AddPresentationalHints() noexcept;
+
+    void AddInlineStyle(bool includeSMILProperties) noexcept;
 
     void AddMatchedProperties(MatchedProperties &&matchedProperties, DeclarationOrigin origin) noexcept;
-
-    KRYS_NODISCARD const web::Element &Element() const noexcept
-    {
-      return *_element;
-    }
   };
 }

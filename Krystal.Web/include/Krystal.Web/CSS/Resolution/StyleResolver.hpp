@@ -116,11 +116,9 @@ namespace krys::web::css
     // These methods will give back the set of rules that matched for a given element (or a pseudo-element).
     enum CSSRuleFilter : uint32
     {
-      UAAndUserCSSRules = 1 << 1,
+      UserAgentCSSRules = 1 << 1,
       AuthorCSSRules = 1 << 2,
-      EmptyCSSRules = 1 << 3,
-      AllButEmptyCSSRules = UAAndUserCSSRules | AuthorCSSRules,
-      AllCSSRules = AllButEmptyCSSRules | EmptyCSSRules,
+      AllCSSRules = UserAgentCSSRules | AuthorCSSRules,
     };
 
   private:
@@ -205,12 +203,12 @@ namespace krys::web::css
                        BlendingKeyframe &blendingKeyframe) const noexcept;
 
     KRYS_NODISCARD List<RefPtr<const StyleRule>>
-      StyleRulesForElement(const Element *element, uint32 rulesToInclude = AllButEmptyCSSRules) noexcept;
+      StyleRulesForElement(const Element *element, uint32 rulesToInclude = AllCSSRules) noexcept;
 
     KRYS_NODISCARD List<RefPtr<const StyleRule>>
       PseudoStyleRulesForElement(const Element *element,
                                  const Maybe<PseudoElementRequest> &pseudoElementIdentifier,
-                                 uint32 rulesToInclude = AllButEmptyCSSRules) noexcept;
+                                 uint32 rulesToInclude = AllCSSRules) noexcept;
 
     KRYS_NODISCARD bool HasSelectorForId(const CSSOMStringAtom &idValue) const noexcept;
 

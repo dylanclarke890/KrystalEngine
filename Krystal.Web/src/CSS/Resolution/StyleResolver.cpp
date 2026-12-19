@@ -431,11 +431,9 @@ namespace krys::web::css
 
     if (hasRevert)
     {
-      // In the animation origin, 'revert' rolls back the cascaded value to the user level.
-      // Therefore, we need to collect UA and user rules.
+      // In the animation origin, 'revert' rolls back to the user origin, so the rules below it are needed.
       collector.SetMedium(_mediaQueryEvaluator);
       collector.MatchUARules();
-      collector.MatchUserRules();
     }
     collector.AddAuthorKeyframeRules(keyframe);
     ComputedStyleBuilder builder(*state.Style(), InputsFor(state), collector.GetMatchResult());
@@ -661,7 +659,6 @@ namespace krys::web::css
 
     if (_matchAuthorAndUserStyles)
     {
-      collector.MatchUserRules();
       collector.MatchAuthorRules();
     }
 
@@ -728,18 +725,9 @@ namespace krys::web::css
       collector.SetPseudoElementRequest(*pseudoElementIdentifier);
     }
     collector.SetMedium(_mediaQueryEvaluator);
-    collector.SetIncludeEmptyRules(rulesToInclude & EmptyCSSRules);
-
-    if (rulesToInclude & UAAndUserCSSRules)
+    if (rulesToInclude & UserAgentCSSRules)
     {
-      // First we match rules from the user agent sheet.
       collector.MatchUARules();
-
-      // Now we check user sheet rules.
-      if (_matchAuthorAndUserStyles)
-      {
-        collector.MatchUserRules();
-      }
     }
 
     if (_matchAuthorAndUserStyles && (rulesToInclude & AuthorCSSRules))
