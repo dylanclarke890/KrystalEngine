@@ -166,12 +166,34 @@ namespace krys
   concept DerivedFromOrConvertibleTo =
     std::is_base_of_v<Base, Derived> || std::is_convertible_v<Derived, Base>;
 
+  namespace detail
+  {
+    /// @brief Calls @p f with the alternative @p v holds, by a switch on its index rather than `std::visit`,
+    /// which makes several functions per alternative (a dispatcher, `std::invoke`, `std::forward`) where this
+    /// makes none.
+    template <size_t Minimum, size_t Maximum, typename V, typename F>
+    KRYS_ALWAYS_INLINE constexpr decltype(auto) SwitchOnAlternative(V &&v, F &f) noexcept
+    {
+#define KRYS_SWITCH_ON_CASE(Min, Max, N)                                                                     \
+  f(static_cast<decltype(std::get<Min + N>(std::forward<V>(v)))>(*std::get_if<Min + N>(&v)))
+#define KRYS_SWITCH_ON_NEXT(Min, Max) SwitchOnAlternative<Min, Max>(std::forward<V>(v), f)
+
+      KRYS_UNROLLED_32_CASE_VISIT_SWITCH(v.index(), Minimum, Maximum, KRYS_SWITCH_ON_CASE,
+                                         KRYS_SWITCH_ON_NEXT)
+
+#undef KRYS_SWITCH_ON_NEXT
+#undef KRYS_SWITCH_ON_CASE
+    }
+  }
+
   template <class V, class... F>
   requires(!HasSwitchOn<V>)
-  KRYS_ALWAYS_INLINE constexpr auto SwitchOn(V &&v, F &&...f) noexcept
-    -> decltype(std::visit(CreateVisitor(std::forward<F>(f)...), AsVariant(std::forward<V>(v))))
+  KRYS_ALWAYS_INLINE constexpr decltype(auto) SwitchOn(V &&v, F &&...f) noexcept
   {
-    return std::visit(CreateVisitor(std::forward<F>(f)...), AsVariant(std::forward<V>(v)));
+    auto visitor = CreateVisitor(std::forward<F>(f)...);
+    using Base = decltype(AsVariant(std::forward<V>(v)));
+    return detail::SwitchOnAlternative<0, std::variant_size_v<remove_cvref_t<Base>>>(
+      static_cast<Base>(AsVariant(std::forward<V>(v))), visitor);
   }
 
   template <class V, class... F>
