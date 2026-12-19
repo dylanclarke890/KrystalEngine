@@ -1,23 +1,4 @@
-﻿/**
- * Copyright (C) 2023 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -27,19 +8,16 @@
 
 namespace krys::web::css
 {
-  /// @brief An element's style as the builder computed it, before the adjuster.
-  struct UnadjustedStyle
-  {
-    UniquePtr<ComputedStyle> Style;
-    UniquePtr<StyleRelationList> Relations;
-    RefPtr<const css::MatchResult> MatchResult;
-  };
-
-  /// @brief An element's resolved style, with the relations and matched declarations it came from.
+  /// @brief An element's style, with the relations its selectors noted and the declarations it was built
+  /// from.
+  /// @note Styles straight from the cascade aren't adjusted yet (AdjustComputedStyle); the functions that
+  /// return them say so.
   struct ResolvedStyle
   {
     UniquePtr<ComputedStyle> Style;
+    /// @brief The relations to elements around it that matching noted, for invalidation.
     UniquePtr<StyleRelationList> Relations;
+    /// @brief The declarations the style was built from; none for styles that elements build themselves.
     RefPtr<const css::MatchResult> MatchResult;
   };
 }

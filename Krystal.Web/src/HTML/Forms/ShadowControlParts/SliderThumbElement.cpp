@@ -414,7 +414,7 @@ namespace krys::web::html
     return DynamicDowncast<HTMLInputElement>(dom::TreeTraversal::ShadowHost(*this));
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     SliderThumbElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                            const css::ComputedStyle *hostStyle) noexcept
   {

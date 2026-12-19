@@ -50,7 +50,7 @@ namespace krys::web::css
   enum class StyleChange : uint8;
   struct StyleResolutionContext;
   class StyleResolver;
-  struct UnadjustedStyle;
+  struct ResolvedStyle;
 }
 
 namespace krys::web::html
@@ -1138,12 +1138,12 @@ namespace krys::web
     /// @brief The element's style, for elements with custom style resolve callbacks (user agent shadow tree
     /// elements that style themselves from their host); nothing to resolve it from the style sheets.
     /// @param shadowHostStyle The style of the shadow host of the element's tree, or null outside one.
-    KRYS_NODISCARD virtual Maybe<css::UnadjustedStyle>
+    KRYS_NODISCARD virtual Maybe<css::ResolvedStyle>
       ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const css::ComputedStyle *shadowHostStyle) noexcept;
 
     /// @brief The element's style resolved from the style sheets, without adjusting it.
-    KRYS_NODISCARD css::UnadjustedStyle
+    KRYS_NODISCARD css::ResolvedStyle
       ResolveStyle(const css::StyleResolutionContext &resolutionContext) noexcept;
 
     /// @brief The URL of the image the element shows: its `src` attribute, or null if it has none.

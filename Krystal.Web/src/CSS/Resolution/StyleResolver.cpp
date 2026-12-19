@@ -295,9 +295,9 @@ namespace krys::web::css
                               .TreeResolutionState = state.GetTreeResolutionState()};
   }
 
-  UnadjustedStyle StyleResolver::UnadjustedStyleForElement(Element &element,
-                                                           const StyleResolutionContext &context,
-                                                           RuleMatchingBehavior matchingBehavior) noexcept
+  ResolvedStyle StyleResolver::UnadjustedStyleForElement(Element &element,
+                                                         const StyleResolutionContext &context,
+                                                         RuleMatchingBehavior matchingBehavior) noexcept
   {
     auto state = InitializeStateAndStyle(element, context);
     auto &style = *state.Style();
@@ -347,9 +347,9 @@ namespace krys::web::css
             .MatchResult = krys::move(unadjustedStyle.MatchResult)};
   }
 
-  UnadjustedStyle StyleResolver::UnadjustedStyleForCachedMatchResult(Element &element,
-                                                                     const StyleResolutionContext &context,
-                                                                     CachedMatchResult cachedResult) noexcept
+  ResolvedStyle StyleResolver::UnadjustedStyleForCachedMatchResult(Element &element,
+                                                                   const StyleResolutionContext &context,
+                                                                   CachedMatchResult cachedResult) noexcept
   {
     auto &unadjustedStyle = cachedResult.UnadjustedStyle;
 

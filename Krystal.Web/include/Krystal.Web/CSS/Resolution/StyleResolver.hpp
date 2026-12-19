@@ -77,11 +77,10 @@ namespace krys::web
 namespace krys::web::css
 {
   struct CachedMatchResult;
-  struct ResolvedStyle;
   struct SelectorMatchingState;
   struct ComputationInputs;
   class ComputationContext;
-  struct UnadjustedStyle;
+  struct ResolvedStyle;
 
   struct StyleResolutionContext
   {
@@ -146,12 +145,13 @@ namespace krys::web::css
 
     KRYS_NODISCARD static Ref<StyleResolver> Create(web::Document &document, ScopeType scopeType) noexcept;
 
-    KRYS_NODISCARD UnadjustedStyle
+    KRYS_NODISCARD ResolvedStyle
       UnadjustedStyleForElement(Element &element, const StyleResolutionContext &context,
                                 RuleMatchingBehavior = RuleMatchingBehavior::MatchAllRules) noexcept;
 
-    KRYS_NODISCARD UnadjustedStyle UnadjustedStyleForCachedMatchResult(
-      Element &element, const StyleResolutionContext &context, CachedMatchResult cachedResult) noexcept;
+    KRYS_NODISCARD ResolvedStyle UnadjustedStyleForCachedMatchResult(Element &element,
+                                                                     const StyleResolutionContext &context,
+                                                                     CachedMatchResult cachedResult) noexcept;
 
     KRYS_NODISCARD ResolvedStyle
       StyleForElement(Element &element, const StyleResolutionContext &context,

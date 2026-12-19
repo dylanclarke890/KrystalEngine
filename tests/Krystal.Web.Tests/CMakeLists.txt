@@ -172,7 +172,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   tests/CSS/Values/Keywords/KeywordLookup.cpp
   tests/CSS/Values/Parsing/ParseString.cpp
-  tests/CSS/Resolution/ResolveForDocument.cpp
+  tests/CSS/Resolution/InitialContainingBlockStyle.cpp
   tests/CSS/Resolution/StyleResolver.cpp
   tests/CSS/CounterStyles/CounterStyleRule.cpp
   tests/CSS/CSSOM/DescriptorRules.cpp

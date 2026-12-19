@@ -49,7 +49,7 @@ namespace krys::web::css
   /// it was cached.
   struct CachedMatchResult
   {
-    css::UnadjustedStyle UnadjustedStyle;
+    css::ResolvedStyle UnadjustedStyle;
     PropertyCascade::IncludedProperties ChangedProperties;
     /// @brief The cached style, to update once the element's style is rebuilt. Never null.
     ComputedStyle *StyleToUpdate {};
@@ -78,7 +78,7 @@ namespace krys::web::css
 
     void UpdateForInheritFastPath(const Element &, const ComputedStyle &parentStyle) noexcept;
 
-    void Set(const Element &, const UnadjustedStyle &) noexcept;
+    void Set(const Element &, const ResolvedStyle &) noexcept;
 
   private:
     KRYS_NODISCARD Entry *Find(const Element &) noexcept;

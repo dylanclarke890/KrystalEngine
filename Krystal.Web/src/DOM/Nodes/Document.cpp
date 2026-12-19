@@ -28,9 +28,9 @@
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
+#include "Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
-#include "Krystal.Web/CSS/Resolution/ResolveForDocument.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
@@ -4558,7 +4558,7 @@ namespace krys::web
   {
     if (!_initialContainingBlockStyle)
     {
-      _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(css::ResolveForDocument(*this));
+      _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(css::InitialContainingBlockStyleFor(*this));
     }
     return _initialContainingBlockStyle.get();
   }
@@ -4613,7 +4613,7 @@ namespace krys::web
         // Style resolution sets it again if it leaves elements unstyled.
         _hasNodesWithMissingStyle = false;
 
-        auto newStyle = css::ResolveForDocument(*this);
+        auto newStyle = css::InitialContainingBlockStyleFor(*this);
 
         auto documentChanges = _initialContainingBlockStyle
                                  ? css::DetermineChanges(newStyle, *_initialContainingBlockStyle)
@@ -4803,7 +4803,7 @@ namespace krys::web
     Maybe<css::ComputedStyle> updatedDocumentStyle;
     if (!parentStyle && _needsFullStyleRebuild)
     {
-      updatedDocumentStyle.emplace(css::ResolveForDocument(*this));
+      updatedDocumentStyle.emplace(css::InitialContainingBlockStyleFor(*this));
       parentStyle = &*updatedDocumentStyle;
     }
 

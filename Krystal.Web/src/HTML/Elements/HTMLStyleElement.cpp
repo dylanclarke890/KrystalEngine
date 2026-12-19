@@ -4,7 +4,7 @@
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/ResolveForDocument.hpp"
+#include "Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
@@ -212,7 +212,7 @@ namespace krys::web
       Maybe<css::ComputedStyle> documentStyle;
       if (document.HasLivingRenderTree())
       {
-        documentStyle = css::ResolveForDocument(document);
+        documentStyle = css::InitialContainingBlockStyleFor(document);
       }
       auto *frameView = document.View();
       css::mq::MediaQueryEvaluator evaluator(frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen"),

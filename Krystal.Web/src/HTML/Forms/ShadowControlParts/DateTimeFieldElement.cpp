@@ -70,7 +70,7 @@ namespace krys::web::html
     (void)SetAttribute(u8"aria-valuetext", VisibleValue());
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     DateTimeFieldElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                              const css::ComputedStyle *shadowHostStyle) noexcept
   {

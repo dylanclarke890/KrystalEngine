@@ -63,7 +63,7 @@ namespace krys::web::html
     return CreateRenderer<RenderTextControlInnerContainer>(*this, krys::move(style));
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     TextControlInnerContainer::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                   const css::ComputedStyle *shadowHostStyle) noexcept
   {
@@ -91,7 +91,7 @@ namespace krys::web::html
     return CreateRef<TextControlInnerElement>(document);
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     TextControlInnerElement::ResolveCustomStyle(const css::StyleResolutionContext &,
                                                 const css::ComputedStyle *shadowHostStyle) noexcept
   {
@@ -110,7 +110,7 @@ namespace krys::web::html
 
     // FIXME: Strong password fields' inner block (isStrongPasswordTextField), with autofill.
 
-    return css::UnadjustedStyle {krys::move(newStyle)};
+    return css::ResolvedStyle {krys::move(newStyle)};
   }
 
 #pragma endregion
@@ -169,7 +169,7 @@ namespace krys::web::html
     return Downcast<RenderTextControlInnerBlock>(HTMLDivElement::Renderer());
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     TextControlInnerTextElement::ResolveCustomStyle(const css::StyleResolutionContext &,
                                                     const css::ComputedStyle *shadowHostStyle) noexcept
   {
@@ -178,7 +178,7 @@ namespace krys::web::html
 
     RenderTheme::Singleton().AdjustTextControlInnerTextStyle(style, *shadowHostStyle, &shadowHost);
 
-    return css::UnadjustedStyle {CreateUnique<css::ComputedStyle>(krys::move(style))};
+    return css::ResolvedStyle {CreateUnique<css::ComputedStyle>(krys::move(style))};
   }
 
 #pragma endregion
@@ -197,7 +197,7 @@ namespace krys::web::html
     return element;
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     TextControlPlaceholderElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                       const css::ComputedStyle *shadowHostStyle) noexcept
   {
@@ -252,7 +252,7 @@ namespace krys::web::html
     return CreateRef<SearchFieldResultsButtonElement>(document);
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     SearchFieldResultsButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                         const css::ComputedStyle *shadowHostStyle) noexcept
   {
@@ -322,7 +322,7 @@ namespace krys::web::html
     return element;
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     SearchFieldCancelButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                        const css::ComputedStyle *shadowHostStyle) noexcept
   {

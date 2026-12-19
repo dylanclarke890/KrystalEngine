@@ -2681,14 +2681,14 @@ namespace krys::web
            != Editability::ReadOnly;
   }
 
-  Maybe<css::UnadjustedStyle> Element::ResolveCustomStyle(const css::StyleResolutionContext &,
-                                                          const css::ComputedStyle *) noexcept
+  Maybe<css::ResolvedStyle> Element::ResolveCustomStyle(const css::StyleResolutionContext &,
+                                                        const css::ComputedStyle *) noexcept
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
     return null;
   }
 
-  css::UnadjustedStyle Element::ResolveStyle(const css::StyleResolutionContext &resolutionContext) noexcept
+  css::ResolvedStyle Element::ResolveStyle(const css::StyleResolutionContext &resolutionContext) noexcept
   {
     return StyleResolver().UnadjustedStyleForElement(*this, resolutionContext);
   }

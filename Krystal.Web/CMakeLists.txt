@@ -497,7 +497,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Resolution/PendingResources.hpp
   include/Krystal.Web/CSS/Resolution/StyleRelations.hpp
   include/Krystal.Web/CSS/Resolution/ResolvedStyle.hpp
-  include/Krystal.Web/CSS/Resolution/ResolveForDocument.hpp
+  include/Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp
   include/Krystal.Web/CSS/Resolution/StyleResolver.hpp
   include/Krystal.Web/CSS/CounterStyles/CounterStyleRule.hpp
   include/Krystal.Web/CSS/Mixins/FunctionRule.hpp
@@ -1959,7 +1959,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Values/Keywords/KeywordLookup.cpp
   src/CSS/Resolution/PendingResources.cpp
   src/CSS/Resolution/StyleRelations.cpp
-  src/CSS/Resolution/ResolveForDocument.cpp
+  src/CSS/Resolution/InitialContainingBlockStyle.cpp
   src/CSS/Resolution/StyleResolver.cpp
   src/CSS/CounterStyles/CounterStyleRule.cpp
   src/CSS/Mixins/FunctionRule.cpp

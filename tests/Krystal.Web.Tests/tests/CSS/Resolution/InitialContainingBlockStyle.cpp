@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Resolution/ResolveForDocument.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/CSS/Fonts/GenericFontFamilyNames.hpp"
@@ -6,10 +6,10 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("ResolveForDocument", "[Style][ResolveForDocument]")
+  TEST_CASE("InitialContainingBlockStyleFor", "[Style][InitialContainingBlockStyle]")
   {
     auto document = CreateRef<HTMLDocument>();
-    auto style = ResolveForDocument(*document);
+    auto style = InitialContainingBlockStyleFor(*document);
 
     CHECK(style.Display() == css::computed::Display::Block);
     CHECK(style.UserModify() == css::computed::UserModify::ReadOnly);
@@ -29,7 +29,7 @@ namespace krys::web::css::tests
     SECTION("SVG documents use the SVG zoom rules")
     {
       auto svgDocument = CreateRef<SVGDocument>();
-      CHECK(ResolveForDocument(*svgDocument).ComputedFontSize() == 16);
+      CHECK(InitialContainingBlockStyleFor(*svgDocument).ComputedFontSize() == 16);
     }
   }
 }

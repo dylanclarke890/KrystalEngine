@@ -74,7 +74,7 @@ namespace krys::web::html
     }
   }
 
-  Maybe<css::UnadjustedStyle>
+  Maybe<css::ResolvedStyle>
     DataListButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                               const css::ComputedStyle *) noexcept
   {
