@@ -162,8 +162,7 @@ namespace krys::web::css
   }
 
   StyleResolver::StyleResolver(web::Document &document, ScopeType scopeType) noexcept
-      : _document(CreateWeakPtr(&document)), _scopeType(scopeType), _ruleSets(*this),
-        _matchedDeclarationsCache(*this)
+      : _document(CreateWeakPtr(&document)), _scopeType(scopeType), _ruleSets(*this)
   {
     Initialize();
   }

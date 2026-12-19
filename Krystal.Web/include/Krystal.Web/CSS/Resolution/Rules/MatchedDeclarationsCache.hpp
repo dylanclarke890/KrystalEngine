@@ -31,8 +31,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Core/Time/Timer.hpp"
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
@@ -49,8 +48,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  class StyleResolver;
-
   /// @brief Caches the styles built from identical matched declarations, so an element whose declarations
   /// match an earlier element's copies its non-inherited properties instead of applying them.
   class MatchedDeclarationsCache
@@ -74,13 +71,11 @@ namespace krys::web::css
     };
 
   private:
-    WeakPtr<const StyleResolver> _owner;
     HashMap<uint32, List<Entry>> _entries;
-    uint32 _additionsSinceLastSweep {0};
-    Timer _sweepTimer;
+    uint32 _additionsSinceSweep {0};
 
   public:
-    explicit MatchedDeclarationsCache(const StyleResolver &) noexcept;
+    MatchedDeclarationsCache() noexcept;
 
     ~MatchedDeclarationsCache() noexcept;
 
@@ -99,16 +94,14 @@ namespace krys::web::css
 
     void Remove(uint32 hash) noexcept;
 
-    // Every N additions to the matched declaration cache trigger a sweep where entries holding
-    // the last reference to a style declaration are garbage collected.
     void Invalidate() noexcept;
 
     void ClearEntriesAffectedByViewportUnits() noexcept;
 
   private:
-    template <typename TCallback>
-    void RemoveAllMatching(const TCallback &matches) noexcept;
+    void RemoveEntriesWhere(const Func<bool(const Entry &)> &predicate) noexcept;
 
+    /// @brief Drops the entries whose declarations nothing else holds; every so many additions do this.
     void Sweep() noexcept;
   };
 }

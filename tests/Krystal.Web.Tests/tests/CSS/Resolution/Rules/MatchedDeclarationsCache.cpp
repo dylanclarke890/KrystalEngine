@@ -99,7 +99,7 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(CacheFixture, "MatchedDeclarationsCache: entries", "[Style][MatchedDeclarationsCache]")
   {
-    MatchedDeclarationsCache cache {GetResolver()};
+    MatchedDeclarationsCache cache;
     auto parentStyle = DefaultStyle();
     auto style = DefaultStyle();
     auto matched = Matched(u8"width: 1px");
@@ -171,7 +171,7 @@ namespace krys::web::css::tests
 
   TEST_CASE_METHOD(CacheFixture, "MatchedDeclarationsCache: sweeping", "[Style][MatchedDeclarationsCache]")
   {
-    MatchedDeclarationsCache cache {GetResolver()};
+    MatchedDeclarationsCache cache;
     auto parentStyle = DefaultStyle();
     auto style = DefaultStyle();
     auto &customProperties = parentStyle->InheritedCustomProperties();
@@ -180,20 +180,19 @@ namespace krys::web::css::tests
     auto released = Matched(u8"width: 1px");
     cache.Add(*style, *parentStyle, 1, *released);
 
+    // These are held elsewhere too, as by an element.
     auto kept = Matched(u8"width: 2px");
     auto keptProperties = kept->AuthorDeclarations.front().Properties;
-    for (uint32 hash = 2; hash <= 100; ++hash)
+    for (uint32 hash = 2; hash < 100; ++hash)
     {
       cache.Add(*style, *parentStyle, hash, *kept);
     }
     CHECK(cache.Find(1, *released, customProperties, *parentStyle));
 
-    // The 100th addition starts a sweep, a minute later.
-    auto &loop = html::EventLoop::Current();
-    loop.Run(loop.Now() + std::chrono::seconds(59));
-    CHECK(cache.Find(1, *released, customProperties, *parentStyle));
-    loop.Run(loop.Now() + std::chrono::seconds(1));
+    // The 100th addition sweeps first.
+    cache.Add(*style, *parentStyle, 100, *kept);
     CHECK(cache.Find(2, *kept, customProperties, *parentStyle));
+    CHECK(cache.Find(100, *kept, customProperties, *parentStyle));
     CHECK_FALSE(cache.Find(1, *released, customProperties, *parentStyle));
   }
 
