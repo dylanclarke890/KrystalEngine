@@ -155,7 +155,7 @@ namespace krys::web
   public:
     SVGAnimatedLengthAnimator(const QualifiedName &attributeName, Ref<SVGAnimatedLength> &animated,
                               svg::AnimationMode animationMode, svg::CalcMode calcMode, bool isAccumulated,
-                              bool isAdditive, SVGLengthMode lengthMode) noexcept
+                              bool isAdditive, svg::LengthDirection lengthMode) noexcept
         : Base(attributeName, animated, animationMode, calcMode, isAccumulated, isAdditive, lengthMode)
     {
     }
@@ -163,7 +163,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<SVGAnimatedLengthAnimator>
       Create(const QualifiedName &attributeName, Ref<SVGAnimatedLength> &animated,
              svg::AnimationMode animationMode, svg::CalcMode calcMode, bool isAccumulated, bool isAdditive,
-             SVGLengthMode lengthMode) noexcept
+             svg::LengthDirection lengthMode) noexcept
     {
       return AdoptRef(*new SVGAnimatedLengthAnimator(attributeName, animated, animationMode, calcMode,
                                                      isAccumulated, isAdditive, lengthMode));
@@ -184,7 +184,8 @@ namespace krys::web
   public:
     SVGAnimatedLengthListAnimator(const QualifiedName &attributeName, Ref<SVGAnimatedLengthList> &animated,
                                   svg::AnimationMode animationMode, svg::CalcMode calcMode,
-                                  bool isAccumulated, bool isAdditive, SVGLengthMode lengthMode) noexcept
+                                  bool isAccumulated, bool isAdditive,
+                                  svg::LengthDirection lengthMode) noexcept
         : Base(attributeName, animated, animationMode, calcMode, isAccumulated, isAdditive, lengthMode)
     {
     }
@@ -192,7 +193,7 @@ namespace krys::web
     KRYS_NODISCARD static Ref<SVGAnimatedLengthListAnimator>
       Create(const QualifiedName &attributeName, Ref<SVGAnimatedLengthList> &animated,
              svg::AnimationMode animationMode, svg::CalcMode calcMode, bool isAccumulated, bool isAdditive,
-             SVGLengthMode lengthMode) noexcept
+             svg::LengthDirection lengthMode) noexcept
     {
       return AdoptRef(*new SVGAnimatedLengthListAnimator(attributeName, animated, animationMode, calcMode,
                                                          isAccumulated, isAdditive, lengthMode));
@@ -350,7 +351,7 @@ namespace krys::web
   private:
     void Animate(SVGElement &targetElement, float progress, uint32 repeatCount) noexcept final
     {
-      SVGPreserveAspectRatioValue &animated = _animated->AnimVal()->Value();
+      svg::PreserveAspectRatio &animated = _animated->AnimVal()->Value();
       _function.Animate(targetElement, progress, repeatCount, animated);
     }
   };

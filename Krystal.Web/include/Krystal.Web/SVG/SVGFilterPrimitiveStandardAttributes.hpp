@@ -52,22 +52,22 @@ namespace krys::web
   public:
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFilterPrimitiveStandardAttributes, SVGElement>;
 
-    KRYS_NODISCARD const SVGLengthValue &X() const noexcept
+    KRYS_NODISCARD const svg::Length &X() const noexcept
     {
       return _x->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Y() const noexcept
+    KRYS_NODISCARD const svg::Length &Y() const noexcept
     {
       return _y->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Width() const noexcept
+    KRYS_NODISCARD const svg::Length &Width() const noexcept
     {
       return _width->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Height() const noexcept
+    KRYS_NODISCARD const svg::Length &Height() const noexcept
     {
       return _height->CurrentValue();
     }

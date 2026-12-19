@@ -1,163 +1,78 @@
-﻿/*
- * Copyright (C) 2016-2019 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
- * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
- * THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
+#include "Krystal.Web/SVG/Angle.hpp"
 #include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
-#include "Krystal.Web/SVG/SVGAngleValue.hpp"
 
 namespace krys::web
 {
+  /// @brief An angle or number exposed to the DOM, detached or reflecting an attribute.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGAngle
-  class SVGAngle : public SVGValueProperty<SVGAngleValue>
+  class SVGAngle : public SVGValueProperty<svg::Angle>
   {
-    using Base = SVGValueProperty<SVGAngleValue>;
+    using Base = SVGValueProperty<svg::Angle>;
     using Base::_value;
     using Base::Base;
 
   public:
-    KRYS_NODISCARD static Ref<SVGAngle> Create(const SVGAngleValue &value = {}) noexcept
+    enum : uint16
+    {
+      SVG_ANGLETYPE_UNKNOWN = 0,
+      SVG_ANGLETYPE_UNSPECIFIED = 1,
+      SVG_ANGLETYPE_DEG = 2,
+      SVG_ANGLETYPE_RAD = 3,
+      SVG_ANGLETYPE_GRAD = 4,
+    };
+
+    KRYS_NODISCARD static Ref<SVGAngle> Create(svg::Angle value = {}) noexcept
     {
       return AdoptRef(*new SVGAngle(value));
     }
 
     KRYS_NODISCARD static Ref<SVGAngle> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
-                                               const SVGAngleValue &value = {}) noexcept
+                                               svg::Angle value = {}) noexcept
     {
       return AdoptRef(*new SVGAngle(owner, access, value));
     }
 
-    template <typename T>
-    KRYS_NODISCARD static ExceptionOr<Ref<SVGAngle>> Create(ExceptionOr<T> value) noexcept
-    {
-      if (value.HasException())
-      {
-        return value.ReleaseException();
-      }
-      return AdoptRef(*new SVGAngle(value.ReleaseValue()));
-    }
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__unitType
+    KRYS_NODISCARD uint16 UnitType() const noexcept;
 
-    KRYS_NODISCARD SVGAngleValue::Type UnitType() const noexcept
-    {
-      // Per spec https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__SVG_ANGLETYPE_UNKNOWN
-      if (_value.UnitType() > SVGAngleValue::Type::SVG_ANGLETYPE_GRAD)
-      {
-        return SVGAngleValue::Type::SVG_ANGLETYPE_UNKNOWN;
-      }
-      return _value.UnitType();
-    }
-
-    ExceptionOr<void> SetValueForBindings(float value) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetValue(value);
-      CommitChange();
-      return {};
-    }
-
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__value
     KRYS_NODISCARD float ValueForBindings() const noexcept
     {
-      return _value.Value();
+      return _value.Degrees();
     }
 
-    ExceptionOr<void> SetValueInSpecifiedUnits(float valueInSpecifiedUnits) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__value
+    ExceptionOr<void> SetValueForBindings(float value) noexcept;
 
-      _value.SetValueInSpecifiedUnits(valueInSpecifiedUnits);
-      CommitChange();
-      return {};
-    }
-
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__valueInSpecifiedUnits
     KRYS_NODISCARD float ValueInSpecifiedUnits() const noexcept
     {
-      return _value.ValueInSpecifiedUnits();
+      return _value.Factor();
     }
 
-    ExceptionOr<void> SetValueAsString(DOMStringView value) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__valueInSpecifiedUnits
+    ExceptionOr<void> SetValueInSpecifiedUnits(float valueInSpecifiedUnits) noexcept;
 
-      auto result = _value.SetValueAsString(value);
-      if (result.HasException())
-      {
-        return result;
-      }
-
-      CommitChange();
-      return result;
-    }
-
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__valueAsString
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override
     {
-      return _value.ValueAsString();
+      return _value.ToString();
     }
 
-    ExceptionOr<void> NewValueSpecifiedUnits(uint16 unitType, float valueInSpecifiedUnits) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__valueAsString
+    ExceptionOr<void> SetValueAsString(DOMStringView value) noexcept;
 
-      auto result = _value.NewValueSpecifiedUnits(unitType, valueInSpecifiedUnits);
-      if (result.HasException())
-      {
-        return result;
-      }
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__newValueSpecifiedUnits
+    ExceptionOr<void> NewValueSpecifiedUnits(uint16 unitType, float valueInSpecifiedUnits) noexcept;
 
-      CommitChange();
-      return result;
-    }
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGAngle__convertToSpecifiedUnits
+    ExceptionOr<void> ConvertToSpecifiedUnits(uint16 unitType) noexcept;
 
-    ExceptionOr<void> ConvertToSpecifiedUnits(uint16 unitType) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      auto result = _value.ConvertToSpecifiedUnits(unitType);
-      if (result.HasException())
-      {
-        return result;
-      }
-
-      CommitChange();
-      return result;
-    }
+  private:
+    /// @brief The unit @p unitType stands for: null for a number, or if it's unknown or not in the table.
+    KRYS_NODISCARD static Maybe<Maybe<css::AngleUnit>> UnitForType(uint16 unitType) noexcept;
   };
 }

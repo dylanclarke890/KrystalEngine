@@ -104,7 +104,7 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilderRuby.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -2384,7 +2384,7 @@ namespace krys::web
     {
       auto *viewportElement = Downcast<SVGElement>(GetElement());
       krys_assert(viewportElement);
-      auto viewportSize = SVGLengthContext(viewportElement).ViewportSize().value_or(SizeF {});
+      auto viewportSize = svg::LengthContext(viewportElement).ViewportSize().value_or(SizeF {});
       return RectF {{}, viewportSize};
     };
 

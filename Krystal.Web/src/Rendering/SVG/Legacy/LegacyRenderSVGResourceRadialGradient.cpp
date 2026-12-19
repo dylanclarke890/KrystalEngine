@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceRadialGradient.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRadialGradientElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -47,29 +47,29 @@ namespace krys::web
   PointF LegacyRenderSVGResourceRadialGradient::CenterPoint(
     const svg::RadialGradientAttributes &attributes) const noexcept
   {
-    return SVGLengthContext::ResolvePoint(&RadialGradientElement(), attributes.GradientUnits(),
-                                          attributes.Cx(), attributes.Cy());
+    return svg::LengthContext::ResolvePoint(&RadialGradientElement(), attributes.GradientUnits(),
+                                            attributes.Cx(), attributes.Cy());
   }
 
   PointF LegacyRenderSVGResourceRadialGradient::FocalPoint(
     const svg::RadialGradientAttributes &attributes) const noexcept
   {
-    return SVGLengthContext::ResolvePoint(&RadialGradientElement(), attributes.GradientUnits(),
-                                          attributes.Fx(), attributes.Fy());
+    return svg::LengthContext::ResolvePoint(&RadialGradientElement(), attributes.GradientUnits(),
+                                            attributes.Fx(), attributes.Fy());
   }
 
   float LegacyRenderSVGResourceRadialGradient::Radius(
     const svg::RadialGradientAttributes &attributes) const noexcept
   {
-    return SVGLengthContext::ResolveLength(&RadialGradientElement(), attributes.GradientUnits(),
-                                           attributes.R());
+    return svg::LengthContext::ResolveLength(&RadialGradientElement(), attributes.GradientUnits(),
+                                             attributes.R());
   }
 
   float LegacyRenderSVGResourceRadialGradient::FocalRadius(
     const svg::RadialGradientAttributes &attributes) const noexcept
   {
-    return SVGLengthContext::ResolveLength(&RadialGradientElement(), attributes.GradientUnits(),
-                                           attributes.Fr());
+    return svg::LengthContext::ResolveLength(&RadialGradientElement(), attributes.GradientUnits(),
+                                             attributes.Fr());
   }
 
   Ref<Gradient> LegacyRenderSVGResourceRadialGradient::BuildGradient() const noexcept

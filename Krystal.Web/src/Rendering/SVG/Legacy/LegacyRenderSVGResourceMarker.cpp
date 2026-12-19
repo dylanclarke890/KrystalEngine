@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
@@ -96,7 +96,7 @@ namespace krys::web
   PointF LegacyRenderSVGResourceMarker::ReferencePoint() const noexcept
   {
     auto &markerElement = MarkerElement();
-    SVGLengthContext lengthContext(&markerElement);
+    svg::LengthContext lengthContext(&markerElement);
     return PointF(markerElement.RefX().Value(lengthContext), markerElement.RefY().Value(lengthContext));
   }
 
@@ -105,7 +105,7 @@ namespace krys::web
     auto &markerElement = MarkerElement();
     if (markerElement.OrientType() == SVGMarkerOrientAngle)
     {
-      return markerElement.OrientAngle().Value();
+      return markerElement.OrientAngle().Degrees();
     }
     return {};
   }
@@ -168,7 +168,7 @@ namespace krys::web
     }
 
     auto &markerElement = MarkerElement();
-    SVGLengthContext lengthContext(&markerElement);
+    svg::LengthContext lengthContext(&markerElement);
     float w = markerElement.MarkerWidth().Value(lengthContext);
     float h = markerElement.MarkerHeight().Value(lengthContext);
     _viewport = RectF(0, 0, w, h);

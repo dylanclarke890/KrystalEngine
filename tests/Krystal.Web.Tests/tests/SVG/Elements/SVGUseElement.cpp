@@ -68,7 +68,7 @@ layer at (0,0) size 800x104
     clone = TargetClone(fixture, use);
     REQUIRE(clone);
     CHECK(clone->GetAttribute(u8"width") == DOMString(u8"15"));
-    CHECK(Downcast<SVGRectElement>(*clone).Width().ValueInSpecifiedUnits() == 15);
+    CHECK(Downcast<SVGRectElement>(*clone).Width().Factor() == 15);
 
     // So do changes to its inline style through the CSSOM.
     REQUIRE_FALSE(rect.Style().SetProperty(u8"fill", u8"blue", u8"").HasException());

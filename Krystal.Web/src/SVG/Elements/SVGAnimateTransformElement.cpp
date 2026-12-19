@@ -52,10 +52,10 @@ namespace krys::web
     if (name == SVGNames::TypeAttr())
     {
       _type = SVGTransformable::ParseTransformTypeFromString(value.value_or(DOMStringView {}))
-                .value_or(SVGTransformValue::SVG_TRANSFORM_UNKNOWN);
-      if (_type == SVGTransformValue::SVG_TRANSFORM_MATRIX)
+                .value_or(svg::TransformType::Unknown);
+      if (_type == svg::TransformType::Matrix)
       {
-        _type = SVGTransformValue::SVG_TRANSFORM_UNKNOWN;
+        _type = svg::TransformType::Unknown;
       }
     }
 
@@ -64,7 +64,7 @@ namespace krys::web
 
   DOMString SVGAnimateTransformElement::AnimateRangeString(DOMStringView string) const noexcept
   {
-    DOMString result {SVGTransformValue::PrefixForTransformType(_type)};
+    DOMString result {svg::Transform::FunctionPrefix(_type)};
     result += string;
     result += u8')';
     return result;

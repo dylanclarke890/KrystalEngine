@@ -1,36 +1,10 @@
-﻿/*
- * Copyright (C) 2021 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
- * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
- * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
- * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
- * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
+﻿#include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Color/ColorParsing.hpp"
 #include "Krystal.Web/CSS/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/CSS/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -40,55 +14,50 @@ namespace krys::web
 {
   namespace
   {
-    class SVGStyleColorResolutionDelegate final : public css::PlatformColorResolutionDelegate
+    /// @brief Resolves `currentcolor` to the element's `color`.
+    class SVGAttributeColorResolutionDelegate final : public css::PlatformColorResolutionDelegate
     {
-    public:
-      Ref<SVGElement> Element;
+    private:
+      Ref<SVGElement> _element;
 
-      explicit SVGStyleColorResolutionDelegate(Ref<SVGElement> element) noexcept
-          : Element {krys::move(element)}
+    public:
+      explicit SVGAttributeColorResolutionDelegate(Ref<SVGElement> element) noexcept
+          : _element(krys::move(element))
       {
       }
 
       KRYS_NODISCARD Colour CurrentColor() const noexcept override
       {
-        if (auto *renderer = Element->Renderer())
-        {
-          return renderer->Style().ColorResolvingCurrentColor(css::PropertyId::Color);
-        }
-        return {};
+        auto *renderer = _element->Renderer();
+        return renderer ? renderer->Style().ColorResolvingCurrentColor(css::PropertyId::Color) : Colour {};
       }
     };
   }
 
-  Colour SVGPropertyTraits<Colour>::FromString(SVGElement &targetElement, DOMStringView string) noexcept
+  Colour SVGPropertyTraits<Colour>::FromString(SVGElement &element, DOMStringView string) noexcept
   {
     using namespace css::parse_property;
-
-    Ref document = ShareRef(targetElement.NodeDocument());
-    auto &cssParserContext = document->CssParserContext();
-
-    auto trimmedString = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(string);
-
-    auto color = ParseColorRawSimple(trimmedString, cssParserContext);
-    if (color.IsValid())
+    auto document = ShareRef(element.NodeDocument());
+    auto &context = document->CssParserContext();
+    string = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(string);
+    // A colour that needs nothing from the element parses on its own; one with currentcolor (in a relative
+    // colour, say) resolves it from the element's style.
+    if (auto colour = ParseColorRawSimple(string, context); colour.IsValid())
     {
-      return color;
+      return colour;
     }
-
-    SVGStyleColorResolutionDelegate delegate(ShareRef(targetElement));
-    ColorParsingOptions options;
+    SVGAttributeColorResolutionDelegate delegate {ShareRef(element)};
     css::PlatformColorResolutionState state {.Delegate = &delegate};
-    return ParseColorRawGeneral(trimmedString, cssParserContext, options, state);
+    return ParseColorRawGeneral(string, context, ColorParsingOptions {}, state);
+  }
+
+  DOMString SVGPropertyTraits<Colour>::ToString(const Colour &value) noexcept
+  {
+    return SerialisationForHtml(value);
   }
 
   int32 SVGPropertyTraits<int32>::FromString(SVGElement &, DOMStringView string) noexcept
   {
     return text::ParseInteger<int32>(string).value_or(0);
-  }
-
-  DOMString SVGPropertyTraits<Colour>::ToString(const Colour &type) noexcept
-  {
-    return SerialisationForHtml(type);
   }
 }

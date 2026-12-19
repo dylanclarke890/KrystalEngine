@@ -10,7 +10,7 @@ namespace krys::web::svg::tests
     auto list = SVGTransformList::Create();
     list->Parse(u8" translate(10) scale(2, 3),rotate(45 1 2) skewX(30) skewY(-15) matrix(1 2 3 4 5 6) ");
     REQUIRE(list->NumberOfItems() == 6);
-    CHECK(list->Items()[0]->Type() == SVGTransformValue::SVG_TRANSFORM_TRANSLATE);
+    CHECK(list->Items()[0]->Type() == SVGTransform::SVG_TRANSFORM_TRANSLATE);
     CHECK(list->Items()[2]->Angle() == 45);
     CHECK(list->Items()[2]->Value().RotationCenter() == PointF(1, 2));
     CHECK(list->ValueAsString()
@@ -30,10 +30,8 @@ namespace krys::web::svg::tests
     }
 
     // The transform types, read from the front of a string.
-    CHECK(SVGTransformable::ParseTransformTypeFromString(u8"skewY(1)")
-          == SVGTransformValue::SVG_TRANSFORM_SKEWY);
-    CHECK(SVGTransformable::ParseTransformTypeFromString(u8"translate")
-          == SVGTransformValue::SVG_TRANSFORM_TRANSLATE);
+    CHECK(SVGTransformable::ParseTransformTypeFromString(u8"skewY(1)") == svg::TransformType::SkewY);
+    CHECK(SVGTransformable::ParseTransformTypeFromString(u8"translate") == svg::TransformType::Translate);
     CHECK_FALSE(SVGTransformable::ParseTransformTypeFromString(u8"skew(1)"));
     CHECK_FALSE(SVGTransformable::ParseTransformTypeFromString(u8""));
   }
@@ -50,7 +48,7 @@ namespace krys::web::svg::tests
     CHECK(list->Items()[0].get() == first.get());
     CHECK(list->Items()[1].get() != second.get());
     CHECK_FALSE(second->IsAttached());
-    CHECK(first->Value().ValueAsString() == u8"translate(4 5)");
+    CHECK(first->Value().ToString() == u8"translate(4 5)");
 
     // A shorter list drops the rest.
     list->Parse(u8"translate(8 9)");
@@ -85,7 +83,7 @@ namespace krys::web::svg::tests
 
     auto fromMatrix = list->CreateSVGTransformFromMatrix(DOMMatrix2DInit {.A = 2, .D = 3, .F = 4});
     REQUIRE_FALSE(fromMatrix.HasException());
-    CHECK(fromMatrix.Value()->Value().ValueAsString() == u8"matrix(2 0 0 3 0 4)");
+    CHECK(fromMatrix.Value()->Value().ToString() == u8"matrix(2 0 0 3 0 4)");
     CHECK_FALSE(fromMatrix.Value()->IsAttached());
 
     auto readOnly = SVGTransformList::Create(*list, SVGPropertyAccess::ReadOnly);
@@ -95,17 +93,17 @@ namespace krys::web::svg::tests
   TEST_CASE("SVGTransform: setters, matrices and owners", "[SVG][SVGTransform]")
   {
     auto transform = SVGTransform::Create();
-    CHECK(transform->Type() == SVGTransformValue::SVG_TRANSFORM_MATRIX);
-    CHECK(transform->Value().ValueAsString() == u8"matrix(1 0 0 1 0 0)");
+    CHECK(transform->Type() == SVGTransform::SVG_TRANSFORM_MATRIX);
+    CHECK(transform->Value().ToString() == u8"matrix(1 0 0 1 0 0)");
 
     REQUIRE_FALSE(transform->SetRotate(90, 5, 5).HasException());
-    CHECK(transform->Type() == SVGTransformValue::SVG_TRANSFORM_ROTATE);
+    CHECK(transform->Type() == SVGTransform::SVG_TRANSFORM_ROTATE);
     CHECK(transform->Angle() == 90);
-    CHECK(transform->Value().ValueAsString() == u8"rotate(90 5 5)");
+    CHECK(transform->Value().ToString() == u8"rotate(90 5 5)");
 
     // Changing the matrix directly makes the transform a matrix.
     REQUIRE_FALSE(transform->Matrix().SetE(1).HasException());
-    CHECK(transform->Type() == SVGTransformValue::SVG_TRANSFORM_MATRIX);
+    CHECK(transform->Type() == SVGTransform::SVG_TRANSFORM_MATRIX);
     CHECK(transform->Angle() == 0);
 
     REQUIRE_FALSE(transform->SetTranslate(1, 2).HasException());
@@ -113,20 +111,20 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(transform->SetScale(3, 4).HasException());
     CHECK(transform->Value().Scale() == SizeF(3, 4));
     REQUIRE_FALSE(transform->SetSkewY(10).HasException());
-    CHECK(transform->Value().ValueAsString() == u8"skewY(10)");
+    CHECK(transform->Value().ToString() == u8"skewY(10)");
     REQUIRE_FALSE(transform->SetMatrix(DOMMatrix2DInit {.B = 1, .E = 2}).HasException());
-    CHECK(transform->Value().ValueAsString() == u8"matrix(1 1 0 1 2 0)");
+    CHECK(transform->Value().ToString() == u8"matrix(1 1 0 1 2 0)");
 
     // A change to a transform's matrix is committed through the transform and its list.
     RecordingPropertyOwner owner;
     auto list = SVGTransformList::Create(&owner, SVGPropertyAccess::ReadWrite);
-    auto appended = list->AppendItem(SVGTransform::Create(SVGTransformValue::SVG_TRANSFORM_SKEWX));
+    auto appended = list->AppendItem(SVGTransform::Create(svg::TransformType::SkewX));
     REQUIRE_FALSE(appended.HasException());
     REQUIRE(owner.Committed.size() == 1);
     REQUIRE_FALSE(list->Items()[0]->Matrix().SetA(2).HasException());
     REQUIRE(owner.Committed.size() == 2);
     CHECK(owner.Committed[1] == list.get());
-    CHECK(list->Items()[0]->Type() == SVGTransformValue::SVG_TRANSFORM_MATRIX);
+    CHECK(list->Items()[0]->Type() == SVGTransform::SVG_TRANSFORM_MATRIX);
 
     // The matrices of a read-only list's transforms are read-only.
     auto readOnly = SVGTransformList::Create(*list, SVGPropertyAccess::ReadOnly);
@@ -140,7 +138,7 @@ namespace krys::web::svg::tests
     CHECK_FALSE(removed.Value()->Matrix().IsReadOnly());
 
     auto clone = transform->Clone();
-    CHECK(clone->Value().ValueAsString() == transform->Value().ValueAsString());
+    CHECK(clone->Value().ToString() == transform->Value().ToString());
     CHECK(&clone->Matrix() != &transform->Matrix());
   }
 

@@ -46,7 +46,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGVisitedRendererTracking.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -576,7 +576,7 @@ namespace krys::web
 
   float LegacyRenderSVGShape::StrokeWidth() const noexcept
   {
-    SVGLengthContext lengthContext(&GraphicsElement());
+    svg::LengthContext lengthContext(&GraphicsElement());
     auto strokeWidth = lengthContext.ValueForLength(Style().StrokeWidth(), Style().UsedZoomForLength());
     return std::isnan(strokeWidth) ? 0 : strokeWidth;
   }

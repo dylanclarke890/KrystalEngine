@@ -29,8 +29,8 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 
 namespace krys::web
 {
@@ -262,9 +262,9 @@ namespace krys::web
                                                     const RectF &objectBoundingBox,
                                                     const SVGPatternElement &patternElement) noexcept
     {
-      return SVGLengthContext::ResolveRectangle(&patternElement, attributes.PatternUnits(), objectBoundingBox,
-                                                attributes.X(), attributes.Y(), attributes.Width(),
-                                                attributes.Height());
+      return svg::LengthContext::ResolveRectangle(&patternElement, attributes.PatternUnits(),
+                                                  objectBoundingBox, attributes.X(), attributes.Y(),
+                                                  attributes.Width(), attributes.Height());
     }
   }
 

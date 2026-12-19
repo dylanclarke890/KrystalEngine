@@ -57,7 +57,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -558,7 +558,8 @@ namespace krys::web
         {
           if (renderer.GetElement())
           {
-            auto viewportSize = SVGLengthContext(Downcast<SVGElement>(renderer.GetElement())).ViewportSize();
+            auto viewportSize =
+              svg::LengthContext(Downcast<SVGElement>(renderer.GetElement())).ViewportSize();
             if (viewportSize)
             {
               referenceBox.SetSize(*viewportSize);
@@ -712,7 +713,7 @@ namespace krys::web
       return;
     }
 
-    SVGLengthContext lengthContext(element);
+    svg::LengthContext lengthContext(element);
     context.SetStrokeThickness(lengthContext.ValueForLength(style.StrokeWidth(), style.UsedZoomForLength()));
     context.SetLineCap(css::ConvertToPlatform(style.StrokeLinecap()));
     context.SetLineJoin(css::ConvertToPlatform(style.StrokeLinejoin()));

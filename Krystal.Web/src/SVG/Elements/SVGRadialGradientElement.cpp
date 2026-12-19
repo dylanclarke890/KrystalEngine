@@ -34,12 +34,12 @@ namespace krys::web
   SVGRadialGradientElement::SVGRadialGradientElement(Document &document) noexcept
       : SVGGradientElement(document, CreateUnique<PropertyRegistry>(*this),
                            SVGElementInterface::RadialGradient),
-        _cx(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"50%")),
-        _cy(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"50%")),
-        _r(SVGAnimatedLength::Create(this, SVGLengthMode::Other, u8"50%")),
-        _fx(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _fy(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _fr(SVGAnimatedLength::Create(this, SVGLengthMode::Other, u8"0%"))
+        _cx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"50%")),
+        _cy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"50%")),
+        _r(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified, u8"50%")),
+        _fx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _fy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _fr(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified, u8"0%"))
   {
     // Spec: If the cx/cy/r/fr attribute is not specified, the effect is as if a value of "50%" were
     // specified.
@@ -59,40 +59,38 @@ namespace krys::web
   void SVGRadialGradientElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                   Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::CxAttr())
     {
-      _cx->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"50%"));
+      _cx->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                         svg::NegativeLengths::Allow, u8"50%"));
     }
     else if (name == SVGNames::CyAttr())
     {
-      _cy->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"50%"));
+      _cy->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                         svg::NegativeLengths::Allow, u8"50%"));
     }
     else if (name == SVGNames::RAttr())
     {
-      _r->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Other, string, parseError,
-                                                       SVGLengthNegativeValuesMode::Allow, u8"50%"));
+      _r->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string,
+                                                        svg::NegativeLengths::Allow, u8"50%"));
     }
     else if (name == SVGNames::FxAttr())
     {
-      _fx->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"50%"));
+      _fx->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                         svg::NegativeLengths::Allow, u8"50%"));
     }
     else if (name == SVGNames::FyAttr())
     {
-      _fy->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"50%"));
+      _fy->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                         svg::NegativeLengths::Allow, u8"50%"));
     }
     else if (name == SVGNames::FrAttr())
     {
-      _fr->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Other, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Forbid, u8"0%"));
+      _fr->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string,
+                                                         svg::NegativeLengths::Forbid, u8"0%"));
     }
-    ReportAttributeParsingError(parseError, name, string);
     SVGGradientElement::AttributeChanged(name, oldValue, value);
   }
 

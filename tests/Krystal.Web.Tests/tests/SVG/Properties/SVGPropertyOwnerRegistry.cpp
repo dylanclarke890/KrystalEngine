@@ -138,17 +138,16 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(element->Numbers->BaseVal()->AppendItem(SVGNumber::Create(4)).HasException());
     REQUIRE_FALSE(element->Points->BaseVal()->AppendItem(SVGPoint::Create({1, 2})).HasException());
     REQUIRE_FALSE(element->PreserveAspectRatio->BaseVal()
-                    ->SetMeetOrSlice(SVGPreserveAspectRatioValue::SVG_MEETORSLICE_SLICE)
+                    ->SetMeetOrSlice(SVGPreserveAspectRatio::SVG_MEETORSLICE_SLICE)
                     .HasException());
     REQUIRE_FALSE(element->ViewBox->BaseVal()->SetWidth(10).HasException());
     REQUIRE_FALSE(element->String->SetBaseVal(u8"out").HasException());
     REQUIRE_FALSE(element->Transform->BaseVal()
-                    ->AppendItem(SVGTransform::Create(SVGTransformValue::TranslateTransformValue({1, 2})))
+                    ->AppendItem(SVGTransform::Create(svg::Transform::Translation({1, 2})))
                     .HasException());
     // A property that isn't animated commits itself.
-    REQUIRE_FALSE(
-      element->ViewTransform->AppendItem(SVGTransform::Create(SVGTransformValue::ScaleTransformValue({2, 2})))
-        .HasException());
+    REQUIRE_FALSE(element->ViewTransform->AppendItem(SVGTransform::Create(svg::Transform::Scaling({2, 2})))
+                    .HasException());
     REQUIRE_FALSE(element->SystemLanguage().AppendItem(u8"en").HasException());
     REQUIRE_FALSE(element->ClassNameAnimated().SetBaseVal(u8"c").HasException());
     REQUIRE_FALSE(element->HrefAnimated().SetBaseVal(u8"#d").HasException());

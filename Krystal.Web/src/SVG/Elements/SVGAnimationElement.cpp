@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/SVG/Elements/SVGAnimationElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -122,7 +122,7 @@ namespace krys::web
       }
 
       auto buffer = string;
-      svg::SkipOptionalSVGSpaces(buffer);
+      svg::SkipWhitespace(buffer);
 
       List<UnitBezier> result;
 
@@ -157,14 +157,14 @@ namespace krys::web
           return {};
         }
 
-        svg::SkipOptionalSVGSpaces(buffer);
+        svg::SkipWhitespace(buffer);
 
         if (!buffer.empty() && buffer.front() == u8';')
         {
           buffer.remove_prefix(1);
         }
 
-        svg::SkipOptionalSVGSpaces(buffer);
+        svg::SkipWhitespace(buffer);
 
         result.emplace_back(*posA, *posB, *posC, *posD);
       }
@@ -204,7 +204,6 @@ namespace krys::web
   void SVGAnimationElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                              Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::ParsingFailed;
     auto newValue = value.value_or(DOMStringView {});
 
     if (name == SVGNames::ValuesAttr())
@@ -243,7 +242,6 @@ namespace krys::web
       else
       {
         _keySplines.clear();
-        ReportAttributeParsingError(parseError, name, newValue);
       }
     }
     else if (name == SVGNames::AttributeTypeAttr())

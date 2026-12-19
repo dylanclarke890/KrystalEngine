@@ -40,7 +40,7 @@ namespace krys::web::tests
     Downcast<LegacyRenderSVGResourcePattern>(*ById(*fixture.Document, u8"q").Renderer())
       .CollectPatternAttributes(attributes);
     CHECK(attributes.PatternContentElement() == &ById(*fixture.Document, u8"p"));
-    CHECK(attributes.Width().ValueAsString() == u8"10");
+    CHECK(attributes.Width().ToString() == u8"10");
   }
 
   TEST_CASE("LegacyRenderSVGResourcePattern: painting", "[Rendering][SVG][LegacyRenderSVGResourcePattern]")

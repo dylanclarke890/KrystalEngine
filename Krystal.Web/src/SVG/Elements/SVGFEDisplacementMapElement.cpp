@@ -20,7 +20,7 @@
 
 #include "Krystal.Web/SVG/Elements/SVGFEDisplacementMapElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <cmath>

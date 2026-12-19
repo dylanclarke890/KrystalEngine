@@ -28,9 +28,9 @@ namespace krys::web
 {
   SVGCircleElement::SVGCircleElement(Document &document) noexcept
       : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Circle),
-        _cx(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _cy(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _r(SVGAnimatedLength::Create(this, SVGLengthMode::Other))
+        _cx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _cy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _r(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified))
   {
     static bool didRegistration = false;
     if (!didRegistration) KRYS_UNLIKELY
@@ -62,23 +62,21 @@ namespace krys::web
   void SVGCircleElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                           Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::CxAttr())
     {
-      _cx->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _cx->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::CyAttr())
     {
-      _cy->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _cy->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::RAttr())
     {
-      _r->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Other, string, parseError,
-                                                       SVGLengthNegativeValuesMode::Forbid));
+      _r->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string, svg::NegativeLengths::Forbid));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGGeometryElement::AttributeChanged(name, oldValue, value);
   }

@@ -154,7 +154,7 @@ namespace krys::web
 
     ~SVGTextPathElement() noexcept override;
 
-    KRYS_NODISCARD const SVGLengthValue &StartOffset() const noexcept
+    KRYS_NODISCARD const svg::Length &StartOffset() const noexcept
     {
       return _startOffset->CurrentValue();
     }

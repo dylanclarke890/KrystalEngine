@@ -23,7 +23,7 @@
 #pragma once
 
 #include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
-#include "Krystal.Web/SVG/SVGTransformValue.hpp"
+#include "Krystal.Web/SVG/Transform.hpp"
 
 namespace krys::web
 {
@@ -34,12 +34,12 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAnimateTransformElement);
 
   private:
-    SVGTransformValue::SVGTransformType _type {SVGTransformValue::SVG_TRANSFORM_TRANSLATE};
+    svg::TransformType _type {svg::TransformType::Translate};
 
   public:
     explicit SVGAnimateTransformElement(Document &) noexcept;
 
-    KRYS_NODISCARD SVGTransformValue::SVGTransformType TransformType() const noexcept
+    KRYS_NODISCARD svg::TransformType TransformType() const noexcept
     {
       return _type;
     }

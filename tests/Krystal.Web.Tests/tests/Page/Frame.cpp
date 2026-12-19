@@ -777,9 +777,9 @@ namespace krys::web::tests
     for (int i = 0; i < 2; ++i)
     {
       CHECK(fixture.TestFrame->IsRenderingUpdateScheduled());
-      auto x = rect.X().ValueInSpecifiedUnits();
+      auto x = rect.X().Factor();
       fixture.TestFrame->UpdateRendering();
-      CHECK(rect.X().ValueInSpecifiedUnits() > x);
+      CHECK(rect.X().Factor() > x);
     }
   }
 }

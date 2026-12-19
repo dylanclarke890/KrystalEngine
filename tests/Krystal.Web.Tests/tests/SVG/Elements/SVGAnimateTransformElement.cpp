@@ -33,8 +33,7 @@ namespace krys::web::svg::tests
       u8R"html(</svg>)html");
     fixture.Seek(1);
 
-    CHECK(fixture.ById<SVGAnimateTransformElement>(u8"a").TransformType()
-          == SVGTransformValue::SVG_TRANSFORM_TRANSLATE);
+    CHECK(fixture.ById<SVGAnimateTransformElement>(u8"a").TransformType() == svg::TransformType::Translate);
 
     auto translate = TransformOf(fixture, u8"t");
     CHECK(translate.E() == Approx(5));

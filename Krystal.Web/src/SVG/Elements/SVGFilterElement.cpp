@@ -27,7 +27,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
-#include "Krystal.Web/SVG/SVGParsingError.hpp"
 
 namespace krys::web
 {
@@ -36,10 +35,10 @@ namespace krys::web
         SVGURIReference(this),
         _filterUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
         _primitiveUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
-        _x(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"-10%")),
-        _y(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"-10%")),
-        _width(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"120%")),
-        _height(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"120%"))
+        _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"-10%")),
+        _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"-10%")),
+        _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"120%")),
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"120%"))
   {
     // Spec: If the x/y attribute is not specified, the effect is as if a value of "-10%" were specified.
     // Spec: If the width/height attribute is not specified, the effect is as if a value of "120%" were
@@ -62,7 +61,6 @@ namespace krys::web
   void SVGFilterElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                           Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::FilterUnitsAttr())
@@ -83,25 +81,24 @@ namespace krys::web
     }
     else if (name == SVGNames::XAttr())
     {
-      _x->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                       SVGLengthNegativeValuesMode::Allow, u8"-10%"));
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                        svg::NegativeLengths::Allow, u8"-10%"));
     }
     else if (name == SVGNames::YAttr())
     {
-      _y->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                       SVGLengthNegativeValuesMode::Allow, u8"-10%"));
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                        svg::NegativeLengths::Allow, u8"-10%"));
     }
     else if (name == SVGNames::WidthAttr())
     {
-      _width->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                           SVGLengthNegativeValuesMode::Allow, u8"120%"));
+      _width->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                            svg::NegativeLengths::Allow, u8"120%"));
     }
     else if (name == SVGNames::HeightAttr())
     {
-      _height->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                            SVGLengthNegativeValuesMode::Allow, u8"120%"));
+      _height->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                             svg::NegativeLengths::Allow, u8"120%"));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGURIReference::ParseAttribute(name, value);
     SVGElement::AttributeChanged(name, oldValue, value);

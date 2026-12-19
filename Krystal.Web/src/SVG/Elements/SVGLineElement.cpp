@@ -28,10 +28,10 @@ namespace krys::web
 {
   SVGLineElement::SVGLineElement(Document &document) noexcept
       : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Line),
-        _x1(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y1(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _x2(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y2(SVGAnimatedLength::Create(this, SVGLengthMode::Height))
+        _x1(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y1(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _x2(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y2(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical))
   {
     static bool didRegistration = false;
     if (!didRegistration) KRYS_UNLIKELY
@@ -47,26 +47,24 @@ namespace krys::web
   void SVGLineElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                         Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::X1Attr())
     {
-      _x1->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _x1->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::Y1Attr())
     {
-      _y1->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _y1->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::X2Attr())
     {
-      _x2->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _x2->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::Y2Attr())
     {
-      _y2->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _y2->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGGeometryElement::AttributeChanged(name, oldValue, value);
   }

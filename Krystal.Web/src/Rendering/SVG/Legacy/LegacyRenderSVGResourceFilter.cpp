@@ -5,7 +5,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -107,8 +107,8 @@ namespace krys::web
     auto &filterElement = FilterElement();
     const auto *contextElement = DynamicDowncast<SVGElement>(client.GetElement());
     const auto referenceBox = client.ObjectBoundingBox();
-    const auto filterRegion = SVGLengthContext::ResolveRectangle(contextElement, filterElement,
-                                                                 filterElement.FilterUnits(), referenceBox);
+    const auto filterRegion = svg::LengthContext::ResolveRectangle(contextElement, filterElement,
+                                                                   filterElement.FilterUnits(), referenceBox);
     if (filterRegion.IsEmpty())
     {
       return false;
@@ -180,8 +180,8 @@ namespace krys::web
     {
       contextElement = DynamicDowncast<SVGElement>(renderer->GetElement());
     }
-    return SVGLengthContext::ResolveRectangle(contextElement, filterElement, filterElement.FilterUnits(),
-                                              object.ObjectBoundingBox());
+    return svg::LengthContext::ResolveRectangle(contextElement, filterElement, filterElement.FilterUnits(),
+                                                object.ObjectBoundingBox());
   }
 
   RectF LegacyRenderSVGResourceFilter::DrawingRegion(RenderObject &client) const noexcept

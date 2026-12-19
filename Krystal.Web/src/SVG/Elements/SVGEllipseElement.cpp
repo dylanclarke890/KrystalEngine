@@ -28,10 +28,10 @@ namespace krys::web
 {
   SVGEllipseElement::SVGEllipseElement(Document &document) noexcept
       : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Ellipse),
-        _cx(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _cy(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _rx(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _ry(SVGAnimatedLength::Create(this, SVGLengthMode::Height))
+        _cx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _cy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _rx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _ry(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical))
   {
     static bool didRegistration = false;
     if (!didRegistration) KRYS_UNLIKELY
@@ -47,28 +47,26 @@ namespace krys::web
   void SVGEllipseElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                            Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::CxAttr())
     {
-      _cx->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _cx->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::CyAttr())
     {
-      _cy->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _cy->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::RxAttr())
     {
-      _rx->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Forbid));
+      _rx->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string, svg::NegativeLengths::Forbid));
     }
     else if (name == SVGNames::RyAttr())
     {
-      _ry->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Forbid));
+      _ry->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Vertical, string, svg::NegativeLengths::Forbid));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGGeometryElement::AttributeChanged(name, oldValue, value);
   }

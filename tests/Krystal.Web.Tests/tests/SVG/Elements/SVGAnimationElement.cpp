@@ -16,7 +16,7 @@ namespace krys::web::svg::tests
     KRYS_NODISCARD float X(const AnimationFixture &fixture, DOMStringView id, float seconds) noexcept
     {
       fixture.Seek(seconds);
-      return fixture.ById<SVGRectElement>(id).X().ValueInSpecifiedUnits();
+      return fixture.ById<SVGRectElement>(id).X().Factor();
     }
   }
 
@@ -113,8 +113,8 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(other.SetAttribute(u8"attributeName", u8"width").HasException());
     fixture.Seek(1);
     auto &target = fixture.ById<SVGRectElement>(u8"w");
-    CHECK(target.Width().ValueInSpecifiedUnits() == Approx(50));
-    CHECK(target.X().ValueInSpecifiedUnits() == Approx(0));
+    CHECK(target.Width().Factor() == Approx(50));
+    CHECK(target.X().Factor() == Approx(0));
 
     // Removing the animation restores the base value.
     animate.Remove();

@@ -20,7 +20,7 @@
 #pragma once
 
 #include "Krystal.Web/SVG/GradientAttributes.hpp"
-#include "Krystal.Web/SVG/SVGLengthValue.hpp"
+#include "Krystal.Web/SVG/Length.hpp"
 
 namespace krys::web::svg
 {
@@ -29,12 +29,12 @@ namespace krys::web::svg
   {
   private:
     // Properties
-    SVGLengthValue _cx {SVGLengthMode::Width, u8"50%"};
-    SVGLengthValue _cy {SVGLengthMode::Height, u8"50%"};
-    SVGLengthValue _r {SVGLengthMode::Other, u8"50%"};
-    SVGLengthValue _fx;
-    SVGLengthValue _fy;
-    SVGLengthValue _fr;
+    svg::Length _cx {svg::LengthDirection::Horizontal, u8"50%"};
+    svg::Length _cy {svg::LengthDirection::Vertical, u8"50%"};
+    svg::Length _r {svg::LengthDirection::Unspecified, u8"50%"};
+    svg::Length _fx;
+    svg::Length _fy;
+    svg::Length _fr;
 
     // Property states
     bool _cxSet : 1 {false};
@@ -45,67 +45,67 @@ namespace krys::web::svg
     bool _frSet : 1 {false};
 
   public:
-    KRYS_NODISCARD SVGLengthValue Cx() const noexcept
+    KRYS_NODISCARD svg::Length Cx() const noexcept
     {
       return _cx;
     }
 
-    KRYS_NODISCARD SVGLengthValue Cy() const noexcept
+    KRYS_NODISCARD svg::Length Cy() const noexcept
     {
       return _cy;
     }
 
-    KRYS_NODISCARD SVGLengthValue R() const noexcept
+    KRYS_NODISCARD svg::Length R() const noexcept
     {
       return _r;
     }
 
-    KRYS_NODISCARD SVGLengthValue Fx() const noexcept
+    KRYS_NODISCARD svg::Length Fx() const noexcept
     {
       return _fx;
     }
 
-    KRYS_NODISCARD SVGLengthValue Fy() const noexcept
+    KRYS_NODISCARD svg::Length Fy() const noexcept
     {
       return _fy;
     }
 
-    KRYS_NODISCARD SVGLengthValue Fr() const noexcept
+    KRYS_NODISCARD svg::Length Fr() const noexcept
     {
       return _fr;
     }
 
-    void SetCx(SVGLengthValue value) noexcept
+    void SetCx(svg::Length value) noexcept
     {
       _cx = krys::move(value);
       _cxSet = true;
     }
 
-    void SetCy(SVGLengthValue value) noexcept
+    void SetCy(svg::Length value) noexcept
     {
       _cy = krys::move(value);
       _cySet = true;
     }
 
-    void SetR(SVGLengthValue value) noexcept
+    void SetR(svg::Length value) noexcept
     {
       _r = krys::move(value);
       _rSet = true;
     }
 
-    void SetFx(SVGLengthValue value) noexcept
+    void SetFx(svg::Length value) noexcept
     {
       _fx = krys::move(value);
       _fxSet = true;
     }
 
-    void SetFy(SVGLengthValue value) noexcept
+    void SetFy(svg::Length value) noexcept
     {
       _fy = krys::move(value);
       _fySet = true;
     }
 
-    void SetFr(SVGLengthValue value) noexcept
+    void SetFr(svg::Length value) noexcept
     {
       _fr = krys::move(value);
       _frSet = true;

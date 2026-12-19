@@ -8,7 +8,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ### From the specs
 
-- There's no console, so what would be reported to it goes unreported: failed custom element constructions and upgrades, exceptions thrown by listeners, parse errors, SVG attribute parse errors (`ReportAttributeParsingError`) and filter warnings, failed canvas reads and canvas saves past the state stack limit.
+- There's no console, so what would be reported to it goes unreported: failed custom element constructions and upgrades, exceptions thrown by listeners, parse errors, SVG attribute parse errors and filter warnings, failed canvas reads and canvas saves past the state stack limit.
 - There are no parallel queues: steps the specification runs in parallel run on the event loop's thread, waiting on timers or the host's loader strategy where they wait, or synchronously where they don't, and queue their tasks back as the specification's would. Those given a work queue run as a job on it instead (`EventLoop::RunInParallel`), which queues its completion back as a task of the document.
 - With no garbage collector, `AbortSignal`'s garbage collection rule is kept with references: a source holds a dependent signal strongly while that signal has `abort` listeners or abort algorithms, and weakly otherwise, and an aborted signal lets go of its sources and dependents. `AbortSignal.timeout()`'s task keeps its signal alive whether or not it has listeners.
 - An abort reason is an `Exception` rather than `any`: `abort()` takes a `Maybe<Exception>` (an `"AbortError"` when not given), `reason` is empty until the signal is aborted, and abort algorithms receive the reason as an `Exception`. `throwIfAborted()` returns the reason as an `ExceptionOr<void>` rather than throwing it.
@@ -274,6 +274,8 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - An `<svg>` element doesn't expose the window's event handlers, where SVG 2 includes `WindowEventHandlers` on it: as in Chrome and HTML's target algorithm, only the body and frameset elements reach the window, and `SetOnResize()` and the like on an `<svg>` are the element's own. Chrome forwards `onunload`, `onresize` and `onscroll` content attributes of an outermost `<svg>` to the window, but event handler content attributes are inert here. Set these on the window instead.
 - SVG 1.1's fonts (`<font>`, `<font-face>` and the other font elements) and `<cursor>` element aren't supported, as SVG 2 removed them. A `src` in `@font-face` with `format("svg")` is skipped as an unsupported format, as in Chrome, and a `cursor: url()` is always loaded as an image, never as a reference to a `<cursor>` element.
 - A `mask-image: url()` that references a `<mask>` draws the mask's content as an image (`SVGResourceImage`), so it masks by alpha rather than by luminance.
+- Setting `SVGLength.value` or `SVGAngle.value` keeps the unit, converting the new value to it, as Chrome and Firefox do; SVG 2 makes the value a unitless number (a `calc()` length still becomes a number). Setting a length in a unit that can't be resolved (say `vw` without an associated element) throws a `NotSupportedError`, as in Chrome.
+- `preserveAspectRatio`'s keywords are matched with their case as given, as in Chrome, rather than ASCII case-insensitively as SVG 2's CSS value definition syntax would.
 
 ### From Chrome
 

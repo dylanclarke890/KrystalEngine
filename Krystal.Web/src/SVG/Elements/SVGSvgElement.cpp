@@ -37,11 +37,11 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGViewportContainer.hpp"
 #include "Krystal.Web/SVG/Animation/SMILTimeContainer.hpp"
 #include "Krystal.Web/SVG/Elements/SVGViewElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
 #include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGNumber.hpp"
@@ -55,10 +55,10 @@ namespace krys::web
 {
   SVGSvgElement::SVGSvgElement(Document &document) noexcept
       : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Svg),
-        SVGFitToViewBox(this), _x(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _width(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"100%")),
-        _height(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"100%")),
+        SVGFitToViewBox(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"100%")),
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"100%")),
         _timeContainer(svg::SMILTimeContainer::Create(*this))
   {
     document.RegisterForDocumentSuspensionCallbacks(*this);
@@ -241,28 +241,26 @@ namespace krys::web
   void SVGSvgElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                        Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::XAttr())
     {
-      _x->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::YAttr())
     {
-      _y->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::WidthAttr())
     {
-      _width->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                           SVGLengthNegativeValuesMode::Forbid, u8"100%"));
+      _width->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                            svg::NegativeLengths::Forbid, u8"100%"));
     }
     else if (name == SVGNames::HeightAttr())
     {
-      _height->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                            SVGLengthNegativeValuesMode::Forbid, u8"100%"));
+      _height->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                             svg::NegativeLengths::Forbid, u8"100%"));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGFitToViewBox::ParseAttribute(name, value);
     SVGGraphicsElement::AttributeChanged(name, oldValue, value);
@@ -423,7 +421,7 @@ namespace krys::web
 
   Ref<SVGTransform> SVGSvgElement::CreateSVGTransform() noexcept
   {
-    return SVGTransform::Create(SVGTransformValue::SVG_TRANSFORM_MATRIX);
+    return SVGTransform::Create(svg::TransformType::Matrix);
   }
 
   Ref<SVGTransform> SVGSvgElement::CreateSVGTransformFromMatrix(DOMMatrix2DInit matrixInit) noexcept
@@ -468,7 +466,7 @@ namespace krys::web
     AffineTransform transform;
     if (!IsOutermostSVGSVGElement())
     {
-      SVGLengthContext lengthContext(this);
+      svg::LengthContext lengthContext(this);
       transform.Translate(X().Value(lengthContext), Y().Value(lengthContext));
     }
     else if (mode == svg::CTMScope::ScreenScope)
@@ -619,33 +617,33 @@ namespace krys::web
 
   bool SVGSvgElement::HasIntrinsicWidth() const noexcept
   {
-    return Width().LengthType() != SVGLengthType::Percentage;
+    return !Width().IsPercentage();
   }
 
   bool SVGSvgElement::HasIntrinsicHeight() const noexcept
   {
-    return Height().LengthType() != SVGLengthType::Percentage;
+    return !Height().IsPercentage();
   }
 
   float SVGSvgElement::IntrinsicWidth() const noexcept
   {
-    if (Width().LengthType() == SVGLengthType::Percentage)
+    if (Width().IsPercentage())
     {
       return 0;
     }
 
-    SVGLengthContext lengthContext(this);
+    svg::LengthContext lengthContext(this);
     return Width().Value(lengthContext);
   }
 
   float SVGSvgElement::IntrinsicHeight() const noexcept
   {
-    if (Height().LengthType() == SVGLengthType::Percentage)
+    if (Height().IsPercentage())
     {
       return 0;
     }
 
-    SVGLengthContext lengthContext(this);
+    svg::LengthContext lengthContext(this);
     return Height().Value(lengthContext);
   }
 

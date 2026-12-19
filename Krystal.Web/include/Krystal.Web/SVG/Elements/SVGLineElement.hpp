@@ -40,22 +40,22 @@ namespace krys::web
   public:
     explicit SVGLineElement(Document &document) noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &X1() const noexcept
+    KRYS_NODISCARD const svg::Length &X1() const noexcept
     {
       return _x1->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Y1() const noexcept
+    KRYS_NODISCARD const svg::Length &Y1() const noexcept
     {
       return _y1->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &X2() const noexcept
+    KRYS_NODISCARD const svg::Length &X2() const noexcept
     {
       return _x2->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Y2() const noexcept
+    KRYS_NODISCARD const svg::Length &Y2() const noexcept
     {
       return _y2->CurrentValue();
     }

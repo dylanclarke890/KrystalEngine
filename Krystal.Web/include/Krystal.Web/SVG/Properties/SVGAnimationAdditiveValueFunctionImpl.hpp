@@ -27,13 +27,13 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/SVG/Angle.hpp"
 #include "Krystal.Web/SVG/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
+#include "Krystal.Web/SVG/Length.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimationAdditiveValueFunction.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
-#include "Krystal.Web/SVG/SVGAngleValue.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
-#include "Krystal.Web/SVG/SVGLengthValue.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -42,12 +42,12 @@ namespace krys::web
   class SVGAnimatedIntegerPairAnimator;
   class SVGAnimatedNumberPairAnimator;
 
-  class SVGAnimationAngleFunction : public SVGAnimationAdditiveValueFunction<SVGAngleValue>
+  class SVGAnimationAngleFunction : public SVGAnimationAdditiveValueFunction<svg::Angle>
   {
     friend class SVGAnimatedAngleOrientAnimator;
 
   public:
-    using Base = SVGAnimationAdditiveValueFunction<SVGAngleValue>;
+    using Base = SVGAnimationAdditiveValueFunction<svg::Angle>;
     using Base::Base;
 
     void SetFromAndToValues(SVGElement &, DOMStringView, DOMStringView) noexcept override
@@ -56,18 +56,18 @@ namespace krys::web
       krys_debug_assert_msg(false, "The angle's values are set by its orient animator");
     }
 
-    void Animate(SVGElement &, float progress, uint32 repeatCount, SVGAngleValue &animated) noexcept
+    void Animate(SVGElement &, float progress, uint32 repeatCount, svg::Angle &animated) noexcept
     {
-      float number = animated.Value();
-      number =
-        Base::Animate(progress, repeatCount, _from.Value(), _to.Value(), ToAtEndOfDuration().Value(), number);
-      animated.SetValue(number);
+      float number = animated.Degrees();
+      number = Base::Animate(progress, repeatCount, _from.Degrees(), _to.Degrees(),
+                             ToAtEndOfDuration().Degrees(), number);
+      animated.SetDegrees(number);
     }
 
   private:
     void AddFromAndToValues(SVGElement &) noexcept override
     {
-      _to.SetValue(_to.Value() + _from.Value());
+      _to.SetDegrees(_to.Degrees() + _from.Degrees());
     }
   };
 
@@ -162,36 +162,36 @@ namespace krys::web
     }
   };
 
-  class SVGAnimationLengthFunction : public SVGAnimationAdditiveValueFunction<SVGLengthValue>
+  class SVGAnimationLengthFunction : public SVGAnimationAdditiveValueFunction<svg::Length>
   {
-    using Base = SVGAnimationAdditiveValueFunction<SVGLengthValue>;
+    using Base = SVGAnimationAdditiveValueFunction<svg::Length>;
 
   private:
-    SVGLengthMode _lengthMode;
+    svg::LengthDirection _lengthMode;
 
   public:
     SVGAnimationLengthFunction(svg::AnimationMode animationMode, svg::CalcMode calcMode, bool isAccumulated,
-                               bool isAdditive, SVGLengthMode lengthMode) noexcept
+                               bool isAdditive, svg::LengthDirection lengthMode) noexcept
         : Base(animationMode, calcMode, isAccumulated, isAdditive), _lengthMode(lengthMode)
     {
     }
 
     void SetFromAndToValues(SVGElement &, DOMStringView from, DOMStringView to) noexcept override
     {
-      _from = SVGLengthValue(_lengthMode, from);
-      _to = SVGLengthValue(_lengthMode, to);
+      _from = svg::Length(_lengthMode, from);
+      _to = svg::Length(_lengthMode, to);
     }
 
     void SetToAtEndOfDurationValue(SVGElement &, DOMStringView toAtEndOfDuration) noexcept override
     {
-      _toAtEndOfDuration = SVGLengthValue(_lengthMode, toAtEndOfDuration);
+      _toAtEndOfDuration = svg::Length(_lengthMode, toAtEndOfDuration);
     }
 
     void Animate(SVGElement &targetElement, float progress, uint32 repeatCount,
-                 SVGLengthValue &animated) noexcept
+                 svg::Length &animated) noexcept
     {
-      SVGLengthContext lengthContext(&targetElement);
-      SVGLengthType lengthType = progress < 0.5 ? _from.LengthType() : _to.LengthType();
+      svg::LengthContext lengthContext(&targetElement);
+      auto unit = progress < 0.5 ? _from.Unit() : _to.Unit();
 
       float from = (_animationMode == svg::AnimationMode::To ? animated : _from).Value(lengthContext);
       float to = _to.Value(lengthContext);
@@ -199,23 +199,24 @@ namespace krys::web
       float value = animated.Value(lengthContext);
 
       value = Base::Animate(progress, repeatCount, from, to, toAtEndOfDuration, value);
-      animated = {lengthContext, value, lengthType, _lengthMode};
+      animated = svg::Length::FromUserUnits(lengthContext, _lengthMode, value, unit)
+                   .value_or(svg::Length {_lengthMode, value});
     }
 
     KRYS_NODISCARD Maybe<float> CalculateDistance(SVGElement &targetElement, DOMStringView from,
                                                   DOMStringView to) const noexcept override
     {
-      SVGLengthContext lengthContext(&targetElement);
-      auto fromLength = SVGLengthValue(_lengthMode, from);
-      auto toLength = SVGLengthValue(_lengthMode, to);
+      svg::LengthContext lengthContext(&targetElement);
+      auto fromLength = svg::Length(_lengthMode, from);
+      auto toLength = svg::Length(_lengthMode, to);
       return std::abs(toLength.Value(lengthContext) - fromLength.Value(lengthContext));
     }
 
   private:
     void AddFromAndToValues(SVGElement &targetElement) noexcept override
     {
-      SVGLengthContext lengthContext(&targetElement);
-      (void)_to.SetValue(lengthContext, _to.Value(lengthContext) + _from.Value(lengthContext));
+      svg::LengthContext lengthContext(&targetElement);
+      (void)_to.SetUserUnits(lengthContext, _to.Value(lengthContext) + _from.Value(lengthContext));
     }
   };
 

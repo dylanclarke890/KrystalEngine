@@ -1,26 +1,7 @@
-﻿/*
- * Copyright (C) Research In Motion Limited 2010. All rights reserved.
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
@@ -28,20 +9,34 @@
 
 namespace krys::web
 {
+  /// @brief Whether script can change an SVG DOM value: `animVal`s are read only.
+  /// @see https://svgwg.org/svg2-draft/types.html#ReflectingAttributes
   enum class SVGPropertyAccess : uint8
   {
     ReadWrite,
     ReadOnly,
   };
 
+  consteval SVGPropertyAccess MaxEnumValue(SVGPropertyAccess) noexcept
+  {
+    return SVGPropertyAccess::ReadOnly;
+  }
+
+  /// @brief Whether a value changed since its attribute was last reserialised from it.
   enum class SVGPropertyState : uint8
   {
     Clean,
     Dirty,
   };
 
-  /// @brief A value the SVG DOM exposes (`SVGLength`, `SVGNumberList`, ...), attached to the owner whose
-  /// attribute it reflects.
+  consteval SVGPropertyState MaxEnumValue(SVGPropertyState) noexcept
+  {
+    return SVGPropertyState::Dirty;
+  }
+
+  /// @brief A value the SVG DOM exposes (`SVGLength`, `SVGNumberList`, ...): detached, or attached to the
+  /// owner whose attribute (or part of one) it reflects, which it tells of its changes.
+  /// @see https://svgwg.org/svg2-draft/types.html#SynchronizingReflectedValues
   class SVGProperty : public RefCounted<SVGProperty>
   {
   protected:
@@ -49,8 +44,8 @@ namespace krys::web
     SVGPropertyAccess _access {SVGPropertyAccess::ReadWrite};
     SVGPropertyState _state {SVGPropertyState::Clean};
 
-    SVGProperty(SVGPropertyOwner *owner = nullptr,
-                SVGPropertyAccess access = SVGPropertyAccess::ReadWrite) noexcept
+    explicit SVGProperty(SVGPropertyOwner *owner = nullptr,
+                         SVGPropertyAccess access = SVGPropertyAccess::ReadWrite) noexcept
         : _owner(owner), _access(access)
     {
     }
@@ -58,20 +53,20 @@ namespace krys::web
   public:
     virtual ~SVGProperty() noexcept = default;
 
-    // Managing the relationship with the owner.
     KRYS_NODISCARD bool IsAttached() const noexcept
     {
       return _owner;
     }
 
+    /// @brief Attaches a detached value to @p owner.
     virtual void Attach(SVGPropertyOwner *owner, SVGPropertyAccess access) noexcept
     {
-      krys_assert(!_owner);
-      krys_assert(_state == SVGPropertyState::Clean);
+      krys_assert(!_owner && _state == SVGPropertyState::Clean);
       _owner = owner;
       _access = access;
     }
 
+    /// @brief Detaches the value from its owner, making it writable.
     virtual void Detach() noexcept
     {
       _owner = nullptr;
@@ -79,6 +74,7 @@ namespace krys::web
       _state = SVGPropertyState::Clean;
     }
 
+    /// @brief Changes the access of a value already attached to @p owner.
     void Reattach(KRYS_MAYBE_UNUSED SVGPropertyOwner *owner, SVGPropertyAccess access) noexcept
     {
       krys_assert(owner == _owner);
@@ -86,25 +82,21 @@ namespace krys::web
       _state = SVGPropertyState::Clean;
     }
 
+    /// @brief The element whose attribute the value reflects; its associated element.
     KRYS_NODISCARD const SVGElement *ContextElement() const noexcept
     {
-      if (!_owner)
-      {
-        return nullptr;
-      }
-      return _owner->AttributeContextElement();
+      return _owner ? _owner->AttributeContextElement() : nullptr;
     }
 
+    /// @brief Tells the owner the value changed, so it reserialises the attribute.
     void CommitChange() noexcept
     {
-      if (!_owner)
+      if (_owner)
       {
-        return;
+        _owner->CommitPropertyChange(this);
       }
-      _owner->CommitPropertyChange(this);
     }
 
-    // DOM access.
     KRYS_NODISCARD SVGPropertyAccess Access() const noexcept
     {
       return _access;
@@ -115,7 +107,6 @@ namespace krys::web
       return _access == SVGPropertyAccess::ReadOnly;
     }
 
-    // Synchronizing the SVG attribute and its reflection here.
     KRYS_NODISCARD bool IsDirty() const noexcept
     {
       return _state == SVGPropertyState::Dirty;
@@ -126,17 +117,17 @@ namespace krys::web
       _state = SVGPropertyState::Dirty;
     }
 
+    /// @brief The attribute's new value, once after each change; null if it hasn't changed.
     Maybe<DOMString> Synchronize() noexcept
     {
-      if (_state == SVGPropertyState::Clean)
+      if (std::exchange(_state, SVGPropertyState::Clean) == SVGPropertyState::Clean)
       {
-        return {};
+        return null;
       }
-      _state = SVGPropertyState::Clean;
       return ValueAsString();
     }
 
-    // This is used when calling setAttribute().
+    /// @brief The value serialised as its attribute's value.
     KRYS_NODISCARD virtual DOMString ValueAsString() const noexcept
     {
       return {};

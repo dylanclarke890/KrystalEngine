@@ -65,7 +65,7 @@ namespace krys::web
     return path;
   }
 
-  const SVGLengthValue &RenderSVGTextPath::StartOffset() const noexcept
+  const svg::Length &RenderSVGTextPath::StartOffset() const noexcept
   {
     return TextPathElement().StartOffset();
   }

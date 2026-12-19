@@ -69,7 +69,7 @@ namespace krys::web
     {
     }
 
-    // Needed when value should not be copied, e.g. SVGTransformValue.
+    // Needed when value should not be copied, e.g. svg::Transform.
     SVGValueProperty(TProperty &&value) noexcept : _value(krys::move(value))
     {
     }

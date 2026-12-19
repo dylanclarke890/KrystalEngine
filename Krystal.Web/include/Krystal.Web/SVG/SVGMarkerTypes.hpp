@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
+#include "Krystal.Web/SVG/Angle.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
-#include "Krystal.Web/SVG/SVGAngleValue.hpp"
 #include <utility>
 
 namespace krys::web
@@ -138,19 +138,19 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<std::pair<SVGAngleValue, SVGMarkerOrientType>>
+  struct SVGPropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>
   {
-    KRYS_NODISCARD static std::pair<SVGAngleValue, SVGMarkerOrientType>
-      FromString(SVGElement &targetElement, DOMStringView string) noexcept
+    KRYS_NODISCARD static std::pair<svg::Angle, SVGMarkerOrientType> FromString(SVGElement &targetElement,
+                                                                                DOMStringView string) noexcept
     {
-      SVGAngleValue angle;
+      svg::Angle angle;
       SVGMarkerOrientType orientType =
         SVGPropertyTraits<SVGMarkerOrientType>::FromString(targetElement, string);
       if (orientType == SVGMarkerOrientUnknown)
       {
-        auto result = angle.SetValueAsString(string);
-        if (!result.HasException())
+        if (auto parsed = svg::Angle::Parse(string))
         {
+          angle = *parsed;
           orientType = SVGMarkerOrientAngle;
         }
       }

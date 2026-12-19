@@ -155,12 +155,12 @@ namespace krys::web
         {
           return false;
         }
-        SVGPreserveAspectRatioValue preserveAspectRatio;
-        if (!preserveAspectRatio.Parse(buffer, false))
+        auto preserveAspectRatio = svg::PreserveAspectRatio::ParsePrefix(buffer);
+        if (!preserveAspectRatio)
         {
           return false;
         }
-        SetPreserveAspectRatio(preserveAspectRatio);
+        SetPreserveAspectRatio(*preserveAspectRatio);
         if (!text::SkipExactly(buffer, u8')'))
         {
           return false;

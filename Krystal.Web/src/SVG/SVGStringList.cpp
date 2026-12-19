@@ -26,7 +26,7 @@
 #include "Krystal.Web/SVG/SVGStringList.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 
 namespace krys::web
 {
@@ -40,7 +40,7 @@ namespace krys::web
     };
 
     auto buffer = data;
-    svg::SkipOptionalSVGSpaces(buffer);
+    svg::SkipWhitespace(buffer);
     while (!buffer.empty())
     {
       auto start = buffer;
@@ -56,7 +56,7 @@ namespace krys::web
       }
 
       _items.emplace_back(start.substr(0, start.size() - buffer.size()));
-      svg::SkipOptionalSVGSpacesOrDelimiter(buffer, static_cast<char>(delimiter));
+      svg::SkipCommaWhitespace(buffer, static_cast<char>(delimiter));
     }
 
     // FIXME: Should this ClearItems() on failure like SVGTransformList does?

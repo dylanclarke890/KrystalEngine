@@ -6,7 +6,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
 
@@ -102,14 +102,14 @@ namespace krys::web::svg::tests
     // Without textLength, the textLength property reads as the computed length; lengthAdjust defaults to
     // spacing.
     auto &a = TextById(*fixture.Document, u8"a");
-    CHECK(a.TextLengthAnimated().BaseVal()->Value().Value(SVGLengthContext(&a))
+    CHECK(a.TextLengthAnimated().BaseVal()->Value().Value(svg::LengthContext(&a))
           == Approx(a.GetComputedTextLength()));
     CHECK(a.LengthAdjust() == SVGLengthAdjustSpacing);
 
     // With it, the glyphs are stretched to fill it, but the computed length is still the unstretched
     // advances'.
     auto &b = TextById(*fixture.Document, u8"b");
-    CHECK(b.SpecifiedTextLength().Value(SVGLengthContext(&b)) == Approx(100));
+    CHECK(b.SpecifiedTextLength().Value(svg::LengthContext(&b)) == Approx(100));
     CHECK(b.LengthAdjust() == SVGLengthAdjustSpacingAndGlyphs);
     CHECK(b.GetComputedTextLength() == Approx(a.GetComputedTextLength()));
   }

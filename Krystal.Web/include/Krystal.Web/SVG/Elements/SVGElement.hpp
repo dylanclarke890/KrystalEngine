@@ -31,7 +31,6 @@
 #include "Krystal.Web/HTML/Attributes/EventHandlerAttributes.hpp"
 #include "Krystal.Web/HTML/Mixins/HTMLOrSVGOrMathMLElement.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwner.hpp"
-#include "Krystal.Web/SVG/SVGParsingError.hpp"
 
 namespace krys
 {
@@ -489,9 +488,6 @@ namespace krys::web
                                   Maybe<DOMStringView> value) noexcept;
 
     KRYS_NODISCARD SVGElementRareData &EnsureSVGRareData() noexcept;
-
-    static void ReportAttributeParsingError(SVGParsingError error, const QualifiedName &name,
-                                            DOMStringView value) noexcept;
 
     KRYS_NODISCARD bool
       HasPresentationalHintsForAttribute(const DOMStringAtom &localName,

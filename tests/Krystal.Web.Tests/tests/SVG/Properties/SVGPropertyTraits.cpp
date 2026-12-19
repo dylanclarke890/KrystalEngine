@@ -23,15 +23,11 @@ namespace krys::web::svg::tests
     CHECK(SVGPropertyTraits<int32>::FromString(element, u8"-3") == -3);
     CHECK(SVGPropertyTraits<int32>::FromString(element, u8"1.5") == 0);
     CHECK(SVGPropertyTraits<int32>::ToString(-7) == u8"-7");
-    CHECK(SVGPropertyTraits<uint32>::ToString(7) == u8"7");
     CHECK(SVGPropertyTraits<std::pair<int32, int32>>::FromString(element, u8"2.6 3.4") == std::pair(3, 3));
     CHECK(SVGPropertyTraits<std::pair<int32, int32>>::FromString(element, u8"x") == std::pair(0, 0));
 
     CHECK(SVGPropertyTraits<float>::FromString(element, u8"1.5") == 1.5f);
     CHECK(SVGPropertyTraits<float>::FromString(element, u8"abc") == 0);
-    QualifiedName name(null, null, u8"x");
-    CHECK_FALSE(SVGPropertyTraits<float>::Parse(name, u8"abc"));
-    CHECK(SVGPropertyTraits<float>::Parse(name, u8"2") == 2.f);
     CHECK(SVGPropertyTraits<float>::ToString(0.25f) == u8"0.25");
     // A single number is used for both.
     CHECK(SVGPropertyTraits<std::pair<float, float>>::FromString(element, u8"4") == std::pair(4.f, 4.f));
@@ -74,12 +70,12 @@ namespace krys::web::svg::tests
     CHECK(MarkerUnits::FromString(element, u8"strokeWidth") == SVGMarkerUnitsType::StrokeWidth);
     CHECK(MarkerUnits::ToString(SVGMarkerUnitsType::UserSpaceOnUse) == u8"userSpaceOnUse");
 
-    using Orient = SVGPropertyTraits<std::pair<SVGAngleValue, SVGMarkerOrientType>>;
+    using Orient = SVGPropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>;
     CHECK(Orient::FromString(element, u8"auto").second == SVGMarkerOrientAuto);
     CHECK(Orient::FromString(element, u8"auto-start-reverse").second == SVGMarkerOrientAutoStartReverse);
     auto angle = Orient::FromString(element, u8"45deg");
     CHECK(angle.second == SVGMarkerOrientAngle);
-    CHECK(angle.first.Value() == 45);
+    CHECK(angle.first.Degrees() == 45);
     CHECK(Orient::FromString(element, u8"sideways").second == SVGMarkerOrientUnknown);
     CHECK(SVGPropertyTraits<SVGMarkerOrientType>::ToString(SVGMarkerOrientAutoStartReverse)
           == u8"auto-start-reverse");

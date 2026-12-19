@@ -20,7 +20,7 @@
 
 #include "Krystal.Web/SVG/Internals/SVGPathStringViewSource.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 
 namespace krys::web
 {
@@ -36,7 +36,7 @@ namespace krys::web
 
   bool SVGPathStringViewSource::MoveToNextToken() noexcept
   {
-    return svg::SkipOptionalSVGSpaces(_buffer);
+    return svg::SkipWhitespace(_buffer);
   }
 
   SVGPathSegType SVGPathStringViewSource::NextCommand(SVGPathSegType previousCommand) noexcept

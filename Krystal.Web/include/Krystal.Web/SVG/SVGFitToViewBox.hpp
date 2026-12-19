@@ -52,7 +52,7 @@ namespace krys::web
     virtual ~SVGFitToViewBox() noexcept = default;
 
     KRYS_NODISCARD static AffineTransform ViewBoxToViewTransform(const RectF &viewBoxRect,
-                                                                 const SVGPreserveAspectRatioValue &,
+                                                                 const svg::PreserveAspectRatio &,
                                                                  float viewWidth, float viewHeight) noexcept;
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFitToViewBox>;
@@ -62,7 +62,7 @@ namespace krys::web
       return _viewBox->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGPreserveAspectRatioValue &PreserveAspectRatio() const noexcept
+    KRYS_NODISCARD const svg::PreserveAspectRatio &PreserveAspectRatio() const noexcept
     {
       return _preserveAspectRatio->CurrentValue();
     }
@@ -81,7 +81,7 @@ namespace krys::web
 
     void ResetViewBox() noexcept;
 
-    void SetPreserveAspectRatio(const SVGPreserveAspectRatioValue &preserveAspectRatio) noexcept
+    void SetPreserveAspectRatio(const svg::PreserveAspectRatio &preserveAspectRatio) noexcept
     {
       _preserveAspectRatio->SetBaseValInternal(preserveAspectRatio);
     }
@@ -95,7 +95,7 @@ namespace krys::web
 
     KRYS_NODISCARD DOMString PreserveAspectRatioString() const noexcept
     {
-      return PreserveAspectRatio().ValueAsString();
+      return PreserveAspectRatio().ToString();
     }
 
     KRYS_NODISCARD bool HasValidViewBox() const noexcept

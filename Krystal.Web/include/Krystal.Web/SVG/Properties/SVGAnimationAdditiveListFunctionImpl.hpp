@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimationAdditiveListFunction.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include "Krystal.Web/SVG/SVGLengthList.hpp"
 #include "Krystal.Web/SVG/SVGNumberList.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
@@ -43,7 +43,8 @@ namespace krys::web
 
   public:
     SVGAnimationLengthListFunction(svg::AnimationMode animationMode, svg::CalcMode calcMode,
-                                   bool isAccumulated, bool isAdditive, SVGLengthMode lengthMode) noexcept
+                                   bool isAccumulated, bool isAdditive,
+                                   svg::LengthDirection lengthMode) noexcept
         : Base(animationMode, calcMode, isAccumulated, isAdditive, lengthMode)
     {
     }
@@ -71,13 +72,12 @@ namespace krys::web
       const auto &toItems = _to->Items();
       const auto &toAtEndOfDurationItems = ToAtEndOfDuration()->Items();
       auto &animatedItems = animated->Items();
-      SVGLengthMode lengthMode = animated->LengthMode();
+      svg::LengthDirection lengthMode = animated->Direction();
 
-      SVGLengthContext lengthContext(&targetElement);
+      svg::LengthContext lengthContext(&targetElement);
       for (size_t i = 0; i < toItems.size(); ++i)
       {
-        SVGLengthType lengthType =
-          (i < fromItems.size() && progress < 0.5 ? fromItems : toItems)[i]->Value().LengthType();
+        auto unit = (i < fromItems.size() && progress < 0.5 ? fromItems : toItems)[i]->Value().Unit();
 
         float from = i < fromItems.size() ? fromItems[i]->Value().Value(lengthContext) : 0;
         float to = toItems[i]->Value().Value(lengthContext);
@@ -86,7 +86,8 @@ namespace krys::web
         float value = animatedItems[i]->Value().Value(lengthContext);
 
         value = Base::Animate(progress, repeatCount, from, to, toAtEndOfDuration, value);
-        (void)animatedItems[i]->Value().SetValue(lengthContext, value, lengthType, lengthMode);
+        animatedItems[i]->Value() = svg::Length::FromUserUnits(lengthContext, lengthMode, value, unit)
+                                      .value_or(svg::Length {lengthMode, value});
       }
     }
 
@@ -101,12 +102,13 @@ namespace krys::web
         return;
       }
 
-      SVGLengthContext lengthContext(&targetElement);
+      svg::LengthContext lengthContext(&targetElement);
       for (size_t i = 0; i < fromItems.size(); ++i)
       {
-        const SVGLengthValue &fromValue = fromItems[i]->Value();
-        SVGLengthValue &toValue = toItems[i]->Value();
-        (void)toValue.SetValue(lengthContext, toValue.Value(lengthContext) + fromValue.Value(lengthContext));
+        const svg::Length &fromValue = fromItems[i]->Value();
+        svg::Length &toValue = toItems[i]->Value();
+        (void)toValue.SetUserUnits(lengthContext,
+                                   toValue.Value(lengthContext) + fromValue.Value(lengthContext));
       }
     }
   };
@@ -279,16 +281,16 @@ namespace krys::web
       auto fromItemsSize = fromItems.size();
 
       constexpr static AffineTransform zerosAffineTransform = {0, 0, 0, 0, 0, 0};
-      const SVGTransformValue &to = toItems[0]->Value();
-      const SVGTransformValue zerosTransform = SVGTransformValue(to.Type(), zerosAffineTransform);
+      const svg::Transform &to = toItems[0]->Value();
+      const svg::Transform zerosTransform = svg::Transform(to.Type(), zerosAffineTransform);
 
-      const SVGTransformValue &from = fromItemsSize ? fromItems[0]->Value() : zerosTransform;
-      SVGTransformValue current =
+      const svg::Transform &from = fromItemsSize ? fromItems[0]->Value() : zerosTransform;
+      svg::Transform current =
         SVGTransformDistance(from, to).ScaledDistance(progress).AddToSVGTransform(from);
 
       if (_isAccumulated && repeatCount)
       {
-        const SVGTransformValue &toAtEndOfDuration =
+        const svg::Transform &toAtEndOfDuration =
           !toAtEndOfDurationItems.empty() ? toAtEndOfDurationItems[0]->Value() : zerosTransform;
         animatedItems.push_back(SVGTransform::Create(
           SVGTransformDistance::AddSVGTransforms(current, toAtEndOfDuration, repeatCount)));

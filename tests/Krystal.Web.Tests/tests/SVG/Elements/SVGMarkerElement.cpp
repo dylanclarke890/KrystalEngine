@@ -18,28 +18,28 @@ namespace krys::web::svg::tests
       u8R"html(<marker id=auto orient=auto /><marker id=reverse orient=auto-start-reverse /><marker id=invalid markerUnits=bogus orient=bogus /></svg>)html"};
 
     auto &defaults = ById<SVGMarkerElement>(*fixture.Document, u8"defaults");
-    CHECK(defaults.RefX().ValueAsString() == u8"0");
-    CHECK(defaults.MarkerWidth().ValueAsString() == u8"3");
-    CHECK(defaults.MarkerHeight().ValueAsString() == u8"3");
+    CHECK(defaults.RefX().ToString() == u8"0");
+    CHECK(defaults.MarkerWidth().ToString() == u8"3");
+    CHECK(defaults.MarkerHeight().ToString() == u8"3");
     CHECK(defaults.MarkerUnits() == SVGMarkerUnitsType::StrokeWidth);
     CHECK(defaults.OrientType() == SVGMarkerOrientAngle);
-    CHECK(defaults.OrientAngle().Value() == 0);
+    CHECK(defaults.OrientAngle().Degrees() == 0);
 
     auto &k = ById<SVGMarkerElement>(*fixture.Document, u8"k");
-    CHECK(k.RefX().ValueAsString() == u8"1");
-    CHECK(k.RefY().ValueAsString() == u8"2");
-    CHECK(k.MarkerWidth().ValueAsString() == u8"5");
-    CHECK(k.MarkerHeight().ValueAsString() == u8"6");
+    CHECK(k.RefX().ToString() == u8"1");
+    CHECK(k.RefY().ToString() == u8"2");
+    CHECK(k.MarkerWidth().ToString() == u8"5");
+    CHECK(k.MarkerHeight().ToString() == u8"6");
     CHECK(k.MarkerUnits() == SVGMarkerUnitsType::UserSpaceOnUse);
     CHECK(k.OrientType() == SVGMarkerOrientAngle);
-    CHECK(k.OrientAngle().Value() == 45);
+    CHECK(k.OrientAngle().Degrees() == 45);
 
     CHECK(ById<SVGMarkerElement>(*fixture.Document, u8"auto").OrientType() == SVGMarkerOrientAuto);
     CHECK(ById<SVGMarkerElement>(*fixture.Document, u8"reverse").OrientType()
           == SVGMarkerOrientAutoStartReverse);
     auto &invalid = ById<SVGMarkerElement>(*fixture.Document, u8"invalid");
     CHECK(invalid.MarkerUnits() == SVGMarkerUnitsType::StrokeWidth);
-    CHECK(invalid.OrientAngle().Value() == 0);
+    CHECK(invalid.OrientAngle().Degrees() == 0);
   }
 
   TEST_CASE("SVGMarkerElement: orient", "[SVG][SVGMarkerElement]")
@@ -58,10 +58,8 @@ namespace krys::web::svg::tests
     k.SetOrientToAuto();
     CHECK(k.OrientType() == SVGMarkerOrientAuto);
 
-    SVGAngleValue angle;
-    angle.SetValue(30);
-    k.SetOrientToAngle(*SVGAngle::Create(angle));
-    CHECK(k.OrientAngle().Value() == 30);
+    k.SetOrientToAngle(*SVGAngle::Create(svg::Angle {30}));
+    CHECK(k.OrientAngle().Degrees() == 30);
   }
 
   TEST_CASE("SVGMarkerElement: the view box transform", "[SVG][SVGMarkerElement]")
@@ -85,16 +83,16 @@ namespace krys::web::svg::tests
           == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
 
     auto &defaults = ById<SVGMaskElement>(*fixture.Document, u8"defaults");
-    CHECK(defaults.X().ValueAsString() == u8"-10%");
-    CHECK(defaults.Y().ValueAsString() == u8"-10%");
-    CHECK(defaults.Width().ValueAsString() == u8"120%");
-    CHECK(defaults.Height().ValueAsString() == u8"120%");
+    CHECK(defaults.X().ToString() == u8"-10%");
+    CHECK(defaults.Y().ToString() == u8"-10%");
+    CHECK(defaults.Width().ToString() == u8"120%");
+    CHECK(defaults.Height().ToString() == u8"120%");
     CHECK(defaults.MaskUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
     CHECK(defaults.MaskContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
 
     auto &m = ById<SVGMaskElement>(*fixture.Document, u8"m");
-    CHECK(m.X().ValueAsString() == u8"1");
-    CHECK(m.Height().ValueAsString() == u8"4");
+    CHECK(m.X().ToString() == u8"1");
+    CHECK(m.Height().ToString() == u8"4");
     CHECK(m.MaskUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
     CHECK(m.MaskContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
   }

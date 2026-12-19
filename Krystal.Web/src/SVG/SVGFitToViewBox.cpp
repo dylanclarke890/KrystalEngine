@@ -22,7 +22,7 @@
 #include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
@@ -89,7 +89,7 @@ namespace krys::web
 
     if (name == SVGNames::PreserveAspectRatioAttr())
     {
-      SetPreserveAspectRatio(SVGPreserveAspectRatioValue {value.value_or(DOMStringView {})});
+      SetPreserveAspectRatio(svg::PreserveAspectRatio::FromAttribute(value.value_or(DOMStringView {})));
       return true;
     }
 
@@ -103,7 +103,7 @@ namespace krys::web
 
   Maybe<RectF> SVGFitToViewBox::ParseViewBox(DOMStringView &buffer, bool validate) noexcept
   {
-    svg::SkipOptionalSVGSpaces(buffer);
+    svg::SkipWhitespace(buffer);
 
     auto x = svg::ParseNumber(buffer);
     auto y = svg::ParseNumber(buffer);
@@ -130,7 +130,7 @@ namespace krys::web
       }
 
       // Nothing should come after the last, fourth number.
-      svg::SkipOptionalSVGSpaces(buffer);
+      svg::SkipWhitespace(buffer);
       if (!buffer.empty())
       {
         return {};
@@ -140,17 +140,15 @@ namespace krys::web
     return RectF {x.value_or(0), y.value_or(0), width.value_or(0), height.value_or(0)};
   }
 
-  AffineTransform
-    SVGFitToViewBox::ViewBoxToViewTransform(const RectF &viewBoxRect,
-                                            const SVGPreserveAspectRatioValue &preserveAspectRatio,
-                                            float viewWidth, float viewHeight) noexcept
+  AffineTransform SVGFitToViewBox::ViewBoxToViewTransform(const RectF &viewBoxRect,
+                                                          const svg::PreserveAspectRatio &preserveAspectRatio,
+                                                          float viewWidth, float viewHeight) noexcept
   {
     if (!viewBoxRect.Width() || !viewBoxRect.Height() || !viewWidth || !viewHeight)
     {
       return AffineTransform();
     }
 
-    return preserveAspectRatio.GetCTM(viewBoxRect.X(), viewBoxRect.Y(), viewBoxRect.Width(),
-                                      viewBoxRect.Height(), viewWidth, viewHeight);
+    return preserveAspectRatio.ViewBoxTransform(viewBoxRect, {viewWidth, viewHeight});
   }
 }

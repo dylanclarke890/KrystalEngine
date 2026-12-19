@@ -30,7 +30,7 @@
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -163,7 +163,7 @@ namespace krys::web
     {
       if (RefPtr textContentElement = ShareRefPtr(SVGTextContentElement::ElementFromRenderer(currentParent)))
       {
-        SVGLengthContext lengthContext(textContentElement.get());
+        svg::LengthContext lengthContext(textContentElement.get());
         if (textContentElement->LengthAdjust() == SVGLengthAdjustSpacing
             && textContentElement->SpecifiedTextLength().Value(lengthContext) > 0)
         {
@@ -197,13 +197,13 @@ namespace krys::web
     const auto &startOffset = textPath.StartOffset();
     _textPathLength = _textPath.Length();
 
-    if (textPath.StartOffset().LengthType() == SVGLengthType::Percentage)
+    if (textPath.StartOffset().IsPercentage())
     {
-      _textPathStartOffset = startOffset.ValueAsPercentage() * _textPathLength;
+      _textPathStartOffset = startOffset.Fraction() * _textPathLength;
     }
     else
     {
-      _textPathStartOffset = startOffset.ValueInSpecifiedUnits();
+      _textPathStartOffset = startOffset.Factor();
       if (RefPtr targetElement = ShareRefPtr(textPath.TargetElement()))
       {
         // FIXME: A value of zero is valid. Need to differentiate this case from being unspecified.
@@ -228,7 +228,7 @@ namespace krys::web
       return;
     }
 
-    SVGLengthContext lengthContext(textContentElement.get());
+    svg::LengthContext lengthContext(textContentElement.get());
     float desiredTextLength = textContentElement->SpecifiedTextLength().Value(lengthContext);
     if (!desiredTextLength)
     {
@@ -549,7 +549,7 @@ namespace krys::web
           return;
         }
 
-        SVGLengthContext lengthContext(textContentElement.get());
+        svg::LengthContext lengthContext(textContentElement.get());
         auto specifiedTextLength = textContentElement->SpecifiedTextLength().Value(lengthContext);
 
         if (_lastChunkIsVerticalText)

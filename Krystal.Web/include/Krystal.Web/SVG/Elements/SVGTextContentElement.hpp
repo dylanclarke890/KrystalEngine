@@ -23,8 +23,8 @@
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
+#include "Krystal.Web/SVG/Length.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
-#include "Krystal.Web/SVG/SVGLengthValue.hpp"
 
 namespace krys::web
 {
@@ -95,7 +95,7 @@ namespace krys::web
   private:
     Ref<SVGAnimatedLength> _textLength;
     Ref<SVGAnimatedEnumeration> _lengthAdjust;
-    SVGLengthValue _specifiedTextLength {SVGLengthMode::Other};
+    svg::Length _specifiedTextLength {svg::LengthDirection::Unspecified};
 
   public:
     enum : uint8
@@ -136,12 +136,12 @@ namespace krys::web
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGTextContentElement, SVGGraphicsElement>;
 
-    KRYS_NODISCARD const SVGLengthValue &SpecifiedTextLength() const noexcept
+    KRYS_NODISCARD const svg::Length &SpecifiedTextLength() const noexcept
     {
       return _specifiedTextLength;
     }
 
-    KRYS_NODISCARD const SVGLengthValue &TextLength() const noexcept
+    KRYS_NODISCARD const svg::Length &TextLength() const noexcept
     {
       return _textLength->CurrentValue();
     }

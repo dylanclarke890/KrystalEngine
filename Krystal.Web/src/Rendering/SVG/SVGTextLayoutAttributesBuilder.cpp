@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -220,7 +220,7 @@ namespace krys::web
       return;
     }
 
-    SVGLengthContext lengthContext(element.get());
+    svg::LengthContext lengthContext(element.get());
     for (uint32 i = 0; i < position.Length; ++i)
     {
       bool hasX = i < xListSize;

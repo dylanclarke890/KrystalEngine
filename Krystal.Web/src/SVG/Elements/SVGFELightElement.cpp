@@ -24,7 +24,7 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEDiffuseLightingElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFESpecularLightingElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"

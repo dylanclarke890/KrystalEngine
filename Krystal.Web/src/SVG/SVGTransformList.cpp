@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/SVGTransformable.hpp"
 
 namespace krys::web
@@ -71,7 +71,7 @@ namespace krys::web
   bool SVGTransformList::ParseGeneric(DOMStringView &buffer, ListReplacement listReplacement) noexcept
   {
     bool delimParsed = false;
-    svg::SkipOptionalSVGSpaces(buffer);
+    svg::SkipWhitespace(buffer);
 
     size_t itemIndex = 0;
     auto currentListReplacement = listReplacement;
@@ -87,7 +87,7 @@ namespace krys::web
       }
 
       if (currentListReplacement == ListReplacement::Replace && itemIndex < _items.size()
-          && *parsedTransformType == _items[itemIndex]->Type())
+          && *parsedTransformType == _items[itemIndex]->Value().Type())
       {
         if (!SVGTransformable::ParseAndReplaceTransform(*parsedTransformType, buffer, *_items[itemIndex]))
         {
@@ -112,7 +112,7 @@ namespace krys::web
         Append(krys::move(parsedTransform));
       }
 
-      svg::SkipOptionalSVGSpaces(buffer);
+      svg::SkipWhitespace(buffer);
 
       if (!buffer.empty() && buffer.front() == u8',')
       {
@@ -120,7 +120,7 @@ namespace krys::web
         delimParsed = true;
       }
 
-      svg::SkipOptionalSVGSpaces(buffer);
+      svg::SkipWhitespace(buffer);
       ++itemIndex;
     }
 
@@ -154,7 +154,7 @@ namespace krys::web
         builder.Append(u8' ');
       }
 
-      builder.Append(transform->Value().ValueAsString());
+      builder.Append(transform->Value().ToString());
     }
     return krys::move(builder).ToString();
   }

@@ -41,8 +41,8 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGTransformableContainer.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
@@ -92,10 +92,10 @@ namespace krys::web
 
   SVGUseElement::SVGUseElement(Document &document) noexcept
       : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Use),
-        SVGURIReference(this), _x(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _width(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _height(SVGAnimatedLength::Create(this, SVGLengthMode::Height))
+        SVGURIReference(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical))
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
 
@@ -126,28 +126,26 @@ namespace krys::web
   void SVGUseElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                        Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::XAttr())
     {
-      _x->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::YAttr())
     {
-      _y->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::WidthAttr())
     {
-      _width->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                           SVGLengthNegativeValuesMode::Forbid));
+      _width->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string, svg::NegativeLengths::Forbid));
     }
     else if (name == SVGNames::HeightAttr())
     {
-      _height->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                            SVGLengthNegativeValuesMode::Forbid));
+      _height->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Vertical, string, svg::NegativeLengths::Forbid));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGURIReference::ParseAttribute(name, value);
     SVGGraphicsElement::AttributeChanged(name, oldValue, value);
@@ -224,12 +222,12 @@ namespace krys::web
     // https://svgwg.org/svg2-draft/struct.html#UseElement
 
     RefPtr<SVGElement> correspondingElement = ShareRefPtr(shadowElement.CorrespondingElement());
-    auto transfer = [&](const SVGLengthValue &length, const QualifiedName &name)
+    auto transfer = [&](const svg::Length &length, const QualifiedName &name)
     {
       Maybe<DOMString> value;
-      if (length.ValueInSpecifiedUnits())
+      if (length.Factor())
       {
-        value = length.ValueAsString();
+        value = length.ToString();
       }
       else if (correspondingElement)
       {
@@ -432,7 +430,7 @@ namespace krys::web
     }
 
     Path path = targetClone->ToClipPath();
-    SVGLengthContext lengthContext(this);
+    svg::LengthContext lengthContext(this);
     // FIXME: Find a way to do this without manual resolution of x/y here. It's potentially incorrect.
     path.Translate(SizeF(X().Value(lengthContext), Y().Value(lengthContext)));
     path.Transform(AnimatedLocalTransform());

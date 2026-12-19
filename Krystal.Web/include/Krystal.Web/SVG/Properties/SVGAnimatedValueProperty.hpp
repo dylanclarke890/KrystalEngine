@@ -181,7 +181,7 @@ namespace krys::web
 
   protected:
     // The packed arguments are used in TProperty creation, for example passing
-    // SVGLengthMode to SVGLength.
+    // svg::LengthDirection to SVGLength.
     template <typename... TArgs>
     SVGAnimatedValueProperty(SVGElement *contextElement, TArgs &&...arguments) noexcept
         : SVGAnimatedProperty(contextElement),

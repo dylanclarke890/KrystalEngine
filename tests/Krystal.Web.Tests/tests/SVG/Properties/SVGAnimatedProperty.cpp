@@ -59,7 +59,7 @@ namespace krys::web::svg::tests
     auto element = CreateTestSVGElement(*document);
 
     auto &length = element->Dx;
-    CHECK(length->BaseVal()->Value().LengthMode() == SVGLengthMode::Width);
+    CHECK(length->BaseVal()->Value().Direction() == svg::LengthDirection::Horizontal);
     CHECK(length->BaseVal()->ContextElement() == element.get());
     CHECK(length->BaseVal()->IsAttached());
 
@@ -72,11 +72,11 @@ namespace krys::web::svg::tests
 
     REQUIRE_FALSE(length->BaseVal()->SetValueAsString(u8"10px").HasException());
     CHECK(animVal->ValueAsString() == u8"10px");
-    CHECK(length->CurrentValue().ValueAsString() == u8"10px");
+    CHECK(length->CurrentValue().ToString() == u8"10px");
     CHECK(length->IsDirty());
     CHECK(length->Synchronize() == DOMString(u8"10px"));
 
-    length->SetBaseValInternal(SVGLengthValue(SVGLengthMode::Width, u8"5%"));
+    length->SetBaseValInternal(svg::Length(svg::LengthDirection::Horizontal, u8"5%"));
     CHECK(animVal->ValueAsString() == u8"5%");
     CHECK_FALSE(length->IsDirty());
 
@@ -91,7 +91,7 @@ namespace krys::web::svg::tests
 
     auto &preserveAspectRatio = element->PreserveAspectRatio;
     REQUIRE_FALSE(preserveAspectRatio->BaseVal()
-                    ->SetAlign(SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_XMINYMIN)
+                    ->SetAlign(SVGPreserveAspectRatio::SVG_PRESERVEASPECTRATIO_XMINYMIN)
                     .HasException());
     CHECK(preserveAspectRatio->BaseValAsString() == u8"xMinYMin meet");
   }
@@ -102,13 +102,13 @@ namespace krys::web::svg::tests
     auto element = CreateTestSVGElement(*document);
 
     auto &lengths = element->Lengths;
-    CHECK(lengths->BaseVal()->LengthMode() == SVGLengthMode::Height);
+    CHECK(lengths->BaseVal()->Direction() == svg::LengthDirection::Vertical);
     REQUIRE(lengths->BaseVal()->Parse(u8"1px 2px"));
 
     const auto &animVal = lengths->AnimVal();
     REQUIRE(animVal);
     CHECK(animVal->ValueAsString() == u8"1px 2px");
-    CHECK(animVal->LengthMode() == SVGLengthMode::Height);
+    CHECK(animVal->Direction() == svg::LengthDirection::Vertical);
     CHECK(animVal->Clear().GetException().Code() == ExceptionCode::NoModificationAllowedError);
 
     // A change to an item of the base value reaches the animated value and the element.

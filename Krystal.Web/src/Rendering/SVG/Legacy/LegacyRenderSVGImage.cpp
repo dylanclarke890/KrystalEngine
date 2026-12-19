@@ -49,7 +49,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGVisitedRendererTracking.hpp"
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -99,7 +99,7 @@ namespace krys::web
     }
 
     auto &imageElement = ImageElement();
-    SVGLengthContext lengthContext(&imageElement);
+    svg::LengthContext lengthContext(&imageElement);
 
     auto &style = Style();
     auto &width = style.Width();
@@ -109,11 +109,11 @@ namespace krys::web
     float concreteWidth;
     if (!width.IsAuto())
     {
-      concreteWidth = lengthContext.ValueForLength(width, usedZoom, SVGLengthMode::Width);
+      concreteWidth = lengthContext.ValueForLength(width, usedZoom, svg::LengthDirection::Horizontal);
     }
     else if (!height.IsAuto() && !intrinsicSize.IsEmpty())
     {
-      concreteWidth = lengthContext.ValueForLength(height, usedZoom, SVGLengthMode::Height)
+      concreteWidth = lengthContext.ValueForLength(height, usedZoom, svg::LengthDirection::Vertical)
                       * intrinsicSize.Width() / intrinsicSize.Height();
     }
     else
@@ -124,11 +124,11 @@ namespace krys::web
     float concreteHeight;
     if (!height.IsAuto())
     {
-      concreteHeight = lengthContext.ValueForLength(height, usedZoom, SVGLengthMode::Height);
+      concreteHeight = lengthContext.ValueForLength(height, usedZoom, svg::LengthDirection::Vertical);
     }
     else if (!width.IsAuto() && !intrinsicSize.IsEmpty())
     {
-      concreteHeight = lengthContext.ValueForLength(width, usedZoom, SVGLengthMode::Width)
+      concreteHeight = lengthContext.ValueForLength(width, usedZoom, svg::LengthDirection::Horizontal)
                        * intrinsicSize.Height() / intrinsicSize.Width();
     }
     else
@@ -151,8 +151,7 @@ namespace krys::web
     // Images with preserveAspectRatio=none should force non-uniform scaling. This can be achieved
     // by setting the image's container size to its intrinsic size.
     // See: http://www.w3.org/TR/SVG/single-page.html, 7.8 The ‘preserveAspectRatio’ attribute.
-    if (ImageElement().PreserveAspectRatio().Align()
-        == SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_NONE)
+    if (ImageElement().PreserveAspectRatio().Align() == svg::Alignment::None)
     {
       if (auto *cachedImage = ImageResource().GetCachedImage())
       {
@@ -264,7 +263,7 @@ namespace krys::web
     RectF destRect = _objectBoundingBox;
     RectF srcRect(0, 0, image->Width(), image->Height());
 
-    ImageElement().PreserveAspectRatio().TransformRect(destRect, srcRect);
+    ImageElement().PreserveAspectRatio().FitImage(destRect, srcRect);
 
     // FIXME: The HDR content and dynamic range limit options, once there are any.
     ImagePaintingOptions options = {

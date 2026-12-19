@@ -32,10 +32,10 @@ namespace krys::web
   SVGPatternElement::SVGPatternElement(Document &document) noexcept
       : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Pattern),
         SVGFitToViewBox(this), SVGTests(this), SVGURIReference(this),
-        _x(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _width(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _height(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
+        _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _patternUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
         _patternContentUnits(
           SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
@@ -61,7 +61,6 @@ namespace krys::web
   void SVGPatternElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                            Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::PatternUnitsAttr())
@@ -86,23 +85,22 @@ namespace krys::web
     }
     else if (name == SVGNames::XAttr())
     {
-      _x->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::YAttr())
     {
-      _y->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::WidthAttr())
     {
-      _width->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                           SVGLengthNegativeValuesMode::Forbid));
+      _width->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string, svg::NegativeLengths::Forbid));
     }
     else if (name == SVGNames::HeightAttr())
     {
-      _height->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                            SVGLengthNegativeValuesMode::Forbid));
+      _height->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Vertical, string, svg::NegativeLengths::Forbid));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGURIReference::ParseAttribute(name, value);
     SVGTests::ParseAttribute(name, value);

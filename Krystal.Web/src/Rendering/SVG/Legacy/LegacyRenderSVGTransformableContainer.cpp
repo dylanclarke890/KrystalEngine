@@ -24,7 +24,7 @@
 #include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -55,7 +55,7 @@ namespace krys::web
 
     if (useElement)
     {
-      SVGLengthContext lengthContext(&element);
+      svg::LengthContext lengthContext(&element);
       SizeF translation(useElement->X().Value(lengthContext), useElement->Y().Value(lengthContext));
       if (translation != _additionalTranslation)
       {

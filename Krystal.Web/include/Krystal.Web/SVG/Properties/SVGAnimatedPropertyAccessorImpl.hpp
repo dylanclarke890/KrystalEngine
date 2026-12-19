@@ -105,7 +105,7 @@ namespace krys::web
       CreateAnimator(TOwner &owner, const QualifiedName &attributeName, svg::AnimationMode animationMode,
                      svg::CalcMode calcMode, bool isAccumulated, bool isAdditive) const noexcept final
     {
-      SVGLengthMode lengthMode = Base::Property(owner)->BaseVal()->Value().LengthMode();
+      svg::LengthDirection lengthMode = Base::Property(owner)->BaseVal()->Value().Direction();
       return SVGAnimatedLengthAnimator::Create(attributeName, Base::Property(owner), animationMode, calcMode,
                                                isAccumulated, isAdditive, lengthMode);
     }
@@ -137,7 +137,8 @@ namespace krys::web
                      svg::CalcMode calcMode, bool isAccumulated, bool isAdditive) const noexcept final
     {
       return SVGAnimatedLengthListAnimator::Create(attributeName, Base::Property(owner), animationMode,
-                                                   calcMode, isAccumulated, isAdditive, SVGLengthMode::Width);
+                                                   calcMode, isAccumulated, isAdditive,
+                                                   svg::LengthDirection::Horizontal);
     }
 
     void AppendAnimatedInstance(TOwner &owner, SVGAttributeAnimator &animator) const noexcept final

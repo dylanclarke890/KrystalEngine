@@ -46,7 +46,8 @@ namespace krys::web
                                                             bool isAdditive) noexcept
     {
       return AdoptRef(*new SVGLengthListAnimator(attributeName, krys::move(property), animationMode, calcMode,
-                                                 isAccumulated, isAdditive, SVGLengthMode::Other));
+                                                 isAccumulated, isAdditive,
+                                                 svg::LengthDirection::Unspecified));
     }
 
     void Start(SVGElement &targetElement) noexcept final

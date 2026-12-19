@@ -28,7 +28,7 @@
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 

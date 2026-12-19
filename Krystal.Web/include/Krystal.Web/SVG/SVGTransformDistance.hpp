@@ -20,7 +20,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
-#include "Krystal.Web/SVG/SVGTransformValue.hpp"
+#include "Krystal.Web/SVG/Transform.hpp"
 
 namespace krys::web
 {
@@ -29,7 +29,7 @@ namespace krys::web
   class SVGTransformDistance
   {
   private:
-    SVGTransformValue::SVGTransformType _type {SVGTransformValue::SVG_TRANSFORM_UNKNOWN};
+    svg::TransformType _type {svg::TransformType::Unknown};
     float _angle {0};
     float _cx {0};
     float _cy {0};
@@ -38,20 +38,19 @@ namespace krys::web
   public:
     SVGTransformDistance() noexcept = default;
 
-    SVGTransformDistance(const SVGTransformValue &fromTransform,
-                         const SVGTransformValue &toTransform) noexcept;
+    SVGTransformDistance(const svg::Transform &fromTransform, const svg::Transform &toTransform) noexcept;
 
     KRYS_NODISCARD SVGTransformDistance ScaledDistance(float scaleFactor) const noexcept;
 
-    KRYS_NODISCARD SVGTransformValue AddToSVGTransform(const SVGTransformValue &) const noexcept;
+    KRYS_NODISCARD svg::Transform AddToSVGTransform(const svg::Transform &) const noexcept;
 
-    KRYS_NODISCARD static SVGTransformValue
-      AddSVGTransforms(const SVGTransformValue &, const SVGTransformValue &, uint32 repeatCount = 1) noexcept;
+    KRYS_NODISCARD static svg::Transform AddSVGTransforms(const svg::Transform &, const svg::Transform &,
+                                                          uint32 repeatCount = 1) noexcept;
 
     KRYS_NODISCARD float Distance() const noexcept;
 
   private:
-    SVGTransformDistance(SVGTransformValue::SVGTransformType, float angle, float cx, float cy,
+    SVGTransformDistance(svg::TransformType, float angle, float cx, float cy,
                          const AffineTransform &) noexcept;
   };
 }

@@ -24,7 +24,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -70,7 +70,7 @@ namespace krys::web
     if (RefPtr textContentElement =
           ShareRefPtr(SVGTextContentElement::ElementFromRenderer(firstBox->Renderer().Parent())))
     {
-      SVGLengthContext lengthContext(textContentElement.get());
+      svg::LengthContext lengthContext(textContentElement.get());
       _desiredTextLength = textContentElement->SpecifiedTextLength().Value(lengthContext);
 
       switch (textContentElement->LengthAdjust())

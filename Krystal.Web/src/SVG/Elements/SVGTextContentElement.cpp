@@ -44,7 +44,7 @@ namespace krys::web
                                                SVGElementInterface interface, SVGElementFlags flags) noexcept
       : SVGGraphicsElement(document, krys::move(propertyRegistry), interface,
                            flags | SVGElementFlag::IsSvgTextContentElement),
-        _textLength(SVGAnimatedLength::Create(this, SVGLengthMode::Other)),
+        _textLength(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified)),
         _lengthAdjust(SVGAnimatedEnumeration::Create(this, SVGLengthAdjustSpacing))
   {
     static bool didRegistration = false;
@@ -213,7 +213,6 @@ namespace krys::web
   void SVGTextContentElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::LengthAdjustAttr())
@@ -226,11 +225,9 @@ namespace krys::web
     }
     else if (name == SVGNames::TextLengthAttr())
     {
-      _textLength->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Other, string, parseError,
-                                                                SVGLengthNegativeValuesMode::Forbid));
+      _textLength->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string, svg::NegativeLengths::Forbid));
     }
-
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGGraphicsElement::AttributeChanged(name, oldValue, value);
   }
@@ -254,10 +251,11 @@ namespace krys::web
 
   SVGAnimatedLength &SVGTextContentElement::TextLengthAnimated() noexcept
   {
-    static NeverDestroyed<SVGLengthValue> defaultTextLength(SVGLengthMode::Other);
+    static NeverDestroyed<svg::Length> defaultTextLength(svg::LengthDirection::Unspecified);
     if (_textLength->BaseVal()->Value() == *defaultTextLength)
     {
-      _textLength->BaseVal()->Value() = SVGLengthValue {GetComputedTextLength(), SVGLengthType::Number};
+      _textLength->BaseVal()->Value() =
+        svg::Length {svg::LengthDirection::Unspecified, GetComputedTextLength()};
     }
     return *_textLength;
   }

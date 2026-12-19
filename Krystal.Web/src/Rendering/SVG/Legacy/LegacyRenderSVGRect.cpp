@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -55,11 +55,12 @@ namespace krys::web
     _strokeBoundingBox = null;
     _approximateStrokeBoundingBox = null;
 
-    SVGLengthContext lengthContext(&RectElement());
+    svg::LengthContext lengthContext(&RectElement());
     const auto &style = Style();
     auto usedZoom = style.UsedZoomForLength();
-    SizeF boundingBoxSize(lengthContext.ValueForLength(style.Width(), usedZoom, SVGLengthMode::Width),
-                          lengthContext.ValueForLength(style.Height(), usedZoom, SVGLengthMode::Height));
+    SizeF boundingBoxSize(
+      lengthContext.ValueForLength(style.Width(), usedZoom, svg::LengthDirection::Horizontal),
+      lengthContext.ValueForLength(style.Height(), usedZoom, svg::LengthDirection::Vertical));
 
     // Spec: "A negative value is illegal. A value of zero disables rendering of the element."
     if (boundingBoxSize.IsEmpty())
@@ -67,8 +68,10 @@ namespace krys::web
       return;
     }
 
-    if (lengthContext.ValueForLength(style.Rx(), style.UsedZoomForLength(), SVGLengthMode::Width) > 0
-        || lengthContext.ValueForLength(style.Ry(), style.UsedZoomForLength(), SVGLengthMode::Height) > 0)
+    if (lengthContext.ValueForLength(style.Rx(), style.UsedZoomForLength(), svg::LengthDirection::Horizontal)
+          > 0
+        || lengthContext.ValueForLength(style.Ry(), style.UsedZoomForLength(), svg::LengthDirection::Vertical)
+             > 0)
     {
       _shapeType = ShapeType::RoundedRectangle;
     }
@@ -84,10 +87,11 @@ namespace krys::web
       return;
     }
 
-    _fillBoundingBox =
-      RectF(PointF(lengthContext.ValueForLength(style.X(), style.UsedZoomForLength(), SVGLengthMode::Width),
-                   lengthContext.ValueForLength(style.Y(), style.UsedZoomForLength(), SVGLengthMode::Height)),
-            boundingBoxSize);
+    _fillBoundingBox = RectF(
+      PointF(
+        lengthContext.ValueForLength(style.X(), style.UsedZoomForLength(), svg::LengthDirection::Horizontal),
+        lengthContext.ValueForLength(style.Y(), style.UsedZoomForLength(), svg::LengthDirection::Vertical)),
+      boundingBoxSize);
 
     auto strokeBoundingBox = _fillBoundingBox;
     if (!style.Stroke().IsNone())

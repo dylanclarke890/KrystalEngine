@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/SVG/SVGPointList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 
 namespace krys::web
 {
@@ -34,7 +34,7 @@ namespace krys::web
     ClearItems();
 
     auto buffer = value;
-    svg::SkipOptionalSVGSpaces(buffer);
+    svg::SkipWhitespace(buffer);
 
     bool delimParsed = false;
     while (!buffer.empty())
@@ -52,7 +52,7 @@ namespace krys::web
         return false;
       }
 
-      svg::SkipOptionalSVGSpaces(buffer);
+      svg::SkipWhitespace(buffer);
 
       if (!buffer.empty() && buffer.front() == u8',')
       {
@@ -60,7 +60,7 @@ namespace krys::web
         delimParsed = true;
       }
 
-      svg::SkipOptionalSVGSpaces(buffer);
+      svg::SkipWhitespace(buffer);
 
       Append(SVGPoint::Create({*xPos, *yPos}));
     }

@@ -33,10 +33,10 @@ namespace krys::web
                                                        SVGElementInterface interface) noexcept
       : SVGTextContentElement(document, krys::move(propertyRegistry), interface,
                               SVGElementFlag::IsSvgTextPositioningElement),
-        _x(SVGAnimatedLengthList::Create(this, SVGLengthMode::Width)),
-        _y(SVGAnimatedLengthList::Create(this, SVGLengthMode::Height)),
-        _dx(SVGAnimatedLengthList::Create(this, SVGLengthMode::Width)),
-        _dy(SVGAnimatedLengthList::Create(this, SVGLengthMode::Height)),
+        _x(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Horizontal)),
+        _y(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Vertical)),
+        _dx(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Horizontal)),
+        _dy(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Vertical)),
         _rotate(SVGAnimatedNumberList::Create(this))
   {
     static bool didRegistration = false;

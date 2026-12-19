@@ -39,17 +39,17 @@ namespace krys::web
   public:
     explicit SVGCircleElement(Document &document) noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &Cx() const noexcept
+    KRYS_NODISCARD const svg::Length &Cx() const noexcept
     {
       return _cx->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Cy() const noexcept
+    KRYS_NODISCARD const svg::Length &Cy() const noexcept
     {
       return _cy->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &R() const noexcept
+    KRYS_NODISCARD const svg::Length &R() const noexcept
     {
       return _r->CurrentValue();
     }

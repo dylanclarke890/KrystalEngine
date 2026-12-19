@@ -132,7 +132,7 @@ namespace krys::web
     if (name == SVGNames::PreserveAspectRatioAttr())
     {
       _preserveAspectRatio->SetBaseValInternal(
-        SVGPreserveAspectRatioValue {value.value_or(DOMStringView {})});
+        svg::PreserveAspectRatio::FromAttribute(value.value_or(DOMStringView {})));
     }
 
     SVGURIReference::ParseAttribute(name, value);

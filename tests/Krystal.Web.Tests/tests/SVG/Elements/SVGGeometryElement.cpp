@@ -30,24 +30,24 @@ namespace krys::web::svg::tests
       u8R"html(<polygon id=polygon points="0,0 10,0 10 10" /><polyline id=polyline points="1 2 3" /></svg>)html");
 
     auto &rect = ById<SVGRectElement>(*document, u8"rect");
-    CHECK(rect.X().ValueAsString() == u8"1");
-    CHECK(rect.Width().ValueAsString() == u8"30%");
-    CHECK(rect.Rx().ValueAsString() == u8"5");
+    CHECK(rect.X().ToString() == u8"1");
+    CHECK(rect.Width().ToString() == u8"30%");
+    CHECK(rect.Rx().ToString() == u8"5");
     // Negative radii are reported as errors, but kept (the ry property ignores them).
-    CHECK(rect.Ry().ValueAsString() == u8"-6");
+    CHECK(rect.Ry().ToString() == u8"-6");
     CHECK(rect.PropertyForAttribute(SVGNames::WidthAttr()) == &rect.WidthAnimated());
     CHECK(rect.PropertyForAttribute(SVGNames::CxAttr()) == nullptr);
 
     auto &circle = ById<SVGCircleElement>(*document, u8"circle");
-    CHECK(circle.R().ValueAsString() == u8"3");
+    CHECK(circle.R().ToString() == u8"3");
     CHECK(circle.PropertyForAttribute(SVGNames::RAttr()) == &circle.RAnimated());
 
     auto &ellipse = ById<SVGEllipseElement>(*document, u8"ellipse");
-    CHECK(ellipse.Ry().ValueAsString() == u8"4");
+    CHECK(ellipse.Ry().ToString() == u8"4");
 
     // A line has relative lengths only when its coordinates do.
     auto &line = ById<SVGLineElement>(*document, u8"line");
-    CHECK(line.Y2().ValueAsString() == u8"4em");
+    CHECK(line.Y2().ToString() == u8"4em");
     CHECK(line.HasRelativeLengths());
     REQUIRE_FALSE(line.SetAttribute(u8"y2", u8"4").HasException());
     CHECK_FALSE(line.HasRelativeLengths());

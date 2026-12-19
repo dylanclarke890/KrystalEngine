@@ -7,13 +7,13 @@ namespace krys::web::svg::tests
 {
   TEST_CASE("SVGLengthList: parsing and serialising", "[SVG][SVGLengthList]")
   {
-    auto list = SVGLengthList::Create(SVGLengthMode::Width);
-    CHECK(list->LengthMode() == SVGLengthMode::Width);
+    auto list = SVGLengthList::Create(svg::LengthDirection::Horizontal);
+    CHECK(list->Direction() == svg::LengthDirection::Horizontal);
 
     CHECK(list->Parse(u8"  10px, 20%   3em,4 "));
     REQUIRE(list->NumberOfItems() == 4);
     CHECK(list->Items()[1]->UnitType() == SVGLength::SVG_LENGTHTYPE_PERCENTAGE);
-    CHECK(list->Items()[1]->Value().LengthMode() == SVGLengthMode::Width);
+    CHECK(list->Items()[1]->Value().Direction() == svg::LengthDirection::Horizontal);
     CHECK(list->ValueAsString() == u8"10px 20% 3em 4");
 
     // Parsing stops at the first bad length, keeping those before it.
@@ -26,18 +26,20 @@ namespace krys::web::svg::tests
 
     // The values of the items, as a list.
     CHECK(list->Parse(u8"1 2"));
-    List<SVGLengthValue> values = *list;
+    List<svg::Length> values = *list;
     CHECK(values.size() == 2);
-    CHECK(values[1].ValueAsString() == u8"2");
+    CHECK(values[1].ToString() == u8"2");
   }
 
   TEST_CASE("SVGLengthList: the list interface", "[SVG][SVGLengthList]")
   {
     RecordingPropertyOwner owner;
-    auto list = SVGLengthList::Create(&owner, SVGPropertyAccess::ReadWrite, SVGLengthMode::Other);
+    auto list =
+      SVGLengthList::Create(&owner, SVGPropertyAccess::ReadWrite, svg::LengthDirection::Unspecified);
     REQUIRE(list->Parse(u8"1px 2px"));
 
-    auto appended = list->AppendItem(SVGLength::Create(SVGLengthValue(SVGLengthMode::Other, u8"3px")));
+    auto appended =
+      list->AppendItem(SVGLength::Create(svg::Length(svg::LengthDirection::Unspecified, u8"3px")));
     REQUIRE_FALSE(appended.HasException());
     CHECK(appended.Value()->IsAttached());
     CHECK(list->Length() == 3);
@@ -60,7 +62,8 @@ namespace krys::web::svg::tests
     CHECK(other->ValueAsString() == u8"2px");
     CHECK(list->Length() == 3);
 
-    auto replaced = list->ReplaceItem(SVGLength::Create(SVGLengthValue(SVGLengthMode::Other, u8"9px")), 0);
+    auto replaced =
+      list->ReplaceItem(SVGLength::Create(svg::Length(svg::LengthDirection::Unspecified, u8"9px")), 0);
     REQUIRE_FALSE(replaced.HasException());
     CHECK(list->ValueAsString() == u8"9px 2px 3px");
 
@@ -75,7 +78,8 @@ namespace krys::web::svg::tests
     CHECK(list->IsSupportedPropertyIndex(1));
     CHECK_FALSE(list->IsSupportedPropertyIndex(2));
 
-    auto initialised = list->Initialize(SVGLength::Create(SVGLengthValue(SVGLengthMode::Other, u8"4em")));
+    auto initialised =
+      list->Initialize(SVGLength::Create(svg::Length(svg::LengthDirection::Unspecified, u8"4em")));
     REQUIRE_FALSE(initialised.HasException());
     CHECK(list->ValueAsString() == u8"4em");
 

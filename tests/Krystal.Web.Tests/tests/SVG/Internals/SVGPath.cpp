@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
 
@@ -38,92 +38,6 @@ namespace krys::web::svg::tests
       CHECK(result.Ok);
       return result.Path;
     }
-
-    Maybe<float> Number(DOMStringView string, DOMStringView remaining)
-    {
-      auto result = ParseNumber(string);
-      CHECK(string == remaining);
-      return result;
-    }
-  }
-
-  TEST_CASE("SVGParserUtilities: numbers", "[SVG][SVGParserUtilities]")
-  {
-    CHECK(Number(u8"10", u8"") == 10.0f);
-    CHECK(Number(u8"+10", u8"") == 10.0f);
-    CHECK(Number(u8"-10.5", u8"") == -10.5f);
-    CHECK(Number(u8".5", u8"") == 0.5f);
-    CHECK(Number(u8"1e2", u8"") == 100.0f);
-    CHECK(Number(u8"1E-2", u8"") == 0.01f);
-    CHECK(Number(u8"1.5e+1", u8"") == 15.0f);
-
-    // The parser stops at the first character that can't continue the number, and skips a following
-    // delimiter.
-    CHECK(Number(u8"10 20", u8"20") == 10.0f);
-    CHECK(Number(u8"10 , 20", u8"20") == 10.0f);
-    CHECK(Number(u8"10,20", u8"20") == 10.0f);
-    CHECK(Number(u8"10-20", u8"-20") == 10.0f);
-    CHECK(Number(u8".5.5", u8".5") == 0.5f);
-    // "ex" and "em" are units, not exponents.
-    CHECK(Number(u8"10ex", u8"ex") == 10.0f);
-    CHECK(Number(u8"10em", u8"em") == 10.0f);
-
-    CHECK_FALSE(Number(u8"", u8""));
-    CHECK_FALSE(Number(u8"-", u8""));
-    CHECK_FALSE(Number(u8"abc", u8"abc"));
-    CHECK_FALSE(Number(u8"1.", u8""));
-    // An exponent needs at least one more character, so this is 1 followed by "e".
-    CHECK(Number(u8"1e", u8"e") == 1.0f);
-    CHECK_FALSE(Number(u8"1e+", u8""));
-    // Too large for a float.
-    CHECK_FALSE(Number(u8"1e39", u8""));
-    CHECK_FALSE(Number(u8"1e400", u8""));
-    // Tiny exponents round to zero.
-    CHECK(Number(u8"1e-50", u8"") == 0.0f);
-
-    DOMStringView noSkip = u8"10 20";
-    CHECK(ParseNumber(noSkip, SuffixSkippingPolicy::DontSkip) == 10.0f);
-    CHECK(noSkip == u8" 20");
-
-    CHECK(ParseNumberFromString(u8"10") == 10.0f);
-    CHECK(ParseNumberFromString(u8"10 ") == 10.0f);
-    CHECK_FALSE(ParseNumberFromString(u8"10px"));
-    CHECK_FALSE(ParseNumberFromString(u8"10 ", SuffixSkippingPolicy::DontSkip));
-  }
-
-  TEST_CASE("SVGParserUtilities: flags, points and rects", "[SVG][SVGParserUtilities]")
-  {
-    DOMStringView flags = u8"01 1";
-    CHECK(ParseArcFlag(flags) == false);
-    CHECK(ParseArcFlag(flags) == true);
-    CHECK(ParseArcFlag(flags) == true);
-    CHECK(flags.empty());
-    DOMStringView badFlag = u8"2";
-    CHECK_FALSE(ParseArcFlag(badFlag));
-
-    DOMStringView points = u8"1,2 3 4";
-    CHECK(ParsePointF(points) == PointF(1, 2));
-    CHECK(ParsePointF(points) == PointF(3, 4));
-    CHECK_FALSE(ParsePointF(points));
-
-    CHECK(ParsePoint(u8"  1, 2  ") == PointF(1, 2));
-    CHECK_FALSE(ParsePoint(u8""));
-    CHECK_FALSE(ParsePoint(u8"   "));
-    CHECK_FALSE(ParsePoint(u8"1"));
-
-    CHECK(ParseRect(u8" 1 2 3 4") == RectF(1, 2, 3, 4));
-    CHECK(ParseRect(u8"1,2,3,4") == RectF(1, 2, 3, 4));
-    CHECK_FALSE(ParseRect(u8"1 2 3"));
-
-    CHECK(ParseNumberOptionalNumber(u8"5") == std::make_pair(5.0f, 5.0f));
-    CHECK(ParseNumberOptionalNumber(u8"5 6") == std::make_pair(5.0f, 6.0f));
-    CHECK_FALSE(ParseNumberOptionalNumber(u8""));
-    CHECK_FALSE(ParseNumberOptionalNumber(u8"5 6 7"));
-    CHECK_FALSE(ParseNumberOptionalNumber(u8"5 6 "));
-
-    CHECK(IsSVGSpaceOrComma(','));
-    CHECK(IsSVGSpaceOrComma(' '));
-    CHECK_FALSE(IsSVGSpaceOrComma('a'));
   }
 
   TEST_CASE("SVGPathByteStream: round trips unaltered", "[SVG][SVGPathByteStream]")

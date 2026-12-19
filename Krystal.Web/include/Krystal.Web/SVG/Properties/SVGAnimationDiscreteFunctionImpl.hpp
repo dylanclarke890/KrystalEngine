@@ -25,10 +25,10 @@
 
 #pragma once
 
+#include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimationDiscreteFunction.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
 #include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
-#include "Krystal.Web/SVG/SVGPreserveAspectRatioValue.hpp"
 
 namespace krys::web
 {
@@ -80,16 +80,16 @@ namespace krys::web
   };
 
   class SVGAnimationPreserveAspectRatioFunction
-      : public SVGAnimationDiscreteFunction<SVGPreserveAspectRatioValue>
+      : public SVGAnimationDiscreteFunction<svg::PreserveAspectRatio>
   {
   public:
-    using Base = SVGAnimationDiscreteFunction<SVGPreserveAspectRatioValue>;
+    using Base = SVGAnimationDiscreteFunction<svg::PreserveAspectRatio>;
     using Base::Base;
 
     void SetFromAndToValues(SVGElement &, DOMStringView from, DOMStringView to) noexcept override
     {
-      _from = SVGPreserveAspectRatioValue(from);
-      _to = SVGPreserveAspectRatioValue(to);
+      _from = svg::PreserveAspectRatio::FromAttribute(from);
+      _to = svg::PreserveAspectRatio::FromAttribute(to);
     }
   };
 

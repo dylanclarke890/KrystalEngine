@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/SVG/Properties/SVGAnimationAdditiveValueFunctionImpl.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 
 namespace krys::web
 {

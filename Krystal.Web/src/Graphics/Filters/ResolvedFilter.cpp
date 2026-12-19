@@ -521,7 +521,7 @@ namespace krys::web
             }
             auto rect = subregion;
             auto sourceRect = image.SourceRect;
-            image.PreserveAspectRatio.TransformRect(rect, sourceRect);
+            image.PreserveAspectRatio.FitImage(rect, sourceRect);
             return space.Clipped(rect, subregion);
           },
           [&](const FilterPrimitive::Morphology &morphology)
@@ -797,7 +797,7 @@ namespace krys::web
         {
           auto rect = result.PrimitiveSubregion;
           auto sourceRect = image.SourceRect;
-          image.PreserveAspectRatio.TransformRect(rect, sourceRect);
+          image.PreserveAspectRatio.FitImage(rect, sourceRect);
           rect = space.Scaled(rect);
           context.DrawNativeImage(*nativeImage, RectF(RectI(rect) - absoluteRect.Location()), sourceRect);
         }

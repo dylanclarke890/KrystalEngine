@@ -231,15 +231,6 @@ namespace krys::web
     return css::computed::ColorInterpolation::Auto;
   }
 
-  void SVGElement::ReportAttributeParsingError(SVGParsingError error, const QualifiedName &name,
-                                               DOMStringView value) noexcept
-  {
-    // There's no console to report the error to (see DIFFERENCES.md).
-    (void)error;
-    (void)name;
-    (void)value;
-  }
-
   void SVGElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
   {
     StyledElement::OnRemove(isSubtreeRoot, oldAncestor);

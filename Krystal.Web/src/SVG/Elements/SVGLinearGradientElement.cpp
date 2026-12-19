@@ -34,10 +34,10 @@ namespace krys::web
   SVGLinearGradientElement::SVGLinearGradientElement(Document &document) noexcept
       : SVGGradientElement(document, CreateUnique<PropertyRegistry>(*this),
                            SVGElementInterface::LinearGradient),
-        _x1(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"0%")),
-        _y1(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"0%")),
-        _x2(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"100%")),
-        _y2(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"0%"))
+        _x1(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"0%")),
+        _y1(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"0%")),
+        _x2(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"100%")),
+        _y2(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"0%"))
   {
     // Spec: If the x2 attribute is not specified, the effect is as if a value of "100%" were specified.
     static bool didRegistration = false;
@@ -54,30 +54,28 @@ namespace krys::web
   void SVGLinearGradientElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                   Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::X1Attr())
     {
-      _x1->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"0%"));
+      _x1->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                         svg::NegativeLengths::Allow, u8"0%"));
     }
     else if (name == SVGNames::Y1Attr())
     {
-      _y1->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"0%"));
+      _y1->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                         svg::NegativeLengths::Allow, u8"0%"));
     }
     else if (name == SVGNames::X2Attr())
     {
-      _x2->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"100%"));
+      _x2->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                         svg::NegativeLengths::Allow, u8"100%"));
     }
     else if (name == SVGNames::Y2Attr())
     {
-      _y2->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Allow, u8"0%"));
+      _y2->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                         svg::NegativeLengths::Allow, u8"0%"));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGGradientElement::AttributeChanged(name, oldValue, value);
   }

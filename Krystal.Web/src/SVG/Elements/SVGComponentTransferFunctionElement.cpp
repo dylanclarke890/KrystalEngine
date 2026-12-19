@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/SVG/Elements/SVGComponentTransferFunctionElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEComponentTransferElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 

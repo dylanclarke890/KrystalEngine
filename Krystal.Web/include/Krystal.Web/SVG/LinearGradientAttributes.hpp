@@ -20,7 +20,7 @@
 #pragma once
 
 #include "Krystal.Web/SVG/GradientAttributes.hpp"
-#include "Krystal.Web/SVG/SVGLengthValue.hpp"
+#include "Krystal.Web/SVG/Length.hpp"
 
 namespace krys::web::svg
 {
@@ -29,10 +29,10 @@ namespace krys::web::svg
   {
   private:
     // Properties
-    SVGLengthValue _x1;
-    SVGLengthValue _y1;
-    SVGLengthValue _x2 {SVGLengthMode::Width, u8"100%"};
-    SVGLengthValue _y2;
+    svg::Length _x1;
+    svg::Length _y1;
+    svg::Length _x2 {svg::LengthDirection::Horizontal, u8"100%"};
+    svg::Length _y2;
 
     // Property states
     bool _x1Set : 1 {false};
@@ -41,45 +41,45 @@ namespace krys::web::svg
     bool _y2Set : 1 {false};
 
   public:
-    KRYS_NODISCARD SVGLengthValue X1() const noexcept
+    KRYS_NODISCARD svg::Length X1() const noexcept
     {
       return _x1;
     }
 
-    KRYS_NODISCARD SVGLengthValue Y1() const noexcept
+    KRYS_NODISCARD svg::Length Y1() const noexcept
     {
       return _y1;
     }
 
-    KRYS_NODISCARD SVGLengthValue X2() const noexcept
+    KRYS_NODISCARD svg::Length X2() const noexcept
     {
       return _x2;
     }
 
-    KRYS_NODISCARD SVGLengthValue Y2() const noexcept
+    KRYS_NODISCARD svg::Length Y2() const noexcept
     {
       return _y2;
     }
 
-    void SetX1(SVGLengthValue value) noexcept
+    void SetX1(svg::Length value) noexcept
     {
       _x1 = krys::move(value);
       _x1Set = true;
     }
 
-    void SetY1(SVGLengthValue value) noexcept
+    void SetY1(svg::Length value) noexcept
     {
       _y1 = krys::move(value);
       _y1Set = true;
     }
 
-    void SetX2(SVGLengthValue value) noexcept
+    void SetX2(svg::Length value) noexcept
     {
       _x2 = krys::move(value);
       _x2Set = true;
     }
 
-    void SetY2(SVGLengthValue value) noexcept
+    void SetY2(svg::Length value) noexcept
     {
       _y2 = krys::move(value);
       _y2Set = true;

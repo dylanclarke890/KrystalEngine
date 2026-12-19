@@ -51,7 +51,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool RenderingTaintsOrigin() const noexcept;
 
-    KRYS_NODISCARD const SVGPreserveAspectRatioValue &PreserveAspectRatio() const noexcept
+    KRYS_NODISCARD const svg::PreserveAspectRatio &PreserveAspectRatio() const noexcept
     {
       return _preserveAspectRatio->CurrentValue();
     }

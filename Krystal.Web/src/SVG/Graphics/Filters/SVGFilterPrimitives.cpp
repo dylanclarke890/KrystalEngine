@@ -5,8 +5,8 @@
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -18,8 +18,8 @@ namespace krys::web
   {
     FilterPrimitiveGraph graph;
     graph.PrimitiveUnits = filterElement.PrimitiveUnits();
-    graph.FilterRegion = SVGLengthContext::ResolveRectangle(contextElement, filterElement,
-                                                            filterElement.FilterUnits(), referenceBox);
+    graph.FilterRegion = svg::LengthContext::ResolveRectangle(contextElement, filterElement,
+                                                              filterElement.FilterUnits(), referenceBox);
 
     // https://drafts.csswg.org/filter-effects-1/#element-attrdef-filter-primitive-in
     HashMap<DOMStringAtom, uint32> namedResults;
@@ -70,7 +70,7 @@ namespace krys::web
       if (auto flags = element->EffectGeometryFlags(); !flags.empty())
       {
         primitive.Subregion = FilterEffectGeometry(
-          SVGLengthContext::ResolveRectangle(contextElement, *element, graph.PrimitiveUnits, referenceBox),
+          svg::LengthContext::ResolveRectangle(contextElement, *element, graph.PrimitiveUnits, referenceBox),
           flags);
       }
       if (element->GetColorInterpolation() == css::computed::ColorInterpolation::LinearRGB)

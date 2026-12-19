@@ -46,17 +46,16 @@ namespace krys::web
                                                         bool isAdditive) noexcept
     {
       return AdoptRef(*new SVGLengthAnimator(attributeName, krys::move(property), animationMode, calcMode,
-                                             isAccumulated, isAdditive, SVGLengthMode::Other));
+                                             isAccumulated, isAdditive, svg::LengthDirection::Unspecified));
     }
 
     void Start(SVGElement &targetElement) noexcept override
     {
       DOMString baseValue =
         ComputeCSSPropertyValue(targetElement, css::PropertyIdFromName(_attributeName.LocalName().View()));
-      SVGLengthValue value(SVGLengthMode::Other);
-      if (!value.SetValueAsString(baseValue).HasException())
+      if (auto value = svg::Length::Parse(svg::LengthDirection::Unspecified, baseValue))
       {
-        _property->SetValue(value);
+        _property->SetValue(*value);
       }
     }
   };

@@ -75,8 +75,8 @@ namespace krys::web::tests
     PrimitiveFixture fixture(u8"<feOffset id=a x=5 width=50% result=moved /><feOffset id=b />");
 
     auto &a = fixture.Primitive(u8"a");
-    CHECK(a.X().ValueAsString() == u8"5");
-    CHECK(a.Width().ValueAsString() == u8"50%");
+    CHECK(a.X().ToString() == u8"5");
+    CHECK(a.Width().ToString() == u8"50%");
     CHECK(a.Result() == u8"moved");
     CHECK(a.EffectGeometryFlags()
           == EnumSet<FilterEffectGeometry::Flags> {FilterEffectGeometry::Flags::HasX,
@@ -84,8 +84,8 @@ namespace krys::web::tests
 
     // Without the attributes, the subregion is the filter region ("0%" and "100%"), and none are given.
     auto &b = fixture.Primitive(u8"b");
-    CHECK(b.Y().ValueAsString() == u8"0%");
-    CHECK(b.Height().ValueAsString() == u8"100%");
+    CHECK(b.Y().ToString() == u8"0%");
+    CHECK(b.Height().ToString() == u8"100%");
     CHECK(b.EffectGeometryFlags().empty());
   }
 

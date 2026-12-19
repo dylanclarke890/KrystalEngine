@@ -31,10 +31,10 @@ namespace krys::web
 {
   SVGMarkerElement::SVGMarkerElement(Document &document) noexcept
       : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Marker),
-        SVGFitToViewBox(this), _refX(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _refY(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _markerWidth(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"3")),
-        _markerHeight(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"3")),
+        SVGFitToViewBox(this), _refX(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _refY(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _markerWidth(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"3")),
+        _markerHeight(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"3")),
         _markerUnits(SVGAnimatedEnumeration::Create(this, SVGMarkerUnitsType::StrokeWidth)),
         _orientAngle(SVGAnimatedAngle::Create(this)),
         _orientType(SVGAnimatedOrientType::Create(this, SVGMarkerOrientAngle))
@@ -64,7 +64,6 @@ namespace krys::web
   void SVGMarkerElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                           Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::MarkerUnitsAttr())
@@ -78,30 +77,29 @@ namespace krys::web
     }
     if (name == SVGNames::OrientAttr())
     {
-      auto pair = SVGPropertyTraits<std::pair<SVGAngleValue, SVGMarkerOrientType>>::FromString(*this, string);
+      auto pair = SVGPropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>::FromString(*this, string);
       _orientAngle->SetBaseValInternal(pair.first);
       _orientType->SetBaseValInternal(pair.second);
       return;
     }
     if (name == SVGNames::RefXAttr())
     {
-      _refX->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _refX->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::RefYAttr())
     {
-      _refY->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _refY->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::MarkerWidthAttr())
     {
-      _markerWidth->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                                 SVGLengthNegativeValuesMode::Allow, u8"3"));
+      _markerWidth->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                                  svg::NegativeLengths::Allow, u8"3"));
     }
     else if (name == SVGNames::MarkerHeightAttr())
     {
-      _markerHeight->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                                  SVGLengthNegativeValuesMode::Allow, u8"3"));
+      _markerHeight->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                                   svg::NegativeLengths::Allow, u8"3"));
     }
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGFitToViewBox::ParseAttribute(name, value);
     SVGElement::AttributeChanged(name, oldValue, value);
@@ -174,8 +172,8 @@ namespace krys::web
 
   void SVGMarkerElement::SetOrientToAngle(const SVGAngle &angle) noexcept
   {
-    (void)_orientAngle->BaseVal()->NewValueSpecifiedUnits(krys::ToUnderlying(angle.UnitType()),
-                                                          angle.ValueInSpecifiedUnits());
+    _orientAngle->BaseVal()->SetValue(angle.Value());
+    _orientAngle->BaseVal()->CommitChange();
     InvalidateMarkerResource();
   }
 

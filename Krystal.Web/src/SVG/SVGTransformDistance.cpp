@@ -24,25 +24,25 @@
 
 namespace krys::web
 {
-  SVGTransformDistance::SVGTransformDistance(SVGTransformValue::SVGTransformType type, float angle, float cx,
-                                             float cy, const AffineTransform &transform) noexcept
+  SVGTransformDistance::SVGTransformDistance(svg::TransformType type, float angle, float cx, float cy,
+                                             const AffineTransform &transform) noexcept
       : _type(type), _angle(angle), _cx(cx), _cy(cy), _transform(transform)
   {
   }
 
-  SVGTransformDistance::SVGTransformDistance(const SVGTransformValue &fromTransform,
-                                             const SVGTransformValue &toTransform) noexcept
+  SVGTransformDistance::SVGTransformDistance(const svg::Transform &fromTransform,
+                                             const svg::Transform &toTransform) noexcept
       : _type(fromTransform.Type())
   {
     krys_debug_assert(_type == toTransform.Type());
 
     switch (_type)
     {
-      case SVGTransformValue::SVG_TRANSFORM_MATRIX:
+      case svg::TransformType::Matrix:
         krys_debug_assert_msg(false, "Matrix transforms aren't animated by distance");
         KRYS_FALLTHROUGH;
-      case SVGTransformValue::SVG_TRANSFORM_UNKNOWN: break;
-      case SVGTransformValue::SVG_TRANSFORM_ROTATE:
+      case svg::TransformType::Unknown: break;
+      case svg::TransformType::Rotate:
       {
         SizeF centerDistance = toTransform.RotationCenter() - fromTransform.RotationCenter();
         _angle = toTransform.Angle() - fromTransform.Angle();
@@ -50,23 +50,21 @@ namespace krys::web
         _cy = centerDistance.Height();
         break;
       }
-      case SVGTransformValue::SVG_TRANSFORM_TRANSLATE:
+      case svg::TransformType::Translate:
       {
         SizeF translationDistance = toTransform.Translate() - fromTransform.Translate();
         _transform.Translate(translationDistance.Width(), translationDistance.Height());
         break;
       }
-      case SVGTransformValue::SVG_TRANSFORM_SCALE:
+      case svg::TransformType::Scale:
       {
         float scaleX = toTransform.Scale().Width() - fromTransform.Scale().Width();
         float scaleY = toTransform.Scale().Height() - fromTransform.Scale().Height();
         _transform.ScaleNonUniform(scaleX, scaleY);
         break;
       }
-      case SVGTransformValue::SVG_TRANSFORM_SKEWX:
-      case SVGTransformValue::SVG_TRANSFORM_SKEWY:
-        _angle = toTransform.Angle() - fromTransform.Angle();
-        break;
+      case svg::TransformType::SkewX:
+      case svg::TransformType::SkewY: _angle = toTransform.Angle() - fromTransform.Angle(); break;
     }
   }
 
@@ -74,60 +72,60 @@ namespace krys::web
   {
     switch (_type)
     {
-      case SVGTransformValue::SVG_TRANSFORM_MATRIX:
+      case svg::TransformType::Matrix:
         krys_debug_assert_msg(false, "Matrix transforms aren't animated by distance");
         KRYS_FALLTHROUGH;
-      case SVGTransformValue::SVG_TRANSFORM_UNKNOWN: return {};
-      case SVGTransformValue::SVG_TRANSFORM_ROTATE:
+      case svg::TransformType::Unknown: return {};
+      case svg::TransformType::Rotate:
         return {_type, _angle * scaleFactor, _cx * scaleFactor, _cy * scaleFactor, AffineTransform()};
-      case SVGTransformValue::SVG_TRANSFORM_SCALE:
+      case svg::TransformType::Scale:
         return {_type, _angle * scaleFactor, _cx * scaleFactor, _cy * scaleFactor,
                 AffineTransform(_transform).Scale(scaleFactor)};
-      case SVGTransformValue::SVG_TRANSFORM_TRANSLATE:
+      case svg::TransformType::Translate:
       {
         AffineTransform newTransform(_transform);
         newTransform.SetE(_transform.E() * scaleFactor);
         newTransform.SetF(_transform.F() * scaleFactor);
         return {_type, 0, 0, 0, newTransform};
       }
-      case SVGTransformValue::SVG_TRANSFORM_SKEWX:
-      case SVGTransformValue::SVG_TRANSFORM_SKEWY:
+      case svg::TransformType::SkewX:
+      case svg::TransformType::SkewY:
         return {_type, _angle * scaleFactor, _cx * scaleFactor, _cy * scaleFactor, AffineTransform()};
     }
 
     krys_unreachable();
   }
 
-  SVGTransformValue SVGTransformDistance::AddSVGTransforms(const SVGTransformValue &first,
-                                                           const SVGTransformValue &second,
-                                                           uint32 repeatCount) noexcept
+  svg::Transform SVGTransformDistance::AddSVGTransforms(const svg::Transform &first,
+                                                        const svg::Transform &second,
+                                                        uint32 repeatCount) noexcept
   {
     krys_debug_assert(first.Type() == second.Type());
 
-    SVGTransformValue transform;
+    svg::Transform transform;
     auto repeat = static_cast<float>(repeatCount);
 
     switch (first.Type())
     {
-      case SVGTransformValue::SVG_TRANSFORM_MATRIX:
+      case svg::TransformType::Matrix:
         krys_debug_assert_msg(false, "Matrix transforms aren't animated by distance");
         KRYS_FALLTHROUGH;
-      case SVGTransformValue::SVG_TRANSFORM_UNKNOWN: return {};
-      case SVGTransformValue::SVG_TRANSFORM_ROTATE:
+      case svg::TransformType::Unknown: return {};
+      case svg::TransformType::Rotate:
       {
         transform.SetRotate(first.Angle() + second.Angle() * repeat,
                             first.RotationCenter().X() + second.RotationCenter().X() * repeat,
                             first.RotationCenter().Y() + second.RotationCenter().Y() * repeat);
         return transform;
       }
-      case SVGTransformValue::SVG_TRANSFORM_TRANSLATE:
+      case svg::TransformType::Translate:
       {
         float dx = first.Translate().X() + second.Translate().X() * repeat;
         float dy = first.Translate().Y() + second.Translate().Y() * repeat;
         transform.SetTranslate(dx, dy);
         return transform;
       }
-      case SVGTransformValue::SVG_TRANSFORM_SCALE:
+      case svg::TransformType::Scale:
       {
         SizeF scale = second.Scale();
         scale.Scale(repeat);
@@ -135,10 +133,10 @@ namespace krys::web
         transform.SetScale(scale.Width(), scale.Height());
         return transform;
       }
-      case SVGTransformValue::SVG_TRANSFORM_SKEWX:
+      case svg::TransformType::SkewX:
         transform.SetSkewX(first.Angle() + second.Angle() * repeat);
         return transform;
-      case SVGTransformValue::SVG_TRANSFORM_SKEWY:
+      case svg::TransformType::SkewY:
         transform.SetSkewY(first.Angle() + second.Angle() * repeat);
         return transform;
     }
@@ -146,44 +144,40 @@ namespace krys::web
     krys_unreachable();
   }
 
-  SVGTransformValue SVGTransformDistance::AddToSVGTransform(const SVGTransformValue &transform) const noexcept
+  svg::Transform SVGTransformDistance::AddToSVGTransform(const svg::Transform &transform) const noexcept
   {
     krys_debug_assert(_type == transform.Type() || !transform.IsValid());
 
-    SVGTransformValue newTransform(transform);
+    svg::Transform newTransform(transform);
 
     switch (_type)
     {
-      case SVGTransformValue::SVG_TRANSFORM_MATRIX:
+      case svg::TransformType::Matrix:
         krys_debug_assert_msg(false, "Matrix transforms aren't animated by distance");
         KRYS_FALLTHROUGH;
-      case SVGTransformValue::SVG_TRANSFORM_UNKNOWN: return {};
-      case SVGTransformValue::SVG_TRANSFORM_TRANSLATE:
+      case svg::TransformType::Unknown: return {};
+      case svg::TransformType::Translate:
       {
         PointF translation = transform.Translate();
         translation += SizeF::NarrowPrecision(_transform.E(), _transform.F());
         newTransform.SetTranslate(translation.X(), translation.Y());
         return newTransform;
       }
-      case SVGTransformValue::SVG_TRANSFORM_SCALE:
+      case svg::TransformType::Scale:
       {
         SizeF scale = transform.Scale();
         scale += SizeF::NarrowPrecision(_transform.A(), _transform.D());
         newTransform.SetScale(scale.Width(), scale.Height());
         return newTransform;
       }
-      case SVGTransformValue::SVG_TRANSFORM_ROTATE:
+      case svg::TransformType::Rotate:
       {
         PointF center = transform.RotationCenter();
         newTransform.SetRotate(transform.Angle() + _angle, center.X() + _cx, center.Y() + _cy);
         return newTransform;
       }
-      case SVGTransformValue::SVG_TRANSFORM_SKEWX:
-        newTransform.SetSkewX(transform.Angle() + _angle);
-        return newTransform;
-      case SVGTransformValue::SVG_TRANSFORM_SKEWY:
-        newTransform.SetSkewY(transform.Angle() + _angle);
-        return newTransform;
+      case svg::TransformType::SkewX: newTransform.SetSkewX(transform.Angle() + _angle); return newTransform;
+      case svg::TransformType::SkewY: newTransform.SetSkewY(transform.Angle() + _angle); return newTransform;
     }
 
     krys_unreachable();
@@ -193,17 +187,16 @@ namespace krys::web
   {
     switch (_type)
     {
-      case SVGTransformValue::SVG_TRANSFORM_MATRIX:
+      case svg::TransformType::Matrix:
         krys_debug_assert_msg(false, "Matrix transforms aren't animated by distance");
         KRYS_FALLTHROUGH;
-      case SVGTransformValue::SVG_TRANSFORM_UNKNOWN: return 0;
-      case SVGTransformValue::SVG_TRANSFORM_ROTATE:  return std::hypot(_angle, _cx, _cy);
-      case SVGTransformValue::SVG_TRANSFORM_SCALE:
-        return static_cast<float>(std::hypot(_transform.A(), _transform.D()));
-      case SVGTransformValue::SVG_TRANSFORM_TRANSLATE:
+      case svg::TransformType::Unknown: return 0;
+      case svg::TransformType::Rotate:  return std::hypot(_angle, _cx, _cy);
+      case svg::TransformType::Scale:   return static_cast<float>(std::hypot(_transform.A(), _transform.D()));
+      case svg::TransformType::Translate:
         return static_cast<float>(std::hypot(_transform.E(), _transform.F()));
-      case SVGTransformValue::SVG_TRANSFORM_SKEWX:
-      case SVGTransformValue::SVG_TRANSFORM_SKEWY: return _angle;
+      case svg::TransformType::SkewX:
+      case svg::TransformType::SkewY: return _angle;
     }
 
     krys_unreachable();

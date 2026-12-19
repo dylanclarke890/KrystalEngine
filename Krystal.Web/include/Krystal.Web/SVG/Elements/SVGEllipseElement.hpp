@@ -40,22 +40,22 @@ namespace krys::web
   public:
     explicit SVGEllipseElement(Document &document) noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &Cx() const noexcept
+    KRYS_NODISCARD const svg::Length &Cx() const noexcept
     {
       return _cx->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Cy() const noexcept
+    KRYS_NODISCARD const svg::Length &Cy() const noexcept
     {
       return _cy->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Rx() const noexcept
+    KRYS_NODISCARD const svg::Length &Rx() const noexcept
     {
       return _rx->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Ry() const noexcept
+    KRYS_NODISCARD const svg::Length &Ry() const noexcept
     {
       return _ry->CurrentValue();
     }

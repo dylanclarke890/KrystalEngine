@@ -49,32 +49,32 @@ namespace krys::web
 
     bool CollectGradientAttributes(svg::RadialGradientAttributes &) noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &Cx() const noexcept
+    KRYS_NODISCARD const svg::Length &Cx() const noexcept
     {
       return _cx->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Cy() const noexcept
+    KRYS_NODISCARD const svg::Length &Cy() const noexcept
     {
       return _cy->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &R() const noexcept
+    KRYS_NODISCARD const svg::Length &R() const noexcept
     {
       return _r->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Fx() const noexcept
+    KRYS_NODISCARD const svg::Length &Fx() const noexcept
     {
       return _fx->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Fy() const noexcept
+    KRYS_NODISCARD const svg::Length &Fy() const noexcept
     {
       return _fy->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Fr() const noexcept
+    KRYS_NODISCARD const svg::Length &Fr() const noexcept
     {
       return _fr->CurrentValue();
     }

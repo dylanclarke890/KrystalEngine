@@ -52,9 +52,9 @@ namespace krys::web
     void SetFromAndToValues(SVGElement &targetElement, DOMStringView from, DOMStringView to) noexcept final
     {
       auto pairFrom =
-        SVGPropertyTraits<std::pair<SVGAngleValue, SVGMarkerOrientType>>::FromString(targetElement, from);
+        SVGPropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>::FromString(targetElement, from);
       auto pairTo =
-        SVGPropertyTraits<std::pair<SVGAngleValue, SVGMarkerOrientType>>::FromString(targetElement, to);
+        SVGPropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>::FromString(targetElement, to);
 
       _animatedPropertyAnimator1->_function._from = pairFrom.first;
       _animatedPropertyAnimator1->_function._to = pairTo.first;
@@ -81,7 +81,7 @@ namespace krys::web
         // Discrete animation - no linear interpolation possible between values (e.g. auto to angle).
         _animatedPropertyAnimator2->Animate(targetElement, progress, repeatCount);
 
-        SVGAngleValue animatedAngle;
+        svg::Angle animatedAngle;
         if (progress < 0.5f && _animatedPropertyAnimator2->_function._from == SVGMarkerOrientAngle)
         {
           animatedAngle = _animatedPropertyAnimator1->_function._from;
@@ -106,7 +106,7 @@ namespace krys::web
       }
 
       // auto, auto-start-reverse, or unknown.
-      _animatedPropertyAnimator1->_animated->AnimVal()->Value().SetValue(0);
+      _animatedPropertyAnimator1->_animated->AnimVal()->Value() = svg::Angle {};
 
       if (_animatedPropertyAnimator2->_function._from == SVGMarkerOrientAuto
           || _animatedPropertyAnimator2->_function._from == SVGMarkerOrientAutoStartReverse)

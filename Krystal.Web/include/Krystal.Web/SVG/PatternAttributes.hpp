@@ -23,8 +23,8 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthValue.hpp"
-#include "Krystal.Web/SVG/SVGPreserveAspectRatioValue.hpp"
+#include "Krystal.Web/SVG/Length.hpp"
+#include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 
 namespace krys::web::svg
@@ -34,12 +34,12 @@ namespace krys::web::svg
   {
   private:
     // Properties
-    SVGLengthValue _x;
-    SVGLengthValue _y;
-    SVGLengthValue _width;
-    SVGLengthValue _height;
+    svg::Length _x;
+    svg::Length _y;
+    svg::Length _width;
+    svg::Length _height;
     RectF _viewBox;
-    SVGPreserveAspectRatioValue _preserveAspectRatio;
+    svg::PreserveAspectRatio _preserveAspectRatio;
     SVGUnitTypes::SVGUnitType _patternUnits {SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX};
     SVGUnitTypes::SVGUnitType _patternContentUnits {SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE};
     AffineTransform _patternTransform;
@@ -58,22 +58,22 @@ namespace krys::web::svg
     bool _patternContentElementSet : 1 {false};
 
   public:
-    KRYS_NODISCARD SVGLengthValue X() const noexcept
+    KRYS_NODISCARD svg::Length X() const noexcept
     {
       return _x;
     }
 
-    KRYS_NODISCARD SVGLengthValue Y() const noexcept
+    KRYS_NODISCARD svg::Length Y() const noexcept
     {
       return _y;
     }
 
-    KRYS_NODISCARD SVGLengthValue Width() const noexcept
+    KRYS_NODISCARD svg::Length Width() const noexcept
     {
       return _width;
     }
 
-    KRYS_NODISCARD SVGLengthValue Height() const noexcept
+    KRYS_NODISCARD svg::Length Height() const noexcept
     {
       return _height;
     }
@@ -83,7 +83,7 @@ namespace krys::web::svg
       return _viewBox;
     }
 
-    KRYS_NODISCARD SVGPreserveAspectRatioValue PreserveAspectRatio() const noexcept
+    KRYS_NODISCARD svg::PreserveAspectRatio PreserveAspectRatio() const noexcept
     {
       return _preserveAspectRatio;
     }
@@ -108,25 +108,25 @@ namespace krys::web::svg
       return _patternContentElement.get();
     }
 
-    void SetX(SVGLengthValue value) noexcept
+    void SetX(svg::Length value) noexcept
     {
       _x = krys::move(value);
       _xSet = true;
     }
 
-    void SetY(SVGLengthValue value) noexcept
+    void SetY(svg::Length value) noexcept
     {
       _y = krys::move(value);
       _ySet = true;
     }
 
-    void SetWidth(SVGLengthValue value) noexcept
+    void SetWidth(svg::Length value) noexcept
     {
       _width = krys::move(value);
       _widthSet = true;
     }
 
-    void SetHeight(SVGLengthValue value) noexcept
+    void SetHeight(svg::Length value) noexcept
     {
       _height = krys::move(value);
       _heightSet = true;
@@ -138,7 +138,7 @@ namespace krys::web::svg
       _viewBoxSet = true;
     }
 
-    void SetPreserveAspectRatio(SVGPreserveAspectRatioValue value) noexcept
+    void SetPreserveAspectRatio(svg::PreserveAspectRatio value) noexcept
     {
       _preserveAspectRatio = value;
       _preserveAspectRatioSet = true;

@@ -71,7 +71,7 @@
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
@@ -240,7 +240,7 @@ namespace krys::web
 
       const auto &style = renderer.Style();
 
-      SVGLengthContext lengthContext(&shape);
+      svg::LengthContext lengthContext(&shape);
       double dashOffset = lengthContext.ValueForLength(style.StrokeDashOffset(), style.UsedZoomForLength());
       double strokeWidth = lengthContext.ValueForLength(style.StrokeWidth(), style.UsedZoomForLength());
       auto dashArray = FixedList<float>(
@@ -341,7 +341,7 @@ namespace krys::web
 
   void WriteSVGGraphicsElement(TextStream &ts, const web::SVGGraphicsElement &svgElement) noexcept
   {
-    SVGLengthContext lengthContext(&svgElement);
+    svg::LengthContext lengthContext(&svgElement);
 
     if (auto *element = DynamicDowncast<SVGRectElement>(svgElement))
     {

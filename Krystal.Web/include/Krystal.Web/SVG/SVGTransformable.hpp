@@ -25,7 +25,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/SVG/SVGLocatable.hpp"
-#include "Krystal.Web/SVG/SVGTransformValue.hpp"
+#include "Krystal.Web/SVG/Transform.hpp"
 
 namespace krys::web
 {
@@ -38,17 +38,14 @@ namespace krys::web
   public:
     ~SVGTransformable() noexcept override;
 
-    static bool ParseAndReplaceTransform(SVGTransformValue::SVGTransformType, DOMStringView &buffer,
-                                         SVGTransform &) noexcept;
+    static bool ParseAndReplaceTransform(svg::TransformType, DOMStringView &buffer, SVGTransform &) noexcept;
 
-    KRYS_NODISCARD static RefPtr<SVGTransform> ParseTransform(SVGTransformValue::SVGTransformType,
+    KRYS_NODISCARD static RefPtr<SVGTransform> ParseTransform(svg::TransformType,
                                                               DOMStringView &buffer) noexcept;
 
-    KRYS_NODISCARD static Maybe<SVGTransformValue::SVGTransformType>
-      ParseTransformTypeFromString(DOMStringView) noexcept;
+    KRYS_NODISCARD static Maybe<svg::TransformType> ParseTransformTypeFromString(DOMStringView) noexcept;
 
-    KRYS_NODISCARD static Maybe<SVGTransformValue::SVGTransformType>
-      ParseTransformType(DOMStringView &buffer) noexcept;
+    KRYS_NODISCARD static Maybe<svg::TransformType> ParseTransformType(DOMStringView &buffer) noexcept;
 
     KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::CTMScope) const noexcept override
     {

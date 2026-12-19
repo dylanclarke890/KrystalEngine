@@ -37,16 +37,17 @@ namespace krys::web
     using Base::Base;
 
   private:
-    SVGLengthMode _lengthMode {SVGLengthMode::Other};
+    svg::LengthDirection _lengthMode {svg::LengthDirection::Unspecified};
 
   public:
-    KRYS_NODISCARD static Ref<SVGLengthList> Create(SVGLengthMode lengthMode = SVGLengthMode::Other) noexcept
+    KRYS_NODISCARD static Ref<SVGLengthList>
+      Create(svg::LengthDirection lengthMode = svg::LengthDirection::Unspecified) noexcept
     {
       return AdoptRef(*new SVGLengthList(lengthMode));
     }
 
     KRYS_NODISCARD static Ref<SVGLengthList> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
-                                                    SVGLengthMode lengthMode) noexcept
+                                                    svg::LengthDirection lengthMode) noexcept
     {
       return AdoptRef(*new SVGLengthList(owner, access, lengthMode));
     }
@@ -57,7 +58,7 @@ namespace krys::web
       return AdoptRef(*new SVGLengthList(other, access));
     }
 
-    KRYS_NODISCARD SVGLengthMode LengthMode() const noexcept
+    KRYS_NODISCARD svg::LengthDirection Direction() const noexcept
     {
       return _lengthMode;
     }
@@ -67,17 +68,17 @@ namespace krys::web
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override;
 
   private:
-    SVGLengthList(SVGLengthMode lengthMode) noexcept : _lengthMode(lengthMode)
+    SVGLengthList(svg::LengthDirection lengthMode) noexcept : _lengthMode(lengthMode)
     {
     }
 
-    SVGLengthList(SVGPropertyOwner *owner, SVGPropertyAccess access, SVGLengthMode lengthMode) noexcept
+    SVGLengthList(SVGPropertyOwner *owner, SVGPropertyAccess access, svg::LengthDirection lengthMode) noexcept
         : Base(owner, access), _lengthMode(lengthMode)
     {
     }
 
     SVGLengthList(const SVGLengthList &other, SVGPropertyAccess access) noexcept
-        : Base(other, access), _lengthMode(other.LengthMode())
+        : Base(other, access), _lengthMode(other.Direction())
     {
     }
   };

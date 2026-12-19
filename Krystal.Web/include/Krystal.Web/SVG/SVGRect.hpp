@@ -1,24 +1,4 @@
-﻿/*
- * Copyright (C) Research In Motion Limited 2010. All rights reserved.
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
@@ -27,7 +7,8 @@
 
 namespace krys::web
 {
-  /// @brief The deprecated alias of `DOMRect` that SVG's interfaces still use.
+  /// @brief The alias of `DOMRect` SVG's interfaces use (`viewBox.baseVal`, `createSVGRect()`): a rectangle
+  /// that can be read only or reflect an attribute.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGAnimatedRect
   class SVGRect : public SVGValueProperty<RectF>
   {
@@ -47,87 +28,64 @@ namespace krys::web
       return AdoptRef(*new SVGRect(owner, access, value));
     }
 
-    template <typename T>
-    KRYS_NODISCARD static ExceptionOr<Ref<SVGRect>> Create(ExceptionOr<T> value) noexcept
-    {
-      if (value.HasException())
-      {
-        return value.ReleaseException();
-      }
-      return AdoptRef(*new SVGRect(value.ReleaseValue()));
-    }
-
-    KRYS_NODISCARD float X() noexcept
+    KRYS_NODISCARD float X() const noexcept
     {
       return _value.X();
     }
 
-    ExceptionOr<void> SetX(float xValue) noexcept
+    ExceptionOr<void> SetX(float x) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetX(xValue);
-      CommitChange();
-      return {};
+      return Change([&] { _value.SetX(x); });
     }
 
-    KRYS_NODISCARD float Y() noexcept
+    KRYS_NODISCARD float Y() const noexcept
     {
       return _value.Y();
     }
 
-    ExceptionOr<void> SetY(float yValue) noexcept
+    ExceptionOr<void> SetY(float y) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetY(yValue);
-      CommitChange();
-      return {};
+      return Change([&] { _value.SetY(y); });
     }
 
-    KRYS_NODISCARD float Width() noexcept
+    KRYS_NODISCARD float Width() const noexcept
     {
       return _value.Width();
     }
 
-    ExceptionOr<void> SetWidth(float widthValue) noexcept
+    ExceptionOr<void> SetWidth(float width) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetWidth(widthValue);
-      CommitChange();
-      return {};
+      return Change([&] { _value.SetWidth(width); });
     }
 
-    KRYS_NODISCARD float Height() noexcept
+    KRYS_NODISCARD float Height() const noexcept
     {
       return _value.Height();
     }
 
-    ExceptionOr<void> SetHeight(float heightValue) noexcept
+    ExceptionOr<void> SetHeight(float height) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetHeight(heightValue);
-      CommitChange();
-      return {};
+      return Change([&] { _value.SetHeight(height); });
     }
 
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override
     {
       return SVGPropertyTraits<RectF>::ToString(_value);
+    }
+
+  private:
+    /// @brief Changes the rectangle with @p change and reserialises the attribute it reflects; a read only
+    /// one throws instead.
+    template <typename F>
+    ExceptionOr<void> Change(F &&change) noexcept
+    {
+      if (IsReadOnly())
+      {
+        return Exception {ExceptionCode::NoModificationAllowedError};
+      }
+      std::forward<F>(change)();
+      CommitChange();
+      return {};
     }
   };
 }

@@ -1,73 +1,51 @@
-﻿/*
- * Copyright (C) 2016-2019 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
- * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
- * THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
-#include "Krystal.Web/SVG/SVGTransformValue.hpp"
+#include "Krystal.Web/SVG/Transform.hpp"
 
 namespace krys::web
 {
+  /// @brief One transform function exposed to the DOM, detached or reflecting an item of a transform list,
+  /// with the matrix object it keeps in step.
   /// @see https://svgwg.org/svg2-draft/coords.html#InterfaceSVGTransform
-  class SVGTransform : public SVGValueProperty<SVGTransformValue>, public SVGPropertyOwner
+  class SVGTransform : public SVGValueProperty<svg::Transform>, public SVGPropertyOwner
   {
-    using Base = SVGValueProperty<SVGTransformValue>;
+    using Base = SVGValueProperty<svg::Transform>;
 
   public:
-    KRYS_NODISCARD static Ref<SVGTransform> Create(SVGTransformValue::SVGTransformType type) noexcept
+    enum : uint16
+    {
+      SVG_TRANSFORM_UNKNOWN = static_cast<uint16>(svg::TransformType::Unknown),
+      SVG_TRANSFORM_MATRIX = static_cast<uint16>(svg::TransformType::Matrix),
+      SVG_TRANSFORM_TRANSLATE = static_cast<uint16>(svg::TransformType::Translate),
+      SVG_TRANSFORM_SCALE = static_cast<uint16>(svg::TransformType::Scale),
+      SVG_TRANSFORM_ROTATE = static_cast<uint16>(svg::TransformType::Rotate),
+      SVG_TRANSFORM_SKEWX = static_cast<uint16>(svg::TransformType::SkewX),
+      SVG_TRANSFORM_SKEWY = static_cast<uint16>(svg::TransformType::SkewY),
+    };
+
+    KRYS_NODISCARD static Ref<SVGTransform> Create(svg::TransformType type) noexcept
     {
       return AdoptRef(*new SVGTransform(type));
     }
 
-    KRYS_NODISCARD static Ref<SVGTransform> Create(const AffineTransform &transform = {}) noexcept
+    KRYS_NODISCARD static Ref<SVGTransform> Create(const AffineTransform &matrix = {}) noexcept
     {
-      return AdoptRef(*new SVGTransform(SVGTransformValue::SVG_TRANSFORM_MATRIX, transform));
+      return AdoptRef(*new SVGTransform(svg::TransformType::Matrix, matrix));
     }
 
-    KRYS_NODISCARD static Ref<SVGTransform> Create(const SVGTransformValue &value) noexcept
+    KRYS_NODISCARD static Ref<SVGTransform> Create(const svg::Transform &value) noexcept
     {
       return AdoptRef(
         *new SVGTransform(value.Type(), value.Matrix().Value(), value.Angle(), value.RotationCenter()));
     }
 
-    KRYS_NODISCARD static Ref<SVGTransform> Create(SVGTransformValue &&value) noexcept
+    KRYS_NODISCARD static Ref<SVGTransform> Create(svg::Transform &&value) noexcept
     {
       return AdoptRef(*new SVGTransform(krys::move(value)));
-    }
-
-    template <typename T>
-    KRYS_NODISCARD static ExceptionOr<Ref<SVGTransform>> Create(ExceptionOr<T> value) noexcept
-    {
-      if (value.HasException())
-      {
-        return value.ReleaseException();
-      }
-      return Create(value.ReleaseValue());
     }
 
     ~SVGTransform() noexcept override
@@ -77,147 +55,116 @@ namespace krys::web
 
     KRYS_NODISCARD Ref<SVGTransform> Clone() const noexcept
     {
-      return SVGTransform::Create(_value);
+      return Create(_value);
     }
 
-    KRYS_NODISCARD uint16 Type() noexcept
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__type
+    KRYS_NODISCARD uint16 Type() const noexcept
     {
-      return _value.Type();
+      // 1. If the SVGTransform's value is a matrix(…), translate(…), scale(…), rotate(…), skewX(…) or
+      //    skewY(…) function, then return the corresponding constant value from the transform type table
+      //    above.
+      // 2. Otherwise, return SVG_TRANSFORM_UNKNOWN.
+      return static_cast<uint16>(_value.Type());
     }
 
-    KRYS_NODISCARD float Angle() noexcept
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__angle
+    KRYS_NODISCARD float Angle() const noexcept
     {
+      // 1. If the SVGTransform object's value is a rotate(…), skewX(…) or skewY(…) function, return its angle
+      //    argument in degrees.
+      // 2. Otherwise, return 0.
       return _value.Angle();
     }
 
-    KRYS_NODISCARD SVGMatrix &Matrix() noexcept
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__matrix
+    KRYS_NODISCARD SVGMatrix &Matrix() const noexcept
     {
       return _value.Matrix();
     }
 
-    ExceptionOr<void> SetMatrix(DOMMatrix2DInit matrixInit) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__setMatrix
+    ExceptionOr<void> SetMatrix(DOMMatrix2DInit matrix) noexcept;
 
-      AffineTransform transform;
-      if (matrixInit.A)
-      {
-        transform.SetA(matrixInit.A.value());
-      }
-      if (matrixInit.B)
-      {
-        transform.SetB(matrixInit.B.value());
-      }
-      if (matrixInit.C)
-      {
-        transform.SetC(matrixInit.C.value());
-      }
-      if (matrixInit.D)
-      {
-        transform.SetD(matrixInit.D.value());
-      }
-      if (matrixInit.E)
-      {
-        transform.SetE(matrixInit.E.value());
-      }
-      if (matrixInit.F)
-      {
-        transform.SetF(matrixInit.F.value());
-      }
-
-      _value.SetMatrix(transform);
-      CommitChange();
-      return {};
-    }
-
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__setTranslate
     ExceptionOr<void> SetTranslate(float tx, float ty) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetTranslate(tx, ty);
-      CommitChange();
-      return {};
+      return SetFunction([&] { _value.SetTranslate(tx, ty); });
     }
 
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__setScale
     ExceptionOr<void> SetScale(float sx, float sy) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetScale(sx, sy);
-      CommitChange();
-      return {};
+      return SetFunction([&] { _value.SetScale(sx, sy); });
     }
 
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__setRotate
     ExceptionOr<void> SetRotate(float angle, float cx, float cy) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetRotate(angle, cx, cy);
-      CommitChange();
-      return {};
+      return SetFunction([&] { _value.SetRotate(angle, cx, cy); });
     }
 
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__setSkewX
     ExceptionOr<void> SetSkewX(float angle) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      _value.SetSkewX(angle);
-      CommitChange();
-      return {};
+      return SetFunction([&] { _value.SetSkewX(angle); });
     }
 
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGTransform__setSkewY
     ExceptionOr<void> SetSkewY(float angle) noexcept
     {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
+      return SetFunction([&] { _value.SetSkewY(angle); });
+    }
 
-      _value.SetSkewY(angle);
-      CommitChange();
-      return {};
+    KRYS_NODISCARD DOMString ValueAsString() const noexcept override
+    {
+      return _value.ToString();
     }
 
     void Attach(SVGPropertyOwner *owner, SVGPropertyAccess access) noexcept override
     {
       Base::Attach(owner, access);
-      // Reattach the SVGMatrix to the SVGTransformValue with the new SVGPropertyAccess.
+      // The matrix object is as read only as the transform.
       _value.Matrix().Reattach(this, access);
     }
 
     void Detach() noexcept override
     {
       Base::Detach();
-      // Reattach the SVGMatrix to the SVGTransformValue with the SVGPropertyAccess::ReadWrite.
       _value.Matrix().Reattach(this, Access());
     }
 
   private:
-    SVGTransform(SVGTransformValue::SVGTransformType type, const AffineTransform &transform = {},
-                 float angle = 0, const PointF &rotationCenter = {}) noexcept
-        : Base(SVGTransformValue(type, SVGMatrix::Create(this, SVGPropertyAccess::ReadWrite, transform),
-                                 angle, rotationCenter))
+    SVGTransform(svg::TransformType type, const AffineTransform &matrix = {}, float angle = 0,
+                 PointF rotationCenter = {}) noexcept
+        : Base(svg::Transform(type, SVGMatrix::Create(this, SVGPropertyAccess::ReadWrite, matrix), angle,
+                              rotationCenter))
     {
     }
 
-    SVGTransform(SVGTransformValue &&value) noexcept : Base(krys::move(value))
+    explicit SVGTransform(svg::Transform &&value) noexcept : Base(krys::move(value))
     {
       _value.Matrix().Attach(this, SVGPropertyAccess::ReadWrite);
+    }
+
+    /// @brief The steps the `set*` methods share around setting the value with @p set.
+    template <typename F>
+    ExceptionOr<void> SetFunction(F &&set) noexcept
+    {
+      // 1. If the SVGTransform object is read only, then throw a NoModificationAllowedError.
+      if (IsReadOnly())
+      {
+        return Exception {ExceptionCode::NoModificationAllowedError};
+      }
+      // 2. Set the SVGTransform object's value to a new transform function value, depending on which method
+      //    was called.
+      // 3. Set the components of the SVGTransform object's matrix object to match the new transform function
+      //    value.
+      std::forward<F>(set)();
+      // 4. If the SVGTransform object reflects an element of a presentation attribute value, then reserialize
+      //    the reflected attribute.
+      CommitChange();
+      return {};
     }
 
     KRYS_NODISCARD SVGPropertyOwner *Owner() const noexcept override
@@ -225,19 +172,19 @@ namespace krys::web
       return _owner;
     }
 
+    /// @brief After a change to the matrix object: the transform becomes the `matrix()` it holds.
     void CommitPropertyChange(KRYS_MAYBE_UNUSED SVGProperty *property) noexcept override
     {
       krys_assert(property == &_value.Matrix());
+      // If the DOMMatrix would return true from its is2d method, then set the SVGTransform object's value to
+      // a matrix(…) value that represents the same matrix as the DOMMatrix.
+      _value.MatrixDidChange();
+      // If the SVGTransform object reflects an element of a presentation attribute value, then reserialize
+      // the reflected attribute.
       if (Owner())
       {
         Owner()->CommitPropertyChange(this);
       }
-      _value.MatrixDidChange();
-    }
-
-    KRYS_NODISCARD DOMString ValueAsString() const noexcept override
-    {
-      return _value.ValueAsString();
     }
   };
 }

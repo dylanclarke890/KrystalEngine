@@ -56,8 +56,9 @@ namespace krys::web::svg::tests
 
     explicit TestSVGElement(Document &document, bool selfRelative = false) noexcept
         : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::None),
-          SVGTests(this), SVGURIReference(this), X(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-          Dx(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
+          SVGTests(this), SVGURIReference(this),
+          X(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+          Dx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
           Boolean(SVGAnimatedBoolean::Create(this)), Integer(SVGAnimatedInteger::Create(this, 7)),
           OrderX(SVGAnimatedInteger::Create(this, 1)), OrderY(SVGAnimatedInteger::Create(this, 1)),
           Number(SVGAnimatedNumber::Create(this, 1.5f)), StdDeviationX(SVGAnimatedNumber::Create(this)),
@@ -65,7 +66,7 @@ namespace krys::web::svg::tests
           Units(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
           OrientAngle(SVGAnimatedAngle::Create(this)),
           OrientType(SVGAnimatedOrientType::Create(this, SVGMarkerOrientAngle)),
-          Lengths(SVGAnimatedLengthList::Create(this, SVGLengthMode::Height)),
+          Lengths(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Vertical)),
           Numbers(SVGAnimatedNumberList::Create(this)), Points(SVGAnimatedPointList::Create(this)),
           PreserveAspectRatio(SVGAnimatedPreserveAspectRatio::Create(this)),
           ViewBox(SVGAnimatedRect::Create(this)), String(SVGAnimatedString::Create(this)),
@@ -126,11 +127,11 @@ namespace krys::web::svg::tests
       auto string = value.value_or(DOMStringView {});
       if (name == SVGNames::XAttr())
       {
-        X->SetBaseValInternal(SVGLengthValue(SVGLengthMode::Width, string));
+        X->SetBaseValInternal(svg::Length(svg::LengthDirection::Horizontal, string));
       }
       else if (name == TestAttributeName(u8"dx"))
       {
-        Dx->SetBaseValInternal(SVGLengthValue(SVGLengthMode::Width, string));
+        Dx->SetBaseValInternal(svg::Length(svg::LengthDirection::Horizontal, string));
       }
       else if (name == TestAttributeName(u8"result"))
       {

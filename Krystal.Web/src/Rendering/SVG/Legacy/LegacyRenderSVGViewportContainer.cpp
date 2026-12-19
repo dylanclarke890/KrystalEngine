@@ -25,7 +25,7 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -59,7 +59,7 @@ namespace krys::web
   void LegacyRenderSVGViewportContainer::CalcViewport() noexcept
   {
     auto &element = SvgSvgElement();
-    SVGLengthContext lengthContext(&element);
+    svg::LengthContext lengthContext(&element);
     RectF newViewport(element.X().Value(lengthContext), element.Y().Value(lengthContext),
                       element.Width().Value(lengthContext), element.Height().Value(lengthContext));
 

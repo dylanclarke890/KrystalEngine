@@ -66,22 +66,22 @@ namespace krys::web
 
     KRYS_NODISCARD AffineTransform ViewBoxToViewTransform(float viewWidth, float viewHeight) const noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &RefX() const noexcept
+    KRYS_NODISCARD const svg::Length &RefX() const noexcept
     {
       return _refX->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &RefY() const noexcept
+    KRYS_NODISCARD const svg::Length &RefY() const noexcept
     {
       return _refY->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &MarkerWidth() const noexcept
+    KRYS_NODISCARD const svg::Length &MarkerWidth() const noexcept
     {
       return _markerWidth->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &MarkerHeight() const noexcept
+    KRYS_NODISCARD const svg::Length &MarkerHeight() const noexcept
     {
       return _markerHeight->CurrentValue();
     }
@@ -91,7 +91,7 @@ namespace krys::web
       return _markerUnits->CurrentValue<SVGMarkerUnitsType>();
     }
 
-    KRYS_NODISCARD const SVGAngleValue &OrientAngle() const noexcept
+    KRYS_NODISCARD const svg::Angle &OrientAngle() const noexcept
     {
       return _orientAngle->CurrentValue();
     }

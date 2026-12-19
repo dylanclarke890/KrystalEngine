@@ -24,7 +24,7 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Strings/ParsingUtilities.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/SVGTransform.hpp"
 
 namespace krys::web
@@ -36,14 +36,14 @@ namespace krys::web
     {
       int32 optionalParams = 0, requiredParams = 0;
 
-      if (!svg::SkipOptionalSVGSpaces(buffer) || buffer.front() != u8'(')
+      if (!svg::SkipWhitespace(buffer) || buffer.front() != u8'(')
       {
         return -1;
       }
 
       buffer.remove_prefix(1);
 
-      svg::SkipOptionalSVGSpaces(buffer);
+      svg::SkipWhitespace(buffer);
 
       while (requiredParams < required)
       {
@@ -60,15 +60,15 @@ namespace krys::web
         requiredParams++;
         if (requiredParams < required)
         {
-          svg::SkipOptionalSVGSpacesOrDelimiter(buffer);
+          svg::SkipCommaWhitespace(buffer);
         }
       }
-      if (!svg::SkipOptionalSVGSpaces(buffer))
+      if (!svg::SkipWhitespace(buffer))
       {
         return -1;
       }
 
-      bool delimParsed = svg::SkipOptionalSVGSpacesOrDelimiter(buffer);
+      bool delimParsed = svg::SkipCommaWhitespace(buffer);
 
       if (buffer.empty())
       {
@@ -101,16 +101,16 @@ namespace krys::web
           optionalParams++;
           if (optionalParams < optional)
           {
-            svg::SkipOptionalSVGSpacesOrDelimiter(buffer);
+            svg::SkipCommaWhitespace(buffer);
           }
         }
 
-        if (!svg::SkipOptionalSVGSpaces(buffer))
+        if (!svg::SkipWhitespace(buffer))
         {
           return -1;
         }
 
-        delimParsed = svg::SkipOptionalSVGSpacesOrDelimiter(buffer);
+        delimParsed = svg::SkipCommaWhitespace(buffer);
 
         if (buffer.empty() || buffer.front() != u8')' || delimParsed)
         {
@@ -129,18 +129,19 @@ namespace krys::web
 
   SVGTransformable::~SVGTransformable() noexcept = default;
 
-  bool SVGTransformable::ParseAndReplaceTransform(SVGTransformValue::SVGTransformType type,
-                                                  DOMStringView &buffer, SVGTransform &transform) noexcept
+  bool SVGTransformable::ParseAndReplaceTransform(svg::TransformType type, DOMStringView &buffer,
+                                                  SVGTransform &transform) noexcept
   {
     krys_assert(type == transform.Value().Type());
-    if (type == SVGTransformValue::SVG_TRANSFORM_UNKNOWN)
+    if (type == svg::TransformType::Unknown)
     {
       return false;
     }
 
     Array<float, 6> values {0, 0, 0, 0, 0, 0};
     int32 valueCount =
-      ParseTransformParamList(buffer, values, RequiredValuesForType[type], OptionalValuesForType[type]);
+      ParseTransformParamList(buffer, values, RequiredValuesForType[krys::ToUnderlying(type)],
+                              OptionalValuesForType[krys::ToUnderlying(type)]);
     if (valueCount < 0)
     {
       return false;
@@ -148,10 +149,10 @@ namespace krys::web
 
     switch (type)
     {
-      case SVGTransformValue::SVG_TRANSFORM_UNKNOWN: krys_assert_msg(false, "Not reached"); return false;
-      case SVGTransformValue::SVG_TRANSFORM_SKEWX:   transform.Value().SetSkewX(values[0]); return true;
-      case SVGTransformValue::SVG_TRANSFORM_SKEWY:   transform.Value().SetSkewY(values[0]); return true;
-      case SVGTransformValue::SVG_TRANSFORM_SCALE:
+      case svg::TransformType::Unknown: krys_assert_msg(false, "Not reached"); return false;
+      case svg::TransformType::SkewX:   transform.Value().SetSkewX(values[0]); return true;
+      case svg::TransformType::SkewY:   transform.Value().SetSkewY(values[0]); return true;
+      case svg::TransformType::Scale:
         if (valueCount == 1)
         {
           transform.Value().SetScale(values[0], values[0]);
@@ -161,7 +162,7 @@ namespace krys::web
           transform.Value().SetScale(values[0], values[1]);
         }
         return true;
-      case SVGTransformValue::SVG_TRANSFORM_TRANSLATE:
+      case svg::TransformType::Translate:
         if (valueCount == 1)
         {
           transform.Value().SetTranslate(values[0], 0);
@@ -171,7 +172,7 @@ namespace krys::web
           transform.Value().SetTranslate(values[0], values[1]);
         }
         return true;
-      case SVGTransformValue::SVG_TRANSFORM_ROTATE:
+      case svg::TransformType::Rotate:
         if (valueCount == 1)
         {
           transform.Value().SetRotate(values[0], 0, 0);
@@ -181,7 +182,7 @@ namespace krys::web
           transform.Value().SetRotate(values[0], values[1], values[2]);
         }
         return true;
-      case SVGTransformValue::SVG_TRANSFORM_MATRIX:
+      case svg::TransformType::Matrix:
         transform.Value().SetMatrix(
           AffineTransform(values[0], values[1], values[2], values[3], values[4], values[5]));
         return true;
@@ -190,17 +191,18 @@ namespace krys::web
     return false;
   }
 
-  RefPtr<SVGTransform> SVGTransformable::ParseTransform(SVGTransformValue::SVGTransformType type,
+  RefPtr<SVGTransform> SVGTransformable::ParseTransform(svg::TransformType type,
                                                         DOMStringView &buffer) noexcept
   {
-    if (type == SVGTransformValue::SVG_TRANSFORM_UNKNOWN)
+    if (type == svg::TransformType::Unknown)
     {
       return nullptr;
     }
 
     Array<float, 6> values {0, 0, 0, 0, 0, 0};
     int32 valueCount =
-      ParseTransformParamList(buffer, values, RequiredValuesForType[type], OptionalValuesForType[type]);
+      ParseTransformParamList(buffer, values, RequiredValuesForType[krys::ToUnderlying(type)],
+                              OptionalValuesForType[krys::ToUnderlying(type)]);
     if (valueCount < 0)
     {
       return nullptr;
@@ -208,56 +210,56 @@ namespace krys::web
 
     switch (type)
     {
-      case SVGTransformValue::SVG_TRANSFORM_UNKNOWN: krys_assert_msg(false, "Not reached"); return nullptr;
-      case SVGTransformValue::SVG_TRANSFORM_SKEWX:
+      case svg::TransformType::Unknown: krys_assert_msg(false, "Not reached"); return nullptr;
+      case svg::TransformType::SkewX:
       {
-        SVGTransformValue transform;
+        svg::Transform transform;
         transform.SetSkewX(values[0]);
         return SVGTransform::Create(krys::move(transform));
       }
-      case SVGTransformValue::SVG_TRANSFORM_SKEWY:
+      case svg::TransformType::SkewY:
       {
-        SVGTransformValue transform;
+        svg::Transform transform;
         transform.SetSkewY(values[0]);
         return SVGTransform::Create(krys::move(transform));
       }
-      case SVGTransformValue::SVG_TRANSFORM_SCALE:
+      case svg::TransformType::Scale:
       {
         auto resultValue = [&]()
         {
           // Spec: if only one param given, assume uniform scaling
           if (valueCount == 1)
           {
-            return SVGTransformValue::ScaleTransformValue({values[0], values[0]});
+            return svg::Transform::Scaling({values[0], values[0]});
           }
-          return SVGTransformValue::ScaleTransformValue({values[0], values[1]});
+          return svg::Transform::Scaling({values[0], values[1]});
         };
         return SVGTransform::Create(resultValue());
       }
-      case SVGTransformValue::SVG_TRANSFORM_TRANSLATE:
+      case svg::TransformType::Translate:
       {
         // Spec: if only one param given, assume 2nd param to be 0
         if (valueCount == 1)
         {
-          return SVGTransform::Create(SVGTransformValue::TranslateTransformValue({values[0], 0}));
+          return SVGTransform::Create(svg::Transform::Translation({values[0], 0}));
         }
-        return SVGTransform::Create(SVGTransformValue::TranslateTransformValue({values[0], values[1]}));
+        return SVGTransform::Create(svg::Transform::Translation({values[0], values[1]}));
       }
-      case SVGTransformValue::SVG_TRANSFORM_ROTATE:
+      case svg::TransformType::Rotate:
       {
         auto resultValue = [&]()
         {
           if (valueCount == 1)
           {
-            return SVGTransformValue::RotateTransformValue(values[0], {});
+            return svg::Transform::Rotation(values[0], {});
           }
-          return SVGTransformValue::RotateTransformValue(values[0], {values[1], values[2]});
+          return svg::Transform::Rotation(values[0], {values[1], values[2]});
         };
         return SVGTransform::Create(resultValue());
       }
-      case SVGTransformValue::SVG_TRANSFORM_MATRIX:
+      case svg::TransformType::Matrix:
       {
-        SVGTransformValue transform;
+        svg::Transform transform;
         transform.SetMatrix(
           AffineTransform(values[0], values[1], values[2], values[3], values[4], values[5]));
         return SVGTransform::Create(transform);
@@ -267,14 +269,12 @@ namespace krys::web
     return nullptr;
   }
 
-  Maybe<SVGTransformValue::SVGTransformType>
-    SVGTransformable::ParseTransformTypeFromString(DOMStringView string) noexcept
+  Maybe<svg::TransformType> SVGTransformable::ParseTransformTypeFromString(DOMStringView string) noexcept
   {
     return ParseTransformType(string);
   }
 
-  Maybe<SVGTransformValue::SVGTransformType>
-    SVGTransformable::ParseTransformType(DOMStringView &buffer) noexcept
+  Maybe<svg::TransformType> SVGTransformable::ParseTransformType(DOMStringView &buffer) noexcept
   {
     if (buffer.empty())
     {
@@ -285,29 +285,29 @@ namespace krys::web
     {
       if (text::SkipCharactersExactly(buffer, u8"skewX"))
       {
-        return SVGTransformValue::SVG_TRANSFORM_SKEWX;
+        return svg::TransformType::SkewX;
       }
       if (text::SkipCharactersExactly(buffer, u8"skewY"))
       {
-        return SVGTransformValue::SVG_TRANSFORM_SKEWY;
+        return svg::TransformType::SkewY;
       }
       if (text::SkipCharactersExactly(buffer, u8"scale"))
       {
-        return SVGTransformValue::SVG_TRANSFORM_SCALE;
+        return svg::TransformType::Scale;
       }
       return {};
     }
     if (text::SkipCharactersExactly(buffer, u8"translate"))
     {
-      return SVGTransformValue::SVG_TRANSFORM_TRANSLATE;
+      return svg::TransformType::Translate;
     }
     if (text::SkipCharactersExactly(buffer, u8"rotate"))
     {
-      return SVGTransformValue::SVG_TRANSFORM_ROTATE;
+      return svg::TransformType::Rotate;
     }
     if (text::SkipCharactersExactly(buffer, u8"matrix"))
     {
-      return SVGTransformValue::SVG_TRANSFORM_MATRIX;
+      return svg::TransformType::Matrix;
     }
     return {};
   }

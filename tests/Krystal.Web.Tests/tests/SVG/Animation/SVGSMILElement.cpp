@@ -22,7 +22,7 @@ namespace krys::web::svg::tests
     KRYS_NODISCARD float XAt(SVGSvgElement &svg, SVGRectElement &rect, float seconds) noexcept
     {
       svg.SetCurrentTime(seconds);
-      return rect.X().ValueInSpecifiedUnits();
+      return rect.X().Factor();
     }
   }
 
@@ -163,7 +163,7 @@ namespace krys::web::svg::tests
 
       // After it, the animation is removed, unless it's frozen.
       CHECK(XAt(svg, rect, 7) == Approx(7));
-      CHECK(frozen.X().ValueInSpecifiedUnits() == Approx(100));
+      CHECK(frozen.X().Factor() == Approx(100));
 
       // Seeking back restarts it.
       CHECK(XAt(svg, rect, 4) == Approx(50));
@@ -188,9 +188,9 @@ namespace krys::web::svg::tests
 
       svg.SetCurrentTime(10);
       // Frozen at the active end, part way through the second repeat.
-      CHECK(repeatDur.X().ValueInSpecifiedUnits() == Approx(5));
+      CHECK(repeatDur.X().Factor() == Approx(5));
       // The active duration is at least min; the value freezes at the simple duration's end.
-      CHECK(min.X().ValueInSpecifiedUnits() == Approx(10));
+      CHECK(min.X().Factor() == Approx(10));
     }
 
     SECTION("syncbase and script begins")

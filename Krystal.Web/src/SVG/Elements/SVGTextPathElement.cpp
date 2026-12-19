@@ -36,7 +36,8 @@ namespace krys::web
 {
   SVGTextPathElement::SVGTextPathElement(Document &document) noexcept
       : SVGTextContentElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::TextPath),
-        SVGURIReference(this), _startOffset(SVGAnimatedLength::Create(this, SVGLengthMode::Other)),
+        SVGURIReference(this),
+        _startOffset(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified)),
         _method(SVGAnimatedEnumeration::Create(this, SVGTextPathMethodAlign)),
         _spacing(SVGAnimatedEnumeration::Create(this, SVGTextPathSpacingExact))
   {
@@ -65,12 +66,11 @@ namespace krys::web
   void SVGTextPathElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                             Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
 
     if (name == SVGNames::StartOffsetAttr())
     {
-      _startOffset->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Other, string, parseError));
+      _startOffset->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string));
     }
     else if (name == SVGNames::MethodAttr())
     {
@@ -90,8 +90,6 @@ namespace krys::web
         _spacing->SetBaseValInternal<SVGTextPathSpacingType>(propertyValue);
       }
     }
-
-    ReportAttributeParsingError(parseError, name, string);
 
     SVGURIReference::ParseAttribute(name, value);
     SVGTextContentElement::AttributeChanged(name, oldValue, value);

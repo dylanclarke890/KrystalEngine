@@ -75,8 +75,7 @@ namespace krys::web::svg::tests
     CHECK(svg.ScrollToFragment(u8"v"));
     CHECK(svg.UseCurrentView());
     CHECK(svg.CurrentViewBoxRect() == RectF(0, 0, 20, 10));
-    CHECK(svg.CurrentView().PreserveAspectRatio().Align()
-          == SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_XMINYMIN);
+    CHECK(svg.CurrentView().PreserveAspectRatio().Align() == svg::Alignment::XMinYMin);
     CHECK(view.TargetElement() == &svg);
 
     // Changes to the view's attributes follow.

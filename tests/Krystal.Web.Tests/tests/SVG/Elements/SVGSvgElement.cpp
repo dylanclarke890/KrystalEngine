@@ -9,9 +9,9 @@
 #include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNumber.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
@@ -38,20 +38,20 @@ namespace krys::web::svg::tests
 
     SECTION("x, y, width and height")
     {
-      CHECK(svg.X().ValueAsString() == u8"0");
-      CHECK(svg.Width().ValueAsString() == u8"100%");
-      CHECK(svg.Height().ValueAsString() == u8"100%");
+      CHECK(svg.X().ToString() == u8"0");
+      CHECK(svg.Width().ToString() == u8"100%");
+      CHECK(svg.Height().ToString() == u8"100%");
 
       REQUIRE_FALSE(svg.SetAttribute(u8"x", u8"10").HasException());
       REQUIRE_FALSE(svg.SetAttribute(u8"width", u8"200").HasException());
       REQUIRE_FALSE(svg.SetAttribute(u8"height", u8"-5").HasException());
-      CHECK(svg.X().ValueAsString() == u8"10");
-      CHECK(svg.Width().ValueAsString() == u8"200");
+      CHECK(svg.X().ToString() == u8"10");
+      CHECK(svg.Width().ToString() == u8"200");
       // Negative sizes are errors, which leave the initial value.
-      CHECK(svg.Height().ValueAsString() == u8"100%");
+      CHECK(svg.Height().ToString() == u8"100%");
 
       svg.RemoveAttribute(u8"width");
-      CHECK(svg.Width().ValueAsString() == u8"100%");
+      CHECK(svg.Width().ToString() == u8"100%");
 
       // A change to the property is written to the attribute.
       REQUIRE_FALSE(svg.XAnimated().BaseVal()->SetValueAsString(u8"3px").HasException());
@@ -183,8 +183,8 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(d.AppendChild(*inD).HasException());
     REQUIRE_FALSE(inB->SetAttribute(u8"x", u8"50%").HasException());
     REQUIRE_FALSE(inD->SetAttribute(u8"x", u8"50%").HasException());
-    CHECK(inB->X->CurrentValue().Value(SVGLengthContext(inB.get())) == 50);
-    CHECK(inD->X->CurrentValue().Value(SVGLengthContext(inD.get())) == 10);
+    CHECK(inB->X->CurrentValue().Value(svg::LengthContext(inB.get())) == 50);
+    CHECK(inD->X->CurrentValue().Value(svg::LengthContext(inD.get())) == 10);
   }
 
   TEST_CASE("SVGSVGElement: transforms with a renderer", "[SVG][SVGSVGElement]")
@@ -220,7 +220,7 @@ namespace krys::web::svg::tests
     CHECK(SVGSvgElement::CreateSVGPoint()->Value() == PointF());
     CHECK(SVGSvgElement::CreateSVGMatrix()->Value().IsIdentity());
     CHECK(SVGSvgElement::CreateSVGRect()->Value() == RectF());
-    CHECK(SVGSvgElement::CreateSVGTransform()->Value().Type() == SVGTransformValue::SVG_TRANSFORM_MATRIX);
+    CHECK(SVGSvgElement::CreateSVGTransform()->Value().Type() == svg::TransformType::Matrix);
     auto fromMatrix = SVGSvgElement::CreateSVGTransformFromMatrix({.A = 2, .F = 3});
     CHECK(fromMatrix->Value().Matrix().Value() == AffineTransform(2, 0, 0, 1, 0, 3));
 
@@ -254,7 +254,7 @@ namespace krys::web::svg::tests
     CHECK(svg->CurrentScale() == 2);
   }
 
-  TEST_CASE("SVGLengthContext: font-relative lengths exclude the zoom", "[SVG][SVGLengthContext]")
+  TEST_CASE("svg::LengthContext: font-relative lengths exclude the zoom", "[SVG][svg::LengthContext]")
   {
     // An SVG element's own font size is never zoomed, but one inherited from HTML is.
     ResolverFixture fixture {u8"<!DOCTYPE html><body><div style='zoom: 2; font-size: 10px'><svg id=s>"
@@ -263,10 +263,10 @@ namespace krys::web::svg::tests
     auto &inner = SvgById(*fixture.Document, u8"in");
     REQUIRE(SvgById(*fixture.Document, u8"s").Renderer() != nullptr);
 
-    SVGLengthContext context(&inner);
+    svg::LengthContext context(&inner);
     REQUIRE(inner.Renderer()->Style().ComputedFontSize() == 20);
-    CHECK(SVGLengthValue(SVGLengthMode::Other, u8"2em").Value(context) == 20);
-    CHECK(SVGLengthValue(SVGLengthMode::Other, u8"1rem").Value(context) == 16);
+    CHECK(svg::Length(svg::LengthDirection::Unspecified, u8"2em").Value(context) == 20);
+    CHECK(svg::Length(svg::LengthDirection::Unspecified, u8"1rem").Value(context) == 16);
   }
 
   TEST_CASE("SVGSVGElement: renderer queries", "[SVG][SVGSVGElement]")
