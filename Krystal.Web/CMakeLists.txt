@@ -495,6 +495,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp
   include/Krystal.Web/CSS/Values/Parsing/ParseString.hpp
   include/Krystal.Web/CSS/Resolution/PendingResources.hpp
+  include/Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp
   include/Krystal.Web/CSS/Resolution/StyleRelations.hpp
   include/Krystal.Web/CSS/Resolution/ResolvedStyle.hpp
   include/Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp
@@ -1891,6 +1892,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/WritingModes/Specified/TextOrientation.hpp
   include/Krystal.Web/CSS/WritingModes/Specified/UnicodeBidi.hpp
   include/Krystal.Web/CSS/WritingModes/Specified/WritingMode.hpp
+  include/Krystal.Web/CSS/WritingModes/PrincipalWritingMode.hpp
   include/Krystal.Web/CSS/WritingModes/WritingModesParsing.hpp
   include/Krystal.Web/CSS/WillChange/Computed/WillChange.hpp
   include/Krystal.Web/CSS/WillChange/Computed/WillChangeNonInheritedData.hpp
@@ -1962,6 +1964,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   src/CSS/Values/Keywords/KeywordLookup.cpp
   src/CSS/Resolution/PendingResources.cpp
+  src/CSS/Resolution/PostResolutionCallbacks.cpp
   src/CSS/Resolution/StyleRelations.cpp
   src/CSS/Resolution/InitialContainingBlockStyle.cpp
   src/CSS/Resolution/StyleResolver.cpp
@@ -1984,6 +1987,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Selectors/SelectorFilter.cpp
   src/CSS/Resolution/Styleable.cpp
   src/CSS/Resolution/StyleTreeResolver.cpp
+  src/CSS/Resolution/StyleTreeResolver+AnchorPositioning.cpp
+  src/CSS/Resolution/StyleTreeResolver+Animations.cpp
+  src/CSS/Resolution/StyleTreeResolver+PseudoElements.cpp
   src/CSS/Resolution/StyleUpdate.cpp
   src/CSS/Align/AlignParsing.cpp
   src/CSS/Align/Specified/Types/BaselinePosition.cpp
@@ -2527,6 +2533,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Viewport/Used/Zoom.cpp
   src/CSS/WillChange/Computed/WillChange.cpp
   src/CSS/WillChange/Specified/Types/AnimateableFeature.cpp
+  src/CSS/WritingModes/PrincipalWritingMode.cpp
   src/CSS/WritingModes/WritingModesParsing.cpp
   src/Geometry/DOMMatrix.cpp
   src/Geometry/DOMMatrixReadOnly.cpp

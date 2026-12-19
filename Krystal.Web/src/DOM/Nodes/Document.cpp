@@ -30,6 +30,7 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleRelations.hpp"

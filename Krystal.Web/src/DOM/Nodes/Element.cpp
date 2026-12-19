@@ -15,6 +15,7 @@
 #include "Krystal.Web/CSS/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp"
+#include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"

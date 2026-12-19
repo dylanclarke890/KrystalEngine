@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Events/ScopedEventQueue.hpp"
@@ -48,7 +48,7 @@ namespace krys::web
     // which lays out.
     if (Renderer())
     {
-      css::DeprecatedQueuePostResolutionCallback(
+      css::QueuePostResolutionCallback(
         [element = ShareRef(*this)]
         {
           if (auto *renderer = element->Renderer())

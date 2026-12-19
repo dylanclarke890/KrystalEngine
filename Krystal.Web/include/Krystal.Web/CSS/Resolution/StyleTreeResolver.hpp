@@ -63,9 +63,12 @@ namespace krys::web::css
     Yes,
   };
 
-  /// @brief Resolves the styles of a document's elements that need resolving, walking the composed tree.
-  // FIXME: Animations (the animated updates, @starting-style, after-change styles), accessibility updates and
-  // elements with custom style resolve callbacks.
+  /// @brief Resolves the styles of a document's elements that need resolving, walking the composed tree, and
+  /// collects what changed into a StyleUpdate for the render tree. Elements whose styles depend on layout
+  /// (query containers' contents, anchor-positioned boxes) are resolved over several passes, with layout in
+  /// between.
+  /// @note Its members are defined by area: the walk here, and pseudo-elements, animations and anchor
+  /// positioning in the files named after them.
   class StyleTreeResolver
   {
     KRYS_NON_COPY_MOVABLE(StyleTreeResolver);
@@ -207,21 +210,18 @@ namespace krys::web::css
     /// @return The update to apply to the render tree, or null if nothing changed.
     KRYS_NODISCARD UniquePtr<StyleUpdate> Resolve() noexcept;
 
-    /// @brief The document element's style without the principal writing mode that `PropagateWritingMode`
-    /// gives it, or null if @p style already is.
-    KRYS_NODISCARD static UniquePtr<ComputedStyle>
-      StyleWithoutPropagatedWritingMode(const ComputedStyle &style) noexcept;
-
     KRYS_NODISCARD bool NeedsInterleavedLayout() const noexcept
     {
       return _needsInterleavedLayout;
     }
 
   private:
-    /// @brief Gives the initial containing block and the document element the principal writing mode: the
-    /// writing mode and direction set on the document element or `<body>`.
-    /// @see https://drafts.csswg.org/css-writing-modes-4/#principal-flow
-    void PropagateWritingMode() noexcept;
+    /// @brief Invalidates the elements whose layout-dependent resolution isn't finished (query containers,
+    /// anchor-positioned elements, unchosen position options), so the next pass after layout reaches them.
+    void InvalidateForInterleavedLayout() noexcept;
+
+    /// @brief Invalidates the anchor-positioned elements that use an anchor name whose meaning changed.
+    void InvalidateForChangedAnchorNames() noexcept;
 
     KRYS_NODISCARD ResolvedStyle StyleForStyleable(const Styleable &styleable, ResolutionType resolutionType,
                                                    const StyleResolutionContext &resolutionContext,
@@ -274,6 +274,13 @@ namespace krys::web::css
       ResolvedStyle resolvedStyle, const Styleable &styleable, EnumSet<StyleChange> parentChanges,
       const StyleResolutionContext &resolutionContext,
       css::IsInDisplayNoneTree isInDisplayNoneTree = css::IsInDisplayNoneTree::No) noexcept;
+
+    /// @brief Applies @p styleable's keyframe effects to @p resolvedStyle, and the declarations that win over
+    /// or depend on them.
+    KRYS_NODISCARD Pair<UniquePtr<ComputedStyle>, EnumSet<AnimationImpact>>
+      ApplyAnimations(ResolvedStyle resolvedStyle, const Styleable &styleable, const ComputedStyle *oldStyle,
+                      bool hasUnresolvedAnchorPosition,
+                      const StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD UniquePtr<ComputedStyle>
       ResolveStartingStyle(const ResolvedStyle &resolvedStyle, const Styleable &styleable,
@@ -398,12 +405,17 @@ namespace krys::web::css
     KRYS_NODISCARD bool HasResolvedAnchorPosition(const Styleable &styleable) const noexcept;
 
     void CollectChangedAnchorNames(const ComputedStyle &newStyle, const ComputedStyle *currentStyle) noexcept;
+
+    /// @brief Forgets @p styleable's last successful position option if its style changed in a way that makes
+    /// it stale.
+    /// @see https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
+    void ForgetLastSuccessfulPositionOptionIfNeeded(const Styleable &styleable, const ComputedStyle *oldStyle,
+                                                    const ComputedStyle *newStyle) noexcept;
+
+    /// @brief Whether @p element with @p newStyle has or needs a box, or had one.
+    KRYS_NODISCARD static bool AffectsRenderedSubtree(web::Element &element,
+                                                      const ComputedStyle &newStyle) noexcept;
   };
-
-  // Integrate with the HTML5 event loop instead, see EventLoop.cpp and consumers.
-  void DeprecatedQueuePostResolutionCallback(Func<void()> &&callback) noexcept;
-
-  KRYS_NODISCARD bool PostResolutionCallbacksAreSuspended() noexcept;
 
   KRYS_NODISCARD inline bool SupportsFirstLineAndLetterPseudoElement(const ComputedStyle &style) noexcept
   {
@@ -412,27 +424,4 @@ namespace krys::web::css
            || display == computed::Display::InlineBlock || display == computed::Display::TableCell
            || display == computed::Display::TableCaption || display == computed::Display::FlowRoot;
   }
-
-  /// @brief Suspends the callbacks queued with `DeprecatedQueuePostResolutionCallback` until the outermost
-  /// disabler goes away, which runs them.
-  class PostResolutionCallbackDisabler
-  {
-    KRYS_NON_COPY_MOVABLE(PostResolutionCallbackDisabler);
-
-  public:
-    enum class DrainCallbacks : bool
-    {
-      No,
-      Yes,
-    };
-
-  private:
-    DrainCallbacks _drainCallbacks;
-
-  public:
-    explicit PostResolutionCallbackDisabler(Document &document,
-                                            DrainCallbacks drainCallbacks = DrainCallbacks::Yes) noexcept;
-
-    ~PostResolutionCallbackDisabler() noexcept;
-  };
 }
