@@ -42,39 +42,34 @@ namespace krys::web::dom::tests
     };
   }
 
-  TEST_CASE("NamedNodeMap.length: the size of its element's attribute list, which it follows",
-            "[DOM][NamedNodeMap][dom:interface-namednodemap][dom:dom-namednodemap-length]"
-            "[dom:concept-namednodemap-element][dom:concept-namednodemap-attribute]")
+  TEST_CASE(
+    "NamedNodeMap.length and item(): the size of its element's attribute list, which it follows, and "
+    "the attribute at the index, or null past the end",
+    "[DOM][NamedNodeMap][dom:interface-namednodemap][dom:dom-namednodemap-length]"
+    "[dom:concept-namednodemap-element][dom:concept-namednodemap-attribute][dom:dom-namednodemap-item]")
   {
     NamedNodeMapTestData data;
     auto &attributes = data.Attributes();
     CHECK(attributes.Length() == 0uz);
+    CHECK(attributes.Item(0) == nullptr);
 
     REQUIRE_FALSE(data.Node->SetAttribute(u8"a", u8"1").HasException());
     REQUIRE_FALSE(data.Node->SetAttributeNS(TestNamespace, u8"x:a", u8"2").HasException());
     CHECK(attributes.Length() == 2uz);
-
     data.Node->RemoveAttribute(u8"a");
     CHECK(attributes.Length() == 1uz);
-  }
-
-  TEST_CASE("NamedNodeMap[]: the attribute at the index, or null past the end",
-            "[DOM][NamedNodeMap][dom:dom-namednodemap-item]")
-  {
-    NamedNodeMapTestData data;
-    CHECK(data.Attributes().Item(0) == nullptr);
+    data.Node->RemoveAttributeNS(TestNamespace, u8"a");
 
     auto attr1 = data.NewAttribute(u8"test-attr1", u8"value1");
     auto attr2 = data.NewAttribute(u8"test-attr2", u8"value2");
-    REQUIRE_FALSE(data.Attributes().SetNamedItem(*attr1).HasException());
-    REQUIRE_FALSE(data.Attributes().SetNamedItem(*attr2).HasException());
-
-    CHECK(data.Attributes().Item(0) == attr1);
-    CHECK(data.Attributes().Item(1) == attr2);
-    CHECK(data.Attributes().Item(2) == nullptr);
-    CHECK(data.Attributes()[1] == attr2);
-    CHECK(data.Attributes().IsSupportedPropertyIndex(1));
-    CHECK_FALSE(data.Attributes().IsSupportedPropertyIndex(2));
+    REQUIRE_FALSE(attributes.SetNamedItem(*attr1).HasException());
+    REQUIRE_FALSE(attributes.SetNamedItem(*attr2).HasException());
+    CHECK(attributes.Item(0) == attr1);
+    CHECK(attributes.Item(1) == attr2);
+    CHECK(attributes.Item(2) == nullptr);
+    CHECK(attributes[1] == attr2);
+    CHECK(attributes.IsSupportedPropertyIndex(1));
+    CHECK_FALSE(attributes.IsSupportedPropertyIndex(2));
   }
 
   TEST_CASE("NamedNodeMap: its supported property names are its qualified names, without duplicates",

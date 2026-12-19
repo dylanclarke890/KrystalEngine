@@ -26,18 +26,8 @@ namespace krys::web::dom::tests
       Ref<Document> Document;
       Ref<TestElement> Node;
 
-      NodeTestData(bool appendChild = false)
-          : Document(CreateRef<web::Document>()), Node(CreateRef<TestElement>(*Document))
+      NodeTestData() : Document(CreateRef<web::Document>()), Node(CreateRef<TestElement>(*Document))
       {
-        if (appendChild)
-        {
-          REQUIRE_FALSE(Document->AppendChild(*Node).HasException());
-        }
-      }
-
-      ~NodeTestData()
-      {
-        REQUIRE_FALSE(Node->Remove().HasException());
       }
     };
 
@@ -141,7 +131,7 @@ namespace krys::web::dom::tests
   {
     SECTION("A document and its descendants")
     {
-      NodeTestData data {};
+      NodeTestData data;
 
       REQUIRE(data.Document->IsConnected());
       REQUIRE_FALSE(data.Node->IsConnected());
@@ -175,19 +165,10 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE("Node.ownerDocument: the node document, or null for a document",
-            "[DOM][Node][dom:dom-node-ownerdocument]")
-  {
-    NodeTestData data {};
-
-    REQUIRE(data.Node->OwnerDocument() == data.Document.get());
-    REQUIRE(data.Document->OwnerDocument() == nullptr);
-  }
-
   TEST_CASE("Node.getRootNode(): the root, or the shadow-including root when composed",
             "[DOM][Node][dom:dom-node-getrootnode]")
   {
-    NodeTestData data {};
+    NodeTestData data;
 
     REQUIRE(&data.Node->GetRootNode({.Composed = false}) == data.Node.get());
     REQUIRE(&data.Node->GetRootNode({.Composed = true}) == data.Node.get());
@@ -204,166 +185,80 @@ namespace krys::web::dom::tests
     CHECK(&inShadow->GetRootNode({.Composed = true}) == data.Document.get());
   }
 
-  TEST_CASE("Node.parentNode: the parent", "[DOM][Node][dom:dom-node-parentnode]")
-  {
-    NodeTestData data {};
-
-    REQUIRE(data.Node->ParentNode() == nullptr);
-
-    REQUIRE_FALSE(data.Document->AppendChild(*data.Node).HasException());
-    REQUIRE(data.Node->ParentNode() == data.Document.get());
-
-    auto div = CreateRef<TestElement>(*data.Document);
-    REQUIRE_FALSE(data.Node->AppendChild(*div).HasException());
-    REQUIRE(div->ParentNode() == data.Node.get());
-
-    REQUIRE_FALSE(div->Remove().HasException());
-  }
-
-  TEST_CASE("Node.parentElement: the parent if it's an element",
-            "[DOM][Node][dom:dom-node-parentelement][dom:parent-element]")
-  {
-    NodeTestData data {};
-    REQUIRE(data.Node->ParentElement() == nullptr);
-
-    REQUIRE_FALSE(data.Document->AppendChild(*data.Node).HasException());
-    REQUIRE(data.Node->ParentElement() == nullptr);
-
-    auto div = CreateRef<TestElement>(*data.Document);
-    REQUIRE_FALSE(data.Node->AppendChild(*div).HasException());
-    REQUIRE(div->ParentElement() == data.Node.get());
-
-    REQUIRE_FALSE(div->Remove().HasException());
-  }
-
-  TEST_CASE("Node.hasChildNodes(): whether there are children", "[DOM][Node][dom:dom-node-haschildnodes]")
-  {
-    NodeTestData data {true};
-    REQUIRE_FALSE(data.Node->HasChildNodes());
-    REQUIRE(data.Document->HasChildNodes());
-
-    auto child = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child).HasException());
-    REQUIRE(data.Node->HasChildNodes());
-    REQUIRE(data.Document->HasChildNodes());
-
-    REQUIRE_FALSE(child->Remove().HasException());
-  }
-
-  TEST_CASE("Node.childNodes: a live list of the children, the same each time",
-            "[DOM][Node][dom:dom-node-childnodes]")
-  {
-    NodeTestData data {true};
-    auto childA = CreateRef<TestElement>(*data.Document);
-    auto childB = CreateRef<TestElement>(*data.Document);
-    auto childC = CreateRef<TestElement>(*data.Document);
-
-    Ref<NodeList> childNodes = data.Node->ChildNodes();
-    CHECK(data.Node->ChildNodes().get() == childNodes.get());
-
-    REQUIRE(childNodes->Length() == 0uz);
-    REQUIRE(childNodes->Item(0uz) == nullptr);
-    REQUIRE(childNodes->Item(1uz) == nullptr);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*childA).HasException());
-
-    REQUIRE(childNodes->Length() == 1uz);
-    REQUIRE(childNodes->Item(0uz) == childA.get());
-    REQUIRE(childNodes->Item(1uz) == nullptr);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*childB).HasException());
-
-    REQUIRE(childNodes->Length() == 2uz);
-    REQUIRE(childNodes->Item(0uz) == childA.get());
-    REQUIRE(childNodes->Item(1uz) == childB.get());
-
-    REQUIRE_FALSE(data.Node->InsertBefore(*childC, childA.get()).HasException());
-
-    REQUIRE(childNodes->Length() == 3uz);
-    REQUIRE(childNodes->Item(0uz) == childC.get());
-    REQUIRE(childNodes->Item(1uz) == childA.get());
-    REQUIRE(childNodes->Item(2uz) == childB.get());
-
-    REQUIRE_FALSE(childA->Remove().HasException());
-    REQUIRE_FALSE(childB->Remove().HasException());
-    REQUIRE_FALSE(childC->Remove().HasException());
-  }
-
-  TEST_CASE("FirstChild: the first child, or null without children",
-            "[DOM][Node][dom:concept-tree-first-child][dom:dom-node-firstchild]")
-  {
-    NodeTestData data {true};
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE(data.Node->FirstChild() == nullptr);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-    REQUIRE(data.Node->FirstChild() == child1.get());
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE(data.Node->FirstChild() == child2.get());
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    REQUIRE(data.Node->FirstChild() == nullptr);
-  }
-
-  TEST_CASE("LastChild: the last child, or null without children",
-            "[DOM][Node][dom:concept-tree-last-child][dom:dom-node-lastchild]")
-  {
-    NodeTestData data {true};
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE(data.Node->LastChild() == nullptr);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-    REQUIRE(data.Node->LastChild() == child2.get());
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-    REQUIRE(data.Node->LastChild() == child1.get());
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE(data.Node->LastChild() == nullptr);
-  }
-
-  TEST_CASE("NextSibling and PreviousSibling: the adjacent siblings, or null at either end",
-            "[DOM][Node][dom:concept-tree-next-sibling][dom:concept-tree-previous-sibling]"
+  TEST_CASE("Node: its document, parent, children and siblings",
+            "[DOM][Node][dom:dom-node-ownerdocument][dom:dom-node-parentnode][dom:dom-node-parentelement]"
+            "[dom:parent-element][dom:dom-node-haschildnodes][dom:dom-node-childnodes]"
+            "[dom:concept-tree-first-child][dom:dom-node-firstchild][dom:concept-tree-last-child]"
+            "[dom:dom-node-lastchild][dom:concept-tree-next-sibling][dom:concept-tree-previous-sibling]"
             "[dom:dom-node-nextsibling][dom:dom-node-previoussibling]")
   {
-    NodeTestData data {true};
-    auto sibling1 = CreateRef<TestElement>(*data.Document);
-    auto sibling2 = CreateRef<TestElement>(*data.Document);
-    auto sibling3 = CreateRef<TestElement>(*data.Document);
+    NodeTestData data;
+    CHECK(data.Node->OwnerDocument() == data.Document.get());
+    CHECK(data.Document->OwnerDocument() == nullptr);
 
-    REQUIRE(sibling1->NextSibling() == nullptr);
-    REQUIRE(sibling1->PreviousSibling() == nullptr);
+    // Without a parent or children.
+    CHECK(data.Node->ParentNode() == nullptr);
+    CHECK(data.Node->ParentElement() == nullptr);
+    CHECK_FALSE(data.Node->HasChildNodes());
+    CHECK_FALSE(data.Document->HasChildNodes());
+    CHECK(data.Node->FirstChild() == nullptr);
+    CHECK(data.Node->LastChild() == nullptr);
+    CHECK(data.Node->NextSibling() == nullptr);
+    CHECK(data.Node->PreviousSibling() == nullptr);
+    Ref<NodeList> childNodes = data.Node->ChildNodes();
+    CHECK(data.Node->ChildNodes().get() == childNodes.get());
+    CHECK(childNodes->Length() == 0uz);
+    CHECK(childNodes->Item(0uz) == nullptr);
 
-    REQUIRE_FALSE(data.Node->AppendChild(*sibling1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*sibling2).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*sibling3).HasException());
+    // A document is a parent node, but not a parent element.
+    REQUIRE_FALSE(data.Document->AppendChild(*data.Node).HasException());
+    CHECK(data.Node->ParentNode() == data.Document.get());
+    CHECK(data.Node->ParentElement() == nullptr);
+    CHECK(data.Document->HasChildNodes());
 
-    REQUIRE(sibling1->PreviousSibling() == nullptr);
-    REQUIRE(sibling1->NextSibling() == sibling2.get());
-    REQUIRE(sibling2->PreviousSibling() == sibling1.get());
-    REQUIRE(sibling2->NextSibling() == sibling3.get());
-    REQUIRE(sibling3->PreviousSibling() == sibling2.get());
-    REQUIRE(sibling3->NextSibling() == nullptr);
+    auto first = CreateRef<TestElement>(*data.Document);
+    auto second = CreateRef<TestElement>(*data.Document);
+    auto third = CreateRef<TestElement>(*data.Document);
+    REQUIRE_FALSE(data.Node->AppendChild(*first).HasException());
+    CHECK(data.Node->HasChildNodes());
+    CHECK(first->ParentNode() == data.Node.get());
+    CHECK(first->ParentElement() == data.Node.get());
+    CHECK(childNodes->Length() == 1uz);
+    CHECK(childNodes->Item(0uz) == first.get());
+    CHECK(childNodes->Item(1uz) == nullptr);
 
-    REQUIRE_FALSE(data.Node->RemoveChild(*sibling2).HasException());
-    REQUIRE(sibling1->NextSibling() == sibling3.get());
-    REQUIRE(sibling3->PreviousSibling() == sibling1.get());
-    REQUIRE(sibling2->NextSibling() == nullptr);
-    REQUIRE(sibling2->PreviousSibling() == nullptr);
+    REQUIRE_FALSE(data.Node->AppendChild(*third).HasException());
+    REQUIRE_FALSE(data.Node->InsertBefore(*second, third.get()).HasException());
+    CHECK(childNodes->Length() == 3uz);
+    CHECK(childNodes->Item(0uz) == first.get());
+    CHECK(childNodes->Item(1uz) == second.get());
+    CHECK(childNodes->Item(2uz) == third.get());
+    CHECK(data.Node->FirstChild() == first.get());
+    CHECK(data.Node->LastChild() == third.get());
+    CHECK(first->PreviousSibling() == nullptr);
+    CHECK(first->NextSibling() == second.get());
+    CHECK(second->PreviousSibling() == first.get());
+    CHECK(second->NextSibling() == third.get());
+    CHECK(third->PreviousSibling() == second.get());
+    CHECK(third->NextSibling() == nullptr);
 
-    REQUIRE_FALSE(data.Node->RemoveChild(*sibling1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*sibling3).HasException());
+    // Removing a child unlinks it from its siblings.
+    REQUIRE_FALSE(second->Remove().HasException());
+    CHECK(first->NextSibling() == third.get());
+    CHECK(third->PreviousSibling() == first.get());
+    CHECK(second->NextSibling() == nullptr);
+    CHECK(second->PreviousSibling() == nullptr);
+
+    REQUIRE_FALSE(first->Remove().HasException());
+    CHECK(data.Node->FirstChild() == third.get());
+    CHECK(data.Node->LastChild() == third.get());
+    REQUIRE_FALSE(third->Remove().HasException());
+    CHECK(data.Node->FirstChild() == nullptr);
+    CHECK(data.Node->LastChild() == nullptr);
   }
 
-  TEST_CASE("Node.nodeValue and textContent: null for a document or doctype, and setting them does nothing",
+  TEST_CASE("Node.nodeValue and textContent: null for a document, doctype, element or fragment, and setting "
+            "nodeValue does nothing",
             "[DOM][Node][dom:dom-node-nodevalue][dom:dom-node-textcontent][dom:get-text-content]"
             "[dom:set-text-content]")
   {
@@ -372,6 +267,7 @@ namespace krys::web::dom::tests
     REQUIRE_FALSE(document->AppendChild(*doctype).HasException());
     REQUIRE_FALSE(document->AppendChild(*document->CreateElement(u8"html").ReleaseValue()).HasException());
 
+    // Setting a document's or doctype's textContent does nothing too.
     for (Node *node : {static_cast<Node *>(document.get()), static_cast<Node *>(doctype.get())})
     {
       CHECK(node->NodeValue() == null);
@@ -382,19 +278,14 @@ namespace krys::web::dom::tests
       CHECK(node->TextContent() == null);
     }
     CHECK(document->ChildNodes()->Length() == 2u);
-  }
 
-  TEST_CASE("Node.nodeValue: null for an element or fragment, and setting it does nothing",
-            "[DOM][Node][dom:dom-node-nodevalue]")
-  {
-    NodeTestData data {};
-    auto fragment = data.Document->CreateDocumentFragment();
-
-    for (Node *node : {static_cast<Node *>(data.Node.get()), static_cast<Node *>(fragment.get())})
+    auto element = CreateRef<TestElement>(*document);
+    auto fragment = document->CreateDocumentFragment();
+    for (Node *node : {static_cast<Node *>(element.get()), static_cast<Node *>(fragment.get())})
     {
-      REQUIRE(node->NodeValue() == null);
+      CHECK(node->NodeValue() == null);
       REQUIRE_FALSE(node->NodeValue(u8"test value").HasException());
-      REQUIRE(node->NodeValue() == null);
+      CHECK(node->NodeValue() == null);
       CHECK_FALSE(node->HasChildNodes());
     }
   }
@@ -402,7 +293,7 @@ namespace krys::web::dom::tests
   TEST_CASE("Node.normalize(): empty exclusive Text nodes go, and contiguous ones merge into the first",
             "[DOM][Node][dom:dom-node-normalize]")
   {
-    NodeTestData data {};
+    NodeTestData data;
     auto text = [&](DOMString &&value)
     {
       return CreateRef<Text>(*data.Document, krys::move(value));
@@ -500,8 +391,6 @@ namespace krys::web::dom::tests
       CHECK(inParent->EndContainer() == first.get());
       CHECK(inParent->EndOffset() == 4u);
     }
-
-    REQUIRE_FALSE(data.Node->TextContent(u8"").HasException());
   }
 
   TEST_CASE("Node.cloneNode(): a clone of the node, and of its subtree if asked, but never of a shadow root",
@@ -524,26 +413,22 @@ namespace krys::web::dom::tests
     CHECK(result.GetException().Code() == ExceptionCode::NotSupportedError);
   }
 
-  TEST_CASE("Node.isEqualNode(): false for null, else whether the nodes are equal",
-            "[DOM][Node][dom:dom-node-isequalnode]")
+  TEST_CASE(
+    "Node.isEqualNode() and isSameNode(): false for null, else whether the nodes are equal, or the same",
+    "[DOM][Node][dom:dom-node-isequalnode][dom:dom-node-issamenode]")
   {
-    NodeTestData data {};
+    NodeTestData data;
     auto equalNode = CreateRef<TestElement>(*data.Document);
 
-    REQUIRE_FALSE(data.Node->IsEqualNode(nullptr));
-    REQUIRE(data.Node->IsEqualNode(data.Node.get()));
-    REQUIRE(data.Node->IsEqualNode(equalNode.get()));
-    REQUIRE_FALSE(data.Node->IsEqualNode(data.Document.get()));
-  }
+    CHECK_FALSE(data.Node->IsEqualNode(nullptr));
+    CHECK(data.Node->IsEqualNode(data.Node.get()));
+    CHECK(data.Node->IsEqualNode(equalNode.get()));
+    CHECK_FALSE(data.Node->IsEqualNode(data.Document.get()));
 
-  TEST_CASE("Node.isSameNode(): whether the other node is this one", "[DOM][Node][dom:dom-node-issamenode]")
-  {
-    NodeTestData data {};
-
-    REQUIRE_FALSE(data.Node->IsSameNode(nullptr));
-    REQUIRE(data.Node->IsSameNode(data.Node.get()));
-    REQUIRE_FALSE(data.Node->IsSameNode(data.Document.get()));
-    REQUIRE_FALSE(data.Node->IsSameNode(CreateRef<TestElement>(*data.Document).get()));
+    CHECK_FALSE(data.Node->IsSameNode(nullptr));
+    CHECK(data.Node->IsSameNode(data.Node.get()));
+    CHECK_FALSE(data.Node->IsSameNode(data.Document.get()));
+    CHECK_FALSE(data.Node->IsSameNode(equalNode.get()));
   }
 
   TEST_CASE("Node.compareDocumentPosition(): where the other node is relative to this one",
@@ -555,61 +440,38 @@ namespace krys::web::dom::tests
     using enum DocumentPosition;
     using DocumentPositions = EnumSet<DocumentPosition>;
 
-    SECTION("same node returns equivalent")
+    SECTION("the same node, nodes in one tree, and disconnected nodes")
     {
-      NodeTestData data {};
-      REQUIRE(data.Node->CompareDocumentPosition(*data.Node) == DocumentPositions {});
-    }
+      NodeTestData data;
+      CHECK(data.Node->CompareDocumentPosition(*data.Node) == DocumentPositions {});
 
-    SECTION("disconnected node")
-    {
-      NodeTestData data {true};
+      auto first = CreateRef<TestElement>(*data.Document);
+      auto second = CreateRef<TestElement>(*data.Document);
+      REQUIRE_FALSE(data.Node->AppendChild(*first).HasException());
+      REQUIRE_FALSE(data.Node->AppendChild(*second).HasException());
+      for (auto *child : {first.get(), second.get()})
+      {
+        CHECK(data.Node->CompareDocumentPosition(*child)
+              == DocumentPositions {DOCUMENT_POSITION_CONTAINED_BY, DOCUMENT_POSITION_FOLLOWING});
+        CHECK(child->CompareDocumentPosition(*data.Node)
+              == DocumentPositions {DOCUMENT_POSITION_CONTAINS, DOCUMENT_POSITION_PRECEDING});
+      }
+      CHECK(first->CompareDocumentPosition(*second) == DOCUMENT_POSITION_FOLLOWING);
+      CHECK(second->CompareDocumentPosition(*first) == DOCUMENT_POSITION_PRECEDING);
 
-      auto disconnectedNode = CreateRef<TestElement>(*data.Document);
-      auto position = data.Node->CompareDocumentPosition(*disconnectedNode);
-
-      REQUIRE(position.contains(DOCUMENT_POSITION_DISCONNECTED));
-      REQUIRE(position.contains(DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC));
-
-      auto nodePrecedesDisconnected = position.contains(DOCUMENT_POSITION_PRECEDING);
-      // Should be either preceding or following, but not both.
-      REQUIRE(nodePrecedesDisconnected ^ position.contains(DOCUMENT_POSITION_FOLLOWING));
-
-      auto reversePosition = disconnectedNode->CompareDocumentPosition(*data.Node);
-
-      REQUIRE(reversePosition.contains(DOCUMENT_POSITION_DISCONNECTED));
-      REQUIRE(reversePosition.contains(DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC));
-
-      auto reverseNodePrecedesDisconnected = reversePosition.contains(DOCUMENT_POSITION_PRECEDING);
-      // Should be either preceding or following, but not both.
-      REQUIRE(reverseNodePrecedesDisconnected ^ reversePosition.contains(DOCUMENT_POSITION_FOLLOWING));
-
-      // If it was following one way, it should be preceding the other.
-      REQUIRE(reverseNodePrecedesDisconnected != nodePrecedesDisconnected);
-    }
-
-    SECTION("nodes in same document")
-    {
-      NodeTestData data {true};
-      auto sibling1 = CreateRef<TestElement>(*data.Document);
-      auto sibling2 = CreateRef<TestElement>(*data.Document);
-
-      REQUIRE_FALSE(data.Node->AppendChild(*sibling1).HasException());
-      REQUIRE_FALSE(data.Node->AppendChild(*sibling2).HasException());
-
-      CHECK(data.Node->CompareDocumentPosition(*sibling1)
-            == DocumentPositions {DOCUMENT_POSITION_CONTAINED_BY, DOCUMENT_POSITION_FOLLOWING});
-      CHECK(sibling1->CompareDocumentPosition(*data.Node)
-            == DocumentPositions {DOCUMENT_POSITION_CONTAINS, DOCUMENT_POSITION_PRECEDING});
-      CHECK(data.Node->CompareDocumentPosition(*sibling2)
-            == DocumentPositions {DOCUMENT_POSITION_CONTAINED_BY, DOCUMENT_POSITION_FOLLOWING});
-      CHECK(sibling2->CompareDocumentPosition(*data.Node)
-            == DocumentPositions {DOCUMENT_POSITION_CONTAINS, DOCUMENT_POSITION_PRECEDING});
-      CHECK(sibling1->CompareDocumentPosition(*sibling2) == DOCUMENT_POSITION_FOLLOWING);
-      CHECK(sibling2->CompareDocumentPosition(*sibling1) == DOCUMENT_POSITION_PRECEDING);
-
-      REQUIRE_FALSE(data.Node->RemoveChild(*sibling1).HasException());
-      REQUIRE_FALSE(data.Node->RemoveChild(*sibling2).HasException());
+      // Disconnected: preceding one way and following the other, consistently.
+      REQUIRE_FALSE(data.Document->AppendChild(*data.Node).HasException());
+      auto disconnected = CreateRef<TestElement>(*data.Document);
+      auto forward = data.Node->CompareDocumentPosition(*disconnected);
+      auto backward = disconnected->CompareDocumentPosition(*data.Node);
+      for (auto position : {forward, backward})
+      {
+        CHECK(
+          position.ContainsAll({DOCUMENT_POSITION_DISCONNECTED, DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC}));
+        CHECK(position.contains(DOCUMENT_POSITION_PRECEDING)
+              != position.contains(DOCUMENT_POSITION_FOLLOWING));
+      }
+      CHECK(forward.contains(DOCUMENT_POSITION_PRECEDING) != backward.contains(DOCUMENT_POSITION_PRECEDING));
     }
 
     SECTION("attributes")
@@ -663,242 +525,119 @@ namespace krys::web::dom::tests
   TEST_CASE("Node.contains(): whether the other node is an inclusive descendant",
             "[DOM][Node][dom:dom-node-contains]")
   {
-    NodeTestData data {};
+    NodeTestData data;
     auto grandchild = CreateRef<TestElement>(*data.Document);
 
-    REQUIRE_FALSE(data.Node->Contains(nullptr));
-    REQUIRE(data.Node->Contains(data.Node.get()));
-    REQUIRE_FALSE(data.Node->Contains(data.Document.get()));
-    REQUIRE_FALSE(data.Document->Contains(data.Node.get()));
-    REQUIRE_FALSE(data.Node->Contains(grandchild.get()));
-    REQUIRE_FALSE(data.Document->Contains(grandchild.get()));
+    CHECK_FALSE(data.Node->Contains(nullptr));
+    CHECK(data.Node->Contains(data.Node.get()));
+    CHECK_FALSE(data.Node->Contains(data.Document.get()));
+    CHECK_FALSE(data.Document->Contains(data.Node.get()));
+    CHECK_FALSE(data.Node->Contains(grandchild.get()));
+    CHECK_FALSE(data.Document->Contains(grandchild.get()));
 
     REQUIRE_FALSE(data.Document->AppendChild(*data.Node).HasException());
     REQUIRE_FALSE(data.Node->AppendChild(*grandchild).HasException());
 
-    REQUIRE(data.Document->Contains(data.Node.get()));
-    REQUIRE(data.Node->Contains(grandchild.get()));
-    REQUIRE(data.Document->Contains(grandchild.get()));
-    REQUIRE_FALSE(grandchild->Contains(data.Node.get()));
-    REQUIRE_FALSE(grandchild->Contains(data.Document.get()));
-    REQUIRE_FALSE(data.Node->Contains(data.Document.get()));
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*grandchild).HasException());
+    CHECK(data.Document->Contains(data.Node.get()));
+    CHECK(data.Node->Contains(grandchild.get()));
+    CHECK(data.Document->Contains(grandchild.get()));
+    CHECK_FALSE(grandchild->Contains(data.Node.get()));
+    CHECK_FALSE(grandchild->Contains(data.Document.get()));
+    CHECK_FALSE(data.Node->Contains(data.Document.get()));
   }
 
   TEST_CASE("Node.lookupPrefix(): null for no namespace, else located from the relevant element",
             "[DOM][Node][dom:dom-node-lookupprefix]")
   {
-    NodeTestData data {};
+    NodeTestData data;
+    auto prefixed = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
 
-    SECTION("a null or empty namespace has no prefix")
-    {
-      auto element = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
-      CHECK(element->LookupPrefix(null) == null);
-      CHECK(element->LookupPrefix(DOMStringAtom::Empty()) == null);
-    }
+    // A null or empty namespace has no prefix.
+    CHECK(prefixed->LookupPrefix(null) == null);
+    CHECK(prefixed->LookupPrefix(DOMStringAtom::Empty()) == null);
 
-    SECTION("node is an Element")
-    {
-      SECTION("returns its namespace prefix if it has one")
-      {
-        auto element = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
-        REQUIRE(element->LookupPrefix(u8"http://a") == u8"testprefix");
-      }
+    // An element's own prefix, if it has one and its namespace matches.
+    CHECK(prefixed->LookupPrefix(u8"http://a") == u8"testprefix");
+    CHECK(prefixed->LookupPrefix(u8"http://b") == null);
+    CHECK(CreateRef<NamespaceTestElement>(*data.Document, null)->LookupPrefix(u8"http://a") == null);
 
-      SECTION("returns null if it doesn't have a namespace prefix")
-      {
-        auto element = CreateRef<NamespaceTestElement>(*data.Document, null);
-        REQUIRE(element->LookupPrefix(u8"http://a") == null);
-      }
+    // A document's document element's, if it has one.
+    CHECK(data.Document->LookupPrefix(u8"foo") == null);
+    auto documentElement = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
+    REQUIRE_FALSE(data.Document->AppendChild(*documentElement).HasException());
+    CHECK(data.Document->LookupPrefix(u8"http://a") == u8"testprefix");
 
-      SECTION("returns null if its namespace doesn't match")
-      {
-        auto element = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
-        REQUIRE(element->LookupPrefix(u8"http://b") == null);
-      }
-    }
+    // None for a fragment or doctype.
+    CHECK(data.Document->CreateDocumentFragment()->LookupPrefix(u8"foo") == null);
+    CHECK(data.Document->Implementation()
+            .CreateDocumentType(u8"test", u8"", u8"")
+            .ReleaseValue()
+            ->LookupPrefix(u8"foo")
+          == null);
 
-    SECTION("Node is a Document")
-    {
-      SECTION("returns null if its documentElement is null")
-      {
-        REQUIRE(data.Document->LookupPrefix(u8"foo") == null);
-      }
+    // An attribute's element's, if it has one.
+    auto attr = data.Document->CreateAttribute(u8"test").ReleaseValue();
+    CHECK(attr->LookupPrefix(u8"foo") == null);
+    REQUIRE_FALSE(prefixed->SetAttributeNode(*attr).HasException());
+    CHECK(attr->LookupPrefix(u8"http://a") == u8"testprefix");
 
-      SECTION("returns its documentElement's namespace prefix if its documentElement is not null")
-      {
-        auto child = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
-        REQUIRE_FALSE(data.Document->AppendChild(*child).HasException());
-        REQUIRE(data.Document->LookupPrefix(u8"http://a") == u8"testprefix");
-        REQUIRE_FALSE(data.Document->RemoveChild(*child).HasException());
-      }
-    }
-
-    SECTION("returns null if Node is a DocumentFragment")
-    {
-      auto fragment = CreateRef<DocumentFragment>(*data.Document);
-      REQUIRE(fragment->LookupPrefix(u8"foo") == null);
-    }
-
-    SECTION("returns null if Node is a DocumentType")
-    {
-      auto doctype = data.Document->Implementation().CreateDocumentType(u8"test", u8"", u8"");
-      REQUIRE(doctype->LookupPrefix(u8"foo") == null);
-    }
-
-    SECTION("Node is an Attr")
-    {
-      SECTION("returns null if it doesn't have an element owner")
-      {
-        auto attr = data.Document->CreateAttribute(u8"test");
-        REQUIRE_FALSE(attr.HasException());
-        REQUIRE(attr->LookupPrefix(u8"foo") == null);
-      }
-
-      SECTION("returns its element owner's namespace prefix if it has an element owner")
-      {
-        auto attr = data.Document->CreateAttribute(u8"test");
-        REQUIRE_FALSE(attr.HasException());
-        auto element = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
-        REQUIRE_FALSE(element->SetAttributeNode(*attr.Value()).HasException());
-        REQUIRE(attr->LookupPrefix(u8"http://a") == u8"testprefix");
-      }
-    }
-
-    SECTION("Node that is none of the above returns it's parent element's namespace prefix")
-    {
-      auto textNode = CreateRef<Text>(*data.Document, u8"");
-
-      SECTION("returns null if parent element is null")
-      {
-        REQUIRE(textNode->LookupPrefix(u8"foo") == null);
-      }
-
-      SECTION("returns parent element's namespace prefix if parent element is not null")
-      {
-        auto parentElement = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
-        REQUIRE_FALSE(parentElement->AppendChild(*textNode).HasException());
-        REQUIRE(textNode->LookupPrefix(u8"http://a") == u8"testprefix");
-        REQUIRE_FALSE(parentElement->RemoveChild(*textNode).HasException());
-      }
-    }
+    // Any other node's parent element's, if it has one.
+    auto textNode = CreateRef<Text>(*data.Document, u8"");
+    CHECK(textNode->LookupPrefix(u8"foo") == null);
+    REQUIRE_FALSE(prefixed->AppendChild(*textNode).HasException());
+    CHECK(textNode->LookupPrefix(u8"http://a") == u8"testprefix");
   }
 
-  TEST_CASE("Node.lookupNamespaceURI(): the empty prefix is null",
-            "[DOM][Node][dom:dom-node-lookupnamespaceuri]")
+  TEST_CASE("Node.lookupNamespaceURI() and isDefaultNamespace(): the empty prefix or namespace is null",
+            "[DOM][Node][dom:dom-node-lookupnamespaceuri][dom:dom-node-isdefaultnamespace]")
   {
-    NodeTestData data {};
-    auto element = CreateRef<NamespaceTestElement>(*data.Document, null);
-    CHECK(element->LookupNamespaceURI(DOMStringAtom::Empty()) == u8"http://a");
-    CHECK(element->LookupNamespaceURI(null) == u8"http://a");
-    CHECK(element->LookupNamespaceURI(u8"other") == null);
-  }
-
-  TEST_CASE(
-    "Node.isDefaultNamespace(): whether the namespace is the default one, the empty string being null",
-    "[DOM][Node][dom:dom-node-isdefaultnamespace]")
-  {
-    NodeTestData data {};
-    auto element = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
-    REQUIRE_FALSE(element->IsDefaultNamespace(u8"foo"));
-    REQUIRE_FALSE(element->IsDefaultNamespace(u8"http://a"));
-    REQUIRE(element->IsDefaultNamespace(null));
-    REQUIRE(element->IsDefaultNamespace(DOMStringAtom::Empty()));
-
+    NodeTestData data;
     auto unprefixed = CreateRef<NamespaceTestElement>(*data.Document, null);
-    REQUIRE(unprefixed->IsDefaultNamespace(u8"http://a"));
-    REQUIRE_FALSE(unprefixed->IsDefaultNamespace(DOMStringAtom::Empty()));
+    CHECK(unprefixed->LookupNamespaceURI(DOMStringAtom::Empty()) == u8"http://a");
+    CHECK(unprefixed->LookupNamespaceURI(null) == u8"http://a");
+    CHECK(unprefixed->LookupNamespaceURI(u8"other") == null);
+    CHECK(unprefixed->IsDefaultNamespace(u8"http://a"));
+    CHECK_FALSE(unprefixed->IsDefaultNamespace(DOMStringAtom::Empty()));
+
+    auto prefixed = CreateRef<NamespaceTestElement>(*data.Document, u8"testprefix");
+    CHECK_FALSE(prefixed->IsDefaultNamespace(u8"foo"));
+    CHECK_FALSE(prefixed->IsDefaultNamespace(u8"http://a"));
+    CHECK(prefixed->IsDefaultNamespace(null));
+    CHECK(prefixed->IsDefaultNamespace(DOMStringAtom::Empty()));
   }
 
-  TEST_CASE("Node.insertBefore(): pre-inserts the node before the child",
-            "[DOM][Node][dom:dom-node-insertbefore]")
+  TEST_CASE("Node.insertBefore(), appendChild(), replaceChild() and removeChild(): pre-insert, append, "
+            "replace or pre-remove, returning the node or the replaced child",
+            "[DOM][Node][dom:dom-node-insertbefore][dom:dom-node-appendchild][dom:dom-node-replacechild]"
+            "[dom:dom-node-removechild]")
   {
-    NodeTestData data {true};
-    auto child = CreateRef<TestElement>(*data.Document);
+    NodeTestData data;
     auto first = CreateRef<TestElement>(*data.Document);
+    auto second = CreateRef<TestElement>(*data.Document);
+    auto third = CreateRef<TestElement>(*data.Document);
 
-    auto insertResult = data.Node->InsertBefore(*child, nullptr);
-    REQUIRE_FALSE(insertResult.HasException());
-    REQUIRE(&insertResult.Value() == child.get());
-    REQUIRE(data.Node->FirstChild() == child.get());
+    CHECK(&data.Node->InsertBefore(*second, nullptr).Value() == second.get());
+    CHECK(&data.Node->InsertBefore(*first, second.get()).Value() == first.get());
+    CHECK(&data.Node->AppendChild(*third).Value() == third.get());
+    CHECK(data.Node->FirstChild() == first.get());
+    CHECK(data.Node->LastChild() == third.get());
 
-    REQUIRE_FALSE(data.Node->InsertBefore(*first, child.get()).HasException());
-    REQUIRE(data.Node->FirstChild() == first.get());
-    REQUIRE(data.Node->LastChild() == child.get());
+    auto replacement = CreateRef<TestElement>(*data.Document);
+    CHECK(&data.Node->ReplaceChild(*replacement, *third).Value() == third.get());
+    CHECK(data.Node->LastChild() == replacement.get());
+    CHECK(third->ParentNode() == nullptr);
 
-    // A node that can't have children throws as pre-insert's validity check does.
+    CHECK(&data.Node->RemoveChild(*first).Value() == first.get());
+    CHECK(data.Node->FirstChild() == second.get());
+
+    // A node that can't have children throws as the validity checks do; so does removing a non-child.
     auto text = data.Document->CreateTextNode(u8"text");
-    auto result = text->InsertBefore(*CreateRef<TestElement>(*data.Document), nullptr);
-    REQUIRE(result.HasException());
-    CHECK(result.GetException().Code() == ExceptionCode::HierarchyRequestError);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*first).HasException());
-  }
-
-  TEST_CASE("Node.appendChild(): appends the node", "[DOM][Node][dom:dom-node-appendchild]")
-  {
-    NodeTestData data {true};
-    auto child = CreateRef<TestElement>(*data.Document);
-
-    auto appendResult = data.Node->AppendChild(*child);
-    REQUIRE_FALSE(appendResult.HasException());
-    REQUIRE(&appendResult.Value() == child.get());
-    REQUIRE(data.Node->FirstChild() == child.get());
-    REQUIRE(data.Node->LastChild() == child.get());
-
-    auto text = data.Document->CreateTextNode(u8"text");
-    auto result = text->AppendChild(*CreateRef<TestElement>(*data.Document));
-    REQUIRE(result.HasException());
-    CHECK(result.GetException().Code() == ExceptionCode::HierarchyRequestError);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child).HasException());
-  }
-
-  TEST_CASE("Node.replaceChild(): replaces the child with the node, returning the child",
-            "[DOM][Node][dom:dom-node-replacechild]")
-  {
-    NodeTestData data {true};
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-
-    auto replaceResult = data.Node->ReplaceChild(*child2, *child1);
-    REQUIRE_FALSE(replaceResult.HasException());
-    REQUIRE(&replaceResult.Value() == child1.get());
-    REQUIRE(data.Node->FirstChild() == child2.get());
-    REQUIRE(data.Node->LastChild() == child2.get());
-
-    auto text = data.Document->CreateTextNode(u8"text");
-    auto result = text->ReplaceChild(*child1, *child2);
-    REQUIRE(result.HasException());
-    CHECK(result.GetException().Code() == ExceptionCode::HierarchyRequestError);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-  }
-
-  TEST_CASE("Node.removeChild(): pre-removes the child", "[DOM][Node][dom:dom-node-removechild]")
-  {
-    NodeTestData data {true};
-    auto child = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child).HasException());
-
-    auto removeResult = data.Node->RemoveChild(*child);
-    REQUIRE_FALSE(removeResult.HasException());
-    REQUIRE(&removeResult.Value() == child.get());
-    REQUIRE(data.Node->FirstChild() == nullptr);
-
-    // Not a child.
-    auto again = data.Node->RemoveChild(*child);
-    REQUIRE(again.HasException());
-    CHECK(again.GetException().Code() == ExceptionCode::NotFoundError);
-    auto text = data.Document->CreateTextNode(u8"text");
-    auto fromText = text->RemoveChild(*child);
-    REQUIRE(fromText.HasException());
-    CHECK(fromText.GetException().Code() == ExceptionCode::NotFoundError);
+    CHECK(text->InsertBefore(*CreateRef<TestElement>(*data.Document), nullptr)
+          == ExceptionCode::HierarchyRequestError);
+    CHECK(text->AppendChild(*CreateRef<TestElement>(*data.Document)) == ExceptionCode::HierarchyRequestError);
+    CHECK(text->ReplaceChild(*first, *second) == ExceptionCode::HierarchyRequestError);
+    CHECK(data.Node->RemoveChild(*first) == ExceptionCode::NotFoundError);
+    CHECK(text->RemoveChild(*first) == ExceptionCode::NotFoundError);
   }
 
   TEST_CASE("Introduction to the DOM: markup goes in, a tree of nodes comes out",

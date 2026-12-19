@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/DOM/Traversal/TreeWalker.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
-#include "Krystal.Web.Tests/DOM/TestElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
@@ -10,108 +9,6 @@
 namespace krys::web::dom::tests
 {
   using web::tests::TextNodeFilter;
-
-  TEST_CASE(
-    "TreeWalker.root and currentNode: its root, where it starts",
-    "[DOM][TreeWalker][dom:interface-treewalker][dom:dom-treewalker-root][dom:dom-treewalker-currentnode]")
-  {
-    TestElementFixture data;
-    auto treeWalker = data.Document->CreateTreeWalker(*data.Node, ShowAll, nullptr);
-    REQUIRE(&treeWalker->Root() == data.Node);
-    REQUIRE(&treeWalker->CurrentNode() == data.Node);
-  }
-
-  TEST_CASE("TreeWalker: moving to children, siblings and parents with no filter",
-            "[DOM][TreeWalker][dom:dom-treewalker-firstchild][dom:dom-treewalker-lastchild][dom:dom-"
-            "treewalker-nextsibling]"
-            "[dom:dom-treewalker-previoussibling][dom:dom-treewalker-parentnode]")
-  {
-    TestElementFixture data;
-    auto child1 = CreateRef<TestElement>(*data.Document);
-    auto child2 = CreateRef<TestElement>(*data.Document);
-
-    REQUIRE_FALSE(data.Node->AppendChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*child2).HasException());
-
-    auto treeWalker = data.Document->CreateTreeWalker(*data.Node, ShowAll, nullptr);
-    REQUIRE(&treeWalker->CurrentNode() == data.Node);
-
-    auto firstChild = treeWalker->FirstChild();
-    REQUIRE(firstChild.HasValue());
-    REQUIRE(firstChild.Value() == child1);
-
-    REQUIRE(&treeWalker->CurrentNode() == child1);
-
-    auto nextSibling = treeWalker->NextSibling();
-    REQUIRE(nextSibling.HasValue());
-    REQUIRE(nextSibling.Value() == child2);
-
-    auto previousSibling = treeWalker->PreviousSibling();
-    REQUIRE(previousSibling.HasValue());
-    REQUIRE(previousSibling.Value() == child1);
-
-    auto parentNode = treeWalker->ParentNode();
-    REQUIRE(parentNode.HasValue());
-    REQUIRE(parentNode.Value() == data.Node);
-
-    auto lastChild = treeWalker->LastChild();
-    REQUIRE(lastChild.HasValue());
-    REQUIRE(lastChild.Value() == child2);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*child1).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*child2).HasException());
-  }
-
-  TEST_CASE("TreeWalker traversal: only nodes its filter accepts are returned",
-            "[DOM][TreeWalker][dom:dom-treewalker-filter][dom:concept-traverse-children][dom:concept-"
-            "traverse-siblings]")
-  {
-    TestElementFixture data;
-
-    auto textNode = CreateRef<krys::web::Text>(*data.Document, u8"Hello, World!");
-
-    REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-    auto filter = CreateRef<TextNodeFilter>();
-    auto treeWalker = data.Document->CreateTreeWalker(*data.Node, ShowAll, filter);
-    CHECK(treeWalker->Filter() == filter.get());
-
-    auto firstChild = treeWalker->FirstChild();
-    REQUIRE(firstChild.HasValue());
-    REQUIRE(firstChild.Value() == textNode);
-
-    auto nextSibling = treeWalker->NextSibling();
-    REQUIRE(nextSibling.HasValue());
-    REQUIRE(nextSibling.Value() == nullptr);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*textNode).HasException());
-  }
-
-  TEST_CASE("TreeWalker traversal: only nodes its whatToShow shows are returned",
-            "[DOM][TreeWalker][dom:dom-treewalker-whattoshow][dom:concept-traverse-children]")
-  {
-    TestElementFixture data;
-
-    auto elementNode = CreateRef<TestElement>(*data.Document);
-    auto textNode = CreateRef<krys::web::Text>(*data.Document, u8"Hello, World!");
-
-    REQUIRE_FALSE(data.Node->AppendChild(*elementNode).HasException());
-    REQUIRE_FALSE(data.Node->AppendChild(*textNode).HasException());
-
-    auto treeWalker = data.Document->CreateTreeWalker(*data.Node, WhatToShowFlag::SHOW_ELEMENT, nullptr);
-    CHECK(treeWalker->WhatToShow() == WhatToShowFlag::SHOW_ELEMENT);
-
-    auto firstChild = treeWalker->FirstChild();
-    REQUIRE(firstChild.HasValue());
-    REQUIRE(firstChild.Value() == elementNode);
-
-    auto nextSibling = treeWalker->NextSibling();
-    REQUIRE(nextSibling.HasValue());
-    REQUIRE(nextSibling.Value() == nullptr);
-
-    REQUIRE_FALSE(data.Node->RemoveChild(*elementNode).HasException());
-    REQUIRE_FALSE(data.Node->RemoveChild(*textNode).HasException());
-  }
 
   namespace
   {
@@ -164,6 +61,46 @@ namespace krys::web::dom::tests
       return data.Document->CreateTreeWalker(root, ShowAll,
                                              CreateRefPtr<FunctionNodeFilter>(krys::move(function)));
     }
+  }
+
+  TEST_CASE(
+    "TreeWalker: its root, whatToShow and filter, starting at its root",
+    "[DOM][TreeWalker][dom:interface-treewalker][dom:dom-treewalker-root][dom:dom-treewalker-currentnode]"
+    "[dom:dom-treewalker-whattoshow][dom:dom-treewalker-filter][dom:concept-traverse-children]"
+    "[dom:concept-traverse-siblings]")
+  {
+    WalkTestData data;
+    auto all = data.Document->CreateTreeWalker(*data.Div, ShowAll, nullptr);
+    CHECK(&all->Root() == data.Div.get());
+    CHECK(&all->CurrentNode() == data.Div.get());
+
+    // Only the nodes whatToShow shows are returned...
+    auto elements = data.Document->CreateTreeWalker(*data.I, WhatToShowFlag::SHOW_ELEMENT, nullptr);
+    CHECK(elements->WhatToShow() == WhatToShowFlag::SHOW_ELEMENT);
+    CHECK(elements->FirstChild().ReleaseValue() == data.Em.get());
+    CHECK(elements->NextSibling().ReleaseValue() == nullptr);
+
+    // ... and that its filter accepts.
+    auto filter = CreateRef<TextNodeFilter>();
+    auto texts = data.Document->CreateTreeWalker(*data.B, ShowAll, filter);
+    CHECK(texts->Filter() == filter.get());
+    CHECK(texts->FirstChild().ReleaseValue() == data.BText);
+    CHECK(texts->NextSibling().ReleaseValue() == nullptr);
+  }
+
+  TEST_CASE(
+    "TreeWalker: moving to children, siblings and parents with no filter",
+    "[DOM][TreeWalker][dom:dom-treewalker-firstchild][dom:dom-treewalker-lastchild]"
+    "[dom:dom-treewalker-nextsibling][dom:dom-treewalker-previoussibling][dom:dom-treewalker-parentnode]")
+  {
+    WalkTestData data;
+    auto walker = data.Document->CreateTreeWalker(*data.Div, ShowAll, nullptr);
+    CHECK(walker->FirstChild().ReleaseValue() == data.B.get());
+    CHECK(&walker->CurrentNode() == data.B.get());
+    CHECK(walker->NextSibling().ReleaseValue() == data.I.get());
+    CHECK(walker->PreviousSibling().ReleaseValue() == data.B.get());
+    CHECK(walker->ParentNode().ReleaseValue() == data.Div.get());
+    CHECK(walker->LastChild().ReleaseValue() == data.U.get());
   }
 
   TEST_CASE("TreeWalker.currentNode: setting it moves the walker to any node, even outside its root",
