@@ -75,9 +75,9 @@ namespace krys::web::css::traits
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> Scale { return keyword; },
       [&](const ScaleFactor &factor) { return scaling(factor, factor, nullptr); },
-      [&](const SpaceSeparated<Tuple<ScaleFactor, ScaleFactor>> &factors)
+      [&](const SpaceSeparated<AggregateTuple<ScaleFactor, ScaleFactor>> &factors)
       { return scaling(GetPart<0>(factors), GetPart<1>(factors), nullptr); },
-      [&](const SpaceSeparated<Tuple<ScaleFactor, ScaleFactor, ScaleFactor>> &factors)
+      [&](const SpaceSeparated<AggregateTuple<ScaleFactor, ScaleFactor, ScaleFactor>> &factors)
       { return scaling(GetPart<0>(factors), GetPart<1>(factors), &GetPart<2>(factors)); });
   }
 

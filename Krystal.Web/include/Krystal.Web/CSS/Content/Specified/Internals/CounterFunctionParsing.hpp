@@ -22,7 +22,7 @@ namespace krys::web::css::specified::detail
     {
       return null;
     }
-    auto &style = std::get<TStyle>(*function->Parameters);
+    auto &style = get<TStyle>(*function->Parameters);
     if (style && style->Value == ToString(KeywordId::Decimal))
     {
       style = null;

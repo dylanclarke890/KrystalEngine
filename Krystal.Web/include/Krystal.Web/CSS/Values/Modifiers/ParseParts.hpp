@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
@@ -72,14 +73,14 @@ namespace krys::web::css::traits
                                             std::index_sequence<I...>) noexcept
     {
       auto rangeCopy = tokens;
-      Tuple<Maybe<remove_cvref_t<PartType<I, T>>>...> parts;
-      if (!(ParsePart(std::get<I>(parts), rangeCopy, state, options, I == 0uz) && ...))
+      AggregateTuple<Maybe<remove_cvref_t<PartType<I, T>>>...> parts;
+      if (!(ParsePart(get<I>(parts), rangeCopy, state, options, I == 0uz) && ...))
       {
         return null;
       }
 
       tokens = rangeCopy;
-      return T {krys::move(*std::get<I>(parts))...};
+      return T {krys::move(*get<I>(parts))...};
     }
 
     template <typename TPart>

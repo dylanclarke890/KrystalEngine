@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
@@ -14,8 +15,8 @@ namespace krys::web::css::specified
 {
   /// @grammar <'scrollbar-gutter'> = auto | stable && both-edges?
   /// @see https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter
-  struct ScrollbarGutter
-      : OneOf<keywords::Auto, keywords::Stable, SpaceSeparated<Tuple<keywords::Stable, keywords::BothEdges>>>
+  struct ScrollbarGutter : OneOf<keywords::Auto, keywords::Stable,
+                                 SpaceSeparated<AggregateTuple<keywords::Stable, keywords::BothEdges>>>
   {
     using OneOf::OneOf;
   };

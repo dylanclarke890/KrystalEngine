@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/CSS/Text/Specified/Types/HyphenateLimitEdge.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
@@ -12,8 +13,8 @@ namespace krys::web::css::specified
   // FIXME: Support css-text-4's hyphenate-limit-zone and hyphenate-limit-last.
   /// @brief The longest is first, as it starts with the others.
   struct HyphenateLimitChars
-      : OneOf<SpaceSeparated<Tuple<HyphenateLimitEdge, HyphenateLimitEdge, HyphenateLimitEdge>>,
-              SpaceSeparated<Tuple<HyphenateLimitEdge, HyphenateLimitEdge>>, HyphenateLimitEdge>
+      : OneOf<SpaceSeparated<AggregateTuple<HyphenateLimitEdge, HyphenateLimitEdge, HyphenateLimitEdge>>,
+              SpaceSeparated<AggregateTuple<HyphenateLimitEdge, HyphenateLimitEdge>>, HyphenateLimitEdge>
   {
     using OneOf::OneOf;
   };

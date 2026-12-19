@@ -29,6 +29,7 @@
 
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Color.hpp"
 #include "Krystal.Web/CSS/Images/Generic/Gradient.hpp"
@@ -92,7 +93,7 @@ namespace krys::web::css::computed
   struct LinearGradient
   {
     using GradientLineType = Variant<computed::Angle<>, HorizontalSide, VerticalSide,
-                                     SpaceSeparated<Tuple<HorizontalSide, VerticalSide>>>;
+                                     SpaceSeparated<AggregateTuple<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;

@@ -46,7 +46,7 @@ namespace krys::web::css::traits
     }
 
     // A second argument of 0 is the same as none.
-    auto &y = std::get<1>(*function->Parameters);
+    auto &y = get<1>(*function->Parameters);
     if (y && y->IsKnownZero())
     {
       y = null;

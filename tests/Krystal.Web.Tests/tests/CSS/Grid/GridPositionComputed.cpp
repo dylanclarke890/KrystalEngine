@@ -93,8 +93,8 @@ namespace krys::web::css::tests
     CHECK(explicitParts == 1);
 
     auto spanParts = css::computed::GridPosition::Span {{1}, Ident(u8"x")}.SwitchOn(
-      [](const css::SpaceSeparated<Tuple<css::keywords::Span, css::CustomIdentifier>> &) { return 1; },
-      [](const auto &) { return 2; });
+      [](const css::SpaceSeparated<AggregateTuple<css::keywords::Span, css::CustomIdentifier>> &)
+      { return 1; }, [](const auto &) { return 2; });
     CHECK(spanParts == 1);
   }
 }

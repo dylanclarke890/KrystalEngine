@@ -93,7 +93,7 @@ namespace krys::web::css::traits
       }
       if (knownNumber(*z) != 1.0)
       {
-        return create(SpaceSeparated<Tuple<ScaleFactor, ScaleFactor, ScaleFactor>> {
+        return create(SpaceSeparated<AggregateTuple<ScaleFactor, ScaleFactor, ScaleFactor>> {
           krys::move(*x), krys::move(*y), krys::move(*z)});
       }
     }
@@ -101,6 +101,6 @@ namespace krys::web::css::traits
     {
       return create(krys::move(*x));
     }
-    return create(SpaceSeparated<Tuple<ScaleFactor, ScaleFactor>> {krys::move(*x), krys::move(*y)});
+    return create(SpaceSeparated<AggregateTuple<ScaleFactor, ScaleFactor>> {krys::move(*x), krys::move(*y)});
   }
 }

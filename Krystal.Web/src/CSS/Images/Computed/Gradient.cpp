@@ -930,7 +930,7 @@ namespace krys::web::css
         }
         krys_unreachable();
       },
-      [&](const SpaceSeparated<Tuple<computed::HorizontalSide, computed::VerticalSide>> &pair)
+      [&](const SpaceSeparated<AggregateTuple<computed::HorizontalSide, computed::VerticalSide>> &pair)
         -> std::pair<PointF, PointF>
       {
         float rise = size.Width();

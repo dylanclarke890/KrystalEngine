@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/AggregateTuple.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web/CSS/CounterStyles/Specified/Types/CounterStyleName.hpp"
@@ -17,7 +18,7 @@ namespace krys::web::css::specified
   /// @see https://drafts.csswg.org/css-lists-3/#funcdef-counter
   // FIXME: Hold symbols() once <counter-style> supports it.
   struct CounterFunction
-      : Function<keywords::Counter, CommaSeparated<Tuple<CounterName, Maybe<CounterStyleName>>>>
+      : Function<keywords::Counter, CommaSeparated<AggregateTuple<CounterName, Maybe<CounterStyleName>>>>
   {
   };
 }

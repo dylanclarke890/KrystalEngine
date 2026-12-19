@@ -122,17 +122,17 @@ namespace krys::web::css::traits
       }
       else if (!isAlong(2uz))
       {
-        return create(SpaceSeparated<Tuple<Number, Number, Number, Angle>> {
+        return create(SpaceSeparated<AggregateTuple<Number, Number, Number, Angle>> {
           krys::move(vector[0]), krys::move(vector[1]), krys::move(vector[2]), krys::move(*angle)});
       }
     }
     if (axis == KeywordId::X)
     {
-      return create(SpaceSeparated<Tuple<keywords::X, Angle>> {keywords::X {}, krys::move(*angle)});
+      return create(SpaceSeparated<AggregateTuple<keywords::X, Angle>> {keywords::X {}, krys::move(*angle)});
     }
     if (axis == KeywordId::Y)
     {
-      return create(SpaceSeparated<Tuple<keywords::Y, Angle>> {keywords::Y {}, krys::move(*angle)});
+      return create(SpaceSeparated<AggregateTuple<keywords::Y, Angle>> {keywords::Y {}, krys::move(*angle)});
     }
     return create(krys::move(*angle));
   }
