@@ -5,7 +5,7 @@
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleData.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp"
 #include "Krystal.Web/CSS/Syntax/Parser.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
@@ -16,11 +16,11 @@ namespace krys::web::css
 {
   namespace
   {
-    /// @brief The most selector components a style rule can have; `css::RuleData` stores the index of one.
-    constexpr uint32 MaximumSelectorComponentCount = RuleData::MaximumSelectorComponentCount;
+    /// @brief The most selector components a style rule can have; `css::RuleEntry` stores the index of one.
+    constexpr uint32 MaximumSelectorComponentCount = RuleEntry::MaximumSelectorComponentCount;
 
     /// @brief Whether @p rule is a nesting style rule whose selectors, as written, have more components than
-    /// `css::RuleData` holds.
+    /// `css::RuleEntry` holds.
     KRYS_NODISCARD bool HasTooManyOriginalSelectorComponents(const Rule &rule) noexcept
     {
       const auto *styleRuleWithNesting = DynamicDowncast<StyleRuleWithNesting>(rule);
@@ -28,7 +28,7 @@ namespace krys::web::css
              && styleRuleWithNesting->OriginalSelectorList().ComponentCount() > MaximumSelectorComponentCount;
     }
 
-    /// @brief @p rule as a style rule, if it is one with more selector components than `css::RuleData`
+    /// @brief @p rule as a style rule, if it is one with more selector components than `css::RuleEntry`
     /// holds.
     KRYS_NODISCARD const StyleRule *StyleRuleWithTooManySelectorComponents(const Rule &rule) noexcept
     {

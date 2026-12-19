@@ -46,7 +46,7 @@ namespace krys::web::css
 
 namespace krys::web::css
 {
-  class RuleData;
+  class RuleEntry;
 
   // MatchElement characterizes which elements a change in an element matched by a simple selector (as a part
   // of a complex selector) may affect. Style::Invalidator uses these classifications to traverse a minimal
@@ -111,12 +111,12 @@ namespace krys::web::css
   struct RuleFeature
   {
     RefPtr<const css::StyleRule> StyleRule;
-    uint16 SelectorIndex;     // Keep in sync with RuleData's selectorIndex size.
-    uint16 SelectorListIndex; // Keep in sync with RuleData's selectorListIndex size.
+    uint16 SelectorIndex;     // Keep in sync with RuleEntry's selectorIndex size.
+    uint16 SelectorListIndex; // Keep in sync with RuleEntry's selectorListIndex size.
     css::MatchElement MatchElement;
     css::IsNegation IsNegation; // Whether the selector is in a (non-paired) :not() context.
 
-    RuleFeature(const RuleData &ruleData, css::MatchElement matchElement,
+    RuleFeature(const RuleEntry &ruleEntry, css::MatchElement matchElement,
                 css::IsNegation isNegation) noexcept;
   };
 
@@ -126,7 +126,7 @@ namespace krys::web::css
   {
     SelectorList InvalidationSelector;
 
-    RuleFeatureWithInvalidationSelector(const RuleData &ruleData, css::MatchElement matchElement,
+    RuleFeatureWithInvalidationSelector(const RuleEntry &ruleEntry, css::MatchElement matchElement,
                                         css::IsNegation isNegation,
                                         SelectorList &&invalidationSelector) noexcept;
   };
@@ -218,7 +218,7 @@ namespace krys::web::css
 
     void ShrinkToFit() noexcept;
 
-    void CollectFeatures(CollectionContext &collectionContext, const RuleData &ruleData,
+    void CollectFeatures(CollectionContext &collectionContext, const RuleEntry &ruleEntry,
                          Span<const ScopeRule *const> scopeRules = {}) noexcept;
 
     void RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept;
@@ -242,7 +242,7 @@ namespace krys::web::css
       css::IsNegation isNegation = css::IsNegation::No,
       CanBreakScope allComponentsCanBreakScope = CanBreakScope::No) noexcept;
 
-    void CollectPseudoElementFeatures(const RuleData &ruleData) noexcept;
+    void CollectPseudoElementFeatures(const RuleEntry &ruleEntry) noexcept;
   };
 
   KRYS_NODISCARD bool IsHasPseudoClassMatchElement(MatchElement matchElement) noexcept;

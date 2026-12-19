@@ -66,7 +66,7 @@ namespace krys::web::css
 
   struct MatchedRule
   {
-    const css::RuleData *RuleData {nullptr};
+    const css::RuleEntry *Entry {nullptr};
     uint32 Specificity {0};
     uint32 ScopingRootDistance {0};
     ScopeOrdinal StyleScopeOrdinal;
@@ -190,20 +190,20 @@ namespace krys::web::css
 
     void CollectMatchingUserAgentPartRules(const MatchRequest &matchRequest) noexcept;
 
-    void CollectMatchingRulesForList(const RuleSet::RuleDataVector *rules,
+    void CollectMatchingRulesForList(const RuleSet::RuleEntryList *rules,
                                      const MatchRequest &matchRequest) noexcept;
 
     KRYS_NODISCARD bool IsFirstMatchModeAndHasMatchedAnyRules() const noexcept;
 
-    KRYS_NODISCARD bool RuleMatches(const RuleData &ruleData, uint32 &specificity,
+    KRYS_NODISCARD bool RuleMatches(const RuleEntry &ruleEntry, uint32 &specificity,
                                     ScopeOrdinal styleScopeOrdinal,
                                     const Maybe<ScopingRootWithDistance> &scopingRoot = {}) noexcept;
 
-    KRYS_NODISCARD bool ContainerQueriesMatch(const RuleData &ruleData,
+    KRYS_NODISCARD bool ContainerQueriesMatch(const RuleEntry &ruleEntry,
                                               const MatchRequest &matchRequest) const noexcept;
 
     KRYS_NODISCARD std::pair<bool, Maybe<ScopingRoots>>
-      ScopeRulesMatch(const RuleData &ruleData, const MatchRequest &matchRequest) const noexcept;
+      ScopeRulesMatch(const RuleEntry &ruleEntry, const MatchRequest &matchRequest) const noexcept;
 
     void SortMatchedRules() noexcept;
 
@@ -213,7 +213,7 @@ namespace krys::web::css
 
     void TransferMatchedRules(DeclarationOrigin origin, Maybe<ScopeOrdinal> fromScope = {}) noexcept;
 
-    void AddMatchedRule(const RuleData &ruleData, uint32 specificity, uint32 scopingRootDistance,
+    void AddMatchedRule(const RuleEntry &ruleEntry, uint32 specificity, uint32 scopingRootDistance,
                         const MatchRequest &matchRequest) noexcept;
 
     void AddMatchedProperties(MatchedProperties &&matchedProperties, DeclarationOrigin origin) noexcept;

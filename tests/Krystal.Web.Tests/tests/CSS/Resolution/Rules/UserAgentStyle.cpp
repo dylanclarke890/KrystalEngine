@@ -211,17 +211,17 @@ namespace krys::web::css::tests
     UserAgentStyle::EnsureDefaultStyleSheetsForElement(*popover);
     UserAgentStyle::EnsureDefaultStyleSheetsForElement(*document->CreateElement(u8"input").ReleaseValue());
 
-    auto positions = [](const RuleSet::RuleDataVector *rules, const css::StyleSheetContents &sheet)
+    auto positions = [](const RuleSet::RuleEntryList *rules, const css::StyleSheetContents &sheet)
     {
       REQUIRE(rules);
       List<uint32> found;
-      for (auto &ruleData : *rules)
+      for (auto &ruleEntry : *rules)
       {
         for (auto &rule : sheet.ChildRules())
         {
-          if (static_cast<const void *>(rule.get()) == static_cast<const void *>(&ruleData.StyleRule()))
+          if (static_cast<const void *>(rule.get()) == static_cast<const void *>(&ruleEntry.StyleRule()))
           {
-            found.push_back(ruleData.Position());
+            found.push_back(ruleEntry.Position());
           }
         }
       }

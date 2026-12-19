@@ -86,7 +86,7 @@ namespace krys::web::css
 
       void Pop(const mq::MediaQueryList &mediaQueries) noexcept;
 
-      void AddRuleIfNeeded(const RuleData &ruleData) noexcept;
+      void AddRuleIfNeeded(uint32 position, const StyleRule &rule) noexcept;
     };
 
     RefPtr<RuleSet> _ruleSet;

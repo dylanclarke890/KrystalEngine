@@ -30,7 +30,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleData.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorList.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
@@ -369,21 +369,21 @@ namespace krys::web::css
     return MatchElement::HasChild;
   }
 
-  RuleFeature::RuleFeature(const RuleData &ruleData, css::MatchElement matchElement,
+  RuleFeature::RuleFeature(const RuleEntry &ruleEntry, css::MatchElement matchElement,
                            css::IsNegation isNegation) noexcept
-      : StyleRule(ShareRefPtr(&ruleData.StyleRule())),
-        SelectorIndex(static_cast<uint16>(ruleData.SelectorIndex())),
-        SelectorListIndex(static_cast<uint16>(ruleData.SelectorListIndex())), MatchElement(matchElement),
+      : StyleRule(ShareRefPtr(&ruleEntry.StyleRule())),
+        SelectorIndex(static_cast<uint16>(ruleEntry.SelectorIndex())),
+        SelectorListIndex(static_cast<uint16>(ruleEntry.SelectorListIndex())), MatchElement(matchElement),
         IsNegation(isNegation)
   {
-    krys_debug_assert(SelectorIndex == ruleData.SelectorIndex());
-    krys_debug_assert(SelectorListIndex == ruleData.SelectorListIndex());
+    krys_debug_assert(SelectorIndex == ruleEntry.SelectorIndex());
+    krys_debug_assert(SelectorListIndex == ruleEntry.SelectorListIndex());
   }
 
   RuleFeatureWithInvalidationSelector::RuleFeatureWithInvalidationSelector(
-    const RuleData &ruleData, css::MatchElement matchElement, css::IsNegation isNegation,
+    const RuleEntry &ruleEntry, css::MatchElement matchElement, css::IsNegation isNegation,
     SelectorList &&invalidationSelector) noexcept
-      : RuleFeature(ruleData, matchElement, isNegation),
+      : RuleFeature(ruleEntry, matchElement, isNegation),
         InvalidationSelector(krys::move(invalidationSelector))
   {
   }
@@ -527,21 +527,21 @@ namespace krys::web::css
     return name.View() == u8"class" || name.View() == u8"id" || name.View() == u8"style";
   }
 
-  void RuleFeatureSet::CollectFeatures(CollectionContext &collectionContext, const RuleData &ruleData,
+  void RuleFeatureSet::CollectFeatures(CollectionContext &collectionContext, const RuleEntry &ruleEntry,
                                        Span<const ScopeRule *const> scopeRules) noexcept
   {
     SelectorFeatures selectorFeatures;
 
     bool firstSeen =
-      collectionContext.SelectorDeduplicationSet.insert(SelectorDeduplicationKey(*ruleData.Selector()))
+      collectionContext.SelectorDeduplicationSet.insert(SelectorDeduplicationKey(*ruleEntry.Selector()))
         .second;
     if (firstSeen)
     {
-      RecursivelyCollectFeaturesFromSelector(selectorFeatures, *ruleData.Selector());
+      RecursivelyCollectFeaturesFromSelector(selectorFeatures, *ruleEntry.Selector());
     }
-    if (ruleData.CanMatchPseudoElement())
+    if (ruleEntry.CanMatchPseudoElement())
     {
-      CollectPseudoElementFeatures(ruleData);
+      CollectPseudoElementFeatures(ruleEntry);
     }
 
     for (auto &scopeRule : scopeRules)
@@ -561,7 +561,7 @@ namespace krys::web::css
       collectSelectorList(scopeRule->ScopeEnd());
     }
 
-    if (ruleData.UsedRuleTypes().contains(UsedRuleType::StartingStyle))
+    if (ruleEntry.UsedRuleTypes().contains(UsedRuleType::StartingStyle))
     {
       HasStartingStyleRules = true;
     }
@@ -577,7 +577,7 @@ namespace krys::web::css
         {
           featureVector = CreateUnique<RuleFeatureVector>();
         }
-        featureVector->emplace_back(ruleData, matchElement, isNegation);
+        featureVector->emplace_back(ruleEntry, matchElement, isNegation);
 
         SetUsesMatchElement(matchElement);
 
@@ -599,7 +599,7 @@ namespace krys::web::css
       {
         featureVector = CreateUnique<List<RuleFeatureWithInvalidationSelector>>();
       }
-      featureVector->emplace_back(ruleData, matchElement, isNegation, SelectorList::CopySimple(*selector));
+      featureVector->emplace_back(ruleEntry, matchElement, isNegation, SelectorList::CopySimple(*selector));
       if (matchElement == MatchElement::Host)
       {
         AttributesAffectingHost.insert(selector->Attribute().LocalNameLower());
@@ -616,7 +616,7 @@ namespace krys::web::css
       {
         featureVector = CreateUnique<RuleFeatureVector>();
       }
-      featureVector->emplace_back(ruleData, matchElement, isNegation);
+      featureVector->emplace_back(ruleEntry, matchElement, isNegation);
       if (matchElement == MatchElement::Host)
       {
         PseudoClassesAffectingHost.insert(selector->PseudoClass());
@@ -635,21 +635,21 @@ namespace krys::web::css
       {
         featureVector = CreateUnique<List<RuleFeatureWithInvalidationSelector>>();
       }
-      featureVector->emplace_back(ruleData, matchElement, isNegation, SelectorList::CopyComplex(*selector));
+      featureVector->emplace_back(ruleEntry, matchElement, isNegation, SelectorList::CopyComplex(*selector));
 
       if (doesBreakScope == DoesBreakScope::Yes)
       {
-        ScopeBreakingHasPseudoClassRules.emplace_back(ruleData, matchElement, isNegation);
+        ScopeBreakingHasPseudoClassRules.emplace_back(ruleEntry, matchElement, isNegation);
       }
 
       SetUsesMatchElement(matchElement);
     }
   }
 
-  void RuleFeatureSet::CollectPseudoElementFeatures(const RuleData &ruleData) noexcept
+  void RuleFeatureSet::CollectPseudoElementFeatures(const RuleEntry &ruleEntry) noexcept
   {
-    krys_debug_assert(ruleData.CanMatchPseudoElement());
-    auto &selector = *ruleData.Selector();
+    krys_debug_assert(ruleEntry.CanMatchPseudoElement());
+    auto &selector = *ruleEntry.Selector();
 
     for (auto *simpleSelector = &selector; simpleSelector;
          simpleSelector = simpleSelector->PrecedingCompoundSelectorComponent())

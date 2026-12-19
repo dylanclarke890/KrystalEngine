@@ -507,7 +507,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp
   include/Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp
   include/Krystal.Web/CSS/CSSOM/Rule.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/RuleData.hpp
+  include/Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp
@@ -1968,7 +1968,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/Rules/MatchResultCache.cpp
   src/CSS/AnchorPosition/PositionTryRule.cpp
   src/CSS/CSSOM/Rule.cpp
-  src/CSS/Resolution/Rules/RuleData.cpp
+  src/CSS/Resolution/Rules/RuleEntry.cpp
   src/CSS/Resolution/Rules/RuleFeature.cpp
   src/CSS/Resolution/Rules/RuleSet.cpp
   src/CSS/Resolution/Rules/RuleSetBuilder.cpp

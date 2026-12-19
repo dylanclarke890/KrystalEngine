@@ -126,12 +126,12 @@ namespace krys::web::css
     return _matchedRuleList;
   }
 
-  inline void ElementRuleCollector::AddMatchedRule(const RuleData &ruleData, uint32 specificity,
+  inline void ElementRuleCollector::AddMatchedRule(const RuleEntry &ruleEntry, uint32 specificity,
                                                    uint32 scopingRootDistance,
                                                    const MatchRequest &matchRequest) noexcept
   {
-    auto cascadeLayerPriority = matchRequest.RuleSet.CascadeLayerPriorityFor(ruleData);
-    _matchedRules.push_back({&ruleData, specificity, scopingRootDistance, matchRequest.StyleScopeOrdinal,
+    auto cascadeLayerPriority = matchRequest.RuleSet.CascadeLayerPriorityFor(ruleEntry);
+    _matchedRules.push_back({&ruleEntry, specificity, scopingRootDistance, matchRequest.StyleScopeOrdinal,
                              cascadeLayerPriority, matchRequest.RuleSetIndex});
   }
 
@@ -266,7 +266,7 @@ namespace krys::web::css
     }
     if (element.HasAttributes() && matchRequest.RuleSet.HasAttributeRules())
     {
-      SmallList<const RuleSet::RuleDataVector *, 4> ruleVectors;
+      SmallList<const RuleSet::RuleEntryList *, 4> ruleVectors;
       for (auto &attribute : element.AttributeList())
       {
         if (auto *rules = matchRequest.RuleSet.AttributeRules(attribute->LocalName(), isHTML))
@@ -341,18 +341,18 @@ namespace krys::web::css
 
       if (_mode == SelectorChecker::Mode::CollectingRules)
       {
-        _matchedRuleList.push_back(ShareRefPtr(&matchedRule.RuleData->StyleRule()));
+        _matchedRuleList.push_back(ShareRefPtr(&matchedRule.Entry->StyleRule()));
         continue;
       }
 
       AddMatchedProperties(
         {
-          ShareRef(matchedRule.RuleData->StyleRule().Properties()),
-          matchedRule.RuleData->GetPropertyAllowlist(),
+          ShareRef(matchedRule.Entry->StyleRule().Properties()),
+          matchedRule.Entry->GetPropertyAllowlist(),
           matchedRule.StyleScopeOrdinal,
           FromStyleAttribute::No,
           matchedRule.CascadeLayerPriority,
-          matchedRule.RuleData->UsedRuleTypes(),
+          matchedRule.Entry->UsedRuleTypes(),
         },
         origin);
     }
@@ -408,7 +408,7 @@ namespace krys::web::css
       return;
     }
 
-    auto collect = [&](const RuleSet::RuleDataVector &rules)
+    auto collect = [&](const RuleSet::RuleEntryList &rules)
     {
       if (rules.empty())
       {
@@ -555,36 +555,23 @@ namespace krys::web::css
     CollectMatchingRules(matchRequest);
   }
 
-  inline bool ElementRuleCollector::RuleMatches(const RuleData &ruleData, uint32 &specificity,
+  inline bool ElementRuleCollector::RuleMatches(const RuleEntry &ruleEntry, uint32 &specificity,
                                                 ScopeOrdinal styleScopeOrdinal,
                                                 const Maybe<ScopingRootWithDistance> &scopingRoot) noexcept
   {
     // We know a sufficiently simple single part selector matches simply because we found it from the rule
     // hash when filtering the RuleSet. This is limited to HTML only so we don't need to check the namespace
     // (because of tag name match).
-    auto matchBasedOnRuleHash = ruleData.GetMatchBasedOnRuleHash();
-    if (matchBasedOnRuleHash != MatchBasedOnRuleHash::None && Is<HTMLElement>(Element()))
+    auto bucketMatch = ruleEntry.BucketMatch();
+    if (bucketMatch != BucketMatch::None && Is<HTMLElement>(Element()))
     {
       krys_debug_assert_msg(
         !_pseudoElementRequest,
         "If we match based on the rule hash while collecting for a particular pseudo element "
         "ID, we would add incorrect rules for that pseudo element ID. We should never end in "
-        "RuleMatches() with a pseudo element if the ruleData cannot match any pseudo element.");
+        "RuleMatches() with a pseudo element if the ruleEntry cannot match any pseudo element.");
 
-      switch (matchBasedOnRuleHash)
-      {
-        case MatchBasedOnRuleHash::None:      krys_debug_assert(false); break;
-        case MatchBasedOnRuleHash::Universal: specificity = 0; break;
-        case MatchBasedOnRuleHash::ClassA:
-          specificity = ToUnderlying(SelectorSpecificityIncrement::ClassA);
-          break;
-        case MatchBasedOnRuleHash::ClassB:
-          specificity = ToUnderlying(SelectorSpecificityIncrement::ClassB);
-          break;
-        case MatchBasedOnRuleHash::ClassC:
-          specificity = ToUnderlying(SelectorSpecificityIncrement::ClassC);
-          break;
-      }
+      specificity = SpecificityOf(bucketMatch);
       return true;
     }
 
@@ -601,7 +588,7 @@ namespace krys::web::css
       context.Scope = scopingRoot->ScopingRoot;
     }
 
-    auto *selector = ruleData.Selector();
+    auto *selector = ruleEntry.Selector();
     // Slow path.
     SelectorChecker selectorChecker(Element().NodeDocument());
     bool selectorMatches = selectorChecker.Match(*selector, Element(), context);
@@ -616,7 +603,7 @@ namespace krys::web::css
     return selectorMatches;
   }
 
-  void ElementRuleCollector::CollectMatchingRulesForList(const RuleSet::RuleDataVector *rules,
+  void ElementRuleCollector::CollectMatchingRulesForList(const RuleSet::RuleEntryList *rules,
                                                          const MatchRequest &matchRequest) noexcept
   {
     if (!rules)
@@ -624,32 +611,31 @@ namespace krys::web::css
       return;
     }
 
-    for (auto &ruleData : *rules)
+    for (auto &ruleEntry : *rules)
     {
-      if (!ruleData.IsEnabled()) KRYS_UNLIKELY
+      if (!ruleEntry.IsEnabled()) KRYS_UNLIKELY
       {
         continue;
       }
 
-      if (!ruleData.CanMatchPseudoElement() && _pseudoElementRequest)
+      if (!ruleEntry.CanMatchPseudoElement() && _pseudoElementRequest)
       {
         continue;
       }
 
       if (_selectorMatchingState
-          && _selectorMatchingState->SelectorFilter.FastRejectSelector(
-            ruleData.DescendantSelectorIdentifierHashes()))
+          && _selectorMatchingState->SelectorFilter.FastRejectSelector(ruleEntry.AncestorHashes()))
       {
         continue;
       }
 
       // A rule with no declarations has nothing to apply, unless the caller asks for every rule.
-      if (ruleData.StyleRule().Properties().empty() && !_shouldIncludeEmptyRules)
+      if (ruleEntry.StyleRule().Properties().empty() && !_shouldIncludeEmptyRules)
       {
         continue;
       }
 
-      if (matchRequest.RuleSet.HasContainerQueries() && !ContainerQueriesMatch(ruleData, matchRequest))
+      if (matchRequest.RuleSet.HasContainerQueries() && !ContainerQueriesMatch(ruleEntry, matchRequest))
       {
         continue;
       }
@@ -657,7 +643,7 @@ namespace krys::web::css
       Maybe<ScopingRoots> scopingRoots;
       if (matchRequest.RuleSet.HasScopeRules())
       {
-        auto [result, roots] = ScopeRulesMatch(ruleData, matchRequest);
+        auto [result, roots] = ScopeRulesMatch(ruleEntry, matchRequest);
         if (!result)
         {
           continue;
@@ -668,9 +654,9 @@ namespace krys::web::css
       auto addRuleIfMatches = [&](const ScopingRootWithDistance &scopingRootWithDistance = {})
       {
         uint32 specificity {0};
-        if (RuleMatches(ruleData, specificity, matchRequest.StyleScopeOrdinal, scopingRootWithDistance))
+        if (RuleMatches(ruleEntry, specificity, matchRequest.StyleScopeOrdinal, scopingRootWithDistance))
         {
-          AddMatchedRule(ruleData, specificity, scopingRootWithDistance.Distance, matchRequest);
+          AddMatchedRule(ruleEntry, specificity, scopingRootWithDistance.Distance, matchRequest);
         }
       };
 
@@ -691,10 +677,10 @@ namespace krys::web::css
     }
   }
 
-  bool ElementRuleCollector::ContainerQueriesMatch(const RuleData &ruleData,
+  bool ElementRuleCollector::ContainerQueriesMatch(const RuleEntry &ruleEntry,
                                                    const MatchRequest &matchRequest) const noexcept
   {
-    auto queries = matchRequest.RuleSet.ContainerQueriesFor(ruleData);
+    auto queries = matchRequest.RuleSet.ContainerQueriesFor(ruleEntry);
 
     if (queries.empty())
     {
@@ -709,8 +695,8 @@ namespace krys::web::css
       {
         return ContainerQueryEvaluator::SelectionMode::PartPseudoElement;
       }
-      if (ruleData.CanMatchPseudoElement()
-          && !css::ComplexSelectorMatchesElementBackedPseudoElement(*ruleData.Selector()))
+      if (ruleEntry.CanMatchPseudoElement()
+          && !css::ComplexSelectorMatchesElementBackedPseudoElement(*ruleEntry.Selector()))
       {
         return ContainerQueryEvaluator::SelectionMode::PseudoElement;
       }
@@ -736,10 +722,10 @@ namespace krys::web::css
   }
 
   std::pair<bool, Maybe<ElementRuleCollector::ScopingRoots>>
-    ElementRuleCollector::ScopeRulesMatch(const RuleData &ruleData,
+    ElementRuleCollector::ScopeRulesMatch(const RuleEntry &ruleEntry,
                                           const MatchRequest &matchRequest) const noexcept
   {
-    auto scopeRules = matchRequest.RuleSet.ScopeRulesFor(ruleData);
+    auto scopeRules = matchRequest.RuleSet.ScopeRulesFor(ruleEntry);
 
     if (scopeRules.empty())
     {
@@ -1010,7 +996,7 @@ namespace krys::web::css
       {
         return r1.RuleSetIndex < r2.RuleSetIndex;
       }
-      return r1.RuleData->Position() < r2.RuleData->Position();
+      return r1.Entry->Position() < r2.Entry->Position();
     }
   }
 

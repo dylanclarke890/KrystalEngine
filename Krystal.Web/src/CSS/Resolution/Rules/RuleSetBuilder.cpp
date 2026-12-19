@@ -376,11 +376,11 @@ namespace krys::web::css
     for (Maybe<size_t> selectorIndex = 0; selectorIndex;
          selectorIndex = selectorList.IndexOfNextSelectorAfter(*selectorIndex))
     {
-      RuleData ruleData(rule, static_cast<uint32>(*selectorIndex), selectorListIndex, _ruleSet->RuleCount(),
-                        _usedRuleTypes);
-      _mediaQueryCollector.AddRuleIfNeeded(ruleData);
-      _ruleSet->AddRule(krys::move(ruleData), _currentCascadeLayerIdentifier,
-                        _currentContainerQueryIdentifier, _currentScopeIdentifier,
+      _mediaQueryCollector.AddRuleIfNeeded(_ruleSet->RuleCount(), rule);
+      _ruleSet->AddRule(rule, static_cast<uint32>(*selectorIndex), selectorListIndex, _usedRuleTypes,
+                        {.Layer = _currentCascadeLayerIdentifier,
+                         .ContainerQuery = _currentContainerQueryIdentifier,
+                         .Scope = _currentScopeIdentifier},
                         &_featureCollectionContext);
       ++selectorListIndex;
     }
@@ -794,7 +794,7 @@ namespace krys::web::css
     DynamicContextStack.pop_back();
   }
 
-  void RuleSetBuilder::MediaQueryCollector::AddRuleIfNeeded(const RuleData &ruleData) noexcept
+  void RuleSetBuilder::MediaQueryCollector::AddRuleIfNeeded(uint32 position, const StyleRule &rule) noexcept
   {
     if (DynamicContextStack.empty())
     {
@@ -802,10 +802,10 @@ namespace krys::web::css
     }
 
     auto &context = DynamicContextStack.back();
-    context.AffectedRulePositions.push_back(ruleData.Position());
-    if (context.AffectedRules.insert(&ruleData.StyleRule()).second)
+    context.AffectedRulePositions.push_back(position);
+    if (context.AffectedRules.insert(&rule).second)
     {
-      context.AffectedRulesInOrder.push_back(ShareRef(ruleData.StyleRule()));
+      context.AffectedRulesInOrder.push_back(ShareRef(rule));
     }
   }
 }

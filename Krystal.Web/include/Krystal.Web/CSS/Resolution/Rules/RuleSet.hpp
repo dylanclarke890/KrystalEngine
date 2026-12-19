@@ -35,7 +35,7 @@
 #include "Krystal.Web/CSS/Conditional/ContainerQuery.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleData.hpp"
+#include "Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
 #include <algorithm>
 #include <limits>
@@ -95,8 +95,8 @@ namespace krys::web::css
     KRYS_NON_COPYABLE(RuleSet);
 
   public:
-    using RuleDataVector = SmallList<RuleData, 1>;
-    using AtomRuleMap = HashMap<CSSOMStringAtom, UniquePtr<RuleDataVector>>;
+    using RuleEntryList = SmallList<RuleEntry, 1>;
+    using AtomRuleMap = HashMap<CSSOMStringAtom, UniquePtr<RuleEntryList>>;
 
     constexpr static auto CascadeLayerPriorityForPresentationalHints =
       std::numeric_limits<CascadeLayerPriority>::min();
@@ -106,6 +106,16 @@ namespace krys::web::css
     using CascadeLayerIdentifier = uint32;
     using ContainerQueryIdentifier = uint32;
     using ScopeRuleIdentifier = uint32;
+
+    /// @brief The grouping rules around a style rule; 0 is none.
+    struct RuleContext
+    {
+      CascadeLayerIdentifier Layer {0};
+      ContainerQueryIdentifier ContainerQuery {0};
+      ScopeRuleIdentifier Scope {0};
+
+      KRYS_NODISCARD bool operator==(const RuleContext &) const noexcept = default;
+    };
 
     struct ResolverMutatingRule
     {
@@ -175,34 +185,32 @@ namespace krys::web::css
     AtomRuleMap _tagLocalNameRules;
     AtomRuleMap _tagLowercaseLocalNameRules;
     AtomRuleMap _userAgentPartRules;
-    RuleDataVector _linkPseudoClassRules;
-    RuleDataVector _cuePseudoRules;
-    RuleDataVector _hostPseudoClassRules;
-    RuleDataVector _slottedPseudoElementRules;
-    RuleDataVector _partPseudoElementRules;
-    RuleDataVector _focusPseudoClassRules;
-    RuleDataVector _focusVisiblePseudoClassRules;
-    RuleDataVector _rootElementRules;
-    RuleDataVector _universalRules;
+    RuleEntryList _linkPseudoClassRules;
+    RuleEntryList _cuePseudoRules;
+    RuleEntryList _hostPseudoClassRules;
+    RuleEntryList _slottedPseudoElementRules;
+    RuleEntryList _partPseudoElementRules;
+    RuleEntryList _focusPseudoClassRules;
+    RuleEntryList _focusVisiblePseudoClassRules;
+    RuleEntryList _rootElementRules;
+    RuleEntryList _universalRules;
     RuleFeatureSet _features;
     List<DynamicMediaQueryRules> _dynamicMediaQueryRules;
     HashMap<List<size_t>, Ref<const RuleSet>, IndexListHash> _mediaQueryInvalidationRuleSetCache;
     uint32 _ruleCount {0};
 
     List<CascadeLayer> _cascadeLayers;
-    // This is a side vector to hold layer identifiers without bloating RuleData.
-    List<CascadeLayerIdentifier> _cascadeLayerIdentifierForRulePosition;
+    /// @brief Indexed by `RuleEntry::ContextId()`; the first is the empty context.
+    List<RuleContext> _ruleContexts {RuleContext {}};
 
     /// @brief Every at-rule that changes the resolver, in document order, to add again in layer order when
     /// a later build changes the layers.
     List<ResolverMutatingRule> _resolverMutatingRules;
 
     List<ContainerQueryAndParent> _containerQueries;
-    List<ContainerQueryIdentifier> _containerQueryIdentifierForRulePosition;
 
     // @scope
     List<ScopeAndParent> _scopeRules;
-    List<ScopeRuleIdentifier> _scopeRuleIdentifierForRulePosition;
 
     // @position-try
     HashMap<CSSOMStringAtom, RefPtr<const PositionTryRule>> _positionTryRules;
@@ -220,7 +228,8 @@ namespace krys::web::css
 
     void AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex) noexcept;
 
-    static void AddToRuleSet(const CSSOMStringAtom &key, AtomRuleMap &map, const RuleData &ruleData) noexcept;
+    static void AddToRuleSet(const CSSOMStringAtom &key, AtomRuleMap &map,
+                             const RuleEntry &ruleEntry) noexcept;
 
     void ShrinkToFit() noexcept;
 
@@ -237,67 +246,67 @@ namespace krys::web::css
       return _features;
     }
 
-    KRYS_NODISCARD const RuleDataVector *IdRules(const CSSOMStringAtom &key) const noexcept
+    KRYS_NODISCARD const RuleEntryList *IdRules(const CSSOMStringAtom &key) const noexcept
     {
       return Find(_idRules, key);
     }
 
-    KRYS_NODISCARD const RuleDataVector *ClassRules(const CSSOMStringAtom &key) const noexcept
+    KRYS_NODISCARD const RuleEntryList *ClassRules(const CSSOMStringAtom &key) const noexcept
     {
       return Find(_classRules, key);
     }
 
-    KRYS_NODISCARD const RuleDataVector *AttributeRules(const CSSOMStringAtom &key,
-                                                        bool isHTMLName) const noexcept;
+    KRYS_NODISCARD const RuleEntryList *AttributeRules(const CSSOMStringAtom &key,
+                                                       bool isHTMLName) const noexcept;
 
-    KRYS_NODISCARD const RuleDataVector *TagRules(const CSSOMStringAtom &key, bool isHTMLName) const noexcept;
+    KRYS_NODISCARD const RuleEntryList *TagRules(const CSSOMStringAtom &key, bool isHTMLName) const noexcept;
 
-    KRYS_NODISCARD const RuleDataVector *UserAgentPartRules(const CSSOMStringAtom &key) const noexcept
+    KRYS_NODISCARD const RuleEntryList *UserAgentPartRules(const CSSOMStringAtom &key) const noexcept
     {
       return Find(_userAgentPartRules, key);
     }
 
-    KRYS_NODISCARD const RuleDataVector *LinkPseudoClassRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList *LinkPseudoClassRules() const noexcept
     {
       return &_linkPseudoClassRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector &CuePseudoRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList &CuePseudoRules() const noexcept
     {
       return _cuePseudoRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector &HostPseudoClassRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList &HostPseudoClassRules() const noexcept
     {
       return _hostPseudoClassRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector &SlottedPseudoElementRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList &SlottedPseudoElementRules() const noexcept
     {
       return _slottedPseudoElementRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector &PartPseudoElementRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList &PartPseudoElementRules() const noexcept
     {
       return _partPseudoElementRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector *FocusPseudoClassRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList *FocusPseudoClassRules() const noexcept
     {
       return &_focusPseudoClassRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector *FocusVisiblePseudoClassRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList *FocusVisiblePseudoClassRules() const noexcept
     {
       return &_focusVisiblePseudoClassRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector *RootElementRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList *RootElementRules() const noexcept
     {
       return &_rootElementRules;
     }
 
-    KRYS_NODISCARD const RuleDataVector *UniversalRules() const noexcept
+    KRYS_NODISCARD const RuleEntryList *UniversalRules() const noexcept
     {
       return &_universalRules;
     }
@@ -327,17 +336,17 @@ namespace krys::web::css
       return _hasHostOrScopePseudoClassRulesInUniversalBucket;
     }
 
-    KRYS_NODISCARD CascadeLayerPriority CascadeLayerPriorityFor(const RuleData &ruleData) const noexcept;
+    KRYS_NODISCARD CascadeLayerPriority CascadeLayerPriorityFor(const RuleEntry &ruleEntry) const noexcept;
 
     KRYS_NODISCARD bool HasContainerQueries() const noexcept
     {
       return !_containerQueries.empty();
     }
 
-    /// @brief The query lists of the `@container` rules around @p ruleData, innermost first: each must have a
-    /// true query for the rule to apply.
+    /// @brief The query lists of the `@container` rules around @p ruleEntry, innermost first: each must have
+    /// a true query for the rule to apply.
     KRYS_NODISCARD SmallList<const cq::ContainerQueryList *, 4>
-      ContainerQueriesFor(const RuleData &ruleData) const noexcept;
+      ContainerQueriesFor(const RuleEntry &ruleEntry) const noexcept;
 
     KRYS_NODISCARD List<Ref<const css::ContainerRule>> ContainerQueryRules() const noexcept;
 
@@ -346,26 +355,29 @@ namespace krys::web::css
       return !_scopeRules.empty();
     }
 
-    /// @brief The `@scope` rules around @p ruleData, outermost first.
+    /// @brief The `@scope` rules around @p ruleEntry, outermost first.
     KRYS_NODISCARD SmallList<const css::ScopeRule *, 4>
-      ScopeRulesFor(const RuleData &ruleData) const noexcept;
+      ScopeRulesFor(const RuleEntry &ruleEntry) const noexcept;
 
     KRYS_NODISCARD RefPtr<const PositionTryRule>
       PositionTryRuleForName(const CSSOMStringAtom &name) const noexcept;
 
   private:
-    void AddRule(RuleData ruleData, CascadeLayerIdentifier cascadeLayerIdentifier,
-                 ContainerQueryIdentifier containerQueryIdentifier, ScopeRuleIdentifier scopeRuleIdentifier,
+    void AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex,
+                 EnumSet<UsedRuleType> usedRuleTypes, RuleContext context,
                  RuleFeatureSet::CollectionContext *featureCollectionContext) noexcept;
+
+    /// @brief The id of @p context, reusing the last one added when it's the same.
+    KRYS_NODISCARD RuleContextId ContextIdFor(RuleContext context) noexcept;
 
     KRYS_NODISCARD CollectedMediaQueryChanges
       EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator, size_t startIndex) noexcept;
 
     template <typename TFunction>
-    void TraverseRuleDatas(TFunction function) noexcept;
+    void TraverseRuleEntries(TFunction function) noexcept;
 
     template <typename TFunction>
-    void TraverseRuleDatas(TFunction function) const noexcept;
+    void TraverseRuleEntries(TFunction function) const noexcept;
 
     KRYS_NODISCARD CascadeLayer &CascadeLayerForIdentifier(CascadeLayerIdentifier identifier) noexcept
     {
@@ -381,23 +393,23 @@ namespace krys::web::css
     KRYS_NODISCARD CascadeLayerPriority
       CascadeLayerPriorityForIdentifier(CascadeLayerIdentifier identifier) const noexcept;
 
-    KRYS_NODISCARD static const RuleDataVector *Find(const AtomRuleMap &map,
-                                                     const CSSOMStringAtom &key) noexcept
+    KRYS_NODISCARD static const RuleEntryList *Find(const AtomRuleMap &map,
+                                                    const CSSOMStringAtom &key) noexcept
     {
       auto it = map.find(key);
       return it == map.end() ? nullptr : it->second.get();
     }
   };
 
-  inline const RuleSet::RuleDataVector *RuleSet::AttributeRules(const CSSOMStringAtom &key,
-                                                                bool isHTMLName) const noexcept
+  inline const RuleSet::RuleEntryList *RuleSet::AttributeRules(const CSSOMStringAtom &key,
+                                                               bool isHTMLName) const noexcept
   {
     auto &rules = isHTMLName ? _attributeLowercaseLocalNameRules : _attributeLocalNameRules;
     return Find(rules, key);
   }
 
-  inline const RuleSet::RuleDataVector *RuleSet::TagRules(const CSSOMStringAtom &key,
-                                                          bool isHTMLName) const noexcept
+  inline const RuleSet::RuleEntryList *RuleSet::TagRules(const CSSOMStringAtom &key,
+                                                         bool isHTMLName) const noexcept
   {
     auto &rules = isHTMLName ? _tagLowercaseLocalNameRules : _tagLocalNameRules;
     return Find(rules, key);
@@ -413,27 +425,17 @@ namespace krys::web::css
     return CascadeLayerForIdentifier(identifier).Priority;
   }
 
-  inline CascadeLayerPriority RuleSet::CascadeLayerPriorityFor(const RuleData &ruleData) const noexcept
+  inline CascadeLayerPriority RuleSet::CascadeLayerPriorityFor(const RuleEntry &ruleEntry) const noexcept
   {
-    if (_cascadeLayerIdentifierForRulePosition.size() <= ruleData.Position())
-    {
-      return CascadeLayerPriorityForUnlayered;
-    }
-    auto identifier = _cascadeLayerIdentifierForRulePosition[ruleData.Position()];
-    return CascadeLayerPriorityForIdentifier(identifier);
+    return CascadeLayerPriorityForIdentifier(_ruleContexts[ruleEntry.ContextId()].Layer);
   }
 
   inline SmallList<const cq::ContainerQueryList *, 4>
-    RuleSet::ContainerQueriesFor(const RuleData &ruleData) const noexcept
+    RuleSet::ContainerQueriesFor(const RuleEntry &ruleEntry) const noexcept
   {
-    if (_containerQueryIdentifierForRulePosition.size() <= ruleData.Position())
-    {
-      return {};
-    }
-
     SmallList<const cq::ContainerQueryList *, 4> queries;
 
-    auto identifier = _containerQueryIdentifierForRulePosition[ruleData.Position()];
+    auto identifier = _ruleContexts[ruleEntry.ContextId()].ContainerQuery;
     while (identifier)
     {
       auto &query = _containerQueries[identifier - 1];

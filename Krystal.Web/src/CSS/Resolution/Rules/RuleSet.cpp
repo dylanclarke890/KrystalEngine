@@ -41,13 +41,13 @@ namespace krys::web::css
 {
   namespace
   {
-    void ShrinkRulesToFit(RuleSet::RuleDataVector &rules) noexcept
+    void ShrinkRulesToFit(RuleSet::RuleEntryList &rules) noexcept
     {
       if (rules.capacity() == rules.size())
       {
         return;
       }
-      RuleSet::RuleDataVector shrunk(rules.begin(), rules.end());
+      RuleSet::RuleEntryList shrunk(rules.begin(), rules.end());
       rules.swap(shrunk);
     }
 
@@ -153,7 +153,8 @@ namespace krys::web::css
     return AdoptRef(*new RuleSet);
   }
 
-  void RuleSet::AddToRuleSet(const CSSOMStringAtom &key, AtomRuleMap &map, const RuleData &ruleData) noexcept
+  void RuleSet::AddToRuleSet(const CSSOMStringAtom &key, AtomRuleMap &map,
+                             const RuleEntry &ruleEntry) noexcept
   {
     if (key == null)
     {
@@ -162,44 +163,42 @@ namespace krys::web::css
     auto &rules = map[key];
     if (!rules)
     {
-      rules = CreateUnique<RuleDataVector>();
+      rules = CreateUnique<RuleEntryList>();
     }
-    rules->push_back(ruleData);
+    rules->push_back(ruleEntry);
   }
 
   void RuleSet::AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex) noexcept
   {
-    RuleData ruleData(rule, selectorIndex, selectorListIndex, _ruleCount, {});
-    // This path is used when building invalidation RuleSets, no need to collect features (nullptr
-    // CollectionContext).
-    AddRule(krys::move(ruleData), 0, 0, 0, nullptr);
+    // Invalidation rule sets are built this way, without features.
+    AddRule(rule, selectorIndex, selectorListIndex, {}, {}, nullptr);
   }
 
-  void RuleSet::AddRule(RuleData ruleData, CascadeLayerIdentifier cascadeLayerIdentifier,
-                        ContainerQueryIdentifier containerQueryIdentifier,
-                        ScopeRuleIdentifier scopeRuleIdentifier,
+  RuleContextId RuleSet::ContextIdFor(RuleContext context) noexcept
+  {
+    if (context == RuleContext {})
+    {
+      return 0;
+    }
+    if (_ruleContexts.back() != context)
+    {
+      _ruleContexts.push_back(context);
+    }
+    return static_cast<RuleContextId>(_ruleContexts.size() - 1);
+  }
+
+  void RuleSet::AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex,
+                        EnumSet<UsedRuleType> usedRuleTypes, RuleContext context,
                         RuleFeatureSet::CollectionContext *featureCollectionContext) noexcept
   {
-    krys_debug_assert(ruleData.Position() == _ruleCount);
-
+    RuleEntry ruleEntry(rule, selectorIndex, selectorListIndex, _ruleCount, ContextIdFor(context),
+                        usedRuleTypes);
     ++_ruleCount;
 
-    auto storeIdentifier = [&](auto identifier, auto &container)
-    {
-      if (identifier)
-      {
-        container.resize(_ruleCount, 0);
-        container.back() = identifier;
-      }
-    };
-    storeIdentifier(cascadeLayerIdentifier, _cascadeLayerIdentifierForRulePosition);
-    storeIdentifier(containerQueryIdentifier, _containerQueryIdentifierForRulePosition);
-    storeIdentifier(scopeRuleIdentifier, _scopeRuleIdentifierForRulePosition);
-
-    const auto scopeRules = ScopeRulesFor(ruleData);
+    const auto scopeRules = ScopeRulesFor(ruleEntry);
     if (featureCollectionContext)
     {
-      _features.CollectFeatures(*featureCollectionContext, ruleData, scopeRules);
+      _features.CollectFeatures(*featureCollectionContext, ruleEntry, scopeRules);
     }
 
     size_t classBucketSize = 0;
@@ -216,7 +215,7 @@ namespace krys::web::css
     const Selector *slottedPseudoElementSelector = nullptr;
     const Selector *partPseudoElementSelector = nullptr;
     const Selector *cuePseudoElementSelector = nullptr;
-    const Selector *selector = ruleData.Selector();
+    const Selector *selector = ruleEntry.Selector();
     do
     {
       switch (selector->Match())
@@ -304,28 +303,29 @@ namespace krys::web::css
 
     if (!_hasHostPseudoClassRulesMatchingInShadowTree)
     {
-      _hasHostPseudoClassRulesMatchingInShadowTree = IsHostSelectorMatchingInShadowTree(*ruleData.Selector());
+      _hasHostPseudoClassRulesMatchingInShadowTree =
+        IsHostSelectorMatchingInShadowTree(*ruleEntry.Selector());
     }
 
     if (cuePseudoElementSelector)
     {
-      _cuePseudoRules.push_back(ruleData);
+      _cuePseudoRules.push_back(ruleEntry);
       return;
     }
 
     if (slottedPseudoElementSelector)
     {
       // ::slotted pseudo elements work accross shadow boundary making filtering difficult.
-      ruleData.DisableSelectorFiltering();
-      _slottedPseudoElementRules.push_back(ruleData);
+      ruleEntry.DisableAncestorFilter();
+      _slottedPseudoElementRules.push_back(ruleEntry);
       return;
     }
 
     if (partPseudoElementSelector)
     {
       // Filtering doesn't work accross shadow boundaries.
-      ruleData.DisableSelectorFiltering();
-      _partPseudoElementRules.push_back(ruleData);
+      ruleEntry.DisableAncestorFilter();
+      _partPseudoElementRules.push_back(ruleEntry);
       return;
     }
 
@@ -333,18 +333,18 @@ namespace krys::web::css
     {
       // FIXME: Custom pseudo elements are handled by the shadow tree's selector filter. It doesn't know about
       // the main DOM.
-      ruleData.DisableSelectorFiltering();
+      ruleEntry.DisableAncestorFilter();
 
       auto *nextSelector = customPseudoElementSelector->PrecedingComplexSelectorComponent();
       if (nextSelector && nextSelector->Match() == SelectorMatch::PseudoElement
           && nextSelector->PseudoElement() == SelectorPseudoElement::Part)
       {
         // Handle selectors like ::part(foo)::placeholder with the part codepath.
-        _partPseudoElementRules.push_back(ruleData);
+        _partPseudoElementRules.push_back(ruleEntry);
         return;
       }
 
-      AddToRuleSet(customPseudoElementSelector->Value(), _userAgentPartRules, ruleData);
+      AddToRuleSet(customPseudoElementSelector->Value(), _userAgentPartRules, ruleEntry);
       // FIXME: Clone `::cue` rules into rules for the cue background box (`::-internal-cue-background`), once
       // there are WebVTT cues.
       return;
@@ -352,81 +352,81 @@ namespace krys::web::css
 
     if (hostPseudoClassSelector)
     {
-      _hostPseudoClassRules.push_back(ruleData);
+      _hostPseudoClassRules.push_back(ruleEntry);
       return;
     }
 
     if (idSelector)
     {
-      AddToRuleSet(idSelector->Value(), _idRules, ruleData);
+      AddToRuleSet(idSelector->Value(), _idRules, ruleEntry);
       return;
     }
 
     if (classSelector)
     {
-      AddToRuleSet(classSelector->Value(), _classRules, ruleData);
+      AddToRuleSet(classSelector->Value(), _classRules, ruleEntry);
       return;
     }
 
     if (attributeSelector)
     {
-      AddToRuleSet(attributeSelector->Attribute().LocalName(), _attributeLocalNameRules, ruleData);
+      AddToRuleSet(attributeSelector->Attribute().LocalName(), _attributeLocalNameRules, ruleEntry);
       AddToRuleSet(attributeSelector->Attribute().LocalNameLower(), _attributeLowercaseLocalNameRules,
-                   ruleData);
+                   ruleEntry);
       return;
     }
 
     if (linkSelector)
     {
-      _linkPseudoClassRules.push_back(ruleData);
+      _linkPseudoClassRules.push_back(ruleEntry);
       return;
     }
 
     if (focusSelector)
     {
-      _focusPseudoClassRules.push_back(ruleData);
+      _focusPseudoClassRules.push_back(ruleEntry);
       return;
     }
 
     if (focusVisibleSelector)
     {
-      _focusVisiblePseudoClassRules.push_back(ruleData);
+      _focusVisiblePseudoClassRules.push_back(ruleEntry);
       return;
     }
 
     if (rootElementSelector)
     {
-      _rootElementRules.push_back(ruleData);
+      _rootElementRules.push_back(ruleEntry);
       return;
     }
 
     if (tagSelector)
     {
-      AddToRuleSet(tagSelector->TagQualifiedName().LocalName(), _tagLocalNameRules, ruleData);
-      AddToRuleSet(tagSelector->TagLocalNameLower(), _tagLowercaseLocalNameRules, ruleData);
+      AddToRuleSet(tagSelector->TagQualifiedName().LocalName(), _tagLocalNameRules, ruleEntry);
+      AddToRuleSet(tagSelector->TagLocalNameLower(), _tagLowercaseLocalNameRules, ruleEntry);
       return;
     }
 
     // If we didn't find a specialized map to stick it in, file under universal rules.
-    _universalRules.push_back(ruleData);
+    _universalRules.push_back(ruleEntry);
   }
 
   template <typename TFunction>
-  void RuleSet::TraverseRuleDatas(TFunction function) noexcept
+  void RuleSet::TraverseRuleEntries(TFunction function) noexcept
   {
     auto traverseVector = [&](auto &vector)
     {
-      for (auto &ruleData : vector)
+      for (auto &ruleEntry : vector)
       {
-        function(ruleData);
+        function(ruleEntry);
       }
     };
 
     auto traverseMap = [&](auto &map)
     {
-      for (auto &[key, ruleDatas] : map)
+      for (auto &[key, ruleEntries] : map)
       {
-        traverseVector(*ruleDatas);
+        traverseVector(*ruleEntries);
       }
     };
 
@@ -449,9 +449,10 @@ namespace krys::web::css
   }
 
   template <typename TFunction>
-  void RuleSet::TraverseRuleDatas(TFunction function) const noexcept
+  void RuleSet::TraverseRuleEntries(TFunction function) const noexcept
   {
-    const_cast<RuleSet &>(*this).TraverseRuleDatas([&](const RuleData &ruleData) { function(ruleData); });
+    const_cast<RuleSet &>(*this).TraverseRuleEntries([&](const RuleEntry &ruleEntry)
+                                                     { function(ruleEntry); });
   }
 
   Maybe<DynamicMediaQueryEvaluationChanges>
@@ -541,13 +542,13 @@ namespace krys::web::css
       return collectedChanges;
     }
 
-    TraverseRuleDatas(
-      [&](RuleData &ruleData)
+    TraverseRuleEntries(
+      [&](RuleEntry &ruleEntry)
       {
-        if (auto it = affectedRulePositionsAndResults.find(ruleData.Position());
+        if (auto it = affectedRulePositionsAndResults.find(ruleEntry.Position());
             it != affectedRulePositionsAndResults.end())
         {
-          ruleData.SetEnabled(it->second);
+          ruleEntry.SetEnabled(it->second);
         }
       });
 
@@ -590,11 +591,9 @@ namespace krys::web::css
     _dynamicMediaQueryRules.shrink_to_fit();
 
     _cascadeLayers.shrink_to_fit();
-    _cascadeLayerIdentifierForRulePosition.shrink_to_fit();
+    _ruleContexts.shrink_to_fit();
     _containerQueries.shrink_to_fit();
-    _containerQueryIdentifierForRulePosition.shrink_to_fit();
     _scopeRules.shrink_to_fit();
-    _scopeRuleIdentifierForRulePosition.shrink_to_fit();
     _resolverMutatingRules.shrink_to_fit();
   }
 
@@ -609,15 +608,10 @@ namespace krys::web::css
     return rules;
   }
 
-  SmallList<const ScopeRule *, 4> RuleSet::ScopeRulesFor(const RuleData &ruleData) const noexcept
+  SmallList<const ScopeRule *, 4> RuleSet::ScopeRulesFor(const RuleEntry &ruleEntry) const noexcept
   {
-    if (_scopeRuleIdentifierForRulePosition.size() <= ruleData.Position())
-    {
-      return {};
-    }
-
     SmallList<const ScopeRule *, 4> scopes;
-    for (auto identifier = _scopeRuleIdentifierForRulePosition[ruleData.Position()]; identifier;)
+    for (auto identifier = _ruleContexts[ruleEntry.ContextId()].Scope; identifier;)
     {
       auto &scope = _scopeRules[identifier - 1];
       scopes.push_back(&*scope.ScopeRule);

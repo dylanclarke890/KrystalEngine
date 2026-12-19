@@ -35,41 +35,41 @@ namespace krys::web::css::tests
       return ruleSet;
     }
 
-    KRYS_NODISCARD std::string Text(const RuleData &ruleData)
+    KRYS_NODISCARD std::string Text(const RuleEntry &ruleEntry)
     {
-      return ToNarrow(ruleData.Selector()->SelectorText());
+      return ToNarrow(ruleEntry.Selector()->SelectorText());
     }
 
     /// @brief The selectors of @p rules, in order.
-    KRYS_NODISCARD List<std::string> Texts(const RuleSet::RuleDataVector *rules)
+    KRYS_NODISCARD List<std::string> Texts(const RuleSet::RuleEntryList *rules)
     {
       List<std::string> texts;
       if (rules)
       {
-        for (auto &ruleData : *rules)
+        for (auto &ruleEntry : *rules)
         {
-          texts.push_back(Text(ruleData));
+          texts.push_back(Text(ruleEntry));
         }
       }
       return texts;
     }
 
-    /// @brief The only rule data in @p ruleSet whose selector is @p text, in any bucket.
-    KRYS_NODISCARD const RuleData &Find(const RuleSet &ruleSet, utf8_stringview selector)
+    /// @brief The only rule entry in @p ruleSet whose selector is @p text, in any bucket.
+    KRYS_NODISCARD const RuleEntry &Find(const RuleSet &ruleSet, utf8_stringview selector)
     {
-      const RuleData *found = nullptr;
-      auto search = [&](const RuleSet::RuleDataVector *rules)
+      const RuleEntry *found = nullptr;
+      auto search = [&](const RuleSet::RuleEntryList *rules)
       {
         if (!rules)
         {
           return;
         }
-        for (auto &ruleData : *rules)
+        for (auto &ruleEntry : *rules)
         {
-          if (ruleData.Selector()->SelectorText() == selector)
+          if (ruleEntry.Selector()->SelectorText() == selector)
           {
             REQUIRE_FALSE(found);
-            found = &ruleData;
+            found = &ruleEntry;
           }
         }
       };
@@ -152,7 +152,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("RuleSet: rule data", "[Style][RuleSet]")
+  TEST_CASE("RuleSet: rule entries", "[Style][RuleSet]")
   {
     auto sheet = ParseSheet(u8"* {} div {} #x {} .a {} :link {} div span {} span::marker {} ::cue {}"
                             u8"::cue(b) {} .a > .b span {} :visited {} p::before {}");
@@ -160,14 +160,14 @@ namespace krys::web::css::tests
 
     SECTION("Rules that can match on their subject alone are flagged")
     {
-      REQUIRE(Find(*ruleSet, u8"*").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::Universal);
-      REQUIRE(Find(*ruleSet, u8"div").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassC);
-      REQUIRE(Find(*ruleSet, u8"#x").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassA);
-      REQUIRE(Find(*ruleSet, u8".a").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassB);
-      REQUIRE(Find(*ruleSet, u8":link").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassB);
+      REQUIRE(Find(*ruleSet, u8"*").BucketMatch() == BucketMatch::Universal);
+      REQUIRE(Find(*ruleSet, u8"div").BucketMatch() == BucketMatch::Type);
+      REQUIRE(Find(*ruleSet, u8"#x").BucketMatch() == BucketMatch::Id);
+      REQUIRE(Find(*ruleSet, u8".a").BucketMatch() == BucketMatch::Class);
+      REQUIRE(Find(*ruleSet, u8":link").BucketMatch() == BucketMatch::Class);
       // Only the selector checker knows whether a link is visited.
-      REQUIRE(Find(*ruleSet, u8":visited").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::None);
-      REQUIRE(Find(*ruleSet, u8"div span").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::None);
+      REQUIRE(Find(*ruleSet, u8":visited").BucketMatch() == BucketMatch::None);
+      REQUIRE(Find(*ruleSet, u8"div span").BucketMatch() == BucketMatch::None);
     }
 
     SECTION("Pseudo-element rules")
@@ -192,12 +192,12 @@ namespace krys::web::css::tests
 
     SECTION("Ancestor identifiers are kept for the selector filter")
     {
-      REQUIRE(Find(*ruleSet, u8"div").DescendantSelectorIdentifierHashes()[0] == 0u);
-      auto &hashes = Find(*ruleSet, u8"div span").DescendantSelectorIdentifierHashes();
+      REQUIRE(Find(*ruleSet, u8"div").AncestorHashes()[0] == 0u);
+      auto &hashes = Find(*ruleSet, u8"div span").AncestorHashes();
       REQUIRE(hashes[0] != 0u);
       REQUIRE(hashes[1] == 0u);
       // Classes are preferred over tags, and every ancestor compound is collected.
-      auto &deep = Find(*ruleSet, u8".a > .b span").DescendantSelectorIdentifierHashes();
+      auto &deep = Find(*ruleSet, u8".a > .b span").AncestorHashes();
       REQUIRE(deep[0] != 0u);
       REQUIRE(deep[1] != 0u);
       REQUIRE(deep[2] == 0u);
@@ -260,6 +260,35 @@ namespace krys::web::css::tests
       // The print import's conditions are false, so c is declared by its @layer rule, after a.
       REQUIRE(layerPriority(u8"c") > layerPriority(u8"a"));
     }
+  }
+
+  TEST_CASE("RuleSet: rules share the context of their grouping rules", "[Style][RuleSet]")
+  {
+    auto sheet = ParseSheet(u8"@layer l { .a {} .b {} } .c {} @container (width > 1px) { @layer l { .d {} } }"
+                            u8"@scope (.s) { .e {} } @layer l { .f {} }");
+    auto ruleSet = Build(*sheet);
+    auto context = [&](utf8_stringview className)
+    {
+      return ruleSet->ClassRules(Atom(className))->front().ContextId();
+    };
+
+    // Rules with no grouping rules around them have none.
+    REQUIRE(context(u8"c") == 0u);
+    // Rules next to each other in the same grouping rules share one.
+    REQUIRE(context(u8"a") != 0u);
+    REQUIRE(context(u8"a") == context(u8"b"));
+    // Each kind of grouping rule is kept apart.
+    REQUIRE(context(u8"d") != context(u8"a"));
+    REQUIRE(ruleSet->CascadeLayerPriorityFor(ruleSet->ClassRules(Atom(u8"d"))->front())
+            == ruleSet->CascadeLayerPriorityFor(ruleSet->ClassRules(Atom(u8"a"))->front()));
+    REQUIRE(ruleSet->ContainerQueriesFor(ruleSet->ClassRules(Atom(u8"d"))->front()).size() == 1uz);
+    REQUIRE(ruleSet->ScopeRulesFor(ruleSet->ClassRules(Atom(u8"e"))->front()).size() == 1uz);
+    REQUIRE(ruleSet->CascadeLayerPriorityFor(ruleSet->ClassRules(Atom(u8"e"))->front())
+            == RuleSet::CascadeLayerPriorityForUnlayered);
+    // The same layer again later is the same layer.
+    REQUIRE(ruleSet->CascadeLayerPriorityFor(ruleSet->ClassRules(Atom(u8"f"))->front())
+            == ruleSet->CascadeLayerPriorityFor(ruleSet->ClassRules(Atom(u8"a"))->front()));
+    REQUIRE(ruleSet->ContainerQueriesFor(ruleSet->ClassRules(Atom(u8"f"))->front()).empty());
   }
 
   TEST_CASE("RuleSet: conditional rules", "[Style][RuleSet]")

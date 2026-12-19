@@ -33,7 +33,7 @@ namespace krys::web::css::tests
       builder.AddRulesFromSheet(sheet);
     }
 
-    KRYS_NODISCARD const RuleData &RuleSetBuilderTestClassRule(const RuleSet &ruleSet, utf8_stringview name)
+    KRYS_NODISCARD const RuleEntry &RuleSetBuilderTestClassRule(const RuleSet &ruleSet, utf8_stringview name)
     {
       auto *rules = ruleSet.ClassRules(Atom(name));
       REQUIRE(rules);
