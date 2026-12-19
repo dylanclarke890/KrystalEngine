@@ -4,7 +4,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
+#include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"

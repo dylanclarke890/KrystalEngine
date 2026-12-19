@@ -3,7 +3,7 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/HasSelectorFilter.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
+#include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorChecker.hpp"

@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/CSS/Resolution/Invalidation/HasSelectorFilter.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
+#include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorFilter.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"

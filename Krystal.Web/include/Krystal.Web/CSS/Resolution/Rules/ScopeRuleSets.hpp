@@ -33,7 +33,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
+#include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorList.hpp"

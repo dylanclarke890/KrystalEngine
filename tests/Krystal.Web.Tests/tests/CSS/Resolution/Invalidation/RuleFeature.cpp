@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
@@ -77,6 +77,29 @@ namespace krys::web::css::tests
     CHECK(features.ScopeBreakingHasPseudoClassRules.size() == 1uz);
     CHECK(features.UsesMatchElement(MatchElement::HasAnySibling));
     CHECK_FALSE(features.UsesMatchElement(MatchElement::HostChild));
+  }
+
+  TEST_CASE("RuleFeature: combinators in selector arguments and past siblings", "[Style][RuleFeature]")
+  {
+    auto ruleSet = RuleFeatureTestRuleSet(
+      u8".x1 + .t + .s {} .x2 + .t > .s {} :has(> :is(.x3 > .t)) {} :has(:is(.x4 .t)) {} :has(.x5) .s {}"
+      u8":host(.x6) .s {} :has(~ :is(.x7 ~ .t)) .s {}");
+    auto &features = ruleSet->Features();
+    auto matchElement = [&](utf8_stringview name)
+    {
+      return RuleFeatureTestClass(features, name).MatchElement;
+    };
+
+    // Past another sibling, any earlier sibling can be the one.
+    CHECK(matchElement(u8"x1") == MatchElement::IndirectSibling);
+    CHECK(matchElement(u8"x2") == MatchElement::ParentSibling);
+    // A child combinator in an argument of `:has(> ...)` stays inside it; a descendant one doesn't.
+    CHECK(matchElement(u8"x3") == MatchElement::HasChild);
+    CHECK(matchElement(u8"x4") == MatchElement::HasScopeBreaking);
+    CHECK(matchElement(u8"x5") == MatchElement::HasNonSubject);
+    CHECK(matchElement(u8"x6") == MatchElement::Host);
+    CHECK(matchElement(u8"x7") == MatchElement::HasScopeBreaking);
+    CHECK(features.ScopeBreakingHasPseudoClassRules.size() == 2uz);
   }
 
   TEST_CASE("RuleFeature: :has() arguments", "[Style][RuleFeature]")

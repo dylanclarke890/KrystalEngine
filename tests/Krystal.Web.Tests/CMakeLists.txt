@@ -167,8 +167,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Resolution/StyleDifference.cpp
   tests/CSS/Resolution/Invalidation/AttributeChangeInvalidation.cpp
   tests/CSS/Resolution/Invalidation/ChildChangeInvalidation.cpp
-  tests/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   tests/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.cpp
+  tests/CSS/Resolution/Invalidation/RuleFeature.cpp
+  tests/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   tests/CSS/Values/Keywords/KeywordLookup.cpp
   tests/CSS/Values/Parsing/ParseString.cpp
   tests/CSS/Resolution/ResolveForDocument.cpp
@@ -179,7 +180,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Resolution/Rules/MatchedDeclarationsCache.cpp
   tests/CSS/Resolution/Rules/MatchResultCache.cpp
   tests/CSS/CSSOM/Rule.cpp
-  tests/CSS/Resolution/Rules/RuleFeature.cpp
   tests/CSS/Resolution/Rules/RuleSet.cpp
   tests/CSS/Resolution/Rules/RuleSetBuilder.cpp
   tests/CSS/Resolution/Rules/ScopeRuleSets.cpp

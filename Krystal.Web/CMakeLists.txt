@@ -488,9 +488,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Resolution/Invalidation/HasSelectorFilter.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/IdChangeInvalidation.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/InvalidationFunctions.hpp
-  include/Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp
   include/Krystal.Web/CSS/Resolution/Invalidation/PseudoClassStateInvalidation.hpp
+  include/Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp
+  include/Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp
   include/Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp
   include/Krystal.Web/CSS/Values/Parsing/ParseString.hpp
   include/Krystal.Web/CSS/Resolution/PendingResources.hpp
@@ -508,7 +509,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/PositionTryRule.hpp
   include/Krystal.Web/CSS/CSSOM/Rule.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp
-  include/Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp
   include/Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp
   include/Krystal.Web/CSS/CSSOM/RuleType.hpp
@@ -1951,9 +1951,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/Invalidation/ClassChangeInvalidation.cpp
   src/CSS/Resolution/Invalidation/HasSelectorFilter.cpp
   src/CSS/Resolution/Invalidation/IdChangeInvalidation.cpp
-  src/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   src/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.cpp
   src/CSS/Resolution/Invalidation/PseudoClassStateInvalidation.cpp
+  src/CSS/Resolution/Invalidation/RuleFeature.cpp
+  src/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   src/CSS/Values/Keywords/KeywordLookup.cpp
   src/CSS/Resolution/PendingResources.cpp
   src/CSS/Resolution/StyleRelations.cpp
@@ -1969,7 +1970,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/AnchorPosition/PositionTryRule.cpp
   src/CSS/CSSOM/Rule.cpp
   src/CSS/Resolution/Rules/RuleEntry.cpp
-  src/CSS/Resolution/Rules/RuleFeature.cpp
   src/CSS/Resolution/Rules/RuleSet.cpp
   src/CSS/Resolution/Rules/RuleSetBuilder.cpp
   src/CSS/Resolution/Rules/ScopeRuleSets.cpp

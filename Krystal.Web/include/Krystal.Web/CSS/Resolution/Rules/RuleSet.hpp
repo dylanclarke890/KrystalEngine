@@ -13,8 +13,8 @@
 #include "Krystal.Web/CSS/Conditional/ContainerQuery.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleEntry.hpp"
-#include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
 #include <limits>
 
 namespace krys::web::css::mq
