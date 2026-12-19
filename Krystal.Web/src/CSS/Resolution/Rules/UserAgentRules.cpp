@@ -90,8 +90,9 @@ namespace krys::web::css
         RuleSetBuilder builder(*ruleSet, evaluator);
         for (auto *sheet : sheets)
         {
-          builder.AddRulesFromSheet(*sheet);
+          builder.AddSheet(*sheet);
         }
+        (void)builder.Finish();
       }
       return ruleSet;
     }

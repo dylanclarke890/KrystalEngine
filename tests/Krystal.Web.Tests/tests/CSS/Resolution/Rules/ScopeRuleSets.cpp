@@ -28,7 +28,7 @@ namespace krys::web::css::tests
     auto &ruleSets = fixture.GetResolver().RuleSets();
 
     CHECK(ruleSets.IsAuthorStyleDefined());
-    CHECK(ruleSets.AuthorStyle().ClassRules(Atom(u8"a")));
+    CHECK(ruleSets.AuthorStyle().Rules(KeyedRuleBucket::Class, Atom(u8"a")));
     CHECK(ruleSets.StyleForDeclarationOrigin(DeclarationOrigin::Author) == &ruleSets.AuthorStyle());
     // There are no user style sheets.
     CHECK_FALSE(ruleSets.UserStyle());
@@ -58,7 +58,7 @@ namespace krys::web::css::tests
                                          u8"<style>.b {}</style><style>.a {}</style><body></body>",
                                          css::tests::WithView::No};
     auto &authorStyle = fixture.GetResolver().RuleSets().AuthorStyle();
-    CHECK(authorStyle.ClassRules(Atom(u8"a"))->size() == 2uz);
+    CHECK(authorStyle.Rules(KeyedRuleBucket::Class, Atom(u8"a"))->size() == 2uz);
     CHECK(authorStyle.RuleCount() == 3u);
   }
 

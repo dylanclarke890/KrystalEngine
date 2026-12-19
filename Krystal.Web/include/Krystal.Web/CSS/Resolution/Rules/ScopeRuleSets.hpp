@@ -178,8 +178,9 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool HasScopeRules() const noexcept;
 
-    KRYS_NODISCARD Maybe<DynamicMediaQueryEvaluationChanges>
-      EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept;
+    /// @brief Whether a media query that decided which rules a rule set holds gives another result now, so
+    /// the rule sets must be built again.
+    KRYS_NODISCARD bool MediaQueryResultsChanged(const mq::MediaQueryEvaluator &evaluator) noexcept;
 
     /// @brief Registers an attribute that generated content reads with `attr()`, so changing it restyles the
     /// element. Registrations outlast collecting the features again.

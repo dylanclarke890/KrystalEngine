@@ -102,7 +102,7 @@ namespace krys::web::css
       : _styleRule(ShareRefPtr(&styleRule)), _position(position),
         _selectorIndex(static_cast<uint16>(selectorIndex)),
         _selectorListIndex(static_cast<uint16>(selectorListIndex)), _contextId(contextId),
-        _isStartingStyle(usedRuleTypes.contains(UsedRuleType::StartingStyle)), _isEnabled(true)
+        _isStartingStyle(usedRuleTypes.contains(UsedRuleType::StartingStyle))
   {
     krys_debug_assert(selectorIndex < MaximumSelectorComponentCount);
     krys_debug_assert(selectorListIndex <= 0xFFFF);

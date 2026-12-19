@@ -57,7 +57,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Bugs
 
-- `@counter-style` rules in a shadow tree are dropped, and counter style names are looked up only in the document's registry (`StyleScope::GetCounterStyleRegistry`), where CSS Scoping makes them tree-scoped names (FIXME in `RuleSetBuilder.cpp`; test in `tests/Rendering/GeneratedContent/RenderListMarker.cpp`).
+- `@counter-style` rules in a shadow tree are dropped, and counter style names are looked up only in the document's registry (`StyleScope::GetCounterStyleRegistry`), where CSS Scoping makes them tree-scoped names (FIXME in `ScopeRuleSets.cpp`; test in `tests/Rendering/GeneratedContent/RenderListMarker.cpp`).
 
 ### Missing
 

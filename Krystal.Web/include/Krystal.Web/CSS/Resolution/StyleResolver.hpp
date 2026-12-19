@@ -219,7 +219,8 @@ namespace krys::web::css
 
     KRYS_NODISCARD bool HasViewportDependentMediaQueries() const noexcept;
 
-    KRYS_NODISCARD Maybe<DynamicMediaQueryEvaluationChanges> EvaluateDynamicMediaQueries() noexcept;
+    /// @brief Whether a media query that decided which rules the rule sets hold gives another result now.
+    KRYS_NODISCARD bool MediaQueryResultsChanged() noexcept;
 
     void AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept;
 

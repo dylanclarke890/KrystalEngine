@@ -28,11 +28,16 @@
 
 #include "Krystal.Web/CSS/Resolution/Rules/ScopeRuleSets.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/CSS/Animations/KeyframesRule.hpp"
 #include "Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/CSS/Conditional/ContainerQuery.hpp"
+#include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/CSS/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
+#include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
@@ -43,6 +48,57 @@
 
 namespace krys::web::css
 {
+  namespace
+  {
+    /// @brief Registers the at-rules a rule set builder returns with @p resolver, in their order.
+    void RegisterAtRules(StyleResolver &resolver, const List<Ref<Rule>> &atRules) noexcept
+    {
+      bool isShadowTree = resolver.GetScopeType() == StyleResolver::ScopeType::ShadowTree;
+      for (auto &atRule : atRules)
+      {
+        if (auto *fontFaceRule = DynamicDowncast<FontFaceRule>(*atRule))
+        {
+          resolver.Document().GetFontSelector().AddFontFaceRule(*fontFaceRule, false);
+          resolver.InvalidateMatchedDeclarationsCache();
+        }
+        else if (auto *fontPaletteValuesRule = DynamicDowncast<FontPaletteValuesRule>(*atRule))
+        {
+          resolver.Document().GetFontSelector().AddFontPaletteValuesRule(*fontPaletteValuesRule);
+          resolver.InvalidateMatchedDeclarationsCache();
+        }
+        else if (auto *fontFeatureValuesRule = DynamicDowncast<FontFeatureValuesRule>(*atRule))
+        {
+          resolver.Document().GetFontSelector().AddFontFeatureValuesRule(*fontFeatureValuesRule);
+          resolver.InvalidateMatchedDeclarationsCache();
+        }
+        else if (auto *keyframesRule = DynamicDowncast<KeyframesRule>(*atRule))
+        {
+          resolver.AddKeyframeStyle(ShareRef(*keyframesRule));
+        }
+        else if (auto *counterStyleRule = DynamicDowncast<CounterStyleRule>(*atRule))
+        {
+          // FIXME: A shadow tree's counter styles should be registered for that tree, not dropped.
+          if (!isShadowTree)
+          {
+            resolver.Document().StyleScope().GetCounterStyleRegistry().AddCounterStyle(
+              counterStyleRule->Descriptors());
+          }
+        }
+        else if (auto *propertyRule = DynamicDowncast<PropertyRule>(*atRule))
+        {
+          // "A @property is invalid if it occurs in a stylesheet inside of a shadow tree, and must be
+          // ignored."
+          // @see https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
+          if (!isShadowTree)
+          {
+            resolver.Document().StyleScope().GetCustomPropertyRegistry().RegisterFromStylesheet(
+              propertyRule->GetDescriptor());
+          }
+        }
+      }
+    }
+  }
+
   namespace
   {
     template <typename TRules>
@@ -185,8 +241,9 @@ namespace krys::web::css
     // in this respect.
     auto &mediaQueryEvaluator = _styleResolver.MediaQueryEvaluator();
     _userAgentMediaQueryStyle = RuleSet::Create();
-    RuleSetBuilder builder(*_userAgentMediaQueryStyle, mediaQueryEvaluator, &_styleResolver);
-    builder.AddRulesFromSheet(userAgentRules.DocumentMediaRules());
+    RuleSetBuilder builder(*_userAgentMediaQueryStyle, mediaQueryEvaluator);
+    builder.AddSheet(userAgentRules.DocumentMediaRules());
+    RegisterAtRules(_styleResolver, builder.Finish());
   }
 
   RuleSet *ScopeRuleSets::UserStyle() const noexcept
@@ -288,35 +345,13 @@ namespace krys::web::css
     return false;
   }
 
-  Maybe<DynamicMediaQueryEvaluationChanges>
-    ScopeRuleSets::EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept
+  bool ScopeRuleSets::MediaQueryResultsChanged(const mq::MediaQueryEvaluator &evaluator) noexcept
   {
-    Maybe<DynamicMediaQueryEvaluationChanges> evaluationChanges;
-
-    auto evaluate = [&](RuleSet *ruleSet)
+    auto changed = [&](const RuleSet *ruleSet)
     {
-      if (!ruleSet)
-      {
-        return;
-      }
-      if (auto changes = ruleSet->EvaluateDynamicMediaQueryRules(evaluator))
-      {
-        if (evaluationChanges)
-        {
-          evaluationChanges->Append(krys::move(*changes));
-        }
-        else
-        {
-          evaluationChanges = krys::move(changes);
-        }
-      }
+      return ruleSet && ruleSet->MediaQueryResultsChanged(evaluator);
     };
-
-    evaluate(&AuthorStyle());
-    evaluate(UserStyle());
-    evaluate(UserAgentMediaQueryStyle());
-
-    return evaluationChanges;
+    return changed(&AuthorStyle()) || changed(UserStyle()) || changed(UserAgentMediaQueryStyle());
   }
 
   void ScopeRuleSets::AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
@@ -325,9 +360,9 @@ namespace krys::web::css
     {
       // Shrinking copies every bucket, so only a rule set built from scratch is shrunk; appending to one
       // keeps the spare capacity for the next append.
-      auto shrinkToFit = _authorStyle->RuleCount() ? RuleSetBuilder::ShrinkToFit::Disable
-                                                   : RuleSetBuilder::ShrinkToFit::Enable;
-      RuleSetBuilder builder(*_authorStyle, mediaQueryEvaluator, &_styleResolver, shrinkToFit);
+      auto shrinkToFit =
+        _authorStyle->RuleCount() ? RuleSetBuilder::ShrinkToFit::No : RuleSetBuilder::ShrinkToFit::Yes;
+      RuleSetBuilder builder(*_authorStyle, mediaQueryEvaluator);
 
       RefPtr<CSSStyleSheet> previous;
       for (auto &cssSheet : styleSheets)
@@ -345,10 +380,11 @@ namespace krys::web::css
           }
         }
 
-        builder.AddRulesFromSheet(cssSheet->Contents(), cssSheet->MediaQueries());
+        builder.AddSheet(cssSheet->Contents(), cssSheet->MediaQueries());
 
         previous = cssSheet;
       }
+      RegisterAtRules(_styleResolver, builder.Finish(shrinkToFit));
     }
 
     CollectFeatures();

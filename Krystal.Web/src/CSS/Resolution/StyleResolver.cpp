@@ -630,9 +630,9 @@ namespace krys::web::css
     return _ruleSets.HasViewportDependentMediaQueries();
   }
 
-  Maybe<DynamicMediaQueryEvaluationChanges> StyleResolver::EvaluateDynamicMediaQueries() noexcept
+  bool StyleResolver::MediaQueryResultsChanged() noexcept
   {
-    return _ruleSets.EvaluateDynamicMediaQueryRules(_mediaQueryEvaluator);
+    return _ruleSets.MediaQueryResultsChanged(_mediaQueryEvaluator);
   }
 
   Maybe<ResolvedStyle> StyleResolver::StyleForPseudoElement(Element &element,

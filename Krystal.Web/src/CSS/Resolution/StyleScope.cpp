@@ -995,17 +995,17 @@ namespace krys::web::css
     // correct values.
     _viewportStateOnPreviousMediaQueryEvaluation = viewportState;
 
-    EvaluateMediaQueries([](StyleResolver &resolver) { return resolver.EvaluateDynamicMediaQueries(); });
+    EvaluateMediaQueries();
   }
 
   void StyleScope::EvaluateMediaQueriesForAccessibilitySettingsChange() noexcept
   {
-    EvaluateMediaQueries([](StyleResolver &resolver) { return resolver.EvaluateDynamicMediaQueries(); });
+    EvaluateMediaQueries();
   }
 
   void StyleScope::EvaluateMediaQueriesForAppearanceChange() noexcept
   {
-    EvaluateMediaQueries([](StyleResolver &resolver) { return resolver.EvaluateDynamicMediaQueries(); });
+    EvaluateMediaQueries();
   }
 
   auto StyleScope::CollectResolverScopes() noexcept -> ResolverScopes
@@ -1047,35 +1047,22 @@ namespace krys::web::css
     return resolverScopes;
   }
 
-  template <typename TFunction>
-  void StyleScope::EvaluateMediaQueries(TFunction testFunction) noexcept
+  void StyleScope::EvaluateMediaQueries() noexcept
   {
+    // A rule set holds the rules whose media queries matched when it was built, so it's built again when a
+    // result changes.
     auto resolverScopes = CollectResolverScopes();
     for (auto &[resolver, scopes] : resolverScopes)
     {
-      auto evaluationChanges = testFunction(*resolver);
-      if (!evaluationChanges)
+      if (!resolver->MediaQueryResultsChanged())
       {
         continue;
       }
-
       for (auto &scope : scopes)
       {
-        if (!scope)
+        if (scope)
         {
-          continue;
-        }
-        switch (evaluationChanges->ChangeType)
-        {
-          case DynamicMediaQueryEvaluationChanges::Type::InvalidateStyle:
-          {
-            StyleInvalidator invalidator(evaluationChanges->InvalidationRuleSets);
-            invalidator.InvalidateStyle(*scope);
-            break;
-          }
-          case DynamicMediaQueryEvaluationChanges::Type::ResetStyle:
-            scope->ScheduleUpdate(UpdateType::ContentsOrInterpretation);
-            break;
+          scope->ScheduleUpdate(UpdateType::ContentsOrInterpretation);
         }
       }
     }

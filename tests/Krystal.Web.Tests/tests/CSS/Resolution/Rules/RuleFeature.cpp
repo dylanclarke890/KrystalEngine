@@ -21,7 +21,8 @@ namespace krys::web::css::tests
       auto ruleSet = RuleSet::Create();
       {
         RuleSetBuilder builder(*ruleSet, screen);
-        builder.AddRulesFromSheet(*sheet);
+        builder.AddSheet(*sheet);
+        (void)builder.Finish();
       }
       return ruleSet;
     }

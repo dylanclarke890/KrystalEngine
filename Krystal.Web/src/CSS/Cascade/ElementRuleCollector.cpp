@@ -231,7 +231,7 @@ namespace krys::web::css
     // FIXME: ::cue rules for WebVTT elements, with media.
     if (auto part = Element().UserAgentPart(); !part.View().empty())
     {
-      CollectMatchingRulesForList(rules.UserAgentPartRules(part), matchRequest);
+      CollectMatchingRulesForList(rules.Rules(KeyedRuleBucket::UserAgentPart, part), matchRequest);
     }
   }
 
@@ -258,18 +258,22 @@ namespace krys::web::css
     auto id = element.IdForStyleResolution();
     if (!id.empty())
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.IdRules(CSSOMStringAtom(id)), matchRequest);
+      CollectMatchingRulesForList(matchRequest.RuleSet.Rules(KeyedRuleBucket::Id, CSSOMStringAtom(id)),
+                                  matchRequest);
     }
     for (auto &className : element.ClassNames())
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.ClassRules(className), matchRequest);
+      CollectMatchingRulesForList(matchRequest.RuleSet.Rules(KeyedRuleBucket::Class, className),
+                                  matchRequest);
     }
-    if (element.HasAttributes() && matchRequest.RuleSet.HasAttributeRules())
+    if (element.HasAttributes() && matchRequest.RuleSet.HasRules(KeyedRuleBucket::AttributeName))
     {
       SmallList<const RuleSet::RuleEntryList *, 4> ruleVectors;
       for (auto &attribute : element.AttributeList())
       {
-        if (auto *rules = matchRequest.RuleSet.AttributeRules(attribute->LocalName(), isHTML))
+        if (auto *rules = matchRequest.RuleSet.Rules(isHTML ? KeyedRuleBucket::AttributeNameLowercase
+                                                            : KeyedRuleBucket::AttributeName,
+                                                     attribute->LocalName()))
         {
           ruleVectors.push_back(rules);
         }
@@ -281,22 +285,25 @@ namespace krys::web::css
     }
     if (css::IsLink(element))
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.LinkPseudoClassRules(), matchRequest);
+      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Link), matchRequest);
     }
     if (css::MatchesFocusPseudoClass(element))
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.FocusPseudoClassRules(), matchRequest);
+      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Focus), matchRequest);
     }
     if (css::MatchesFocusVisiblePseudoClass(element))
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.FocusVisiblePseudoClassRules(), matchRequest);
+      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::FocusVisible), matchRequest);
     }
     if (&element == element.NodeDocument().DocumentElement().get())
     {
-      CollectMatchingRulesForList(matchRequest.RuleSet.RootElementRules(), matchRequest);
+      CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Root), matchRequest);
     }
-    CollectMatchingRulesForList(matchRequest.RuleSet.TagRules(element.LocalName(), isHTML), matchRequest);
-    CollectMatchingRulesForList(matchRequest.RuleSet.UniversalRules(), matchRequest);
+    CollectMatchingRulesForList(
+      matchRequest.RuleSet.Rules(isHTML ? KeyedRuleBucket::TagNameLowercase : KeyedRuleBucket::TagName,
+                                 element.LocalName()),
+      matchRequest);
+    CollectMatchingRulesForList(&matchRequest.RuleSet.Rules(RuleBucket::Universal), matchRequest);
   }
 
   List<MatchedProperties> &ElementRuleCollector::DeclarationsForOrigin(DeclarationOrigin origin) noexcept
@@ -421,13 +428,10 @@ namespace krys::web::css
 
     if (shadowRules->HasHostOrScopePseudoClassRulesInUniversalBucket())
     {
-      if (auto *universalRules = shadowRules->UniversalRules())
-      {
-        collect(*universalRules);
-      }
+      collect(shadowRules->Rules(RuleBucket::Universal));
     }
 
-    collect(shadowRules->HostPseudoClassRules());
+    collect(shadowRules->Rules(RuleBucket::Host));
   }
 
   void ElementRuleCollector::MatchSlottedPseudoElementRules(DeclarationOrigin origin) noexcept
@@ -450,7 +454,7 @@ namespace krys::web::css
       }
 
       MatchRequest scopeMatchRequest(*scopeRules, styleScopeOrdinal);
-      CollectMatchingRulesForList(&scopeRules->SlottedPseudoElementRules(), scopeMatchRequest);
+      CollectMatchingRulesForList(&scopeRules->Rules(RuleBucket::Slotted), scopeMatchRequest);
 
       if (styleScopeOrdinal == ScopeOrdinal::SlotLimit)
       {
@@ -504,7 +508,7 @@ namespace krys::web::css
       MatchRequest scopeMatchRequest(*hostRules, styleScopeOrdinal);
       scopeMatchRequest.MatchingPartPseudoElementRules = true;
 
-      CollectMatchingRulesForList(&hostRules->PartPseudoElementRules(), scopeMatchRequest);
+      CollectMatchingRulesForList(&hostRules->Rules(RuleBucket::Part), scopeMatchRequest);
 
       // Element may only be exposed to styling from enclosing scopes via exportparts attributes.
       if (element != &partMatchingElement
@@ -612,11 +616,6 @@ namespace krys::web::css
 
     for (auto &ruleEntry : *rules)
     {
-      if (!ruleEntry.IsEnabled()) KRYS_UNLIKELY
-      {
-        continue;
-      }
-
       if (!ruleEntry.CanMatchPseudoElement() && _pseudoElementRequest)
       {
         continue;

@@ -107,8 +107,8 @@ namespace krys::web::css::tests
       REQUIRE(rules.ScreenRules().RuleCount() > 100u);
       REQUIRE(rules.PrintRules().RuleCount() > 100u);
       REQUIRE(rules.QuirksRules().RuleCount() > 0u);
-      REQUIRE(rules.ScreenRules().TagRules(u8"div", true));
-      REQUIRE(rules.QuirksRules().TagRules(u8"table", true));
+      REQUIRE(rules.ScreenRules().Rules(KeyedRuleBucket::TagNameLowercase, u8"div"));
+      REQUIRE(rules.QuirksRules().Rules(KeyedRuleBucket::TagNameLowercase, u8"table"));
       // The user agent sheets don't use IDs.
       REQUIRE(rules.ScreenRules().Features().IdsInRules.empty());
     }
@@ -222,11 +222,12 @@ namespace krys::web::css::tests
       return found;
     };
     auto &defaultStyle = rules.ScreenRules();
-    auto html = positions(defaultStyle.TagRules(u8"textarea", true), *rules.Sheet(UserAgentSheet::HTML));
-    auto formControls =
-      positions(defaultStyle.TagRules(u8"textarea", true), *rules.Sheet(UserAgentSheet::FormControls));
-    auto popovers =
-      positions(defaultStyle.AttributeRules(u8"popover", true), *rules.Sheet(UserAgentSheet::Popover));
+    auto html = positions(defaultStyle.Rules(KeyedRuleBucket::TagNameLowercase, u8"textarea"),
+                          *rules.Sheet(UserAgentSheet::HTML));
+    auto formControls = positions(defaultStyle.Rules(KeyedRuleBucket::TagNameLowercase, u8"textarea"),
+                                  *rules.Sheet(UserAgentSheet::FormControls));
+    auto popovers = positions(defaultStyle.Rules(KeyedRuleBucket::AttributeNameLowercase, u8"popover"),
+                              *rules.Sheet(UserAgentSheet::Popover));
     CHECK(std::ranges::max(html) < std::ranges::min(formControls));
     CHECK(std::ranges::max(formControls) < std::ranges::min(popovers));
   }

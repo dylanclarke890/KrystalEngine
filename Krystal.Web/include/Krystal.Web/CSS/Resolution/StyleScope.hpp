@@ -250,8 +250,8 @@ namespace krys::web::css
     /// shadow roots.
     void DidChangeStyleSheetEnvironment() noexcept;
 
-    /// @brief Re-evaluates the media queries of the style sheets after the viewport changed, and invalidates
-    /// the styles whose rules started or stopped applying.
+    /// @brief Re-evaluates the media queries of the style sheets after the viewport changed, and rebuilds the
+    /// rule sets if a result changed.
     void EvaluateMediaQueriesForViewportChange() noexcept;
 
     void EvaluateMediaQueriesForAccessibilitySettingsChange() noexcept;
@@ -438,8 +438,8 @@ namespace krys::web::css
 
     KRYS_NODISCARD ResolverScopes CollectResolverScopes() noexcept;
 
-    template <typename TFunction>
-    void EvaluateMediaQueries(TFunction testFunction) noexcept;
+    /// @brief Schedules rebuilding the rule sets of the resolvers whose media query results changed.
+    void EvaluateMediaQueries() noexcept;
 
     KRYS_NODISCARD static MediaQueryViewportState
       MediaQueryViewportStateForDocument(const web::Document &document) noexcept;

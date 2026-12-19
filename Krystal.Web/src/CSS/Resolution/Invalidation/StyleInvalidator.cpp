@@ -153,13 +153,12 @@ namespace krys::web::css
       return;
     }
 
-    RuleSetBuilder ruleSetBuilder(*_ownedRuleSet, mediaQueryEvaluator, nullptr,
-                                  RuleSetBuilder::ShrinkToFit::Disable);
-
+    RuleSetBuilder ruleSetBuilder(*_ownedRuleSet, mediaQueryEvaluator);
     for (auto &sheet : sheets)
     {
-      ruleSetBuilder.AddRulesFromSheet(*sheet);
+      ruleSetBuilder.AddSheet(*sheet);
     }
+    (void)ruleSetBuilder.Finish(RuleSetBuilder::ShrinkToFit::No);
 
     _ruleInformation = CollectRuleInformation();
   }
@@ -177,11 +176,11 @@ namespace krys::web::css
     RuleInformation information;
     for (auto &ruleSet : _ruleSets)
     {
-      if (!ruleSet.RuleSet->SlottedPseudoElementRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Slotted).empty())
       {
         information.HasSlottedPseudoElementRules = true;
       }
-      if (!ruleSet.RuleSet->HostPseudoClassRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Host).empty())
       {
         information.HasHostPseudoClassRules = true;
       }
@@ -189,15 +188,15 @@ namespace krys::web::css
       {
         information.HasHostPseudoClassRulesMatchingInShadowTree = true;
       }
-      if (ruleSet.RuleSet->HasUserAgentPartRules())
+      if (ruleSet.RuleSet->HasRules(KeyedRuleBucket::UserAgentPart))
       {
         information.HasUserAgentPartRules = true;
       }
-      if (!ruleSet.RuleSet->CuePseudoRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Cue).empty())
       {
         information.HasCuePseudoElementRules = true;
       }
-      if (!ruleSet.RuleSet->PartPseudoElementRules().empty())
+      if (!ruleSet.RuleSet->Rules(RuleBucket::Part).empty())
       {
         information.HasPartPseudoElementRules = true;
       }
@@ -627,7 +626,7 @@ namespace krys::web::css
       }
       for (auto &ruleSet : _ruleSets)
       {
-        if (ruleSet.RuleSet->UserAgentPartRules(part))
+        if (ruleSet.RuleSet->Rules(KeyedRuleBucket::UserAgentPart, part))
         {
           descendant->InvalidateStyleInternal();
         }
@@ -724,14 +723,14 @@ namespace krys::web::css
 
     if (!resolver
         || resolver->RuleSets().HasMatchingUserOrAuthorStyle(
-          [](RuleSet &style) { return !style.HostPseudoClassRules().empty(); }))
+          [](RuleSet &style) { return !style.Rules(RuleBucket::Host).empty(); }))
     {
       host.InvalidateStyleInternal();
     }
 
     if (!resolver
         || resolver->RuleSets().HasMatchingUserOrAuthorStyle(
-          [](RuleSet &style) { return !style.SlottedPseudoElementRules().empty(); }))
+          [](RuleSet &style) { return !style.Rules(RuleBucket::Slotted).empty(); }))
     {
       for (auto *shadowChild = dom::TreeTraversal::FirstElementChild(host); shadowChild;
            shadowChild = dom::TreeTraversal::NextElementSibling(*shadowChild))

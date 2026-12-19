@@ -35,7 +35,7 @@ namespace krys::web::css::tests
   {
     KRYS_NODISCARD bool HasClassRule(const StyleResolver &resolver, utf8_stringview className)
     {
-      return resolver.RuleSets().AuthorStyle().ClassRules(Atom(className)) != nullptr;
+      return resolver.RuleSets().AuthorStyle().Rules(KeyedRuleBucket::Class, Atom(className)) != nullptr;
     }
   }
 
@@ -94,7 +94,8 @@ namespace krys::web::css::tests
       REQUIRE(HasClassRule(resolver, u8"e"));
       REQUIRE(resolver.RuleSets().AuthorStyle().RuleCount() == 3u);
       // The inserted rule comes first.
-      REQUIRE(resolver.RuleSets().AuthorStyle().ClassRules(Atom(u8"e"))->front().Position() == 0u);
+      REQUIRE(resolver.RuleSets().AuthorStyle().Rules(KeyedRuleBucket::Class, Atom(u8"e"))->front().Position()
+              == 0u);
     }
 
     SECTION("Removing a sheet reconstructs the resolver")
@@ -145,8 +146,9 @@ namespace krys::web::css::tests
       REQUIRE(sheet->ChildRules().size() == 3uz);
       auto ruleSet = RuleSet::Create();
       {
-        RuleSetBuilder builder(*ruleSet, resolver.MediaQueryEvaluator(), &resolver);
-        builder.AddRulesFromSheet(*sheet);
+        RuleSetBuilder builder(*ruleSet, resolver.MediaQueryEvaluator());
+        builder.AddSheet(*sheet);
+        (void)builder.Finish();
       }
       REQUIRE(ruleSet->RuleCount() == 0u);
       REQUIRE(ruleSet->PositionTryRuleForName(Atom(u8"--q")));
@@ -228,25 +230,17 @@ namespace krys::web::css::tests
 
     REQUIRE(resolver.HasViewportDependentMediaQueries());
     REQUIRE(HasClassRule(resolver, u8"screen"));
-    // Rules under queries that can change are added, and enabled while the query matches.
-    auto &wide = resolver.RuleSets().AuthorStyle().ClassRules(Atom(u8"wide"))->front();
-    REQUIRE_FALSE(wide.IsEnabled());
-    REQUIRE_FALSE(resolver.EvaluateDynamicMediaQueries());
+    // Only rules under queries that match are added.
+    REQUIRE_FALSE(HasClassRule(resolver, u8"wide"));
+    REQUIRE_FALSE(resolver.MediaQueryResultsChanged());
 
+    // A changed result rebuilds the rule sets.
     frame->View()->Resize({1'200, 600});
-    auto changes = resolver.EvaluateDynamicMediaQueries();
-    REQUIRE(changes);
-    REQUIRE(changes->ChangeType == DynamicMediaQueryEvaluationChanges::Type::InvalidateStyle);
-    REQUIRE(changes->InvalidationRuleSets.size() == 1uz);
-    REQUIRE(changes->InvalidationRuleSets[0].RuleSet->ClassRules(Atom(u8"wide")));
-    REQUIRE(wide.IsEnabled());
-
-    // The invalidation rule set is reused for the same change.
-    frame->View()->Resize({800, 600});
-    auto back = resolver.EvaluateDynamicMediaQueries();
-    REQUIRE(back);
-    REQUIRE(back->InvalidationRuleSets[0].RuleSet == changes->InvalidationRuleSets[0].RuleSet);
-    REQUIRE_FALSE(wide.IsEnabled());
+    REQUIRE(resolver.MediaQueryResultsChanged());
+    scope.EvaluateMediaQueriesForViewportChange();
+    scope.FlushPendingUpdate();
+    REQUIRE(HasClassRule(scope.GetResolver(), u8"wide"));
+    REQUIRE_FALSE(scope.GetResolver().MediaQueryResultsChanged());
   }
 
   namespace

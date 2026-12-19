@@ -60,7 +60,7 @@ namespace krys::web::css
     constexpr static uint32 MaximumSelectorComponentCount = 8'192;
 
     /// @brief The highest context id an entry can hold.
-    constexpr static RuleContextId MaximumContextId = (1u << 23) - 1;
+    constexpr static RuleContextId MaximumContextId = (1u << 24) - 1;
 
   private:
     RefPtr<const css::StyleRule> _styleRule;
@@ -68,12 +68,11 @@ namespace krys::web::css
     uint32 _position;
     uint16 _selectorIndex;
     uint16 _selectorListIndex;
-    uint32 _contextId : 23;
+    uint32 _contextId : 24;
     uint32 _bucketMatch : 3;
     uint32 _propertyAllowlist : 3;
     uint32 _canMatchPseudoElement : 1;
     uint32 _isStartingStyle : 1;
-    uint32 _isEnabled : 1;
 
   public:
     /// @param selectorIndex The index in @p styleRule's selector list of the complex selector's first
@@ -133,18 +132,6 @@ namespace krys::web::css
         return UsedRuleType::StartingStyle;
       }
       return {};
-    }
-
-    /// @brief Whether the media queries around the rule match. Only rule sets with media queries they
-    /// evaluate again change it.
-    KRYS_NODISCARD bool IsEnabled() const noexcept
-    {
-      return _isEnabled;
-    }
-
-    void SetEnabled(bool value) noexcept
-    {
-      _isEnabled = value;
     }
 
     /// @brief Hashes of identifiers some ancestor must have for the selector to match, for the selector
