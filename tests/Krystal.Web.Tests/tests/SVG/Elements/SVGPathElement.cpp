@@ -4,7 +4,6 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
 
 namespace krys::web::svg::tests
@@ -20,13 +19,6 @@ namespace krys::web::svg::tests
       krys_assert(element);
       return Downcast<SVGPathElement>(Downcast<SVGElement>(*element));
     }
-
-    KRYS_NODISCARD DOMString AsString(const SVGPathByteStream &stream) noexcept
-    {
-      DOMString result;
-      (void)BuildStringFromByteStream(stream, result, PathParsingMode::UnalteredParsing);
-      return result;
-    }
   }
 
   TEST_CASE("SVGPathElement: the path data", "[SVG][SVGPathElement]")
@@ -35,14 +27,14 @@ namespace krys::web::svg::tests
     {
       auto document = ResolverFixture::Parse(u8R"html(<svg><path id=p d="M 10 10 h 20 v 20" /></svg>)html");
       auto &path = PathById(*document, u8"p");
-      CHECK(AsString(path.PathByteStream()) == u8"M 10 10 h 20 v 20");
+      CHECK(path.PathData().ToString() == u8"M 10 10 h 20 v 20");
       CHECK(path.GetPath().BoundingRect() == RectF(10, 10, 20, 20));
 
       // Path data up to an error is kept.
       REQUIRE_FALSE(path.SetAttribute(u8"d", u8"M 0 0 L 5 5 X 1").HasException());
-      CHECK(AsString(path.PathByteStream()) == u8"M 0 0 L 5 5");
+      CHECK(path.PathData().ToString() == u8"M 0 0 L 5 5");
       REQUIRE_FALSE(path.SetAttribute(u8"d", u8"").HasException());
-      CHECK(path.PathByteStream().IsEmpty());
+      CHECK(path.PathData().IsEmpty());
     }
 
     SECTION("from the d property, once rendered")
@@ -55,11 +47,11 @@ namespace krys::web::svg::tests
       // The attribute is a presentation attribute for the d property.
       auto &p = PathById(*fixture.Document, u8"p");
       REQUIRE(p.Renderer());
-      CHECK(AsString(p.PathByteStream()) == u8"M 10 10 h 20 v 20");
+      CHECK(p.PathData().ToString() == u8"M 10 10 h 20 v 20");
 
       // The property overrides it.
       auto &q = PathById(*fixture.Document, u8"q");
-      CHECK(AsString(q.PathByteStream()) == u8"M 1 1 L 2 2");
+      CHECK(q.PathData().ToString() == u8"M 1 1 L 2 2");
       CHECK(q.GetBBox() == RectF(1, 1, 1, 1));
 
       // Changing the attribute changes the shape.

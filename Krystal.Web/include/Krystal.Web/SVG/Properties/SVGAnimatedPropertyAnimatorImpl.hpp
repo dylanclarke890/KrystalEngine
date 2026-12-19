@@ -255,30 +255,6 @@ namespace krys::web
     }
   };
 
-  class SVGAnimatedPathSegListAnimator final
-      : public SVGAnimatedPropertyAnimator<SVGAnimatedPathSegList, SVGAnimationPathSegListFunction>
-  {
-    using Base = SVGAnimatedPropertyAnimator<SVGAnimatedPathSegList, SVGAnimationPathSegListFunction>;
-    using Base::Base;
-
-  public:
-    KRYS_NODISCARD static Ref<SVGAnimatedPathSegListAnimator>
-      Create(const QualifiedName &attributeName, Ref<SVGAnimatedPathSegList> &animated,
-             svg::AnimationMode animationMode, svg::CalcMode calcMode, bool isAccumulated,
-             bool isAdditive) noexcept
-    {
-      return AdoptRef(*new SVGAnimatedPathSegListAnimator(attributeName, animated, animationMode, calcMode,
-                                                          isAccumulated, isAdditive));
-    }
-
-  private:
-    void Animate(SVGElement &targetElement, float progress, uint32 repeatCount) noexcept final
-    {
-      _animated->AnimVal()->PathByteStreamWillChange();
-      _function.Animate(targetElement, progress, repeatCount, _animated->AnimVal()->PathByteStream());
-    }
-  };
-
   class SVGAnimatedPointListAnimator final
       : public SVGAnimatedPropertyAnimator<SVGAnimatedPointList, SVGAnimationPointListFunction>
   {
@@ -454,6 +430,32 @@ namespace krys::web
     void Animate(SVGElement &targetElement, float progress, uint32 repeatCount) noexcept final
     {
       _function.Animate(targetElement, progress, repeatCount, _animated->AnimVal());
+    }
+  };
+}
+
+namespace krys::web::svg
+{
+  class AnimatedPathDataAnimator final
+      : public SVGAnimatedPropertyAnimator<AnimatedPathData, PathDataAnimationFunction>
+  {
+    using Base = SVGAnimatedPropertyAnimator<AnimatedPathData, PathDataAnimationFunction>;
+    using Base::Base;
+
+  public:
+    KRYS_NODISCARD static Ref<AnimatedPathDataAnimator> Create(const QualifiedName &attributeName,
+                                                               Ref<AnimatedPathData> &animated,
+                                                               AnimationMode animationMode, CalcMode calcMode,
+                                                               bool isAccumulated, bool isAdditive) noexcept
+    {
+      return AdoptRef(*new AnimatedPathDataAnimator(attributeName, animated, animationMode, calcMode,
+                                                    isAccumulated, isAdditive));
+    }
+
+  private:
+    void Animate(SVGElement &targetElement, float progress, uint32 repeatCount) noexcept final
+    {
+      _function.Animate(targetElement, progress, repeatCount, _animated->AnimVal()->Value());
     }
   };
 }

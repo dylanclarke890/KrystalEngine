@@ -275,6 +275,8 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - SVG 1.1's fonts (`<font>`, `<font-face>` and the other font elements) and `<cursor>` element aren't supported, as SVG 2 removed them. A `src` in `@font-face` with `format("svg")` is skipped as an unsupported format, as in Chrome, and a `cursor: url()` is always loaded as an image, never as a reference to a `<cursor>` element.
 - A `mask-image: url()` that references a `<mask>` draws the mask's content as an image (`SVGResourceImage`), so it masks by alpha rather than by luminance.
 - Setting `SVGLength.value` or `SVGAngle.value` keeps the unit, converting the new value to it, as Chrome and Firefox do; SVG 2 makes the value a unitless number (a `calc()` length still becomes a number). Setting a length in a unit that can't be resolved (say `vw` without an associated element) throws a `NotSupportedError`, as in Chrome.
+- An elliptical arc in path data that ends where it starts is drawn as a zero-length line, as in Chrome, rather than left out, so markers and line caps still see its vertex.
+- Path data whose commands differ only in being absolute or relative still interpolates, as in Chrome: each segment's coordinates take the first path's kind up to halfway and the second's after. SVG 2 asks for the same types of commands.
 - `preserveAspectRatio`'s keywords are matched with their case as given, as in Chrome, rather than ASCII case-insensitively as SVG 2's CSS value definition syntax would.
 
 ### From Chrome

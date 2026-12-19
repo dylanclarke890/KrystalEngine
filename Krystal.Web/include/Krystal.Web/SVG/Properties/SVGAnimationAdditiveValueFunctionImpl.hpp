@@ -28,10 +28,9 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/SVG/Angle.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathByteStream.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/SVG/Length.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimationAdditiveValueFunction.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
 #include <cmath>
@@ -256,66 +255,6 @@ namespace krys::web
     }
   };
 
-  class SVGAnimationPathSegListFunction : public SVGAnimationAdditiveValueFunction<SVGPathByteStream>
-  {
-  public:
-    using Base = SVGAnimationAdditiveValueFunction<SVGPathByteStream>;
-    using Base::Base;
-
-    void SetFromAndToValues(SVGElement &, DOMStringView from, DOMStringView to) noexcept override
-    {
-      _from = SVGPathByteStream(from);
-      _to = SVGPathByteStream(to);
-    }
-
-    void SetToAtEndOfDurationValue(SVGElement &, DOMStringView toAtEndOfDuration) noexcept override
-    {
-      _toAtEndOfDuration = SVGPathByteStream(toAtEndOfDuration);
-    }
-
-    void Animate(SVGElement &, float progress, uint32 repeatCount, SVGPathByteStream &animated) noexcept
-    {
-      SVGPathByteStream underlyingPath;
-      if (_animationMode == svg::AnimationMode::To)
-      {
-        underlyingPath = animated;
-      }
-
-      const SVGPathByteStream &from = _animationMode == svg::AnimationMode::To ? underlyingPath : _from;
-
-      // Cache the current animated value before the buildAnimatedSVGPathByteStream() clears animatedPath.
-      SVGPathByteStream lastAnimated;
-      if (!from.Size() || (_isAdditive && _animationMode != svg::AnimationMode::To))
-      {
-        lastAnimated = animated;
-      }
-
-      (void)svg::BuildAnimatedSVGPathByteStream(from, _to, animated, progress);
-
-      // Handle additive='sum'.
-      if (!lastAnimated.IsEmpty())
-      {
-        (void)svg::AddToSVGPathByteStream(animated, lastAnimated);
-      }
-
-      // Handle accumulate='sum'.
-      if (_isAccumulated && repeatCount)
-      {
-        (void)svg::AddToSVGPathByteStream(animated, ToAtEndOfDuration(), repeatCount);
-      }
-    }
-
-  private:
-    void AddFromAndToValues(SVGElement &) noexcept override
-    {
-      if (!_from.Size() || _from.Size() != _to.Size())
-      {
-        return;
-      }
-      (void)svg::AddToSVGPathByteStream(_to, _from);
-    }
-  };
-
   class SVGAnimationRectFunction : public SVGAnimationAdditiveValueFunction<RectF>
   {
   public:
@@ -354,6 +293,72 @@ namespace krys::web
     void AddFromAndToValues(SVGElement &) noexcept override
     {
       _to += _from;
+    }
+  };
+}
+
+namespace krys::web::svg
+{
+  /// @brief Animates path data: paths with the same commands interpolate, others are discrete.
+  /// @see https://svgwg.org/svg2-draft/paths.html#TheDProperty
+  class PathDataAnimationFunction : public SVGAnimationAdditiveValueFunction<PathData>
+  {
+  public:
+    using Base = SVGAnimationAdditiveValueFunction<PathData>;
+    using Base::Base;
+
+    void SetFromAndToValues(SVGElement &, DOMStringView from, DOMStringView to) noexcept override
+    {
+      _from = PathData(from);
+      _to = PathData(to);
+    }
+
+    void SetToAtEndOfDurationValue(SVGElement &, DOMStringView toAtEndOfDuration) noexcept override
+    {
+      _toAtEndOfDuration = PathData(toAtEndOfDuration);
+    }
+
+    void Animate(SVGElement &, float progress, uint32 repeatCount, PathData &animated) noexcept
+    {
+      // A to animation goes from the underlying value, and a by animation (with no from value) from zero
+      // with the underlying value added.
+      PathData underlying = animated;
+      PathData from = _animationMode == AnimationMode::To ? underlying : _from;
+      bool fromZero = from.IsEmpty();
+      if (fromZero)
+      {
+        List<PathSegment> zero;
+        for (const auto &segment : _to.Segments())
+        {
+          zero.push_back({.Command = segment.Command, .Relative = segment.Relative});
+        }
+        from = PathData(krys::move(zero));
+      }
+
+      if (auto blended = PathData::Blend(from, _to, progress))
+      {
+        animated = krys::move(*blended);
+      }
+      else
+      {
+        animated = progress < 0.5f ? from : _to;
+      }
+
+      if (fromZero || (_isAdditive && _animationMode != AnimationMode::To))
+      {
+        (void)animated.Add(underlying);
+      }
+
+      if (_isAccumulated && repeatCount)
+      {
+        (void)animated.Add(ToAtEndOfDuration(), repeatCount);
+      }
+    }
+
+  private:
+    void AddFromAndToValues(SVGElement &) noexcept override
+    {
+      (void)_to.Add(_from);
     }
   };
 }

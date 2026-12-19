@@ -23,7 +23,7 @@
 
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathByteStream.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
 
 namespace krys::web
@@ -35,7 +35,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGPathElement);
 
   private:
-    Ref<SVGAnimatedPathSegList> _pathSegList;
+    Ref<svg::AnimatedPathData> _pathData;
 
   public:
     explicit SVGPathElement(Document &document) noexcept;
@@ -48,7 +48,7 @@ namespace krys::web
 
     /// @brief The path data the element is drawn with: the `d` property's once it has a renderer, otherwise
     /// the `d` attribute's.
-    KRYS_NODISCARD const SVGPathByteStream &PathByteStream() const noexcept;
+    KRYS_NODISCARD const svg::PathData &PathData() const noexcept;
 
     KRYS_NODISCARD Path GetPath() const noexcept;
 

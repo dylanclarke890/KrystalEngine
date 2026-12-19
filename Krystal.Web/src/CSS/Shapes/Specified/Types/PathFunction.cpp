@@ -33,12 +33,11 @@
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathByteStream.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 
 namespace krys::web::css
 {
-  void SerialisePath(StringBuilder &builder, bool isEvenOdd, const SVGPathByteStream &data) noexcept
+  void SerialisePath(StringBuilder &builder, bool isEvenOdd, const svg::PathData &data) noexcept
   {
     // @grammar <path()> = path( <'fill-rule'>? , <string> )
 
@@ -48,10 +47,7 @@ namespace krys::web::css
       builder.Append(u8", ");
     }
 
-    // FIXME: Add version of `buildStringFromByteStream` that takes a `StringBuilder`.
-    CSSOMString pathString;
-    (void)svg::BuildStringFromByteStream(data, pathString, svg::PathParsingMode::UnalteredParsing);
-    SerialiseString(pathString, builder);
+    SerialiseString(data.ToString(), builder);
   }
 }
 
@@ -60,7 +56,7 @@ namespace krys::web::css::traits
   void Serialise<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
   {
     SerialisePath(builder, value.FillRule && css::ToKeywordId(*value.FillRule) == KeywordId::Evenodd,
-                  value.Data.ByteStream);
+                  value.Data.Value);
   }
 
   void CollectDependencies<specified::Path::PathData>::operator()(ComputedStyleDependencies &,
@@ -85,15 +81,14 @@ namespace krys::web::css::traits
     {
       return null;
     }
-    SVGPathByteStream byteStream;
-    if (!svg::BuildSVGPathByteStreamFromString(copy.ConsumeIncludingWhitespace().IdentCodePoints(),
-                                               byteStream, svg::PathParsingMode::UnalteredParsing)
-        || byteStream.IsEmpty())
+    svg::PathData pathData;
+    if (!svg::PathData::Parse(copy.ConsumeIncludingWhitespace().IdentCodePoints(), pathData)
+        || pathData.IsEmpty())
     {
       return null;
     }
 
     tokens = copy;
-    return specified::Path {.FillRule = krys::move(fillRule), .Data = {.ByteStream = krys::move(byteStream)}};
+    return specified::Path {.FillRule = krys::move(fillRule), .Data = {.Value = krys::move(pathData)}};
   }
 }

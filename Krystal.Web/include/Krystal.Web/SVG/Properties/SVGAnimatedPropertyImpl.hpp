@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/SVG/Properties/PathDataProperty.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedDecoratedProperty.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedPrimitiveProperty.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyList.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/SVG/SVGLengthList.hpp"
 #include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 #include "Krystal.Web/SVG/SVGNumberList.hpp"
-#include "Krystal.Web/SVG/SVGPathSegList.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
 #include "Krystal.Web/SVG/SVGPreserveAspectRatio.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
@@ -79,33 +79,33 @@ namespace krys::web::svg
   extern template class SVGAnimatedPropertyList<SVGNumberList>;
   extern template class SVGAnimatedPropertyList<SVGPointList>;
   extern template class SVGAnimatedPropertyList<SVGTransformList>;
-  extern template class SVGAnimatedPropertyList<SVGPathSegList>;
+  extern template class SVGAnimatedPropertyList<svg::PathDataProperty>;
+}
+
+namespace krys::web::svg
+{
+  /// @brief A `<path>` element's `d` attribute, which SMIL animation can change.
+  class AnimatedPathData : public SVGAnimatedPropertyList<PathDataProperty>
+  {
+    using Base = SVGAnimatedPropertyList<PathDataProperty>;
+    using Base::Base;
+
+  public:
+    KRYS_NODISCARD static Ref<AnimatedPathData> Create(SVGElement *contextElement) noexcept
+    {
+      return AdoptRef(*new AnimatedPathData(contextElement));
+    }
+
+    /// @brief The animated path data while it's animated, otherwise the attribute's.
+    KRYS_NODISCARD const PathData &CurrentValue() const noexcept
+    {
+      return IsAnimating() ? AnimVal()->Value() : BaseVal()->Value();
+    }
+  };
 }
 
 namespace krys::web
 {
-  class SVGAnimatedPathSegList : public SVGAnimatedPropertyList<SVGPathSegList>
-  {
-    using Base = SVGAnimatedPropertyList<SVGPathSegList>;
-    using Base::Base;
-
-  public:
-    KRYS_NODISCARD static Ref<SVGAnimatedPathSegList> Create(SVGElement *contextElement) noexcept
-    {
-      return AdoptRef(*new SVGAnimatedPathSegList(contextElement));
-    }
-
-    KRYS_NODISCARD const SVGPathByteStream &CurrentPathByteStream() const noexcept
-    {
-      return IsAnimating() ? AnimVal()->PathByteStream() : BaseVal()->PathByteStream();
-    }
-
-    KRYS_NODISCARD Path CurrentPath() const noexcept
-    {
-      return IsAnimating() ? AnimVal()->GetPath() : BaseVal()->GetPath();
-    }
-  };
-
   class SVGAnimatedOrientType : public SVGAnimatedEnumeration
   {
   public:

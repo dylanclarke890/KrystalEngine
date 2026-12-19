@@ -943,7 +943,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Graphics/Filters/SVGFilterPrimitives.cpp
   tests/SVG/Graphics/SVGImage.cpp
   tests/SVG/Internals/SVGElementFactory.cpp
-  tests/SVG/Internals/SVGPath.cpp
+  tests/SVG/PathData.cpp
   tests/SVG/Properties/SVGAnimatedProperty.cpp
   tests/SVG/Properties/SVGPropertyOwnerRegistry.cpp
   tests/SVG/Properties/SVGPropertyTraits.cpp

@@ -126,10 +126,10 @@ namespace krys::web
                        SVGAnimatedAngleOrientAccessor<TOwner>::template Singleton<property1, property2>());
     }
 
-    template <Ref<SVGAnimatedPathSegList> TOwner::*property>
+    template <Ref<svg::AnimatedPathData> TOwner::*property>
     static void RegisterProperty(const QualifiedName &attributeName) noexcept
     {
-      RegisterProperty(attributeName, SVGAnimatedPathSegListAccessor<TOwner>::template Singleton<property>());
+      RegisterProperty(attributeName, svg::AnimatedPathDataAccessor<TOwner>::template Singleton<property>());
     }
 
     template <Ref<SVGAnimatedPointList> TOwner::*property>

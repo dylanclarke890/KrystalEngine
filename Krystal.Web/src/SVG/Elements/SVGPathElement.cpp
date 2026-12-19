@@ -27,7 +27,6 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
@@ -43,13 +42,13 @@ namespace krys::web
 
   SVGPathElement::SVGPathElement(Document &document) noexcept
       : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Path),
-        _pathSegList(SVGAnimatedPathSegList::Create(this))
+        _pathData(svg::AnimatedPathData::Create(this))
   {
     static bool didRegistration = false;
     if (!didRegistration) KRYS_UNLIKELY
     {
       didRegistration = true;
-      PropertyRegistry::RegisterProperty<&SVGPathElement::_pathSegList>(SVGNames::DAttr());
+      PropertyRegistry::RegisterProperty<&SVGPathElement::_pathData>(SVGNames::DAttr());
     }
   }
 
@@ -58,15 +57,7 @@ namespace krys::web
   {
     if (name == SVGNames::DAttr())
     {
-      auto string = value.value_or(DOMStringView {});
-      if (string.empty())
-      {
-        _pathSegList->BaseVal()->ClearByteStreamData();
-      }
-      else
-      {
-        _pathSegList->BaseVal()->Parse(string);
-      }
+      (void)_pathData->BaseVal()->Parse(value.value_or(DOMStringView {}));
     }
 
     SVGGeometryElement::AttributeChanged(name, oldValue, value);
@@ -97,7 +88,7 @@ namespace krys::web
   {
     (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathQueryLayoutOptions, this);
 
-    return svg::GetTotalLengthOfSVGPathByteStream(PathByteStream());
+    return PathData().TotalLength();
   }
 
   ExceptionOr<Ref<SVGPoint>> SVGPathElement::GetPointAtLength(float distance) const noexcept
@@ -105,7 +96,7 @@ namespace krys::web
     (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathQueryLayoutOptions, this);
 
     // Spec: If it is not able to compute the total length of path, then throw.
-    if (PathByteStream().IsEmpty())
+    if (PathData().IsEmpty())
     {
       return Exception {ExceptionCode::InvalidStateError, u8"The element's path is empty."};
     }
@@ -114,7 +105,7 @@ namespace krys::web
     distance = std::clamp<float>(distance, 0, GetTotalLength());
 
     // Spec: Return a newly created, detached SVGPoint object.
-    return SVGPoint::Create(svg::GetPointAtLengthOfSVGPathByteStream(PathByteStream(), distance));
+    return SVGPoint::Create(PathData().PointAtLength(distance));
   }
 
   RectF SVGPathElement::GetBBox(StyleUpdateStrategy styleUpdateStrategy) noexcept
@@ -141,18 +132,19 @@ namespace krys::web
     return CreateRenderer<LegacyRenderSVGPath>(*this, krys::move(style));
   }
 
-  const SVGPathByteStream &SVGPathElement::PathByteStream() const noexcept
+  const svg::PathData &SVGPathElement::PathData() const noexcept
   {
     if (auto *renderer = Renderer())
     {
       if (const auto &pathFunction = renderer->Style().D().TryPath())
       {
-        return pathFunction->Parameters.Data.ByteStream;
+        return pathFunction->Parameters.Data.Value;
       }
-      return SVGPathByteStream::Empty();
+      static const svg::PathData empty;
+      return empty;
     }
 
-    return _pathSegList->CurrentPathByteStream();
+    return _pathData->CurrentValue();
   }
 
   Path SVGPathElement::GetPath() const noexcept
@@ -166,7 +158,7 @@ namespace krys::web
       return {};
     }
 
-    return _pathSegList->CurrentPath();
+    return _pathData->CurrentValue().ToPath();
   }
 
   void SVGPathElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
@@ -198,10 +190,9 @@ namespace krys::web
     // the path data to be parsed again and path data can be unwieldy.
     auto property = CssPropertyIdForSVGAttributeName(SVGNames::DAttr().LocalName(), null);
     // The fill rule value passed here is not relevant for the `d` property.
-    css::specified::SVGPathData pathData =
-      css::specified::SVGPathData {css::specified::PathFunction {{css::specified::Path {
-        .FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
-        .Data = css::specified::Path::PathData {.ByteStream = _pathSegList->CurrentPathByteStream()}}}}};
+    css::specified::SVGPathData pathData = css::specified::SVGPathData {css::specified::PathFunction {
+      {css::specified::Path {.FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
+                             .Data = {.Value = _pathData->CurrentValue()}}}}};
     style.SetSpecifiedProperty(property, pathData);
   }
 

@@ -178,9 +178,11 @@ namespace krys::web
         Base::Property(owner));
     }
   };
+}
 
-  KRYS_SVG_ANIMATED_PROPERTY_ACCESSOR(SVGAnimatedPathSegListAccessor, SVGAnimatedPathSegList,
-                                      SVGAnimatedPathSegListAnimator)
+namespace krys::web::svg
+{
+  KRYS_SVG_ANIMATED_PROPERTY_ACCESSOR(AnimatedPathDataAccessor, AnimatedPathData, AnimatedPathDataAnimator)
 }
 
 #undef KRYS_SVG_ANIMATED_PROPERTY_ACCESSOR

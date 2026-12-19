@@ -11,7 +11,7 @@ namespace krys::web::css::tests
     css::specified::PathFunction MakePath(CSSOMStringView d, Maybe<css::specified::FillRule> fillRule = {})
     {
       return css::specified::PathFunction {
-        css::specified::Path {.FillRule = krys::move(fillRule), .Data = {SVGPathByteStream(d)}}};
+        css::specified::Path {.FillRule = krys::move(fillRule), .Data = {svg::PathData(d)}}};
     }
   }
 

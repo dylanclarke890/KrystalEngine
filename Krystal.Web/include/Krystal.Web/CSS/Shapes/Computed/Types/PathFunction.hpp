@@ -45,7 +45,7 @@ namespace krys::web::css::computed
   {
     struct PathData
     {
-      SVGPathByteStream ByteStream;
+      svg::PathData Value;
 
       KRYS_NODISCARD bool operator==(const PathData &) const noexcept = default;
     };

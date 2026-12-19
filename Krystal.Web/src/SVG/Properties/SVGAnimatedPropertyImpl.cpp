@@ -19,5 +19,5 @@ namespace krys::web::svg
   template class SVGAnimatedPropertyList<SVGNumberList>;
   template class SVGAnimatedPropertyList<SVGPointList>;
   template class SVGAnimatedPropertyList<SVGTransformList>;
-  template class SVGAnimatedPropertyList<SVGPathSegList>;
+  template class SVGAnimatedPropertyList<svg::PathDataProperty>;
 }

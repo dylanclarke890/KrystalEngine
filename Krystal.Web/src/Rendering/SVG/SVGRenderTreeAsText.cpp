@@ -70,8 +70,8 @@
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 #include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
@@ -376,12 +376,7 @@ namespace krys::web
     }
     else if (auto *path = DynamicDowncast<SVGPathElement>(svgElement))
     {
-      DOMString pathString;
-      // FIXME: We should switch to UnalteredParsing here - this will affect the path dumping output of dozens
-      // of tests.
-      (void)svg::BuildStringFromByteStream(path->PathByteStream(), pathString,
-                                           svg::PathParsingMode::NormalisedParsing);
-      WriteNameAndQuotedValue(ts, u8"data", pathString);
+      WriteNameAndQuotedValue(ts, u8"data", path->PathData().ToString(svg::PathSerialisation::Normalised));
     }
     else
     {

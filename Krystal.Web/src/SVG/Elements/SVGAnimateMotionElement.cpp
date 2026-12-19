@@ -29,7 +29,7 @@
 #include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
@@ -95,7 +95,7 @@ namespace krys::web
   {
     if (name == SVGNames::PathAttr())
     {
-      _path = svg::BuildPathFromString(value.value_or(DOMStringView {}));
+      _path = svg::PathData(value.value_or(DOMStringView {})).ToPath();
       UpdateAnimationPath();
     }
 

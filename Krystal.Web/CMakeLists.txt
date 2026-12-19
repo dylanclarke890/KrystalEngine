@@ -4448,6 +4448,8 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Length.hpp
   include/Krystal.Web/SVG/LengthContext.hpp
   include/Krystal.Web/SVG/Internals/ParserUtilities.hpp
+  include/Krystal.Web/SVG/PathData.hpp
+  include/Krystal.Web/SVG/Properties/PathDataProperty.hpp
   include/Krystal.Web/SVG/PreserveAspectRatio.hpp
   include/Krystal.Web/SVG/Animation/SMILTime.hpp
   include/Krystal.Web/SVG/Animation/SMILTimeContainer.hpp
@@ -4460,20 +4462,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp
   include/Krystal.Web/SVG/Graphics/SVGResourceImage.hpp
   include/Krystal.Web/SVG/Internals/SVGElementFactory.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathAbsoluteConverter.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathBlender.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathByteStream.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathByteStreamBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathByteStreamSource.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathConsumer.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathMeasureBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathParser.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathSegType.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathSource.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathStringBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathStringViewSource.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathUtilities.hpp
   include/Krystal.Web/SVG/LinearGradientAttributes.hpp
   include/Krystal.Web/SVG/PatternAttributes.hpp
   include/Krystal.Web/SVG/Properties/SVGAnimatedDecoratedProperty.hpp
@@ -4595,7 +4583,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/SVGNumber.hpp
   include/Krystal.Web/SVG/SVGNumberList.hpp
   include/Krystal.Web/SVG/Elements/SVGPathElement.hpp
-  include/Krystal.Web/SVG/SVGPathSegList.hpp
   include/Krystal.Web/SVG/Elements/SVGPatternElement.hpp
   include/Krystal.Web/SVG/SVGPoint.hpp
   include/Krystal.Web/SVG/SVGPointList.hpp
@@ -4647,6 +4634,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Length.cpp
   src/SVG/LengthContext.cpp
   src/SVG/Internals/ParserUtilities.cpp
+  src/SVG/PathData.cpp
   src/SVG/PreserveAspectRatio.cpp
   src/SVG/Animation/SMILTime.cpp
   src/SVG/Animation/SMILTimeContainer.cpp
@@ -4659,17 +4647,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Graphics/SVGImageForContainer.cpp
   src/SVG/Graphics/SVGResourceImage.cpp
   src/SVG/Internals/SVGElementFactory.cpp
-  src/SVG/Internals/SVGPathAbsoluteConverter.cpp
-  src/SVG/Internals/SVGPathBlender.cpp
-  src/SVG/Internals/SVGPathBuilder.cpp
-  src/SVG/Internals/SVGPathByteStream.cpp
-  src/SVG/Internals/SVGPathByteStreamBuilder.cpp
-  src/SVG/Internals/SVGPathByteStreamSource.cpp
-  src/SVG/Internals/SVGPathMeasureBuilder.cpp
-  src/SVG/Internals/SVGPathParser.cpp
-  src/SVG/Internals/SVGPathStringBuilder.cpp
-  src/SVG/Internals/SVGPathStringViewSource.cpp
-  src/SVG/Internals/SVGPathUtilities.cpp
   src/SVG/Properties/SVGAnimatedProperty.cpp
   src/SVG/Properties/SVGAnimatedPropertyImpl.cpp
   src/SVG/Properties/SVGAnimationAdditiveValueFunctionImpl.cpp

@@ -32,7 +32,7 @@
 #include "Krystal.Web/CSS/Values/Specified/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Shape.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathByteStream.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 
 namespace krys::web::css::specified
 {
@@ -42,7 +42,7 @@ namespace krys::web::css::specified
   {
     struct PathData
     {
-      SVGPathByteStream ByteStream;
+      svg::PathData Value;
 
       KRYS_NODISCARD bool operator==(const PathData &) const noexcept = default;
     };
@@ -61,7 +61,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   /// @brief Appends the parameters of a `path()`.
-  void SerialisePath(StringBuilder &, bool isEvenOdd, const SVGPathByteStream &) noexcept;
+  void SerialisePath(StringBuilder &, bool isEvenOdd, const svg::PathData &) noexcept;
 }
 
 namespace krys::web::css::traits
