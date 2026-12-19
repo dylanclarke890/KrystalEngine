@@ -643,12 +643,18 @@ namespace krys::web::css
         continue;
       }
 
+      // A rule with no declarations has nothing to apply, unless the caller asks for every rule.
+      if (ruleData.StyleRule().Properties().empty() && !_shouldIncludeEmptyRules)
+      {
+        continue;
+      }
+
       if (matchRequest.RuleSet.HasContainerQueries() && !ContainerQueriesMatch(ruleData, matchRequest))
       {
         continue;
       }
 
-      Maybe<List<ScopingRootWithDistance>> scopingRoots;
+      Maybe<ScopingRoots> scopingRoots;
       if (matchRequest.RuleSet.HasScopeRules())
       {
         auto [result, roots] = ScopeRulesMatch(ruleData, matchRequest);
@@ -657,14 +663,6 @@ namespace krys::web::css
           continue;
         }
         scopingRoots = krys::move(roots);
-      }
-
-      auto &rule = ruleData.StyleRule();
-
-      // If the rule has no properties to apply, then ignore it in the non-debug mode.
-      if (rule.Properties().empty() && !_shouldIncludeEmptyRules)
-      {
-        continue;
       }
 
       auto addRuleIfMatches = [&](const ScopingRootWithDistance &scopingRootWithDistance = {})
@@ -737,7 +735,7 @@ namespace krys::web::css
     return true;
   }
 
-  std::pair<bool, Maybe<List<ElementRuleCollector::ScopingRootWithDistance>>>
+  std::pair<bool, Maybe<ElementRuleCollector::ScopingRoots>>
     ElementRuleCollector::ScopeRulesMatch(const RuleData &ruleData,
                                           const MatchRequest &matchRequest) const noexcept
   {
@@ -752,7 +750,7 @@ namespace krys::web::css
     SelectorChecker::CheckingContext context(_mode);
     context.StyleScopeOrdinal = matchRequest.StyleScopeOrdinal;
 
-    List<ScopingRootWithDistance> scopingRoots;
+    ScopingRoots scopingRoots;
     auto isWithinScope = [&](const ScopeRule &rule)
     {
       auto previousScopingRoots = krys::move(scopingRoots);
@@ -772,30 +770,31 @@ namespace krys::web::css
             subContext.StyleScopeOrdinal = ScopeOrdinal::Shadow;
             shadowHostCrossed = true;
           }
-          for (auto &selector : selectorList)
+          // An ancestor is a scoping root once, however many of the selectors (or outer roots) it matches.
+          auto matchesWithin =
+            [&](const Selector &selector, const ScopingRootWithDistance *previousScopingRoot)
           {
-            auto appendIfMatch = [&](const ScopingRootWithDistance *previousScopingRoot = nullptr)
+            if (previousScopingRoot)
             {
-              if (previousScopingRoot)
-              {
-                subContext.Scope = previousScopingRoot->ScopingRoot;
-              }
-              auto match = checker.Match(selector, *ancestor, subContext);
-              if (match)
-              {
-                scopingRoots.push_back({ShareRefPtr(ancestor), distance});
-              }
-            };
+              subContext.Scope = previousScopingRoot->ScopingRoot;
+            }
+            return checker.Match(selector, *ancestor, subContext);
+          };
+          auto matches = [&](const Selector &selector)
+          {
             if (previousScopingRoots.empty())
             {
-              appendIfMatch();
+              return matchesWithin(selector, nullptr);
             }
-            else
+            return std::ranges::any_of(previousScopingRoots, [&](const ScopingRootWithDistance &previous)
+                                       { return matchesWithin(selector, &previous); });
+          };
+          for (auto &selector : selectorList)
+          {
+            if (matches(selector))
             {
-              for (auto &previousScopingRoot : previousScopingRoots)
-              {
-                appendIfMatch(&previousScopingRoot);
-              }
+              scopingRoots.push_back({ShareRefPtr(ancestor), distance});
+              break;
             }
           }
 
@@ -830,7 +829,7 @@ namespace krys::web::css
           return false;
         };
 
-        List<ScopingRootWithDistance> scopingRootsWithinScope;
+        ScopingRoots scopingRootsWithinScope;
         for (auto &scopingRootWithDistance : scopingRoots)
         {
           bool anyScopingLimitMatch = false;

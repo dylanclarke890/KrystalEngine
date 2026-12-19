@@ -684,7 +684,7 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateWithMatchElementRuleSets(
     Element &element, const MatchElementRuleSets &matchElementRuleSets) noexcept
   {
-    SetForScope isInvalidating(element.StyleResolver().RuleSets().IsInvalidatingStyleWithRuleSets(), true);
+    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingStyleScope();
 
     for (auto &[matchElement, ruleSets] : matchElementRuleSets)
     {
@@ -696,7 +696,7 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateWithScopeBreakingHasPseudoClassRuleSet(Element &element,
                                                                           const RuleSet *ruleSet) noexcept
   {
-    SetForScope isInvalidating(element.StyleResolver().RuleSets().IsInvalidatingStyleWithRuleSets(), true);
+    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingStyleScope();
     StyleInvalidator invalidator(InvalidationRuleSetVector {{ShareRefPtr(ruleSet)}});
     invalidator.InvalidateStyleWithMatchElement(element, MatchElement::HasScopeBreaking);
   }

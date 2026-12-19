@@ -336,7 +336,7 @@ namespace krys::web::css
 
     /// @brief The query lists of the `@container` rules around @p ruleData, innermost first: each must have a
     /// true query for the rule to apply.
-    KRYS_NODISCARD List<const cq::ContainerQueryList *>
+    KRYS_NODISCARD SmallList<const cq::ContainerQueryList *, 4>
       ContainerQueriesFor(const RuleData &ruleData) const noexcept;
 
     KRYS_NODISCARD List<Ref<const css::ContainerRule>> ContainerQueryRules() const noexcept;
@@ -346,7 +346,9 @@ namespace krys::web::css
       return !_scopeRules.empty();
     }
 
-    KRYS_NODISCARD List<Ref<const css::ScopeRule>> ScopeRulesFor(const RuleData &ruleData) const noexcept;
+    /// @brief The `@scope` rules around @p ruleData, outermost first.
+    KRYS_NODISCARD SmallList<const css::ScopeRule *, 4>
+      ScopeRulesFor(const RuleData &ruleData) const noexcept;
 
     KRYS_NODISCARD RefPtr<const PositionTryRule>
       PositionTryRuleForName(const CSSOMStringAtom &name) const noexcept;
@@ -421,7 +423,7 @@ namespace krys::web::css
     return CascadeLayerPriorityForIdentifier(identifier);
   }
 
-  inline List<const cq::ContainerQueryList *>
+  inline SmallList<const cq::ContainerQueryList *, 4>
     RuleSet::ContainerQueriesFor(const RuleData &ruleData) const noexcept
   {
     if (_containerQueryIdentifierForRulePosition.size() <= ruleData.Position())
@@ -429,7 +431,7 @@ namespace krys::web::css
       return {};
     }
 
-    List<const cq::ContainerQueryList *> queries;
+    SmallList<const cq::ContainerQueryList *, 4> queries;
 
     auto identifier = _containerQueryIdentifierForRulePosition[ruleData.Position()];
     while (identifier)
@@ -437,7 +439,7 @@ namespace krys::web::css
       auto &query = _containerQueries[identifier - 1];
       queries.push_back(&query.ContainerRule->ContainerQueries());
       identifier = query.Parent;
-    };
+    }
 
     return queries;
   }

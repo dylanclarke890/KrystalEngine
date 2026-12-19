@@ -403,6 +403,16 @@ namespace krys::web::css::tests
     // :scope matches the scoping root.
     REQUIRE(MatchedNames(MatchAll(ById(*document, u8"i1"))->AuthorDeclarations) == Strings {"root"});
 
+    SECTION("An ancestor matching several <scope-start> selectors is one scoping root")
+    {
+      auto both = ParseWithStyleSheets(
+        u8"<!DOCTYPE html><style>@scope (.a, div) { p { --n: x; } }</style><div class=a><p id=p></p></div>");
+      auto &p = ById(*both, u8"p");
+      ElementRuleCollector collector(p, RuleSetsFor(p), nullptr, css::SelectorChecker::Mode::CollectingRules);
+      collector.MatchAuthorRules();
+      REQUIRE(collector.MatchedRuleList().size() == 1uz);
+    }
+
     SECTION("A sheet with no parent element scopes to its tree: the shadow host, or the document")
     {
       auto host = CreateElement(*document, u8"div");

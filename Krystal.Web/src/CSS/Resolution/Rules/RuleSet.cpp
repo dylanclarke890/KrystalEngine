@@ -593,6 +593,8 @@ namespace krys::web::css
     _cascadeLayerIdentifierForRulePosition.shrink_to_fit();
     _containerQueries.shrink_to_fit();
     _containerQueryIdentifierForRulePosition.shrink_to_fit();
+    _scopeRules.shrink_to_fit();
+    _scopeRuleIdentifierForRulePosition.shrink_to_fit();
     _resolverMutatingRules.shrink_to_fit();
   }
 
@@ -607,25 +609,24 @@ namespace krys::web::css
     return rules;
   }
 
-  List<Ref<const ScopeRule>> RuleSet::ScopeRulesFor(const RuleData &ruleData) const noexcept
+  SmallList<const ScopeRule *, 4> RuleSet::ScopeRulesFor(const RuleData &ruleData) const noexcept
   {
     if (_scopeRuleIdentifierForRulePosition.size() <= ruleData.Position())
     {
       return {};
     }
 
-    List<Ref<const ScopeRule>> queries;
-    auto identifier = _scopeRuleIdentifierForRulePosition[ruleData.Position()];
-    while (identifier)
+    SmallList<const ScopeRule *, 4> scopes;
+    for (auto identifier = _scopeRuleIdentifierForRulePosition[ruleData.Position()]; identifier;)
     {
-      auto &query = _scopeRules[identifier - 1];
-      queries.push_back(query.ScopeRule);
-      identifier = query.Parent;
-    };
+      auto &scope = _scopeRules[identifier - 1];
+      scopes.push_back(&*scope.ScopeRule);
+      identifier = scope.Parent;
+    }
 
     // Order scopes from outermost to innermost.
-    std::ranges::reverse(queries);
-    return queries;
+    std::ranges::reverse(scopes);
+    return scopes;
   }
 
   RefPtr<const PositionTryRule> RuleSet::PositionTryRuleForName(const CSSOMStringAtom &name) const noexcept

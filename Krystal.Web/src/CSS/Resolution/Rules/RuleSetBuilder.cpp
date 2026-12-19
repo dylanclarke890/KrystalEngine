@@ -687,6 +687,7 @@ namespace krys::web::css
 
       if (auto *styleRuleCounterStyle = DynamicDowncast<CounterStyleRule>(rule))
       {
+        // FIXME: A shadow tree's counter styles should be registered for that tree, not dropped.
         if (_resolver->GetScopeType() == StyleResolver::ScopeType::ShadowTree)
         {
           continue;

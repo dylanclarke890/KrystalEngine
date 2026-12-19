@@ -848,7 +848,7 @@ namespace krys::web::css
     // FIXME: This stuff should be somewhere else.
     for (auto &contentAttribute : context.RegisteredContentAttributes())
     {
-      RuleSets().MutableFeatures().RegisterContentAttribute(contentAttribute);
+      RuleSets().RegisterContentAttribute(contentAttribute);
     }
     if (context.Style().UsesViewportUnits())
     {

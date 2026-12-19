@@ -32,6 +32,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
@@ -89,6 +90,7 @@ namespace krys::web::css
 
     StyleResolver &_styleResolver;
     mutable RuleFeatureSet _features;
+    HashSet<CSSOMStringAtom> _contentAttributeNames;
     mutable RefPtr<RuleSet> _scopeBreakingHasPseudoClassInvalidationRuleSet;
     mutable AtomMap<List<InvalidationRuleSet>> _idInvalidationRuleSets;
     mutable AtomMap<List<InvalidationRuleSet>> _classInvalidationRuleSets;
@@ -179,12 +181,15 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<DynamicMediaQueryEvaluationChanges>
       EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept;
 
-    // FIXME: There should be just the const version.
-    KRYS_NODISCARD RuleFeatureSet &MutableFeatures() noexcept;
+    /// @brief Registers an attribute that generated content reads with `attr()`, so changing it restyles the
+    /// element. Registrations outlast collecting the features again.
+    void RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept;
 
-    KRYS_NODISCARD bool &IsInvalidatingStyleWithRuleSets() noexcept
+    /// @brief Marks the rule sets as used by invalidation until the returned guard goes; the features mustn't
+    /// be collected again meanwhile.
+    KRYS_NODISCARD SetForScope<bool> InvalidatingStyleScope() noexcept
     {
-      return _isInvalidatingStyleWithRuleSets;
+      return {_isInvalidatingStyleWithRuleSets, true};
     }
 
     KRYS_NODISCARD bool HasMatchingUserOrAuthorStyle(const Func<bool(RuleSet &)> &predicate) noexcept;
@@ -196,16 +201,6 @@ namespace krys::web::css
   };
 
   inline const RuleFeatureSet &ScopeRuleSets::Features() const noexcept
-  {
-    if (_defaultStyleVersionOnFeatureCollection < UserAgentStyle::DefaultStyleVersion)
-    {
-      CollectFeatures();
-    }
-    return _features;
-  }
-
-  // FIXME: There should be just the const version.
-  inline RuleFeatureSet &ScopeRuleSets::MutableFeatures() noexcept
   {
     if (_defaultStyleVersionOnFeatureCollection < UserAgentStyle::DefaultStyleVersion)
     {

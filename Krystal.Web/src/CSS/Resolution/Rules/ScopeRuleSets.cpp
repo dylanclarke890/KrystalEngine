@@ -327,8 +327,11 @@ namespace krys::web::css
                                               const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
   {
     {
-      RuleSetBuilder builder(*_authorStyle, mediaQueryEvaluator, &_styleResolver,
-                             RuleSetBuilder::ShrinkToFit::Enable);
+      // Shrinking copies every bucket, so only a rule set built from scratch is shrunk; appending to one
+      // keeps the spare capacity for the next append.
+      auto shrinkToFit = _authorStyle->RuleCount() ? RuleSetBuilder::ShrinkToFit::Disable
+                                                   : RuleSetBuilder::ShrinkToFit::Enable;
+      RuleSetBuilder builder(*_authorStyle, mediaQueryEvaluator, &_styleResolver, shrinkToFit);
 
       RefPtr<CSSStyleSheet> previous;
       for (auto &cssSheet : styleSheets)
@@ -379,6 +382,10 @@ namespace krys::web::css
     {
       _features.Add(userStyle->Features());
     }
+    for (auto &attributeName : _contentAttributeNames)
+    {
+      _features.RegisterContentAttribute(attributeName);
+    }
 
     _scopeBreakingHasPseudoClassInvalidationRuleSet = MakeRuleSet(_features.ScopeBreakingHasPseudoClassRules);
 
@@ -392,6 +399,14 @@ namespace krys::web::css
     _cachedSelectorsForStyleAttribute = null;
 
     _features.ShrinkToFit();
+  }
+
+  void ScopeRuleSets::RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept
+  {
+    if (_contentAttributeNames.insert(attributeName).second)
+    {
+      _features.RegisterContentAttribute(attributeName);
+    }
   }
 
   const List<InvalidationRuleSet> *

@@ -88,6 +88,8 @@ namespace krys::web::css
       uint32 Distance {std::numeric_limits<uint32>::max()};
     };
 
+    using ScopingRoots = SmallList<ScopingRootWithDistance, 2>;
+
   private:
     const Ref<const web::Element> _element;
     Ref<const RuleSet> _authorStyle;
@@ -200,7 +202,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool ContainerQueriesMatch(const RuleData &ruleData,
                                               const MatchRequest &matchRequest) const noexcept;
 
-    KRYS_NODISCARD std::pair<bool, Maybe<List<ScopingRootWithDistance>>>
+    KRYS_NODISCARD std::pair<bool, Maybe<ScopingRoots>>
       ScopeRulesMatch(const RuleData &ruleData, const MatchRequest &matchRequest) const noexcept;
 
     void SortMatchedRules() noexcept;

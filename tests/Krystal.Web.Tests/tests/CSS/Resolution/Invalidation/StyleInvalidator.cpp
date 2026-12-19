@@ -81,6 +81,41 @@ namespace krys::web::css::tests
     }
   }
 
+  TEST_CASE("StyleInvalidator: :has() before the subject", "[Style][StyleInvalidator]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>.p:has(> .a .b) > .s { color: rgb(255, 0, 0) }</style>
+      <body><div class=p><div id=a><span id=b></span></div><i id=s class=s></i></div></body>)"};
+    auto &document = *fixture.Document;
+    document.UpdateStyleIfNeeded();
+    auto &s = fixture.ById(u8"s");
+    REQUIRE_FALSE(Rendered(s).Color() == InvalidatorRed);
+
+    // Each part of the argument, the leftmost included, can make the subject match.
+    REQUIRE_FALSE(fixture.ById(u8"b").SetAttribute(u8"class", u8"b").HasException());
+    document.UpdateStyleIfNeeded();
+    REQUIRE_FALSE(Rendered(s).Color() == InvalidatorRed);
+    REQUIRE_FALSE(fixture.ById(u8"a").SetAttribute(u8"class", u8"a").HasException());
+    document.UpdateStyleIfNeeded();
+    CHECK(Rendered(s).Color() == InvalidatorRed);
+
+    SECTION("A sheet whose only :has() is before the subject still invalidates on insertion")
+    {
+      ResolverFixture childFixture {
+        u8R"(<!DOCTYPE html><style>.q:has(> .c) > .t { color: rgb(255, 0, 0) }</style>
+        <body><div id=q class=q><i id=t class=t></i></div></body>)"};
+      auto &childDocument = *childFixture.Document;
+      childDocument.UpdateStyleIfNeeded();
+      auto &t = childFixture.ById(u8"t");
+      REQUIRE_FALSE(Rendered(t).Color() == InvalidatorRed);
+
+      auto child = CreateElement(childDocument, u8"b");
+      REQUIRE_FALSE(child->SetAttribute(u8"class", u8"c").HasException());
+      REQUIRE_FALSE(childFixture.ById(u8"q").AppendChild(*child).HasException());
+      childDocument.UpdateStyleIfNeeded();
+      CHECK(Rendered(t).Color() == InvalidatorRed);
+    }
+  }
+
   TEST_CASE("StyleInvalidator: rule information and direct invalidation", "[Style][StyleInvalidator]")
   {
     ResolverFixture fixture {

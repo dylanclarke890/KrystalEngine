@@ -323,6 +323,9 @@ namespace krys::web::css
       case MatchElement::HasSibling:
       case MatchElement::HasSiblingDescendant:
       case MatchElement::HasAnySibling:
+      case MatchElement::HasChildParent:
+      case MatchElement::HasChildAncestor:
+      case MatchElement::HasDescendantParent:
       case MatchElement::HasNonSubject:
       case MatchElement::HasScopeBreaking:     return true;
       default:                                 return false;
@@ -366,24 +369,15 @@ namespace krys::web::css
     return MatchElement::HasChild;
   }
 
-  RuleAndSelector::RuleAndSelector(const RuleData &ruleData) noexcept
+  RuleFeature::RuleFeature(const RuleData &ruleData, css::MatchElement matchElement,
+                           css::IsNegation isNegation) noexcept
       : StyleRule(ShareRefPtr(&ruleData.StyleRule())),
         SelectorIndex(static_cast<uint16>(ruleData.SelectorIndex())),
-        SelectorListIndex(static_cast<uint16>(ruleData.SelectorListIndex()))
+        SelectorListIndex(static_cast<uint16>(ruleData.SelectorListIndex())), MatchElement(matchElement),
+        IsNegation(isNegation)
   {
     krys_debug_assert(SelectorIndex == ruleData.SelectorIndex());
     krys_debug_assert(SelectorListIndex == ruleData.SelectorListIndex());
-  }
-
-  const Selector &RuleAndSelector::Selector() const noexcept
-  {
-    return *StyleRule->GetSelectorList().SelectorComponentAt(SelectorIndex);
-  }
-
-  RuleFeature::RuleFeature(const RuleData &ruleData, css::MatchElement matchElement,
-                           css::IsNegation isNegation) noexcept
-      : RuleAndSelector(ruleData), MatchElement(matchElement), IsNegation(isNegation)
-  {
   }
 
   RuleFeatureWithInvalidationSelector::RuleFeatureWithInvalidationSelector(
@@ -534,7 +528,7 @@ namespace krys::web::css
   }
 
   void RuleFeatureSet::CollectFeatures(CollectionContext &collectionContext, const RuleData &ruleData,
-                                       const List<Ref<const ScopeRule>> &scopeRules) noexcept
+                                       Span<const ScopeRule *const> scopeRules) noexcept
   {
     SelectorFeatures selectorFeatures;
 
@@ -645,7 +639,7 @@ namespace krys::web::css
 
       if (doesBreakScope == DoesBreakScope::Yes)
       {
-        ScopeBreakingHasPseudoClassRules.emplace_back(ruleData);
+        ScopeBreakingHasPseudoClassRules.emplace_back(ruleData, matchElement, isNegation);
       }
 
       SetUsesMatchElement(matchElement);

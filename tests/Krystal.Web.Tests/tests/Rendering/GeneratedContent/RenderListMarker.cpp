@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 
@@ -157,5 +158,25 @@ namespace krys::web::tests
 (draw-glyphs
   (local-anchor (30,32))
   (length 3)))");
+  }
+
+  // FIXME: @counter-style names in a shadow tree are dropped; they should be scoped to that tree.
+  TEST_CASE("RenderListMarker: a shadow tree's own counter style",
+            "[Rendering][RenderListMarker][!shouldfail]")
+  {
+    ResolverFixture fixture {u8"<!DOCTYPE html><div id=host></div>"};
+    auto shadow = fixture.ById(u8"host").AttachShadow({}).ReleaseValue();
+    REQUIRE_FALSE(
+      shadow
+        ->SetHTMLUnsafe(u8"<style>@counter-style stars { system: cyclic; symbols: '*'; suffix: ' '; }"
+                        u8"ol { list-style-type: stars }</style><ol><li id=item>a</li></ol>")
+        .HasException());
+    (void)fixture.Document->UpdateLayout();
+
+    auto item = shadow->GetElementById(u8"item");
+    REQUIRE(item);
+    auto *marker = Downcast<RenderListItem>(*item->Renderer()).MarkerRenderer();
+    REQUIRE(marker);
+    CHECK(marker->TextWithSuffix() == u8"* ");
   }
 }

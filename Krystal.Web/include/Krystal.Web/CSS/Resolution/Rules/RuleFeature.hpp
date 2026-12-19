@@ -26,6 +26,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
@@ -105,23 +106,13 @@ namespace krys::web::css
     Yes,
   };
 
-// For MSVC.
-#pragma pack(push, 4)
-
-  /// @brief A complex selector of a style rule, by its index in the rule's selector list.
-  struct RuleAndSelector
+  /// @brief A complex selector of a style rule (by its index in the rule's selector list) with a feature
+  /// invalidation looks up, and which elements a change to the feature can affect.
+  struct RuleFeature
   {
     RefPtr<const css::StyleRule> StyleRule;
     uint16 SelectorIndex;     // Keep in sync with RuleData's selectorIndex size.
     uint16 SelectorListIndex; // Keep in sync with RuleData's selectorListIndex size.
-
-    explicit RuleAndSelector(const RuleData &ruleData) noexcept;
-
-    KRYS_NODISCARD const css::Selector &Selector() const noexcept;
-  };
-
-  struct RuleFeature : public RuleAndSelector
-  {
     css::MatchElement MatchElement;
     css::IsNegation IsNegation; // Whether the selector is in a (non-paired) :not() context.
 
@@ -139,8 +130,6 @@ namespace krys::web::css
                                         css::IsNegation isNegation,
                                         SelectorList &&invalidationSelector) noexcept;
   };
-
-#pragma pack(pop)
 
   using PseudoClassInvalidationKey = Tuple<uint32, uint8, CSSOMStringAtom>;
 
@@ -198,7 +187,7 @@ namespace krys::web::css
     AtomMap<List<RuleFeatureWithInvalidationSelector>> AttributeRules;
     PseudoClassMap<RuleFeatureVector> PseudoClassRules;
     PseudoClassMap<List<RuleFeatureWithInvalidationSelector>> HasPseudoClassRules;
-    List<RuleAndSelector> ScopeBreakingHasPseudoClassRules;
+    List<RuleFeature> ScopeBreakingHasPseudoClassRules;
     HashSet<CSSOMStringAtom> ClassesAffectingHost;
     HashSet<CSSOMStringAtom> AttributesAffectingHost;
     HashSet<SelectorPseudoClass> PseudoClassesAffectingHost;
@@ -230,7 +219,7 @@ namespace krys::web::css
     void ShrinkToFit() noexcept;
 
     void CollectFeatures(CollectionContext &collectionContext, const RuleData &ruleData,
-                         const List<Ref<const ScopeRule>> &scopeRules = {}) noexcept;
+                         Span<const ScopeRule *const> scopeRules = {}) noexcept;
 
     void RegisterContentAttribute(const CSSOMStringAtom &attributeName) noexcept;
 
@@ -285,11 +274,13 @@ namespace krys::web::css
 
   inline bool RuleFeatureSet::UsesHasPseudoClass() const noexcept
   {
-    return UsesMatchElement(css::MatchElement::HasChild) || UsesMatchElement(css::MatchElement::HasDescendant)
-           || UsesMatchElement(css::MatchElement::HasSibling)
-           || UsesMatchElement(css::MatchElement::HasSiblingDescendant)
-           || UsesMatchElement(css::MatchElement::HasAnySibling)
-           || UsesMatchElement(css::MatchElement::HasNonSubject)
-           || UsesMatchElement(css::MatchElement::HasScopeBreaking);
+    for (uint32 i = 0; i < MatchElementCount; ++i)
+    {
+      if (UsedMatchElements[i] && IsHasPseudoClassMatchElement(static_cast<css::MatchElement>(i)))
+      {
+        return true;
+      }
+    }
+    return false;
   }
 }
