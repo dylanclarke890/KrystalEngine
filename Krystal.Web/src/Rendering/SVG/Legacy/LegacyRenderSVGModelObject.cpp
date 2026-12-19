@@ -41,8 +41,8 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/SVG/SVGLocatable.hpp"
 
 namespace krys::web
 {
@@ -184,7 +184,7 @@ namespace krys::web
     {
       krys_debug_assert(element);
 
-      auto *stopAtElement = SVGLocatable::NearestViewportElement(element);
+      auto *stopAtElement = svg::NearestViewportElement(*element);
       krys_debug_assert(stopAtElement);
 
       AffineTransform localTransform;

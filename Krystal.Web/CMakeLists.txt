@@ -4572,7 +4572,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/SVGLengthList.hpp
   include/Krystal.Web/SVG/Elements/SVGLinearGradientElement.hpp
   include/Krystal.Web/SVG/Elements/SVGLineElement.hpp
-  include/Krystal.Web/SVG/SVGLocatable.hpp
   include/Krystal.Web/SVG/Elements/SVGMarkerElement.hpp
   include/Krystal.Web/SVG/SVGMarkerTypes.hpp
   include/Krystal.Web/SVG/Elements/SVGMaskElement.hpp
@@ -4609,7 +4608,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp
   include/Krystal.Web/SVG/Elements/SVGTitleElement.hpp
   include/Krystal.Web/SVG/SVGTransform.hpp
-  include/Krystal.Web/SVG/SVGTransformable.hpp
   include/Krystal.Web/SVG/SVGTransformDistance.hpp
   include/Krystal.Web/SVG/SVGTransformList.hpp
   include/Krystal.Web/SVG/Elements/SVGTSpanElement.hpp
@@ -4618,8 +4616,9 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/SVGURIReference.hpp
   include/Krystal.Web/SVG/Elements/SVGUseElement.hpp
   include/Krystal.Web/SVG/Elements/SVGViewElement.hpp
-  include/Krystal.Web/SVG/SVGViewSpec.hpp
   include/Krystal.Web/SVG/Transform.hpp
+  include/Krystal.Web/SVG/UrlReferences.hpp
+  include/Krystal.Web/SVG/ViewSpecification.hpp
 )
 
 set(KRYSTAL_WEB_TEXT_HEADERS
@@ -4701,7 +4700,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/SVGLengthList.cpp
   src/SVG/Elements/SVGLinearGradientElement.cpp
   src/SVG/Elements/SVGLineElement.cpp
-  src/SVG/SVGLocatable.cpp
   src/SVG/Elements/SVGMarkerElement.cpp
   src/SVG/Elements/SVGMaskElement.cpp
   src/SVG/Elements/SVGMetadataElement.cpp
@@ -4730,7 +4728,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGTextPositioningElement.cpp
   src/SVG/Elements/SVGTitleElement.cpp
   src/SVG/SVGTransform.cpp
-  src/SVG/SVGTransformable.cpp
   src/SVG/SVGTransformDistance.cpp
   src/SVG/SVGTransformList.cpp
   src/SVG/Elements/SVGTSpanElement.cpp
@@ -4738,8 +4735,9 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/SVGURIReference.cpp
   src/SVG/Elements/SVGUseElement.cpp
   src/SVG/Elements/SVGViewElement.cpp
-  src/SVG/SVGViewSpec.cpp
   src/SVG/Transform.cpp
+  src/SVG/UrlReferences.cpp
+  src/SVG/ViewSpecification.cpp
 )
 
 set(KRYSTAL_WEB_TEXT_SOURCES

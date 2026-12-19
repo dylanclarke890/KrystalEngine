@@ -55,7 +55,7 @@ namespace krys::web
     RefPtr<css::MutableStyleProperties> _animatedSMILStyleProperties;
     UniquePtr<css::ComputedStyle> _overrideComputedStyle;
 
-    UniquePtr<SVGConditionalProcessingAttributes> _conditionalProcessingAttributes;
+    UniquePtr<svg::ConditionalProcessingAttributes> _conditionalProcessingAttributes;
 
   public:
     SVGElementRareData() noexcept = default;
@@ -174,18 +174,18 @@ namespace krys::web
       _needsOverrideComputedStyleUpdate = true;
     }
 
-    KRYS_NODISCARD SVGConditionalProcessingAttributes *
+    KRYS_NODISCARD svg::ConditionalProcessingAttributes *
       ConditionalProcessingAttributesIfExists() const noexcept
     {
       return _conditionalProcessingAttributes.get();
     }
 
-    KRYS_NODISCARD SVGConditionalProcessingAttributes &
+    KRYS_NODISCARD svg::ConditionalProcessingAttributes &
       ConditionalProcessingAttributes(SVGElement &contextElement) noexcept
     {
       if (!_conditionalProcessingAttributes)
       {
-        _conditionalProcessingAttributes = CreateUnique<SVGConditionalProcessingAttributes>(contextElement);
+        _conditionalProcessingAttributes = CreateUnique<svg::ConditionalProcessingAttributes>(contextElement);
       }
       return *_conditionalProcessingAttributes;
     }

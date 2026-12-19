@@ -45,7 +45,10 @@ namespace krys::web::svg
 
 namespace krys::web
 {
-  class SVGConditionalProcessingAttributes;
+  namespace svg
+  {
+    class ConditionalProcessingAttributes;
+  }
 
   /// @brief The property registry of @p TOwner: the attributes its own properties reflect, each with the
   /// accessor that reaches the property, then those of @p TBaseTypes, the owner's bases that have properties.
@@ -63,7 +66,7 @@ namespace krys::web
     {
     }
 
-    template <Ref<SVGStringList> SVGConditionalProcessingAttributes::*property>
+    template <Ref<SVGStringList> svg::ConditionalProcessingAttributes::*property>
     static void RegisterConditionalProcessingAttributeProperty(const QualifiedName &attributeName) noexcept
     {
       RegisterProperty(attributeName,

@@ -25,6 +25,7 @@
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
+#include "Krystal.Web/SVG/ViewSpecification.hpp"
 
 namespace krys::web::svg
 {
@@ -42,7 +43,6 @@ namespace krys::web
   class SVGRect;
   class SVGTransform;
   class SVGViewElement;
-  class SVGViewSpec;
 
   /// @brief The `<svg>` element: a viewport, the root of an SVG document fragment when it's outermost.
   /// @see https://svgwg.org/svg2-draft/struct.html#InterfaceSVGSVGElement
@@ -58,8 +58,7 @@ namespace krys::web
     Ref<SVGAnimatedLength> _width;
     Ref<SVGAnimatedLength> _height;
 
-    bool _useCurrentView {false};
-    RefPtr<SVGViewSpec> _viewSpec;
+    Maybe<svg::ViewSpecification> _currentView;
     DOMString _currentViewFragmentIdentifier;
     WeakPtr<SVGViewElement> _currentViewElement;
     Ref<svg::SMILTimeContainer> _timeContainer;
@@ -169,11 +168,14 @@ namespace krys::web
     /// @brief Whether the `<svg>` is shown with the view a fragment identifier gave it.
     KRYS_NODISCARD bool UseCurrentView() const noexcept
     {
-      return _useCurrentView;
+      return _currentView.has_value();
     }
 
-    /// @brief The view a fragment identifier gives the `<svg>`, created when first asked for.
-    SVGViewSpec &CurrentView() noexcept;
+    /// @brief The view a fragment identifier gives the `<svg>`, if it has one.
+    KRYS_NODISCARD const Maybe<svg::ViewSpecification> &CurrentView() const noexcept
+    {
+      return _currentView;
+    }
 
     bool ScrollToFragment(DOMStringView fragmentIdentifier) noexcept;
 
@@ -258,7 +260,7 @@ namespace krys::web
 
     void ResumeFromDocumentSuspension() noexcept override;
 
-    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::CTMScope) const noexcept override;
+    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept override;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;

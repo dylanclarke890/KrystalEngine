@@ -1,59 +1,57 @@
-﻿/*
- * Copyright (C) 2020 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
- * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
- * THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#include "Krystal.Web/SVG/SVGTransformList.hpp"
+﻿#include "Krystal.Web/SVG/SVGTransformList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/SVGTransformable.hpp"
 
 namespace krys::web
 {
-  ExceptionOr<RefPtr<SVGTransform>> SVGTransformList::Consolidate() noexcept
+  ExceptionOr<Ref<SVGTransform>>
+    SVGTransformList::CreateSVGTransformFromMatrix(DOMMatrix2DInit &&matrixInit) noexcept
   {
-    auto result = CanAlterList();
+    // 1. Let transform be a newly created SVGTransform object that is detached.
+    Ref transform = SVGTransform::Create();
+
+    // 2. Follow the steps that would be run if the setMatrix method on transform were called, passing matrix
+    //    as its argument.
+    auto result = transform->SetMatrix(krys::move(matrixInit));
     if (result.HasException())
     {
       return result.ReleaseException();
     }
-    krys_assert(result.ReleaseValue());
 
-    // Spec: If the list was empty, then a value of null is returned.
+    // 3. Return transform.
+    return transform;
+  }
+
+  ExceptionOr<RefPtr<SVGTransform>> SVGTransformList::Consolidate() noexcept
+  {
+    // 1. If the SVGTransformList object is read only, then throw a NoModificationAllowedError.
+    auto canAlter = CanAlterList();
+    if (canAlter.HasException())
+    {
+      return canAlter.ReleaseException();
+    }
+
+    // 2. If the list is empty, return null.
     if (_items.empty())
     {
       return RefPtr<SVGTransform> {};
     }
 
-    if (_items.size() == 1)
-    {
-      return RefPtr<SVGTransform> {At(0)};
-    }
+    // 5. Let matrix be the matrix value obtained by beginning with an identity matrix, and then
+    //    post-multiplying the value of the matrix object for each SVGTransform in the list, in order.
+    auto matrix = Concatenate();
 
-    auto newItem = SVGTransform::Create(Concatenate());
+    // 3. Detach and then remove all elements in the list.
     ClearItems();
 
-    RefPtr<SVGTransform> item = Append(krys::move(newItem));
+    // 4. Let transform be a newly created SVGTransform object.
+    // 6. Set the components of transform's matrix object to the component values in matrix.
+    // 7. If transform's matrix object would return true from its is2d method, then set transform's value to a
+    //    matrix(…) value that represents the same matrix as the matrix object. Otherwise, set transform's
+    //    value to a matrix3d(…) value that represents the same matrix as the matrix object. (The matrix is
+    //    always 2D.)
+    auto transform = SVGTransform::Create(matrix);
+
+    RefPtr<SVGTransform> item = Append(krys::move(transform));
     CommitChange();
     return item;
   }
@@ -61,86 +59,34 @@ namespace krys::web
   AffineTransform SVGTransformList::Concatenate() const noexcept
   {
     AffineTransform result;
-    for (auto &transform : _items)
+    for (const auto &transform : _items)
     {
       result *= transform->Matrix().Value();
     }
     return result;
   }
 
-  bool SVGTransformList::ParseGeneric(DOMStringView &buffer, ListReplacement listReplacement) noexcept
-  {
-    bool delimParsed = false;
-    svg::SkipWhitespace(buffer);
-
-    size_t itemIndex = 0;
-    auto currentListReplacement = listReplacement;
-
-    while (!buffer.empty())
-    {
-      delimParsed = false;
-
-      auto parsedTransformType = SVGTransformable::ParseTransformType(buffer);
-      if (!parsedTransformType)
-      {
-        return false;
-      }
-
-      if (currentListReplacement == ListReplacement::Replace && itemIndex < _items.size()
-          && *parsedTransformType == _items[itemIndex]->Value().Type())
-      {
-        if (!SVGTransformable::ParseAndReplaceTransform(*parsedTransformType, buffer, *_items[itemIndex]))
-        {
-          return false;
-        }
-      }
-      else
-      {
-        // Switch to `Append` mode and remove the existing SVGTransforms starting from `itemIndex`.
-        if (currentListReplacement == ListReplacement::Replace)
-        {
-          currentListReplacement = ListReplacement::Append;
-          Resize(itemIndex);
-        }
-
-        RefPtr parsedTransform = SVGTransformable::ParseTransform(*parsedTransformType, buffer);
-        if (!parsedTransform)
-        {
-          return false;
-        }
-
-        Append(krys::move(parsedTransform));
-      }
-
-      svg::SkipWhitespace(buffer);
-
-      if (!buffer.empty() && buffer.front() == u8',')
-      {
-        buffer.remove_prefix(1);
-        delimParsed = true;
-      }
-
-      svg::SkipWhitespace(buffer);
-      ++itemIndex;
-    }
-
-    if (itemIndex < _items.size())
-    {
-      krys_assert(currentListReplacement == ListReplacement::Replace);
-      Resize(itemIndex);
-    }
-
-    return !delimParsed;
-  }
-
   void SVGTransformList::Parse(DOMStringView value) noexcept
   {
-    auto buffer = value;
-    bool parsingSucceeded = ParseGeneric(buffer, ListReplacement::Replace);
-
-    if (!parsingSucceeded)
+    auto transforms = svg::ParseTransformList(value);
+    if (!transforms)
     {
       ClearItems();
+      return;
+    }
+
+    // Keep the items up to the first whose function changed, so references to them stay live.
+    size_t kept = 0;
+    while (kept < transforms->size() && kept < _items.size()
+           && _items[kept]->Value().Type() == (*transforms)[kept].Type())
+    {
+      _items[kept]->Value().SetFrom((*transforms)[kept]);
+      ++kept;
+    }
+    Resize(kept);
+    for (size_t i = kept; i < transforms->size(); ++i)
+    {
+      Append(SVGTransform::Create(krys::move((*transforms)[i])));
     }
   }
 
@@ -153,7 +99,6 @@ namespace krys::web
       {
         builder.Append(u8' ');
       }
-
       builder.Append(transform->Value().ToString());
     }
     return krys::move(builder).ToString();

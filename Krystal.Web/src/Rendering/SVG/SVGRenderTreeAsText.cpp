@@ -74,7 +74,7 @@
 #include "Krystal.Web/SVG/PathData.hpp"
 #include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web
 {
@@ -309,7 +309,7 @@ namespace krys::web
         return;
       }
 
-      auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(value, element->NodeDocument());
+      auto fragment = svg::FragmentIdentifier(value, element->NodeDocument());
       WriteIfNotEmpty(ts, name, fragment.View());
     };
 
@@ -747,7 +747,7 @@ namespace krys::web
       if (auto maskImage = style.MaskLayers().UsedFirst().GetImage().TryStyleImage())
       {
         auto &document = renderer.GetDocument();
-        auto resourceID = SVGURIReference::FragmentIdentifierFromIRIString(maskImage->Url(), document);
+        auto resourceID = svg::FragmentIdentifier(maskImage->Url(), document);
         if (auto *masker = GetRenderSVGResourceById<LegacyRenderSVGResourceMasker>(
               renderer.TreeScopeForSVGReferences(), resourceID))
         {

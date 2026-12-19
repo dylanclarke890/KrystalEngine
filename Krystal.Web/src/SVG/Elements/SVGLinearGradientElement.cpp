@@ -168,7 +168,7 @@ namespace krys::web
     while (true)
     {
       // Respect xlink:href, take attributes from referenced element
-      auto target = SVGURIReference::TargetElementFromIRIString(current->Href(), TreeScopeForSVGReferences());
+      auto target = svg::TargetElement(current->Href(), TreeScopeForSVGReferences());
       if (auto *gradientElement = DynamicDowncast<SVGGradientElement>(target.Element.get()))
       {
         current = ShareRef(*gradientElement);

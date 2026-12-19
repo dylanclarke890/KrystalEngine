@@ -24,43 +24,19 @@
  */
 
 #include "Krystal.Web/SVG/SVGStringList.hpp"
-#include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
 {
-  bool SVGStringList::Parse(DOMStringView data, char8 delimiter) noexcept
+  void SVGStringList::Reset(DOMStringView string) noexcept
   {
-    ClearItems();
-
-    auto isSVGSpaceOrDelimiter = [delimiter](char8 c)
+    _items = _separator == Separator::Comma ? infra::StringAlgorithms::SplitOnComma(string)
+                                            : infra::StringAlgorithms::SplitOnWhitespace(string);
+    if (_items.empty())
     {
-      return text::IsASCIIWhitespace(c) || c == delimiter;
-    };
-
-    auto buffer = data;
-    svg::SkipWhitespace(buffer);
-    while (!buffer.empty())
-    {
-      auto start = buffer;
-
-      while (!buffer.empty() && !isSVGSpaceOrDelimiter(buffer.front()))
-      {
-        buffer.remove_prefix(1);
-      }
-
-      if (buffer.size() == start.size())
-      {
-        break;
-      }
-
-      _items.emplace_back(start.substr(0, start.size() - buffer.size()));
-      svg::SkipCommaWhitespace(buffer, static_cast<char>(delimiter));
+      _items.emplace_back();
     }
-
-    // FIXME: Should this ClearItems() on failure like SVGTransformList does?
-    return buffer.empty();
   }
 
   DOMString SVGStringList::ValueAsString() const noexcept
@@ -68,11 +44,10 @@ namespace krys::web
     StringBuilder builder;
     for (const auto &string : _items)
     {
-      if (builder.Length())
+      if (&string != &_items.front())
       {
-        builder.Append(u8' ');
+        builder.Append(_separator == Separator::Comma ? u8", " : u8" ");
       }
-
       builder.Append(string);
     }
     return krys::move(builder).ToString();

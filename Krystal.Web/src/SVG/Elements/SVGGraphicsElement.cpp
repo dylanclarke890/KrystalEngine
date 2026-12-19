@@ -24,10 +24,16 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
 #include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -35,6 +41,13 @@
 
 namespace krys::web
 {
+  namespace
+  {
+    constexpr EnumSet<layout::LayoutOptions> GraphicsElementQueryLayoutOptions {
+      layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
+      layout::LayoutOptions::TreatContentVisibilityAutoAsVisible};
+  }
+
   SVGGraphicsElement::SVGGraphicsElement(Document &document,
                                          UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
                                          SVGElementInterface interface, SVGElementFlags flags,
@@ -60,7 +73,7 @@ namespace krys::web
 
   AffineTransform SVGGraphicsElement::GetCTM(StyleUpdateStrategy styleUpdateStrategy) noexcept
   {
-    return SVGLocatable::ComputeCTM(this, svg::CTMScope::NearestViewportScope, styleUpdateStrategy);
+    return ComputeTransform(svg::TransformScope::NearestViewport, styleUpdateStrategy);
   }
 
   Ref<SVGMatrix> SVGGraphicsElement::GetScreenCTMForBindings() noexcept
@@ -70,7 +83,7 @@ namespace krys::web
 
   AffineTransform SVGGraphicsElement::GetScreenCTM(StyleUpdateStrategy styleUpdateStrategy) noexcept
   {
-    return SVGLocatable::ComputeCTM(this, svg::CTMScope::ScreenScope, styleUpdateStrategy);
+    return ComputeTransform(svg::TransformScope::Screen, styleUpdateStrategy);
   }
 
   AffineTransform SVGGraphicsElement::AnimatedLocalTransform() const noexcept
@@ -151,16 +164,6 @@ namespace krys::web
     SVGTests::SVGAttributeChanged(attributeName);
   }
 
-  SVGElement *SVGGraphicsElement::NearestViewportElement() const noexcept
-  {
-    return SVGTransformable::NearestViewportElement(this);
-  }
-
-  SVGElement *SVGGraphicsElement::FarthestViewportElement() const noexcept
-  {
-    return SVGTransformable::FarthestViewportElement(this);
-  }
-
   Ref<SVGRect> SVGGraphicsElement::GetBBoxForBindings() noexcept
   {
     return SVGRect::Create(GetBBox());
@@ -168,7 +171,43 @@ namespace krys::web
 
   RectF SVGGraphicsElement::GetBBox(StyleUpdateStrategy styleUpdateStrategy) noexcept
   {
-    return SVGTransformable::GetBBox(this, styleUpdateStrategy);
+    if (styleUpdateStrategy == AllowStyleUpdate)
+    {
+      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GraphicsElementQueryLayoutOptions, this);
+    }
+
+    // FIXME: getBBox should work for elements without renderers, or throw an InvalidStateError.
+    auto *renderer = Renderer();
+    return renderer ? renderer->ObjectBoundingBox() : RectF();
+  }
+
+  AffineTransform SVGGraphicsElement::ComputeTransform(svg::TransformScope scope,
+                                                       StyleUpdateStrategy styleUpdateStrategy) noexcept
+  {
+    if (styleUpdateStrategy == AllowStyleUpdate)
+    {
+      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GraphicsElementQueryLayoutOptions, this);
+    }
+
+    // getCTM() stops at the nearest viewport; getScreenCTM() goes up to the outermost <svg>, whose transform
+    // to the screen includes its box's place.
+    auto *stopAt =
+      scope == svg::TransformScope::NearestViewport ? svg::NearestViewportElement(*this) : nullptr;
+    AffineTransform transform;
+    for (Element *current = this; current; current = dom::TreeTraversal::ParentOrShadowHostElement(*current))
+    {
+      auto *svgElement = DynamicDowncast<SVGElement>(*current);
+      if (!svgElement)
+      {
+        break;
+      }
+      transform = svgElement->LocalCoordinateSpaceTransform(scope).Multiply(transform);
+      if (svgElement == stopAt)
+      {
+        break;
+      }
+    }
+    return transform;
   }
 
   Path SVGGraphicsElement::ToClipPath() noexcept
@@ -182,5 +221,25 @@ namespace krys::web
   RenderPtr<RenderElement> SVGGraphicsElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGPath>(*this, krys::move(style));
+  }
+}
+
+namespace krys::web::svg
+{
+  SVGElement *NearestViewportElement(const SVGElement &element) noexcept
+  {
+    // FIXME: This differs from SVGElement::ViewportElement(), which leaves out <foreignObject>.
+    for (auto *current = dom::TreeTraversal::ParentOrShadowHostElement(element); current;
+         current = dom::TreeTraversal::ParentOrShadowHostElement(*current))
+    {
+      auto *svgElement = DynamicDowncast<SVGElement>(*current);
+      if (svgElement
+          && (Is<SVGSvgElement>(*svgElement) || Is<SVGSymbolElement>(*svgElement)
+              || Is<SVGForeignObjectElement>(*svgElement) || Is<SVGImageElement>(*svgElement)))
+      {
+        return svgElement;
+      }
+    }
+    return nullptr;
   }
 }

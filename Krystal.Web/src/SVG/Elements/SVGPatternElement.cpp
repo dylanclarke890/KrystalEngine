@@ -196,7 +196,7 @@ namespace krys::web
     }
   }
 
-  AffineTransform SVGPatternElement::LocalCoordinateSpaceTransform(svg::CTMScope) const noexcept
+  AffineTransform SVGPatternElement::LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept
   {
     return PatternTransform().Concatenate();
   }

@@ -591,7 +591,7 @@ namespace krys::web
       correspondingElement ? Downcast<SVGUseElement>(*correspondingElement) : *this;
 
     auto targetResult =
-      TargetElementFromIRIString(original.Href(), original.TreeScope(), original.ExternalDocument());
+      svg::TargetElement(original.Href(), original.TreeScope(), original.ExternalDocument());
     if (targetID)
     {
       *targetID = krys::move(targetResult.Identifier);
@@ -599,7 +599,7 @@ namespace krys::web
       // The caller would use the target ID to wait for a pending resource on the wrong document.
       // If we ever want the change that and let the caller to wait on the external document,
       // we should change this function so it returns the appropriate document to go with the ID.
-      if (*targetID != null && IsExternalURIReference(original.Href(), original.NodeDocument()))
+      if (*targetID != null && svg::IsExternalReference(original.Href(), original.NodeDocument()))
       {
         *targetID = null;
       }
@@ -816,12 +816,12 @@ namespace krys::web
     net::Url externalDocumentUrl;
     Ref<Document> document = ShareRef(NodeDocument());
     // FIXME: This early exit should be removed once the assert(!url.ProtocolIsData()) is removed from
-    // IsExternalURIReference().
+    // svg::IsExternalReference().
     if (document->CompleteUrl(Href()).ProtocolIsData())
     {
       return;
     }
-    if (IsConnected() && IsExternalURIReference(Href(), *document))
+    if (IsConnected() && svg::IsExternalReference(Href(), *document))
     {
       externalDocumentUrl = document->CompleteUrl(Href());
       if (!externalDocumentUrl.HasFragmentIdentifier())

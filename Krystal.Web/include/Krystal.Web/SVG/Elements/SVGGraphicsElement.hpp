@@ -25,7 +25,6 @@
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
-#include "Krystal.Web/SVG/SVGTransformable.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
 
 namespace krys::web
@@ -35,7 +34,7 @@ namespace krys::web
 
   /// @brief An element that renders graphics: it has a transform, and takes part in conditional processing.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGGraphicsElement
-  class SVGGraphicsElement : public SVGElement, public SVGTransformable, public SVGTests
+  class SVGGraphicsElement : public SVGElement, public SVGTests
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGGraphicsElement);
 
@@ -49,28 +48,34 @@ namespace krys::web
     Ref<SVGAnimatedTransformList> _transform;
 
   public:
+    enum StyleUpdateStrategy : uint8
+    {
+      AllowStyleUpdate,
+      DisallowStyleUpdate,
+    };
+
     ~SVGGraphicsElement() noexcept override;
 
     /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGGraphicsElement__getCTM
     KRYS_NODISCARD Ref<SVGMatrix> GetCTMForBindings() noexcept;
 
-    KRYS_NODISCARD AffineTransform GetCTM(StyleUpdateStrategy = AllowStyleUpdate) noexcept override;
+    /// @brief The transform from the element's coordinate system to its nearest viewport's.
+    KRYS_NODISCARD AffineTransform GetCTM(StyleUpdateStrategy = AllowStyleUpdate) noexcept;
 
     /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGGraphicsElement__getScreenCTM
     KRYS_NODISCARD Ref<SVGMatrix> GetScreenCTMForBindings() noexcept;
 
-    KRYS_NODISCARD AffineTransform GetScreenCTM(StyleUpdateStrategy = AllowStyleUpdate) noexcept override;
+    /// @brief The transform from the element's coordinate system to the document's viewport.
+    KRYS_NODISCARD AffineTransform GetScreenCTM(StyleUpdateStrategy = AllowStyleUpdate) noexcept;
 
-    KRYS_NODISCARD SVGElement *NearestViewportElement() const noexcept override;
-
-    KRYS_NODISCARD SVGElement *FarthestViewportElement() const noexcept override;
-
-    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::CTMScope mode) const noexcept override
+    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept override
     {
-      return SVGTransformable::LocalCoordinateSpaceTransform(mode);
+      return AnimatedLocalTransform();
     }
 
-    KRYS_NODISCARD AffineTransform AnimatedLocalTransform() const noexcept override;
+    /// @brief The element's transform: its `transform` property or attribute, about its transform origin, and
+    /// any from `<animateMotion>`.
+    KRYS_NODISCARD virtual AffineTransform AnimatedLocalTransform() const noexcept;
 
     KRYS_NODISCARD AffineTransform *EnsureSupplementalTransform() noexcept override;
 
@@ -87,7 +92,8 @@ namespace krys::web
     /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGGraphicsElement__getBBox
     KRYS_NODISCARD Ref<SVGRect> GetBBoxForBindings() noexcept;
 
-    KRYS_NODISCARD RectF GetBBox(StyleUpdateStrategy = AllowStyleUpdate) noexcept override;
+    /// @brief The element's object bounding box, after updating layout if @p styleUpdateStrategy allows.
+    KRYS_NODISCARD virtual RectF GetBBox(StyleUpdateStrategy styleUpdateStrategy = AllowStyleUpdate) noexcept;
 
     KRYS_NODISCARD bool ShouldIsolateBlending() const noexcept
     {
@@ -125,7 +131,17 @@ namespace krys::web
                           Maybe<DOMStringView> value) noexcept override;
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
+
+  private:
+    KRYS_NODISCARD AffineTransform ComputeTransform(svg::TransformScope, StyleUpdateStrategy) noexcept;
   };
+}
+
+namespace krys::web::svg
+{
+  /// @brief The nearest ancestor (crossing shadow boundaries) of @p element that establishes a viewport: an
+  /// `<svg>`, `<symbol>`, `<foreignObject>` or `<image>`.
+  KRYS_NODISCARD SVGElement *NearestViewportElement(const SVGElement &element) noexcept;
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGGraphicsElement)

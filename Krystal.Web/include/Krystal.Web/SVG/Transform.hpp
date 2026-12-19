@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
@@ -167,6 +169,12 @@ namespace krys::web::svg
       Set(TransformType::SkewY, matrix, angle);
     }
 
+    /// @brief Makes this transform the same as @p other, keeping its own matrix object.
+    void SetFrom(const Transform &other) noexcept
+    {
+      Set(other._type, other._matrix->Value(), other._angle, other._rotationCenter);
+    }
+
     /// @brief The transform function, as `transform` attributes serialise it: `translate(10 20)`.
     KRYS_NODISCARD DOMString ToString() const noexcept;
 
@@ -183,4 +191,19 @@ namespace krys::web::svg
       _rotationCenter = rotationCenter;
     }
   };
+
+  /// @brief Parses the name of a transform function (`matrix`, `translate`, `scale`, `rotate`, `skewX` or
+  /// `skewY`) at the start of @p buffer, and skips it.
+  KRYS_NODISCARD Maybe<TransformType> ParseTransformType(DOMStringView &buffer) noexcept;
+
+  /// @brief Parses transform functions from the start of @p buffer, separated by whitespace and at most one
+  /// comma, up to anything that can't start one.
+  /// @return The transforms, or null if one was in error or a comma followed the last.
+  /// @see https://drafts.csswg.org/css-transforms-1/#svg-syntax
+  KRYS_NODISCARD Maybe<List<Transform>> ParseTransforms(DOMStringView &buffer) noexcept;
+
+  /// @brief Parses a `transform` attribute's value: a list of transform functions with optional whitespace
+  /// around it.
+  /// @see https://drafts.csswg.org/css-transforms-1/#svg-syntax
+  KRYS_NODISCARD Maybe<List<Transform>> ParseTransformList(DOMStringView string) noexcept;
 }

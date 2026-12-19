@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008, 2009 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
@@ -28,24 +7,17 @@
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/DOM/Types/QualifiedName.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedString.hpp"
-
-namespace krys::web::css::computed
-{
-  struct SVGMarkerResource;
-  struct Url;
-}
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web
 {
-  class Document;
-  class DocumentOrShadowRoot;
-  class Element;
   class SVGElement;
 
   template <typename TOwner, typename... TBaseTypes>
   class SVGPropertyOwnerRegistry;
 
-  /// @brief The `SVGURIReference` mixin: the `href` of the elements that refer to a resource.
+  /// @brief The `SVGURIReference` mixin: the `href` attribute of the elements that refer to a resource, or
+  /// the deprecated `xlink:href` when there's no `href`.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGURIReference
   class SVGURIReference
   {
@@ -59,32 +31,6 @@ namespace krys::web
 
     void ParseAttribute(const QualifiedName &name, Maybe<DOMStringView> value) noexcept;
 
-    KRYS_NODISCARD static DOMStringAtom FragmentIdentifierFromIRIString(DOMStringView url,
-                                                                        const Document &document) noexcept;
-
-    KRYS_NODISCARD static DOMStringAtom FragmentIdentifierFromIRIString(const css::computed::Url &url,
-                                                                        const Document &document) noexcept;
-
-    KRYS_NODISCARD static DOMStringAtom
-      FragmentIdentifierFromIRIString(const css::computed::SVGMarkerResource &markerResource,
-                                      const Document &document) noexcept;
-
-    struct TargetElementResult
-    {
-      RefPtr<web::Element> Element;
-      DOMStringAtom Identifier {null};
-    };
-
-    KRYS_NODISCARD static TargetElementResult
-      TargetElementFromIRIString(DOMStringView iri, const DocumentOrShadowRoot &treeScope,
-                                 Document *externalDocument = nullptr) noexcept;
-
-    KRYS_NODISCARD static TargetElementResult
-      TargetElementFromIRIString(const css::computed::Url &iri, const DocumentOrShadowRoot &treeScope,
-                                 Document *externalDocument = nullptr) noexcept;
-
-    KRYS_NODISCARD static bool IsExternalURIReference(DOMStringView uri, const Document &document) noexcept;
-
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGURIReference>;
 
     KRYS_NODISCARD const DOMString &Href() const noexcept
@@ -92,6 +38,7 @@ namespace krys::web
       return _href->CurrentValue();
     }
 
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGURIReference__href
     KRYS_NODISCARD SVGAnimatedString &HrefAnimated() noexcept
     {
       return *_href;
@@ -120,8 +67,12 @@ namespace krys::web
     {
     }
 
+    /// @brief Whether the `href` is resolved, as far as the load event is concerned: it's empty, a data URL
+    /// or a same-document reference, or the document it references has loaded or failed to.
+    /// @see https://svgwg.org/svg2-draft/linking.html#processingURL
     KRYS_NODISCARD bool HaveLoadedRequiredResources() const noexcept;
 
+    /// @brief Fires the element's load event, once.
     void DispatchLoadEvent() noexcept;
 
   private:

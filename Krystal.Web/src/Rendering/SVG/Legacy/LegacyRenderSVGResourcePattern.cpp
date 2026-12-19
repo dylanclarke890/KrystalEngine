@@ -282,8 +282,7 @@ namespace krys::web
     }
 
     AffineTransform viewBoxCTM =
-      SVGFitToViewBox::ViewBoxToViewTransform(attributes.ViewBox(), attributes.PreserveAspectRatio(),
-                                              patternBoundaries.Width(), patternBoundaries.Height());
+      attributes.PreserveAspectRatio().ViewBoxTransform(attributes.ViewBox(), patternBoundaries.Size());
 
     // Apply viewBox/objectBoundingBox transformations.
     if (!viewBoxCTM.IsIdentity())

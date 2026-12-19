@@ -45,7 +45,7 @@ namespace krys::web
       return;
     }
 
-    auto target = SVGURIReference::TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
     if (!target.Element)
     {
       // Do not register as pending if we are already pending this resource.
@@ -111,7 +111,7 @@ namespace krys::web
 
   RefPtr<SVGPathElement> SVGMPathElement::PathElement() noexcept
   {
-    auto target = TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
     auto *svgElement = DynamicDowncast<SVGElement>(target.Element.get());
     return svgElement ? ShareRefPtr(DynamicDowncast<SVGPathElement>(*svgElement)) : nullptr;
   }

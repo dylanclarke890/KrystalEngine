@@ -42,7 +42,7 @@
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -190,7 +190,7 @@ namespace krys::web
     }
     else
     {
-      auto result = SVGURIReference::TargetElementFromIRIString(*href, TreeScopeForSVGReferences());
+      auto result = svg::TargetElement(*href, TreeScopeForSVGReferences());
       target = krys::move(result.Element);
       id = krys::move(result.Identifier);
     }

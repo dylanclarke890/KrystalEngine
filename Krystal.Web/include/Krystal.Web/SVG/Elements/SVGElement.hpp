@@ -52,7 +52,11 @@ namespace krys::web
   class SVGAnimatedProperty;
   class SVGAnimatedString;
   class SVGAttributeAnimator;
-  class SVGConditionalProcessingAttributes;
+
+  namespace svg
+  {
+    class ConditionalProcessingAttributes;
+  }
   class SVGElementRareData;
   class SVGPropertyAnimatorFactory;
   class SVGPropertyRegistry;
@@ -159,7 +163,14 @@ namespace krys::web::svg
 {
   enum class AnimationMode : uint8;
   enum class CalcMode : uint8;
-  enum class CTMScope : bool;
+
+  /// @brief Which coordinate system an element's transform goes to: its viewport's (for `getCTM()`) or the
+  /// document's viewport's (for `getScreenCTM()`).
+  enum class TransformScope : bool
+  {
+    NearestViewport,
+    Screen,
+  };
 }
 
 namespace krys::web
@@ -295,7 +306,7 @@ namespace krys::web
 
     void SetInstanceUpdatesBlocked(bool value) noexcept;
 
-    KRYS_NODISCARD virtual AffineTransform LocalCoordinateSpaceTransform(svg::CTMScope) const noexcept;
+    KRYS_NODISCARD virtual AffineTransform LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept;
 
     // For SVGTests
     KRYS_NODISCARD virtual bool IsValid() const noexcept
@@ -459,9 +470,9 @@ namespace krys::web
       return *_className;
     }
 
-    KRYS_NODISCARD SVGConditionalProcessingAttributes &ConditionalProcessingAttributes() noexcept;
+    KRYS_NODISCARD svg::ConditionalProcessingAttributes &ConditionalProcessingAttributes() noexcept;
 
-    KRYS_NODISCARD SVGConditionalProcessingAttributes *
+    KRYS_NODISCARD svg::ConditionalProcessingAttributes *
       ConditionalProcessingAttributesIfExists() const noexcept;
 
     void InvalidateInstances() noexcept;

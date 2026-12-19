@@ -40,8 +40,7 @@ namespace krys::web
 
   SVGGeometryElement *RenderSVGTextPath::TargetElement() const noexcept
   {
-    auto target = SVGURIReference::TargetElementFromIRIString(TextPathElement().Href(),
-                                                              TextPathElement().TreeScopeForSVGReferences());
+    auto target = svg::TargetElement(TextPathElement().Href(), TextPathElement().TreeScopeForSVGReferences());
     auto *svgElement = DynamicDowncast<SVGElement>(target.Element.get());
     return svgElement ? DynamicDowncast<SVGGeometryElement>(*svgElement) : nullptr;
   }

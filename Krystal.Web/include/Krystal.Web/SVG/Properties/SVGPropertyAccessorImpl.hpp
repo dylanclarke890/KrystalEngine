@@ -40,11 +40,11 @@ namespace krys::web
     using Base = SVGMemberAccessor<TOwner>;
 
   private:
-    Ref<SVGStringList> SVGConditionalProcessingAttributes::*_property;
+    Ref<SVGStringList> svg::ConditionalProcessingAttributes::*_property;
 
   public:
     explicit SVGConditionalProcessingAttributeAccessor(
-      Ref<SVGStringList> SVGConditionalProcessingAttributes::*property) noexcept
+      Ref<SVGStringList> svg::ConditionalProcessingAttributes::*property) noexcept
         : _property(property)
     {
     }
@@ -74,7 +74,7 @@ namespace krys::web
       return Property(owner).get() == &property;
     }
 
-    template <Ref<SVGStringList> SVGConditionalProcessingAttributes::*property>
+    template <Ref<SVGStringList> svg::ConditionalProcessingAttributes::*property>
     KRYS_NODISCARD static const SVGMemberAccessor<TOwner> &Singleton() noexcept
     {
       static NeverDestroyed<SVGConditionalProcessingAttributeAccessor<TOwner>> propertyAccessor {property};

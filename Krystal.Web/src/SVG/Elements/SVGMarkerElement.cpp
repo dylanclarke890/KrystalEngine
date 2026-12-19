@@ -58,7 +58,7 @@ namespace krys::web
 
   AffineTransform SVGMarkerElement::ViewBoxToViewTransform(float viewWidth, float viewHeight) const noexcept
   {
-    return SVGFitToViewBox::ViewBoxToViewTransform(ViewBox(), PreserveAspectRatio(), viewWidth, viewHeight);
+    return PreserveAspectRatio().ViewBoxTransform(ViewBox(), {viewWidth, viewHeight});
   }
 
   void SVGMarkerElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

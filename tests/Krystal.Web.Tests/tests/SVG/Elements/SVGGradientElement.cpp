@@ -9,7 +9,6 @@
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/SVG/LinearGradientAttributes.hpp"
 #include "Krystal.Web/SVG/RadialGradientAttributes.hpp"
-#include "Krystal.Web/SVG/SVGLocatable.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -131,7 +130,7 @@ namespace krys::web::svg::tests
     CHECK(p.Height().ToString() == u8"4");
     CHECK(p.PatternUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
     CHECK(p.PatternContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
-    CHECK(p.LocalCoordinateSpaceTransform(CTMScope::NearestViewportScope)
+    CHECK(p.LocalCoordinateSpaceTransform(TransformScope::NearestViewport)
           == AffineTransform::CreateScale({2, 2}));
     CHECK(p.ViewBox() == RectF(0, 0, 10, 10));
   }

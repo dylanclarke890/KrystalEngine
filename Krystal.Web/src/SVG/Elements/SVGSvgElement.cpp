@@ -48,7 +48,6 @@
 #include "Krystal.Web/SVG/SVGRect.hpp"
 #include "Krystal.Web/SVG/SVGTransform.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
-#include "Krystal.Web/SVG/SVGViewSpec.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -76,10 +75,6 @@ namespace krys::web
 
   SVGSvgElement::~SVGSvgElement() noexcept
   {
-    if (auto viewSpec = _viewSpec)
-    {
-      viewSpec->ResetContextElement();
-    }
     auto &document = NodeDocument();
     document.UnregisterForDocumentSuspensionCallbacks(*this);
     if (auto *extensions = document.SVGExtensionsIfExists())
@@ -175,15 +170,6 @@ namespace krys::web
   void SVGSvgElement::ResumeFromDocumentSuspension() noexcept
   {
     UnpauseAnimations();
-  }
-
-  SVGViewSpec &SVGSvgElement::CurrentView() noexcept
-  {
-    if (!_viewSpec)
-    {
-      _viewSpec = SVGViewSpec::Create(*this);
-    }
-    return *_viewSpec;
   }
 
   Frame *SVGSvgElement::FrameForCurrentScale() const noexcept
@@ -454,7 +440,7 @@ namespace krys::web
     return SVGTransform::Create(transform);
   }
 
-  AffineTransform SVGSvgElement::LocalCoordinateSpaceTransform(svg::CTMScope mode) const noexcept
+  AffineTransform SVGSvgElement::LocalCoordinateSpaceTransform(svg::TransformScope mode) const noexcept
   {
     AffineTransform viewBoxTransform;
     if (!HasEmptyViewBox())
@@ -469,7 +455,7 @@ namespace krys::web
       svg::LengthContext lengthContext(this);
       transform.Translate(X().Value(lengthContext), Y().Value(lengthContext));
     }
-    else if (mode == svg::CTMScope::ScreenScope)
+    else if (mode == svg::TransformScope::Screen)
     {
       if (auto *renderer = Renderer())
       {
@@ -535,13 +521,10 @@ namespace krys::web
 
   RectF SVGSvgElement::CurrentViewBoxRect() const noexcept
   {
-    if (_useCurrentView)
+    // A view's view box overrides the <svg>'s.
+    if (_currentView && _currentView->ViewBox)
     {
-      if (auto viewSpec = _viewSpec)
-      {
-        return viewSpec->ViewBox();
-      }
-      return {};
+      return *_currentView->ViewBox;
     }
 
     auto viewBox = ViewBox();
@@ -649,16 +632,15 @@ namespace krys::web
 
   AffineTransform SVGSvgElement::ViewBoxToViewTransform(float viewWidth, float viewHeight) const noexcept
   {
-    if (!_useCurrentView || !_viewSpec)
+    // A view's parameters override the <svg>'s, and its transform follows the view box's.
+    const auto &preserveAspectRatio = _currentView && _currentView->PreserveAspectRatio
+                                        ? *_currentView->PreserveAspectRatio
+                                        : PreserveAspectRatio();
+    auto transform = preserveAspectRatio.ViewBoxTransform(CurrentViewBoxRect(), {viewWidth, viewHeight});
+    if (_currentView && _currentView->Transform)
     {
-      return SVGFitToViewBox::ViewBoxToViewTransform(CurrentViewBoxRect(), PreserveAspectRatio(), viewWidth,
-                                                     viewHeight);
+      transform *= *_currentView->Transform;
     }
-
-    auto viewSpec = _viewSpec;
-    AffineTransform transform = SVGFitToViewBox::ViewBoxToViewTransform(
-      CurrentViewBoxRect(), viewSpec->PreserveAspectRatio(), viewWidth, viewHeight);
-    transform *= viewSpec->Transform()->Concatenate();
     return transform;
   }
 
@@ -678,39 +660,23 @@ namespace krys::web
   {
     auto *renderer = Renderer();
 
-    auto view = _viewSpec;
-    if (view)
-    {
-      view->Reset();
-    }
-
-    bool hadUseCurrentView = _useCurrentView;
-    _useCurrentView = false;
+    bool hadCurrentView = _currentView.has_value();
+    _currentView = null;
 
     auto invalidateView = [](RenderElement &renderer)
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(renderer);
     };
 
+    // An SVG view specification gives the view, or none if it's in error.
     if (fragmentIdentifier.starts_with(u8"svgView("))
     {
-      if (!view)
-      {
-        view = ShareRefPtr(&CurrentView()); // Create the SVGViewSpec.
-      }
-      if (view->ParseViewSpec(fragmentIdentifier))
-      {
-        _useCurrentView = true;
-      }
-      else
-      {
-        view->Reset();
-      }
-      if (renderer && (hadUseCurrentView || _useCurrentView))
+      _currentView = svg::ViewSpecification::Parse(fragmentIdentifier);
+      if (renderer && (hadCurrentView || _currentView))
       {
         invalidateView(*renderer);
       }
-      return _useCurrentView;
+      return _currentView.has_value();
     }
 
     // Spec: If the SVG fragment identifier addresses a "view" element within an SVG document (e.g.,
@@ -756,28 +722,20 @@ namespace krys::web
 
   void SVGSvgElement::ResetScrollAnchor() noexcept
   {
-    if (!_useCurrentView && _currentViewFragmentIdentifier.empty())
+    if (!_currentView && _currentViewFragmentIdentifier.empty())
     {
       return;
-    }
-
-    if (auto viewSpec = _viewSpec)
-    {
-      viewSpec->Reset();
     }
 
     if (!_currentViewFragmentIdentifier.empty())
     {
       if (auto *rootElement = FindRootAnchor(_currentViewFragmentIdentifier))
       {
-        auto &view = rootElement->CurrentView();
-        view.SetViewBox(ViewBox());
-        view.SetPreserveAspectRatio(PreserveAspectRatio());
-        _currentViewFragmentIdentifier = {};
+        rootElement->_currentView = null;
       }
+      _currentViewFragmentIdentifier = {};
     }
-
-    _useCurrentView = false;
+    _currentView = null;
 
     auto *renderer = Renderer();
     if (!renderer)
@@ -790,27 +748,18 @@ namespace krys::web
 
   void SVGSvgElement::InheritViewAttributes(const SVGViewElement &viewElement) noexcept
   {
-    auto &view = CurrentView();
-    _useCurrentView = true;
-
+    // The view attributes the <view> has override the <svg>'s.
+    svg::ViewSpecification view;
     DOMStringAtom noNamespace = null;
     if (viewElement.HasAttributeNS(noNamespace, SVGNames::ViewBoxAttr().LocalName()))
     {
-      view.SetViewBox(viewElement.ViewBox());
+      view.ViewBox = viewElement.ViewBox();
     }
-    else
-    {
-      view.SetViewBox(ViewBox());
-    }
-
     if (viewElement.HasAttributeNS(noNamespace, SVGNames::PreserveAspectRatioAttr().LocalName()))
     {
-      view.SetPreserveAspectRatio(viewElement.PreserveAspectRatio());
+      view.PreserveAspectRatio = viewElement.PreserveAspectRatio();
     }
-    else
-    {
-      view.SetPreserveAspectRatio(PreserveAspectRatio());
-    }
+    _currentView = view;
   }
 
   RefPtr<SVGViewElement> SVGSvgElement::FindViewAnchor(DOMStringView fragmentIdentifier) const noexcept

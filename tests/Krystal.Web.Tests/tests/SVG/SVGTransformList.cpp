@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/SVG/SVGTransformList.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/SVG/PropertyTestUtils.hpp"
-#include "Krystal.Web/SVG/SVGTransformable.hpp"
+#include "Krystal.Web/SVG/Transform.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -19,9 +19,15 @@ namespace krys::web::svg::tests
     list->Parse(u8"scale(2) rotate(90)");
     CHECK(list->ValueAsString() == u8"scale(2 2) rotate(90)");
 
+    // Whitespace may come between a function's name and its parameters, and a comma or whitespace or both
+    // between parameters and between functions; functions needn't be separated.
+    list->Parse(u8"translate (1 , 2)scale(3)");
+    CHECK(list->ValueAsString() == u8"translate(1 2) scale(3 3)");
+
     // A bad list leaves no transforms.
     for (auto bad : {u8"translate(10,)", u8"scale(1) ,", u8"rotate(1 2)", u8"skewX()", u8"translate 10",
-                     u8"scale(1 2 3)", u8"spin(1)", u8"matrix(1 2 3 4 5)"})
+                     u8"scale(1 2 3)", u8"spin(1)", u8"matrix(1 2 3 4 5)", u8"scale(1,,2)", u8"scale(,1)",
+                     u8"scale(1) ,, scale(2)", u8"scale(1"})
     {
       list->Parse(u8"scale(2)");
       list->Parse(bad);
@@ -30,10 +36,15 @@ namespace krys::web::svg::tests
     }
 
     // The transform types, read from the front of a string.
-    CHECK(SVGTransformable::ParseTransformTypeFromString(u8"skewY(1)") == svg::TransformType::SkewY);
-    CHECK(SVGTransformable::ParseTransformTypeFromString(u8"translate") == svg::TransformType::Translate);
-    CHECK_FALSE(SVGTransformable::ParseTransformTypeFromString(u8"skew(1)"));
-    CHECK_FALSE(SVGTransformable::ParseTransformTypeFromString(u8""));
+    DOMStringView skewY = u8"skewY(1)";
+    CHECK(svg::ParseTransformType(skewY) == svg::TransformType::SkewY);
+    CHECK(skewY == u8"(1)");
+    DOMStringView translate = u8"translate";
+    CHECK(svg::ParseTransformType(translate) == svg::TransformType::Translate);
+    DOMStringView skew = u8"skew(1)";
+    CHECK_FALSE(svg::ParseTransformType(skew));
+    DOMStringView empty = u8"";
+    CHECK_FALSE(svg::ParseTransformType(empty));
   }
 
   TEST_CASE("SVGTransformList: reparsing keeps the transforms of the same type", "[SVG][SVGTransformList]")
@@ -57,7 +68,8 @@ namespace krys::web::svg::tests
     CHECK(list->ValueAsString() == u8"translate(8 9)");
   }
 
-  TEST_CASE("SVGTransformList: consolidating and concatenating", "[SVG][SVGTransformList]")
+  TEST_CASE("SVGTransformList: consolidating and concatenating",
+            "[SVG][SVGTransformList][svg:__svg__SVGTransformList__consolidate]")
   {
     RecordingPropertyOwner owner;
     auto list = SVGTransformList::Create(&owner, SVGPropertyAccess::ReadWrite);
@@ -76,10 +88,15 @@ namespace krys::web::svg::tests
     CHECK(list->ValueAsString() == u8"matrix(2 0 0 2 10 0)");
     CHECK(owner.Committed.size() == 1);
 
-    // A single transform is the consolidated one.
+    // Even a single transform is replaced by a new matrix().
+    list->Parse(u8"translate(1 2)");
+    Ref translate = list->Items()[0];
     auto single = list->Consolidate();
     REQUIRE_FALSE(single.HasException());
     CHECK(single.Value().get() == list->Items()[0].get());
+    CHECK(single.Value().get() != translate.get());
+    CHECK_FALSE(translate->IsAttached());
+    CHECK(list->ValueAsString() == u8"matrix(1 0 0 1 1 2)");
 
     auto fromMatrix = list->CreateSVGTransformFromMatrix(DOMMatrix2DInit {.A = 2, .D = 3, .F = 4});
     REQUIRE_FALSE(fromMatrix.HasException());

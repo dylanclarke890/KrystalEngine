@@ -22,7 +22,7 @@
 
 #include "Krystal.Web/SVG/Elements/SVGAnimateTransformElement.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
-#include "Krystal.Web/SVG/SVGTransformable.hpp"
+#include "Krystal.Web/SVG/Transform.hpp"
 
 namespace krys::web
 {
@@ -51,12 +51,11 @@ namespace krys::web
   {
     if (name == SVGNames::TypeAttr())
     {
-      _type = SVGTransformable::ParseTransformTypeFromString(value.value_or(DOMStringView {}))
-                .value_or(svg::TransformType::Unknown);
-      if (_type == svg::TransformType::Matrix)
-      {
-        _type = svg::TransformType::Unknown;
-      }
+      // The type is one of the transform functions other than `matrix`.
+      auto string = value.value_or(DOMStringView {});
+      auto type = svg::ParseTransformType(string);
+      _type =
+        type && string.empty() && *type != svg::TransformType::Matrix ? *type : svg::TransformType::Unknown;
     }
 
     SVGAnimateElementBase::AttributeChanged(name, oldValue, value);

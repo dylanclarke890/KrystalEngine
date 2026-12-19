@@ -154,10 +154,8 @@ namespace krys::web::svg::tests
     CHECK(d.ViewBoxToViewTransform(200, 100).IsIdentity());
 
     // Viewport elements, including <foreignObject>s.
-    CHECK(c.NearestViewportElement() == &b);
-    CHECK(c.FarthestViewportElement() == &a);
-    CHECK(a.NearestViewportElement() == nullptr);
-    CHECK(a.FarthestViewportElement() == nullptr);
+    CHECK(svg::NearestViewportElement(c) == &b);
+    CHECK(svg::NearestViewportElement(a) == nullptr);
 
     // A view box makes lengths relative, as do the default width and height.
     CHECK(b.HasRelativeLengths());
@@ -169,12 +167,13 @@ namespace krys::web::svg::tests
     CHECK_FALSE(d.HasTransformRelatedAttributes());
 
     // The CTM of an inner <svg> goes up to its nearest viewport: b's place and view box, then a's view box.
-    CHECK(b.GetCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
+    CHECK(b.GetCTM(SVGGraphicsElement::DisallowStyleUpdate) == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
     CHECK(b.GetCTMForBindings()->Value() == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
-    CHECK(b.GetScreenCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
-    CHECK(a.GetCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 0, 0));
+    CHECK(b.GetScreenCTM(SVGGraphicsElement::DisallowStyleUpdate)
+          == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
+    CHECK(a.GetCTM(SVGGraphicsElement::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 0, 0));
     // c has no place or view box of its own, so its CTM is b's local transform.
-    CHECK(c.GetCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 10, 20));
+    CHECK(c.GetCTM(SVGGraphicsElement::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 10, 20));
 
     // Percentages resolve against the nearest <svg>'s view box, or else its viewport.
     auto inB = CreateTestSVGElement(*document);

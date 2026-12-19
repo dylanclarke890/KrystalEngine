@@ -228,7 +228,7 @@ namespace krys::web
 
   AffineTransform LegacyRenderSVGShape::NonScalingStrokeTransform() const noexcept
   {
-    return GraphicsElement().GetScreenCTM(SVGLocatable::DisallowStyleUpdate);
+    return GraphicsElement().GetScreenCTM(SVGGraphicsElement::DisallowStyleUpdate);
   }
 
   void LegacyRenderSVGShape::FillShape(const css::ComputedStyle &style,

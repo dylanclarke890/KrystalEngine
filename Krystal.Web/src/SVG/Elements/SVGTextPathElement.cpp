@@ -155,7 +155,7 @@ namespace krys::web
       return;
     }
 
-    auto target = SVGURIReference::TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
     if (!target.Element)
     {
       // Do not register as pending if we are already pending this resource.

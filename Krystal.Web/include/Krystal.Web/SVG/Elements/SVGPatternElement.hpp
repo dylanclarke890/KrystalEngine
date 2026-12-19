@@ -59,7 +59,7 @@ namespace krys::web
 
     void CollectPatternAttributes(svg::PatternAttributes &) const noexcept;
 
-    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::CTMScope) const noexcept final;
+    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept final;
 
     KRYS_NODISCARD const svg::Length &X() const noexcept
     {

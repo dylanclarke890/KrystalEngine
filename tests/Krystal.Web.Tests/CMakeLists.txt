@@ -955,7 +955,8 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/SVGStringList.cpp
   tests/SVG/SVGTests.cpp
   tests/SVG/SVGTransformList.cpp
-  tests/SVG/SVGURIReference.cpp
+  tests/SVG/UrlReferences.cpp
+  tests/SVG/ViewSpecification.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_TEXT_SOURCES

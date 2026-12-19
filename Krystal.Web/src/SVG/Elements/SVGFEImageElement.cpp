@@ -105,7 +105,7 @@ namespace krys::web
       return;
     }
 
-    auto target = SVGURIReference::TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
     if (!target.Element)
     {
       if (target.Identifier.View().empty())
@@ -201,8 +201,8 @@ namespace krys::web
   auto SVGFEImageElement::GetImageBufferForEffect(const GraphicsContext &destinationContext) const noexcept
     -> ImageBufferForEffect
   {
-    auto target = SVGURIReference::TargetElementFromIRIString(
-      Href(), const_cast<SVGFEImageElement &>(*this).TreeScopeForSVGReferences());
+    auto target =
+      svg::TargetElement(Href(), const_cast<SVGFEImageElement &>(*this).TreeScopeForSVGReferences());
     auto *targetElement = DynamicDowncast<SVGElement>(target.Element.get());
     if (!targetElement)
     {

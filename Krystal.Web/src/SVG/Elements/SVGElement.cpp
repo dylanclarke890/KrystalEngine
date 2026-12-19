@@ -317,7 +317,7 @@ namespace krys::web
     return nullptr;
   }
 
-  AffineTransform SVGElement::LocalCoordinateSpaceTransform(svg::CTMScope) const noexcept
+  AffineTransform SVGElement::LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept
   {
     // To be overridden by SVGGraphicsElement (or as special case SVGTextElement and SVGPatternElement)
     return AffineTransform();
@@ -1142,12 +1142,12 @@ namespace krys::web
     }
   }
 
-  SVGConditionalProcessingAttributes &SVGElement::ConditionalProcessingAttributes() noexcept
+  svg::ConditionalProcessingAttributes &SVGElement::ConditionalProcessingAttributes() noexcept
   {
     return EnsureSVGRareData().ConditionalProcessingAttributes(*this);
   }
 
-  SVGConditionalProcessingAttributes *SVGElement::ConditionalProcessingAttributesIfExists() const noexcept
+  svg::ConditionalProcessingAttributes *SVGElement::ConditionalProcessingAttributesIfExists() const noexcept
   {
     if (!_svgRareData)
     {
