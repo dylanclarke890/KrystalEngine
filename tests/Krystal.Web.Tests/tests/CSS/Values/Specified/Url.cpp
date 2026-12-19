@@ -82,16 +82,6 @@ namespace krys::web::css::tests
     CHECK(S(specified::Resolve(krys::move(relative)).Resolved.String()) == "https://example.com/dir/a.png");
   }
 
-  TEST_CASE("CSSURL(MayDependOnBaseURL)", "[CSS][Primitives][URL]")
-  {
-    auto context = ContextWithBase(u8"https://example.com/");
-    CHECK(specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"a.png", context)));
-    CHECK_FALSE(specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"", context)));
-    CHECK_FALSE(specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"#target", context)));
-    CHECK_FALSE(
-      specified::MayDependOnBaseUrl(*specified::CompleteUrl(u8"data:image/png;base64,AAAA", context)));
-  }
-
   TEST_CASE("CSSURL(Serialise)", "[CSS][Primitives][URL]")
   {
     auto url = *specified::CompleteUrl(u8"images/a b.png", ContextWithBase(u8"https://example.com/"));

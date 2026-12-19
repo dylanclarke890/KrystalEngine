@@ -186,9 +186,6 @@ namespace krys::web::css
     /// @see https://drafts.csswg.org/cssom/#remove-a-css-rule
     bool WrapperDeleteRule(uint32 index) noexcept;
 
-    /// @brief Whether a rule's declarations may hold a URL, which resolves against the base URL.
-    KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;
-
     /// @brief Calls @p handler on every resource the rules load until it returns true.
     /// @return Whether @p handler returned true.
     bool TraverseSubresources(KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept;
@@ -278,10 +275,6 @@ namespace krys::web::css
     /// @brief Whether the sheet can be shared through the memory cache: it's loaded, unmodified, error-free,
     /// with a valid first rule, and has no imports and no nesting rules.
     KRYS_NODISCARD bool IsCacheable() const noexcept;
-
-    /// @brief Whether the sheet is cacheable and its rules don't depend on its base URL, so it can be shared
-    /// between sheets with different base URLs.
-    KRYS_NODISCARD bool IsCacheableWithNoBaseUrlDependency() const noexcept;
 
     /// @brief Whether a cached sheet can be reused: none of the resources it loads failed.
     KRYS_NODISCARD bool SubresourcesAllowReuse() const noexcept;

@@ -63,15 +63,6 @@ namespace krys::web::css::tests
     CHECK_FALSE(value == SpecifiedImageAt(u8"images/b.png"));
   }
 
-  TEST_CASE("Image: base URL dependency", "[CSS][Images][Image]")
-  {
-    CHECK(MayDependOnBaseUrlIn(SpecifiedImageAt(u8"a.png")));
-    CHECK_FALSE(MayDependOnBaseUrlIn(SpecifiedImageAt(u8"#image")));
-    CHECK_FALSE(MayDependOnBaseUrlIn(SpecifiedImageAt(u8"data:image/png;base64,AAAA")));
-    CHECK_FALSE(MayDependOnBaseUrlIn(css::specified::Image {css::specified::ImageUrl::Invalid()}));
-    CHECK_FALSE(MayDependOnBaseUrlIn(SpecifiedImageGradient(KeywordId::Bottom)));
-  }
-
   TEST_CASE("Image: gradients", "[CSS][Images][Image]")
   {
     // The gradient serialises itself; the default direction is omitted.

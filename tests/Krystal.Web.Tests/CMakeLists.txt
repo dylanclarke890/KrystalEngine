@@ -436,7 +436,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Values/Traits/Blend.cpp
   tests/CSS/Values/Traits/CollectDependencies.cpp
   tests/CSS/Values/Traits/Conversions.cpp
-  tests/CSS/Values/Traits/MayDependOnBaseUrlIn.cpp
   tests/CSS/Values/Traits/Parse.cpp
   tests/CSS/Values/Traits/Serialise.cpp
   tests/CSS/Values/Traits/Shape.cpp

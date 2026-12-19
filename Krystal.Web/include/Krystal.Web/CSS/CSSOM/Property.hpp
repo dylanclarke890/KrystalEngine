@@ -337,14 +337,6 @@ namespace krys::web::css
     /// `em`.
     void CollectDependencies(ComputedStyleDependencies &dependencies) const noexcept;
 
-    /// @brief Whether the value holds a URL that would resolve differently against another base URL.
-    KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;
-
-    /// @brief Calls @p handler with each loaded resource the value uses, until it returns true.
-    /// @return True if @p handler did.
-    KRYS_NODISCARD bool
-      TraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept;
-
   private:
     KRYS_NODISCARD const PropertyValueVTable &VTable() const noexcept
     {

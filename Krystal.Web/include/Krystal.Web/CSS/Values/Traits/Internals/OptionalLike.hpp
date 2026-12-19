@@ -31,18 +31,11 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <optional>
 #include <utility>
-
-namespace krys::web
-{
-  class CachedResource;
-}
 
 namespace krys::web::css
 {
@@ -80,25 +73,6 @@ namespace krys::web::css
         {
           css::CollectDependencies(dependencies, *value);
         }
-      }
-    };
-
-    template <OptionalLike T>
-    struct MayDependOnBaseUrlIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const T &value) const noexcept
-      {
-        return value && css::MayDependOnBaseUrlIn(*value);
-      }
-    };
-
-    template <OptionalLike T>
-    struct TraverseSubresourcesIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                     const T &value) const noexcept
-      {
-        return value && css::TraverseSubresourcesIn(handler, *value);
       }
     };
   }

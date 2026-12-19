@@ -15,9 +15,7 @@
 #include "Krystal.Web/CSS/Values/Traits/Internals/RangeLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/TupleLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/VariantLike.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <memory>
 #include <tuple>
 
@@ -184,18 +182,6 @@ namespace krys::web::css
         return TypedNumber(PropertyValueStorage::Get<T>(payload));
       }
 
-      KRYS_NODISCARD static bool MayDependOnBaseUrl(const std::byte *payload) noexcept
-      {
-        return MayDependOnBaseUrlIn(PropertyValueStorage::Get<T>(payload));
-      }
-
-      KRYS_NODISCARD static bool
-        TraverseSubresources(const std::byte *payload,
-                             const Func<bool(const CachedResource &)> &handler) noexcept
-      {
-        return TraverseSubresourcesIn(handler, PropertyValueStorage::Get<T>(payload));
-      }
-
       static void CollectDependencies(const std::byte *payload,
                                       ComputedStyleDependencies &dependencies) noexcept
       {
@@ -222,8 +208,6 @@ namespace krys::web::css
     .Equals = &detail::PropertyValueFunctions<T>::Equals,
     .Keyword = &detail::PropertyValueFunctions<T>::Keyword,
     .Number = &detail::PropertyValueFunctions<T>::Number,
-    .MayDependOnBaseUrl = &detail::PropertyValueFunctions<T>::MayDependOnBaseUrl,
-    .TraverseSubresources = &detail::PropertyValueFunctions<T>::TraverseSubresources,
     .CollectDependencies = &detail::PropertyValueFunctions<T>::CollectDependencies,
     .ItemCount = detail::ListOperations<T>::ItemCount,
     .ConstructItem = detail::ListOperations<T>::ConstructItem,

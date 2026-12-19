@@ -32,20 +32,16 @@
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/OptionalLike.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Shape.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/CSS/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <array>
 #include <type_traits>
 #include <utility>
 
 namespace krys::web
 {
-  class CachedResource;
-
   template <typename T>
   class RectEdges;
 }
@@ -164,27 +160,6 @@ namespace krys::web::css
       {
         ApplyToParts([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); },
                      value);
-      }
-    };
-
-    template <TupleLike T>
-    struct MayDependOnBaseUrlIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const T &value) const noexcept
-      {
-        return ApplyToParts([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); },
-                            value);
-      }
-    };
-
-    template <TupleLike T>
-    struct TraverseSubresourcesIn<T>
-    {
-      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                     const T &value) const noexcept
-      {
-        return ApplyToParts([&](const auto &...part)
-                            { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
       }
     };
   }

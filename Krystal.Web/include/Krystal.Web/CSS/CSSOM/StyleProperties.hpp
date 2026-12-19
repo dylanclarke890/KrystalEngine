@@ -106,14 +106,6 @@ namespace krys::web::css
       return _isMutable;
     }
 
-    /// @brief Calls @p handler with each resource the values load until it returns true.
-    /// @return Whether @p handler returned true.
-    KRYS_NODISCARD bool
-      TraverseSubresources(KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept;
-
-    /// @brief Whether any value, or one nested in it, has a relative URL.
-    KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;
-
     /// @brief A typical immutable block's size, for estimating a style sheet's memory use.
     KRYS_NODISCARD static size_t AverageSizeInBytes() noexcept;
 

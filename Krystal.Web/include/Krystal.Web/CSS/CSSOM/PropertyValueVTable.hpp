@@ -2,16 +2,10 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/CSSOM/ValueNumber.hpp"
 #include <cstddef>
-
-namespace krys::web
-{
-  class CachedResource;
-}
 
 namespace krys::web::css
 {
@@ -42,8 +36,6 @@ namespace krys::web::css
     bool (*Equals)(const std::byte *, const std::byte *) noexcept;
     KeywordId (*Keyword)(const std::byte *) noexcept;
     Maybe<ValueNumber> (*Number)(const std::byte *) noexcept;
-    bool (*MayDependOnBaseUrl)(const std::byte *) noexcept;
-    bool (*TraverseSubresources)(const std::byte *, const Func<bool(const CachedResource &)> &) noexcept;
     void (*CollectDependencies)(const std::byte *, ComputedStyleDependencies &) noexcept;
 
     // The rest are null unless the type is a list that is read an item at a time.

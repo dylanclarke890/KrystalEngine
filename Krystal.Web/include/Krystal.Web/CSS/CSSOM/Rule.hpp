@@ -427,9 +427,6 @@ namespace krys::web::css
     /// @brief The serialised descriptors, in the order they're declared in.
     KRYS_NODISCARD CSSOMString DescriptorsText() const noexcept;
 
-    /// @brief Whether a font's URL may resolve differently against another base URL.
-    KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;
-
     /// @brief Calls @p handler with the fonts loaded for the rule, until it returns true.
     /// @return Whether it did.
     bool TraverseSubresources(KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept;

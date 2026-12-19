@@ -33,7 +33,6 @@
 #include "Krystal.Web/CSS/Values/Specified/UrlModifiers.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/OptionalLike.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Internals/TupleLike.hpp"
-#include "Krystal.Web/CSS/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 
@@ -123,21 +122,10 @@ namespace krys::web::css::specified
 
   /// @brief Parses the specified URL as an absolute URL if it wasn't resolved against a base URL.
   KRYS_NODISCARD Url Resolve(Url &&url) noexcept;
-
-  KRYS_NODISCARD bool MayDependOnBaseUrl(const Url &url) noexcept;
 }
 
 namespace krys::web::css::traits
 {
-  template <>
-  struct MayDependOnBaseUrlIn<specified::Url>
-  {
-    KRYS_NODISCARD bool operator()(const specified::Url &url) const noexcept
-    {
-      return specified::MayDependOnBaseUrl(url);
-    }
-  };
-
   template <>
   struct Shape<specified::Url>
       : TupleShape<&specified::Url::Specified, &specified::Url::Resolved, &specified::Url::Modifiers>

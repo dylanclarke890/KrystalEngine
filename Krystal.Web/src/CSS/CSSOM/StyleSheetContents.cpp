@@ -411,45 +411,6 @@ namespace krys::web::css
     return *_hasNestingRulesCache;
   }
 
-  bool StyleSheetContents::MayDependOnBaseUrl() const noexcept
-  {
-    return TraverseRules(
-      [](const Rule &rule)
-      {
-        switch (rule.Type())
-        {
-          case RuleType::Style:
-          case RuleType::StyleWithNesting:
-          case RuleType::NestedDeclarations:
-            return Downcast<StyleRule>(rule).Properties().MayDependOnBaseUrl();
-          case RuleType::FontFace:               return Downcast<FontFaceRule>(rule).MayDependOnBaseUrl();
-          case RuleType::Import:
-          case RuleType::CounterStyle:
-          case RuleType::Media:
-          case RuleType::Keyframes:
-          case RuleType::Namespace:
-          case RuleType::Charset:
-          case RuleType::Keyframe:
-          case RuleType::Supports:
-          case RuleType::LayerBlock:
-          case RuleType::LayerStatement:
-          case RuleType::Container:
-          case RuleType::FontFeatureValues:
-          case RuleType::FontFeatureValuesBlock:
-          case RuleType::FontPaletteValues:
-          case RuleType::Margin:
-          case RuleType::Property:
-          case RuleType::Scope:
-          case RuleType::StartingStyle:
-          case RuleType::PositionTry:
-          case RuleType::Function:
-          case RuleType::FunctionDeclarations:   return false;
-        }
-        krys_debug_assert_msg(false, "Unknown rule type.");
-        return false;
-      });
-  }
-
   bool StyleSheetContents::TraverseSubresources(
     KRYS_NOESCAPE const Func<bool(const CachedResource &)> &handler) const noexcept
   {
@@ -458,10 +419,6 @@ namespace krys::web::css
       {
         switch (rule.Type())
         {
-          case RuleType::Style:
-          case RuleType::StyleWithNesting:
-          case RuleType::NestedDeclarations:
-            return Downcast<StyleRule>(rule).Properties().TraverseSubresources(handler);
           case RuleType::FontFace: return Downcast<FontFaceRule>(rule).TraverseSubresources(handler);
           case RuleType::Import:
           {
@@ -470,6 +427,9 @@ namespace krys::web::css
           }
           // Its image symbols aren't traversed, so it stops the traversal: a sheet with one isn't reused.
           case RuleType::CounterStyle:           return true;
+          case RuleType::Style:
+          case RuleType::StyleWithNesting:
+          case RuleType::NestedDeclarations:
           case RuleType::Media:
           case RuleType::Keyframes:
           case RuleType::Namespace:
@@ -615,11 +575,6 @@ namespace krys::web::css
     // no longer what was fetched.
     return _loadCompleted && !_didLoadErrorOccur && !_isMutable && _hasSyntacticallyValidCSSHeader
            && !HasNestingRules();
-  }
-
-  bool StyleSheetContents::IsCacheableWithNoBaseUrlDependency() const noexcept
-  {
-    return IsCacheable() && !MayDependOnBaseUrl();
   }
 
   bool StyleSheetContents::SubresourcesAllowReuse() const noexcept
