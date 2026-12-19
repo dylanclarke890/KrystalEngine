@@ -876,49 +876,69 @@ namespace krys::web::css
           return false;
         }
 
+        // "If no <scope-start> is specified, the scoping root is the parent element of the owner node of the
+        // stylesheet where the @scope rule is defined. (If no such element exists and the containing node
+        // tree is a shadow tree, then the scoping root is the shadow host. Otherwise, the scoping root is the
+        // root of the containing node tree.)"
+        // @see https://drafts.csswg.org/css-cascade-6/#scope-limits
         auto appendImplicitScopingRoot = [&](const CSSStyleSheet &client)
         {
-          auto addScopingRootWithDistance = [&](const web::Element &scopingRoot)
+          // Only a root the element is an inclusive descendant of scopes it. The proximity is the number of
+          // elements up to the root, crossing into the shadow host; a document root is one past the document
+          // element.
+          auto addScopingRootWithDistance = [&](const ContainerNode &scopingRoot)
           {
-            const web::Element *ancestor = &Element();
             uint32 distance = 0;
-            while (ancestor)
+            for (const web::Element *ancestor = &Element(); ancestor;
+                 ancestor = dom::TreeTraversal::ParentOrShadowHostElement(*ancestor), ++distance)
             {
               if (ancestor == &scopingRoot)
               {
-                break;
+                scopingRoots.push_back({ShareRefPtr(&scopingRoot), distance});
+                return;
               }
-              ancestor = ancestor->ParentElement();
-              ++distance;
+              if (!Is<web::Element>(scopingRoot) && ancestor->ParentNode() == &scopingRoot)
+              {
+                scopingRoots.push_back({ShareRefPtr(&scopingRoot), distance + 1});
+                return;
+              }
             }
-            scopingRoots.push_back({ShareRefPtr(&scopingRoot), distance});
+          };
+
+          // The scoping root for a sheet with no parent element in the tree it's in.
+          auto addTreeRoot = [&](const ContainerNode &treeRoot)
+          {
+            if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(treeRoot))
+            {
+              if (auto *shadowHost = shadowRoot->Host())
+              {
+                addScopingRootWithDistance(*shadowHost);
+              }
+              return;
+            }
+            addScopingRootWithDistance(treeRoot);
           };
 
           if (auto *owner = client.OwnerNode())
           {
-            // Regular stylesheet with owner node (e.g., <style> element).
-            // Find the parent node of the <style>.
-            auto *implicitParentNode = dom::TreeTraversal::ParentOrShadowHostElement(*owner);
-            if (!implicitParentNode)
+            if (auto *parentElement = owner->ParentElement())
             {
-              return;
+              addScopingRootWithDistance(*parentElement);
             }
-            addScopingRootWithDistance(*implicitParentNode);
-          }
-          else
-          {
-            // Constructed stylesheet without owner node.
-            // Check if it's adopted by shadow roots and use the shadow host as scoping root.
-            for (auto &adoptingTreeScope : client.AdoptingTreeScopes())
+            else if (auto *parent = owner->ParentNode())
             {
-              if (auto *shadowRoot = DynamicDowncast<ShadowRoot>(adoptingTreeScope.get()))
-              {
-                auto *shadowHost = shadowRoot->Host();
-                if (shadowHost && &shadowHost->NodeDocument() == &Element().NodeDocument())
-                {
-                  addScopingRootWithDistance(*shadowHost);
-                }
-              }
+              addTreeRoot(*parent);
+            }
+            return;
+          }
+
+          // A constructed style sheet has no owner node: each tree adopting it is one it's in.
+          for (auto &adoptingTreeScope : client.AdoptingTreeScopes())
+          {
+            auto *treeRoot = adoptingTreeScope.get();
+            if (treeRoot && &treeRoot->NodeDocument() == &Element().NodeDocument())
+            {
+              addTreeRoot(*treeRoot);
             }
           }
         };
@@ -927,6 +947,10 @@ namespace krys::web::css
         for (auto *client : rootStyleSheet->Clients())
         {
           appendImplicitScopingRoot(*client);
+        }
+        if (scopingRoots.empty())
+        {
+          return false;
         }
       }
 

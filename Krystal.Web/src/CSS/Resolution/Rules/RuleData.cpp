@@ -89,6 +89,8 @@ namespace krys::web::css
 
     KRYS_NODISCARD PropertyAllowlist DeterminePropertyAllowlist(const Selector *selector) noexcept
     {
+      // Pseudo-elements in arguments don't count: `:is(li::marker)` matches nothing, so a rule like
+      // `:is(li::marker, .x) .y` (nesting in `li::marker, .x`) only styles elements.
       for (const Selector *component = selector; component;
            component = component->PrecedingComplexSelectorComponent())
       {
@@ -110,18 +112,6 @@ namespace krys::web::css
             && component->PseudoElement() == SelectorPseudoElement::Marker)
         {
           return PropertyAllowlistForPseudoElement(css::PseudoElementType::Marker);
-        }
-
-        if (const auto *selectorList = component->SubSelectors())
-        {
-          for (auto &subSelector : *selectorList)
-          {
-            auto allowlistType = DeterminePropertyAllowlist(&subSelector);
-            if (allowlistType != PropertyAllowlist::None)
-            {
-              return allowlistType;
-            }
-          }
         }
       }
       return PropertyAllowlist::None;

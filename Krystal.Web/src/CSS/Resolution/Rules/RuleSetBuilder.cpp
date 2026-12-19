@@ -620,11 +620,16 @@ namespace krys::web::css
       return;
     }
 
-    auto compareLayers = [&](const auto &a, const auto &b)
+    // Rules registered later win, so at-rules are registered in layer order (then in order of appearance).
+    // @see https://drafts.csswg.org/css-cascade-5/#layering
+    if (_collectedResolverMutatingRules.empty())
     {
-      auto aPriority = _ruleSet->CascadeLayerPriorityForIdentifier(a.LayerIdentifier);
-      auto bPriority = _ruleSet->CascadeLayerPriorityForIdentifier(b.LayerIdentifier);
-      return aPriority < bPriority;
+      return;
+    }
+
+    auto priority = [&](const RuleSet::ResolverMutatingRule &rule)
+    {
+      return _ruleSet->CascadeLayerPriorityForIdentifier(rule.LayerIdentifier);
     };
 
     auto &storedRules = _ruleSet->_resolverMutatingRules;
@@ -635,16 +640,22 @@ namespace krys::web::css
     }
     _collectedResolverMutatingRules.clear();
 
-    // At-rules in layers use the layer order, so with layers every rule is added again, earlier style sheets'
-    // too, as the later one wins.
-    // @see https://drafts.csswg.org/css-cascade-5/#layering
-    bool hasLayers = !_ruleSet->_cascadeLayers.empty();
-    List<RuleSet::ResolverMutatingRule> rulesToAdd(
-      storedRules.begin() + static_cast<ptrdiff_t>(hasLayers ? 0 : firstNewIndex), storedRules.end());
-    if (hasLayers)
+    // The new rules beat the earlier ones of their layer or a lower one by coming later. Earlier rules in a
+    // higher layer than some new rule are registered again after it, to keep winning.
+    auto lowestNewPriority = RuleSet::CascadeLayerPriorityForUnlayered;
+    for (size_t i = firstNewIndex; i < storedRules.size(); ++i)
     {
-      std::ranges::stable_sort(rulesToAdd, compareLayers);
+      lowestNewPriority = std::min(lowestNewPriority, priority(storedRules[i]));
     }
+    List<RuleSet::ResolverMutatingRule> rulesToAdd;
+    for (size_t i = 0; i < storedRules.size(); ++i)
+    {
+      if (i >= firstNewIndex || priority(storedRules[i]) > lowestNewPriority)
+      {
+        rulesToAdd.push_back(storedRules[i]);
+      }
+    }
+    std::ranges::stable_sort(rulesToAdd, {}, priority);
 
     for (auto &collectedRule : rulesToAdd)
     {

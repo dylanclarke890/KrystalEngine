@@ -6,6 +6,7 @@
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/CSS/Cascade/ImportRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
+#include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
@@ -179,13 +180,14 @@ namespace krys::web::css::tests
       REQUIRE(Find(*ruleSet, u8"div").GetPropertyAllowlist() == PropertyAllowlist::None);
     }
 
-    SECTION("Pseudo-elements in a selector's arguments set its allow-list")
+    SECTION("Pseudo-elements in a selector's arguments don't set its allow-list")
     {
+      // `:is(li::marker, .x) .y`: the pseudo-element matches nothing in `:is()`, so the rule styles elements.
       auto nested = ParseSheet(u8"li::marker, .x { & .y:hover {} }");
       auto nestedRuleSet = Build(*nested);
       auto &rule = nestedRuleSet->ClassRules(Atom(u8"y"))->front();
       CAPTURE(Text(rule));
-      REQUIRE(rule.GetPropertyAllowlist() == PropertyAllowlist::Marker);
+      REQUIRE(rule.GetPropertyAllowlist() == PropertyAllowlist::None);
     }
 
     SECTION("Ancestor identifiers are kept for the selector filter")
@@ -429,5 +431,27 @@ namespace krys::web::css::tests
     REQUIRE_FALSE(document.Body()->AppendChild(*style).HasException());
     document.UpdateStyleIfNeeded();
     CHECK(keyframesText() == "--n: unlayered;");
+
+    SECTION("Earlier at-rules are registered again only to stay ahead of new ones")
+    {
+      auto &fontSelector = document.GetFontSelector();
+      auto append = [&](utf8_stringview text)
+      {
+        auto sheet = document.CreateElement(u8"style").ReleaseValue();
+        REQUIRE_FALSE(sheet->TextContent(DOMString(text)).HasException());
+        REQUIRE_FALSE(document.Body()->AppendChild(*sheet).HasException());
+        document.UpdateStyleIfNeeded();
+      };
+      append(u8"@layer b { @font-face { font-family: f; src: local(f); } }");
+      auto version = fontSelector.Version();
+
+      // No new at-rules: nothing is registered.
+      append(u8".x { color: red; }");
+      CHECK(fontSelector.Version() == version);
+
+      // An unlayered @font-face wins over the layered one by coming later.
+      append(u8"@font-face { font-family: g; src: local(g); }");
+      CHECK(fontSelector.Version() == version + 1);
+    }
   }
 }

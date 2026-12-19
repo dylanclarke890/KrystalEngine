@@ -8,6 +8,7 @@
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/CSS/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
+#include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/CSS/CSSOM/Rule.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
@@ -401,6 +402,27 @@ namespace krys::web::css::tests
 
     // :scope matches the scoping root.
     REQUIRE(MatchedNames(MatchAll(ById(*document, u8"i1"))->AuthorDeclarations) == Strings {"root"});
+
+    SECTION("A sheet with no parent element scopes to its tree: the shadow host, or the document")
+    {
+      auto host = CreateElement(*document, u8"div");
+      REQUIRE_FALSE(document->Body()->AppendChild(*host).HasException());
+      auto shadow = AttachShadow(*host, u8"@scope { p { --n: shadow; } :scope { --n: host; } }");
+      auto inner = CreateElement(*document, u8"p");
+      REQUIRE_FALSE(shadow->AppendChild(*inner).HasException());
+      REQUIRE(MatchedNames(MatchAll(*inner)->AuthorDeclarations) == Strings {"shadow"});
+      REQUIRE(MatchedNames(MatchAll(*host)->AuthorDeclarations) == Strings {"host"});
+
+      // A constructed sheet adopted by the document scopes the whole document; the nearer implicit scope
+      // still wins.
+      auto sheet = CSSStyleSheet::Create(*document, {}).ReleaseValue();
+      REQUIRE_FALSE(sheet->ReplaceSync(u8"@scope { p { --n: adopted; } }").HasException());
+      REQUIRE_FALSE(document->SetAdoptedStyleSheets({sheet}).HasException());
+      document->StyleScope().FlushPendingUpdate();
+      REQUIRE(MatchedNames(MatchAll(ById(*document, u8"f"))->AuthorDeclarations) == Strings {"adopted"});
+      REQUIRE(MatchedNames(MatchAll(ById(*document, u8"e"))->AuthorDeclarations)
+              == Strings {"adopted", "implicit"});
+    }
   }
 
   TEST_CASE("ElementRuleCollector: @container rules match when their queries are true",
