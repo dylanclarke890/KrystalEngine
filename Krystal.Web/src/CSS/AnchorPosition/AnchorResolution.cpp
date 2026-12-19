@@ -118,7 +118,7 @@ namespace krys::web::css
       }
 
       const auto *styleScope =
-        StyleScope::ForOrdinal(*currentAncestor, currentAncestorAnchorScope.TreeContext);
+        StyleScope::ForTreeContext(*currentAncestor, currentAncestorAnchorScope.TreeContext);
       krys_debug_assert(styleScope);
       if (!styleScope || anchorName.GetScopeIdentifier() != styleScope->Identifier())
       {

@@ -1,31 +1,4 @@
-﻿/*
- * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
- *           (C) 1999 Antti Koivisto (koivisto@kde.org)
- *           (C) 2001 Dirk Mueller (mueller@kde.org)
- *           (C) 2006 Alexey Proskuryakov (ap@webkit.org)
- * Copyright (C) 2004-2025 Apple Inc. All rights reserved.
- * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved. (http://www.torchmobile.com/)
- * Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies)
- * Copyright (C) 2011 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
@@ -39,11 +12,8 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorPositioningTracker.hpp"
-#include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/CSS/Conditional/ContainerSizeTracker.hpp"
 #include "Krystal.Web/CSS/CSSOM/PendingStyleSheets.hpp"
 #include "Krystal.Web/CSS/CSSOM/TreeScopeStyleSheets.hpp"
@@ -51,8 +21,6 @@
 #include "Krystal.Web/CSS/Shadow/ScopeIdentifier.hpp"
 #include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
-#include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 
 namespace krys::web
 {
@@ -63,8 +31,6 @@ namespace krys::web
   class HTMLSlotElement;
   class Node;
   class ProcessingInstruction;
-  class RenderBoxModelObject;
-  class RenderObject;
   class ShadowRoot;
   class StyleSheet;
 }
@@ -73,36 +39,36 @@ namespace krys::web::css
 {
   class ComputedStyle;
   class CounterStyleRegistry;
-  class StyleSheetContents;
-}
-
-namespace krys::web::css
-{
   class CustomPropertyRegistry;
   class MatchResultCache;
-  class RuleSet;
   class StyleResolver;
-  struct Styleable;
+  class StyleSheetContents;
 
-  /// @brief The style sheets of a document or shadow root: the nodes that can provide a style sheet (in tree
-  /// order), the sheets that are still loading, the preferred style sheet set, and the active style sheets
-  /// that result. Changes are batched and applied by a task on the event loop, or when something needs the
-  /// up-to-date sheets.
+  /// @brief The style of a document or shadow root: its style sheets, the resolver built from them, its
+  /// registered custom properties and counter styles, and what invalidates its elements' styles. Changes to
+  /// the sheets are applied by a task on the event loop, or sooner when something needs them current.
   class StyleScope final : public CanMakeWeakPtr<StyleScope>, public CanMakeCheckedPtr<StyleScope>
   {
     KRYS_NON_COPY_MOVABLE(StyleScope);
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleScope);
 
+    /// @brief What a pending update has to do, the larger including the smaller.
     enum class UpdateType : uint8
     {
+      /// @brief Collect the sheets again: some were added, removed, enabled or disabled.
       ActiveSet,
+      /// @brief Also build the rule sets again: the sheets' rules, or what they mean, changed.
       ContentsOrInterpretation,
     };
 
+    /// @brief How the resolver follows a change to the active sheets.
     enum class ResolverUpdateType : uint8
     {
+      /// @brief Drop it, to be built again when needed.
       Reconstruct,
+      /// @brief Build its author rules again from all the sheets.
       Reset,
+      /// @brief Add the sheets appended after the others.
       Additive,
     };
 
@@ -112,16 +78,28 @@ namespace krys::web::css
       List<Ref<StyleSheetContents>> AddedSheets;
     };
 
-    using ResolverSharingKey = Tuple<List<RefPtr<StyleSheetContents>>, bool, bool>;
+    /// @brief What shadow trees that share a resolver have in common.
+    struct ResolverSharingKey
+    {
+      List<RefPtr<StyleSheetContents>> Contents;
+      bool IsUserAgentShadowTree;
 
-    // These things affect evaluation of viewport dependent media queries.
-    using MediaQueryViewportState = Tuple<SizeI, float, bool>;
-
-    using ResolverScopes = List<Pair<Ref<StyleResolver>, List<WeakPtr<StyleScope>>>>;
+      KRYS_NODISCARD bool operator==(const ResolverSharingKey &) const noexcept = default;
+    };
 
     struct ResolverSharingKeyHash
     {
       KRYS_NODISCARD size_t operator()(const ResolverSharingKey &key) const noexcept;
+    };
+
+    /// @brief What viewport-dependent media queries depend on.
+    struct MediaQueryViewportState
+    {
+      SizeI LayoutSize;
+      float PageZoom;
+      bool IsPrinting;
+
+      KRYS_NODISCARD bool operator==(const MediaQueryViewportState &) const noexcept = default;
     };
 
   private:
@@ -129,34 +107,31 @@ namespace krys::web::css
     web::Document *_document;
     web::ShadowRoot *_shadowRoot {nullptr};
 
-    RefPtr<StyleResolver> _resolver;
-
     TreeScopeStyleSheets _styleSheets;
-
     PendingStyleSheets _pendingSheets;
 
-    Maybe<UpdateType> _pendingUpdate;
+    RefPtr<StyleResolver> _resolver;
+    /// @brief Whether the resolver is being built or changed, when it mustn't be dropped.
+    bool _isUpdatingResolver {false};
+    /// @brief The document's resolvers for shadow trees, which those with the same sheets share.
+    HashMap<ResolverSharingKey, Ref<StyleResolver>, ResolverSharingKeyHash> _sharedShadowTreeResolvers;
 
+    Maybe<UpdateType> _pendingUpdate;
     bool _hasDescendantWithPendingUpdate {false};
     bool _isPendingUpdateTaskQueued {false};
     bool _usesHasPseudoClass {false};
-    bool _isUpdatingStyleResolver {false};
 
     const UniquePtr<CustomPropertyRegistry> _customPropertyRegistry;
     const UniquePtr<CounterStyleRegistry> _counterStyleRegistry;
-
-    HashMap<ResolverSharingKey, Ref<StyleResolver>, ResolverSharingKeyHash> _sharedShadowTreeResolvers;
+    UniquePtr<MatchResultCache> _matchResultCache;
 
     Maybe<MediaQueryViewportState> _viewportStateOnPreviousMediaQueryEvaluation;
-
     /// @brief The elements whose styles were resolved using viewport units, by address; the weak pointer
     /// tells a destroyed element from a new one at the same address. Some may no longer use them or be in the
     /// scope.
     HashMap<Element *, WeakPtr<Element>> _elementsWithViewportUnits;
     /// @brief The size at which to forget the destroyed elements among them.
     size_t _elementsWithViewportUnitsPruneSize {64};
-
-    UniquePtr<MatchResultCache> _matchResultCache;
 
     /// @brief The document's container sizes and anchor positioning, which layout can change; a shadow tree's
     /// scope leaves them empty.
@@ -177,11 +152,66 @@ namespace krys::web::css
 
     ~StyleScope() noexcept;
 
+    /// @brief The scope of the shadow root @p node is in, or else of its document.
+    KRYS_NODISCARD static StyleScope &ForNode(Node &node) noexcept;
+
+    KRYS_NODISCARD static const StyleScope &ForNode(const Node &node) noexcept;
+
+    /// @brief The scope of the tree @p treeContext names from @p element (its own, its shadow root's, a
+    /// host's or a slot's), if any.
+    KRYS_NODISCARD static StyleScope *ForTreeContext(Element &element, TreeContext treeContext) noexcept;
+
+    KRYS_NODISCARD static const StyleScope *ForTreeContext(const Element &element,
+                                                           TreeContext treeContext) noexcept;
+
+    /// @brief Dereferences the tree-scoped name @p reference: calls @p function with the scope it's from,
+    /// then with each scope of the hosts above, until it returns a truthy result.
+    /// @see https://drafts.csswg.org/css-shadow-1/#shadow-names
+    template <typename TFunction>
+    KRYS_NODISCARD static auto ResolveTreeScopedReference(const Element &element,
+                                                          const computed::ScopedName &reference,
+                                                          const TFunction &function) noexcept;
+
+    KRYS_NODISCARD web::Document &Document() noexcept
+    {
+      return *_document;
+    }
+
+    KRYS_NODISCARD const web::Document &Document() const noexcept
+    {
+      return *_document;
+    }
+
+    KRYS_NODISCARD web::ShadowRoot *ShadowRoot() noexcept
+    {
+      return _shadowRoot;
+    }
+
+    KRYS_NODISCARD const web::ShadowRoot *ShadowRoot() const noexcept
+    {
+      return _shadowRoot;
+    }
+
+    KRYS_NODISCARD ScopeIdentifier Identifier() const noexcept
+    {
+      return _identifier;
+    }
+
+    /// @brief The scope of the shadow root's host, or null for a document's scope.
+    KRYS_NODISCARD const StyleScope *HostScope() const noexcept;
+
+    /// @name Style sheets
+    /// @{
+
+    /// @brief The sheets whose rules apply, as last collected.
     KRYS_NODISCARD const List<RefPtr<CSSStyleSheet>> &ActiveStyleSheets() const noexcept
     {
       return _styleSheets.ActiveSheets();
     }
 
+    KRYS_NODISCARD bool ActiveStyleSheetsContains(const CSSStyleSheet &sheet) const noexcept;
+
+    /// @brief The sheets `styleSheets` lists, after applying any pending update.
     KRYS_NODISCARD const List<RefPtr<StyleSheet>> &StyleSheetsForStyleSheetList() noexcept;
 
     void AddStyleSheetOwnerNode(Node &node, bool createdByParser) noexcept;
@@ -190,35 +220,95 @@ namespace krys::web::css
 
     void ChangePreferredStyleSheetSetName(const DOMString &name) noexcept;
 
-    void AddPendingSheet(const Element &element) noexcept;
-
-    void RemovePendingSheet(const Element &element) noexcept;
-
-    void AddPendingSheet(const ProcessingInstruction &processingInstruction) noexcept;
-
-    void RemovePendingSheet(const ProcessingInstruction &processingInstruction) noexcept;
-
     /// @brief The tree's top-level sheets that are still loading.
     KRYS_NODISCARD const PendingStyleSheets &PendingSheets() const noexcept
     {
       return _pendingSheets;
     }
 
-    KRYS_NODISCARD bool ActiveStyleSheetsContains(const CSSStyleSheet &sheet) const noexcept;
+    void AddPendingSheet(const Element &element) noexcept;
 
-    /// @brief Called when some stylesheet becomes newly enabled or disabled.
+    void AddPendingSheet(const ProcessingInstruction &processingInstruction) noexcept;
+
+    void RemovePendingSheet(const Element &element) noexcept;
+
+    void RemovePendingSheet(const ProcessingInstruction &processingInstruction) noexcept;
+
+    /// @brief Schedules collecting the sheets again, after one was added, removed, enabled or disabled.
     void DidChangeActiveStyleSheetCandidates() noexcept;
 
-    /// @brief Called when contents of a stylesheet is mutated.
+    /// @brief Schedules building the rule sets again, after a sheet's rules changed.
     void DidChangeStyleSheetContents() noexcept;
 
-    /// @brief Called when the environment where we interpret the stylesheets changes (for example switching
-    /// to printing). The change is assumed to potentially affect all author and user stylesheets including
-    /// shadow roots.
+    /// @brief Schedules building the rule sets of the scope (and, for the document, of its shadow trees)
+    /// again, after something that changes what the sheets mean, such as printing.
     void DidChangeStyleSheetEnvironment() noexcept;
 
-    /// @brief Re-evaluates the media queries of the style sheets after the viewport changed, and rebuilds the
-    /// rule sets if a result changed.
+    KRYS_NODISCARD bool HasPendingUpdate() const noexcept
+    {
+      return _pendingUpdate || _hasDescendantWithPendingUpdate;
+    }
+
+    /// @brief Applies the scheduled updates of the scope and, for the document, of its shadow trees.
+    void FlushPendingUpdate() noexcept;
+
+    /// @}
+
+    /// @name The resolver
+    /// @{
+
+    /// @brief The style resolver, built if needed (shared with shadow trees that have the same sheets).
+    KRYS_NODISCARD StyleResolver &GetResolver() noexcept;
+
+    KRYS_NODISCARD StyleResolver *ResolverIfExists() noexcept;
+
+    KRYS_NODISCARD const StyleResolver *ResolverIfExists() const noexcept;
+
+    /// @brief Drops the resolver, and what the sheets registered.
+    void ClearResolver() noexcept;
+
+    /// @brief Whether the rules ever used `:has()`, which makes invalidation look at more elements.
+    KRYS_NODISCARD bool UsesHasPseudoClass() const noexcept
+    {
+      return _usesHasPseudoClass;
+    }
+
+    /// @brief Drops the cached styles of the resolvers of this scope (and, for the document, of its shadow
+    /// trees), after a change that can change the styles built from the same declarations.
+    void InvalidateMatchedDeclarationsCache() noexcept;
+
+    KRYS_NODISCARD MatchResultCache &GetMatchResultCache() noexcept;
+
+    /// @brief Drops the resolvers and caches of this scope (and, for the document, of its shadow trees).
+    void ReleaseMemory() noexcept;
+
+    KRYS_NODISCARD CustomPropertyRegistry &GetCustomPropertyRegistry() noexcept
+    {
+      return *_customPropertyRegistry;
+    }
+
+    KRYS_NODISCARD const CustomPropertyRegistry &GetCustomPropertyRegistry() const noexcept
+    {
+      return *_customPropertyRegistry;
+    }
+
+    KRYS_NODISCARD CounterStyleRegistry &GetCounterStyleRegistry() noexcept
+    {
+      return *_counterStyleRegistry;
+    }
+
+    KRYS_NODISCARD const CounterStyleRegistry &GetCounterStyleRegistry() const noexcept
+    {
+      return *_counterStyleRegistry;
+    }
+
+    /// @}
+
+    /// @name The environment
+    /// @{
+
+    /// @brief Rebuilds the rule sets whose media query results changed, if the viewport changed in a way
+    /// they can depend on.
     void EvaluateMediaQueriesForViewportChange() noexcept;
 
     void EvaluateMediaQueriesForAccessibilitySettingsChange() noexcept;
@@ -235,104 +325,6 @@ namespace krys::web::css
     /// Pseudo-elements aren't nodes: their styles are in their element's, which is restyled for them.
     KRYS_NODISCARD static bool UsesViewportUnits(const ComputedStyle &style) noexcept;
 
-    KRYS_NODISCARD bool HasPendingUpdate() const noexcept
-    {
-      return _pendingUpdate || _hasDescendantWithPendingUpdate;
-    }
-
-    void FlushPendingUpdate() noexcept;
-
-    KRYS_NODISCARD bool UsesHasPseudoClass() const noexcept
-    {
-      return _usesHasPseudoClass;
-    }
-
-    /// @brief The style resolver, created if needed (shared with shadow trees that have the same style
-    /// sheets).
-    KRYS_NODISCARD StyleResolver &GetResolver() noexcept;
-
-    /// @brief The style resolver, if one has been created.
-    KRYS_NODISCARD StyleResolver *ResolverIfExists() noexcept;
-
-    KRYS_NODISCARD const StyleResolver *ResolverIfExists() const noexcept;
-
-    void ClearResolver() noexcept;
-
-    /// @brief Drops the cached styles of the resolvers of this scope (and, for the document, of its shadow
-    /// trees), after a change that can change the styles built from the same declarations.
-    void InvalidateMatchedDeclarationsCache() noexcept;
-
-    KRYS_NODISCARD MatchResultCache &GetMatchResultCache() noexcept;
-
-    void ReleaseMemory() noexcept;
-
-    KRYS_NODISCARD const CustomPropertyRegistry &GetCustomPropertyRegistry() const noexcept
-    {
-      return *_customPropertyRegistry;
-    }
-
-    KRYS_NODISCARD CustomPropertyRegistry &GetCustomPropertyRegistry() noexcept
-    {
-      return *_customPropertyRegistry;
-    }
-
-    KRYS_NODISCARD const CounterStyleRegistry &GetCounterStyleRegistry() const noexcept
-    {
-      return *_counterStyleRegistry;
-    }
-
-    KRYS_NODISCARD CounterStyleRegistry &GetCounterStyleRegistry() noexcept
-    {
-      return *_counterStyleRegistry;
-    }
-
-    KRYS_NODISCARD const web::Document &Document() const noexcept
-    {
-      return *_document;
-    }
-
-    KRYS_NODISCARD web::Document &Document() noexcept
-    {
-      return *_document;
-    }
-
-    KRYS_NODISCARD const web::ShadowRoot *ShadowRoot() const noexcept
-    {
-      return _shadowRoot;
-    }
-
-    KRYS_NODISCARD web::ShadowRoot *ShadowRoot() noexcept
-    {
-      return _shadowRoot;
-    }
-
-    KRYS_NODISCARD ScopeIdentifier Identifier() const noexcept
-    {
-      return _identifier;
-    }
-
-    /// @brief The scope of the shadow root's host, or null for a document's scope.
-    KRYS_NODISCARD const StyleScope *HostScope() const noexcept;
-
-    /// @brief The scope of the shadow root `node` is in, or else of its document.
-    KRYS_NODISCARD static StyleScope &ForNode(Node &node) noexcept;
-
-    KRYS_NODISCARD static const StyleScope &ForNode(const Node &node) noexcept;
-
-    /// @brief The scope @p ordinal names from @p element (its own, its shadow root's, a host's or a slot's),
-    /// if any.
-    KRYS_NODISCARD static StyleScope *ForOrdinal(Element &element, TreeContext ordinal) noexcept;
-
-    KRYS_NODISCARD static const StyleScope *ForOrdinal(const Element &element, TreeContext ordinal) noexcept;
-
-    /// @brief Dereferences the tree-scoped name @p reference: calls @p function with the scope it's from,
-    /// then with each scope of the hosts above, until it returns a truthy result.
-    /// @see https://drafts.csswg.org/css-shadow-1/#shadow-names
-    template <typename TFunction>
-    KRYS_NODISCARD static auto ResolveTreeScopedReference(const Element &element,
-                                                          const computed::ScopedName &reference,
-                                                          const TFunction &function) noexcept;
-
     /// @brief Invalidates the styles that depend on the last layout.
     /// @return Whether anything was invalidated, so the document needs another style update and layout.
     bool InvalidateForLayoutDependencies(LayoutDependencyUpdateContext &context) noexcept;
@@ -348,48 +340,45 @@ namespace krys::web::css
       return _anchorPositioning;
     }
 
+    /// @}
+
   private:
     KRYS_NODISCARD StyleScope &DocumentScope() noexcept;
 
     KRYS_NODISCARD DocumentOrShadowRoot &TreeScope() noexcept;
 
-    void DidRemovePendingStylesheet() noexcept;
+    /// @brief Calls @p function with the scope of each of the document's shadow trees, if this is the
+    /// document's scope.
+    template <typename TFunction>
+    void ForEachShadowTreeScope(const TFunction &function) noexcept;
+
+    void ScheduleUpdate(UpdateType update) noexcept;
+
+    void FlushPendingDescendantUpdates() noexcept;
 
     void UpdateActiveStyleSheets(UpdateType updateType) noexcept;
 
     KRYS_NODISCARD StyleSheetChange
-      AnalyzeStyleSheetChange(const List<RefPtr<CSSStyleSheet>> &newStylesheets) noexcept;
+      AnalyzeStyleSheetChange(const List<RefPtr<CSSStyleSheet>> &newSheets) noexcept;
 
-    void InvalidateStyleAfterStyleSheetChange(const StyleSheetChange &styleSheetChange) noexcept;
-
-    void UpdateResolver(Span<const RefPtr<CSSStyleSheet>> activeStyleSheets,
+    void UpdateResolver(Span<const RefPtr<CSSStyleSheet>> activeSheets,
                         ResolverUpdateType updateType) noexcept;
+
+    void InvalidateStyleAfterStyleSheetChange(const StyleSheetChange &change) noexcept;
+
+    void DidRemovePendingSheet() noexcept;
 
     void CreateDocumentResolver() noexcept;
 
     void CreateOrFindSharedShadowTreeResolver() noexcept;
 
+    /// @brief Stops sharing the resolver with new shadow trees, before it changes.
     void UnshareShadowTreeResolverBeforeMutation() noexcept;
 
-    KRYS_NODISCARD ResolverSharingKey MakeResolverSharingKey() noexcept;
-
-    KRYS_NODISCARD bool IsForUserAgentShadowTree() const noexcept;
-
-    void ScheduleUpdate(UpdateType update) noexcept;
-
-    void FlushPendingSelfUpdate() noexcept;
-
-    void FlushPendingDescendantUpdates() noexcept;
-
-    void ClearPendingUpdate() noexcept;
-
-    KRYS_NODISCARD ResolverScopes CollectResolverScopes() noexcept;
+    KRYS_NODISCARD ResolverSharingKey MakeResolverSharingKey() const noexcept;
 
     /// @brief Schedules rebuilding the rule sets of the resolvers whose media query results changed.
     void EvaluateMediaQueries() noexcept;
-
-    KRYS_NODISCARD static MediaQueryViewportState
-      MediaQueryViewportStateForDocument(const web::Document &document) noexcept;
   };
 
   template <typename TFunction>
@@ -398,31 +387,23 @@ namespace krys::web::css
   {
     using ReturnType = std::invoke_result_t<TFunction, const StyleScope &, const CSSOMStringAtom &>;
 
-    // @see https://drafts.csswg.org/css-shadow-1/#shadow-names
     // "Whenever a tree-scoped reference is dereferenced to find the CSS construct it is referencing, first
     // search only the tree-scoped names associated with the same root as the tree-scoped reference must be
     // searched."
-    const auto *firstScope = StyleScope::ForOrdinal(element, reference.TreeContext);
-    if (!firstScope)
+    const auto *scope = StyleScope::ForTreeContext(element, reference.TreeContext);
+    if (!scope)
     {
       return ReturnType {};
     }
-
-    if (auto result = function(*firstScope, reference.Name))
-    {
-      return result;
-    }
-
     // "If no relevant tree-scoped name is found, and the root is a shadow root, then repeat this search in
     // the root’s host’s node tree."
-    for (const auto *hostScope = firstScope->HostScope(); hostScope; hostScope = hostScope->HostScope())
+    for (; scope; scope = scope->HostScope())
     {
-      if (auto result = function(*hostScope, reference.Name))
+      if (auto result = function(*scope, reference.Name))
       {
         return result;
       }
     }
-
     return ReturnType {};
   }
 

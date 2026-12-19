@@ -1120,7 +1120,7 @@ namespace krys::web
       }
 
       const auto &backingStyleAnimation = cssAnimation->BackingStyleAnimation();
-      auto *styleScope = css::StyleScope::ForOrdinal(
+      auto *styleScope = css::StyleScope::ForTreeContext(
         *_target, backingStyleAnimation.GetName().TryKeyframesName()->TreeContext);
       if (!styleScope)
       {
