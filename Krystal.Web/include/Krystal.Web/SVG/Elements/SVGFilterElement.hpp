@@ -24,7 +24,7 @@
 #pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
 
@@ -107,7 +107,7 @@ namespace krys::web
       return *_height;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFilterElement, SVGElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGFilterElement, SVGElement, SVGURIReference>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

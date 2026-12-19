@@ -28,17 +28,17 @@
 
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyTraits.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 
 namespace krys::web
 {
   /// @brief The deprecated alias of `DOMPoint` that SVG's interfaces still use.
   /// @see https://svgwg.org/svg2-draft/shapes.html#InterfaceSVGPointList
-  class SVGPoint : public SVGValueProperty<PointF>
+  class SVGPoint : public svg::ValueProperty<PointF>
   {
-    using Base = SVGValueProperty<PointF>;
+    using Base = svg::ValueProperty<PointF>;
     using Base::_value;
     using Base::Base;
 
@@ -106,7 +106,7 @@ namespace krys::web
   private:
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override
     {
-      return SVGPropertyTraits<PointF>::ToString(_value);
+      return svg::PropertyTraits<PointF>::ToString(_value);
     }
   };
 }

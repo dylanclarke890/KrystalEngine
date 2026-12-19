@@ -23,14 +23,14 @@
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEDropShadowElement::SVGFEDropShadowElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEDropShadow),
+                                             svg::ElementInterface::FEDropShadow),
         _in1(SVGAnimatedString::Create(this)), _dx(SVGAnimatedNumber::Create(this, 2)),
         _dy(SVGAnimatedNumber::Create(this, 2)), _stdDeviationX(SVGAnimatedNumber::Create(this, 2)),
         _stdDeviationY(SVGAnimatedNumber::Create(this, 2))

@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/SVG/Elements/SVGFEComponentTransferElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGComponentTransferFunctionElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
@@ -49,7 +49,7 @@ namespace krys::web
 
   SVGFEComponentTransferElement::SVGFEComponentTransferElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEComponentTransfer),
+                                             svg::ElementInterface::FEComponentTransfer),
         _in1(SVGAnimatedString::Create(this))
   {
     static bool didRegistration = false;

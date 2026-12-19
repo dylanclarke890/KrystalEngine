@@ -21,12 +21,12 @@
 
 #include "Krystal.Web/SVG/Elements/SVGDefsElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGHiddenContainer.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 
 namespace krys::web
 {
   SVGDefsElement::SVGDefsElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Defs)
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Defs)
   {
   }
 

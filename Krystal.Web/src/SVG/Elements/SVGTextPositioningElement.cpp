@@ -23,16 +23,16 @@
 #include "Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGTextPositioningElement::SVGTextPositioningElement(Document &document,
-                                                       UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                                       SVGElementInterface interface) noexcept
+                                                       UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                                       svg::ElementInterface interface) noexcept
       : SVGTextContentElement(document, krys::move(propertyRegistry), interface,
-                              SVGElementFlag::IsSvgTextPositioningElement),
+                              svg::ElementFlag::IsSvgTextPositioningElement),
         _x(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Horizontal)),
         _y(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Vertical)),
         _dx(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Horizontal)),

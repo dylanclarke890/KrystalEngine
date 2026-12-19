@@ -26,7 +26,7 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<EdgeModeType>
+  struct svg::PropertyTraits<EdgeModeType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -222,7 +222,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEConvolveMatrixElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEConvolveMatrixElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

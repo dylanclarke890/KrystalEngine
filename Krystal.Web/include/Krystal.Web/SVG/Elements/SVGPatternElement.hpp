@@ -22,7 +22,7 @@
 #pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
@@ -132,7 +132,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGPatternElement, SVGElement, SVGFitToViewBox, SVGTests, SVGURIReference>;
+      svg::PropertyOwnerRegistry<SVGPatternElement, SVGElement, SVGFitToViewBox, SVGTests, SVGURIReference>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

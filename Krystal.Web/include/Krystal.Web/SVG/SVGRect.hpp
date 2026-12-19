@@ -2,17 +2,17 @@
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyTraits.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 
 namespace krys::web
 {
   /// @brief The alias of `DOMRect` SVG's interfaces use (`viewBox.baseVal`, `createSVGRect()`): a rectangle
   /// that can be read only or reflect an attribute.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGAnimatedRect
-  class SVGRect : public SVGValueProperty<RectF>
+  class SVGRect : public svg::ValueProperty<RectF>
   {
-    using Base = SVGValueProperty<RectF>;
+    using Base = svg::ValueProperty<RectF>;
     using Base::_value;
     using Base::Base;
 
@@ -22,7 +22,7 @@ namespace krys::web
       return AdoptRef(*new SVGRect(value));
     }
 
-    KRYS_NODISCARD static Ref<SVGRect> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
+    KRYS_NODISCARD static Ref<SVGRect> Create(svg::PropertyOwner *owner, svg::PropertyAccess access,
                                               const RectF &value = {}) noexcept
     {
       return AdoptRef(*new SVGRect(owner, access, value));
@@ -70,7 +70,7 @@ namespace krys::web
 
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override
     {
-      return SVGPropertyTraits<RectF>::ToString(_value);
+      return svg::PropertyTraits<RectF>::ToString(_value);
     }
 
   private:

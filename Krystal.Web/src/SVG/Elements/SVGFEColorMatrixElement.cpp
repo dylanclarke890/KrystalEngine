@@ -20,14 +20,14 @@
  */
 
 #include "Krystal.Web/SVG/Elements/SVGFEColorMatrixElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEColorMatrixElement::SVGFEColorMatrixElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEColorMatrix),
+                                             svg::ElementInterface::FEColorMatrix),
         _in1(SVGAnimatedString::Create(this)),
         _type(SVGAnimatedEnumeration::Create(this, ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX)),
         _values(SVGAnimatedNumberList::Create(this))
@@ -60,7 +60,7 @@ namespace krys::web
 
     if (name == SVGNames::TypeAttr())
     {
-      auto propertyValue = SVGPropertyTraits<ColorMatrixType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<ColorMatrixType>::FromString(*this, string);
       if (propertyValue != ColorMatrixType::FECOLORMATRIX_TYPE_UNKNOWN)
       {
         _type->SetBaseValInternal<ColorMatrixType>(propertyValue);

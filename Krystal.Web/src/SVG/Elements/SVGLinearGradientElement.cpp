@@ -26,14 +26,14 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceLinearGradient.hpp"
 #include "Krystal.Web/SVG/LinearGradientAttributes.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGLinearGradientElement::SVGLinearGradientElement(Document &document) noexcept
       : SVGGradientElement(document, CreateUnique<PropertyRegistry>(*this),
-                           SVGElementInterface::LinearGradient),
+                           svg::ElementInterface::LinearGradient),
         _x1(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"0%")),
         _y1(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"0%")),
         _x2(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"100%")),

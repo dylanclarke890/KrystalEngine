@@ -31,7 +31,7 @@
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextQuery.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
@@ -40,10 +40,11 @@
 namespace krys::web
 {
   SVGTextContentElement::SVGTextContentElement(Document &document,
-                                               UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                               SVGElementInterface interface, SVGElementFlags flags) noexcept
+                                               UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                               svg::ElementInterface interface,
+                                               svg::ElementFlags flags) noexcept
       : SVGGraphicsElement(document, krys::move(propertyRegistry), interface,
-                           flags | SVGElementFlag::IsSvgTextContentElement),
+                           flags | svg::ElementFlag::IsSvgTextContentElement),
         _textLength(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified)),
         _lengthAdjust(SVGAnimatedEnumeration::Create(this, SVGLengthAdjustSpacing))
   {
@@ -217,7 +218,7 @@ namespace krys::web
 
     if (name == SVGNames::LengthAdjustAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGLengthAdjustType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGLengthAdjustType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _lengthAdjust->SetBaseValInternal<SVGLengthAdjustType>(propertyValue);

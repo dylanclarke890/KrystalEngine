@@ -27,16 +27,16 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPrimitiveList.hpp"
+#include "Krystal.Web/SVG/Properties/PrimitiveList.hpp"
 
 namespace krys::web
 {
   /// @brief A list of strings reflecting an attribute that's a set of space-separated or comma-separated
   /// tokens.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGStringList
-  class SVGStringList final : public SVGPrimitiveList<DOMString>
+  class SVGStringList final : public svg::PrimitiveList<DOMString>
   {
-    using Base = SVGPrimitiveList<DOMString>;
+    using Base = svg::PrimitiveList<DOMString>;
     using Base::_items;
 
   public:
@@ -50,7 +50,7 @@ namespace krys::web
     Separator _separator;
 
   public:
-    KRYS_NODISCARD static Ref<SVGStringList> Create(SVGPropertyOwner *owner,
+    KRYS_NODISCARD static Ref<SVGStringList> Create(svg::PropertyOwner *owner,
                                                     Separator separator = Separator::Space) noexcept
     {
       return AdoptRef(*new SVGStringList(owner, separator));
@@ -65,7 +65,8 @@ namespace krys::web
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override;
 
   private:
-    SVGStringList(SVGPropertyOwner *owner, Separator separator) noexcept : Base(owner), _separator(separator)
+    SVGStringList(svg::PropertyOwner *owner, Separator separator) noexcept
+        : Base(owner), _separator(separator)
     {
     }
   };

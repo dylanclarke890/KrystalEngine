@@ -24,15 +24,15 @@
 #include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
   SVGGradientElement::SVGGradientElement(Document &document,
-                                         UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                         SVGElementInterface interface) noexcept
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         svg::ElementInterface interface) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface), SVGURIReference(this),
         _spreadMethod(SVGAnimatedEnumeration::Create(this, SVGSpreadMethodPad)),
         _gradientUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
@@ -57,7 +57,7 @@ namespace krys::web
     auto string = value.value_or(DOMStringView {});
     if (name == SVGNames::GradientUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _gradientUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
@@ -69,7 +69,7 @@ namespace krys::web
     }
     else if (name == SVGNames::SpreadMethodAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGSpreadMethodType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGSpreadMethodType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _spreadMethod->SetBaseValInternal<SVGSpreadMethodType>(propertyValue);

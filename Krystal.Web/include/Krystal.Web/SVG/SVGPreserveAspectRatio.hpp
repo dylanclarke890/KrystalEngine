@@ -2,15 +2,15 @@
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 
 namespace krys::web
 {
   /// @brief A `preserveAspectRatio` value exposed to the DOM, reflecting the attribute.
   /// @see https://svgwg.org/svg2-draft/coords.html#InterfaceSVGPreserveAspectRatio
-  class SVGPreserveAspectRatio : public SVGValueProperty<svg::PreserveAspectRatio>
+  class SVGPreserveAspectRatio : public svg::ValueProperty<svg::PreserveAspectRatio>
   {
-    using Base = SVGValueProperty<svg::PreserveAspectRatio>;
+    using Base = svg::ValueProperty<svg::PreserveAspectRatio>;
     using Base::_value;
     using Base::Base;
 
@@ -37,8 +37,9 @@ namespace krys::web
       SVG_MEETORSLICE_SLICE = 2,
     };
 
-    KRYS_NODISCARD static Ref<SVGPreserveAspectRatio>
-      Create(SVGPropertyOwner *owner, SVGPropertyAccess access, svg::PreserveAspectRatio value = {}) noexcept
+    KRYS_NODISCARD static Ref<SVGPreserveAspectRatio> Create(svg::PropertyOwner *owner,
+                                                             svg::PropertyAccess access,
+                                                             svg::PreserveAspectRatio value = {}) noexcept
     {
       return AdoptRef(*new SVGPreserveAspectRatio(owner, access, value));
     }

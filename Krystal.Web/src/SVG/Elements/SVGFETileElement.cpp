@@ -20,14 +20,14 @@
  */
 
 #include "Krystal.Web/SVG/Elements/SVGFETileElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFETileElement::SVGFETileElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FETile),
+                                             svg::ElementInterface::FETile),
         _in1(SVGAnimatedString::Create(this))
   {
     static bool didRegistration = false;

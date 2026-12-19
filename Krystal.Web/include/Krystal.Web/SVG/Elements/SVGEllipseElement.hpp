@@ -80,7 +80,7 @@ namespace krys::web
       return *_ry;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGEllipseElement, SVGGeometryElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGEllipseElement, SVGGeometryElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

@@ -23,14 +23,14 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFELightElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEDiffuseLightingElement::SVGFEDiffuseLightingElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEDiffuseLighting),
+                                             svg::ElementInterface::FEDiffuseLighting),
         _in1(SVGAnimatedString::Create(this)), _diffuseConstant(SVGAnimatedNumber::Create(this, 1)),
         _surfaceScale(SVGAnimatedNumber::Create(this, 1)),
         _kernelUnitLengthX(SVGAnimatedNumber::Create(this)),

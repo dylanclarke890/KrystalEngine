@@ -3,7 +3,7 @@
 namespace krys::web
 {
   SVGPolygonElement::SVGPolygonElement(Document &document) noexcept
-      : SVGPolyElement(document, SVGElementInterface::Polygon)
+      : SVGPolyElement(document, svg::ElementInterface::Polygon)
   {
   }
 }

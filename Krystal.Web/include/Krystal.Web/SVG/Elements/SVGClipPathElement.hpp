@@ -48,7 +48,7 @@ namespace krys::web
       return *_clipPathUnits;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGClipPathElement, SVGGraphicsElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGClipPathElement, SVGGraphicsElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

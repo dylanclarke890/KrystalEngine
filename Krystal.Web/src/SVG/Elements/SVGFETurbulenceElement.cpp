@@ -22,14 +22,14 @@
 #include "Krystal.Web/SVG/Elements/SVGFETurbulenceElement.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFETurbulenceElement::SVGFETurbulenceElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FETurbulence),
+                                             svg::ElementInterface::FETurbulence),
         _baseFrequencyX(SVGAnimatedNumber::Create(this)), _baseFrequencyY(SVGAnimatedNumber::Create(this)),
         _numOctaves(SVGAnimatedInteger::Create(this, InitialOctavesValue)),
         _seed(SVGAnimatedNumber::Create(this)),
@@ -59,7 +59,7 @@ namespace krys::web
 
     if (name == SVGNames::TypeAttr())
     {
-      auto propertyValue = SVGPropertyTraits<TurbulenceType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<TurbulenceType>::FromString(*this, string);
       if (propertyValue != TurbulenceType::Unknown)
       {
         _type->SetBaseValInternal<TurbulenceType>(propertyValue);
@@ -67,7 +67,7 @@ namespace krys::web
     }
     else if (name == SVGNames::StitchTilesAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGStitchOptions>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGStitchOptions>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _stitchTiles->SetBaseValInternal<SVGStitchOptions>(propertyValue);

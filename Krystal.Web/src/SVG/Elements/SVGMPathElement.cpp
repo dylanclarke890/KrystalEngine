@@ -22,12 +22,12 @@
 #include "Krystal.Web/DOM/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/SVG/Elements/SVGAnimateMotionElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 
 namespace krys::web
 {
   SVGMPathElement::SVGMPathElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::MPath),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::MPath),
         SVGURIReference(this)
   {
   }

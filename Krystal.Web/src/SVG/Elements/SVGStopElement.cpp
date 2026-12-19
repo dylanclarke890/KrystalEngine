@@ -24,7 +24,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGGradientStop.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <charconv>
 
@@ -53,7 +53,7 @@ namespace krys::web
   }
 
   SVGStopElement::SVGStopElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Stop),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Stop),
         _offset(SVGAnimatedNumber::Create(this, 0))
   {
     static bool didRegistration = false;

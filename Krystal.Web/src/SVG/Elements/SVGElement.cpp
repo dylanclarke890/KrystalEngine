@@ -47,10 +47,10 @@
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedProperty.hpp"
-#include "Krystal.Web/SVG/Properties/SVGProperty.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyAnimatorFactory.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedProperty.hpp"
+#include "Krystal.Web/SVG/Properties/Property.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyAnimatorFactory.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 #include "Krystal.Web/SVG/SVGElementRareData.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -82,15 +82,15 @@ namespace krys::web
     }
   }
 
-  SVGElement::SVGElement(Document &document, UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                         SVGElementInterface interface, SVGElementFlags flags,
+  SVGElement::SVGElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                         svg::ElementInterface interface, svg::ElementFlags flags,
                          dom::NodeFlags nodeFlags) noexcept
       : StyledElement(
           document, dom::NullQualifiedName(),
           dom::NodeFlags {dom::NodeFlag::IsSVGElement, dom::NodeFlag::HasCustomStyleResolveCallbacks}
             | nodeFlags),
         _svgElementFlags(flags), _interface(interface),
-        _propertyAnimatorFactory(CreateUnique<SVGPropertyAnimatorFactory>()),
+        _propertyAnimatorFactory(CreateUnique<svg::PropertyAnimatorFactory>()),
         _propertyRegistry(krys::move(propertyRegistry)), _className(SVGAnimatedString::Create(this))
   {
     static bool didRegistration = false;
@@ -101,13 +101,13 @@ namespace krys::web
     }
   }
 
-  SVGElement::SVGElement(Document &document, SVGElementInterface interface, SVGElementFlags flags,
+  SVGElement::SVGElement(Document &document, svg::ElementInterface interface, svg::ElementFlags flags,
                          dom::NodeFlags nodeFlags) noexcept
       : SVGElement(document, CreateUnique<PropertyRegistry>(*this), interface, flags, nodeFlags)
   {
   }
 
-  SVGElement::SVGElement(Document &document) noexcept : SVGElement(document, SVGElementInterface::None)
+  SVGElement::SVGElement(Document &document) noexcept : SVGElement(document, svg::ElementInterface::None)
   {
   }
 
@@ -341,7 +341,7 @@ namespace krys::web
     return CopyToRefs(_svgRareData->ReferencingElements());
   }
 
-  List<WeakPtr<SVGResourceElementClient>> SVGElement::ReferencingCSSClients() const noexcept
+  List<WeakPtr<svg::ResourceElementClient>> SVGElement::ReferencingCSSClients() const noexcept
   {
     if (!_svgRareData)
     {
@@ -350,12 +350,12 @@ namespace krys::web
     return _svgRareData->ReferencingCSSClients();
   }
 
-  void SVGElement::AddReferencingCSSClient(SVGResourceElementClient &client) noexcept
+  void SVGElement::AddReferencingCSSClient(svg::ResourceElementClient &client) noexcept
   {
     EnsureSVGRareData().AddReferencingCSSClient(client);
   }
 
-  void SVGElement::RemoveReferencingCSSClient(SVGResourceElementClient &client) noexcept
+  void SVGElement::RemoveReferencingCSSClient(svg::ResourceElementClient &client) noexcept
   {
     if (!_svgRareData)
     {
@@ -507,20 +507,20 @@ namespace krys::web
 
   bool SVGElement::IsAnimatedAttribute(const QualifiedName &attributeName) const noexcept
   {
-    return SVGPropertyAnimatorFactory::IsKnownAttribute(attributeName)
+    return svg::PropertyAnimatorFactory::IsKnownAttribute(attributeName)
            || IsAnimatedPropertyAttribute(attributeName);
   }
 
   bool SVGElement::IsAnimatedStyleAttribute(const QualifiedName &attributeName) const noexcept
   {
-    return SVGPropertyAnimatorFactory::IsKnownAttribute(attributeName)
+    return svg::PropertyAnimatorFactory::IsKnownAttribute(attributeName)
            || _propertyRegistry->IsAnimatedStylePropertyAttribute(attributeName);
   }
 
-  RefPtr<SVGAttributeAnimator> SVGElement::CreateAnimator(const QualifiedName &attributeName,
-                                                          svg::AnimationMode animationMode,
-                                                          svg::CalcMode calcMode, bool isAccumulated,
-                                                          bool isAdditive) noexcept
+  RefPtr<svg::AttributeAnimator> SVGElement::CreateAnimator(const QualifiedName &attributeName,
+                                                            svg::AnimationMode animationMode,
+                                                            svg::CalcMode calcMode, bool isAccumulated,
+                                                            bool isAdditive) noexcept
   {
     // Property animator, e.g. "fill" or "fill-opacity".
     if (auto animator = PropertyAnimatorFactory().CreateAnimator(attributeName, animationMode, calcMode,
@@ -749,7 +749,7 @@ namespace krys::web
 
   void SVGElement::SynchronizeAllSVGAttributes() noexcept
   {
-    // SVGPropertyRegistry::synchronizeAllAttributes() returns the new values of
+    // svg::PropertyRegistry::synchronizeAllAttributes() returns the new values of
     // the properties which have changed but not committed yet.
     for (auto &[name, value] : _propertyRegistry->SynchronizeAllAttributes())
     {
@@ -757,7 +757,7 @@ namespace krys::web
     }
   }
 
-  void SVGElement::CommitPropertyChange(SVGProperty *property) noexcept
+  void SVGElement::CommitPropertyChange(svg::Property *property) noexcept
   {
     // We want to dirty the top-level property when a descendant changes. For example
     // a change in an SVGLength item in SVGLengthList should set the dirty flag on
@@ -768,7 +768,7 @@ namespace krys::web
     SVGAttributeChanged(_propertyRegistry->PropertyAttributeName(*property));
   }
 
-  void SVGElement::CommitPropertyChange(SVGAnimatedProperty &animatedProperty) noexcept
+  void SVGElement::CommitPropertyChange(svg::AnimatedProperty &animatedProperty) noexcept
   {
     auto attributeName = _propertyRegistry->AnimatedPropertyAttributeName(animatedProperty);
     krys_assert(attributeName != dom::NullQualifiedName());

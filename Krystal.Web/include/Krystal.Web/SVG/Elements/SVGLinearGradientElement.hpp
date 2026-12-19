@@ -87,7 +87,7 @@ namespace krys::web
       return *_y2;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGLinearGradientElement, SVGGradientElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGLinearGradientElement, SVGGradientElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

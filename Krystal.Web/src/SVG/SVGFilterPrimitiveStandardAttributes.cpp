@@ -23,14 +23,14 @@
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilterPrimitive.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFilterPrimitiveStandardAttributes::SVGFilterPrimitiveStandardAttributes(
-    Document &document, UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-    SVGElementInterface interface) noexcept
+    Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+    svg::ElementInterface interface) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface),
         _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"0%")),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"0%")),

@@ -38,7 +38,7 @@
 #include "Krystal.Web/SVG/Animation/SMILTimeContainer.hpp"
 #include "Krystal.Web/SVG/Elements/SVGViewElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
 #include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
@@ -53,7 +53,7 @@
 namespace krys::web
 {
   SVGSvgElement::SVGSvgElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Svg),
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Svg),
         SVGFitToViewBox(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"100%")),

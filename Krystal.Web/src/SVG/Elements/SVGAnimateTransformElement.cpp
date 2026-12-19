@@ -27,7 +27,7 @@
 namespace krys::web
 {
   SVGAnimateTransformElement::SVGAnimateTransformElement(Document &document) noexcept
-      : SVGAnimateElementBase(document, SVGElementInterface::AnimateTransform)
+      : SVGAnimateElementBase(document, svg::ElementInterface::AnimateTransform)
   {
   }
 

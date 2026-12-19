@@ -24,7 +24,7 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/PathData.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 
 namespace krys::web
 {
@@ -54,7 +54,7 @@ namespace krys::web
 
     void PathDidChange() noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGPathElement, SVGGeometryElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGPathElement, SVGGeometryElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

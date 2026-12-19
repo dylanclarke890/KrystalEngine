@@ -29,7 +29,7 @@
 #include "Krystal.Maths/UnitBezier.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAttributeAnimator.hpp"
+#include "Krystal.Web/SVG/Properties/AttributeAnimator.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
 
 namespace krys::web::svg
@@ -176,10 +176,10 @@ namespace krys::web
       return _attributeType;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGAnimationElement, SVGElement, SVGTests>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGAnimationElement, SVGElement, SVGTests>;
 
   protected:
-    SVGAnimationElement(Document &, SVGElementInterface) noexcept;
+    SVGAnimationElement(Document &, svg::ElementInterface) noexcept;
 
     virtual void ResetAnimation() noexcept;
 

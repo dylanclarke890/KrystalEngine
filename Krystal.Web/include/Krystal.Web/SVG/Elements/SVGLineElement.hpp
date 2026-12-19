@@ -81,7 +81,7 @@ namespace krys::web
     }
 
   private:
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGLineElement, SVGGeometryElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGLineElement, SVGGeometryElement>;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept final;

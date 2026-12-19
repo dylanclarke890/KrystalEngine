@@ -28,7 +28,7 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<BlendMode>
+  struct svg::PropertyTraits<BlendMode>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -99,7 +99,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEBlendElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEBlendElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

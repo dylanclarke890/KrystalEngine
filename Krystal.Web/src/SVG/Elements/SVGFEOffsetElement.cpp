@@ -22,14 +22,14 @@
 #include "Krystal.Web/SVG/Elements/SVGFEOffsetElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEOffsetElement::SVGFEOffsetElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEOffset),
+                                             svg::ElementInterface::FEOffset),
         _in1(SVGAnimatedString::Create(this)), _dx(SVGAnimatedNumber::Create(this)),
         _dy(SVGAnimatedNumber::Create(this))
   {

@@ -144,7 +144,7 @@ namespace krys::web
     mutable svg::SMILTime _cachedMax;
 
   public:
-    SVGSMILElement(Document &, UniquePtr<SVGPropertyRegistry> &&, SVGElementInterface) noexcept;
+    SVGSMILElement(Document &, UniquePtr<svg::PropertyRegistry> &&, svg::ElementInterface) noexcept;
 
     ~SVGSMILElement() noexcept override;
 

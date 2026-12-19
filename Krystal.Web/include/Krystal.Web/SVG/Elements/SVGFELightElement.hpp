@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 
 namespace krys::web
 {
@@ -152,10 +152,10 @@ namespace krys::web
       return *_limitingConeAngle;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFELightElement, SVGElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGFELightElement, SVGElement>;
 
   protected:
-    SVGFELightElement(Document &document, SVGElementInterface interface) noexcept;
+    SVGFELightElement(Document &document, svg::ElementInterface interface) noexcept;
 
     KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override
     {

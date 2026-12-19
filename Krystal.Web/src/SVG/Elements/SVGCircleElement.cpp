@@ -21,13 +21,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGCircleElement::SVGCircleElement(Document &document) noexcept
-      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Circle),
+      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Circle),
         _cx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _cy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _r(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified))
@@ -42,7 +42,7 @@ namespace krys::web
     }
   }
 
-  SVGAnimatedProperty *SVGCircleElement::PropertyForAttribute(const QualifiedName &name) const noexcept
+  svg::AnimatedProperty *SVGCircleElement::PropertyForAttribute(const QualifiedName &name) const noexcept
   {
     if (name == SVGNames::CxAttr())
     {

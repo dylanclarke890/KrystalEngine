@@ -23,14 +23,14 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGForeignObjectElement::SVGForeignObjectElement(Document &document) noexcept
       : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this),
-                           SVGElementInterface::ForeignObject),
+                           svg::ElementInterface::ForeignObject),
         _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),

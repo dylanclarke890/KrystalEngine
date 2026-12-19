@@ -40,7 +40,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/SVGResourceElementClient.hpp"
+#include "Krystal.Web/SVG/ResourceElementClient.hpp"
 
 namespace krys::web
 {

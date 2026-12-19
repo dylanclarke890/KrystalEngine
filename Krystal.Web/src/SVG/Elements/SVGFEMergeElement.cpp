@@ -21,13 +21,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGFEMergeElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEMergeNodeElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 
 namespace krys::web
 {
   SVGFEMergeElement::SVGFEMergeElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEMerge)
+                                             svg::ElementInterface::FEMerge)
   {
   }
 

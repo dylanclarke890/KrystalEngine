@@ -30,7 +30,7 @@
 #include "Krystal.Web/DOM/Nodes/StyledElement.hpp"
 #include "Krystal.Web/HTML/Attributes/EventHandlerAttributes.hpp"
 #include "Krystal.Web/HTML/Mixins/HTMLOrSVGOrMathMLElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwner.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwner.hpp"
 
 namespace krys
 {
@@ -49,22 +49,27 @@ namespace krys::web::css
 
 namespace krys::web
 {
-  class SVGAnimatedProperty;
   class SVGAnimatedString;
-  class SVGAttributeAnimator;
-
-  namespace svg
-  {
-    class ConditionalProcessingAttributes;
-  }
   class SVGElementRareData;
-  class SVGPropertyAnimatorFactory;
-  class SVGPropertyRegistry;
-  class SVGResourceElementClient;
   class SVGSvgElement;
   class SVGUseElement;
 
-  enum class SVGElementFlag : uint8
+  namespace svg
+  {
+    class AnimatedProperty;
+    class AttributeAnimator;
+    class ConditionalProcessingAttributes;
+    class PropertyAnimatorFactory;
+    class PropertyRegistry;
+    class ResourceElementClient;
+    template <typename TOwner, typename... TBaseTypes>
+    class PropertyOwnerRegistry;
+  }
+}
+
+namespace krys::web::svg
+{
+  enum class ElementFlag : uint8
   {
     IsSvgGraphicsElement,
     IsSvgGeometryElement,
@@ -72,14 +77,14 @@ namespace krys::web
     IsSvgTextPositioningElement,
   };
 
-  consteval SVGElementFlag MaxEnumValue(SVGElementFlag) noexcept
+  consteval ElementFlag MaxEnumValue(ElementFlag) noexcept
   {
-    return SVGElementFlag::IsSvgTextPositioningElement;
+    return ElementFlag::IsSvgTextPositioningElement;
   }
 
-  using SVGElementFlags = EnumSet<SVGElementFlag>;
+  using ElementFlags = EnumSet<ElementFlag>;
 
-  enum class SVGElementInterface : uint8
+  enum class ElementInterface : uint8
   {
     None,
     A,
@@ -150,17 +155,11 @@ namespace krys::web
     View,
   };
 
-  consteval SVGElementInterface MaxEnumValue(SVGElementInterface) noexcept
+  consteval ElementInterface MaxEnumValue(ElementInterface) noexcept
   {
-    return SVGElementInterface::View;
+    return ElementInterface::View;
   }
 
-  template <typename TOwner, typename... TBaseTypes>
-  class SVGPropertyOwnerRegistry;
-}
-
-namespace krys::web::svg
-{
   enum class AnimationMode : uint8;
   enum class CalcMode : uint8;
 
@@ -179,14 +178,14 @@ namespace krys::web
   /// @note Subclasses react to their attributes in `AttributeChanged` (parsing them into their properties,
   /// then calling their base's), and to an attribute or a property having changed in `SVGAttributeChanged`.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGElement
-  class SVGElement : public StyledElement, public SVGPropertyOwner
+  class SVGElement : public StyledElement, public svg::PropertyOwner
   {
     KRYS_TYPE_CAST_TRAITS_ACCESS();
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGElement);
 
   protected:
-    SVGElementFlags _svgElementFlags;
-    SVGElementInterface _interface : EnumBitWidth<SVGElementInterface> {SVGElementInterface::None};
+    svg::ElementFlags _svgElementFlags;
+    svg::ElementInterface _interface : EnumBitWidth<svg::ElementInterface> {svg::ElementInterface::None};
 
   private:
     UniquePtr<SVGElementRareData> _svgRareData;
@@ -196,18 +195,19 @@ namespace krys::web
     bool _selfHasRelativeLengths : 1 {false};
     bool _hasInitializedRelativeLengthsState : 1 {false};
 
-    const UniquePtr<SVGPropertyAnimatorFactory> _propertyAnimatorFactory;
+    const UniquePtr<svg::PropertyAnimatorFactory> _propertyAnimatorFactory;
 
-    UniquePtr<SVGPropertyRegistry> _propertyRegistry;
+    UniquePtr<svg::PropertyRegistry> _propertyRegistry;
     Ref<SVGAnimatedString> _className;
 
   protected:
-    SVGElement(Document &document, UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-               SVGElementInterface interface, SVGElementFlags flags = SVGElementFlags {},
+    SVGElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+               svg::ElementInterface interface, svg::ElementFlags flags = svg::ElementFlags {},
                dom::NodeFlags nodeFlags = dom::NodeFlags {}) noexcept;
 
     // For the elements whose only properties are SVGElement's (script and unknown elements).
-    SVGElement(Document &document, SVGElementInterface interface, SVGElementFlags flags = SVGElementFlags {},
+    SVGElement(Document &document, svg::ElementInterface interface,
+               svg::ElementFlags flags = svg::ElementFlags {},
                dom::NodeFlags nodeFlags = dom::NodeFlags {}) noexcept;
 
   public:
@@ -216,7 +216,7 @@ namespace krys::web
     ~SVGElement() noexcept override;
 
     /// @brief The element's interface, which its tag name selects.
-    KRYS_NODISCARD SVGElementInterface Interface() const noexcept
+    KRYS_NODISCARD svg::ElementInterface Interface() const noexcept
     {
       return _interface;
     }
@@ -349,11 +349,11 @@ namespace krys::web
 
     KRYS_NODISCARD List<Ref<SVGElement>> ReferencingElements() const noexcept;
 
-    KRYS_NODISCARD List<WeakPtr<SVGResourceElementClient>> ReferencingCSSClients() const noexcept;
+    KRYS_NODISCARD List<WeakPtr<svg::ResourceElementClient>> ReferencingCSSClients() const noexcept;
 
-    void AddReferencingCSSClient(SVGResourceElementClient &) noexcept;
+    void AddReferencingCSSClient(svg::ResourceElementClient &) noexcept;
 
-    void RemoveReferencingCSSClient(SVGResourceElementClient &) noexcept;
+    void RemoveReferencingCSSClient(svg::ResourceElementClient &) noexcept;
 
     void AddReferencingElement(SVGElement &element) noexcept;
 
@@ -416,9 +416,9 @@ namespace krys::web
     class InstanceInvalidationGuard;
     class InstanceUpdateBlocker;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGElement>;
 
-    KRYS_NODISCARD const SVGPropertyRegistry &GetPropertyRegistry() const noexcept
+    KRYS_NODISCARD const svg::PropertyRegistry &GetPropertyRegistry() const noexcept
     {
       return *_propertyRegistry;
     }
@@ -437,18 +437,18 @@ namespace krys::web
     /// @brief Writes the properties that have changed back to the attributes they reflect.
     void SynchronizeAllSVGAttributes() noexcept;
 
-    void CommitPropertyChange(SVGProperty *property) noexcept override;
+    void CommitPropertyChange(svg::Property *property) noexcept override;
 
-    void CommitPropertyChange(SVGAnimatedProperty &animatedProperty) noexcept;
+    void CommitPropertyChange(svg::AnimatedProperty &animatedProperty) noexcept;
 
-    KRYS_NODISCARD SVGPropertyAnimatorFactory &PropertyAnimatorFactory() noexcept
+    KRYS_NODISCARD svg::PropertyAnimatorFactory &PropertyAnimatorFactory() noexcept
     {
       return *_propertyAnimatorFactory;
     }
 
-    KRYS_NODISCARD RefPtr<SVGAttributeAnimator> CreateAnimator(const QualifiedName &, svg::AnimationMode,
-                                                               svg::CalcMode, bool isAccumulated,
-                                                               bool isAdditive) noexcept;
+    KRYS_NODISCARD RefPtr<svg::AttributeAnimator> CreateAnimator(const QualifiedName &, svg::AnimationMode,
+                                                                 svg::CalcMode, bool isAccumulated,
+                                                                 bool isAdditive) noexcept;
 
     void AnimatorWillBeDeleted(const QualifiedName &) noexcept;
 
@@ -552,162 +552,162 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsSVGAElement() const noexcept
     {
-      return _interface == SVGElementInterface::A;
+      return _interface == svg::ElementInterface::A;
     }
 
     KRYS_NODISCARD bool IsSVGCircleElement() const noexcept
     {
-      return _interface == SVGElementInterface::Circle;
+      return _interface == svg::ElementInterface::Circle;
     }
 
     KRYS_NODISCARD bool IsSVGClipPathElement() const noexcept
     {
-      return _interface == SVGElementInterface::ClipPath;
+      return _interface == svg::ElementInterface::ClipPath;
     }
 
     KRYS_NODISCARD bool IsSVGDefsElement() const noexcept
     {
-      return _interface == SVGElementInterface::Defs;
+      return _interface == svg::ElementInterface::Defs;
     }
 
     KRYS_NODISCARD bool IsSVGDescElement() const noexcept
     {
-      return _interface == SVGElementInterface::Desc;
+      return _interface == svg::ElementInterface::Desc;
     }
 
     KRYS_NODISCARD bool IsSVGEllipseElement() const noexcept
     {
-      return _interface == SVGElementInterface::Ellipse;
+      return _interface == svg::ElementInterface::Ellipse;
     }
 
     KRYS_NODISCARD bool IsSVGFEBlendElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEBlend;
+      return _interface == svg::ElementInterface::FEBlend;
     }
 
     KRYS_NODISCARD bool IsSVGFEColorMatrixElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEColorMatrix;
+      return _interface == svg::ElementInterface::FEColorMatrix;
     }
 
     KRYS_NODISCARD bool IsSVGFEComponentTransferElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEComponentTransfer;
+      return _interface == svg::ElementInterface::FEComponentTransfer;
     }
 
     KRYS_NODISCARD bool IsSVGFECompositeElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEComposite;
+      return _interface == svg::ElementInterface::FEComposite;
     }
 
     KRYS_NODISCARD bool IsSVGFEConvolveMatrixElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEConvolveMatrix;
+      return _interface == svg::ElementInterface::FEConvolveMatrix;
     }
 
     KRYS_NODISCARD bool IsSVGFEDiffuseLightingElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEDiffuseLighting;
+      return _interface == svg::ElementInterface::FEDiffuseLighting;
     }
 
     KRYS_NODISCARD bool IsSVGFEDisplacementMapElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEDisplacementMap;
+      return _interface == svg::ElementInterface::FEDisplacementMap;
     }
 
     KRYS_NODISCARD bool IsSVGFEDistantLightElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEDistantLight;
+      return _interface == svg::ElementInterface::FEDistantLight;
     }
 
     KRYS_NODISCARD bool IsSVGFEDropShadowElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEDropShadow;
+      return _interface == svg::ElementInterface::FEDropShadow;
     }
 
     KRYS_NODISCARD bool IsSVGFEFloodElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEFlood;
+      return _interface == svg::ElementInterface::FEFlood;
     }
 
     KRYS_NODISCARD bool IsSVGFEFuncAElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEFuncA;
+      return _interface == svg::ElementInterface::FEFuncA;
     }
 
     KRYS_NODISCARD bool IsSVGFEFuncBElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEFuncB;
+      return _interface == svg::ElementInterface::FEFuncB;
     }
 
     KRYS_NODISCARD bool IsSVGFEFuncGElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEFuncG;
+      return _interface == svg::ElementInterface::FEFuncG;
     }
 
     KRYS_NODISCARD bool IsSVGFEFuncRElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEFuncR;
+      return _interface == svg::ElementInterface::FEFuncR;
     }
 
     KRYS_NODISCARD bool IsSVGFEGaussianBlurElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEGaussianBlur;
+      return _interface == svg::ElementInterface::FEGaussianBlur;
     }
 
     KRYS_NODISCARD bool IsSVGFEImageElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEImage;
+      return _interface == svg::ElementInterface::FEImage;
     }
 
     KRYS_NODISCARD bool IsSVGFEMergeElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEMerge;
+      return _interface == svg::ElementInterface::FEMerge;
     }
 
     KRYS_NODISCARD bool IsSVGFEMergeNodeElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEMergeNode;
+      return _interface == svg::ElementInterface::FEMergeNode;
     }
 
     KRYS_NODISCARD bool IsSVGFEMorphologyElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEMorphology;
+      return _interface == svg::ElementInterface::FEMorphology;
     }
 
     KRYS_NODISCARD bool IsSVGFEOffsetElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEOffset;
+      return _interface == svg::ElementInterface::FEOffset;
     }
 
     KRYS_NODISCARD bool IsSVGFEPointLightElement() const noexcept
     {
-      return _interface == SVGElementInterface::FEPointLight;
+      return _interface == svg::ElementInterface::FEPointLight;
     }
 
     KRYS_NODISCARD bool IsSVGFESpecularLightingElement() const noexcept
     {
-      return _interface == SVGElementInterface::FESpecularLighting;
+      return _interface == svg::ElementInterface::FESpecularLighting;
     }
 
     KRYS_NODISCARD bool IsSVGFESpotLightElement() const noexcept
     {
-      return _interface == SVGElementInterface::FESpotLight;
+      return _interface == svg::ElementInterface::FESpotLight;
     }
 
     KRYS_NODISCARD bool IsSVGFETileElement() const noexcept
     {
-      return _interface == SVGElementInterface::FETile;
+      return _interface == svg::ElementInterface::FETile;
     }
 
     KRYS_NODISCARD bool IsSVGFETurbulenceElement() const noexcept
     {
-      return _interface == SVGElementInterface::FETurbulence;
+      return _interface == svg::ElementInterface::FETurbulence;
     }
 
     KRYS_NODISCARD bool IsSVGFilterElement() const noexcept
     {
-      return _interface == SVGElementInterface::Filter;
+      return _interface == svg::ElementInterface::Filter;
     }
 
     /// @brief Whether the element is a filter primitive.
@@ -718,154 +718,154 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsSVGForeignObjectElement() const noexcept
     {
-      return _interface == SVGElementInterface::ForeignObject;
+      return _interface == svg::ElementInterface::ForeignObject;
     }
 
     KRYS_NODISCARD bool IsSVGGElement() const noexcept
     {
-      return _interface == SVGElementInterface::G;
+      return _interface == svg::ElementInterface::G;
     }
 
     KRYS_NODISCARD bool IsSVGGeometryElement() const noexcept
     {
-      return _svgElementFlags.contains(SVGElementFlag::IsSvgGeometryElement);
+      return _svgElementFlags.contains(svg::ElementFlag::IsSvgGeometryElement);
     }
 
     KRYS_NODISCARD bool IsSVGGraphicsElement() const noexcept
     {
-      return _svgElementFlags.contains(SVGElementFlag::IsSvgGraphicsElement);
+      return _svgElementFlags.contains(svg::ElementFlag::IsSvgGraphicsElement);
     }
 
     KRYS_NODISCARD bool IsSVGImageElement() const noexcept
     {
-      return _interface == SVGElementInterface::Image;
+      return _interface == svg::ElementInterface::Image;
     }
 
     KRYS_NODISCARD bool IsSVGLineElement() const noexcept
     {
-      return _interface == SVGElementInterface::Line;
+      return _interface == svg::ElementInterface::Line;
     }
 
     KRYS_NODISCARD bool IsSVGLinearGradientElement() const noexcept
     {
-      return _interface == SVGElementInterface::LinearGradient;
+      return _interface == svg::ElementInterface::LinearGradient;
     }
 
     KRYS_NODISCARD bool IsSVGMarkerElement() const noexcept
     {
-      return _interface == SVGElementInterface::Marker;
+      return _interface == svg::ElementInterface::Marker;
     }
 
     KRYS_NODISCARD bool IsSVGMaskElement() const noexcept
     {
-      return _interface == SVGElementInterface::Mask;
+      return _interface == svg::ElementInterface::Mask;
     }
 
     KRYS_NODISCARD bool IsSVGMetadataElement() const noexcept
     {
-      return _interface == SVGElementInterface::Metadata;
+      return _interface == svg::ElementInterface::Metadata;
     }
 
     KRYS_NODISCARD bool IsSVGPathElement() const noexcept
     {
-      return _interface == SVGElementInterface::Path;
+      return _interface == svg::ElementInterface::Path;
     }
 
     KRYS_NODISCARD bool IsSVGPatternElement() const noexcept
     {
-      return _interface == SVGElementInterface::Pattern;
+      return _interface == svg::ElementInterface::Pattern;
     }
 
     KRYS_NODISCARD bool IsSVGPolygonElement() const noexcept
     {
-      return _interface == SVGElementInterface::Polygon;
+      return _interface == svg::ElementInterface::Polygon;
     }
 
     KRYS_NODISCARD bool IsSVGPolylineElement() const noexcept
     {
-      return _interface == SVGElementInterface::Polyline;
+      return _interface == svg::ElementInterface::Polyline;
     }
 
     KRYS_NODISCARD bool IsSVGRadialGradientElement() const noexcept
     {
-      return _interface == SVGElementInterface::RadialGradient;
+      return _interface == svg::ElementInterface::RadialGradient;
     }
 
     KRYS_NODISCARD bool IsSVGRectElement() const noexcept
     {
-      return _interface == SVGElementInterface::Rect;
+      return _interface == svg::ElementInterface::Rect;
     }
 
     KRYS_NODISCARD bool IsSVGScriptElement() const noexcept
     {
-      return _interface == SVGElementInterface::Script;
+      return _interface == svg::ElementInterface::Script;
     }
 
     KRYS_NODISCARD bool IsSVGStopElement() const noexcept
     {
-      return _interface == SVGElementInterface::Stop;
+      return _interface == svg::ElementInterface::Stop;
     }
 
     KRYS_NODISCARD bool IsSVGStyleElement() const noexcept
     {
-      return _interface == SVGElementInterface::Style;
+      return _interface == svg::ElementInterface::Style;
     }
 
     KRYS_NODISCARD bool IsSVGSvgElement() const noexcept
     {
-      return _interface == SVGElementInterface::Svg;
+      return _interface == svg::ElementInterface::Svg;
     }
 
     KRYS_NODISCARD bool IsSVGSwitchElement() const noexcept
     {
-      return _interface == SVGElementInterface::Switch;
+      return _interface == svg::ElementInterface::Switch;
     }
 
     KRYS_NODISCARD bool IsSVGSymbolElement() const noexcept
     {
-      return _interface == SVGElementInterface::Symbol;
+      return _interface == svg::ElementInterface::Symbol;
     }
 
     KRYS_NODISCARD bool IsSVGTextContentElement() const noexcept
     {
-      return _svgElementFlags.contains(SVGElementFlag::IsSvgTextContentElement);
+      return _svgElementFlags.contains(svg::ElementFlag::IsSvgTextContentElement);
     }
 
     KRYS_NODISCARD bool IsSVGTextElement() const noexcept
     {
-      return _interface == SVGElementInterface::Text;
+      return _interface == svg::ElementInterface::Text;
     }
 
     KRYS_NODISCARD bool IsSVGTextPathElement() const noexcept
     {
-      return _interface == SVGElementInterface::TextPath;
+      return _interface == svg::ElementInterface::TextPath;
     }
 
     KRYS_NODISCARD bool IsSVGTextPositioningElement() const noexcept
     {
-      return _svgElementFlags.contains(SVGElementFlag::IsSvgTextPositioningElement);
+      return _svgElementFlags.contains(svg::ElementFlag::IsSvgTextPositioningElement);
     }
 
     KRYS_NODISCARD bool IsSVGTitleElement() const noexcept
     {
-      return _interface == SVGElementInterface::Title;
+      return _interface == svg::ElementInterface::Title;
     }
 
     KRYS_NODISCARD bool IsSVGTSpanElement() const noexcept
     {
-      return _interface == SVGElementInterface::TSpan;
+      return _interface == svg::ElementInterface::TSpan;
     }
 
     // NOTE: SVGUnknownElement type check is not needed here as Node already has it.
 
     KRYS_NODISCARD bool IsSVGUseElement() const noexcept
     {
-      return _interface == SVGElementInterface::Use;
+      return _interface == svg::ElementInterface::Use;
     }
 
     KRYS_NODISCARD bool IsSVGViewElement() const noexcept
     {
-      return _interface == SVGElementInterface::View;
+      return _interface == svg::ElementInterface::View;
     }
 
 #pragma endregion

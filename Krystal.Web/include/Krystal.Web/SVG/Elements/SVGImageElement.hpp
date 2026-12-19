@@ -108,7 +108,7 @@ namespace krys::web
       return *_preserveAspectRatio;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGImageElement, SVGGraphicsElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGImageElement, SVGGraphicsElement, SVGURIReference>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

@@ -29,13 +29,14 @@
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTSpanElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGTextPathElement::SVGTextPathElement(Document &document) noexcept
-      : SVGTextContentElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::TextPath),
+      : SVGTextContentElement(document, CreateUnique<PropertyRegistry>(*this),
+                              svg::ElementInterface::TextPath),
         SVGURIReference(this),
         _startOffset(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified)),
         _method(SVGAnimatedEnumeration::Create(this, SVGTextPathMethodAlign)),
@@ -75,7 +76,7 @@ namespace krys::web
     else if (name == SVGNames::MethodAttr())
     {
       SVGTextPathMethodType propertyValue =
-        SVGPropertyTraits<SVGTextPathMethodType>::FromString(*this, string);
+        svg::PropertyTraits<SVGTextPathMethodType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _method->SetBaseValInternal<SVGTextPathMethodType>(propertyValue);
@@ -84,7 +85,7 @@ namespace krys::web
     else if (name == SVGNames::SpacingAttr())
     {
       SVGTextPathSpacingType propertyValue =
-        SVGPropertyTraits<SVGTextPathSpacingType>::FromString(*this, string);
+        svg::PropertyTraits<SVGTextPathSpacingType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _spacing->SetBaseValInternal<SVGTextPathSpacingType>(propertyValue);

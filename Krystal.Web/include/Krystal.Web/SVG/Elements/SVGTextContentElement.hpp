@@ -24,7 +24,7 @@
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/Length.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 
 namespace krys::web
 {
@@ -41,7 +41,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGLengthAdjustType>
+  struct svg::PropertyTraits<SVGLengthAdjustType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -134,7 +134,7 @@ namespace krys::web
 
     KRYS_NODISCARD static const SVGTextContentElement *ElementFromRenderer(const RenderObject *) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGTextContentElement, SVGGraphicsElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGTextContentElement, SVGGraphicsElement>;
 
     KRYS_NODISCARD const svg::Length &SpecifiedTextLength() const noexcept
     {
@@ -159,8 +159,8 @@ namespace krys::web
     }
 
   protected:
-    SVGTextContentElement(Document &, UniquePtr<SVGPropertyRegistry> &&, SVGElementInterface,
-                          SVGElementFlags = SVGElementFlags {}) noexcept;
+    SVGTextContentElement(Document &, UniquePtr<svg::PropertyRegistry> &&, svg::ElementInterface,
+                          svg::ElementFlags = svg::ElementFlags {}) noexcept;
 
     KRYS_NODISCARD bool IsValid() const noexcept override
     {

@@ -128,8 +128,8 @@ namespace krys::web
   {
   }
 
-  SVGSMILElement::SVGSMILElement(Document &document, UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                 SVGElementInterface interface) noexcept
+  SVGSMILElement::SVGSMILElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                 svg::ElementInterface interface) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface), _attributeName(AnyQName()),
         _cachedDur(InvalidCachedTime), _cachedRepeatDur(InvalidCachedTime),
         _cachedRepeatCount(InvalidCachedTime), _cachedMin(InvalidCachedTime), _cachedMax(InvalidCachedTime)
@@ -1355,7 +1355,7 @@ namespace krys::web
     {
       // If duration is indefinite the value does not actually change over time. Same is true for <set>.
       svg::SMILTime simpleDuration = SimpleDuration();
-      if (simpleDuration.IsIndefinite() || Interface() == SVGElementInterface::Set)
+      if (simpleDuration.IsIndefinite() || Interface() == svg::ElementInterface::Set)
       {
         svg::SMILTime repeatingDurationEnd = _intervalBegin + RepeatingDuration();
         // We are supposed to do freeze semantics when repeating ends, even if the element is still active.

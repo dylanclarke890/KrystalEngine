@@ -26,7 +26,7 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<ChannelSelectorType>
+  struct svg::PropertyTraits<ChannelSelectorType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -137,7 +137,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEDisplacementMapElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEDisplacementMapElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

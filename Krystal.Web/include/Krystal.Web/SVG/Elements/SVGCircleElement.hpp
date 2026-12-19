@@ -69,9 +69,9 @@ namespace krys::web
       return *_r;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGCircleElement, SVGGeometryElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGCircleElement, SVGGeometryElement>;
 
-    KRYS_NODISCARD SVGAnimatedProperty *PropertyForAttribute(const QualifiedName &) const noexcept;
+    KRYS_NODISCARD svg::AnimatedProperty *PropertyForAttribute(const QualifiedName &) const noexcept;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

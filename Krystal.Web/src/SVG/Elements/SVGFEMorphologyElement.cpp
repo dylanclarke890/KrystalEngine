@@ -22,7 +22,7 @@
 #include "Krystal.Web/SVG/Elements/SVGFEMorphologyElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <algorithm>
 
@@ -30,7 +30,7 @@ namespace krys::web
 {
   SVGFEMorphologyElement::SVGFEMorphologyElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEMorphology),
+                                             svg::ElementInterface::FEMorphology),
         _in1(SVGAnimatedString::Create(this)),
         _svgOperator(SVGAnimatedEnumeration::Create(this, MorphologyOperatorType::Erode)),
         _radiusX(SVGAnimatedNumber::Create(this)), _radiusY(SVGAnimatedNumber::Create(this))
@@ -54,7 +54,7 @@ namespace krys::web
 
     if (name == SVGNames::OperatorAttr())
     {
-      auto propertyValue = SVGPropertyTraits<MorphologyOperatorType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<MorphologyOperatorType>::FromString(*this, string);
       if (propertyValue != MorphologyOperatorType::Unknown)
       {
         _svgOperator->SetBaseValInternal<MorphologyOperatorType>(propertyValue);

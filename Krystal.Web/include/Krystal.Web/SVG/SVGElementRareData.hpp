@@ -27,7 +27,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/SVGResourceElementClient.hpp"
+#include "Krystal.Web/SVG/ResourceElementClient.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
 #include <algorithm>
 
@@ -45,7 +45,7 @@ namespace krys::web
     List<WeakPtr<SVGElement>> _referencingElements;
     WeakPtr<SVGElement> _referenceTarget;
 
-    List<WeakPtr<SVGResourceElementClient>> _referencingCSSClients;
+    List<WeakPtr<svg::ResourceElementClient>> _referencingCSSClients;
 
     List<WeakPtr<SVGElement>> _instances;
     WeakPtr<SVGElement> _correspondingElement;
@@ -105,17 +105,17 @@ namespace krys::web
       return std::exchange(_referencingElements, {});
     }
 
-    void AddReferencingCSSClient(SVGResourceElementClient &client) noexcept
+    void AddReferencingCSSClient(svg::ResourceElementClient &client) noexcept
     {
       Add(_referencingCSSClients, client);
     }
 
-    void RemoveReferencingCSSClient(SVGResourceElementClient &client) noexcept
+    void RemoveReferencingCSSClient(svg::ResourceElementClient &client) noexcept
     {
       Remove(_referencingCSSClients, client);
     }
 
-    KRYS_NODISCARD const List<WeakPtr<SVGResourceElementClient>> &ReferencingCSSClients() const noexcept
+    KRYS_NODISCARD const List<WeakPtr<svg::ResourceElementClient>> &ReferencingCSSClients() const noexcept
     {
       return _referencingCSSClients;
     }

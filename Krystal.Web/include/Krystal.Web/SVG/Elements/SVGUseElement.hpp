@@ -104,7 +104,7 @@ namespace krys::web
       return *_height;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGUseElement, SVGGraphicsElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGUseElement, SVGGraphicsElement, SVGURIReference>;
 
   private:
     void OnInsert() noexcept final;

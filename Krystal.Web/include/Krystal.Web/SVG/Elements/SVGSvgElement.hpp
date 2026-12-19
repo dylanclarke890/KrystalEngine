@@ -163,7 +163,7 @@ namespace krys::web
       return *_timeContainer;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGSvgElement, SVGGraphicsElement, SVGFitToViewBox>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGSvgElement, SVGGraphicsElement, SVGFitToViewBox>;
 
     /// @brief Whether the `<svg>` is shown with the view a fragment identifier gave it.
     KRYS_NODISCARD bool UseCurrentView() const noexcept

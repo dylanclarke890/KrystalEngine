@@ -52,10 +52,10 @@ namespace krys::web
       return *_points->AnimVal();
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGPolyElement, SVGGeometryElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGPolyElement, SVGGeometryElement>;
 
   protected:
-    SVGPolyElement(Document &document, SVGElementInterface interface) noexcept;
+    SVGPolyElement(Document &document, svg::ElementInterface interface) noexcept;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

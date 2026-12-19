@@ -47,7 +47,7 @@ namespace krys::web
     KRYS_NODISCARD static RefPtr<SVGTextPositioningElement>
       ElementFromRenderer(RenderBoxModelObject &) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGTextPositioningElement, SVGTextContentElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGTextPositioningElement, SVGTextContentElement>;
 
     KRYS_NODISCARD const SVGLengthList &X() const noexcept
     {
@@ -100,7 +100,8 @@ namespace krys::web
     }
 
   protected:
-    SVGTextPositioningElement(Document &, UniquePtr<SVGPropertyRegistry> &&, SVGElementInterface) noexcept;
+    SVGTextPositioningElement(Document &, UniquePtr<svg::PropertyRegistry> &&,
+                              svg::ElementInterface) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;

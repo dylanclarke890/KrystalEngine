@@ -1,18 +1,18 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/SVG/Properties/SVGProperty.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwner.hpp"
+#include "Krystal.Web/SVG/Properties/Property.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwner.hpp"
 
 namespace krys::web::svg::tests
 {
   /// @brief An owner that records the properties whose changes are committed to it, standing in for an
   /// element.
-  struct RecordingPropertyOwner final : public SVGPropertyOwner
+  struct RecordingPropertyOwner final : public svg::PropertyOwner
   {
-    List<SVGProperty *> Committed;
+    List<svg::Property *> Committed;
 
-    void CommitPropertyChange(SVGProperty *property) noexcept override
+    void CommitPropertyChange(svg::Property *property) noexcept override
     {
       Committed.push_back(property);
     }

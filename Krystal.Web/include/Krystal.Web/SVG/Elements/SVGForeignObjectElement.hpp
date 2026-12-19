@@ -79,7 +79,7 @@ namespace krys::web
       return *_height;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGForeignObjectElement, SVGGraphicsElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGForeignObjectElement, SVGGraphicsElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

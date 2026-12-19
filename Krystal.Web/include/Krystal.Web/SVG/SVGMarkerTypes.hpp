@@ -28,7 +28,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/Angle.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyTraits.hpp"
 #include <utility>
 
 namespace krys::web
@@ -54,7 +54,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGMarkerUnitsType>
+  struct svg::PropertyTraits<SVGMarkerUnitsType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -98,7 +98,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGMarkerOrientType>
+  struct svg::PropertyTraits<SVGMarkerOrientType>
   {
     KRYS_NODISCARD static DOMStringView AutoStartReverseString() noexcept
     {
@@ -138,14 +138,14 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>
+  struct svg::PropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>
   {
     KRYS_NODISCARD static std::pair<svg::Angle, SVGMarkerOrientType> FromString(SVGElement &targetElement,
                                                                                 DOMStringView string) noexcept
     {
       svg::Angle angle;
       SVGMarkerOrientType orientType =
-        SVGPropertyTraits<SVGMarkerOrientType>::FromString(targetElement, string);
+        svg::PropertyTraits<SVGMarkerOrientType>::FromString(targetElement, string);
       if (orientType == SVGMarkerOrientUnknown)
       {
         if (auto parsed = svg::Angle::Parse(string))

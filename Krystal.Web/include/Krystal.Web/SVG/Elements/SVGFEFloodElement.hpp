@@ -35,7 +35,7 @@ namespace krys::web
     explicit SVGFEFloodElement(Document &document) noexcept;
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEFloodElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEFloodElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     KRYS_NODISCARD Maybe<FilterPrimitive::Effect>

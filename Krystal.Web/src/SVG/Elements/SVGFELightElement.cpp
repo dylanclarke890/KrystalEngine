@@ -25,13 +25,13 @@
 #include "Krystal.Web/SVG/Elements/SVGFEDiffuseLightingElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFESpecularLightingElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
-  SVGFELightElement::SVGFELightElement(Document &document, SVGElementInterface interface) noexcept
+  SVGFELightElement::SVGFELightElement(Document &document, svg::ElementInterface interface) noexcept
       : SVGElement(document, CreateUnique<PropertyRegistry>(*this), interface),
         _azimuth(SVGAnimatedNumber::Create(this)), _elevation(SVGAnimatedNumber::Create(this)),
         _x(SVGAnimatedNumber::Create(this)), _y(SVGAnimatedNumber::Create(this)),

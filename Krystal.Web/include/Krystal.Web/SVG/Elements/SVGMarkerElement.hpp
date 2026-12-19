@@ -22,7 +22,7 @@
 #pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
 #include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 
@@ -43,7 +43,7 @@ namespace krys::web
     Ref<SVGAnimatedLength> _markerHeight;
     Ref<SVGAnimatedEnumeration> _markerUnits;
     Ref<SVGAnimatedAngle> _orientAngle;
-    Ref<SVGAnimatedOrientType> _orientType;
+    Ref<svg::AnimatedOrientType> _orientType;
 
   public:
     // Forward declare enumerations in the W3C naming scheme, for IDL generation.
@@ -146,7 +146,7 @@ namespace krys::web
 
     void SetOrientToAutoStartReverse() noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGMarkerElement, SVGElement, SVGFitToViewBox>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGMarkerElement, SVGElement, SVGFitToViewBox>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

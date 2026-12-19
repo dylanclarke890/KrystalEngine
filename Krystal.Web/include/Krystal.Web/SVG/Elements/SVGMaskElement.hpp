@@ -21,7 +21,7 @@
 #pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 
@@ -104,7 +104,7 @@ namespace krys::web
       return *_maskContentUnits;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGMaskElement, SVGElement, SVGTests>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGMaskElement, SVGElement, SVGTests>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

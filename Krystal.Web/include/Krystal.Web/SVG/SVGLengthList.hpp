@@ -25,15 +25,15 @@
 
 #pragma once
 
-#include "Krystal.Web/SVG/Properties/SVGValuePropertyList.hpp"
+#include "Krystal.Web/SVG/Properties/ValuePropertyList.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
 
 namespace krys::web
 {
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGLengthList
-  class SVGLengthList final : public SVGValuePropertyList<SVGLength>
+  class SVGLengthList final : public svg::ValuePropertyList<SVGLength>
   {
-    using Base = SVGValuePropertyList<SVGLength>;
+    using Base = svg::ValuePropertyList<SVGLength>;
     using Base::Base;
 
   private:
@@ -46,14 +46,14 @@ namespace krys::web
       return AdoptRef(*new SVGLengthList(lengthMode));
     }
 
-    KRYS_NODISCARD static Ref<SVGLengthList> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
+    KRYS_NODISCARD static Ref<SVGLengthList> Create(svg::PropertyOwner *owner, svg::PropertyAccess access,
                                                     svg::LengthDirection lengthMode) noexcept
     {
       return AdoptRef(*new SVGLengthList(owner, access, lengthMode));
     }
 
     KRYS_NODISCARD static Ref<SVGLengthList> Create(const SVGLengthList &other,
-                                                    SVGPropertyAccess access) noexcept
+                                                    svg::PropertyAccess access) noexcept
     {
       return AdoptRef(*new SVGLengthList(other, access));
     }
@@ -72,12 +72,13 @@ namespace krys::web
     {
     }
 
-    SVGLengthList(SVGPropertyOwner *owner, SVGPropertyAccess access, svg::LengthDirection lengthMode) noexcept
+    SVGLengthList(svg::PropertyOwner *owner, svg::PropertyAccess access,
+                  svg::LengthDirection lengthMode) noexcept
         : Base(owner, access), _lengthMode(lengthMode)
     {
     }
 
-    SVGLengthList(const SVGLengthList &other, SVGPropertyAccess access) noexcept
+    SVGLengthList(const SVGLengthList &other, svg::PropertyAccess access) noexcept
         : Base(other, access), _lengthMode(other.Direction())
     {
     }

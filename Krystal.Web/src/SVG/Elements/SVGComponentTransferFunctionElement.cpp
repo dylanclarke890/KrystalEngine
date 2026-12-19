@@ -22,13 +22,13 @@
 #include "Krystal.Web/SVG/Elements/SVGComponentTransferFunctionElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEComponentTransferElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGComponentTransferFunctionElement::SVGComponentTransferFunctionElement(
-    Document &document, SVGElementInterface interface) noexcept
+    Document &document, svg::ElementInterface interface) noexcept
       : SVGElement(document, CreateUnique<PropertyRegistry>(*this), interface),
         _type(SVGAnimatedEnumeration::Create(this, ComponentTransferType::FECOMPONENTTRANSFER_TYPE_IDENTITY)),
         _tableValues(SVGAnimatedNumberList::Create(this)), _slope(SVGAnimatedNumber::Create(this, 1)),
@@ -63,7 +63,7 @@ namespace krys::web
 
     if (name == SVGNames::TypeAttr())
     {
-      auto propertyValue = SVGPropertyTraits<ComponentTransferType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<ComponentTransferType>::FromString(*this, string);
       if (propertyValue != ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN)
       {
         _type->SetBaseValInternal<ComponentTransferType>(propertyValue);

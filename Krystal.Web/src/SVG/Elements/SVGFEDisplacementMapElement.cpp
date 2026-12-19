@@ -21,7 +21,7 @@
 #include "Krystal.Web/SVG/Elements/SVGFEDisplacementMapElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <cmath>
 
@@ -29,7 +29,7 @@ namespace krys::web
 {
   SVGFEDisplacementMapElement::SVGFEDisplacementMapElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEDisplacementMap),
+                                             svg::ElementInterface::FEDisplacementMap),
         _in1(SVGAnimatedString::Create(this)), _in2(SVGAnimatedString::Create(this)),
         _xChannelSelector(SVGAnimatedEnumeration::Create(this, ChannelSelectorType::CHANNEL_A)),
         _yChannelSelector(SVGAnimatedEnumeration::Create(this, ChannelSelectorType::CHANNEL_A)),
@@ -58,7 +58,7 @@ namespace krys::web
 
     if (name == SVGNames::XChannelSelectorAttr())
     {
-      auto propertyValue = SVGPropertyTraits<ChannelSelectorType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<ChannelSelectorType>::FromString(*this, string);
       if (propertyValue != ChannelSelectorType::CHANNEL_UNKNOWN)
       {
         _xChannelSelector->SetBaseValInternal<ChannelSelectorType>(propertyValue);
@@ -66,7 +66,7 @@ namespace krys::web
     }
     else if (name == SVGNames::YChannelSelectorAttr())
     {
-      auto propertyValue = SVGPropertyTraits<ChannelSelectorType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<ChannelSelectorType>::FromString(*this, string);
       if (propertyValue != ChannelSelectorType::CHANNEL_UNKNOWN)
       {
         _yChannelSelector->SetBaseValInternal<ChannelSelectorType>(propertyValue);

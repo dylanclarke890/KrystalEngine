@@ -30,13 +30,13 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGStyleElement::SVGStyleElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Style)
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Style)
   {
   }
 

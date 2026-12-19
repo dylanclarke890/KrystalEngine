@@ -22,7 +22,7 @@
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <cmath>
 
@@ -30,7 +30,7 @@ namespace krys::web
 {
   SVGFEConvolveMatrixElement::SVGFEConvolveMatrixElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEConvolveMatrix),
+                                             svg::ElementInterface::FEConvolveMatrix),
         _in1(SVGAnimatedString::Create(this)), _orderX(SVGAnimatedInteger::Create(this, InitialOrderValue)),
         _orderY(SVGAnimatedInteger::Create(this, InitialOrderValue)),
         _kernelMatrix(SVGAnimatedNumberList::Create(this)),
@@ -88,7 +88,7 @@ namespace krys::web
     }
     else if (name == SVGNames::EdgeModeAttr())
     {
-      EdgeModeType propertyValue = SVGPropertyTraits<EdgeModeType>::FromString(*this, string);
+      EdgeModeType propertyValue = svg::PropertyTraits<EdgeModeType>::FromString(*this, string);
       if (propertyValue != EdgeModeType::Unknown)
       {
         _edgeMode->SetBaseValInternal<EdgeModeType>(propertyValue);

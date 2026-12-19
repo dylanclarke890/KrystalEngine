@@ -129,13 +129,13 @@ namespace krys::web
 
     TextStream &operator<<(TextStream &ts, const SVGUnitTypes::SVGUnitType &unitType) noexcept
     {
-      ts << SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::ToString(unitType);
+      ts << svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::ToString(unitType);
       return ts;
     }
 
     TextStream &operator<<(TextStream &ts, const SVGMarkerUnitsType &markerUnit) noexcept
     {
-      ts << SVGPropertyTraits<SVGMarkerUnitsType>::ToString(markerUnit);
+      ts << svg::PropertyTraits<SVGMarkerUnitsType>::ToString(markerUnit);
       return ts;
     }
 
@@ -155,7 +155,7 @@ namespace krys::web
 
     TextStream &operator<<(TextStream &ts, const SVGSpreadMethodType &type) noexcept
     {
-      ts << text::ToASCIIUpper(SVGPropertyTraits<SVGSpreadMethodType>::ToString(type));
+      ts << text::ToASCIIUpper(svg::PropertyTraits<SVGSpreadMethodType>::ToString(type));
       return ts;
     }
 

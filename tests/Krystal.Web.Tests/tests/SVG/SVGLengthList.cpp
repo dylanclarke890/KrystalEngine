@@ -35,7 +35,7 @@ namespace krys::web::svg::tests
   {
     RecordingPropertyOwner owner;
     auto list =
-      SVGLengthList::Create(&owner, SVGPropertyAccess::ReadWrite, svg::LengthDirection::Unspecified);
+      SVGLengthList::Create(&owner, svg::PropertyAccess::ReadWrite, svg::LengthDirection::Unspecified);
     REQUIRE(list->Parse(u8"1px 2px"));
 
     auto appended =
@@ -88,7 +88,7 @@ namespace krys::web::svg::tests
 
     // A read-only copy, as an animated list's animVal is.
     REQUIRE(list->Parse(u8"1px 2px"));
-    auto readOnly = SVGLengthList::Create(*list, SVGPropertyAccess::ReadOnly);
+    auto readOnly = SVGLengthList::Create(*list, svg::PropertyAccess::ReadOnly);
     CHECK(readOnly->ValueAsString() == u8"1px 2px");
     CHECK(readOnly->Items()[0]->IsReadOnly());
     auto code = ExceptionCode::NoModificationAllowedError;

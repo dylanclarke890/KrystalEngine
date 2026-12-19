@@ -22,13 +22,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGClipPathElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGClipPathElement::SVGClipPathElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::ClipPath),
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::ClipPath),
         _clipPathUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE))
   {
     static bool didRegistration = false;
@@ -46,7 +46,7 @@ namespace krys::web
     if (name == SVGNames::ClipPathUnitsAttr())
     {
       auto propertyValue =
-        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, value.value_or(DOMStringView {}));
+        svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, value.value_or(DOMStringView {}));
       if (propertyValue > 0)
       {
         _clipPathUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);

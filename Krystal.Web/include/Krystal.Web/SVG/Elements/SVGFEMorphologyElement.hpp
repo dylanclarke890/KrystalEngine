@@ -27,7 +27,7 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<MorphologyOperatorType>
+  struct svg::PropertyTraits<MorphologyOperatorType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -117,7 +117,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEMorphologyElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEMorphologyElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

@@ -23,21 +23,21 @@
 
 #include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMarker.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGMarkerElement::SVGMarkerElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Marker),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Marker),
         SVGFitToViewBox(this), _refX(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _refY(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _markerWidth(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"3")),
         _markerHeight(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"3")),
         _markerUnits(SVGAnimatedEnumeration::Create(this, SVGMarkerUnitsType::StrokeWidth)),
         _orientAngle(SVGAnimatedAngle::Create(this)),
-        _orientType(SVGAnimatedOrientType::Create(this, SVGMarkerOrientAngle))
+        _orientType(svg::AnimatedOrientType::Create(this, SVGMarkerOrientAngle))
   {
     // Spec: If the markerWidth/markerHeight attribute is not specified, the effect is as if a value of "3"
     // were specified.
@@ -68,7 +68,7 @@ namespace krys::web
 
     if (name == SVGNames::MarkerUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGMarkerUnitsType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGMarkerUnitsType>::FromString(*this, string);
       if (propertyValue != SVGMarkerUnitsType::Unknown)
       {
         _markerUnits->SetBaseValInternal<SVGMarkerUnitsType>(propertyValue);
@@ -77,7 +77,7 @@ namespace krys::web
     }
     if (name == SVGNames::OrientAttr())
     {
-      auto pair = SVGPropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>::FromString(*this, string);
+      auto pair = svg::PropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>::FromString(*this, string);
       _orientAngle->SetBaseValInternal(pair.first);
       _orientType->SetBaseValInternal(pair.second);
       return;

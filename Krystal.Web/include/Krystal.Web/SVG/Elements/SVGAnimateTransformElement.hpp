@@ -57,7 +57,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGAnimateTransformElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
-    return element.Interface() == krys::web::SVGElementInterface::AnimateTransform;
+    return element.Interface() == krys::web::svg::ElementInterface::AnimateTransform;
   }
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {

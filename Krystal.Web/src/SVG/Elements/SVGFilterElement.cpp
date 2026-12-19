@@ -25,13 +25,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFilterElement::SVGFilterElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Filter),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Filter),
         SVGURIReference(this),
         _filterUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
         _primitiveUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
@@ -65,7 +65,7 @@ namespace krys::web
 
     if (name == SVGNames::FilterUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _filterUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
@@ -73,7 +73,7 @@ namespace krys::web
     }
     else if (name == SVGNames::PrimitiveUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _primitiveUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
@@ -149,32 +149,32 @@ namespace krys::web
 
     switch (childElement->Interface())
     {
-      case SVGElementInterface::FEBlend:
-      case SVGElementInterface::FEColorMatrix:
-      case SVGElementInterface::FEComponentTransfer:
-      case SVGElementInterface::FEComposite:
-      case SVGElementInterface::FEConvolveMatrix:
-      case SVGElementInterface::FEDiffuseLighting:
-      case SVGElementInterface::FEDisplacementMap:
-      case SVGElementInterface::FEDistantLight:
-      case SVGElementInterface::FEDropShadow:
-      case SVGElementInterface::FEFlood:
-      case SVGElementInterface::FEFuncA:
-      case SVGElementInterface::FEFuncB:
-      case SVGElementInterface::FEFuncG:
-      case SVGElementInterface::FEFuncR:
-      case SVGElementInterface::FEGaussianBlur:
-      case SVGElementInterface::FEImage:
-      case SVGElementInterface::FEMerge:
-      case SVGElementInterface::FEMergeNode:
-      case SVGElementInterface::FEMorphology:
-      case SVGElementInterface::FEOffset:
-      case SVGElementInterface::FEPointLight:
-      case SVGElementInterface::FESpecularLighting:
-      case SVGElementInterface::FESpotLight:
-      case SVGElementInterface::FETile:
-      case SVGElementInterface::FETurbulence:        return true;
-      default:                                       break;
+      case svg::ElementInterface::FEBlend:
+      case svg::ElementInterface::FEColorMatrix:
+      case svg::ElementInterface::FEComponentTransfer:
+      case svg::ElementInterface::FEComposite:
+      case svg::ElementInterface::FEConvolveMatrix:
+      case svg::ElementInterface::FEDiffuseLighting:
+      case svg::ElementInterface::FEDisplacementMap:
+      case svg::ElementInterface::FEDistantLight:
+      case svg::ElementInterface::FEDropShadow:
+      case svg::ElementInterface::FEFlood:
+      case svg::ElementInterface::FEFuncA:
+      case svg::ElementInterface::FEFuncB:
+      case svg::ElementInterface::FEFuncG:
+      case svg::ElementInterface::FEFuncR:
+      case svg::ElementInterface::FEGaussianBlur:
+      case svg::ElementInterface::FEImage:
+      case svg::ElementInterface::FEMerge:
+      case svg::ElementInterface::FEMergeNode:
+      case svg::ElementInterface::FEMorphology:
+      case svg::ElementInterface::FEOffset:
+      case svg::ElementInterface::FEPointLight:
+      case svg::ElementInterface::FESpecularLighting:
+      case svg::ElementInterface::FESpotLight:
+      case svg::ElementInterface::FETile:
+      case svg::ElementInterface::FETurbulence:        return true;
+      default:                                         break;
     }
 
     return false;

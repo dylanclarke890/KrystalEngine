@@ -27,7 +27,7 @@
 #include "Krystal.Web/SVG/Elements/SVGAnimationElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <algorithm>
@@ -178,7 +178,7 @@ namespace krys::web
     }
   }
 
-  SVGAnimationElement::SVGAnimationElement(Document &document, SVGElementInterface interface) noexcept
+  SVGAnimationElement::SVGAnimationElement(Document &document, svg::ElementInterface interface) noexcept
       : SVGSMILElement(document, CreateUnique<PropertyRegistry>(*this), interface), SVGTests(this)
   {
   }
@@ -226,7 +226,7 @@ namespace krys::web
     }
     else if (name == SVGNames::KeyPointsAttr())
     {
-      if (Interface() == SVGElementInterface::AnimateMotion)
+      if (Interface() == svg::ElementInterface::AnimateMotion)
       {
         // This is specified to be an animateMotion attribute only but it is simpler to put it here
         // where the other timing calculatations are.
@@ -363,8 +363,8 @@ namespace krys::web
     }
     else
     {
-      SetCalcMode(Interface() == SVGElementInterface::AnimateMotion ? svg::CalcMode::Paced
-                                                                    : svg::CalcMode::Linear);
+      SetCalcMode(Interface() == svg::ElementInterface::AnimateMotion ? svg::CalcMode::Paced
+                                                                      : svg::CalcMode::Linear);
     }
   }
 
@@ -580,7 +580,7 @@ namespace krys::web
     }
 
     svg::CalcMode calcMode = GetCalcMode();
-    if (Interface() == SVGElementInterface::Animate)
+    if (Interface() == svg::ElementInterface::Animate)
     {
       krys_debug_assert(TargetElement());
       if (static_cast<SVGAnimateElementBase &>(*this).IsDiscreteAnimator())

@@ -35,7 +35,7 @@
 namespace krys::web
 {
   SVGAnimateMotionElement::SVGAnimateMotionElement(Document &document) noexcept
-      : SVGAnimationElement(document, SVGElementInterface::AnimateMotion)
+      : SVGAnimationElement(document, svg::ElementInterface::AnimateMotion)
   {
     SetCalcMode(svg::CalcMode::Paced);
   }
@@ -57,23 +57,23 @@ namespace krys::web
     // FIXME: svgTag is missing. Needs to be checked, if transforming <svg> could cause problems.
     switch (targetElement->Interface())
     {
-      case SVGElementInterface::G:
-      case SVGElementInterface::Defs:
-      case SVGElementInterface::Use:
-      case SVGElementInterface::Image:
-      case SVGElementInterface::Switch:
-      case SVGElementInterface::Path:
-      case SVGElementInterface::Rect:
-      case SVGElementInterface::Circle:
-      case SVGElementInterface::Ellipse:
-      case SVGElementInterface::Line:
-      case SVGElementInterface::Polyline:
-      case SVGElementInterface::Polygon:
-      case SVGElementInterface::Text:
-      case SVGElementInterface::ClipPath:
-      case SVGElementInterface::Mask:
-      case SVGElementInterface::A:
-      case SVGElementInterface::ForeignObject:
+      case svg::ElementInterface::G:
+      case svg::ElementInterface::Defs:
+      case svg::ElementInterface::Use:
+      case svg::ElementInterface::Image:
+      case svg::ElementInterface::Switch:
+      case svg::ElementInterface::Path:
+      case svg::ElementInterface::Rect:
+      case svg::ElementInterface::Circle:
+      case svg::ElementInterface::Ellipse:
+      case svg::ElementInterface::Line:
+      case svg::ElementInterface::Polyline:
+      case svg::ElementInterface::Polygon:
+      case svg::ElementInterface::Text:
+      case svg::ElementInterface::ClipPath:
+      case svg::ElementInterface::Mask:
+      case svg::ElementInterface::A:
+      case svg::ElementInterface::ForeignObject:
       {
         return true;
       }

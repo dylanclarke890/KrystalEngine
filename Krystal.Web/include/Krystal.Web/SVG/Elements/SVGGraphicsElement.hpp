@@ -23,7 +23,7 @@
 
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
 
@@ -110,7 +110,7 @@ namespace krys::web
 
     KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept override;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGraphicsElement, SVGElement, SVGTests>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGGraphicsElement, SVGElement, SVGTests>;
 
     KRYS_NODISCARD const SVGTransformList &Transform() const noexcept
     {
@@ -123,8 +123,8 @@ namespace krys::web
     }
 
   protected:
-    SVGGraphicsElement(Document &document, UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                       SVGElementInterface interface, SVGElementFlags flags = SVGElementFlags {},
+    SVGGraphicsElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                       svg::ElementInterface interface, svg::ElementFlags flags = svg::ElementFlags {},
                        dom::NodeFlags nodeFlags = dom::NodeFlags {}) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

@@ -23,7 +23,7 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 
 namespace krys::web
 {
@@ -51,7 +51,7 @@ namespace krys::web
       return *_offset;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGStopElement, SVGElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGStopElement, SVGElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

@@ -3,7 +3,7 @@
 namespace krys::web
 {
   SVGFESpotLightElement::SVGFESpotLightElement(Document &document) noexcept
-      : SVGFELightElement(document, SVGElementInterface::FESpotLight)
+      : SVGFELightElement(document, svg::ElementInterface::FESpotLight)
   {
   }
 

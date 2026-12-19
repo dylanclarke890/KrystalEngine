@@ -22,13 +22,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRect.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGRectElement::SVGRectElement(Document &document) noexcept
-      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Rect),
+      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Rect),
         _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
@@ -49,7 +49,7 @@ namespace krys::web
     }
   }
 
-  SVGAnimatedProperty *SVGRectElement::PropertyForAttribute(const QualifiedName &name) const noexcept
+  svg::AnimatedProperty *SVGRectElement::PropertyForAttribute(const QualifiedName &name) const noexcept
   {
     if (name == SVGNames::XAttr())
     {

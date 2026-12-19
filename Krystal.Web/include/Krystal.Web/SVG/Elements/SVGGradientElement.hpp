@@ -23,7 +23,7 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
@@ -44,7 +44,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGSpreadMethodType>
+  struct svg::PropertyTraits<SVGSpreadMethodType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -117,7 +117,7 @@ namespace krys::web
 
     KRYS_NODISCARD List<GradientStop> BuildStops() noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGradientElement, SVGElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGGradientElement, SVGElement, SVGURIReference>;
 
     KRYS_NODISCARD SVGSpreadMethodType SpreadMethod() const noexcept
     {
@@ -150,7 +150,7 @@ namespace krys::web
     }
 
   protected:
-    SVGGradientElement(Document &, UniquePtr<SVGPropertyRegistry> &&, SVGElementInterface) noexcept;
+    SVGGradientElement(Document &, UniquePtr<svg::PropertyRegistry> &&, svg::ElementInterface) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;

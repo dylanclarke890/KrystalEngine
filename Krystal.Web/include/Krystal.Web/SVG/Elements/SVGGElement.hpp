@@ -13,7 +13,7 @@ namespace krys::web
   public:
     explicit SVGGElement(Document &document) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGElement, SVGGraphicsElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGGElement, SVGGraphicsElement>;
 
   private:
     KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;

@@ -122,8 +122,8 @@ namespace krys::web::svg::tests
   TEST_CASE("SVGLength: owners and read-only lengths", "[SVG][SVGLength][svg2:InterfaceSVGLength]")
   {
     RecordingPropertyOwner owner;
-    auto length =
-      SVGLength::Create(&owner, SVGPropertyAccess::ReadWrite, svg::Length(svg::LengthDirection::Horizontal));
+    auto length = SVGLength::Create(&owner, svg::PropertyAccess::ReadWrite,
+                                    svg::Length(svg::LengthDirection::Horizontal));
     CHECK(length->IsAttached());
 
     REQUIRE_FALSE(length->SetValueAsString(u8"5px").HasException());
@@ -145,7 +145,7 @@ namespace krys::web::svg::tests
     CHECK_FALSE(clone->IsAttached());
     CHECK(clone->ValueAsString() == u8"2mm");
 
-    auto readOnly = SVGLength::Create(&owner, SVGPropertyAccess::ReadOnly);
+    auto readOnly = SVGLength::Create(&owner, svg::PropertyAccess::ReadOnly);
     auto code = ExceptionCode::NoModificationAllowedError;
     CHECK(readOnly->SetValueAsString(u8"1px") == code);
     CHECK(readOnly->SetValueForBindings(1) == code);
@@ -156,6 +156,6 @@ namespace krys::web::svg::tests
 
     length->Detach();
     CHECK_FALSE(length->IsAttached());
-    CHECK(length->Access() == SVGPropertyAccess::ReadWrite);
+    CHECK(length->Access() == svg::PropertyAccess::ReadWrite);
   }
 }

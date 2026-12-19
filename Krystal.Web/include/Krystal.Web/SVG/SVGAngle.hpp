@@ -2,15 +2,15 @@
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/Angle.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 
 namespace krys::web
 {
   /// @brief An angle or number exposed to the DOM, detached or reflecting an attribute.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGAngle
-  class SVGAngle : public SVGValueProperty<svg::Angle>
+  class SVGAngle : public svg::ValueProperty<svg::Angle>
   {
-    using Base = SVGValueProperty<svg::Angle>;
+    using Base = svg::ValueProperty<svg::Angle>;
     using Base::_value;
     using Base::Base;
 
@@ -29,7 +29,7 @@ namespace krys::web
       return AdoptRef(*new SVGAngle(value));
     }
 
-    KRYS_NODISCARD static Ref<SVGAngle> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
+    KRYS_NODISCARD static Ref<SVGAngle> Create(svg::PropertyOwner *owner, svg::PropertyAccess access,
                                                svg::Angle value = {}) noexcept
     {
       return AdoptRef(*new SVGAngle(owner, access, value));

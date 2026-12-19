@@ -20,7 +20,7 @@ namespace krys::web
   public:
     explicit SVGViewElement(Document &document) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGViewElement, SVGElement, SVGFitToViewBox>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGViewElement, SVGElement, SVGFitToViewBox>;
 
     KRYS_NODISCARD const SVGSvgElement *TargetElement() const noexcept;
 

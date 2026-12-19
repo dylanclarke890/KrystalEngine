@@ -27,7 +27,10 @@
 
 namespace krys::web
 {
-  class SVGAttributeAnimator;
+  namespace svg
+  {
+    class AttributeAnimator;
+  }
 
   /// @brief The base of the animation elements that animate an attribute or property through an animator:
   /// `<animate>`, `<set>` and `<animateTransform>`.
@@ -36,14 +39,14 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAnimateElementBase);
 
   private:
-    mutable RefPtr<SVGAttributeAnimator> _animator;
+    mutable RefPtr<svg::AttributeAnimator> _animator;
     mutable Maybe<bool> _hasInvalidCSSAttributeType;
 
   public:
     KRYS_NODISCARD bool IsDiscreteAnimator() const noexcept;
 
   protected:
-    SVGAnimateElementBase(Document &, SVGElementInterface) noexcept;
+    SVGAnimateElementBase(Document &, svg::ElementInterface) noexcept;
 
     KRYS_NODISCARD bool HasValidAttributeType() const noexcept override;
 
@@ -53,9 +56,9 @@ namespace krys::web
     }
 
   private:
-    KRYS_NODISCARD SVGAttributeAnimator *Animator() const noexcept;
+    KRYS_NODISCARD svg::AttributeAnimator *Animator() const noexcept;
 
-    KRYS_NODISCARD SVGAttributeAnimator *AnimatorIfExists() const noexcept
+    KRYS_NODISCARD svg::AttributeAnimator *AnimatorIfExists() const noexcept
     {
       return _animator.get();
     }
@@ -90,10 +93,9 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGAnimateElementBase)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
-    using krys::web::SVGElementInterface;
     auto interface = element.Interface();
-    return interface == SVGElementInterface::Animate || interface == SVGElementInterface::AnimateTransform
-           || interface == SVGElementInterface::Set;
+    using enum krys::web::svg::ElementInterface;
+    return interface == Animate || interface == AnimateTransform || interface == Set;
   }
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {

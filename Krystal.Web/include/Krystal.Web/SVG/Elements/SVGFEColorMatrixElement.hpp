@@ -27,7 +27,7 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<ColorMatrixType>
+  struct svg::PropertyTraits<ColorMatrixType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -116,7 +116,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEColorMatrixElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEColorMatrixElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     KRYS_NODISCARD bool IsInvalidValuesLength() const noexcept;

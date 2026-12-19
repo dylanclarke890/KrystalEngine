@@ -24,7 +24,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
 #include <charconv>
@@ -57,10 +57,10 @@ namespace krys::web
   }
 
   SVGGeometryElement::SVGGeometryElement(Document &document,
-                                         UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                         SVGElementInterface interface) noexcept
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         svg::ElementInterface interface) noexcept
       : SVGGraphicsElement(document, krys::move(propertyRegistry), interface,
-                           SVGElementFlag::IsSvgGeometryElement),
+                           svg::ElementFlag::IsSvgGeometryElement),
         _pathLength(SVGAnimatedNumber::Create(this))
   {
     static bool didRegistration = false;

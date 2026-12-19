@@ -25,13 +25,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGMaskElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGMaskElement::SVGMaskElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Mask),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Mask),
         SVGTests(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"-10%")),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"-10%")),
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"120%")),
@@ -64,7 +64,7 @@ namespace krys::web
 
     if (name == SVGNames::MaskUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _maskUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
@@ -72,7 +72,7 @@ namespace krys::web
     }
     else if (name == SVGNames::MaskContentUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _maskContentUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);

@@ -21,14 +21,14 @@
  */
 
 #include "Krystal.Web/SVG/Elements/SVGFEBlendElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEBlendElement::SVGFEBlendElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEBlend),
+                                             svg::ElementInterface::FEBlend),
         _in1(SVGAnimatedString::Create(this)), _in2(SVGAnimatedString::Create(this)),
         _mode(SVGAnimatedEnumeration::Create(this, BlendMode::Normal))
   {

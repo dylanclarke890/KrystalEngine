@@ -20,14 +20,14 @@
  */
 
 #include "Krystal.Web/SVG/Elements/SVGFEMergeNodeElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEMergeNodeElement::SVGFEMergeNodeElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::FEMergeNode),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::FEMergeNode),
         _in1(SVGAnimatedString::Create(this))
   {
     static bool didRegistration = false;

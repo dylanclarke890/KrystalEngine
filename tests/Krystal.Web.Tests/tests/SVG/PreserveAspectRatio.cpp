@@ -89,7 +89,7 @@ namespace krys::web::svg::tests
             "SVGPreserveAspectRatio__meetOrSlice]")
   {
     RecordingPropertyOwner owner;
-    auto value = SVGPreserveAspectRatio::Create(&owner, SVGPropertyAccess::ReadWrite);
+    auto value = SVGPreserveAspectRatio::Create(&owner, svg::PropertyAccess::ReadWrite);
     CHECK(value->Align() == SVGPreserveAspectRatio::SVG_PRESERVEASPECTRATIO_XMIDYMID);
     CHECK(value->MeetOrSlice() == SVGPreserveAspectRatio::SVG_MEETORSLICE_MEET);
 
@@ -107,7 +107,7 @@ namespace krys::web::svg::tests
     CHECK(value->SetMeetOrSlice(3) == ExceptionCode::TypeError);
     CHECK(value->ValueAsString() == u8"none slice");
 
-    auto readOnly = SVGPreserveAspectRatio::Create(&owner, SVGPropertyAccess::ReadOnly);
+    auto readOnly = SVGPreserveAspectRatio::Create(&owner, svg::PropertyAccess::ReadOnly);
     CHECK(readOnly->SetAlign(SVGPreserveAspectRatio::SVG_PRESERVEASPECTRATIO_NONE)
           == ExceptionCode::NoModificationAllowedError);
     CHECK(readOnly->SetMeetOrSlice(SVGPreserveAspectRatio::SVG_MEETORSLICE_MEET)

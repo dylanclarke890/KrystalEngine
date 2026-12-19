@@ -42,7 +42,7 @@
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
@@ -91,7 +91,7 @@ namespace krys::web
   }
 
   SVGUseElement::SVGUseElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Use),
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Use),
         SVGURIReference(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),

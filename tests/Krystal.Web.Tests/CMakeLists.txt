@@ -918,9 +918,13 @@ set(KRYSTAL_WEB_TESTS_SVG_HEADERS
 
 set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Angle.cpp
+  tests/SVG/Properties/AnimatedProperty.cpp
+  tests/SVG/Internals/ElementFactory.cpp
   tests/SVG/Length.cpp
   tests/SVG/Internals/ParserUtilities.cpp
   tests/SVG/PreserveAspectRatio.cpp
+  tests/SVG/Properties/PropertyOwnerRegistry.cpp
+  tests/SVG/Properties/PropertyTraits.cpp
   tests/SVG/SVGAngle.cpp
   tests/SVG/Animation/SVGSMILElement.cpp
   tests/SVG/Elements/SVGAElement.cpp
@@ -942,11 +946,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Elements/SVGViewElement.cpp
   tests/SVG/Graphics/Filters/SVGFilterPrimitives.cpp
   tests/SVG/Graphics/SVGImage.cpp
-  tests/SVG/Internals/SVGElementFactory.cpp
   tests/SVG/PathData.cpp
-  tests/SVG/Properties/SVGAnimatedProperty.cpp
-  tests/SVG/Properties/SVGPropertyOwnerRegistry.cpp
-  tests/SVG/Properties/SVGPropertyTraits.cpp
   tests/SVG/SVGFilterPrimitiveStandardAttributes.cpp
   tests/SVG/SVGLength.cpp
   tests/SVG/SVGLengthList.cpp

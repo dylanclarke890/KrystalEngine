@@ -27,7 +27,7 @@
 #include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/Properties/SVGAnimatedString.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 
@@ -50,7 +50,7 @@ namespace krys::web
     Ref<SVGAnimatedString> _result;
 
   public:
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFilterPrimitiveStandardAttributes, SVGElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGFilterPrimitiveStandardAttributes, SVGElement>;
 
     KRYS_NODISCARD const svg::Length &X() const noexcept
     {
@@ -132,8 +132,8 @@ namespace krys::web
 
   protected:
     SVGFilterPrimitiveStandardAttributes(Document &document,
-                                         UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                         SVGElementInterface interface) noexcept;
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         svg::ElementInterface interface) noexcept;
 
     ~SVGFilterPrimitiveStandardAttributes() noexcept override;
 

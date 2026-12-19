@@ -25,19 +25,19 @@
 
 #pragma once
 
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPrimitiveProperty.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPrimitiveProperty.hpp"
 
 namespace krys::web::svg
 {
   // Instantiated once in SVGAnimatedPropertyImpl.cpp (see SVGAnimatedPropertyImpl.hpp).
-  extern template class SVGSharedPrimitiveProperty<DOMString>;
-  extern template class SVGAnimatedPrimitiveProperty<DOMString>;
+  extern template class svg::SharedPrimitiveProperty<DOMString>;
+  extern template class svg::AnimatedPrimitiveProperty<DOMString>;
 }
 
 namespace krys::web
 {
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGAnimatedString
-  class SVGAnimatedString : public SVGAnimatedPrimitiveProperty<DOMString>
+  class SVGAnimatedString : public svg::AnimatedPrimitiveProperty<DOMString>
   {
   public:
     KRYS_NODISCARD static Ref<SVGAnimatedString> Create(SVGElement *contextElement) noexcept
@@ -47,7 +47,7 @@ namespace krys::web
 
   protected:
     SVGAnimatedString(SVGElement *contextElement) noexcept
-        : SVGAnimatedPrimitiveProperty<DOMString>(contextElement)
+        : svg::AnimatedPrimitiveProperty<DOMString>(contextElement)
     {
     }
   };

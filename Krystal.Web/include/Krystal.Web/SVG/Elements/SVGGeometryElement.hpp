@@ -51,7 +51,7 @@ namespace krys::web
     /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGGeometryElement__isPointInStroke
     KRYS_NODISCARD bool IsPointInStroke(DOMPointInit) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGeometryElement, SVGGraphicsElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGGeometryElement, SVGGraphicsElement>;
 
     KRYS_NODISCARD float PathLength() const noexcept
     {
@@ -65,8 +65,8 @@ namespace krys::web
     }
 
   protected:
-    SVGGeometryElement(Document &document, UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                       SVGElementInterface interface) noexcept;
+    SVGGeometryElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                       svg::ElementInterface interface) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;

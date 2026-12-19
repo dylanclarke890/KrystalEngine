@@ -25,7 +25,7 @@
 #include "Krystal.Web/SVG/Elements/SVGRadialGradientElement.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceRadialGradient.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/RadialGradientAttributes.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
@@ -33,7 +33,7 @@ namespace krys::web
 {
   SVGRadialGradientElement::SVGRadialGradientElement(Document &document) noexcept
       : SVGGradientElement(document, CreateUnique<PropertyRegistry>(*this),
-                           SVGElementInterface::RadialGradient),
+                           svg::ElementInterface::RadialGradient),
         _cx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"50%")),
         _cy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"50%")),
         _r(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified, u8"50%")),

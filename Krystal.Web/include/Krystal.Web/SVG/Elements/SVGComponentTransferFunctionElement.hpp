@@ -23,12 +23,12 @@
 
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<ComponentTransferType>
+  struct svg::PropertyTraits<ComponentTransferType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -168,10 +168,10 @@ namespace krys::web
       return *_offset;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGComponentTransferFunctionElement, SVGElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGComponentTransferFunctionElement, SVGElement>;
 
   protected:
-    SVGComponentTransferFunctionElement(Document &document, SVGElementInterface interface) noexcept;
+    SVGComponentTransferFunctionElement(Document &document, svg::ElementInterface interface) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;

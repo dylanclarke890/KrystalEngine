@@ -22,18 +22,18 @@
  */
 
 #include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAttributeAnimator.hpp"
+#include "Krystal.Web/SVG/Properties/AttributeAnimator.hpp"
 
 namespace krys::web
 {
-  SVGAnimateElementBase::SVGAnimateElementBase(Document &document, SVGElementInterface interface) noexcept
+  SVGAnimateElementBase::SVGAnimateElementBase(Document &document, svg::ElementInterface interface) noexcept
       : SVGAnimationElement(document, interface)
   {
-    krys_debug_assert(interface == SVGElementInterface::Animate || interface == SVGElementInterface::Set
-                      || interface == SVGElementInterface::AnimateTransform);
+    krys_debug_assert(interface == svg::ElementInterface::Animate || interface == svg::ElementInterface::Set
+                      || interface == svg::ElementInterface::AnimateTransform);
   }
 
-  SVGAttributeAnimator *SVGAnimateElementBase::Animator() const noexcept
+  svg::AttributeAnimator *SVGAnimateElementBase::Animator() const noexcept
   {
     krys_debug_assert(TargetElement());
     krys_debug_assert(!HasInvalidCSSAttributeType());
@@ -190,7 +190,7 @@ namespace krys::web
     }
 
     krys_debug_assert(progress >= 0 && progress <= 1);
-    if (Interface() == SVGElementInterface::Set)
+    if (Interface() == svg::ElementInterface::Set)
     {
       progress = 1;
     }

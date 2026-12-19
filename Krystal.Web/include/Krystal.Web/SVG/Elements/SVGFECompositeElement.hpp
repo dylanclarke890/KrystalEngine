@@ -27,7 +27,7 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<CompositeOperationType>
+  struct svg::PropertyTraits<CompositeOperationType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -175,7 +175,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFECompositeElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFECompositeElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

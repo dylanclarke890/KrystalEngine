@@ -35,7 +35,8 @@ namespace krys::web
   public:
     explicit SVGSymbolElement(Document &document) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGSymbolElement, SVGGraphicsElement, SVGFitToViewBox>;
+    using PropertyRegistry =
+      svg::PropertyOwnerRegistry<SVGSymbolElement, SVGGraphicsElement, SVGFitToViewBox>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

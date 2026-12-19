@@ -24,12 +24,13 @@
 #include "Krystal.Web/SVG/Elements/SVGAElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextPathElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 
 namespace krys::web
 {
   SVGTSpanElement::SVGTSpanElement(Document &document) noexcept
-      : SVGTextPositioningElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::TSpan)
+      : SVGTextPositioningElement(document, CreateUnique<PropertyRegistry>(*this),
+                                  svg::ElementInterface::TSpan)
   {
   }
 

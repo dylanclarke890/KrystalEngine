@@ -21,13 +21,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGLineElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGLineElement::SVGLineElement(Document &document) noexcept
-      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Line),
+      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Line),
         _x1(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _y1(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _x2(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),

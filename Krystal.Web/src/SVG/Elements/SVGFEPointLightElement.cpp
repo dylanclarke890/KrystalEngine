@@ -3,7 +3,7 @@
 namespace krys::web
 {
   SVGFEPointLightElement::SVGFEPointLightElement(Document &document) noexcept
-      : SVGFELightElement(document, SVGElementInterface::FEPointLight)
+      : SVGFELightElement(document, svg::ElementInterface::FEPointLight)
   {
   }
 

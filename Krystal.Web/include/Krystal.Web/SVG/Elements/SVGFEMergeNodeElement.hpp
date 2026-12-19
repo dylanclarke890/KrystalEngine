@@ -48,7 +48,7 @@ namespace krys::web
       return *_in1;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFEMergeNodeElement, SVGElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGFEMergeNodeElement, SVGElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

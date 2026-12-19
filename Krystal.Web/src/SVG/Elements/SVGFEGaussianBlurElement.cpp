@@ -22,14 +22,14 @@
 #include "Krystal.Web/SVG/Elements/SVGFEGaussianBlurElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEGaussianBlurElement::SVGFEGaussianBlurElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEGaussianBlur),
+                                             svg::ElementInterface::FEGaussianBlur),
         _in1(SVGAnimatedString::Create(this)), _stdDeviationX(SVGAnimatedNumber::Create(this)),
         _stdDeviationY(SVGAnimatedNumber::Create(this)),
         _edgeMode(SVGAnimatedEnumeration::Create(this, EdgeModeType::None))
@@ -73,7 +73,7 @@ namespace krys::web
     }
     else if (name == SVGNames::EdgeModeAttr())
     {
-      auto propertyValue = SVGPropertyTraits<EdgeModeType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<EdgeModeType>::FromString(*this, string);
       if (propertyValue != EdgeModeType::Unknown)
       {
         _edgeMode->SetBaseValInternal<EdgeModeType>(propertyValue);

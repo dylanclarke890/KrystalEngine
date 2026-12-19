@@ -21,12 +21,12 @@
 
 #include "Krystal.Web/SVG/Elements/SVGPolyElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
-  SVGPolyElement::SVGPolyElement(Document &document, SVGElementInterface interface) noexcept
+  SVGPolyElement::SVGPolyElement(Document &document, svg::ElementInterface interface) noexcept
       : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), interface),
         _points(SVGAnimatedPointList::Create(this))
   {

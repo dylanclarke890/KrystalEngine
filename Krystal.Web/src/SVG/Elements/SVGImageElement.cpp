@@ -26,14 +26,14 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGImageLoader.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGImageElement::SVGImageElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Image),
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Image),
         SVGURIReference(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),

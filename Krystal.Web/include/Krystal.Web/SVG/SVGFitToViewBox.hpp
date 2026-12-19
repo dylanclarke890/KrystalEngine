@@ -3,13 +3,16 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/DOM/Types/QualifiedName.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGPreserveAspectRatio.hpp"
 
 namespace krys::web
 {
-  template <typename TOwner, typename... TBaseTypes>
-  class SVGPropertyOwnerRegistry;
+  namespace svg
+  {
+    template <typename TOwner, typename... TBaseTypes>
+    class PropertyOwnerRegistry;
+  }
 
   /// @brief The `SVGFitToViewBox` mixin: the `viewBox` and `preserveAspectRatio` attributes of the elements
   /// that establish a viewport.
@@ -31,7 +34,7 @@ namespace krys::web
     /// @see https://svgwg.org/svg2-draft/coords.html#ViewBoxAttribute
     KRYS_NODISCARD static Maybe<RectF> ParseViewBox(DOMStringView value) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFitToViewBox>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGFitToViewBox>;
 
     KRYS_NODISCARD const RectF &ViewBox() const noexcept
     {

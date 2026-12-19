@@ -21,13 +21,13 @@
 
 #include "Krystal.Web/SVG/Elements/SVGEllipseElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGEllipseElement::SVGEllipseElement(Document &document) noexcept
-      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Ellipse),
+      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Ellipse),
         _cx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _cy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _rx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),

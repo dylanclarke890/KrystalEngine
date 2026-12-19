@@ -26,8 +26,12 @@
 namespace krys::web
 {
   class SVGGeometryElement;
-  class svg::Length;
   class SVGTextPathElement;
+
+  namespace svg
+  {
+    class Length;
+  }
 
   /// @brief The renderer of a `<textPath>`: its text is laid out along the referenced shape's path.
   class RenderSVGTextPath final : public RenderSVGInline

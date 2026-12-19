@@ -34,7 +34,7 @@ namespace krys::web
   public:
     explicit SVGDefsElement(Document &document) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGDefsElement, SVGGraphicsElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGDefsElement, SVGGraphicsElement>;
 
   private:
     KRYS_NODISCARD bool IsValid() const noexcept final;

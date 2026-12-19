@@ -34,7 +34,7 @@
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
@@ -49,11 +49,11 @@ namespace krys::web
   }
 
   SVGGraphicsElement::SVGGraphicsElement(Document &document,
-                                         UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                         SVGElementInterface interface, SVGElementFlags flags,
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         svg::ElementInterface interface, svg::ElementFlags flags,
                                          dom::NodeFlags nodeFlags) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface,
-                   flags | SVGElementFlag::IsSvgGraphicsElement, nodeFlags),
+                   flags | svg::ElementFlag::IsSvgGraphicsElement, nodeFlags),
         SVGTests(this), _transform(SVGAnimatedTransformList::Create(this))
   {
     static bool didRegistration = false;

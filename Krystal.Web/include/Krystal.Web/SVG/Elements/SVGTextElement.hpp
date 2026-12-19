@@ -31,7 +31,7 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGTextElement);
 
   public:
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGTextElement, SVGTextPositioningElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGTextElement, SVGTextPositioningElement>;
 
     explicit SVGTextElement(Document &) noexcept;
 

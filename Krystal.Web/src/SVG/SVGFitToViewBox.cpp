@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
 
@@ -28,7 +28,7 @@ namespace krys::web
 
   DOMString SVGFitToViewBox::ViewBoxString() const noexcept
   {
-    return SVGPropertyTraits<RectF>::ToString(ViewBox());
+    return svg::PropertyTraits<RectF>::ToString(ViewBox());
   }
 
   bool SVGFitToViewBox::ParseAttribute(const QualifiedName &name, Maybe<DOMStringView> value) noexcept

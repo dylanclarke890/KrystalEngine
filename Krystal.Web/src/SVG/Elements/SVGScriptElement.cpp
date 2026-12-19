@@ -3,7 +3,7 @@
 namespace krys::web
 {
   SVGScriptElement::SVGScriptElement(Document &document) noexcept
-      : SVGElement(document, SVGElementInterface::Script)
+      : SVGElement(document, svg::ElementInterface::Script)
   {
   }
 }

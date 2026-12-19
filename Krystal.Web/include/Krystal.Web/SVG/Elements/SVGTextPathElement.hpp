@@ -40,7 +40,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGTextPathMethodType>
+  struct svg::PropertyTraits<SVGTextPathMethodType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -84,7 +84,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGTextPathSpacingType>
+  struct svg::PropertyTraits<SVGTextPathSpacingType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -185,7 +185,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGTextPathElement, SVGTextContentElement, SVGURIReference>;
+      svg::PropertyOwnerRegistry<SVGTextPathElement, SVGTextContentElement, SVGURIReference>;
 
   private:
     void OnPostConnection() noexcept override;

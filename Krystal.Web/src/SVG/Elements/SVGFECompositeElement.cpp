@@ -21,14 +21,14 @@
 
 #include "Krystal.Web/SVG/Elements/SVGFECompositeElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFECompositeElement::SVGFECompositeElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEComposite),
+                                             svg::ElementInterface::FEComposite),
         _in1(SVGAnimatedString::Create(this)), _in2(SVGAnimatedString::Create(this)),
         _svgOperator(SVGAnimatedEnumeration::Create(this, CompositeOperationType::FECOMPOSITE_OPERATOR_OVER)),
         _k1(SVGAnimatedNumber::Create(this)), _k2(SVGAnimatedNumber::Create(this)),
@@ -56,7 +56,7 @@ namespace krys::web
 
     if (name == SVGNames::OperatorAttr())
     {
-      auto propertyValue = SVGPropertyTraits<CompositeOperationType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<CompositeOperationType>::FromString(*this, string);
       if (propertyValue != CompositeOperationType::FECOMPOSITE_OPERATOR_UNKNOWN)
       {
         _svgOperator->SetBaseValInternal<CompositeOperationType>(propertyValue);

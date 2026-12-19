@@ -2,27 +2,26 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/SVG/PathData.hpp"
-#include "Krystal.Web/SVG/Properties/SVGProperty.hpp"
+#include "Krystal.Web/SVG/Properties/Property.hpp"
 
 namespace krys::web::svg
 {
   /// @brief The path data a `<path>` element's `d` attribute reflects, which an animation of `d`
   /// interpolates.
   /// @note It has no DOM interface: SVG 2 removed `SVGPathSegList`.
-  class PathDataProperty final : public SVGProperty
+  class PathDataProperty final : public Property
   {
   private:
     PathData _value;
 
   public:
-    KRYS_NODISCARD static Ref<PathDataProperty> Create(SVGPropertyOwner *owner,
-                                                       SVGPropertyAccess access) noexcept
+    KRYS_NODISCARD static Ref<PathDataProperty> Create(PropertyOwner *owner, PropertyAccess access) noexcept
     {
       return AdoptRef(*new PathDataProperty(owner, access));
     }
 
     KRYS_NODISCARD static Ref<PathDataProperty> Create(const PathDataProperty &other,
-                                                       SVGPropertyAccess access) noexcept
+                                                       PropertyAccess access) noexcept
     {
       return AdoptRef(*new PathDataProperty(other._owner, access, other._value));
     }
@@ -56,8 +55,8 @@ namespace krys::web::svg
     }
 
   private:
-    PathDataProperty(SVGPropertyOwner *owner, SVGPropertyAccess access, PathData value = {}) noexcept
-        : SVGProperty(owner, access), _value(krys::move(value))
+    PathDataProperty(PropertyOwner *owner, PropertyAccess access, PathData value = {}) noexcept
+        : Property(owner, access), _value(krys::move(value))
     {
     }
   };

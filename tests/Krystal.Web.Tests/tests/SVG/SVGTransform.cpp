@@ -56,7 +56,7 @@ namespace krys::web::svg::tests
   {
     RecordingPropertyOwner owner;
     auto transform = SVGTransform::Create(svg::Transform::Rotation(90, {}));
-    transform->Attach(&owner, SVGPropertyAccess::ReadWrite);
+    transform->Attach(&owner, svg::PropertyAccess::ReadWrite);
     auto &matrix = transform->Matrix();
 
     // The matrix object is kept in step with the transform...
@@ -74,7 +74,7 @@ namespace krys::web::svg::tests
 
     // A read-only transform's matrix object is read only too.
     transform->Detach();
-    transform->Attach(&owner, SVGPropertyAccess::ReadOnly);
+    transform->Attach(&owner, svg::PropertyAccess::ReadOnly);
     CHECK(transform->SetScale(1, 1) == ExceptionCode::NoModificationAllowedError);
     CHECK(matrix.SetA(1) == ExceptionCode::NoModificationAllowedError);
 

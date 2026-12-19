@@ -72,7 +72,7 @@ namespace krys::web::svg::tests
             "[SVG][SVGTransformList][svg:__svg__SVGTransformList__consolidate]")
   {
     RecordingPropertyOwner owner;
-    auto list = SVGTransformList::Create(&owner, SVGPropertyAccess::ReadWrite);
+    auto list = SVGTransformList::Create(&owner, svg::PropertyAccess::ReadWrite);
 
     auto empty = list->Consolidate();
     REQUIRE_FALSE(empty.HasException());
@@ -103,7 +103,7 @@ namespace krys::web::svg::tests
     CHECK(fromMatrix.Value()->Value().ToString() == u8"matrix(2 0 0 3 0 4)");
     CHECK_FALSE(fromMatrix.Value()->IsAttached());
 
-    auto readOnly = SVGTransformList::Create(*list, SVGPropertyAccess::ReadOnly);
+    auto readOnly = SVGTransformList::Create(*list, svg::PropertyAccess::ReadOnly);
     CHECK(readOnly->Consolidate().GetException().Code() == ExceptionCode::NoModificationAllowedError);
   }
 
@@ -134,7 +134,7 @@ namespace krys::web::svg::tests
 
     // A change to a transform's matrix is committed through the transform and its list.
     RecordingPropertyOwner owner;
-    auto list = SVGTransformList::Create(&owner, SVGPropertyAccess::ReadWrite);
+    auto list = SVGTransformList::Create(&owner, svg::PropertyAccess::ReadWrite);
     auto appended = list->AppendItem(SVGTransform::Create(svg::TransformType::SkewX));
     REQUIRE_FALSE(appended.HasException());
     REQUIRE(owner.Committed.size() == 1);
@@ -144,7 +144,7 @@ namespace krys::web::svg::tests
     CHECK(list->Items()[0]->Type() == SVGTransform::SVG_TRANSFORM_MATRIX);
 
     // The matrices of a read-only list's transforms are read-only.
-    auto readOnly = SVGTransformList::Create(*list, SVGPropertyAccess::ReadOnly);
+    auto readOnly = SVGTransformList::Create(*list, svg::PropertyAccess::ReadOnly);
     auto code = ExceptionCode::NoModificationAllowedError;
     CHECK(readOnly->Items()[0]->Matrix().SetA(1).GetException().Code() == code);
     CHECK(readOnly->Items()[0]->SetSkewX(1).GetException().Code() == code);
@@ -183,7 +183,7 @@ namespace krys::web::svg::tests
 
     REQUIRE_FALSE(matrix->SetD(4).HasException());
     CHECK(matrix->D() == 4);
-    auto readOnly = SVGMatrix::Create(nullptr, SVGPropertyAccess::ReadOnly);
+    auto readOnly = SVGMatrix::Create(nullptr, svg::PropertyAccess::ReadOnly);
     CHECK(readOnly->SetA(2).GetException().Code() == ExceptionCode::NoModificationAllowedError);
   }
 }

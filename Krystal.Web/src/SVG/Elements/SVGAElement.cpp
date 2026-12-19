@@ -39,13 +39,13 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGAElement::SVGAElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::A),
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::A),
         SVGURIReference(this), _target(SVGAnimatedString::Create(this))
   {
     _eventTargetFlags.Add(dom::EventTargetFlag::HasActivationBehavior);

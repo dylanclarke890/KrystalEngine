@@ -34,7 +34,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGStitchOptions>
+  struct svg::PropertyTraits<SVGStitchOptions>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -69,7 +69,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<TurbulenceType>
+  struct svg::PropertyTraits<TurbulenceType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
@@ -183,7 +183,7 @@ namespace krys::web
     }
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFETurbulenceElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFETurbulenceElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

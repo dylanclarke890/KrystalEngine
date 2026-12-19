@@ -2,15 +2,15 @@
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/Length.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 
 namespace krys::web
 {
   /// @brief A length, percentage or number exposed to the DOM, detached or reflecting (part of) an attribute.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGLength
-  class SVGLength : public SVGValueProperty<svg::Length>
+  class SVGLength : public svg::ValueProperty<svg::Length>
   {
-    using Base = SVGValueProperty<svg::Length>;
+    using Base = svg::ValueProperty<svg::Length>;
     using Base::_value;
     using Base::Base;
 
@@ -35,7 +35,7 @@ namespace krys::web
       return AdoptRef(*new SVGLength(krys::move(value)));
     }
 
-    KRYS_NODISCARD static Ref<SVGLength> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
+    KRYS_NODISCARD static Ref<SVGLength> Create(svg::PropertyOwner *owner, svg::PropertyAccess access,
                                                 svg::Length value = svg::Length {}) noexcept
     {
       return AdoptRef(*new SVGLength(owner, access, krys::move(value)));

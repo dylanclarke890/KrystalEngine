@@ -42,7 +42,7 @@ namespace krys::web
 
     void TargetPathChanged() noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGMPathElement, SVGElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGMPathElement, SVGElement, SVGURIReference>;
 
   private:
     void AttributeChanged(const QualifiedName &, Maybe<DOMStringView> oldValue,
@@ -68,7 +68,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGMPathElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
-    return element.Interface() == krys::web::SVGElementInterface::MPath;
+    return element.Interface() == krys::web::svg::ElementInterface::MPath;
   }
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {

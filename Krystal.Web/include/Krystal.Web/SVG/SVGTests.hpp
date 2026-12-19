@@ -12,8 +12,12 @@
 namespace krys::web
 {
   class SVGElement;
-  template <typename TOwner, typename... TBaseTypes>
-  class SVGPropertyOwnerRegistry;
+
+  namespace svg
+  {
+    template <typename TOwner, typename... TBaseTypes>
+    class PropertyOwnerRegistry;
+  }
 }
 
 namespace krys::web::svg
@@ -66,7 +70,7 @@ namespace krys::web
     /// @see https://svgwg.org/svg2-draft/struct.html#ConditionalProcessingSystemLanguageAttribute
     KRYS_NODISCARD static bool MatchesUserLanguage(DOMStringView languageTag) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGTests>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGTests>;
 
     KRYS_NODISCARD svg::ConditionalProcessingAttributes &ConditionalProcessingAttributes() noexcept;
 

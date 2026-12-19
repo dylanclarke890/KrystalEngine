@@ -13,8 +13,11 @@ namespace krys::web
 {
   class SVGElement;
 
-  template <typename TOwner, typename... TBaseTypes>
-  class SVGPropertyOwnerRegistry;
+  namespace svg
+  {
+    template <typename TOwner, typename... TBaseTypes>
+    class PropertyOwnerRegistry;
+  }
 
   /// @brief The `SVGURIReference` mixin: the `href` attribute of the elements that refer to a resource, or
   /// the deprecated `xlink:href` when there's no `href`.
@@ -31,7 +34,7 @@ namespace krys::web
 
     void ParseAttribute(const QualifiedName &name, Maybe<DOMStringView> value) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGURIReference>;
 
     KRYS_NODISCARD const DOMString &Href() const noexcept
     {

@@ -35,7 +35,7 @@ namespace krys::web
     explicit SVGFEMergeElement(Document &document) noexcept;
 
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEMergeElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEMergeElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void OnChildrenChanged() noexcept final;

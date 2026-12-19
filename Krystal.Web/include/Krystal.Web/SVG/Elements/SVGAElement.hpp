@@ -76,7 +76,7 @@ namespace krys::web
     /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__relList
     KRYS_NODISCARD DOMTokenList &RelList() noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGAElement, SVGGraphicsElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGAElement, SVGGraphicsElement, SVGURIReference>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

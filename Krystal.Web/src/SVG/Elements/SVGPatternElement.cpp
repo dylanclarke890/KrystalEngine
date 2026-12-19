@@ -24,13 +24,13 @@
 #include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourcePattern.hpp"
 #include "Krystal.Web/SVG/PatternAttributes.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGPatternElement::SVGPatternElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Pattern),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Pattern),
         SVGFitToViewBox(this), SVGTests(this), SVGURIReference(this),
         _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
@@ -65,7 +65,7 @@ namespace krys::web
 
     if (name == SVGNames::PatternUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _patternUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
@@ -73,7 +73,7 @@ namespace krys::web
     }
     else if (name == SVGNames::PatternContentUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
       if (propertyValue > 0)
       {
         _patternContentUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);

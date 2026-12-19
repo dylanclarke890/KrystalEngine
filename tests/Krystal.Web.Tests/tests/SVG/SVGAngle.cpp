@@ -84,7 +84,7 @@ namespace krys::web::svg::tests
   TEST_CASE("SVGAngle: read-only angles", "[SVG][SVGAngle]")
   {
     RecordingPropertyOwner owner;
-    auto angle = SVGAngle::Create(&owner, SVGPropertyAccess::ReadOnly);
+    auto angle = SVGAngle::Create(&owner, svg::PropertyAccess::ReadOnly);
     auto code = ExceptionCode::NoModificationAllowedError;
     CHECK(angle->SetValueForBindings(1) == code);
     CHECK(angle->SetValueInSpecifiedUnits(1) == code);

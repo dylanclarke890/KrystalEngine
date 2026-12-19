@@ -2,7 +2,7 @@
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/Transform.hpp"
 
@@ -11,9 +11,9 @@ namespace krys::web
   /// @brief One transform function exposed to the DOM, detached or reflecting an item of a transform list,
   /// with the matrix object it keeps in step.
   /// @see https://svgwg.org/svg2-draft/coords.html#InterfaceSVGTransform
-  class SVGTransform : public SVGValueProperty<svg::Transform>, public SVGPropertyOwner
+  class SVGTransform : public svg::ValueProperty<svg::Transform>, public svg::PropertyOwner
   {
-    using Base = SVGValueProperty<svg::Transform>;
+    using Base = svg::ValueProperty<svg::Transform>;
 
   public:
     enum : uint16
@@ -121,7 +121,7 @@ namespace krys::web
       return _value.ToString();
     }
 
-    void Attach(SVGPropertyOwner *owner, SVGPropertyAccess access) noexcept override
+    void Attach(svg::PropertyOwner *owner, svg::PropertyAccess access) noexcept override
     {
       Base::Attach(owner, access);
       // The matrix object is as read only as the transform.
@@ -137,14 +137,14 @@ namespace krys::web
   private:
     SVGTransform(svg::TransformType type, const AffineTransform &matrix = {}, float angle = 0,
                  PointF rotationCenter = {}) noexcept
-        : Base(svg::Transform(type, SVGMatrix::Create(this, SVGPropertyAccess::ReadWrite, matrix), angle,
+        : Base(svg::Transform(type, SVGMatrix::Create(this, svg::PropertyAccess::ReadWrite, matrix), angle,
                               rotationCenter))
     {
     }
 
     explicit SVGTransform(svg::Transform &&value) noexcept : Base(krys::move(value))
     {
-      _value.Matrix().Attach(this, SVGPropertyAccess::ReadWrite);
+      _value.Matrix().Attach(this, svg::PropertyAccess::ReadWrite);
     }
 
     /// @brief The steps the `set*` methods share around setting the value with @p set.
@@ -167,13 +167,13 @@ namespace krys::web
       return {};
     }
 
-    KRYS_NODISCARD SVGPropertyOwner *Owner() const noexcept override
+    KRYS_NODISCARD svg::PropertyOwner *Owner() const noexcept override
     {
       return _owner;
     }
 
     /// @brief After a change to the matrix object: the transform becomes the `matrix()` it holds.
-    void CommitPropertyChange(KRYS_MAYBE_UNUSED SVGProperty *property) noexcept override
+    void CommitPropertyChange(KRYS_MAYBE_UNUSED svg::Property *property) noexcept override
     {
       krys_assert(property == &_value.Matrix());
       // If the DOMMatrix would return true from its is2d method, then set the SVGTransform object's value to
