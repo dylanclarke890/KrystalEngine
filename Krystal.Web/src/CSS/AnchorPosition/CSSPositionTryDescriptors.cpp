@@ -509,7 +509,7 @@ namespace krys::web
       if (auto *parentStyleSheetScope = parentStyleSheet->StyleScope())
       {
         // FIXME: only invalidate elements that use this position-try rule in position-try-fallbacks
-        parentStyleSheetScope->SetLastSuccessfulPositionOptionIndexMap({});
+        parentStyleSheetScope->AnchorPositioning().SetLastSuccessfulPositionOptionIndexes({});
       }
     };
 

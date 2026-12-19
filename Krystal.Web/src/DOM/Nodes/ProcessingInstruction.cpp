@@ -432,7 +432,7 @@ namespace krys::web
     if (!IsLoading())
     {
       auto &styleScope = NodeDocument().StyleScope();
-      if (styleScope.HasPendingSheet(*this))
+      if (styleScope.PendingSheets().Contains(*this))
       {
         styleScope.RemovePendingSheet(*this);
       }

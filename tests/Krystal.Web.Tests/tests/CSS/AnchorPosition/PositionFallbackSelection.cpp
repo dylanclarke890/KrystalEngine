@@ -81,7 +81,8 @@ namespace krys::web::css::tests
       SetStyle(target, u8"position-try-fallbacks: --left");
       CHECK(FrameRectOf(target).X() == 500);
       fixture.Document->UpdateResizeObservations(*fixture.Document->Frame());
-      CHECK(fixture.Document->StyleScope().LastSuccessfulPositionOptionIndexFor(Styleable {target, null})
+      CHECK(fixture.Document->StyleScope().AnchorPositioning().LastSuccessfulPositionOptionIndexFor(
+              Styleable {target, null})
             == 0);
 
       // Both styles fit now, but the last successful option stays.
@@ -90,8 +91,8 @@ namespace krys::web::css::tests
 
       SetStyle(target, u8"position-try-fallbacks: --left, --below");
       CHECK(FrameRectOf(target).X() == 440);
-      CHECK_FALSE(
-        fixture.Document->StyleScope().LastSuccessfulPositionOptionIndexFor(Styleable {target, null}));
+      CHECK_FALSE(fixture.Document->StyleScope().AnchorPositioning().LastSuccessfulPositionOptionIndexFor(
+        Styleable {target, null}));
     }
 
     SECTION("A pseudo-element's position options")

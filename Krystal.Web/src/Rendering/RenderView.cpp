@@ -144,7 +144,7 @@ namespace krys::web
     // none to non-none), we don't accidentally reuse the last successful position option.
     if (auto styleable = css::Styleable::FromRenderer(box))
     {
-      GetDocument().StyleScope().ForgetLastSuccessfulPositionOptionIndex(*styleable);
+      GetDocument().StyleScope().AnchorPositioning().ForgetLastSuccessfulPositionOptionIndex(*styleable);
     }
   }
 

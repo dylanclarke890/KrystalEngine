@@ -541,6 +541,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorPositionParsing.hpp
+  include/Krystal.Web/CSS/AnchorPosition/AnchorPositioningTracker.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/AnchorPositionNonInheritedData.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/CSS/AnchorPosition/Computed/PositionAnchor.hpp
@@ -766,6 +767,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Conditional/ContainerQueryEvaluator.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryFeatures.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryParser.hpp
+  include/Krystal.Web/CSS/Conditional/ContainerSizeTracker.hpp
   include/Krystal.Web/CSS/Conditional/CSSConditionRule.hpp
   include/Krystal.Web/CSS/Conditional/CSSContainerRule.hpp
   include/Krystal.Web/CSS/Conditional/CSSMediaRule.hpp
@@ -838,6 +840,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp
   include/Krystal.Web/CSS/CSSOM/ParsedPropertyList.hpp
   include/Krystal.Web/CSS/CSSOM/ParserIdioms.hpp
+  include/Krystal.Web/CSS/CSSOM/PendingStyleSheets.hpp
   include/Krystal.Web/CSS/CSSOM/Property.hpp
   include/Krystal.Web/CSS/CSSOM/PropertyFlag.hpp
   include/Krystal.Web/CSS/CSSOM/PropertySetCSSDescriptors.hpp
@@ -1997,6 +2000,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/AnchorPosition/AnchorResolution.cpp
   src/CSS/AnchorPosition/AnchorScrollAdjuster.cpp
   src/CSS/AnchorPosition/AnchorPositionParsing.cpp
+  src/CSS/AnchorPosition/AnchorPositioningTracker.cpp
   src/CSS/AnchorPosition/Computed/AnchorName.cpp
   src/CSS/AnchorPosition/Computed/NameScope.cpp
   src/CSS/AnchorPosition/Computed/PositionAnchor.cpp
@@ -2093,6 +2097,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Conditional/ContainerQueryEvaluator.cpp
   src/CSS/Conditional/ContainerQueryFeatures.cpp
   src/CSS/Conditional/ContainerQueryParser.cpp
+  src/CSS/Conditional/ContainerSizeTracker.cpp
   src/CSS/Conditional/CSSConditionRule.cpp
   src/CSS/Conditional/CSSContainerRule.cpp
   src/CSS/Conditional/CSSMediaRule.cpp
@@ -2136,6 +2141,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CSSOM/Markup.cpp
   src/CSS/CSSOM/MediaList.cpp
   src/CSS/CSSOM/MutableStyleProperties.cpp
+  src/CSS/CSSOM/PendingStyleSheets.cpp
   src/CSS/CSSOM/Property.cpp
   src/CSS/CSSOM/PropertySetCSSDescriptors.cpp
   src/CSS/CSSOM/PropertyValueVTable.cpp

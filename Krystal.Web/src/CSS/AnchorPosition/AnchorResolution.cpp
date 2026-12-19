@@ -435,7 +435,7 @@ namespace krys::web::css
               anchors.push_back(
                 ResolvedAnchor {.Renderer = CreateWeakPtr(anchorRenderer), .Name = anchorName});
             }
-            document.StyleScope().AnchorPositionedToAnchorMap().insert_or_assign(
+            document.StyleScope().AnchorPositioning().AnchorPositionedToAnchorMap().insert_or_assign(
               element.get(), AnchorPositionedToAnchorEntry {
                                .Element = CreateWeakPtr(const_cast<web::Element *>(element.get())),
                                .PseudoElementIdentifier = key.second,

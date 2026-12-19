@@ -2283,7 +2283,8 @@ namespace krys::web
       // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
       auto lastSuccessfulPositionOptionMap =
         css::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
-      StyleScope().SetLastSuccessfulPositionOptionIndexMap(krys::move(lastSuccessfulPositionOptionMap));
+      StyleScope().AnchorPositioning().SetLastSuccessfulPositionOptionIndexes(
+        krys::move(lastSuccessfulPositionOptionMap));
     }
 
     if (!HasResizeObservers() && !_resizeObserverForContainIntrinsicSize && !_contentVisibilityDocumentState)
@@ -3426,7 +3427,7 @@ namespace krys::web
     {
       return false;
     }
-    if (StyleScope().HasPendingSheetsBeforeBody())
+    if (StyleScope().PendingSheets().AnyBeforeBody())
     {
       return false;
     }
@@ -4412,7 +4413,7 @@ namespace krys::web
 
   bool Document::HaveStylesheetsLoaded() const noexcept
   {
-    return !const_cast<Document *>(this)->StyleScope().HasPendingSheets() || _ignorePendingStylesheets;
+    return !const_cast<Document *>(this)->StyleScope().PendingSheets().Any() || _ignorePendingStylesheets;
   }
 
   void Document::DidRemoveAllPendingStylesheet() noexcept

@@ -80,7 +80,7 @@ namespace krys::web::css
 
   StyleTreeResolver::~StyleTreeResolver() noexcept
   {
-    _document->StyleScope().UpdateAnchorPositioningStateAfterStyleResolution();
+    _document->StyleScope().AnchorPositioning().DidResolveStyle(_document->GetRenderView());
   }
 
   StyleTreeResolver::Scope::Scope(Document &document, StyleUpdate &update) noexcept
@@ -249,7 +249,7 @@ namespace krys::web::css
     // old and new style, and hence we could determine whether the style changes enough to invalidate.
     if (ShouldInvalidateLastSuccessfulPositionOptionIndex(existingStyle, resolvedStyle.Style.get()))
     {
-      _document->StyleScope().ForgetLastSuccessfulPositionOptionIndex(styleable);
+      _document->StyleScope().AnchorPositioning().ForgetLastSuccessfulPositionOptionIndex(styleable);
     }
 
     GeneratePositionOptionsIfNeeded(resolvedStyle, styleable, resolutionContext);
@@ -621,7 +621,7 @@ namespace krys::web::css
         {
           if (ShouldInvalidateLastSuccessfulPositionOptionIndex(existingStyle, resolvedStyle->Style.get()))
           {
-            _document->StyleScope().ForgetLastSuccessfulPositionOptionIndex(styleable);
+            _document->StyleScope().AnchorPositioning().ForgetLastSuccessfulPositionOptionIndex(styleable);
           }
 
           GeneratePositionOptionsIfNeeded(*resolvedStyle, styleable, resolutionContext);
@@ -1512,11 +1512,11 @@ namespace krys::web::css
   static bool HasLoadingStylesheet(const StyleScope &styleScope, const web::Element &element,
                                    bool checkDescendants) noexcept
   {
-    if (!styleScope.HasPendingSheetsInBody())
+    if (!styleScope.PendingSheets().AnyInBody())
     {
       return false;
     }
-    if (styleScope.HasPendingSheetInBody(element))
+    if (styleScope.PendingSheets().ContainsInBody(element))
     {
       return true;
     }
@@ -1528,7 +1528,7 @@ namespace krys::web::css
          descendant = dom::TreeQueries::Next(*descendant, &element))
     {
       if (auto *descendantElement = DynamicDowncast<web::Element>(*descendant);
-          descendantElement && styleScope.HasPendingSheetInBody(*descendantElement))
+          descendantElement && styleScope.PendingSheets().ContainsInBody(*descendantElement))
       {
         return true;
       }
@@ -1935,7 +1935,7 @@ namespace krys::web::css
       return krys::move(_update);
     }
 
-    _didSeePendingStylesheet = _document->StyleScope().HasPendingSheetsBeforeBody();
+    _didSeePendingStylesheet = _document->StyleScope().PendingSheets().AnyBeforeBody();
 
     if (!_update)
     {
@@ -1989,7 +1989,8 @@ namespace krys::web::css
     {
       // If there are changes to the anchor names then loop through the existing anchors and see if any of
       // them references those names.
-      for (auto &[address, anchors] : _document->StyleScope().AnchorPositionedToAnchorMap())
+      for (auto &[address, anchors] :
+           _document->StyleScope().AnchorPositioning().AnchorPositionedToAnchorMap())
       {
         RefPtr<web::Element> anchorPositionedElement = ShareRefPtr(anchors.Element.get());
         if (!anchorPositionedElement)
@@ -2046,7 +2047,7 @@ namespace krys::web::css
 
     // Ensure we do at least one interleaved layout as any style change may affect existing anchor positions.
     if (!_didFirstInterleavedLayout
-        && std::ranges::any_of(_document->StyleScope().AnchorPositionedToAnchorMap(),
+        && std::ranges::any_of(_document->StyleScope().AnchorPositioning().AnchorPositionedToAnchorMap(),
                                [](const auto &entry) { return entry.second.Element.get(); }))
     {
       _needsInterleavedLayout = true;
@@ -2332,7 +2333,8 @@ namespace krys::web::css
     }
 
     // If the styleable has a last successful position option...
-    if (auto lastSuccessfulIndex = _document->StyleScope().LastSuccessfulPositionOptionIndexFor(styleable))
+    if (auto lastSuccessfulIndex =
+          _document->StyleScope().AnchorPositioning().LastSuccessfulPositionOptionIndexFor(styleable))
     {
       // ... find which style in options.OptionStyles has that index
       auto lastSuccessfulOption =

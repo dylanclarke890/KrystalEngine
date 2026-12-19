@@ -356,21 +356,21 @@ namespace krys::web::css::tests
     auto headLink = document->DocumentElement()->FirstElementChild()->FirstElementChild();
     auto bodyLink = document->Body()->FirstElementChild();
 
-    REQUIRE_FALSE(scope.HasPendingSheets());
+    REQUIRE_FALSE(scope.PendingSheets().Any());
     scope.AddPendingSheet(*headLink);
     scope.AddPendingSheet(*bodyLink);
-    REQUIRE(scope.HasPendingSheetsBeforeBody());
-    REQUIRE(scope.HasPendingSheetsInBody());
-    REQUIRE(scope.HasPendingSheet(*headLink));
-    REQUIRE_FALSE(scope.HasPendingSheetInBody(*headLink));
-    REQUIRE(scope.HasPendingSheetInBody(*bodyLink));
+    REQUIRE(scope.PendingSheets().AnyBeforeBody());
+    REQUIRE(scope.PendingSheets().AnyInBody());
+    REQUIRE(scope.PendingSheets().Contains(*headLink));
+    REQUIRE_FALSE(scope.PendingSheets().ContainsInBody(*headLink));
+    REQUIRE(scope.PendingSheets().ContainsInBody(*bodyLink));
 
     scope.RemovePendingSheet(*headLink);
-    REQUIRE_FALSE(scope.HasPendingSheetsBeforeBody());
+    REQUIRE_FALSE(scope.PendingSheets().AnyBeforeBody());
     REQUIRE_FALSE(scope.HasPendingUpdate());
 
     scope.RemovePendingSheet(*bodyLink);
-    REQUIRE_FALSE(scope.HasPendingSheets());
+    REQUIRE_FALSE(scope.PendingSheets().Any());
     REQUIRE(scope.HasPendingUpdate());
     RunTasks();
   }

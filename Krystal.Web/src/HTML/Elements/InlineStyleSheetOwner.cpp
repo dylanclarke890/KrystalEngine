@@ -80,7 +80,7 @@ namespace krys::web::html
 
   void InlineStyleSheetOwner::StartLoadingDynamicSheet(Element &element) noexcept
   {
-    if (auto *scope = _styleScope.get(); scope && !scope->HasPendingSheet(element))
+    if (auto *scope = _styleScope.get(); scope && !scope->PendingSheets().Contains(element))
     {
       scope->AddPendingSheet(element);
     }
@@ -105,7 +105,7 @@ namespace krys::web::html
   {
     if (auto *scope = _styleScope.get())
     {
-      if (scope->HasPendingSheet(element))
+      if (scope->PendingSheets().Contains(element))
       {
         scope->RemovePendingSheet(element);
       }

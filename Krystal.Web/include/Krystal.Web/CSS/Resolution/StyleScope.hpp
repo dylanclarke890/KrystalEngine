@@ -42,7 +42,10 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorPositioningTracker.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
+#include "Krystal.Web/CSS/Conditional/ContainerSizeTracker.hpp"
+#include "Krystal.Web/CSS/CSSOM/PendingStyleSheets.hpp"
 #include "Krystal.Web/CSS/CSSOM/TreeScopeStyleSheets.hpp"
 #include "Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/CSS/Shadow/ScopeIdentifier.hpp"
@@ -130,13 +133,7 @@ namespace krys::web::css
 
     TreeScopeStyleSheets _styleSheets;
 
-    // Track the currently loading top-level stylesheets needed for rendering.
-    // Sheets loaded using the @import directive are not included in this count.
-    // We use this count of pending sheets to detect when we can begin attaching
-    // elements and when it is safe to execute scripts.
-    List<WeakPtr<const Element>> _elementsInHeadWithPendingSheets;
-    List<WeakPtr<const Element>> _elementsInBodyWithPendingSheets;
-    List<WeakPtr<const ProcessingInstruction>> _processingInstructionsWithPendingSheets;
+    PendingStyleSheets _pendingSheets;
 
     Maybe<UpdateType> _pendingUpdate;
 
@@ -161,24 +158,10 @@ namespace krys::web::css
 
     UniquePtr<MatchResultCache> _matchResultCache;
 
-    // Keyed by address; the weak pointer tells a destroyed container from a new one at the same address.
-    HashMap<const Element *, Pair<WeakPtr<const Element>, LayoutSize>> _queryContainerDimensionsOnLastUpdate;
-
-    css::AnchorPositionedToAnchorMap _anchorPositionedToAnchorMap;
-
-    struct AnchorPosition
-    {
-      LayoutRect AbsoluteRect;
-      List<LayoutSize> ContainingBlockSizes;
-
-      KRYS_NODISCARD bool operator==(const AnchorPosition &) const noexcept = default;
-    };
-
-    // Keyed by address, like the query containers' dimensions.
-    HashMap<const RenderBoxModelObject *, Pair<WeakPtr<const RenderObject>, AnchorPosition>>
-      _anchorPositionsOnLastUpdate;
-
-    HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> _lastSuccessfulPositionOptionIndexes;
+    /// @brief The document's container sizes and anchor positioning, which layout can change; a shadow tree's
+    /// scope leaves them empty.
+    ContainerSizeTracker _containerSizes;
+    AnchorPositioningTracker _anchorPositioning;
 
   public:
     /// @brief What the invalidations for layout dependencies have already invalidated in one layout.
@@ -215,17 +198,11 @@ namespace krys::web::css
 
     void RemovePendingSheet(const ProcessingInstruction &processingInstruction) noexcept;
 
-    KRYS_NODISCARD bool HasPendingSheets() const noexcept;
-
-    KRYS_NODISCARD bool HasPendingSheetsBeforeBody() const noexcept;
-
-    KRYS_NODISCARD bool HasPendingSheetsInBody() const noexcept;
-
-    KRYS_NODISCARD bool HasPendingSheet(const Element &element) const noexcept;
-
-    KRYS_NODISCARD bool HasPendingSheetInBody(const Element &element) const noexcept;
-
-    KRYS_NODISCARD bool HasPendingSheet(const ProcessingInstruction &processingInstruction) const noexcept;
+    /// @brief The tree's top-level sheets that are still loading.
+    KRYS_NODISCARD const PendingStyleSheets &PendingSheets() const noexcept
+    {
+      return _pendingSheets;
+    }
 
     KRYS_NODISCARD bool ActiveStyleSheetsContains(const CSSStyleSheet &sheet) const noexcept;
 
@@ -360,36 +337,18 @@ namespace krys::web::css
     /// @return Whether anything was invalidated, so the document needs another style update and layout.
     bool InvalidateForLayoutDependencies(LayoutDependencyUpdateContext &context) noexcept;
 
-    /// @brief The anchors each anchor-positioned element was last resolved against.
-    KRYS_NODISCARD css::AnchorPositionedToAnchorMap &AnchorPositionedToAnchorMap() noexcept
+    /// @brief The document's anchor positioning state; only the document's scope has one in use.
+    KRYS_NODISCARD AnchorPositioningTracker &AnchorPositioning() noexcept
     {
-      return _anchorPositionedToAnchorMap;
+      return _anchorPositioning;
     }
 
-    KRYS_NODISCARD const css::AnchorPositionedToAnchorMap &AnchorPositionedToAnchorMap() const noexcept
+    KRYS_NODISCARD const AnchorPositioningTracker &AnchorPositioning() const noexcept
     {
-      return _anchorPositionedToAnchorMap;
+      return _anchorPositioning;
     }
-
-    void UpdateAnchorPositioningStateAfterStyleResolution() noexcept;
-
-    /// @brief The index of the position option @p styleable last chose, from the last rendering update.
-    /// @see https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
-    KRYS_NODISCARD Maybe<size_t>
-      LastSuccessfulPositionOptionIndexFor(const Styleable &styleable) const noexcept;
-
-    void SetLastSuccessfulPositionOptionIndexMap(
-      HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> map) noexcept;
-
-    void ForgetLastSuccessfulPositionOptionIndex(const Styleable &styleable) noexcept;
 
   private:
-    bool InvalidateForContainerDependencies(LayoutDependencyUpdateContext &context) noexcept;
-
-    bool InvalidateForAnchorDependencies(LayoutDependencyUpdateContext &context) noexcept;
-
-    bool InvalidateForPositionTryFallbacks(LayoutDependencyUpdateContext &context) noexcept;
-
     KRYS_NODISCARD StyleScope &DocumentScope() noexcept;
 
     KRYS_NODISCARD DocumentOrShadowRoot &TreeScope() noexcept;

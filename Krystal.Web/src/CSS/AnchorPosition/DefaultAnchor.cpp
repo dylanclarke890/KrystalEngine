@@ -133,7 +133,8 @@ namespace krys::web::css
       return nullptr;
     }
 
-    auto &anchorPositionedMap = box.GetDocument().StyleScope().AnchorPositionedToAnchorMap();
+    auto &anchorPositionedMap =
+      box.GetDocument().StyleScope().AnchorPositioning().AnchorPositionedToAnchorMap();
     auto it = anchorPositionedMap.find(element);
     if (it == anchorPositionedMap.end() || it->second.Element.get() != element)
     {

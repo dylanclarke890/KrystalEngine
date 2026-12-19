@@ -65,29 +65,6 @@ namespace krys::web::css
 {
   namespace
   {
-    template <typename T, typename U>
-    KRYS_NODISCARD bool Contains(const List<WeakPtr<T>> &list, const U &value) noexcept
-    {
-      return std::ranges::any_of(list, [&](const WeakPtr<T> &item) { return item.get() == &value; });
-    }
-
-    template <typename T, typename U>
-    bool Remove(List<WeakPtr<T>> &list, const U &value) noexcept
-    {
-      auto it = std::ranges::find_if(list, [&](const WeakPtr<T> &item) { return item.get() == &value; });
-      if (it == list.end())
-      {
-        return false;
-      }
-      list.erase(it);
-      return true;
-    }
-
-    template <typename T>
-    KRYS_NODISCARD bool IsEmptyIgnoringNullReferences(const List<WeakPtr<T>> &list) noexcept
-    {
-      return std::ranges::none_of(list, [](const WeakPtr<T> &item) { return item.get() != nullptr; });
-    }
   }
 
   ScopeIdentifier ScopeIdentifier::Generate() noexcept
@@ -111,7 +88,7 @@ namespace krys::web::css
 
   StyleScope::~StyleScope() noexcept
   {
-    krys_debug_assert(!HasPendingSheets());
+    krys_debug_assert(!_pendingSheets.Any());
   }
 
   size_t StyleScope::ResolverSharingKeyHash::operator()(const ResolverSharingKey &key) const noexcept
@@ -345,101 +322,40 @@ namespace krys::web::css
 
   void StyleScope::AddPendingSheet(const Element &element) noexcept
   {
-    krys_debug_assert(!HasPendingSheet(element));
-
-    bool isInHead = false;
-    for (auto *ancestor = element.ParentElement(); ancestor; ancestor = ancestor->ParentElement())
-    {
-      if (Is<HTMLHeadElement>(*ancestor))
-      {
-        isInHead = true;
-        break;
-      }
-    }
-
-    if (isInHead)
-    {
-      _elementsInHeadWithPendingSheets.emplace_back(CreateWeakPtr(&element));
-    }
-    else
-    {
-      _elementsInBodyWithPendingSheets.emplace_back(CreateWeakPtr(&element));
-    }
+    _pendingSheets.Add(element);
   }
 
-  // This method is called whenever a top-level stylesheet has finished loading.
   void StyleScope::RemovePendingSheet(const Element &element) noexcept
   {
-    krys_debug_assert(HasPendingSheet(element));
-
-    if (!Remove(_elementsInHeadWithPendingSheets, element))
-    {
-      Remove(_elementsInBodyWithPendingSheets, element);
-    }
-
+    bool wasPending = _pendingSheets.Remove(element);
+    krys_debug_assert(wasPending);
     DidRemovePendingStylesheet();
   }
 
   void StyleScope::AddPendingSheet(const ProcessingInstruction &processingInstruction) noexcept
   {
-    krys_debug_assert(!HasPendingSheet(processingInstruction));
-
-    _processingInstructionsWithPendingSheets.emplace_back(CreateWeakPtr(&processingInstruction));
+    _pendingSheets.Add(processingInstruction);
   }
 
   void StyleScope::RemovePendingSheet(const ProcessingInstruction &processingInstruction) noexcept
   {
-    krys_debug_assert(HasPendingSheet(processingInstruction));
-
-    Remove(_processingInstructionsWithPendingSheets, processingInstruction);
-
+    bool wasPending = _pendingSheets.Remove(processingInstruction);
+    krys_debug_assert(wasPending);
     DidRemovePendingStylesheet();
-  }
-
-  bool StyleScope::HasPendingSheets() const noexcept
-  {
-    return HasPendingSheetsBeforeBody() || !IsEmptyIgnoringNullReferences(_elementsInBodyWithPendingSheets);
-  }
-
-  bool StyleScope::HasPendingSheetsBeforeBody() const noexcept
-  {
-    return !IsEmptyIgnoringNullReferences(_elementsInHeadWithPendingSheets)
-           || !IsEmptyIgnoringNullReferences(_processingInstructionsWithPendingSheets);
-  }
-
-  bool StyleScope::HasPendingSheetsInBody() const noexcept
-  {
-    return !IsEmptyIgnoringNullReferences(_elementsInBodyWithPendingSheets);
   }
 
   void StyleScope::DidRemovePendingStylesheet() noexcept
   {
-    if (HasPendingSheets())
+    // Once the last pending sheet loads, the loaded ones apply, and a document can render and run scripts.
+    if (_pendingSheets.Any())
     {
       return;
     }
-
     DidChangeActiveStyleSheetCandidates();
-
     if (!_shadowRoot)
     {
       _document->DidRemoveAllPendingStylesheet();
     }
-  }
-
-  bool StyleScope::HasPendingSheet(const Element &element) const noexcept
-  {
-    return Contains(_elementsInHeadWithPendingSheets, element) || HasPendingSheetInBody(element);
-  }
-
-  bool StyleScope::HasPendingSheetInBody(const Element &element) const noexcept
-  {
-    return Contains(_elementsInBodyWithPendingSheets, element);
-  }
-
-  bool StyleScope::HasPendingSheet(const ProcessingInstruction &processingInstruction) const noexcept
-  {
-    return Contains(_processingInstructionsWithPendingSheets, processingInstruction);
   }
 
   void StyleScope::AddStyleSheetOwnerNode(Node &node, bool createdByParser) noexcept
@@ -973,233 +889,18 @@ namespace krys::web::css
 
   bool StyleScope::InvalidateForLayoutDependencies(LayoutDependencyUpdateContext &context) noexcept
   {
-    auto didInvalidate = false;
-    didInvalidate |= InvalidateForContainerDependencies(context);
-    didInvalidate |= InvalidateForAnchorDependencies(context);
-    didInvalidate |= InvalidateForPositionTryFallbacks(context);
+    krys_debug_assert(!_shadowRoot);
+    auto *renderView = _document->GetRenderView();
+    if (!renderView)
+    {
+      return false;
+    }
+    bool didInvalidate =
+      _containerSizes.InvalidateResizedContainers(*renderView, context.InvalidatedContainers);
+    didInvalidate |=
+      _anchorPositioning.InvalidateForMovedAnchors(*renderView, context.InvalidatedAnchorPositioned);
+    didInvalidate |= AnchorPositioningTracker::InvalidateForOverflowingBoxes(
+      *renderView, context.InvalidatedAnchorPositioned);
     return didInvalidate;
-  }
-
-  bool StyleScope::InvalidateForContainerDependencies(LayoutDependencyUpdateContext &context) noexcept
-  {
-    krys_debug_assert(!_shadowRoot);
-
-    auto *renderView = _document->GetRenderView();
-    if (!renderView)
-    {
-      return false;
-    }
-
-    auto previousQueryContainerDimensions = krys::move(_queryContainerDimensionsOnLastUpdate);
-    _queryContainerDimensionsOnLastUpdate.clear();
-
-    List<Element *> containersToInvalidate;
-
-    for (const auto *containerRenderer : renderView->ContainerQueryBoxes())
-    {
-      auto *containerElement = containerRenderer->GetElement();
-
-      // Invalidation uses real elements, replace ::before/::after with its host.
-      if (auto *pseudoElement = DynamicDowncast<PseudoElement>(containerElement))
-      {
-        containerElement = pseudoElement->HostElement();
-      }
-
-      if (!containerElement)
-      {
-        continue;
-      }
-
-      auto size = containerRenderer->LogicalSize();
-
-      auto sizeChanged = [&](LayoutSize oldSize)
-      {
-        switch (containerRenderer->Style().ContainerType())
-        {
-          case computed::ContainerType::InlineSize: return size.Width() != oldSize.Width();
-          case computed::ContainerType::Size:       return size != oldSize;
-          case computed::ContainerType::Normal:     break;
-        }
-        krys_unreachable();
-      };
-
-      auto it = previousQueryContainerDimensions.find(containerElement);
-      bool changed =
-        it == previousQueryContainerDimensions.end() || !it->second.first || sizeChanged(it->second.second);
-      // Protect against unstable layout by invalidating only once per container.
-      if (changed && context.InvalidatedContainers.insert(containerElement).second)
-      {
-        containersToInvalidate.push_back(containerElement);
-      }
-      _queryContainerDimensionsOnLastUpdate.insert_or_assign(
-        containerElement,
-        Pair<WeakPtr<const Element>, LayoutSize> {CreateWeakPtr<const Element>(containerElement), size});
-    }
-
-    for (auto *toInvalidate : containersToInvalidate)
-    {
-      toInvalidate->InvalidateForQueryContainerSizeChange();
-    }
-
-    return !containersToInvalidate.empty();
-  }
-
-  bool StyleScope::InvalidateForAnchorDependencies(LayoutDependencyUpdateContext &context) noexcept
-  {
-    krys_debug_assert(!_shadowRoot);
-
-    auto *renderView = _document->GetRenderView();
-    if (!renderView)
-    {
-      return false;
-    }
-
-    auto previousAnchorPositions = krys::move(_anchorPositionsOnLastUpdate);
-    _anchorPositionsOnLastUpdate.clear();
-
-    List<Ref<Element>> anchoredElementsToInvalidate;
-
-    if (renderView->Anchors().empty())
-    {
-      return false;
-    }
-
-    auto anchorMap = css::MakeAnchorPositionedForAnchorMap(_anchorPositionedToAnchorMap);
-
-    auto makeAnchorPosition = [&](const RenderBoxModelObject &anchorRenderer)
-    {
-      AnchorPosition result;
-      result.AbsoluteRect = LayoutRect(anchorRenderer.AbsoluteBoundingBoxRectIgnoringTransforms());
-      // Include containing block sizes as anchor function insets may be computed against any side and if they
-      // change we need to invalidate.
-      for (auto *containingBlock = anchorRenderer.ContainingBlock(); containingBlock;
-           containingBlock = containingBlock->ContainingBlock())
-      {
-        if (containingBlock->CanContainAbsolutelyPositionedObjects())
-        {
-          result.ContainingBlockSizes.push_back(containingBlock->ContentBoxSize());
-        }
-      }
-      return result;
-    };
-
-    for (const auto *anchorRenderer : renderView->Anchors())
-    {
-      auto anchorPosition = makeAnchorPosition(*anchorRenderer);
-      _anchorPositionsOnLastUpdate.insert_or_assign(
-        anchorRenderer, Pair<WeakPtr<const RenderObject>, AnchorPosition> {
-                          CreateWeakPtr<const RenderObject>(anchorRenderer), anchorPosition});
-
-      auto it = previousAnchorPositions.find(anchorRenderer);
-      bool changed =
-        it == previousAnchorPositions.end() || !it->second.first || it->second.second != anchorPosition;
-      if (!changed)
-      {
-        continue;
-      }
-
-      auto anchoredElements = anchorMap.find(anchorRenderer);
-      if (anchoredElements == anchorMap.end())
-      {
-        continue;
-      }
-
-      for (auto &anchoredElement : anchoredElements->second)
-      {
-        if (!context.InvalidatedAnchorPositioned.insert(anchoredElement.get()).second)
-        {
-          continue;
-        }
-        anchoredElementsToInvalidate.push_back(anchoredElement);
-      }
-    }
-
-    for (auto &toInvalidate : anchoredElementsToInvalidate)
-    {
-      auto *renderer = toInvalidate->Renderer();
-      if (renderer && css::IsLayoutTimeAnchorPositioned(renderer->Style()))
-      {
-        renderer->SetNeedsLayout();
-      }
-      toInvalidate->InvalidateForAnchorRectChange();
-    }
-
-    return !anchoredElementsToInvalidate.empty();
-  }
-
-  bool StyleScope::InvalidateForPositionTryFallbacks(LayoutDependencyUpdateContext &context) noexcept
-  {
-    krys_debug_assert(!_shadowRoot);
-
-    auto *renderView = _document->GetRenderView();
-    if (!renderView)
-    {
-      return false;
-    }
-
-    bool invalidated = false;
-
-    for (const auto *box : renderView->PositionTryBoxes())
-    {
-      if (!css::OverflowsInsetModifiedContainingBlock(*box))
-      {
-        continue;
-      }
-
-      auto *element = box->GetElement();
-      if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
-      {
-        element = pseudoElement->HostElement();
-      }
-
-      if (element)
-      {
-        if (!context.InvalidatedAnchorPositioned.insert(element).second)
-        {
-          continue;
-        }
-        element->InvalidateForAnchorRectChange();
-        invalidated = true;
-      }
-    }
-
-    return invalidated;
-  }
-
-  void StyleScope::UpdateAnchorPositioningStateAfterStyleResolution() noexcept
-  {
-    if (auto *renderView = _document->GetRenderView())
-    {
-      // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
-      css::UpdateScrollAdjustments(*renderView);
-    }
-
-    std::erase_if(_anchorPositionedToAnchorMap, [](const auto &elementAndState)
-                  { return !elementAndState.second.Element || elementAndState.second.Anchors.empty(); });
-  }
-
-  Maybe<size_t> StyleScope::LastSuccessfulPositionOptionIndexFor(const Styleable &styleable) const noexcept
-  {
-    AnchorPositionedKey key {ShareRefPtr<const web::Element>(&styleable.Element),
-                             styleable.PseudoElementIdentifier};
-    auto it = _lastSuccessfulPositionOptionIndexes.find(key);
-    if (it == _lastSuccessfulPositionOptionIndexes.end())
-    {
-      return null;
-    }
-    return it->second;
-  }
-
-  void StyleScope::SetLastSuccessfulPositionOptionIndexMap(
-    HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> map) noexcept
-  {
-    _lastSuccessfulPositionOptionIndexes = krys::move(map);
-  }
-
-  void StyleScope::ForgetLastSuccessfulPositionOptionIndex(const Styleable &styleable) noexcept
-  {
-    AnchorPositionedKey key {ShareRefPtr<const web::Element>(&styleable.Element),
-                             styleable.PseudoElementIdentifier};
-    _lastSuccessfulPositionOptionIndexes.erase(key);
   }
 }
