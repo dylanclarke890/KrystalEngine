@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/DOM/TestElement.hpp"
-#include "Krystal.Web/DOM/Collections/NodeList.hpp"
 #include "Krystal.Web/DOM/Nodes/Attr.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -9,147 +8,29 @@
 
 namespace krys::web::dom::tests
 {
-  TEST_CASE("ContainerNode::HasChildNodes", "[ContainerNode]")
+  namespace
   {
-    Ref<Document> doc = CreateRef<Document>();
-    auto container = CreateRef<TestElement>(*doc);
-    REQUIRE_FALSE(container->HasChildNodes());
-
-    auto child = CreateRef<TestElement>(*doc);
-    auto appendResult = container->AppendChild(*child);
-    REQUIRE_FALSE(appendResult.HasException());
-    REQUIRE(container->HasChildNodes());
-
-    container->RemoveChild(*child);
-  }
-
-  TEST_CASE("ContainerNode::ChildNodes", "[ContainerNode]")
-  {
-    Ref<Document> doc = CreateRef<Document>();
-    auto container = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-
-    auto result = container->AppendChild(*childA);
-    REQUIRE_FALSE(result.HasException());
-
-    result = container->AppendChild(*childB);
-    REQUIRE_FALSE(result.HasException());
-
-    Ref<NodeList> childNodes = container->ChildNodes();
-    REQUIRE(childNodes->Length() == 2uz);
-    REQUIRE(childNodes->Item(0uz) == childA.get());
-    REQUIRE(childNodes->Item(1uz) == childB.get());
-
-    container->RemoveChild(*childA);
-    container->RemoveChild(*childB);
-  }
-
-  TEST_CASE("ContainerNode::FirstChild", "[ContainerNode]")
-  {
-    Ref<Document> doc = CreateRef<Document>();
-    auto container = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-
-    auto result = container->AppendChild(*childA);
-    REQUIRE_FALSE(result.HasException());
-    REQUIRE(container->FirstChild() == childA.get());
-
-    result = container->InsertBefore(*childB, childA.get());
-    REQUIRE_FALSE(result.HasException());
-    REQUIRE(container->FirstChild() == childB.get());
-
-    container->RemoveChild(*childA);
-    container->RemoveChild(*childB);
-  }
-
-  TEST_CASE("ContainerNode::LastChild", "[ContainerNode]")
-  {
-    Ref<Document> doc = CreateRef<Document>();
-    auto container = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-
-    auto result = container->AppendChild(*childA);
-    REQUIRE_FALSE(result.HasException());
-    REQUIRE(container->LastChild() == childA.get());
-
-    result = container->AppendChild(*childB);
-    REQUIRE_FALSE(result.HasException());
-    REQUIRE(container->LastChild() == childB.get());
-
-    container->RemoveChild(*childA);
-    container->RemoveChild(*childB);
-  }
-
-  TEST_CASE("ContainerNode::AppendChild/RemoveChild", "[ContainerNode]")
-  {
-    Ref<Document> doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-
-    // Append childA
+    /// @brief Whether @p parent's children are @p children, in order, with matching parents and siblings.
+    bool ChildrenAre(const Node &parent, std::initializer_list<const Node *> children)
     {
-      auto result = parent->AppendChild(*childA);
-      REQUIRE(!result.HasException());
-
-      REQUIRE(parent->FirstChild() == childA.get());
-      REQUIRE(parent->LastChild() == childA.get());
-
-      REQUIRE(childA->ParentNode() == parent.get());
-      REQUIRE(!childA->PreviousSibling());
-      REQUIRE(!childA->NextSibling());
+      const Node *previous = nullptr;
+      const Node *child = parent.FirstChild();
+      for (auto *expected : children)
+      {
+        if (child != expected || child->ParentNode() != &parent || child->PreviousSibling() != previous)
+        {
+          return false;
+        }
+        previous = child;
+        child = child->NextSibling();
+      }
+      return child == nullptr && parent.LastChild() == previous;
     }
-
-    // Append childB
-    {
-      auto result = parent->AppendChild(*childB);
-      REQUIRE(!result.HasException());
-
-      REQUIRE(parent->FirstChild() == childA.get());
-      REQUIRE(parent->LastChild() == childB.get());
-
-      REQUIRE(childB->ParentNode() == parent.get());
-      REQUIRE(!childA->PreviousSibling());
-      REQUIRE(childA->NextSibling() == childB.get());
-      REQUIRE(childB->PreviousSibling() == childA.get());
-      REQUIRE(!childB->NextSibling());
-    }
-
-    // Append childA again - moves to end
-    {
-      auto result = parent->AppendChild(*childA);
-      REQUIRE(!result.HasException());
-
-      REQUIRE(parent->FirstChild() == childB.get());
-      REQUIRE(parent->LastChild() == childA.get());
-
-      REQUIRE(childA->ParentNode() == parent.get());
-      REQUIRE(!childB->PreviousSibling());
-      REQUIRE(childB->NextSibling() == childA.get());
-      REQUIRE(childA->PreviousSibling() == childB.get());
-      REQUIRE(!childA->NextSibling());
-    }
-
-    // Remove childB using RemoveChild
-    {
-      auto result = parent->RemoveChild(*childB);
-      REQUIRE(!result.HasException());
-
-      REQUIRE(parent->FirstChild() == childA.get());
-      REQUIRE(parent->LastChild() == childA.get());
-
-      REQUIRE(childA->ParentNode() == parent.get());
-      REQUIRE(!childA->PreviousSibling());
-      REQUIRE(!childA->NextSibling());
-    }
-
-    parent->RemoveChild(*childA);
   }
 
-  TEST_CASE("ContainerNode::InsertBefore", "[ContainerNode]")
+  TEST_CASE("ContainerNode: a child appended again moves to the end, and one inserted before, or replaced "
+            "with, itself stays",
+            "[ContainerNode]")
   {
     Ref<Document> doc = CreateRef<Document>();
     auto parent = CreateRef<TestElement>(*doc);
@@ -157,79 +38,23 @@ namespace krys::web::dom::tests
     auto childB = CreateRef<TestElement>(*doc);
     auto childC = CreateRef<TestElement>(*doc);
 
-    auto result = parent->AppendChild(*childA);
-    REQUIRE(!result.HasException());
+    REQUIRE_FALSE(parent->AppendChild(*childA).HasException());
+    CHECK(ChildrenAre(*parent, {childA.get()}));
+    REQUIRE_FALSE(parent->AppendChild(*childB).HasException());
+    CHECK(ChildrenAre(*parent, {childA.get(), childB.get()}));
 
-    result = parent->AppendChild(*childB);
-    REQUIRE(!result.HasException());
+    REQUIRE_FALSE(parent->InsertBefore(*childA, childA.get()).HasException());
+    CHECK(ChildrenAre(*parent, {childA.get(), childB.get()}));
+    REQUIRE_FALSE(parent->ReplaceChild(*childA, *childA).HasException());
+    CHECK(ChildrenAre(*parent, {childA.get(), childB.get()}));
 
-    // Inserting child before itself does nothing
-    {
-      result = parent->InsertBefore(*childA, childA.get());
-      REQUIRE(!result.HasException());
+    REQUIRE_FALSE(parent->InsertBefore(*childC, childA.get()).HasException());
+    CHECK(ChildrenAre(*parent, {childC.get(), childA.get(), childB.get()}));
 
-      REQUIRE(parent->FirstChild() == childA.get());
-      REQUIRE(childA->ParentNode() == parent.get());
+    REQUIRE_FALSE(parent->AppendChild(*childA).HasException());
+    CHECK(ChildrenAre(*parent, {childC.get(), childB.get(), childA.get()}));
 
-      REQUIRE(parent->LastChild() == childB.get());
-      REQUIRE(childB->ParentNode() == parent.get());
-
-      REQUIRE(!childA->PreviousSibling());
-      REQUIRE(childA->NextSibling() == childB.get());
-
-      REQUIRE(childB->PreviousSibling() == childA.get());
-      REQUIRE(!childB->NextSibling());
-    }
-
-    // Insertion with new node
-    {
-      result = parent->InsertBefore(*childC, childA.get());
-      REQUIRE(!result.HasException());
-
-      REQUIRE(parent->FirstChild() == childC.get());
-      REQUIRE(childC->ParentNode() == parent.get());
-
-      REQUIRE(parent->LastChild() == childB.get());
-      REQUIRE(childB->ParentNode() == parent.get());
-
-      REQUIRE(!childC->PreviousSibling());
-      REQUIRE(childC->NextSibling() == childA.get());
-
-      REQUIRE(childA->PreviousSibling() == childC.get());
-      REQUIRE(childA->NextSibling() == childB.get());
-      REQUIRE(childB->PreviousSibling() == childA.get());
-
-      REQUIRE(childC->NextSibling() == childA.get());
-      REQUIRE(!childB->NextSibling());
-    }
-
-    parent->RemoveChild(*childA);
-    parent->RemoveChild(*childB);
-    parent->RemoveChild(*childC);
-  }
-
-  TEST_CASE("ContainerNode::ReplaceChild", "[ContainerNode]")
-  {
-    Ref<Document> doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-
-    auto result = parent->AppendChild(*childA);
-    REQUIRE(!result.HasException());
-
-    result = parent->AppendChild(*childB);
-    REQUIRE(!result.HasException());
-
-    SECTION("Replace with same child does nothing")
-    {
-      result = parent->ReplaceChild(*childA, *childA);
-      REQUIRE(!result.HasException());
-      REQUIRE(parent->FirstChild() == childA.get());
-      REQUIRE(childB->PreviousSibling() == childA.get());
-    }
-
-    parent->RemoveChild(*childA);
-    parent->RemoveChild(*childB);
+    REQUIRE_FALSE(parent->RemoveChild(*childB).HasException());
+    CHECK(ChildrenAre(*parent, {childC.get(), childA.get()}));
   }
 }

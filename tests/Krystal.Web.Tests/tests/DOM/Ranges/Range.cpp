@@ -473,8 +473,9 @@ namespace krys::web::dom::tests
   }
 
   TEST_CASE(
-    "Range: new Range() is a live range collapsed at the start of the document",
-    "[DOM][Range][dom:interface-range][dom:dom-range-range][dom:concept-live-range][dom:concept-range-root]")
+    "Range: new Range() and createRange() give a live range collapsed at the start of the document",
+    "[DOM][Range][dom:interface-range][dom:dom-range-range][dom:concept-live-range][dom:concept-range-root]"
+    "[dom:dom-document-createrange]")
   {
     ConnectedTestData data;
     auto range = data.Document->CreateRange();

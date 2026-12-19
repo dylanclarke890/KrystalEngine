@@ -66,6 +66,7 @@ namespace krys::web::dom::tests
   TEST_CASE(
     "TreeWalker: its root, whatToShow and filter, starting at its root",
     "[DOM][TreeWalker][dom:interface-treewalker][dom:dom-treewalker-root][dom:dom-treewalker-currentnode]"
+    "[dom:treewalker-current]"
     "[dom:dom-treewalker-whattoshow][dom:dom-treewalker-filter][dom:concept-traverse-children]"
     "[dom:concept-traverse-siblings]")
   {
@@ -73,6 +74,12 @@ namespace krys::web::dom::tests
     auto all = data.Document->CreateTreeWalker(*data.Div, ShowAll, nullptr);
     CHECK(&all->Root() == data.Div.get());
     CHECK(&all->CurrentNode() == data.Div.get());
+
+    // Setting currentNode moves the walker to any node, even outside its root.
+    auto fromI = data.Document->CreateTreeWalker(*data.I);
+    fromI->CurrentNode(*data.B);
+    CHECK(&fromI->CurrentNode() == data.B.get());
+    CHECK(fromI->NextNode().ReleaseValue() == data.BText);
 
     // Only the nodes whatToShow shows are returned...
     auto elements = data.Document->CreateTreeWalker(*data.I, WhatToShowFlag::SHOW_ELEMENT, nullptr);
@@ -101,16 +108,6 @@ namespace krys::web::dom::tests
     CHECK(walker->PreviousSibling().ReleaseValue() == data.B.get());
     CHECK(walker->ParentNode().ReleaseValue() == data.Div.get());
     CHECK(walker->LastChild().ReleaseValue() == data.U.get());
-  }
-
-  TEST_CASE("TreeWalker.currentNode: setting it moves the walker to any node, even outside its root",
-            "[DOM][TreeWalker][dom:dom-treewalker-currentnode][dom:treewalker-current]")
-  {
-    WalkTestData data;
-    auto walker = data.Document->CreateTreeWalker(*data.I);
-    walker->CurrentNode(*data.B);
-    CHECK(&walker->CurrentNode() == data.B.get());
-    CHECK(walker->NextNode().ReleaseValue() == data.BText);
   }
 
   TEST_CASE("TreeWalker.parentNode(): the closest ancestor the filter accepts, up to its root",
@@ -279,16 +276,14 @@ namespace krys::web::dom::tests
       skipping->CurrentNode(*data.Em);
       CHECK(skipping->PreviousNode().ReleaseValue() == data.BText);
     }
-  }
 
-  TEST_CASE("TreeWalker.nextNode(): from a node outside its root with nothing after it, null",
-            "[DOM][TreeWalker][dom:dom-treewalker-nextnode]")
-  {
-    WalkTestData data;
-    auto walker = data.Document->CreateTreeWalker(*data.B);
-    // <u> has no children and neither it nor its ancestors have a next sibling, and <b> isn't one of them.
-    walker->CurrentNode(*data.U);
-    CHECK(walker->NextNode().ReleaseValue() == nullptr);
-    CHECK(&walker->CurrentNode() == data.U.get());
+    SECTION("From a node outside its root with nothing after it, null")
+    {
+      auto fromB = data.Document->CreateTreeWalker(*data.B);
+      // <u> has no children and neither it nor its ancestors have a next sibling, and <b> isn't one of them.
+      fromB->CurrentNode(*data.U);
+      CHECK(fromB->NextNode().ReleaseValue() == nullptr);
+      CHECK(&fromB->CurrentNode() == data.U.get());
+    }
   }
 }

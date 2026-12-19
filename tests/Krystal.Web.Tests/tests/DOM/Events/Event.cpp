@@ -39,44 +39,43 @@ namespace krys::web::dom::tests
     }
   }
 
-  TEST_CASE("Event constructor: an untrusted, initialized event with the type and dictionary's values",
-            "[HTML][Event][dom:concept-event-constructor][dom:inner-event-creation-steps]")
+  TEST_CASE(
+    "Event constructor: an untrusted, initialized event with the type and dictionary's values",
+    "[HTML][Event][dom:concept-event-constructor][dom:inner-event-creation-steps][dom:dom-event-type]"
+    "[dom:dom-event-target][dom:dom-event-srcelement][dom:dom-event-bubbles][dom:dom-event-cancelable]"
+    "[dom:dom-event-composed][dom:dom-event-istrusted]")
   {
+    // The host's time at creation.
+    auto &loop = html::EventLoop::Current();
+    loop.Run(loop.Now() + 7ms);
     auto event =
       CreateRef<Event>(event_names::Click, EventInit {.Bubbles = true, .Cancelable = true, .Composed = true});
-    REQUIRE(event->Type() == event_names::Click);
-    REQUIRE(event->Bubbles());
-    REQUIRE(event->Cancelable());
-    REQUIRE(event->Composed());
-    REQUIRE_FALSE(event->IsTrusted());
-    REQUIRE(event->TimeStamp() == html::EventLoop::Current().Now());
-    REQUIRE(event->Target() == nullptr);
-    REQUIRE(event->EventPhase() == EventPhaseType::NONE);
+    CHECK(event->Type() == event_names::Click);
+    CHECK(event->Bubbles());
+    CHECK(event->Cancelable());
+    CHECK(event->Composed());
+    CHECK_FALSE(event->IsTrusted());
+    CHECK(event->TimeStamp() == loop.Now());
+    CHECK(event->Target() == nullptr);
+    CHECK(event->SrcElement() == nullptr);
+    CHECK(event->EventPhase() == EventPhaseType::NONE);
 
-    // Initialized, so dispatching it doesn't throw an InvalidStateError.
+    // The dictionary's members default to false.
+    auto plain = CreateRef<Event>(event_names::Click);
+    CHECK_FALSE(plain->Bubbles());
+    CHECK_FALSE(plain->Cancelable());
+    CHECK_FALSE(plain->Composed());
+
+    // The user agent's events are trusted.
+    CHECK(Event::Create(event_names::Click, false, false)->IsTrusted());
+
+    // Initialized, so dispatching it doesn't throw an InvalidStateError; target and srcElement are then the
+    // target.
     auto document = CreateRef<Document>();
     auto element = NewElement(*document, u8"div");
     REQUIRE_FALSE(element->DispatchEvent(*event).HasException());
-  }
-
-  TEST_CASE("Event.type: the type it was initialized to", "[HTML][Event][dom:dom-event-type]")
-  {
-    auto event = CreateRef<Event>(event_names::Click);
-    REQUIRE(event->Type() == event_names::Click);
-  }
-
-  TEST_CASE("Event.target and srcElement: the event's target", "[HTML][Event][dom:dom-event-target]"
-                                                               "[dom:dom-event-srcelement]")
-  {
-    auto event = CreateRef<Event>(event_names::Click);
-    REQUIRE(event->Target() == nullptr);
-    REQUIRE(event->SrcElement() == nullptr);
-
-    auto document = CreateRef<Document>();
-    auto element = NewElement(*document, u8"div");
-    REQUIRE_FALSE(element->DispatchEvent(*event).HasException());
-    REQUIRE(event->Target().get() == element.get());
-    REQUIRE(event->SrcElement().get() == element.get());
+    CHECK(event->Target().get() == element.get());
+    CHECK(event->SrcElement().get() == element.get());
   }
 
   TEST_CASE("Event.currentTarget: the target whose listeners are being invoked, null outside dispatch",
@@ -249,18 +248,6 @@ namespace krys::web::dom::tests
     REQUIRE(cancelBubble);
   }
 
-  TEST_CASE("Event.bubbles and cancelable: the values they were initialized to",
-            "[HTML][Event][dom:dom-event-bubbles][dom:dom-event-cancelable]")
-  {
-    auto plain = CreateRef<Event>(event_names::Click);
-    REQUIRE_FALSE(plain->Bubbles());
-    REQUIRE_FALSE(plain->Cancelable());
-
-    auto both = CreateRef<Event>(event_names::Click, EventInit {.Bubbles = true, .Cancelable = true});
-    REQUIRE(both->Bubbles());
-    REQUIRE(both->Cancelable());
-  }
-
   TEST_CASE("Set the canceled flag: only for a cancelable event outside a passive listener",
             "[HTML][Event][dom:set-the-canceled-flag][dom:dom-event-preventdefault]"
             "[dom:dom-event-defaultprevented]")
@@ -325,28 +312,6 @@ namespace krys::web::dom::tests
       event->ReturnValue(false);
       REQUIRE(event->ReturnValue());
     }
-  }
-
-  TEST_CASE("Event.composed: the composed flag", "[HTML][Event][dom:dom-event-composed]")
-  {
-    REQUIRE_FALSE(CreateRef<Event>(event_names::Click)->Composed());
-    REQUIRE(CreateRef<Event>(event_names::Click, EventInit {.Composed = true})->Composed());
-  }
-
-  TEST_CASE("Event.isTrusted: false for constructed events, true for the user agent's",
-            "[HTML][Event][dom:dom-event-istrusted]")
-  {
-    REQUIRE_FALSE(CreateRef<Event>(event_names::Click)->IsTrusted());
-    REQUIRE(Event::Create(event_names::Click, false, false)->IsTrusted());
-  }
-
-  TEST_CASE("Event::TimeStamp is the host's time at creation",
-            "[HTML][Event][dom:inner-event-creation-steps]")
-  {
-    auto &loop = html::EventLoop::Current();
-    loop.Run(loop.Now() + 7ms);
-    auto event = CreateRef<Event>(event_names::Click);
-    CHECK(event->TimeStamp() == loop.Now());
   }
 
   TEST_CASE("Event.timeStamp: milliseconds since the window's time origin",

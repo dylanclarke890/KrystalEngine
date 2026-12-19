@@ -21,93 +21,75 @@ namespace krys::web::dom::tests
 {
 #pragma region Node Trees
 
-  TEST_CASE("Length: 0 for doctypes and attributes, the data's length for character data, else the children",
-            "[DOM][TreeQueries][dom:concept-node-length]")
-  {
-    SECTION("Doctypes, attributes and documents")
-    {
-      auto doc = CreateRef<Document>();
-      auto doctype = doc->Implementation().CreateDocumentType(u8"html", u8"", u8"");
-      REQUIRE_FALSE(doctype.HasException());
-      auto attr = doc->CreateAttribute(u8"a");
-      REQUIRE_FALSE(attr.HasException());
-      attr.Value()->Value(u8"value");
-
-      CHECK(TreeQueries::Length(*doctype.Value()) == 0);
-      CHECK(TreeQueries::Length(*attr.Value()) == 0);
-      CHECK(TreeQueries::Length(*doc) == 0);
-      REQUIRE_FALSE(doc->AppendChild(*doctype.Value()).HasException());
-      CHECK(TreeQueries::Length(*doc) == 1);
-    }
-
-    SECTION("Character data counts UTF-8 code units")
-    {
-      auto doc = CreateRef<Document>();
-      CHECK(TreeQueries::Length(*CreateRef<krys::web::Text>(*doc, u8"")) == 0);
-      CHECK(TreeQueries::Length(*CreateRef<krys::web::Text>(*doc, u8"\u00e9")) == 2);
-    }
-
-    SECTION("Elements count their children")
-    {
-      auto doc = CreateRef<Document>();
-      auto parent = CreateRef<TestElement>(*doc);
-      auto child = CreateRef<TestElement>(*doc);
-      auto textNode = CreateRef<krys::web::Text>(*doc, u8"Hello, world!");
-
-      REQUIRE(TreeQueries::Length(*parent) == 0);
-      REQUIRE(TreeQueries::Length(*child) == 0);
-      REQUIRE(TreeQueries::Length(*textNode) == 13);
-
-      REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-      REQUIRE(TreeQueries::Length(*parent) == 1);
-      REQUIRE(TreeQueries::Length(*child) == 0);
-
-      REQUIRE_FALSE(child->AppendChild(*textNode).HasException());
-
-      REQUIRE(TreeQueries::Length(*parent) == 1);
-      REQUIRE(TreeQueries::Length(*child) == 1);
-      REQUIRE(TreeQueries::Length(*textNode) == 13);
-
-      REQUIRE_FALSE(child->RemoveChild(*textNode).HasException());
-      REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
-    }
-  }
-
-  TEST_CASE("Empty: a node whose length is 0", "[DOM][TreeQueries][dom:concept-node-empty]")
+  TEST_CASE("Length and empty: 0 for doctypes and attributes, the data's length for character data, else the "
+            "children; empty when 0",
+            "[DOM][TreeQueries][dom:concept-node-length][dom:concept-node-empty]")
   {
     auto doc = CreateRef<Document>();
+    auto doctype = doc->Implementation().CreateDocumentType(u8"html", u8"", u8"").ReleaseValue();
+    auto attr = doc->CreateAttribute(u8"a").ReleaseValue();
+    attr->Value(u8"value");
+    CHECK(TreeQueries::Length(*doctype) == 0);
+    CHECK(TreeQueries::Length(*attr) == 0);
+    CHECK(TreeQueries::Length(*doc) == 0);
+    REQUIRE_FALSE(doc->AppendChild(*doctype).HasException());
+    CHECK(TreeQueries::Length(*doc) == 1);
+
+    // Character data counts UTF-8 code units.
+    CHECK(TreeQueries::Length(*CreateRef<krys::web::Text>(*doc, u8"")) == 0);
+    CHECK(TreeQueries::Length(*CreateRef<krys::web::Text>(*doc, u8"\u00e9")) == 2);
+
     auto parent = CreateRef<TestElement>(*doc);
     auto child = CreateRef<TestElement>(*doc);
     auto textNode = CreateRef<krys::web::Text>(*doc, u8"Hello, world!");
-
-    REQUIRE(TreeQueries::IsEmpty(*parent));
-    REQUIRE(TreeQueries::IsEmpty(*child));
-    REQUIRE_FALSE(TreeQueries::IsEmpty(*textNode));
+    CHECK(TreeQueries::Length(*parent) == 0);
+    CHECK(TreeQueries::IsEmpty(*parent));
+    CHECK(TreeQueries::Length(*textNode) == 13);
+    CHECK_FALSE(TreeQueries::IsEmpty(*textNode));
 
     REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE_FALSE(TreeQueries::IsEmpty(*parent));
-    REQUIRE(TreeQueries::IsEmpty(*child));
+    CHECK(TreeQueries::Length(*parent) == 1);
+    CHECK_FALSE(TreeQueries::IsEmpty(*parent));
+    CHECK(TreeQueries::Length(*child) == 0);
+    CHECK(TreeQueries::IsEmpty(*child));
 
     REQUIRE_FALSE(child->AppendChild(*textNode).HasException());
-
-    REQUIRE_FALSE(TreeQueries::IsEmpty(*parent));
-    REQUIRE_FALSE(TreeQueries::IsEmpty(*child));
-    REQUIRE_FALSE(TreeQueries::IsEmpty(*textNode));
-
-    REQUIRE_FALSE(child->RemoveChild(*textNode).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
+    CHECK(TreeQueries::Length(*parent) == 1);
+    CHECK(TreeQueries::Length(*child) == 1);
+    CHECK_FALSE(TreeQueries::IsEmpty(*child));
+    CHECK(TreeQueries::Length(*textNode) == 13);
   }
 
 #pragma endregion
 
 #pragma region Document Trees
 
-  TEST_CASE("In a document tree: a node whose root is a document",
+  TEST_CASE("In a document tree, and the document element: a node whose root is a document, and the element "
+            "whose parent is the document, if any",
             "[DOM][TreeQueries][dom:document-trees][dom:in-a-document-tree][dom:in-a-document]"
-            "[dom:concept-document-tree]")
+            "[dom:concept-document-tree][dom:document-element]")
   {
+    SECTION("Elements in and out of a document, between comments")
+    {
+      auto doc = CreateRef<Document>();
+      auto parent = CreateRef<TestElement>(*doc);
+      auto child = CreateRef<TestElement>(*doc);
+      CHECK(TreeQueries::DocumentElement(*doc) == nullptr);
+
+      REQUIRE_FALSE(parent->AppendChild(*child).HasException());
+      CHECK_FALSE(TreeQueries::IsInDocumentTree(*parent));
+      CHECK_FALSE(TreeQueries::IsInDocumentTree(*child));
+      CHECK(TreeQueries::DocumentElement(*doc) == nullptr);
+
+      REQUIRE_FALSE(doc->AppendChild(*doc->CreateComment(u8"c")).HasException());
+      REQUIRE_FALSE(doc->AppendChild(*parent).HasException());
+      REQUIRE_FALSE(doc->AppendChild(*doc->CreateComment(u8"d")).HasException());
+      CHECK(TreeQueries::IsInDocumentTree(*parent));
+      CHECK(TreeQueries::IsInDocumentTree(*child));
+      CHECK(TreeQueries::DocumentElement(*doc) == parent.get());
+      CHECK(doc->DocumentElement() == parent);
+    }
+
     SECTION("A document, and a connected node in a shadow tree")
     {
       auto doc = CreateRef<HTMLDocument>();
@@ -123,62 +105,6 @@ namespace krys::web::dom::tests
       CHECK(inShadow->IsConnected());
       CHECK_FALSE(TreeQueries::IsInDocumentTree(*shadow));
       CHECK_FALSE(TreeQueries::IsInDocumentTree(*inShadow));
-    }
-
-    SECTION("Elements in and out of a document")
-    {
-      auto doc = CreateRef<Document>();
-      auto parent = CreateRef<TestElement>(*doc);
-      auto child = CreateRef<TestElement>(*doc);
-
-      REQUIRE_FALSE(TreeQueries::IsInDocumentTree(*parent));
-      REQUIRE_FALSE(TreeQueries::IsInDocumentTree(*child));
-
-      REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-      REQUIRE_FALSE(TreeQueries::IsInDocumentTree(*parent));
-      REQUIRE_FALSE(TreeQueries::IsInDocumentTree(*child));
-
-      REQUIRE_FALSE(doc->AppendChild(*parent).HasException());
-
-      REQUIRE(TreeQueries::IsInDocumentTree(*parent));
-      REQUIRE(TreeQueries::IsInDocumentTree(*child));
-
-      REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
-      REQUIRE_FALSE(doc->RemoveChild(*parent).HasException());
-    }
-  }
-
-  TEST_CASE("Document element: the element whose parent is the document, if any",
-            "[DOM][TreeQueries][dom:document-element]")
-  {
-    SECTION("Between comments")
-    {
-      auto doc = CreateRef<Document>();
-      REQUIRE_FALSE(doc->AppendChild(*doc->CreateComment(u8"c")).HasException());
-      auto element = CreateRef<TestElement>(*doc);
-      REQUIRE_FALSE(doc->AppendChild(*element).HasException());
-      REQUIRE_FALSE(doc->AppendChild(*doc->CreateComment(u8"d")).HasException());
-      CHECK(TreeQueries::DocumentElement(*doc) == element.get());
-      CHECK(doc->DocumentElement() == element);
-    }
-
-    SECTION("Elements in and out of a document")
-    {
-      auto doc = CreateRef<Document>();
-      auto parent = CreateRef<TestElement>(*doc);
-      auto child = CreateRef<TestElement>(*doc);
-
-      REQUIRE(TreeQueries::DocumentElement(*doc) == nullptr);
-
-      REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-      REQUIRE(TreeQueries::DocumentElement(*doc) == nullptr);
-
-      REQUIRE_FALSE(doc->AppendChild(*parent).HasException());
-      REQUIRE(TreeQueries::DocumentElement(*doc) == parent.get());
-
-      REQUIRE_FALSE(child->Remove().HasException());
-      REQUIRE_FALSE(parent->Remove().HasException());
     }
   }
 
@@ -226,28 +152,18 @@ namespace krys::web::dom::tests
       CHECK(&TreeQueries::Root(*child) == inner.get());
     }
 
-    SECTION("Without a host")
+    SECTION("Without a host, but not in a document")
     {
       auto doc = CreateRef<Document>();
       auto docChild = CreateRef<TestElement>(*doc);
-
-      REQUIRE_FALSE(TreeQueries::IsInShadowTree(*docChild));
-
       REQUIRE_FALSE(doc->AppendChild(*docChild).HasException());
-
-      REQUIRE_FALSE(TreeQueries::IsInShadowTree(*docChild));
+      CHECK_FALSE(TreeQueries::IsInShadowTree(*docChild));
 
       auto shadowRoot = CreateRef<ShadowRoot>(*doc, nullptr);
       auto shadowChild = CreateRef<TestElement>(*doc);
-
-      REQUIRE_FALSE(TreeQueries::IsInShadowTree(*shadowChild));
-
+      CHECK_FALSE(TreeQueries::IsInShadowTree(*shadowChild));
       REQUIRE_FALSE(shadowRoot->AppendChild(*shadowChild).HasException());
-
-      REQUIRE(TreeQueries::IsInShadowTree(*shadowChild));
-
-      REQUIRE_FALSE(doc->RemoveChild(*docChild).HasException());
-      REQUIRE_FALSE(shadowRoot->RemoveChild(*shadowChild).HasException());
+      CHECK(TreeQueries::IsInShadowTree(*shadowChild));
     }
   }
 
@@ -255,467 +171,177 @@ namespace krys::web::dom::tests
 
 #pragma region Trees
 
-  TEST_CASE("IsParent: a node is the parent of its children only", "[TreeQueries][dom:concept-tree-parent]")
+  namespace
   {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto child = CreateRef<TestElement>(*doc);
+    /// @brief parent > (a > a1, b > b1, c > c1), built with Build() so that it can be checked unbuilt first.
+    struct TreeQueriesTestData
+    {
+      Ref<Document> Doc;
+      Ref<TestElement> Parent;
+      Ref<TestElement> A;
+      Ref<TestElement> B;
+      Ref<TestElement> C;
+      Ref<TestElement> A1;
+      Ref<TestElement> B1;
+      Ref<TestElement> C1;
 
-    REQUIRE_FALSE(TreeQueries::IsParent(*parent, *child));
-    REQUIRE_FALSE(TreeQueries::IsParent(*child, *parent));
+      TreeQueriesTestData()
+          : Doc(CreateRef<Document>()), Parent(CreateRef<TestElement>(*Doc)), A(CreateRef<TestElement>(*Doc)),
+            B(CreateRef<TestElement>(*Doc)), C(CreateRef<TestElement>(*Doc)),
+            A1(CreateRef<TestElement>(*Doc)), B1(CreateRef<TestElement>(*Doc)),
+            C1(CreateRef<TestElement>(*Doc))
+      {
+      }
 
-    REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE(TreeQueries::IsParent(*parent, *child));
-    REQUIRE_FALSE(TreeQueries::IsParent(*child, *parent));
-
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
+      void Build()
+      {
+        for (auto *child : {A.get(), B.get(), C.get()})
+        {
+          REQUIRE_FALSE(Parent->AppendChild(*child).HasException());
+        }
+        REQUIRE_FALSE(A->AppendChild(*A1).HasException());
+        REQUIRE_FALSE(B->AppendChild(*B1).HasException());
+        REQUIRE_FALSE(C->AppendChild(*C1).HasException());
+      }
+    };
   }
 
-  TEST_CASE("IsChild: a node is a child of its parent only", "[TreeQueries][dom:concept-tree-child]")
+  TEST_CASE("Parent, child and root: a node's parent, its children, and the root it shares with its parent",
+            "[TreeQueries][dom:concept-tree-parent][dom:concept-tree-child][dom:concept-tree-root]")
   {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto child = CreateRef<TestElement>(*doc);
+    TreeQueriesTestData data;
+    CHECK_FALSE(TreeQueries::IsParent(*data.Parent, *data.A));
+    CHECK_FALSE(TreeQueries::IsChild(*data.A, *data.Parent));
+    CHECK(&TreeQueries::Root(*data.Doc) == data.Doc.get());
+    CHECK(&TreeQueries::Root(*data.Parent) == data.Parent.get());
+    CHECK(&TreeQueries::Root(*data.A) == data.A.get());
 
-    REQUIRE_FALSE(TreeQueries::IsChild(*parent, *child));
-    REQUIRE_FALSE(TreeQueries::IsChild(*child, *parent));
+    data.Build();
+    CHECK(TreeQueries::IsParent(*data.Parent, *data.A));
+    CHECK_FALSE(TreeQueries::IsParent(*data.A, *data.Parent));
+    CHECK_FALSE(TreeQueries::IsParent(*data.Parent, *data.A1));
+    CHECK(TreeQueries::IsChild(*data.A, *data.Parent));
+    CHECK_FALSE(TreeQueries::IsChild(*data.Parent, *data.A));
+    CHECK(&TreeQueries::Root(*data.Parent) == data.Parent.get());
+    CHECK(&TreeQueries::Root(*data.A1) == data.Parent.get());
 
-    REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE_FALSE(TreeQueries::IsChild(*parent, *child));
-    REQUIRE(TreeQueries::IsChild(*child, *parent));
-
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
+    REQUIRE_FALSE(data.Doc->AppendChild(*data.Parent).HasException());
+    CHECK(&TreeQueries::Root(*data.Doc) == data.Doc.get());
+    CHECK(&TreeQueries::Root(*data.Parent) == data.Doc.get());
+    CHECK(&TreeQueries::Root(*data.A1) == data.Doc.get());
   }
 
-  TEST_CASE("Root: a node without a parent is its own root, others share their parent's",
-            "[TreeQueries][dom:concept-tree-root]")
+  TEST_CASE("Descendants and ancestors: inclusive ones include the node itself",
+            "[TreeQueries][dom:concept-tree-descendant][dom:concept-tree-inclusive-descendant]"
+            "[dom:concept-tree-ancestor][dom:concept-tree-inclusive-ancestor]")
   {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto child = CreateRef<TestElement>(*doc);
+    TreeQueriesTestData data;
+    CHECK_FALSE(TreeQueries::IsDescendant(*data.A, *data.Parent));
+    CHECK_FALSE(TreeQueries::IsInclusiveDescendant(*data.A, *data.Parent));
+    CHECK_FALSE(TreeQueries::IsAncestor(*data.Parent, *data.A));
+    CHECK_FALSE(TreeQueries::IsInclusiveAncestor(*data.Parent, *data.A));
 
-    REQUIRE(&TreeQueries::Root(*doc) == doc.get());
-    REQUIRE(&TreeQueries::Root(*parent) == parent.get());
-    REQUIRE(&TreeQueries::Root(*child) == child.get());
+    data.Build();
+    // (descendant, ancestor) pairs, and the reverse.
+    for (auto [descendant, ancestor] : {std::pair {data.A.get(), data.Parent.get()},
+                                        {data.A1.get(), data.Parent.get()},
+                                        {data.A1.get(), data.A.get()}})
+    {
+      CHECK(TreeQueries::IsDescendant(*descendant, *ancestor));
+      CHECK(TreeQueries::IsInclusiveDescendant(*descendant, *ancestor));
+      CHECK(TreeQueries::IsAncestor(*ancestor, *descendant));
+      CHECK(TreeQueries::IsInclusiveAncestor(*ancestor, *descendant));
+      CHECK_FALSE(TreeQueries::IsDescendant(*ancestor, *descendant));
+      CHECK_FALSE(TreeQueries::IsInclusiveDescendant(*ancestor, *descendant));
+      CHECK_FALSE(TreeQueries::IsAncestor(*descendant, *ancestor));
+      CHECK_FALSE(TreeQueries::IsInclusiveAncestor(*descendant, *ancestor));
+    }
+    CHECK_FALSE(TreeQueries::IsDescendant(*data.B1, *data.A));
 
-    REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE(&TreeQueries::Root(*doc) == doc.get());
-    REQUIRE(&TreeQueries::Root(*parent) == parent.get());
-    REQUIRE(&TreeQueries::Root(*child) == parent.get());
-
-    REQUIRE_FALSE(doc->AppendChild(*parent).HasException());
-
-    REQUIRE(&TreeQueries::Root(*doc) == doc.get());
-    REQUIRE(&TreeQueries::Root(*parent) == doc.get());
-    REQUIRE(&TreeQueries::Root(*child) == doc.get());
-
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
-    REQUIRE_FALSE(doc->RemoveChild(*parent).HasException());
+    // Itself, in a tree or not.
+    for (auto *node : {data.Parent.get(), data.A.get(), data.A1.get(), data.C.get()})
+    {
+      CHECK_FALSE(TreeQueries::IsDescendant(*node, *node));
+      CHECK(TreeQueries::IsInclusiveDescendant(*node, *node));
+      CHECK_FALSE(TreeQueries::IsAncestor(*node, *node));
+      CHECK(TreeQueries::IsInclusiveAncestor(*node, *node));
+    }
+    REQUIRE_FALSE(data.C->Remove().HasException());
+    CHECK_FALSE(TreeQueries::IsDescendant(*data.C, *data.C));
+    CHECK(TreeQueries::IsInclusiveDescendant(*data.C, *data.C));
   }
 
-  TEST_CASE("IsDescendant: children and their descendants, never the node itself",
-            "[TreeQueries][dom:concept-tree-descendant]")
+  TEST_CASE("Siblings: different nodes with the same non-null parent; inclusive ones include the node itself",
+            "[TreeQueries][dom:concept-tree-sibling][dom:concept-tree-inclusive-sibling]")
   {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto child = CreateRef<TestElement>(*doc);
-    auto grandchild = CreateRef<TestElement>(*doc);
+    TreeQueriesTestData data;
+    CHECK_FALSE(TreeQueries::IsSibling(*data.A, *data.B));
+    CHECK_FALSE(TreeQueries::IsInclusiveSibling(*data.A, *data.B));
+    CHECK_FALSE(TreeQueries::IsSibling(*data.A, *data.A));
+    CHECK(TreeQueries::IsInclusiveSibling(*data.A, *data.A));
 
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*child, *parent));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*parent, *child));
-
-    REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE(TreeQueries::IsDescendant(*child, *parent));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*parent, *child));
-
-    REQUIRE_FALSE(child->AppendChild(*grandchild).HasException());
-
-    REQUIRE(TreeQueries::IsDescendant(*grandchild, *parent));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*parent, *grandchild));
-
-    REQUIRE(TreeQueries::IsDescendant(*grandchild, *child));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*child, *grandchild));
-
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*parent, *parent));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*child, *child));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*grandchild, *grandchild));
-
-    REQUIRE_FALSE(child->RemoveChild(*grandchild).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
-
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*parent, *parent));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*child, *child));
-    REQUIRE_FALSE(TreeQueries::IsDescendant(*grandchild, *grandchild));
+    data.Build();
+    for (auto *x : {data.A.get(), data.B.get(), data.C.get()})
+    {
+      for (auto *y : {data.A.get(), data.B.get(), data.C.get()})
+      {
+        CHECK(TreeQueries::IsSibling(*x, *y) == (x != y));
+        CHECK(TreeQueries::IsInclusiveSibling(*x, *y));
+      }
+    }
+    CHECK_FALSE(TreeQueries::IsSibling(*data.A1, *data.B1));
+    CHECK_FALSE(TreeQueries::IsInclusiveSibling(*data.A, *data.A1));
   }
 
-  TEST_CASE("IsInclusiveDescendant: the node itself and its descendants",
-            "[TreeQueries][dom:concept-tree-inclusive-descendant]")
+  TEST_CASE(
+    "Preceding, following and index: tree order in the same tree, and the number of preceding siblings",
+    "[TreeQueries][dom:concept-tree-preceding][dom:concept-tree-following][dom:concept-tree-index]")
   {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto child = CreateRef<TestElement>(*doc);
-    auto grandchild = CreateRef<TestElement>(*doc);
+    TreeQueriesTestData data;
+    CHECK_FALSE(TreeQueries::IsPreceding(*data.A, *data.B));
+    CHECK_FALSE(TreeQueries::IsFollowing(*data.B, *data.A));
+    CHECK_FALSE(TreeQueries::IsPreceding(*data.A, *data.A1));
+    CHECK_FALSE(TreeQueries::IsFollowing(*data.A1, *data.A));
+    for (auto *node : {static_cast<Node *>(data.Doc.get()), static_cast<Node *>(data.Parent.get()),
+                       static_cast<Node *>(data.C.get())})
+    {
+      CHECK(TreeQueries::Index(*node) == 0);
+    }
 
-    REQUIRE_FALSE(TreeQueries::IsInclusiveDescendant(*child, *parent));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveDescendant(*parent, *child));
+    data.Build();
+    // (earlier, later) pairs in tree order.
+    for (auto [earlier, later] : {std::pair<Node *, Node *> {data.A.get(), data.B.get()},
+                                  {data.A.get(), data.C.get()},
+                                  {data.B.get(), data.C.get()},
+                                  {data.A.get(), data.A1.get()},
+                                  {data.A.get(), data.B1.get()},
+                                  {data.A.get(), data.C1.get()},
+                                  {data.B.get(), data.B1.get()},
+                                  {data.B.get(), data.C1.get()},
+                                  {data.C.get(), data.C1.get()},
+                                  {data.A1.get(), data.B.get()},
+                                  {data.B1.get(), data.C1.get()},
+                                  {data.Parent.get(), data.C1.get()}})
+    {
+      CHECK(TreeQueries::IsPreceding(*earlier, *later));
+      CHECK(TreeQueries::IsFollowing(*later, *earlier));
+      CHECK_FALSE(TreeQueries::IsPreceding(*later, *earlier));
+      CHECK_FALSE(TreeQueries::IsFollowing(*earlier, *later));
+    }
+    CHECK_FALSE(TreeQueries::IsPreceding(*data.A, *data.A));
+    CHECK_FALSE(TreeQueries::IsFollowing(*data.A, *data.A));
+    // Another tree.
+    CHECK_FALSE(TreeQueries::IsPreceding(*data.Doc, *data.Parent));
+    CHECK_FALSE(TreeQueries::IsFollowing(*data.Parent, *data.Doc));
 
-    REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*child, *parent));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveDescendant(*parent, *child));
-
-    REQUIRE_FALSE(child->AppendChild(*grandchild).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*grandchild, *parent));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveDescendant(*parent, *grandchild));
-
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*grandchild, *child));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveDescendant(*child, *grandchild));
-
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*child, *child));
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*grandchild, *grandchild));
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*parent, *parent));
-
-    REQUIRE_FALSE(child->RemoveChild(*grandchild).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*parent, *parent));
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*child, *child));
-    REQUIRE(TreeQueries::IsInclusiveDescendant(*grandchild, *grandchild));
-  }
-
-  TEST_CASE("IsAncestor: a node is an ancestor of its descendants, never of itself",
-            "[TreeQueries][dom:concept-tree-ancestor]")
-  {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto child = CreateRef<TestElement>(*doc);
-    auto grandchild = CreateRef<TestElement>(*doc);
-
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*parent, *child));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*child, *parent));
-
-    REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE(TreeQueries::IsAncestor(*parent, *child));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*child, *parent));
-
-    REQUIRE_FALSE(child->AppendChild(*grandchild).HasException());
-
-    REQUIRE(TreeQueries::IsAncestor(*parent, *grandchild));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*grandchild, *parent));
-
-    REQUIRE(TreeQueries::IsAncestor(*child, *grandchild));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*grandchild, *child));
-
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*parent, *parent));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*child, *child));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*grandchild, *grandchild));
-
-    REQUIRE_FALSE(child->RemoveChild(*grandchild).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
-
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*parent, *parent));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*child, *child));
-    REQUIRE_FALSE(TreeQueries::IsAncestor(*grandchild, *grandchild));
-  }
-
-  TEST_CASE("IsInclusiveAncestor: the node itself and its ancestors",
-            "[TreeQueries][dom:concept-tree-inclusive-ancestor]")
-  {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto child = CreateRef<TestElement>(*doc);
-    auto grandchild = CreateRef<TestElement>(*doc);
-
-    REQUIRE_FALSE(TreeQueries::IsInclusiveAncestor(*parent, *child));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveAncestor(*child, *parent));
-
-    REQUIRE_FALSE(parent->AppendChild(*child).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*parent, *child));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveAncestor(*child, *parent));
-
-    REQUIRE_FALSE(child->AppendChild(*grandchild).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*parent, *grandchild));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveAncestor(*grandchild, *parent));
-
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*child, *grandchild));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveAncestor(*grandchild, *child));
-
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*parent, *parent));
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*child, *child));
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*grandchild, *grandchild));
-
-    REQUIRE_FALSE(child->RemoveChild(*grandchild).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*parent, *parent));
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*child, *child));
-    REQUIRE(TreeQueries::IsInclusiveAncestor(*grandchild, *grandchild));
-  }
-
-  TEST_CASE("IsSibling: different nodes with the same non-null parent",
-            "[TreeQueries][dom:concept-tree-sibling]")
-  {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-    auto childC = CreateRef<TestElement>(*doc);
-
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childA, *childB));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childB, *childA));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childA, *childC));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childC, *childA));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childB, *childC));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childC, *childB));
-
-    REQUIRE_FALSE(parent->AppendChild(*childA).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childB).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childC).HasException());
-
-    REQUIRE(TreeQueries::IsSibling(*childA, *childB));
-    REQUIRE(TreeQueries::IsSibling(*childB, *childA));
-    REQUIRE(TreeQueries::IsSibling(*childA, *childC));
-    REQUIRE(TreeQueries::IsSibling(*childC, *childA));
-    REQUIRE(TreeQueries::IsSibling(*childB, *childC));
-    REQUIRE(TreeQueries::IsSibling(*childC, *childB));
-
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childA, *childA));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childB, *childB));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childC, *childC));
-
-    REQUIRE_FALSE(parent->RemoveChild(*childC).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childB).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childA).HasException());
-
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childA, *childA));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childB, *childB));
-    REQUIRE_FALSE(TreeQueries::IsSibling(*childC, *childC));
-  }
-
-  TEST_CASE("IsInclusiveSibling: the node itself and its siblings",
-            "[TreeQueries][dom:concept-tree-inclusive-sibling]")
-  {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-    auto childC = CreateRef<TestElement>(*doc);
-
-    REQUIRE_FALSE(TreeQueries::IsInclusiveSibling(*childA, *childB));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveSibling(*childB, *childA));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveSibling(*childA, *childC));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveSibling(*childC, *childA));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveSibling(*childB, *childC));
-    REQUIRE_FALSE(TreeQueries::IsInclusiveSibling(*childC, *childB));
-
-    REQUIRE_FALSE(parent->AppendChild(*childA).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childB).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childC).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childA, *childB));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childB, *childA));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childA, *childC));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childC, *childA));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childB, *childC));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childC, *childB));
-
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childA, *childA));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childB, *childB));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childC, *childC));
-
-    REQUIRE_FALSE(parent->RemoveChild(*childA).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childB).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childC).HasException());
-
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childA, *childA));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childB, *childB));
-    REQUIRE(TreeQueries::IsInclusiveSibling(*childC, *childC));
-  }
-
-  TEST_CASE("IsPreceding: earlier in tree order in the same tree",
-            "[TreeQueries][dom:concept-tree-preceding]")
-  {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-    auto childC = CreateRef<TestElement>(*doc);
-    auto grandchildA = CreateRef<TestElement>(*doc);
-    auto grandchildB = CreateRef<TestElement>(*doc);
-    auto grandchildC = CreateRef<TestElement>(*doc);
-
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childA, *childB));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childB, *childA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childA, *childC));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childC, *childA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childB, *childC));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childC, *childB));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childA, *grandchildA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*grandchildA, *childA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childB, *grandchildB));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*grandchildB, *childB));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childC, *grandchildC));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*grandchildC, *childC));
-
-    REQUIRE_FALSE(parent->AppendChild(*childA).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childB).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childC).HasException());
-    REQUIRE_FALSE(childA->AppendChild(*grandchildA).HasException());
-    REQUIRE_FALSE(childB->AppendChild(*grandchildB).HasException());
-    REQUIRE_FALSE(childC->AppendChild(*grandchildC).HasException());
-
-    REQUIRE(TreeQueries::IsPreceding(*childA, *childB));
-    REQUIRE(TreeQueries::IsPreceding(*childA, *childC));
-    REQUIRE(TreeQueries::IsPreceding(*childB, *childC));
-    REQUIRE(TreeQueries::IsPreceding(*childA, *grandchildA));
-    REQUIRE(TreeQueries::IsPreceding(*childA, *grandchildB));
-    REQUIRE(TreeQueries::IsPreceding(*childA, *grandchildC));
-    REQUIRE(TreeQueries::IsPreceding(*childB, *grandchildB));
-    REQUIRE(TreeQueries::IsPreceding(*childB, *grandchildC));
-    REQUIRE(TreeQueries::IsPreceding(*childC, *grandchildC));
-    REQUIRE(TreeQueries::IsPreceding(*grandchildA, *childB));
-    REQUIRE(TreeQueries::IsPreceding(*grandchildB, *grandchildC));
-    REQUIRE(TreeQueries::IsPreceding(*parent, *grandchildC));
-
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childB, *grandchildA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childA, *childA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*doc, *parent));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childB, *childA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childC, *childA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*childC, *childB));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*grandchildA, *childA));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*grandchildB, *childB));
-    REQUIRE_FALSE(TreeQueries::IsPreceding(*grandchildC, *childC));
-
-    REQUIRE_FALSE(parent->RemoveChild(*childA).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childB).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childC).HasException());
-    REQUIRE_FALSE(childA->RemoveChild(*grandchildA).HasException());
-    REQUIRE_FALSE(childB->RemoveChild(*grandchildB).HasException());
-    REQUIRE_FALSE(childC->RemoveChild(*grandchildC).HasException());
-  }
-
-  TEST_CASE("IsFollowing: later in tree order in the same tree", "[TreeQueries][dom:concept-tree-following]")
-  {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-    auto childC = CreateRef<TestElement>(*doc);
-    auto grandchildA = CreateRef<TestElement>(*doc);
-    auto grandchildB = CreateRef<TestElement>(*doc);
-    auto grandchildC = CreateRef<TestElement>(*doc);
-
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *childB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childB, *childA));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *childC));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childC, *childA));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childB, *childC));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childC, *childB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *grandchildA));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*grandchildA, *childA));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childB, *grandchildB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*grandchildB, *childB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childC, *grandchildC));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*grandchildC, *childC));
-
-    REQUIRE_FALSE(parent->AppendChild(*childA).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childB).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childC).HasException());
-    REQUIRE_FALSE(childA->AppendChild(*grandchildA).HasException());
-    REQUIRE_FALSE(childB->AppendChild(*grandchildB).HasException());
-    REQUIRE_FALSE(childC->AppendChild(*grandchildC).HasException());
-
-    REQUIRE(TreeQueries::IsFollowing(*childB, *childA));
-    REQUIRE(TreeQueries::IsFollowing(*childC, *childA));
-    REQUIRE(TreeQueries::IsFollowing(*childC, *childB));
-    REQUIRE(TreeQueries::IsFollowing(*grandchildA, *childA));
-    REQUIRE(TreeQueries::IsFollowing(*grandchildB, *childB));
-    REQUIRE(TreeQueries::IsFollowing(*grandchildC, *childC));
-    REQUIRE(TreeQueries::IsFollowing(*childB, *grandchildA));
-    REQUIRE(TreeQueries::IsFollowing(*grandchildC, *grandchildB));
-    REQUIRE(TreeQueries::IsFollowing(*grandchildC, *parent));
-
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*grandchildA, *childB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *childA));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*parent, *doc));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *childB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *childC));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childB, *childC));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *grandchildA));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *grandchildB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childA, *grandchildC));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childB, *grandchildB));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childB, *grandchildC));
-    REQUIRE_FALSE(TreeQueries::IsFollowing(*childC, *grandchildC));
-
-    REQUIRE_FALSE(childC->RemoveChild(*grandchildC).HasException());
-    REQUIRE_FALSE(childB->RemoveChild(*grandchildB).HasException());
-    REQUIRE_FALSE(childA->RemoveChild(*grandchildA).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childC).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childB).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childA).HasException());
-  }
-
-  TEST_CASE("Index: the number of preceding siblings", "[TreeQueries][dom:concept-tree-index]")
-  {
-    auto doc = CreateRef<Document>();
-    auto parent = CreateRef<TestElement>(*doc);
-    auto childA = CreateRef<TestElement>(*doc);
-    auto childB = CreateRef<TestElement>(*doc);
-    auto childC = CreateRef<TestElement>(*doc);
-    auto grandchildA = CreateRef<TestElement>(*doc);
-    auto grandchildB = CreateRef<TestElement>(*doc);
-    auto grandchildC = CreateRef<TestElement>(*doc);
-
-    REQUIRE(TreeQueries::Index(*doc) == 0);
-    REQUIRE(TreeQueries::Index(*parent) == 0);
-    REQUIRE(TreeQueries::Index(*childA) == 0);
-    REQUIRE(TreeQueries::Index(*childB) == 0);
-    REQUIRE(TreeQueries::Index(*childC) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildA) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildB) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildC) == 0);
-
-    REQUIRE_FALSE(parent->AppendChild(*childA).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childB).HasException());
-    REQUIRE_FALSE(parent->AppendChild(*childC).HasException());
-    REQUIRE_FALSE(childA->AppendChild(*grandchildA).HasException());
-    REQUIRE_FALSE(childB->AppendChild(*grandchildB).HasException());
-    REQUIRE_FALSE(childC->AppendChild(*grandchildC).HasException());
-
-    REQUIRE(TreeQueries::Index(*doc) == 0);
-    REQUIRE(TreeQueries::Index(*parent) == 0);
-    REQUIRE(TreeQueries::Index(*childA) == 0);
-    REQUIRE(TreeQueries::Index(*childB) == 1);
-    REQUIRE(TreeQueries::Index(*childC) == 2);
-    REQUIRE(TreeQueries::Index(*grandchildA) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildB) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildC) == 0);
-
-    REQUIRE_FALSE(childC->RemoveChild(*grandchildC).HasException());
-    REQUIRE_FALSE(childB->RemoveChild(*grandchildB).HasException());
-    REQUIRE_FALSE(childA->RemoveChild(*grandchildA).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childC).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childB).HasException());
-    REQUIRE_FALSE(parent->RemoveChild(*childA).HasException());
-
-    REQUIRE(TreeQueries::Index(*doc) == 0);
-    REQUIRE(TreeQueries::Index(*parent) == 0);
-    REQUIRE(TreeQueries::Index(*childA) == 0);
-    REQUIRE(TreeQueries::Index(*childB) == 0);
-    REQUIRE(TreeQueries::Index(*childC) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildA) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildB) == 0);
-    REQUIRE(TreeQueries::Index(*grandchildC) == 0);
+    CHECK(TreeQueries::Index(*data.Parent) == 0);
+    CHECK(TreeQueries::Index(*data.A) == 0);
+    CHECK(TreeQueries::Index(*data.B) == 1);
+    CHECK(TreeQueries::Index(*data.C) == 2);
+    CHECK(TreeQueries::Index(*data.C1) == 0);
+    REQUIRE_FALSE(data.A->Remove().HasException());
+    CHECK(TreeQueries::Index(*data.A) == 0);
+    CHECK(TreeQueries::Index(*data.C) == 1);
   }
 
   TEST_CASE("Next and Previous: preorder, depth-first traversal", "[TreeQueries][dom:concept-tree-order]")
@@ -818,7 +444,6 @@ namespace krys::web::dom::tests
 
     REQUIRE_FALSE(parent->RemoveChild(*child).HasException());
     REQUIRE(&TreeQueries::ShadowIncludingRoot(*inShadow) == child.get());
-    REQUIRE_FALSE(doc->RemoveChild(*parent).HasException());
   }
 
   TEST_CASE("Shadow-including tree order: a host's shadow tree comes just after it, before its children",
