@@ -138,7 +138,10 @@ namespace krys::web::css
         if (_ruleSet)
         {
           AddStyleRule(static_cast<StyleRuleWithNesting &>(*rule));
+          return;
         }
+        // The dynamic media query scan still looks for layers and at-rules in the nested rules.
+        AddChildRules(static_cast<StyleRuleWithNesting &>(*rule).NestedRules());
         return;
 
       case RuleType::Style:
@@ -169,8 +172,9 @@ namespace krys::web::css
         // @see https://drafts.csswg.org/css-nesting/#nesting-at-scope
         // For the purposes of the style rules in its body and its own <scope-end> selector,
         // the @scope rule is treated as an ancestor style rule, matching the elements matched by its
-        // <scope-start> selector.
-        if (!scopeRule.OriginalScopeStart().IsEmpty() && scopeRule.ScopeStart().IsEmpty())
+        // <scope-start> selector. The dynamic media query scan doesn't track the parent style rules, so it
+        // leaves the selectors unresolved.
+        if (_ruleSet && !scopeRule.OriginalScopeStart().IsEmpty() && scopeRule.ScopeStart().IsEmpty())
         {
           const SelectorList *parentResolvedSelectorList = nullptr;
           if (!_selectorListStack.empty())
@@ -180,7 +184,7 @@ namespace krys::web::css
           scopeRule.SetScopeStart(
             SelectorParser::ResolveNestingParent(scopeRule.OriginalScopeStart(), parentResolvedSelectorList));
         }
-        if (!scopeRule.OriginalScopeEnd().IsEmpty() && scopeRule.ScopeEnd().IsEmpty())
+        if (_ruleSet && !scopeRule.OriginalScopeEnd().IsEmpty() && scopeRule.ScopeEnd().IsEmpty())
         {
           scopeRule.SetScopeEnd(
             SelectorParser::ResolveNestingParent(scopeRule.OriginalScopeEnd(), &scopeRule.ScopeStart()));

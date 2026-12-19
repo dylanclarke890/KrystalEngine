@@ -39,7 +39,8 @@ namespace krys::web::css
   class RuleSet;
 
   /// @brief The user agent style sheets and the rule sets built from them, shared by every document. Sheets
-  /// for SVG, MathML and some HTML features are added when the first element that needs them is styled.
+  /// for SVG, MathML and some HTML features are added when the first element that needs them is styled, which
+  /// builds the default rule sets again.
   class UserAgentStyle
   {
   public:
@@ -64,6 +65,7 @@ namespace krys::web::css
     static void EnsureDefaultStyleSheetsForElement(const Element &element) noexcept;
 
   private:
-    static void AddToDefaultStyle(StyleSheetContents &sheet) noexcept;
+    /// @brief Builds the default rule sets and the media query sheet again from every sheet loaded so far.
+    static void BuildDefaultStyle() noexcept;
   };
 }

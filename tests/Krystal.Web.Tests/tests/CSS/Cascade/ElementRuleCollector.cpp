@@ -230,12 +230,34 @@ namespace krys::web::css::tests
       REQUIRE(quirksResult->UserAgentDeclarations.size() > standardsResult->UserAgentDeclarations.size());
     }
 
+    SECTION("The user agent's rule sets are sorted together, by specificity first")
+    {
+      auto quirks = ParseWithStyleSheets(u8"<table><form id=f></form></table>");
+      REQUIRE(quirks->InQuirksMode());
+      auto &form = ById(*quirks, u8"f");
+      ElementRuleCollector collector(form, RuleSetsFor(form), nullptr,
+                                     css::SelectorChecker::Mode::CollectingRules);
+      collector.MatchUARules();
+      Strings selectors;
+      for (auto &rule : collector.MatchedRuleList())
+      {
+        selectors.push_back(ToNarrow(rule->GetSelectorList().SelectorsText()));
+      }
+      // The quirks sheet's `form` comes after the default sheet's, but before the default sheet's more
+      // specific rule.
+      REQUIRE(selectors.size() == 3uz);
+      CHECK(selectors[0] == "form");
+      CHECK(selectors[1] == "form");
+      CHECK(selectors[2].find("> form") != std::string::npos);
+    }
+
     SECTION("Links")
     {
-      auto document = ParseWithStyleSheets(
-        u8"<!DOCTYPE html><style>:link { --n: link; }</style><a id=a href=x></a><a id=b></a>");
+      auto document = ParseWithStyleSheets(u8"<!DOCTYPE html><style>:link { --n: link; } :visited { --n: "
+                                           u8"visited; }</style><a id=a href=x></a><a id=b></a>");
       auto link = MatchAll(ById(*document, u8"a"));
       REQUIRE(link->IsForLink);
+      // Links aren't visited: `:visited` is in the link bucket, but doesn't match from it.
       REQUIRE(MatchedNames(link->AuthorDeclarations) == Strings {"link"});
 
       auto anchor = MatchAll(ById(*document, u8"b"));

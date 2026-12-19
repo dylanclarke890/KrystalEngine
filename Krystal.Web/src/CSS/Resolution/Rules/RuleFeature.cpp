@@ -752,6 +752,7 @@ namespace krys::web::css
     PseudoClassRules.clear();
     PseudoClassesAffectingHost.clear();
     PseudoClasses.clear();
+    UsedMatchElements = {};
     UsesFirstLineRules = false;
     UsesFirstLetterRules = false;
     HasStartingStyleRules = false;

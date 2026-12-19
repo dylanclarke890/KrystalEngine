@@ -29,7 +29,6 @@
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentStyle.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/CSS/Animations/KeyframesRule.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/StylePropertiesInlines.hpp"
@@ -37,7 +36,6 @@
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -98,18 +96,6 @@ namespace krys::web::css
       CounterStyleRegistry::ResolveUserAgentReferences();
     }
 
-    void AddUserAgentKeyframes(StyleSheetContents &sheet) noexcept
-    {
-      // This does not handle nested rules.
-      for (auto &rule : sheet.ChildRules())
-      {
-        if (auto *styleRuleKeyframes = DynamicDowncast<KeyframesRule>(*rule))
-        {
-          StyleResolver::AddUserAgentKeyframeStyle(ShareRef(*styleRuleKeyframes));
-        }
-      }
-    }
-
     /// @brief Whether @p element is a form control (button, fieldset, input, output, select or textarea), a
     /// meter or a progress element.
     KRYS_NODISCARD bool IsFormControlMeterOrProgress(const Element &element) noexcept
@@ -129,38 +115,67 @@ namespace krys::web::css
     }
   }
 
-  void UserAgentStyle::AddToDefaultStyle(StyleSheetContents &sheet) noexcept
+  void UserAgentStyle::BuildDefaultStyle() noexcept
   {
+    // The sheets are added in a fixed order, so the order of appearance between them doesn't depend on which
+    // elements a document styles first.
+    const StyleSheetContents *sheets[] {
+      DefaultStyleSheet, HorizontalFormControlsStyleSheet, PopoverStyleSheet,           SVGStyleSheet,
+      MathMLStyleSheet,  MathMLCoreExtrasStyleSheet,       MathMLFontSizeMathStyleSheet};
+
+    auto defaultStyle = RuleSet::Create();
+    auto defaultPrintStyle = RuleSet::Create();
+    auto mediaQueryStyleSheet = StyleSheetContents::Create(ParserContext(ParserMode::UASheet));
+    for (auto *sheet : sheets)
     {
-      RuleSetBuilder screenBuilder(*DefaultStyle, ScreenEval());
-      screenBuilder.AddRulesFromSheet(sheet);
+      if (!sheet)
+      {
+        continue;
+      }
+
+      {
+        RuleSetBuilder screenBuilder(*defaultStyle, ScreenEval());
+        screenBuilder.AddRulesFromSheet(*sheet);
+      }
+
+      {
+        RuleSetBuilder printBuilder(*defaultPrintStyle, PrintEval());
+        printBuilder.AddRulesFromSheet(*sheet);
+      }
+
+      // Build a stylesheet consisting of non-trivial media queries seen in default style.
+      // Rulesets for these can't be global and need to be built in document context.
+      for (auto &rule : sheet->ChildRules())
+      {
+        auto *mediaRule = DynamicDowncast<MediaRule>(*rule);
+        if (!mediaRule)
+        {
+          continue;
+        }
+        auto &mediaQuery = mediaRule->MediaQueries();
+        if (ScreenEval().Evaluate(mediaQuery))
+        {
+          continue;
+        }
+        if (PrintEval().Evaluate(mediaQuery))
+        {
+          continue;
+        }
+        mediaQueryStyleSheet->ParserAppendRule(mediaRule->Copy());
+      }
     }
 
+    // The previous rule sets are only used while an element's rules are matched, so they can go. Their rules
+    // stay alive in the sheets.
+    if (DefaultStyle)
     {
-      RuleSetBuilder printBuilder(*DefaultPrintStyle, PrintEval());
-      printBuilder.AddRulesFromSheet(sheet);
+      auto previousStyle = AdoptRef(*DefaultStyle);
+      auto previousPrintStyle = AdoptRef(*DefaultPrintStyle);
+      auto previousMediaQueryStyleSheet = AdoptRef(*MediaQueryStyleSheet);
     }
-
-    // Build a stylesheet consisting of non-trivial media queries seen in default style.
-    // Rulesets for these can't be global and need to be built in document context.
-    for (auto &rule : sheet.ChildRules())
-    {
-      auto *mediaRule = DynamicDowncast<MediaRule>(*rule);
-      if (!mediaRule)
-      {
-        continue;
-      }
-      auto &mediaQuery = mediaRule->MediaQueries();
-      if (ScreenEval().Evaluate(mediaQuery))
-      {
-        continue;
-      }
-      if (PrintEval().Evaluate(mediaQuery))
-      {
-        continue;
-      }
-      MediaQueryStyleSheet->ParserAppendRule(mediaRule->Copy());
-    }
+    DefaultStyle = defaultStyle.release();
+    DefaultPrintStyle = defaultPrintStyle.release();
+    MediaQueryStyleSheet = mediaQueryStyleSheet.release();
 
     ++DefaultStyleVersion;
   }
@@ -172,10 +187,7 @@ namespace krys::web::css
       return;
     }
 
-    DefaultStyle = RuleSet::Create().release();
-    DefaultPrintStyle = RuleSet::Create().release();
     DefaultQuirksStyle = RuleSet::Create().release();
-    MediaQueryStyleSheet = StyleSheetContents::Create(ParserContext(ParserMode::UASheet)).release();
 
     auto extraDefaultStyleSheet = RenderTheme::Singleton().ExtraDefaultStyleSheet();
     if (extraDefaultStyleSheet.empty())
@@ -187,7 +199,7 @@ namespace krys::web::css
       DefaultStyleSheet =
         ParseUASheet(utf8_string(HTMLUserAgentStyleSheet) + utf8_string(extraDefaultStyleSheet));
     }
-    AddToDefaultStyle(*DefaultStyleSheet);
+    BuildDefaultStyle();
 
     CounterStylesStyleSheet = ParseUASheet(CounterStylesUserAgentStyleSheet);
     AddToCounterStyleRegistry(*CounterStylesStyleSheet);
@@ -204,56 +216,49 @@ namespace krys::web::css
 
   void UserAgentStyle::EnsureDefaultStyleSheetsForElement(const Element &element) noexcept
   {
+    bool added = false;
+    auto add = [&](StyleSheetContents *&sheet, CSSOMStringView text)
+    {
+      if (!sheet)
+      {
+        sheet = ParseUASheet(text);
+        added = true;
+      }
+    };
+
     if (Is<HTMLElement>(element))
     {
       // FIXME: The switch control style sheet, for checkboxes with the switch attribute, once there are
       // settings (SwitchControlEnabled is off by default).
 
-      if (!PopoverStyleSheet && element.HasAttribute(u8"popover"))
+      if (element.HasAttribute(u8"popover"))
       {
-        PopoverStyleSheet = ParseUASheet(PopoverUserAgentStyleSheet);
-        AddToDefaultStyle(*PopoverStyleSheet);
+        add(PopoverStyleSheet, PopoverUserAgentStyleSheet);
       }
 
       // FIXME: Support vertical writing modes in the other form controls; only sliders have them.
       if (IsFormControlMeterOrProgress(element))
       {
-        if (!HorizontalFormControlsStyleSheet)
-        {
-          HorizontalFormControlsStyleSheet = ParseUASheet(HorizontalFormControlsUserAgentStyleSheet);
-          AddToDefaultStyle(*HorizontalFormControlsStyleSheet);
-        }
+        add(HorizontalFormControlsStyleSheet, HorizontalFormControlsUserAgentStyleSheet);
       }
     }
     else if (Is<SVGElement>(element))
     {
-      if (!SVGStyleSheet)
-      {
-        SVGStyleSheet = ParseUASheet(SVGUserAgentStyleSheet);
-        AddToDefaultStyle(*SVGStyleSheet);
-      }
+      add(SVGStyleSheet, SVGUserAgentStyleSheet);
     }
     else if (Is<MathMLElement>(element))
     {
-      if (!MathMLStyleSheet)
-      {
-        MathMLStyleSheet = ParseUASheet(MathMLUserAgentStyleSheet);
-        AddToDefaultStyle(*MathMLStyleSheet);
-      }
-
-      if (!MathMLCoreExtrasStyleSheet)
-      {
-        MathMLCoreExtrasStyleSheet = ParseUASheet(MathMLCoreExtrasUserAgentStyleSheet);
-        AddToDefaultStyle(*MathMLCoreExtrasStyleSheet);
-      }
-      if (!MathMLFontSizeMathStyleSheet)
-      {
-        MathMLFontSizeMathStyleSheet = ParseUASheet(MathMLFontSizeMathUserAgentStyleSheet);
-        AddToDefaultStyle(*MathMLFontSizeMathStyleSheet);
-      }
+      add(MathMLStyleSheet, MathMLUserAgentStyleSheet);
+      add(MathMLCoreExtrasStyleSheet, MathMLCoreExtrasUserAgentStyleSheet);
+      add(MathMLFontSizeMathStyleSheet, MathMLFontSizeMathUserAgentStyleSheet);
     }
 
     // FIXME: The fullscreen style sheet, once documents have the Fullscreen API.
+
+    if (added)
+    {
+      BuildDefaultStyle();
+    }
 
     krys_debug_assert(DefaultStyle->Features().IdsInRules.empty());
   }

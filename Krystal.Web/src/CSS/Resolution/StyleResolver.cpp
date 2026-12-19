@@ -29,7 +29,6 @@
 
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/CSS/Animations/Computed/Animation.hpp"
@@ -233,18 +232,6 @@ namespace krys::web::css
       Document().RenderViewStyle().GetFontCascade().Update(
         ShareRefPtr<FontSelector>(&Document().GetFontSelector()));
     }
-  }
-
-  KeyframesRuleMap &StyleResolver::UserAgentKeyframes() noexcept
-  {
-    static NeverDestroyed<KeyframesRuleMap> keyframes;
-    return keyframes;
-  }
-
-  void StyleResolver::AddUserAgentKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept
-  {
-    const auto animationName = rule->Name();
-    UserAgentKeyframes().insert_or_assign(animationName, krys::move(rule));
   }
 
   void StyleResolver::AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept
@@ -464,7 +451,7 @@ namespace krys::web::css
   bool StyleResolver::IsAnimationNameValid(const CSSOMString &name) const noexcept
   {
     auto atom = CSSOMStringAtom(name);
-    return _keyframesRuleMap.contains(atom) || UserAgentKeyframes().contains(atom);
+    return _keyframesRuleMap.contains(atom);
   }
 
   List<Ref<KeyframeRule>>
@@ -476,15 +463,10 @@ namespace krys::web::css
       return {};
     }
 
-    // Check author map first then check user-agent map.
     auto it = _keyframesRuleMap.find(animationName);
     if (it == _keyframesRuleMap.end())
     {
-      it = UserAgentKeyframes().find(animationName);
-      if (it == UserAgentKeyframes().end())
-      {
-        return {};
-      }
+      return {};
     }
 
     auto compositeOperationForKeyframe = [](const KeyframeRule &keyframe) -> CompositeOperation

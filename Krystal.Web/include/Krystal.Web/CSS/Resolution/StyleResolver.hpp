@@ -221,10 +221,6 @@ namespace krys::web::css
 
     KRYS_NODISCARD Maybe<DynamicMediaQueryEvaluationChanges> EvaluateDynamicMediaQueries() noexcept;
 
-    KRYS_NODISCARD static KeyframesRuleMap &UserAgentKeyframes() noexcept;
-
-    static void AddUserAgentKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept;
-
     void AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept;
 
     KRYS_NODISCARD List<Ref<KeyframeRule>>

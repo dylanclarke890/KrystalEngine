@@ -97,6 +97,21 @@ namespace krys::web::css::tests
       CHECK(changes->InvalidationRuleSets.empty());
     }
 
+    SECTION("Layers in nested style rules need the style to be reset too")
+    {
+      auto sheet = ParseSheet(u8"@media (min-width: 1px) { .a { @layer x { .b {} } } } .c {}");
+      auto ruleSet = RuleSet::Create();
+      RuleSetBuilderTestAdd(*ruleSet, *sheet, resolver);
+
+      CHECK_FALSE(ruleSet->ClassRules(Atom(u8"a")));
+      CHECK_FALSE(ruleSet->ClassRules(Atom(u8"b")));
+      CHECK(ruleSet->ClassRules(Atom(u8"c")));
+
+      auto changes = ruleSet->EvaluateDynamicMediaQueryRules(RuleSetBuilderTestMatchingScreen());
+      REQUIRE(changes);
+      CHECK(changes->ChangeType == DynamicMediaQueryEvaluationChanges::Type::ResetStyle);
+    }
+
     SECTION("Without a resolver they're evaluated once, and a change resets the style")
     {
       auto sheet = ParseSheet(u8"@media (min-width: 1px) { .a {} }");

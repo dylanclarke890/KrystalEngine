@@ -71,6 +71,9 @@ namespace krys::web::css
     uint32 ScopingRootDistance {0};
     ScopeOrdinal StyleScopeOrdinal;
     css::CascadeLayerPriority CascadeLayerPriority;
+    /// @brief Which of an origin's rule sets the rule is from, in order of appearance (the user agent has
+    /// several); positions only order rules of the same set.
+    uint8 RuleSetIndex {0};
   };
 
   /// @brief Collects the rules that match an element (or one of its pseudo-elements) from the rule sets that
@@ -164,7 +167,7 @@ namespace krys::web::css
                                    IsCacheable isCacheable = IsCacheable::Yes,
                                    FromStyleAttribute fromStyleAttribute = FromStyleAttribute::No) noexcept;
 
-    void MatchUARules(const RuleSet &rules) noexcept;
+    void CollectMatchingUARules(const RuleSet &rules, uint8 ruleSetIndex) noexcept;
 
     void AddElementInlineStyleProperties(bool includeSMILProperties) noexcept;
 

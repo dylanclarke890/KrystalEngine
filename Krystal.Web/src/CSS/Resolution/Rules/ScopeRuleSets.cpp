@@ -178,12 +178,12 @@ namespace krys::web::css
       return;
     }
 
-    auto ruleCount = UserAgentStyle::MediaQueryStyleSheet->RuleCount();
-    if (_userAgentMediaQueryStyle && ruleCount == _userAgentMediaQueryRuleCountOnUpdate)
+    // Loading a user agent sheet builds a new media query sheet.
+    if (_userAgentMediaQueryStyle && _userAgentMediaQueryStyleVersion == UserAgentStyle::DefaultStyleVersion)
     {
       return;
     }
-    _userAgentMediaQueryRuleCountOnUpdate = ruleCount;
+    _userAgentMediaQueryStyleVersion = UserAgentStyle::DefaultStyleVersion;
 
     // Media queries on user agent sheet need to evaluated in document context. They behave like author sheets
     // in this respect.

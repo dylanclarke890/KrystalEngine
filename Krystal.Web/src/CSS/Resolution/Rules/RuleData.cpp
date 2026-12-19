@@ -68,7 +68,10 @@ namespace krys::web::css
         }
         return MatchBasedOnRuleHash::None;
       }
-      if (SelectorChecker::IsCommonPseudoClassSelector(&selector))
+      // `:visited` is in the link bucket with `:link`, but only the selector checker knows whether a link is
+      // visited.
+      if (SelectorChecker::IsCommonPseudoClassSelector(&selector)
+          && selector.PseudoClass() != SelectorPseudoClass::Visited)
       {
         return MatchBasedOnRuleHash::ClassB;
       }
@@ -109,7 +112,7 @@ namespace krys::web::css
           return PropertyAllowlistForPseudoElement(css::PseudoElementType::Marker);
         }
 
-        if (const auto *selectorList = selector->SubSelectors())
+        if (const auto *selectorList = component->SubSelectors())
         {
           for (auto &subSelector : *selectorList)
           {

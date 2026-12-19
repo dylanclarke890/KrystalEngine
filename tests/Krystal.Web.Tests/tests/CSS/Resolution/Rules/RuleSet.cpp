@@ -164,6 +164,8 @@ namespace krys::web::css::tests
       REQUIRE(Find(*ruleSet, u8"#x").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassA);
       REQUIRE(Find(*ruleSet, u8".a").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassB);
       REQUIRE(Find(*ruleSet, u8":link").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::ClassB);
+      // Only the selector checker knows whether a link is visited.
+      REQUIRE(Find(*ruleSet, u8":visited").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::None);
       REQUIRE(Find(*ruleSet, u8"div span").GetMatchBasedOnRuleHash() == MatchBasedOnRuleHash::None);
     }
 
@@ -175,6 +177,15 @@ namespace krys::web::css::tests
       REQUIRE(Find(*ruleSet, u8"::cue").GetPropertyAllowlist() == PropertyAllowlist::Cue);
       REQUIRE(Find(*ruleSet, u8"::cue(b)").GetPropertyAllowlist() == PropertyAllowlist::CueSelector);
       REQUIRE(Find(*ruleSet, u8"div").GetPropertyAllowlist() == PropertyAllowlist::None);
+    }
+
+    SECTION("Pseudo-elements in a selector's arguments set its allow-list")
+    {
+      auto nested = ParseSheet(u8"li::marker, .x { & .y:hover {} }");
+      auto nestedRuleSet = Build(*nested);
+      auto &rule = nestedRuleSet->ClassRules(Atom(u8"y"))->front();
+      CAPTURE(Text(rule));
+      REQUIRE(rule.GetPropertyAllowlist() == PropertyAllowlist::Marker);
     }
 
     SECTION("Ancestor identifiers are kept for the selector filter")
@@ -364,11 +375,17 @@ namespace krys::web::css::tests
       combined.Add(features);
       REQUIRE(combined.ClassRules.at(Atom(u8"a"))->size() == 2uz);
       REQUIRE(combined.UsesFirstLineRules);
+      REQUIRE(combined.UsesHasPseudoClass());
 
       combined.Clear();
       REQUIRE(combined.ClassRules.empty());
       REQUIRE(combined.IdsInRules.empty());
       REQUIRE_FALSE(combined.UsesFirstLineRules);
+      REQUIRE_FALSE(combined.UsesHasPseudoClass());
+      for (uint32 i = 0; i < MatchElementCount; ++i)
+      {
+        REQUIRE_FALSE(combined.UsesMatchElement(static_cast<MatchElement>(i)));
+      }
     }
 
     SECTION("Selectors that differ only by a pseudo-element are collected once")

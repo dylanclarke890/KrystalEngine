@@ -200,6 +200,44 @@ namespace krys::web::css::tests
     }
   }
 
+  TEST_CASE("UserAgentStyle: sheets added for elements keep a fixed order", "[Style][UserAgentStyle]")
+  {
+    UserAgentStyle::InitDefaultStyleSheet();
+    auto document = CreateRef<HTMLDocument>();
+
+    // Loaded the other way round from their order: the popover sheet comes after the form controls sheet.
+    auto popover = document->CreateElement(u8"div").ReleaseValue();
+    REQUIRE_FALSE(popover->SetAttribute(u8"popover", u8"").HasException());
+    UserAgentStyle::EnsureDefaultStyleSheetsForElement(*popover);
+    UserAgentStyle::EnsureDefaultStyleSheetsForElement(*document->CreateElement(u8"input").ReleaseValue());
+
+    auto positions = [](const RuleSet::RuleDataVector *rules, const css::StyleSheetContents &sheet)
+    {
+      REQUIRE(rules);
+      List<uint32> found;
+      for (auto &ruleData : *rules)
+      {
+        for (auto &rule : sheet.ChildRules())
+        {
+          if (static_cast<const void *>(rule.get()) == static_cast<const void *>(&ruleData.StyleRule()))
+          {
+            found.push_back(ruleData.Position());
+          }
+        }
+      }
+      REQUIRE_FALSE(found.empty());
+      return found;
+    };
+    auto &defaultStyle = *UserAgentStyle::DefaultStyle;
+    auto html = positions(defaultStyle.TagRules(u8"textarea", true), *UserAgentStyle::DefaultStyleSheet);
+    auto formControls =
+      positions(defaultStyle.TagRules(u8"textarea", true), *UserAgentStyle::HorizontalFormControlsStyleSheet);
+    auto popovers =
+      positions(defaultStyle.AttributeRules(u8"popover", true), *UserAgentStyle::PopoverStyleSheet);
+    CHECK(std::ranges::max(html) < std::ranges::min(formControls));
+    CHECK(std::ranges::max(formControls) < std::ranges::min(popovers));
+  }
+
   TEST_CASE("UserAgentStyle: a form that's a child of a table part isn't rendered",
             "[Style][UserAgentStyle][html:tables-2]")
   {

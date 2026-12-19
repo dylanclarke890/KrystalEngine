@@ -66,6 +66,7 @@ namespace krys::web::css
   {
     const css::RuleSet &RuleSet;
     ScopeOrdinal StyleScopeOrdinal;
+    uint8 RuleSetIndex {0};
     bool MatchingPartPseudoElementRules {false};
 
     explicit MatchRequest(const css::RuleSet &ruleSet,
@@ -130,8 +131,8 @@ namespace krys::web::css
                                                    const MatchRequest &matchRequest) noexcept
   {
     auto cascadeLayerPriority = matchRequest.RuleSet.CascadeLayerPriorityFor(ruleData);
-    _matchedRules.push_back(
-      {&ruleData, specificity, scopingRootDistance, matchRequest.StyleScopeOrdinal, cascadeLayerPriority});
+    _matchedRules.push_back({&ruleData, specificity, scopingRootDistance, matchRequest.StyleScopeOrdinal,
+                             cascadeLayerPriority, matchRequest.RuleSetIndex});
   }
 
   void ElementRuleCollector::ClearMatchedRules() noexcept
@@ -530,30 +531,28 @@ namespace krys::web::css
 
   void ElementRuleCollector::MatchUARules() noexcept
   {
-    // First we match rules from the user agent sheet.
+    // The user agent's rule sets are one origin, sorted together: the default sheets, the quirks sheet in
+    // quirks mode, then the default sheets' rules under media queries the document evaluates.
+    ClearMatchedRules();
     auto *userAgentStyleSheet =
       _isPrintStyle ? UserAgentStyle::DefaultPrintStyle : UserAgentStyle::DefaultStyle;
-    MatchUARules(*userAgentStyleSheet);
-
-    // In quirks mode, we match rules from the quirks user agent sheet.
+    CollectMatchingUARules(*userAgentStyleSheet, 0);
     if (Element().NodeDocument().InQuirksMode())
     {
-      MatchUARules(*UserAgentStyle::DefaultQuirksStyle);
+      CollectMatchingUARules(*UserAgentStyle::DefaultQuirksStyle, 1);
     }
-
     if (_userAgentMediaQueryStyle)
     {
-      MatchUARules(*_userAgentMediaQueryStyle);
+      CollectMatchingUARules(*_userAgentMediaQueryStyle, 2);
     }
+    SortAndTransferMatchedRules(DeclarationOrigin::UserAgent);
   }
 
-  void ElementRuleCollector::MatchUARules(const RuleSet &rules) noexcept
+  void ElementRuleCollector::CollectMatchingUARules(const RuleSet &rules, uint8 ruleSetIndex) noexcept
   {
-    ClearMatchedRules();
-
-    CollectMatchingRules(MatchRequest(rules));
-
-    SortAndTransferMatchedRules(DeclarationOrigin::UserAgent);
+    MatchRequest matchRequest(rules);
+    matchRequest.RuleSetIndex = ruleSetIndex;
+    CollectMatchingRules(matchRequest);
   }
 
   inline bool ElementRuleCollector::RuleMatches(const RuleData &ruleData, uint32 &specificity,
@@ -984,6 +983,10 @@ namespace krys::web::css
         return r2.ScopingRootDistance < r1.ScopingRootDistance;
       }
 
+      if (r1.RuleSetIndex != r2.RuleSetIndex)
+      {
+        return r1.RuleSetIndex < r2.RuleSetIndex;
+      }
       return r1.RuleData->Position() < r2.RuleData->Position();
     }
   }

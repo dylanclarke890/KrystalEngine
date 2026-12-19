@@ -101,7 +101,7 @@ namespace krys::web::css
     mutable Maybe<SelectorsForStyleAttribute> _cachedSelectorsForStyleAttribute;
 
     mutable uint32 _defaultStyleVersionOnFeatureCollection {0};
-    mutable uint32 _userAgentMediaQueryRuleCountOnUpdate {0};
+    mutable uint32 _userAgentMediaQueryStyleVersion {0};
 
     bool _usesSharedUserStyle {false};
     bool _isAuthorStyleDefined {false};
