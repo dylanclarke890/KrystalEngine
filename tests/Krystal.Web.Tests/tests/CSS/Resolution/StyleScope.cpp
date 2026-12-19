@@ -193,7 +193,7 @@ namespace krys::web::css::tests
       REQUIRE_FALSE(active(2));
       REQUIRE(active(3));
 
-      scope.SetPreferredStylesheetSetName(u8"Other");
+      scope.ChangePreferredStyleSheetSetName(u8"Other");
       scope.FlushPendingUpdate();
       REQUIRE(active(0));
       REQUIRE_FALSE(active(1));
@@ -241,12 +241,12 @@ namespace krys::web::css::tests
     SECTION("Links without sheets provide nothing")
     {
       auto link = AppendLink(*body, u8"stylesheet");
-      scope.AddStyleSheetCandidateNode(*link, false);
+      scope.AddStyleSheetOwnerNode(*link, false);
       scope.DidChangeActiveStyleSheetCandidates();
       REQUIRE(scope.StyleSheetsForStyleSheetList().empty());
       REQUIRE(scope.ActiveStyleSheets().empty());
 
-      scope.RemoveStyleSheetCandidateNode(*link);
+      scope.RemoveStyleSheetOwnerNode(*link);
       REQUIRE(scope.HasPendingUpdate());
       scope.FlushPendingUpdate();
     }

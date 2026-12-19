@@ -853,6 +853,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/CSSOM/StyleSheet.hpp
   include/Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp
   include/Krystal.Web/CSS/CSSOM/StyleSheetList.hpp
+  include/Krystal.Web/CSS/CSSOM/TreeScopeStyleSheets.hpp
   include/Krystal.Web/CSS/CSSOM/TypedNumber.hpp
   include/Krystal.Web/CSS/CSSOM/ValueNumber.hpp
   include/Krystal.Web/CSS/CSSOMView/MediaQueryList.hpp
@@ -2145,6 +2146,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/CSSOM/StyleProperties.cpp
   src/CSS/CSSOM/StyleSheetContents.cpp
   src/CSS/CSSOM/StyleSheetList.cpp
+  src/CSS/CSSOM/TreeScopeStyleSheets.cpp
   src/CSS/CSSOM/TypedNumber.cpp
   src/CSS/CSSOMView/MediaQueryList.cpp
   src/CSS/CSSOMView/MediaQueryListEvent.cpp

@@ -77,7 +77,7 @@ namespace krys::web
 
     if (auto *styleScope = _styleScope.get())
     {
-      styleScope->RemoveStyleSheetCandidateNode(*this);
+      styleScope->RemoveStyleSheetOwnerNode(*this);
     }
   }
 
@@ -722,7 +722,7 @@ namespace krys::web
     _createdByParser = !IsFinishedParsingChildren();
     auto &styleScope = css::StyleScope::ForNode(*this);
     _styleScope = CreateWeakPtr(&styleScope);
-    styleScope.AddStyleSheetCandidateNode(*this, _createdByParser);
+    styleScope.AddStyleSheetOwnerNode(*this, _createdByParser);
 
     _url = NonEmptyHrefUrl();
     Process();
@@ -754,7 +754,7 @@ namespace krys::web
 
     if (auto *styleScope = _styleScope.get())
     {
-      styleScope->RemoveStyleSheetCandidateNode(*this);
+      styleScope->RemoveStyleSheetOwnerNode(*this);
       _styleScope = nullptr;
     }
 

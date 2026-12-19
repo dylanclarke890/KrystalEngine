@@ -94,7 +94,7 @@ namespace krys::web::html
   {
     auto &scope = css::StyleScope::ForNode(element);
     _styleScope = CreateWeakPtr(&scope);
-    scope.AddStyleSheetCandidateNode(element, !element.IsFinishedParsingChildren());
+    scope.AddStyleSheetOwnerNode(element, !element.IsFinishedParsingChildren());
     if (element.IsFinishedParsingChildren())
     {
       UpdateSheetFromChildText(element);
@@ -109,7 +109,7 @@ namespace krys::web::html
       {
         scope->RemovePendingSheet(element);
       }
-      scope->RemoveStyleSheetCandidateNode(element);
+      scope->RemoveStyleSheetOwnerNode(element);
     }
     if (_sheet)
     {
@@ -125,7 +125,7 @@ namespace krys::web::html
     }
     if (auto *scope = _styleScope.get())
     {
-      scope->RemoveStyleSheetCandidateNode(element);
+      scope->RemoveStyleSheetOwnerNode(element);
     }
   }
 

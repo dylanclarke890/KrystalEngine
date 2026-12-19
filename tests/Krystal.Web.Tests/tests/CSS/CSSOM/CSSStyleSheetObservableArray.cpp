@@ -166,18 +166,6 @@ namespace krys::web::css::tests
       REQUIRE(document->StyleSheets().Length() == 1u);
     }
 
-    SECTION("Titled sheets need the preferred set")
-    {
-      sheet->SetTitle(u8"Other");
-      REQUIRE_FALSE(document->SetAdoptedStyleSheets({sheet}).HasException());
-      RunTasks();
-      REQUIRE_FALSE(scope.ActiveStyleSheetsContains(*sheet));
-
-      scope.SetPreferredStylesheetSetName(u8"Other");
-      scope.FlushPendingUpdate();
-      REQUIRE(scope.ActiveStyleSheetsContains(*sheet));
-    }
-
     SECTION("In a shadow root")
     {
       auto host = document->CreateElement(u8"div").ReleaseValue();

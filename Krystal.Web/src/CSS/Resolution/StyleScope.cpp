@@ -52,15 +52,12 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHeadElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLLinkElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLStyleElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/SVG/Elements/SVGStyleElement.hpp"
 #include <algorithm>
 #include <utility>
 
@@ -90,37 +87,6 @@ namespace krys::web::css
     KRYS_NODISCARD bool IsEmptyIgnoringNullReferences(const List<WeakPtr<T>> &list) noexcept
     {
       return std::ranges::none_of(list, [](const WeakPtr<T> &item) { return item.get() != nullptr; });
-    }
-
-    KRYS_NODISCARD bool ContainsAlternate(const Maybe<DOMString> &rel) noexcept
-    {
-      return rel && rel->contains(u8"alternate");
-    }
-
-    void FilterEnabledNonemptyCSSStyleSheets(List<RefPtr<CSSStyleSheet>> &result,
-                                             const List<RefPtr<StyleSheet>> &sheets) noexcept
-    {
-      for (auto &sheet : sheets)
-      {
-        auto *styleSheet = DynamicDowncast<CSSStyleSheet>(*sheet);
-        if (!styleSheet)
-        {
-          continue;
-        }
-        if (styleSheet->IsLoading())
-        {
-          continue;
-        }
-        if (styleSheet->Disabled())
-        {
-          continue;
-        }
-        if (!styleSheet->Length())
-        {
-          continue;
-        }
-        result.push_back(ShareRefPtr(styleSheet));
-      }
     }
   }
 
@@ -200,7 +166,7 @@ namespace krys::web::css
 
     _document->GetFontSelector().BuildStarted();
 
-    _resolver->AppendAuthorStyleSheets(_activeStyleSheets);
+    _resolver->AppendAuthorStyleSheets(_styleSheets.ActiveSheets());
 
     _document->GetFontSelector().BuildCompleted();
 
@@ -229,7 +195,7 @@ namespace krys::web::css
 
       _resolver = StyleResolver::Create(*_document, StyleResolver::ScopeType::ShadowTree);
 
-      _resolver->AppendAuthorStyleSheets(_activeStyleSheets);
+      _resolver->AppendAuthorStyleSheets(_styleSheets.ActiveSheets());
 
       _isUpdatingStyleResolver = isUpdatingStyleResolver;
     }
@@ -255,8 +221,8 @@ namespace krys::web::css
   {
     constexpr bool isNonEmptyHashTableValue = true;
     List<RefPtr<StyleSheetContents>> contents;
-    contents.reserve(_activeStyleSheets.size());
-    for (auto &sheet : _activeStyleSheets)
+    contents.reserve(_styleSheets.ActiveSheets().size());
+    for (auto &sheet : _styleSheets.ActiveSheets())
     {
       contents.push_back(ShareRefPtr(&sheet->Contents()));
     }
@@ -369,14 +335,12 @@ namespace krys::web::css
     return ForNode(const_cast<Node &>(node));
   }
 
-  void StyleScope::SetPreferredStylesheetSetName(const DOMString &name) noexcept
+  void StyleScope::ChangePreferredStyleSheetSetName(const DOMString &name) noexcept
   {
-    if (_preferredStylesheetSetName == name)
+    if (_styleSheets.ChangePreferredSetName(name))
     {
-      return;
+      DidChangeActiveStyleSheetCandidates();
     }
-    _preferredStylesheetSetName = name;
-    DidChangeActiveStyleSheetCandidates();
   }
 
   void StyleScope::AddPendingSheet(const Element &element) noexcept
@@ -478,198 +442,17 @@ namespace krys::web::css
     return Contains(_processingInstructionsWithPendingSheets, processingInstruction);
   }
 
-  void StyleScope::AddStyleSheetCandidateNode(Node &node, bool createdByParser) noexcept
+  void StyleScope::AddStyleSheetOwnerNode(Node &node, bool createdByParser) noexcept
   {
-    if (!node.IsConnected())
-    {
-      return;
-    }
-
-    std::erase_if(_styleSheetCandidateNodes, [](const WeakPtr<Node> &candidate) { return !candidate; });
-
-    // Until the <body> exists, we have no choice but to compare document positions,
-    // since styles outside of the body and head continue to be shunted into the head
-    // (and thus can shift to end up before dynamically added DOM content that is also
-    // outside the body).
-    if ((createdByParser && _document->Body()) || _styleSheetCandidateNodes.empty())
-    {
-      _styleSheetCandidateNodes.push_back(CreateWeakPtr(&node));
-      return;
-    }
-
-    // Determine an appropriate insertion point.
-    for (auto it = _styleSheetCandidateNodes.end(); it != _styleSheetCandidateNodes.begin();)
-    {
-      --it;
-      if ((*it)->CompareDocumentPosition(node) == dom::DocumentPosition::DOCUMENT_POSITION_FOLLOWING)
-      {
-        _styleSheetCandidateNodes.insert(it + 1, CreateWeakPtr(&node));
-        return;
-      }
-    }
-
-    _styleSheetCandidateNodes.insert(_styleSheetCandidateNodes.begin(), CreateWeakPtr(&node));
+    _styleSheets.AddOwnerNode(node, createdByParser);
   }
 
-  void StyleScope::RemoveStyleSheetCandidateNode(Node &node) noexcept
+  void StyleScope::RemoveStyleSheetOwnerNode(Node &node) noexcept
   {
-    if (Remove(_styleSheetCandidateNodes, node))
+    if (_styleSheets.RemoveOwnerNode(node))
     {
       DidChangeActiveStyleSheetCandidates();
     }
-  }
-
-  auto StyleScope::CollectActiveStyleSheets() noexcept -> ActiveStyleSheetCollection
-  {
-    List<RefPtr<StyleSheet>> sheets;
-    List<RefPtr<StyleSheet>> styleSheetsForStyleSheetsList;
-
-    for (auto &candidate : _styleSheetCandidateNodes)
-    {
-      if (!candidate)
-      {
-        continue;
-      }
-      auto &node = *candidate;
-
-      RefPtr<StyleSheet> sheet;
-      if (auto *processingInstruction = DynamicDowncast<ProcessingInstruction>(node))
-      {
-        if (!processingInstruction->IsCSS())
-        {
-          continue;
-        }
-        // We don't support linking to embedded CSS stylesheets.
-        // @see https://bugs.webkit.org/show_bug.cgi?id=49281
-        sheet = ShareRefPtr(processingInstruction->Sheet());
-        if (sheet)
-        {
-          styleSheetsForStyleSheetsList.push_back(sheet);
-          sheets.push_back(krys::move(sheet));
-        }
-        continue;
-      }
-
-      auto *element = DynamicDowncast<Element>(node);
-      if (!element)
-      {
-        continue;
-      }
-
-      auto *htmlElement = DynamicDowncast<HTMLElement>(*element);
-      auto *linkElement = htmlElement ? DynamicDowncast<HTMLLinkElement>(*htmlElement) : nullptr;
-      auto *styleElement = htmlElement ? DynamicDowncast<HTMLStyleElement>(*htmlElement) : nullptr;
-      auto *svgElement = DynamicDowncast<SVGElement>(*element);
-      auto *svgStyleElement = svgElement ? DynamicDowncast<SVGStyleElement>(*svgElement) : nullptr;
-      if (!linkElement && !styleElement && !svgStyleElement)
-      {
-        continue;
-      }
-
-      auto title = dom::TreeQueries::IsInShadowTree(*element)
-                     ? DOMString()
-                     : element->GetAttribute(u8"title").value_or(u8"");
-      bool enabledViaScript = false;
-      if (linkElement)
-      {
-        // <LINK> element
-        if (linkElement->IsDisabled())
-        {
-          continue;
-        }
-        enabledViaScript = linkElement->IsEnabledViaScript();
-        if (linkElement->StyleSheetIsLoading())
-        {
-          // it is loading but we should still decide which style sheet set to use
-          if (!enabledViaScript && !title.empty() && _preferredStylesheetSetName.empty())
-          {
-            if (!ContainsAlternate(element->GetAttribute(u8"rel")))
-            {
-              _preferredStylesheetSetName = title;
-            }
-          }
-          continue;
-        }
-        if (!linkElement->Sheet())
-        {
-          title = {};
-        }
-      }
-      // Get the current preferred styleset. This is the
-      // set of sheets that will be enabled.
-      if (svgStyleElement)
-      {
-        sheet = ShareRefPtr(svgStyleElement->Sheet());
-      }
-      else if (linkElement)
-      {
-        sheet = ShareRefPtr(linkElement->Sheet());
-      }
-      else
-      {
-        sheet = ShareRefPtr(styleElement->Sheet());
-      }
-
-      if (sheet)
-      {
-        styleSheetsForStyleSheetsList.push_back(sheet);
-      }
-
-      // Check to see if this sheet belongs to a styleset
-      // (thus making it PREFERRED or ALTERNATE rather than
-      // PERSISTENT).
-      auto rel = element->GetAttribute(u8"rel");
-      if (!enabledViaScript && sheet && !title.empty())
-      {
-        // Yes, we have a title.
-        if (_preferredStylesheetSetName.empty())
-        {
-          // No preferred set has been established. If
-          // we are NOT an alternate sheet, then establish
-          // us as the preferred set. Otherwise, just ignore
-          // this sheet.
-          if (styleElement || !ContainsAlternate(rel))
-          {
-            _preferredStylesheetSetName = title;
-          }
-        }
-        if (title != _preferredStylesheetSetName)
-        {
-          sheet = nullptr;
-        }
-      }
-
-      if (ContainsAlternate(rel) && title.empty())
-      {
-        sheet = nullptr;
-      }
-
-      if (sheet)
-      {
-        sheets.push_back(krys::move(sheet));
-      }
-    }
-
-    auto canActivateAdoptedStyleSheet = [&](const CSSStyleSheet &sheet)
-    {
-      if (sheet.Disabled())
-      {
-        return false;
-      }
-      return sheet.Title().empty() || sheet.Title() == _preferredStylesheetSetName;
-    };
-
-    for (auto &adoptedStyleSheet : TreeScope().GetAdoptedStyleSheets())
-    {
-      if (!canActivateAdoptedStyleSheet(*adoptedStyleSheet))
-      {
-        continue;
-      }
-      // Adopted sheets apply, but aren't in the StyleSheetList, which holds the tree's own CSS style sheets.
-      sheets.emplace_back(adoptedStyleSheet);
-    }
-
-    return {krys::move(sheets), krys::move(styleSheetsForStyleSheetsList)};
   }
 
   void StyleScope::UpdateActiveStyleSheets(UpdateType updateType) noexcept
@@ -688,24 +471,15 @@ namespace krys::web::css
       return;
     }
 
-    auto collection = CollectActiveStyleSheets();
-
-    List<RefPtr<CSSStyleSheet>> activeCSSStyleSheets;
-
     // FIXME: The injected author style sheets, once there are extension style sheets.
-
-    FilterEnabledNonemptyCSSStyleSheets(activeCSSStyleSheets, collection.ActiveStyleSheets);
-
+    auto collection = _styleSheets.Collect(TreeScope());
     auto styleSheetChange = StyleSheetChange {ResolverUpdateType::Reconstruct};
     if (updateType == UpdateType::ActiveSet)
     {
-      styleSheetChange = AnalyzeStyleSheetChange(activeCSSStyleSheets);
+      styleSheetChange = AnalyzeStyleSheetChange(collection.ActiveSheets);
     }
-
-    UpdateResolver(activeCSSStyleSheets, styleSheetChange.UpdateType);
-
-    _activeStyleSheets.swap(activeCSSStyleSheets);
-    _styleSheetsForStyleSheetList.swap(collection.StyleSheetsForStyleSheetList);
+    UpdateResolver(collection.ActiveSheets, styleSheetChange.UpdateType);
+    _styleSheets.Commit(krys::move(collection));
 
     if (_resolver && _resolver->RuleSets().Features().UsesHasPseudoClass())
     {
@@ -781,7 +555,7 @@ namespace krys::web::css
     }
 
     // Find out which stylesheets are new.
-    size_t oldStylesheetCount = _activeStyleSheets.size();
+    size_t oldStylesheetCount = _styleSheets.ActiveSheets().size();
     if (newStylesheetCount < oldStylesheetCount)
     {
       return {ResolverUpdateType::Reconstruct};
@@ -796,7 +570,7 @@ namespace krys::web::css
         return {ResolverUpdateType::Reconstruct};
       }
 
-      while (_activeStyleSheets[oldIndex] != newStylesheets[newIndex])
+      while (_styleSheets.ActiveSheets()[oldIndex] != newStylesheets[newIndex])
       {
         addedSheets.push_back(ShareRef(newStylesheets[newIndex]->Contents()));
         ++newIndex;
@@ -846,9 +620,9 @@ namespace krys::web::css
     else
     {
       krys_debug_assert(updateType == ResolverUpdateType::Additive);
-      krys_debug_assert(activeStyleSheets.size() >= _activeStyleSheets.size());
+      krys_debug_assert(activeStyleSheets.size() >= _styleSheets.ActiveSheets().size());
 
-      auto firstNewIndex = _activeStyleSheets.size();
+      auto firstNewIndex = _styleSheets.ActiveSheets().size();
       _resolver->AppendAuthorStyleSheets(activeStyleSheets.subspan(firstNewIndex));
     }
 
@@ -857,8 +631,7 @@ namespace krys::web::css
 
   bool StyleScope::ActiveStyleSheetsContains(const CSSStyleSheet &sheet) const noexcept
   {
-    return std::ranges::any_of(_activeStyleSheets,
-                               [&](const RefPtr<CSSStyleSheet> &active) { return active.get() == &sheet; });
+    return _styleSheets.IsActive(sheet);
   }
 
   void StyleScope::FlushPendingUpdate() noexcept
@@ -1150,7 +923,7 @@ namespace krys::web::css
   {
     // FIXME: StyleSheetList content should be updated separately from style resolver updates.
     FlushPendingUpdate();
-    return _styleSheetsForStyleSheetList;
+    return _styleSheets.Sheets();
   }
 
   StyleScope &StyleScope::DocumentScope() noexcept

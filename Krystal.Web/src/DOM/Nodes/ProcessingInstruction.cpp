@@ -105,7 +105,7 @@ namespace krys::web
 
     if (IsConnected())
     {
-      NodeDocument().StyleScope().RemoveStyleSheetCandidateNode(*this);
+      NodeDocument().StyleScope().RemoveStyleSheetOwnerNode(*this);
     }
   }
 
@@ -355,7 +355,7 @@ namespace krys::web
     {
       return;
     }
-    NodeDocument().StyleScope().AddStyleSheetCandidateNode(*this, _createdByParser);
+    NodeDocument().StyleScope().AddStyleSheetOwnerNode(*this, _createdByParser);
   }
 
   void ProcessingInstruction::OnPostConnection() noexcept
@@ -373,7 +373,7 @@ namespace krys::web
     }
 
     auto &styleScope = NodeDocument().StyleScope();
-    styleScope.RemoveStyleSheetCandidateNode(*this);
+    styleScope.RemoveStyleSheetOwnerNode(*this);
 
     if (RefPtr<CSSStyleSheet> sheet = std::exchange(_sheet, nullptr))
     {

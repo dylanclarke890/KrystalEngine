@@ -273,6 +273,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/CSSOM/StyleProperties.cpp
   tests/CSS/CSSOM/StyleSheetContents.cpp
   tests/CSS/CSSOM/StyleSheetList.cpp
+  tests/CSS/CSSOM/TreeScopeStyleSheets.cpp
   tests/CSS/CSSOMView/MediaQueryList.cpp
   tests/CSS/Display/DisplayComputed.cpp
   tests/CSS/Display/DisplaySpecified.cpp

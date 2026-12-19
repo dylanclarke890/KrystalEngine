@@ -2933,7 +2933,7 @@ namespace krys::web
       //    content attribute.
       if (!content.empty())
       {
-        StyleScope().SetPreferredStylesheetSetName(DOMString(content));
+        StyleScope().ChangePreferredStyleSheetSetName(DOMString(content));
       }
       return;
     }

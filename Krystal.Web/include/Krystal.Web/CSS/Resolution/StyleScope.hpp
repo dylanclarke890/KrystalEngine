@@ -43,6 +43,7 @@
 #include "Krystal.Core/Types/Tuple.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
+#include "Krystal.Web/CSS/CSSOM/TreeScopeStyleSheets.hpp"
 #include "Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp"
 #include "Krystal.Web/CSS/Shadow/ScopeIdentifier.hpp"
 #include "Krystal.Web/CSS/Shadow/TreeContext.hpp"
@@ -95,12 +96,6 @@ namespace krys::web::css
       ContentsOrInterpretation,
     };
 
-    struct ActiveStyleSheetCollection
-    {
-      List<RefPtr<StyleSheet>> ActiveStyleSheets;
-      List<RefPtr<StyleSheet>> StyleSheetsForStyleSheetList;
-    };
-
     enum class ResolverUpdateType : uint8
     {
       Reconstruct,
@@ -133,8 +128,7 @@ namespace krys::web::css
 
     RefPtr<StyleResolver> _resolver;
 
-    List<RefPtr<StyleSheet>> _styleSheetsForStyleSheetList;
-    List<RefPtr<CSSStyleSheet>> _activeStyleSheets;
+    TreeScopeStyleSheets _styleSheets;
 
     // Track the currently loading top-level stylesheets needed for rendering.
     // Sheets loaded using the @import directive are not included in this count.
@@ -143,10 +137,6 @@ namespace krys::web::css
     List<WeakPtr<const Element>> _elementsInHeadWithPendingSheets;
     List<WeakPtr<const Element>> _elementsInBodyWithPendingSheets;
     List<WeakPtr<const ProcessingInstruction>> _processingInstructionsWithPendingSheets;
-
-    List<WeakPtr<Node>> _styleSheetCandidateNodes;
-
-    DOMString _preferredStylesheetSetName;
 
     Maybe<UpdateType> _pendingUpdate;
 
@@ -206,16 +196,16 @@ namespace krys::web::css
 
     KRYS_NODISCARD const List<RefPtr<CSSStyleSheet>> &ActiveStyleSheets() const noexcept
     {
-      return _activeStyleSheets;
+      return _styleSheets.ActiveSheets();
     }
 
     KRYS_NODISCARD const List<RefPtr<StyleSheet>> &StyleSheetsForStyleSheetList() noexcept;
 
-    void AddStyleSheetCandidateNode(Node &node, bool createdByParser) noexcept;
+    void AddStyleSheetOwnerNode(Node &node, bool createdByParser) noexcept;
 
-    void RemoveStyleSheetCandidateNode(Node &node) noexcept;
+    void RemoveStyleSheetOwnerNode(Node &node) noexcept;
 
-    void SetPreferredStylesheetSetName(const DOMString &name) noexcept;
+    void ChangePreferredStyleSheetSetName(const DOMString &name) noexcept;
 
     void AddPendingSheet(const Element &element) noexcept;
 
@@ -433,8 +423,6 @@ namespace krys::web::css
     void FlushPendingDescendantUpdates() noexcept;
 
     void ClearPendingUpdate() noexcept;
-
-    KRYS_NODISCARD ActiveStyleSheetCollection CollectActiveStyleSheets() noexcept;
 
     KRYS_NODISCARD ResolverScopes CollectResolverScopes() noexcept;
 
