@@ -14,7 +14,7 @@
 #include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Selectors/Selector.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorList.hpp"
@@ -208,7 +208,7 @@ namespace krys::web::css
   {
     // `:host` rules are in the shadow tree the element hosts.
     auto &shadowRules =
-      dom::TreeTraversal::GetShadowRoot(Element())->StyleScope().GetResolver().RuleSets().AuthorRules();
+      dom::TreeTraversal::GetShadowRoot(Element())->TreeScopeStyle().GetResolver().RuleSets().AuthorRules();
     MatchRequest request {.RuleSet = shadowRules, .Context = TreeContext::Shadow};
     if (shadowRules.HasHostOrScopePseudoClassRulesInUniversalBucket())
     {
@@ -225,7 +225,7 @@ namespace krys::web::css
     for (auto *slot = dom::SlotAlgorithms::GetAssignedSlot(Element()); slot;
          slot = dom::SlotAlgorithms::GetAssignedSlot(*slot), ++context)
     {
-      auto &ruleSets = StyleScope::ForNode(*slot).GetResolver().RuleSets();
+      auto &ruleSets = TreeScopeStyle::ForNode(*slot).GetResolver().RuleSets();
       if (ruleSets.AreAuthorRulesDefined())
       {
         CollectFromList(&ruleSets.AuthorRules().Rules(RuleBucket::Slotted),
@@ -255,7 +255,7 @@ namespace krys::web::css
     for (const auto *element = &partElement; element;
          element = dom::TreeTraversal::ShadowHost(*element), --context)
     {
-      auto &ruleSets = StyleScope::ForNode(const_cast<web::Element &>(*element)).GetResolver().RuleSets();
+      auto &ruleSets = TreeScopeStyle::ForNode(const_cast<web::Element &>(*element)).GetResolver().RuleSets();
       if (ruleSets.AreAuthorRulesDefined())
       {
         CollectFromList(&ruleSets.AuthorRules().Rules(RuleBucket::Part),
@@ -276,7 +276,7 @@ namespace krys::web::css
     auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(Element());
     if (shadowRoot && shadowRoot->Mode() == dom::ShadowRootMode::UserAgent)
     {
-      auto &hostRules = StyleScope::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().AuthorRules();
+      auto &hostRules = TreeScopeStyle::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().AuthorRules();
       CollectUserAgentPartRules({.RuleSet = hostRules, .Context = TreeContext::ContainingHost});
     }
   }

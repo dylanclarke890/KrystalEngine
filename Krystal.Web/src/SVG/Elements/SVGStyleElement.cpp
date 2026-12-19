@@ -23,7 +23,7 @@
 #include "Krystal.Web/SVG/Elements/SVGStyleElement.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Algorithms/ElementAlgorithms.hpp"
@@ -104,7 +104,7 @@ namespace krys::web
     {
       _styleSheetOwner.SetContentType(newValue);
       _styleSheetOwner.ChildrenChanged(*this);
-      if (auto *scope = _styleSheetOwner.StyleScope())
+      if (auto *scope = _styleSheetOwner.TreeScopeStyle())
       {
         scope->DidChangeStyleSheetContents();
       }
@@ -116,7 +116,7 @@ namespace krys::web
       {
         sheet->SetMediaQueries(
           css::mq::MediaQueryParser::Parse(newValue.View(), NodeDocument().CssParserContext()));
-        if (auto *scope = _styleSheetOwner.StyleScope())
+        if (auto *scope = _styleSheetOwner.TreeScopeStyle())
         {
           scope->DidChangeStyleSheetContents();
         }

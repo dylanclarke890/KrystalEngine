@@ -73,7 +73,7 @@ namespace krys::web::tests
       :popover-open { color: red }
     </style><p id=p>x</p>)"};
     auto &document = *fixture.Document;
-    auto &contents = document.StyleScope().ActiveStyleSheets().front()->Contents();
+    auto &contents = document.TreeScopeStyle().ActiveStyleSheets().front()->Contents();
     // Every rule parsed.
     CHECK(contents.RuleCount() == 4);
 

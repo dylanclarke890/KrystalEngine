@@ -33,7 +33,7 @@
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -590,7 +590,7 @@ namespace krys::web
     {
       return css::ResolvedCounterStyleFor(*listItem->GetNode(), counterStyle->Identifier.Value);
     }
-    return GetDocument().StyleScope().GetCounterStyleRegistry().ResolvedCounterStyle(*counterStyle);
+    return GetDocument().TreeScopeStyle().GetCounterStyleRegistry().ResolvedCounterStyle(*counterStyle);
   }
 
   bool RenderListMarker::WidthUsesMetricsOfPrimaryFont() const noexcept

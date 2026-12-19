@@ -26,7 +26,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -144,7 +144,7 @@ namespace krys::web
     // none to non-none), we don't accidentally reuse the last successful position option.
     if (auto styleable = css::Styleable::FromRenderer(box))
     {
-      GetDocument().StyleScope().AnchorPositioning().ForgetLastSuccessfulPositionOptionIndex(*styleable);
+      GetDocument().TreeScopeStyle().AnchorPositioning().ForgetLastSuccessfulPositionOptionIndex(*styleable);
     }
   }
 

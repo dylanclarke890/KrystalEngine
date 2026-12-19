@@ -32,7 +32,7 @@ namespace krys::web::css::tests
     {
       auto style = CreateStyle(document, u8".x { color: rgb(0, 0, 255) }");
       REQUIRE_FALSE(document.Body()->AppendChild(*style).HasException());
-      document.StyleScope().FlushPendingUpdate();
+      document.TreeScopeStyle().FlushPendingUpdate();
 
       CHECK_FALSE(document.HasPendingFullStyleRebuild());
       CHECK(a.StyleValidity() == StyleValidity::ElementInvalid);
@@ -45,7 +45,7 @@ namespace krys::web::css::tests
       SECTION("A removed one rebuilds all style")
       {
         REQUIRE_FALSE(document.Body()->RemoveChild(*style).HasException());
-        document.StyleScope().FlushPendingUpdate();
+        document.TreeScopeStyle().FlushPendingUpdate();
         CHECK(document.HasPendingFullStyleRebuild());
 
         document.UpdateStyleIfNeeded();
@@ -58,7 +58,7 @@ namespace krys::web::css::tests
       auto style =
         CreateStyle(document, u8"@font-face { font-family: f; src: local(f) } .x { color: rgb(0, 0, 255) }");
       REQUIRE_FALSE(document.Body()->AppendChild(*style).HasException());
-      document.StyleScope().FlushPendingUpdate();
+      document.TreeScopeStyle().FlushPendingUpdate();
       CHECK(document.HasPendingFullStyleRebuild());
 
       document.UpdateStyleIfNeeded();
@@ -70,7 +70,7 @@ namespace krys::web::css::tests
       auto style =
         CreateStyle(document, u8"@media all { .x { color: rgb(0, 0, 255) } } #b { & { color: blue } }");
       REQUIRE_FALSE(document.Body()->AppendChild(*style).HasException());
-      document.StyleScope().FlushPendingUpdate();
+      document.TreeScopeStyle().FlushPendingUpdate();
       CHECK_FALSE(document.HasPendingFullStyleRebuild());
       CHECK(a.StyleValidity() == StyleValidity::ElementInvalid);
       CHECK(b.StyleValidity() == StyleValidity::ElementInvalid);
@@ -142,7 +142,7 @@ namespace krys::web::css::tests
                                    fixture.GetResolver().MediaQueryEvaluator());
       CHECK(invalidator.DirtiesAllStyle());
 
-      invalidator.InvalidateStyle(document.StyleScope());
+      invalidator.InvalidateStyle(document.TreeScopeStyle());
       CHECK(document.HasPendingFullStyleRebuild());
     }
 

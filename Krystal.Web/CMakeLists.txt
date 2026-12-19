@@ -494,11 +494,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp
   include/Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp
   include/Krystal.Web/CSS/Values/Parsing/ParseString.hpp
+  include/Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp
   include/Krystal.Web/CSS/Resolution/PendingResources.hpp
   include/Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp
-  include/Krystal.Web/CSS/Resolution/StyleRelations.hpp
   include/Krystal.Web/CSS/Resolution/ResolvedStyle.hpp
-  include/Krystal.Web/CSS/Resolution/InitialContainingBlockStyle.hpp
+  include/Krystal.Web/CSS/Resolution/StyleRelations.hpp
   include/Krystal.Web/CSS/Resolution/StyleResolver.hpp
   include/Krystal.Web/CSS/CounterStyles/CounterStyleRule.hpp
   include/Krystal.Web/CSS/Mixins/FunctionRule.hpp
@@ -516,14 +516,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp
   include/Krystal.Web/CSS/Resolution/Rules/StyleSheetContentsCache.hpp
   include/Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp
+  include/Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp
   include/Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp
-  include/Krystal.Web/CSS/Resolution/StyleScope.hpp
   include/Krystal.Web/CSS/Selectors/SelectorFilter.hpp
-  include/Krystal.Web/CSS/Resolution/Styleable.hpp
   include/Krystal.Web/CSS/Resolution/StyleTreeResolutionState.hpp
   include/Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp
   include/Krystal.Web/CSS/Resolution/StyleUpdate.hpp
   include/Krystal.Web/CSS/Resolution/StyleValidity.hpp
+  include/Krystal.Web/CSS/Resolution/Styleable.hpp
   include/Krystal.Web/CSS/Align/AlignParsing.hpp
   include/Krystal.Web/CSS/Align/Computed/AlignContent.hpp
   include/Krystal.Web/CSS/Align/Computed/AlignItems.hpp
@@ -1963,10 +1963,10 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/Invalidation/RuleFeature.cpp
   src/CSS/Resolution/Invalidation/StyleInvalidator.cpp
   src/CSS/Values/Keywords/KeywordLookup.cpp
+  src/CSS/Resolution/InitialContainingBlockStyle.cpp
   src/CSS/Resolution/PendingResources.cpp
   src/CSS/Resolution/PostResolutionCallbacks.cpp
   src/CSS/Resolution/StyleRelations.cpp
-  src/CSS/Resolution/InitialContainingBlockStyle.cpp
   src/CSS/Resolution/StyleResolver.cpp
   src/CSS/CounterStyles/CounterStyleRule.cpp
   src/CSS/Mixins/FunctionRule.cpp
@@ -1982,15 +1982,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/Rules/RuleSetBuilder.cpp
   src/CSS/Resolution/Rules/StyleSheetContentsCache.cpp
   src/CSS/Resolution/Rules/TreeScopeRuleSets.cpp
+  src/CSS/Resolution/TreeScopeStyle.cpp
   src/CSS/Resolution/Rules/UserAgentRules.cpp
-  src/CSS/Resolution/StyleScope.cpp
   src/CSS/Selectors/SelectorFilter.cpp
-  src/CSS/Resolution/Styleable.cpp
-  src/CSS/Resolution/StyleTreeResolver.cpp
   src/CSS/Resolution/StyleTreeResolver+AnchorPositioning.cpp
   src/CSS/Resolution/StyleTreeResolver+Animations.cpp
   src/CSS/Resolution/StyleTreeResolver+PseudoElements.cpp
+  src/CSS/Resolution/StyleTreeResolver.cpp
   src/CSS/Resolution/StyleUpdate.cpp
+  src/CSS/Resolution/Styleable.cpp
   src/CSS/Align/AlignParsing.cpp
   src/CSS/Align/Specified/Types/BaselinePosition.cpp
   src/CSS/Align/Computed/AlignContent.cpp

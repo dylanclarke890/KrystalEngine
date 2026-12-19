@@ -13,7 +13,7 @@
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include <algorithm>
@@ -240,7 +240,7 @@ namespace krys::web::css
         // Counter style names are tree-scoped: a shadow tree's are its own.
         // @see https://drafts.csswg.org/css-scoping/#shadow-names
         auto &registry =
-          isShadowTree ? _shadowTreeCounterStyles : document.StyleScope().GetCounterStyleRegistry();
+          isShadowTree ? _shadowTreeCounterStyles : document.TreeScopeStyle().GetCounterStyleRegistry();
         registry.AddCounterStyle(counterStyleRule->Descriptors());
       }
       else if (auto *propertyRule = DynamicDowncast<PropertyRule>(*atRule))
@@ -249,7 +249,7 @@ namespace krys::web::css
         // @see https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
         if (!isShadowTree)
         {
-          document.StyleScope().GetCustomPropertyRegistry().RegisterFromStylesheet(
+          document.TreeScopeStyle().GetCustomPropertyRegistry().RegisterFromStylesheet(
             propertyRule->GetDescriptor());
         }
       }

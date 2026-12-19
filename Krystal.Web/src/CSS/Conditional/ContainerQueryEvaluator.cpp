@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/CSS/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"

@@ -6,7 +6,7 @@
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/AttributeChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/Parser.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/TypedOM/InlineStylePropertyMap.hpp"

@@ -5,7 +5,7 @@
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
@@ -201,7 +201,7 @@ namespace krys::web::tests
       u8"<!DOCTYPE html><div style='height: 10px; background: url(file:///images/update.png)'></div>",
       IsEOF::Yes);
     parser->PumpTokenizer();
-    document->StyleScope().FlushPendingUpdate();
+    document->TreeScopeStyle().FlushPendingUpdate();
     page->UpdateRendering();
     CHECK_FALSE(page->IsRenderingUpdateScheduled());
 

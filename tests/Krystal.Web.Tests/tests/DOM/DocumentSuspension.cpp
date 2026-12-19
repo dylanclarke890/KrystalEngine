@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Loader/LoadTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Abort/AbortSignal.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"

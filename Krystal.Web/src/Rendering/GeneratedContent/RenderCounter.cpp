@@ -32,7 +32,7 @@
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
@@ -802,6 +802,6 @@ namespace krys::web
         return css::ResolvedCounterStyleFor(*node, _counter.Style.Identifier.Value);
       }
     }
-    return GetDocument().StyleScope().GetCounterStyleRegistry().ResolvedCounterStyle(_counter.Style);
+    return GetDocument().TreeScopeStyle().GetCounterStyleRegistry().ResolvedCounterStyle(_counter.Style);
   }
 }

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -181,9 +181,9 @@ namespace krys::web
       return;
     }
 
-    css::StyleScope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
+    css::TreeScopeStyle::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
     while (Document()
-           && Document()->StyleScope().InvalidateForLayoutDependencies(layoutDependencyUpdateContext))
+           && Document()->TreeScopeStyle().InvalidateForLayoutDependencies(layoutDependencyUpdateContext))
     {
       Document()->UpdateStyleIfNeeded();
 
@@ -207,8 +207,8 @@ namespace krys::web
 
     PerformLayout();
 
-    css::StyleScope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
-    Document()->StyleScope().InvalidateForLayoutDependencies(layoutDependencyUpdateContext);
+    css::TreeScopeStyle::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
+    Document()->TreeScopeStyle().InvalidateForLayoutDependencies(layoutDependencyUpdateContext);
   }
 
   void FrameViewLayoutContext::PerformLayout() noexcept
@@ -536,13 +536,13 @@ namespace krys::web
   {
     Ref document = ShareRef(*Document());
 
-    if (!document->StyleScope().ResolverIfExists())
+    if (!document->TreeScopeStyle().ResolverIfExists())
     {
-      document->StyleScope().DidChangeStyleSheetEnvironment();
+      document->TreeScopeStyle().DidChangeStyleSheetEnvironment();
     }
 
     // Viewport-dependent media queries may cause us to need completely different style information.
-    document->StyleScope().EvaluateMediaQueriesForViewportChange();
+    document->TreeScopeStyle().EvaluateMediaQueriesForViewportChange();
 
     // FIXME: Update the elements affected by media queries (the active theme colour meta element, and images
     // whose sources depend on media queries), once they're tracked.

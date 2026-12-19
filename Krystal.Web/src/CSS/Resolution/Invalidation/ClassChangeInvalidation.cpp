@@ -223,7 +223,7 @@ namespace krys::web::css
 
     if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(*_element))
     {
-      collect(shadowRoot->StyleScope().GetResolver().RuleSets(), MatchElement::Host);
+      collect(shadowRoot->TreeScopeStyle().GetResolver().RuleSets(), MatchElement::Host);
     }
   }
 

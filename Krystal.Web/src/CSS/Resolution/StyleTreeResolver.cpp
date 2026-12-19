@@ -9,7 +9,7 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleRelations.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/WritingModes/PrincipalWritingMode.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -57,7 +57,7 @@ namespace krys::web::css
 
     /// @brief Whether a sheet in the body is still loading at @p element (or, if @p checkDescendants, in its
     /// subtree), which holds up rendering from there on.
-    KRYS_NODISCARD bool HasLoadingSheetAt(const StyleScope &scope, const web::Element &element,
+    KRYS_NODISCARD bool HasLoadingSheetAt(const TreeScopeStyle &scope, const web::Element &element,
                                           bool checkDescendants) noexcept
     {
       auto &pending = scope.PendingSheets();
@@ -110,11 +110,11 @@ namespace krys::web::css
 
   StyleTreeResolver::~StyleTreeResolver() noexcept
   {
-    _document->StyleScope().AnchorPositioning().DidResolveStyle(_document->GetRenderView());
+    _document->TreeScopeStyle().AnchorPositioning().DidResolveStyle(_document->GetRenderView());
   }
 
   StyleTreeResolver::Scope::Scope(Document &document, StyleUpdate &update) noexcept
-      : Resolver(ShareRef(document.StyleScope().GetResolver()))
+      : Resolver(ShareRef(document.TreeScopeStyle().GetResolver()))
   {
     document.SetIsResolvingTreeStyle(true);
     // Every shadow tree's resolver is built first, so building one never depends on where the walk is.
@@ -122,14 +122,14 @@ namespace krys::web::css
     {
       if (shadowRoot)
       {
-        (void)shadowRoot->StyleScope().GetResolver();
+        (void)shadowRoot->TreeScopeStyle().GetResolver();
       }
     }
     SelectorMatchingState.ContainerQueryEvaluationState.StyleUpdate = ShareCheckedPtr(&update);
   }
 
   StyleTreeResolver::Scope::Scope(web::ShadowRoot &shadowRoot, Scope &enclosingScope) noexcept
-      : Resolver(ShareRef(shadowRoot.StyleScope().GetResolver())), ShadowRoot(ShareRefPtr(&shadowRoot)),
+      : Resolver(ShareRef(shadowRoot.TreeScopeStyle().GetResolver())), ShadowRoot(ShareRefPtr(&shadowRoot)),
         EnclosingScope(ShareRefPtr(&enclosingScope))
   {
     SelectorMatchingState.ContainerQueryEvaluationState =
@@ -167,7 +167,7 @@ namespace krys::web::css
     if (!documentElement)
     {
       // The resolver is still built, for what asks about the rules.
-      (void)_document->StyleScope().GetResolver();
+      (void)_document->TreeScopeStyle().GetResolver();
       return nullptr;
     }
     if (isAfterInterleavedLayout)
@@ -181,7 +181,7 @@ namespace krys::web::css
     }
 
     // Nothing is rendered while sheets in the head are loading.
-    _didSeePendingStylesheet = _document->StyleScope().PendingSheets().AnyBeforeBody();
+    _didSeePendingStylesheet = _document->TreeScopeStyle().PendingSheets().AnyBeforeBody();
     if (!_update)
     {
       _update = CreateUnique<StyleUpdate>(*_document);
@@ -205,7 +205,7 @@ namespace krys::web::css
 
     // Any style change can move anchors, so anchor-positioned boxes get at least one interleaved layout.
     if (!_didFirstInterleavedLayout
-        && std::ranges::any_of(_document->StyleScope().AnchorPositioning().AnchorPositionedToAnchorMap(),
+        && std::ranges::any_of(_document->TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap(),
                                [](const auto &entry) { return entry.second.Element.get(); }))
     {
       _needsInterleavedLayout = true;
@@ -362,7 +362,7 @@ namespace krys::web::css
 
       if (!_didSeePendingStylesheet)
       {
-        _didSeePendingStylesheet = HasLoadingSheetAt(_document->StyleScope(), element, !resolvesChildren);
+        _didSeePendingStylesheet = HasLoadingSheetAt(_document->TreeScopeStyle(), element, !resolvesChildren);
       }
       if (!parent.ResolvedFirstLineAndLetterChild && style && computed::GeneratesBox(style->Display())
           && SupportsFirstLineAndLetterPseudoElement(*style))
@@ -590,7 +590,7 @@ namespace krys::web::css
     {
       auto style = ComputedStyle::ClonePtr(*existingStyle);
       Inheritance::InheritFastPath(*style, GetParent().Style);
-      _document->StyleScope().GetMatchResultCache().UpdateForInheritFastPath(element, GetParent().Style);
+      _document->TreeScopeStyle().GetMatchResultCache().UpdateForInheritFastPath(element, GetParent().Style);
       return {krys::move(style)};
     }
 
@@ -606,7 +606,7 @@ namespace krys::web::css
         }
       }
       // Only the inline style changed: the other declarations matched last time are reused.
-      auto &matchResultCache = _document->StyleScope().GetMatchResultCache();
+      auto &matchResultCache = _document->TreeScopeStyle().GetMatchResultCache();
       if (resolutionType == ResolutionType::FullWithMatchResultCache)
       {
         if (auto cached = matchResultCache.ResultWithCurrentInlineStyle(element))

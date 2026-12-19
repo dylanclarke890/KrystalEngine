@@ -6,7 +6,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
@@ -46,7 +46,7 @@ namespace krys::web::css::tests
     explicit ResolverFixture(utf8_string &&markup, WithView withView = WithView::Yes) noexcept
         : Document(Parse(krys::move(markup)))
     {
-      Document->StyleScope().FlushPendingUpdate();
+      Document->TreeScopeStyle().FlushPendingUpdate();
       if (withView == WithView::Yes)
       {
         Frame = web::Frame::Create();
@@ -67,7 +67,7 @@ namespace krys::web::css::tests
 
     KRYS_NODISCARD StyleResolver &GetResolver() noexcept
     {
-      return Document->StyleScope().GetResolver();
+      return Document->TreeScopeStyle().GetResolver();
     }
 
     KRYS_NODISCARD Element &ById(DOMStringView id) noexcept

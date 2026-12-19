@@ -62,7 +62,7 @@
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertySyntax.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/InputStream.hpp"
 #include "Krystal.Web/CSS/Syntax/Parser.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
@@ -128,7 +128,7 @@ namespace krys::web
     // 1. Let property set be the value of this's relevant global object's associated Document's
     //    [[registeredPropertySet]] slot.
     // (The document's style scope's registry.)
-    auto &registry = document.StyleScope().GetCustomPropertyRegistry();
+    auto &registry = document.TreeScopeStyle().GetCustomPropertyRegistry();
 
     // 2. If name is not a custom property name string, throw a SyntaxError and exit this algorithm.
     if (!css::IsCustomPropertyName(definition.Name))

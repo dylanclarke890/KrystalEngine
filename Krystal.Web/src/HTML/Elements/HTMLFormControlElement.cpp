@@ -48,7 +48,7 @@ namespace krys::web
     // which lays out.
     if (Renderer())
     {
-      css::QueuePostResolutionCallback(
+      css::DeprecatedQueuePostResolutionCallback(
         [element = ShareRef(*this)]
         {
           if (auto *renderer = element->Renderer())

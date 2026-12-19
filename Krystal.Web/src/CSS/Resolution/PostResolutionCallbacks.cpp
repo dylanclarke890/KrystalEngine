@@ -15,7 +15,7 @@ namespace krys::web::css
     uint32 PostResolutionDisablerDepth = 0;
   }
 
-  void QueuePostResolutionCallback(Func<void()> &&callback) noexcept
+  void DeprecatedQueuePostResolutionCallback(Func<void()> &&callback) noexcept
   {
     PostResolutionCallbackQueue().push_back(krys::move(callback));
   }

@@ -4,7 +4,7 @@
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
@@ -75,9 +75,9 @@ namespace krys::web
       _cachedSheet->RemoveClient(*this);
     }
 
-    if (auto *styleScope = _styleScope.get())
+    if (auto *treeScopeStyle = _treeScopeStyle.get())
     {
-      styleScope->RemoveStyleSheetOwnerNode(*this);
+      treeScopeStyle->RemoveStyleSheetOwnerNode(*this);
     }
   }
 
@@ -302,9 +302,9 @@ namespace krys::web
     {
       return;
     }
-    if (auto *styleScope = _styleScope.get())
+    if (auto *treeScopeStyle = _treeScopeStyle.get())
     {
-      styleScope->AddPendingSheet(*this);
+      treeScopeStyle->AddPendingSheet(*this);
     }
   }
 
@@ -318,19 +318,19 @@ namespace krys::web
       return;
     }
 
-    auto *styleScope = _styleScope.get();
-    if (!styleScope)
+    auto *treeScopeStyle = _treeScopeStyle.get();
+    if (!treeScopeStyle)
     {
       return;
     }
     if (type == PendingSheetType::Inactive)
     {
       // An inactive sheet doesn't hold up rendering; the scope only lists it in document.styleSheets.
-      styleScope->DidChangeActiveStyleSheetCandidates();
+      treeScopeStyle->DidChangeActiveStyleSheetCandidates();
       return;
     }
 
-    styleScope->RemovePendingSheet(*this);
+    treeScopeStyle->RemovePendingSheet(*this);
   }
 
   CSSStyleSheet *HTMLLinkElement::Sheet() const noexcept
@@ -400,9 +400,9 @@ namespace krys::web
     }
     else
     {
-      if (auto *styleScope = _styleScope.get())
+      if (auto *treeScopeStyle = _treeScopeStyle.get())
       {
-        styleScope->DidChangeActiveStyleSheetCandidates();
+        treeScopeStyle->DidChangeActiveStyleSheetCandidates();
       }
       if (_sheet)
       {
@@ -539,9 +539,9 @@ namespace krys::web
       Process();
       if (_sheet && !IsDisabled())
       {
-        if (auto *styleScope = _styleScope.get())
+        if (auto *treeScopeStyle = _treeScopeStyle.get())
         {
-          styleScope->DidChangeActiveStyleSheetCandidates();
+          treeScopeStyle->DidChangeActiveStyleSheetCandidates();
         }
       }
     }
@@ -671,9 +671,9 @@ namespace krys::web
     {
       // The link no longer has a sheet (its rel or type changed).
       ClearSheet();
-      if (auto *styleScope = _styleScope.get())
+      if (auto *treeScopeStyle = _treeScopeStyle.get())
       {
-        styleScope->DidChangeActiveStyleSheetCandidates();
+        treeScopeStyle->DidChangeActiveStyleSheetCandidates();
       }
     }
   }
@@ -720,9 +720,9 @@ namespace krys::web
     }
 
     _createdByParser = !IsFinishedParsingChildren();
-    auto &styleScope = css::StyleScope::ForNode(*this);
-    _styleScope = CreateWeakPtr(&styleScope);
-    styleScope.AddStyleSheetOwnerNode(*this, _createdByParser);
+    auto &treeScopeStyle = css::TreeScopeStyle::ForNode(*this);
+    _treeScopeStyle = CreateWeakPtr(&treeScopeStyle);
+    treeScopeStyle.AddStyleSheetOwnerNode(*this, _createdByParser);
 
     _url = NonEmptyHrefUrl();
     Process();
@@ -752,10 +752,10 @@ namespace krys::web
       RemovePendingSheet();
     }
 
-    if (auto *styleScope = _styleScope.get())
+    if (auto *treeScopeStyle = _treeScopeStyle.get())
     {
-      styleScope->RemoveStyleSheetOwnerNode(*this);
-      _styleScope = nullptr;
+      treeScopeStyle->RemoveStyleSheetOwnerNode(*this);
+      _treeScopeStyle = nullptr;
     }
 
     UnblockRendering();

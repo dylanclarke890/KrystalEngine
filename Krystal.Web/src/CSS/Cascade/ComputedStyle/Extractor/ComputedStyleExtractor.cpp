@@ -8,7 +8,7 @@
 #include "Krystal.Web/CSS/CSSOM/ShorthandSerialiser.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyParser.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
@@ -164,7 +164,7 @@ namespace krys::web::css
   void ComputedStyleExtractor::UpdateStyleIfNeeded(Element &element) noexcept
   {
     Ref document = ShareRef(element.NodeDocument());
-    document->StyleScope().FlushPendingUpdate();
+    document->TreeScopeStyle().FlushPendingUpdate();
     if (!IsStyleUpToDate(element))
     {
       document->UpdateStyleIfNeeded();

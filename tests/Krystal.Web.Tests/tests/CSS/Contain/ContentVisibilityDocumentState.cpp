@@ -2,7 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/Contain/ContentVisibilityAutoStateChangeEvent.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/EventListenerHandle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::tests
         auto parser = CreateRef<html::DocumentParser>(*Document);
         parser->InputStream().Append(u8"<!DOCTYPE html>" + krys::move(markup), IsEOF::Yes);
         parser->PumpTokenizer();
-        Document->StyleScope().FlushPendingUpdate();
+        Document->TreeScopeStyle().FlushPendingUpdate();
       }
 
       KRYS_NODISCARD Element &ById(DOMStringView id) const noexcept

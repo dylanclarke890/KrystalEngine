@@ -248,7 +248,7 @@ namespace krys::web::css::tests
     auto form = document->CreateElementNS(infra::namespaces::HTML, u8"form").ReleaseValue();
     REQUIRE_FALSE(document->AppendChild(*table).HasException());
     REQUIRE_FALSE(table->AppendChild(*form).HasException());
-    auto &resolver = document->StyleScope().GetResolver();
+    auto &resolver = document->TreeScopeStyle().GetResolver();
     auto tableStyle = resolver.StyleForElement(*table, {document->InitialContainingBlockStyle()}).Style;
     auto formStyle =
       resolver

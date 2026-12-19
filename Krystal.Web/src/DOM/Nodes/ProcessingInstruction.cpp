@@ -2,7 +2,7 @@
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/DOM/Internals/NameValidation.hpp"
 #include "Krystal.Web/DOM/Nodes/Algorithms/TextAlgorithms.hpp"
@@ -105,7 +105,7 @@ namespace krys::web
 
     if (IsConnected())
     {
-      NodeDocument().StyleScope().RemoveStyleSheetOwnerNode(*this);
+      NodeDocument().TreeScopeStyle().RemoveStyleSheetOwnerNode(*this);
     }
   }
 
@@ -308,7 +308,7 @@ namespace krys::web
     if (!_loading)
     {
       _loading = true;
-      document->StyleScope().AddPendingSheet(*this);
+      document->TreeScopeStyle().AddPendingSheet(*this);
     }
 
     // Style sheets are UTF-8 only, whatever the charset pseudo-attribute says (see DIFFERENCES.md). An empty
@@ -327,7 +327,7 @@ namespace krys::web
     {
       // The loader refused the request, so there's nothing to wait for.
       _loading = false;
-      document->StyleScope().RemovePendingSheet(*this);
+      document->TreeScopeStyle().RemovePendingSheet(*this);
     }
   }
 
@@ -355,7 +355,7 @@ namespace krys::web
     {
       return;
     }
-    NodeDocument().StyleScope().AddStyleSheetOwnerNode(*this, _createdByParser);
+    NodeDocument().TreeScopeStyle().AddStyleSheetOwnerNode(*this, _createdByParser);
   }
 
   void ProcessingInstruction::OnPostConnection() noexcept
@@ -372,8 +372,8 @@ namespace krys::web
       return;
     }
 
-    auto &styleScope = NodeDocument().StyleScope();
-    styleScope.RemoveStyleSheetOwnerNode(*this);
+    auto &treeScopeStyle = NodeDocument().TreeScopeStyle();
+    treeScopeStyle.RemoveStyleSheetOwnerNode(*this);
 
     if (RefPtr<CSSStyleSheet> sheet = std::exchange(_sheet, nullptr))
     {
@@ -383,10 +383,10 @@ namespace krys::web
     if (_loading)
     {
       _loading = false;
-      styleScope.RemovePendingSheet(*this);
+      treeScopeStyle.RemovePendingSheet(*this);
     }
 
-    styleScope.DidChangeActiveStyleSheetCandidates();
+    treeScopeStyle.DidChangeActiveStyleSheetCandidates();
   }
 
   void ProcessingInstruction::SetCSSStyleSheet(const utf8_string &href, const net::Url &baseUrl,
@@ -431,10 +431,10 @@ namespace krys::web
     // Once nothing is loading, the document stops waiting for the sheet.
     if (!IsLoading())
     {
-      auto &styleScope = NodeDocument().StyleScope();
-      if (styleScope.PendingSheets().Contains(*this))
+      auto &treeScopeStyle = NodeDocument().TreeScopeStyle();
+      if (treeScopeStyle.PendingSheets().Contains(*this))
       {
-        styleScope.RemovePendingSheet(*this);
+        treeScopeStyle.RemovePendingSheet(*this);
       }
       return true;
     }

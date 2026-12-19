@@ -128,8 +128,8 @@ namespace krys::web::css::tests
 
     SECTION("The scope's cache")
     {
-      auto &scopeCache = Document->StyleScope().GetMatchResultCache();
-      CHECK(&Document->StyleScope().GetMatchResultCache() == &scopeCache);
+      auto &scopeCache = Document->TreeScopeStyle().GetMatchResultCache();
+      CHECK(&Document->TreeScopeStyle().GetMatchResultCache() == &scopeCache);
       scopeCache.Set(x, unadjusted);
       CHECK(scopeCache.ResultWithCurrentInlineStyle(x));
     }

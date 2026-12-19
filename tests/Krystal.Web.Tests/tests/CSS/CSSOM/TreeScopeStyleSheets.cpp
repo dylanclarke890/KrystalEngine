@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/CSS/CSSOMTestUtils.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
@@ -21,7 +21,7 @@ namespace krys::web::css::tests
       REQUIRE(element);
       auto *sheet = Downcast<HTMLStyleElement>(*element).Sheet();
       REQUIRE(sheet);
-      return document.StyleScope().ActiveStyleSheetsContains(*sheet);
+      return document.TreeScopeStyle().ActiveStyleSheetsContains(*sheet);
     }
   }
 
@@ -33,7 +33,7 @@ namespace krys::web::css::tests
                                               u8"<style id=first title=First>a {}</style>"
                                               u8"<style id=second title=Second>a {}</style>"
                                               u8"<style id=alsoFirst title=First>a {}</style>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
 
     // The first titled sheet names the preferred set; untitled sheets always apply.
@@ -84,7 +84,7 @@ namespace krys::web::css::tests
     web::tests::RunTasks();
     auto document = web::tests::ParseDocument(
       u8"<!DOCTYPE html><style title=First>a {}</style><style id=second title=Second>a {}</style>");
-    document->StyleScope().FlushPendingUpdate();
+    document->TreeScopeStyle().FlushPendingUpdate();
     auto element = document->GetElementById(u8"second");
     REQUIRE(element);
     auto *sheet = Downcast<HTMLStyleElement>(*element).Sheet();

@@ -4,7 +4,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 
 namespace krys::web::css::tests
@@ -78,7 +78,7 @@ namespace krys::web::css::tests
   TEST_CASE("CSS.registerProperty()", "[CSS][CSSOM][css-properties-values-api:dom-css-registerproperty]")
   {
     auto document = CreateRef<HTMLDocument>();
-    auto &registry = document->StyleScope().GetCustomPropertyRegistry();
+    auto &registry = document->TreeScopeStyle().GetCustomPropertyRegistry();
     auto exceptionCode = [&](const PropertyDefinition &definition)
     {
       auto result = DOMCSSNamespace::RegisterProperty(*document, definition);

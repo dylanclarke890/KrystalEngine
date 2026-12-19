@@ -9,7 +9,7 @@
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/RegisteredCustomProperty.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
@@ -60,7 +60,7 @@ namespace krys::web::css
 
   const RegisteredCustomProperty *ValueResolver::Registration(const CSSOMStringAtom &name) const noexcept
   {
-    return _context.GetDocument().StyleScope().GetCustomPropertyRegistry().Get(name);
+    return _context.GetDocument().TreeScopeStyle().GetCustomPropertyRegistry().Get(name);
   }
 
   void ValueResolver::ResolveCustomProperty(const CSSOMStringAtom &name) noexcept

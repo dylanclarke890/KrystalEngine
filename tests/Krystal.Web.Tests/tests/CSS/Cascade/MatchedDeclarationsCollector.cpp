@@ -15,7 +15,7 @@
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/Parser.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -42,13 +42,13 @@ namespace krys::web::css::tests
       auto shadow = host.AttachShadow({.Mode = mode}).ReleaseValue();
       REQUIRE_FALSE(
         shadow->AppendChild(*CreateStyle(host.NodeDocument(), krys::move(styleText))).HasException());
-      shadow->StyleScope().FlushPendingUpdate();
+      shadow->TreeScopeStyle().FlushPendingUpdate();
       return shadow;
     }
 
     KRYS_NODISCARD TreeScopeRuleSets &RuleSetsFor(web::Element &element)
     {
-      return StyleScope::ForNode(element).GetResolver().RuleSets();
+      return TreeScopeStyle::ForNode(element).GetResolver().RuleSets();
     }
 
     KRYS_NODISCARD Ref<MatchResult> MatchAll(web::Element &element,
@@ -438,7 +438,7 @@ namespace krys::web::css::tests
       auto sheet = CSSStyleSheet::Create(*document, {}).ReleaseValue();
       REQUIRE_FALSE(sheet->ReplaceSync(u8"@scope { p { --n: adopted; } }").HasException());
       REQUIRE_FALSE(document->SetAdoptedStyleSheets({sheet}).HasException());
-      document->StyleScope().FlushPendingUpdate();
+      document->TreeScopeStyle().FlushPendingUpdate();
       REQUIRE(MatchedNames(MatchAll(ById(*document, u8"f"))->AuthorDeclarations) == Strings {"adopted"});
       REQUIRE(MatchedNames(MatchAll(ById(*document, u8"e"))->AuthorDeclarations)
               == Strings {"adopted", "implicit"});

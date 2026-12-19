@@ -6,8 +6,8 @@
 #include "Krystal.Web/CSS/AnchorPosition/PositionVisibilityChecks.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/PositionedLayoutConstraints.hpp"
@@ -52,7 +52,7 @@ namespace krys::web::css
         && (oldStyle->PositionTryFallbacks() != newStyle->PositionTryFallbacks()
             || oldStyle->PositionTryOrder() != newStyle->PositionTryOrder()))
     {
-      _document->StyleScope().AnchorPositioning().ForgetLastSuccessfulPositionOptionIndex(styleable);
+      _document->TreeScopeStyle().AnchorPositioning().ForgetLastSuccessfulPositionOptionIndex(styleable);
     }
   }
 
@@ -69,8 +69,8 @@ namespace krys::web::css
     {
       if (anchoredStyle)
       {
-        UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(element, *anchoredStyle,
-                                                                       _treeResolutionState.AnchorPositionedStates);
+        UpdateAnchorPositionedStateForDefaultAnchorAndPositionVisibility(
+          element, *anchoredStyle, _treeResolutionState.AnchorPositionedStates);
       }
     };
     update(style);
@@ -135,7 +135,8 @@ namespace krys::web::css
 
   void StyleTreeResolver::InvalidateForChangedAnchorNames() noexcept
   {
-    for (auto &[address, anchors] : _document->StyleScope().AnchorPositioning().AnchorPositionedToAnchorMap())
+    for (auto &[address, anchors] :
+         _document->TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap())
     {
       auto anchored = ShareRefPtr(anchors.Element.get());
       bool usesChangedName =
@@ -237,9 +238,9 @@ namespace krys::web::css
       }
       // @position-try names are tree-scoped.
       // @see https://drafts.csswg.org/css-shadow-1/#shadow-names
-      return StyleScope::ResolveTreeScopedReference(
+      return TreeScopeStyle::ResolveTreeScopedReference(
         styleable.Element, *fallback.RuleAndTacticsFallback.Rule,
-        [](const StyleScope &scope, const CSSOMStringAtom &name) -> RefPtr<const StyleProperties>
+        [](const TreeScopeStyle &scope, const CSSOMStringAtom &name) -> RefPtr<const StyleProperties>
         {
           auto rule = scope.ResolverIfExists()->RuleSets().AuthorRules().PositionTryRuleForName(name);
           return rule ? RefPtr<const StyleProperties> {ShareRef(rule->Properties())} : nullptr;
@@ -301,7 +302,7 @@ namespace krys::web::css
     // The last successful option is tried first.
     // @see https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
     auto lastSuccessful =
-      _document->StyleScope().AnchorPositioning().LastSuccessfulPositionOptionIndexFor(styleable);
+      _document->TreeScopeStyle().AnchorPositioning().LastSuccessfulPositionOptionIndexFor(styleable);
     if (!lastSuccessful)
     {
       return;

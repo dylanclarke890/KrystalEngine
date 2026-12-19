@@ -29,7 +29,7 @@
 #include "Krystal.Web/DOM/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheetObservableArray.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/EventTargetAlgorithms.hpp"
 #include "Krystal.Web/DOM/Internals/IdTargetObserverRegistry.hpp"
 #include "Krystal.Web/DOM/Internals/TreeScopeOrderedMap.hpp"

@@ -9,7 +9,7 @@
 
 namespace krys::web::css
 {
-  class StyleScope;
+  class TreeScopeStyle;
 }
 
 namespace krys::web
@@ -67,7 +67,7 @@ namespace krys::web
     void Detach() noexcept;
 
   private:
-    KRYS_NODISCARD css::StyleScope *OwnerStyleScope() const noexcept;
+    KRYS_NODISCARD css::TreeScopeStyle *OwnerTreeScopeStyle() const noexcept;
 
     KRYS_NODISCARD const List<RefPtr<StyleSheet>> &StyleSheets() const noexcept;
   };

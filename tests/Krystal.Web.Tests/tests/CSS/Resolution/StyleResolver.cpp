@@ -13,7 +13,7 @@
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/RuleSetBuilder.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
@@ -44,7 +44,7 @@ namespace krys::web::css::tests
     RunTasks();
     auto document =
       ParseDocument(u8"<!DOCTYPE html><style>.a {} #b {}</style><style>@media screen { .c {} }</style>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
     REQUIRE_FALSE(scope.ResolverIfExists());
 
@@ -127,7 +127,7 @@ namespace krys::web::css::tests
                                   u8"@keyframes spin { from {} to {} }"
                                   u8"@font-face { font-family: f; src: local(f); }"
                                   u8"</style>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
     auto &resolver = scope.GetResolver();
 
@@ -174,39 +174,39 @@ namespace krys::web::css::tests
       auto host = document->GetElementById(id);
       auto shadow = host->AttachShadow({}).ReleaseValue();
       REQUIRE_FALSE(shadow->AppendChild(*CreateStyle(*document, krys::move(text))).HasException());
-      shadow->StyleScope().FlushPendingUpdate();
+      shadow->TreeScopeStyle().FlushPendingUpdate();
       return shadow;
     };
     auto one = attach(u8"one", u8".s {} @counter-style shadow { system: cyclic; symbols: z; }");
     auto two = attach(u8"two", u8".s {} @counter-style shadow { system: cyclic; symbols: z; }");
     auto three = attach(u8"three", u8".t {}");
 
-    auto &first = one->StyleScope().GetResolver();
+    auto &first = one->TreeScopeStyle().GetResolver();
     REQUIRE(first.GetScopeType() == StyleResolver::ScopeType::ShadowTree);
     REQUIRE(HasClassRule(first, u8"s"));
     REQUIRE_FALSE(first.IsSharedBetweenShadowTrees());
 
-    auto &second = two->StyleScope().GetResolver();
+    auto &second = two->TreeScopeStyle().GetResolver();
     REQUIRE(&second == &first);
     REQUIRE(first.IsSharedBetweenShadowTrees());
 
-    auto &third = three->StyleScope().GetResolver();
+    auto &third = three->TreeScopeStyle().GetResolver();
     REQUIRE(&third != &first);
     REQUIRE(HasClassRule(third, u8"t"));
 
     // Shadow trees can't add counter styles.
-    REQUIRE_FALSE(document->StyleScope().GetCounterStyleRegistry().HasAuthorCounterStyles());
-    REQUIRE_FALSE(one->StyleScope().GetCounterStyleRegistry().HasAuthorCounterStyles());
+    REQUIRE_FALSE(document->TreeScopeStyle().GetCounterStyleRegistry().HasAuthorCounterStyles());
+    REQUIRE_FALSE(one->TreeScopeStyle().GetCounterStyleRegistry().HasAuthorCounterStyles());
 
     SECTION("A changed shadow tree gets its own resolver")
     {
       REQUIRE_FALSE(two->AppendChild(*CreateStyle(*document, u8".u {}")).HasException());
-      two->StyleScope().FlushPendingUpdate();
-      REQUIRE_FALSE(two->StyleScope().ResolverIfExists());
-      auto &changed = two->StyleScope().GetResolver();
+      two->TreeScopeStyle().FlushPendingUpdate();
+      REQUIRE_FALSE(two->TreeScopeStyle().ResolverIfExists());
+      auto &changed = two->TreeScopeStyle().GetResolver();
       REQUIRE(&changed != &first);
       REQUIRE(HasClassRule(changed, u8"u"));
-      REQUIRE(&one->StyleScope().GetResolver() == &first);
+      REQUIRE(&one->TreeScopeStyle().GetResolver() == &first);
     }
   }
 
@@ -223,7 +223,7 @@ namespace krys::web::css::tests
     frame->CreateView({800, 600});
     frame->SetDocument(ShareRefPtr<web::Document>(document.get()));
     (void)document->UpdateLayout();
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     scope.FlushPendingUpdate();
     auto &resolver = scope.GetResolver();
 
@@ -253,8 +253,8 @@ namespace krys::web::css::tests
     frame->CreateView({800, 600});
     frame->SetDocument(ShareRefPtr<web::Document>(document.get()));
     (void)document->UpdateLayout();
-    document->StyleScope().FlushPendingUpdate();
-    REQUIRE(HasClassRule(document->StyleScope().GetResolver(), u8"em"));
+    document->TreeScopeStyle().FlushPendingUpdate();
+    REQUIRE(HasClassRule(document->TreeScopeStyle().GetResolver(), u8"em"));
   }
 
   namespace

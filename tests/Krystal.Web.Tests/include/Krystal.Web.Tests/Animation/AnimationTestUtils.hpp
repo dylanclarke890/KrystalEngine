@@ -5,7 +5,7 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimationEvent.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Transitions/CSSTransitionEvent.hpp"
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -35,7 +35,7 @@ namespace krys::web::tests
       auto parser = CreateRef<html::DocumentParser>(*Document);
       parser->InputStream().Append(krys::move(markup), IsEOF::Yes);
       parser->PumpTokenizer();
-      Document->StyleScope().FlushPendingUpdate();
+      Document->TreeScopeStyle().FlushPendingUpdate();
       TestFrame->UpdateRendering();
     }
 

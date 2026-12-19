@@ -26,7 +26,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/CSSPositionTryRule.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 
@@ -506,7 +506,7 @@ namespace krys::web
         return;
       }
 
-      if (auto *parentStyleSheetScope = parentStyleSheet->StyleScope())
+      if (auto *parentStyleSheetScope = parentStyleSheet->TreeScopeStyle())
       {
         // FIXME: only invalidate elements that use this position-try rule in position-try-fallbacks
         parentStyleSheetScope->AnchorPositioning().SetLastSuccessfulPositionOptionIndexes({});

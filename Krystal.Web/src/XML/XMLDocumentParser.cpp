@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/XML/XMLDocumentParser.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Attr.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
@@ -116,7 +116,7 @@ namespace krys::web::xml
     else
     {
       UpdateLeafTextNode();
-      Document()->StyleScope().DidChangeStyleSheetEnvironment();
+      Document()->TreeScopeStyle().DidChangeStyleSheetEnvironment();
     }
 
     if (IsParsing())

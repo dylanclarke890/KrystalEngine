@@ -3,7 +3,7 @@
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 
@@ -13,7 +13,7 @@ namespace krys::web::css
   {
     for (const auto *shadowRoot = DynamicDowncast<ShadowRoot>(node.TreeScope().RootNode()); shadowRoot;)
     {
-      auto *resolver = shadowRoot->StyleScope().ResolverIfExists();
+      auto *resolver = shadowRoot->TreeScopeStyle().ResolverIfExists();
       if (resolver && resolver->GetScopeType() == StyleResolver::ScopeType::ShadowTree)
       {
         auto &counterStyles = resolver->RuleSets().ShadowTreeCounterStyles();
@@ -25,6 +25,6 @@ namespace krys::web::css
       auto *host = shadowRoot->Host();
       shadowRoot = host ? DynamicDowncast<ShadowRoot>(host->TreeScope().RootNode()) : nullptr;
     }
-    return node.NodeDocument().StyleScope().GetCounterStyleRegistry().ResolvedCounterStyle(name);
+    return node.NodeDocument().TreeScopeStyle().GetCounterStyleRegistry().ResolvedCounterStyle(name);
   }
 }

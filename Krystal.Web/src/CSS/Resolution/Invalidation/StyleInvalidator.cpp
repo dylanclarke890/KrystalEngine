@@ -34,7 +34,7 @@
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -313,7 +313,7 @@ namespace krys::web::css
     InvalidateStyleForTree(*documentElement, &selectorMatchingState);
   }
 
-  void StyleInvalidator::InvalidateStyle(StyleScope &scope) noexcept
+  void StyleInvalidator::InvalidateStyle(TreeScopeStyle &scope) noexcept
   {
     if (_dirtiesAllStyle)
     {
@@ -683,7 +683,7 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateWithMatchElementRuleSets(
     Element &element, const MatchElementRuleSets &matchElementRuleSets) noexcept
   {
-    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingStyleScope();
+    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingTreeScopeStyle();
 
     for (auto &[matchElement, ruleSets] : matchElementRuleSets)
     {
@@ -695,12 +695,12 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateWithScopeBreakingHasPseudoClassRuleSet(Element &element,
                                                                           const RuleSet *ruleSet) noexcept
   {
-    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingStyleScope();
+    auto isInvalidating = element.StyleResolver().RuleSets().InvalidatingTreeScopeStyle();
     StyleInvalidator invalidator(InvalidationRuleSetVector {{ShareRefPtr(ruleSet)}});
     invalidator.InvalidateStyleWithMatchElement(element, MatchElement::HasScopeBreaking);
   }
 
-  void StyleInvalidator::InvalidateAllStyle(StyleScope &scope) noexcept
+  void StyleInvalidator::InvalidateAllStyle(TreeScopeStyle &scope) noexcept
   {
     if (auto *shadowRoot = scope.ShadowRoot())
     {
@@ -719,7 +719,7 @@ namespace krys::web::css
   void StyleInvalidator::InvalidateHostAndSlottedStyleIfNeeded(ShadowRoot &shadowRoot) noexcept
   {
     auto &host = *shadowRoot.Host();
-    auto *resolver = shadowRoot.StyleScope().ResolverIfExists();
+    auto *resolver = shadowRoot.TreeScopeStyle().ResolverIfExists();
 
     if (!resolver
         || resolver->RuleSets().AuthorRulesMatch([](RuleSet &style)

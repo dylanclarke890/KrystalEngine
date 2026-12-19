@@ -6,7 +6,7 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/RuleFeature.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/SelectorMatchingState.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorList.hpp"
 #include "Krystal.Web/DOM/Nodes/Attr.hpp"

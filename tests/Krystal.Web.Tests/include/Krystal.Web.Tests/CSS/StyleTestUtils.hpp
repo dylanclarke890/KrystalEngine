@@ -5,7 +5,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLStyleElement.hpp"
@@ -32,7 +32,7 @@ namespace krys::web::css::tests
   KRYS_NODISCARD inline Ref<HTMLDocument> ParseWithStyleSheets(utf8_string markup) noexcept
   {
     auto document = web::tests::ParseDocument(krys::move(markup));
-    document->StyleScope().FlushPendingUpdate();
+    document->TreeScopeStyle().FlushPendingUpdate();
     return document;
   }
 

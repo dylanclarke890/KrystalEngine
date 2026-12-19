@@ -47,10 +47,10 @@ namespace krys::web::css
   /// @brief The style of a document or shadow root: its style sheets, the resolver built from them, its
   /// registered custom properties and counter styles, and what invalidates its elements' styles. Changes to
   /// the sheets are applied by a task on the event loop, or sooner when something needs them current.
-  class StyleScope final : public CanMakeWeakPtr<StyleScope>, public CanMakeCheckedPtr<StyleScope>
+  class TreeScopeStyle final : public CanMakeWeakPtr<TreeScopeStyle>, public CanMakeCheckedPtr<TreeScopeStyle>
   {
-    KRYS_NON_COPY_MOVABLE(StyleScope);
-    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleScope);
+    KRYS_NON_COPY_MOVABLE(TreeScopeStyle);
+    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(TreeScopeStyle);
 
     /// @brief What a pending update has to do, the larger including the smaller.
     enum class UpdateType : uint8
@@ -146,23 +146,23 @@ namespace krys::web::css
       HashSet<const Element *> InvalidatedAnchorPositioned;
     };
 
-    explicit StyleScope(web::Document &document) noexcept;
+    explicit TreeScopeStyle(web::Document &document) noexcept;
 
-    explicit StyleScope(web::ShadowRoot &shadowRoot) noexcept;
+    explicit TreeScopeStyle(web::ShadowRoot &shadowRoot) noexcept;
 
-    ~StyleScope() noexcept;
+    ~TreeScopeStyle() noexcept;
 
     /// @brief The scope of the shadow root @p node is in, or else of its document.
-    KRYS_NODISCARD static StyleScope &ForNode(Node &node) noexcept;
+    KRYS_NODISCARD static TreeScopeStyle &ForNode(Node &node) noexcept;
 
-    KRYS_NODISCARD static const StyleScope &ForNode(const Node &node) noexcept;
+    KRYS_NODISCARD static const TreeScopeStyle &ForNode(const Node &node) noexcept;
 
     /// @brief The scope of the tree @p treeContext names from @p element (its own, its shadow root's, a
     /// host's or a slot's), if any.
-    KRYS_NODISCARD static StyleScope *ForTreeContext(Element &element, TreeContext treeContext) noexcept;
+    KRYS_NODISCARD static TreeScopeStyle *ForTreeContext(Element &element, TreeContext treeContext) noexcept;
 
-    KRYS_NODISCARD static const StyleScope *ForTreeContext(const Element &element,
-                                                           TreeContext treeContext) noexcept;
+    KRYS_NODISCARD static const TreeScopeStyle *ForTreeContext(const Element &element,
+                                                               TreeContext treeContext) noexcept;
 
     /// @brief Dereferences the tree-scoped name @p reference: calls @p function with the scope it's from,
     /// then with each scope of the hosts above, until it returns a truthy result.
@@ -198,7 +198,7 @@ namespace krys::web::css
     }
 
     /// @brief The scope of the shadow root's host, or null for a document's scope.
-    KRYS_NODISCARD const StyleScope *HostScope() const noexcept;
+    KRYS_NODISCARD const TreeScopeStyle *HostScope() const noexcept;
 
     /// @name Style sheets
     /// @{
@@ -343,7 +343,7 @@ namespace krys::web::css
     /// @}
 
   private:
-    KRYS_NODISCARD StyleScope &DocumentScope() noexcept;
+    KRYS_NODISCARD TreeScopeStyle &DocumentScope() noexcept;
 
     KRYS_NODISCARD DocumentOrShadowRoot &TreeScope() noexcept;
 
@@ -382,15 +382,16 @@ namespace krys::web::css
   };
 
   template <typename TFunction>
-  auto StyleScope::ResolveTreeScopedReference(const Element &element, const computed::ScopedName &reference,
-                                              const TFunction &function) noexcept
+  auto TreeScopeStyle::ResolveTreeScopedReference(const Element &element,
+                                                  const computed::ScopedName &reference,
+                                                  const TFunction &function) noexcept
   {
-    using ReturnType = std::invoke_result_t<TFunction, const StyleScope &, const CSSOMStringAtom &>;
+    using ReturnType = std::invoke_result_t<TFunction, const TreeScopeStyle &, const CSSOMStringAtom &>;
 
     // "Whenever a tree-scoped reference is dereferenced to find the CSS construct it is referencing, first
     // search only the tree-scoped names associated with the same root as the tree-scoped reference must be
     // searched."
-    const auto *scope = StyleScope::ForTreeContext(element, reference.TreeContext);
+    const auto *scope = TreeScopeStyle::ForTreeContext(element, reference.TreeContext);
     if (!scope)
     {
       return ReturnType {};

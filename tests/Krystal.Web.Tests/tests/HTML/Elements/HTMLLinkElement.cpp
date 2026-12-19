@@ -110,7 +110,7 @@ namespace krys::web::html::tests
     CHECK(link.StyleSheetIsLoading());
     CHECK_FALSE(link.Sheet());
     // The page waits for the sheet in its head: nothing has a renderer.
-    CHECK(fixture.Document->StyleScope().PendingSheets().AnyBeforeBody());
+    CHECK(fixture.Document->TreeScopeStyle().PendingSheets().AnyBeforeBody());
     CHECK_FALSE(HasRenderer(fixture, u8"box"));
 
     loader.Strategy.CompleteDeferred();
@@ -120,7 +120,7 @@ namespace krys::web::html::tests
     CHECK(events->Errors == 0);
     CHECK_FALSE(link.StyleSheetIsLoading());
     REQUIRE(link.Sheet());
-    CHECK_FALSE(fixture.Document->StyleScope().PendingSheets().Any());
+    CHECK_FALSE(fixture.Document->TreeScopeStyle().PendingSheets().Any());
     CHECK(fixture.RendererSize(u8"box") == SizeI(30, 20));
   }
 
@@ -140,12 +140,12 @@ namespace krys::web::html::tests
     auto &alt = Link(fixture, u8"alt");
     alt.RemoveAttribute(u8"disabled");
     REQUIRE(alt.StyleSheetIsLoading());
-    CHECK(fixture.Document->StyleScope().PendingSheets().Any());
+    CHECK(fixture.Document->TreeScopeStyle().PendingSheets().Any());
 
     loader.Strategy.CompleteDeferred();
     RunNetworkingTasks();
     REQUIRE(alt.Sheet());
-    CHECK_FALSE(fixture.Document->StyleScope().PendingSheets().Any());
+    CHECK_FALSE(fixture.Document->TreeScopeStyle().PendingSheets().Any());
     CHECK(fixture.RendererSize(u8"box") == SizeI(30, 20));
   }
 

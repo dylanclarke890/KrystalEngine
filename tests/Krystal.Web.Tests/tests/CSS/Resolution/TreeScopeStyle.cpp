@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
@@ -68,7 +68,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("StyleScope: shadow trees follow their host's connection", "[Style][StyleScope][DOM]")
+  TEST_CASE("TreeScopeStyle: shadow trees follow their host's connection", "[Style][TreeScopeStyle][DOM]")
   {
     auto document = ParseDocument(u8"<div></div>");
     RefPtr<Element> host = document->Body()->FirstElementChild();
@@ -129,7 +129,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("StyleScope: the scope of a node", "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: the scope of a node", "[Style][TreeScopeStyle]")
   {
     auto document = ParseDocument(u8"<div></div>");
     RefPtr<Element> host = document->Body()->FirstElementChild();
@@ -137,33 +137,34 @@ namespace krys::web::css::tests
     auto inner = document->CreateElement(u8"span").ReleaseValue();
     REQUIRE_FALSE(shadow->AppendChild(*inner).HasException());
 
-    REQUIRE(&StyleScope::ForNode(*host) == &document->StyleScope());
-    REQUIRE(&StyleScope::ForNode(*inner) == &shadow->StyleScope());
-    REQUIRE(&StyleScope::ForNode(*shadow) == &shadow->StyleScope());
-    REQUIRE(&StyleScope::ForNode(*document->CreateElement(u8"p").ReleaseValue()) == &document->StyleScope());
+    REQUIRE(&TreeScopeStyle::ForNode(*host) == &document->TreeScopeStyle());
+    REQUIRE(&TreeScopeStyle::ForNode(*inner) == &shadow->TreeScopeStyle());
+    REQUIRE(&TreeScopeStyle::ForNode(*shadow) == &shadow->TreeScopeStyle());
+    REQUIRE(&TreeScopeStyle::ForNode(*document->CreateElement(u8"p").ReleaseValue())
+            == &document->TreeScopeStyle());
 
-    REQUIRE(document->StyleScope().ShadowRoot() == nullptr);
-    REQUIRE(document->StyleScope().HostScope() == nullptr);
-    REQUIRE(shadow->StyleScope().ShadowRoot() == shadow.get());
-    REQUIRE(&shadow->StyleScope().Document() == document.get());
-    REQUIRE(shadow->StyleScope().HostScope() == &document->StyleScope());
+    REQUIRE(document->TreeScopeStyle().ShadowRoot() == nullptr);
+    REQUIRE(document->TreeScopeStyle().HostScope() == nullptr);
+    REQUIRE(shadow->TreeScopeStyle().ShadowRoot() == shadow.get());
+    REQUIRE(&shadow->TreeScopeStyle().Document() == document.get());
+    REQUIRE(shadow->TreeScopeStyle().HostScope() == &document->TreeScopeStyle());
 
     SECTION("Adopting a shadow host gives its shadow root a scope for the new document")
     {
       auto otherDocument = CreateRef<HTMLDocument>();
       REQUIRE_FALSE(otherDocument->AdoptNode(*host).HasException());
-      REQUIRE(&shadow->StyleScope().Document() == otherDocument.get());
+      REQUIRE(&shadow->TreeScopeStyle().Document() == otherDocument.get());
     }
   }
 
-  TEST_CASE("StyleScope: active style sheets", "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: active style sheets", "[Style][TreeScopeStyle]")
   {
     RunTasks();
 
     SECTION("Empty and disabled sheets are listed but not active")
     {
       auto document = ParseDocument(u8"<!DOCTYPE html><style>a {}</style><style></style><style>b {}</style>");
-      auto &scope = document->StyleScope();
+      auto &scope = document->TreeScopeStyle();
       auto &sheets = scope.StyleSheetsForStyleSheetList();
       REQUIRE(sheets.size() == 3uz);
       REQUIRE(scope.ActiveStyleSheets().size() == 2uz);
@@ -180,7 +181,7 @@ namespace krys::web::css::tests
     {
       auto document = ParseDocument(u8"<!DOCTYPE html><style>a {}</style><style title=Default>b {}</style>"
                                     u8"<style title=Other>c {}</style><style title=Default>d {}</style>");
-      auto &scope = document->StyleScope();
+      auto &scope = document->TreeScopeStyle();
       auto &sheets = scope.StyleSheetsForStyleSheetList();
       REQUIRE(sheets.size() == 4uz);
 
@@ -202,11 +203,11 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("StyleScope: updates", "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: updates", "[Style][TreeScopeStyle]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><body>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     auto *body = document->Body().get();
 
     SECTION("Updates wait for the event loop")
@@ -230,7 +231,7 @@ namespace krys::web::css::tests
       REQUIRE_FALSE(body->AppendChild(*host).HasException());
       auto shadow = host->AttachShadow({}).ReleaseValue();
 
-      auto &shadowScope = shadow->StyleScope();
+      auto &shadowScope = shadow->TreeScopeStyle();
       shadowScope.DidChangeActiveStyleSheetCandidates();
       REQUIRE(scope.HasPendingUpdate());
       scope.FlushPendingUpdate();
@@ -252,11 +253,11 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("StyleScope: updates while style is being resolved", "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: updates while style is being resolved", "[Style][TreeScopeStyle]")
   {
     ResolverFixture fixture(u8"<!DOCTYPE html><body><div id=host></div>");
     (void)fixture.Document->UpdateStyleIfNeeded();
-    auto &scope = fixture.Document->StyleScope();
+    auto &scope = fixture.Document->TreeScopeStyle();
     auto element = CreateRef<StyleCallbackElement>(*fixture.Document);
     bool called = false;
 
@@ -302,7 +303,7 @@ namespace krys::web::css::tests
     SECTION("of a shadow root are still flushed with its document's")
     {
       auto shadow = fixture.ById(u8"host").AttachShadow({}).ReleaseValue();
-      auto &shadowScope = shadow->StyleScope();
+      auto &shadowScope = shadow->TreeScopeStyle();
       element->DuringStyleResolution = [&]
       {
         called = true;
@@ -321,7 +322,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("StyleScope: updates without a render tree", "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: updates without a render tree", "[Style][TreeScopeStyle]")
   {
     RunTasks();
 
@@ -332,27 +333,27 @@ namespace krys::web::css::tests
       auto style = document->CreateElement(u8"style").ReleaseValue();
       REQUIRE_FALSE(style->TextContent(u8"a{}").HasException());
       REQUIRE_FALSE(document->AppendChild(*style).HasException());
-      REQUIRE(document->StyleScope().HasPendingUpdate());
+      REQUIRE(document->TreeScopeStyle().HasPendingUpdate());
 
-      CHECK(document->StyleScope().StyleSheetsForStyleSheetList().size() == 1);
-      CHECK(document->StyleScope().ActiveStyleSheets().size() == 1);
+      CHECK(document->TreeScopeStyle().StyleSheetsForStyleSheetList().size() == 1);
+      CHECK(document->TreeScopeStyle().ActiveStyleSheets().size() == 1);
     }
 
     SECTION("leave the resolver to be built from the sheets when it's asked for")
     {
       auto document = ParseDocument(u8"<!DOCTYPE html><style>a{}</style><body>");
-      auto &scope = document->StyleScope();
+      auto &scope = document->TreeScopeStyle();
       scope.FlushPendingUpdate();
       CHECK_FALSE(scope.ResolverIfExists());
       CHECK(scope.GetResolver().RuleSets().AuthorRules().RuleCount() == 1);
     }
   }
 
-  TEST_CASE("StyleScope: pending sheets", "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: pending sheets", "[Style][TreeScopeStyle]")
   {
     RunTasks();
     auto document = ParseDocument(u8"<!DOCTYPE html><head><link></head><body><link>");
-    auto &scope = document->StyleScope();
+    auto &scope = document->TreeScopeStyle();
     auto headLink = document->DocumentElement()->FirstElementChild()->FirstElementChild();
     auto bodyLink = document->Body()->FirstElementChild();
 
@@ -375,8 +376,8 @@ namespace krys::web::css::tests
     RunTasks();
   }
 
-  TEST_CASE("StyleScope: a change of viewport size restyles pseudo-elements using viewport units",
-            "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: a change of viewport size restyles pseudo-elements using viewport units",
+            "[Style][TreeScopeStyle]")
   {
     // The element shrinks to fit its ::before, so its width is the pseudo-element's; its own style uses no
     // viewport units.
@@ -396,8 +397,8 @@ namespace krys::web::css::tests
     CHECK(width() == 300);
   }
 
-  TEST_CASE("StyleScope: a change of viewport size restyles the elements using viewport units",
-            "[Style][StyleScope]")
+  TEST_CASE("TreeScopeStyle: a change of viewport size restyles the elements using viewport units",
+            "[Style][TreeScopeStyle]")
   {
     ResolverFixture fixture(
       u8"<!DOCTYPE html><style>body{margin:0}.v{display:block;width:50vw}.n{display:none}"

@@ -54,7 +54,7 @@ namespace krys::web::css
 {
   struct InvalidationRuleSet;
   struct SelectorMatchingState;
-  class StyleScope;
+  class TreeScopeStyle;
 
   /// @brief Invalidates the style of the elements that a set of rules may match, after a change to the rules
   /// (new style sheets, media query changes) or to the elements (class, id, attribute, pseudo-class and child
@@ -105,7 +105,7 @@ namespace krys::web::css
 
     void InvalidateStyle(Document &document) noexcept;
 
-    void InvalidateStyle(StyleScope &scope) noexcept;
+    void InvalidateStyle(TreeScopeStyle &scope) noexcept;
 
     void InvalidateStyle(ShadowRoot &shadowRoot) noexcept;
 
@@ -123,7 +123,7 @@ namespace krys::web::css
     static void InvalidateWithMatchElementRuleSets(Element &element,
                                                    const MatchElementRuleSets &matchElementRuleSets) noexcept;
 
-    static void InvalidateAllStyle(StyleScope &scope) noexcept;
+    static void InvalidateAllStyle(TreeScopeStyle &scope) noexcept;
 
     static void InvalidateHostAndSlottedStyleIfNeeded(ShadowRoot &shadowRoot) noexcept;
 

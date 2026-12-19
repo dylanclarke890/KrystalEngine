@@ -11,7 +11,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Used/ScrollbarColor.hpp"
@@ -1847,7 +1847,7 @@ namespace krys::web
 
     if (auto *document = Frame().Document())
     {
-      document->StyleScope().DidChangeStyleSheetEnvironment();
+      document->TreeScopeStyle().DidChangeStyleSheetEnvironment();
     }
   }
 
@@ -1861,7 +1861,7 @@ namespace krys::web
     _defaultViewportSizeOverride = null;
     if (auto *document = Frame().Document())
     {
-      document->StyleScope().DidChangeStyleSheetEnvironment();
+      document->TreeScopeStyle().DidChangeStyleSheetEnvironment();
     }
   }
 
@@ -1881,7 +1881,7 @@ namespace krys::web
 
     if (auto *document = Frame().Document())
     {
-      document->StyleScope().DidChangeStyleSheetEnvironment();
+      document->TreeScopeStyle().DidChangeStyleSheetEnvironment();
     }
   }
 

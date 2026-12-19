@@ -30,14 +30,14 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/PropertiesValuesApi/CustomPropertyParsing.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/CSS/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 
 namespace krys::web::css
 {
-  CustomPropertyRegistry::CustomPropertyRegistry(StyleScope &scope) noexcept
+  CustomPropertyRegistry::CustomPropertyRegistry(TreeScopeStyle &scope) noexcept
       : _scope(scope), _initialValuePrototypeStyle(ComputedStyle::CreatePtr())
   {
   }

@@ -4,7 +4,7 @@
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
@@ -137,7 +137,7 @@ namespace krys::web
       {
         sheet->SetMediaQueries(
           css::mq::MediaQueryParser::Parse(newValue.View(), NodeDocument().CssParserContext()));
-        if (auto *scope = _styleSheetOwner.StyleScope())
+        if (auto *scope = _styleSheetOwner.TreeScopeStyle())
         {
           scope->DidChangeStyleSheetContents();
         }
@@ -152,7 +152,7 @@ namespace krys::web
       // The type decides whether there's a sheet at all.
       _styleSheetOwner.SetContentType(newValue);
       _styleSheetOwner.ChildrenChanged(*this);
-      if (auto *scope = _styleSheetOwner.StyleScope())
+      if (auto *scope = _styleSheetOwner.TreeScopeStyle())
       {
         scope->DidChangeStyleSheetContents();
       }

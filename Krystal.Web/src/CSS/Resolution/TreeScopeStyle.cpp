@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+﻿#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Move.hpp"
@@ -66,7 +66,7 @@ namespace krys::web::css
     return ScopeIdentifier {++next};
   }
 
-  size_t StyleScope::ResolverSharingKeyHash::operator()(const ResolverSharingKey &key) const noexcept
+  size_t TreeScopeStyle::ResolverSharingKeyHash::operator()(const ResolverSharingKey &key) const noexcept
   {
     size_t hash = CombineFastHashes(key.IsUserAgentShadowTree, key.Contents.size());
     for (auto &contents : key.Contents)
@@ -76,39 +76,39 @@ namespace krys::web::css
     return hash;
   }
 
-  StyleScope::StyleScope(web::Document &document) noexcept
+  TreeScopeStyle::TreeScopeStyle(web::Document &document) noexcept
       : _document(&document), _customPropertyRegistry(CreateUnique<CustomPropertyRegistry>(*this)),
         _counterStyleRegistry(CreateUnique<CounterStyleRegistry>())
   {
   }
 
-  StyleScope::StyleScope(web::ShadowRoot &shadowRoot) noexcept
+  TreeScopeStyle::TreeScopeStyle(web::ShadowRoot &shadowRoot) noexcept
       : _document(&shadowRoot.NodeDocument()), _shadowRoot(&shadowRoot),
         _customPropertyRegistry(CreateUnique<CustomPropertyRegistry>(*this)),
         _counterStyleRegistry(CreateUnique<CounterStyleRegistry>())
   {
   }
 
-  StyleScope::~StyleScope() noexcept
+  TreeScopeStyle::~TreeScopeStyle() noexcept
   {
     krys_debug_assert(!_pendingSheets.Any());
   }
 
-  StyleScope &StyleScope::ForNode(Node &node) noexcept
+  TreeScopeStyle &TreeScopeStyle::ForNode(Node &node) noexcept
   {
     if (auto *shadowRoot = DynamicDowncast<web::ShadowRoot>(dom::TreeQueries::Root(node)))
     {
-      return shadowRoot->StyleScope();
+      return shadowRoot->TreeScopeStyle();
     }
-    return node.NodeDocument().StyleScope();
+    return node.NodeDocument().TreeScopeStyle();
   }
 
-  const StyleScope &StyleScope::ForNode(const Node &node) noexcept
+  const TreeScopeStyle &TreeScopeStyle::ForNode(const Node &node) noexcept
   {
     return ForNode(const_cast<Node &>(node));
   }
 
-  StyleScope *StyleScope::ForTreeContext(Element &element, TreeContext treeContext) noexcept
+  TreeScopeStyle *TreeScopeStyle::ForTreeContext(Element &element, TreeContext treeContext) noexcept
   {
     // A pseudo-element is in its host's trees.
     if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
@@ -123,7 +123,7 @@ namespace krys::web::css
     if (treeContext == TreeContext::Shadow)
     {
       auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(element);
-      return shadowRoot ? &shadowRoot->StyleScope() : nullptr;
+      return shadowRoot ? &shadowRoot->TreeScopeStyle() : nullptr;
     }
     if (treeContext <= TreeContext::ContainingHost)
     {
@@ -134,23 +134,24 @@ namespace krys::web::css
     return slot ? &ForNode(*slot) : nullptr;
   }
 
-  const StyleScope *StyleScope::ForTreeContext(const Element &element, TreeContext treeContext) noexcept
+  const TreeScopeStyle *TreeScopeStyle::ForTreeContext(const Element &element,
+                                                       TreeContext treeContext) noexcept
   {
     return ForTreeContext(const_cast<Element &>(element), treeContext);
   }
 
-  const StyleScope *StyleScope::HostScope() const noexcept
+  const TreeScopeStyle *TreeScopeStyle::HostScope() const noexcept
   {
     auto *host = _shadowRoot ? _shadowRoot->Host() : nullptr;
     return host ? &ForNode(*host) : nullptr;
   }
 
-  StyleScope &StyleScope::DocumentScope() noexcept
+  TreeScopeStyle &TreeScopeStyle::DocumentScope() noexcept
   {
-    return _document->StyleScope();
+    return _document->TreeScopeStyle();
   }
 
-  DocumentOrShadowRoot &StyleScope::TreeScope() noexcept
+  DocumentOrShadowRoot &TreeScopeStyle::TreeScope() noexcept
   {
     if (_shadowRoot)
     {
@@ -160,7 +161,7 @@ namespace krys::web::css
   }
 
   template <typename TFunction>
-  void StyleScope::ForEachShadowTreeScope(const TFunction &function) noexcept
+  void TreeScopeStyle::ForEachShadowTreeScope(const TFunction &function) noexcept
   {
     if (_shadowRoot)
     {
@@ -170,29 +171,29 @@ namespace krys::web::css
     {
       if (shadowRoot)
       {
-        function(shadowRoot->StyleScope());
+        function(shadowRoot->TreeScopeStyle());
       }
     }
   }
 
-  bool StyleScope::ActiveStyleSheetsContains(const CSSStyleSheet &sheet) const noexcept
+  bool TreeScopeStyle::ActiveStyleSheetsContains(const CSSStyleSheet &sheet) const noexcept
   {
     return _styleSheets.IsActive(sheet);
   }
 
-  const List<RefPtr<StyleSheet>> &StyleScope::StyleSheetsForStyleSheetList() noexcept
+  const List<RefPtr<StyleSheet>> &TreeScopeStyle::StyleSheetsForStyleSheetList() noexcept
   {
     // FIXME: Collect the listed sheets without applying the whole update, which can rebuild the rule sets.
     FlushPendingUpdate();
     return _styleSheets.Sheets();
   }
 
-  void StyleScope::AddStyleSheetOwnerNode(Node &node, bool createdByParser) noexcept
+  void TreeScopeStyle::AddStyleSheetOwnerNode(Node &node, bool createdByParser) noexcept
   {
     _styleSheets.AddOwnerNode(node, createdByParser);
   }
 
-  void StyleScope::RemoveStyleSheetOwnerNode(Node &node) noexcept
+  void TreeScopeStyle::RemoveStyleSheetOwnerNode(Node &node) noexcept
   {
     if (_styleSheets.RemoveOwnerNode(node))
     {
@@ -200,7 +201,7 @@ namespace krys::web::css
     }
   }
 
-  void StyleScope::ChangePreferredStyleSheetSetName(const DOMString &name) noexcept
+  void TreeScopeStyle::ChangePreferredStyleSheetSetName(const DOMString &name) noexcept
   {
     if (_styleSheets.ChangePreferredSetName(name))
     {
@@ -208,31 +209,31 @@ namespace krys::web::css
     }
   }
 
-  void StyleScope::AddPendingSheet(const Element &element) noexcept
+  void TreeScopeStyle::AddPendingSheet(const Element &element) noexcept
   {
     _pendingSheets.Add(element);
   }
 
-  void StyleScope::AddPendingSheet(const ProcessingInstruction &processingInstruction) noexcept
+  void TreeScopeStyle::AddPendingSheet(const ProcessingInstruction &processingInstruction) noexcept
   {
     _pendingSheets.Add(processingInstruction);
   }
 
-  void StyleScope::RemovePendingSheet(const Element &element) noexcept
+  void TreeScopeStyle::RemovePendingSheet(const Element &element) noexcept
   {
     bool wasPending = _pendingSheets.Remove(element);
     krys_debug_assert(wasPending);
     DidRemovePendingSheet();
   }
 
-  void StyleScope::RemovePendingSheet(const ProcessingInstruction &processingInstruction) noexcept
+  void TreeScopeStyle::RemovePendingSheet(const ProcessingInstruction &processingInstruction) noexcept
   {
     bool wasPending = _pendingSheets.Remove(processingInstruction);
     krys_debug_assert(wasPending);
     DidRemovePendingSheet();
   }
 
-  void StyleScope::DidRemovePendingSheet() noexcept
+  void TreeScopeStyle::DidRemovePendingSheet() noexcept
   {
     // Once the last pending sheet loads, the loaded ones apply, and a document can render and run scripts.
     if (_pendingSheets.Any())
@@ -246,19 +247,19 @@ namespace krys::web::css
     }
   }
 
-  void StyleScope::DidChangeActiveStyleSheetCandidates() noexcept
+  void TreeScopeStyle::DidChangeActiveStyleSheetCandidates() noexcept
   {
     ScheduleUpdate(UpdateType::ActiveSet);
   }
 
-  void StyleScope::DidChangeStyleSheetContents() noexcept
+  void TreeScopeStyle::DidChangeStyleSheetContents() noexcept
   {
     ScheduleUpdate(UpdateType::ContentsOrInterpretation);
   }
 
-  void StyleScope::DidChangeStyleSheetEnvironment() noexcept
+  void TreeScopeStyle::DidChangeStyleSheetEnvironment() noexcept
   {
-    ForEachShadowTreeScope([](StyleScope &scope)
+    ForEachShadowTreeScope([](TreeScopeStyle &scope)
                            { scope.ScheduleUpdate(UpdateType::ContentsOrInterpretation); });
     if (!_shadowRoot)
     {
@@ -267,7 +268,7 @@ namespace krys::web::css
     ScheduleUpdate(UpdateType::ContentsOrInterpretation);
   }
 
-  void StyleScope::ScheduleUpdate(UpdateType update) noexcept
+  void TreeScopeStyle::ScheduleUpdate(UpdateType update) noexcept
   {
     // New rules: the resolver and the cached match results go now, so nothing uses the old ones meanwhile.
     if (update == UpdateType::ContentsOrInterpretation)
@@ -305,7 +306,7 @@ namespace krys::web::css
                                          });
   }
 
-  void StyleScope::FlushPendingUpdate() noexcept
+  void TreeScopeStyle::FlushPendingUpdate() noexcept
   {
     if (_hasDescendantWithPendingUpdate)
     {
@@ -317,15 +318,15 @@ namespace krys::web::css
     }
   }
 
-  void StyleScope::FlushPendingDescendantUpdates() noexcept
+  void TreeScopeStyle::FlushPendingDescendantUpdates() noexcept
   {
     krys_debug_assert(!_shadowRoot);
     // Cleared first: an update deferred during style resolution sets it again.
     _hasDescendantWithPendingUpdate = false;
-    ForEachShadowTreeScope([](StyleScope &scope) { scope.FlushPendingUpdate(); });
+    ForEachShadowTreeScope([](TreeScopeStyle &scope) { scope.FlushPendingUpdate(); });
   }
 
-  void StyleScope::UpdateActiveStyleSheets(UpdateType updateType) noexcept
+  void TreeScopeStyle::UpdateActiveStyleSheets(UpdateType updateType) noexcept
   {
     krys_debug_assert(!_pendingUpdate);
     // The resolver can't change during style resolution or a render tree update: the update waits for the
@@ -360,7 +361,7 @@ namespace krys::web::css
     }
   }
 
-  auto StyleScope::AnalyzeStyleSheetChange(const List<RefPtr<CSSStyleSheet>> &newSheets) noexcept
+  auto TreeScopeStyle::AnalyzeStyleSheetChange(const List<RefPtr<CSSStyleSheet>> &newSheets) noexcept
     -> StyleSheetChange
   {
     // A shared resolver can't change for one tree; nor can a removed sheet's rules be taken out.
@@ -397,8 +398,8 @@ namespace krys::web::css
             krys::move(addedSheets)};
   }
 
-  void StyleScope::UpdateResolver(Span<const RefPtr<CSSStyleSheet>> activeSheets,
-                                  ResolverUpdateType updateType) noexcept
+  void TreeScopeStyle::UpdateResolver(Span<const RefPtr<CSSStyleSheet>> activeSheets,
+                                      ResolverUpdateType updateType) noexcept
   {
     if (updateType == ResolverUpdateType::Reconstruct)
     {
@@ -427,7 +428,7 @@ namespace krys::web::css
     _isUpdatingResolver = wasUpdatingResolver;
   }
 
-  void StyleScope::InvalidateStyleAfterStyleSheetChange(const StyleSheetChange &change) noexcept
+  void TreeScopeStyle::InvalidateStyleAfterStyleSheetChange(const StyleSheetChange &change) noexcept
   {
     if (_shadowRoot && !_shadowRoot->IsConnected())
     {
@@ -445,7 +446,7 @@ namespace krys::web::css
     invalidator.InvalidateStyle(*this);
   }
 
-  StyleResolver &StyleScope::GetResolver() noexcept
+  StyleResolver &TreeScopeStyle::GetResolver() noexcept
   {
     if (!_resolver)
     {
@@ -465,17 +466,17 @@ namespace krys::web::css
     return *_resolver;
   }
 
-  StyleResolver *StyleScope::ResolverIfExists() noexcept
+  StyleResolver *TreeScopeStyle::ResolverIfExists() noexcept
   {
     return _resolver.get();
   }
 
-  const StyleResolver *StyleScope::ResolverIfExists() const noexcept
+  const StyleResolver *TreeScopeStyle::ResolverIfExists() const noexcept
   {
     return _resolver.get();
   }
 
-  void StyleScope::CreateDocumentResolver() noexcept
+  void TreeScopeStyle::CreateDocumentResolver() noexcept
   {
     krys_debug_assert(!_resolver && !_shadowRoot);
     auto wasUpdatingResolver = std::exchange(_isUpdatingResolver, true);
@@ -488,7 +489,7 @@ namespace krys::web::css
     _isUpdatingResolver = wasUpdatingResolver;
   }
 
-  void StyleScope::CreateOrFindSharedShadowTreeResolver() noexcept
+  void TreeScopeStyle::CreateOrFindSharedShadowTreeResolver() noexcept
   {
     krys_debug_assert(!_resolver && _shadowRoot);
     krys_assert(!_isUpdatingResolver);
@@ -516,13 +517,13 @@ namespace krys::web::css
     }
   }
 
-  void StyleScope::UnshareShadowTreeResolverBeforeMutation() noexcept
+  void TreeScopeStyle::UnshareShadowTreeResolverBeforeMutation() noexcept
   {
     krys_debug_assert(_shadowRoot);
     DocumentScope()._sharedShadowTreeResolvers.erase(MakeResolverSharingKey());
   }
 
-  auto StyleScope::MakeResolverSharingKey() const noexcept -> ResolverSharingKey
+  auto TreeScopeStyle::MakeResolverSharingKey() const noexcept -> ResolverSharingKey
   {
     ResolverSharingKey key {.IsUserAgentShadowTree =
                               _shadowRoot && _shadowRoot->Mode() == dom::ShadowRootMode::UserAgent};
@@ -534,7 +535,7 @@ namespace krys::web::css
     return key;
   }
 
-  void StyleScope::ClearResolver() noexcept
+  void TreeScopeStyle::ClearResolver() noexcept
   {
     krys_assert(!_isUpdatingResolver);
     krys_assert(!_document->IsResolvingTreeStyle());
@@ -544,16 +545,16 @@ namespace krys::web::css
     GetCounterStyleRegistry().ClearAuthorCounterStyles();
   }
 
-  void StyleScope::InvalidateMatchedDeclarationsCache() noexcept
+  void TreeScopeStyle::InvalidateMatchedDeclarationsCache() noexcept
   {
-    ForEachShadowTreeScope([](StyleScope &scope) { scope.InvalidateMatchedDeclarationsCache(); });
+    ForEachShadowTreeScope([](TreeScopeStyle &scope) { scope.InvalidateMatchedDeclarationsCache(); });
     if (_resolver)
     {
       _resolver->InvalidateMatchedDeclarationsCache();
     }
   }
 
-  MatchResultCache &StyleScope::GetMatchResultCache() noexcept
+  MatchResultCache &TreeScopeStyle::GetMatchResultCache() noexcept
   {
     if (!_matchResultCache)
     {
@@ -562,15 +563,15 @@ namespace krys::web::css
     return *_matchResultCache;
   }
 
-  void StyleScope::ReleaseMemory() noexcept
+  void TreeScopeStyle::ReleaseMemory() noexcept
   {
-    ForEachShadowTreeScope([](StyleScope &scope) { scope.ReleaseMemory(); });
+    ForEachShadowTreeScope([](TreeScopeStyle &scope) { scope.ReleaseMemory(); });
     ClearResolver();
     _sharedShadowTreeResolvers.clear();
     _matchResultCache = nullptr;
   }
 
-  void StyleScope::EvaluateMediaQueriesForViewportChange() noexcept
+  void TreeScopeStyle::EvaluateMediaQueriesForViewportChange() noexcept
   {
     // Only these decide viewport-dependent media queries, so a change that keeps them needs nothing.
     MediaQueryViewportState state {.LayoutSize = _document->View()->GetLayoutSize(),
@@ -585,23 +586,23 @@ namespace krys::web::css
     EvaluateMediaQueries();
   }
 
-  void StyleScope::EvaluateMediaQueriesForAccessibilitySettingsChange() noexcept
+  void TreeScopeStyle::EvaluateMediaQueriesForAccessibilitySettingsChange() noexcept
   {
     EvaluateMediaQueries();
   }
 
-  void StyleScope::EvaluateMediaQueriesForAppearanceChange() noexcept
+  void TreeScopeStyle::EvaluateMediaQueriesForAppearanceChange() noexcept
   {
     EvaluateMediaQueries();
   }
 
-  void StyleScope::EvaluateMediaQueries() noexcept
+  void TreeScopeStyle::EvaluateMediaQueries() noexcept
   {
     krys_debug_assert(!_shadowRoot);
     // A rule set holds the rules whose media queries matched when it was built, so it's built again when a
     // result changes. A resolver shared by several trees is evaluated once, for all of them.
-    List<Pair<Ref<StyleResolver>, List<WeakPtr<StyleScope>>>> scopesByResolver;
-    auto add = [&](StyleScope &scope)
+    List<Pair<Ref<StyleResolver>, List<WeakPtr<TreeScopeStyle>>>> scopesByResolver;
+    auto add = [&](TreeScopeStyle &scope)
     {
       if (!scope._resolver)
       {
@@ -612,7 +613,7 @@ namespace krys::web::css
       if (it == scopesByResolver.end())
       {
         it = scopesByResolver.emplace(scopesByResolver.end(), ShareRef(*scope._resolver),
-                                      List<WeakPtr<StyleScope>> {});
+                                      List<WeakPtr<TreeScopeStyle>> {});
       }
       it->second.push_back(CreateWeakPtr(&scope));
     };
@@ -635,7 +636,7 @@ namespace krys::web::css
     }
   }
 
-  void StyleScope::DidChangeViewportSize() noexcept
+  void TreeScopeStyle::DidChangeViewportSize() noexcept
   {
     if (!_shadowRoot)
     {
@@ -645,7 +646,7 @@ namespace krys::web::css
       }
       // User agent shadow trees' styles don't use viewport units.
       ForEachShadowTreeScope(
-        [](StyleScope &scope)
+        [](TreeScopeStyle &scope)
         {
           if (scope._shadowRoot->Mode() != dom::ShadowRootMode::UserAgent)
           {
@@ -684,7 +685,7 @@ namespace krys::web::css
                   });
   }
 
-  void StyleScope::AddElementWithViewportUnits(Element &element) noexcept
+  void TreeScopeStyle::AddElementWithViewportUnits(Element &element) noexcept
   {
     _elementsWithViewportUnits.insert_or_assign(&element, CreateWeakPtr<Element>(&element));
     // The destroyed elements are forgotten once there are twice as many as there were after the last time.
@@ -695,7 +696,7 @@ namespace krys::web::css
     }
   }
 
-  bool StyleScope::UsesViewportUnits(const ComputedStyle &style) noexcept
+  bool TreeScopeStyle::UsesViewportUnits(const ComputedStyle &style) noexcept
   {
     if (style.UsesViewportUnits())
     {
@@ -707,7 +708,7 @@ namespace krys::web::css
                                   { return entry.second && UsesViewportUnits(*entry.second); });
   }
 
-  bool StyleScope::InvalidateForLayoutDependencies(LayoutDependencyUpdateContext &context) noexcept
+  bool TreeScopeStyle::InvalidateForLayoutDependencies(LayoutDependencyUpdateContext &context) noexcept
   {
     krys_debug_assert(!_shadowRoot);
     auto *renderView = _document->GetRenderView();

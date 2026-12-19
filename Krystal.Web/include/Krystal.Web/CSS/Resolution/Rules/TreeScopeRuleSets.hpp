@@ -174,7 +174,7 @@ namespace krys::web::css
 
     /// @brief Marks the rule sets as used by invalidation until the returned guard goes; the features mustn't
     /// be collected again meanwhile.
-    KRYS_NODISCARD SetForScope<bool> InvalidatingStyleScope() noexcept
+    KRYS_NODISCARD SetForScope<bool> InvalidatingTreeScopeStyle() noexcept
     {
       return {_isInvalidatingStyleWithRuleSets, true};
     }

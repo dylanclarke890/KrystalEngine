@@ -52,7 +52,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Missing
 
-- No user or extension style sheets: `TreeScopeRuleSets` has no user origin and `css::StyleScope` has no injected author sheets (FIXME), and user style sheets' `@import`s and load options aren't handled.
+- No user or extension style sheets: `TreeScopeRuleSets` has no user origin and `css::TreeScopeStyle` has no injected author sheets (FIXME), and user style sheets' `@import`s and load options aren't handled.
 
 ## Style (cascade and computed values)
 

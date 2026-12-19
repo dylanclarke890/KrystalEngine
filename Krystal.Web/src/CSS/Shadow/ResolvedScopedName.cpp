@@ -25,7 +25,7 @@
 #include "Krystal.Web/CSS/Shadow/ResolvedScopedName.hpp"
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Shadow/Computed/ScopedName.hpp"
 
 namespace krys::web::css
@@ -33,7 +33,7 @@ namespace krys::web::css
   ResolvedScopedName ResolvedScopedName::CreateFromScopedName(const Element &element,
                                                               const computed::ScopedName &scopedName) noexcept
   {
-    const auto *scope = StyleScope::ForTreeContext(element, scopedName.TreeContext);
+    const auto *scope = TreeScopeStyle::ForTreeContext(element, scopedName.TreeContext);
     krys_debug_assert(scope);
 
     return ResolvedScopedName {scopedName.Name, scope ? scope->Identifier() : ScopeIdentifier {}};

@@ -5,7 +5,7 @@
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchedDeclarationsCollector.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
@@ -508,8 +508,8 @@ namespace krys::web::css::tests
     auto element = document->GetElementById(u8"p");
     REQUIRE(element);
 
-    MatchedDeclarationsCollector collector(*element, StyleScope::ForNode(*element).GetResolver().RuleSets(),
-                                           nullptr);
+    MatchedDeclarationsCollector collector(
+      *element, TreeScopeStyle::ForNode(*element).GetResolver().RuleSets(), nullptr);
     collector.MatchAllRules(true, false);
     auto result = collector.ReleaseMatchResult();
 

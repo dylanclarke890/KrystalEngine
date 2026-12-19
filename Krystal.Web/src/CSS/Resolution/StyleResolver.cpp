@@ -24,7 +24,7 @@
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/MatchResultCache.hpp"
 #include "Krystal.Web/CSS/Resolution/Rules/UserAgentRules.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp"
@@ -165,7 +165,7 @@ namespace krys::web::css
     else if (state.ParentStyle())
     {
       state.SetStyle(ComputedStyle::CreatePtrWithRegisteredInitialValues(
-        Document().StyleScope().GetCustomPropertyRegistry()));
+        Document().TreeScopeStyle().GetCustomPropertyRegistry()));
       // The document element's style holds the registered custom properties' initial values, so it doesn't
       // inherit custom properties.
       if (&element == Document().DocumentElement().get() && !context.IsSVGUseTreeRoot)
@@ -272,7 +272,7 @@ namespace krys::web::css
     if (state.ParentStyle())
     {
       state.SetStyle(ComputedStyle::CreatePtrWithRegisteredInitialValues(
-        Document().StyleScope().GetCustomPropertyRegistry()));
+        Document().TreeScopeStyle().GetCustomPropertyRegistry()));
       Inheritance::Inherit(*state.Style(), *state.ParentStyle());
     }
     else
@@ -304,8 +304,8 @@ namespace krys::web::css
   UniquePtr<ComputedStyle> StyleResolver::DefaultStyleForElement(const web::Document &document,
                                                                  const Element *element) noexcept
   {
-    auto style =
-      ComputedStyle::CreatePtrWithRegisteredInitialValues(document.StyleScope().GetCustomPropertyRegistry());
+    auto style = ComputedStyle::CreatePtrWithRegisteredInitialValues(
+      document.TreeScopeStyle().GetCustomPropertyRegistry());
 
     FontCascadeDescription fontDescription;
     fontDescription.Families[0] = generic_font_family_names::StandardFamily();

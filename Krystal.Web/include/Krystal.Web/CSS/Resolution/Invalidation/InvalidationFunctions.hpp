@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/CSS/Resolution/Rules/TreeScopeRuleSets.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
@@ -44,7 +44,7 @@ namespace krys::web::css
       return;
     }
 
-    auto &shadowRuleSets = shadowRoot->StyleScope().GetResolver().RuleSets();
+    auto &shadowRuleSets = shadowRoot->TreeScopeStyle().GetResolver().RuleSets();
     bool hasHostPseudoClassRule = shadowRuleSets.AuthorRulesMatch(
       [&](RuleSet &style)
       {
@@ -66,7 +66,7 @@ namespace krys::web::css
     auto assignedShadowRoots = dom::AssignedShadowRootsIfSlotted(element);
     for (auto &assignedShadowRoot : assignedShadowRoots)
     {
-      auto &ruleSets = assignedShadowRoot->StyleScope().GetResolver().RuleSets();
+      auto &ruleSets = assignedShadowRoot->TreeScopeStyle().GetResolver().RuleSets();
       if (!ruleSets.AuthorRulesMatch([](RuleSet &style)
                                      { return !style.Rules(RuleBucket::Slotted).empty(); }))
       {
@@ -114,7 +114,7 @@ namespace krys::web::css
         auto &host = *containingShadowRoot->Host();
         if (host.IsConnected())
         {
-          (void)StyleScope::ForNode(host).GetResolver();
+          (void)TreeScopeStyle::ForNode(host).GetResolver();
         }
       }
     }

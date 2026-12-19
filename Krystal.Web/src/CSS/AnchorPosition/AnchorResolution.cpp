@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Internals/ImplicitAnchorElementName.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/CSS/Resolution/StyleScope.hpp"
+#include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
@@ -117,10 +117,10 @@ namespace krys::web::css
         continue;
       }
 
-      const auto *styleScope =
-        StyleScope::ForTreeContext(*currentAncestor, currentAncestorAnchorScope.TreeContext);
-      krys_debug_assert(styleScope);
-      if (!styleScope || anchorName.GetScopeIdentifier() != styleScope->Identifier())
+      const auto *treeScopeStyle =
+        TreeScopeStyle::ForTreeContext(*currentAncestor, currentAncestorAnchorScope.TreeContext);
+      krys_debug_assert(treeScopeStyle);
+      if (!treeScopeStyle || anchorName.GetScopeIdentifier() != treeScopeStyle->Identifier())
       {
         continue;
       }
@@ -435,7 +435,7 @@ namespace krys::web::css
               anchors.push_back(
                 ResolvedAnchor {.Renderer = CreateWeakPtr(anchorRenderer), .Name = anchorName});
             }
-            document.StyleScope().AnchorPositioning().AnchorPositionedToAnchorMap().insert_or_assign(
+            document.TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap().insert_or_assign(
               element.get(), AnchorPositionedToAnchorEntry {
                                .Element = CreateWeakPtr(const_cast<web::Element *>(element.get())),
                                .PseudoElementIdentifier = key.second,
