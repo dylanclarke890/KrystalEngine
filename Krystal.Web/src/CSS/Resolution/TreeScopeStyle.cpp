@@ -221,14 +221,14 @@ namespace krys::web::css
 
   void TreeScopeStyle::RemovePendingSheet(const Element &element) noexcept
   {
-    bool wasPending = _pendingSheets.Remove(element);
+    KRYS_MAYBE_UNUSED bool wasPending = _pendingSheets.Remove(element);
     krys_debug_assert(wasPending);
     DidRemovePendingSheet();
   }
 
   void TreeScopeStyle::RemovePendingSheet(const ProcessingInstruction &processingInstruction) noexcept
   {
-    bool wasPending = _pendingSheets.Remove(processingInstruction);
+    KRYS_MAYBE_UNUSED bool wasPending = _pendingSheets.Remove(processingInstruction);
     krys_debug_assert(wasPending);
     DidRemovePendingSheet();
   }
