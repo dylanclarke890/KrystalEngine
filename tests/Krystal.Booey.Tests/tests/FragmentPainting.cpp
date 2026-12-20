@@ -242,6 +242,20 @@ namespace krys::boo::tests
       u8R"html(<tr><td colspan=2>Wide</td><td style="background: #8cf">Last</td></tr></table>)html");
   }
 
+  TEST_CASE("FragmentPainting: boxes in positioned inline boxes match the render tree's",
+            "[FragmentPainting]")
+  {
+    // A positioned inline box contains the absolutely positioned boxes in it, across its lines.
+    CheckFragmentPaintingMatchesRenderTree(
+      "positioned-inline",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px; width: 160px } span { )html"
+      u8R"html(position: relative; background: yellow; border: 2px solid } b { position: absolute; )html"
+      u8R"html(background: rgb(0 128 0 / 60%) }</style><p><span>Across two lines of the text)html"
+      u8R"html(<b style="left: 0; right: 0; top: 0; bottom: 0"></b></span></p>)html"
+      u8R"html(<p>More <span style="left: 10px">inline<b style="right: -20px; top: 5px; width: 30px; height: 20px">)html"
+      u8R"html(</b></span></p>)html");
+  }
+
   TEST_CASE("FragmentPainting: sticky boxes match the render tree's", "[FragmentPainting]")
   {
     // Sticky boxes move into the viewport, or their scroll container, and paint over the boxes after them.

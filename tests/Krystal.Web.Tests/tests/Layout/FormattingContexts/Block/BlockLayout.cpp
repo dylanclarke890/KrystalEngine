@@ -675,6 +675,30 @@ namespace krys::web::layout::tests
                    u8R"html(<section>xx <b>yy <i class=a style="top: 0"></i>zz</b></section>)html"));
   }
 
+  TEST_CASE(
+    "BlockLayout: positioned inline boxes contain absolutely positioned boxes as the render tree's do",
+    "[Layout][BlockLayout][css2:containing-block-details]")
+  {
+    // The containing block runs from the first fragment's start padding edge to the last's end padding edge;
+    // a fixed box skips the inline box. A box at its static position moves with a relatively positioned
+    // inline box containing it (the render tree also adds that box's borders, so this one has none).
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 300px; margin-bottom: 10px } .a { position: absolute; width: 10px; height: 10px }"
+      u8" .r { position: relative; padding: 2px 4px; border: 3px solid; border-left-width: 5px }",
+      u8R"html(<section>xx <span id=p class=r>yy <b id=q class=a style="left: 5px; top: 4px"></b> zz</span></section>)html"
+      u8R"html(<section>xx <span id=r class=r>yy<b id=s class=a style="right: 0; bottom: 0"></b></span></section>)html"
+      u8R"html(<section>xx <span id=t class=r>yy <i id=u class=a style="width: 50%; left: 10%; top: 1px"></i>zz</span> ww</section>)html"
+      u8R"html(<section style="width: 120px">aa <span id=v class=r>bb cc dd ee ff)html"
+      u8R"html(<b id=w class=a style="width: auto; height: auto; left: 0; right: 0; top: 0; bottom: 0"></b></span></section>)html"
+      u8R"html(<section>xx <span id=x class=r>yy <b id=y class=a style="position: fixed; left: 20px; top: 30px"></b></span></section>)html"
+      u8R"html(<section>xx <span id=z style="position: relative; left: 7px; top: 3px">yy <em>zz <b id=aa class=a></b></em></span></section>)html"));
+    // Right to left, it runs from the first fragment's right padding edge to the last's left one.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 120px; direction: rtl } .a { position: absolute; left: 0; right: 0; top: 0; "
+      u8"bottom: 0 }",
+      u8R"html(<section>aa <span id=ab style="position: relative; border: 2px solid">bb cc dd ee ff<b id=ac class=a></b></span></section>)html"));
+  }
+
   TEST_CASE("BlockLayout: inline-blocks match the render tree",
             "[Layout][BlockLayout][css2:inlineblock-width]")
   {

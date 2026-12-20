@@ -274,18 +274,19 @@ namespace krys::web::layout
       return {left ? *left : right ? -*right : 0_lu, top ? *top : bottom ? -*bottom : 0_lu};
     }
 
-    /// @brief The box an absolutely positioned box is placed in: the nearest positioned ancestor, or for a
-    /// fixed one the nearest that contains fixed boxes, or else the initial containing block.
+    /// @brief The box an absolutely positioned box is placed in: the nearest positioned ancestor (an inline
+    /// box among them), or for a fixed one the nearest block-level one that contains fixed boxes, or else the
+    /// initial containing block.
     /// @see https://www.w3.org/TR/CSS2/visudet.html#containing-block-details
     KRYS_NODISCARD const ElementBox &OutOfFlowContainingBlock(const Box &box) noexcept
     {
-      // FIXME: A positioned inline box contains the absolutely positioned boxes in it, in a box formed from
-      // its first and last fragments; they're placed in the nearest block-level one's instead.
       for (const auto *ancestor = &box.Parent();; ancestor = &ancestor->Parent())
       {
-        auto contains = box.IsFixedPositioned() ? ancestor->IsContainingBlockForFixedPosition()
-                                                : ancestor->IsContainingBlockForOutOfFlowPosition();
-        if (Is<InitialContainingBlock>(*ancestor) || (contains && !ancestor->IsInlineBox()))
+        // Transforms and layout containment don't apply to inline boxes.
+        auto contains = ancestor->IsInlineBox()   ? !box.IsFixedPositioned() && ancestor->IsPositioned()
+                        : box.IsFixedPositioned() ? ancestor->IsContainingBlockForFixedPosition()
+                                                  : ancestor->IsContainingBlockForOutOfFlowPosition();
+        if (Is<InitialContainingBlock>(*ancestor) || contains)
         {
           return *ancestor;
         }
@@ -506,9 +507,12 @@ namespace krys::web::layout
             }
           }
         }
+        // The absolutely positioned boxes it contains move with it too.
         for (auto &child : fragment.Children)
         {
-          if (child.GeneratingBox->IsInlineLevelBox() && isIn(*child.GeneratingBox))
+          const auto &childBox = *child.GeneratingBox;
+          if ((childBox.IsInlineLevelBox() && isIn(childBox))
+              || (childBox.IsOutOfFlowPositioned() && isIn(OutOfFlowContainingBlock(childBox))))
           {
             child.BorderBoxRect.Move(offset);
           }
@@ -4413,9 +4417,72 @@ namespace krys::web::layout
         AddBlocksInInlineContent(container, fragment);
         _inlineContentTopLeft = previousInlineContentTopLeft;
 
-        // The absolutely positioned boxes in the lines, at the static positions the lines gave them.
-        AddOutOfFlowPlaceholders(container, fragment);
+        // The absolutely positioned boxes in the lines, at the static positions the lines gave them, and
+        // placed now if a positioned inline box on them contains them.
+        AddOutOfFlowPlaceholders(container, fragment, width, height);
+        PlaceOutOfFlowBoxesInInlineBoxes(container, fragment);
         return laidOut;
+      }
+
+      /// @brief Places the absolutely positioned boxes that the positioned inline boxes in @p container's
+      /// inline content contain, in @p fragment, which holds its lines.
+      void PlaceOutOfFlowBoxesInInlineBoxes(const ElementBox &container, BoxFragment &fragment) noexcept
+      {
+        for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          auto *inlineBox = DynamicDowncast<ElementBox>(*child);
+          if (!inlineBox || !inlineBox->IsInlineBox())
+          {
+            continue;
+          }
+          if (inlineBox->IsPositioned())
+          {
+            if (auto paddingBox = InlineBoxContainingBlockRect(*inlineBox, fragment))
+            {
+              PlaceOutOfFlowBoxes(*inlineBox, fragment, *paddingBox);
+            }
+          }
+          PlaceOutOfFlowBoxesInInlineBoxes(*inlineBox, fragment);
+        }
+      }
+
+      /// @brief The containing block @p inlineBox forms on @p fragment's lines, relative to its border box:
+      /// from the start padding edge of its first fragment to the end padding edge of its last, across the
+      /// padding boxes' extent over its lines; or nothing if it has no fragments.
+      /// @see https://www.w3.org/TR/CSS2/visudet.html#containing-block-details
+      KRYS_NODISCARD Maybe<LayoutRect> InlineBoxContainingBlockRect(const ElementBox &inlineBox,
+                                                                    const BoxFragment &fragment) noexcept
+      {
+        const InlineFragment *first = nullptr;
+        const InlineFragment *last = nullptr;
+        auto top = LayoutUnit {};
+        auto bottom = LayoutUnit {};
+        for (const auto &line : fragment.Lines)
+        {
+          for (const auto &item : line.Items)
+          {
+            if (item.GeneratingBox.get() != &inlineBox)
+            {
+              continue;
+            }
+            top = first ? std::min(top, item.Rect.Y()) : item.Rect.Y();
+            bottom = first ? std::max(bottom, item.Rect.MaxY()) : item.Rect.MaxY();
+            first = first ? first : &item;
+            last = &item;
+          }
+        }
+        if (!first)
+        {
+          return {};
+        }
+        const auto &style = inlineBox.Style();
+        auto border = ResolveBlockLayoutBoxEdges(style, 0_lu).Border;
+        const auto &start = style.GetWritingMode().IsAnyLeftToRight() ? *first : *last;
+        const auto &end = style.GetWritingMode().IsAnyLeftToRight() ? *last : *first;
+        auto left = start.Rect.X() + border.Left;
+        auto right = end.Rect.MaxX() - border.Right;
+        return LayoutRect(left, top + border.Top, std::max(0_lu, right - left),
+                          std::max(0_lu, bottom - top - border.Top - border.Bottom));
       }
 
       /// @brief Lays out @p block, a block-level box inside an inline box, on a line of its own whose top
@@ -4503,7 +4570,10 @@ namespace krys::web::layout
 
       /// @brief Adds a fragment at the static position the inline formatting context gave each absolutely
       /// positioned box in @p container's inline content to @p fragment, for its containing block to place.
-      void AddOutOfFlowPlaceholders(const ElementBox &container, BoxFragment &fragment) noexcept
+      /// One whose containing block is a relatively positioned inline box moves with it, as the inline boxes
+      /// it's in do, in lines @p width wide (and @p height high, if that's definite).
+      void AddOutOfFlowPlaceholders(const ElementBox &container, BoxFragment &fragment, LayoutUnit width,
+                                    Maybe<LayoutUnit> height) noexcept
       {
         for (auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
@@ -4516,14 +4586,26 @@ namespace krys::web::layout
           {
             if (childBox->IsInlineBox())
             {
-              AddOutOfFlowPlaceholders(*childBox, fragment);
+              AddOutOfFlowPlaceholders(*childBox, fragment, width, height);
             }
             continue;
           }
           BoxFragment placeholder;
           placeholder.GeneratingBox = ShareCheckedPtr<const Box>(childBox);
-          placeholder.BorderBoxRect =
-            LayoutRect(BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*childBox)), LayoutSize {});
+          auto staticPosition = BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*childBox));
+          if (const auto &containingBlock = OutOfFlowContainingBlock(*childBox);
+              containingBlock.IsInlineBox())
+          {
+            for (const auto *ancestor = &childBox->Parent();; ancestor = &ancestor->Parent())
+            {
+              staticPosition.Move(RelativePositionOffset(ancestor->Style(), width, height));
+              if (ancestor == &containingBlock)
+              {
+                break;
+              }
+            }
+          }
+          placeholder.BorderBoxRect = LayoutRect(staticPosition, LayoutSize {});
           fragment.Children.push_back(krys::move(placeholder));
         }
       }
