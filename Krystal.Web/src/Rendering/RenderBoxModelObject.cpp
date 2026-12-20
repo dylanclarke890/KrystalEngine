@@ -1203,19 +1203,28 @@ namespace krys::web
   LayoutSize RenderBoxModelObject::CalculateImageIntrinsicDimensions(
     StyleImage *image, const LayoutSize &positioningAreaSize, ScaleByUsedZoom scaleByUsedZoom) const noexcept
   {
+    return CalculateImageIntrinsicDimensions(
+      *image, positioningAreaSize, this, scaleByUsedZoom == ScaleByUsedZoom::Yes ? Style().UsedZoom() : 1.f);
+  }
+
+  LayoutSize RenderBoxModelObject::CalculateImageIntrinsicDimensions(StyleImage &image,
+                                                                     const LayoutSize &positioningAreaSize,
+                                                                     const RenderElement *renderer,
+                                                                     float usedZoom) noexcept
+  {
     // A generated image without a fixed size, will always return the container size as intrinsic size.
-    if (!image->ImageHasNaturalDimensions())
+    if (!image.ImageHasNaturalDimensions())
     {
       return LayoutSize(positioningAreaSize.Width(), positioningAreaSize.Height());
     }
 
-    auto natural = image->NaturalDimensions(this);
+    auto natural = image.NaturalDimensions(renderer);
     LayoutSize resolvedSize {LayoutUnit(natural.Width), LayoutUnit(natural.Height)};
     LayoutSize minimumSize(resolvedSize.Width() > 0 ? 1 : 0, resolvedSize.Height() > 0 ? 1 : 0);
 
-    if (scaleByUsedZoom == ScaleByUsedZoom::Yes)
+    if (usedZoom != 1.f)
     {
-      resolvedSize.Scale(Style().UsedZoom());
+      resolvedSize.Scale(usedZoom);
     }
     resolvedSize.ClampToMinimumSize(minimumSize);
 

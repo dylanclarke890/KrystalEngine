@@ -169,6 +169,26 @@ namespace krys::boo::tests
       u8R"html(<p style="text-decoration: underline; text-underline-position: under">Under <sub>sub</sub> y</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: border images match the render tree's", "[FragmentPainting]")
+  {
+    // An image or gradient sliced into the border image area in place of the borders: stretched, repeated,
+    // rounded or spaced, filling the middle, with widths and outsets of its own, around blocks and inline
+    // boxes.
+    CheckFragmentPaintingMatchesRenderTree(
+      "border-images",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 12px } div { display: inline-block; )html"
+      u8R"html(width: 36px; height: 22px; margin: 6px; vertical-align: top; border: 6px solid red; )html"
+      u8R"html(border-image-source: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) }</style>)html"
+      u8R"html(<div style="border-image-slice: 3"></div><div style="border-image-slice: 3; border-image-repeat: repeat"></div>)html"
+      u8R"html(<div style="border-image-slice: 3 fill; border-image-repeat: round"></div>)html"
+      u8R"html(<div style="border-image-slice: 2; border-image-repeat: space; border-image-width: 10px"></div>)html"
+      u8R"html(<div style="border-image-slice: 3; border-image-outset: 4px"></div>)html"
+      u8R"html(<div style="border-image: linear-gradient(red, blue) 10 / 8px"></div>)html"
+      u8R"html(<div style="border-image: repeating-linear-gradient(45deg, green 0 3px, yellow 3px 6px) 6 round; border-style: dashed"></div>)html"
+      u8R"html(<p style="width: 200px; margin: 6px 0">Some <span style="border: 4px solid; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 3 repeat">inline )html"
+      u8R"html(text that wraps</span> over.</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave

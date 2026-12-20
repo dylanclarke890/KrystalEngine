@@ -232,7 +232,7 @@ namespace krys::web
         return false;
       }
 
-      if (!_renderer || !image->IsLoaded(_renderer))
+      if (!image->IsLoaded(_renderer))
       {
         return false;
       }
@@ -492,7 +492,7 @@ namespace krys::web
                                               const T &ninePieceImage, CompositeOperator op) const noexcept
   {
     auto image = ninePieceImage.Source.TryStyleImage();
-    if (!image || !_renderer)
+    if (!image)
     {
       return false;
     }
@@ -508,8 +508,9 @@ namespace krys::web
       return false;
     }
 
-    const auto *modelObject = DynamicDowncast<RenderBoxModelObject>(*_renderer);
-    if (!modelObject)
+    // Without a renderer, a box of the new pipeline's.
+    const auto *modelObject = _renderer ? DynamicDowncast<RenderBoxModelObject>(*_renderer) : nullptr;
+    if (_renderer && !modelObject)
     {
       return false;
     }
@@ -525,11 +526,14 @@ namespace krys::web
     Expand(rectWithOutsets, css::used::ImageOutsets(style, ninePieceImage));
     LayoutRect destination = LayoutRect(SnapRectToDevicePixels(rectWithOutsets, deviceScaleFactor));
 
-    auto source = modelObject->CalculateImageIntrinsicDimensions(image.get(), destination.Size(),
-                                                                 RenderBoxModelObject::ScaleByUsedZoom::No);
+    auto source =
+      RenderBoxModelObject::CalculateImageIntrinsicDimensions(*image, destination.Size(), _renderer, 1.f);
 
     // If both values are ‘auto’ then the intrinsic width and/or height of the image should be used, if any.
-    image->SetContainerContextForRenderer(*_renderer, SizeF(source), style.UsedZoom());
+    if (_renderer)
+    {
+      image->SetContainerContextForRenderer(*_renderer, SizeF(source), style.UsedZoom());
+    }
 
     NinePieceImagePainter::Paint(ninePieceImage, _context, _renderer, style, destination, source,
                                  deviceScaleFactor, options);
