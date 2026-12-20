@@ -50,7 +50,6 @@ namespace krys::web::css
 namespace krys::web
 {
   class SVGAnimatedString;
-  class SVGElementRareData;
   class SVGSvgElement;
   class SVGUseElement;
 
@@ -59,6 +58,7 @@ namespace krys::web
     class AnimatedProperty;
     class AttributeAnimator;
     class ConditionalProcessingAttributes;
+    class ElementRareData;
     class PropertyAnimatorFactory;
     class PropertyRegistry;
     class ResourceElementClient;
@@ -188,7 +188,7 @@ namespace krys::web
     svg::ElementInterface _interface : EnumBitWidth<svg::ElementInterface> {svg::ElementInterface::None};
 
   private:
-    UniquePtr<SVGElementRareData> _svgRareData;
+    UniquePtr<svg::ElementRareData> _svgRareData;
 
     List<WeakPtr<SVGElement>> _childElementsWithRelativeLengths;
     bool _hasRegisteredWithParentForRelativeLengths : 1 {false};
@@ -408,11 +408,6 @@ namespace krys::web
 
     void SetUseOverrideComputedStyle(bool) noexcept;
 
-    void CallClearTarget() noexcept
-    {
-      ClearTarget();
-    }
-
     class InstanceInvalidationGuard;
     class InstanceUpdateBlocker;
 
@@ -498,7 +493,7 @@ namespace krys::web
     virtual void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                   Maybe<DOMStringView> value) noexcept;
 
-    KRYS_NODISCARD SVGElementRareData &EnsureSVGRareData() noexcept;
+    KRYS_NODISCARD svg::ElementRareData &EnsureSVGRareData() noexcept;
 
     KRYS_NODISCARD bool
       HasPresentationalHintsForAttribute(const DOMStringAtom &localName,

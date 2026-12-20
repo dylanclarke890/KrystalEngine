@@ -36,11 +36,11 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGViewportContainer.hpp"
 #include "Krystal.Web/SVG/Animation/SMILTimeContainer.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGViewElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -97,7 +97,7 @@ namespace krys::web
       Ref document = ShareRef(NodeDocument());
       auto &svgExtensions = document->SVGExtensions();
       svgExtensions.AddTimeContainer(*this);
-      if (!svgExtensions.AreAnimationsPaused())
+      if (!svgExtensions.AnimationsPaused())
       {
         UnpauseAnimations();
       }

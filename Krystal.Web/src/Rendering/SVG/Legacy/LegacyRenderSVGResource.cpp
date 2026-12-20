@@ -178,7 +178,7 @@ namespace krys::web
       {
         if (auto *elementRenderer = element->Renderer())
         {
-          // We allow cycles in SVGDocumentExtensions reference sets in order to avoid expensive
+          // We allow cycles in the SVG reference sets in order to avoid expensive
           // reference graph adjustments on changes, so we need to break possible cycles here.
           static HashSet<const SVGElement *> invalidatingDependencies;
           if (!invalidatingDependencies.insert(element.get()).second) KRYS_UNLIKELY

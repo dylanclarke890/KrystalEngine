@@ -24,8 +24,8 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCycleSolver.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 
 namespace krys::web
 {

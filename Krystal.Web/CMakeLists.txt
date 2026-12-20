@@ -4471,7 +4471,9 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Properties/DecoratedEnumeration.hpp
   include/Krystal.Web/SVG/Properties/DecoratedPrimitive.hpp
   include/Krystal.Web/SVG/Properties/DecoratedProperty.hpp
+  include/Krystal.Web/SVG/DocumentExtensions.hpp
   include/Krystal.Web/SVG/Internals/ElementFactory.hpp
+  include/Krystal.Web/SVG/ElementRareData.hpp
   include/Krystal.Web/SVG/Length.hpp
   include/Krystal.Web/SVG/LengthContext.hpp
   include/Krystal.Web/SVG/Properties/ListInterface.hpp
@@ -4523,9 +4525,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGDefsElement.hpp
   include/Krystal.Web/SVG/Elements/SVGDescElement.hpp
   include/Krystal.Web/SVG/SVGDocument.hpp
-  include/Krystal.Web/SVG/SVGDocumentExtensions.hpp
   include/Krystal.Web/SVG/Elements/SVGElement.hpp
-  include/Krystal.Web/SVG/SVGElementRareData.hpp
   include/Krystal.Web/SVG/Elements/SVGEllipseElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEBlendElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEColorMatrixElement.hpp
@@ -4619,6 +4619,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Properties/ValuePropertyListAnimator.hpp
   include/Krystal.Web/SVG/Properties/ValuePropertyListAnimatorImpl.hpp
   include/Krystal.Web/SVG/ViewSpecification.hpp
+  include/Krystal.Web/SVG/WeakSet.hpp
 )
 
 set(KRYSTAL_WEB_TEXT_HEADERS
@@ -4634,7 +4635,9 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Properties/AnimatedPropertyImpl.cpp
   src/SVG/Properties/AnimationAdditiveValueFunctionImpl.cpp
   src/SVG/Properties/AttributeAnimator.cpp
+  src/SVG/DocumentExtensions.cpp
   src/SVG/Internals/ElementFactory.cpp
+  src/SVG/ElementRareData.cpp
   src/SVG/Length.cpp
   src/SVG/LengthContext.cpp
   src/SVG/Internals/ParserUtilities.cpp
@@ -4661,7 +4664,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGComponentTransferFunctionElement.cpp
   src/SVG/Elements/SVGDefsElement.cpp
   src/SVG/Elements/SVGDescElement.cpp
-  src/SVG/SVGDocumentExtensions.cpp
   src/SVG/Elements/SVGElement.cpp
   src/SVG/Elements/SVGEllipseElement.cpp
   src/SVG/Elements/SVGFEBlendElement.cpp

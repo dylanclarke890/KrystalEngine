@@ -17,8 +17,8 @@
 #include "Krystal.Web/HTML/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/HTML/CustomElements/CustomElementRegistry.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 #include <algorithm>
 
 namespace krys::web::dom

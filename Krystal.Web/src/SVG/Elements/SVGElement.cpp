@@ -42,6 +42,8 @@
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
+#include "Krystal.Web/SVG/ElementRareData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
@@ -51,8 +53,6 @@
 #include "Krystal.Web/SVG/Properties/Property.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyAnimatorFactory.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
-#include "Krystal.Web/SVG/SVGElementRareData.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <algorithm>
 
@@ -60,20 +60,6 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD List<Ref<SVGElement>> CopyToRefs(const List<WeakPtr<SVGElement>> &elements) noexcept
-    {
-      List<Ref<SVGElement>> result;
-      result.reserve(elements.size());
-      for (const auto &element : elements)
-      {
-        if (element)
-        {
-          result.push_back(ShareRef(*element));
-        }
-      }
-      return result;
-    }
-
     template <typename T>
     KRYS_NODISCARD T *DynamicDowncastSVG(Node *node) noexcept
     {
@@ -118,7 +104,7 @@ namespace krys::web
       // NOTE: a document's nodes are destroyed with it without being removed, and an element before its
       // children, so an element can be destroyed while its descendants still reference it (an animation
       // element's target is its parent by default); their references are dropped.
-      auto referencingElements = CopyToRefs(_svgRareData->TakeReferencingElements());
+      auto referencingElements = _svgRareData->ReferencingElements().Take();
       krys_assert(std::ranges::all_of(referencingElements, [&](const auto &element)
                                       { return dom::TreeQueries::IsDescendant(*element, *this); }));
       for (auto &instance : Instances())
@@ -129,7 +115,7 @@ namespace krys::web
       // while it's still in its <use> element's shadow tree; it leaves its original's instances.
       if (auto *correspondingElement = _svgRareData->CorrespondingElement())
       {
-        correspondingElement->EnsureSVGRareData().RemoveInstance(*this);
+        correspondingElement->EnsureSVGRareData().Instances().Remove(*this);
       }
       _svgRareData = nullptr;
     }
@@ -156,15 +142,15 @@ namespace krys::web
     // reset the "computed style without SMIL style properties", so the base value change gets reflected.
     if (!change.empty() || NeedsStyleRecalc())
     {
-      _svgRareData->SetNeedsOverrideComputedStyleUpdate();
+      _svgRareData->InvalidateOverrideComputedStyle();
     }
   }
 
-  SVGElementRareData &SVGElement::EnsureSVGRareData() noexcept
+  svg::ElementRareData &SVGElement::EnsureSVGRareData() noexcept
   {
     if (!_svgRareData)
     {
-      _svgRareData = CreateUnique<SVGElementRareData>();
+      _svgRareData = CreateUnique<svg::ElementRareData>();
     }
     return *_svgRareData;
   }
@@ -254,12 +240,12 @@ namespace krys::web
       auto &extensions = NodeDocument().SVGExtensions();
       if (_svgRareData)
       {
-        for (auto &element : CopyToRefs(_svgRareData->TakeReferencingElements()))
+        for (auto &element : _svgRareData->ReferencingElements().Take())
         {
           extensions.AddElementToRebuild(*element);
           element->ClearTarget();
         }
-        krys_assert(_svgRareData->ReferencingElements().empty());
+        krys_assert(_svgRareData->ReferencingElements().IsEmpty());
       }
       extensions.RemoveElementToRebuild(*this);
     }
@@ -329,7 +315,7 @@ namespace krys::web
     {
       return {};
     }
-    return CopyToRefs(_svgRareData->Instances());
+    return _svgRareData->Instances().Items();
   }
 
   List<Ref<SVGElement>> SVGElement::ReferencingElements() const noexcept
@@ -338,7 +324,7 @@ namespace krys::web
     {
       return {};
     }
-    return CopyToRefs(_svgRareData->ReferencingElements());
+    return _svgRareData->ReferencingElements().Items();
   }
 
   List<WeakPtr<svg::ResourceElementClient>> SVGElement::ReferencingCSSClients() const noexcept
@@ -347,12 +333,12 @@ namespace krys::web
     {
       return {};
     }
-    return _svgRareData->ReferencingCSSClients();
+    return _svgRareData->ReferencingCSSClients().WeakItems();
   }
 
   void SVGElement::AddReferencingCSSClient(svg::ResourceElementClient &client) noexcept
   {
-    EnsureSVGRareData().AddReferencingCSSClient(client);
+    EnsureSVGRareData().ReferencingCSSClients().Add(client);
   }
 
   void SVGElement::RemoveReferencingCSSClient(svg::ResourceElementClient &client) noexcept
@@ -361,20 +347,20 @@ namespace krys::web
     {
       return;
     }
-    EnsureSVGRareData().RemoveReferencingCSSClient(client);
+    _svgRareData->ReferencingCSSClients().Remove(client);
   }
 
   void SVGElement::AddReferencingElement(SVGElement &element) noexcept
   {
-    EnsureSVGRareData().AddReferencingElement(element);
-    auto &rareDataOfReferencingElement = element.EnsureSVGRareData();
-    krys_assert(!rareDataOfReferencingElement.ReferenceTarget());
-    rareDataOfReferencingElement.SetReferenceTarget(CreateWeakPtr(this));
+    EnsureSVGRareData().ReferencingElements().Add(element);
+    auto &referencingRareData = element.EnsureSVGRareData();
+    krys_assert(!referencingRareData.ReferenceTarget());
+    referencingRareData.SetReferenceTarget(this);
   }
 
   void SVGElement::RemoveReferencingElement(SVGElement &element) noexcept
   {
-    EnsureSVGRareData().RemoveReferencingElement(element);
+    EnsureSVGRareData().ReferencingElements().Remove(element);
     element.EnsureSVGRareData().SetReferenceTarget(nullptr);
   }
 
@@ -415,7 +401,7 @@ namespace krys::web
     {
       if (auto *oldCorrespondingElement = _svgRareData->CorrespondingElement())
       {
-        oldCorrespondingElement->_svgRareData->RemoveInstance(*this);
+        oldCorrespondingElement->_svgRareData->Instances().Remove(*this);
       }
     }
     if (_svgRareData || correspondingElement)
@@ -424,7 +410,7 @@ namespace krys::web
     }
     if (correspondingElement)
     {
-      correspondingElement->EnsureSVGRareData().AddInstance(*this);
+      correspondingElement->EnsureSVGRareData().Instances().Add(*this);
     }
   }
 
@@ -485,7 +471,7 @@ namespace krys::web
 
     if (name == SVGNames::IdAttr())
     {
-      NodeDocument().SVGExtensions().RebuildAllElementReferencesForTarget(*this);
+      svg::DocumentExtensions::RebuildReferencesTo(*this);
     }
     else if (name == SVGNames::ClassAttr())
     {
@@ -568,28 +554,6 @@ namespace krys::web
     {
       _svgRareData->SetUseOverrideComputedStyle(value);
     }
-  }
-
-  const css::ComputedStyle *
-    SVGElementRareData::OverrideComputedStyle(Element &element,
-                                              const css::ComputedStyle *parentStyle) noexcept
-  {
-    if (!_useOverrideComputedStyle)
-    {
-      return nullptr;
-    }
-    if (!_overrideComputedStyle || _needsOverrideComputedStyleUpdate)
-    {
-      // The style computed here contains no CSS Animations/Transitions or SMIL induced rules - this is needed
-      // to compute the "base value" for the SMIL animation sandwhich model.
-      _overrideComputedStyle =
-        element.StyleResolver()
-          .StyleForElement(element, {parentStyle}, RuleMatchingBehavior::MatchAllRulesExcludingSMIL)
-          .Style;
-      _needsOverrideComputedStyleUpdate = false;
-    }
-    krys_debug_assert(_overrideComputedStyle);
-    return _overrideComputedStyle.get();
   }
 
   const css::ComputedStyle *
@@ -910,7 +874,7 @@ namespace krys::web
     if (attributeName == SVGNames::IdAttr())
     {
       // Notify resources about id changes, this is important as we cache resources by id in
-      // SVGDocumentExtensions
+      // svg::DocumentExtensions
       if (auto *container = DynamicDowncast<LegacyRenderSVGResourceContainer>(Renderer()))
       {
         container->IdChanged();
@@ -1144,7 +1108,7 @@ namespace krys::web
 
   svg::ConditionalProcessingAttributes &SVGElement::ConditionalProcessingAttributes() noexcept
   {
-    return EnsureSVGRareData().ConditionalProcessingAttributes(*this);
+    return EnsureSVGRareData().EnsureConditionalProcessingAttributes(*this);
   }
 
   svg::ConditionalProcessingAttributes *SVGElement::ConditionalProcessingAttributesIfExists() const noexcept

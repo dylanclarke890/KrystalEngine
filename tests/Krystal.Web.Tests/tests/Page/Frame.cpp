@@ -34,10 +34,10 @@
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/SVG/Animation/SMILTimeContainer.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 
 namespace krys::web::tests
 {

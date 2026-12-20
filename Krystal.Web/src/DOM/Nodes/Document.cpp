@@ -159,11 +159,11 @@
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserverEntry.hpp"
 #include "Krystal.Web/SelectionApi/Selection.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGScriptElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTitleElement.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 #include "Krystal.Web/Text/EncodingRegistry.hpp"
 #include "Krystal.Web/XML/XMLDocumentParser.hpp"
 #include <algorithm>
@@ -2602,11 +2602,11 @@ namespace krys::web
     return *_intersectionObserverData;
   }
 
-  SVGDocumentExtensions &Document::SVGExtensions() noexcept
+  svg::DocumentExtensions &Document::SVGExtensions() noexcept
   {
     if (!_svgExtensions)
     {
-      _svgExtensions = CreateUnique<SVGDocumentExtensions>(*this);
+      _svgExtensions = CreateUnique<svg::DocumentExtensions>(*this);
     }
     return *_svgExtensions;
   }
