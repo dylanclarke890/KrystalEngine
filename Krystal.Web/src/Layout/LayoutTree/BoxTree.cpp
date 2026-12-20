@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
@@ -131,17 +132,24 @@ namespace krys::web::layout
     }
 
     /// @brief The element whose list a list item @p item is in: the nearest `ol`, `ul` or `menu` ancestor, or
-    /// else its parent.
+    /// one with style containment, which scopes counters, or else its parent.
     /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#list-owner
+    /// @see https://drafts.csswg.org/css-contain-2/#containment-style
     KRYS_NODISCARD Element *BoxTreeListOwner(const Element &item) noexcept
     {
-      // FIXME: Style containment, which scopes counters.
       for (auto *ancestor = item.ParentElement(); ancestor; ancestor = ancestor->ParentElement())
       {
         if (auto *htmlElement = DynamicDowncast<HTMLElement>(*ancestor);
             htmlElement
             && (Is<HTMLOListElement>(*htmlElement) || Is<HTMLUListElement>(*htmlElement)
                 || Is<HTMLMenuElement>(*htmlElement)))
+        {
+          return ancestor;
+        }
+        // Its style applies once it generates a box.
+        if (const auto *style = ancestor->ExistingComputedStyle();
+            style && style->Display() != css::computed::Display::None
+            && css::used::ShouldApplyStyleContainment(*style, *ancestor))
         {
           return ancestor;
         }
@@ -610,19 +618,50 @@ namespace krys::web::layout
         return boxes;
       }
 
-      /// @brief The boxes @p parent's children generate, in @p parentBox.
+      /// @brief The boxes @p parent's children generate, in @p parentBox. An element with `display: contents`
+      /// generates none of its own: its children's go in its place.
+      /// @see https://drafts.csswg.org/css-display-3/#valdef-display-contents
       KRYS_NODISCARD List<UniquePtr<Box>> CreateChildBoxes(Element &parent,
                                                            const ElementBox &parentBox) noexcept
       {
         List<UniquePtr<Box>> children;
+        AppendChildBoxes(parent, parentBox.Style(), children);
+        return children;
+      }
+
+      /// @brief Appends the boxes @p parent's children generate to @p children, their text styled from
+      /// @p parentStyle. In an element with `display: contents` (@p isContents), each text is wrapped in an
+      /// anonymous inline box with its style, as the render tree wraps it.
+      void AppendChildBoxes(Element &parent, const css::ComputedStyle &parentStyle,
+                            List<UniquePtr<Box>> &children, bool isContents = false) noexcept
+      {
         for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
         {
-          if (auto box = CreateBox(*child, parentBox.Style()))
+          if (auto *element = DynamicDowncast<Element>(*child))
           {
-            children.push_back(krys::move(box));
+            if (const auto *style = element->ExistingComputedStyle();
+                style && style->Display() == css::computed::Display::Contents)
+            {
+              AppendChildBoxes(*element, *style, children, true);
+              continue;
+            }
           }
+          auto box = CreateBox(*child, parentStyle);
+          if (!box)
+          {
+            continue;
+          }
+          // White space that collapses away isn't wrapped, so it still does.
+          if (isContents && Is<InlineTextBox>(*box) && !IsCollapsibleWhiteSpaceBox(*box))
+          {
+            auto wrapper = CreateUnique<ElementBox>(
+              Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+              CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Inline));
+            wrapper->AppendChild(krys::move(box));
+            box = krys::move(wrapper);
+          }
+          children.push_back(krys::move(box));
         }
-        return children;
       }
 
       /// @brief Appends a table's children to @p table: its row groups, captions, column groups and columns,

@@ -188,6 +188,30 @@ namespace krys::web::layout::tests
              u8"        div#b at (17,7) size 100x20\n");
   }
 
+  TEST_CASE("BlockLayout: display: contents matches the render tree",
+            "[Layout][BlockLayout][css-display-3:contents]")
+  {
+    // An element with display: contents leaves its children's boxes in its place, its text styled by it.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"",
+      u8R"html(<div id=a style="display: contents; border: 5px solid"><p id=a1>x</p>xx <span id=a2>y</span></div>)html"
+      u8R"html(<p>a <span id=b style="display: contents; font-size: 20px">bb <b id=b1>c</b></span> d</p>)html"
+      u8R"html(<ul><div style="display: contents"><li id=c1>x</li><li id=c2>x</li></div></ul>)html"
+      u8R"html(<table><tbody style="display: contents"><tr><td id=d1>x</td></tr></tbody></table>)html"
+      u8R"html(<section><div style="display: contents"> <p id=e1>x</p> <p id=e2>y</p> </div></section>)html"
+      u8R"html(<table><tbody style="display: contents"> <tr> <td id=f1>x</td> </tr> </tbody></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: list items in style containment match the render tree",
+            "[Layout][BlockLayout][css-contain-2]")
+  {
+    // Style containment scopes a list's numbering: items inside it start their own list.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"li { list-style-position: inside }",
+      u8R"html(<ol start=9><li id=a1>x</li><div style="contain: style"><li id=a2>x</li><li id=a3>x</li></div><li id=a4>x</li>)html"
+      u8R"html(</ol><ol start=9><li id=b1>x</li><div style="contain: content"><div><li id=b2>x</li></div></div></ol>)html"));
+  }
+
   TEST_CASE("BlockLayout: list image markers match the render tree", "[Layout][BlockLayout][css-lists]")
   {
     // A list-style-image replaces the bullet, as large as the image, inside or outside the line; one that
