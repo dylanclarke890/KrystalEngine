@@ -1,36 +1,18 @@
-﻿/*
- * Copyright (C) 2009 Dirk Schulze <krit@webkit.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web
 {
+  /// @brief An `edgeMode` (feConvolveMatrix's and feGaussianBlur's).
+  /// @note FIXME: `mirror` isn't supported; it's taken as an invalid value.
   template <>
   struct svg::PropertyTraits<EdgeModeType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return static_cast<uint32>(EdgeModeType::None);
+      return ToUnderlying(EdgeModeType::None);
     }
 
     KRYS_NODISCARD static EdgeModeType InitialValue() noexcept
@@ -38,16 +20,15 @@ namespace krys::web
       return EdgeModeType::None;
     }
 
-    KRYS_NODISCARD static DOMString ToString(EdgeModeType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(EdgeModeType value) noexcept
     {
-      switch (type)
+      switch (value)
       {
         case EdgeModeType::Unknown:   return {};
         case EdgeModeType::Duplicate: return u8"duplicate";
         case EdgeModeType::Wrap:      return u8"wrap";
         case EdgeModeType::None:      return u8"none";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
@@ -70,15 +51,11 @@ namespace krys::web
     }
   };
 
-  /// @brief The `<feConvolveMatrix>` element: a kernel convolved with its input.
+  /// @brief The `<feConvolveMatrix>` element: its input convolved with a kernel.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEConvolveMatrixElement
   class SVGFEConvolveMatrixElement final : public SVGFilterPrimitiveStandardAttributes
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEConvolveMatrixElement);
-
-    constexpr static int32 InitialOrderValue = 3;
-    constexpr static float InitialDivisorValue = 1;
-    constexpr static float InitialKernelUnitLengthValue = 0;
 
   private:
     Ref<SVGAnimatedString> _in1;
@@ -95,11 +72,91 @@ namespace krys::web
     Ref<SVGAnimatedBoolean> _preserveAlpha;
 
   public:
+    enum : uint16
+    {
+      SVG_EDGEMODE_UNKNOWN = ToUnderlying(EdgeModeType::Unknown),
+      SVG_EDGEMODE_DUPLICATE = ToUnderlying(EdgeModeType::Duplicate),
+      SVG_EDGEMODE_WRAP = ToUnderlying(EdgeModeType::Wrap),
+      SVG_EDGEMODE_NONE = ToUnderlying(EdgeModeType::None),
+    };
+
     explicit SVGFEConvolveMatrixElement(Document &document) noexcept;
 
-    void SetOrder(float orderX, float orderY) noexcept;
+#pragma region SVGFEConvolveMatrixElement
 
-    void SetKernelUnitLength(float kernelUnitLengthX, float kernelUnitLengthY) noexcept;
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-in1
+    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
+    {
+      return *_in1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-orderx
+    KRYS_NODISCARD SVGAnimatedInteger &OrderXAnimated() noexcept
+    {
+      return *_orderX;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-ordery
+    KRYS_NODISCARD SVGAnimatedInteger &OrderYAnimated() noexcept
+    {
+      return *_orderY;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-kernelmatrix
+    KRYS_NODISCARD SVGAnimatedNumberList &KernelMatrixAnimated() noexcept
+    {
+      return *_kernelMatrix;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-divisor
+    KRYS_NODISCARD SVGAnimatedNumber &DivisorAnimated() noexcept
+    {
+      return *_divisor;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-bias
+    KRYS_NODISCARD SVGAnimatedNumber &BiasAnimated() noexcept
+    {
+      return *_bias;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-targetx
+    KRYS_NODISCARD SVGAnimatedInteger &TargetXAnimated() noexcept
+    {
+      return *_targetX;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-targety
+    KRYS_NODISCARD SVGAnimatedInteger &TargetYAnimated() noexcept
+    {
+      return *_targetY;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-edgemode
+    KRYS_NODISCARD SVGAnimatedEnumeration &EdgeModeAnimated() noexcept
+    {
+      return *_edgeMode;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-kernelunitlengthx
+    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthXAnimated() noexcept
+    {
+      return *_kernelUnitLengthX;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-kernelunitlengthy
+    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthYAnimated() noexcept
+    {
+      return *_kernelUnitLengthY;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeconvolvematrixelement-preservealpha
+    KRYS_NODISCARD SVGAnimatedBoolean &PreserveAlphaAnimated() noexcept
+    {
+      return *_preserveAlpha;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD DOMString In1() const noexcept
     {
@@ -161,66 +218,6 @@ namespace krys::web
       return _preserveAlpha->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
-    {
-      return *_in1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedInteger &OrderXAnimated() noexcept
-    {
-      return *_orderX;
-    }
-
-    KRYS_NODISCARD SVGAnimatedInteger &OrderYAnimated() noexcept
-    {
-      return *_orderY;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumberList &KernelMatrixAnimated() noexcept
-    {
-      return *_kernelMatrix;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &DivisorAnimated() noexcept
-    {
-      return *_divisor;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &BiasAnimated() noexcept
-    {
-      return *_bias;
-    }
-
-    KRYS_NODISCARD SVGAnimatedInteger &TargetXAnimated() noexcept
-    {
-      return *_targetX;
-    }
-
-    KRYS_NODISCARD SVGAnimatedInteger &TargetYAnimated() noexcept
-    {
-      return *_targetY;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &EdgeModeAnimated() noexcept
-    {
-      return *_edgeMode;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthXAnimated() noexcept
-    {
-      return *_kernelUnitLengthX;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthYAnimated() noexcept
-    {
-      return *_kernelUnitLengthY;
-    }
-
-    KRYS_NODISCARD SVGAnimatedBoolean &PreserveAlphaAnimated() noexcept
-    {
-      return *_preserveAlpha;
-    }
-
     using PropertyRegistry =
       svg::PropertyOwnerRegistry<SVGFEConvolveMatrixElement, SVGFilterPrimitiveStandardAttributes>;
 
@@ -229,10 +226,6 @@ namespace krys::web
                           Maybe<DOMStringView> value) noexcept final;
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
-
-    KRYS_NODISCARD bool IsValidTargetXOffset() const noexcept;
-
-    KRYS_NODISCARD bool IsValidTargetYOffset() const noexcept;
 
     KRYS_NODISCARD List<DOMStringAtom> FilterEffectInputsNames() const noexcept final
     {

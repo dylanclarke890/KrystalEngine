@@ -1,26 +1,7 @@
-﻿/*
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFEDropShadowElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFEDropShadowElement.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -35,10 +16,10 @@ namespace krys::web
         _dy(SVGAnimatedNumber::Create(this, 2)), _stdDeviationX(SVGAnimatedNumber::Create(this, 2)),
         _stdDeviationY(SVGAnimatedNumber::Create(this, 2))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFEDropShadowElement::_in1>(SVGNames::InAttr());
       PropertyRegistry::RegisterProperty<&SVGFEDropShadowElement::_dx>(SVGNames::DxAttr());
       PropertyRegistry::RegisterProperty<&SVGFEDropShadowElement::_dy>(SVGNames::DyAttr());
@@ -48,39 +29,39 @@ namespace krys::web
     }
   }
 
-  void SVGFEDropShadowElement::SetStdDeviation(float x, float y) noexcept
+#pragma region SVGFEDropShadowElement
+
+  void SVGFEDropShadowElement::SetStdDeviation(float stdDeviationX, float stdDeviationY) noexcept
   {
-    _stdDeviationX->SetBaseValInternal(x);
-    _stdDeviationY->SetBaseValInternal(y);
-    UpdateSVGRendererForElementChange();
+    // Sets the values for attribute stdDeviation.
+    html::Reflect<DOMString>(*this, u8"stdDeviation",
+                             svg::NumberOptionalNumberToString(stdDeviationX, stdDeviationY));
   }
+
+#pragma endregion
 
   void SVGFEDropShadowElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                 Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::StdDeviationAttr())
+    // An absent or invalid value is the attribute's initial value.
+    if (name == SVGNames::InAttr())
     {
-      if (auto result = svg::ParseNumberOptionalNumber(string))
-      {
-        _stdDeviationX->SetBaseValInternal(result->first);
-        _stdDeviationY->SetBaseValInternal(result->second);
-      }
-    }
-    else if (name == SVGNames::InAttr())
-    {
-      _in1->SetBaseValInternal(DOMString(string));
+      _in1->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
     }
     else if (name == SVGNames::DxAttr())
     {
-      _dx->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _dx->SetBaseValInternal(svg::NumberFromAttribute(value, 2));
     }
     else if (name == SVGNames::DyAttr())
     {
-      _dy->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _dy->SetBaseValInternal(svg::NumberFromAttribute(value, 2));
     }
-
+    else if (name == SVGNames::StdDeviationAttr())
+    {
+      auto [x, y] = svg::NumberOptionalNumberFromAttribute(value, 2);
+      _stdDeviationX->SetBaseValInternal(x);
+      _stdDeviationY->SetBaseValInternal(y);
+    }
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -92,22 +73,21 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
-    if (attributeName == SVGNames::StdDeviationAttr() && (StdDeviationX() < 0 || StdDeviationY() < 0))
+    if (attributeName == SVGNames::DxAttr() || attributeName == SVGNames::DyAttr()
+        || attributeName == SVGNames::StdDeviationAttr())
     {
       InstanceInvalidationGuard guard(*this);
-      MarkFilterEffectForRebuild();
+      // A negative deviation puts the primitive in error, which a rebuild picks up.
+      if (StdDeviationX() < 0 || StdDeviationY() < 0)
+      {
+        MarkFilterEffectForRebuild();
+      }
+      else
+      {
+        PrimitiveAttributeChanged(attributeName);
+      }
       return;
     }
-
-    if (attributeName == SVGNames::StdDeviationAttr() || attributeName == SVGNames::DxAttr()
-        || attributeName == SVGNames::DyAttr())
-    {
-      InstanceInvalidationGuard guard(*this);
-      PrimitiveAttributeChanged(attributeName);
-      return;
-    }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
@@ -120,14 +100,15 @@ namespace krys::web
                                              SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
     auto offset = ResolvedPrimitiveSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits);
-    auto stdDeviation =
+    auto deviation =
       ResolvedPrimitiveSize({StdDeviationX(), StdDeviationY()}, targetBoundingBox, primitiveUnits);
-    return DropShadowOutsets(offset, stdDeviation);
+    return DropShadowOutsets(offset, deviation);
   }
 
   Maybe<FilterPrimitive::Effect>
     SVGFEDropShadowElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
+    // A negative deviation is an error, as in Chrome.
     auto *renderer = Renderer();
     if (!renderer || StdDeviationX() < 0 || StdDeviationY() < 0)
     {

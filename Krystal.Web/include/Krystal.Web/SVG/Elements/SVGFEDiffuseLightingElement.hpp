@@ -1,26 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005 Rob Buis <buis@kde.org>
- * Copyright (C) 2005 Oliver Hunt <oliver@nerget.com>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
@@ -37,30 +15,61 @@ namespace krys::web
 
   private:
     Ref<SVGAnimatedString> _in1;
-    Ref<SVGAnimatedNumber> _diffuseConstant;
     Ref<SVGAnimatedNumber> _surfaceScale;
+    Ref<SVGAnimatedNumber> _diffuseConstant;
     Ref<SVGAnimatedNumber> _kernelUnitLengthX;
     Ref<SVGAnimatedNumber> _kernelUnitLengthY;
 
   public:
     explicit SVGFEDiffuseLightingElement(Document &document) noexcept;
 
-    void LightElementAttributeChanged(const SVGFELightElement *lightElement,
-                                      const QualifiedName &attributeName) noexcept;
+#pragma region SVGFEDiffuseLightingElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfediffuselightingelement-in1
+    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
+    {
+      return *_in1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfediffuselightingelement-surfacescale
+    KRYS_NODISCARD SVGAnimatedNumber &SurfaceScaleAnimated() noexcept
+    {
+      return *_surfaceScale;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfediffuselightingelement-diffuseconstant
+    KRYS_NODISCARD SVGAnimatedNumber &DiffuseConstantAnimated() noexcept
+    {
+      return *_diffuseConstant;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfediffuselightingelement-kernelunitlengthx
+    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthXAnimated() noexcept
+    {
+      return *_kernelUnitLengthX;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfediffuselightingelement-kernelunitlengthy
+    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthYAnimated() noexcept
+    {
+      return *_kernelUnitLengthY;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD DOMString In1() const noexcept
     {
       return _in1->CurrentValue();
     }
 
-    KRYS_NODISCARD float DiffuseConstant() const noexcept
-    {
-      return _diffuseConstant->CurrentValue();
-    }
-
     KRYS_NODISCARD float SurfaceScale() const noexcept
     {
       return _surfaceScale->CurrentValue();
+    }
+
+    KRYS_NODISCARD float DiffuseConstant() const noexcept
+    {
+      return _diffuseConstant->CurrentValue();
     }
 
     KRYS_NODISCARD float KernelUnitLengthX() const noexcept
@@ -73,30 +82,9 @@ namespace krys::web
       return _kernelUnitLengthY->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
-    {
-      return *_in1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &DiffuseConstantAnimated() noexcept
-    {
-      return *_diffuseConstant;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &SurfaceScaleAnimated() noexcept
-    {
-      return *_surfaceScale;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthXAnimated() noexcept
-    {
-      return *_kernelUnitLengthX;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &KernelUnitLengthYAnimated() noexcept
-    {
-      return *_kernelUnitLengthY;
-    }
+    /// @brief Rebuilds the primitive after an attribute of @p light changes, if it's the light source in use.
+    void LightElementAttributeChanged(const SVGFELightElement &light,
+                                      const QualifiedName &attributeName) noexcept;
 
     using PropertyRegistry =
       svg::PropertyOwnerRegistry<SVGFEDiffuseLightingElement, SVGFilterPrimitiveStandardAttributes>;

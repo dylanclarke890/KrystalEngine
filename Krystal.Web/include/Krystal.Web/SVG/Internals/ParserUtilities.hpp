@@ -38,6 +38,22 @@ namespace krys::web::svg
   /// @brief Parses `<number-optional-number>`: one number, or two; one number is used for both.
   KRYS_NODISCARD Maybe<std::pair<float, float>> ParseNumberOptionalNumber(DOMStringView string) noexcept;
 
+  /// @brief A `<number>` attribute's value, whitespace around it allowed; @p initial when it's absent or
+  /// isn't one, as an error leaves an attribute as if it weren't specified.
+  KRYS_NODISCARD float NumberFromAttribute(Maybe<DOMStringView> value, float initial) noexcept;
+
+  /// @brief An `<integer>` attribute's value, whitespace around it allowed; @p initial when it's absent or
+  /// isn't one.
+  KRYS_NODISCARD int32 IntegerFromAttribute(Maybe<DOMStringView> value, int32 initial) noexcept;
+
+  /// @brief A `<number-optional-number>` attribute's value, the second number the first when it's left out;
+  /// @p initial for both when it's absent or isn't one.
+  KRYS_NODISCARD std::pair<float, float> NumberOptionalNumberFromAttribute(Maybe<DOMStringView> value,
+                                                                           float initial) noexcept;
+
+  /// @brief @p first and @p second as a `<number-optional-number>`.
+  KRYS_NODISCARD DOMString NumberOptionalNumberToString(float first, float second) noexcept;
+
   /// @brief The number @p string is, after any leading whitespace; 0 if it isn't one.
   KRYS_NODISCARD float ToFloatOrZero(DOMStringView string) noexcept;
 

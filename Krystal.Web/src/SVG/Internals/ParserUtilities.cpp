@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include <charconv>
 #include <cmath>
@@ -149,6 +151,58 @@ namespace krys::web::svg
       return null;
     }
     return std::make_pair(*x, *y);
+  }
+
+  float NumberFromAttribute(Maybe<DOMStringView> value, float initial) noexcept
+  {
+    if (!value)
+    {
+      return initial;
+    }
+    auto string = *value;
+    SkipWhitespace(string);
+    auto number = ParseNumber(string, SuffixSkippingPolicy::DontSkip);
+    return number && !SkipWhitespace(string) ? *number : initial;
+  }
+
+  int32 IntegerFromAttribute(Maybe<DOMStringView> value, int32 initial) noexcept
+  {
+    if (!value)
+    {
+      return initial;
+    }
+    auto string = *value;
+    SkipWhitespace(string);
+    while (!string.empty() && text::IsASCIIWhitespace(string.back()))
+    {
+      string.remove_suffix(1);
+    }
+    return text::ParseInteger<int32>(string).value_or(initial);
+  }
+
+  std::pair<float, float> NumberOptionalNumberFromAttribute(Maybe<DOMStringView> value,
+                                                            float initial) noexcept
+  {
+    if (!value)
+    {
+      return {initial, initial};
+    }
+    auto string = *value;
+    SkipWhitespace(string);
+    while (!string.empty() && text::IsASCIIWhitespace(string.back()))
+    {
+      string.remove_suffix(1);
+    }
+    return ParseNumberOptionalNumber(string).value_or(std::pair {initial, initial});
+  }
+
+  DOMString NumberOptionalNumberToString(float first, float second) noexcept
+  {
+    StringBuilder builder;
+    builder.Append(first);
+    builder.Append(u8" ");
+    builder.Append(second);
+    return krys::move(builder).ToString();
   }
 
   float ToFloatOrZero(DOMStringView string) noexcept

@@ -1,26 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2009 Dirk Schulze <krit@webkit.org>
- * Copyright (C) 2018-2025 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
+﻿#include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilterPrimitive.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -38,10 +16,10 @@ namespace krys::web
         _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"100%")),
         _result(SVGAnimatedString::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFilterPrimitiveStandardAttributes::_x>(SVGNames::XAttr());
       PropertyRegistry::RegisterProperty<&SVGFilterPrimitiveStandardAttributes::_y>(SVGNames::YAttr());
       PropertyRegistry::RegisterProperty<&SVGFilterPrimitiveStandardAttributes::_width>(
@@ -55,45 +33,10 @@ namespace krys::web
 
   SVGFilterPrimitiveStandardAttributes::~SVGFilterPrimitiveStandardAttributes() noexcept = default;
 
-  void SVGFilterPrimitiveStandardAttributes::AttributeChanged(const QualifiedName &name,
-                                                              Maybe<DOMStringView> oldValue,
-                                                              Maybe<DOMStringView> value) noexcept
-  {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::XAttr())
-    {
-      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
-                                                        svg::NegativeLengths::Allow, u8"0%"));
-    }
-    else if (name == SVGNames::YAttr())
-    {
-      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
-                                                        svg::NegativeLengths::Allow, u8"0%"));
-    }
-    else if (name == SVGNames::WidthAttr())
-    {
-      _width->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
-                                                            svg::NegativeLengths::Allow, u8"100%"));
-    }
-    else if (name == SVGNames::HeightAttr())
-    {
-      _height->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
-                                                             svg::NegativeLengths::Allow, u8"100%"));
-    }
-    else if (name == SVGNames::ResultAttr())
-    {
-      _result->SetBaseValInternal(DOMString(string));
-    }
-
-    SVGElement::AttributeChanged(name, oldValue, value);
-  }
-
   EnumSet<FilterEffectGeometry::Flags>
     SVGFilterPrimitiveStandardAttributes::EffectGeometryFlags() const noexcept
   {
     EnumSet<FilterEffectGeometry::Flags> flags;
-
     if (HasAttribute(SVGNames::XAttr().LocalName()))
     {
       flags.Add(FilterEffectGeometry::Flags::HasX);
@@ -110,7 +53,6 @@ namespace krys::web
     {
       flags.Add(FilterEffectGeometry::Flags::HasHeight);
     }
-
     return flags;
   }
 
@@ -128,10 +70,57 @@ namespace krys::web
 
   void SVGFilterPrimitiveStandardAttributes::MarkFilterEffectForRebuild() noexcept
   {
-    if (auto *filterPrimitiveRenderer = DynamicDowncast<LegacyRenderSVGResourceFilterPrimitive>(Renderer()))
+    if (auto *renderer = DynamicDowncast<LegacyRenderSVGResourceFilterPrimitive>(Renderer()))
     {
-      filterPrimitiveRenderer->MarkFilterEffectForRebuild();
+      renderer->MarkFilterEffectForRebuild();
     }
+  }
+
+  void SVGFilterPrimitiveStandardAttributes::InvalidateFilterPrimitiveParent(SVGElement *element) noexcept
+  {
+    if (!element)
+    {
+      return;
+    }
+    auto *parent = DynamicDowncast<SVGElement>(element->ParentNode());
+    auto *renderer = parent ? parent->Renderer() : nullptr;
+    if (renderer && renderer->IsLegacyRenderSVGResourceFilterPrimitive())
+    {
+      parent->UpdateSVGRendererForElementChange();
+    }
+  }
+
+  void SVGFilterPrimitiveStandardAttributes::AttributeChanged(const QualifiedName &name,
+                                                              Maybe<DOMStringView> oldValue,
+                                                              Maybe<DOMStringView> value) noexcept
+  {
+    auto string = value.value_or(DOMStringView {});
+    if (name == SVGNames::XAttr())
+    {
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                        svg::NegativeLengths::Allow, u8"0%"));
+    }
+    else if (name == SVGNames::YAttr())
+    {
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                        svg::NegativeLengths::Allow, u8"0%"));
+    }
+    else if (name == SVGNames::WidthAttr())
+    {
+      // A zero or negative size disables the primitive rather than being an error.
+      _width->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                            svg::NegativeLengths::Allow, u8"100%"));
+    }
+    else if (name == SVGNames::HeightAttr())
+    {
+      _height->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                             svg::NegativeLengths::Allow, u8"100%"));
+    }
+    else if (name == SVGNames::ResultAttr())
+    {
+      _result->SetBaseValInternal(DOMString(string));
+    }
+    SVGElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
@@ -142,58 +131,28 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGElement::SVGAttributeChanged(attributeName);
   }
 
   void SVGFilterPrimitiveStandardAttributes::OnChildrenChanged() noexcept
   {
     SVGElement::OnChildrenChanged();
-
-    if (!IsFinishedParsingChildren())
+    if (IsFinishedParsingChildren())
     {
-      return;
+      UpdateSVGRendererForElementChange();
     }
+  }
 
-    UpdateSVGRendererForElementChange();
+  bool SVGFilterPrimitiveStandardAttributes::RendererIsNeeded(const css::ComputedStyle &style) noexcept
+  {
+    // Only a <filter>'s primitives are used.
+    auto *parent = DynamicDowncast<SVGElement>(ParentNode());
+    return parent && Is<SVGFilterElement>(*parent) && SVGElement::RendererIsNeeded(style);
   }
 
   RenderPtr<RenderElement>
     SVGFilterPrimitiveStandardAttributes::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourceFilterPrimitive>(*this, krys::move(style));
-  }
-
-  bool SVGFilterPrimitiveStandardAttributes::RendererIsNeeded(const css::ComputedStyle &style) noexcept
-  {
-    auto *parent = DynamicDowncast<SVGElement>(ParentNode());
-    if (parent && Is<SVGFilterElement>(*parent))
-    {
-      return SVGElement::RendererIsNeeded(style);
-    }
-
-    return false;
-  }
-
-  void SVGFilterPrimitiveStandardAttributes::InvalidateFilterPrimitiveParent(SVGElement *element) noexcept
-  {
-    if (!element)
-    {
-      return;
-    }
-
-    auto *parent = DynamicDowncast<SVGElement>(element->ParentNode());
-    if (!parent)
-    {
-      return;
-    }
-
-    auto *renderer = parent->Renderer();
-    if (!renderer || !renderer->IsLegacyRenderSVGResourceFilterPrimitive())
-    {
-      return;
-    }
-
-    parent->UpdateSVGRendererForElementChange();
   }
 }

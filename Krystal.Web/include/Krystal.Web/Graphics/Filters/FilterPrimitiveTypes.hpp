@@ -109,4 +109,12 @@ namespace krys::web
     FractalNoise,
     Turbulence,
   };
+
+  /// @brief `feTurbulence`'s `stitchTiles`.
+  enum class StitchType : uint8
+  {
+    Unknown,
+    Stitch,
+    NoStitch,
+  };
 }

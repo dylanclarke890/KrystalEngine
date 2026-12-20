@@ -33,7 +33,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
@@ -142,7 +141,6 @@ namespace krys::web
     {
       switch (tagName)
       {
-        case TagName::filter:
         case TagName::linearGradient:
         case TagName::pattern:
         case TagName::radialGradient:
@@ -167,10 +165,6 @@ namespace krys::web
       {
         target = svgGradient->Href();
       }
-      else if (auto *svgFilter = DynamicDowncast<SVGFilterElement>(element))
-      {
-        target = svgFilter->Href();
-      }
       else
       {
         krys_debug_assert(false);
@@ -190,11 +184,6 @@ namespace krys::web
       if (Is<SVGGradientElement>(element))
       {
         return Is<SVGGradientElement>(linkedResource);
-      }
-
-      if (Is<SVGFilterElement>(element))
-      {
-        return Is<SVGFilterElement>(linkedResource);
       }
 
       krys_debug_assert(false);

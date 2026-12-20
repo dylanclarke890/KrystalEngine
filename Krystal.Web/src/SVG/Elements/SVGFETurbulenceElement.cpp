@@ -1,26 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFETurbulenceElement.hpp"
-#include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFETurbulenceElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -31,21 +9,20 @@ namespace krys::web
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
                                              svg::ElementInterface::FETurbulence),
         _baseFrequencyX(SVGAnimatedNumber::Create(this)), _baseFrequencyY(SVGAnimatedNumber::Create(this)),
-        _numOctaves(SVGAnimatedInteger::Create(this, InitialOctavesValue)),
-        _seed(SVGAnimatedNumber::Create(this)),
-        _stitchTiles(SVGAnimatedEnumeration::Create(this, SVG_STITCHTYPE_NOSTITCH)),
+        _numOctaves(SVGAnimatedInteger::Create(this, 1)), _seed(SVGAnimatedNumber::Create(this)),
+        _stitchTiles(SVGAnimatedEnumeration::Create(this, StitchType::NoStitch)),
         _type(SVGAnimatedEnumeration::Create(this, TurbulenceType::Turbulence))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFETurbulenceElement::_baseFrequencyX,
                                          &SVGFETurbulenceElement::_baseFrequencyY>(
         SVGNames::BaseFrequencyAttr());
       PropertyRegistry::RegisterProperty<&SVGFETurbulenceElement::_numOctaves>(SVGNames::NumOctavesAttr());
       PropertyRegistry::RegisterProperty<&SVGFETurbulenceElement::_seed>(SVGNames::SeedAttr());
-      PropertyRegistry::RegisterProperty<SVGStitchOptions, &SVGFETurbulenceElement::_stitchTiles>(
+      PropertyRegistry::RegisterProperty<StitchType, &SVGFETurbulenceElement::_stitchTiles>(
         SVGNames::StitchTilesAttr());
       PropertyRegistry::RegisterProperty<TurbulenceType, &SVGFETurbulenceElement::_type>(
         SVGNames::TypeAttr());
@@ -55,41 +32,29 @@ namespace krys::web
   void SVGFETurbulenceElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                 Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::TypeAttr())
+    // An absent or invalid value is the attribute's initial value.
+    if (name == SVGNames::BaseFrequencyAttr())
     {
-      auto propertyValue = svg::PropertyTraits<TurbulenceType>::FromString(*this, string);
-      if (propertyValue != TurbulenceType::Unknown)
-      {
-        _type->SetBaseValInternal<TurbulenceType>(propertyValue);
-      }
-    }
-    else if (name == SVGNames::StitchTilesAttr())
-    {
-      auto propertyValue = svg::PropertyTraits<SVGStitchOptions>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _stitchTiles->SetBaseValInternal<SVGStitchOptions>(propertyValue);
-      }
-    }
-    else if (name == SVGNames::BaseFrequencyAttr())
-    {
-      if (auto result = svg::ParseNumberOptionalNumber(string))
-      {
-        _baseFrequencyX->SetBaseValInternal(result->first);
-        _baseFrequencyY->SetBaseValInternal(result->second);
-      }
-    }
-    else if (name == SVGNames::SeedAttr())
-    {
-      _seed->SetBaseValInternal(svg::ToFloatOrZero(string));
+      auto [x, y] = svg::NumberOptionalNumberFromAttribute(value, 0);
+      _baseFrequencyX->SetBaseValInternal(x);
+      _baseFrequencyY->SetBaseValInternal(y);
     }
     else if (name == SVGNames::NumOctavesAttr())
     {
-      _numOctaves->SetBaseValInternal(text::ParseInteger<int32>(string).value_or(InitialOctavesValue));
+      _numOctaves->SetBaseValInternal(svg::IntegerFromAttribute(value, 1));
     }
-
+    else if (name == SVGNames::SeedAttr())
+    {
+      _seed->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
+    }
+    else if (name == SVGNames::StitchTilesAttr())
+    {
+      _stitchTiles->SetBaseValInternal(svg::EnumerationFromAttribute(*this, value, StitchType::NoStitch));
+    }
+    else if (name == SVGNames::TypeAttr())
+    {
+      _type->SetBaseValInternal(svg::EnumerationFromAttribute(*this, value, TurbulenceType::Turbulence));
+    }
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -101,13 +66,13 @@ namespace krys::web
       PrimitiveAttributeChanged(attributeName);
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
   Maybe<FilterPrimitive::Effect>
     SVGFETurbulenceElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
+    // Negative frequencies are unsupported: an error, as in Chrome.
     if (BaseFrequencyX() < 0 || BaseFrequencyY() < 0)
     {
       return null;
@@ -116,6 +81,6 @@ namespace krys::web
                                         .BaseFrequency = {BaseFrequencyX(), BaseFrequencyY()},
                                         .Octaves = NumOctaves(),
                                         .Seed = Seed(),
-                                        .StitchTiles = StitchTiles() == SVG_STITCHTYPE_STITCH};
+                                        .StitchTiles = StitchTiles() == StitchType::Stitch};
   }
 }

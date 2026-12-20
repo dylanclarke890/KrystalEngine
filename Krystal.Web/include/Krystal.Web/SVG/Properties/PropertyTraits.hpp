@@ -25,6 +25,21 @@ namespace krys::web::svg
   {
   };
 
+  /// @brief An enumerated attribute's value; @p initial when it's absent or isn't one of the keywords, as an
+  /// error leaves an attribute as if it weren't specified.
+  /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGAnimatedEnumeration
+  template <typename TEnum>
+  KRYS_NODISCARD TEnum EnumerationFromAttribute(SVGElement &element, Maybe<DOMStringView> value,
+                                                TEnum initial) noexcept
+  {
+    if (!value)
+    {
+      return initial;
+    }
+    auto parsed = PropertyTraits<TEnum>::FromString(element, *value);
+    return static_cast<uint32>(parsed) == 0 ? initial : parsed;
+  }
+
   template <>
   struct PropertyTraits<bool>
   {

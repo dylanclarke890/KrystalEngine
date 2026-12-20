@@ -1,24 +1,4 @@
-﻿/*
- * Copyright (C) 2006 Oliver Hunt <oliver@nerget.com>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFEDisplacementMapElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFEDisplacementMapElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -31,60 +11,52 @@ namespace krys::web
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
                                              svg::ElementInterface::FEDisplacementMap),
         _in1(SVGAnimatedString::Create(this)), _in2(SVGAnimatedString::Create(this)),
+        _scale(SVGAnimatedNumber::Create(this)),
         _xChannelSelector(SVGAnimatedEnumeration::Create(this, ChannelSelectorType::CHANNEL_A)),
-        _yChannelSelector(SVGAnimatedEnumeration::Create(this, ChannelSelectorType::CHANNEL_A)),
-        _scale(SVGAnimatedNumber::Create(this))
+        _yChannelSelector(SVGAnimatedEnumeration::Create(this, ChannelSelectorType::CHANNEL_A))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFEDisplacementMapElement::_in1>(SVGNames::InAttr());
       PropertyRegistry::RegisterProperty<&SVGFEDisplacementMapElement::_in2>(SVGNames::In2Attr());
+      PropertyRegistry::RegisterProperty<&SVGFEDisplacementMapElement::_scale>(SVGNames::ScaleAttr());
       PropertyRegistry::RegisterProperty<ChannelSelectorType,
                                          &SVGFEDisplacementMapElement::_xChannelSelector>(
         SVGNames::XChannelSelectorAttr());
       PropertyRegistry::RegisterProperty<ChannelSelectorType,
                                          &SVGFEDisplacementMapElement::_yChannelSelector>(
         SVGNames::YChannelSelectorAttr());
-      PropertyRegistry::RegisterProperty<&SVGFEDisplacementMapElement::_scale>(SVGNames::ScaleAttr());
     }
   }
 
   void SVGFEDisplacementMapElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                      Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::XChannelSelectorAttr())
+    // An absent or invalid value is the attribute's initial value.
+    if (name == SVGNames::InAttr())
     {
-      auto propertyValue = svg::PropertyTraits<ChannelSelectorType>::FromString(*this, string);
-      if (propertyValue != ChannelSelectorType::CHANNEL_UNKNOWN)
-      {
-        _xChannelSelector->SetBaseValInternal<ChannelSelectorType>(propertyValue);
-      }
-    }
-    else if (name == SVGNames::YChannelSelectorAttr())
-    {
-      auto propertyValue = svg::PropertyTraits<ChannelSelectorType>::FromString(*this, string);
-      if (propertyValue != ChannelSelectorType::CHANNEL_UNKNOWN)
-      {
-        _yChannelSelector->SetBaseValInternal<ChannelSelectorType>(propertyValue);
-      }
-    }
-    else if (name == SVGNames::InAttr())
-    {
-      _in1->SetBaseValInternal(DOMString(string));
+      _in1->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
     }
     else if (name == SVGNames::In2Attr())
     {
-      _in2->SetBaseValInternal(DOMString(string));
+      _in2->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
     }
     else if (name == SVGNames::ScaleAttr())
     {
-      _scale->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _scale->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
-
+    else if (name == SVGNames::XChannelSelectorAttr())
+    {
+      _xChannelSelector->SetBaseValInternal(
+        svg::EnumerationFromAttribute(*this, value, ChannelSelectorType::CHANNEL_A));
+    }
+    else if (name == SVGNames::YChannelSelectorAttr())
+    {
+      _yChannelSelector->SetBaseValInternal(
+        svg::EnumerationFromAttribute(*this, value, ChannelSelectorType::CHANNEL_A));
+    }
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -96,25 +68,24 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
-    if (attributeName == SVGNames::XChannelSelectorAttr() || attributeName == SVGNames::YChannelSelectorAttr()
-        || attributeName == SVGNames::ScaleAttr())
+    if (attributeName == SVGNames::ScaleAttr() || attributeName == SVGNames::XChannelSelectorAttr()
+        || attributeName == SVGNames::YChannelSelectorAttr())
     {
       InstanceInvalidationGuard guard(*this);
       PrimitiveAttributeChanged(attributeName);
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
   IntOutsets SVGFEDisplacementMapElement::Outsets(const RectF &targetBoundingBox,
                                                   SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
+    // A pixel moves by at most half the scale either way.
     auto halfScale = std::abs(Scale() / 2);
-    auto maxDisplacement = SizeF {halfScale, halfScale};
-    auto adjustedDisplacement = ResolvedPrimitiveSize(maxDisplacement, targetBoundingBox, primitiveUnits);
-    return DisplacementOutsets(adjustedDisplacement);
+    auto displacement =
+      ResolvedPrimitiveSize(SizeF {halfScale, halfScale}, targetBoundingBox, primitiveUnits);
+    return DisplacementOutsets(displacement);
   }
 
   Maybe<FilterPrimitive::Effect>

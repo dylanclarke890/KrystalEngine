@@ -9,8 +9,12 @@
 #include "Krystal.Web/SVG/Elements/SVGFECompositeElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEConvolveMatrixElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEDisplacementMapElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFEDropShadowElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEGaussianBlurElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFEImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEMorphologyElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFESpecularLightingElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFESpotLightElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFETurbulenceElement.hpp"
 
 namespace krys::web::tests
@@ -303,5 +307,105 @@ namespace krys::web::tests
     const auto light = fixture.EffectAs<FilterPrimitive::Lighting>(u8"lit").Light;
     REQUIRE(std::holds_alternative<PointLight>(light));
     CHECK(std::get<PointLight>(light).Position.X() == 7.f);
+  }
+
+  TEST_CASE(
+    "SVGFilterPrimitiveStandardAttributes: an absent or invalid number is the attribute's initial value",
+    "[SVG][Filters][SVGFilterPrimitiveStandardAttributes]")
+  {
+    PrimitiveFixture fixture(u8"<feDropShadow id=shadow dx=x stdDeviation='1 2 3' />"
+                             u8"<feSpecularLighting id=lit surfaceScale=x specularExponent=' 4 "
+                             u8"'><feSpotLight id=spot specularExponent=x />"
+                             u8"</feSpecularLighting>"
+                             u8"<feConvolveMatrix id=convolve order=x divisor=x targetX=' 1 ' />"
+                             u8"<feTurbulence id=noise numOctaves=2.5 />");
+
+    auto &shadow = fixture.Primitive<SVGFEDropShadowElement>(u8"shadow");
+    CHECK(shadow.Dx() == 2.f);
+    CHECK(shadow.Dy() == 2.f);
+    CHECK(shadow.StdDeviationX() == 2.f);
+    CHECK(shadow.StdDeviationY() == 2.f);
+
+    auto &lit = fixture.Primitive<SVGFESpecularLightingElement>(u8"lit");
+    CHECK(lit.SurfaceScale() == 1.f);
+    CHECK(lit.SpecularConstant() == 1.f);
+    CHECK(lit.SpecularExponent() == 4.f);
+    CHECK(fixture.Primitive<SVGFESpotLightElement>(u8"spot").SpecularExponent() == 1.f);
+
+    auto &convolve = fixture.Primitive<SVGFEConvolveMatrixElement>(u8"convolve");
+    CHECK(convolve.OrderX() == 3);
+    CHECK(convolve.OrderY() == 3);
+    CHECK(convolve.Divisor() == 1.f);
+    CHECK(convolve.TargetX() == 1);
+
+    CHECK(fixture.Primitive<SVGFETurbulenceElement>(u8"noise").NumOctaves() == 1);
+
+    // A value that becomes invalid goes back to the initial value.
+    fixture.Set(u8"shadow", u8"stdDeviation", u8"5");
+    REQUIRE(shadow.StdDeviationX() == 5.f);
+    fixture.Set(u8"shadow", u8"stdDeviation", u8"-");
+    CHECK(shadow.StdDeviationX() == 2.f);
+  }
+
+  TEST_CASE("SVGFilterPrimitiveStandardAttributes: an invalid enumeration is the attribute's initial value",
+            "[SVG][Filters][SVGFilterPrimitiveStandardAttributes]")
+  {
+    PrimitiveFixture fixture(
+      u8"<feBlend id=blend mode=multiply /><feConvolveMatrix id=convolve edgeMode=wrap />"
+      u8"<feMorphology id=morphology operator=dilate />");
+
+    fixture.Set(u8"blend", u8"mode", u8"sideways");
+    CHECK(fixture.Primitive<SVGFEBlendElement>(u8"blend").Mode() == BlendMode::Normal);
+    fixture.Set(u8"convolve", u8"edgeMode", u8"sideways");
+    CHECK(fixture.Primitive<SVGFEConvolveMatrixElement>(u8"convolve").EdgeMode() == EdgeModeType::Duplicate);
+    fixture.Set(u8"morphology", u8"operator", u8"sideways");
+    CHECK(fixture.Primitive<SVGFEMorphologyElement>(u8"morphology").Operator()
+          == MorphologyOperatorType::Erode);
+
+    // feBlend's modes are <blend-mode>'s, so not plus-lighter.
+    fixture.Set(u8"blend", u8"mode", u8"plus-lighter");
+    CHECK(fixture.Primitive<SVGFEBlendElement>(u8"blend").ModeAnimated().BaseVal()
+          == SVGFEBlendElement::SVG_FEBLEND_MODE_NORMAL);
+    fixture.Set(u8"blend", u8"mode", u8"luminosity");
+    CHECK(fixture.Primitive<SVGFEBlendElement>(u8"blend").ModeAnimated().BaseVal()
+          == SVGFEBlendElement::SVG_FEBLEND_MODE_LUMINOSITY);
+  }
+
+  TEST_CASE("SVGFilterPrimitiveStandardAttributes: preserveAlpha is true only for true",
+            "[SVG][Filters][SVGFilterPrimitiveStandardAttributes]")
+  {
+    PrimitiveFixture fixture(u8"<feConvolveMatrix id=convolve preserveAlpha=true />");
+    auto &convolve = fixture.Primitive<SVGFEConvolveMatrixElement>(u8"convolve");
+    REQUIRE(convolve.PreserveAlpha());
+
+    fixture.Set(u8"convolve", u8"preserveAlpha", u8"yes");
+    CHECK_FALSE(convolve.PreserveAlpha());
+  }
+
+  TEST_CASE("SVGFilterPrimitiveStandardAttributes: setStdDeviation sets the stdDeviation attribute",
+            "[SVG][Filters][SVGFilterPrimitiveStandardAttributes]")
+  {
+    PrimitiveFixture fixture(u8"<feGaussianBlur id=blur /><feDropShadow id=shadow />");
+
+    auto &blur = fixture.Primitive<SVGFEGaussianBlurElement>(u8"blur");
+    blur.SetStdDeviation(1.5f, 3);
+    CHECK(blur.GetAttribute(u8"stdDeviation") == u8"1.5 3");
+    CHECK(blur.StdDeviationY() == 3.f);
+
+    auto &shadow = fixture.Primitive<SVGFEDropShadowElement>(u8"shadow");
+    shadow.SetStdDeviation(4, 4);
+    CHECK(shadow.GetAttribute(u8"stdDeviation") == u8"4 4");
+  }
+
+  TEST_CASE("SVGFilterPrimitiveStandardAttributes: feImage's crossOrigin reflects crossorigin",
+            "[SVG][Filters][SVGFilterPrimitiveStandardAttributes]")
+  {
+    PrimitiveFixture fixture(u8"<feImage id=none /><feImage id=credentials crossorigin=USE-credentials />"
+                             u8"<feImage id=other crossorigin=other />");
+
+    CHECK(fixture.Primitive<SVGFEImageElement>(u8"none").CrossOriginAnimated().BaseVal() == u8"");
+    CHECK(fixture.Primitive<SVGFEImageElement>(u8"credentials").CrossOriginAnimated().BaseVal()
+          == u8"use-credentials");
+    CHECK(fixture.Primitive<SVGFEImageElement>(u8"other").CrossOriginAnimated().BaseVal() == u8"anonymous");
   }
 }

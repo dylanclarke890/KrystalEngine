@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFEOffsetElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFEOffsetElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -33,10 +12,10 @@ namespace krys::web
         _in1(SVGAnimatedString::Create(this)), _dx(SVGAnimatedNumber::Create(this)),
         _dy(SVGAnimatedNumber::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFEOffsetElement::_in1>(SVGNames::InAttr());
       PropertyRegistry::RegisterProperty<&SVGFEOffsetElement::_dx>(SVGNames::DxAttr());
       PropertyRegistry::RegisterProperty<&SVGFEOffsetElement::_dy>(SVGNames::DyAttr());
@@ -46,21 +25,19 @@ namespace krys::web
   void SVGFEOffsetElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                             Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::DxAttr())
+    // An absent or invalid value is the attribute's initial value.
+    if (name == SVGNames::InAttr())
     {
-      _dx->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _in1->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
+    }
+    else if (name == SVGNames::DxAttr())
+    {
+      _dx->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
     else if (name == SVGNames::DyAttr())
     {
-      _dy->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _dy->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
-    else if (name == SVGNames::InAttr())
-    {
-      _in1->SetBaseValInternal(DOMString(string));
-    }
-
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -78,7 +55,6 @@ namespace krys::web
       PrimitiveAttributeChanged(attributeName);
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
@@ -90,8 +66,7 @@ namespace krys::web
   IntOutsets SVGFEOffsetElement::Outsets(const RectF &targetBoundingBox,
                                          SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
-    auto offset = ResolvedPrimitiveSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits);
-    return OffsetOutsets(offset);
+    return OffsetOutsets(ResolvedPrimitiveSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits));
   }
 
   Maybe<FilterPrimitive::Effect>

@@ -1,26 +1,6 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFEGaussianBlurElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFEGaussianBlurElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -34,10 +14,10 @@ namespace krys::web
         _stdDeviationY(SVGAnimatedNumber::Create(this)),
         _edgeMode(SVGAnimatedEnumeration::Create(this, EdgeModeType::None))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFEGaussianBlurElement::_in1>(SVGNames::InAttr());
       PropertyRegistry::RegisterProperty<&SVGFEGaussianBlurElement::_stdDeviationX,
                                          &SVGFEGaussianBlurElement::_stdDeviationY>(
@@ -47,39 +27,35 @@ namespace krys::web
     }
   }
 
-  void SVGFEGaussianBlurElement::SetStdDeviation(float x, float y) noexcept
+#pragma region SVGFEGaussianBlurElement
+
+  void SVGFEGaussianBlurElement::SetStdDeviation(float stdDeviationX, float stdDeviationY) noexcept
   {
-    _stdDeviationX->SetBaseValInternal(x);
-    _stdDeviationY->SetBaseValInternal(y);
-    UpdateSVGRendererForElementChange();
+    // Sets the values for attribute stdDeviation.
+    html::Reflect<DOMString>(*this, u8"stdDeviation",
+                             svg::NumberOptionalNumberToString(stdDeviationX, stdDeviationY));
   }
+
+#pragma endregion
 
   void SVGFEGaussianBlurElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                   Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::StdDeviationAttr())
+    // An absent or invalid value is the attribute's initial value.
+    if (name == SVGNames::InAttr())
     {
-      if (auto result = svg::ParseNumberOptionalNumber(string))
-      {
-        _stdDeviationX->SetBaseValInternal(result->first);
-        _stdDeviationY->SetBaseValInternal(result->second);
-      }
+      _in1->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
     }
-    else if (name == SVGNames::InAttr())
+    else if (name == SVGNames::StdDeviationAttr())
     {
-      _in1->SetBaseValInternal(DOMString(string));
+      auto [x, y] = svg::NumberOptionalNumberFromAttribute(value, 0);
+      _stdDeviationX->SetBaseValInternal(x);
+      _stdDeviationY->SetBaseValInternal(y);
     }
     else if (name == SVGNames::EdgeModeAttr())
     {
-      auto propertyValue = svg::PropertyTraits<EdgeModeType>::FromString(*this, string);
-      if (propertyValue != EdgeModeType::Unknown)
-      {
-        _edgeMode->SetBaseValInternal<EdgeModeType>(propertyValue);
-      }
+      _edgeMode->SetBaseValInternal(svg::EnumerationFromAttribute(*this, value, EdgeModeType::None));
     }
-
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -91,21 +67,20 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
-    if (attributeName == SVGNames::StdDeviationAttr() && (StdDeviationX() < 0 || StdDeviationY() < 0))
-    {
-      InstanceInvalidationGuard guard(*this);
-      MarkFilterEffectForRebuild();
-      return;
-    }
-
     if (attributeName == SVGNames::StdDeviationAttr() || attributeName == SVGNames::EdgeModeAttr())
     {
       InstanceInvalidationGuard guard(*this);
-      PrimitiveAttributeChanged(attributeName);
+      // A negative deviation puts the primitive in error, which a rebuild picks up.
+      if (StdDeviationX() < 0 || StdDeviationY() < 0)
+      {
+        MarkFilterEffectForRebuild();
+      }
+      else
+      {
+        PrimitiveAttributeChanged(attributeName);
+      }
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
@@ -117,14 +92,14 @@ namespace krys::web
   IntOutsets SVGFEGaussianBlurElement::Outsets(const RectF &targetBoundingBox,
                                                SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
-    auto stdDeviation =
-      ResolvedPrimitiveSize({StdDeviationX(), StdDeviationY()}, targetBoundingBox, primitiveUnits);
-    return BlurOutsets(stdDeviation);
+    return BlurOutsets(
+      ResolvedPrimitiveSize({StdDeviationX(), StdDeviationY()}, targetBoundingBox, primitiveUnits));
   }
 
   Maybe<FilterPrimitive::Effect>
     SVGFEGaussianBlurElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
+    // A negative deviation is an error, as in Chrome.
     if (StdDeviationX() < 0 || StdDeviationY() < 0)
     {
       return null;
