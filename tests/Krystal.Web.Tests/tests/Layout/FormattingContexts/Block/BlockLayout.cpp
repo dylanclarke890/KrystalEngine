@@ -297,6 +297,26 @@ namespace krys::web::layout::tests
       u8R"html(<section><div class=l style="max-width: 50px">xx xxx</div></section>)html"));
   }
 
+  TEST_CASE("BlockLayout: floats side by side add up in a float's width as the render tree's do",
+            "[Layout][BlockLayout][css2:float-width]")
+  {
+    // Floats in a row add up on each side until a box clears them or a block box comes below them; a block
+    // formatting context root sits beside them, with the floats taking the place of its positive margins.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 200px; display: flow-root; margin-bottom: 10px } .f { float: left; border: 1px "
+      u8"solid }"
+      u8" .a { float: left; width: 30px; height: 10px } .b { float: left; width: 40px; height: 5px }"
+      u8" .r { float: right; width: 20px; height: 10px } .bfc { display: flow-root }",
+      u8R"html(<section><div class=f><div class=a></div><div class=b></div></div></section>)html"
+      u8R"html(<section><div class=f><div class=a></div><div class=r></div></div></section>)html"
+      u8R"html(<section><div class=f><div class=a></div><div class=b style="clear: left"></div></div></section>)html"
+      u8R"html(<section><div class=f><div class=a></div><div class=b></div><div style="width: 50px; height: 5px"></div></div></section>)html"
+      u8R"html(<section><div class=f><div class=a></div><div class=bfc>xxxx</div></div></section>)html"
+      u8R"html(<section><div class=f><div class=a></div><div class=bfc style="margin-left: 10px">xxxx</div></div></section>)html"
+      u8R"html(<section><div class=f><div class=a></div><div class=bfc style="margin-left: 50px">xxxx</div></div></section>)html"
+      u8R"html(<section><div class=f><div class=r></div><div class=bfc style="margin-left: -5px">xx</div></div></section>)html"));
+  }
+
   TEST_CASE("BlockLayout: floats in inline content match the render tree",
             "[Layout][BlockLayout][css2:floats]")
   {

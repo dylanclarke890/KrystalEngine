@@ -777,17 +777,67 @@ namespace krys::web::layout
           auto [minimum, maximum] = inlineFormattingContext.MinimumMaximumContentSize();
           return {minimum, maximum};
         }
+        // Floats in a row sit side by side, so their widths add up, on each side, until a box that clears
+        // them or a block box below them.
+        auto leftFloatsWidth = 0_lu;
+        auto rightFloatsWidth = 0_lu;
         for (auto *child = box.FirstChild(); child; child = child->NextSibling())
         {
           const auto &childBox = Downcast<ElementBox>(*child);
+          const auto &childStyle = childBox.Style();
+          auto isFloat = childBox.IsFloatingPositioned();
+          // Text flows around the floats beside it, so an anonymous block's inline content avoids them as a
+          // block formatting context root does.
+          auto avoidsFloats = !isFloat
+                              && (IsBlockFormattingContextRoot(childBox)
+                                  || (childBox.IsAnonymous() && HasInlineContent(childBox)));
+          if (isFloat || avoidsFloats)
+          {
+            auto clear = ClearedFloats(childStyle);
+            if (clear == css::computed::Clear::InlineStart || clear == css::computed::Clear::Both)
+            {
+              widths.Maximum = std::max(widths.Maximum, leftFloatsWidth + rightFloatsWidth);
+              leftFloatsWidth = 0_lu;
+            }
+            if (clear == css::computed::Clear::InlineEnd || clear == css::computed::Clear::Both)
+            {
+              widths.Maximum = std::max(widths.Maximum, leftFloatsWidth + rightFloatsWidth);
+              rightFloatsWidth = 0_lu;
+            }
+          }
+
           auto childWidths = BorderBoxIntrinsicWidths(childBox);
-          auto edges = ResolveBlockLayoutBoxEdges(childBox.Style(), 0_lu);
-          auto margins = edges.Margin.Left + edges.Margin.Right;
-          // FIXME: Floats next to each other add up in the maximum width.
-          widths.Minimum = std::max(widths.Minimum, childWidths.Minimum + margins);
-          widths.Maximum = std::max(widths.Maximum, childWidths.Maximum + margins);
+          auto edges = ResolveBlockLayoutBoxEdges(childStyle, 0_lu);
+          widths.Minimum =
+            std::max(widths.Minimum, childWidths.Minimum + edges.Margin.Left + edges.Margin.Right);
+          auto maximum = childWidths.Maximum + edges.Margin.Left + edges.Margin.Right;
+          if (isFloat)
+          {
+            auto side = childStyle.UsedFloat();
+            (side == css::computed::Float::Left || side == css::computed::Float::InlineStart
+               ? leftFloatsWidth
+               : rightFloatsWidth) += maximum;
+            continue;
+          }
+          if (avoidsFloats)
+          {
+            // It sits beside the floats, whose widths take the place of the positive margins they reach past.
+            auto left = edges.Margin.Left > 0_lu ? std::max(leftFloatsWidth, edges.Margin.Left)
+                                                 : leftFloatsWidth + edges.Margin.Left;
+            auto right = edges.Margin.Right > 0_lu ? std::max(rightFloatsWidth, edges.Margin.Right)
+                                                   : rightFloatsWidth + edges.Margin.Right;
+            maximum = std::max(childWidths.Maximum + left + right, leftFloatsWidth + rightFloatsWidth);
+          }
+          else
+          {
+            widths.Maximum = std::max(widths.Maximum, leftFloatsWidth + rightFloatsWidth);
+          }
+          leftFloatsWidth = 0_lu;
+          rightFloatsWidth = 0_lu;
+          widths.Maximum = std::max(widths.Maximum, maximum);
         }
-        return widths;
+        widths.Maximum = std::max(widths.Maximum, leftFloatsWidth + rightFloatsWidth);
+        return {std::max(0_lu, widths.Minimum), std::max(0_lu, widths.Maximum)};
       }
 
       /// @brief @p box's minimum and maximum widths, with its borders and padding: its specified width if it
