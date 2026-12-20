@@ -754,6 +754,35 @@ namespace krys::web::layout::tests
     CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
   }
 
+  TEST_CASE("BlockLayout: images with min and max sizes match the render tree",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio-size-transfers]")
+  {
+    // With an auto width and height, each axis's min and max carry to the other through the 8x8 image's
+    // ratio, and each axis is clamped on its own, so the ratio may not survive.
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { width: 300px } img { display: block; )html"
+      u8R"html(margin-bottom: 4px }</style><section><img id=natural src="file:///image.png" style="max-width: 4px">)html"
+      u8R"html(<img src="file:///image.png" style="max-height: 4px"><img src="file:///image.png" style="min-width: 20px">)html"
+      u8R"html(<img src="file:///image.png" style="min-height: 12px">)html"
+      u8R"html(<img src="file:///image.png" style="max-width: 6px; max-height: 2px">)html"
+      u8R"html(<img src="file:///image.png" style="min-width: 16px; max-height: 10px">)html"
+      u8R"html(<img src="file:///image.png" style="max-width: 4px; min-height: 10px">)html"
+      u8R"html(<img src="file:///image.png" style="min-height: 14px; padding: 3px; box-sizing: border-box">)html"
+      u8R"html(<img src="file:///image.png" style="max-width: 50%; min-height: 20px"></section>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"natural")).GetCachedImage();
+    REQUIRE(cachedImage);
+    REQUIRE(cachedImage->HasImage());
+
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
+
   TEST_CASE("BlockLayout: missing images match the render tree", "[Layout][BlockLayout][html:images]")
   {
     // An image that failed to load is as large as its alternative text or the broken image icon, with some

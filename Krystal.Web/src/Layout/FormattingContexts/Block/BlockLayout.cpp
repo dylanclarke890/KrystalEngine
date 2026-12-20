@@ -548,16 +548,17 @@ namespace krys::web::layout
     /// @brief A replaced box's content size in a containing block @p containingBlockWidth wide (and
     /// @p containingBlockHeight high if that's definite): its specified width and height, with an auto one
     /// from the other by its natural aspect ratio, or else its natural size, each then clamped by its min and
-    /// max.
+    /// max. With both auto, its natural width and height are first clamped by the min and max sizes the
+    /// other axis transfers through the ratio, each axis on its own, so the ratio may not survive.
     /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-width
     /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-height
+    /// @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio-size-transfers
     KRYS_NODISCARD LayoutSize ReplacedContentSize(const ElementBox &box, LayoutUnit containingBlockWidth,
                                                   Maybe<LayoutUnit> containingBlockHeight,
                                                   const BlockLayoutBoxEdges &edges,
                                                   const MissingImageContent *missingImage,
                                                   bool percentageHeightIncludesEdges = false) noexcept
     {
-      // FIXME: The constraint table for min and max sizes when both the width and height are auto.
       const auto &style = box.Style();
       auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
       auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
@@ -578,22 +579,39 @@ namespace krys::web::layout
                    : naturalSize > 0 && naturalHeight > 0 ? naturalSize.ToFloat() / naturalHeight.ToFloat()
                                                           : 0.f;
       auto hasRatio = ratio > 0;
+      auto minWidth =
+        BlockLayoutContentSize(style.MinWidth(), containingBlockWidth, horizontalBorderAndPadding, style);
+      auto maxWidth =
+        BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth, horizontalBorderAndPadding, style);
+      auto minHeight =
+        BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style);
+      auto maxHeight =
+        BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style);
+      if (!width && !height && naturalSize > 0 && naturalHeight > 0 && !(missingImage && missingImage->Ratio))
+      {
+        // The min and max of one axis, carried to the other by the ratio; a max never below its min.
+        auto transfer = [](Maybe<LayoutUnit> minimum, Maybe<LayoutUnit> maximum, float scale)
+        {
+          auto transferredMin = minimum && *minimum > 0 ? LayoutUnit(minimum->ToFloat() * scale) : 0_lu;
+          auto transferredMax =
+            maximum ? std::max(transferredMin, LayoutUnit(maximum->ToFloat() * scale)) : LayoutUnit::Max();
+          return Pair<LayoutUnit, LayoutUnit> {transferredMin, transferredMax};
+        };
+        auto [widthMin, widthMax] = transfer(minHeight, maxHeight, ratio);
+        auto [heightMin, heightMax] = transfer(minWidth, maxWidth, 1.f / ratio);
+        return {BlockLayoutClamp(std::clamp(naturalSize, widthMin, widthMax), minWidth, maxWidth),
+                BlockLayoutClamp(std::clamp(naturalHeight, heightMin, heightMax), minHeight, maxHeight)};
+      }
       auto usedWidth = width                ? *width
                        : height && hasRatio ? LayoutUnit(height->ToFloat() * ratio)
                                             : naturalSize;
-      usedWidth = BlockLayoutClamp(
-        usedWidth,
-        BlockLayoutContentSize(style.MinWidth(), containingBlockWidth, horizontalBorderAndPadding, style),
-        BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth, horizontalBorderAndPadding, style));
+      usedWidth = BlockLayoutClamp(usedWidth, minWidth, maxWidth);
       // A missing image's own ratio applies only to a width it doesn't take from its size.
       auto ratioApplies = hasRatio && !(missingImage && missingImage->Ratio && usedWidth == naturalSize);
       auto usedHeight = height         ? *height
                         : ratioApplies ? LayoutUnit(usedWidth.ToFloat() / ratio)
                                        : naturalHeight;
-      usedHeight = BlockLayoutClamp(
-        usedHeight,
-        BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style),
-        BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style));
+      usedHeight = BlockLayoutClamp(usedHeight, minHeight, maxHeight);
       return {usedWidth, usedHeight};
     }
 
