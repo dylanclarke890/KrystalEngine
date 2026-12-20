@@ -206,6 +206,19 @@ namespace krys::web::layout::tests
       u8R"html(<ul><li id=i>item</li></ul><p><span id=a2 style="font-size: 20px">s <span id=a>t</span></span></p>)html"));
   }
 
+  TEST_CASE("BlockLayout: generated quotes match the render tree",
+            "[Layout][BlockLayout][css-content-3:quotes]")
+  {
+    // Quotes nest through the document, each level taking its pair from quotes; a close quote outside any
+    // shows nothing.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"q::before { content: open-quote } q::after { content: close-quote } .n::before { content: "
+      u8"no-open-quote }"
+      u8".c::after { content: close-quote } .a { quotes: auto }",
+      u8R"html(<p style="quotes: 'a' 'b' 'cc' 'ddd'">x <q>y <q>z <q>w</q></q></q> <span class=c>v</span></p>)html"
+      u8R"html(<p><q>s</q> <span class=n>t <q>u</q></span> <span class=c>v</span></p><p class=a><q>auto</q></p>)html"));
+  }
+
   TEST_CASE("BlockLayout: display: contents matches the render tree",
             "[Layout][BlockLayout][css-display-3:contents]")
   {

@@ -72,6 +72,14 @@ namespace krys::web
   };
 }
 
+namespace krys::web
+{
+  /// @brief The text a quote of type @p type shows at quote depth @p depth (none below 0), styled by
+  /// @p style: its `quotes` pair at that depth, or with `quotes: auto` its language's.
+  KRYS_NODISCARD utf8_string QuoteText(const css::ComputedStyle &style, css::computed::QuoteType type,
+                                       int32 depth) noexcept;
+}
+
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::RenderQuote)
   KRYS_NODISCARD static bool IsType(const krys::web::RenderObject &renderer) noexcept
   {

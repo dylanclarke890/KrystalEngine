@@ -26,6 +26,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
+#include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include <algorithm>
@@ -207,6 +208,10 @@ namespace krys::web::layout
       /// @brief The character before the next text, for `text-transform: capitalize`: the last of the text
       /// before it in tree order, past inline boxes and out-of-flow boxes, or a space after any other box.
       utf8_string PreviousCharacter {u8" "};
+
+      /// @brief How deeply quotes are nested at this point in tree order.
+      /// @see https://drafts.csswg.org/css-content-3/#quote-values
+      int32 QuoteDepth {0};
 
       /// @brief Notes that @p box starts, for the next text's previous character.
       void StartBox(const Box &box) noexcept
@@ -626,7 +631,7 @@ namespace krys::web::layout
         }
         for (const auto &item : data->List)
         {
-          // FIXME: Counters and quotes.
+          // FIXME: Counters.
           krys::SwitchOn(
             item,
             [&](const css::computed::Content::Text &text)
@@ -636,6 +641,8 @@ namespace krys::web::layout
                 children.push_back(krys::move(box));
               }
             },
+            [&](const css::computed::Content::Quote &quote)
+            { children.push_back(CreateQuoteBox(quote.Value, style)); },
             [&](const css::computed::Content::Image &image)
             {
               if (auto *styleImage = image.Value.Value.get())
@@ -645,6 +652,36 @@ namespace krys::web::layout
             },
             [](const auto &) {});
         }
+      }
+
+      /// @brief An anonymous inline box holding the text of a quote of type @p type, as a pseudo-element's
+      /// content styled from @p pseudoStyle: an open quote shows its depth's and nests the next a level
+      /// deeper, and a close quote ends a level and shows its quote, or nothing outside any; `no-open-quote`
+      /// and `no-close-quote` nest and end levels showing nothing.
+      /// @see https://drafts.csswg.org/css-content-3/#quote-values
+      KRYS_NODISCARD UniquePtr<Box> CreateQuoteBox(css::computed::QuoteType type,
+                                                   const css::ComputedStyle &pseudoStyle) noexcept
+      {
+        auto box = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+          CreateStyleInheritingFromPseudoStyle(pseudoStyle));
+        auto isOpen =
+          type == css::computed::QuoteType::OpenQuote || type == css::computed::QuoteType::NoOpenQuote;
+        auto depth = QuoteDepth;
+        if (isOpen)
+        {
+          ++QuoteDepth;
+        }
+        else
+        {
+          depth = --QuoteDepth;
+          QuoteDepth = std::max(QuoteDepth, 0);
+        }
+        if (auto text = CreateTextBox(utf8_stringview(QuoteText(box->Style(), type, depth)), box->Style()))
+        {
+          box->AppendChild(krys::move(text));
+        }
+        return box;
       }
 
       /// @brief An image box showing @p image, as a pseudo-element's content, styled from @p pseudoStyle.

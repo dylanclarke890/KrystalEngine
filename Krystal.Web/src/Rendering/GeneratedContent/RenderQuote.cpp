@@ -361,35 +361,39 @@ namespace krys::web
 
   utf8_string RenderQuote::ComputeText() const noexcept
   {
-    if (_depth < 0)
+    return QuoteText(Style(), _type, _depth);
+  }
+
+  utf8_string QuoteText(const css::ComputedStyle &style, css::computed::QuoteType type, int32 depth) noexcept
+  {
+    if (depth < 0)
     {
       return {};
     }
     bool isOpenQuote = false;
-    switch (_type)
+    switch (type)
     {
       case css::computed::QuoteType::NoOpenQuote:
       case css::computed::QuoteType::NoCloseQuote: return {};
       case css::computed::QuoteType::OpenQuote:    isOpenQuote = true; [[fallthrough]];
       case css::computed::QuoteType::CloseQuote:
       {
-        const auto &quotes = Style().Quotes();
+        const auto &quotes = style.Quotes();
         if (!quotes.IsAuto())
         {
-          return isOpenQuote ? quotes.OpenQuote(static_cast<unsigned>(_depth))
-                             : quotes.CloseQuote(static_cast<unsigned>(_depth));
+          return isOpenQuote ? quotes.OpenQuote(static_cast<unsigned>(depth))
+                             : quotes.CloseQuote(static_cast<unsigned>(depth));
         }
-        if (const auto *quotesForLanguage =
-              QuotesForLanguageTag(Style().ComputedLocale().GetPlatform().View()))
+        if (const auto *quotesForLanguage = QuotesForLanguageTag(style.ComputedLocale().GetPlatform().View()))
         {
-          return StringForQuoteCharacter(
-            isOpenQuote ? (_depth ? quotesForLanguage->Open2 : quotesForLanguage->Open1)
-                        : (_depth ? quotesForLanguage->Close2 : quotesForLanguage->Close1));
+          return StringForQuoteCharacter(isOpenQuote
+                                           ? (depth ? quotesForLanguage->Open2 : quotesForLanguage->Open1)
+                                           : (depth ? quotesForLanguage->Close2 : quotesForLanguage->Close1));
         }
         // FIXME: Should the default be the quotes for "en" rather than straight quotes?
         // (According to https://html.spec.whatwg.org/multipage/rendering.html#quotes, the answer is "yes".)
-        return _depth ? StringForQuoteCharacter(text::Apostrophe)
-                      : StringForQuoteCharacter(text::QuotationMark);
+        return depth ? StringForQuoteCharacter(text::Apostrophe)
+                     : StringForQuoteCharacter(text::QuotationMark);
       }
     }
     krys_debug_assert(false);
