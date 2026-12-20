@@ -40,11 +40,11 @@ namespace krys::web::html
     KRYS_NODISCARD static bool IsEnterKeyKeydownEvent(const Event &event) noexcept;
 
     /// @brief Whether @p element's `rel` attribute has the keyword @p relation (ASCII case-insensitively).
-    KRYS_NODISCARD static bool HasRel(const HTMLElement &element, DOMStringView relation) noexcept;
+    KRYS_NODISCARD static bool HasRel(const Element &element, DOMStringView relation) noexcept;
 
     /// @brief The referrer policy @p subject's link is followed with: `no-referrer` for `rel=noreferrer`.
     /// @see https://html.spec.whatwg.org/multipage/links.html#hyperlink-referrer-policy
-    KRYS_NODISCARD static ReferrerPolicy HyperlinkReferrerPolicy(const HTMLElement &subject) noexcept;
+    KRYS_NODISCARD static ReferrerPolicy HyperlinkReferrerPolicy(const Element &subject) noexcept;
 
     /// @brief The activation behaviour of `<a>` and `<area>`: follows the link, with the coordinates clicked
     /// on a server-side image map.

@@ -1,46 +1,25 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFECompositeElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFECompositeElement.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFECompositeElement::SVGFECompositeElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEComposite),
+                                             svg::ElementInterface::FEComposite),
         _in1(SVGAnimatedString::Create(this)), _in2(SVGAnimatedString::Create(this)),
-        _svgOperator(SVGAnimatedEnumeration::Create(this, CompositeOperationType::FECOMPOSITE_OPERATOR_OVER)),
+        _operator(SVGAnimatedEnumeration::Create(this, CompositeOperationType::FECOMPOSITE_OPERATOR_OVER)),
         _k1(SVGAnimatedNumber::Create(this)), _k2(SVGAnimatedNumber::Create(this)),
         _k3(SVGAnimatedNumber::Create(this)), _k4(SVGAnimatedNumber::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFECompositeElement::_in1>(SVGNames::InAttr());
       PropertyRegistry::RegisterProperty<&SVGFECompositeElement::_in2>(SVGNames::In2Attr());
-      PropertyRegistry::RegisterProperty<CompositeOperationType, &SVGFECompositeElement::_svgOperator>(
+      PropertyRegistry::RegisterProperty<CompositeOperationType, &SVGFECompositeElement::_operator>(
         SVGNames::OperatorAttr());
       PropertyRegistry::RegisterProperty<&SVGFECompositeElement::_k1>(SVGNames::K1Attr());
       PropertyRegistry::RegisterProperty<&SVGFECompositeElement::_k2>(SVGNames::K2Attr());
@@ -52,41 +31,36 @@ namespace krys::web
   void SVGFECompositeElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::OperatorAttr())
+    // An absent or invalid value is the attribute's initial value.
+    if (name == SVGNames::InAttr())
     {
-      auto propertyValue = SVGPropertyTraits<CompositeOperationType>::FromString(*this, string);
-      if (propertyValue != CompositeOperationType::FECOMPOSITE_OPERATOR_UNKNOWN)
-      {
-        _svgOperator->SetBaseValInternal<CompositeOperationType>(propertyValue);
-      }
-    }
-    else if (name == SVGNames::InAttr())
-    {
-      _in1->SetBaseValInternal(DOMString(string));
+      _in1->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
     }
     else if (name == SVGNames::In2Attr())
     {
-      _in2->SetBaseValInternal(DOMString(string));
+      _in2->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
+    }
+    else if (name == SVGNames::OperatorAttr())
+    {
+      _operator->SetBaseValInternal(
+        svg::EnumerationFromAttribute(*this, value, CompositeOperationType::FECOMPOSITE_OPERATOR_OVER));
     }
     else if (name == SVGNames::K1Attr())
     {
-      _k1->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _k1->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
     else if (name == SVGNames::K2Attr())
     {
-      _k2->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _k2->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
     else if (name == SVGNames::K3Attr())
     {
-      _k3->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _k3->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
     else if (name == SVGNames::K4Attr())
     {
-      _k4->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _k4->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
-
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -98,22 +72,20 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
-    if (attributeName == SVGNames::K1Attr() || attributeName == SVGNames::K2Attr()
-        || attributeName == SVGNames::K3Attr() || attributeName == SVGNames::K4Attr()
-        || attributeName == SVGNames::OperatorAttr())
+    if (attributeName == SVGNames::OperatorAttr() || attributeName == SVGNames::K1Attr()
+        || attributeName == SVGNames::K2Attr() || attributeName == SVGNames::K3Attr()
+        || attributeName == SVGNames::K4Attr())
     {
       InstanceInvalidationGuard guard(*this);
       PrimitiveAttributeChanged(attributeName);
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
   Maybe<FilterPrimitive::Effect>
     SVGFECompositeElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    return FilterPrimitive::Composite {SVGOperator(), K1(), K2(), K3(), K4()};
+    return FilterPrimitive::Composite {Operator(), K1(), K2(), K3(), K4()};
   }
 }

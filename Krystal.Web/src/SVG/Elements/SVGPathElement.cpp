@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/CSS/Shapes/PathComputation.hpp"
@@ -27,8 +6,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
 
@@ -36,20 +14,92 @@ namespace krys::web
 {
   namespace
   {
-    constexpr EnumSet<layout::LayoutOptions> PathQueryLayoutOptions {
+    constexpr EnumSet<layout::LayoutOptions> PathElementQueryLayoutOptions {
       layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
       layout::LayoutOptions::TreatContentVisibilityAutoAsVisible};
   }
 
   SVGPathElement::SVGPathElement(Document &document) noexcept
-      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Path),
-        _pathSegList(SVGAnimatedPathSegList::Create(this))
+      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Path),
+        _pathData(svg::AnimatedPathData::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
-      PropertyRegistry::RegisterProperty<&SVGPathElement::_pathSegList>(SVGNames::DAttr());
+      registered = true;
+      PropertyRegistry::RegisterProperty<&SVGPathElement::_pathData>(SVGNames::DAttr());
+    }
+  }
+
+  ExceptionOr<float> SVGPathElement::GetTotalLength() const noexcept
+  {
+    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathElementQueryLayoutOptions, this);
+    return PathData().TotalLength();
+  }
+
+  ExceptionOr<Ref<SVGPoint>> SVGPathElement::GetPointAtLength(float distance) const noexcept
+  {
+    // 1. (Skipped: the path data's length can be computed whether or not the element is rendered.)
+    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathElementQueryLayoutOptions, this);
+    const auto &pathData = PathData();
+    // 2. Let length be the user agent's computed value for the total length of the path.
+    // 3. Clamp distance to [0, length].
+    distance = std::clamp(distance, 0.0f, pathData.TotalLength());
+    // 4. Let point be a point on the path at distance distance along the path.
+    // 5. Return a newly created, detached DOMPoint object representing point.
+    return SVGPoint::Create(pathData.PointAtLength(distance));
+  }
+
+  RectF SVGPathElement::GetBBox(StyleUpdateStrategy styleUpdateStrategy) noexcept
+  {
+    if (styleUpdateStrategy == AllowStyleUpdate)
+    {
+      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathElementQueryLayoutOptions, this);
+    }
+    // FIXME: A non-rendered path has a bounding box too, from its path data.
+    auto *renderer = DynamicDowncast<LegacyRenderSVGPath>(Renderer());
+    return renderer && renderer->HasPath() ? renderer->GetPath().BoundingRect() : RectF {};
+  }
+
+  const svg::PathData &SVGPathElement::PathData() const noexcept
+  {
+    auto *renderer = Renderer();
+    if (!renderer)
+    {
+      return _pathData->CurrentValue();
+    }
+    if (const auto &pathFunction = renderer->Style().D().TryPath())
+    {
+      return pathFunction->Parameters.Data.Value;
+    }
+    static const svg::PathData none;
+    return none;
+  }
+
+  Path SVGPathElement::GetPath() const noexcept
+  {
+    auto *renderer = Renderer();
+    if (!renderer)
+    {
+      return _pathData->CurrentValue().ToPath();
+    }
+    if (const auto &pathFunction = renderer->Style().D().TryPath())
+    {
+      return css::ComputePath(pathFunction->Parameters, RectF {}, renderer->Style().UsedZoomForLength());
+    }
+    return {};
+  }
+
+  void SVGPathElement::PathDidChange() noexcept
+  {
+    // An <mpath> refers only to a <path>, and is told of its changes here rather than through the resource
+    // invalidation of the renderers.
+    for (auto &element : ReferencingElements())
+    {
+      if (auto *mpath = DynamicDowncast<SVGMPathElement>(element.get()))
+      {
+        mpath->TargetPathChanged();
+      }
     }
   }
 
@@ -58,82 +108,26 @@ namespace krys::web
   {
     if (name == SVGNames::DAttr())
     {
-      auto string = value.value_or(DOMStringView {});
-      if (string.empty())
-      {
-        _pathSegList->BaseVal()->ClearByteStreamData();
-      }
-      else
-      {
-        _pathSegList->BaseVal()->Parse(string);
-      }
+      (void)_pathData->BaseVal()->Parse(value.value_or(DOMStringView {}));
     }
-
     SVGGeometryElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGPathElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
-    if (PropertyRegistry::IsKnownAttribute(attributeName))
+    if (attributeName == SVGNames::DAttr())
     {
-      krys_debug_assert(attributeName == SVGNames::DAttr());
       InstanceInvalidationGuard guard(*this);
-      InvalidateMPathDependencies();
-
-      if (auto *path = DynamicDowncast<LegacyRenderSVGPath>(Renderer()))
+      PathDidChange();
+      if (auto *renderer = DynamicDowncast<LegacyRenderSVGPath>(Renderer()))
       {
-        path->SetNeedsShapeUpdate();
+        renderer->SetNeedsShapeUpdate();
       }
-
       UpdateSVGRendererForElementChange();
       SetPresentationalHintStyleIsDirty();
       return;
     }
-
     SVGGeometryElement::SVGAttributeChanged(attributeName);
-  }
-
-  float SVGPathElement::GetTotalLength() const noexcept
-  {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathQueryLayoutOptions, this);
-
-    return svg::GetTotalLengthOfSVGPathByteStream(PathByteStream());
-  }
-
-  ExceptionOr<Ref<SVGPoint>> SVGPathElement::GetPointAtLength(float distance) const noexcept
-  {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathQueryLayoutOptions, this);
-
-    // Spec: If it is not able to compute the total length of path, then throw.
-    if (PathByteStream().IsEmpty())
-    {
-      return Exception {ExceptionCode::InvalidStateError, u8"The element's path is empty."};
-    }
-
-    // Spec: Clamp distance to [0, length].
-    distance = std::clamp<float>(distance, 0, GetTotalLength());
-
-    // Spec: Return a newly created, detached SVGPoint object.
-    return SVGPoint::Create(svg::GetPointAtLengthOfSVGPathByteStream(PathByteStream(), distance));
-  }
-
-  RectF SVGPathElement::GetBBox(StyleUpdateStrategy styleUpdateStrategy) noexcept
-  {
-    if (styleUpdateStrategy == AllowStyleUpdate)
-    {
-      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathQueryLayoutOptions, this);
-    }
-
-    // FIXME: Eventually we should support getBBox for detached elements.
-    // FIXME: If the path is null it means we're calling getBBox() before laying out this element,
-    // which is an error.
-
-    if (auto *path = DynamicDowncast<LegacyRenderSVGPath>(Renderer()); path && path->HasPath())
-    {
-      return path->GetPath().BoundingRect();
-    }
-
-    return {};
   }
 
   RenderPtr<RenderElement> SVGPathElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
@@ -141,32 +135,16 @@ namespace krys::web
     return CreateRenderer<LegacyRenderSVGPath>(*this, krys::move(style));
   }
 
-  const SVGPathByteStream &SVGPathElement::PathByteStream() const noexcept
+  void SVGPathElement::OnInsert() noexcept
   {
-    if (auto *renderer = Renderer())
-    {
-      if (const auto &pathFunction = renderer->Style().D().TryPath())
-      {
-        return pathFunction->Parameters.Data.ByteStream;
-      }
-      return SVGPathByteStream::Empty();
-    }
-
-    return _pathSegList->CurrentPathByteStream();
+    SVGGeometryElement::OnInsert();
+    PathDidChange();
   }
 
-  Path SVGPathElement::GetPath() const noexcept
+  void SVGPathElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
   {
-    if (auto *renderer = Renderer())
-    {
-      if (const auto &pathFunction = renderer->Style().D().TryPath())
-      {
-        return css::ComputePath(pathFunction->Parameters, RectF {}, renderer->Style().UsedZoomForLength());
-      }
-      return {};
-    }
-
-    return _pathSegList->CurrentPath();
+    SVGGeometryElement::OnRemove(isSubtreeRoot, oldAncestor);
+    PathDidChange();
   }
 
   void SVGPathElement::CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
@@ -174,18 +152,17 @@ namespace krys::web
                                                               DOMStringView value,
                                                               css::MutableStyleProperties &style) noexcept
   {
-    if (localName == SVGNames::DAttr().LocalName() && namespaceURI == null)
+    if (namespaceURI == null && localName == SVGNames::DAttr().LocalName())
     {
       CollectDPresentationalHint(style);
+      return;
     }
-    else
-    {
-      SVGGeometryElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-    }
+    SVGGeometryElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
 
   void SVGPathElement::CollectExtraStyleForPresentationalHints(css::MutableStyleProperties &style) noexcept
   {
+    // The path data is a hint even when no `d` attribute made it one, as when it's animated.
     if (!style.FindPropertyIndex(css::PropertyId::D))
     {
       CollectDPresentationalHint(style);
@@ -194,44 +171,11 @@ namespace krys::web
 
   void SVGPathElement::CollectDPresentationalHint(css::MutableStyleProperties &style) noexcept
   {
-    // In the case of the `d` property, we want to avoid providing a string value since it will require
-    // the path data to be parsed again and path data can be unwieldy.
-    auto property = CssPropertyIdForSVGAttributeName(SVGNames::DAttr().LocalName(), null);
-    // The fill rule value passed here is not relevant for the `d` property.
-    css::specified::SVGPathData pathData =
-      css::specified::SVGPathData {css::specified::PathFunction {{css::specified::Path {
-        .FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
-        .Data = css::specified::Path::PathData {.ByteStream = _pathSegList->CurrentPathByteStream()}}}}};
-    style.SetSpecifiedProperty(property, pathData);
-  }
-
-  void SVGPathElement::InvalidateMPathDependencies() noexcept
-  {
-    // <mpath> can only reference <path> but this dependency is not handled in
-    // markForLayoutAndParentResourceInvalidation so we update any mpath dependencies manually.
-    for (auto &element : ReferencingElements())
-    {
-      if (auto *mpathElement = DynamicDowncast<SVGMPathElement>(element.get()))
-      {
-        mpathElement->TargetPathChanged();
-      }
-    }
-  }
-
-  void SVGPathElement::OnInsert() noexcept
-  {
-    SVGGeometryElement::OnInsert();
-    InvalidateMPathDependencies();
-  }
-
-  void SVGPathElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    SVGGeometryElement::OnRemove(isSubtreeRoot, oldAncestor);
-    InvalidateMPathDependencies();
-  }
-
-  void SVGPathElement::PathDidChange() noexcept
-  {
-    InvalidateMPathDependencies();
+    // The parsed path data goes in as it is, rather than as a string to parse again. The fill rule is
+    // unused by `d`.
+    style.SetSpecifiedProperty(
+      css::PropertyId::D, css::specified::SVGPathData {css::specified::PathFunction {{css::specified::Path {
+                            .FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
+                            .Data = {.Value = _pathData->CurrentValue()}}}}});
   }
 }

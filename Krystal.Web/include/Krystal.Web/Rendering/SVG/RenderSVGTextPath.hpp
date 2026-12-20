@@ -26,8 +26,12 @@
 namespace krys::web
 {
   class SVGGeometryElement;
-  class SVGLengthValue;
   class SVGTextPathElement;
+
+  namespace svg
+  {
+    class Length;
+  }
 
   /// @brief The renderer of a `<textPath>`: its text is laid out along the referenced shape's path.
   class RenderSVGTextPath final : public RenderSVGInline
@@ -45,7 +49,7 @@ namespace krys::web
 
     KRYS_NODISCARD Path LayoutPath() const noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &StartOffset() const noexcept;
+    KRYS_NODISCARD const svg::Length &StartOffset() const noexcept;
 
     void GraphicsElement() const = delete;
 

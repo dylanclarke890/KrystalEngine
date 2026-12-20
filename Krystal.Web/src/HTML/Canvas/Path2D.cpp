@@ -28,7 +28,7 @@
 #include "Krystal.Web/HTML/Canvas/Path2D.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Geometry/DOMMatrixReadOnly.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 #include <cmath>
 
 namespace krys::web::html
@@ -37,7 +37,7 @@ namespace krys::web::html
   Ref<Path2D> Path2D::Create(DOMStringView pathData) noexcept
   {
     // 4. Let svgPath be the result of parsing and interpreting path according to SVG 2's rules for path data.
-    auto svgPath = svg::BuildPathFromString(pathData);
+    auto svgPath = svg::PathData(pathData).ToPath();
 
     // 7. Return output.
     if (svgPath.IsEmpty())

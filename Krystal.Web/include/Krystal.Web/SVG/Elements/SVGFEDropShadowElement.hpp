@@ -1,30 +1,11 @@
-﻿/*
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web
 {
-  /// @brief The `<feDropShadow>` element: its input over its blurred, offset and coloured shadow.
+  /// @brief The `<feDropShadow>` element: its input over a blurred, offset shadow of it in its `flood-color`
+  /// and `flood-opacity`.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDropShadowElement
   class SVGFEDropShadowElement final : public SVGFilterPrimitiveStandardAttributes
   {
@@ -40,7 +21,42 @@ namespace krys::web
   public:
     explicit SVGFEDropShadowElement(Document &document) noexcept;
 
+#pragma region SVGFEDropShadowElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedropshadowelement-in1
+    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
+    {
+      return *_in1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedropshadowelement-dx
+    KRYS_NODISCARD SVGAnimatedNumber &DxAnimated() noexcept
+    {
+      return *_dx;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedropshadowelement-dy
+    KRYS_NODISCARD SVGAnimatedNumber &DyAnimated() noexcept
+    {
+      return *_dy;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedropshadowelement-stddeviationx
+    KRYS_NODISCARD SVGAnimatedNumber &StdDeviationXAnimated() noexcept
+    {
+      return *_stdDeviationX;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedropshadowelement-stddeviationy
+    KRYS_NODISCARD SVGAnimatedNumber &StdDeviationYAnimated() noexcept
+    {
+      return *_stdDeviationY;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedropshadowelement-setstddeviation
     void SetStdDeviation(float stdDeviationX, float stdDeviationY) noexcept;
+
+#pragma endregion
 
     KRYS_NODISCARD DOMString In1() const noexcept
     {
@@ -67,33 +83,8 @@ namespace krys::web
       return _stdDeviationY->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
-    {
-      return *_in1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &DxAnimated() noexcept
-    {
-      return *_dx;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &DyAnimated() noexcept
-    {
-      return *_dy;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &StdDeviationXAnimated() noexcept
-    {
-      return *_stdDeviationX;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &StdDeviationYAnimated() noexcept
-    {
-      return *_stdDeviationY;
-    }
-
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEDropShadowElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEDropShadowElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

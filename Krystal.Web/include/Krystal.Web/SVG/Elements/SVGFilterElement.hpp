@@ -1,38 +1,15 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2006 Samuel Weinig <sam.weinig@gmail.com>
- * Copyright (C) Research In Motion Limited 2010. All rights reserved.
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
 
 namespace krys::web
 {
-  /// @brief The `<filter>` element: filter primitives applied to the elements that reference it.
+  /// @brief The `<filter>` element: the filter primitives applied to the elements that reference it, within
+  /// its filter region.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFilterElement
-  class SVGFilterElement final : public SVGElement, public SVGURIReference
+  class SVGFilterElement final : public SVGElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFilterElement);
 
@@ -47,6 +24,46 @@ namespace krys::web
   public:
     explicit SVGFilterElement(Document &document) noexcept;
 
+#pragma region SVGFilterElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfilterelement-filterunits
+    KRYS_NODISCARD SVGAnimatedEnumeration &FilterUnitsAnimated() noexcept
+    {
+      return *_filterUnits;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfilterelement-primitiveunits
+    KRYS_NODISCARD SVGAnimatedEnumeration &PrimitiveUnitsAnimated() noexcept
+    {
+      return *_primitiveUnits;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfilterelement-x
+    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
+    {
+      return *_x;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfilterelement-y
+    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
+    {
+      return *_y;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfilterelement-width
+    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
+    {
+      return *_width;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfilterelement-height
+    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
+    {
+      return *_height;
+    }
+
+#pragma endregion
+
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType FilterUnits() const noexcept
     {
       return _filterUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
@@ -57,57 +74,27 @@ namespace krys::web
       return _primitiveUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &X() const noexcept
+    KRYS_NODISCARD const svg::Length &X() const noexcept
     {
       return _x->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Y() const noexcept
+    KRYS_NODISCARD const svg::Length &Y() const noexcept
     {
       return _y->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Width() const noexcept
+    KRYS_NODISCARD const svg::Length &Width() const noexcept
     {
       return _width->CurrentValue();
     }
 
-    KRYS_NODISCARD const SVGLengthValue &Height() const noexcept
+    KRYS_NODISCARD const svg::Length &Height() const noexcept
     {
       return _height->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedEnumeration &FilterUnitsAnimated() noexcept
-    {
-      return *_filterUnits;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &PrimitiveUnitsAnimated() noexcept
-    {
-      return *_primitiveUnits;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
-    {
-      return *_x;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
-    {
-      return *_y;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
-    {
-      return *_width;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
-    {
-      return *_height;
-    }
-
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFilterElement, SVGElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGFilterElement, SVGElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -117,15 +104,17 @@ namespace krys::web
 
     void OnChildrenChanged() noexcept final;
 
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
+
+    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept final;
+
+    // A filter that doesn't exist yet isn't applied.
     KRYS_NODISCARD bool NeedsPendingResourceHandling() const noexcept final
     {
       return false;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
-
-    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept final;
-
+    // The region's lengths can be relative to the viewport.
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final
     {
       return true;

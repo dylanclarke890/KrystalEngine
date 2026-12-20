@@ -27,15 +27,15 @@
 
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 
 namespace krys::web
 {
   // FIXME: Remove this class once SVGMatrix becomes an alias to DOMMatrix.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGMatrix
-  class SVGMatrix : public SVGValueProperty<AffineTransform>
+  class SVGMatrix : public svg::ValueProperty<AffineTransform>
   {
-    using Base = SVGValueProperty<AffineTransform>;
+    using Base = svg::ValueProperty<AffineTransform>;
     using Base::Base;
 
   public:
@@ -44,7 +44,7 @@ namespace krys::web
       return AdoptRef(*new SVGMatrix(value));
     }
 
-    KRYS_NODISCARD static Ref<SVGMatrix> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
+    KRYS_NODISCARD static Ref<SVGMatrix> Create(svg::PropertyOwner *owner, svg::PropertyAccess access,
                                                 const AffineTransform &value = {}) noexcept
     {
       return AdoptRef(*new SVGMatrix(owner, access, value));

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/SVG/SVGNumberList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 
 namespace krys::web
 {
@@ -34,7 +34,7 @@ namespace krys::web
     ClearItems();
 
     auto buffer = value;
-    svg::SkipOptionalSVGSpaces(buffer);
+    svg::SkipWhitespace(buffer);
     while (!buffer.empty())
     {
       auto number = svg::ParseNumber(buffer);

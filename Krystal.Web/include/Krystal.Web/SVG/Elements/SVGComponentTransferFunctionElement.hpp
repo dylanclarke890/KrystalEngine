@@ -1,43 +1,22 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<ComponentTransferType>
+  struct svg::PropertyTraits<ComponentTransferType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return static_cast<uint32>(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_GAMMA);
+      return ToUnderlying(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_GAMMA);
     }
 
-    KRYS_NODISCARD static DOMString ToString(ComponentTransferType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(ComponentTransferType value) noexcept
     {
-      switch (type)
+      switch (value)
       {
         case ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN:  return {};
         case ComponentTransferType::FECOMPONENTTRANSFER_TYPE_IDENTITY: return u8"identity";
@@ -46,39 +25,38 @@ namespace krys::web
         case ComponentTransferType::FECOMPONENTTRANSFER_TYPE_LINEAR:   return u8"linear";
         case ComponentTransferType::FECOMPONENTTRANSFER_TYPE_GAMMA:    return u8"gamma";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
 
     KRYS_NODISCARD static ComponentTransferType FromString(SVGElement &, DOMStringView value) noexcept
     {
-      if (value == u8"discrete")
-      {
-        return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_DISCRETE;
-      }
-      if (value == u8"gamma")
-      {
-        return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_GAMMA;
-      }
       if (value == u8"identity")
       {
         return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_IDENTITY;
-      }
-      if (value == u8"linear")
-      {
-        return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_LINEAR;
       }
       if (value == u8"table")
       {
         return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_TABLE;
       }
+      if (value == u8"discrete")
+      {
+        return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_DISCRETE;
+      }
+      if (value == u8"linear")
+      {
+        return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_LINEAR;
+      }
+      if (value == u8"gamma")
+      {
+        return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_GAMMA;
+      }
       return ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN;
     }
   };
 
-  /// @brief The base of the transfer function elements: how their `<feComponentTransfer>` transfers one
-  /// channel.
+  /// @brief The base of the transfer function elements (`<feFuncR>`, `<feFuncG>`, `<feFuncB>`, `<feFuncA>`):
+  /// how their `<feComponentTransfer>` maps one channel.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGComponentTransferFunctionElement
   class SVGComponentTransferFunctionElement : public SVGElement
   {
@@ -94,9 +72,67 @@ namespace krys::web
     Ref<SVGAnimatedNumber> _offset;
 
   public:
-    KRYS_NODISCARD virtual ComponentTransferChannel Channel() const noexcept = 0;
+    enum : uint16
+    {
+      SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN =
+        ToUnderlying(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_UNKNOWN),
+      SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY =
+        ToUnderlying(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_IDENTITY),
+      SVG_FECOMPONENTTRANSFER_TYPE_TABLE =
+        ToUnderlying(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_TABLE),
+      SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE =
+        ToUnderlying(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_DISCRETE),
+      SVG_FECOMPONENTTRANSFER_TYPE_LINEAR =
+        ToUnderlying(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_LINEAR),
+      SVG_FECOMPONENTTRANSFER_TYPE_GAMMA =
+        ToUnderlying(ComponentTransferType::FECOMPONENTTRANSFER_TYPE_GAMMA),
+    };
 
-    KRYS_NODISCARD ComponentTransferFunction TransferFunction() const noexcept;
+#pragma region SVGComponentTransferFunctionElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgcomponenttransferfunctionelement-type
+    KRYS_NODISCARD SVGAnimatedEnumeration &TypeAnimated() noexcept
+    {
+      return *_type;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgcomponenttransferfunctionelement-tablevalues
+    KRYS_NODISCARD SVGAnimatedNumberList &TableValuesAnimated() noexcept
+    {
+      return *_tableValues;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgcomponenttransferfunctionelement-slope
+    KRYS_NODISCARD SVGAnimatedNumber &SlopeAnimated() noexcept
+    {
+      return *_slope;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgcomponenttransferfunctionelement-intercept
+    KRYS_NODISCARD SVGAnimatedNumber &InterceptAnimated() noexcept
+    {
+      return *_intercept;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgcomponenttransferfunctionelement-amplitude
+    KRYS_NODISCARD SVGAnimatedNumber &AmplitudeAnimated() noexcept
+    {
+      return *_amplitude;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgcomponenttransferfunctionelement-exponent
+    KRYS_NODISCARD SVGAnimatedNumber &ExponentAnimated() noexcept
+    {
+      return *_exponent;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgcomponenttransferfunctionelement-offset
+    KRYS_NODISCARD SVGAnimatedNumber &OffsetAnimated() noexcept
+    {
+      return *_offset;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD ComponentTransferType GetType() const noexcept
     {
@@ -133,51 +169,23 @@ namespace krys::web
       return _offset->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedEnumeration &TypeAnimated() noexcept
-    {
-      return *_type;
-    }
+    /// @brief The channel the function maps.
+    KRYS_NODISCARD virtual ComponentTransferChannel Channel() const noexcept = 0;
 
-    KRYS_NODISCARD SVGAnimatedNumberList &TableValuesAnimated() noexcept
-    {
-      return *_tableValues;
-    }
+    /// @brief The function, from the attributes.
+    KRYS_NODISCARD ComponentTransferFunction TransferFunction() const noexcept;
 
-    KRYS_NODISCARD SVGAnimatedNumber &SlopeAnimated() noexcept
-    {
-      return *_slope;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &InterceptAnimated() noexcept
-    {
-      return *_intercept;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &AmplitudeAnimated() noexcept
-    {
-      return *_amplitude;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &ExponentAnimated() noexcept
-    {
-      return *_exponent;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &OffsetAnimated() noexcept
-    {
-      return *_offset;
-    }
-
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGComponentTransferFunctionElement, SVGElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGComponentTransferFunctionElement, SVGElement>;
 
   protected:
-    SVGComponentTransferFunctionElement(Document &document, SVGElementInterface interface) noexcept;
+    SVGComponentTransferFunctionElement(Document &document, svg::ElementInterface interface) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
 
+    // Its feComponentTransfer reads it.
     KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override
     {
       return false;
@@ -191,6 +199,7 @@ KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGComponentTransferFunctionEl
     return target.IsSVGFEFuncAElement() || target.IsSVGFEFuncBElement() || target.IsSVGFEFuncGElement()
            || target.IsSVGFEFuncRElement();
   }
+
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {
     auto *svgElement = krys::DynamicDowncast<krys::web::SVGElement>(node);

@@ -1,29 +1,9 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/GradientAttributes.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
@@ -35,66 +15,6 @@ namespace krys
 
 namespace krys::web
 {
-  enum SVGSpreadMethodType : uint8
-  {
-    SVGSpreadMethodUnknown = 0,
-    SVGSpreadMethodPad,
-    SVGSpreadMethodReflect,
-    SVGSpreadMethodRepeat,
-  };
-
-  template <>
-  struct SVGPropertyTraits<SVGSpreadMethodType>
-  {
-    KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
-    {
-      return SVGSpreadMethodRepeat;
-    }
-
-    KRYS_NODISCARD static DOMString ToString(SVGSpreadMethodType type) noexcept
-    {
-      switch (type)
-      {
-        case SVGSpreadMethodUnknown:
-        {
-          return {};
-        }
-        case SVGSpreadMethodPad:
-        {
-          return u8"pad";
-        }
-        case SVGSpreadMethodReflect:
-        {
-          return u8"reflect";
-        }
-        case SVGSpreadMethodRepeat:
-        {
-          return u8"repeat";
-        }
-      }
-
-      krys_assert_msg(false, "Not reached");
-      return {};
-    }
-
-    KRYS_NODISCARD static SVGSpreadMethodType FromString(SVGElement &, DOMStringView value) noexcept
-    {
-      if (value == u8"pad")
-      {
-        return SVGSpreadMethodPad;
-      }
-      if (value == u8"reflect")
-      {
-        return SVGSpreadMethodReflect;
-      }
-      if (value == u8"repeat")
-      {
-        return SVGSpreadMethodRepeat;
-      }
-      return SVGSpreadMethodUnknown;
-    }
-  };
-
   /// @brief The base of the gradient elements: their stops, spread method, units and transform.
   /// @see https://svgwg.org/svg2-draft/pservers.html#InterfaceSVGGradientElement
   class SVGGradientElement : public SVGElement, public SVGURIReference
@@ -102,27 +22,40 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGGradientElement);
 
   private:
-    Ref<SVGAnimatedEnumeration> _spreadMethod;
     Ref<SVGAnimatedEnumeration> _gradientUnits;
     Ref<SVGAnimatedTransformList> _gradientTransform;
+    Ref<SVGAnimatedEnumeration> _spreadMethod;
 
   public:
-    enum : uint8
+    enum : uint16
     {
-      SVG_SPREADMETHOD_UNKNOWN = SVGSpreadMethodUnknown,
-      SVG_SPREADMETHOD_PAD = SVGSpreadMethodPad,
-      SVG_SPREADMETHOD_REFLECT = SVGSpreadMethodReflect,
-      SVG_SPREADMETHOD_REPEAT = SVGSpreadMethodRepeat,
+      SVG_SPREADMETHOD_UNKNOWN = ToUnderlying(svg::SpreadMethod::Unknown),
+      SVG_SPREADMETHOD_PAD = ToUnderlying(svg::SpreadMethod::Pad),
+      SVG_SPREADMETHOD_REFLECT = ToUnderlying(svg::SpreadMethod::Reflect),
+      SVG_SPREADMETHOD_REPEAT = ToUnderlying(svg::SpreadMethod::Repeat),
     };
 
-    KRYS_NODISCARD List<GradientStop> BuildStops() noexcept;
+#pragma region SVGGradientElement
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGGradientElement, SVGElement, SVGURIReference>;
-
-    KRYS_NODISCARD SVGSpreadMethodType SpreadMethod() const noexcept
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGGradientElement__gradientUnits
+    KRYS_NODISCARD SVGAnimatedEnumeration &GradientUnitsAnimated() noexcept
     {
-      return _spreadMethod->CurrentValue<SVGSpreadMethodType>();
+      return *_gradientUnits;
     }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGGradientElement__gradientTransform
+    KRYS_NODISCARD SVGAnimatedTransformList &GradientTransformAnimated() noexcept
+    {
+      return *_gradientTransform;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGGradientElement__spreadMethod
+    KRYS_NODISCARD SVGAnimatedEnumeration &SpreadMethodAnimated() noexcept
+    {
+      return *_spreadMethod;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType GradientUnits() const noexcept
     {
@@ -134,32 +67,38 @@ namespace krys::web
       return _gradientTransform->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedEnumeration &SpreadMethodAnimated() noexcept
+    KRYS_NODISCARD svg::SpreadMethod SpreadMethod() const noexcept
     {
-      return *_spreadMethod;
+      return _spreadMethod->CurrentValue<svg::SpreadMethod>();
     }
 
-    KRYS_NODISCARD SVGAnimatedEnumeration &GradientUnitsAnimated() noexcept
-    {
-      return *_gradientUnits;
-    }
+    /// @brief The gradient's stops, from its `<stop>` children: offsets clamped to [0, 1] and to at least the
+    /// previous stop's, colours with their opacity.
+    /// @see https://svgwg.org/svg2-draft/pservers.html#StopNotes
+    KRYS_NODISCARD List<GradientStop> BuildStops() noexcept;
 
-    KRYS_NODISCARD SVGAnimatedTransformList &GradientTransformAnimated() noexcept
-    {
-      return *_gradientTransform;
-    }
+    /// @brief Sets the attributes common to the gradients that @p attributes doesn't have yet from this one.
+    void CollectCommonAttributes(svg::GradientAttributes &attributes) noexcept;
+
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGGradientElement, SVGElement, SVGURIReference>;
 
   protected:
-    SVGGradientElement(Document &, UniquePtr<SVGPropertyRegistry> &&, SVGElementInterface) noexcept;
+    SVGGradientElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                       svg::ElementInterface interface) noexcept;
+
+    /// @brief This gradient, then the gradients its `href` references as templates in turn, up to one that
+    /// references no gradient or one already listed; null if one isn't rendered, as its stops' colours come
+    /// from their renderers.
+    /// @see https://svgwg.org/svg2-draft/pservers.html#PaintServerTemplates
+    KRYS_NODISCARD Maybe<List<Ref<SVGGradientElement>>> TemplateChain() noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
 
-    void InvalidateGradientResource() noexcept;
-
   private:
+    // A gradient whose template doesn't exist yet is drawn without it.
     KRYS_NODISCARD bool NeedsPendingResourceHandling() const noexcept override
     {
       return false;
@@ -174,6 +113,7 @@ KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGGradientElement)
   {
     return element.IsSVGRadialGradientElement() || element.IsSVGLinearGradientElement();
   }
+
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {
     auto *svgElement = krys::DynamicDowncast<krys::web::SVGElement>(node);

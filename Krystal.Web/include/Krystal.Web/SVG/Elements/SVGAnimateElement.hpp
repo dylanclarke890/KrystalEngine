@@ -25,19 +25,19 @@
 
 #pragma once
 
-#include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
+#include "Krystal.Web/SVG/Animation/AttributeAnimationElement.hpp"
 
 namespace krys::web
 {
   /// @brief The `<animate>` element: animates an attribute or property over time.
   /// @see https://svgwg.org/specs/animations/#AnimateElement
-  class SVGAnimateElement final : public SVGAnimateElementBase
+  class SVGAnimateElement final : public svg::AttributeAnimationElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAnimateElement);
 
   public:
     explicit SVGAnimateElement(Document &document) noexcept
-        : SVGAnimateElementBase(document, SVGElementInterface::Animate)
+        : svg::AttributeAnimationElement(document, svg::ElementInterface::Animate)
     {
     }
   };
@@ -46,7 +46,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGAnimateElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
-    return element.Interface() == krys::web::SVGElementInterface::Animate;
+    return element.Interface() == krys::web::svg::ElementInterface::Animate;
   }
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {

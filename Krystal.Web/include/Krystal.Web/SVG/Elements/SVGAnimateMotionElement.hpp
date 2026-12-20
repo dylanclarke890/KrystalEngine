@@ -1,24 +1,4 @@
-﻿/*
- * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
@@ -31,74 +11,81 @@ namespace krys
 
 namespace krys::web
 {
-  /// @brief The `<animateMotion>` element: moves its target along a motion path.
+  /// @brief The `<animateMotion>` element: moves its target along a motion path, given by an `<mpath>` child,
+  /// the `path` attribute, or the points of `values` or `from`, `to` and `by`.
   /// @see https://svgwg.org/specs/animations/#AnimateMotionElement
   class SVGAnimateMotionElement final : public SVGAnimationElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAnimateMotionElement);
 
-    enum RotateMode : uint8
+    // What `rotate` turns the target by: an angle, or the motion's direction (turned round for auto-reverse).
+    enum class RotateMode : uint8
     {
-      RotateAngle,
-      RotateAuto,
-      RotateAutoReverse,
+      Angle,
+      Auto,
+      AutoReverse,
     };
 
   private:
-    // Note: we do not support percentage values for to/from coords as the spec implies we should (opera
-    // doesn't either)
+    // FIXME: Percentages in from, to, by and values aren't supported.
     PointF _fromPoint;
     PointF _toPoint;
     Maybe<PointF> _toPointAtEndOfDuration;
 
-    Path _path;
-    Path _animationPath;
+    // The `path` attribute's path, and the motion path in use (an <mpath>'s or the attribute's).
+    Path _pathAttribute;
+    Path _motionPath;
+
+    RotateMode _rotateMode {RotateMode::Angle};
+    float _rotateAngle {0};
 
   public:
-    explicit SVGAnimateMotionElement(Document &) noexcept;
+    explicit SVGAnimateMotionElement(Document &document) noexcept;
 
+    /// @brief Takes the motion path again, from the first `<mpath>` that references a `<path>` or shape, or
+    /// else the `path` attribute.
     void UpdateAnimationPath() noexcept;
 
   private:
-    KRYS_NODISCARD bool HasValidAttributeType() const noexcept override;
-
-    KRYS_NODISCARD bool HasValidAttributeName() const noexcept override;
-
-    void AttributeChanged(const QualifiedName &, Maybe<DOMStringView> oldValue,
-                          Maybe<DOMStringView> value) noexcept override;
-
-    void StartAnimation() noexcept override;
-
-    void StopAnimation(SVGElement *targetElement) noexcept override;
-
-    bool SetFromAndToValues(DOMStringView fromString, DOMStringView toString) noexcept override;
-
-    bool SetFromAndByValues(DOMStringView fromString, DOMStringView byString) noexcept override;
-
-    bool SetToAtEndOfDurationValue(DOMStringView toAtEndOfDurationString) noexcept override;
-
-    void CalculateAnimatedValue(float percentage, uint32 repeatCount) noexcept override;
-
-    void ApplyResultsToTarget() noexcept override;
-
-    KRYS_NODISCARD Maybe<float> CalculateDistance(DOMStringView fromString,
-                                                  DOMStringView toString) noexcept override;
-
-    KRYS_NODISCARD RotateMode GetRotateMode() const noexcept;
-
-    void BuildTransformForProgress(AffineTransform *, float percentage) const noexcept;
-
-    void UpdateAnimationMode() noexcept override;
+    void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                          Maybe<DOMStringView> value) noexcept final;
 
     void OnChildrenChanged() noexcept final;
+
+    KRYS_NODISCARD bool HasValidAttributeType() const noexcept final;
+
+    KRYS_NODISCARD bool HasValidAttributeName() const noexcept final;
+
+    void UpdateAnimationMode() noexcept final;
+
+    void StartAnimation() noexcept final;
+
+    void StopAnimation(SVGElement *targetElement) noexcept final;
+
+    bool SetFromAndToValues(DOMStringView fromString, DOMStringView toString) noexcept final;
+
+    bool SetFromAndByValues(DOMStringView fromString, DOMStringView byString) noexcept final;
+
+    bool SetToAtEndOfDurationValue(DOMStringView toAtEndOfDurationString) noexcept final;
+
+    void CalculateAnimatedValue(float percentage, uint32 repeatCount) noexcept final;
+
+    void ApplyResultsToTarget() noexcept final;
+
+    KRYS_NODISCARD Maybe<float> CalculateDistance(DOMStringView fromString,
+                                                  DOMStringView toString) noexcept final;
+
+    // The rotation `rotate` gives for motion in the direction @p directionAngle, in degrees.
+    KRYS_NODISCARD float RotationFor(float directionAngle) const noexcept;
   };
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGAnimateMotionElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
-    return element.Interface() == krys::web::SVGElementInterface::AnimateMotion;
+    return element.Interface() == krys::web::svg::ElementInterface::AnimateMotion;
   }
+
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {
     auto *svgElement = krys::DynamicDowncast<krys::web::SVGElement>(node);

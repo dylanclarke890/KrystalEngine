@@ -14,7 +14,7 @@
 #include "Krystal.Web/MathML/Internals/MathMLElementFactory.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUnknownElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGElementFactory.hpp"
+#include "Krystal.Web/SVG/Internals/ElementFactory.hpp"
 
 namespace krys::web::dom
 {
@@ -42,10 +42,10 @@ namespace krys::web::dom
     // 5. Otherwise, if definition is non-null:
     if (definition != nullptr)
     {
-      // 5a. If synchronousCustomElements is true:
-      //     (Constructing C is calling the definition's factory, which checks steps 5a.iv.D-G, with the
-      //     element it's given; on failure, result is an HTMLUnknownElement whose state is "failed". There's
-      //     no active custom element constructor map, as there are no JavaScript constructors.)
+      // 5a. If synchronousCustomElements is true: (Constructing C is calling the definition's factory, which
+      //     checks steps 5a.iv.D-G, with the element it's given; on failure, result is an HTMLUnknownElement
+      //     whose state is "failed". There's no active custom element constructor map, as there are no
+      //     JavaScript constructors.)
       if (synchronousCustomElements)
       {
         result = definition->ConstructElementWithFallback(document, *registry.value(), name);
@@ -91,7 +91,7 @@ namespace krys::web::dom
     else if (name.NamespaceURI() == infra::namespaces::SVG)
     {
       // SVG's tag names are case-sensitive.
-      result = SVGElementFactory::TryCreate(document, name.TagName());
+      result = svg::ElementFactory::TryCreate(document, name.TagName());
 
       if (result == nullptr)
       {

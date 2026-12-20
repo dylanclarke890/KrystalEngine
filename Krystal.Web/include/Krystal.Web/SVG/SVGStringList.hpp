@@ -27,36 +27,47 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPrimitiveList.hpp"
+#include "Krystal.Web/SVG/Properties/PrimitiveList.hpp"
 
 namespace krys::web
 {
+  /// @brief A list of strings reflecting an attribute that's a set of space-separated or comma-separated
+  /// tokens.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGStringList
-  class SVGStringList final : public SVGPrimitiveList<DOMString>
+  class SVGStringList final : public svg::PrimitiveList<DOMString>
   {
-    using Base = SVGPrimitiveList<DOMString>;
+    using Base = svg::PrimitiveList<DOMString>;
     using Base::_items;
-    using Base::Base;
 
   public:
-    KRYS_NODISCARD static Ref<SVGStringList> Create(SVGPropertyOwner *owner) noexcept
+    enum class Separator : uint8
     {
-      return AdoptRef(*new SVGStringList(owner));
+      Space,
+      Comma,
+    };
+
+  private:
+    Separator _separator;
+
+  public:
+    KRYS_NODISCARD static Ref<SVGStringList> Create(svg::PropertyOwner *owner,
+                                                    Separator separator = Separator::Space) noexcept
+    {
+      return AdoptRef(*new SVGStringList(owner, separator));
     }
 
-    void Reset(DOMStringView string) noexcept
-    {
-      Parse(string, u8' ');
-
-      // Add empty string, if list is empty.
-      if (_items.empty())
-      {
-        _items.emplace_back();
-      }
-    }
-
-    bool Parse(DOMStringView, char8 delimiter) noexcept;
+    /// @brief Sets the list to the tokens of @p string; it holds an empty string if @p string has none, so
+    /// that an attribute that's present but empty differs from one that's absent.
+    /// @see https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#set-of-space-separated-tokens
+    /// @see https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#set-of-comma-separated-tokens
+    void Reset(DOMStringView string) noexcept;
 
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override;
+
+  private:
+    SVGStringList(svg::PropertyOwner *owner, Separator separator) noexcept
+        : Base(owner), _separator(separator)
+    {
+    }
   };
 }

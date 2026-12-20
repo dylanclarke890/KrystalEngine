@@ -1,195 +1,242 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2019 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007, 2008, 2010 Rob Buis <buis@kde.org>
- * Copyright (C) 2007-2025 Apple Inc. All rights reserved.
- * Copyright (C) 2015-2022 Google Inc. All rights reserved.
- * Copyright (C) 2014 Adobe Systems Incorporated. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/CSS/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/DOM/Collections/StaticNodeList.hpp"
 #include "Krystal.Web/DOM/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
+#include "Krystal.Web/Geometry/DOMRectReadOnly.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/Iterators/RenderDescendantIterator.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGViewportContainer.hpp"
 #include "Krystal.Web/SVG/Animation/SMILTimeContainer.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGViewElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGNumber.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
 #include "Krystal.Web/SVG/SVGTransform.hpp"
-#include "Krystal.Web/SVG/SVGTransformList.hpp"
-#include "Krystal.Web/SVG/SVGViewSpec.hpp"
+#include <algorithm>
 #include <cmath>
 
 namespace krys::web
 {
-  SVGSvgElement::SVGSvgElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Svg),
-        SVGFitToViewBox(this), _x(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _width(SVGAnimatedLength::Create(this, SVGLengthMode::Width, u8"100%")),
-        _height(SVGAnimatedLength::Create(this, SVGLengthMode::Height, u8"100%")),
-        _timeContainer(svg::SMILTimeContainer::Create(*this))
+  namespace
   {
-    document.RegisterForDocumentSuspensionCallbacks(*this);
+    constexpr EnumSet<layout::LayoutOptions> SvgElementQueryLayoutOptions {
+      layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
+      layout::LayoutOptions::TreatContentVisibilityAutoAsVisible};
 
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    // Whether a graphics element's region is to intersect the rectangle or lie within it.
+    enum class SVGRegionTest : bool
     {
-      didRegistration = true;
+      Intersects,
+      IsEnclosed,
+    };
+
+    // A graphics element that isn't a container: a shape, text, an image or a foreign object.
+    KRYS_NODISCARD bool IsNonContainerGraphicsElement(const SVGElement &element) noexcept
+    {
+      return Is<SVGGeometryElement>(element) || Is<SVGTextContentElement>(element)
+             || Is<SVGImageElement>(element) || Is<SVGForeignObjectElement>(element);
+    }
+
+    KRYS_NODISCARD bool IsSvgOrGElement(const SVGElement &element) noexcept
+    {
+      return Is<SVGSvgElement>(element) || Is<SVGGElement>(element);
+    }
+
+    // Whether @p element's region sensitive to hit detection, in @p ancestor's user space, passes @p test
+    // against @p rect. The region is taken as the element's painted bounds, and as nothing when its
+    // pointer-events is none.
+    KRYS_NODISCARD bool RegionPasses(const SVGElement &element, const SVGSvgElement &ancestor,
+                                     const RectF &rect, SVGRegionTest test) noexcept
+    {
+      auto *renderer = element.Renderer();
+      if (!renderer || css::used::PointerEvents(renderer->Style()) == css::computed::PointerEvents::None)
+      {
+        return false;
+      }
+      AffineTransform toAncestor;
+      for (const auto *current = renderer; current && current != ancestor.Renderer();
+           current = current->Parent())
+      {
+        toAncestor = AffineTransform(current->LocalToParentTransform()).Multiply(toAncestor);
+      }
+      auto region =
+        toAncestor.MapRect(renderer->RepaintRectInLocalCoordinates(RepaintRectCalculation::Accurate));
+      return test == SVGRegionTest::Intersects ? rect.InclusivelyIntersects(region) : rect.Contains(region);
+    }
+
+    // Finds the intersecting or enclosed descendants of @p element with @p rect in @p ancestor's user space.
+    // @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGSVGElement__getIntersectionList
+    void FindSVGRegionDescendants(const ContainerNode &element, const SVGSvgElement &ancestor,
+                                  const RectF &rect, SVGRegionTest test,
+                                  List<Ref<SVGElement>> &result) noexcept
+    {
+      for (auto *node = element.FirstChild(); node; node = node->NextSibling())
+      {
+        // A child that isn't displayed (display: none, or failing conditional processing or a <switch>
+        // branch) has no renderer, and nor do its descendants.
+        auto *child = DynamicDowncast<SVGElement>(*node);
+        if (!child || !child->Renderer())
+        {
+          continue;
+        }
+        if (IsSvgOrGElement(*child))
+        {
+          FindSVGRegionDescendants(*child, ancestor, rect, test, result);
+        }
+        else if (auto *use = DynamicDowncast<SVGUseElement>(*child))
+        {
+          // Only the <use> itself is found, for the elements in its shadow tree.
+          List<Ref<SVGElement>> descendants;
+          if (auto *root = use->UserAgentShadowRoot())
+          {
+            FindSVGRegionDescendants(*root, ancestor, rect, test, descendants);
+          }
+          if (!descendants.empty())
+          {
+            result.push_back(ShareRef(*use));
+          }
+        }
+        else if (IsNonContainerGraphicsElement(*child) && RegionPasses(*child, ancestor, rect, test))
+        {
+          result.push_back(ShareRef(*child));
+        }
+      }
+    }
+
+    // Finds the non-container graphics elements within @p element.
+    // @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGSVGElement__checkIntersection
+    void FindNonContainerGraphicsElements(SVGElement &element, List<Ref<SVGElement>> &result) noexcept
+    {
+      if (IsSvgOrGElement(element))
+      {
+        for (auto *node = element.FirstChild(); node; node = node->NextSibling())
+        {
+          if (auto *child = DynamicDowncast<SVGElement>(*node))
+          {
+            FindNonContainerGraphicsElements(*child, result);
+          }
+        }
+      }
+      else if (Is<SVGGraphicsElement>(element))
+      {
+        result.push_back(ShareRef(element));
+      }
+    }
+
+    KRYS_NODISCARD List<Ref<SVGElement>> SVGRegionDescendants(SVGSvgElement &svg, const DOMRectReadOnly &rect,
+                                                              SVGRegionTest test) noexcept
+    {
+      (void)svg.NodeDocument().UpdateLayoutIgnorePendingStylesheets(SvgElementQueryLayoutOptions, &svg);
+      List<Ref<SVGElement>> descendants;
+      if (svg.Renderer())
+      {
+        FindSVGRegionDescendants(svg, svg, rect.ToRectF(), test, descendants);
+      }
+      return descendants;
+    }
+
+    KRYS_NODISCARD Ref<NodeList> SVGRegionList(SVGSvgElement &svg, const DOMRectReadOnly &rect,
+                                               SVGElement *referenceElement, SVGRegionTest test) noexcept
+    {
+      // 1. Let descendants be [...] the result of finding the intersecting (enclosed) descendants of the
+      //    current svg element with rectangle rect in the current svg element's coordinate system.
+      auto descendants = SVGRegionDescendants(svg, rect, test);
+      // 2. If referenceElement is not null, then remove from descendants any element that does not have
+      //    referenceElement as an ancestor.
+      dom::SmallNodeList elements;
+      for (auto &element : descendants)
+      {
+        if (!referenceElement || dom::TreeQueries::IsDescendant(*element, *referenceElement))
+        {
+          elements.push_back(element);
+        }
+      }
+      // 3. Return a static NodeList that contains all of the elements in descendants.
+      return AdoptRef(*new StaticNodeList(krys::move(elements)));
+    }
+
+    KRYS_NODISCARD bool CheckSVGRegion(SVGSvgElement &svg, SVGElement &element, const DOMRectReadOnly &rect,
+                                       SVGRegionTest test) noexcept
+    {
+      // 1. Let descendants be [...] the result of finding the intersecting (enclosed) descendants of the
+      //    current svg element with rectangle rect in the current svg element's coordinate system.
+      auto descendants = SVGRegionDescendants(svg, rect, test);
+      // 2. Let elements be the result of finding the non-container graphics elements within element.
+      List<Ref<SVGElement>> elements;
+      FindNonContainerGraphicsElements(element, elements);
+      // 3. If elements is empty, then return false.
+      // 4. If any element in elements is not also in descendants, then return false.
+      // 5. Return true.
+      return !elements.empty()
+             && std::ranges::all_of(elements,
+                                    [&](const Ref<SVGElement> &graphics)
+                                    {
+                                      return std::ranges::any_of(descendants,
+                                                                 [&](const Ref<SVGElement> &found)
+                                                                 { return found.get() == graphics.get(); });
+                                    });
+    }
+  }
+
+  SVGSvgElement::SVGSvgElement(Document &document) noexcept
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Svg),
+        SVGFitToViewBox(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"100%")),
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"100%")),
+        _currentTranslate(SVGPoint::Create()), _timeContainer(svg::SMILTimeContainer::Create(*this))
+  {
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
+    {
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGSvgElement::_x>(SVGNames::XAttr());
       PropertyRegistry::RegisterProperty<&SVGSvgElement::_y>(SVGNames::YAttr());
       PropertyRegistry::RegisterProperty<&SVGSvgElement::_width>(SVGNames::WidthAttr());
       PropertyRegistry::RegisterProperty<&SVGSvgElement::_height>(SVGNames::HeightAttr());
     }
+
+    // Out of a tree, the element is outermost.
+    _currentTranslate->Attach(this, svg::PropertyAccess::ReadWrite);
+    document.RegisterForDocumentSuspensionCallbacks(*this);
   }
 
   SVGSvgElement::~SVGSvgElement() noexcept
   {
-    if (auto viewSpec = _viewSpec)
-    {
-      viewSpec->ResetContextElement();
-    }
     auto &document = NodeDocument();
     document.UnregisterForDocumentSuspensionCallbacks(*this);
     if (auto *extensions = document.SVGExtensionsIfExists())
     {
       extensions->RemoveTimeContainer(*this);
     }
+    _currentTranslate->Detach();
   }
 
-  void SVGSvgElement::OnAdopt(Document &oldDocument) noexcept
-  {
-    oldDocument.UnregisterForDocumentSuspensionCallbacks(*this);
-    NodeDocument().RegisterForDocumentSuspensionCallbacks(*this);
-    SVGGraphicsElement::OnAdopt(oldDocument);
-  }
-
-  void SVGSvgElement::OnInsert() noexcept
-  {
-    if (IsConnected())
-    {
-      Ref document = ShareRef(NodeDocument());
-      auto &svgExtensions = document->SVGExtensions();
-      svgExtensions.AddTimeContainer(*this);
-      if (!svgExtensions.AreAnimationsPaused())
-      {
-        UnpauseAnimations();
-      }
-
-      // Animations are started at the end of document parsing and after firing the load event,
-      // but if we miss that train (deferred programmatic element insertion for example) we need
-      // to initialize the time container here.
-      if (!document->Parsing() && document->LoadEventFinished())
-      {
-        _timeContainer->Begin();
-      }
-    }
-    SVGGraphicsElement::OnInsert();
-  }
-
-  void SVGSvgElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    if (oldAncestor.IsConnected() && !IsConnected())
-    {
-      NodeDocument().SVGExtensions().RemoveTimeContainer(*this);
-      PauseAnimations();
-    }
-    SVGGraphicsElement::OnRemove(isSubtreeRoot, oldAncestor);
-  }
-
-  void SVGSvgElement::PauseAnimations() noexcept
-  {
-    Ref timeContainer = _timeContainer;
-    if (!timeContainer->IsPaused())
-    {
-      timeContainer->Pause();
-    }
-  }
-
-  void SVGSvgElement::UnpauseAnimations() noexcept
-  {
-    Ref timeContainer = _timeContainer;
-    if (timeContainer->IsPaused())
-    {
-      timeContainer->Resume();
-    }
-  }
-
-  bool SVGSvgElement::AnimationsPaused() const noexcept
-  {
-    return _timeContainer->IsPaused();
-  }
-
-  bool SVGSvgElement::HasActiveAnimation() const noexcept
-  {
-    return _timeContainer->IsActive();
-  }
-
-  float SVGSvgElement::GetCurrentTime() const noexcept
-  {
-    return static_cast<float>(_timeContainer->Elapsed().Value());
-  }
-
-  void SVGSvgElement::SetCurrentTime(float seconds) noexcept
-  {
-    krys_debug_assert(std::isfinite(seconds));
-    _timeContainer->SetElapsed(std::max(seconds, 0.0f));
-  }
-
-  void SVGSvgElement::PrepareForDocumentSuspension() noexcept
-  {
-    PauseAnimations();
-  }
-
-  void SVGSvgElement::ResumeFromDocumentSuspension() noexcept
-  {
-    UnpauseAnimations();
-  }
-
-  SVGViewSpec &SVGSvgElement::CurrentView() noexcept
-  {
-    if (!_viewSpec)
-    {
-      _viewSpec = SVGViewSpec::Create(*this);
-    }
-    return *_viewSpec;
-  }
+#pragma region SVGSVGElement
 
   Frame *SVGSvgElement::FrameForCurrentScale() const noexcept
   {
-    // The behavior of currentScale() is undefined when we're dealing with non-standalone SVG documents.
-    // If the document is embedded, the scaling is handled by the host renderer.
+    // The magnification is the page zoom of a standalone SVG document; an <svg> in another document is
+    // magnified with it.
     if (!IsConnected() || !IsOutermostSVGSVGElement() || NodeDocument().DocumentElement().get() != this)
     {
       return nullptr;
@@ -199,8 +246,10 @@ namespace krys::web
 
   float SVGSvgElement::CurrentScale() const noexcept
   {
-    // When asking from inside an embedded SVG document, a scale value of 1 seems reasonable, as it doesn't
-    // know anything about the parent scale.
+    // 1. If the current svg element is not the outermost svg element, then return 1.
+    // 2. Let [a b c d e f] be the 2x3 matrix that represents the document's magnification and panning
+    //    transform.
+    // 3. Return a.
     auto *frame = FrameForCurrentScale();
     return frame ? frame->PageZoomFactor() : 1;
   }
@@ -208,179 +257,37 @@ namespace krys::web
   void SVGSvgElement::SetCurrentScale(float scale) noexcept
   {
     krys_debug_assert(std::isfinite(scale));
+    // 1. If the current svg element is not the outermost svg element, then return.
+    // 2. Let scale be the value being assigned to currentScale.
+    // 3. Let [a b c d e f] be the 2x3 matrix that represents the document's magnification and panning
+    //    transform.
+    // 4. Set the document's magnification and panning transform to [scale 0 0 scale e f].
     if (auto *frame = FrameForCurrentScale())
     {
       frame->SetPageZoomFactor(scale);
     }
   }
 
-  void SVGSvgElement::SetCurrentTranslate(const PointF &translation) noexcept
+  Ref<NodeList> SVGSvgElement::GetIntersectionList(const DOMRectReadOnly &rect,
+                                                   SVGElement *referenceElement) noexcept
   {
-    if (_currentTranslate->Value() == translation)
-    {
-      return;
-    }
-    _currentTranslate->SetValue(translation);
-    UpdateCurrentTranslate();
+    return SVGRegionList(*this, rect, referenceElement, SVGRegionTest::Intersects);
   }
 
-  void SVGSvgElement::UpdateCurrentTranslate() noexcept
+  Ref<NodeList> SVGSvgElement::GetEnclosureList(const DOMRectReadOnly &rect,
+                                                SVGElement *referenceElement) noexcept
   {
-    if (!Renderer())
-    {
-      return;
-    }
-
-    UpdateSVGRendererForElementChange();
-    if (ParentNode() == &NodeDocument() && NodeDocument().GetRenderView())
-    {
-      NodeDocument().GetRenderView()->Repaint();
-    }
+    return SVGRegionList(*this, rect, referenceElement, SVGRegionTest::IsEnclosed);
   }
 
-  void SVGSvgElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                                       Maybe<DOMStringView> value) noexcept
+  bool SVGSvgElement::CheckIntersection(SVGElement &element, const DOMRectReadOnly &rect) noexcept
   {
-    auto parseError = SVGParsingError::None;
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::XAttr())
-    {
-      _x->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
-    }
-    else if (name == SVGNames::YAttr())
-    {
-      _y->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
-    }
-    else if (name == SVGNames::WidthAttr())
-    {
-      _width->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                           SVGLengthNegativeValuesMode::Forbid, u8"100%"));
-    }
-    else if (name == SVGNames::HeightAttr())
-    {
-      _height->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                            SVGLengthNegativeValuesMode::Forbid, u8"100%"));
-    }
-    ReportAttributeParsingError(parseError, name, string);
-
-    SVGFitToViewBox::ParseAttribute(name, value);
-    SVGGraphicsElement::AttributeChanged(name, oldValue, value);
+    return CheckSVGRegion(*this, element, rect, SVGRegionTest::Intersects);
   }
 
-  void SVGSvgElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
+  bool SVGSvgElement::CheckEnclosure(SVGElement &element, const DOMRectReadOnly &rect) noexcept
   {
-    if (PropertyRegistry::IsKnownAttribute(attributeName))
-    {
-      InstanceInvalidationGuard guard(*this);
-      SetPresentationalHintStyleIsDirty();
-
-      UpdateSVGRendererForElementChange();
-      return;
-    }
-
-    if (SVGFitToViewBox::IsKnownAttribute(attributeName))
-    {
-      if (auto *renderer = Renderer())
-      {
-        renderer->SetNeedsTransformUpdate();
-        if (auto *svgRoot = DynamicDowncast<LegacyRenderSVGRoot>(*renderer))
-        {
-          svgRoot->SetNeedsLayoutIfNeededAfterIntrinsicSizeChange();
-        }
-      }
-
-      UpdateSVGRendererForElementChange();
-      return;
-    }
-
-    SVGGraphicsElement::SVGAttributeChanged(attributeName);
-  }
-
-  bool SVGSvgElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
-  {
-    if (!IsValid())
-    {
-      return false;
-    }
-    // FIXME: We should respect display: none on the documentElement svg element
-    // but many things in FrameView and SVGImage depend on the LegacyRenderSVGRoot when
-    // they should instead depend on the RenderView.
-    // https://bugs.webkit.org/show_bug.cgi?id=103493
-    if (NodeDocument().DocumentElement().get() == this)
-    {
-      return true;
-    }
-    // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
-    return StyledElement::RendererIsNeeded(style);
-  }
-
-  RenderPtr<RenderElement> SVGSvgElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
-  {
-    if (IsOutermostSVGSVGElement())
-    {
-      return CreateRenderer<LegacyRenderSVGRoot>(*this, krys::move(style));
-    }
-
-    return CreateRenderer<LegacyRenderSVGViewportContainer>(*this, krys::move(style));
-  }
-
-  namespace
-  {
-    constexpr EnumSet<layout::LayoutOptions> SvgQueryLayoutOptions {
-      layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
-      layout::LayoutOptions::TreatContentVisibilityAutoAsVisible};
-
-    bool CheckIntersectionWithoutUpdatingLayout(SVGElement &element, SVGRect &rect) noexcept
-    {
-      return LegacyRenderSVGModelObject::CheckIntersection(element.Renderer(), rect.Value());
-    }
-
-    bool CheckEnclosureWithoutUpdatingLayout(SVGElement &element, SVGRect &rect) noexcept
-    {
-      return LegacyRenderSVGModelObject::CheckEnclosure(element.Renderer(), rect.Value());
-    }
-  }
-
-  Ref<NodeList> SVGSvgElement::GetIntersectionList(SVGRect &rect, SVGElement *referenceElement) noexcept
-  {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(SvgQueryLayoutOptions, this);
-    return CollectIntersectionOrEnclosureList(rect, referenceElement, CheckIntersectionWithoutUpdatingLayout);
-  }
-
-  Ref<NodeList> SVGSvgElement::GetEnclosureList(SVGRect &rect, SVGElement *referenceElement) noexcept
-  {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(SvgQueryLayoutOptions, this);
-    return CollectIntersectionOrEnclosureList(rect, referenceElement, CheckEnclosureWithoutUpdatingLayout);
-  }
-
-  bool SVGSvgElement::CheckIntersection(const Ref<SVGElement> &element, SVGRect &rect) noexcept
-  {
-    (void)element->NodeDocument().UpdateLayoutIgnorePendingStylesheets(SvgQueryLayoutOptions, element.get());
-    return CheckIntersectionWithoutUpdatingLayout(*element, rect);
-  }
-
-  bool SVGSvgElement::CheckEnclosure(const Ref<SVGElement> &element, SVGRect &rect) noexcept
-  {
-    (void)element->NodeDocument().UpdateLayoutIgnorePendingStylesheets(SvgQueryLayoutOptions, element.get());
-    return CheckEnclosureWithoutUpdatingLayout(*element, rect);
-  }
-
-  Ref<NodeList> SVGSvgElement::CollectIntersectionOrEnclosureList(SVGRect &rect, SVGElement *referenceElement,
-                                                                  bool (*checkFunction)(SVGElement &,
-                                                                                        SVGRect &)) noexcept
-  {
-    dom::SmallNodeList elements;
-    ContainerNode &root = referenceElement ? static_cast<ContainerNode &>(*referenceElement) : *this;
-    for (auto *node = root.FirstChild(); node; node = dom::TreeQueries::Next(*node, &root))
-    {
-      auto *element = DynamicDowncast<SVGElement>(*node);
-      if (element && checkFunction(*element, rect))
-      {
-        elements.push_back(ShareRef(*element));
-      }
-    }
-    return AdoptRef(*new StaticNodeList(krys::move(elements)));
+    return CheckSVGRegion(*this, element, rect, SVGRegionTest::IsEnclosed);
   }
 
   void SVGSvgElement::DeselectAll() noexcept
@@ -423,102 +330,257 @@ namespace krys::web
 
   Ref<SVGTransform> SVGSvgElement::CreateSVGTransform() noexcept
   {
-    return SVGTransform::Create(SVGTransformValue::SVG_TRANSFORM_MATRIX);
+    return SVGTransform::Create(svg::TransformType::Matrix);
   }
 
-  Ref<SVGTransform> SVGSvgElement::CreateSVGTransformFromMatrix(DOMMatrix2DInit matrixInit) noexcept
+  Ref<SVGTransform> SVGSvgElement::CreateSVGTransformFromMatrix(DOMMatrix2DInit matrix) noexcept
   {
+    // Members that aren't given keep the identity's values.
     AffineTransform transform;
-    if (matrixInit.A)
-    {
-      transform.SetA(*matrixInit.A);
-    }
-    if (matrixInit.B)
-    {
-      transform.SetB(*matrixInit.B);
-    }
-    if (matrixInit.C)
-    {
-      transform.SetC(*matrixInit.C);
-    }
-    if (matrixInit.D)
-    {
-      transform.SetD(*matrixInit.D);
-    }
-    if (matrixInit.E)
-    {
-      transform.SetE(*matrixInit.E);
-    }
-    if (matrixInit.F)
-    {
-      transform.SetF(*matrixInit.F);
-    }
+    transform.SetA(matrix.A.value_or(1));
+    transform.SetB(matrix.B.value_or(0));
+    transform.SetC(matrix.C.value_or(0));
+    transform.SetD(matrix.D.value_or(1));
+    transform.SetE(matrix.E.value_or(0));
+    transform.SetF(matrix.F.value_or(0));
     return SVGTransform::Create(transform);
   }
 
-  AffineTransform SVGSvgElement::LocalCoordinateSpaceTransform(svg::CTMScope mode) const noexcept
+  RefPtr<Element> SVGSvgElement::GetElementById(DOMStringView id) noexcept
+  {
+    return dom::mixins::NonElementParentNode::GetElementById(*this, id);
+  }
+
+#pragma endregion
+
+#pragma region SVG Animations
+
+  void SVGSvgElement::PauseAnimations() noexcept
+  {
+    Ref timeContainer = _timeContainer;
+    if (!timeContainer->IsPaused())
+    {
+      timeContainer->Pause();
+    }
+  }
+
+  void SVGSvgElement::UnpauseAnimations() noexcept
+  {
+    Ref timeContainer = _timeContainer;
+    if (timeContainer->IsPaused())
+    {
+      timeContainer->Resume();
+    }
+  }
+
+  bool SVGSvgElement::AnimationsPaused() const noexcept
+  {
+    return _timeContainer->IsPaused();
+  }
+
+  float SVGSvgElement::GetCurrentTime() const noexcept
+  {
+    return static_cast<float>(_timeContainer->Elapsed().Value());
+  }
+
+  void SVGSvgElement::SetCurrentTime(float seconds) noexcept
+  {
+    krys_debug_assert(std::isfinite(seconds));
+    _timeContainer->SetElapsed(std::max(seconds, 0.0f));
+  }
+
+  bool SVGSvgElement::HasActiveAnimation() const noexcept
+  {
+    return _timeContainer->IsActive();
+  }
+
+  void SVGSvgElement::PrepareForDocumentSuspension() noexcept
+  {
+    PauseAnimations();
+  }
+
+  void SVGSvgElement::ResumeFromDocumentSuspension() noexcept
+  {
+    UnpauseAnimations();
+  }
+
+#pragma endregion
+
+#pragma region Current translate
+
+  void SVGSvgElement::SetCurrentTranslate(const PointF &translation) noexcept
+  {
+    if (_currentTranslate->Value() == translation)
+    {
+      return;
+    }
+    _currentTranslate->SetValue(translation);
+    CurrentTranslateDidChange();
+  }
+
+  void SVGSvgElement::CommitPropertyChange(svg::Property *property) noexcept
+  {
+    // Assigning to the current translate point object pans the <svg>.
+    if (property == _currentTranslate.get())
+    {
+      CurrentTranslateDidChange();
+      return;
+    }
+    SVGGraphicsElement::CommitPropertyChange(property);
+  }
+
+  void SVGSvgElement::UpdateCurrentTranslateAccess() noexcept
+  {
+    if (IsOutermostSVGSVGElement())
+    {
+      _currentTranslate->Reattach(this, svg::PropertyAccess::ReadWrite);
+      return;
+    }
+    // Whenever an svg element is no longer outermost svg element, the x and y components of its current
+    // translate point object must be set to 0.
+    _currentTranslate->Reattach(this, svg::PropertyAccess::ReadOnly);
+    SetCurrentTranslate({});
+  }
+
+  void SVGSvgElement::CurrentTranslateDidChange() noexcept
+  {
+    if (!Renderer())
+    {
+      return;
+    }
+    UpdateSVGRendererForElementChange();
+    if (ParentNode() == &NodeDocument())
+    {
+      if (auto *view = NodeDocument().GetRenderView())
+      {
+        view->Repaint();
+      }
+    }
+  }
+
+#pragma endregion
+
+#pragma region Viewport
+
+  bool SVGSvgElement::HasIntrinsicWidth() const noexcept
+  {
+    return !Width().IsPercentage();
+  }
+
+  bool SVGSvgElement::HasIntrinsicHeight() const noexcept
+  {
+    return !Height().IsPercentage();
+  }
+
+  float SVGSvgElement::IntrinsicWidth() const noexcept
+  {
+    return HasIntrinsicWidth() ? Width().Value(svg::LengthContext(this)) : 0;
+  }
+
+  float SVGSvgElement::IntrinsicHeight() const noexcept
+  {
+    return HasIntrinsicHeight() ? Height().Value(svg::LengthContext(this)) : 0;
+  }
+
+  SizeF SVGSvgElement::CurrentViewportSizeExcludingZoom() const noexcept
+  {
+    // The laid out viewport, if there's one with a size; else the intrinsic size, if both are intrinsic.
+    SizeF size;
+    if (auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer()))
+    {
+      size = SizeF(root->ContentBoxRect().Size()) / root->Style().UsedZoom();
+    }
+    else if (auto *container = DynamicDowncast<LegacyRenderSVGViewportContainer>(Renderer()))
+    {
+      size = container->Viewport().Size();
+    }
+    if (!size.IsEmpty())
+    {
+      return size;
+    }
+    if (!HasIntrinsicWidth() || !HasIntrinsicHeight())
+    {
+      return {};
+    }
+    return {IntrinsicWidth(), IntrinsicHeight()};
+  }
+
+  RectF SVGSvgElement::CurrentViewBoxRect() const noexcept
+  {
+    if (_currentView && _currentView->ViewBox)
+    {
+      return *_currentView->ViewBox;
+    }
+    if (auto viewBox = ViewBox(); !viewBox.IsEmpty())
+    {
+      return viewBox;
+    }
+    // The root of an SVG image without a view box scales its intrinsic size to the image's.
+    auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer());
+    if (root && root->IsEmbeddedThroughSVGImage() && NodeDocument().DocumentElement().get() == this)
+    {
+      return {0, 0, IntrinsicWidth(), IntrinsicHeight()};
+    }
+    return {};
+  }
+
+  AffineTransform SVGSvgElement::ViewBoxToViewTransform(float viewWidth, float viewHeight) const noexcept
+  {
+    // The current view's preserveAspectRatio overrides the element's, and its transform comes after.
+    const auto &preserveAspectRatio = _currentView && _currentView->PreserveAspectRatio
+                                        ? *_currentView->PreserveAspectRatio
+                                        : PreserveAspectRatio();
+    auto transform = preserveAspectRatio.ViewBoxTransform(CurrentViewBoxRect(), {viewWidth, viewHeight});
+    if (_currentView && _currentView->Transform)
+    {
+      transform *= *_currentView->Transform;
+    }
+    return transform;
+  }
+
+  AffineTransform SVGSvgElement::LocalCoordinateSpaceTransform(svg::TransformScope scope) const noexcept
   {
     AffineTransform viewBoxTransform;
     if (!HasEmptyViewBox())
     {
-      SizeF size = CurrentViewportSizeExcludingZoom();
+      auto size = CurrentViewportSizeExcludingZoom();
       viewBoxTransform = ViewBoxToViewTransform(size.Width(), size.Height());
     }
 
+    // An inner <svg> places its viewport at (x, y) in its parent's user space. The outermost one, for the
+    // screen, maps its viewport to the document's: where its box is, without the zoom (which CSS
+    // coordinates include) and the scroll position.
     AffineTransform transform;
     if (!IsOutermostSVGSVGElement())
     {
-      SVGLengthContext lengthContext(this);
+      svg::LengthContext lengthContext(this);
       transform.Translate(X().Value(lengthContext), Y().Value(lengthContext));
     }
-    else if (mode == svg::CTMScope::ScreenScope)
+    else if (scope == svg::TransformScope::Screen)
     {
       if (auto *renderer = Renderer())
       {
         PointF location;
-        float zoomFactor = 1;
-
-        // At the SVG/HTML boundary (aka LegacyRenderSVGRoot), we apply the localToBorderBoxTransform
-        // to map an element from SVG viewport coordinates to CSS box coordinates.
-        // LegacyRenderSVGRoot's localToAbsolute method expects CSS box coordinates.
-        // We also need to adjust for the zoom level factored into CSS coordinates (bug #96361).
-        if (auto *legacyRenderSVGRoot = DynamicDowncast<LegacyRenderSVGRoot>(*renderer))
+        float unzoom = 1;
+        if (auto *root = DynamicDowncast<LegacyRenderSVGRoot>(*renderer))
         {
-          location = legacyRenderSVGRoot->LocalToBorderBoxTransform().MapPoint(location);
-          zoomFactor = 1 / renderer->Style().UsedZoom();
+          // The root's local-to-border-box transform includes the view box's translation, taken off below.
+          location = root->LocalToBorderBoxTransform().MapPoint(location);
+          unzoom = 1 / renderer->Style().UsedZoom();
         }
-
-        // Translate in our CSS parent coordinate space
-        // FIXME: This doesn't work correctly with CSS transforms.
+        // FIXME: The box's CSS transforms aren't taken into account.
         location = renderer->LocalToAbsolute(location, MapCoordinatesMode::UseTransforms);
-        location.Scale(zoomFactor);
-
-        // Be careful here! localToBorderBoxTransform() included the x/y offset coming from the
-        // viewBoxToViewTransform(), so we have to subtract it here (original cause of bug #27183)
+        location.Scale(unzoom);
         transform.Translate(location.X() - viewBoxTransform.E(), location.Y() - viewBoxTransform.F());
-
-        // Respect scroll offset.
         if (auto *view = NodeDocument().View())
         {
-          LayoutPoint scrollPosition = view->GetScrollPosition();
-          scrollPosition.Scale(zoomFactor);
+          auto scrollPosition = view->GetScrollPosition();
+          scrollPosition.Scale(unzoom);
           transform.Translate(-scrollPosition);
         }
       }
     }
-
     return transform.Multiply(viewBoxTransform);
-  }
-
-  bool SVGSvgElement::IsReplaced(const css::ComputedStyle *) const noexcept
-  {
-    return IsOutermostSVGSVGElement();
-  }
-
-  bool SVGSvgElement::SelfHasRelativeLengths() const noexcept
-  {
-    return X().IsRelative() || Y().IsRelative() || Width().IsRelative() || Height().IsRelative()
-           || HasAttributeNS(null, SVGNames::ViewBoxAttr().LocalName());
   }
 
   bool SVGSvgElement::HasTransformRelatedAttributes() const noexcept
@@ -527,319 +589,246 @@ namespace krys::web
     {
       return true;
     }
-
-    // 'x' / 'y' / 'viewBox' lead to a non-identity supplementalLayerTransform in RenderSVGViewportContainer
+    // x, y and a view box give the viewport container a transform of its own.
     DOMStringAtom noNamespace = null;
-    return (HasAttributeNS(noNamespace, SVGNames::XAttr().LocalName())
-            || HasAttributeNS(noNamespace, SVGNames::YAttr().LocalName()))
+    return HasAttributeNS(noNamespace, SVGNames::XAttr().LocalName())
+           || HasAttributeNS(noNamespace, SVGNames::YAttr().LocalName())
            || (HasAttributeNS(noNamespace, SVGNames::ViewBoxAttr().LocalName()) && !HasEmptyViewBox());
   }
 
-  RectF SVGSvgElement::CurrentViewBoxRect() const noexcept
+  bool SVGSvgElement::SelfHasRelativeLengths() const noexcept
   {
-    if (_useCurrentView)
-    {
-      if (auto viewSpec = _viewSpec)
-      {
-        return viewSpec->ViewBox();
-      }
-      return {};
-    }
-
-    auto viewBox = ViewBox();
-    if (!viewBox.IsEmpty())
-    {
-      return viewBox;
-    }
-
-    auto isEmbeddedThroughSVGImage = [this](const RenderElement *renderer) -> bool
-    {
-      auto isDocumentElement = NodeDocument().DocumentElement().get() == this;
-      if (!isDocumentElement)
-      {
-        return false;
-      }
-
-      if (!renderer)
-      {
-        return false;
-      }
-
-      if (auto *svgRoot = DynamicDowncast<LegacyRenderSVGRoot>(*renderer))
-      {
-        return svgRoot->IsEmbeddedThroughSVGImage();
-      }
-
-      return false;
-    };
-
-    if (!isEmbeddedThroughSVGImage(Renderer()))
-    {
-      return {};
-    }
-
-    // If no viewBox is specified but non-relative width/height values, then we
-    // should always synthesize a viewBox if we're embedded through a SVGImage.
-    return {0, 0, IntrinsicWidth(), IntrinsicHeight()};
+    return X().IsRelative() || Y().IsRelative() || Width().IsRelative() || Height().IsRelative()
+           || HasAttributeNS(null, SVGNames::ViewBoxAttr().LocalName());
   }
 
-  SizeF SVGSvgElement::CurrentViewportSizeExcludingZoom() const noexcept
-  {
-    SizeF viewportSize;
+#pragma endregion
 
-    if (Renderer())
-    {
-      if (auto *svgRoot = DynamicDowncast<LegacyRenderSVGRoot>(Renderer()))
-      {
-        viewportSize = SizeF(svgRoot->ContentBoxRect().Size()) / svgRoot->Style().UsedZoom();
-      }
-      else if (auto *svgViewportContainer = DynamicDowncast<LegacyRenderSVGViewportContainer>(Renderer()))
-      {
-        viewportSize = svgViewportContainer->Viewport().Size();
-      }
-      else
-      {
-        krys_debug_assert(false);
-        return {};
-      }
-    }
-
-    if (!viewportSize.IsEmpty())
-    {
-      return viewportSize;
-    }
-
-    if (!(HasIntrinsicWidth() && HasIntrinsicHeight()))
-    {
-      return {};
-    }
-
-    return {IntrinsicWidth(), IntrinsicHeight()};
-  }
-
-  bool SVGSvgElement::HasIntrinsicWidth() const noexcept
-  {
-    return Width().LengthType() != SVGLengthType::Percentage;
-  }
-
-  bool SVGSvgElement::HasIntrinsicHeight() const noexcept
-  {
-    return Height().LengthType() != SVGLengthType::Percentage;
-  }
-
-  float SVGSvgElement::IntrinsicWidth() const noexcept
-  {
-    if (Width().LengthType() == SVGLengthType::Percentage)
-    {
-      return 0;
-    }
-
-    SVGLengthContext lengthContext(this);
-    return Width().Value(lengthContext);
-  }
-
-  float SVGSvgElement::IntrinsicHeight() const noexcept
-  {
-    if (Height().LengthType() == SVGLengthType::Percentage)
-    {
-      return 0;
-    }
-
-    SVGLengthContext lengthContext(this);
-    return Height().Value(lengthContext);
-  }
-
-  AffineTransform SVGSvgElement::ViewBoxToViewTransform(float viewWidth, float viewHeight) const noexcept
-  {
-    if (!_useCurrentView || !_viewSpec)
-    {
-      return SVGFitToViewBox::ViewBoxToViewTransform(CurrentViewBoxRect(), PreserveAspectRatio(), viewWidth,
-                                                     viewHeight);
-    }
-
-    auto viewSpec = _viewSpec;
-    AffineTransform transform = SVGFitToViewBox::ViewBoxToViewTransform(
-      CurrentViewBoxRect(), viewSpec->PreserveAspectRatio(), viewWidth, viewHeight);
-    transform *= viewSpec->Transform()->Concatenate();
-    return transform;
-  }
-
-  // getElementById on SVGSVGElement is restricted to only the child subtree defined by the <svg> element.
-  // See http://www.w3.org/TR/SVG11/struct.html#InterfaceSVGSVGElement
-  RefPtr<Element> SVGSvgElement::GetElementById(DOMStringView id) noexcept
-  {
-    return dom::mixins::NonElementParentNode::GetElementById(*this, id);
-  }
-
-  bool SVGSvgElement::IsValid() const noexcept
-  {
-    return SVGTests::IsValid();
-  }
+#pragma region Views
 
   bool SVGSvgElement::ScrollToFragment(DOMStringView fragmentIdentifier) noexcept
   {
     auto *renderer = Renderer();
+    bool hadCurrentView = _currentView.has_value();
+    _currentView = null;
 
-    auto view = _viewSpec;
-    if (view)
-    {
-      view->Reset();
-    }
-
-    bool hadUseCurrentView = _useCurrentView;
-    _useCurrentView = false;
-
-    auto invalidateView = [](RenderElement &renderer)
-    {
-      LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(renderer);
-    };
-
+    // An SVG view specification gives the view, or none if it's in error.
     if (fragmentIdentifier.starts_with(u8"svgView("))
     {
-      if (!view)
+      _currentView = svg::ViewSpecification::Parse(fragmentIdentifier);
+      if (renderer && (hadCurrentView || _currentView))
       {
-        view = ShareRefPtr(&CurrentView()); // Create the SVGViewSpec.
+        LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
       }
-      if (view->ParseViewSpec(fragmentIdentifier))
-      {
-        _useCurrentView = true;
-      }
-      else
-      {
-        view->Reset();
-      }
-      if (renderer && (hadUseCurrentView || _useCurrentView))
-      {
-        invalidateView(*renderer);
-      }
-      return _useCurrentView;
+      return _currentView.has_value();
     }
 
-    // Spec: If the SVG fragment identifier addresses a "view" element within an SVG document (e.g.,
-    // MyDrawing.svg#MyView) then the root 'svg' element is displayed in the SVG viewport. Any view
-    // specification attributes included on the given "view" element override the corresponding view
-    // specification attributes on the root 'svg' element.
-    if (auto viewElement = FindViewAnchor(fragmentIdentifier))
+    // A <view>'s id displays the document's root <svg> with the view attributes the <view> has overriding
+    // the root's.
+    // @see https://svgwg.org/svg2-draft/linking.html#SVGFragmentIdentifiers
+    auto view = FindViewAnchor(fragmentIdentifier);
+    auto *target = view ? ViewTargetElement(*view) : nullptr;
+    if (!target)
     {
-      if (auto *rootElement = FindRootAnchor(viewElement.get()))
-      {
-        if (auto *currentViewElement = rootElement->_currentViewElement.get())
-        {
-          krys_debug_assert(currentViewElement->TargetElement() == rootElement);
-
-          // If the viewElement has changed, remove the link from the SVGViewElement to the previously
-          // selected SVGSVGElement.
-          if (currentViewElement != viewElement.get())
-          {
-            currentViewElement->ResetTargetElement();
-          }
-        }
-
-        if (rootElement->_currentViewElement.get() != viewElement.get())
-        {
-          rootElement->_currentViewElement = CreateWeakPtr(viewElement.get());
-          viewElement->SetTargetElement(*rootElement);
-        }
-
-        rootElement->InheritViewAttributes(*viewElement);
-        if (auto *rootRenderer = rootElement->Renderer())
-        {
-          invalidateView(*rootRenderer);
-        }
-        _currentViewFragmentIdentifier = DOMString(fragmentIdentifier);
-        return true;
-      }
+      // FIXME: Any other element's id should bring it into view and highlight it.
+      return false;
     }
-
-    // FIXME: We need to decide which <svg> to focus on, and zoom to it.
-    // FIXME: We need to actually "highlight" the viewTarget(s).
-    return false;
+    if (auto *previous = target->_currentViewElement.get(); previous != view.get())
+    {
+      if (previous)
+      {
+        krys_debug_assert(previous->TargetElement() == target);
+        previous->ResetTargetElement();
+      }
+      target->_currentViewElement = CreateWeakPtr(view.get());
+      view->SetTargetElement(*target);
+    }
+    target->InheritViewAttributes(*view);
+    if (auto *targetRenderer = target->Renderer())
+    {
+      LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*targetRenderer);
+    }
+    _currentViewFragmentIdentifier = DOMString(fragmentIdentifier);
+    return true;
   }
 
   void SVGSvgElement::ResetScrollAnchor() noexcept
   {
-    if (!_useCurrentView && _currentViewFragmentIdentifier.empty())
+    if (!_currentView && _currentViewFragmentIdentifier.empty())
     {
       return;
     }
-
-    if (auto viewSpec = _viewSpec)
-    {
-      viewSpec->Reset();
-    }
-
     if (!_currentViewFragmentIdentifier.empty())
     {
-      if (auto *rootElement = FindRootAnchor(_currentViewFragmentIdentifier))
+      auto view = FindViewAnchor(_currentViewFragmentIdentifier);
+      if (auto *target = view ? ViewTargetElement(*view) : nullptr)
       {
-        auto &view = rootElement->CurrentView();
-        view.SetViewBox(ViewBox());
-        view.SetPreserveAspectRatio(PreserveAspectRatio());
-        _currentViewFragmentIdentifier = {};
+        target->_currentView = null;
       }
+      _currentViewFragmentIdentifier = {};
     }
-
-    _useCurrentView = false;
-
-    auto *renderer = Renderer();
-    if (!renderer)
+    _currentView = null;
+    if (auto *renderer = Renderer())
     {
-      return;
+      LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
     }
-
-    LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
   }
 
-  void SVGSvgElement::InheritViewAttributes(const SVGViewElement &viewElement) noexcept
+  void SVGSvgElement::InheritViewAttributes(const SVGViewElement &view) noexcept
   {
-    auto &view = CurrentView();
-    _useCurrentView = true;
-
+    svg::ViewSpecification specification;
     DOMStringAtom noNamespace = null;
-    if (viewElement.HasAttributeNS(noNamespace, SVGNames::ViewBoxAttr().LocalName()))
+    if (view.HasAttributeNS(noNamespace, SVGNames::ViewBoxAttr().LocalName()))
     {
-      view.SetViewBox(viewElement.ViewBox());
+      specification.ViewBox = view.ViewBox();
     }
-    else
+    if (view.HasAttributeNS(noNamespace, SVGNames::PreserveAspectRatioAttr().LocalName()))
     {
-      view.SetViewBox(ViewBox());
+      specification.PreserveAspectRatio = view.PreserveAspectRatio();
     }
-
-    if (viewElement.HasAttributeNS(noNamespace, SVGNames::PreserveAspectRatioAttr().LocalName()))
-    {
-      view.SetPreserveAspectRatio(viewElement.PreserveAspectRatio());
-    }
-    else
-    {
-      view.SetPreserveAspectRatio(PreserveAspectRatio());
-    }
+    _currentView = specification;
   }
 
   RefPtr<SVGViewElement> SVGSvgElement::FindViewAnchor(DOMStringView fragmentIdentifier) const noexcept
   {
-    auto *anchor = NodeDocument().FindAnchor(fragmentIdentifier);
-    auto *svgAnchor = anchor ? DynamicDowncast<SVGElement>(*anchor) : nullptr;
-    return svgAnchor ? ShareRefPtr(DynamicDowncast<SVGViewElement>(*svgAnchor)) : nullptr;
+    auto *anchor = DynamicDowncast<SVGElement>(NodeDocument().FindAnchor(fragmentIdentifier));
+    return anchor ? ShareRefPtr(DynamicDowncast<SVGViewElement>(*anchor)) : nullptr;
   }
 
-  SVGSvgElement *SVGSvgElement::FindRootAnchor(const SVGViewElement *viewElement) noexcept
+  SVGSvgElement *SVGSvgElement::ViewTargetElement(const SVGViewElement &view) noexcept
   {
-    if (!viewElement)
-    {
-      return nullptr;
-    }
-
-    auto documentElement = viewElement->NodeDocument().DocumentElement();
-    auto *svgElement = documentElement ? DynamicDowncast<SVGElement>(*documentElement) : nullptr;
-    return svgElement ? DynamicDowncast<SVGSvgElement>(*svgElement) : nullptr;
+    auto root = view.NodeDocument().DocumentElement();
+    auto *svgRoot = DynamicDowncast<SVGElement>(root.get());
+    return svgRoot ? DynamicDowncast<SVGSvgElement>(*svgRoot) : nullptr;
   }
 
-  SVGSvgElement *SVGSvgElement::FindRootAnchor(DOMStringView fragmentIdentifier) const noexcept
+#pragma endregion
+
+#pragma region Tree and attribute changes
+
+  void SVGSvgElement::OnInsert() noexcept
   {
-    if (auto viewElement = FindViewAnchor(fragmentIdentifier))
+    if (IsConnected())
     {
-      return FindRootAnchor(viewElement.get());
+      Ref document = ShareRef(NodeDocument());
+      auto &extensions = document->SVGExtensions();
+      extensions.AddTimeContainer(*this);
+      if (!extensions.AnimationsPaused())
+      {
+        UnpauseAnimations();
+      }
+      // The document begins its time containers once it's parsed and loaded; one inserted later begins now.
+      if (!document->Parsing() && document->LoadEventFinished())
+      {
+        _timeContainer->Begin();
+      }
     }
-    return nullptr;
+    SVGGraphicsElement::OnInsert();
+    UpdateCurrentTranslateAccess();
   }
+
+  void SVGSvgElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    if (oldAncestor.IsConnected() && !IsConnected())
+    {
+      NodeDocument().SVGExtensions().RemoveTimeContainer(*this);
+      PauseAnimations();
+    }
+    SVGGraphicsElement::OnRemove(isSubtreeRoot, oldAncestor);
+    UpdateCurrentTranslateAccess();
+  }
+
+  void SVGSvgElement::OnAdopt(Document &oldDocument) noexcept
+  {
+    oldDocument.UnregisterForDocumentSuspensionCallbacks(*this);
+    NodeDocument().RegisterForDocumentSuspensionCallbacks(*this);
+    SVGGraphicsElement::OnAdopt(oldDocument);
+  }
+
+  void SVGSvgElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                                       Maybe<DOMStringView> value) noexcept
+  {
+    auto string = value.value_or(DOMStringView {});
+    if (name == SVGNames::XAttr())
+    {
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
+    }
+    else if (name == SVGNames::YAttr())
+    {
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
+    }
+    else if (name == SVGNames::WidthAttr())
+    {
+      _width->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
+                                                            svg::NegativeLengths::Forbid, u8"100%"));
+    }
+    else if (name == SVGNames::HeightAttr())
+    {
+      _height->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
+                                                             svg::NegativeLengths::Forbid, u8"100%"));
+    }
+    SVGFitToViewBox::ParseAttribute(name, value);
+    SVGGraphicsElement::AttributeChanged(name, oldValue, value);
+  }
+
+  void SVGSvgElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
+  {
+    if (PropertyRegistry::IsKnownAttribute(attributeName))
+    {
+      InstanceInvalidationGuard guard(*this);
+      SetPresentationalHintStyleIsDirty();
+      UpdateSVGRendererForElementChange();
+      return;
+    }
+    if (SVGFitToViewBox::IsKnownAttribute(attributeName))
+    {
+      if (auto *renderer = Renderer())
+      {
+        renderer->SetNeedsTransformUpdate();
+        if (auto *root = DynamicDowncast<LegacyRenderSVGRoot>(*renderer))
+        {
+          root->SetNeedsLayoutIfNeededAfterIntrinsicSizeChange();
+        }
+      }
+      UpdateSVGRendererForElementChange();
+      return;
+    }
+    SVGGraphicsElement::SVGAttributeChanged(attributeName);
+  }
+
+#pragma endregion
+
+#pragma region Rendering
+
+  bool SVGSvgElement::IsReplaced(const css::ComputedStyle *) const noexcept
+  {
+    return IsOutermostSVGSVGElement();
+  }
+
+  bool SVGSvgElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
+  {
+    if (!IsValid())
+    {
+      return false;
+    }
+    // FIXME: A root <svg> with display: none should have no renderer, but the frame view and SVG images
+    // expect the root's renderer.
+    if (NodeDocument().DocumentElement().get() == this)
+    {
+      return true;
+    }
+    // NOLINTNEXTLINE(bugprone-parent-virtual-call): an outermost <svg> in HTML is rendered too.
+    return StyledElement::RendererIsNeeded(style);
+  }
+
+  RenderPtr<RenderElement> SVGSvgElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
+  {
+    if (IsOutermostSVGSVGElement())
+    {
+      return CreateRenderer<LegacyRenderSVGRoot>(*this, krys::move(style));
+    }
+    return CreateRenderer<LegacyRenderSVGViewportContainer>(*this, krys::move(style));
+  }
+
+#pragma endregion
 }

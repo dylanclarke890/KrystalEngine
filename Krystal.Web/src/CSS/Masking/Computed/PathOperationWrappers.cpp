@@ -33,7 +33,7 @@
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Url.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web::css
 {
@@ -69,7 +69,7 @@ namespace krys::web::css
                                                const specified::Url &url) noexcept
   {
     auto styleUrl = ToComputedUrl(url, context.GetDocument());
-    auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, context.GetDocument());
+    auto fragment = svg::FragmentIdentifier(styleUrl, context.GetDocument());
 
     const auto &treeScope = [&]() -> const DocumentOrShadowRoot &
     {
@@ -79,7 +79,7 @@ namespace krys::web::css
       }
       return context.GetDocument();
     }();
-    auto target = SVGURIReference::TargetElementFromIRIString(styleUrl, treeScope);
+    auto target = svg::TargetElement(styleUrl, treeScope);
 
     return ReferencePathOperation::Create(styleUrl, fragment,
                                           DynamicDowncast<SVGElement>(target.Element.get()));

@@ -11,8 +11,10 @@
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Rendering/RenderTreeAsText.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGLineElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -68,7 +70,7 @@ layer at (0,0) size 800x104
     clone = TargetClone(fixture, use);
     REQUIRE(clone);
     CHECK(clone->GetAttribute(u8"width") == DOMString(u8"15"));
-    CHECK(Downcast<SVGRectElement>(*clone).Width().ValueInSpecifiedUnits() == 15);
+    CHECK(Downcast<SVGRectElement>(*clone).Width().Factor() == 15);
 
     // So do changes to its inline style through the CSSOM.
     REQUIRE_FALSE(rect.Style().SetProperty(u8"fill", u8"blue", u8"").HasException());
@@ -239,5 +241,75 @@ layer at (0,0) size 800x104
     CHECK(missingEvents->Loads == 0);
     auto *missingRoot = missing.UserAgentShadowRoot();
     CHECK((!missingRoot || !missingRoot->FirstChild()));
+  }
+
+  TEST_CASE("SVGUseElement: a symbol's view box", "[SVG][SVGUseElement][SVGSymbolElement]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><svg><symbol id=s viewBox="0 0 10 10"><rect width=10 height=10 />)html"
+      u8R"html(</symbol><use id=u href="#s" width=20 height=20 /></svg>)html"};
+    auto &use = ById<SVGUseElement>(*fixture.Document, u8"u");
+    auto &symbol = ById<SVGSymbolElement>(*fixture.Document, u8"s");
+    REQUIRE(TargetClone(fixture, use));
+    REQUIRE(symbol.Instances().size() == 1);
+
+    // A change to the view box has the <use> clone the symbol again.
+    REQUIRE_FALSE(symbol.SetAttribute(u8"viewBox", u8"0 0 5 5").HasException());
+    CHECK(symbol.Instances().empty());
+    auto *clone = TargetClone(fixture, use);
+    REQUIRE(clone);
+    REQUIRE(Is<SVGSvgElement>(*clone));
+    CHECK(Downcast<SVGSvgElement>(*clone).ViewBox() == RectF(0, 0, 5, 5));
+  }
+
+  TEST_CASE("SVGUseElement: instanceRoot is the shadow root's first child",
+            "[SVG][SVGUseElement][svg:__svg__SVGUseElement__instanceRoot]")
+  {
+    ResolverFixture fixture {u8R"html(<!DOCTYPE html><svg><rect id=r width=10 height=10 />)html"
+                             u8R"html(<use id=u href="#r" /><use id=none href="#missing" /></svg>)html"};
+    auto &use = ById<SVGUseElement>(*fixture.Document, u8"u");
+    auto *clone = TargetClone(fixture, use);
+    REQUIRE(clone);
+    CHECK(use.InstanceRoot().get() == clone);
+    CHECK(use.AnimatedInstanceRoot().get() == clone);
+
+    // Without a shadow tree, there's none.
+    CHECK_FALSE(ById<SVGUseElement>(*fixture.Document, u8"none").InstanceRoot());
+  }
+
+  TEST_CASE("SVGUseElement: a width or height of 0 overrides the symbol's",
+            "[SVG][SVGUseElement][svg:UseLayout]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><svg><symbol id=s width=30 height=40><rect width=10 height=10 /></symbol>)html"
+      u8R"html(<use id=zero href="#s" width=0 /><use id=auto href="#s" width=auto height=-5 /></svg>)html"};
+
+    // 0 disables the instance; auto, or a negative (invalid) value, keeps the symbol's.
+    auto *zero = TargetClone(fixture, ById<SVGUseElement>(*fixture.Document, u8"zero"));
+    REQUIRE(zero);
+    CHECK(zero->GetAttribute(u8"width") == DOMString(u8"0"));
+    CHECK(zero->GetAttribute(u8"height") == DOMString(u8"40"));
+    auto *automatic = TargetClone(fixture, ById<SVGUseElement>(*fixture.Document, u8"auto"));
+    REQUIRE(automatic);
+    CHECK(automatic->GetAttribute(u8"width") == DOMString(u8"30"));
+    CHECK(automatic->GetAttribute(u8"height") == DOMString(u8"40"));
+  }
+
+  TEST_CASE("SVGUseElement: in a clipPath it may reference a basic shape, path or text",
+            "[SVG][SVGUseElement][css-masking:ClipPathElement]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><svg><line id=l x2=10 y2=10 /><g id=g><rect /></g>)html"
+      u8R"html(<clipPath><use id=line href="#l" /><use id=group href="#g" /></clipPath></svg>)html"};
+    auto &line = ById<SVGUseElement>(*fixture.Document, u8"line");
+    REQUIRE(TargetClone(fixture, line));
+    auto child = line.ClipChild();
+    REQUIRE(child);
+    CHECK(Is<SVGLineElement>(*child));
+
+    // An indirect reference is an error.
+    auto &group = ById<SVGUseElement>(*fixture.Document, u8"group");
+    REQUIRE(TargetClone(fixture, group));
+    CHECK_FALSE(group.ClipChild());
   }
 }

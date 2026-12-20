@@ -4,8 +4,8 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
@@ -27,7 +27,8 @@ namespace krys::web::svg::tests
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(TestSVGElement);
 
   public:
-    using PropertyRegistry = SVGPropertyOwnerRegistry<TestSVGElement, SVGElement, SVGTests, SVGURIReference>;
+    using PropertyRegistry =
+      svg::PropertyOwnerRegistry<TestSVGElement, SVGElement, SVGTests, SVGURIReference>;
 
     Ref<SVGAnimatedLength> X;
     Ref<SVGAnimatedLength> Dx;
@@ -40,7 +41,7 @@ namespace krys::web::svg::tests
     Ref<SVGAnimatedNumber> StdDeviationY;
     Ref<SVGAnimatedEnumeration> Units;
     Ref<SVGAnimatedAngle> OrientAngle;
-    Ref<SVGAnimatedOrientType> OrientType;
+    Ref<svg::AnimatedOrientType> OrientType;
     Ref<SVGAnimatedLengthList> Lengths;
     Ref<SVGAnimatedNumberList> Numbers;
     Ref<SVGAnimatedPointList> Points;
@@ -55,22 +56,23 @@ namespace krys::web::svg::tests
     uint32 ClearedTargets {0};
 
     explicit TestSVGElement(Document &document, bool selfRelative = false) noexcept
-        : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::None),
-          SVGTests(this), SVGURIReference(this), X(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-          Dx(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
+        : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::None),
+          SVGTests(this), SVGURIReference(this),
+          X(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+          Dx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
           Boolean(SVGAnimatedBoolean::Create(this)), Integer(SVGAnimatedInteger::Create(this, 7)),
           OrderX(SVGAnimatedInteger::Create(this, 1)), OrderY(SVGAnimatedInteger::Create(this, 1)),
           Number(SVGAnimatedNumber::Create(this, 1.5f)), StdDeviationX(SVGAnimatedNumber::Create(this)),
           StdDeviationY(SVGAnimatedNumber::Create(this)),
           Units(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
           OrientAngle(SVGAnimatedAngle::Create(this)),
-          OrientType(SVGAnimatedOrientType::Create(this, SVGMarkerOrientAngle)),
-          Lengths(SVGAnimatedLengthList::Create(this, SVGLengthMode::Height)),
+          OrientType(svg::AnimatedOrientType::Create(this, svg::MarkerOrient::Angle)),
+          Lengths(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Vertical)),
           Numbers(SVGAnimatedNumberList::Create(this)), Points(SVGAnimatedPointList::Create(this)),
           PreserveAspectRatio(SVGAnimatedPreserveAspectRatio::Create(this)),
           ViewBox(SVGAnimatedRect::Create(this)), String(SVGAnimatedString::Create(this)),
           Transform(SVGAnimatedTransformList::Create(this)),
-          ViewTransform(SVGTransformList::Create(this, SVGPropertyAccess::ReadWrite)),
+          ViewTransform(SVGTransformList::Create(this, svg::PropertyAccess::ReadWrite)),
           SelfRelative(selfRelative)
     {
       static bool didRegistration = false;
@@ -126,11 +128,11 @@ namespace krys::web::svg::tests
       auto string = value.value_or(DOMStringView {});
       if (name == SVGNames::XAttr())
       {
-        X->SetBaseValInternal(SVGLengthValue(SVGLengthMode::Width, string));
+        X->SetBaseValInternal(svg::Length(svg::LengthDirection::Horizontal, string));
       }
       else if (name == TestAttributeName(u8"dx"))
       {
-        Dx->SetBaseValInternal(SVGLengthValue(SVGLengthMode::Width, string));
+        Dx->SetBaseValInternal(svg::Length(svg::LengthDirection::Horizontal, string));
       }
       else if (name == TestAttributeName(u8"result"))
       {

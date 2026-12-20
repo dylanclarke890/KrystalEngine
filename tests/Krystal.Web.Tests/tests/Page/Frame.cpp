@@ -34,10 +34,10 @@
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/SVG/Animation/SMILTimeContainer.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 
 namespace krys::web::tests
 {
@@ -777,9 +777,9 @@ namespace krys::web::tests
     for (int i = 0; i < 2; ++i)
     {
       CHECK(fixture.TestFrame->IsRenderingUpdateScheduled());
-      auto x = rect.X().ValueInSpecifiedUnits();
+      auto x = rect.X().Factor();
       fixture.TestFrame->UpdateRendering();
-      CHECK(rect.X().ValueInSpecifiedUnits() > x);
+      CHECK(rect.X().Factor() > x);
     }
   }
 }

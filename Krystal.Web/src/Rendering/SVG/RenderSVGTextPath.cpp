@@ -40,32 +40,37 @@ namespace krys::web
 
   SVGGeometryElement *RenderSVGTextPath::TargetElement() const noexcept
   {
-    auto target = SVGURIReference::TargetElementFromIRIString(TextPathElement().Href(),
-                                                              TextPathElement().TreeScopeForSVGReferences());
+    // The path attribute is used rather than href.
+    if (TextPathElement().PathAttribute())
+    {
+      return nullptr;
+    }
+    auto target = svg::TargetElement(TextPathElement().Href(), TextPathElement().TreeScopeForSVGReferences());
     auto *svgElement = DynamicDowncast<SVGElement>(target.Element.get());
     return svgElement ? DynamicDowncast<SVGGeometryElement>(*svgElement) : nullptr;
   }
 
   Path RenderSVGTextPath::LayoutPath() const noexcept
   {
+    if (auto *pathAttribute = TextPathElement().PathAttribute())
+    {
+      return pathAttribute->ToPath();
+    }
+
     RefPtr element = ShareRefPtr(TargetElement());
     if (!element)
     {
       return {};
     }
 
+    // The referenced element's path is in the <text>'s user space, its transform applying on top.
+    // https://svgwg.org/svg2-draft/text.html#TextPathElementHrefAttribute
     auto path = PathFromGraphicsElement(*element);
-
-    // Spec:  The transform attribute on the referenced 'path' element represents a
-    // supplemental transformation relative to the current user coordinate system for
-    // the current 'text' element, including any adjustments to the current user coordinate
-    // system due to a possible transform attribute on the current 'text' element.
-    // http://www.w3.org/TR/SVG/text.html#TextPathElement
     path.Transform(element->AnimatedLocalTransform());
     return path;
   }
 
-  const SVGLengthValue &RenderSVGTextPath::StartOffset() const noexcept
+  const svg::Length &RenderSVGTextPath::StartOffset() const noexcept
   {
     return TextPathElement().StartOffset();
   }

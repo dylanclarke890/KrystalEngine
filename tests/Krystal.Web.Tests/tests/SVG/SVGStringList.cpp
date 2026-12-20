@@ -9,12 +9,13 @@ namespace krys::web::svg::tests
     RecordingPropertyOwner owner;
     auto list = SVGStringList::Create(&owner);
 
-    CHECK(list->Parse(u8" a,b  ,c d", u8','));
+    // A set of space-separated tokens, split on ASCII whitespace.
+    list->Reset(u8" a b\t c d ");
     REQUIRE(list->NumberOfItems() == 4);
     CHECK(list->Items()[2] == u8"c");
     CHECK(list->ValueAsString() == u8"a b c d");
 
-    // Resetting splits on spaces, and keeps an empty string when there is nothing else.
+    // An empty list keeps an empty string, so a present but empty attribute differs from an absent one.
     list->Reset(u8"x y");
     CHECK(list->ValueAsString() == u8"x y");
     list->Reset(u8"   ");
@@ -39,5 +40,18 @@ namespace krys::web::svg::tests
     CHECK(removed.Value() == u8"w");
     CHECK(list->ValueAsString() == u8"v z");
     CHECK(owner.Committed.size() == 4);
+  }
+
+  TEST_CASE("SVGStringList: comma-separated tokens", "[SVG][SVGStringList]")
+  {
+    RecordingPropertyOwner owner;
+    auto list = SVGStringList::Create(&owner, SVGStringList::Separator::Comma);
+
+    // Tokens are split on commas, with the whitespace around them stripped; spaces within one are kept.
+    list->Reset(u8" en-GB , fr,de x");
+    REQUIRE(list->NumberOfItems() == 3);
+    CHECK(list->Items()[0] == u8"en-GB");
+    CHECK(list->Items()[2] == u8"de x");
+    CHECK(list->ValueAsString() == u8"en-GB, fr, de x");
   }
 }

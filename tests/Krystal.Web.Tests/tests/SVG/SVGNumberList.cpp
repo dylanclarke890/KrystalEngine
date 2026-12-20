@@ -20,7 +20,7 @@ namespace krys::web::svg::tests
   TEST_CASE("SVGNumber: values and owners", "[SVG][SVGNumber]")
   {
     RecordingPropertyOwner owner;
-    auto number = SVGNumber::Create(&owner, SVGPropertyAccess::ReadWrite, 1.5f);
+    auto number = SVGNumber::Create(&owner, svg::PropertyAccess::ReadWrite, 1.5f);
     CHECK(number->ValueForBindings() == 1.5f);
     CHECK(number->ValueAsString() == u8"1.5");
 
@@ -28,7 +28,7 @@ namespace krys::web::svg::tests
     CHECK(number->ValueAsString() == u8"4");
     CHECK(owner.Committed.size() == 1);
 
-    auto readOnly = SVGNumber::Create(&owner, SVGPropertyAccess::ReadOnly);
+    auto readOnly = SVGNumber::Create(&owner, svg::PropertyAccess::ReadOnly);
     CHECK(readOnly->SetValueForBindings(1).GetException().Code()
           == ExceptionCode::NoModificationAllowedError);
     CHECK(SVGNumber::Create(2)->Clone()->ValueForBindings() == 2);

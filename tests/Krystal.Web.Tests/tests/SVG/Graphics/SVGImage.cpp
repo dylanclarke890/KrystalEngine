@@ -148,9 +148,9 @@ namespace krys::web::svg::tests
     for (int i = 0; i < 2; ++i)
     {
       CHECK(frame->IsRenderingUpdateScheduled());
-      auto x = rect.X().ValueInSpecifiedUnits();
+      auto x = rect.X().Factor();
       frame->UpdateRendering();
-      CHECK(rect.X().ValueInSpecifiedUnits() > x);
+      CHECK(rect.X().Factor() > x);
     }
 
     // Held by the page showing it, the image's animations pause, and play again after.

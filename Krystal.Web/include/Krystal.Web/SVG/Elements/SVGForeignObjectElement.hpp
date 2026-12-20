@@ -1,23 +1,4 @@
-﻿/*
- * Copyright (C) 2006-2018 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 
@@ -39,47 +20,55 @@ namespace krys::web
   public:
     explicit SVGForeignObjectElement(Document &document) noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &X() const noexcept
-    {
-      return _x->CurrentValue();
-    }
+#pragma region SVGForeignObjectElement
 
-    KRYS_NODISCARD const SVGLengthValue &Y() const noexcept
-    {
-      return _y->CurrentValue();
-    }
-
-    KRYS_NODISCARD const SVGLengthValue &Width() const noexcept
-    {
-      return _width->CurrentValue();
-    }
-
-    KRYS_NODISCARD const SVGLengthValue &Height() const noexcept
-    {
-      return _height->CurrentValue();
-    }
-
+    /// @see https://svgwg.org/svg2-draft/embedded.html#__svg__SVGForeignObjectElement__x
     KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
     {
       return *_x;
     }
 
+    /// @see https://svgwg.org/svg2-draft/embedded.html#__svg__SVGForeignObjectElement__y
     KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
     {
       return *_y;
     }
 
+    /// @see https://svgwg.org/svg2-draft/embedded.html#__svg__SVGForeignObjectElement__width
     KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
     {
       return *_width;
     }
 
+    /// @see https://svgwg.org/svg2-draft/embedded.html#__svg__SVGForeignObjectElement__height
     KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
     {
       return *_height;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGForeignObjectElement, SVGGraphicsElement>;
+#pragma endregion
+
+    KRYS_NODISCARD const svg::Length &X() const noexcept
+    {
+      return _x->CurrentValue();
+    }
+
+    KRYS_NODISCARD const svg::Length &Y() const noexcept
+    {
+      return _y->CurrentValue();
+    }
+
+    KRYS_NODISCARD const svg::Length &Width() const noexcept
+    {
+      return _width->CurrentValue();
+    }
+
+    KRYS_NODISCARD const svg::Length &Height() const noexcept
+    {
+      return _height->CurrentValue();
+    }
+
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGForeignObjectElement, SVGGraphicsElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -87,17 +76,18 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept final;
 
-    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &) const noexcept final;
+    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     KRYS_NODISCARD bool IsValid() const noexcept final
     {
       return SVGTests::IsValid();
     }
 
+    // The rectangle's lengths can be relative to the viewport.
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final
     {
       return true;

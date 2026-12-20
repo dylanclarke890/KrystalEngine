@@ -9,9 +9,10 @@
 #include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNumber.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
@@ -38,20 +39,20 @@ namespace krys::web::svg::tests
 
     SECTION("x, y, width and height")
     {
-      CHECK(svg.X().ValueAsString() == u8"0");
-      CHECK(svg.Width().ValueAsString() == u8"100%");
-      CHECK(svg.Height().ValueAsString() == u8"100%");
+      CHECK(svg.X().ToString() == u8"0");
+      CHECK(svg.Width().ToString() == u8"100%");
+      CHECK(svg.Height().ToString() == u8"100%");
 
       REQUIRE_FALSE(svg.SetAttribute(u8"x", u8"10").HasException());
       REQUIRE_FALSE(svg.SetAttribute(u8"width", u8"200").HasException());
       REQUIRE_FALSE(svg.SetAttribute(u8"height", u8"-5").HasException());
-      CHECK(svg.X().ValueAsString() == u8"10");
-      CHECK(svg.Width().ValueAsString() == u8"200");
+      CHECK(svg.X().ToString() == u8"10");
+      CHECK(svg.Width().ToString() == u8"200");
       // Negative sizes are errors, which leave the initial value.
-      CHECK(svg.Height().ValueAsString() == u8"100%");
+      CHECK(svg.Height().ToString() == u8"100%");
 
       svg.RemoveAttribute(u8"width");
-      CHECK(svg.Width().ValueAsString() == u8"100%");
+      CHECK(svg.Width().ToString() == u8"100%");
 
       // A change to the property is written to the attribute.
       REQUIRE_FALSE(svg.XAnimated().BaseVal()->SetValueAsString(u8"3px").HasException());
@@ -153,11 +154,8 @@ namespace krys::web::svg::tests
     CHECK(a.ViewBoxToViewTransform(200, 100) == AffineTransform(0.5, 0, 0, 0.5, 0, 0));
     CHECK(d.ViewBoxToViewTransform(200, 100).IsIdentity());
 
-    // Viewport elements, including <foreignObject>s.
-    CHECK(c.NearestViewportElement() == &b);
-    CHECK(c.FarthestViewportElement() == &a);
-    CHECK(a.NearestViewportElement() == nullptr);
-    CHECK(a.FarthestViewportElement() == nullptr);
+    CHECK(c.ViewportElement() == &b);
+    CHECK(a.ViewportElement() == nullptr);
 
     // A view box makes lengths relative, as do the default width and height.
     CHECK(b.HasRelativeLengths());
@@ -169,12 +167,13 @@ namespace krys::web::svg::tests
     CHECK_FALSE(d.HasTransformRelatedAttributes());
 
     // The CTM of an inner <svg> goes up to its nearest viewport: b's place and view box, then a's view box.
-    CHECK(b.GetCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
+    CHECK(b.GetCTM(SVGGraphicsElement::DisallowStyleUpdate) == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
     CHECK(b.GetCTMForBindings()->Value() == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
-    CHECK(b.GetScreenCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
-    CHECK(a.GetCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 0, 0));
+    CHECK(b.GetScreenCTM(SVGGraphicsElement::DisallowStyleUpdate)
+          == AffineTransform(0.25, 0, 0, 0.25, 5, 10));
+    CHECK(a.GetCTM(SVGGraphicsElement::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 0, 0));
     // c has no place or view box of its own, so its CTM is b's local transform.
-    CHECK(c.GetCTM(SVGLocatable::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 10, 20));
+    CHECK(c.GetCTM(SVGGraphicsElement::DisallowStyleUpdate) == AffineTransform(0.5, 0, 0, 0.5, 10, 20));
 
     // Percentages resolve against the nearest <svg>'s view box, or else its viewport.
     auto inB = CreateTestSVGElement(*document);
@@ -183,8 +182,8 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(d.AppendChild(*inD).HasException());
     REQUIRE_FALSE(inB->SetAttribute(u8"x", u8"50%").HasException());
     REQUIRE_FALSE(inD->SetAttribute(u8"x", u8"50%").HasException());
-    CHECK(inB->X->CurrentValue().Value(SVGLengthContext(inB.get())) == 50);
-    CHECK(inD->X->CurrentValue().Value(SVGLengthContext(inD.get())) == 10);
+    CHECK(inB->X->CurrentValue().Value(svg::LengthContext(inB.get())) == 50);
+    CHECK(inD->X->CurrentValue().Value(svg::LengthContext(inD.get())) == 10);
   }
 
   TEST_CASE("SVGSVGElement: transforms with a renderer", "[SVG][SVGSVGElement]")
@@ -220,9 +219,10 @@ namespace krys::web::svg::tests
     CHECK(SVGSvgElement::CreateSVGPoint()->Value() == PointF());
     CHECK(SVGSvgElement::CreateSVGMatrix()->Value().IsIdentity());
     CHECK(SVGSvgElement::CreateSVGRect()->Value() == RectF());
-    CHECK(SVGSvgElement::CreateSVGTransform()->Value().Type() == SVGTransformValue::SVG_TRANSFORM_MATRIX);
+    CHECK(SVGSvgElement::CreateSVGTransform()->Value().Type() == svg::TransformType::Matrix);
     auto fromMatrix = SVGSvgElement::CreateSVGTransformFromMatrix({.A = 2, .F = 3});
     CHECK(fromMatrix->Value().Matrix().Value() == AffineTransform(2, 0, 0, 1, 0, 3));
+    CHECK(SVGSvgElement::CreateSVGTransformFromMatrix()->Value().Matrix().Value().IsIdentity());
 
     // Only the <svg>'s subtree is searched.
     CHECK(svg.GetElementById(u8"in") == document->GetElementById(u8"in"));
@@ -232,6 +232,18 @@ namespace krys::web::svg::tests
     svg.SetCurrentTranslate({1, 2});
     CHECK(svg.CurrentTranslateValue() == PointF(1, 2));
     CHECK(svg.CurrentTranslate().X() == 1);
+    REQUIRE_FALSE(svg.CurrentTranslate().SetX(5).HasException());
+    CHECK(svg.CurrentTranslateValue() == PointF(5, 2));
+
+    // The current translate point of an <svg> that isn't outermost is read-only, at the origin.
+    auto &in = SvgById(*document, u8"in");
+    CHECK(in.CurrentTranslate().SetX(5).HasException());
+    CHECK(in.CurrentTranslateValue() == PointF());
+    auto moved = ShareRef(in);
+    REQUIRE_FALSE(svg.RemoveChild(in).HasException());
+    REQUIRE_FALSE(moved->CurrentTranslate().SetY(3).HasException());
+    REQUIRE_FALSE(svg.AppendChild(*moved).HasException());
+    CHECK(moved->CurrentTranslateValue() == PointF());
 
     // Only the document element is scaled.
     CHECK(svg.CurrentScale() == 1);
@@ -254,7 +266,7 @@ namespace krys::web::svg::tests
     CHECK(svg->CurrentScale() == 2);
   }
 
-  TEST_CASE("SVGLengthContext: font-relative lengths exclude the zoom", "[SVG][SVGLengthContext]")
+  TEST_CASE("svg::LengthContext: font-relative lengths exclude the zoom", "[SVG][svg::LengthContext]")
   {
     // An SVG element's own font size is never zoomed, but one inherited from HTML is.
     ResolverFixture fixture {u8"<!DOCTYPE html><body><div style='zoom: 2; font-size: 10px'><svg id=s>"
@@ -263,13 +275,15 @@ namespace krys::web::svg::tests
     auto &inner = SvgById(*fixture.Document, u8"in");
     REQUIRE(SvgById(*fixture.Document, u8"s").Renderer() != nullptr);
 
-    SVGLengthContext context(&inner);
+    svg::LengthContext context(&inner);
     REQUIRE(inner.Renderer()->Style().ComputedFontSize() == 20);
-    CHECK(SVGLengthValue(SVGLengthMode::Other, u8"2em").Value(context) == 20);
-    CHECK(SVGLengthValue(SVGLengthMode::Other, u8"1rem").Value(context) == 16);
+    CHECK(svg::Length(svg::LengthDirection::Unspecified, u8"2em").Value(context) == 20);
+    CHECK(svg::Length(svg::LengthDirection::Unspecified, u8"1rem").Value(context) == 16);
   }
 
-  TEST_CASE("SVGSVGElement: renderer queries", "[SVG][SVGSVGElement]")
+  TEST_CASE("SVGSVGElement: renderer queries",
+            "[SVG][SVGSVGElement][svg:__svg__SVGSVGElement__getIntersectionList][svg:__svg__SVGSVGElement__"
+            "checkIntersection]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><div style="height: 20px"></div>)html"
@@ -290,26 +304,41 @@ namespace krys::web::svg::tests
     auto &rect = Downcast<SVGGraphicsElement>(Downcast<SVGElement>(*fixture.Document->GetElementById(u8"c")));
     CHECK(rect.GetScreenCTM() == AffineTransform(2, 0, 0, 2, 125, 25));
 
-    // The graphics elements whose repaint rects intersect or are enclosed by a rect. Each rect is mapped by
-    // the transforms up to and including its nearest viewport element's: for the outermost <svg>, through its
-    // place on the page (a at (25,45) size 40x40, b at (105,45)), and for the inner one, only by its x and y
-    // (c at (60,0) size 5x5).
-    auto query = SVGRect::Create(RectF(0, 40, 70, 60));
-    auto intersecting = s.GetIntersectionList(*query, nullptr);
-    REQUIRE(intersecting->Length() == 1);
-    CHECK(intersecting->Item(0).get() == fixture.Document->GetElementById(u8"a").get());
-    auto wide = SVGRect::Create(RectF(20, 0, 140, 90));
-    CHECK(s.GetIntersectionList(*wide, nullptr)->Length() == 3);
-    CHECK(s.GetEnclosureList(*wide, nullptr)->Length() == 3);
-    auto narrow = SVGRect::Create(RectF(30, 0, 140, 90));
-    CHECK(s.GetEnclosureList(*narrow, nullptr)->Length() == 2);
+    // The graphics elements whose regions intersect, or lie within, a rect in the <svg>'s user space (its
+    // view box's coordinates): a at (10,10) and b at (50,10) size 20x20, and c at (60,0) size 5x5 through the
+    // inner <svg>'s x and y. Containers are searched, not found.
+    auto ids = [&](const NodeList &list)
+    {
+      List<DOMString> result;
+      for (uint32 i = 0; i < list.Length(); ++i)
+      {
+        result.push_back(Downcast<Element>(*list.Item(i)).Id());
+      }
+      return result;
+    };
+    auto corner = DOMRect::Create(0, 0, 35, 35);
+    CHECK(ids(*s.GetIntersectionList(*corner, nullptr)) == List<DOMString> {u8"a"});
+    auto all = DOMRect::Create(0, 0, 100, 50);
+    CHECK(ids(*s.GetIntersectionList(*all, nullptr)) == List<DOMString> {u8"a", u8"b", u8"c"});
+    CHECK(ids(*s.GetEnclosureList(*all, nullptr)) == List<DOMString> {u8"a", u8"b", u8"c"});
+    auto left = DOMRect::Create(0, 0, 65, 50);
+    CHECK(ids(*s.GetIntersectionList(*left, nullptr)) == List<DOMString> {u8"a", u8"b", u8"c"});
+    CHECK(ids(*s.GetEnclosureList(*left, nullptr)) == List<DOMString> {u8"a", u8"c"});
+
+    // A reference element keeps only its descendants.
     auto &g = Downcast<SVGElement>(*fixture.Document->GetElementById(u8"g"));
-    CHECK(s.GetIntersectionList(*wide, &g)->Length() == 1);
-    CHECK(SVGSvgElement::CheckEnclosure(
-      ShareRef(Downcast<SVGElement>(*fixture.Document->GetElementById(u8"b"))), *wide));
-    auto far = SVGRect::Create(RectF(300, 300, 5, 5));
-    CHECK_FALSE(SVGSvgElement::CheckIntersection(
-      ShareRef(Downcast<SVGElement>(*fixture.Document->GetElementById(u8"a"))), *far));
+    CHECK(ids(*s.GetIntersectionList(*all, &g)) == List<DOMString> {u8"c"});
+
+    // An element passes when all its graphics elements do, and there are some.
+    auto &b = Downcast<SVGElement>(*fixture.Document->GetElementById(u8"b"));
+    CHECK(s.CheckEnclosure(b, *all));
+    CHECK_FALSE(s.CheckEnclosure(b, *left));
+    CHECK(s.CheckIntersection(g, *DOMRect::Create(55, 0, 20, 20)));
+    CHECK_FALSE(s.CheckEnclosure(inner, *DOMRect::Create(0, 0, 62, 50)));
+    CHECK_FALSE(s.CheckIntersection(b, *DOMRect::Create(300, 300, 5, 5)));
+    auto empty = AdoptRef(*new SVGGElement(*fixture.Document));
+    REQUIRE_FALSE(s.AppendChild(*empty).HasException());
+    CHECK_FALSE(s.CheckIntersection(*empty, *all));
 
     // Elements' boxes are their object bounding boxes, mapped to the page.
     auto clientRect = fixture.Document->GetElementById(u8"b")->GetBoundingClientRect();

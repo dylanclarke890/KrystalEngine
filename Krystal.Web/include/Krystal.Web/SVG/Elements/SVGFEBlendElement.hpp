@@ -1,56 +1,39 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2014 Adobe Systems Incorporated. All rights reserved.
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web
 {
+  /// @brief feBlend's `mode`: a `<blend-mode>`, which `BlendMode`'s values from `Normal` (1) to `Luminosity`
+  /// (16) number as the SVG_FEBLEND_MODE_* constants do.
   template <>
-  struct SVGPropertyTraits<BlendMode>
+  struct svg::PropertyTraits<BlendMode>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return static_cast<uint32>(BlendMode::Luminosity);
+      return ToUnderlying(BlendMode::Luminosity);
     }
 
-    KRYS_NODISCARD static BlendMode FromString(SVGElement &, DOMStringView string) noexcept
+    /// @brief The blend mode @p value names, or 0 (unknown) if it names none of `<blend-mode>`'s.
+    KRYS_NODISCARD static BlendMode FromString(SVGElement &, DOMStringView value) noexcept
     {
-      BlendMode mode = BlendMode::Normal;
-      ParseBlendMode(string, mode);
+      auto mode = BlendMode::Normal;
+      if (!ParseBlendMode(value, mode) || mode > BlendMode::Luminosity)
+      {
+        return static_cast<BlendMode>(0);
+      }
       return mode;
     }
 
-    KRYS_NODISCARD static DOMString ToString(BlendMode type) noexcept
+    KRYS_NODISCARD static DOMString ToString(BlendMode value) noexcept
     {
-      if (type < BlendMode::PlusDarker)
+      if (value > BlendMode::Luminosity)
       {
-        auto name = BlendModeName(type);
-        return DOMString(name.begin(), name.end());
+        return {};
       }
-
-      return {};
+      auto name = BlendModeName(value);
+      return DOMString(name.begin(), name.end());
     }
   };
 
@@ -66,7 +49,50 @@ namespace krys::web
     Ref<SVGAnimatedEnumeration> _mode;
 
   public:
+    enum : uint16
+    {
+      SVG_FEBLEND_MODE_UNKNOWN = 0,
+      SVG_FEBLEND_MODE_NORMAL = ToUnderlying(BlendMode::Normal),
+      SVG_FEBLEND_MODE_MULTIPLY = ToUnderlying(BlendMode::Multiply),
+      SVG_FEBLEND_MODE_SCREEN = ToUnderlying(BlendMode::Screen),
+      SVG_FEBLEND_MODE_DARKEN = ToUnderlying(BlendMode::Darken),
+      SVG_FEBLEND_MODE_LIGHTEN = ToUnderlying(BlendMode::Lighten),
+      SVG_FEBLEND_MODE_OVERLAY = ToUnderlying(BlendMode::Overlay),
+      SVG_FEBLEND_MODE_COLOR_DODGE = ToUnderlying(BlendMode::ColorDodge),
+      SVG_FEBLEND_MODE_COLOR_BURN = ToUnderlying(BlendMode::ColorBurn),
+      SVG_FEBLEND_MODE_HARD_LIGHT = ToUnderlying(BlendMode::HardLight),
+      SVG_FEBLEND_MODE_SOFT_LIGHT = ToUnderlying(BlendMode::SoftLight),
+      SVG_FEBLEND_MODE_DIFFERENCE = ToUnderlying(BlendMode::Difference),
+      SVG_FEBLEND_MODE_EXCLUSION = ToUnderlying(BlendMode::Exclusion),
+      SVG_FEBLEND_MODE_HUE = ToUnderlying(BlendMode::Hue),
+      SVG_FEBLEND_MODE_SATURATION = ToUnderlying(BlendMode::Saturation),
+      SVG_FEBLEND_MODE_COLOR = ToUnderlying(BlendMode::Color),
+      SVG_FEBLEND_MODE_LUMINOSITY = ToUnderlying(BlendMode::Luminosity),
+    };
+
     explicit SVGFEBlendElement(Document &document) noexcept;
+
+#pragma region SVGFEBlendElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeblendelement-in1
+    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
+    {
+      return *_in1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeblendelement-in2
+    KRYS_NODISCARD SVGAnimatedString &In2Animated() noexcept
+    {
+      return *_in2;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeblendelement-mode
+    KRYS_NODISCARD SVGAnimatedEnumeration &ModeAnimated() noexcept
+    {
+      return *_mode;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD DOMString In1() const noexcept
     {
@@ -83,23 +109,8 @@ namespace krys::web
       return _mode->CurrentValue<BlendMode>();
     }
 
-    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
-    {
-      return *_in1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedString &In2Animated() noexcept
-    {
-      return *_in2;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &ModeAnimated() noexcept
-    {
-      return *_mode;
-    }
-
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEBlendElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEBlendElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

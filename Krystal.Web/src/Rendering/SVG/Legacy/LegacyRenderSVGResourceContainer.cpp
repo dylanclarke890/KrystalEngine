@@ -304,7 +304,7 @@ namespace krys::web
 
     RefPtr<SVGGraphicsElement> element =
       ShareRefPtr(&Downcast<SVGGraphicsElement>(Downcast<SVGElement>(*object->GetNode())));
-    AffineTransform transform = element->GetScreenCTM(SVGLocatable::DisallowStyleUpdate);
+    AffineTransform transform = element->GetScreenCTM(SVGGraphicsElement::DisallowStyleUpdate);
     transform *= resourceTransform;
     return transform;
   }

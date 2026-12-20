@@ -16,7 +16,7 @@ namespace krys::web::svg::tests
     KRYS_NODISCARD float X(const AnimationFixture &fixture, DOMStringView id, float seconds) noexcept
     {
       fixture.Seek(seconds);
-      return fixture.ById<SVGRectElement>(id).X().ValueInSpecifiedUnits();
+      return fixture.ById<SVGRectElement>(id).X().Factor();
     }
   }
 
@@ -57,6 +57,23 @@ namespace krys::web::svg::tests
 
     // keyTimes that don't match the values make the animation invalid.
     CHECK(X(fixture, u8"bad", 1) == Approx(7));
+  }
+
+  TEST_CASE("SVGAnimationElement: keyTimes start at 0 and don't decrease",
+            "[SVG][SVGAnimationElement][smil-animation:KeyTimesAttribute]")
+  {
+    AnimationFixture fixture(
+      u8R"html(<svg id=s><rect id=late x=7><animate attributeName=x values="0;10;30" keyTimes="0.1;0.5;1" )html"
+      u8R"html(dur=2s /></rect><rect id=back x=7><animate attributeName=x values="0;10;30" keyTimes="0;0.8;0.5" )html"
+      u8R"html(dur=2s /></rect><rect id=equal><animate attributeName=x values="0;10;30" keyTimes=" 0 ; 0.5;0.5 " )html"
+      u8R"html(calcMode=discrete dur=2s /></rect></svg>)html");
+
+    // Either is invalid, so the animation has no effect.
+    CHECK(X(fixture, u8"late", 1) == Approx(7));
+    CHECK(X(fixture, u8"back", 1) == Approx(7));
+
+    // Equal times are allowed, as is white space around them: the second value is skipped.
+    CHECK(X(fixture, u8"equal", 1.5) == Approx(30));
   }
 
   TEST_CASE("SVGAnimationElement: animation modes", "[SVG][SVGAnimationElement]")
@@ -113,8 +130,8 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(other.SetAttribute(u8"attributeName", u8"width").HasException());
     fixture.Seek(1);
     auto &target = fixture.ById<SVGRectElement>(u8"w");
-    CHECK(target.Width().ValueInSpecifiedUnits() == Approx(50));
-    CHECK(target.X().ValueInSpecifiedUnits() == Approx(0));
+    CHECK(target.Width().Factor() == Approx(50));
+    CHECK(target.X().Factor() == Approx(0));
 
     // Removing the animation restores the base value.
     animate.Remove();
@@ -137,9 +154,9 @@ namespace krys::web::svg::tests
 
     // Path data animates as a byte stream.
     auto &path = fixture.ById<SVGPathElement>(u8"p");
-    CHECK(path.GetTotalLength() == Approx(20));
+    CHECK(path.GetTotalLength().Value() == Approx(20));
     fixture.Seek(3);
-    CHECK(path.GetTotalLength() == Approx(10));
+    CHECK(path.GetTotalLength().Value() == Approx(10));
   }
 
   TEST_CASE("SVGAnimationElement: the DOM interface", "[SVG][SVGAnimationElement]")

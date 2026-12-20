@@ -347,15 +347,12 @@ namespace krys::web::tests
     /// @brief @p markup with an SVG holding @p filter and a 40x20 rect at (10, 10) filtered by `url(#f)`.
     KRYS_NODISCARD std::string SVGFilterOutputOf(utf8_stringview filter, utf8_stringview rectAttributes = {})
     {
-      // FIXME: #ref comes before the filter: a document's teardown asserts when an element is destroyed
-      // before a non-descendant that references it (feImage's href to a later element).
-      return FilterOutputOf(
-        u8"<svg width=200 height=100><rect id=ref x=60 y=10 width=10 height=10 fill=blue />"
-        u8"<filter id=f "
-        + utf8_string(filter)
-        + u8"</filter>"
-          u8"<rect x=10 y=10 width=40 height=20 fill=green filter=\"url(#f)\" "
-        + utf8_string(rectAttributes) + u8"/></svg>");
+      // #ref comes after the filter, so an feImage refers to a later element.
+      return FilterOutputOf(u8"<svg width=200 height=100><filter id=f " + utf8_string(filter)
+                            + u8"</filter>"
+                              u8"<rect x=10 y=10 width=40 height=20 fill=green filter=\"url(#f)\" "
+                            + utf8_string(rectAttributes)
+                            + u8"/><rect id=ref x=60 y=10 width=10 height=10 fill=blue /></svg>");
     }
 
     /// @brief A 40x30 green box at (20, 20) whose filter is @p filter.
@@ -566,7 +563,7 @@ filtered-image source=(10 10 40x20) scale=1x1
 filtered-image source=(10 10 40x20) scale=1x1
   result=(6 8 48x24)
   s0 (10 10 40x20) space=0 premultiplied=true source
-  n0 12 in=-,- region=(6 8 48x24) space=1 fractal=true frequency=[0.050000004 0.050000004] octaves=3 seed=4 stitch=true[48 24] scale=[1 1]
+  n0 12 in=-,- region=(6 8 48x24) space=1 fractal=true frequency=[0.05 0.05] octaves=3 seed=4 stitch=true[48 24] scale=[1 1]
   n1 2 in=s0,- region=(10 10 40x20) space=0 offset=[0 0]
   n2 7 in=n1,- region=(8 9 44x22) space=1 radius=[2 1] dilate=true
   n3 9 in=n2,n0 region=(6 8 48x24) space=1 scale=[5 5] channels=0,1
@@ -579,7 +576,7 @@ filtered-image source=(10 10 40x20) scale=1x1
       R"f(clip (0 0 200x100)
 filtered-image source=(10 10 40x20) scale=1x1
   result=(6 8 48x24)
-  n0 12 in=-,- region=(6 8 48x24) space=1 fractal=false frequency=[0.1 0.020000001] octaves=2 seed=1 stitch=false[48 24] scale=[1 1]
+  n0 12 in=-,- region=(6 8 48x24) space=1 fractal=false frequency=[0.1 0.02] octaves=2 seed=1 stitch=false[48 24] scale=[1 1]
   n1 2 in=n0,- region=(6 8 48x24) space=0 offset=[0 0]
 )f");
     KRYS_FILTER_OUTPUT_CASE(
@@ -627,7 +624,7 @@ filtered-image source=(10 10 40x20) scale=1x1
   result=(10 12 20x20)
   s0 (10 10 40x20) space=0 premultiplied=true source
   n0 2 in=s0,- region=(10 10 40x20) space=0 offset=[0 0]
-  n1 8 in=n0,- region=(6 8 48x24) space=1 deviation=[2.0000002 2] edge=0
+  n1 8 in=n0,- region=(6 8 48x24) space=1 deviation=[2 2] edge=0
   n2 2 in=n1,- region=(10 12 20x20) space=1 offset=[4 4]
   n3 2 in=n2,- region=(10 12 20x20) space=0 offset=[0 0]
 )f");

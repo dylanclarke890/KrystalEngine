@@ -20,7 +20,7 @@
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceLinearGradient.hpp"
 #include "Krystal.Web/SVG/Elements/SVGLinearGradientElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -46,15 +46,15 @@ namespace krys::web
   PointF LegacyRenderSVGResourceLinearGradient::StartPoint(
     const svg::LinearGradientAttributes &attributes) const noexcept
   {
-    return SVGLengthContext::ResolvePoint(&LinearGradientElement(), attributes.GradientUnits(),
-                                          attributes.X1(), attributes.Y1());
+    return svg::LengthContext::ResolvePoint(&LinearGradientElement(), attributes.GradientUnits(),
+                                            attributes.X1(), attributes.Y1());
   }
 
   PointF LegacyRenderSVGResourceLinearGradient::EndPoint(
     const svg::LinearGradientAttributes &attributes) const noexcept
   {
-    return SVGLengthContext::ResolvePoint(&LinearGradientElement(), attributes.GradientUnits(),
-                                          attributes.X2(), attributes.Y2());
+    return svg::LengthContext::ResolvePoint(&LinearGradientElement(), attributes.GradientUnits(),
+                                            attributes.X2(), attributes.Y2());
   }
 
   Ref<Gradient> LegacyRenderSVGResourceLinearGradient::BuildGradient() const noexcept

@@ -29,7 +29,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGEllipseElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -90,10 +90,11 @@ namespace krys::web
   void LegacyRenderSVGEllipse::CalculateRadiiAndCenter() noexcept
   {
     auto &graphicsElement = GraphicsElement();
-    SVGLengthContext lengthContext(&graphicsElement);
-    _center =
-      PointF(lengthContext.ValueForLength(Style().Cx(), Style().UsedZoomForLength(), SVGLengthMode::Width),
-             lengthContext.ValueForLength(Style().Cy(), Style().UsedZoomForLength(), SVGLengthMode::Height));
+    svg::LengthContext lengthContext(&graphicsElement);
+    _center = PointF(lengthContext.ValueForLength(Style().Cx(), Style().UsedZoomForLength(),
+                                                  svg::LengthDirection::Horizontal),
+                     lengthContext.ValueForLength(Style().Cy(), Style().UsedZoomForLength(),
+                                                  svg::LengthDirection::Vertical));
     if (Is<SVGCircleElement>(graphicsElement))
     {
       float radius = lengthContext.ValueForLength(Style().R(), Style().UsedZoomForLength());
@@ -105,10 +106,10 @@ namespace krys::web
 
     const auto &rx = Style().Rx();
     const auto &ry = Style().Ry();
-    _radii = SizeF(
-      lengthContext.ValueForLength(rx.IsAuto() ? ry : rx, Style().UsedZoomForLength(), SVGLengthMode::Width),
-      lengthContext.ValueForLength(ry.IsAuto() ? rx : ry, Style().UsedZoomForLength(),
-                                   SVGLengthMode::Height));
+    _radii = SizeF(lengthContext.ValueForLength(rx.IsAuto() ? ry : rx, Style().UsedZoomForLength(),
+                                                svg::LengthDirection::Horizontal),
+                   lengthContext.ValueForLength(ry.IsAuto() ? rx : ry, Style().UsedZoomForLength(),
+                                                svg::LengthDirection::Vertical));
     if (rx.IsAuto())
     {
       _radii.SetWidth(_radii.Height());

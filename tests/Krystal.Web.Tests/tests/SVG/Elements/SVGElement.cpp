@@ -21,20 +21,23 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE("SVGElement: presentation attributes", "[SVG][PresentationalHints]")
+  TEST_CASE("SVGElement: presentation attributes", "[SVG][PresentationalHints][svg:PresentationAttributes]")
   {
-    using css::PropertyId;
-    CHECK(SVGElement::CssPropertyIdForSVGAttributeName(u8"fill", null) == PropertyId::Fill);
-    CHECK(SVGElement::CssPropertyIdForSVGAttributeName(u8"font-stretch", null) == PropertyId::FontWidth);
-    CHECK(SVGElement::CssPropertyIdForSVGAttributeName(u8"transform-origin", null)
-          == PropertyId::TransformOrigin);
-    CHECK(SVGElement::CssPropertyIdForSVGAttributeName(u8"d", null) == PropertyId::D);
-    CHECK(SVGElement::CssPropertyIdForSVGAttributeName(u8"href", null) == PropertyId::Invalid);
-    CHECK(SVGElement::CssPropertyIdForSVGAttributeName(u8"fill", infra::namespaces::XLink)
-          == PropertyId::Invalid);
+    auto document = ResolverFixture::Parse(u8R"svg(<svg id=svg x=3 transform-origin="1px 2px"><path id=p
+      d="M0 0" x=1 /><text id=t x=1 y=2 font-stretch=condensed white-space=pre /><animate id=a fill=freeze
+      stroke=red /><linearGradient id=g x1=0 r=3 font-width=condensed clip="rect(0 0 0 0)" /></svg>)svg");
 
-    auto document =
-      ResolverFixture::Parse(u8R"(<svg><rect id=r x=1 y=2 width=10 height=5 fill=red stroke-width=2
+    // The geometry properties' presentation attributes are only on the elements they size or place, and
+    // `fill` isn't one on the animation elements.
+    CHECK(Hints(*document->GetElementById(u8"svg")) == "x: 3px; transform-origin: 1px 2px;");
+    CHECK(Hints(*document->GetElementById(u8"p")) == "d: path(\"M 0 0\");");
+    CHECK(Hints(*document->GetElementById(u8"t")) == "font-width: condensed; white-space: pre;");
+    CHECK(Hints(*document->GetElementById(u8"a")) == "stroke: red;");
+
+    // Only the attributes SVG 2 lists are presentation attributes: not newer properties' or SVG 1.1's `clip`.
+    CHECK(Hints(*document->GetElementById(u8"g")).empty());
+
+    document = ResolverFixture::Parse(u8R"(<svg><rect id=r x=1 y=2 width=10 height=5 fill=red stroke-width=2
       opacity=0.5 bogus=1 fill-opacity=nonsense /><circle id=c cx=0 cy=0 r=4 /></svg>)");
     CHECK(Hints(*document->GetElementById(u8"r"))
           == "x: 1px; y: 2px; width: 10px; height: 5px; fill: red; stroke-width: 2px; opacity: 0.5;");
@@ -55,7 +58,9 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE("SVGElement: owner and viewport elements", "[SVG][SVGElement]")
+  TEST_CASE(
+    "SVGElement: owner and viewport elements",
+    "[SVG][SVGElement][svg:__svg__SVGElement__ownerSVGElement][svg:__svg__SVGElement__viewportElement]")
   {
     auto document = ResolverFixture::Parse(
       u8"<svg id=outer><g id=g><svg id=inner><rect id=r /></svg></g></svg><p id=p></p>");
@@ -79,13 +84,20 @@ namespace krys::web::svg::tests
     CHECK(g.ViewportElement() == &outer);
     CHECK(r.ViewportElement() == &inner);
 
-    // A <symbol> is a viewport element, unless only <svg> elements are asked for.
+    // A <symbol> establishes a viewport only where a <use> instances it.
     auto symbol = AdoptRef(*new SVGSymbolElement(*document));
     auto child = CreateTestSVGElement(*document);
     REQUIRE_FALSE(g.AppendChild(*symbol).HasException());
     REQUIRE_FALSE(symbol->AppendChild(*child).HasException());
-    CHECK(child->ViewportElement() == symbol.get());
-    CHECK(child->ViewportElement(SVGElement::ViewportElementType::SVGSVGOnly) == &outer);
+    CHECK(child->ViewportElement() == &outer);
+
+    // An <svg> in a <foreignObject> is outermost, so it has neither.
+    auto nested = ResolverFixture::Parse(
+      u8"<svg id=outer><foreignObject><svg id=inner><g id=g /></svg></foreignObject></svg>");
+    auto &nestedInner = Downcast<SVGElement>(*nested->GetElementById(u8"inner"));
+    CHECK(nestedInner.OwnerSVGElement() == nullptr);
+    CHECK(nestedInner.ViewportElement() == nullptr);
+    CHECK(Downcast<SVGElement>(*nested->GetElementById(u8"g")).ViewportElement() == &nestedInner);
 
     // Out of a document, an <svg> is outermost.
     auto detached = CreateTestSVGElement(*document);
@@ -192,5 +204,22 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(root.RemoveChild(*target).HasException());
     CHECK(referencing->ClearedTargets == 1);
     CHECK(target->ReferencingElements().empty());
+  }
+
+  TEST_CASE("SVGElement: a document's teardown with references to later elements", "[SVG][SVGElement]")
+  {
+    // A document's elements are destroyed without being removed: here the target before the element that
+    // refers to it.
+    RefPtr<HTMLDocument> document = ResolverFixture::Parse(u8"<svg id=root></svg>");
+    {
+      auto &root = *document->GetElementById(u8"root");
+      auto target = CreateTestSVGElement(*document);
+      auto referencing = CreateTestSVGElement(*document);
+      REQUIRE_FALSE(root.AppendChild(*target).HasException());
+      REQUIRE_FALSE(root.AppendChild(*referencing).HasException());
+      target->AddReferencingElement(*referencing);
+    }
+    document = nullptr;
+    SUCCEED();
   }
 }

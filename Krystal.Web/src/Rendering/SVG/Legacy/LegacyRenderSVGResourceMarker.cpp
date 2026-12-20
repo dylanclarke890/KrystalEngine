@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
@@ -45,7 +45,7 @@ namespace krys::web
     return Downcast<SVGMarkerElement>(LegacyRenderSVGResourceContainer::GetElement());
   }
 
-  SVGMarkerUnitsType LegacyRenderSVGResourceMarker::MarkerUnits() const noexcept
+  svg::MarkerUnits LegacyRenderSVGResourceMarker::MarkerUnits() const noexcept
   {
     return MarkerElement().MarkerUnits();
   }
@@ -95,25 +95,34 @@ namespace krys::web
 
   PointF LegacyRenderSVGResourceMarker::ReferencePoint() const noexcept
   {
+    // Lengths are in the marker content's coordinates; a percentage is of the view box's size, or without one
+    // of the viewport's, which the content's coordinates are then in.
+    // https://svgwg.org/svg2-draft/painting.html#MarkerElementRefXAttribute
     auto &markerElement = MarkerElement();
-    SVGLengthContext lengthContext(&markerElement);
-    return PointF(markerElement.RefX().Value(lengthContext), markerElement.RefY().Value(lengthContext));
+    svg::LengthContext lengthContext(&markerElement);
+    auto box = markerElement.HasValidViewBox() ? markerElement.ViewBox().Size() : _viewport.Size();
+    auto resolve = [&](const svg::Length &length, float size)
+    {
+      return length.IsPercentage() ? length.Fraction() * size : length.Value(lengthContext);
+    };
+    return PointF(resolve(markerElement.RefX(), box.Width()), resolve(markerElement.RefY(), box.Height()));
   }
 
   Maybe<float> LegacyRenderSVGResourceMarker::Angle() const noexcept
   {
     auto &markerElement = MarkerElement();
-    if (markerElement.OrientType() == SVGMarkerOrientAngle)
+    auto orient = markerElement.OrientType();
+    if (orient == svg::MarkerOrient::Auto || orient == svg::MarkerOrient::AutoStartReverse)
     {
-      return markerElement.OrientAngle().Value();
+      return {};
     }
-    return {};
+    return markerElement.OrientAngle().Degrees();
   }
 
   AffineTransform LegacyRenderSVGResourceMarker::MarkerTransformation(const PointF &origin, float autoAngle,
                                                                       float strokeWidth) const noexcept
   {
-    bool useStrokeWidth = MarkerElement().MarkerUnits() == SVGMarkerUnitsType::StrokeWidth;
+    bool useStrokeWidth = MarkerElement().MarkerUnits() == svg::MarkerUnits::StrokeWidth;
 
     AffineTransform transform;
     transform.Translate(origin);
@@ -168,7 +177,7 @@ namespace krys::web
     }
 
     auto &markerElement = MarkerElement();
-    SVGLengthContext lengthContext(&markerElement);
+    svg::LengthContext lengthContext(&markerElement);
     float w = markerElement.MarkerWidth().Value(lengthContext);
     float h = markerElement.MarkerHeight().Value(lengthContext);
     _viewport = RectF(0, 0, w, h);

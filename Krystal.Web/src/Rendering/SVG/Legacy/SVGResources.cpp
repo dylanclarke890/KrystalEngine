@@ -33,11 +33,10 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
-#include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web
 {
@@ -142,7 +141,6 @@ namespace krys::web
     {
       switch (tagName)
       {
-        case TagName::filter:
         case TagName::linearGradient:
         case TagName::pattern:
         case TagName::radialGradient:
@@ -167,16 +165,12 @@ namespace krys::web
       {
         target = svgGradient->Href();
       }
-      else if (auto *svgFilter = DynamicDowncast<SVGFilterElement>(element))
-      {
-        target = svgFilter->Href();
-      }
       else
       {
         krys_debug_assert(false);
       }
 
-      return SVGURIReference::FragmentIdentifierFromIRIString(target, element.NodeDocument());
+      return svg::FragmentIdentifier(target, element.NodeDocument());
     }
 
     KRYS_NODISCARD bool IsChainableResource(const SVGElement &element,
@@ -190,11 +184,6 @@ namespace krys::web
       if (Is<SVGGradientElement>(element))
       {
         return Is<SVGGradientElement>(linkedResource);
-      }
-
-      if (Is<SVGFilterElement>(element))
-      {
-        return Is<SVGFilterElement>(linkedResource);
       }
 
       krys_debug_assert(false);
@@ -211,7 +200,7 @@ namespace krys::web
         return nullptr;
       }
 
-      id = SVGURIReference::FragmentIdentifierFromIRIString(*paintUrl, treeScope.RootNode().NodeDocument());
+      id = svg::FragmentIdentifier(*paintUrl, treeScope.RootNode().NodeDocument());
       auto *container = GetRenderSVGResourceContainerById(treeScope, id);
       if (!container)
       {
@@ -300,7 +289,7 @@ namespace krys::web
         // mask-image if it's a reference.
         if (auto maskImage = style.MaskLayers().UsedFirst().GetImage().TryStyleImage())
         {
-          auto resourceID = SVGURIReference::FragmentIdentifierFromIRIString(maskImage->Url(), document);
+          auto resourceID = svg::FragmentIdentifier(maskImage->Url(), document);
           if (auto *masker = GetRenderSVGResourceById<LegacyRenderSVGResourceMasker>(treeScope, resourceID))
           {
             ensureResources(foundResources).SetMasker(masker);
@@ -318,7 +307,7 @@ namespace krys::web
       auto buildCachedMarkerResource = [&](const css::computed::SVGMarkerResource &markerResource,
                                            bool (SVGResources::*setMarker)(LegacyRenderSVGResourceMarker *))
       {
-        auto markerId = SVGURIReference::FragmentIdentifierFromIRIString(markerResource, document);
+        auto markerId = svg::FragmentIdentifier(markerResource, document);
         if (auto *marker = GetRenderSVGResourceById<LegacyRenderSVGResourceMarker>(treeScope, markerId))
         {
           (ensureResources(foundResources).*setMarker)(marker);
@@ -435,7 +424,7 @@ namespace krys::web
   bool SVGResources::MarkerReverseStart() const noexcept
   {
     return _markerData && _markerData->MarkerStart
-           && _markerData->MarkerStart->MarkerElement().OrientType() == SVGMarkerOrientAutoStartReverse;
+           && _markerData->MarkerStart->MarkerElement().OrientType() == svg::MarkerOrient::AutoStartReverse;
   }
 
   bool SVGResources::IsEmpty() const noexcept

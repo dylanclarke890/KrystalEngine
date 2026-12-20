@@ -52,7 +52,7 @@ namespace krys::web::svg::tests
 
     // An <mpath> child overrides the path attribute.
     auto &mpath = fixture.ById<SVGMPathElement>(u8"m");
-    REQUIRE(mpath.PathElement());
+    REQUIRE(mpath.ShapeElement());
     CHECK(MotionOf(fixture, u8"mpath").E() == Approx(20));
     CHECK(MotionOf(fixture, u8"mpath").F() == Approx(0));
 
@@ -76,5 +76,38 @@ namespace krys::web::svg::tests
     // After the interval, the supplemental transform is reset.
     fixture.Seek(5);
     CHECK(MotionOf(fixture, u8"path").IsIdentity());
+  }
+
+  TEST_CASE("SVGAnimateMotionElement: rotate takes an angle, and turns with motion between points",
+            "[SVG][SVGAnimateMotionElement][svg:RotateAttribute]")
+  {
+    AnimationFixture fixture(
+      u8R"html(<svg id=s><rect id=angle><animateMotion path="M 0 0 H 100" rotate=90 dur=2s /></rect>)html"
+      u8R"html(<rect id=values><animateMotion values="0,0;0,100" rotate=auto dur=2s /></rect>)html"
+      u8R"html(<rect id=invalid><animateMotion values="0,0;0,100" rotate=sideways dur=2s /></rect></svg>)html");
+    fixture.Seek(1);
+
+    // A number turns the target by that many degrees, whatever the direction.
+    auto angle = MotionOf(fixture, u8"angle");
+    CHECK(angle.E() == Approx(50));
+    CHECK(angle.B() == Approx(1));
+
+    // Between values, auto follows the line from one point to the next.
+    auto values = MotionOf(fixture, u8"values");
+    CHECK(values.F() == Approx(50));
+    CHECK(values.B() == Approx(1));
+
+    // An invalid value is the initial value, 0.
+    CHECK(MotionOf(fixture, u8"invalid").B() == Approx(0).margin(1e-6));
+  }
+
+  TEST_CASE("SVGAnimateMotionElement: an mpath may reference a shape",
+            "[SVG][SVGAnimateMotionElement][svg:MPathElementHrefAttribute]")
+  {
+    AnimationFixture fixture(
+      u8R"html(<svg id=s><line id=l x2=40 display=none /><rect id=r><animateMotion dur=2s>)html"
+      u8R"html(<mpath href=#l /></animateMotion></rect></svg>)html");
+    fixture.Seek(1);
+    CHECK(MotionOf(fixture, u8"r").E() == Approx(20));
   }
 }

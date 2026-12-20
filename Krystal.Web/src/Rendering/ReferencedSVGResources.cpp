@@ -35,11 +35,11 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
-#include "Krystal.Web/SVG/SVGResourceElementClient.hpp"
+#include "Krystal.Web/SVG/ResourceElementClient.hpp"
 
 namespace krys::web
 {
-  class CSSSVGResourceElementClient final : public SVGResourceElementClient
+  class CSSSVGResourceElementClient final : public svg::ResourceElementClient
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(CSSSVGResourceElementClient);
 

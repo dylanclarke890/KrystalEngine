@@ -1,19 +1,19 @@
 ﻿#pragma once
 
-#include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
+#include "Krystal.Web/SVG/Animation/AttributeAnimationElement.hpp"
 
 namespace krys::web
 {
   /// @brief The `<set>` element: sets an attribute or property to a value for its interval.
   /// @note `SVGAnimateElement` implements a superset of the functionality.
   /// @see https://svgwg.org/specs/animations/#SetElement
-  class SVGSetElement final : public SVGAnimateElementBase
+  class SVGSetElement final : public svg::AttributeAnimationElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGSetElement);
 
   public:
     explicit SVGSetElement(Document &document) noexcept
-        : SVGAnimateElementBase(document, SVGElementInterface::Set)
+        : svg::AttributeAnimationElement(document, svg::ElementInterface::Set)
     {
       SetAnimationMode(svg::AnimationMode::To);
     }
@@ -30,7 +30,7 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGSetElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
-    return element.Interface() == krys::web::SVGElementInterface::Set;
+    return element.Interface() == krys::web::svg::ElementInterface::Set;
   }
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {

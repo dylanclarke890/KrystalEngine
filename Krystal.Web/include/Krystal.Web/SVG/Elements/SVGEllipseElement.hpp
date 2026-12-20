@@ -1,31 +1,10 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 
 namespace krys::web
 {
-  /// @brief The `<ellipse>` element: an ellipse about a centre.
+  /// @brief The `<ellipse>` element: an ellipse about (`cx`, `cy`) with radii `rx` and `ry`.
   /// @see https://svgwg.org/svg2-draft/shapes.html#InterfaceSVGEllipseElement
   class SVGEllipseElement final : public SVGGeometryElement
   {
@@ -40,47 +19,51 @@ namespace krys::web
   public:
     explicit SVGEllipseElement(Document &document) noexcept;
 
-    KRYS_NODISCARD const SVGLengthValue &Cx() const noexcept
-    {
-      return _cx->CurrentValue();
-    }
-
-    KRYS_NODISCARD const SVGLengthValue &Cy() const noexcept
-    {
-      return _cy->CurrentValue();
-    }
-
-    KRYS_NODISCARD const SVGLengthValue &Rx() const noexcept
-    {
-      return _rx->CurrentValue();
-    }
-
-    KRYS_NODISCARD const SVGLengthValue &Ry() const noexcept
-    {
-      return _ry->CurrentValue();
-    }
-
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGEllipseElement__cx
     KRYS_NODISCARD SVGAnimatedLength &CxAnimated() noexcept
     {
       return *_cx;
     }
 
+    KRYS_NODISCARD const svg::Length &Cx() const noexcept
+    {
+      return _cx->CurrentValue();
+    }
+
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGEllipseElement__cy
     KRYS_NODISCARD SVGAnimatedLength &CyAnimated() noexcept
     {
       return *_cy;
     }
 
+    KRYS_NODISCARD const svg::Length &Cy() const noexcept
+    {
+      return _cy->CurrentValue();
+    }
+
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGEllipseElement__rx
     KRYS_NODISCARD SVGAnimatedLength &RxAnimated() noexcept
     {
       return *_rx;
     }
 
+    KRYS_NODISCARD const svg::Length &Rx() const noexcept
+    {
+      return _rx->CurrentValue();
+    }
+
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGEllipseElement__ry
     KRYS_NODISCARD SVGAnimatedLength &RyAnimated() noexcept
     {
       return *_ry;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGEllipseElement, SVGGeometryElement>;
+    KRYS_NODISCARD const svg::Length &Ry() const noexcept
+    {
+      return _ry->CurrentValue();
+    }
+
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGEllipseElement, SVGGeometryElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -88,17 +71,13 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD bool IsValid() const noexcept final
-    {
-      return SVGTests::IsValid();
-    }
-
+    // The geometry comes from the style, whose lengths can be relative to the viewport.
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final
     {
       return true;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
   };
 }
 

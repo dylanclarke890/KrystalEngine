@@ -2,12 +2,12 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGHiddenContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGTransformableContainer.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 
 namespace krys::web
 {
   SVGGElement::SVGGElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::G)
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::G)
   {
   }
 

@@ -82,7 +82,7 @@
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 #include <algorithm>
 #include <charconv>
 #include <limits>
@@ -586,8 +586,7 @@ namespace krys::web
         {
           return nullptr;
         }
-        return SVGURIReference::TargetElementFromIRIString(*href, element.TreeScopeForSVGReferences())
-          .Element.get();
+        return svg::TargetElement(*href, element.TreeScopeForSVGReferences()).Element.get();
       }
 
       /// @brief SVG-AAM's text alternative for @p element, after aria-labelledby and aria-label: its title

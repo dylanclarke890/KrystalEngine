@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
@@ -27,16 +6,16 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<ColorMatrixType>
+  struct svg::PropertyTraits<ColorMatrixType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return static_cast<uint32>(ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA);
+      return ToUnderlying(ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA);
     }
 
-    KRYS_NODISCARD static DOMString ToString(ColorMatrixType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(ColorMatrixType value) noexcept
     {
-      switch (type)
+      switch (value)
       {
         case ColorMatrixType::FECOLORMATRIX_TYPE_UNKNOWN:          return {};
         case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:           return u8"matrix";
@@ -44,7 +23,6 @@ namespace krys::web
         case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE:        return u8"hueRotate";
         case ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA: return u8"luminanceToAlpha";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
@@ -83,7 +61,39 @@ namespace krys::web
     Ref<SVGAnimatedNumberList> _values;
 
   public:
+    enum : uint16
+    {
+      SVG_FECOLORMATRIX_TYPE_UNKNOWN = ToUnderlying(ColorMatrixType::FECOLORMATRIX_TYPE_UNKNOWN),
+      SVG_FECOLORMATRIX_TYPE_MATRIX = ToUnderlying(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX),
+      SVG_FECOLORMATRIX_TYPE_SATURATE = ToUnderlying(ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE),
+      SVG_FECOLORMATRIX_TYPE_HUEROTATE = ToUnderlying(ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE),
+      SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA =
+        ToUnderlying(ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA),
+    };
+
     explicit SVGFEColorMatrixElement(Document &document) noexcept;
+
+#pragma region SVGFEColorMatrixElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecolormatrixelement-in1
+    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
+    {
+      return *_in1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecolormatrixelement-type
+    KRYS_NODISCARD SVGAnimatedEnumeration &TypeAnimated() noexcept
+    {
+      return *_type;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecolormatrixelement-values
+    KRYS_NODISCARD SVGAnimatedNumberList &ValuesAnimated() noexcept
+    {
+      return *_values;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD DOMString In1() const noexcept
     {
@@ -100,26 +110,13 @@ namespace krys::web
       return _values->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
-    {
-      return *_in1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &TypeAnimated() noexcept
-    {
-      return *_type;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumberList &ValuesAnimated() noexcept
-    {
-      return *_values;
-    }
-
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEColorMatrixElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEColorMatrixElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
-    KRYS_NODISCARD bool IsInvalidValuesLength() const noexcept;
+    // Whether `values` has the wrong number of entries for the type: 20 for a matrix, one for saturate and
+    // hueRotate.
+    KRYS_NODISCARD bool HasWrongNumberOfValues() const noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept final;

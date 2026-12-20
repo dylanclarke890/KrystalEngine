@@ -176,7 +176,8 @@ How each area of Krystal.Web is put together, by area. `DIFFERENCES.md` and `KNO
 ## SVG
 
 - An `<svg>` is one replaced box (`LegacyRenderSVGRoot`) that paints its children itself; nothing inside it gets a layer. Only the legacy renderers exist.
-- `SVGNames` and `XLinkNames` are `QualifiedName` constants containing only names the code uses plus `class`, `id` and `style`. `SVGElementFactory` is a hand-written switch over `TagName`.
+- The interfaces SVG 2 defines are `SVG*` classes in `krys::web` (`SVGLength`, `SVGTests`). Everything else is in `krys::web::svg` without the prefix: the values the interfaces hold (`svg::Length`, `svg::PathData`), and the machinery that reflects attributes as properties and animates them (`SVG/Properties`: `svg::Property`, `svg::AnimatedProperty`, the animators and accessors).
+- `SVGNames` and `XLinkNames` are `QualifiedName` constants containing only names the code uses plus `class`, `id` and `style`. `svg::ElementFactory` is a hand-written switch over `TagName`.
 - `<use>` instances are shadow trees kept in step with their originals. `<foreignObject>` lays out HTML in SVG coordinates. Its layer holds those of the positioned boxes in it; layer lists leave it out, and it paints and hit tests them itself, in those coordinates. Pending SVG resources live on the tree scope, so a `<use>` or `<textPath>` finds a target added later. SVG element changes lay their renderer out again at the next rendering update (`updateSVGRenderer`).
 - Shape stroke geometry comes from Krystal.Paint's `PathStroker`, with the stroke style collected by overriding `NullGraphicsContext`'s line style setters.
 - Filter primitives run on the GPU as Krystal.Paint `FilterGraph`s, which Render2D's `FilterRenderer2D` evaluates; there is no software path.

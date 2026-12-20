@@ -8,7 +8,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ### From the specs
 
-- There's no console, so what would be reported to it goes unreported: failed custom element constructions and upgrades, exceptions thrown by listeners, parse errors, SVG attribute parse errors (`ReportAttributeParsingError`) and filter warnings, failed canvas reads and canvas saves past the state stack limit.
+- There's no console, so what would be reported to it goes unreported: failed custom element constructions and upgrades, exceptions thrown by listeners, parse errors, SVG attribute parse errors and filter warnings, failed canvas reads and canvas saves past the state stack limit.
 - There are no parallel queues: steps the specification runs in parallel run on the event loop's thread, waiting on timers or the host's loader strategy where they wait, or synchronously where they don't, and queue their tasks back as the specification's would. Those given a work queue run as a job on it instead (`EventLoop::RunInParallel`), which queues its completion back as a task of the document.
 - With no garbage collector, `AbortSignal`'s garbage collection rule is kept with references: a source holds a dependent signal strongly while that signal has `abort` listeners or abort algorithms, and weakly otherwise, and an aborted signal lets go of its sources and dependents. `AbortSignal.timeout()`'s task keeps its signal alive whether or not it has listeners.
 - An abort reason is an `Exception` rather than `any`: `abort()` takes a `Maybe<Exception>` (an `"AbortError"` when not given), `reason` is empty until the signal is aborted, and abort algorithms receive the reason as an `Exception`. `throwIfAborted()` returns the reason as an `ExceptionOr<void>` rather than throwing it.
@@ -269,16 +269,36 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - The `d` property takes `none | path()`, as Chrome does, rather than SVG 2's `none | <string>` (a bare path data string); the `d` attribute still takes path data (`SVGPathData`).
 ### From the specs
 
+- `SVGSVGElement`'s deprecated no-op methods (`suspendRedraw`, `unsuspendRedraw`, `unsuspendRedrawAll` and `forceRedraw`) are left out.
+- `SVGAElement` doesn't include `HTMLHyperlinkElementUtils`, as in Chrome: its `href` is `SVGURIReference`'s `SVGAnimatedString`, which the mixin's `href` string would clash with.
+- `getIntersectionList`, `getEnclosureList`, `checkIntersection` and `checkEnclosure` take a graphics element's region sensitive to hit detection to be its painted bounds (nothing when its `pointer-events` is `none`), rather than its shape and the pointer-events rules.
+
 - The deprecated `zoomAndPan` attribute and `SVGZoomAndPan` interface aren't supported; `zoomAndPan()` in an `svgView(...)` fragment is parsed and ignored. So, as in Chrome and Firefox, a standalone SVG document isn't zoomed or panned by the user (WebKit pans it with an Alt-drag); the host can set `currentScale` and `currentTranslate`.
+- `selectSubString` clamps `nchars` to the characters after `charnum`, as in Chrome, where SVG 2 throws an `IndexSizeError` when `charnum + nchars` reaches the character count; it selects through editing positions rather than a range whose boundary points are character offsets in the element.
 - `getComputedTextLength` sums the fragments' unstretched widths, so `lengthAdjust="spacingAndGlyphs"` doesn't change it.
 - An `<svg>` element doesn't expose the window's event handlers, where SVG 2 includes `WindowEventHandlers` on it: as in Chrome and HTML's target algorithm, only the body and frameset elements reach the window, and `SetOnResize()` and the like on an `<svg>` are the element's own. Chrome forwards `onunload`, `onresize` and `onscroll` content attributes of an outermost `<svg>` to the window, but event handler content attributes are inert here. Set these on the window instead.
 - SVG 1.1's fonts (`<font>`, `<font-face>` and the other font elements) and `<cursor>` element aren't supported, as SVG 2 removed them. A `src` in `@font-face` with `format("svg")` is skipped as an unsupported format, as in Chrome, and a `cursor: url()` is always loaded as an image, never as a reference to a `<cursor>` element.
 - A `mask-image: url()` that references a `<mask>` draws the mask's content as an image (`SVGResourceImage`), so it masks by alpha rather than by luminance.
+- Setting `SVGLength.value` or `SVGAngle.value` keeps the unit, converting the new value to it, as Chrome and Firefox do; SVG 2 makes the value a unitless number (a `calc()` length still becomes a number). Setting a length in a unit that can't be resolved (say `vw` without an associated element) throws a `NotSupportedError`, as in Chrome.
+- `systemLanguage` also matches each of the user's preferred languages by its primary language (`fr-CA` matches `fr` and `fr-FR`), as SVG 2's implementation note suggests a user interface add it and Chrome compares primary languages.
+- A same-document URL reference without a fragment (such as `href=""`) targets no element, as in Chrome, where SVG 2 makes it the root element.
+- An elliptical arc in path data that ends where it starts is drawn as a zero-length line, as in Chrome, rather than left out, so markers and line caps still see its vertex.
+- Path data whose commands differ only in being absolute or relative still interpolates, as in Chrome: each segment's coordinates take the first path's kind up to halfway and the second's after. SVG 2 asks for the same types of commands.
+- `preserveAspectRatio`'s keywords are matched with their case as given, as in Chrome, rather than ASCII case-insensitively as SVG 2's CSS value definition syntax would.
+- The `transform`, `gradientTransform` and `patternTransform` attributes aren't presentation attributes for the `transform` property: the element keeps them as its transform list, which applies when no `transform`, `translate`, `rotate` or `scale` property is set (`SVGGraphicsElement::AnimatedLocalTransform`).
+- A `<use>` instances only SVG 1.1's template elements (the structural and graphics elements and the text content elements), as in Chrome: a reference to any other element is invalid, and such elements inside the referenced one are left out of the shadow tree. SVG 2 lets any SVG element be cloned.
+- A negative `stdDeviation` on `<feGaussianBlur>` or `<feDropShadow>`, or a negative `baseFrequency` on `<feTurbulence>`, puts the filter in error, as in Chrome, where the spec disables the primitive (passing its input through) or leaves negative frequencies unsupported. An `<feSpotLight>`'s `limitingConeAngle` of 0 is no cone, as in Chrome, where the spec has no cone only when the attribute is absent.
 
 ### From Chrome
 
+- `SVGClipPathElement` derives from `SVGGraphicsElement`, and `SVGMaskElement` and `SVGPatternElement` include `SVGTests`, as in Chrome: css-masking derives the clip path's interface from `SVGElement` with a `transform` of its own and gives neither it nor the mask's `SVGTests` (though their elements take the conditional processing attributes), and SVG 2 gives `<pattern>` no conditional processing attributes.
+- A `<marker>`'s `refX` or `refY` percentage is of its view box's size, as SVG 2 says, or without a view box of its viewport's, which SVG 2 doesn't cover.
+- A gradient takes its stops from the nearest gradient in its template chain that has `<stop>` children, as in Chrome, where SVG 2 takes the template's content only when the gradient has no children other than descriptive elements (so an `<animate>` child alone would leave it without stops), and through a shadow tree rather than reading the template's stops directly.
 - Nothing inside a `<foreignObject>` is composited: its positioned boxes are painted into the foreign object's layer, in SVG coordinates, whatever their styles ask for (the layer lists that compositing goes by leave it out; `RenderLayer::PaintForeignObjectLayers`). So `backdrop-filter`, which only composited layers draw, isn't drawn there, and `transform` and `opacity` animations there run on the page rather than on layers. Chrome composites them; doing so would take the SVG's transforms and viewport clip into the graphics layer tree.
 - Filters run on the GPU in float textures: a Gaussian blur is a true Gaussian rather than three box blurs, and nothing is quantised between effects, so an edge-detecting convolution of a smooth gradient stays smooth where Chrome amplifies the banding.
+- `viewportElement` is the nearest `<svg>` ancestor, or a `<symbol>` that a `<use>` instances, as SVG 2 lists the elements that establish a viewport; Chrome also returns any `<symbol>` or `<image>` ancestor.
+- `clip` isn't a presentation attribute, as SVG 2 leaves it out; Chrome keeps it from SVG 1.1.
+- A non-rendered shape's geometry isn't computed, so `isPointInFill`, `isPointInStroke`, `getTotalLength` and `getPointAtLength` throw an `InvalidStateError` for it, as SVG 2 allows, and `getBBox` returns an empty rectangle; Chrome computes the geometry from the shape's style. A `<path>`'s length and points come from its path data either way.
 
 ## MathML
 

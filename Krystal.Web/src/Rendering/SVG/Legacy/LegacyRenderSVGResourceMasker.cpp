@@ -26,7 +26,7 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMaskElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -235,7 +235,7 @@ namespace krys::web
     RectF objectBoundingBox = object.ObjectBoundingBox();
     auto &maskElement = MaskElement();
     RectF maskBoundaries =
-      SVGLengthContext::ResolveRectangle(maskElement, maskElement.MaskUnits(), objectBoundingBox);
+      svg::LengthContext::ResolveRectangle(maskElement, maskElement.MaskUnits(), objectBoundingBox);
 
     // Resource was not layouted yet. Give back clipping rect of the mask.
     if (SelfNeedsLayout())

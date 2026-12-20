@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGViewElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 
 namespace krys::web
 {
   SVGViewElement::SVGViewElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::View),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::View),
         SVGFitToViewBox(this)
   {
   }

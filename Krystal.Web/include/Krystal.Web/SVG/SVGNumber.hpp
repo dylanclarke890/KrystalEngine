@@ -26,15 +26,15 @@
 #pragma once
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyTraits.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 
 namespace krys::web
 {
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGNumber
-  class SVGNumber : public SVGValueProperty<float>
+  class SVGNumber : public svg::ValueProperty<float>
   {
-    using Base = SVGValueProperty<float>;
+    using Base = svg::ValueProperty<float>;
     using Base::_value;
     using Base::Base;
 
@@ -44,7 +44,7 @@ namespace krys::web
       return AdoptRef(*new SVGNumber(value));
     }
 
-    KRYS_NODISCARD static Ref<SVGNumber> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
+    KRYS_NODISCARD static Ref<SVGNumber> Create(svg::PropertyOwner *owner, svg::PropertyAccess access,
                                                 float value = 0) noexcept
     {
       return AdoptRef(*new SVGNumber(owner, access, value));
@@ -84,7 +84,7 @@ namespace krys::web
 
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override
     {
-      return SVGPropertyTraits<float>::ToString(_value);
+      return svg::PropertyTraits<float>::ToString(_value);
     }
   };
 }

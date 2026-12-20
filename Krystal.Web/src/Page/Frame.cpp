@@ -33,8 +33,8 @@
 #include "Krystal.Web/Rendering/HitTesting/HitTestSource.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
-#include "Krystal.Web/SVG/SVGDocumentExtensions.hpp"
 
 namespace krys::web
 {

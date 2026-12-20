@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
@@ -42,6 +21,7 @@ namespace krys::web
 
   private:
     Ref<SVGAnimatedPreserveAspectRatio> _preserveAspectRatio;
+    Ref<SVGAnimatedString> _crossOrigin;
     CachedResourceHandle<CachedImage> _cachedImage;
 
   public:
@@ -49,50 +29,67 @@ namespace krys::web
 
     ~SVGFEImageElement() noexcept override;
 
-    KRYS_NODISCARD bool RenderingTaintsOrigin() const noexcept;
+#pragma region SVGFEImageElement
 
-    KRYS_NODISCARD const SVGPreserveAspectRatioValue &PreserveAspectRatio() const noexcept
-    {
-      return _preserveAspectRatio->CurrentValue();
-    }
-
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeimageelement-preserveaspectratio
     KRYS_NODISCARD SVGAnimatedPreserveAspectRatio &PreserveAspectRatioAnimated() noexcept
     {
       return *_preserveAspectRatio;
     }
 
+    /// @brief The `crossorigin` attribute, limited to only known values.
+    /// @note FIXME: The image request doesn't use it yet.
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfeimageelement-crossorigin
+    KRYS_NODISCARD SVGAnimatedString &CrossOriginAnimated() noexcept
+    {
+      return *_crossOrigin;
+    }
+
+#pragma endregion
+
+    KRYS_NODISCARD const svg::PreserveAspectRatio &PreserveAspectRatio() const noexcept
+    {
+      return _preserveAspectRatio->CurrentValue();
+    }
+
+    /// @brief Whether drawing the image taints the canvas it's drawn into.
+    KRYS_NODISCARD bool RenderingTaintsOrigin() const noexcept;
+
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEImageElement, SVGFilterPrimitiveStandardAttributes, SVGURIReference>;
+      svg::PropertyOwnerRegistry<SVGFEImageElement, SVGFilterPrimitiveStandardAttributes, SVGURIReference>;
 
   private:
-    void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                          Maybe<DOMStringView> value) noexcept final;
-
-    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
-
-    void NotifyFinished(CachedResource &) noexcept final;
-
-    void OnPostConnection() noexcept final;
-
-    void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept final;
-
-    struct ImageBufferForEffect
+    // An element the `href` points at, drawn into an image buffer, and where it's drawn.
+    struct RenderedElement
     {
       RefPtr<ImageBuffer> Buffer;
       RectF ImageRect;
     };
 
-    KRYS_NODISCARD ImageBufferForEffect
-      GetImageBufferForEffect(const GraphicsContext &destinationContext) const noexcept;
+    void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                          Maybe<DOMStringView> value) noexcept final;
+
+    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
+
+    void OnPostConnection() noexcept final;
+
+    void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept final;
+
+    void NotifyFinished(CachedResource &) noexcept final;
+
+    void BuildPendingResource() noexcept final;
+
+    // Stops loading or referencing what `href` pointed at.
+    void ClearResourceReferences() noexcept;
+
+    // Loads the image `href` points at, when it isn't an element of the document.
+    void RequestImageResource() noexcept;
+
+    KRYS_NODISCARD RenderedElement
+      RenderTargetElement(const GraphicsContext &destinationContext) const noexcept;
 
     KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
       CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
-
-    void ClearResourceReferences() noexcept;
-
-    void RequestImageResource() noexcept;
-
-    void BuildPendingResource() noexcept final;
   };
 }
 

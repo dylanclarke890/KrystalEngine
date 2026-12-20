@@ -1,63 +1,46 @@
-﻿/*
- * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
 
 namespace krys::web
 {
-  class SVGPathElement;
+  class SVGGeometryElement;
 
-  /// @brief The `<mpath>` element: references the `<path>` its parent `<animateMotion>` moves along.
+  /// @brief The `<mpath>` element: references the `<path>` or shape whose outline its parent
+  /// `<animateMotion>` moves along.
   /// @see https://svgwg.org/specs/animations/#MPathElement
   class SVGMPathElement final : public SVGElement, public SVGURIReference
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGMPathElement);
 
   public:
-    explicit SVGMPathElement(Document &) noexcept;
+    explicit SVGMPathElement(Document &document) noexcept;
 
     ~SVGMPathElement() noexcept override;
 
-    KRYS_NODISCARD RefPtr<SVGPathElement> PathElement() noexcept;
+    /// @brief The `<path>` or shape the `href` references; null when it references anything else or nothing.
+    /// @see https://svgwg.org/specs/animations/#MPathElementHrefAttribute
+    KRYS_NODISCARD RefPtr<SVGGeometryElement> ShapeElement() noexcept;
 
+    /// @brief Has the parent `<animateMotion>` take the referenced path again.
     void TargetPathChanged() noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGMPathElement, SVGElement, SVGURIReference>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGMPathElement, SVGElement, SVGURIReference>;
 
   private:
-    void AttributeChanged(const QualifiedName &, Maybe<DOMStringView> oldValue,
+    void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept final;
 
-    void SVGAttributeChanged(const QualifiedName &) noexcept final;
-
-    void BuildPendingResource() noexcept final;
-
-    void ClearResourceReferences() noexcept;
+    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
     void OnPostConnection() noexcept final;
 
     void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept final;
 
+    void BuildPendingResource() noexcept final;
+
+    // Its <animateMotion> reads it.
     KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final
     {
       return false;
@@ -68,8 +51,9 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGMPathElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
-    return element.Interface() == krys::web::SVGElementInterface::MPath;
+    return element.Interface() == krys::web::svg::ElementInterface::MPath;
   }
+
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {
     auto *svgElement = krys::DynamicDowncast<krys::web::SVGElement>(node);

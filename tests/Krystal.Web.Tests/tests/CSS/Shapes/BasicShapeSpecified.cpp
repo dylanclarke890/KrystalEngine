@@ -152,7 +152,7 @@ namespace krys::web::css::tests
             .Insets = {LP {1_css_px}}, .Radii = css::specified::BorderRadius::DefaultValue()}}})
           == u8"inset(1px)");
     CHECK(SerialiseForTest(css::specified::BasicShape {
-            css::specified::PathFunction {css::specified::Path {.Data = {SVGPathByteStream(u8"M 0 0")}}}})
+            css::specified::PathFunction {css::specified::Path {.Data = {svg::PathData(u8"M 0 0")}}}})
           == u8"path(\"M 0 0\")");
   }
 

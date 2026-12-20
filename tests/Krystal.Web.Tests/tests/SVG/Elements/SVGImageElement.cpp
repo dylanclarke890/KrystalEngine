@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Image.Tests/TestImages.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
@@ -101,5 +102,20 @@ layer at (0,0) size 200x100
     CHECK(image.CrossOrigin() == DOMString(u8"anonymous"));
     (void)image.SetAttribute(u8"crossorigin", u8"USE-CREDENTIALS");
     CHECK(image.CrossOrigin() == DOMString(u8"use-credentials"));
+  }
+
+  TEST_CASE("SVGImageElement: crossOrigin", "[SVG][SVGImageElement][svg:__svg__SVGImageElement__crossOrigin]")
+  {
+    auto document = css::tests::ResolverFixture::Parse(u8"<svg><image id=i /></svg>");
+    auto &image = Downcast<SVGImageElement>(Downcast<SVGElement>(*document->GetElementById(u8"i")));
+
+    // A CORS settings attribute, limited to only known values: an invalid one is anonymous.
+    CHECK_FALSE(image.CrossOrigin());
+    image.CrossOrigin(DOMString {u8"USE-CREDENTIALS"});
+    CHECK(image.CrossOrigin() == u8"use-credentials");
+    image.CrossOrigin(DOMString {u8"bogus"});
+    CHECK(image.CrossOrigin() == u8"anonymous");
+    image.CrossOrigin(null);
+    CHECK_FALSE(image.HasAttribute(u8"crossorigin"));
   }
 }

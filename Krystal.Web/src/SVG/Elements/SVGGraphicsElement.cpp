@@ -1,114 +1,158 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
 
 namespace krys::web
 {
+  namespace
+  {
+    // Geometry queries lay out content that `content-visibility` skips, as if it were visible.
+    constexpr EnumSet<layout::LayoutOptions> GraphicsQueryLayoutOptions {
+      layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
+      layout::LayoutOptions::TreatContentVisibilityAutoAsVisible};
+  }
+
   SVGGraphicsElement::SVGGraphicsElement(Document &document,
-                                         UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                         SVGElementInterface interface, SVGElementFlags flags,
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         svg::ElementInterface interface, svg::ElementFlags flags,
                                          dom::NodeFlags nodeFlags) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface,
-                   flags | SVGElementFlag::IsSvgGraphicsElement, nodeFlags),
+                   flags | svg::ElementFlag::IsSvgGraphicsElement, nodeFlags),
         SVGTests(this), _transform(SVGAnimatedTransformList::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGGraphicsElement::_transform>(SVGNames::TransformAttr());
     }
   }
 
   SVGGraphicsElement::~SVGGraphicsElement() noexcept = default;
 
-  Ref<SVGMatrix> SVGGraphicsElement::GetCTMForBindings() noexcept
+#pragma region SVGGraphicsElement
+
+  Ref<SVGRect> SVGGraphicsElement::GetBBoxForBindings() noexcept
   {
+    return SVGRect::Create(GetBBox());
+  }
+
+  RefPtr<SVGMatrix> SVGGraphicsElement::GetCTMForBindings() noexcept
+  {
+    // 1. If the current element is not in the document, then return null.
+    if (!IsConnected())
+    {
+      return nullptr;
+    }
+    // 2. (Skipped: the style of a non-rendered element can always be resolved.)
+    // 3. Let ctm be a matrix determined based on what the current element is: [...]
+    // 4. Return a newly created, detached DOMMatrix object that represents the same matrix as ctm.
     return SVGMatrix::Create(GetCTM());
+  }
+
+  RefPtr<SVGMatrix> SVGGraphicsElement::GetScreenCTMForBindings() noexcept
+  {
+    // 1. If the current element is not in the document, then return null.
+    if (!IsConnected())
+    {
+      return nullptr;
+    }
+    // 2. (Skipped: the style of a non-rendered element can always be resolved.)
+    // 3. Let ctm be a matrix that transforms the coordinate space of the current element (including its
+    //    transform property) to the coordinate space of the document's viewport. [...]
+    // 4. Return a newly created, detached DOMMatrix object that represents the same matrix as ctm.
+    return SVGMatrix::Create(GetScreenCTM());
+  }
+
+#pragma endregion
+
+  RectF SVGGraphicsElement::GetBBox(StyleUpdateStrategy styleUpdateStrategy) noexcept
+  {
+    if (styleUpdateStrategy == AllowStyleUpdate)
+    {
+      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GraphicsQueryLayoutOptions, this);
+    }
+    // FIXME: A non-rendered element has a bounding box too, computed from its geometry as if it were
+    // rendered.
+    auto *renderer = Renderer();
+    return renderer ? renderer->ObjectBoundingBox() : RectF {};
   }
 
   AffineTransform SVGGraphicsElement::GetCTM(StyleUpdateStrategy styleUpdateStrategy) noexcept
   {
-    return SVGLocatable::ComputeCTM(this, svg::CTMScope::NearestViewportScope, styleUpdateStrategy);
-  }
-
-  Ref<SVGMatrix> SVGGraphicsElement::GetScreenCTMForBindings() noexcept
-  {
-    return SVGMatrix::Create(GetScreenCTM());
+    return ComputeTransform(svg::TransformScope::NearestViewport, styleUpdateStrategy);
   }
 
   AffineTransform SVGGraphicsElement::GetScreenCTM(StyleUpdateStrategy styleUpdateStrategy) noexcept
   {
-    return SVGLocatable::ComputeCTM(this, svg::CTMScope::ScreenScope, styleUpdateStrategy);
+    return ComputeTransform(svg::TransformScope::Screen, styleUpdateStrategy);
+  }
+
+  AffineTransform SVGGraphicsElement::ComputeTransform(svg::TransformScope scope,
+                                                       StyleUpdateStrategy styleUpdateStrategy) noexcept
+  {
+    if (styleUpdateStrategy == AllowStyleUpdate)
+    {
+      (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GraphicsQueryLayoutOptions, this);
+    }
+
+    // The element's transform, then its ancestors', up to its viewport element (including its transform) for
+    // getCTM(), or up to the outermost <svg> for getScreenCTM(), whose transform to the screen places its
+    // box.
+    auto *viewportElement = scope == svg::TransformScope::NearestViewport ? ViewportElement() : nullptr;
+    AffineTransform transform;
+    for (auto *current = static_cast<SVGElement *>(this); current;
+         current = DynamicDowncast<SVGElement>(dom::TreeTraversal::ParentOrShadowHostElement(*current)))
+    {
+      transform = current->LocalCoordinateSpaceTransform(scope).Multiply(transform);
+      if (current == viewportElement || current->IsOutermostSVGSVGElement())
+      {
+        break;
+      }
+    }
+    return transform;
   }
 
   AffineTransform SVGGraphicsElement::AnimatedLocalTransform() const noexcept
   {
-    AffineTransform matrix;
-
     auto *renderer = Renderer();
-    const auto *style = renderer ? &renderer->Style() : nullptr;
-    bool hasSpecifiedTransform = style && css::computed::HasTransform(*style);
-
-    // Honor any of the transform-related CSS properties if set.
-    if (hasSpecifiedTransform
-        || (style && (!style->Translate().IsNone() || !style->Scale().IsNone() || !style->Rotate().IsNone())))
+    if (!renderer)
     {
-      // Note: objectBoundingBox is an emptyRect for elements like pattern or clipPath.
-      // See the "Object bounding box units" section of http://dev.w3.org/csswg/css3-transforms/
-      auto transform = css::TransformResolver::ComputeTransform(
-        *style, TransformOperationData(renderer->TransformReferenceBoxRect(), renderer));
-
-      // Flatten any 3D transform.
-      matrix = transform.ToAffineTransform();
+      return _supplementalTransform ? *_supplementalTransform : AffineTransform {};
     }
+    const auto &style = renderer->Style();
+    auto referenceBox = renderer->TransformReferenceBoxRect();
 
-    // If we didn't have the CSS "transform" property set, we must account for the "transform" attribute.
-    if (!hasSpecifiedTransform && style && !Transform().IsEmpty())
+    // The transform properties, if any is set; the transform attribute counts only if `transform` isn't.
+    AffineTransform transform;
+    bool hasTransformProperty = css::computed::HasTransform(style);
+    if (hasTransformProperty || !style.Translate().IsNone() || !style.Scale().IsNone()
+        || !style.Rotate().IsNone())
     {
-      auto t =
-        css::TransformResolver::ComputeTransformOrigin(*style, renderer->TransformReferenceBoxRect()).XY();
-      matrix.Translate(t);
-      matrix *= Transform().Concatenate();
-      matrix.Translate(-t.X(), -t.Y());
+      transform =
+        css::TransformResolver::ComputeTransform(style, TransformOperationData(referenceBox, renderer))
+          .ToAffineTransform();
     }
-
-    if (_supplementalTransform)
+    if (!hasTransformProperty && !Transform().IsEmpty())
     {
-      return *_supplementalTransform * matrix;
+      auto origin = css::TransformResolver::ComputeTransformOrigin(style, referenceBox).XY();
+      transform.Translate(origin);
+      transform *= Transform().Concatenate();
+      transform.Translate(-origin.X(), -origin.Y());
     }
-    return matrix;
+    return _supplementalTransform ? *_supplementalTransform * transform : transform;
   }
 
   AffineTransform *SVGGraphicsElement::EnsureSupplementalTransform() noexcept
@@ -120,61 +164,9 @@ namespace krys::web
     return _supplementalTransform.get();
   }
 
-  void SVGGraphicsElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                                            Maybe<DOMStringView> value) noexcept
-  {
-    if (name == SVGNames::TransformAttr())
-    {
-      _transform->BaseVal()->Parse(value.value_or(DOMStringView {}));
-    }
-
-    SVGTests::ParseAttribute(name, value);
-    SVGElement::AttributeChanged(name, oldValue, value);
-  }
-
-  void SVGGraphicsElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
-  {
-    if (PropertyRegistry::IsKnownAttribute(attributeName))
-    {
-      krys_debug_assert(attributeName == SVGNames::TransformAttr());
-      InstanceInvalidationGuard guard(*this);
-
-      if (auto *renderer = Renderer())
-      {
-        renderer->SetNeedsTransformUpdate();
-        UpdateSVGRendererForElementChange();
-      }
-      return;
-    }
-
-    SVGElement::SVGAttributeChanged(attributeName);
-    SVGTests::SVGAttributeChanged(attributeName);
-  }
-
-  SVGElement *SVGGraphicsElement::NearestViewportElement() const noexcept
-  {
-    return SVGTransformable::NearestViewportElement(this);
-  }
-
-  SVGElement *SVGGraphicsElement::FarthestViewportElement() const noexcept
-  {
-    return SVGTransformable::FarthestViewportElement(this);
-  }
-
-  Ref<SVGRect> SVGGraphicsElement::GetBBoxForBindings() noexcept
-  {
-    return SVGRect::Create(GetBBox());
-  }
-
-  RectF SVGGraphicsElement::GetBBox(StyleUpdateStrategy styleUpdateStrategy) noexcept
-  {
-    return SVGTransformable::GetBBox(this, styleUpdateStrategy);
-  }
-
   Path SVGGraphicsElement::ToClipPath() noexcept
   {
-    Path path = PathFromGraphicsElement(*this);
-    // FIXME: How do we know the element has done a layout?
+    auto path = PathFromGraphicsElement(*this);
     path.Transform(AnimatedLocalTransform());
     return path;
   }
@@ -182,5 +174,32 @@ namespace krys::web
   RenderPtr<RenderElement> SVGGraphicsElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGPath>(*this, krys::move(style));
+  }
+
+  void SVGGraphicsElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                                            Maybe<DOMStringView> value) noexcept
+  {
+    if (name == SVGNames::TransformAttr())
+    {
+      _transform->BaseVal()->Parse(value.value_or(DOMStringView {}));
+    }
+    SVGTests::ParseAttribute(name, value);
+    SVGElement::AttributeChanged(name, oldValue, value);
+  }
+
+  void SVGGraphicsElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
+  {
+    if (attributeName == SVGNames::TransformAttr())
+    {
+      InstanceInvalidationGuard guard(*this);
+      if (auto *renderer = Renderer())
+      {
+        renderer->SetNeedsTransformUpdate();
+        UpdateSVGRendererForElementChange();
+      }
+      return;
+    }
+    SVGElement::SVGAttributeChanged(attributeName);
+    SVGTests::SVGAttributeChanged(attributeName);
   }
 }

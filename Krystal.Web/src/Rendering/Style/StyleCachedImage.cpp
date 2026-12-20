@@ -8,7 +8,7 @@
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGResourceImage.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web
 {
@@ -254,7 +254,7 @@ namespace krys::web
     LegacyRenderSVGResourceContainer *resource = nullptr;
     if (!_resource)
     {
-      auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(_url, renderer->GetDocument());
+      auto fragment = svg::FragmentIdentifier(_url, renderer->GetDocument());
       resource =
         ReferencedSVGResources::ReferencedRenderResource(renderer->TreeScopeForSVGReferences(), fragment);
     }

@@ -40,12 +40,13 @@
 namespace krys::web
 {
   class SVGElement;
-  class SVGSMILElement;
   class SVGSvgElement;
 }
 
 namespace krys::web::svg
 {
+  class SMILElement;
+
   /// @brief The timeline of an `<svg>` element's animations: it schedules them by target and attribute,
   /// and samples them in the rendering update of each frame while any is changing, sleeping on a timer until
   /// a frame before the next change otherwise.
@@ -53,7 +54,7 @@ namespace krys::web::svg
                                   public CanMakeWeakPtr<SMILTimeContainer>
   {
     using ElementAttributePair = Pair<SVGElement *, QualifiedName>;
-    using AnimationsVector = List<WeakPtr<SVGSMILElement>>;
+    using AnimationsVector = List<WeakPtr<svg::SMILElement>>;
     using GroupedAnimationsMap = List<Pair<ElementAttributePair, AnimationsVector>>;
 
   private:
@@ -75,9 +76,9 @@ namespace krys::web::svg
       return AdoptRef(*new SMILTimeContainer(owner));
     }
 
-    void Schedule(SVGSMILElement *, SVGElement *, const QualifiedName &) noexcept;
+    void Schedule(svg::SMILElement *, SVGElement *, const QualifiedName &) noexcept;
 
-    void Unschedule(SVGSMILElement *, SVGElement *, const QualifiedName &) noexcept;
+    void Unschedule(svg::SMILElement *, SVGElement *, const QualifiedName &) noexcept;
 
     void NotifyIntervalsChanged() noexcept;
 

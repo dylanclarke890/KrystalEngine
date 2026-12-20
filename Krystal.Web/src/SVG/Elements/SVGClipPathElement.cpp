@@ -1,40 +1,18 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007, 2008 Rob Buis <buis@kde.org>
- * Copyright (C) Research In Motion Limited 2009-2010. All rights reserved.
- * Copyright (C) 2018 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGClipPathElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGClipPathElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGClipPathElement::SVGClipPathElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::ClipPath),
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::ClipPath),
         _clipPathUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<SVGUnitTypes::SVGUnitType, &SVGClipPathElement::_clipPathUnits>(
         SVGNames::ClipPathUnitsAttr());
     }
@@ -45,14 +23,12 @@ namespace krys::web
   {
     if (name == SVGNames::ClipPathUnitsAttr())
     {
-      auto propertyValue =
-        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, value.value_or(DOMStringView {}));
-      if (propertyValue > 0)
-      {
-        _clipPathUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, userSpaceOnUse.
+      auto units =
+        svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, value.value_or(DOMStringView {}));
+      _clipPathUnits->SetBaseValInternal(
+        units == SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN ? SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE : units);
     }
-
     SVGGraphicsElement::AttributeChanged(name, oldValue, value);
   }
 
@@ -64,20 +40,16 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
   }
 
   void SVGClipPathElement::OnChildrenChanged() noexcept
   {
     SVGGraphicsElement::OnChildrenChanged();
-
-    if (!IsFinishedParsingChildren())
+    if (IsFinishedParsingChildren())
     {
-      return;
+      UpdateSVGRendererForElementChange();
     }
-
-    UpdateSVGRendererForElementChange();
   }
 
   RenderPtr<RenderElement> SVGClipPathElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept

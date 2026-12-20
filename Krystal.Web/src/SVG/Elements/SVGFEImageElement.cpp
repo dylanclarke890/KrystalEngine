@@ -1,32 +1,11 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005 Rob Buis <buis@kde.org>
- * Copyright (C) 2010 Dirk Schulze <krit@webkit.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFEImageElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFEImageElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
@@ -34,22 +13,24 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEImageElement::SVGFEImageElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEImage),
-        SVGURIReference(this), _preserveAspectRatio(SVGAnimatedPreserveAspectRatio::Create(this))
+                                             svg::ElementInterface::FEImage),
+        SVGURIReference(this), _preserveAspectRatio(SVGAnimatedPreserveAspectRatio::Create(this)),
+        _crossOrigin(SVGAnimatedString::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFEImageElement::_preserveAspectRatio>(
         SVGNames::PreserveAspectRatioAttr());
+      PropertyRegistry::RegisterProperty<&SVGFEImageElement::_crossOrigin>(SVGNames::CrossoriginAttr());
     }
   }
 
@@ -68,87 +49,36 @@ namespace krys::web
     return image && image->RenderingTaintsOrigin();
   }
 
-  void SVGFEImageElement::ClearResourceReferences() noexcept
-  {
-    if (auto cachedImage = std::exchange(_cachedImage, CachedResourceHandle<CachedImage>()))
-    {
-      cachedImage->RemoveClient(*this);
-    }
-
-    RemoveElementReference();
-  }
-
-  void SVGFEImageElement::RequestImageResource() noexcept
-  {
-    ResourceLoaderOptions options = CachedResourceLoader::DefaultCachedResourceOptions();
-    options.ContentSecurityPolicy = IsInUserAgentShadowTree()
-                                      ? ContentSecurityPolicyImposition::SkipPolicyCheck
-                                      : ContentSecurityPolicyImposition::DoPolicyCheck;
-
-    auto &document = NodeDocument();
-    CachedResourceRequest request(net::ResourceRequest(document.CompleteUrl(Href())), options);
-    request.SetInitiatorType(LocalName().View());
-    auto requested = document.GetCachedResourceLoader().RequestImage(krys::move(request));
-    _cachedImage = requested ? *requested : CachedResourceHandle<CachedImage>();
-
-    if (_cachedImage)
-    {
-      _cachedImage->AddClient(*this);
-    }
-  }
-
-  void SVGFEImageElement::BuildPendingResource() noexcept
-  {
-    ClearResourceReferences();
-    if (!IsConnected())
-    {
-      return;
-    }
-
-    auto target = SVGURIReference::TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
-    if (!target.Element)
-    {
-      if (target.Identifier.View().empty())
-      {
-        RequestImageResource();
-      }
-      else
-      {
-        TreeScopeForSVGReferences().AddPendingSVGResource(target.Identifier, *this);
-        krys_debug_assert(HasPendingResources());
-      }
-    }
-    else if (auto *element = DynamicDowncast<SVGElement>(target.Element.get()))
-    {
-      element->AddReferencingElement(*this);
-    }
-
-    UpdateSVGRendererForElementChange();
-  }
-
   void SVGFEImageElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                            Maybe<DOMStringView> value) noexcept
   {
     if (name == SVGNames::PreserveAspectRatioAttr())
     {
       _preserveAspectRatio->SetBaseValInternal(
-        SVGPreserveAspectRatioValue {value.value_or(DOMStringView {})});
+        svg::PreserveAspectRatio::FromAttribute(value.value_or(DOMStringView {})));
     }
-
+    else if (name == SVGNames::CrossoriginAttr())
+    {
+      // Reflects the attribute limited to only known values; the empty string when it's absent.
+      _crossOrigin->SetBaseValInternal(
+        html::ReflectEnumerated<"crossorigin", HTMLElement, Maybe<DOMString>>(*this).value_or(DOMString {}));
+    }
     SVGURIReference::ParseAttribute(name, value);
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
   void SVGFEImageElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
-    if (PropertyRegistry::IsKnownAttribute(attributeName))
+    if (attributeName == SVGNames::PreserveAspectRatioAttr())
     {
-      krys_debug_assert(attributeName == SVGNames::PreserveAspectRatioAttr());
       InstanceInvalidationGuard guard(*this);
       UpdateSVGRendererForElementChange();
       return;
     }
-
+    if (attributeName == SVGNames::CrossoriginAttr())
+    {
+      return;
+    }
     if (SVGURIReference::IsKnownAttribute(attributeName))
     {
       InstanceInvalidationGuard guard(*this);
@@ -156,7 +86,6 @@ namespace krys::web
       MarkFilterEffectForRebuild();
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
@@ -168,9 +97,9 @@ namespace krys::web
 
   void SVGFEImageElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
   {
-    bool disconnectedFromDocument = oldAncestor.IsConnected() && !IsConnected();
+    bool disconnected = oldAncestor.IsConnected() && !IsConnected();
     SVGFilterPrimitiveStandardAttributes::OnRemove(isSubtreeRoot, oldAncestor);
-    if (disconnectedFromDocument)
+    if (disconnected)
     {
       ClearResourceReferences();
     }
@@ -178,70 +107,110 @@ namespace krys::web
 
   void SVGFEImageElement::NotifyFinished(CachedResource &) noexcept
   {
+    // The loaded image changes the filter's output, so its users must repaint.
+    if (!IsConnected())
+    {
+      return;
+    }
+    auto *filter = DynamicDowncast<SVGElement>(ParentElement());
+    if (!filter || !Is<SVGFilterElement>(*filter))
+    {
+      return;
+    }
+    if (auto *filterRenderer = filter->Renderer())
+    {
+      LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*filterRenderer);
+    }
+  }
+
+  void SVGFEImageElement::BuildPendingResource() noexcept
+  {
+    ClearResourceReferences();
     if (!IsConnected())
     {
       return;
     }
 
-    auto *parent = DynamicDowncast<SVGElement>(ParentElement());
-    if (!parent || !Is<SVGFilterElement>(*parent))
+    // An `href` to an element of the document draws that element; any other loads an image.
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
+    if (auto *element = DynamicDowncast<SVGElement>(target.Element.get()))
     {
-      return;
+      element->AddReferencingElement(*this);
     }
-
-    auto *parentRenderer = parent->Renderer();
-    if (!parentRenderer)
+    else if (!target.Element)
     {
-      return;
+      if (target.Identifier.View().empty())
+      {
+        RequestImageResource();
+      }
+      else
+      {
+        // The element may be added later.
+        TreeScopeForSVGReferences().AddPendingSVGResource(target.Identifier, *this);
+        krys_debug_assert(HasPendingResources());
+      }
     }
-
-    LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*parentRenderer);
+    UpdateSVGRendererForElementChange();
   }
 
-  auto SVGFEImageElement::GetImageBufferForEffect(const GraphicsContext &destinationContext) const noexcept
-    -> ImageBufferForEffect
+  void SVGFEImageElement::ClearResourceReferences() noexcept
   {
-    auto target = SVGURIReference::TargetElementFromIRIString(
-      Href(), const_cast<SVGFEImageElement &>(*this).TreeScopeForSVGReferences());
-    auto *targetElement = DynamicDowncast<SVGElement>(target.Element.get());
-    if (!targetElement)
+    if (auto cachedImage = std::exchange(_cachedImage, CachedResourceHandle<CachedImage>()))
+    {
+      cachedImage->RemoveClient(*this);
+    }
+    RemoveElementReference();
+  }
+
+  void SVGFEImageElement::RequestImageResource() noexcept
+  {
+    auto options = CachedResourceLoader::DefaultCachedResourceOptions();
+    options.ContentSecurityPolicy = IsInUserAgentShadowTree()
+                                      ? ContentSecurityPolicyImposition::SkipPolicyCheck
+                                      : ContentSecurityPolicyImposition::DoPolicyCheck;
+    auto &document = NodeDocument();
+    CachedResourceRequest request(net::ResourceRequest(document.CompleteUrl(Href())), options);
+    request.SetInitiatorType(LocalName().View());
+    auto requested = document.GetCachedResourceLoader().RequestImage(krys::move(request));
+    _cachedImage = requested ? *requested : CachedResourceHandle<CachedImage>();
+    if (_cachedImage)
+    {
+      _cachedImage->AddClient(*this);
+    }
+  }
+
+  auto SVGFEImageElement::RenderTargetElement(const GraphicsContext &destinationContext) const noexcept
+    -> RenderedElement
+  {
+    auto target =
+      svg::TargetElement(Href(), const_cast<SVGFEImageElement &>(*this).TreeScopeForSVGReferences());
+    auto *element = DynamicDowncast<SVGElement>(target.Element.get());
+    // An element containing this one would draw itself.
+    if (!element || dom::TreeQueries::IsShadowIncludingDescendant(*this, element))
     {
       return {};
     }
-
-    if (dom::TreeQueries::IsShadowIncludingDescendant(*this, targetElement))
-    {
-      return {};
-    }
-
-    auto *renderer = targetElement->Renderer();
+    auto *renderer = element->Renderer();
     if (!renderer)
     {
       return {};
     }
 
-    auto absoluteTransform =
-      SVGRenderingContext::CalculateTransformationToOutermostCoordinateSystem(*renderer);
-    if (!absoluteTransform.IsInvertible())
+    // Draw at the element's scale on screen, so it isn't blurred; rotation doesn't change the size.
+    auto transform = SVGRenderingContext::CalculateTransformationToOutermostCoordinateSystem(*renderer);
+    if (!transform.IsInvertible())
     {
       return {};
     }
-
-    // Ignore 2D rotation, as it doesn't affect the image size.
-    SizeF scale(static_cast<float>(absoluteTransform.XScale()),
-                static_cast<float>(absoluteTransform.YScale()));
+    SizeF scale(static_cast<float>(transform.XScale()), static_cast<float>(transform.YScale()));
     auto imageRect = renderer->RepaintRectInLocalCoordinates();
-
-    auto imageBuffer = destinationContext.CreateScaledImageBuffer(imageRect, scale);
-    if (!imageBuffer)
+    auto buffer = destinationContext.CreateScaledImageBuffer(imageRect, scale);
+    if (!buffer)
     {
       return {};
     }
-
-    auto &context = imageBuffer->Context();
-    SVGRenderingContext::RenderSubtreeToContext(context, *renderer, AffineTransform());
-
-    return {krys::move(imageBuffer), imageRect};
+    SVGRenderingContext::RenderSubtreeToContext(buffer->Context(), *renderer, AffineTransform());
+    return {krys::move(buffer), imageRect};
   }
 
   Maybe<FilterPrimitive::Effect>
@@ -262,13 +231,13 @@ namespace krys::web
       return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<NativeImage>(nativeImage)}),
                                      RectF {{}, image->Size()}, PreserveAspectRatio()};
     }
-    // The referenced element, drawn now.
-    auto [imageBuffer, imageRect] = GetImageBufferForEffect(destinationContext);
-    if (!imageBuffer)
+
+    auto [buffer, imageRect] = RenderTargetElement(destinationContext);
+    if (!buffer)
     {
       return null;
     }
-    return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<ImageBuffer>(imageBuffer)}),
+    return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<ImageBuffer>(buffer)}),
                                    imageRect, PreserveAspectRatio()};
   }
 }

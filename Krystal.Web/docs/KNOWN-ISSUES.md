@@ -18,7 +18,6 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Bugs
 
-- Destroying a document asserts (`SVGElement::~SVGElement`) when an SVG element is destroyed before an element that isn't its descendant and refers to it, such as an `feImage` whose `href` is a later element: the destructor expects only descendants to still refer to it. No test: the assertion aborts the run (FIXME in `tests/Graphics/Filters/FilterOutput.cpp`, which puts the referenced element first).
 
 ### Missing
 

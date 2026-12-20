@@ -1,92 +1,34 @@
-﻿/*
- * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2018 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
 #include "Krystal.Web/DOM/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/SVG/Elements/SVGAnimateMotionElement.hpp"
-#include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 
 namespace krys::web
 {
   SVGMPathElement::SVGMPathElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::MPath),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::MPath),
         SVGURIReference(this)
   {
   }
 
   SVGMPathElement::~SVGMPathElement() noexcept
   {
-    ClearResourceReferences();
-  }
-
-  void SVGMPathElement::BuildPendingResource() noexcept
-  {
-    ClearResourceReferences();
-    if (!IsConnected())
-    {
-      return;
-    }
-
-    auto target = SVGURIReference::TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
-    if (!target.Element)
-    {
-      // Do not register as pending if we are already pending this resource.
-      auto &treeScope = TreeScopeForSVGReferences();
-      if (treeScope.IsPendingSVGResource(*this, target.Identifier))
-      {
-        return;
-      }
-
-      if (!target.Identifier.View().empty())
-      {
-        treeScope.AddPendingSVGResource(target.Identifier, *this);
-        krys_debug_assert(HasPendingResources());
-      }
-    }
-    else if (auto *svgElement = DynamicDowncast<SVGElement>(target.Element.get()))
-    {
-      svgElement->AddReferencingElement(*this);
-    }
-
-    TargetPathChanged();
-  }
-
-  void SVGMPathElement::ClearResourceReferences() noexcept
-  {
     RemoveElementReference();
   }
 
-  void SVGMPathElement::OnPostConnection() noexcept
+  RefPtr<SVGGeometryElement> SVGMPathElement::ShapeElement() noexcept
   {
-    SVGElement::OnPostConnection();
-    BuildPendingResource();
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
+    auto *svgElement = DynamicDowncast<SVGElement>(target.Element.get());
+    return svgElement ? ShareRefPtr(DynamicDowncast<SVGGeometryElement>(*svgElement)) : nullptr;
   }
 
-  void SVGMPathElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  void SVGMPathElement::TargetPathChanged() noexcept
   {
-    bool disconnectedFromDocument = oldAncestor.IsConnected() && !IsConnected();
-    SVGElement::OnRemove(isSubtreeRoot, oldAncestor);
-    if (disconnectedFromDocument)
+    if (RefPtr motion = ShareRefPtr(DynamicDowncast<SVGAnimateMotionElement>(ParentNode())))
     {
-      ClearResourceReferences();
+      motion->UpdateAnimationPath();
     }
   }
 
@@ -105,22 +47,52 @@ namespace krys::web
       BuildPendingResource();
       return;
     }
-
     SVGElement::SVGAttributeChanged(attributeName);
   }
 
-  RefPtr<SVGPathElement> SVGMPathElement::PathElement() noexcept
+  void SVGMPathElement::OnPostConnection() noexcept
   {
-    auto target = TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
-    auto *svgElement = DynamicDowncast<SVGElement>(target.Element.get());
-    return svgElement ? ShareRefPtr(DynamicDowncast<SVGPathElement>(*svgElement)) : nullptr;
+    SVGElement::OnPostConnection();
+    BuildPendingResource();
   }
 
-  void SVGMPathElement::TargetPathChanged() noexcept
+  void SVGMPathElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
   {
-    if (RefPtr animateMotionElement = ShareRefPtr(DynamicDowncast<SVGAnimateMotionElement>(ParentNode())))
+    bool disconnected = oldAncestor.IsConnected() && !IsConnected();
+    SVGElement::OnRemove(isSubtreeRoot, oldAncestor);
+    if (disconnected)
     {
-      animateMotionElement->UpdateAnimationPath();
+      RemoveElementReference();
     }
+  }
+
+  void SVGMPathElement::BuildPendingResource() noexcept
+  {
+    RemoveElementReference();
+    if (!IsConnected())
+    {
+      return;
+    }
+
+    // Follow the referenced element's changes, or wait for an element to take its id.
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
+    if (auto *element = DynamicDowncast<SVGElement>(target.Element.get()))
+    {
+      element->AddReferencingElement(*this);
+    }
+    else if (!target.Element)
+    {
+      auto &treeScope = TreeScopeForSVGReferences();
+      if (treeScope.IsPendingSVGResource(*this, target.Identifier))
+      {
+        return;
+      }
+      if (!target.Identifier.View().empty())
+      {
+        treeScope.AddPendingSVGResource(target.Identifier, *this);
+        krys_debug_assert(HasPendingResources());
+      }
+    }
+    TargetPathChanged();
   }
 }

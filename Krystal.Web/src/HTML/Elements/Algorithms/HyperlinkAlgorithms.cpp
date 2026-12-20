@@ -88,7 +88,7 @@ namespace krys::web::html
     return keyboardEvent && keyboardEvent->Key() == u8"Enter";
   }
 
-  bool HyperlinkAlgorithms::HasRel(const HTMLElement &element, DOMStringView relation) noexcept
+  bool HyperlinkAlgorithms::HasRel(const Element &element, DOMStringView relation) noexcept
   {
     auto rel = element.GetAttribute(u8"rel");
     if (!rel)
@@ -223,7 +223,7 @@ namespace krys::web::html
                                    download, &subject);
   }
 
-  ReferrerPolicy HyperlinkAlgorithms::HyperlinkReferrerPolicy(const HTMLElement &subject) noexcept
+  ReferrerPolicy HyperlinkAlgorithms::HyperlinkReferrerPolicy(const Element &subject) noexcept
   {
     // 1. If subject's link types includes the noreferrer keyword, then return "no-referrer".
     if (HasRel(subject, u8"noreferrer"))

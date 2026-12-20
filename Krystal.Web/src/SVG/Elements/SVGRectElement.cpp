@@ -1,45 +1,23 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2014 Adobe Systems Incorporated. All rights reserved.
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRect.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGRectElement::SVGRectElement(Document &document) noexcept
-      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Rect),
-        _x(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _width(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _height(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _rx(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _ry(SVGAnimatedLength::Create(this, SVGLengthMode::Height))
+      : SVGGeometryElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Rect),
+        _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _rx(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _ry(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGRectElement::_x>(SVGNames::XAttr());
       PropertyRegistry::RegisterProperty<&SVGRectElement::_y>(SVGNames::YAttr());
       PropertyRegistry::RegisterProperty<&SVGRectElement::_width>(SVGNames::WidthAttr());
@@ -49,70 +27,38 @@ namespace krys::web
     }
   }
 
-  SVGAnimatedProperty *SVGRectElement::PropertyForAttribute(const QualifiedName &name) const noexcept
-  {
-    if (name == SVGNames::XAttr())
-    {
-      return _x.get();
-    }
-    if (name == SVGNames::YAttr())
-    {
-      return _y.get();
-    }
-    if (name == SVGNames::WidthAttr())
-    {
-      return _width.get();
-    }
-    if (name == SVGNames::HeightAttr())
-    {
-      return _height.get();
-    }
-    if (name == SVGNames::RxAttr())
-    {
-      return _rx.get();
-    }
-    if (name == SVGNames::RyAttr())
-    {
-      return _ry.get();
-    }
-    return nullptr;
-  }
-
   void SVGRectElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                         Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
-
     if (name == SVGNames::XAttr())
     {
-      _x->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::YAttr())
     {
-      _y->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
-    }
-    else if (name == SVGNames::RxAttr())
-    {
-      _rx->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Forbid));
-    }
-    else if (name == SVGNames::RyAttr())
-    {
-      _ry->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                        SVGLengthNegativeValuesMode::Forbid));
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::WidthAttr())
     {
-      _width->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                           SVGLengthNegativeValuesMode::Forbid));
+      _width->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string, svg::NegativeLengths::Forbid));
     }
     else if (name == SVGNames::HeightAttr())
     {
-      _height->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                            SVGLengthNegativeValuesMode::Forbid));
+      _height->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Vertical, string, svg::NegativeLengths::Forbid));
     }
-    ReportAttributeParsingError(parseError, name, string);
+    else if (name == SVGNames::RxAttr())
+    {
+      _rx->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string, svg::NegativeLengths::Forbid));
+    }
+    else if (name == SVGNames::RyAttr())
+    {
+      _ry->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Vertical, string, svg::NegativeLengths::Forbid));
+    }
     SVGGeometryElement::AttributeChanged(name, oldValue, value);
   }
 
@@ -120,11 +66,11 @@ namespace krys::web
   {
     if (PropertyRegistry::IsKnownAttribute(attributeName))
     {
+      // They're presentation attributes, so the style brings the change to the renderer.
       InstanceInvalidationGuard guard(*this);
       SetPresentationalHintStyleIsDirty();
       return;
     }
-
     SVGGeometryElement::SVGAttributeChanged(attributeName);
   }
 

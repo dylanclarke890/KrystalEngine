@@ -15,7 +15,7 @@
 #include "Krystal.Web/Graphics/Filters/FilterGeometry.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
-#include "Krystal.Web/SVG/SVGPreserveAspectRatioValue.hpp"
+#include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 
 namespace krys::web
@@ -140,7 +140,7 @@ namespace krys::web
       SourceImage Source;
       /// @brief The part of the image drawn, or where the captured element's buffer is.
       RectF SourceRect;
-      SVGPreserveAspectRatioValue PreserveAspectRatio;
+      svg::PreserveAspectRatio PreserveAspectRatio;
     };
 
     /// @brief `feDiffuseLighting` and `feSpecularLighting`.

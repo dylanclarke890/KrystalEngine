@@ -1,37 +1,15 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007, 2010 Rob Buis <buis@kde.org>
- * Copyright (C) 2018 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
-#include "Krystal.Maths/Geometry/AffineTransform.hpp"
+﻿#include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
 
 namespace krys::web
 {
-  SVGFitToViewBox::SVGFitToViewBox(SVGElement *contextElement, SVGPropertyAccess access) noexcept
-      : _viewBox(SVGAnimatedRect::Create(contextElement, access)),
-        _preserveAspectRatio(SVGAnimatedPreserveAspectRatio::Create(contextElement, access))
+  SVGFitToViewBox::SVGFitToViewBox(SVGElement *contextElement) noexcept
+      : _viewBox(SVGAnimatedRect::Create(contextElement)),
+        _preserveAspectRatio(SVGAnimatedPreserveAspectRatio::Create(contextElement))
   {
     static bool didRegistration = false;
     if (!didRegistration) KRYS_UNLIKELY
@@ -48,48 +26,26 @@ namespace krys::web
     return PropertyRegistry::IsKnownAttribute(attributeName);
   }
 
-  void SVGFitToViewBox::SetViewBox(const RectF &viewBox) noexcept
-  {
-    _viewBox->SetBaseValInternal(viewBox);
-    _isViewBoxValid = true;
-  }
-
-  void SVGFitToViewBox::ResetViewBox() noexcept
-  {
-    _viewBox->SetBaseValInternal({});
-    _isViewBoxValid = false;
-  }
-
   DOMString SVGFitToViewBox::ViewBoxString() const noexcept
   {
-    return SVGPropertyTraits<RectF>::ToString(ViewBox());
-  }
-
-  void SVGFitToViewBox::Reset() noexcept
-  {
-    ResetViewBox();
-    ResetPreserveAspectRatio();
+    return svg::PropertyTraits<RectF>::ToString(ViewBox());
   }
 
   bool SVGFitToViewBox::ParseAttribute(const QualifiedName &name, Maybe<DOMStringView> value) noexcept
   {
     if (name == SVGNames::ViewBoxAttr())
     {
-      if (value)
-      {
-        if (auto result = ParseViewBox(*value))
-        {
-          SetViewBox(*result);
-          return true;
-        }
-      }
-      ResetViewBox();
+      // An invalid view box is as if the attribute weren't specified.
+      auto viewBox = value ? ParseViewBox(*value) : Maybe<RectF> {};
+      _viewBox->SetBaseValInternal(viewBox.value_or(RectF {}));
+      _isViewBoxValid = viewBox.has_value();
       return true;
     }
 
     if (name == SVGNames::PreserveAspectRatioAttr())
     {
-      SetPreserveAspectRatio(SVGPreserveAspectRatioValue {value.value_or(DOMStringView {})});
+      _preserveAspectRatio->SetBaseValInternal(
+        svg::PreserveAspectRatio::FromAttribute(value.value_or(DOMStringView {})));
       return true;
     }
 
@@ -98,59 +54,22 @@ namespace krys::web
 
   Maybe<RectF> SVGFitToViewBox::ParseViewBox(DOMStringView value) noexcept
   {
-    return ParseViewBox(value, true);
-  }
-
-  Maybe<RectF> SVGFitToViewBox::ParseViewBox(DOMStringView &buffer, bool validate) noexcept
-  {
-    svg::SkipOptionalSVGSpaces(buffer);
-
-    auto x = svg::ParseNumber(buffer);
-    auto y = svg::ParseNumber(buffer);
-    auto width = svg::ParseNumber(buffer);
-    auto height = svg::ParseNumber(buffer, svg::SuffixSkippingPolicy::DontSkip);
-
-    if (validate)
+    (void)svg::SkipWhitespace(value);
+    Maybe<float> numbers[4];
+    for (size_t i = 0; i < 4; ++i)
     {
-      if (!x || !y || !width || !height)
+      numbers[i] = svg::ParseNumber(value, i < 3 ? svg::SuffixSkippingPolicy::Skip
+                                                 : svg::SuffixSkippingPolicy::DontSkip);
+      if (!numbers[i])
       {
-        return {};
-      }
-
-      // Check that width is positive.
-      if (*width < 0.0)
-      {
-        return {};
-      }
-
-      // Check that height is positive.
-      if (*height < 0.0)
-      {
-        return {};
-      }
-
-      // Nothing should come after the last, fourth number.
-      svg::SkipOptionalSVGSpaces(buffer);
-      if (!buffer.empty())
-      {
-        return {};
+        return null;
       }
     }
-
-    return RectF {x.value_or(0), y.value_or(0), width.value_or(0), height.value_or(0)};
-  }
-
-  AffineTransform
-    SVGFitToViewBox::ViewBoxToViewTransform(const RectF &viewBoxRect,
-                                            const SVGPreserveAspectRatioValue &preserveAspectRatio,
-                                            float viewWidth, float viewHeight) noexcept
-  {
-    if (!viewBoxRect.Width() || !viewBoxRect.Height() || !viewWidth || !viewHeight)
+    (void)svg::SkipWhitespace(value);
+    if (!value.empty() || *numbers[2] < 0 || *numbers[3] < 0)
     {
-      return AffineTransform();
+      return null;
     }
-
-    return preserveAspectRatio.GetCTM(viewBoxRect.X(), viewBoxRect.Y(), viewBoxRect.Width(),
-                                      viewBoxRect.Height(), viewWidth, viewHeight);
+    return RectF {*numbers[0], *numbers[1], *numbers[2], *numbers[3]};
   }
 }

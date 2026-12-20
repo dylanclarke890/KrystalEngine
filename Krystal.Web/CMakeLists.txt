@@ -4444,9 +4444,69 @@ set(KRYSTAL_WEB_STYLE_SOURCES
 )
 
 set(KRYSTAL_WEB_SVG_HEADERS
+  include/Krystal.Web/SVG/Angle.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedDecoratedProperty.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPrimitiveProperty.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedProperty.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyAccessor.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyAccessorImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyAnimator.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyAnimatorImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyList.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyPairAccessor.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyPairAccessorImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyPairAnimator.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedPropertyPairAnimatorImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimatedValueProperty.hpp
+  include/Krystal.Web/SVG/Properties/AnimationAdditiveFunction.hpp
+  include/Krystal.Web/SVG/Properties/AnimationAdditiveListFunction.hpp
+  include/Krystal.Web/SVG/Properties/AnimationAdditiveListFunctionImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimationAdditiveValueFunction.hpp
+  include/Krystal.Web/SVG/Properties/AnimationAdditiveValueFunctionImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimationDiscreteFunction.hpp
+  include/Krystal.Web/SVG/Properties/AnimationDiscreteFunctionImpl.hpp
+  include/Krystal.Web/SVG/Properties/AnimationFunction.hpp
+  include/Krystal.Web/SVG/Animation/AttributeAnimationElement.hpp
+  include/Krystal.Web/SVG/Properties/AttributeAnimator.hpp
+  include/Krystal.Web/SVG/Properties/DecoratedEnumeration.hpp
+  include/Krystal.Web/SVG/Properties/DecoratedPrimitive.hpp
+  include/Krystal.Web/SVG/Properties/DecoratedProperty.hpp
+  include/Krystal.Web/SVG/DocumentExtensions.hpp
+  include/Krystal.Web/SVG/Internals/ElementFactory.hpp
+  include/Krystal.Web/SVG/ElementRareData.hpp
+  include/Krystal.Web/SVG/ImageElementLoader.hpp
+  include/Krystal.Web/SVG/Length.hpp
+  include/Krystal.Web/SVG/LengthContext.hpp
+  include/Krystal.Web/SVG/LightSourceElement.hpp
+  include/Krystal.Web/SVG/Properties/ListInterface.hpp
+  include/Krystal.Web/SVG/MarkerTypes.hpp
+  include/Krystal.Web/SVG/Properties/MemberAccessor.hpp
+  include/Krystal.Web/SVG/Internals/ParserUtilities.hpp
+  include/Krystal.Web/SVG/PathData.hpp
+  include/Krystal.Web/SVG/Properties/PathDataProperty.hpp
+  include/Krystal.Web/SVG/Properties/PointerMemberAccessor.hpp
+  include/Krystal.Web/SVG/PresentationAttributes.hpp
+  include/Krystal.Web/SVG/PreserveAspectRatio.hpp
+  include/Krystal.Web/SVG/Properties/PrimitiveList.hpp
+  include/Krystal.Web/SVG/Properties/PrimitivePropertyAnimator.hpp
+  include/Krystal.Web/SVG/Properties/PrimitivePropertyAnimatorImpl.hpp
+  include/Krystal.Web/SVG/Properties/Property.hpp
+  include/Krystal.Web/SVG/Properties/PropertyAccessor.hpp
+  include/Krystal.Web/SVG/Properties/PropertyAccessorImpl.hpp
+  include/Krystal.Web/SVG/Properties/PropertyAnimator.hpp
+  include/Krystal.Web/SVG/Properties/PropertyAnimatorFactory.hpp
+  include/Krystal.Web/SVG/Properties/PropertyList.hpp
+  include/Krystal.Web/SVG/Properties/PropertyOwner.hpp
+  include/Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp
+  include/Krystal.Web/SVG/Properties/PropertyRegistry.hpp
+  include/Krystal.Web/SVG/Properties/PropertyTraits.hpp
+  include/Krystal.Web/SVG/ResourceElementClient.hpp
+  include/Krystal.Web/SVG/Properties/SharedPrimitiveProperty.hpp
+  include/Krystal.Web/SVG/Animation/SMILElement.hpp
   include/Krystal.Web/SVG/Animation/SMILTime.hpp
   include/Krystal.Web/SVG/Animation/SMILTimeContainer.hpp
-  include/Krystal.Web/SVG/Animation/SVGSMILElement.hpp
+  include/Krystal.Web/SVG/SVGAnimatedPoints.hpp
   include/Krystal.Web/SVG/GradientAttributes.hpp
   include/Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp
   include/Krystal.Web/SVG/Graphics/SVGImage.hpp
@@ -4454,80 +4514,11 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Graphics/SVGImageClients.hpp
   include/Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp
   include/Krystal.Web/SVG/Graphics/SVGResourceImage.hpp
-  include/Krystal.Web/SVG/Internals/SVGElementFactory.hpp
-  include/Krystal.Web/SVG/Internals/SVGParserUtilities.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathAbsoluteConverter.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathBlender.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathByteStream.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathByteStreamBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathByteStreamSource.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathConsumer.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathMeasureBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathParser.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathSegType.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathSource.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathStringBuilder.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathStringViewSource.hpp
-  include/Krystal.Web/SVG/Internals/SVGPathUtilities.hpp
-  include/Krystal.Web/SVG/LinearGradientAttributes.hpp
   include/Krystal.Web/SVG/PatternAttributes.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedDecoratedProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPrimitiveProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyAccessor.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyAccessorImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyAnimator.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyAnimatorImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyList.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyPairAccessor.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyPairAccessorImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyPairAnimator.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedPropertyPairAnimatorImpl.hpp
   include/Krystal.Web/SVG/Properties/SVGAnimatedString.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimatedValueProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationAdditiveFunction.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationAdditiveListFunction.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationAdditiveListFunctionImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationAdditiveValueFunction.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationAdditiveValueFunctionImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationDiscreteFunction.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationDiscreteFunctionImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGAnimationFunction.hpp
-  include/Krystal.Web/SVG/Properties/SVGAttributeAnimator.hpp
-  include/Krystal.Web/SVG/Properties/SVGDecoratedEnumeration.hpp
-  include/Krystal.Web/SVG/Properties/SVGDecoratedPrimitive.hpp
-  include/Krystal.Web/SVG/Properties/SVGDecoratedProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGList.hpp
-  include/Krystal.Web/SVG/Properties/SVGMemberAccessor.hpp
-  include/Krystal.Web/SVG/Properties/SVGPointerMemberAccessor.hpp
-  include/Krystal.Web/SVG/Properties/SVGPrimitiveList.hpp
-  include/Krystal.Web/SVG/Properties/SVGPrimitivePropertyAnimator.hpp
-  include/Krystal.Web/SVG/Properties/SVGPrimitivePropertyAnimatorImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyAccessor.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyAccessorImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyAnimator.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyAnimatorFactory.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyList.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyOwner.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyRegistry.hpp
-  include/Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp
-  include/Krystal.Web/SVG/Properties/SVGSharedPrimitiveProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGValueProperty.hpp
-  include/Krystal.Web/SVG/Properties/SVGValuePropertyAnimator.hpp
-  include/Krystal.Web/SVG/Properties/SVGValuePropertyAnimatorImpl.hpp
-  include/Krystal.Web/SVG/Properties/SVGValuePropertyList.hpp
-  include/Krystal.Web/SVG/Properties/SVGValuePropertyListAnimator.hpp
-  include/Krystal.Web/SVG/Properties/SVGValuePropertyListAnimatorImpl.hpp
-  include/Krystal.Web/SVG/RadialGradientAttributes.hpp
   include/Krystal.Web/SVG/Elements/SVGAElement.hpp
   include/Krystal.Web/SVG/SVGAngle.hpp
-  include/Krystal.Web/SVG/SVGAngleValue.hpp
   include/Krystal.Web/SVG/Elements/SVGAnimateElement.hpp
-  include/Krystal.Web/SVG/SVGAnimateElementBase.hpp
   include/Krystal.Web/SVG/Elements/SVGAnimateMotionElement.hpp
   include/Krystal.Web/SVG/Elements/SVGAnimateTransformElement.hpp
   include/Krystal.Web/SVG/Elements/SVGAnimationElement.hpp
@@ -4537,9 +4528,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGDefsElement.hpp
   include/Krystal.Web/SVG/Elements/SVGDescElement.hpp
   include/Krystal.Web/SVG/SVGDocument.hpp
-  include/Krystal.Web/SVG/SVGDocumentExtensions.hpp
   include/Krystal.Web/SVG/Elements/SVGElement.hpp
-  include/Krystal.Web/SVG/SVGElementRareData.hpp
   include/Krystal.Web/SVG/Elements/SVGEllipseElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEBlendElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEColorMatrixElement.hpp
@@ -4557,7 +4546,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGFEFuncRElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEGaussianBlurElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEImageElement.hpp
-  include/Krystal.Web/SVG/Elements/SVGFELightElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEMergeElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEMergeNodeElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEMorphologyElement.hpp
@@ -4576,16 +4564,11 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGGradientElement.hpp
   include/Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp
   include/Krystal.Web/SVG/Elements/SVGImageElement.hpp
-  include/Krystal.Web/SVG/SVGImageLoader.hpp
   include/Krystal.Web/SVG/SVGLength.hpp
-  include/Krystal.Web/SVG/SVGLengthContext.hpp
   include/Krystal.Web/SVG/SVGLengthList.hpp
-  include/Krystal.Web/SVG/SVGLengthValue.hpp
   include/Krystal.Web/SVG/Elements/SVGLinearGradientElement.hpp
   include/Krystal.Web/SVG/Elements/SVGLineElement.hpp
-  include/Krystal.Web/SVG/SVGLocatable.hpp
   include/Krystal.Web/SVG/Elements/SVGMarkerElement.hpp
-  include/Krystal.Web/SVG/SVGMarkerTypes.hpp
   include/Krystal.Web/SVG/Elements/SVGMaskElement.hpp
   include/Krystal.Web/SVG/SVGMatrix.hpp
   include/Krystal.Web/SVG/Elements/SVGMetadataElement.hpp
@@ -4593,21 +4576,16 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/SVGNames.hpp
   include/Krystal.Web/SVG/SVGNumber.hpp
   include/Krystal.Web/SVG/SVGNumberList.hpp
-  include/Krystal.Web/SVG/SVGParsingError.hpp
   include/Krystal.Web/SVG/Elements/SVGPathElement.hpp
-  include/Krystal.Web/SVG/SVGPathSegList.hpp
   include/Krystal.Web/SVG/Elements/SVGPatternElement.hpp
   include/Krystal.Web/SVG/SVGPoint.hpp
   include/Krystal.Web/SVG/SVGPointList.hpp
-  include/Krystal.Web/SVG/Elements/SVGPolyElement.hpp
   include/Krystal.Web/SVG/Elements/SVGPolygonElement.hpp
   include/Krystal.Web/SVG/Elements/SVGPolylineElement.hpp
   include/Krystal.Web/SVG/SVGPreserveAspectRatio.hpp
-  include/Krystal.Web/SVG/SVGPreserveAspectRatioValue.hpp
   include/Krystal.Web/SVG/Elements/SVGRadialGradientElement.hpp
   include/Krystal.Web/SVG/SVGRect.hpp
   include/Krystal.Web/SVG/Elements/SVGRectElement.hpp
-  include/Krystal.Web/SVG/SVGResourceElementClient.hpp
   include/Krystal.Web/SVG/Elements/SVGScriptElement.hpp
   include/Krystal.Web/SVG/Elements/SVGSetElement.hpp
   include/Krystal.Web/SVG/Elements/SVGStopElement.hpp
@@ -4623,17 +4601,24 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp
   include/Krystal.Web/SVG/Elements/SVGTitleElement.hpp
   include/Krystal.Web/SVG/SVGTransform.hpp
-  include/Krystal.Web/SVG/SVGTransformable.hpp
-  include/Krystal.Web/SVG/SVGTransformDistance.hpp
   include/Krystal.Web/SVG/SVGTransformList.hpp
-  include/Krystal.Web/SVG/SVGTransformValue.hpp
   include/Krystal.Web/SVG/Elements/SVGTSpanElement.hpp
   include/Krystal.Web/SVG/SVGUnitTypes.hpp
   include/Krystal.Web/SVG/Elements/SVGUnknownElement.hpp
   include/Krystal.Web/SVG/SVGURIReference.hpp
   include/Krystal.Web/SVG/Elements/SVGUseElement.hpp
   include/Krystal.Web/SVG/Elements/SVGViewElement.hpp
-  include/Krystal.Web/SVG/SVGViewSpec.hpp
+  include/Krystal.Web/SVG/Transform.hpp
+  include/Krystal.Web/SVG/Animation/TransformInterpolation.hpp
+  include/Krystal.Web/SVG/UrlReferences.hpp
+  include/Krystal.Web/SVG/Properties/ValueProperty.hpp
+  include/Krystal.Web/SVG/Properties/ValuePropertyAnimator.hpp
+  include/Krystal.Web/SVG/Properties/ValuePropertyAnimatorImpl.hpp
+  include/Krystal.Web/SVG/Properties/ValuePropertyList.hpp
+  include/Krystal.Web/SVG/Properties/ValuePropertyListAnimator.hpp
+  include/Krystal.Web/SVG/Properties/ValuePropertyListAnimatorImpl.hpp
+  include/Krystal.Web/SVG/ViewSpecification.hpp
+  include/Krystal.Web/SVG/WeakSet.hpp
 )
 
 set(KRYSTAL_WEB_TEXT_HEADERS
@@ -4644,35 +4629,36 @@ set(KRYSTAL_WEB_TEXT_HEADERS
 )
 
 set(KRYSTAL_WEB_SVG_SOURCES
+  src/SVG/Angle.cpp
+  src/SVG/Properties/AnimatedProperty.cpp
+  src/SVG/Properties/AnimatedPropertyImpl.cpp
+  src/SVG/Properties/AnimationAdditiveValueFunctionImpl.cpp
+  src/SVG/Animation/AttributeAnimationElement.cpp
+  src/SVG/Properties/AttributeAnimator.cpp
+  src/SVG/DocumentExtensions.cpp
+  src/SVG/Internals/ElementFactory.cpp
+  src/SVG/ElementRareData.cpp
+  src/SVG/ImageElementLoader.cpp
+  src/SVG/Length.cpp
+  src/SVG/LengthContext.cpp
+  src/SVG/LightSourceElement.cpp
+  src/SVG/Internals/ParserUtilities.cpp
+  src/SVG/PathData.cpp
+  src/SVG/PresentationAttributes.cpp
+  src/SVG/PreserveAspectRatio.cpp
+  src/SVG/Properties/PropertyTraits.cpp
+  src/SVG/Animation/SMILElement.cpp
   src/SVG/Animation/SMILTime.cpp
   src/SVG/Animation/SMILTimeContainer.cpp
-  src/SVG/Animation/SVGSMILElement.cpp
+  src/SVG/SVGAngle.cpp
+  src/SVG/SVGAnimatedPoints.cpp
+  src/SVG/SVGPreserveAspectRatio.cpp
   src/SVG/Graphics/Filters/SVGFilterPrimitives.cpp
   src/SVG/Graphics/SVGImage.cpp
   src/SVG/Graphics/SVGImageCache.cpp
   src/SVG/Graphics/SVGImageForContainer.cpp
   src/SVG/Graphics/SVGResourceImage.cpp
-  src/SVG/Internals/SVGElementFactory.cpp
-  src/SVG/Internals/SVGParserUtilities.cpp
-  src/SVG/Internals/SVGPathAbsoluteConverter.cpp
-  src/SVG/Internals/SVGPathBlender.cpp
-  src/SVG/Internals/SVGPathBuilder.cpp
-  src/SVG/Internals/SVGPathByteStream.cpp
-  src/SVG/Internals/SVGPathByteStreamBuilder.cpp
-  src/SVG/Internals/SVGPathByteStreamSource.cpp
-  src/SVG/Internals/SVGPathMeasureBuilder.cpp
-  src/SVG/Internals/SVGPathParser.cpp
-  src/SVG/Internals/SVGPathStringBuilder.cpp
-  src/SVG/Internals/SVGPathStringViewSource.cpp
-  src/SVG/Internals/SVGPathUtilities.cpp
-  src/SVG/Properties/SVGAnimatedProperty.cpp
-  src/SVG/Properties/SVGAnimatedPropertyImpl.cpp
-  src/SVG/Properties/SVGAnimationAdditiveValueFunctionImpl.cpp
-  src/SVG/Properties/SVGAttributeAnimator.cpp
-  src/SVG/Properties/SVGPropertyTraits.cpp
   src/SVG/Elements/SVGAElement.cpp
-  src/SVG/SVGAngleValue.cpp
-  src/SVG/SVGAnimateElementBase.cpp
   src/SVG/Elements/SVGAnimateMotionElement.cpp
   src/SVG/Elements/SVGAnimateTransformElement.cpp
   src/SVG/Elements/SVGAnimationElement.cpp
@@ -4681,7 +4667,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGComponentTransferFunctionElement.cpp
   src/SVG/Elements/SVGDefsElement.cpp
   src/SVG/Elements/SVGDescElement.cpp
-  src/SVG/SVGDocumentExtensions.cpp
   src/SVG/Elements/SVGElement.cpp
   src/SVG/Elements/SVGEllipseElement.cpp
   src/SVG/Elements/SVGFEBlendElement.cpp
@@ -4696,7 +4681,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGFEFloodElement.cpp
   src/SVG/Elements/SVGFEGaussianBlurElement.cpp
   src/SVG/Elements/SVGFEImageElement.cpp
-  src/SVG/Elements/SVGFELightElement.cpp
   src/SVG/Elements/SVGFEMergeElement.cpp
   src/SVG/Elements/SVGFEMergeNodeElement.cpp
   src/SVG/Elements/SVGFEMorphologyElement.cpp
@@ -4715,14 +4699,10 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGGradientElement.cpp
   src/SVG/Elements/SVGGraphicsElement.cpp
   src/SVG/Elements/SVGImageElement.cpp
-  src/SVG/SVGImageLoader.cpp
   src/SVG/SVGLength.cpp
-  src/SVG/SVGLengthContext.cpp
   src/SVG/SVGLengthList.cpp
-  src/SVG/SVGLengthValue.cpp
   src/SVG/Elements/SVGLinearGradientElement.cpp
   src/SVG/Elements/SVGLineElement.cpp
-  src/SVG/SVGLocatable.cpp
   src/SVG/Elements/SVGMarkerElement.cpp
   src/SVG/Elements/SVGMaskElement.cpp
   src/SVG/Elements/SVGMetadataElement.cpp
@@ -4732,10 +4712,8 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGPathElement.cpp
   src/SVG/Elements/SVGPatternElement.cpp
   src/SVG/SVGPointList.cpp
-  src/SVG/Elements/SVGPolyElement.cpp
   src/SVG/Elements/SVGPolygonElement.cpp
   src/SVG/Elements/SVGPolylineElement.cpp
-  src/SVG/SVGPreserveAspectRatioValue.cpp
   src/SVG/Elements/SVGRadialGradientElement.cpp
   src/SVG/Elements/SVGRectElement.cpp
   src/SVG/Elements/SVGScriptElement.cpp
@@ -4751,16 +4729,17 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGTextPathElement.cpp
   src/SVG/Elements/SVGTextPositioningElement.cpp
   src/SVG/Elements/SVGTitleElement.cpp
-  src/SVG/SVGTransformable.cpp
-  src/SVG/SVGTransformDistance.cpp
+  src/SVG/SVGTransform.cpp
   src/SVG/SVGTransformList.cpp
-  src/SVG/SVGTransformValue.cpp
   src/SVG/Elements/SVGTSpanElement.cpp
   src/SVG/Elements/SVGUnknownElement.cpp
   src/SVG/SVGURIReference.cpp
   src/SVG/Elements/SVGUseElement.cpp
   src/SVG/Elements/SVGViewElement.cpp
-  src/SVG/SVGViewSpec.cpp
+  src/SVG/Transform.cpp
+  src/SVG/Animation/TransformInterpolation.cpp
+  src/SVG/UrlReferences.cpp
+  src/SVG/ViewSpecification.cpp
 )
 
 set(KRYSTAL_WEB_TEXT_SOURCES

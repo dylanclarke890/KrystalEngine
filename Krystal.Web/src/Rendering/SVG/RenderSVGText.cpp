@@ -58,7 +58,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGVisitedRendererTracking.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextPathElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include <algorithm>
 #include <tuple>
 
@@ -935,7 +935,7 @@ namespace krys::web
     }
 
     Ref textElement = ShareRef(TextElement());
-    SVGLengthContext lengthContext(textElement.get());
+    svg::LengthContext lengthContext(textElement.get());
     strokeBoundaries.Inflate(
       lengthContext.ValueForLength(Style().StrokeWidth(), Style().UsedZoomForLength()));
     return strokeBoundaries;

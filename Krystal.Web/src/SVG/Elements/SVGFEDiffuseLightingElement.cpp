@@ -1,82 +1,67 @@
-﻿/*
- * Copyright (C) 2005 Oliver Hunt <ojh16@student.canterbury.ac.nz>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFEDiffuseLightingElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFEDiffuseLightingElement.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/SVG/Elements/SVGFELightElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/SVG/LightSourceElement.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGFEDiffuseLightingElement::SVGFEDiffuseLightingElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEDiffuseLighting),
-        _in1(SVGAnimatedString::Create(this)), _diffuseConstant(SVGAnimatedNumber::Create(this, 1)),
-        _surfaceScale(SVGAnimatedNumber::Create(this, 1)),
+                                             svg::ElementInterface::FEDiffuseLighting),
+        _in1(SVGAnimatedString::Create(this)), _surfaceScale(SVGAnimatedNumber::Create(this, 1)),
+        _diffuseConstant(SVGAnimatedNumber::Create(this, 1)),
         _kernelUnitLengthX(SVGAnimatedNumber::Create(this)),
         _kernelUnitLengthY(SVGAnimatedNumber::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFEDiffuseLightingElement::_in1>(SVGNames::InAttr());
-      PropertyRegistry::RegisterProperty<&SVGFEDiffuseLightingElement::_diffuseConstant>(
-        SVGNames::DiffuseConstantAttr());
       PropertyRegistry::RegisterProperty<&SVGFEDiffuseLightingElement::_surfaceScale>(
         SVGNames::SurfaceScaleAttr());
+      PropertyRegistry::RegisterProperty<&SVGFEDiffuseLightingElement::_diffuseConstant>(
+        SVGNames::DiffuseConstantAttr());
       PropertyRegistry::RegisterProperty<&SVGFEDiffuseLightingElement::_kernelUnitLengthX,
                                          &SVGFEDiffuseLightingElement::_kernelUnitLengthY>(
         SVGNames::KernelUnitLengthAttr());
     }
   }
 
+  void SVGFEDiffuseLightingElement::LightElementAttributeChanged(const svg::LightSourceElement &light,
+                                                                 const QualifiedName &attributeName) noexcept
+  {
+    if (svg::LightSourceElement::FindLightElement(*this) == &light)
+    {
+      PrimitiveAttributeChanged(attributeName);
+    }
+  }
+
   void SVGFEDiffuseLightingElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                      Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
+    // An absent or invalid value is the attribute's initial value.
     if (name == SVGNames::InAttr())
     {
-      _in1->SetBaseValInternal(DOMString(string));
+      _in1->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
     }
     else if (name == SVGNames::SurfaceScaleAttr())
     {
-      _surfaceScale->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _surfaceScale->SetBaseValInternal(svg::NumberFromAttribute(value, 1));
     }
     else if (name == SVGNames::DiffuseConstantAttr())
     {
-      _diffuseConstant->SetBaseValInternal(svg::ToFloatOrZero(string));
+      _diffuseConstant->SetBaseValInternal(svg::NumberFromAttribute(value, 1));
     }
     else if (name == SVGNames::KernelUnitLengthAttr())
     {
-      if (auto result = svg::ParseNumberOptionalNumber(string))
-      {
-        _kernelUnitLengthX->SetBaseValInternal(result->first);
-        _kernelUnitLengthY->SetBaseValInternal(result->second);
-      }
+      auto [x, y] = svg::NumberOptionalNumberFromAttribute(value, 0);
+      _kernelUnitLengthX->SetBaseValInternal(x);
+      _kernelUnitLengthY->SetBaseValInternal(y);
     }
-
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -88,36 +73,22 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
-    if (attributeName == SVGNames::DiffuseConstantAttr() || attributeName == SVGNames::SurfaceScaleAttr()
+    if (attributeName == SVGNames::SurfaceScaleAttr() || attributeName == SVGNames::DiffuseConstantAttr()
         || attributeName == SVGNames::KernelUnitLengthAttr())
     {
       InstanceInvalidationGuard guard(*this);
       PrimitiveAttributeChanged(attributeName);
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
-  }
-
-  void SVGFEDiffuseLightingElement::LightElementAttributeChanged(const SVGFELightElement *lightElement,
-                                                                 const QualifiedName &attributeName) noexcept
-  {
-    if (SVGFELightElement::FindLightElement(this) != lightElement)
-    {
-      return;
-    }
-
-    // The light element has different attribute names.
-    PrimitiveAttributeChanged(attributeName);
   }
 
   Maybe<FilterPrimitive::Effect>
     SVGFEDiffuseLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    auto *lightElement = SVGFELightElement::FindLightElement(this);
+    auto *light = svg::LightSourceElement::FindLightElement(*this);
     auto *renderer = Renderer();
-    if (!lightElement || !renderer)
+    if (!light || !renderer)
     {
       return null;
     }
@@ -128,6 +99,6 @@ namespace krys::web
                                       .SurfaceScale = SurfaceScale(),
                                       .DiffuseConstant = DiffuseConstant(),
                                       .KernelUnitLength = {KernelUnitLengthX(), KernelUnitLengthY()},
-                                      .Light = lightElement->Light()};
+                                      .Light = light->Light()};
   }
 }

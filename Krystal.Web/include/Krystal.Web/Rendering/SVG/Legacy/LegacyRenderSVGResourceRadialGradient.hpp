@@ -21,7 +21,7 @@
 #pragma once
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceGradient.hpp"
-#include "Krystal.Web/SVG/RadialGradientAttributes.hpp"
+#include "Krystal.Web/SVG/GradientAttributes.hpp"
 
 namespace krys::web
 {

@@ -1,33 +1,13 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- * Copyright (C) 2018 Adobe Systems Incorporated. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
-#include "Krystal.Core/Strings/ASCII.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGPoint.hpp"
-#include <charconv>
+#include <cmath>
+#include <limits>
 
 namespace krys::web
 {
@@ -37,121 +17,118 @@ namespace krys::web
       layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
       layout::LayoutOptions::TreatContentVisibilityAutoAsVisible};
 
-    // The number at the start of the string, after any whitespace, or 0 if there isn't one.
-    KRYS_NODISCARD float ToFloat(DOMStringView string) noexcept
+    // The shape renderer of @p element after laying it out, or null if it's a non-rendered element.
+    KRYS_NODISCARD LegacyRenderSVGShape *LaidOutShapeRenderer(const SVGGeometryElement &element) noexcept
     {
-      while (!string.empty() && text::IsASCIIWhitespace(string.front()))
-      {
-        string.remove_prefix(1);
-      }
-      if (!string.empty() && string.front() == u8'+')
-      {
-        string.remove_prefix(1);
-      }
+      (void)element.NodeDocument().UpdateLayoutIgnorePendingStylesheets(GeometryQueryLayoutOptions, &element);
+      return DynamicDowncast<LegacyRenderSVGShape>(element.Renderer());
+    }
 
-      float value = 0;
-      auto first = reinterpret_cast<const char *>(string.data());
-      auto result = std::from_chars(first, first + string.size(), value);
-      return result.ec == std::errc {} ? value : 0;
+    KRYS_NODISCARD Exception NonRenderedGeometryError() noexcept
+    {
+      return Exception {ExceptionCode::InvalidStateError, u8"The element isn't rendered."};
     }
   }
 
   SVGGeometryElement::SVGGeometryElement(Document &document,
-                                         UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                         SVGElementInterface interface) noexcept
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         svg::ElementInterface interface) noexcept
       : SVGGraphicsElement(document, krys::move(propertyRegistry), interface,
-                           SVGElementFlag::IsSvgGeometryElement),
+                           svg::ElementFlag::IsSvgGeometryElement),
         _pathLength(SVGAnimatedNumber::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGGeometryElement::_pathLength>(SVGNames::PathLengthAttr());
     }
   }
 
-  float SVGGeometryElement::GetTotalLength() const noexcept
+#pragma region SVGGeometryElement
+
+  ExceptionOr<bool> SVGGeometryElement::IsPointInFill(DOMPointInit point) noexcept
   {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GeometryQueryLayoutOptions, this);
-
-    auto *renderer = Renderer();
-    if (!renderer)
+    // If either of the x or y properties on point are infinite or NaN, then the method must return false.
+    if (!std::isfinite(point.X) || !std::isfinite(point.Y))
     {
-      return 0;
+      return false;
     }
-
-    if (auto *renderSVGShape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
+    auto *shape = LaidOutShapeRenderer(*this);
+    if (!shape)
     {
-      return renderSVGShape->GetTotalLength();
+      return NonRenderedGeometryError();
     }
+    return shape->IsPointInFill(PointF {static_cast<float>(point.X), static_cast<float>(point.Y)});
+  }
 
-    krys_debug_assert(false);
-    return 0;
+  ExceptionOr<bool> SVGGeometryElement::IsPointInStroke(DOMPointInit point) noexcept
+  {
+    // If either of the x or y properties on point are infinite or NaN, then the method must return false.
+    if (!std::isfinite(point.X) || !std::isfinite(point.Y))
+    {
+      return false;
+    }
+    auto *shape = LaidOutShapeRenderer(*this);
+    if (!shape)
+    {
+      return NonRenderedGeometryError();
+    }
+    return shape->IsPointInStroke(PointF {static_cast<float>(point.X), static_cast<float>(point.Y)});
+  }
+
+  ExceptionOr<float> SVGGeometryElement::GetTotalLength() const noexcept
+  {
+    auto *shape = LaidOutShapeRenderer(*this);
+    if (!shape)
+    {
+      return NonRenderedGeometryError();
+    }
+    return shape->GetTotalLength();
   }
 
   ExceptionOr<Ref<SVGPoint>> SVGGeometryElement::GetPointAtLength(float distance) const noexcept
   {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GeometryQueryLayoutOptions, this);
-
-    auto *renderer = Renderer();
-    // Spec: If current element is a non-rendered element, throw an InvalidStateError.
-    if (!renderer)
+    // 1. If current element is a non-rendered element, and the UA is not able to compute the total length of
+    //    the path, then throw an InvalidStateError.
+    auto *shape = LaidOutShapeRenderer(*this);
+    if (!shape)
     {
-      return Exception {ExceptionCode::InvalidStateError};
+      return NonRenderedGeometryError();
     }
-
-    // Spec: Clamp distance to [0, length].
-    distance = std::clamp<float>(distance, 0, GetTotalLength());
-
-    // Spec: Return a newly created, detached SVGPoint object.
-    if (auto *renderSVGShape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
-    {
-      return SVGPoint::Create(renderSVGShape->GetPointAtLength(distance));
-    }
-
-    krys_debug_assert(false);
-    return Exception {ExceptionCode::InvalidStateError};
+    // 2. Let length be the user agent's computed value for the total length of the path.
+    // 3. Clamp distance to [0, length].
+    distance = std::clamp(distance, 0.0f, shape->GetTotalLength());
+    // 4. Let point be a point on the path at distance distance along the path.
+    // 5. Return a newly created, detached DOMPoint object representing point.
+    return SVGPoint::Create(shape->GetPointAtLength(distance));
   }
 
-  bool SVGGeometryElement::IsPointInFill(DOMPointInit pointInit) noexcept
+#pragma endregion
+
+  Maybe<float> SVGGeometryElement::PathLength() const noexcept
   {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GeometryQueryLayoutOptions, this);
-
-    auto *renderer = Renderer();
-    if (!renderer)
+    if (!_hasPathLength && !_pathLength->IsAnimating())
     {
-      return false;
+      return null;
     }
-
-    PointF point {static_cast<float>(pointInit.X), static_cast<float>(pointInit.Y)};
-    if (auto *renderSVGShape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
-    {
-      return renderSVGShape->IsPointInFill(point);
-    }
-
-    krys_debug_assert(false);
-    return false;
+    return _pathLength->CurrentValue();
   }
 
-  bool SVGGeometryElement::IsPointInStroke(DOMPointInit pointInit) noexcept
+  float SVGGeometryElement::ScaleDistanceAlongPath(float distance, float computedLength) const noexcept
   {
-    (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(GeometryQueryLayoutOptions, this);
-
-    auto *renderer = Renderer();
-    if (!renderer)
+    auto pathLength = PathLength();
+    if (!pathLength)
     {
-      return false;
+      return distance;
     }
-
-    PointF point {static_cast<float>(pointInit.X), static_cast<float>(pointInit.Y)};
-    if (auto *renderSVGShape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
+    // A value of zero is valid and must be treated as a scaling factor of infinity. A value of zero scaled
+    // infinitely must remain zero, while any non-percentage value greater than zero must become +Infinity.
+    if (*pathLength == 0)
     {
-      return renderSVGShape->IsPointInStroke(point);
+      return distance == 0 ? 0 : std::copysign(std::numeric_limits<float>::max(), distance);
     }
-
-    krys_debug_assert(false);
-    return false;
+    return distance * computedLength / *pathLength;
   }
 
   void SVGGeometryElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -159,22 +136,25 @@ namespace krys::web
   {
     if (name == SVGNames::PathLengthAttr())
     {
-      _pathLength->SetBaseValInternal(ToFloat(value.value_or(DOMStringView {})));
+      // pathLength is a <number>; a negative one is an error, and an error leaves it as if it were absent.
+      auto number =
+        value ? svg::ParseNumberFromString(infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(*value),
+                                           svg::SuffixSkippingPolicy::DontSkip)
+              : null;
+      _hasPathLength = number && *number >= 0;
+      _pathLength->SetBaseValInternal(_hasPathLength ? *number : 0);
     }
-
     SVGGraphicsElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGGeometryElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
-    if (PropertyRegistry::IsKnownAttribute(attributeName))
+    if (attributeName == SVGNames::PathLengthAttr())
     {
-      krys_debug_assert(attributeName == SVGNames::PathLengthAttr());
       InstanceInvalidationGuard guard(*this);
       UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
   }
 }

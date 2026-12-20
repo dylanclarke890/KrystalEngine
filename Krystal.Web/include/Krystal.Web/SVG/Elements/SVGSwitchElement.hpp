@@ -13,7 +13,7 @@ namespace krys::web
   public:
     explicit SVGSwitchElement(Document &document) noexcept;
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGSwitchElement, SVGGraphicsElement>;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGSwitchElement, SVGGraphicsElement>;
 
   private:
     KRYS_NODISCARD bool IsValid() const noexcept final

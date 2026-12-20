@@ -25,7 +25,11 @@
 namespace krys::web
 {
   class SVGMarkerElement;
-  enum class SVGMarkerUnitsType : uint8;
+
+  namespace svg
+  {
+    enum class MarkerUnits : uint8;
+  }
 
   /// @brief The renderer of a `<marker>`: draws its children at the vertices of the shapes that reference it.
   class LegacyRenderSVGResourceMarker final : public LegacyRenderSVGResourceContainer
@@ -83,7 +87,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<float> Angle() const noexcept;
 
-    KRYS_NODISCARD SVGMarkerUnitsType MarkerUnits() const noexcept;
+    KRYS_NODISCARD svg::MarkerUnits MarkerUnits() const noexcept;
 
     KRYS_NODISCARD RenderSVGResourceType ResourceType() const noexcept override
     {

@@ -1,62 +1,60 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2015-2024 Apple Inc. All right reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/SVGTests.hpp"
-#include "Krystal.I18n/Locale.hpp"
+﻿#include "Krystal.Web/SVG/SVGTests.hpp"
+#include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.I18n/Language.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include "Krystal.Web/SVG/SVGStringList.hpp"
 
-namespace krys::web
+namespace krys::web::svg
 {
-  SVGConditionalProcessingAttributes::SVGConditionalProcessingAttributes(SVGElement &contextElement) noexcept
+  ConditionalProcessingAttributes::ConditionalProcessingAttributes(SVGElement &contextElement) noexcept
       : _requiredExtensions(SVGStringList::Create(&contextElement)),
-        _systemLanguage(SVGStringList::Create(&contextElement))
+        _systemLanguage(SVGStringList::Create(&contextElement, SVGStringList::Separator::Comma))
   {
     static bool didRegistration = false;
     if (!didRegistration) KRYS_UNLIKELY
     {
       didRegistration = true;
       SVGTests::PropertyRegistry::RegisterConditionalProcessingAttributeProperty<
-        &SVGConditionalProcessingAttributes::_requiredExtensions>(SVGNames::RequiredExtensionsAttr());
+        &ConditionalProcessingAttributes::_requiredExtensions>(SVGNames::RequiredExtensionsAttr());
       SVGTests::PropertyRegistry::RegisterConditionalProcessingAttributeProperty<
-        &SVGConditionalProcessingAttributes::_systemLanguage>(SVGNames::SystemLanguageAttr());
+        &ConditionalProcessingAttributes::_systemLanguage>(SVGNames::SystemLanguageAttr());
     }
   }
+}
 
+namespace krys::web
+{
   SVGTests::SVGTests(SVGElement *contextElement) noexcept : _contextElement(CreateWeakPtr(contextElement))
   {
   }
 
   bool SVGTests::HasExtension(DOMStringView extension) noexcept
   {
-    // We recognize XHTML and MathML, as implemented in Gecko and suggested in the SVG Tiny
-    // recommendation (http://www.w3.org/TR/SVG11/struct.html#RequiredExtensionsAttribute).
-    if (extension == infra::namespaces::MathML)
+    return extension == infra::namespaces::HTML || extension == infra::namespaces::MathML;
+  }
+
+  bool SVGTests::MatchesUserLanguage(DOMStringView languageTag) noexcept
+  {
+    auto matches = [&](DOMStringView preference)
     {
-      return true;
+      return !preference.empty() && preference.size() <= languageTag.size()
+             && text::IsASCIICaselessEqual(preference, languageTag.substr(0, preference.size()))
+             && (preference.size() == languageTag.size() || languageTag[preference.size()] == u8'-');
+    };
+
+    for (const auto &preferred : i18n::UserPreferredLanguages())
+    {
+      DOMStringView preference = preferred;
+      // A preference's primary language counts too, as the spec suggests a user interface add it.
+      if (matches(preference) || matches(preference.substr(0, preference.find(u8'-'))))
+      {
+        return true;
+      }
     }
-    return extension == infra::namespaces::HTML;
+    return false;
   }
 
   bool SVGTests::IsValid() const noexcept
@@ -67,18 +65,29 @@ namespace krys::web
       return true;
     }
 
-    auto defaultLanguage = i18n::DefaultLanguage();
-    auto genericDefaultLanguage = DOMStringView(defaultLanguage).substr(0, 2);
-    for (auto &language : attributes->SystemLanguage().Items())
+    // An attribute that's present holds at least one item (an empty string if it's empty, which no extension
+    // or language matches); one that's absent holds none.
+    for (const auto &extension : attributes->RequiredExtensions().Items())
     {
-      if (language != genericDefaultLanguage)
+      if (!HasExtension(extension))
       {
         return false;
       }
     }
-    for (auto &extension : attributes->RequiredExtensions().Items())
+
+    const auto &languages = attributes->SystemLanguage().Items();
+    if (!languages.empty())
     {
-      if (!HasExtension(extension))
+      bool matched = false;
+      for (const auto &language : languages)
+      {
+        if (MatchesUserLanguage(language))
+        {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched)
       {
         return false;
       }
@@ -88,8 +97,6 @@ namespace krys::web
 
   void SVGTests::ParseAttribute(const QualifiedName &name, Maybe<DOMStringView> value) noexcept
   {
-    // NOTE: an attribute that's present but empty evaluates to false (its list holds an empty string); one
-    // that's absent evaluates to true.
     auto reset = [&](SVGStringList &list)
     {
       if (value)
@@ -120,11 +127,10 @@ namespace krys::web
     }
 
     auto &contextElement = ContextElement();
-    if (!contextElement.IsConnected())
+    if (contextElement.IsConnected())
     {
-      return;
+      contextElement.InvalidateStyleAndRenderersForSubtree();
     }
-    contextElement.InvalidateStyleAndRenderersForSubtree();
   }
 
   SVGElement &SVGTests::ContextElement() const noexcept
@@ -133,12 +139,12 @@ namespace krys::web
     return *_contextElement;
   }
 
-  SVGConditionalProcessingAttributes &SVGTests::ConditionalProcessingAttributes() noexcept
+  svg::ConditionalProcessingAttributes &SVGTests::ConditionalProcessingAttributes() noexcept
   {
     return ContextElement().ConditionalProcessingAttributes();
   }
 
-  SVGConditionalProcessingAttributes *SVGTests::ConditionalProcessingAttributesIfExists() const noexcept
+  svg::ConditionalProcessingAttributes *SVGTests::ConditionalProcessingAttributesIfExists() const noexcept
   {
     return ContextElement().ConditionalProcessingAttributesIfExists();
   }

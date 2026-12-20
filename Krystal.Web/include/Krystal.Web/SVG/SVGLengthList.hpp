@@ -25,39 +25,40 @@
 
 #pragma once
 
-#include "Krystal.Web/SVG/Properties/SVGValuePropertyList.hpp"
+#include "Krystal.Web/SVG/Properties/ValuePropertyList.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
 
 namespace krys::web
 {
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGLengthList
-  class SVGLengthList final : public SVGValuePropertyList<SVGLength>
+  class SVGLengthList final : public svg::ValuePropertyList<SVGLength>
   {
-    using Base = SVGValuePropertyList<SVGLength>;
+    using Base = svg::ValuePropertyList<SVGLength>;
     using Base::Base;
 
   private:
-    SVGLengthMode _lengthMode {SVGLengthMode::Other};
+    svg::LengthDirection _lengthMode {svg::LengthDirection::Unspecified};
 
   public:
-    KRYS_NODISCARD static Ref<SVGLengthList> Create(SVGLengthMode lengthMode = SVGLengthMode::Other) noexcept
+    KRYS_NODISCARD static Ref<SVGLengthList>
+      Create(svg::LengthDirection lengthMode = svg::LengthDirection::Unspecified) noexcept
     {
       return AdoptRef(*new SVGLengthList(lengthMode));
     }
 
-    KRYS_NODISCARD static Ref<SVGLengthList> Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
-                                                    SVGLengthMode lengthMode) noexcept
+    KRYS_NODISCARD static Ref<SVGLengthList> Create(svg::PropertyOwner *owner, svg::PropertyAccess access,
+                                                    svg::LengthDirection lengthMode) noexcept
     {
       return AdoptRef(*new SVGLengthList(owner, access, lengthMode));
     }
 
     KRYS_NODISCARD static Ref<SVGLengthList> Create(const SVGLengthList &other,
-                                                    SVGPropertyAccess access) noexcept
+                                                    svg::PropertyAccess access) noexcept
     {
       return AdoptRef(*new SVGLengthList(other, access));
     }
 
-    KRYS_NODISCARD SVGLengthMode LengthMode() const noexcept
+    KRYS_NODISCARD svg::LengthDirection Direction() const noexcept
     {
       return _lengthMode;
     }
@@ -67,17 +68,18 @@ namespace krys::web
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override;
 
   private:
-    SVGLengthList(SVGLengthMode lengthMode) noexcept : _lengthMode(lengthMode)
+    SVGLengthList(svg::LengthDirection lengthMode) noexcept : _lengthMode(lengthMode)
     {
     }
 
-    SVGLengthList(SVGPropertyOwner *owner, SVGPropertyAccess access, SVGLengthMode lengthMode) noexcept
+    SVGLengthList(svg::PropertyOwner *owner, svg::PropertyAccess access,
+                  svg::LengthDirection lengthMode) noexcept
         : Base(owner, access), _lengthMode(lengthMode)
     {
     }
 
-    SVGLengthList(const SVGLengthList &other, SVGPropertyAccess access) noexcept
-        : Base(other, access), _lengthMode(other.LengthMode())
+    SVGLengthList(const SVGLengthList &other, svg::PropertyAccess access) noexcept
+        : Base(other, access), _lengthMode(other.Direction())
     {
     }
   };

@@ -1,63 +1,38 @@
-﻿/*
- * Copyright (C) 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2010 Rob Buis <rwlbuis@gmail.com>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- * Copyright (C) 2016 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGTextPathElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGTextPathElement.hpp"
 #include "Krystal.Web/DOM/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp"
 #include "Krystal.Web/SVG/Elements/SVGAElement.hpp"
-#include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTSpanElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGTextPathElement::SVGTextPathElement(Document &document) noexcept
-      : SVGTextContentElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::TextPath),
-        SVGURIReference(this), _startOffset(SVGAnimatedLength::Create(this, SVGLengthMode::Other)),
-        _method(SVGAnimatedEnumeration::Create(this, SVGTextPathMethodAlign)),
-        _spacing(SVGAnimatedEnumeration::Create(this, SVGTextPathSpacingExact))
+      : SVGTextContentElement(document, CreateUnique<PropertyRegistry>(*this),
+                              svg::ElementInterface::TextPath),
+        SVGURIReference(this),
+        _startOffset(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified)),
+        _method(SVGAnimatedEnumeration::Create(this, svg::TextPathMethod::Align)),
+        _spacing(SVGAnimatedEnumeration::Create(this, svg::TextPathSpacing::Exact))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGTextPathElement::_startOffset>(SVGNames::StartOffsetAttr());
-      PropertyRegistry::RegisterProperty<SVGTextPathMethodType, &SVGTextPathElement::_method>(
+      PropertyRegistry::RegisterProperty<svg::TextPathMethod, &SVGTextPathElement::_method>(
         SVGNames::MethodAttr());
-      PropertyRegistry::RegisterProperty<SVGTextPathSpacingType, &SVGTextPathElement::_spacing>(
+      PropertyRegistry::RegisterProperty<svg::TextPathSpacing, &SVGTextPathElement::_spacing>(
         SVGNames::SpacingAttr());
     }
   }
 
   SVGTextPathElement::~SVGTextPathElement() noexcept
-  {
-    ClearResourceReferences();
-  }
-
-  void SVGTextPathElement::ClearResourceReferences() noexcept
   {
     RemoveElementReference();
   }
@@ -65,60 +40,118 @@ namespace krys::web
   void SVGTextPathElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                             Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
-
     if (name == SVGNames::StartOffsetAttr())
     {
-      _startOffset->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Other, string, parseError));
+      _startOffset->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string));
     }
     else if (name == SVGNames::MethodAttr())
     {
-      SVGTextPathMethodType propertyValue =
-        SVGPropertyTraits<SVGTextPathMethodType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _method->SetBaseValInternal<SVGTextPathMethodType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, align.
+      auto method = svg::PropertyTraits<svg::TextPathMethod>::FromString(*this, string);
+      _method->SetBaseValInternal(method == svg::TextPathMethod::Unknown ? svg::TextPathMethod::Align
+                                                                         : method);
     }
     else if (name == SVGNames::SpacingAttr())
     {
-      SVGTextPathSpacingType propertyValue =
-        SVGPropertyTraits<SVGTextPathSpacingType>::FromString(*this, string);
-      if (propertyValue > 0)
+      // An absent or invalid value is the initial value, exact.
+      auto spacing = svg::PropertyTraits<svg::TextPathSpacing>::FromString(*this, string);
+      _spacing->SetBaseValInternal(spacing == svg::TextPathSpacing::Unknown ? svg::TextPathSpacing::Exact
+                                                                            : spacing);
+    }
+    else if (name == SVGNames::PathAttr())
+    {
+      // Path data in error is used up to the error.
+      _path.reset();
+      if (value)
       {
-        _spacing->SetBaseValInternal<SVGTextPathSpacingType>(propertyValue);
+        _path.emplace();
+        (void)svg::PathData::Parse(*value, *_path);
       }
     }
-
-    ReportAttributeParsingError(parseError, name, string);
-
     SVGURIReference::ParseAttribute(name, value);
     SVGTextContentElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGTextPathElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
-    if (PropertyRegistry::IsKnownAttribute(attributeName))
+    if (PropertyRegistry::IsKnownAttribute(attributeName) || attributeName == SVGNames::PathAttr())
     {
       InstanceInvalidationGuard guard(*this);
       if (attributeName == SVGNames::StartOffsetAttr())
       {
         UpdateRelativeLengthsInformation();
       }
-
       UpdateSVGRendererForElementChange();
       return;
     }
-
     if (SVGURIReference::IsKnownAttribute(attributeName))
     {
       BuildPendingResource();
       UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGTextContentElement::SVGAttributeChanged(attributeName);
+  }
+
+  void SVGTextPathElement::OnPostConnection() noexcept
+  {
+    SVGTextContentElement::OnPostConnection();
+    BuildPendingResource();
+  }
+
+  void SVGTextPathElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  {
+    bool disconnected = oldAncestor.IsConnected() && !IsConnected();
+    SVGTextContentElement::OnRemove(isSubtreeRoot, oldAncestor);
+    if (disconnected)
+    {
+      RemoveElementReference();
+    }
+  }
+
+  void SVGTextPathElement::BuildPendingResource() noexcept
+  {
+    // The text is laid out again when the referenced <path> or basic shape changes, or once an element with
+    // its id is added.
+    RemoveElementReference();
+    if (!IsConnected())
+    {
+      return;
+    }
+
+    auto &treeScope = TreeScopeForSVGReferences();
+    auto target = svg::TargetElement(Href(), treeScope);
+    if (!target.Element)
+    {
+      if (!target.Identifier.View().empty() && !treeScope.IsPendingSVGResource(*this, target.Identifier))
+      {
+        treeScope.AddPendingSVGResource(target.Identifier, *this);
+        krys_debug_assert(HasPendingResources());
+      }
+    }
+    else if (auto *geometry = DynamicDowncast<SVGElement>(target.Element.get());
+             geometry && Is<SVGGeometryElement>(*geometry))
+    {
+      geometry->AddReferencingElement(*this);
+    }
+
+    if (auto *renderer = Renderer())
+    {
+      LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+    }
+  }
+
+  bool SVGTextPathElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
+  {
+    // Only rendered as part of a <text>.
+    auto *parent = DynamicDowncast<SVGElement>(ParentNode());
+    if (!parent || !(Is<SVGAElement>(*parent) || Is<SVGTextElement>(*parent)))
+    {
+      return false;
+    }
+    // NOLINTNEXTLINE(bugprone-parent-virtual-call): SVG's checks for graphics don't apply to text.
+    return StyledElement::RendererIsNeeded(style);
   }
 
   RenderPtr<RenderElement> SVGTextPathElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
@@ -134,77 +167,5 @@ namespace krys::web
     }
     auto *element = DynamicDowncast<SVGElement>(child);
     return element && (Is<SVGAElement>(*element) || Is<SVGTSpanElement>(*element));
-  }
-
-  bool SVGTextPathElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
-  {
-    if (auto *parent = DynamicDowncast<SVGElement>(ParentNode()))
-    {
-      if (Is<SVGAElement>(*parent) || Is<SVGTextElement>(*parent))
-      {
-        // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
-        return StyledElement::RendererIsNeeded(style);
-      }
-    }
-    return false;
-  }
-
-  void SVGTextPathElement::BuildPendingResource() noexcept
-  {
-    ClearResourceReferences();
-    if (!IsConnected())
-    {
-      return;
-    }
-
-    auto target = SVGURIReference::TargetElementFromIRIString(Href(), TreeScopeForSVGReferences());
-    if (!target.Element)
-    {
-      // Do not register as pending if we are already pending this resource.
-      auto &treeScope = TreeScopeForSVGReferences();
-      if (treeScope.IsPendingSVGResource(*this, target.Identifier))
-      {
-        return;
-      }
-
-      if (!target.Identifier.View().empty())
-      {
-        treeScope.AddPendingSVGResource(target.Identifier, *this);
-        krys_debug_assert(HasPendingResources());
-      }
-    }
-    else if (auto *svgElement = DynamicDowncast<SVGElement>(target.Element.get());
-             svgElement && Is<SVGPathElement>(*svgElement))
-    {
-      Downcast<SVGPathElement>(*svgElement).AddReferencingElement(*this);
-    }
-
-    auto *renderer = Renderer();
-    if (!renderer)
-    {
-      return;
-    }
-    LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
-  }
-
-  void SVGTextPathElement::OnPostConnection() noexcept
-  {
-    SVGTextContentElement::OnPostConnection();
-    BuildPendingResource();
-  }
-
-  void SVGTextPathElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
-  {
-    bool disconnectedFromDocument = oldAncestor.IsConnected() && !IsConnected();
-    SVGTextContentElement::OnRemove(isSubtreeRoot, oldAncestor);
-    if (disconnectedFromDocument)
-    {
-      ClearResourceReferences();
-    }
-  }
-
-  bool SVGTextPathElement::SelfHasRelativeLengths() const noexcept
-  {
-    return StartOffset().IsRelative() || SVGTextContentElement::SelfHasRelativeLengths();
   }
 }

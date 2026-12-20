@@ -25,8 +25,7 @@
 
 #include "Krystal.Web/SVG/SVGLengthList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
-#include "Krystal.Web/SVG/SVGParsingError.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 
 namespace krys::web
 {
@@ -35,11 +34,11 @@ namespace krys::web
     ClearItems();
 
     auto buffer = value;
-    svg::SkipOptionalSVGSpaces(buffer);
+    svg::SkipWhitespace(buffer);
     while (!buffer.empty())
     {
       auto start = buffer;
-      while (!buffer.empty() && !svg::IsSVGSpaceOrComma(buffer.front()))
+      while (!buffer.empty() && !svg::IsWhitespaceOrComma(buffer.front()))
       {
         buffer.remove_prefix(1);
       }
@@ -49,16 +48,14 @@ namespace krys::web
         break;
       }
 
-      SVGParsingError parseError {SVGParsingError::None};
-      auto length =
-        SVGLengthValue::Construct(_lengthMode, start.substr(0, start.size() - buffer.size()), parseError);
-      if (parseError != SVGParsingError::None)
+      auto length = svg::Length::Parse(_lengthMode, start.substr(0, start.size() - buffer.size()));
+      if (!length)
       {
         break;
       }
 
-      Append(SVGLength::Create(krys::move(length)));
-      svg::SkipOptionalSVGSpacesOrDelimiter(buffer);
+      Append(SVGLength::Create(krys::move(*length)));
+      svg::SkipCommaWhitespace(buffer);
     }
 
     // FIXME: Should this ClearItems() on failure like SVGTransformList does?
@@ -75,7 +72,7 @@ namespace krys::web
         builder.Append(u8' ');
       }
 
-      builder.Append(length->Value().ValueAsString());
+      builder.Append(length->Value().ToString());
     }
     return krys::move(builder).ToString();
   }

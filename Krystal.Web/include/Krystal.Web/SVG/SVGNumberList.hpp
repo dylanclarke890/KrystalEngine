@@ -25,15 +25,15 @@
 
 #pragma once
 
-#include "Krystal.Web/SVG/Properties/SVGValuePropertyList.hpp"
+#include "Krystal.Web/SVG/Properties/ValuePropertyList.hpp"
 #include "Krystal.Web/SVG/SVGNumber.hpp"
 
 namespace krys::web
 {
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGNumberList
-  class SVGNumberList final : public SVGValuePropertyList<SVGNumber>
+  class SVGNumberList final : public svg::ValuePropertyList<SVGNumber>
   {
-    using Base = SVGValuePropertyList<SVGNumber>;
+    using Base = svg::ValuePropertyList<SVGNumber>;
     using Base::Base;
 
   public:
@@ -42,14 +42,14 @@ namespace krys::web
       return AdoptRef(*new SVGNumberList());
     }
 
-    KRYS_NODISCARD static Ref<SVGNumberList> Create(SVGPropertyOwner *owner,
-                                                    SVGPropertyAccess access) noexcept
+    KRYS_NODISCARD static Ref<SVGNumberList> Create(svg::PropertyOwner *owner,
+                                                    svg::PropertyAccess access) noexcept
     {
       return AdoptRef(*new SVGNumberList(owner, access));
     }
 
     KRYS_NODISCARD static Ref<SVGNumberList> Create(const SVGNumberList &other,
-                                                    SVGPropertyAccess access) noexcept
+                                                    svg::PropertyAccess access) noexcept
     {
       return AdoptRef(*new SVGNumberList(other, access));
     }

@@ -1,58 +1,27 @@
-﻿/*
- * Copyright (C) 2004, 2005 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008-2021 Apple Inc. All rights reserved.
- * Copyright (C) 2008 Cameron McCormack <cam@mcc.id.au>
- * Copyright (C) Research In Motion Limited 2011. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/UnitBezier.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
-#include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGAttributeAnimator.hpp"
+#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
+#include "Krystal.Web/SVG/Properties/AttributeAnimator.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
-
-namespace krys::web::svg
-{
-  // If we have 'currentColor' or 'inherit' as animation value, we need to grab
-  // the value during the animation since the value can be animated itself.
-  enum AnimatedPropertyValueType : uint8
-  {
-    RegularPropertyValue,
-    CurrentColorValue,
-    InheritValue,
-  };
-}
 
 namespace krys::web
 {
-  /// @brief An animation element: a SMIL timed element that interpolates between values over its interval.
+  /// @brief An animation element: a timed element that interpolates its target's value over each simple
+  /// duration, from `values` or `from`, `to` and `by`, timed by `calcMode`, `keyTimes`, `keySplines` and (for
+  /// `<animateMotion>`) `keyPoints`.
   /// @see https://svgwg.org/specs/animations/#InterfaceSVGAnimationElement
-  class SVGAnimationElement : public SVGSMILElement, public SVGTests
+  class SVGAnimationElement : public svg::SMILElement, public SVGTests
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAnimationElement);
 
   public:
+    /// @brief The `attributeType`: whether the target attribute is a CSS property, an XML attribute, or
+    /// either.
+    /// @see https://svgwg.org/specs/animations/#AttributeTypeAttribute
     enum class AttributeType : uint8
     {
       CSS,
@@ -60,33 +29,52 @@ namespace krys::web
       Auto,
     };
 
-  protected:
-    svg::AnimatedPropertyValueType _fromPropertyValueType {svg::RegularPropertyValue};
-    svg::AnimatedPropertyValueType _toPropertyValueType {svg::RegularPropertyValue};
-
   private:
-    bool _animationValid {false};
+    // The interval of the simple duration a value or key point applies over, and the progress through it.
+    struct ValuesInterval
+    {
+      DOMString From;
+      DOMString To;
+      float Progress {0};
+    };
 
     AttributeType _attributeType {AttributeType::Auto};
-    List<DOMString> _values;
-    List<float> _keyTimesFromAttribute;
-    List<float> _keyTimesForPaced;
-    List<float> _keyPoints;
-    List<UnitBezier> _keySplines;
-    Maybe<DOMString> _lastValuesAnimationFrom;
-    Maybe<DOMString> _lastValuesAnimationTo;
     svg::CalcMode _calcMode {svg::CalcMode::Linear};
     svg::AnimationMode _animationMode {svg::AnimationMode::None};
+    List<DOMString> _values;
+    List<float> _keyTimes;
+    // The key times paced animation spaces out by the values' distances.
+    List<float> _pacedKeyTimes;
+    List<float> _keyPoints;
+    List<UnitBezier> _keySplines;
+    // Whether the attributes make an animation that can run, checked when the interval starts.
+    bool _animationValid {false};
+    // The values last handed to the subclass in a values animation.
+    Maybe<DOMString> _lastFrom;
+    Maybe<DOMString> _lastTo;
 
   public:
-#pragma region DOM API
+#pragma region SVGAnimationElement
 
+    /// @see https://svgwg.org/specs/animations/#__svg__SVGAnimationElement__onbegin
+    KRYS_DECLARE_EVENT_HANDLER(Begin, u8"beginEvent")
+
+    /// @see https://svgwg.org/specs/animations/#__svg__SVGAnimationElement__onend
+    KRYS_DECLARE_EVENT_HANDLER(End, u8"endEvent")
+
+    /// @see https://svgwg.org/specs/animations/#__svg__SVGAnimationElement__onrepeat
+    KRYS_DECLARE_EVENT_HANDLER(Repeat, u8"repeatEvent")
+
+    /// @brief The begin time, in seconds, of the current interval, whether or not it has begun; an
+    /// `InvalidStateError` without one.
     /// @see https://svgwg.org/specs/animations/#__svg__SVGAnimationElement__getStartTime
     KRYS_NODISCARD ExceptionOr<float> GetStartTime() const noexcept;
 
+    /// @brief The current time in seconds, relative to the time container's zero.
     /// @see https://svgwg.org/specs/animations/#__svg__SVGAnimationElement__getCurrentTime
     KRYS_NODISCARD float GetCurrentTime() const noexcept;
 
+    /// @brief The simple duration in seconds; a `NotSupportedError` when it isn't determined.
     /// @see https://svgwg.org/specs/animations/#__svg__SVGAnimationElement__getSimpleDuration
     KRYS_NODISCARD ExceptionOr<float> GetSimpleDuration() const noexcept;
 
@@ -108,19 +96,16 @@ namespace krys::web
     /// @see https://svgwg.org/specs/animations/#__svg__SVGAnimationElement__endElementAt
     void EndElementAt(float offset) noexcept;
 
-    /// @see https://svgwg.org/specs/animations/#InterfaceSVGAnimationElement
-    KRYS_DECLARE_EVENT_HANDLER(Begin, u8"beginEvent")
-    /// @see https://svgwg.org/specs/animations/#InterfaceSVGAnimationElement
-    KRYS_DECLARE_EVENT_HANDLER(End, u8"endEvent")
-    /// @see https://svgwg.org/specs/animations/#InterfaceSVGAnimationElement
-    KRYS_DECLARE_EVENT_HANDLER(Repeat, u8"repeatEvent")
-
 #pragma endregion
 
-    KRYS_NODISCARD static bool IsTargetAttributeCSSProperty(SVGElement *, const QualifiedName &) noexcept;
+    /// @brief Whether @p attributeName on @p targetElement is an animated CSS property.
+    KRYS_NODISCARD static bool IsTargetAttributeCSSProperty(SVGElement *targetElement,
+                                                            const QualifiedName &attributeName) noexcept;
 
+    /// @brief Whether the animation adds to the underlying value: `additive="sum"`, or a by animation.
     KRYS_NODISCARD bool IsAdditive() const noexcept override;
 
+    /// @brief Whether each repeat builds on the last: `accumulate="sum"`, except in a to animation.
     KRYS_NODISCARD bool IsAccumulated() const noexcept;
 
     KRYS_NODISCARD svg::AnimationMode GetAnimationMode() const noexcept
@@ -133,78 +118,35 @@ namespace krys::web
       return _calcMode;
     }
 
-    KRYS_NODISCARD svg::AnimatedPropertyValueType FromPropertyValueType() const noexcept
-    {
-      return _fromPropertyValueType;
-    }
-
-    KRYS_NODISCARD svg::AnimatedPropertyValueType ToPropertyValueType() const noexcept
-    {
-      return _toPropertyValueType;
-    }
-
-    void AnimateAdditiveNumber(float percentage, uint32 repeatCount, float fromNumber, float toNumber,
-                               float toAtEndOfDurationNumber, float &animatedNumber) const noexcept
-    {
-      float number;
-      if (GetCalcMode() == svg::CalcMode::Discrete)
-      {
-        number = percentage < 0.5 ? fromNumber : toNumber;
-      }
-      else
-      {
-        number = (toNumber - fromNumber) * percentage + fromNumber;
-      }
-
-      if (IsAccumulated() && repeatCount)
-      {
-        number += toAtEndOfDurationNumber * static_cast<float>(repeatCount);
-      }
-
-      if (IsAdditive() && GetAnimationMode() != svg::AnimationMode::To)
-      {
-        animatedNumber += number;
-      }
-      else
-      {
-        animatedNumber = number;
-      }
-    }
-
     KRYS_NODISCARD AttributeType GetAttributeType() const noexcept
     {
       return _attributeType;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGAnimationElement, SVGElement, SVGTests>;
+    /// @brief Animates one number from @p from to @p to at @p progress into @p animated, accumulating @p
+    /// toAtEndOfDuration for each of @p repeatCount repeats and adding to @p animated when additive.
+    void AnimateAdditiveNumber(float progress, uint32 repeatCount, float from, float to,
+                               float toAtEndOfDuration, float &animated) const noexcept;
+
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGAnimationElement, SVGElement, SVGTests>;
 
   protected:
-    SVGAnimationElement(Document &, SVGElementInterface) noexcept;
+    SVGAnimationElement(Document &document, svg::ElementInterface interface) noexcept;
 
-    virtual void ResetAnimation() noexcept;
-
-    KRYS_NODISCARD static bool IsSupportedAttribute(const QualifiedName &) noexcept;
-
-    void AttributeChanged(const QualifiedName &, Maybe<DOMStringView> oldValue,
+    void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;
 
-    void SVGAttributeChanged(const QualifiedName &) noexcept override;
-
-    KRYS_NODISCARD DOMString ToValue() const noexcept;
-
-    KRYS_NODISCARD DOMString ByValue() const noexcept;
-
-    KRYS_NODISCARD DOMString FromValue() const noexcept;
-
-    // from SVGSMILElement
-    void StartedActiveInterval() noexcept override;
-
-    void UpdateAnimation(float percent, uint32 repeat) noexcept override;
+    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
 
     void SetAttributeName(const QualifiedName &) noexcept override
     {
     }
 
+    /// @brief Forgets the values handed to the subclass, so the next frame sets them again.
+    virtual void ResetAnimation() noexcept;
+
+    /// @brief Sets the animation mode from `values`, `from`, `to` and `by`.
+    /// @see https://www.w3.org/TR/2001/REC-smil-animation-20010904/#AnimFuncValues
     virtual void UpdateAnimationMode() noexcept;
 
     void SetAnimationMode(svg::AnimationMode animationMode) noexcept
@@ -217,46 +159,65 @@ namespace krys::web
       _calcMode = calcMode;
     }
 
+    void StartedActiveInterval() noexcept override;
+
+    void UpdateAnimation(float percent, uint32 repeatCount) noexcept override;
+
   private:
-    void AnimationAttributeChanged() noexcept override;
-
-    void SetAttributeType(DOMStringView) noexcept;
-
     KRYS_NODISCARD bool IsSVGAnimationElement() const noexcept final
     {
       return true;
     }
 
+    void AnimationAttributeChanged() noexcept override;
+
+    // Takes the values to interpolate between; false if they can't be animated.
     virtual bool SetFromAndToValues(DOMStringView fromString, DOMStringView toString) noexcept = 0;
 
     virtual bool SetFromAndByValues(DOMStringView fromString, DOMStringView byString) noexcept = 0;
 
     virtual bool SetToAtEndOfDurationValue(DOMStringView toAtEndOfDurationString) noexcept = 0;
 
-    virtual void CalculateAnimatedValue(float percent, uint32 repeatCount) noexcept = 0;
+    // Sets the target's animated value at @p progress through the values taken.
+    virtual void CalculateAnimatedValue(float progress, uint32 repeatCount) noexcept = 0;
 
+    // Whether the target's value can't be interpolated, so a values animation is discrete whatever calcMode
+    // is.
+    KRYS_NODISCARD virtual bool AnimatesDiscreteValues() const noexcept
+    {
+      return false;
+    }
+
+    // The distance between two values, for paced animation; null when it isn't defined.
     KRYS_NODISCARD virtual Maybe<float> CalculateDistance(DOMStringView fromString,
                                                           DOMStringView toString) noexcept = 0;
 
-    KRYS_NODISCARD const List<float> &KeyTimes() const noexcept;
+    // Whether the attributes make an animation that can run; takes its values if so.
+    KRYS_NODISCARD bool StartAnimationValues() noexcept;
 
-    void CurrentValuesForValuesAnimation(float percent, float &effectivePercent, DOMString &from,
-                                         DOMString &to) noexcept;
+    // The key times in effect: the values' paced ones, or the keyTimes attribute's.
+    KRYS_NODISCARD const List<float> &ActiveKeyTimes() const noexcept;
 
-    void CalculateKeyTimesForCalcModePaced() noexcept;
+    // Spaces the key times out by the distances between the values.
+    void ComputePacedKeyTimes() noexcept;
 
-    KRYS_NODISCARD float CalculatePercentFromKeyPoints(float percent) const noexcept;
+    // The index of the key time interval @p percent is in.
+    KRYS_NODISCARD uint32 KeyTimeIndexAt(float percent) const noexcept;
 
-    void CurrentValuesFromKeyPoints(float percent, float &effectivePercent, DOMString &from,
-                                    DOMString &to) const noexcept;
+    // @p progress through the key spline @p index.
+    KRYS_NODISCARD float SplineProgress(float progress, uint32 index) const noexcept;
 
-    KRYS_NODISCARD float CalculatePercentForSpline(float percent, uint32 splineIndex) const noexcept;
+    // The key point at @p percent: how far along the values or path the animation is.
+    KRYS_NODISCARD float KeyPointAt(float percent) const noexcept;
 
-    KRYS_NODISCARD float CalculatePercentForFromTo(float percent) const noexcept;
+    // The values @p percent is between, and the progress between them.
+    KRYS_NODISCARD ValuesInterval ValuesIntervalAt(float percent) const noexcept;
 
-    KRYS_NODISCARD uint32 CalculateKeyTimesIndex(float percent) const noexcept;
+    KRYS_NODISCARD DOMString FromValue() const noexcept;
 
-    void SetCalcMode(DOMStringView) noexcept;
+    KRYS_NODISCARD DOMString ToValue() const noexcept;
+
+    KRYS_NODISCARD DOMString ByValue() const noexcept;
   };
 }
 
@@ -265,6 +226,7 @@ KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGAnimationElement)
   {
     return element.IsSVGAnimationElement();
   }
+
   KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
   {
     auto *svgElement = krys::DynamicDowncast<krys::web::SVGElement>(node);

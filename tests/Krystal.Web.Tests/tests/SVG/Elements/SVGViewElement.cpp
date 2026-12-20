@@ -9,7 +9,6 @@
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTitleElement.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
-#include "Krystal.Web/SVG/SVGViewSpec.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -26,7 +25,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE("SVGViewElement: svgView fragments", "[SVG][SVGViewElement]")
+  TEST_CASE("SVGViewElement: svgView fragments", "[SVG][SVGViewElement][svg:SVGFragmentIdentifiers]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg id=s width=200 height=100 viewBox="0 0 100 50">)html"
@@ -42,14 +41,21 @@ namespace krys::web::svg::tests
                                u8"transform(translate(5 5)))"));
     CHECK(svg.UseCurrentView());
     CHECK(svg.CurrentViewBoxRect() == RectF(0, 0, 50, 25));
-    CHECK(svg.CurrentView().TransformString() == u8"translate(5 5)");
+    REQUIRE(svg.CurrentView());
+    CHECK(svg.CurrentView()->Transform == AffineTransform(1, 0, 0, 1, 5, 5));
     (void)fixture.Document->UpdateLayout();
     CHECK(root.LocalToBorderBoxTransform() == AffineTransform(4, 0, 0, 4, 20, 20));
 
-    // A view target is kept by name.
+    // Parameters the view leaves out are the <svg>'s own.
+    CHECK(svg.ScrollToFragment(u8"svgView(transform(scale(2)))"));
+    CHECK_FALSE(svg.CurrentView()->ViewBox);
+    CHECK(svg.CurrentViewBoxRect() == RectF(0, 0, 100, 50));
+    (void)fixture.Document->UpdateLayout();
+    CHECK(root.LocalToBorderBoxTransform() == AffineTransform(4, 0, 0, 4, 0, 0));
+
+    // SVG 2 removed viewTarget().
     auto &other = ById<SVGSvgElement>(*fixture.Document, u8"t");
-    CHECK(other.ScrollToFragment(u8"svgView(viewTarget(target))"));
-    CHECK(other.CurrentView().ViewTarget().get() == fixture.Document->GetElementById(u8"target").get());
+    CHECK_FALSE(other.ScrollToFragment(u8"svgView(viewTarget(target))"));
 
     // A view specification that doesn't parse resets the view.
     CHECK_FALSE(svg.ScrollToFragment(u8"svgView(scale(2))"));
@@ -75,8 +81,9 @@ namespace krys::web::svg::tests
     CHECK(svg.ScrollToFragment(u8"v"));
     CHECK(svg.UseCurrentView());
     CHECK(svg.CurrentViewBoxRect() == RectF(0, 0, 20, 10));
-    CHECK(svg.CurrentView().PreserveAspectRatio().Align()
-          == SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_XMINYMIN);
+    // The <view> has no preserveAspectRatio, so the <svg>'s is used.
+    CHECK_FALSE(svg.CurrentView()->PreserveAspectRatio);
+    CHECK(svg.PreserveAspectRatio().Align() == svg::Alignment::XMinYMin);
     CHECK(view.TargetElement() == &svg);
 
     // Changes to the view's attributes follow.

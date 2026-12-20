@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
@@ -27,6 +6,8 @@
 namespace krys::web
 {
   /// @brief The `<clipPath>` element: the shapes that clip the elements that reference it.
+  /// @note It's a graphics element, as in Chrome, for its `transform` and conditional processing attributes,
+  /// where css-masking's interface derives from SVGElement and adds `transform` (see DIFFERENCES.md).
   /// @see https://drafts.csswg.org/css-masking-1/#InterfaceSVGClipPathElement
   class SVGClipPathElement final : public SVGGraphicsElement
   {
@@ -38,17 +19,22 @@ namespace krys::web
   public:
     explicit SVGClipPathElement(Document &document) noexcept;
 
-    KRYS_NODISCARD SVGUnitTypes::SVGUnitType ClipPathUnits() const noexcept
-    {
-      return _clipPathUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
-    }
+#pragma region SVGClipPathElement
 
+    /// @see https://drafts.csswg.org/css-masking-1/#dom-svgclippathelement-clippathunits
     KRYS_NODISCARD SVGAnimatedEnumeration &ClipPathUnitsAnimated() noexcept
     {
       return *_clipPathUnits;
     }
 
-    using PropertyRegistry = SVGPropertyOwnerRegistry<SVGClipPathElement, SVGGraphicsElement>;
+#pragma endregion
+
+    KRYS_NODISCARD SVGUnitTypes::SVGUnitType ClipPathUnits() const noexcept
+    {
+      return _clipPathUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
+    }
+
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGClipPathElement, SVGGraphicsElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -58,17 +44,18 @@ namespace krys::web
 
     void OnChildrenChanged() noexcept final;
 
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
+
     KRYS_NODISCARD bool IsValid() const noexcept final
     {
       return SVGTests::IsValid();
     }
 
+    // A clip path that doesn't exist yet clips nothing.
     KRYS_NODISCARD bool NeedsPendingResourceHandling() const noexcept final
     {
       return false;
     }
-
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
   };
 }
 

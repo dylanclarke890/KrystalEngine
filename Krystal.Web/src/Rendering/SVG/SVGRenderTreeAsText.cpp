@@ -65,16 +65,17 @@
 #include "Krystal.Web/SVG/Elements/SVGLinearGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGLineElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
-#include "Krystal.Web/SVG/Elements/SVGPolyElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPolygonElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPolylineElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRadialGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
-#include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/MarkerTypes.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
-#include "Krystal.Web/SVG/SVGURIReference.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web
 {
@@ -129,13 +130,13 @@ namespace krys::web
 
     TextStream &operator<<(TextStream &ts, const SVGUnitTypes::SVGUnitType &unitType) noexcept
     {
-      ts << SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::ToString(unitType);
+      ts << svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::ToString(unitType);
       return ts;
     }
 
-    TextStream &operator<<(TextStream &ts, const SVGMarkerUnitsType &markerUnit) noexcept
+    TextStream &operator<<(TextStream &ts, const svg::MarkerUnits &markerUnit) noexcept
     {
-      ts << SVGPropertyTraits<SVGMarkerUnitsType>::ToString(markerUnit);
+      ts << svg::PropertyTraits<svg::MarkerUnits>::ToString(markerUnit);
       return ts;
     }
 
@@ -153,9 +154,9 @@ namespace krys::web
       return ts;
     }
 
-    TextStream &operator<<(TextStream &ts, const SVGSpreadMethodType &type) noexcept
+    TextStream &operator<<(TextStream &ts, const svg::SpreadMethod &type) noexcept
     {
-      ts << text::ToASCIIUpper(SVGPropertyTraits<SVGSpreadMethodType>::ToString(type));
+      ts << text::ToASCIIUpper(svg::PropertyTraits<svg::SpreadMethod>::ToString(type));
       return ts;
     }
 
@@ -240,7 +241,7 @@ namespace krys::web
 
       const auto &style = renderer.Style();
 
-      SVGLengthContext lengthContext(&shape);
+      svg::LengthContext lengthContext(&shape);
       double dashOffset = lengthContext.ValueForLength(style.StrokeDashOffset(), style.UsedZoomForLength());
       double strokeWidth = lengthContext.ValueForLength(style.StrokeWidth(), style.UsedZoomForLength());
       auto dashArray = FixedList<float>(
@@ -262,8 +263,10 @@ namespace krys::web
 
       if (auto *element = DynamicDowncast<SVGGeometryElement>(shape))
       {
-        double pathLength = element->PathLength();
-        WriteIfNotDefault(ts, u8"path length", pathLength, 0.0);
+        if (auto pathLength = element->PathLength())
+        {
+          WriteNameValuePair(ts, u8"path length", static_cast<double>(*pathLength));
+        }
       }
 
       ts << u8"}]";
@@ -309,7 +312,7 @@ namespace krys::web
         return;
       }
 
-      auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(value, element->NodeDocument());
+      auto fragment = svg::FragmentIdentifier(value, element->NodeDocument());
       WriteIfNotEmpty(ts, name, fragment.View());
     };
 
@@ -341,7 +344,7 @@ namespace krys::web
 
   void WriteSVGGraphicsElement(TextStream &ts, const web::SVGGraphicsElement &svgElement) noexcept
   {
-    SVGLengthContext lengthContext(&svgElement);
+    svg::LengthContext lengthContext(&svgElement);
 
     if (auto *element = DynamicDowncast<SVGRectElement>(svgElement))
     {
@@ -370,18 +373,17 @@ namespace krys::web
       WriteNameValuePair(ts, u8"cy", circle->Cy().Value(lengthContext));
       WriteNameValuePair(ts, u8"r", circle->R().Value(lengthContext));
     }
-    else if (auto *poly = DynamicDowncast<SVGPolyElement>(svgElement))
+    else if (auto *polygon = DynamicDowncast<SVGPolygonElement>(svgElement))
     {
-      WriteNameAndQuotedValue(ts, u8"points", poly->Points().ValueAsString());
+      WriteNameAndQuotedValue(ts, u8"points", polygon->CurrentPoints().ValueAsString());
+    }
+    else if (auto *polyline = DynamicDowncast<SVGPolylineElement>(svgElement))
+    {
+      WriteNameAndQuotedValue(ts, u8"points", polyline->CurrentPoints().ValueAsString());
     }
     else if (auto *path = DynamicDowncast<SVGPathElement>(svgElement))
     {
-      DOMString pathString;
-      // FIXME: We should switch to UnalteredParsing here - this will affect the path dumping output of dozens
-      // of tests.
-      (void)svg::BuildStringFromByteStream(path->PathByteStream(), pathString,
-                                           svg::PathParsingMode::NormalisedParsing);
-      WriteNameAndQuotedValue(ts, u8"data", pathString);
+      WriteNameAndQuotedValue(ts, u8"data", path->PathData().ToString(svg::PathSerialisation::Normalised));
     }
     else
     {
@@ -441,13 +443,13 @@ namespace krys::web
 
   namespace
   {
-    void WriteCommonGradientProperties(TextStream &ts, SVGSpreadMethodType spreadMethod,
+    void WriteCommonGradientProperties(TextStream &ts, svg::SpreadMethod spreadMethod,
                                        const AffineTransform &gradientTransform,
                                        SVGUnitTypes::SVGUnitType gradientUnits) noexcept
     {
       WriteNameValuePair(ts, u8"gradientUnits", gradientUnits);
 
-      if (spreadMethod != SVGSpreadMethodPad)
+      if (spreadMethod != svg::SpreadMethod::Pad)
       {
         ts << u8" [spreadMethod=" << spreadMethod << ']';
       }
@@ -752,7 +754,7 @@ namespace krys::web
       if (auto maskImage = style.MaskLayers().UsedFirst().GetImage().TryStyleImage())
       {
         auto &document = renderer.GetDocument();
-        auto resourceID = SVGURIReference::FragmentIdentifierFromIRIString(maskImage->Url(), document);
+        auto resourceID = svg::FragmentIdentifier(maskImage->Url(), document);
         if (auto *masker = GetRenderSVGResourceById<LegacyRenderSVGResourceMasker>(
               renderer.TreeScopeForSVGReferences(), resourceID))
         {

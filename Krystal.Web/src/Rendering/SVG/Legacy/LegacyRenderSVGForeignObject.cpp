@@ -34,7 +34,7 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -155,7 +155,7 @@ namespace krys::web
 
     // Cache viewport boundaries
     auto &foreignObjectElement = ForeignObjectElement();
-    SVGLengthContext lengthContext(&foreignObjectElement);
+    svg::LengthContext lengthContext(&foreignObjectElement);
     PointF viewportLocation(foreignObjectElement.X().Value(lengthContext),
                             foreignObjectElement.Y().Value(lengthContext));
     _viewport = RectF(viewportLocation, SizeF(foreignObjectElement.Width().Value(lengthContext),

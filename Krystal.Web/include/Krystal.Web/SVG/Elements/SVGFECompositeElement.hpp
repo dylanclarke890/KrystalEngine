@@ -1,42 +1,22 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web
 {
+  /// @brief feComposite's `operator`; `lighter` has no IDL constant, so reads back as unknown.
   template <>
-  struct SVGPropertyTraits<CompositeOperationType>
+  struct svg::PropertyTraits<CompositeOperationType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return static_cast<uint32>(CompositeOperationType::FECOMPOSITE_OPERATOR_LIGHTER);
+      return ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC);
     }
 
-    KRYS_NODISCARD static DOMString ToString(CompositeOperationType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(CompositeOperationType value) noexcept
     {
-      switch (type)
+      switch (value)
       {
         case CompositeOperationType::FECOMPOSITE_OPERATOR_UNKNOWN:    return {};
         case CompositeOperationType::FECOMPOSITE_OPERATOR_OVER:       return u8"over";
@@ -47,46 +27,45 @@ namespace krys::web
         case CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC: return u8"arithmetic";
         case CompositeOperationType::FECOMPOSITE_OPERATOR_LIGHTER:    return u8"lighter";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
 
     KRYS_NODISCARD static CompositeOperationType FromString(SVGElement &, DOMStringView value) noexcept
     {
-      if (value == u8"arithmetic")
+      if (value == u8"over")
       {
-        return CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC;
-      }
-      if (value == u8"atop")
-      {
-        return CompositeOperationType::FECOMPOSITE_OPERATOR_ATOP;
+        return CompositeOperationType::FECOMPOSITE_OPERATOR_OVER;
       }
       if (value == u8"in")
       {
         return CompositeOperationType::FECOMPOSITE_OPERATOR_IN;
       }
-      if (value == u8"lighter")
-      {
-        return CompositeOperationType::FECOMPOSITE_OPERATOR_LIGHTER;
-      }
       if (value == u8"out")
       {
         return CompositeOperationType::FECOMPOSITE_OPERATOR_OUT;
       }
-      if (value == u8"over")
+      if (value == u8"atop")
       {
-        return CompositeOperationType::FECOMPOSITE_OPERATOR_OVER;
+        return CompositeOperationType::FECOMPOSITE_OPERATOR_ATOP;
       }
       if (value == u8"xor")
       {
         return CompositeOperationType::FECOMPOSITE_OPERATOR_XOR;
       }
+      if (value == u8"lighter")
+      {
+        return CompositeOperationType::FECOMPOSITE_OPERATOR_LIGHTER;
+      }
+      if (value == u8"arithmetic")
+      {
+        return CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC;
+      }
       return CompositeOperationType::FECOMPOSITE_OPERATOR_UNKNOWN;
     }
   };
 
-  /// @brief The `<feComposite>` element: its two inputs, combined by a Porter-Duff or arithmetic operator.
+  /// @brief The `<feComposite>` element: its two inputs combined by a Porter-Duff operator or arithmetically.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFECompositeElement
   class SVGFECompositeElement final : public SVGFilterPrimitiveStandardAttributes
   {
@@ -95,14 +74,72 @@ namespace krys::web
   private:
     Ref<SVGAnimatedString> _in1;
     Ref<SVGAnimatedString> _in2;
-    Ref<SVGAnimatedEnumeration> _svgOperator;
+    Ref<SVGAnimatedEnumeration> _operator;
     Ref<SVGAnimatedNumber> _k1;
     Ref<SVGAnimatedNumber> _k2;
     Ref<SVGAnimatedNumber> _k3;
     Ref<SVGAnimatedNumber> _k4;
 
   public:
+    enum : uint16
+    {
+      SVG_FECOMPOSITE_OPERATOR_UNKNOWN = ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_UNKNOWN),
+      SVG_FECOMPOSITE_OPERATOR_OVER = ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_OVER),
+      SVG_FECOMPOSITE_OPERATOR_IN = ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_IN),
+      SVG_FECOMPOSITE_OPERATOR_OUT = ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_OUT),
+      SVG_FECOMPOSITE_OPERATOR_ATOP = ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_ATOP),
+      SVG_FECOMPOSITE_OPERATOR_XOR = ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_XOR),
+      SVG_FECOMPOSITE_OPERATOR_ARITHMETIC =
+        ToUnderlying(CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC),
+    };
+
     explicit SVGFECompositeElement(Document &document) noexcept;
+
+#pragma region SVGFECompositeElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecompositeelement-in1
+    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
+    {
+      return *_in1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecompositeelement-in2
+    KRYS_NODISCARD SVGAnimatedString &In2Animated() noexcept
+    {
+      return *_in2;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecompositeelement-operator
+    KRYS_NODISCARD SVGAnimatedEnumeration &OperatorAnimated() noexcept
+    {
+      return *_operator;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecompositeelement-k1
+    KRYS_NODISCARD SVGAnimatedNumber &K1Animated() noexcept
+    {
+      return *_k1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecompositeelement-k2
+    KRYS_NODISCARD SVGAnimatedNumber &K2Animated() noexcept
+    {
+      return *_k2;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecompositeelement-k3
+    KRYS_NODISCARD SVGAnimatedNumber &K3Animated() noexcept
+    {
+      return *_k3;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfecompositeelement-k4
+    KRYS_NODISCARD SVGAnimatedNumber &K4Animated() noexcept
+    {
+      return *_k4;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD DOMString In1() const noexcept
     {
@@ -114,9 +151,9 @@ namespace krys::web
       return _in2->CurrentValue();
     }
 
-    KRYS_NODISCARD CompositeOperationType SVGOperator() const noexcept
+    KRYS_NODISCARD CompositeOperationType Operator() const noexcept
     {
-      return _svgOperator->CurrentValue<CompositeOperationType>();
+      return _operator->CurrentValue<CompositeOperationType>();
     }
 
     KRYS_NODISCARD float K1() const noexcept
@@ -139,43 +176,8 @@ namespace krys::web
       return _k4->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
-    {
-      return *_in1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedString &In2Animated() noexcept
-    {
-      return *_in2;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &SVGOperatorAnimated() noexcept
-    {
-      return *_svgOperator;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &K1Animated() noexcept
-    {
-      return *_k1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &K2Animated() noexcept
-    {
-      return *_k2;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &K3Animated() noexcept
-    {
-      return *_k3;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &K4Animated() noexcept
-    {
-      return *_k4;
-    }
-
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFECompositeElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFECompositeElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

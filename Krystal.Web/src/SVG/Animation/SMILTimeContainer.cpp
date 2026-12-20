@@ -29,7 +29,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
+#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include <algorithm>
 #include <chrono>
@@ -56,7 +56,7 @@ namespace krys::web::svg
   {
   }
 
-  void SMILTimeContainer::Schedule(SVGSMILElement *animation, SVGElement *target,
+  void SMILTimeContainer::Schedule(svg::SMILElement *animation, SVGElement *target,
                                    const QualifiedName &attributeName) noexcept
   {
     krys_debug_assert(animation->TimeContainer() == this);
@@ -83,7 +83,7 @@ namespace krys::web::svg
     }
   }
 
-  void SMILTimeContainer::Unschedule(SVGSMILElement *animation, SVGElement *target,
+  void SMILTimeContainer::Unschedule(svg::SMILElement *animation, SVGElement *target,
                                      const QualifiedName &attributeName) noexcept
   {
     krys_debug_assert(animation->TimeContainer() == this);
@@ -220,7 +220,7 @@ namespace krys::web::svg
       _accumulatedActiveTime = {};
     }
 
-    ProcessScheduledAnimations([](SVGSMILElement &animation) { animation.Reset(); });
+    ProcessScheduledAnimations([](svg::SMILElement &animation) { animation.Reset(); });
 
     UpdateAnimations(time, true);
   }
@@ -274,7 +274,7 @@ namespace krys::web::svg
     Ref owner = ShareRef(*_ownerSVGElement);
     for (auto *node = owner->FirstChild(); node; node = dom::TreeQueries::Next(*node, owner.get()))
     {
-      if (auto *smilElement = DynamicDowncast<SVGSMILElement>(*node))
+      if (auto *smilElement = DynamicDowncast<svg::SMILElement>(*node))
       {
         smilElement->SetDocumentOrderIndex(timingElementCount++);
       }
@@ -325,7 +325,7 @@ namespace krys::web::svg
   void SMILTimeContainer::UpdateAnimations(SMILTime elapsed, bool seekToTime) noexcept
   {
     ProcessScheduledAnimations(
-      [](SVGSMILElement &animation)
+      [](svg::SMILElement &animation)
       {
         if (!animation.HasConditionsConnected())
         {
@@ -333,7 +333,7 @@ namespace krys::web::svg
         }
       });
 
-    List<Ref<SVGSMILElement>> animationsToApply;
+    List<Ref<svg::SMILElement>> animationsToApply;
     SMILTime earliestFireTime = SMILTime::Unresolved();
 
     auto scheduledAnimations = _scheduledAnimations;
@@ -347,7 +347,7 @@ namespace krys::web::svg
       // have higher priority.
       SortByPriority(animations, elapsed);
 
-      RefPtr<SVGSMILElement> firstAnimation;
+      RefPtr<svg::SMILElement> firstAnimation;
       for (auto &weakAnimation : animations)
       {
         Ref animation = ShareRef(*weakAnimation);

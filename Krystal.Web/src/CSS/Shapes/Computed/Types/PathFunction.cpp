@@ -36,21 +36,22 @@
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/SVG/Internals/SVGPathUtilities.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 
 namespace krys::web::css
 {
   // MARK: - Path Caching
-  struct SVGPathTransformedByteStream
+  /// @brief Path data scaled by a zoom and moved by an offset, the key of the cache of their paths.
+  struct TransformedPathData
   {
     KRYS_NODISCARD bool IsEmpty() const noexcept
     {
-      return RawStream.IsEmpty();
+      return Data.IsEmpty();
     }
 
-    KRYS_NODISCARD web::Path GetPath() const noexcept
+    KRYS_NODISCARD web::Path ToPath() const noexcept
     {
-      auto path = svg::BuildPathFromByteStream(RawStream);
+      auto path = Data.ToPath();
       if (Zoom != 1)
       {
         path.Transform(AffineTransform().Scale(Zoom));
@@ -59,40 +60,43 @@ namespace krys::web::css
       return path;
     }
 
-    KRYS_NODISCARD bool operator==(const SVGPathTransformedByteStream &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const TransformedPathData &) const noexcept = default;
 
-    SVGPathByteStream RawStream;
+    svg::PathData Data;
     float Zoom;
     PointF Offset;
   };
 
-  struct TransformedByteStreamPathPolicy : TinyLRUCachePolicy<SVGPathTransformedByteStream, web::Path>
+  struct TransformedPathDataPolicy : TinyLRUCachePolicy<TransformedPathData, web::Path>
   {
-    KRYS_NODISCARD static bool IsKeyNull(const SVGPathTransformedByteStream &stream) noexcept
+    KRYS_NODISCARD static bool IsKeyNull(const TransformedPathData &key) noexcept
     {
-      return stream.IsEmpty();
+      return key.IsEmpty();
     }
 
-    KRYS_NODISCARD static web::Path CreateValueForKey(const SVGPathTransformedByteStream &stream) noexcept
+    KRYS_NODISCARD static web::Path CreateValueForKey(const TransformedPathData &key) noexcept
     {
-      return stream.GetPath();
+      return key.ToPath();
     }
   };
 
-  KRYS_NODISCARD static const web::Path &CachedTransformedByteStreamPath(const SVGPathByteStream &stream,
-                                                                         float zoom,
-                                                                         const PointF &offset) noexcept
+  KRYS_NODISCARD static web::Path TransformedPath(const svg::PathData &data, float zoom,
+                                                  const PointF &offset) noexcept
   {
-    static NeverDestroyed<
-      TinyLRUCache<SVGPathTransformedByteStream, web::Path, 4, TransformedByteStreamPathPolicy>>
-      cache;
-    return cache->Get(SVGPathTransformedByteStream {stream, zoom, offset});
+    // The untransformed path is kept with the path data.
+    if (zoom == 1 && offset == PointF {})
+    {
+      return data.ToPath();
+    }
+
+    static NeverDestroyed<TinyLRUCache<TransformedPathData, web::Path, 4, TransformedPathDataPolicy>> cache;
+    return cache->Get(TransformedPathData {data, zoom, offset});
   }
 
   web::Path PathComputation<computed::Path>::operator()(const computed::Path &value, const RectF &boundingBox,
                                                         ZoomFactor zoom) noexcept
   {
-    return CachedTransformedByteStreamPath(value.Data.ByteStream, zoom.Value, boundingBox.Location());
+    return TransformedPath(value.Data.Value, zoom.Value, boundingBox.Location());
   }
 
   WindRule WindRuleComputation<computed::Path>::operator()(const computed::Path &value) noexcept
@@ -107,7 +111,7 @@ namespace krys::web::css::traits
   computed::Path::PathData
     ToComputed<computed::Path::PathData>::operator()(const specified::Path::PathData &value) noexcept
   {
-    return {value.ByteStream};
+    return {value.Value};
   }
 
   computed::Path ToComputed<computed::Path>::operator()(const specified::Path &value,
@@ -123,28 +127,23 @@ namespace krys::web::css::traits
     const bool isEvenOdd = css::ComputeWindRule(value) == WindRule::EvenOdd;
     if (conversion == computed::PathConversion::ForceAbsolute)
     {
-      if (auto absolute = svg::ConvertSVGPathByteStreamToAbsoluteCoordinates(value.Data.ByteStream))
-      {
-        SerialisePath(builder, isEvenOdd, *absolute);
-        return;
-      }
+      SerialisePath(builder, isEvenOdd, value.Data.Value.ToAbsolute());
+      return;
     }
-    SerialisePath(builder, isEvenOdd, value.Data.ByteStream);
+    SerialisePath(builder, isEvenOdd, value.Data.Value);
   }
 
   bool Blend<computed::Path>::CanBlend(const computed::Path &a, const computed::Path &b) noexcept
   {
     return css::ComputeWindRule(a) == css::ComputeWindRule(b)
-           && svg::CanBlendSVGPathByteStreams(a.Data.ByteStream, b.Data.ByteStream);
+           && svg::PathData::CanBlend(a.Data.Value, b.Data.Value);
   }
 
   computed::Path Blend<computed::Path>::operator()(const computed::Path &a, const computed::Path &b,
                                                    const BlendingContext &context) noexcept
   {
-    SVGPathByteStream resultingPathBytes;
-    (void)svg::BuildAnimatedSVGPathByteStream(a.Data.ByteStream, b.Data.ByteStream, resultingPathBytes,
-                                              static_cast<float>(context.Progress));
-
-    return {.FillRule = a.FillRule, .Data = {krys::move(resultingPathBytes)}};
+    auto blended = svg::PathData::Blend(a.Data.Value, b.Data.Value, static_cast<float>(context.Progress));
+    krys_debug_assert(blended);
+    return {.FillRule = a.FillRule, .Data = {blended.value_or(svg::PathData {})}};
   }
 }

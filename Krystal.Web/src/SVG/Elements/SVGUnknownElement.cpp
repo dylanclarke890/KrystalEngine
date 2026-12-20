@@ -28,7 +28,7 @@
 namespace krys::web
 {
   SVGUnknownElement::SVGUnknownElement(Document &document) noexcept
-      : SVGElement(document, SVGElementInterface::Unknown, {}, dom::NodeFlag::IsUnknownElement)
+      : SVGElement(document, svg::ElementInterface::Unknown, {}, dom::NodeFlag::IsUnknownElement)
   {
   }
 }

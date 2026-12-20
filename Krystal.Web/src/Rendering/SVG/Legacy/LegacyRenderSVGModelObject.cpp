@@ -35,14 +35,11 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/UI/Used/Outline.hpp"
-#include "Krystal.Web/CSS/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
-#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
-#include "Krystal.Web/SVG/SVGLocatable.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 
 namespace krys::web
 {
@@ -176,102 +173,6 @@ namespace krys::web
   {
     krys_debug_assert(false);
     return false;
-  }
-
-  namespace
-  {
-    void GetElementCTM(SVGElement *element, AffineTransform &transform) noexcept
-    {
-      krys_debug_assert(element);
-
-      auto *stopAtElement = SVGLocatable::NearestViewportElement(element);
-      krys_debug_assert(stopAtElement);
-
-      AffineTransform localTransform;
-      Node *current = element;
-
-      while (auto *currentElement = DynamicDowncast<SVGElement>(current))
-      {
-        localTransform = currentElement->Renderer()->LocalToParentTransform();
-        transform = localTransform.Multiply(transform);
-        // For getCTM() computation, stop at the nearest viewport element
-        if (currentElement == stopAtElement)
-        {
-          break;
-        }
-
-        current = dom::TreeTraversal::ParentOrShadowHostNode(*current);
-      }
-    }
-
-    // RectF::intersects does not consider horizontal or vertical lines (because of isEmpty()).
-    // So special-case handling of such lines.
-    KRYS_NODISCARD bool IntersectsAllowingEmpty(const RectF &r, const RectF &other) noexcept
-    {
-      if (r.IsEmpty() && other.IsEmpty())
-      {
-        return false;
-      }
-      if (r.IsEmpty() && !other.IsEmpty())
-      {
-        return (other.Contains(r.X(), r.Y()) && !other.Contains(r.MaxX(), r.MaxY()))
-               || (!other.Contains(r.X(), r.Y()) && other.Contains(r.MaxX(), r.MaxY()));
-      }
-      if (other.IsEmpty() && !r.IsEmpty())
-      {
-        return IntersectsAllowingEmpty(other, r);
-      }
-      return r.Intersects(other);
-    }
-
-    // One of the element types that can cause graphics to be drawn onto the target canvas. Specifically:
-    // circle, ellipse, image, line, path, polygon, polyline, rect, text and use.
-    KRYS_NODISCARD bool IsGraphicsElement(const RenderElement &renderer) noexcept
-    {
-      return renderer.IsLegacyRenderSVGShape() || renderer.IsRenderSVGText()
-             || renderer.IsLegacyRenderSVGImage()
-             || Is<SVGUseElement>(Downcast<SVGElement>(*renderer.GetElement()));
-    }
-  }
-
-  bool LegacyRenderSVGModelObject::CheckIntersection(RenderElement *renderer, const RectF &rect) noexcept
-  {
-    if (!renderer || css::used::PointerEvents(renderer->Style()) == css::computed::PointerEvents::None)
-    {
-      return false;
-    }
-    if (!IsGraphicsElement(*renderer))
-    {
-      return false;
-    }
-    AffineTransform ctm;
-    auto *svgElement = Downcast<SVGElement>(renderer->GetElement());
-    GetElementCTM(svgElement, ctm);
-    krys_debug_assert(svgElement->Renderer());
-    // FIXME: [SVG] checkEnclosure implementation is inconsistent
-    // https://bugs.webkit.org/show_bug.cgi?id=262709
-    return IntersectsAllowingEmpty(rect, ctm.MapRect(svgElement->Renderer()->RepaintRectInLocalCoordinates(
-                                           RepaintRectCalculation::Accurate)));
-  }
-
-  bool LegacyRenderSVGModelObject::CheckEnclosure(RenderElement *renderer, const RectF &rect) noexcept
-  {
-    if (!renderer || css::used::PointerEvents(renderer->Style()) == css::computed::PointerEvents::None)
-    {
-      return false;
-    }
-    if (!IsGraphicsElement(*renderer))
-    {
-      return false;
-    }
-    AffineTransform ctm;
-    auto *svgElement = Downcast<SVGElement>(renderer->GetElement());
-    GetElementCTM(svgElement, ctm);
-    krys_debug_assert(svgElement->Renderer());
-    // FIXME: [SVG] checkEnclosure implementation is inconsistent
-    // https://bugs.webkit.org/show_bug.cgi?id=262709
-    return rect.Contains(
-      ctm.MapRect(svgElement->Renderer()->RepaintRectInLocalCoordinates(RepaintRectCalculation::Accurate)));
   }
 
   void LegacyRenderSVGModelObject::AddFocusRingRects(List<LayoutRect> &, const LayoutPoint &,

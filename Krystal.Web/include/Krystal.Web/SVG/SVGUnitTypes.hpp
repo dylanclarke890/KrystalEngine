@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyTraits.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyTraits.hpp"
 
 namespace krys::web
 {
@@ -20,7 +20,7 @@ namespace krys::web
   };
 
   template <>
-  struct SVGPropertyTraits<SVGUnitTypes::SVGUnitType>
+  struct svg::PropertyTraits<SVGUnitTypes::SVGUnitType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {

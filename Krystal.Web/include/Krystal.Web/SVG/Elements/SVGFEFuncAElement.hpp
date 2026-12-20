@@ -12,7 +12,7 @@ namespace krys::web
 
   public:
     explicit SVGFEFuncAElement(Document &document) noexcept
-        : SVGComponentTransferFunctionElement(document, SVGElementInterface::FEFuncA)
+        : SVGComponentTransferFunctionElement(document, svg::ElementInterface::FEFuncA)
     {
     }
 

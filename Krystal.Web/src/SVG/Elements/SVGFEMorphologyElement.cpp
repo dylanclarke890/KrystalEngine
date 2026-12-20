@@ -1,46 +1,24 @@
-﻿/*
- * Copyright (C) 2009 Dirk Schulze <krit@webkit.org>
- * Copyright (C) 2018-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2014-2015 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGFEMorphologyElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGFEMorphologyElement.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
-#include "Krystal.Web/SVG/Internals/SVGParserUtilities.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
-#include <algorithm>
 
 namespace krys::web
 {
   SVGFEMorphologyElement::SVGFEMorphologyElement(Document &document) noexcept
       : SVGFilterPrimitiveStandardAttributes(document, CreateUnique<PropertyRegistry>(*this),
-                                             SVGElementInterface::FEMorphology),
+                                             svg::ElementInterface::FEMorphology),
         _in1(SVGAnimatedString::Create(this)),
-        _svgOperator(SVGAnimatedEnumeration::Create(this, MorphologyOperatorType::Erode)),
+        _operator(SVGAnimatedEnumeration::Create(this, MorphologyOperatorType::Erode)),
         _radiusX(SVGAnimatedNumber::Create(this)), _radiusY(SVGAnimatedNumber::Create(this))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGFEMorphologyElement::_in1>(SVGNames::InAttr());
-      PropertyRegistry::RegisterProperty<MorphologyOperatorType, &SVGFEMorphologyElement::_svgOperator>(
+      PropertyRegistry::RegisterProperty<MorphologyOperatorType, &SVGFEMorphologyElement::_operator>(
         SVGNames::OperatorAttr());
       PropertyRegistry::RegisterProperty<&SVGFEMorphologyElement::_radiusX,
                                          &SVGFEMorphologyElement::_radiusY>(SVGNames::RadiusAttr());
@@ -50,29 +28,22 @@ namespace krys::web
   void SVGFEMorphologyElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                                 Maybe<DOMStringView> value) noexcept
   {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::OperatorAttr())
+    // An absent or invalid value is the attribute's initial value.
+    if (name == SVGNames::InAttr())
     {
-      auto propertyValue = SVGPropertyTraits<MorphologyOperatorType>::FromString(*this, string);
-      if (propertyValue != MorphologyOperatorType::Unknown)
-      {
-        _svgOperator->SetBaseValInternal<MorphologyOperatorType>(propertyValue);
-      }
+      _in1->SetBaseValInternal(DOMString(value.value_or(DOMStringView {})));
     }
-    else if (name == SVGNames::InAttr())
+    else if (name == SVGNames::OperatorAttr())
     {
-      _in1->SetBaseValInternal(DOMString(string));
+      _operator->SetBaseValInternal(
+        svg::EnumerationFromAttribute(*this, value, MorphologyOperatorType::Erode));
     }
     else if (name == SVGNames::RadiusAttr())
     {
-      if (auto result = svg::ParseNumberOptionalNumber(string))
-      {
-        _radiusX->SetBaseValInternal(result->first);
-        _radiusY->SetBaseValInternal(result->second);
-      }
+      auto [x, y] = svg::NumberOptionalNumberFromAttribute(value, 0);
+      _radiusX->SetBaseValInternal(x);
+      _radiusY->SetBaseValInternal(y);
     }
-
     SVGFilterPrimitiveStandardAttributes::AttributeChanged(name, oldValue, value);
   }
 
@@ -84,33 +55,33 @@ namespace krys::web
       UpdateSVGRendererForElementChange();
       return;
     }
-
     if (attributeName == SVGNames::OperatorAttr() || attributeName == SVGNames::RadiusAttr())
     {
       InstanceInvalidationGuard guard(*this);
       PrimitiveAttributeChanged(attributeName);
       return;
     }
-
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
   bool SVGFEMorphologyElement::IsIdentity() const noexcept
   {
-    return !std::max(0.0f, RadiusX()) && !std::max(0.0f, RadiusY());
+    // A radius that isn't above 0 disables the primitive, which passes its input through.
+    return RadiusX() <= 0 && RadiusY() <= 0;
   }
 
   IntOutsets SVGFEMorphologyElement::Outsets(const RectF &targetBoundingBox,
                                              SVGUnitTypes::SVGUnitType primitiveUnits) const noexcept
   {
     auto radius = ResolvedPrimitiveSize({RadiusX(), RadiusY()}, targetBoundingBox, primitiveUnits);
-    return {static_cast<int>(radius.Height()), static_cast<int>(radius.Width()),
-            static_cast<int>(radius.Height()), static_cast<int>(radius.Width())};
+    auto width = static_cast<int>(radius.Width());
+    auto height = static_cast<int>(radius.Height());
+    return {height, width, height, width};
   }
 
   Maybe<FilterPrimitive::Effect>
     SVGFEMorphologyElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    return FilterPrimitive::Morphology {SVGOperator(), {RadiusX(), RadiusY()}};
+    return FilterPrimitive::Morphology {Operator(), {RadiusX(), RadiusY()}};
   }
 }

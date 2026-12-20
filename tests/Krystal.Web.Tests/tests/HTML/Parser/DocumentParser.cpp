@@ -26,7 +26,7 @@
 #include "Krystal.Web/HTML/Parser/Tokenizer.hpp"
 #include "Krystal.Web/HTML/Parser/TreeBuilder.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/Internals/SVGElementFactory.hpp"
+#include "Krystal.Web/SVG/Internals/ElementFactory.hpp"
 #include <filesystem>
 
 namespace krys::web::html::tests

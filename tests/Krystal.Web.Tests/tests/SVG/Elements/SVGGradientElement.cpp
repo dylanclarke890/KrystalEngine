@@ -7,9 +7,7 @@
 #include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRadialGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
-#include "Krystal.Web/SVG/LinearGradientAttributes.hpp"
-#include "Krystal.Web/SVG/RadialGradientAttributes.hpp"
-#include "Krystal.Web/SVG/SVGLocatable.hpp"
+#include "Krystal.Web/SVG/GradientAttributes.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -22,38 +20,46 @@ namespace krys::web::svg::tests
       u8R"html(<linearGradient id=defaults />)html"
       u8R"html(<linearGradient id=l gradientUnits=userSpaceOnUse spreadMethod=reflect gradientTransform="translate(1 2)" x1=1 y1=2 x2=3 y2=4 />)html"
       u8R"html(<linearGradient id=invalid gradientUnits=bogus spreadMethod=bogus x2=junk />)html"
-      u8R"html(<radialGradient id=r cx=1 cy=2 r=3 fx=4 fy=5 fr=-1 />)html"
+      u8R"html(<radialGradient id=r cx=1 cy=2 r=3 fx=4 fy=5 fr=-1 /><radialGradient id=negative r=-1 />)html"
       u8R"html(</svg>)html"};
 
     // The initial values: bounding box units, padding, no transform, a line from (0%, 0%) to (100%, 0%).
     auto &defaults = ById<SVGLinearGradientElement>(*fixture.Document, u8"defaults");
     CHECK(defaults.GradientUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
-    CHECK(defaults.SpreadMethod() == SVGSpreadMethodPad);
+    CHECK(defaults.SpreadMethod() == SpreadMethod::Pad);
     CHECK(defaults.GradientTransform().Concatenate().IsIdentity());
-    CHECK(defaults.X1().ValueAsString() == u8"0%");
-    CHECK(defaults.X2().ValueAsString() == u8"100%");
+    CHECK(defaults.X1().ToString() == u8"0%");
+    CHECK(defaults.X2().ToString() == u8"100%");
 
     auto &l = ById<SVGLinearGradientElement>(*fixture.Document, u8"l");
     CHECK(l.GradientUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
-    CHECK(l.SpreadMethod() == SVGSpreadMethodReflect);
+    CHECK(l.SpreadMethod() == SpreadMethod::Reflect);
     CHECK(l.GradientTransform().Concatenate() == AffineTransform::CreateTranslation({1, 2}));
-    CHECK(l.Y2().ValueAsString() == u8"4");
+    CHECK(l.Y2().ToString() == u8"4");
     CHECK(l.SpreadMethodAnimated().BaseVal() == SVGGradientElement::SVG_SPREADMETHOD_REFLECT);
 
     // Invalid enumerations keep their initial values; an invalid length its fallback.
     auto &invalid = ById<SVGLinearGradientElement>(*fixture.Document, u8"invalid");
     CHECK(invalid.GradientUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
-    CHECK(invalid.SpreadMethod() == SVGSpreadMethodPad);
-    CHECK(invalid.X2().ValueAsString() == u8"100%");
+    CHECK(invalid.SpreadMethod() == SpreadMethod::Pad);
+    CHECK(invalid.X2().ToString() == u8"100%");
 
     // The focal radius can't be negative.
     auto &r = ById<SVGRadialGradientElement>(*fixture.Document, u8"r");
-    CHECK(r.Cx().ValueAsString() == u8"1");
-    CHECK(r.Fy().ValueAsString() == u8"5");
-    CHECK(r.Fr().ValueAsString() == u8"0%");
+    CHECK(r.Cx().ToString() == u8"1");
+    CHECK(r.Fy().ToString() == u8"5");
+    CHECK(r.Fr().ToString() == u8"0%");
+    CHECK(ById<SVGRadialGradientElement>(*fixture.Document, u8"negative").R().ToString() == u8"50%");
+
+    // An invalid or removed enumeration goes back to its initial value rather than keeping the last valid
+    // one.
+    REQUIRE_FALSE(l.SetAttribute(u8"spreadMethod", u8"bogus").HasException());
+    CHECK(l.SpreadMethod() == SpreadMethod::Pad);
+    l.RemoveAttribute(u8"gradientUnits");
+    CHECK(l.GradientUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
   }
 
-  TEST_CASE("SVGGradientElement: stops", "[SVG][SVGGradientElement]")
+  TEST_CASE("SVGGradientElement: stops", "[SVG][SVGGradientElement][svg:StopNotes]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg><linearGradient id=g>)html"
@@ -61,6 +67,7 @@ namespace krys::web::svg::tests
       u8R"html(<stop id=b offset="25%" style="stop-color: currentcolor; color: blue" />)html"
       u8R"html(<stop id=c offset=junk />)html"
       u8R"html(<stop id=d offset=" 1.5" />)html"
+      u8R"html(<stop id=e offset=" 1e-1 " /><stop id=f offset="50 %" />)html"
       u8R"html(<g><stop offset=0.9 /></g>)html"
       u8R"html(</linearGradient></svg>)html"};
     (void)fixture.Document->UpdateLayout();
@@ -70,6 +77,8 @@ namespace krys::web::svg::tests
     CHECK(ById<SVGStopElement>(*fixture.Document, u8"b").Offset() == 0.25f);
     CHECK(ById<SVGStopElement>(*fixture.Document, u8"c").Offset() == 0);
     CHECK(ById<SVGStopElement>(*fixture.Document, u8"d").Offset() == 1.5f);
+    CHECK(ById<SVGStopElement>(*fixture.Document, u8"e").Offset() == 0.1f);
+    CHECK(ById<SVGStopElement>(*fixture.Document, u8"f").Offset() == 0);
 
     // The stop's colour includes its opacity, and resolves currentcolor.
     CHECK(ById<SVGStopElement>(*fixture.Document, u8"a").StopColorIncludingOpacity()
@@ -78,14 +87,16 @@ namespace krys::web::svg::tests
 
     // The gradient's stops are its child stops, their offsets clamped to increase and to at most 1.
     auto stops = ById<SVGLinearGradientElement>(*fixture.Document, u8"g").BuildStops();
-    REQUIRE(stops.size() == 4);
+    REQUIRE(stops.size() == 6);
     CHECK(stops[0].Offset == 0.5f);
     CHECK(stops[1].Offset == 0.5f);
     CHECK(stops[2].Offset == 0.5f);
     CHECK(stops[3].Offset == 1);
+    CHECK(stops[4].Offset == 1);
+    CHECK(stops[5].Offset == 1);
   }
 
-  TEST_CASE("SVGGradientElement: collected attributes", "[SVG][SVGGradientElement]")
+  TEST_CASE("SVGGradientElement: collected attributes", "[SVG][SVGGradientElement][svg:PaintServerTemplates]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><svg><defs>)html"
@@ -100,17 +111,17 @@ namespace krys::web::svg::tests
     // own stops win over those it references, and the focal point defaults to the centre.
     RadialGradientAttributes radial;
     CHECK(ById<SVGRadialGradientElement>(*fixture.Document, u8"radial").CollectGradientAttributes(radial));
-    CHECK(radial.SpreadMethod() == SVGSpreadMethodRepeat);
-    CHECK(radial.Cx().ValueAsString() == u8"0.1");
-    CHECK(radial.Cy().ValueAsString() == u8"0.4");
-    CHECK(radial.R().ValueAsString() == u8"0.2");
-    CHECK(radial.Fx().ValueAsString() == u8"0.1");
+    CHECK(radial.SpreadMethod() == SpreadMethod::Repeat);
+    CHECK(radial.Cx().ToString() == u8"0.1");
+    CHECK(radial.Cy().ToString() == u8"0.4");
+    CHECK(radial.R().ToString() == u8"0.2");
+    CHECK(radial.Fx().ToString() == u8"0.1");
     CHECK(radial.Stops().size() == 2);
 
     LinearGradientAttributes linear;
     CHECK(ById<SVGLinearGradientElement>(*fixture.Document, u8"linear").CollectGradientAttributes(linear));
-    CHECK(linear.X1().ValueAsString() == u8"0.3");
-    CHECK(linear.SpreadMethod() == SVGSpreadMethodRepeat);
+    CHECK(linear.X1().ToString() == u8"0.3");
+    CHECK(linear.SpreadMethod() == SpreadMethod::Repeat);
     CHECK(linear.Stops().size() == 1);
   }
 
@@ -127,12 +138,18 @@ namespace krys::web::svg::tests
     CHECK(defaults.PatternContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
 
     auto &p = ById<SVGPatternElement>(*fixture.Document, u8"p");
-    CHECK(p.X().ValueAsString() == u8"1");
-    CHECK(p.Height().ValueAsString() == u8"4");
+    CHECK(p.X().ToString() == u8"1");
+    CHECK(p.Height().ToString() == u8"4");
     CHECK(p.PatternUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
     CHECK(p.PatternContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
-    CHECK(p.LocalCoordinateSpaceTransform(CTMScope::NearestViewportScope)
+    CHECK(p.LocalCoordinateSpaceTransform(TransformScope::NearestViewport)
           == AffineTransform::CreateScale({2, 2}));
     CHECK(p.ViewBox() == RectF(0, 0, 10, 10));
+
+    // An invalid or removed unit is the initial value.
+    REQUIRE_FALSE(p.SetAttribute(u8"patternContentUnits", u8"bogus").HasException());
+    CHECK(p.PatternContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
+    p.RemoveAttribute(u8"patternUnits");
+    CHECK(p.PatternUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
   }
 }

@@ -917,7 +917,16 @@ set(KRYSTAL_WEB_TESTS_SVG_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_SVG_SOURCES
-  tests/SVG/Animation/SVGSMILElement.cpp
+  tests/SVG/Angle.cpp
+  tests/SVG/Properties/AnimatedProperty.cpp
+  tests/SVG/Internals/ElementFactory.cpp
+  tests/SVG/Length.cpp
+  tests/SVG/Internals/ParserUtilities.cpp
+  tests/SVG/PreserveAspectRatio.cpp
+  tests/SVG/Properties/PropertyOwnerRegistry.cpp
+  tests/SVG/Properties/PropertyTraits.cpp
+  tests/SVG/Animation/SMILElement.cpp
+  tests/SVG/SVGAngle.cpp
   tests/SVG/Elements/SVGAElement.cpp
   tests/SVG/Elements/SVGAnimateMotionElement.cpp
   tests/SVG/Elements/SVGAnimateTransformElement.cpp
@@ -932,27 +941,23 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Elements/SVGStyleElement.cpp
   tests/SVG/Elements/SVGSvgElement.cpp
   tests/SVG/Elements/SVGTextContentElement.cpp
+  tests/SVG/Elements/SVGTextPathElement.cpp
+  tests/SVG/SVGTransform.cpp
   tests/SVG/Elements/SVGUseElement.cpp
   tests/SVG/Elements/SVGViewElement.cpp
   tests/SVG/Graphics/Filters/SVGFilterPrimitives.cpp
   tests/SVG/Graphics/SVGImage.cpp
-  tests/SVG/Internals/SVGElementFactory.cpp
-  tests/SVG/Internals/SVGPath.cpp
-  tests/SVG/Properties/SVGAnimatedProperty.cpp
-  tests/SVG/Properties/SVGPropertyOwnerRegistry.cpp
-  tests/SVG/Properties/SVGPropertyTraits.cpp
-  tests/SVG/SVGAngleValue.cpp
+  tests/SVG/PathData.cpp
   tests/SVG/SVGFilterPrimitiveStandardAttributes.cpp
   tests/SVG/SVGLength.cpp
   tests/SVG/SVGLengthList.cpp
-  tests/SVG/SVGLengthValue.cpp
   tests/SVG/SVGNumberList.cpp
   tests/SVG/SVGPointList.cpp
-  tests/SVG/SVGPreserveAspectRatioValue.cpp
   tests/SVG/SVGStringList.cpp
   tests/SVG/SVGTests.cpp
   tests/SVG/SVGTransformList.cpp
-  tests/SVG/SVGURIReference.cpp
+  tests/SVG/UrlReferences.cpp
+  tests/SVG/ViewSpecification.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_TEXT_SOURCES

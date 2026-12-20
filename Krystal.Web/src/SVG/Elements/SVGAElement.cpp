@@ -1,35 +1,11 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2010-2025 Apple Inc. All rights reserved.
- * Copyright (C) 2016 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGAElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGAElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
-#include "Krystal.Web/DOM/Mixins/DocumentOrShadowRoot.hpp"
 #include "Krystal.Web/DOM/Mixins/NonElementParentNode.hpp"
-#include "Krystal.Web/DOM/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Elements/Algorithms/HyperlinkAlgorithms.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
@@ -37,191 +13,59 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGTransformableContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
-#include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
+#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGAElement::SVGAElement(Document &document) noexcept
-      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::A),
+      : SVGGraphicsElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::A),
         SVGURIReference(this), _target(SVGAnimatedString::Create(this))
   {
     _eventTargetFlags.Add(dom::EventTargetFlag::HasActivationBehavior);
 
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGAElement::_target>(SVGNames::TargetAttr());
     }
   }
 
   SVGAElement::~SVGAElement() noexcept = default;
 
-  void SVGAElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                                     Maybe<DOMStringView> value) noexcept
-  {
-    if (name == SVGNames::TargetAttr())
-    {
-      _target->SetBaseValInternal(DOMString {value.value_or(DOMStringView {})});
-      return;
-    }
-    if (name == SVGNames::RelAttr())
-    {
-      // Update SVGAElement::relList() if more rel attributes values are supported.
-      auto hasToken = [&](DOMStringView relation)
-      {
-        DOMStringView remaining = value.value_or(DOMStringView {});
-        while (!remaining.empty())
-        {
-          auto start =
-            std::ranges::find_if_not(remaining, [](char8_t c) { return text::IsASCIIWhitespace(c); });
-          remaining = remaining.substr(static_cast<size_t>(start - remaining.begin()));
-          auto end = std::ranges::find_if(remaining, [](char8_t c) { return text::IsASCIIWhitespace(c); });
-          auto token = remaining.substr(0, static_cast<size_t>(end - remaining.begin()));
-          if (!token.empty() && text::IsASCIICaselessEqual(token, relation))
-          {
-            return true;
-          }
-          remaining = remaining.substr(token.size());
-        }
-        return false;
-      };
-      if (hasToken(u8"noreferrer"))
-      {
-        _linkRelations.Add(SVGALinkRelation::NoReferrer);
-      }
-      if (_relList)
-      {
-        _relList->AssociatedAttributeValueChanged();
-      }
-    }
+#pragma region SVGAElement
 
-    SVGURIReference::ParseAttribute(name, value);
-    SVGGraphicsElement::AttributeChanged(name, oldValue, value);
+  DOMString SVGAElement::Download() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"download").value_or(u8"");
   }
 
-  void SVGAElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
+  void SVGAElement::Download(DOMString value) noexcept
   {
-    if (SVGURIReference::IsKnownAttribute(attributeName))
-    {
-      // Whether the element is a link follows from the attribute (css::IsLink).
-      InstanceInvalidationGuard guard(*this);
-      return;
-    }
-
-    SVGGraphicsElement::SVGAttributeChanged(attributeName);
+    html::Reflect<DOMString>(*this, u8"download", krys::move(value));
   }
 
-  RenderPtr<RenderElement> SVGAElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
+  USVString SVGAElement::Ping() const noexcept
   {
-    auto *svgParent = DynamicDowncast<SVGElement>(ParentNode());
-    if (svgParent && Is<SVGTextContentElement>(*svgParent))
-    {
-      return CreateRenderer<RenderSVGInline>(RenderObject::Type::SVGInline, *this, krys::move(style));
-    }
-
-    return CreateRenderer<LegacyRenderSVGTransformableContainer>(*this, krys::move(style));
+    return html::Reflect<USVString>(*this, u8"ping");
   }
 
-  void SVGAElement::ActivationBehavior(Event &event) noexcept
+  void SVGAElement::Ping(USVString value) noexcept
   {
-    if (!css::IsLink(*this))
-    {
-      return;
-    }
-    FollowTheHyperlink(event);
+    html::Reflect<USVString>(*this, u8"ping", krys::move(value));
   }
 
-  void SVGAElement::DefaultEventHandler(Event &event) noexcept
+  DOMString SVGAElement::Rel() const noexcept
   {
-    if (css::IsLink(*this))
-    {
-      if (Focused() && html::HyperlinkAlgorithms::IsEnterKeyKeydownEvent(event))
-      {
-        event.SetDefaultHandled();
-        (void)DispatchSimulatedClick(&event);
-        return;
-      }
-
-      // A click is followed as the activation behaviour; other buttons' clicks (the middle button opening the
-      // link elsewhere) are followed here, and the host decides from the button.
-      if (event.Type() == event_names::AuxClick && MouseEvent::CanTriggerActivationBehavior(event))
-      {
-        FollowTheHyperlink(event);
-        return;
-      }
-    }
-
-    SVGGraphicsElement::DefaultEventHandler(event);
+    return html::Reflect<DOMString>(*this, u8"rel").value_or(u8"");
   }
 
-  void SVGAElement::FollowTheHyperlink(Event &event) noexcept
+  void SVGAElement::Rel(DOMString value) noexcept
   {
-    auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(Href());
-
-    if (!url.empty() && url.front() == u8'#')
-    {
-      if (RefPtr targetElement = ShareRefPtr(DynamicDowncast<SVGSMILElement>(
-            dom::mixins::NonElementParentNode::GetElementById(TreeScope().RootNode(), url.substr(1)).get())))
-      {
-        targetElement->BeginByLinkActivation();
-        event.SetDefaultHandled();
-        return;
-      }
-    }
-
-    Ref<Document> document = ShareRef(NodeDocument());
-    auto completedUrl = document->CompleteUrl(url);
-
-    auto target = Target();
-    if (target.View().empty()
-        && GetAttributeNS(svg::XLinkNames::ShowAttr().NamespaceURI(), svg::XLinkNames::ShowAttr().LocalName())
-             == u8"new")
-    {
-      target = u8"_blank";
-    }
-    event.SetDefaultHandled();
-
-    auto referrerPolicy =
-      HasRel(SVGALinkRelation::NoReferrer) ? ReferrerPolicy::NoReferrer : ReferrerPolicy::EmptyString;
-
-    if (RefPtr<Frame> frame = ShareRefPtr(document->Frame()))
-    {
-      frame->Loader().ChangeLocation(completedUrl, target, &event, referrerPolicy, null, this);
-    }
-  }
-
-  bool SVGAElement::CanStartSelection() const noexcept
-  {
-    if (!css::IsLink(*this))
-    {
-      return SVGElement::CanStartSelection();
-    }
-
-    return HasEditableStyle();
-  }
-
-  bool SVGAElement::ChildShouldCreateRenderer(const Node &child) const noexcept
-  {
-    // http://www.w3.org/2003/01/REC-SVG11-20030114-errata#linking-text-environment
-    // The 'a' element may contain any element that its parent may contain, except itself.
-    if (auto *svgChild = DynamicDowncast<SVGElement>(child); svgChild && Is<SVGAElement>(*svgChild))
-    {
-      return false;
-    }
-
-    if (auto *parent = ParentElement())
-    {
-      if (auto *svgParent = DynamicDowncast<SVGElement>(*parent))
-      {
-        return svgParent->ChildShouldCreateRenderer(child);
-      }
-    }
-
-    return SVGElement::ChildShouldCreateRenderer(child);
+    html::Reflect<DOMString>(*this, u8"rel", krys::move(value));
   }
 
   DOMTokenList &SVGAElement::RelList() noexcept
@@ -239,8 +83,155 @@ namespace krys::web
     return *_relList;
   }
 
-  bool SVGAElement::HasRel(SVGALinkRelation relation) const noexcept
+  DOMString SVGAElement::HrefLang() const noexcept
   {
-    return _linkRelations.contains(relation);
+    return html::Reflect<DOMString>(*this, u8"hreflang").value_or(u8"");
+  }
+
+  void SVGAElement::HrefLang(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"hreflang", krys::move(value));
+  }
+
+  DOMString SVGAElement::Type() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
+  }
+
+  void SVGAElement::Type(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
+  }
+
+  DOMString SVGAElement::ReferrerPolicy() const noexcept
+  {
+    return html::ReflectEnumerated<"referrerpolicy">(*this);
+  }
+
+  void SVGAElement::ReferrerPolicy(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"referrerpolicy", krys::move(value));
+  }
+
+#pragma endregion
+
+  void SVGAElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                                     Maybe<DOMStringView> value) noexcept
+  {
+    if (name == SVGNames::TargetAttr())
+    {
+      _target->SetBaseValInternal(DOMString {value.value_or(DOMStringView {})});
+    }
+    else if (name == SVGNames::RelAttr() && _relList)
+    {
+      _relList->AssociatedAttributeValueChanged();
+    }
+    SVGURIReference::ParseAttribute(name, value);
+    SVGGraphicsElement::AttributeChanged(name, oldValue, value);
+  }
+
+  void SVGAElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
+  {
+    // Whether the element is a link follows from its href (css::IsLink), which the style reads.
+    if (SVGURIReference::IsKnownAttribute(attributeName))
+    {
+      InstanceInvalidationGuard guard(*this);
+      return;
+    }
+    SVGGraphicsElement::SVGAttributeChanged(attributeName);
+  }
+
+  RenderPtr<RenderElement> SVGAElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
+  {
+    // Inside text, the link is an inline around its text; elsewhere it's a group.
+    auto *svgParent = DynamicDowncast<SVGElement>(ParentNode());
+    if (svgParent && Is<SVGTextContentElement>(*svgParent))
+    {
+      return CreateRenderer<RenderSVGInline>(RenderObject::Type::SVGInline, *this, krys::move(style));
+    }
+    return CreateRenderer<LegacyRenderSVGTransformableContainer>(*this, krys::move(style));
+  }
+
+  bool SVGAElement::ChildShouldCreateRenderer(const Node &child) const noexcept
+  {
+    // An <a> may contain what its parent may, except another <a>.
+    // @see https://svgwg.org/svg2-draft/linking.html#AElement
+    if (auto *svgChild = DynamicDowncast<SVGElement>(child); svgChild && Is<SVGAElement>(*svgChild))
+    {
+      return false;
+    }
+    if (auto *svgParent = DynamicDowncast<SVGElement>(ParentElement()))
+    {
+      return svgParent->ChildShouldCreateRenderer(child);
+    }
+    return SVGElement::ChildShouldCreateRenderer(child);
+  }
+
+  void SVGAElement::ActivationBehavior(Event &event) noexcept
+  {
+    if (css::IsLink(*this))
+    {
+      FollowTheHyperlink(event);
+    }
+  }
+
+  void SVGAElement::DefaultEventHandler(Event &event) noexcept
+  {
+    if (css::IsLink(*this))
+    {
+      if (Focused() && html::HyperlinkAlgorithms::IsEnterKeyKeydownEvent(event))
+      {
+        event.SetDefaultHandled();
+        (void)DispatchSimulatedClick(&event);
+        return;
+      }
+      // A click is followed as the activation behaviour; other buttons' clicks (the middle button opening the
+      // link elsewhere) are followed here, and the host decides from the button.
+      if (event.Type() == event_names::AuxClick && MouseEvent::CanTriggerActivationBehavior(event))
+      {
+        FollowTheHyperlink(event);
+        return;
+      }
+    }
+    SVGGraphicsElement::DefaultEventHandler(event);
+  }
+
+  bool SVGAElement::CanStartSelection() const noexcept
+  {
+    // Dragging a link drags it rather than selecting, unless it's editable.
+    return css::IsLink(*this) ? HasEditableStyle() : SVGElement::CanStartSelection();
+  }
+
+  void SVGAElement::FollowTheHyperlink(Event &event) noexcept
+  {
+    auto url = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(Href());
+
+    // A link to an animation element in the document begins it.
+    // @see https://svgwg.org/specs/animations/#HyperlinkActivation
+    if (url.starts_with(u8'#'))
+    {
+      auto target = dom::mixins::NonElementParentNode::GetElementById(TreeScope().RootNode(), url.substr(1));
+      if (RefPtr animation = ShareRefPtr(DynamicDowncast<svg::SMILElement>(target.get())))
+      {
+        animation->BeginByLinkActivation();
+        event.SetDefaultHandled();
+        return;
+      }
+    }
+
+    // Otherwise the frame navigates to the URL in the target, `_blank` for SVG 1.1's xlink:show="new".
+    Ref<Document> document = ShareRef(NodeDocument());
+    auto target = Target();
+    const auto &show = svg::XLinkNames::ShowAttr();
+    if (target.View().empty() && GetAttributeNS(show.NamespaceURI(), show.LocalName()) == u8"new")
+    {
+      target = u8"_blank";
+    }
+    event.SetDefaultHandled();
+    if (RefPtr<Frame> frame = ShareRefPtr(document->Frame()))
+    {
+      frame->Loader().ChangeLocation(document->CompleteUrl(url), target, &event,
+                                     html::HyperlinkAlgorithms::HyperlinkReferrerPolicy(*this), null, this);
+    }
   }
 }

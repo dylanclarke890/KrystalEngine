@@ -208,6 +208,11 @@ namespace krys::web::dom
   using BoolOrImportNodeOptions = BoolOr<ImportNodeOptions>;
 }
 
+namespace krys::web::svg
+{
+  class DocumentExtensions;
+}
+
 namespace krys::web
 {
   class AXObjectCache;
@@ -250,7 +255,6 @@ namespace krys::web
   class RenderTreeUpdater;
   class RenderView;
   class ResizeObserver;
-  class SVGDocumentExtensions;
   class SVGElement;
   class Selection;
   class ShadowRoot;
@@ -392,7 +396,7 @@ namespace krys::web
     UniquePtr<IntersectionObserverData> _intersectionObserverData;
     // The canvas contexts with work to do in the rendering update's canvas preparation step.
     List<WeakPtr<html::CanvasRenderingContext>> _canvasContextsToPrepare;
-    UniquePtr<SVGDocumentExtensions> _svgExtensions;
+    UniquePtr<svg::DocumentExtensions> _svgExtensions;
     // The intersection observer that loads the lazily loaded images, made on first use.
     UniquePtr<html::LazyLoadImageObserver> _lazyLoadImageObserver;
     // The relevancy of the elements with `content-visibility: auto`, made on first use, and the reasons to
@@ -1250,13 +1254,13 @@ namespace krys::web
     }
 
     /// @brief What the document keeps for its SVG content, made on first use.
-    KRYS_NODISCARD SVGDocumentExtensions *SVGExtensionsIfExists() const noexcept
+    KRYS_NODISCARD svg::DocumentExtensions *SVGExtensionsIfExists() const noexcept
     {
       return _svgExtensions.get();
     }
 
     /// @brief The same, made if there's none.
-    KRYS_NODISCARD SVGDocumentExtensions &SVGExtensions() noexcept;
+    KRYS_NODISCARD svg::DocumentExtensions &SVGExtensions() noexcept;
 
     /// @brief The observer that loads the document's lazily loaded images, made on first use.
     KRYS_NODISCARD html::LazyLoadImageObserver &GetLazyLoadImageObserver() noexcept;

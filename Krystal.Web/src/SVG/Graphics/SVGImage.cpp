@@ -348,8 +348,7 @@ namespace krys::web
     intrinsicWidth = rootElement->IntrinsicWidth();
     intrinsicHeight = rootElement->IntrinsicHeight();
 
-    if (rootElement->PreserveAspectRatio().Align()
-        == SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_NONE)
+    if (rootElement->PreserveAspectRatio().Align() == svg::Alignment::None)
     {
       return;
     }

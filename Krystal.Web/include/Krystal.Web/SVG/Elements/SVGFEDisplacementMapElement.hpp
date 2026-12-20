@@ -1,24 +1,4 @@
-﻿/*
- * Copyright (C) 2006 Oliver Hunt <oliver@nerget.com>
- * Copyright (C) 2018-2022 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Graphics/Filters/FilterPrimitiveTypes.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
@@ -26,16 +6,16 @@
 namespace krys::web
 {
   template <>
-  struct SVGPropertyTraits<ChannelSelectorType>
+  struct svg::PropertyTraits<ChannelSelectorType>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return static_cast<uint32>(ChannelSelectorType::CHANNEL_A);
+      return ToUnderlying(ChannelSelectorType::CHANNEL_A);
     }
 
-    KRYS_NODISCARD static DOMString ToString(ChannelSelectorType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(ChannelSelectorType value) noexcept
     {
-      switch (type)
+      switch (value)
       {
         case ChannelSelectorType::CHANNEL_UNKNOWN: return {};
         case ChannelSelectorType::CHANNEL_R:       return u8"R";
@@ -43,7 +23,6 @@ namespace krys::web
         case ChannelSelectorType::CHANNEL_B:       return u8"B";
         case ChannelSelectorType::CHANNEL_A:       return u8"A";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
@@ -79,12 +58,55 @@ namespace krys::web
   private:
     Ref<SVGAnimatedString> _in1;
     Ref<SVGAnimatedString> _in2;
+    Ref<SVGAnimatedNumber> _scale;
     Ref<SVGAnimatedEnumeration> _xChannelSelector;
     Ref<SVGAnimatedEnumeration> _yChannelSelector;
-    Ref<SVGAnimatedNumber> _scale;
 
   public:
+    enum : uint16
+    {
+      SVG_CHANNEL_UNKNOWN = ToUnderlying(ChannelSelectorType::CHANNEL_UNKNOWN),
+      SVG_CHANNEL_R = ToUnderlying(ChannelSelectorType::CHANNEL_R),
+      SVG_CHANNEL_G = ToUnderlying(ChannelSelectorType::CHANNEL_G),
+      SVG_CHANNEL_B = ToUnderlying(ChannelSelectorType::CHANNEL_B),
+      SVG_CHANNEL_A = ToUnderlying(ChannelSelectorType::CHANNEL_A),
+    };
+
     explicit SVGFEDisplacementMapElement(Document &document) noexcept;
+
+#pragma region SVGFEDisplacementMapElement
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedisplacementmapelement-in1
+    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
+    {
+      return *_in1;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedisplacementmapelement-in2
+    KRYS_NODISCARD SVGAnimatedString &In2Animated() noexcept
+    {
+      return *_in2;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedisplacementmapelement-scale
+    KRYS_NODISCARD SVGAnimatedNumber &ScaleAnimated() noexcept
+    {
+      return *_scale;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedisplacementmapelement-xchannelselector
+    KRYS_NODISCARD SVGAnimatedEnumeration &XChannelSelectorAnimated() noexcept
+    {
+      return *_xChannelSelector;
+    }
+
+    /// @see https://drafts.csswg.org/filter-effects-1/#dom-svgfedisplacementmapelement-ychannelselector
+    KRYS_NODISCARD SVGAnimatedEnumeration &YChannelSelectorAnimated() noexcept
+    {
+      return *_yChannelSelector;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD DOMString In1() const noexcept
     {
@@ -94,6 +116,11 @@ namespace krys::web
     KRYS_NODISCARD DOMString In2() const noexcept
     {
       return _in2->CurrentValue();
+    }
+
+    KRYS_NODISCARD float Scale() const noexcept
+    {
+      return _scale->CurrentValue();
     }
 
     KRYS_NODISCARD ChannelSelectorType XChannelSelector() const noexcept
@@ -106,38 +133,8 @@ namespace krys::web
       return _yChannelSelector->CurrentValue<ChannelSelectorType>();
     }
 
-    KRYS_NODISCARD float Scale() const noexcept
-    {
-      return _scale->CurrentValue();
-    }
-
-    KRYS_NODISCARD SVGAnimatedString &In1Animated() noexcept
-    {
-      return *_in1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedString &In2Animated() noexcept
-    {
-      return *_in2;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &XChannelSelectorAnimated() noexcept
-    {
-      return *_xChannelSelector;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &YChannelSelectorAnimated() noexcept
-    {
-      return *_yChannelSelector;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumber &ScaleAnimated() noexcept
-    {
-      return *_scale;
-    }
-
     using PropertyRegistry =
-      SVGPropertyOwnerRegistry<SVGFEDisplacementMapElement, SVGFilterPrimitiveStandardAttributes>;
+      svg::PropertyOwnerRegistry<SVGFEDisplacementMapElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

@@ -1,108 +1,78 @@
-﻿/*
- * Copyright (C) 2016-2019 Apple Inc. All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
- * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
- * THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
-#include "Krystal.Web/SVG/Properties/SVGValueProperty.hpp"
-#include "Krystal.Web/SVG/SVGPreserveAspectRatioValue.hpp"
+#include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
+#include "Krystal.Web/SVG/Properties/ValueProperty.hpp"
 
 namespace krys::web
 {
+  /// @brief A `preserveAspectRatio` value exposed to the DOM, reflecting the attribute.
   /// @see https://svgwg.org/svg2-draft/coords.html#InterfaceSVGPreserveAspectRatio
-  class SVGPreserveAspectRatio : public SVGValueProperty<SVGPreserveAspectRatioValue>
+  class SVGPreserveAspectRatio : public svg::ValueProperty<svg::PreserveAspectRatio>
   {
-    using Base = SVGValueProperty<SVGPreserveAspectRatioValue>;
+    using Base = svg::ValueProperty<svg::PreserveAspectRatio>;
     using Base::_value;
     using Base::Base;
 
   public:
-    KRYS_NODISCARD static Ref<SVGPreserveAspectRatio>
-      Create(SVGPropertyOwner *owner, SVGPropertyAccess access,
-             const SVGPreserveAspectRatioValue &value = {}) noexcept
+    enum : uint16
+    {
+      SVG_PRESERVEASPECTRATIO_UNKNOWN = 0,
+      SVG_PRESERVEASPECTRATIO_NONE = 1,
+      SVG_PRESERVEASPECTRATIO_XMINYMIN = 2,
+      SVG_PRESERVEASPECTRATIO_XMIDYMIN = 3,
+      SVG_PRESERVEASPECTRATIO_XMAXYMIN = 4,
+      SVG_PRESERVEASPECTRATIO_XMINYMID = 5,
+      SVG_PRESERVEASPECTRATIO_XMIDYMID = 6,
+      SVG_PRESERVEASPECTRATIO_XMAXYMID = 7,
+      SVG_PRESERVEASPECTRATIO_XMINYMAX = 8,
+      SVG_PRESERVEASPECTRATIO_XMIDYMAX = 9,
+      SVG_PRESERVEASPECTRATIO_XMAXYMAX = 10,
+    };
+
+    enum : uint16
+    {
+      SVG_MEETORSLICE_UNKNOWN = 0,
+      SVG_MEETORSLICE_MEET = 1,
+      SVG_MEETORSLICE_SLICE = 2,
+    };
+
+    KRYS_NODISCARD static Ref<SVGPreserveAspectRatio> Create(svg::PropertyOwner *owner,
+                                                             svg::PropertyAccess access,
+                                                             svg::PreserveAspectRatio value = {}) noexcept
     {
       return AdoptRef(*new SVGPreserveAspectRatio(owner, access, value));
     }
 
-    template <typename T>
-    KRYS_NODISCARD static ExceptionOr<Ref<SVGPreserveAspectRatio>> Create(ExceptionOr<T> value) noexcept
-    {
-      if (value.HasException())
-      {
-        return value.ReleaseException();
-      }
-      return AdoptRef(*new SVGPreserveAspectRatio(value.ReleaseValue()));
-    }
-
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGPreserveAspectRatio__align
     KRYS_NODISCARD uint16 Align() const noexcept
     {
-      return _value.Align();
+      // 1. Let value reflect the base value of a preserveAspectRatio attribute.
+      // 2. Return the constant value as specified in the alignment constant table above for the alignment
+      //    keyword in value.
+      return static_cast<uint16>(_value.Align()) + SVG_PRESERVEASPECTRATIO_NONE;
     }
 
-    ExceptionOr<void> SetAlign(uint16 value) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGPreserveAspectRatio__align
+    ExceptionOr<void> SetAlign(uint16 value) noexcept;
 
-      auto result = _value.SetAlign(value);
-      if (result.HasException())
-      {
-        return result;
-      }
-
-      CommitChange();
-      return result;
-    }
-
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGPreserveAspectRatio__meetOrSlice
     KRYS_NODISCARD uint16 MeetOrSlice() const noexcept
     {
-      return _value.MeetOrSlice();
+      // 1. Let value be a preserveAspectRatio value that reflects the base value of a preserveAspectRatio
+      //    attribute value is the current non-animated value of the attribute.
+      // 2. If the meet-or-slice value is not present in value, then return SVG_MEETORSLICE_MEET.
+      // 3. Otherwise, the meet-or-slice value is present. Return the constant value as specified in the
+      //    meet-or-slice constant table above for the meet-or-slice keyword in value.
+      return static_cast<uint16>(_value.MeetOrSlice()) + SVG_MEETORSLICE_MEET;
     }
 
-    ExceptionOr<void> SetMeetOrSlice(uint16 value) noexcept
-    {
-      if (IsReadOnly())
-      {
-        return Exception {ExceptionCode::NoModificationAllowedError};
-      }
-
-      auto result = _value.SetMeetOrSlice(value);
-      if (result.HasException())
-      {
-        return result;
-      }
-
-      CommitChange();
-      return result;
-    }
+    /// @see https://svgwg.org/svg2-draft/coords.html#__svg__SVGPreserveAspectRatio__meetOrSlice
+    ExceptionOr<void> SetMeetOrSlice(uint16 value) noexcept;
 
     KRYS_NODISCARD DOMString ValueAsString() const noexcept override
     {
-      return _value.ValueAsString();
+      return _value.ToString();
     }
   };
 }

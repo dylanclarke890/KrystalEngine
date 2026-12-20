@@ -1,67 +1,60 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
-#include "Krystal.Core/Strings/ASCII.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGGradientStop.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
-#include <charconv>
 
 namespace krys::web
 {
   namespace
   {
-    // The number the string is, after any leading whitespace, or 0 if it isn't one.
-    KRYS_NODISCARD float ToFloat(DOMStringView string) noexcept
+    // A <number> | <percentage>, as a number; null if the string isn't one.
+    KRYS_NODISCARD Maybe<float> ParseStopOffset(DOMStringView string) noexcept
     {
-      while (!string.empty() && text::IsASCIIWhitespace(string.front()))
+      string = infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(string);
+      auto number = svg::ParseNumber(string, svg::SuffixSkippingPolicy::DontSkip);
+      if (!number)
       {
-        string.remove_prefix(1);
+        return null;
       }
-      if (!string.empty() && string.front() == u8'+')
+      if (string.empty())
       {
-        string.remove_prefix(1);
+        return number;
       }
-
-      float value = 0;
-      auto first = reinterpret_cast<const char *>(string.data());
-      auto last = first + string.size();
-      auto result = std::from_chars(first, last, value);
-      return result.ec == std::errc {} && result.ptr == last ? value : 0;
+      if (string == u8"%")
+      {
+        return *number / 100;
+      }
+      return null;
     }
   }
 
   SVGStopElement::SVGStopElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Stop),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Stop),
         _offset(SVGAnimatedNumber::Create(this, 0))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGStopElement::_offset>(SVGNames::OffsetAttr());
     }
+  }
+
+  Colour SVGStopElement::StopColorIncludingOpacity() const noexcept
+  {
+    // The colour's own opacity times stop-opacity.
+    auto *renderer = Renderer();
+    if (!renderer)
+    {
+      return Colour::black;
+    }
+    auto &style = renderer->Style();
+    return style.ColorResolvingCurrentColor(style.StopColor())
+      .ColourWithAlphaMultipliedBy(style.StopOpacity().Value.Value);
   }
 
   void SVGStopElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -69,17 +62,9 @@ namespace krys::web
   {
     if (name == SVGNames::OffsetAttr())
     {
-      auto string = value.value_or(DOMStringView {});
-      if (string.ends_with(u8'%'))
-      {
-        _offset->SetBaseValInternal(ToFloat(string.substr(0, string.size() - 1)) / 100.0f);
-      }
-      else
-      {
-        _offset->SetBaseValInternal(ToFloat(string));
-      }
+      // An absent or invalid offset is the initial value, 0.
+      _offset->SetBaseValInternal(value ? ParseStopOffset(*value).value_or(0.0f) : 0.0f);
     }
-
     SVGElement::AttributeChanged(name, oldValue, value);
   }
 
@@ -87,36 +72,15 @@ namespace krys::web
   {
     if (PropertyRegistry::IsKnownAttribute(attributeName))
     {
-      krys_debug_assert(attributeName == SVGNames::OffsetAttr());
       InstanceInvalidationGuard guard(*this);
       UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGElement::SVGAttributeChanged(attributeName);
   }
 
   RenderPtr<RenderElement> SVGStopElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<RenderSVGGradientStop>(*this, krys::move(style));
-  }
-
-  bool SVGStopElement::RendererIsNeeded(const css::ComputedStyle &) noexcept
-  {
-    return true;
-  }
-
-  Colour SVGStopElement::StopColorIncludingOpacity() const noexcept
-  {
-    // Return initial value 'black' as per web specification below:
-    // https://svgwg.org/svg2-draft/pservers.html#StopColorProperties
-    if (!Renderer())
-    {
-      return Colour::black;
-    }
-
-    auto &style = Renderer()->Style();
-    auto stopColor = style.ColorResolvingCurrentColor(style.StopColor());
-    return stopColor.ColourWithAlphaMultipliedBy(style.StopOpacity().Value.Value);
   }
 }

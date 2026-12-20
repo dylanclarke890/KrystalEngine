@@ -1,42 +1,20 @@
-﻿/*
- * Copyright (C) 2004, 2005 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2006, 2013 Apple Inc. All rights reserved.
- * Copyright (C) 2009 Cameron McCormack <cam@mcc.id.au>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGStyleElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGStyleElement.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
-#include "Krystal.Web/DOM/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
   SVGStyleElement::SVGStyleElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Style)
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Style)
   {
   }
 
@@ -45,49 +23,59 @@ namespace krys::web
     _styleSheetOwner.ClearDocumentData(*this);
   }
 
+#pragma region SVGStyleElement
+
+  DOMString SVGStyleElement::Type() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"type").value_or(u8"");
+  }
+
+  void SVGStyleElement::Type(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"type", krys::move(value));
+  }
+
+  DOMString SVGStyleElement::Media() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"media").value_or(u8"");
+  }
+
+  void SVGStyleElement::Media(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"media", krys::move(value));
+  }
+
+  DOMString SVGStyleElement::Title() const noexcept
+  {
+    return html::Reflect<DOMString>(*this, u8"title").value_or(u8"");
+  }
+
+  void SVGStyleElement::Title(DOMString value) noexcept
+  {
+    html::Reflect<DOMString>(*this, u8"title", krys::move(value));
+  }
+
   bool SVGStyleElement::Disabled() const noexcept
   {
+    // 1. If this does not have an associated CSS style sheet, return false.
+    // 2. If this's associated CSS style sheet's disabled flag is set, return true.
+    // 3. Return false.
     auto *sheet = Sheet();
     return sheet && sheet->Disabled();
   }
 
-  void SVGStyleElement::Disabled(bool value) const noexcept
+  void SVGStyleElement::Disabled(bool value) noexcept
   {
+    // 1. If this does not have an associated CSS style sheet, return.
+    // 2. If the given value is true, set this's associated CSS style sheet's disabled flag. Otherwise, unset
+    //    this's associated CSS style sheet's disabled flag.
     if (auto *sheet = Sheet())
     {
       sheet->SetDisabled(value);
     }
   }
 
-  DOMString SVGStyleElement::Type() const noexcept
-  {
-    return dom::ElementAlgorithms::GetAttributeValue(*this, SVGNames::TypeAttr().LocalName());
-  }
-
-  void SVGStyleElement::Type(DOMString value) noexcept
-  {
-    dom::ElementAlgorithms::SetAttributeValue(*this, SVGNames::TypeAttr().LocalName(), krys::move(value));
-  }
-
-  DOMString SVGStyleElement::Media() const noexcept
-  {
-    return dom::ElementAlgorithms::GetAttributeValue(*this, SVGNames::MediaAttr().LocalName());
-  }
-
-  void SVGStyleElement::Media(DOMString value) noexcept
-  {
-    dom::ElementAlgorithms::SetAttributeValue(*this, SVGNames::MediaAttr().LocalName(), krys::move(value));
-  }
-
-  DOMString SVGStyleElement::Title() const noexcept
-  {
-    return dom::ElementAlgorithms::GetAttributeValue(*this, SVGNames::TitleAttr().LocalName());
-  }
-
-  void SVGStyleElement::Title(DOMString value) noexcept
-  {
-    dom::ElementAlgorithms::SetAttributeValue(*this, SVGNames::TitleAttr().LocalName(), krys::move(value));
-  }
+#pragma endregion
 
   void SVGStyleElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                          Maybe<DOMStringView> value) noexcept
@@ -95,6 +83,7 @@ namespace krys::web
     auto newValue = value ? DOMStringAtom(*value) : null;
     if (name == SVGNames::TitleAttr())
     {
+      // A sheet in a shadow tree has no title, as it can't be an alternative style sheet.
       if (auto *sheet = Sheet(); sheet && !dom::TreeQueries::IsInShadowTree(*this))
       {
         sheet->SetTitle(newValue.ToString());
@@ -102,6 +91,7 @@ namespace krys::web
     }
     else if (name == SVGNames::TypeAttr())
     {
+      // The type decides whether there's a sheet at all, so it's made again.
       _styleSheetOwner.SetContentType(newValue);
       _styleSheetOwner.ChildrenChanged(*this);
       if (auto *scope = _styleSheetOwner.TreeScopeStyle())
@@ -126,14 +116,7 @@ namespace krys::web
         _styleSheetOwner.ChildrenChanged(*this);
       }
     }
-
     SVGElement::AttributeChanged(name, oldValue, value);
-  }
-
-  void SVGStyleElement::FinishParsingChildren() noexcept
-  {
-    _styleSheetOwner.FinishParsingChildren(*this);
-    SVGElement::FinishParsingChildren();
   }
 
   void SVGStyleElement::OnInsert() noexcept
@@ -160,10 +143,16 @@ namespace krys::web
     _styleSheetOwner.ChildrenChanged(*this);
   }
 
+  void SVGStyleElement::FinishParsingChildren() noexcept
+  {
+    _styleSheetOwner.FinishParsingChildren(*this);
+    SVGElement::FinishParsingChildren();
+  }
+
   void SVGStyleElement::NotifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred) noexcept
   {
-    // As Chrome: an `error` event when a critical subresource (an `@import`) failed to load, and no `load`
-    // event.
+    // As in Chrome: an `error` event when a critical subresource (an `@import`) failed to load, and no `load`
+    // event otherwise.
     if (!errorOccurred)
     {
       return;

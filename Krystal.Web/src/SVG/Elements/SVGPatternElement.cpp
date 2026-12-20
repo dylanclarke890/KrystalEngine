@@ -1,84 +1,134 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) Research In Motion Limited 2010. All rights reserved.
- * Copyright (C) 2014 Adobe Systems Incorporated. All rights reserved.
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourcePattern.hpp"
 #include "Krystal.Web/SVG/PatternAttributes.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
+  namespace
+  {
+    // Whether the pattern has child elements other than descriptive ones (desc, title and metadata): its own
+    // content, rather than its template's.
+    KRYS_NODISCARD bool PatternHasContent(const SVGPatternElement &pattern) noexcept
+    {
+      for (auto *child = pattern.FirstChild(); child; child = child->NextSibling())
+      {
+        if (!Is<Element>(*child))
+        {
+          continue;
+        }
+        // Elements in other namespaces are content too.
+        auto *svgChild = DynamicDowncast<SVGElement>(*child);
+        if (!svgChild)
+        {
+          return true;
+        }
+        const auto &localName = svgChild->LocalName();
+        if (localName != u8"desc" && localName != u8"title" && localName != u8"metadata")
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+  }
+
   SVGPatternElement::SVGPatternElement(Document &document) noexcept
-      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), SVGElementInterface::Pattern),
+      : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Pattern),
         SVGFitToViewBox(this), SVGTests(this), SVGURIReference(this),
-        _x(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _y(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
-        _width(SVGAnimatedLength::Create(this, SVGLengthMode::Width)),
-        _height(SVGAnimatedLength::Create(this, SVGLengthMode::Height)),
         _patternUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
         _patternContentUnits(
           SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
-        _patternTransform(SVGAnimatedTransformList::Create(this))
+        _patternTransform(SVGAnimatedTransformList::Create(this)),
+        _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
+        _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
-      PropertyRegistry::RegisterProperty<&SVGPatternElement::_x>(SVGNames::XAttr());
-      PropertyRegistry::RegisterProperty<&SVGPatternElement::_y>(SVGNames::YAttr());
-      PropertyRegistry::RegisterProperty<&SVGPatternElement::_width>(SVGNames::WidthAttr());
-      PropertyRegistry::RegisterProperty<&SVGPatternElement::_height>(SVGNames::HeightAttr());
+      registered = true;
       PropertyRegistry::RegisterProperty<SVGUnitTypes::SVGUnitType, &SVGPatternElement::_patternUnits>(
         SVGNames::PatternUnitsAttr());
       PropertyRegistry::RegisterProperty<SVGUnitTypes::SVGUnitType, &SVGPatternElement::_patternContentUnits>(
         SVGNames::PatternContentUnitsAttr());
       PropertyRegistry::RegisterProperty<&SVGPatternElement::_patternTransform>(
         SVGNames::PatternTransformAttr());
+      PropertyRegistry::RegisterProperty<&SVGPatternElement::_x>(SVGNames::XAttr());
+      PropertyRegistry::RegisterProperty<&SVGPatternElement::_y>(SVGNames::YAttr());
+      PropertyRegistry::RegisterProperty<&SVGPatternElement::_width>(SVGNames::WidthAttr());
+      PropertyRegistry::RegisterProperty<&SVGPatternElement::_height>(SVGNames::HeightAttr());
     }
+  }
+
+  void SVGPatternElement::CollectPatternAttributes(svg::PatternAttributes &attributes) const noexcept
+  {
+    if (!attributes.HasX() && HasAttribute(SVGNames::XAttr().LocalName()))
+    {
+      attributes.SetX(X());
+    }
+    if (!attributes.HasY() && HasAttribute(SVGNames::YAttr().LocalName()))
+    {
+      attributes.SetY(Y());
+    }
+    if (!attributes.HasWidth() && HasAttribute(SVGNames::WidthAttr().LocalName()))
+    {
+      attributes.SetWidth(Width());
+    }
+    if (!attributes.HasHeight() && HasAttribute(SVGNames::HeightAttr().LocalName()))
+    {
+      attributes.SetHeight(Height());
+    }
+    if (!attributes.HasViewBox() && HasAttribute(SVGNames::ViewBoxAttr().LocalName()) && HasValidViewBox())
+    {
+      attributes.SetViewBox(ViewBox());
+    }
+    if (!attributes.HasPreserveAspectRatio() && HasAttribute(SVGNames::PreserveAspectRatioAttr().LocalName()))
+    {
+      attributes.SetPreserveAspectRatio(PreserveAspectRatio());
+    }
+    if (!attributes.HasPatternUnits() && HasAttribute(SVGNames::PatternUnitsAttr().LocalName()))
+    {
+      attributes.SetPatternUnits(PatternUnits());
+    }
+    if (!attributes.HasPatternContentUnits() && HasAttribute(SVGNames::PatternContentUnitsAttr().LocalName()))
+    {
+      attributes.SetPatternContentUnits(PatternContentUnits());
+    }
+    if (!attributes.HasPatternTransform() && HasAttribute(SVGNames::PatternTransformAttr().LocalName()))
+    {
+      attributes.SetPatternTransform(PatternTransform().Concatenate());
+    }
+    if (!attributes.HasPatternContentElement() && PatternHasContent(*this))
+    {
+      attributes.SetPatternContentElement(*this);
+    }
+  }
+
+  AffineTransform SVGPatternElement::LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept
+  {
+    return PatternTransform().Concatenate();
   }
 
   void SVGPatternElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                            Maybe<DOMStringView> value) noexcept
   {
-    auto parseError = SVGParsingError::None;
     auto string = value.value_or(DOMStringView {});
-
     if (name == SVGNames::PatternUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _patternUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, objectBoundingBox.
+      auto units = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      _patternUnits->SetBaseValInternal(
+        units == SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN ? SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX : units);
     }
     else if (name == SVGNames::PatternContentUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _patternContentUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, userSpaceOnUse.
+      auto units = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      _patternContentUnits->SetBaseValInternal(
+        units == SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN ? SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE : units);
     }
     else if (name == SVGNames::PatternTransformAttr())
     {
@@ -86,24 +136,22 @@ namespace krys::web
     }
     else if (name == SVGNames::XAttr())
     {
-      _x->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError));
+      _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
     }
     else if (name == SVGNames::YAttr())
     {
-      _y->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError));
+      _y->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
     }
     else if (name == SVGNames::WidthAttr())
     {
-      _width->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Width, string, parseError,
-                                                           SVGLengthNegativeValuesMode::Forbid));
+      _width->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string, svg::NegativeLengths::Forbid));
     }
     else if (name == SVGNames::HeightAttr())
     {
-      _height->SetBaseValInternal(SVGLengthValue::Construct(SVGLengthMode::Height, string, parseError,
-                                                            SVGLengthNegativeValuesMode::Forbid));
+      _height->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Vertical, string, svg::NegativeLengths::Forbid));
     }
-    ReportAttributeParsingError(parseError, name, string);
-
     SVGURIReference::ParseAttribute(name, value);
     SVGTests::ParseAttribute(name, value);
     SVGFitToViewBox::ParseAttribute(name, value);
@@ -116,90 +164,23 @@ namespace krys::web
         || SVGURIReference::IsKnownAttribute(attributeName))
     {
       InstanceInvalidationGuard guard(*this);
-      if (PropertyRegistry::IsAnimatedLengthAttribute(attributeName))
-      {
-        SetPresentationalHintStyleIsDirty();
-      }
-
       UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGElement::SVGAttributeChanged(attributeName);
   }
 
   void SVGPatternElement::OnChildrenChanged() noexcept
   {
     SVGElement::OnChildrenChanged();
-
-    if (!IsFinishedParsingChildren())
+    if (IsFinishedParsingChildren())
     {
-      return;
+      UpdateSVGRendererForElementChange();
     }
-
-    UpdateSVGRendererForElementChange();
   }
 
   RenderPtr<RenderElement> SVGPatternElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
   {
     return CreateRenderer<LegacyRenderSVGResourcePattern>(*this, krys::move(style));
-  }
-
-  void SVGPatternElement::CollectPatternAttributes(svg::PatternAttributes &attributes) const noexcept
-  {
-    if (!attributes.HasX() && HasAttribute(SVGNames::XAttr().LocalName()))
-    {
-      attributes.SetX(X());
-    }
-
-    if (!attributes.HasY() && HasAttribute(SVGNames::YAttr().LocalName()))
-    {
-      attributes.SetY(Y());
-    }
-
-    if (!attributes.HasWidth() && HasAttribute(SVGNames::WidthAttr().LocalName()))
-    {
-      attributes.SetWidth(Width());
-    }
-
-    if (!attributes.HasHeight() && HasAttribute(SVGNames::HeightAttr().LocalName()))
-    {
-      attributes.SetHeight(Height());
-    }
-
-    if (!attributes.HasViewBox() && HasAttribute(SVGNames::ViewBoxAttr().LocalName()) && HasValidViewBox())
-    {
-      attributes.SetViewBox(ViewBox());
-    }
-
-    if (!attributes.HasPreserveAspectRatio() && HasAttribute(SVGNames::PreserveAspectRatioAttr().LocalName()))
-    {
-      attributes.SetPreserveAspectRatio(PreserveAspectRatio());
-    }
-
-    if (!attributes.HasPatternUnits() && HasAttribute(SVGNames::PatternUnitsAttr().LocalName()))
-    {
-      attributes.SetPatternUnits(PatternUnits());
-    }
-
-    if (!attributes.HasPatternContentUnits() && HasAttribute(SVGNames::PatternContentUnitsAttr().LocalName()))
-    {
-      attributes.SetPatternContentUnits(PatternContentUnits());
-    }
-
-    if (!attributes.HasPatternTransform() && HasAttribute(SVGNames::PatternTransformAttr().LocalName()))
-    {
-      attributes.SetPatternTransform(PatternTransform().Concatenate());
-    }
-
-    if (!attributes.HasPatternContentElement() && ChildElementCount())
-    {
-      attributes.SetPatternContentElement(this);
-    }
-  }
-
-  AffineTransform SVGPatternElement::LocalCoordinateSpaceTransform(svg::CTMScope) const noexcept
-  {
-    return PatternTransform().Concatenate();
   }
 }

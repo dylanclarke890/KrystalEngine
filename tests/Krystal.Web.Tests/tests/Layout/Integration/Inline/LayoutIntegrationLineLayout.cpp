@@ -3,7 +3,7 @@
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
-#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
+#include "Krystal.Web/Geometry/DOMPoint.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
@@ -225,11 +225,11 @@ layer at (0,0) size 800x60
        "128.349609 40.000000, 139.472656 40.000000, 143.916016 40.000000"},
       {u8"<path id=p d='M10 80 Q 100 0 190 80' fill=none /><text id=t><textPath href='#p'>along the "
        u8"path</textPath></text>",
-       "length 101.421875, box 0.562500 25.421875 100.250000 57.125000, 9.970817 79.966331, "
-       "16.757298 74.210892, 19.496681 71.943604, 26.582964 66.559212, 33.905529 61.499470, "
-       "41.509548 56.877476, 45.388000 54.704323, 49.312889 52.611694, 57.392918 48.874626, "
-       "65.733894 45.773430, 69.954491 44.363754, 78.585030 42.178680, 87.369972 40.759083, "
-       "91.789825 40.240345"},
+       "length 101.421875, box 0.531250 25.421875 100.281250 57.125000, 9.975694 79.972015, "
+       "16.757299 74.210892, 19.496685 71.943604, 26.582966 66.559212, 33.905529 61.499466, "
+       "41.509548 56.877472, 45.388000 54.704319, 49.312889 52.611691, 57.392918 48.874622, "
+       "65.733894 45.773426, 69.954491 44.363750, 78.585030 42.178677, 87.369972 40.759079, "
+       "91.789825 40.240341"},
       {u8"<text id=t x=50 y=10 writing-mode=vertical-rl>vertical</text>",
        "length 143.000000, box 41.062500 10.000000 17.875000 50.687500, 44.453125 10.000000, "
        "44.453125 18.000000, 44.453125 26.898438, 44.453125 32.226562, 44.453125 36.671875, "
@@ -267,7 +267,7 @@ layer at (0,0) size 800x60
       std::string result = "length " + std::to_string(text.GetComputedTextLength()) + ", box "
                            + std::to_string(box.X()) + " " + std::to_string(box.Y()) + " "
                            + std::to_string(box.Width()) + " " + std::to_string(box.Height());
-      for (uint32 index = 0; index < text.GetNumberOfChars(); ++index)
+      for (uint32 index = 0; index < static_cast<uint32>(text.GetNumberOfChars()); ++index)
       {
         auto start = text.GetStartPositionOfChar(index);
         if (!start.HasException())

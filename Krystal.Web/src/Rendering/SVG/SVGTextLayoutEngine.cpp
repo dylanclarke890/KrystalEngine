@@ -30,7 +30,8 @@
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Web/SVG/SVGLengthContext.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextPathElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 
 namespace krys::web
 {
@@ -163,9 +164,8 @@ namespace krys::web
     {
       if (RefPtr textContentElement = ShareRefPtr(SVGTextContentElement::ElementFromRenderer(currentParent)))
       {
-        SVGLengthContext lengthContext(textContentElement.get());
-        if (textContentElement->LengthAdjust() == SVGLengthAdjustSpacing
-            && textContentElement->SpecifiedTextLength().Value(lengthContext) > 0)
+        if (textContentElement->LengthAdjust() == svg::LengthAdjust::Spacing
+            && textContentElement->DesiredTextLength() > 0)
         {
           return true;
         }
@@ -197,20 +197,16 @@ namespace krys::web
     const auto &startOffset = textPath.StartOffset();
     _textPathLength = _textPath.Length();
 
-    if (textPath.StartOffset().LengthType() == SVGLengthType::Percentage)
+    if (textPath.StartOffset().IsPercentage())
     {
-      _textPathStartOffset = startOffset.ValueAsPercentage() * _textPathLength;
+      _textPathStartOffset = startOffset.Fraction() * _textPathLength;
     }
     else
     {
-      _textPathStartOffset = startOffset.ValueInSpecifiedUnits();
+      _textPathStartOffset = startOffset.Value(svg::LengthContext(&textPath.TextPathElement()));
       if (RefPtr targetElement = ShareRefPtr(textPath.TargetElement()))
       {
-        // FIXME: A value of zero is valid. Need to differentiate this case from being unspecified.
-        if (float pathLength = targetElement->PathLength())
-        {
-          _textPathStartOffset *= _textPathLength / pathLength;
-        }
+        _textPathStartOffset = targetElement->ScaleDistanceAlongPath(_textPathStartOffset, _textPathLength);
       }
     }
 
@@ -228,8 +224,7 @@ namespace krys::web
       return;
     }
 
-    SVGLengthContext lengthContext(textContentElement.get());
-    float desiredTextLength = textContentElement->SpecifiedTextLength().Value(lengthContext);
+    float desiredTextLength = textContentElement->DesiredTextLength();
     if (!desiredTextLength)
     {
       return;
@@ -238,7 +233,7 @@ namespace krys::web
     float totalLength = lineLayout._chunkLayoutBuilder.TotalLength();
     uint32 totalCharacters = lineLayout._chunkLayoutBuilder.TotalCharacters();
 
-    if (textContentElement->LengthAdjust() == SVGLengthAdjustSpacing)
+    if (textContentElement->LengthAdjust() == svg::LengthAdjust::Spacing)
     {
       if (totalCharacters > 1)
       {
@@ -549,8 +544,7 @@ namespace krys::web
           return;
         }
 
-        SVGLengthContext lengthContext(textContentElement.get());
-        auto specifiedTextLength = textContentElement->SpecifiedTextLength().Value(lengthContext);
+        auto specifiedTextLength = textContentElement->DesiredTextLength();
 
         if (_lastChunkIsVerticalText)
         {

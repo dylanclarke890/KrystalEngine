@@ -1,53 +1,91 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) Research In Motion Limited 2010. All rights reserved.
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- * Copyright (C) 2023 Igalia S.L.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
-#include "Krystal.Web/SVG/Properties/SVGPropertyOwnerRegistry.hpp"
+#include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 #include <algorithm>
 
 namespace krys::web
 {
   SVGGradientElement::SVGGradientElement(Document &document,
-                                         UniquePtr<SVGPropertyRegistry> &&propertyRegistry,
-                                         SVGElementInterface interface) noexcept
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         svg::ElementInterface interface) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface), SVGURIReference(this),
-        _spreadMethod(SVGAnimatedEnumeration::Create(this, SVGSpreadMethodPad)),
         _gradientUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
-        _gradientTransform(SVGAnimatedTransformList::Create(this))
+        _gradientTransform(SVGAnimatedTransformList::Create(this)),
+        _spreadMethod(SVGAnimatedEnumeration::Create(this, svg::SpreadMethod::Pad))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
-      PropertyRegistry::RegisterProperty<SVGSpreadMethodType, &SVGGradientElement::_spreadMethod>(
-        SVGNames::SpreadMethodAttr());
+      registered = true;
       PropertyRegistry::RegisterProperty<SVGUnitTypes::SVGUnitType, &SVGGradientElement::_gradientUnits>(
         SVGNames::GradientUnitsAttr());
       PropertyRegistry::RegisterProperty<&SVGGradientElement::_gradientTransform>(
         SVGNames::GradientTransformAttr());
+      PropertyRegistry::RegisterProperty<svg::SpreadMethod, &SVGGradientElement::_spreadMethod>(
+        SVGNames::SpreadMethodAttr());
+    }
+  }
+
+  List<GradientStop> SVGGradientElement::BuildStops() noexcept
+  {
+    List<GradientStop> stops;
+    float previousOffset = 0;
+    for (auto *child = FirstChild(); child; child = child->NextSibling())
+    {
+      auto *svgChild = DynamicDowncast<SVGElement>(*child);
+      auto *stop = svgChild ? DynamicDowncast<SVGStopElement>(*svgChild) : nullptr;
+      if (!stop)
+      {
+        continue;
+      }
+      // An offset outside [0, 1] is clamped to it, and one less than a previous stop's is raised to it.
+      previousOffset = std::clamp(stop->Offset(), previousOffset, 1.0f);
+      stops.push_back(ToGradientStop(previousOffset, stop->StopColorIncludingOpacity()));
+    }
+    return stops;
+  }
+
+  Maybe<List<Ref<SVGGradientElement>>> SVGGradientElement::TemplateChain() noexcept
+  {
+    List<Ref<SVGGradientElement>> chain;
+    HashSet<const SVGGradientElement *> seen;
+    RefPtr<SVGGradientElement> current = ShareRefPtr(this);
+    while (current && seen.insert(current.get()).second)
+    {
+      if (!current->Renderer())
+      {
+        return null;
+      }
+      chain.push_back(ShareRef(*current));
+      auto target = svg::TargetElement(current->Href(), TreeScopeForSVGReferences());
+      auto *targetElement = DynamicDowncast<SVGElement>(target.Element.get());
+      current = ShareRefPtr(targetElement ? DynamicDowncast<SVGGradientElement>(*targetElement) : nullptr);
+    }
+    return chain;
+  }
+
+  void SVGGradientElement::CollectCommonAttributes(svg::GradientAttributes &attributes) noexcept
+  {
+    if (!attributes.HasSpreadMethod() && HasAttribute(SVGNames::SpreadMethodAttr().LocalName()))
+    {
+      attributes.SetSpreadMethod(SpreadMethod());
+    }
+    if (!attributes.HasGradientUnits() && HasAttribute(SVGNames::GradientUnitsAttr().LocalName()))
+    {
+      attributes.SetGradientUnits(GradientUnits());
+    }
+    if (!attributes.HasGradientTransform() && HasAttribute(SVGNames::GradientTransformAttr().LocalName()))
+    {
+      attributes.SetGradientTransform(GradientTransform().Concatenate());
+    }
+    // The stops come from the nearest gradient that has some, as in Chrome (see DIFFERENCES.md).
+    if (!attributes.HasStops())
+    {
+      attributes.SetStops(BuildStops());
     }
   }
 
@@ -57,11 +95,10 @@ namespace krys::web
     auto string = value.value_or(DOMStringView {});
     if (name == SVGNames::GradientUnitsAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _gradientUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, objectBoundingBox.
+      auto units = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      _gradientUnits->SetBaseValInternal(
+        units == SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN ? SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX : units);
     }
     else if (name == SVGNames::GradientTransformAttr())
     {
@@ -69,20 +106,13 @@ namespace krys::web
     }
     else if (name == SVGNames::SpreadMethodAttr())
     {
-      auto propertyValue = SVGPropertyTraits<SVGSpreadMethodType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _spreadMethod->SetBaseValInternal<SVGSpreadMethodType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, pad.
+      auto spreadMethod = svg::PropertyTraits<svg::SpreadMethod>::FromString(*this, string);
+      _spreadMethod->SetBaseValInternal(spreadMethod == svg::SpreadMethod::Unknown ? svg::SpreadMethod::Pad
+                                                                                   : spreadMethod);
     }
-
     SVGURIReference::ParseAttribute(name, value);
     SVGElement::AttributeChanged(name, oldValue, value);
-  }
-
-  void SVGGradientElement::InvalidateGradientResource() noexcept
-  {
-    UpdateSVGRendererForElementChange();
   }
 
   void SVGGradientElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
@@ -90,40 +120,19 @@ namespace krys::web
     if (PropertyRegistry::IsKnownAttribute(attributeName) || SVGURIReference::IsKnownAttribute(attributeName))
     {
       InstanceInvalidationGuard guard(*this);
-      InvalidateGradientResource();
+      UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGElement::SVGAttributeChanged(attributeName);
   }
 
   void SVGGradientElement::OnChildrenChanged() noexcept
   {
     SVGElement::OnChildrenChanged();
-    if (!IsFinishedParsingChildren())
+    // The stops are built once the parser has added them all.
+    if (IsFinishedParsingChildren())
     {
-      return;
+      UpdateSVGRendererForElementChange();
     }
-
-    InvalidateGradientResource();
-  }
-
-  List<GradientStop> SVGGradientElement::BuildStops() noexcept
-  {
-    List<GradientStop> stops;
-    float previousOffset = 0.0f;
-    for (auto *child = FirstChild(); child; child = child->NextSibling())
-    {
-      auto *svgChild = DynamicDowncast<SVGElement>(*child);
-      auto *stop = svgChild ? DynamicDowncast<SVGStopElement>(*svgChild) : nullptr;
-      if (!stop)
-      {
-        continue;
-      }
-      auto monotonicallyIncreasingOffset = std::clamp(stop->Offset(), previousOffset, 1.0f);
-      previousOffset = monotonicallyIncreasingOffset;
-      stops.push_back(ToGradientStop(monotonicallyIncreasingOffset, stop->StopColorIncludingOpacity()));
-    }
-    return stops;
   }
 }
