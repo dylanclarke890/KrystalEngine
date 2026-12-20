@@ -6,6 +6,7 @@
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -208,6 +209,21 @@ namespace krys::web::layout
       /// @brief The character before the next text, for `text-transform: capitalize`: the last of the text
       /// before it in tree order, past inline boxes and out-of-flow boxes, or a space after any other box.
       utf8_string PreviousCharacter {u8" "};
+
+      /// @brief A CSS counter: its name, the element that instantiated it, and its value.
+      /// @see https://drafts.csswg.org/css-lists-3/#css-counter
+      struct BoxTreeCounter
+      {
+        CSSOMStringAtom Name;
+        const Element *Origin;
+        int32 Value;
+      };
+
+      /// @brief Each element's CSS counters set, once it's been given one, in tree order.
+      HashMap<const Element *, List<BoxTreeCounter>> CounterSets {};
+
+      /// @brief The last element given a counters set, in tree order.
+      const Element *LastCounterElement {nullptr};
 
       /// @brief How deeply quotes are nested at this point in tree order.
       /// @see https://drafts.csswg.org/css-content-3/#quote-values
@@ -607,6 +623,7 @@ namespace krys::web::layout
           return;
         }
         auto &pseudoElement = host.EnsurePseudoElement(type);
+        InstantiateCounters(pseudoElement, *style);
         if (style->Display() == css::computed::Display::Contents)
         {
           AppendChildBoxes(pseudoElement, *style, children, true);
@@ -621,7 +638,7 @@ namespace krys::web::layout
       /// @brief Appends the boxes a pseudo-element's `content` generates, styled from @p style, to
       /// @p children: text, and images.
       /// @see https://drafts.csswg.org/css-content-3/#content-property
-      void AppendGeneratedContentBoxes(const css::ComputedStyle &style,
+      void AppendGeneratedContentBoxes(const Element &pseudoElement, const css::ComputedStyle &style,
                                        List<UniquePtr<Box>> &children) noexcept
       {
         const auto *data = style.Content().TryData();
@@ -631,9 +648,16 @@ namespace krys::web::layout
         }
         for (const auto &item : data->List)
         {
-          // FIXME: Counters.
           krys::SwitchOn(
             item,
+            [&](const css::computed::Content::Counter &counter)
+            {
+              if (auto box =
+                    CreateTextBox(utf8_stringview(CounterText(counter, style, pseudoElement)), style))
+              {
+                children.push_back(krys::move(box));
+              }
+            },
             [&](const css::computed::Content::Text &text)
             {
               if (auto box = CreateTextBox(utf8_stringview(text.Value), style))
@@ -652,6 +676,241 @@ namespace krys::web::layout
             },
             [](const auto &) {});
         }
+      }
+
+      /// @brief Gives @p element, whose style is @p style, its CSS counters set: its parent's counters, its
+      /// previous sibling's that its parent hasn't, at the values of the element before it in tree order,
+      /// then those its `counter-reset`, `counter-increment` and `counter-set` change. A list item increments
+      /// `list-item`, by -1 in a reversed list, and a list resets it, as the render tree's do where its style
+      /// doesn't.
+      /// @see https://drafts.csswg.org/css-lists-3/#creating-a-counter
+      void InstantiateCounters(const Element &element, const css::ComputedStyle &style) noexcept
+      {
+        // FIXME: Style containment, which scopes counters.
+        const Element *parent = nullptr;
+        if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
+        {
+          parent = pseudoElement->HostElement();
+        }
+        else
+        {
+          parent = element.ParentElement();
+        }
+        auto counters = List<BoxTreeCounter> {};
+        if (parent)
+        {
+          if (auto it = CounterSets.find(parent); it != CounterSets.end())
+          {
+            counters = it->second;
+          }
+        }
+        if (const auto *sibling = PreviousCounterSibling(element, parent))
+        {
+          for (const auto &counter : CounterSets[sibling])
+          {
+            // A sibling's nested counter, which its parent's set hasn't, is in scope after it too.
+            if (std::ranges::none_of(counters, [&](const auto &own)
+                                     { return own.Name == counter.Name && own.Origin == counter.Origin; }))
+            {
+              counters.push_back(counter);
+            }
+          }
+        }
+        if (LastCounterElement)
+        {
+          for (const auto &previous : CounterSets[LastCounterElement])
+          {
+            for (auto &counter : counters)
+            {
+              if (counter.Name == previous.Name && counter.Origin == previous.Origin)
+              {
+                counter.Value = previous.Value;
+              }
+            }
+          }
+        }
+
+        auto names = style.GetCounters().Names();
+        auto listItem = CSSOMStringAtom {u8"list-item"};
+        auto listItemEffects = ListItemCounterEffects(element, style);
+        if ((listItemEffects.Reset || listItemEffects.Increment || listItemEffects.Set)
+            && std::ranges::find(names, listItem) == names.end())
+        {
+          names.push_back(listItem);
+        }
+        for (const auto &name : names)
+        {
+          auto effects = style.GetCounters().EffectsOn(name.View());
+          if (name == listItem)
+          {
+            effects.Reset = effects.Reset ? effects.Reset : listItemEffects.Reset;
+            effects.Increment = effects.Increment ? effects.Increment : listItemEffects.Increment;
+            effects.Set = effects.Set ? effects.Set : listItemEffects.Set;
+          }
+          auto last = [&]() -> BoxTreeCounter *
+          {
+            for (auto it = counters.rbegin(); it != counters.rend(); ++it)
+            {
+              if (it->Name == name)
+              {
+                return &*it;
+              }
+            }
+            return nullptr;
+          };
+          // A counter a previous sibling instantiated ends where a new one of the same name starts.
+          auto instantiate = [&](int32 value)
+          {
+            if (auto *counter = last(); counter && counter->Origin != parent && counter->Origin
+                                        && PreviousSiblingInstantiated(*counter, element, parent))
+            {
+              std::erase_if(counters, [&](const auto &other) { return &other == counter; });
+            }
+            counters.push_back({name, &element, value});
+          };
+          if (effects.Reset)
+          {
+            instantiate(*effects.Reset);
+          }
+          if (effects.Increment)
+          {
+            if (auto *counter = last())
+            {
+              counter->Value = SaturatedSum<int32>(counter->Value, *effects.Increment);
+            }
+            else
+            {
+              instantiate(*effects.Increment);
+            }
+          }
+          if (effects.Set)
+          {
+            if (auto *counter = last())
+            {
+              counter->Value = *effects.Set;
+            }
+            else
+            {
+              instantiate(*effects.Set);
+            }
+          }
+        }
+        CounterSets.insert_or_assign(&element, krys::move(counters));
+        LastCounterElement = &element;
+      }
+
+      /// @brief Whether @p counter was instantiated by a previous sibling of @p element, whose parent is
+      /// @p parent.
+      KRYS_NODISCARD static bool PreviousSiblingInstantiated(const BoxTreeCounter &counter,
+                                                             const Element &element,
+                                                             const Element *parent) noexcept
+      {
+        const auto *origin = counter.Origin;
+        auto *originPseudo = DynamicDowncast<PseudoElement>(*origin);
+        const Element *originParent = originPseudo ? originPseudo->HostElement() : origin->ParentElement();
+        return origin != &element && originParent == parent;
+      }
+
+      /// @brief The previous sibling of @p element, whose parent is @p parent, that has a counters set: a
+      /// `::before` pseudo-element comes first among its host's children, and `::after` last.
+      KRYS_NODISCARD const Element *PreviousCounterSibling(const Element &element,
+                                                           const Element *parent) const noexcept
+      {
+        auto hasSet = [&](const Element *candidate)
+        {
+          return candidate && CounterSets.contains(candidate);
+        };
+        const Element *before = parent ? parent->BeforePseudoElement() : nullptr;
+        if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
+        {
+          if (pseudoElement->GetPseudoElementType() == css::PseudoElementType::Before || !parent)
+          {
+            return nullptr;
+          }
+          for (const Element *child = parent->LastElementChild().get(); child;
+               child = child->PreviousElementSibling().get())
+          {
+            if (hasSet(child))
+            {
+              return child;
+            }
+          }
+          return hasSet(before) ? before : nullptr;
+        }
+        for (const Element *sibling = element.PreviousElementSibling().get(); sibling;
+             sibling = sibling->PreviousElementSibling().get())
+        {
+          if (hasSet(sibling))
+          {
+            return sibling;
+          }
+        }
+        return hasSet(before) ? before : nullptr;
+      }
+
+      /// @brief The effects HTML's lists have on the `list-item` counter, which the render tree gives them: a
+      /// list item increments it, by -1 in a reversed `ol`; an `ol` resets it to one step before its start;
+      /// and a `ul` or `menu` resets it to 0.
+      KRYS_NODISCARD static css::computed::CounterEffects
+        ListItemCounterEffects(const Element &element, const css::ComputedStyle &style) noexcept
+      {
+        if (style.Display() == css::computed::Display::ListItem && !Is<PseudoElement>(element))
+        {
+          auto *owner = BoxTreeListOwner(element);
+          auto *htmlOwner = owner ? DynamicDowncast<HTMLElement>(*owner) : nullptr;
+          auto *orderedList = htmlOwner ? DynamicDowncast<HTMLOListElement>(*htmlOwner) : nullptr;
+          return {.Reset = null, .Increment = orderedList && orderedList->IsReversed() ? -1 : 1, .Set = null};
+        }
+        auto *htmlElement = DynamicDowncast<HTMLElement>(element);
+        if (auto *list = htmlElement ? DynamicDowncast<HTMLOListElement>(*htmlElement) : nullptr)
+        {
+          return {.Reset = list->StartValue(), .Increment = list->IsReversed() ? 1 : -1, .Set = null};
+        }
+        if (htmlElement && (Is<HTMLUListElement>(*htmlElement) || Is<HTMLMenuElement>(*htmlElement)))
+        {
+          return {.Reset = 0, .Increment = null, .Set = null};
+        }
+        return {};
+      }
+
+      /// @brief The text a `counter()` or `counters()` in the content of @p pseudoElement, styled by @p
+      /// style, shows: its innermost counter of that name in its counter style, or for `counters()` all of
+      /// them from the outermost, joined by its separator; a counter it has none of is 0.
+      /// @see https://drafts.csswg.org/css-lists-3/#counter-functions
+      KRYS_NODISCARD utf8_string CounterText(const css::computed::Content::Counter &counter,
+                                             const css::ComputedStyle &style,
+                                             const Element &pseudoElement) noexcept
+      {
+        auto values = List<int32> {};
+        if (auto it = CounterSets.find(&pseudoElement); it != CounterSets.end())
+        {
+          for (const auto &own : it->second)
+          {
+            if (own.Name == counter.Identifier)
+            {
+              values.push_back(own.Value);
+            }
+          }
+        }
+        if (values.empty())
+        {
+          values.push_back(0);
+        }
+        auto counterStyle = css::ResolvedCounterStyleFor(pseudoElement, counter.Style.Identifier.Value);
+        if (counter.Separator.View().empty())
+        {
+          return utf8_string(counterStyle->Text(values.back(), style.GetWritingMode()));
+        }
+        StringBuilder text;
+        for (size_t index = 0; index < values.size(); ++index)
+        {
+          if (index)
+          {
+            text.Append(counter.Separator.View());
+          }
+          text.Append(counterStyle->Text(values[index], style.GetWritingMode()));
+        }
+        return krys::move(text).ToString();
       }
 
       /// @brief An anonymous inline box holding the text of a quote of type @p type, as a pseudo-element's
@@ -796,7 +1055,7 @@ namespace krys::web::layout
       {
         if (Is<PseudoElement>(parent))
         {
-          AppendGeneratedContentBoxes(parentStyle, children);
+          AppendGeneratedContentBoxes(parent, parentStyle, children);
           return;
         }
         AppendPseudoElementBox(parent, css::PseudoElementType::Before, parentStyle, children);
@@ -804,8 +1063,12 @@ namespace krys::web::layout
         {
           if (auto *element = DynamicDowncast<Element>(*child))
           {
-            if (const auto *style = element->ExistingComputedStyle();
-                style && style->Display() == css::computed::Display::Contents)
+            const auto *style = element->ExistingComputedStyle();
+            if (style && style->Display() != css::computed::Display::None)
+            {
+              InstantiateCounters(*element, *style);
+            }
+            if (style && style->Display() == css::computed::Display::Contents)
             {
               AppendChildBoxes(*element, *style, children, true);
               continue;
@@ -1048,6 +1311,11 @@ namespace krys::web::layout
     if (auto documentElement = document.DocumentElement())
     {
       auto builder = BoxTreeBuilder {document, tree._nodes, tree._markerTexts, tree._missingImages};
+      if (const auto *style = documentElement->ExistingComputedStyle();
+          style && style->Display() != css::computed::Display::None)
+      {
+        builder.InstantiateCounters(*documentElement, *style);
+      }
       if (auto box = builder.CreateBox(*documentElement, tree._root->Style()); box && box->IsBlockLevelBox())
       {
         tree._root->AppendChild(krys::move(box));

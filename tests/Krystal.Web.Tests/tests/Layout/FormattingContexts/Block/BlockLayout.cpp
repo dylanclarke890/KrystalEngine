@@ -206,6 +206,24 @@ namespace krys::web::layout::tests
       u8R"html(<ul><li id=i>item</li></ul><p><span id=a2 style="font-size: 20px">s <span id=a>t</span></span></p>)html"));
   }
 
+  TEST_CASE("BlockLayout: generated counters match the render tree",
+            "[Layout][BlockLayout][css-lists-3:counters]")
+  {
+    // Counters are reset, incremented and set through the document, nesting where they're reset again, and
+    // shown by counter() and counters(); list items count list-item.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"body { counter-reset: s 7 } h2 { counter-increment: s 3; counter-reset: sub } h3 { "
+      u8"counter-increment: sub }"
+      u8"h2::before { content: counter(s) '. ' } h3::before { content: counter(s) '.' counter(sub, "
+      u8"upper-roman) ' ' }"
+      u8".set { counter-set: s 100 } ol { counter-reset: n } li { counter-increment: n }"
+      u8"li::after { content: ' ' counters(n, '.') ' ' counter(list-item) } .missing::after { content: "
+      u8"counter(none) }",
+      u8R"html(<h2>a</h2><h3>b</h3><h3>c</h3><h2 class=set>d</h2><h3>e</h3>)html"
+      u8R"html(<ol><li id=l1>x</li><li id=l2>y<ol><li id=l3>z</li><li id=l4>w</li></ol></li><li id=l5>v</li></ol><ol reversed><li id=l6>r</li><li id=l7>q</li></ol>)html"
+      u8R"html(<p class=missing>m</p>)html"));
+  }
+
   TEST_CASE("BlockLayout: generated quotes match the render tree",
             "[Layout][BlockLayout][css-content-3:quotes]")
   {
