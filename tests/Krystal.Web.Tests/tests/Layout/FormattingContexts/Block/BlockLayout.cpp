@@ -10,6 +10,9 @@
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
@@ -183,6 +186,44 @@ namespace krys::web::layout::tests
              u8"    body at (0,0) size 800x64\n"
              u8"      div#a at (0,0) size 800x64\n"
              u8"        div#b at (17,7) size 100x20\n");
+  }
+
+  TEST_CASE("BlockLayout: transformed text matches the render tree",
+            "[Layout][BlockLayout][css-text:text-transform]")
+  {
+    // Each text box shows its text as the render tree's renderer does once text-transform applies,
+    // capitalizing words across inline boxes but not after blocks or line breaks.
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><body><p style="text-transform: uppercase">one <span>two</span></p>)html"
+      u8R"html(<p style="text-transform: capitalize">alpha be<span>ta</span> <b>gamma</b><br>delta)html"
+      u8R"html(<span style="float: left">x</span>y<img>z</p><p style="text-transform: lowercase">MIXED Case</p>)html"
+      u8R"html(<div style="text-transform: capitalize">ab<div>cd</div>ef <span style="text-transform: none">gh</span>)html"
+      u8R"html( ij</div><p style="text-transform: full-width">wide 12</p>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto checked = 0;
+    auto check = [&](this auto &self, const Box &box) -> void
+    {
+      if (auto *text = DynamicDowncast<InlineTextBox>(box))
+      {
+        if (auto *renderer = DynamicDowncast<RenderText>(tree.GeneratingNode(box)->Renderer()))
+        {
+          INFO("text " << Catch::Detail::stringify(Downcast<web::Text>(*tree.GeneratingNode(box)).Data()));
+          CHECK(text->Content() == renderer->Text());
+          ++checked;
+        }
+        return;
+      }
+      if (auto *element = DynamicDowncast<ElementBox>(box))
+      {
+        for (auto *child = element->FirstChild(); child; child = child->NextSibling())
+        {
+          self(*child);
+        }
+      }
+    };
+    check(tree.Root());
+    CHECK(checked >= 16);
   }
 
   TEST_CASE("BlockLayout: widths and horizontal margins match the render tree",

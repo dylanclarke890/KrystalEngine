@@ -22,6 +22,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
+#include "Krystal.Web/Rendering/RenderText.hpp"
 #include <algorithm>
 
 namespace krys::web::layout
@@ -190,6 +191,19 @@ namespace krys::web::layout
       /// @brief The last ordinal value given in each list, by its owner.
       HashMap<const Element *, int32> ListValues {};
 
+      /// @brief The character before the next text, for `text-transform: capitalize`: the last of the text
+      /// before it in tree order, past inline boxes and out-of-flow boxes, or a space after any other box.
+      utf8_string PreviousCharacter {u8" "};
+
+      /// @brief Notes that @p box starts, for the next text's previous character.
+      void StartBox(const Box &box) noexcept
+      {
+        if (!box.IsFloatingOrOutOfFlowPositioned() && (!box.IsInlineBox() || box.IsLineBreakBox()))
+        {
+          PreviousCharacter = u8" ";
+        }
+      }
+
       KRYS_NODISCARD UniquePtr<Box> CreateBox(Node &node, const css::ComputedStyle &parentStyle) noexcept
       {
         if (auto *text = DynamicDowncast<web::Text>(node))
@@ -232,6 +246,7 @@ namespace krys::web::layout
         auto box = CreateUnique<ElementBox>(
           Box::ElementAttributes {BoxTreeNodeType(Document, *element), Box::AnonymousBox::No},
           css::ComputedStyle::Clone(*style));
+        StartBox(*box);
         if (isTable)
         {
           AppendTableChildren(*box, *element);
@@ -272,6 +287,12 @@ namespace krys::web::layout
         {
           AppendInlineBoxChildren(*box, *element);
         }
+        // Inline content after an in-flow block-level box starts an anonymous block, which the render tree
+        // makes before the text in it.
+        if (box->IsBlockLevelBox() && box->IsInFlow())
+        {
+          PreviousCharacter = u8" ";
+        }
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(*element)));
         return box;
       }
@@ -298,6 +319,7 @@ namespace krys::web::layout
         auto box =
           CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::Image, Box::AnonymousBox::No},
                                    krys::move(attributes), css::ComputedStyle::Clone(style));
+        StartBox(*box);
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(image)));
         return box;
       }
@@ -422,8 +444,19 @@ namespace krys::web::layout
           return nullptr;
         }
         auto style = CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Inline);
-        auto characteristics = TextContentCharacteristics(content, style);
-        auto box = CreateUnique<InlineTextBox>(content, false, characteristics, krys::move(style));
+        // Its text is transformed (`text-transform`), as the render tree's is.
+        auto transformed = ApplyTextTransform(style, content, PreviousCharacter);
+        if (!transformed.empty())
+        {
+          auto start = transformed.size() - 1;
+          while (start > 0 && (transformed[start] & 0xC0) == 0x80)
+          {
+            --start;
+          }
+          PreviousCharacter = transformed.substr(start);
+        }
+        auto characteristics = TextContentCharacteristics(transformed, style);
+        auto box = CreateUnique<InlineTextBox>(transformed, false, characteristics, krys::move(style));
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(text)));
         return box;
       }

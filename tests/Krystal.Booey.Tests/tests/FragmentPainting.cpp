@@ -172,6 +172,11 @@ namespace krys::boo::tests
       u8R"html(<tr style="background: #fcf"><td>Four</td><td style="background: #fff">Five</td><td>Six</td></tr></tbody>)html"
       u8R"html(<caption style="caption-side: bottom">Below</caption></table>)html");
     CheckFragmentPaintingMatchesRenderTree(
+      "text-transform",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px }</style>)html"
+      u8R"html(<p style="text-transform: uppercase">upper <span>case</span></p><p style="text-transform: capitalize">)html"
+      u8R"html(each word be<b>gins</b> big</p><p style="text-transform: lowercase">QUIET Please</p>)html");
+    CheckFragmentPaintingMatchesRenderTree(
       "table-right-to-left",
       u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } table { direction: rtl; )html"
       u8R"html(margin-bottom: 6px } td { border: 1px solid #357; padding: 3px }</style><table><col style="background: #fc8">)html"
