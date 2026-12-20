@@ -10,6 +10,7 @@
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableCellElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTableColElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
@@ -408,6 +409,32 @@ namespace krys::web::layout
 
       /// @brief How many columns its `colspan` spans.
       size_t ColSpanAttribute {1};
+
+      /// @brief The column it starts in, counting each column rather than effective ones.
+      size_t RealColumn {0};
+    };
+
+    /// @brief A column or column group, in the order the render tree walks them: each column group, then its
+    /// columns.
+    struct TableGridColumn
+    {
+      const ElementBox *Box {nullptr};
+
+      /// @brief The column group a column is in.
+      const ElementBox *Group {nullptr};
+
+      /// @brief Whether it's a column group, and if so whether it has columns, which stand for it.
+      bool IsGroup {false};
+
+      bool IsGroupWithColumns {false};
+
+      /// @brief How many columns it spans, from its `span`.
+      size_t Span {1};
+
+      /// @brief Whether boxes come before and after it in its parent.
+      bool HasPreviousSibling {false};
+
+      bool HasNextSibling {false};
     };
 
     struct TableGridRowGroup
@@ -430,6 +457,15 @@ namespace krys::web::layout
 
       /// @brief How many effective columns it has.
       size_t ColumnCount {0};
+
+      /// @brief Where each effective column ends, in columns.
+      List<size_t> ColumnEnds;
+
+      /// @brief Its columns and column groups.
+      List<TableGridColumn> Columns;
+
+      /// @brief Its captions, in tree order.
+      List<const ElementBox *> Captions;
     };
 
     /// @brief How many columns and rows @p cell spans, from its `colspan` and `rowspan`.
@@ -450,7 +486,20 @@ namespace krys::web::layout
     /// @see https://html.spec.whatwg.org/multipage/tables.html#algorithm-for-processing-rows
     KRYS_NODISCARD TableGrid BuildTableGrid(const BoxTree &tree, const ElementBox &table) noexcept
     {
-      // FIXME: The columns of col and colgroup elements.
+      auto grid = TableGrid {};
+      auto span = [&](const ElementBox &column) -> size_t
+      {
+        auto *element = tree.GeneratingElement(column);
+        auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
+        auto *columnElement = htmlElement ? DynamicDowncast<HTMLTableColElement>(*htmlElement) : nullptr;
+        return columnElement ? columnElement->Span() : 1;
+      };
+      auto addColumn = [&](const ElementBox &column, const ElementBox *group)
+      {
+        auto isGroup = column.Style().Display() == css::computed::Display::TableColumnGroup;
+        grid.Columns.push_back({&column, group, isGroup, isGroup && column.FirstChild(), span(column),
+                                column.PreviousSibling() != nullptr, column.NextSibling() != nullptr});
+      };
       const ElementBox *header = nullptr;
       const ElementBox *footer = nullptr;
       List<const ElementBox *> bodies;
@@ -458,7 +507,23 @@ namespace krys::web::layout
       {
         const auto &rowGroup = Downcast<ElementBox>(*child);
         auto display = rowGroup.Style().Display();
-        if (display == css::computed::Display::TableHeaderGroup && !header)
+        if (display == css::computed::Display::TableCaption)
+        {
+          grid.Captions.push_back(&rowGroup);
+        }
+        else if (display == css::computed::Display::TableColumn)
+        {
+          addColumn(rowGroup, nullptr);
+        }
+        else if (display == css::computed::Display::TableColumnGroup)
+        {
+          addColumn(rowGroup, nullptr);
+          for (auto *column = rowGroup.FirstChild(); column; column = column->NextSibling())
+          {
+            addColumn(Downcast<ElementBox>(*column), &rowGroup);
+          }
+        }
+        else if (display == css::computed::Display::TableHeaderGroup && !header)
         {
           header = &rowGroup;
         }
@@ -481,7 +546,6 @@ namespace krys::web::layout
       }
 
       // Cells are placed in columns first, which become effective columns once every cell's end is known.
-      auto grid = TableGrid {};
       List<size_t> columnEnds;
       for (const auto *rowGroup : bodies)
       {
@@ -511,7 +575,8 @@ namespace krys::web::layout
             {
               takenUntil[taken] = rowIndex + rowSpan;
             }
-            gridRowGroup.Cells.push_back({&cellBox, rowIndex, rowSpan, column, columnSpan, columnSpan});
+            gridRowGroup.Cells.push_back(
+              {&cellBox, rowIndex, rowSpan, column, columnSpan, columnSpan, column});
             columnEnds.push_back(column + columnSpan);
             column += columnSpan;
           }
@@ -520,6 +585,7 @@ namespace krys::web::layout
       std::ranges::sort(columnEnds);
       columnEnds.erase(std::unique(columnEnds.begin(), columnEnds.end()), columnEnds.end());
       grid.ColumnCount = columnEnds.size();
+      grid.ColumnEnds = columnEnds;
       for (auto &rowGroup : grid.RowGroups)
       {
         for (auto &cell : rowGroup.Cells)
@@ -551,12 +617,106 @@ namespace krys::web::layout
       return grid;
     }
 
+    /// @brief The column or column group with no columns that column @p column (counting each column) is in,
+    /// and whether it's at its start or end, as the render tree finds it.
+    struct TableColumnPosition
+    {
+      size_t Index {0};
+      bool IsStart {false};
+      bool IsEnd {false};
+    };
+
+    KRYS_NODISCARD Maybe<TableColumnPosition> TableColumnAt(const TableGrid &grid, size_t column) noexcept
+    {
+      size_t count = 0;
+      for (size_t index = 0; index < grid.Columns.size(); ++index)
+      {
+        const auto &entry = grid.Columns[index];
+        if (entry.IsGroupWithColumns)
+        {
+          continue;
+        }
+        auto start = count;
+        count += entry.Span;
+        if (count > column)
+        {
+          return TableColumnPosition {index, start == column, start + entry.Span - 1 == column};
+        }
+      }
+      return {};
+    }
+
+    /// @brief The effective column that column @p column is in.
+    KRYS_NODISCARD size_t TableEffectiveColumnOf(const TableGrid &grid, size_t column) noexcept
+    {
+      return static_cast<size_t>(std::ranges::upper_bound(grid.ColumnEnds, column) - grid.ColumnEnds.begin());
+    }
+
+    /// @brief How many columns the effective column @p column spans.
+    KRYS_NODISCARD size_t TableEffectiveColumnSpan(const TableGrid &grid, size_t column) noexcept
+    {
+      return grid.ColumnEnds[column] - (column ? grid.ColumnEnds[column - 1] : 0);
+    }
+
     enum class TableColumnWidthType : uint8
     {
       Auto,
       Fixed,
       Percent,
     };
+
+    /// @brief The width a cell or column asks for: a fixed width (its used value) or a percentage, or auto.
+    struct TableCellWidth
+    {
+      TableColumnWidthType Type {TableColumnWidthType::Auto};
+      float Value {0};
+      bool IsCalculated {false};
+    };
+
+    KRYS_NODISCARD TableCellWidth TableWidthOf(const css::ComputedStyle &style) noexcept
+    {
+      const auto &width = style.Width();
+      if (auto fixed = width.TryFixed())
+      {
+        return {TableColumnWidthType::Fixed, css::ToUsed<float>(*fixed, style.UsedZoomForLength())};
+      }
+      if (auto percentage = width.TryPercentage())
+      {
+        return {TableColumnWidthType::Percent, percentage->Value};
+      }
+      return {TableColumnWidthType::Auto, 0, width.IsCalculated()};
+    }
+
+    /// @brief The width @p cell asks for, as the render tree takes it: its own, or if that's auto, its
+    /// columns', whose fixed widths are its border box's (@p borderAndPadding being its borders and padding).
+    KRYS_NODISCARD TableCellWidth TableCellSpecifiedWidth(const TableGrid &grid, const TableGridCell &cell,
+                                                          LayoutUnit borderAndPadding) noexcept
+    {
+      const auto &style = cell.Box->Style();
+      if (!style.Width().IsAuto())
+      {
+        return TableWidthOf(style);
+      }
+      auto column = TableColumnAt(grid, cell.RealColumn);
+      if (!column)
+      {
+        return {};
+      }
+      auto sum = 0_lu;
+      for (size_t count = 0, index = column->Index;
+           count < cell.ColSpanAttribute && index < grid.Columns.size(); ++count, ++index)
+      {
+        const auto &columnStyle = grid.Columns[index].Box->Style();
+        auto fixed = columnStyle.Width().TryFixed();
+        if (!fixed)
+        {
+          return cell.ColSpanAttribute > 1 ? TableCellWidth {} : TableWidthOf(columnStyle);
+        }
+        sum += css::ToUsed<LayoutUnit>(*fixed, columnStyle.UsedZoomForLength());
+      }
+      return {TableColumnWidthType::Fixed,
+              (sum > 0 ? std::max(0_lu, sum - borderAndPadding) : sum).ToFloat()};
+    }
 
     /// @brief What an automatic table layout knows of a column: its cells' minimum and maximum widths, the
     /// width they ask for, and the width it gets.
@@ -787,65 +947,136 @@ namespace krys::web::layout
         }
         return {};
       };
-      auto atTableSide = [&](CollapsedBorder result, TableBorderSide side, const TableGridRowGroup &rowGroup,
-                             const ElementBox &row)
+
+      // Each border competes with the next in turn, until a hidden one ends it.
+      struct Conflict
       {
-        using Part = Pair<const ElementBox *, BorderPrecedence>;
-        for (auto [box, precedence] :
-             {Part {&row, BorderPrecedence::Row}, Part {rowGroup.RowGroup, BorderPrecedence::RowGroup},
-              Part {&table, BorderPrecedence::Table}})
+        CollapsedBorder Result;
+
+        /// @brief Competes with @p other, which wins a tie if @p otherFirst is set.
+        void Against(const CollapsedBorder &other, bool otherFirst = false) noexcept
         {
-          result = ChooseCollapsedBorder(result, TableCollapsedBorderOf(*box, side, precedence));
-          if (!result.Exists())
+          if (Result.Exists())
           {
-            break;
+            Result = otherFirst ? ChooseCollapsedBorder(other, Result) : ChooseCollapsedBorder(Result, other);
           }
         }
-        return result;
       };
 
-      // A cell's left border competes with the cell before's right one, which wins a tie.
+      auto columnEntry = [&](size_t column) -> Pair<const TableGridColumn *, Maybe<TableColumnPosition>>
+      {
+        auto position = TableColumnAt(grid, column);
+        return {position ? &grid.Columns[position->Index] : nullptr, position};
+      };
+      // The column's border on @p side, and its column group's if it's on its edge, or a column group's with
+      // no columns if @p side is its edge.
+      auto againstColumn = [&](Conflict &conflict, size_t column, TableBorderSide side, bool otherFirst)
+      {
+        auto [entry, position] = columnEntry(column);
+        if (!entry)
+        {
+          return;
+        }
+        auto isStartSide = side == TableBorderSide::Left;
+        if (entry->IsGroup)
+        {
+          if (isStartSide ? position->IsStart : position->IsEnd)
+          {
+            conflict.Against(TableCollapsedBorderOf(*entry->Box, side, BorderPrecedence::ColumnGroup),
+                             otherFirst);
+          }
+          return;
+        }
+        conflict.Against(TableCollapsedBorderOf(*entry->Box, side, BorderPrecedence::Column), otherFirst);
+        if (entry->Group && !(isStartSide ? entry->HasPreviousSibling : entry->HasNextSibling))
+        {
+          conflict.Against(TableCollapsedBorderOf(*entry->Group, side, BorderPrecedence::ColumnGroup),
+                           otherFirst);
+        }
+      };
+      // At the table's top or bottom, its column's and column group's.
+      auto againstColumnEnds = [&](Conflict &conflict, size_t column, TableBorderSide side)
+      {
+        auto [entry, position] = columnEntry(column);
+        if (entry)
+        {
+          conflict.Against(TableCollapsedBorderOf(*entry->Box, side, BorderPrecedence::Column));
+          if (entry->Group)
+          {
+            conflict.Against(TableCollapsedBorderOf(*entry->Group, side, BorderPrecedence::ColumnGroup));
+          }
+        }
+      };
+
+      // A cell's left border competes with the cell before's right one, which wins a tie, then at the table's
+      // left its row's and row group's, its column's, the column before's, and the table's.
       auto left = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto result = TableCollapsedBorderOf(*cell.Box, TableBorderSide::Left, BorderPrecedence::Cell);
-        if (const auto *before = cell.Column ? cellAt(group, cell.Row, cell.Column - 1) : nullptr)
+        auto conflict =
+          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Left, BorderPrecedence::Cell)};
+        const auto *before = cell.Column ? cellAt(group, cell.Row, cell.Column - 1) : nullptr;
+        if (before)
         {
-          result = ChooseCollapsedBorder(
-            TableCollapsedBorderOf(*before->Box, TableBorderSide::Right, BorderPrecedence::Cell), result);
-          if (!result.Exists())
-          {
-            return result;
-          }
+          conflict.Against(
+            TableCollapsedBorderOf(*before->Box, TableBorderSide::Right, BorderPrecedence::Cell), true);
         }
-        return cell.Column ? result
-                           : atTableSide(result, TableBorderSide::Left, rowGroup, *rowGroup.Rows[cell.Row]);
+        auto isAtTable = !cell.Column;
+        if (isAtTable)
+        {
+          conflict.Against(
+            TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Left, BorderPrecedence::Row));
+          conflict.Against(
+            TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Left, BorderPrecedence::RowGroup));
+        }
+        againstColumn(conflict, cell.RealColumn, TableBorderSide::Left, false);
+        if (before)
+        {
+          againstColumn(conflict, cell.RealColumn - 1, TableBorderSide::Right, true);
+        }
+        if (isAtTable)
+        {
+          conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Left, BorderPrecedence::Table));
+        }
+        return conflict.Result;
       };
       auto right = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto result = TableCollapsedBorderOf(*cell.Box, TableBorderSide::Right, BorderPrecedence::Cell);
-        auto isLastColumn = cell.Column + cell.ColumnSpan >= grid.ColumnCount;
-        if (const auto *after =
-              isLastColumn ? nullptr : cellAt(group, cell.Row, cell.Column + cell.ColumnSpan))
+        auto conflict =
+          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Right, BorderPrecedence::Cell)};
+        auto isAtTable = cell.Column + cell.ColumnSpan >= grid.ColumnCount;
+        if (const auto *after = isAtTable ? nullptr : cellAt(group, cell.Row, cell.Column + cell.ColumnSpan))
         {
-          result = ChooseCollapsedBorder(
-            result, TableCollapsedBorderOf(*after->Box, TableBorderSide::Left, BorderPrecedence::Cell));
-          if (!result.Exists())
-          {
-            return result;
-          }
+          conflict.Against(
+            TableCollapsedBorderOf(*after->Box, TableBorderSide::Left, BorderPrecedence::Cell));
         }
-        return isLastColumn ? atTableSide(result, TableBorderSide::Right, rowGroup, *rowGroup.Rows[cell.Row])
-                            : result;
+        if (isAtTable)
+        {
+          conflict.Against(
+            TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Right, BorderPrecedence::Row));
+          conflict.Against(
+            TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Right, BorderPrecedence::RowGroup));
+        }
+        againstColumn(conflict, cell.RealColumn + cell.ColSpanAttribute - 1, TableBorderSide::Right, false);
+        if (!isAtTable)
+        {
+          againstColumn(conflict, cell.RealColumn + cell.ColSpanAttribute, TableBorderSide::Left, false);
+        }
+        if (isAtTable)
+        {
+          conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Right, BorderPrecedence::Table));
+        }
+        return conflict.Result;
       };
       // A cell's top border competes with the cell above's bottom one, then its row's top, the row above's
       // bottom and, in its row group's first row, its row group's top and the row group above's bottom, or
-      // the table's top. The ones above win a tie.
+      // its column's top and the table's. The ones above win a tie.
       auto top = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto result = TableCollapsedBorderOf(*cell.Box, TableBorderSide::Top, BorderPrecedence::Cell);
+        auto conflict =
+          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Top, BorderPrecedence::Cell)};
         const TableGridCell *above = nullptr;
         const ElementBox *rowAbove = nullptr;
         if (cell.Row)
@@ -860,54 +1091,38 @@ namespace krys::web::layout
         }
         if (above)
         {
-          result = ChooseCollapsedBorder(
-            TableCollapsedBorderOf(*above->Box, TableBorderSide::Bottom, BorderPrecedence::Cell), result);
-          if (!result.Exists())
-          {
-            return result;
-          }
+          conflict.Against(
+            TableCollapsedBorderOf(*above->Box, TableBorderSide::Bottom, BorderPrecedence::Cell), true);
         }
-        result =
-          ChooseCollapsedBorder(result, TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Top,
-                                                               BorderPrecedence::Row));
-        if (!result.Exists())
-        {
-          return result;
-        }
+        conflict.Against(
+          TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Top, BorderPrecedence::Row));
         if (above)
         {
-          result = ChooseCollapsedBorder(
-            TableCollapsedBorderOf(*rowAbove, TableBorderSide::Bottom, BorderPrecedence::Row), result);
-          if (!result.Exists())
-          {
-            return result;
-          }
+          conflict.Against(TableCollapsedBorderOf(*rowAbove, TableBorderSide::Bottom, BorderPrecedence::Row),
+                           true);
         }
         if (cell.Row)
         {
-          return result;
+          return conflict.Result;
         }
-        result =
-          ChooseCollapsedBorder(result, TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Top,
-                                                               BorderPrecedence::RowGroup));
-        if (!result.Exists())
-        {
-          return result;
-        }
+        conflict.Against(
+          TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Top, BorderPrecedence::RowGroup));
         if (auto previous = groupAbove(group))
         {
-          return ChooseCollapsedBorder(TableCollapsedBorderOf(*grid.RowGroups[*previous].RowGroup,
-                                                              TableBorderSide::Bottom,
-                                                              BorderPrecedence::RowGroup),
-                                       result);
+          conflict.Against(TableCollapsedBorderOf(*grid.RowGroups[*previous].RowGroup,
+                                                  TableBorderSide::Bottom, BorderPrecedence::RowGroup),
+                           true);
+          return conflict.Result;
         }
-        return ChooseCollapsedBorder(
-          result, TableCollapsedBorderOf(table, TableBorderSide::Top, BorderPrecedence::Table));
+        againstColumnEnds(conflict, cell.RealColumn, TableBorderSide::Top);
+        conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Top, BorderPrecedence::Table));
+        return conflict.Result;
       };
       auto bottom = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto result = TableCollapsedBorderOf(*cell.Box, TableBorderSide::Bottom, BorderPrecedence::Cell);
+        auto conflict =
+          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Bottom, BorderPrecedence::Cell)};
         const TableGridCell *below = nullptr;
         const ElementBox *rowBelow = nullptr;
         auto isInLastRow = cell.Row + cell.RowSpan >= rowGroup.Rows.size();
@@ -923,49 +1138,30 @@ namespace krys::web::layout
         }
         if (below)
         {
-          result = ChooseCollapsedBorder(
-            result, TableCollapsedBorderOf(*below->Box, TableBorderSide::Top, BorderPrecedence::Cell));
-          if (!result.Exists())
-          {
-            return result;
-          }
+          conflict.Against(TableCollapsedBorderOf(*below->Box, TableBorderSide::Top, BorderPrecedence::Cell));
         }
         // FIXME: The bottom of the last row a cell spans, rather than its first.
-        result = ChooseCollapsedBorder(
-          result,
+        conflict.Against(
           TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Bottom, BorderPrecedence::Row));
-        if (!result.Exists())
-        {
-          return result;
-        }
         if (below)
         {
-          result = ChooseCollapsedBorder(
-            result, TableCollapsedBorderOf(*rowBelow, TableBorderSide::Top, BorderPrecedence::Row));
-          if (!result.Exists())
-          {
-            return result;
-          }
+          conflict.Against(TableCollapsedBorderOf(*rowBelow, TableBorderSide::Top, BorderPrecedence::Row));
         }
         if (!isInLastRow)
         {
-          return result;
+          return conflict.Result;
         }
-        result =
-          ChooseCollapsedBorder(result, TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Bottom,
-                                                               BorderPrecedence::RowGroup));
-        if (!result.Exists())
-        {
-          return result;
-        }
+        conflict.Against(
+          TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Bottom, BorderPrecedence::RowGroup));
         if (auto next = groupBelow(group))
         {
-          return ChooseCollapsedBorder(result, TableCollapsedBorderOf(*grid.RowGroups[*next].RowGroup,
-                                                                      TableBorderSide::Top,
-                                                                      BorderPrecedence::RowGroup));
+          conflict.Against(TableCollapsedBorderOf(*grid.RowGroups[*next].RowGroup, TableBorderSide::Top,
+                                                  BorderPrecedence::RowGroup));
+          return conflict.Result;
         }
-        return ChooseCollapsedBorder(
-          result, TableCollapsedBorderOf(table, TableBorderSide::Bottom, BorderPrecedence::Table));
+        againstColumnEnds(conflict, cell.RealColumn, TableBorderSide::Bottom);
+        conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Bottom, BorderPrecedence::Table));
+        return conflict.Result;
       };
 
       auto borders = TableCollapsedBorders {};
@@ -1002,6 +1198,12 @@ namespace krys::web::layout
       {
         widest = 0.f;
         if (!grid.ColumnCount || !widen(table, side))
+        {
+          return 0_lu;
+        }
+        // The render tree takes the last effective column's index as a column's here.
+        if (auto column = TableColumnAt(grid, side == TableBorderSide::Left ? 0 : grid.ColumnCount - 1);
+            column && !widen(*grid.Columns[column->Index].Box, side))
         {
           return 0_lu;
         }
@@ -1050,10 +1252,20 @@ namespace krys::web::layout
               {
                 continue;
               }
-              if (widen(*cell->Box, side))
+              // As at the sides, the effective column's index is taken as a column's.
+              auto position = TableColumnAt(grid, column);
+              const auto *columnBox = position ? grid.Columns[position->Index].Box : nullptr;
+              if (TableBorderSideOf(cell->Box->Style(), side).HasHiddenStyle()
+                  || (columnBox && TableBorderSideOf(columnBox->Style(), side).HasHiddenStyle()))
               {
-                allHidden = false;
+                continue;
               }
+              allHidden = false;
+              if (columnBox)
+              {
+                widen(*columnBox, side);
+              }
+              widen(*cell->Box, side);
             }
             if (allHidden)
             {
@@ -1231,9 +1443,9 @@ namespace krys::web::layout
         Maybe<LayoutUnit> insetContentHeight = null, Maybe<BlockLayoutEdges> borders = null) noexcept
       {
         const auto &style = box.Style();
-        if (style.Display() == css::computed::Display::Table)
+        if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
-          // FIXME: Floated and absolutely positioned tables.
+          // FIXME: Absolutely positioned tables.
           return LayoutTableBox(box, containingBlockWidth, contentLeft, top, borderBoxWidthBesideFloats);
         }
         auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
@@ -1290,7 +1502,8 @@ namespace krys::web::layout
         // inline-level box's are 0.
         if (auto remaining =
               containingBlockWidth - margin.Left - horizontalBorderAndPadding - usedWidth - margin.Right;
-            !isFloat && box.IsBlockLevelBox() && (!insetContentWidth || replacedSize) && remaining > 0)
+            !isFloat && (box.IsBlockLevelBox() || box.IsTableCaption())
+            && (!insetContentWidth || replacedSize) && remaining > 0)
         {
           auto leftIsAuto = style.MarginLeft().IsAuto();
           auto rightIsAuto = style.MarginRight().IsAuto();
@@ -1597,10 +1810,48 @@ namespace krys::web::layout
           const TableGridCell *Cell;
           float Minimum;
           float Maximum;
+          TableCellWidth Width;
         };
 
         List<SpanningCell> spanningCells;
         auto collapsed = ResolveTableCollapsedBorders(table, grid);
+
+        // A column or column group with no columns spanning one effective column asks for its width, or its
+        // column group's.
+        const css::ComputedStyle *groupStyle = nullptr;
+        size_t realColumn = 0;
+        for (const auto &entry : grid.Columns)
+        {
+          if (entry.IsGroupWithColumns)
+          {
+            groupStyle = &entry.Box->Style();
+            continue;
+          }
+          auto columnWidth = TableWidthOf(entry.Box->Style());
+          if (columnWidth.IsCalculated || columnWidth.Type == TableColumnWidthType::Auto)
+          {
+            columnWidth = groupStyle ? TableWidthOf(*groupStyle) : TableCellWidth {};
+          }
+          auto effectiveColumn = TableEffectiveColumnOf(grid, realColumn);
+          if (columnWidth.Type != TableColumnWidthType::Auto && columnWidth.Value > 0 && entry.Span == 1
+              && effectiveColumn < grid.ColumnCount && TableEffectiveColumnSpan(grid, effectiveColumn) == 1)
+          {
+            auto &column = widths.Columns[effectiveColumn];
+            column.CellType = columnWidth.Type;
+            column.CellWidth = columnWidth.Value;
+            if (columnWidth.Type == TableColumnWidthType::Fixed)
+            {
+              column.CellMaximum = std::max(column.CellMaximum, columnWidth.Value);
+            }
+          }
+          realColumn += entry.Span;
+          // The last column in a column group ends it.
+          if (!entry.IsGroup && !entry.HasNextSibling)
+          {
+            groupStyle = nullptr;
+          }
+        }
+
         for (size_t group = 0; group < grid.RowGroups.size(); ++group)
         {
           const auto &rowGroup = grid.RowGroups[group];
@@ -1619,13 +1870,25 @@ namespace krys::web::layout
             }
             auto content = ContentIntrinsicWidths(*cell.Box);
             auto borderAndPadding = edges.HorizontalBorderAndPadding();
+            auto width = TableCellSpecifiedWidth(grid, cell, borderAndPadding);
+            // A fixed width is a cell's maximum, if not less than its minimum, as the render tree has it.
+            if (width.Type == TableColumnWidthType::Fixed && width.Value > 0)
+            {
+              auto contentWidth = LayoutUnit(width.Value);
+              if (cellStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
+              {
+                contentWidth = std::max(0_lu, contentWidth - borderAndPadding);
+              }
+              content.Maximum = std::max(content.Minimum, contentWidth);
+            }
             if (cell.ColSpanAttribute != 1)
             {
               // Spanning cells get their share once the others have theirs, but a cell starting in a column
               // makes it at least 1px wide if it has any width.
               auto maximum = (content.Maximum + borderAndPadding).ToFloat();
               column.CellMinimum = std::max(column.CellMinimum, maximum ? 1.f : 0.f);
-              spanningCells.push_back({&cell, (content.Minimum + borderAndPadding).ToFloat(), maximum});
+              spanningCells.push_back(
+                {&cell, (content.Minimum + borderAndPadding).ToFloat(), maximum, width});
               continue;
             }
             column.CellMinimum =
@@ -1633,11 +1896,10 @@ namespace krys::web::layout
             column.CellMaximum =
               std::max(column.CellMaximum, (content.Maximum + borderAndPadding).CeilToFloat());
 
-            const auto &width = cellStyle.Width();
-            if (auto fixed = width.TryFixed(); fixed && fixed->IsPositive())
+            if (width.Type == TableColumnWidthType::Fixed && width.Value > 0)
             {
               // Its border box width, which a fixed width larger than the others' sets.
-              auto borderBoxWidth = css::ToUsed<float>(*fixed, cellStyle.UsedZoomForLength());
+              auto borderBoxWidth = width.Value;
               if (cellStyle.BoxSizing() != css::computed::BoxSizing::BorderBox)
               {
                 borderBoxWidth += borderAndPadding.ToFloat();
@@ -1650,18 +1912,17 @@ namespace krys::web::layout
                 column.CellWidth = borderBoxWidth;
               }
             }
-            else if (auto percentage = width.TryPercentage())
+            else if (width.Type == TableColumnWidthType::Percent)
             {
               widths.HasPercent = true;
-              if (percentage->Value > 0
-                  && (column.CellType != TableColumnWidthType::Percent
-                      || percentage->Value > column.CellWidth))
+              if (width.Value > 0
+                  && (column.CellType != TableColumnWidthType::Percent || width.Value > column.CellWidth))
               {
                 column.CellType = TableColumnWidthType::Percent;
-                column.CellWidth = percentage->Value;
+                column.CellWidth = width.Value;
               }
             }
-            else if (width.IsCalculated())
+            else if (width.IsCalculated)
             {
               column.CellType = TableColumnWidthType::Auto;
             }
@@ -1690,9 +1951,9 @@ namespace krys::web::layout
         auto spanningMaximum = 0.f;
         for (const auto &cell : orderedSpanningCells)
         {
-          spanningMaximum =
-            std::max(spanningMaximum, AddSpanningTableCellWidths(widths.Columns, *cell.Cell, cell.Minimum,
-                                                                 cell.Maximum, spacing.ToFloat()));
+          spanningMaximum = std::max(
+            spanningMaximum, AddSpanningTableCellWidths(widths.Columns, *cell.Cell, cell.Width, cell.Minimum,
+                                                        cell.Maximum, spacing.ToFloat()));
         }
 
         // The table's widths add up its columns'. Percentage columns would make it wide enough for each to
@@ -1750,6 +2011,20 @@ namespace krys::web::layout
           }
           maximum = minimum;
         }
+        // A caption's minimum, with its fixed margins, is the table's least.
+        for (const auto *caption : grid.Captions)
+        {
+          const auto &captionStyle = caption->Style();
+          auto captionMinimum = BorderBoxIntrinsicWidths(*caption).Minimum;
+          for (const auto *captionMargin : {&captionStyle.MarginLeft(), &captionStyle.MarginRight()})
+          {
+            if (auto fixed = captionMargin->TryFixed())
+            {
+              captionMinimum += css::ToUsed<LayoutUnit>(*fixed, captionStyle.UsedZoomForLength());
+            }
+          }
+          minimum = std::max(minimum, captionMinimum);
+        }
         widths.Widths = {minimum, std::max(maximum, minimum)};
         return widths;
       }
@@ -1784,16 +2059,16 @@ namespace krys::web::layout
       /// theirs, and a percentage over the columns without one. Returns how wide its percentage would make
       /// the table.
       KRYS_NODISCARD static float AddSpanningTableCellWidths(List<TableColumnLayout> &columns,
-                                                             const TableGridCell &cell, float cellMinimum,
+                                                             const TableGridCell &cell,
+                                                             const TableCellWidth &width, float cellMinimum,
                                                              float cellMaximum, float spacing) noexcept
       {
-        const auto &width = cell.Box->Style().Width();
         auto cellPercent = Maybe<float> {};
-        if (auto percentage = width.TryPercentage(); percentage && percentage->Value > 0)
+        if (width.Type == TableColumnWidthType::Percent && width.Value > 0)
         {
-          cellPercent = percentage->Value;
+          cellPercent = width.Value;
         }
-        auto cellIsPercentOrCalculated = cellPercent || width.IsCalculated();
+        auto cellIsPercentOrCalculated = cellPercent || width.IsCalculated;
         auto first = cell.Column;
         auto last = first;
         // The spacing between the columns is the cell's.
@@ -2195,7 +2470,7 @@ namespace krys::web::layout
                                                     LayoutUnit contentLeft, LayoutUnit top,
                                                     Maybe<LayoutUnit> borderBoxWidthBesideFloats) noexcept
       {
-        // FIXME: Captions, specified heights and visibility: collapse.
+        // FIXME: Specified heights and visibility: collapse.
         const auto &style = table.Style();
         auto grid = BuildTableGrid(_tree, table);
         auto collapsed = ResolveTableCollapsedBorders(table, grid);
@@ -2232,7 +2507,9 @@ namespace krys::web::layout
         {
           width = std::max(width, *minimum);
         }
-        if (auto remaining = containingBlockWidth - margin.Left - width - margin.Right; remaining > 0)
+        // A float's and an inline table's auto margins are 0.
+        if (auto remaining = containingBlockWidth - margin.Left - width - margin.Right;
+            remaining > 0 && !table.IsFloatingPositioned() && !table.IsInlineTableBox())
         {
           auto leftIsAuto = style.MarginLeft().IsAuto();
           auto rightIsAuto = style.MarginRight().IsAuto();
@@ -2267,7 +2544,31 @@ namespace krys::web::layout
         BoxFragment fragment;
         fragment.GeneratingBox = ShareCheckedPtr<const Box>(&table);
         fragment.PaintsOwnBorders = !collapsed;
-        auto contentTop = border.Top + padding.Top;
+        // Captions go above or below the table box, as wide as the table.
+        auto tableHeight = 0_lu;
+        auto layoutCaptions = [&](css::computed::CaptionSide side)
+        {
+          for (const auto *caption : grid.Captions)
+          {
+            if (caption->Style().CaptionSide() != side)
+            {
+              continue;
+            }
+            auto captionMarginTop = ResolveBlockLayoutBoxEdges(caption->Style(), width).Margin.Top;
+            auto captionFloats = CreateUnique<PlacedFloats>(*caption);
+            auto laidOut =
+              LayoutBlockBox(*caption, width, null, 0_lu, tableHeight + captionMarginTop, *captionFloats);
+            tableHeight +=
+              laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
+            fragment.Children.push_back(krys::move(laidOut.Fragment));
+          }
+        };
+        layoutCaptions(css::computed::CaptionSide::Top);
+        auto tableBoxTop = tableHeight;
+        auto contentTop = tableBoxTop + border.Top + padding.Top;
+        // The baseline: the first row's, or the bottom of its cells' content, or its top if it has no cells.
+        auto tableBaseline = Maybe<LayoutUnit> {};
+        auto hasBaselineRow = false;
         auto rowGroupTop = contentTop;
         auto isFirstRowGroup = true;
         // Each cell's border box in the table, for its collapsed borders.
@@ -2416,6 +2717,8 @@ namespace krys::web::layout
           BoxFragment rowGroupFragment;
           rowGroupFragment.GeneratingBox = ShareCheckedPtr<const Box>(rowGroup.RowGroup);
           rowGroupFragment.PaintsOwnBorders = false;
+          rowGroupFragment.PaintsOwnBackground = false;
+          auto cellContentBottom = Maybe<LayoutUnit> {};
           auto &groupCellRects = cellRects.emplace_back(rowGroup.Cells.size());
           rowGroupFragment.BorderBoxRect =
             LayoutRect(border.Left + padding.Left, rowGroupTop, contentWidth, rowPositions.back());
@@ -2427,6 +2730,7 @@ namespace krys::web::layout
             BoxFragment rowFragment;
             rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(&row);
             rowFragment.PaintsOwnBorders = false;
+            rowFragment.PaintsOwnBackground = false;
             rowFragment.BorderBoxRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
             SetTablePartGeometry(row, rowFragment.BorderBoxRect);
             for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
@@ -2449,12 +2753,50 @@ namespace krys::web::layout
               auto &cellGeometry = _layoutState->EnsureGeometryForBox(*cell.Box);
               cellGeometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
               laidOut.Fragment.PaintsOwnBorders = !collapsed;
+              if (auto column = TableColumnAt(grid, cell.RealColumn))
+              {
+                const auto &entry = grid.Columns[column->Index];
+                if (entry.Group)
+                {
+                  laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Group));
+                }
+                laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Box));
+              }
+              laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(rowGroup.RowGroup));
+              laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(&row));
+              if (rowIndex == 0 && !hasBaselineRow && !rowBaselines[0])
+              {
+                if (auto contentHeight = laidOut.Fragment.ContentBoxRect.Height())
+                {
+                  auto contentBottom = rowPositions[0] + offset + cellEdges[index].Border.Top
+                                       + cellEdges[index].Padding.Top + contentHeight;
+                  cellContentBottom = std::max(cellContentBottom.value_or(contentBottom), contentBottom);
+                }
+              }
               groupCellRects[index] = laidOut.Fragment.BorderBoxRect;
               groupCellRects[index].Move(rowGroupFragment.BorderBoxRect.X(),
                                          rowGroupFragment.BorderBoxRect.Y() + rowPositions[rowIndex]);
               rowFragment.Children.push_back(krys::move(laidOut.Fragment));
             }
             rowGroupFragment.Children.push_back(krys::move(rowFragment));
+          }
+          if (rowCount && !hasBaselineRow)
+          {
+            // The first row group with rows gives the baseline.
+            hasBaselineRow = true;
+            auto rowGroupOffset = LayoutUnit(rowGroupTop.ToInt());
+            if (rowBaselines[0])
+            {
+              tableBaseline = rowGroupOffset + rowPositions[0] + rowBaselines[0];
+            }
+            else if (cellContentBottom)
+            {
+              tableBaseline = rowGroupOffset + *cellContentBottom;
+            }
+            else if (!rowGroup.Rows[0]->FirstChild())
+            {
+              tableBaseline = rowGroupOffset;
+            }
           }
           rowGroupTop += rowPositions.back();
           fragment.Children.push_back(krys::move(rowGroupFragment));
@@ -2509,14 +2851,22 @@ namespace krys::web::layout
 
         auto height = rowGroupTop - contentTop;
         geometry.SetContentBoxHeight(height);
-        fragment.BorderBoxRect =
-          LayoutRect(contentLeft + margin.Left, top, width, height + edges.VerticalBorderAndPadding());
+        auto tableBoxHeight = height + edges.VerticalBorderAndPadding();
+        tableHeight = tableBoxTop + tableBoxHeight;
+        layoutCaptions(css::computed::CaptionSide::Bottom);
+        fragment.BorderBoxRect = LayoutRect(contentLeft + margin.Left, top, width, tableHeight);
+        if (!grid.Captions.empty())
+        {
+          fragment.DecorationRect = LayoutRect(0_lu, tableBoxTop, width, tableBoxHeight);
+        }
         fragment.ContentBoxRect = LayoutRect(border.Left + padding.Left, contentTop, contentWidth, height);
         auto topMargins = AdjoiningMargins {};
         topMargins.Add(margin.Top);
         auto bottomMargins = AdjoiningMargins {};
         bottomMargins.Add(margin.Bottom);
-        return LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, false, null, null};
+        // A table gives its parent no last baseline, as the render tree's doesn't.
+        return LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, false, null,
+                                tableBaseline};
       }
 
       /// @brief Gives the inline formatting context and float placement the geometry of a row group or row,
@@ -2697,9 +3047,13 @@ namespace krys::web::layout
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
-        if (!box.IsFloatingPositioned() && laidOut.Baseline && css::computed::IsOverflowVisible(box.Style()))
+        // An inline table's is its first row's.
+        auto baseline = box.IsInlineTableBox()                          ? laidOut.FirstBaseline
+                        : css::computed::IsOverflowVisible(box.Style()) ? laidOut.Baseline
+                                                                        : null;
+        if (!box.IsFloatingPositioned() && baseline)
         {
-          const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *laidOut.Baseline);
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *baseline);
         }
         _inlineContentLayouts.insert_or_assign(&box, krys::move(laidOut));
       }
@@ -3210,6 +3564,15 @@ namespace krys::web::layout
           auto &geometry = _layoutState->EnsureGeometryForBox(*childBox);
           auto borderAndPadding =
             ResolveBlockLayoutBoxEdges(childBox->Style(), 0_lu).HorizontalBorderAndPadding();
+          if (childBox->IsInlineTableBox())
+          {
+            // A table's borders and padding can be collapsed ones.
+            auto grid = BuildTableGrid(_tree, *childBox);
+            auto edges =
+              TableBoxEdges(childBox->Style(), 0_lu, ResolveTableCollapsedBorders(*childBox, grid));
+            SetBlockLayoutGeometryEdges(geometry, edges);
+            borderAndPadding = edges.HorizontalBorderAndPadding();
+          }
           geometry.SetContentBoxWidth(
             std::max(0_lu, BorderBoxIntrinsicWidths(*childBox).*width - borderAndPadding));
           geometry.SetContentBoxHeight(0_lu);
@@ -3319,7 +3682,7 @@ namespace krys::web::layout
       KRYS_NODISCARD IntrinsicWidths BorderBoxIntrinsicWidths(const ElementBox &box) noexcept
       {
         const auto &style = box.Style();
-        if (style.Display() == css::computed::Display::Table)
+        if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
           return TableIntrinsicWidths(box, BuildTableGrid(_tree, box)).Widths;
         }

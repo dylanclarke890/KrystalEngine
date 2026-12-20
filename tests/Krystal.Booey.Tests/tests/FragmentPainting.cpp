@@ -162,6 +162,15 @@ namespace krys::boo::tests
       u8R"html(</style><table><tr style="background: #eef"><td style="border-right: 5px solid red">One</td>)html"
       u8R"html(<td style="background: #fc8">Two</td><td>Three</td></tr><tr><td colspan=2 style="border-top: 3px solid green">)html"
       u8R"html(Wide</td><td style="border-style: hidden">Hidden</td></tr></table>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "table-backgrounds",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { border: 1px solid })html"
+      u8R"html(</style><p>Before <table style="display: inline-table; background: #eee"><tr><td>Inline</td></tr></table> after</p>)html"
+      u8R"html(<table style="border: 2px solid; background: #ddf"><caption style="background: #ffc">Caption</caption>)html"
+      u8R"html(<colgroup style="background: #fcc"><col><col style="background: #cfc"></colgroup>)html"
+      u8R"html(<tbody style="background: #ccf"><tr><td>One</td><td>Two</td><td>Three</td></tr>)html"
+      u8R"html(<tr style="background: #fcf"><td>Four</td><td style="background: #fff">Five</td><td>Six</td></tr></tbody>)html"
+      u8R"html(<caption style="caption-side: bottom">Below</caption></table>)html");
   }
 
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")

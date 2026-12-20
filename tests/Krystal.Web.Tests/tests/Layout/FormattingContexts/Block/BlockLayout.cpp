@@ -587,6 +587,50 @@ namespace krys::web::layout::tests
       u8R"html(<tr><td id=d3 style="border-width: 5px">x</td><td id=d4>x</td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: table captions match the render tree", "[Layout][BlockLayout][css2:tables]")
+  {
+    // Captions go above or below the table box, as wide as the table, which is at least as wide as they need.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px } td { border: 1px solid }",
+      u8R"html(<table id=a style="border: 3px solid"><caption id=a1>xx xx</caption><tr><td id=a2>xxxx</td></tr>)html"
+      u8R"html(<caption id=a3 style="caption-side: bottom; margin: 2px 5px; padding: 1px">x</caption></table>)html"
+      u8R"html(<table id=b><caption id=b1>xxxxxxxxxxxx</caption><tr><td id=b2>x</td><td id=b3>x</td></tr></table>)html"
+      u8R"html(<table id=c style="border-collapse: collapse; border: 4px solid"><caption id=c1 style="width: 40px; margin: 0 auto">)html"
+      u8R"html(x</caption><tr><td id=c2>xxxxxx</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: table columns match the render tree", "[Layout][BlockLayout][css2:tables]")
+  {
+    // Columns and column groups spanning one column ask for their widths, and give them to their cells with
+    // auto widths; in the collapsing border model their borders compete with their cells'.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px } td { border: 1px solid; padding: 2px }",
+      u8R"html(<table><col style="width: 60px"><col span=2 style="width: 30px"><col style="width: 20%">)html"
+      u8R"html(<tr><td id=a1>x</td><td id=a2>x</td><td id=a3>x</td><td id=a4>x</td></tr></table>)html"
+      u8R"html(<table><colgroup style="width: 50px"><col><col style="width: 25px"></colgroup><colgroup span=2></colgroup>)html"
+      u8R"html(<tr><td id=b1>x</td><td id=b2>x</td><td id=b3>x</td><td id=b4 style="width: 10px">x</td></tr>)html"
+      u8R"html(<tr><td id=b5 colspan=2>xxxxxxxxxxxx</td><td id=b6>x</td><td id=b7>x</td></tr></table>)html"
+      u8R"html(<table style="border-collapse: collapse"><colgroup style="border: 5px solid"><col><col style="border-left: 7px solid">)html"
+      u8R"html(</colgroup><col style="border: 3px solid"><tr><td id=c1>x</td><td id=c2>x</td><td id=c3>x</td></tr>)html"
+      u8R"html(<tr><td id=c4>x</td><td id=c5>x</td><td id=c6>x</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: inline and floated tables match the render tree",
+            "[Layout][BlockLayout][css2:tables]")
+  {
+    // An inline table sits on its line by its first row's baseline; a floated one shrinks to fit too, and
+    // text flows around it.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 1px solid }",
+      u8R"html(<div>xx <table id=a style="display: inline-table"><tr><td id=a1>x</td><td id=a2>x<br>x</td></tr>)html"
+      u8R"html(</table> xx <span id=s style="display: inline-table; border: 2px solid"><span id=s1 )html"
+      u8R"html(style="display: table-cell; padding: 3px">yy</span></span> zz</div>)html"
+      u8R"html(<div><table id=b style="float: left; margin: 0 auto"><tr><td id=b1>float</td></tr></table>)html"
+      u8R"html(<table id=c style="float: right; border-collapse: collapse; border: 3px solid"><tr><td id=c1>x</td></tr></table>)html"
+      u8R"html(text beside the floats</div>)html"
+      u8R"html(<div>x<table id=d style="display: inline-table"><tr><td id=d1></td></tr></table>x</div>)html"));
+  }
+
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")
   {
     // The header group comes first and the footer group last, wherever they are; runs of other boxes get

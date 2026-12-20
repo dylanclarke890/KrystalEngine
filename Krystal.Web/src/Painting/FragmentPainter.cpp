@@ -219,11 +219,27 @@ namespace krys::web::painting
                              float deviceScaleFactor) noexcept
     {
       // Backgrounds and borders are snapped to device pixels, as the render tree's painters snap them.
-      auto rect = SnapRectToDevicePixels(borderBox, deviceScaleFactor);
+      auto decorationRect = borderBox;
+      if (fragment.DecorationRect)
+      {
+        decorationRect = *fragment.DecorationRect;
+        decorationRect.MoveBy(borderBox.Location());
+      }
+      auto rect = SnapRectToDevicePixels(decorationRect, deviceScaleFactor);
       const auto &style = fragment.GeneratingBox->Style();
+      // A table cell paints its column group's, column's, row group's and row's backgrounds under its own.
+      // FIXME: Background images, positioned in the box they're from.
+      for (const auto &box : fragment.BackgroundBoxes)
+      {
+        if (auto colour = FragmentBackgroundColour(box->Style()); colour.IsVisible())
+        {
+          context.FillRect(rect, colour);
+        }
+      }
       // The canvas paints the background propagated to it.
       if (auto colour = FragmentBackgroundColour(style);
-          fragment.GeneratingBox.get() != canvasBackgroundBox && colour.IsVisible())
+          fragment.PaintsOwnBackground && fragment.GeneratingBox.get() != canvasBackgroundBox
+          && colour.IsVisible())
       {
         context.FillRect(rect, colour);
       }

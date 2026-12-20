@@ -66,6 +66,9 @@ namespace krys::web::layout
       RowGroup,
       Row,
       Cell,
+      Caption,
+      ColumnGroup,
+      Column,
     };
 
     KRYS_NODISCARD BoxTreeTablePart TablePartOf(const Box &box) noexcept
@@ -77,6 +80,9 @@ namespace krys::web::layout
         case css::computed::Display::TableFooterGroup: return BoxTreeTablePart::RowGroup;
         case css::computed::Display::TableRow:         return BoxTreeTablePart::Row;
         case css::computed::Display::TableCell:        return BoxTreeTablePart::Cell;
+        case css::computed::Display::TableCaption:     return BoxTreeTablePart::Caption;
+        case css::computed::Display::TableColumnGroup: return BoxTreeTablePart::ColumnGroup;
+        case css::computed::Display::TableColumn:      return BoxTreeTablePart::Column;
         default:                                       return BoxTreeTablePart::None;
       }
     }
@@ -208,14 +214,18 @@ namespace krys::web::layout
         auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
                        || display == css::computed::Display::InlineBlock || isListItem
-                       || display == css::computed::Display::TableCell;
-        auto isTable = display == css::computed::Display::Table;
+                       || display == css::computed::Display::TableCell
+                       || display == css::computed::Display::TableCaption;
+        auto isTable =
+          display == css::computed::Display::Table || display == css::computed::Display::InlineTable;
         auto isRowGroup = display == css::computed::Display::TableRowGroup
                           || display == css::computed::Display::TableHeaderGroup
                           || display == css::computed::Display::TableFooterGroup;
         auto isRow = display == css::computed::Display::TableRow;
-        // FIXME: Inline tables, captions and columns.
-        if (!isBlock && !isTable && !isRowGroup && !isRow && display != css::computed::Display::Inline)
+        auto isColumnGroup = display == css::computed::Display::TableColumnGroup;
+        auto isColumn = display == css::computed::Display::TableColumn;
+        if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn
+            && display != css::computed::Display::Inline)
         {
           return nullptr;
         }
@@ -233,6 +243,20 @@ namespace krys::web::layout
         else if (isRow)
         {
           AppendTableRowChildren(*box, CreateChildBoxes(*element, *box));
+        }
+        else if (isColumnGroup)
+        {
+          // A column group holds only columns, and a column nothing.
+          for (auto &child : CreateChildBoxes(*element, *box))
+          {
+            if (TablePartOf(*child) == BoxTreeTablePart::Column)
+            {
+              box->AppendChild(krys::move(child));
+            }
+          }
+        }
+        else if (isColumn)
+        {
         }
         else if (isBlock)
         {
@@ -438,8 +462,8 @@ namespace krys::web::layout
         return children;
       }
 
-      /// @brief Appends a table's children to @p table: its row groups, with runs of other children in
-      /// anonymous row groups, leaving out white space between them.
+      /// @brief Appends a table's children to @p table: its row groups, captions, column groups and columns,
+      /// with runs of other children in anonymous row groups, leaving out white space between them.
       /// @see https://www.w3.org/TR/CSS2/tables.html#anonymous-boxes
       void AppendTableChildren(ElementBox &table, Element &element) noexcept
       {
@@ -461,7 +485,9 @@ namespace krys::web::layout
           {
             continue;
           }
-          if (TablePartOf(*box) == BoxTreeTablePart::RowGroup)
+          if (auto part = TablePartOf(*box);
+              part == BoxTreeTablePart::RowGroup || part == BoxTreeTablePart::Caption
+              || part == BoxTreeTablePart::ColumnGroup || part == BoxTreeTablePart::Column)
           {
             appendRun();
             table.AppendChild(krys::move(box));

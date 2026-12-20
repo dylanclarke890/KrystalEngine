@@ -3,6 +3,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
@@ -97,6 +98,18 @@ namespace krys::web::layout
 
     /// @brief A table's collapsed borders, in the order they're painted, after its cells' backgrounds.
     List<CollapsedBorderLine> CollapsedBorders;
+
+    /// @brief Where its background and borders are painted, relative to its border box, if not there: a
+    /// table's leave out its captions.
+    Maybe<LayoutRect> DecorationRect;
+
+    /// @brief The boxes whose backgrounds a table cell paints under its own: its column group's, column's,
+    /// row group's and row's.
+    List<CheckedPtr<const Box>> BackgroundBoxes;
+
+    /// @brief Whether it paints its own background: not a table row's or row group's, which their cells
+    /// paint.
+    bool PaintsOwnBackground {true};
 
     /// @brief Whether its borders are painted with its background: not a table's or its cells' in the
     /// collapsing border model, whose table paints the borders that win, nor a row's or row group's.
