@@ -747,6 +747,7 @@ set(KRYSTAL_WEB_TESTS_LAYOUT_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
+  tests/Layout/FormattingContexts/Block/BlockLayout.cpp
   tests/Layout/Floats/FloatingContext.cpp
   tests/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.cpp
   tests/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.cpp

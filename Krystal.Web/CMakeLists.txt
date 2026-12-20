@@ -3630,6 +3630,9 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
 )
 
 set(KRYSTAL_WEB_LAYOUT_HEADERS
+  include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp
+  include/Krystal.Web/Layout/Fragments/BoxFragment.hpp
+  include/Krystal.Web/Layout/LayoutTree/BoxTree.hpp
   include/Krystal.Web/Layout/Floats/FloatAvoider.hpp
   include/Krystal.Web/Layout/Floats/FloatingContext.hpp
   include/Krystal.Web/Layout/Floats/PlacedFloats.hpp
@@ -3725,6 +3728,9 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 )
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
+  src/Layout/FormattingContexts/Block/BlockLayout.cpp
+  src/Layout/Fragments/BoxFragment.cpp
+  src/Layout/LayoutTree/BoxTree.cpp
   src/Layout/Floats/FloatAvoider.cpp
   src/Layout/Floats/FloatingContext.cpp
   src/Layout/Floats/PlacedFloats.cpp
