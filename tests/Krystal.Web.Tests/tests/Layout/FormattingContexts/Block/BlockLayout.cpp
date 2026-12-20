@@ -106,7 +106,6 @@ namespace krys::web::layout::tests
 
   TEST_CASE("BlockLayout: nested boxes match the render tree", "[Layout][BlockLayout]")
   {
-    // Vertical margins only where they don't adjoin another margin, as margins don't collapse yet.
     CheckBlockLayoutMatchesRenderTree(
       u8R"html(<!DOCTYPE html><body>)html"
       u8R"html(<div style="padding: 1px; border: 2px solid"><div style="margin: 10px 20px; height: 10px"></div></div>)html"
@@ -114,5 +113,47 @@ namespace krys::web::layout::tests
       u8R"html(<div style="height: 5px"></div><div style="display: none; height: 50px"></div>)html"
       u8R"html(<div style="width: 50%; padding-left: 10px"><div style="height: 7px; margin-left: 25%"></div></div>)html"
       u8R"html(</div>)html");
+  }
+
+  TEST_CASE("BlockLayout: sibling margins collapse as the render tree's do",
+            "[Layout][BlockLayout][css2:collapsing-margins]")
+  {
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>div { height: 10px } </style><body style="padding: 1px">)html"
+      u8R"html(<div style="margin-bottom: 20px"></div><div style="margin-top: 30px"></div>)html"
+      u8R"html(<div style="margin-bottom: 20px"></div><div style="margin-top: -5px"></div>)html"
+      u8R"html(<div style="margin-bottom: -10px"></div><div style="margin-top: -20px"></div>)html"
+      u8R"html(<div style="margin: 5% 0"></div><div style="margin: 12px 0"></div>)html");
+  }
+
+  TEST_CASE("BlockLayout: parent and child margins collapse as the render tree's do",
+            "[Layout][BlockLayout][css2:collapsing-margins]")
+  {
+    // The first child's top margin collapses with the body's 8px, and the last one's bottom margin too.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><body>)html"
+      u8R"html(<div style="margin-top: 20px"><div style="margin-top: 30px; height: 10px"></div></div>)html"
+      u8R"html(<div style="margin: 5px 0"><div><div style="margin: -15px 0 25px; height: 10px"></div></div></div>)html"
+      u8R"html(<div style="padding-top: 1px"><div style="margin-top: 10px; height: 10px"></div></div>)html"
+      u8R"html(<div style="border-bottom: 2px solid"><div style="margin-bottom: 10px; height: 10px"></div></div>)html"
+      u8R"html(<div style="display: flow-root"><div style="margin: 10px 0; height: 10px"></div></div>)html"
+      u8R"html(<div style="overflow: hidden"><div style="margin: 10px 0; height: 10px"></div></div>)html"
+      u8R"html(<div style="height: 30px"><div style="margin: 10px 0; height: 10px"></div></div>)html"
+      u8R"html(<div style="margin-bottom: 40px"><div style="margin-bottom: 15px; height: 10px"></div></div>)html");
+  }
+
+  TEST_CASE("BlockLayout: margins collapse through empty boxes as the render tree's do",
+            "[Layout][BlockLayout][css2:collapsing-margins]")
+  {
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><body style="border: 1px solid">)html"
+      u8R"html(<div style="height: 10px; margin-bottom: 10px"></div><div style="margin: 15px 0 25px"></div>)html"
+      u8R"html(<div style="height: 10px"></div><div style="margin: 20px 0"><div style="margin: -30px 0"></div></div>)html"
+      u8R"html(<div style="height: 10px"></div><div style="margin: 10px 0; height: 0"></div>)html"
+      u8R"html(<div style="height: 10px; margin-bottom: 5px"></div><div style="margin: 10px 0; min-height: 1px"></div>)html"
+      u8R"html(<div style="margin-top: 7px"><div style="margin-top: 12px"></div><div style="height: 10px"></div></div>)html"
+      u8R"html(<div style="padding-bottom: 3px"><div style="margin: 9px 0"></div></div>)html"
+      u8R"html(<div style="min-height: 40px"><div style="margin-bottom: 30px; height: 10px"></div></div>)html"
+      u8R"html(<div style="height: 10px"></div>)html");
   }
 }
