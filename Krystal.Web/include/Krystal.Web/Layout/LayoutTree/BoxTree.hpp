@@ -4,6 +4,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 
 namespace krys::web
 {
@@ -25,8 +26,8 @@ namespace krys::web::layout
   /// boxes; and tables (`display: table` or `inline-table`) with their captions, column groups, columns, row
   /// groups, rows and cells, wrapping other children of a table in anonymous row groups, of a row group in
   /// anonymous rows and of a row in anonymous cells, and table parts outside tables in anonymous tables. Any
-  /// other element is left out with its subtree, as are in-flow block-level boxes inside inline boxes. Text is
-  /// transformed by `text-transform`, as the render tree's renderers transform it.
+  /// other element is left out with its subtree, as are in-flow block-level boxes inside inline boxes. Text
+  /// is transformed by `text-transform`, as the render tree's renderers transform it.
   /// @see https://drafts.csswg.org/css-display-3/#box-tree
   class BoxTree
   {
@@ -35,6 +36,7 @@ namespace krys::web::layout
     UniquePtr<InitialContainingBlock> _root;
     HashMap<const Box *, Ref<Node>> _nodes;
     HashMap<const Box *, utf8_string> _markerTexts;
+    HashMap<const Box *, MissingImageContent> _missingImages;
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -66,6 +68,10 @@ namespace krys::web::layout
     /// @brief The text the list marker @p box shows, with its suffix. A bullet (`disc`, `circle` or
     /// `square`) is drawn in place of its text.
     KRYS_NODISCARD utf8_stringview MarkerText(const Box &box) const noexcept;
+
+    /// @brief What the image @p box shows while it's missing, or null if it isn't (or @p box isn't an
+    /// image's).
+    KRYS_NODISCARD const MissingImageContent *MissingImage(const Box &box) const noexcept;
 
   private:
     BoxTree(Document &document, UniquePtr<InitialContainingBlock> root) noexcept;

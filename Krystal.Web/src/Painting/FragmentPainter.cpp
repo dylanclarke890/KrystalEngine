@@ -15,6 +15,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -213,12 +214,85 @@ namespace krys::web::painting
       (void)style.GetFontCascade().DrawText(context, TextRun {.Text = fragment.MarkerText}, origin);
     }
 
+    /// @brief Paints what a missing image's @p fragment, whose border box is @p borderBox, shows, as the
+    /// render tree's images do: a light grey outline in its content box, with the broken image icon centred
+    /// in it if it failed and has no alternative text, and its alternative text at its top, each if it fits.
+    void PaintMissingImage(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
+                           float deviceScaleFactor) noexcept
+    {
+      // FIXME: Vertical writing modes.
+      const auto &missingImage = *fragment.MissingImage;
+      const auto &style = fragment.GeneratingBox->Style();
+      auto contentBox = fragment.ContentBoxRect;
+      contentBox.MoveBy(borderBox.Location());
+      auto contentSize = contentBox.Size();
+      if (contentSize.Width() <= 2 || contentSize.Height() <= 2)
+      {
+        return;
+      }
+      auto outlineWidth = LayoutUnit(1 / deviceScaleFactor);
+      context.SetLineStyle(LineStyle::Solid);
+      context.SetStrokeColor(Colour::lightGray);
+      context.SetFillColor(Colour::transparentBlack);
+      context.DrawRect(SnapRectToDevicePixels(contentBox, deviceScaleFactor), outlineWidth.ToFloat());
+
+      // Inside the outline.
+      auto usableSize = contentSize - LayoutSize(2 * outlineWidth, 2 * outlineWidth);
+      auto iconOffset = Maybe<LayoutSize> {};
+      if (missingImage.ShowsBrokenImage && missingImage.AltText.empty())
+      {
+        auto [brokenImage, scaleFactor] = CachedImage::BrokenImage(deviceScaleFactor);
+        auto iconSize = brokenImage->Size();
+        iconSize.Scale(1 / scaleFactor);
+        if (usableSize.Width() >= brokenImage->Width() && usableSize.Height() >= brokenImage->Height())
+        {
+          auto centreX = std::max(0_lu, LayoutUnit((usableSize.Width() - iconSize.Width()) / 2));
+          auto centreY = std::max(0_lu, LayoutUnit((usableSize.Height() - iconSize.Height()) / 2));
+          iconOffset = LayoutSize(centreX + outlineWidth, centreY + outlineWidth);
+          auto iconRect = LayoutRect(contentBox.Location() + *iconOffset, LayoutSize(iconSize));
+          (void)context.DrawImage(*brokenImage, SnapRectToDevicePixels(iconRect, deviceScaleFactor));
+        }
+      }
+      if (missingImage.AltText.empty())
+      {
+        return;
+      }
+      const auto &font = style.GetFontCascade();
+      const auto &metrics = font.MetricsOfPrimaryFont();
+      auto run = TextRun {.Text = missingImage.AltText,
+                          .Direction = style.IsLeftToRightDirection() ? text::TextDirection::LTR
+                                                                      : text::TextDirection::RTL};
+      auto textWidth = LayoutUnit(font.Width(run));
+      auto availableHeight = iconOffset ? iconOffset->Height() : usableSize.Height();
+      if (usableSize.Width() < textWidth || availableHeight < metrics.RoundedHeight())
+      {
+        return;
+      }
+      // 2px in from the content box's start, past half the padding the image's size has.
+      auto x = contentBox.X() + 2 - outlineWidth;
+      if (!style.IsLeftToRightDirection())
+      {
+        x += contentSize.Width() - textWidth;
+      }
+      auto y = contentBox.Y() + metrics.RoundedAscent() + 2 - outlineWidth;
+      context.SetFillColor(style.ColorResolvingCurrentColor(css::PropertyId::Color));
+      context.DrawBidiText(font, run, PointF(x.ToFloat(), y.ToFloat()));
+    }
+
     /// @brief Paints the image a replaced box's @p fragment shows, whose border box is @p borderBox, into its
     /// content box.
     void PaintReplacedContent(GraphicsContext &context, const BoxFragment &fragment,
                               const LayoutRect &borderBox, float deviceScaleFactor) noexcept
     {
       // FIXME: object-fit and object-position, the image's orientation and its interpolation quality.
+      if (fragment.MissingImage)
+      {
+        if (IsFragmentVisible(fragment.GeneratingBox->Style()))
+        {
+          PaintMissingImage(context, fragment, borderBox, deviceScaleFactor);
+        }
+        return;
+      }
       auto *image = Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage();
       if (!image || image->IsNull() || !IsFragmentVisible(fragment.GeneratingBox->Style()))
       {

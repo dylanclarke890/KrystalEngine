@@ -539,6 +539,31 @@ namespace krys::web::layout::tests
     CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
   }
 
+  TEST_CASE("BlockLayout: missing images match the render tree", "[Layout][BlockLayout][html:images]")
+  {
+    // An image that failed to load is as large as its alternative text or the broken image icon, with some
+    // padding; an inline one with an empty alt takes no space.
+    LoaderFixture loader;
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { width: 300px; margin-bottom: 10px }</style>)html"
+      u8R"html(<section>a <img id=a src="file:///missing.png" alt="Alt text"> b</section>)html"
+      u8R"html(<section>a <img id=b src="file:///missing.png"> b</section>)html"
+      u8R"html(<section>a <img id=c src="file:///missing.png" alt=""> b</section>)html"
+      u8R"html(<section>a <img id=d alt="no source"> b</section>)html"
+      u8R"html(<section>a <img id=e src="file:///missing.png" alt="sized" style="width: 50px"> b</section>)html"
+      u8R"html(<section><img id=f src="file:///missing.png" alt="" style="display: block"></section>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"b")).GetCachedImage();
+    REQUIRE(cachedImage);
+    REQUIRE(cachedImage->ErrorOccurred());
+
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
+
   TEST_CASE("BlockLayout: list items and their markers match the render tree",
             "[Layout][BlockLayout][css-lists-3:marker-pseudo]")
   {

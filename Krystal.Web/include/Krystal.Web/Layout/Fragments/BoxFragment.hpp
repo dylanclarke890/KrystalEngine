@@ -57,6 +57,19 @@ namespace krys::web::layout
     bool IsLastForBox {true};
   };
 
+  /// @brief What an image that hasn't loaded, or failed to, shows in place of it.
+  struct MissingImageContent
+  {
+    /// @brief Its alternative text, from its `alt` attribute or else its `content`'s.
+    utf8_string AltText;
+
+    /// @brief Whether it failed to load, and shows the broken image icon unless it has alternative text.
+    bool ShowsBrokenImage {false};
+
+    /// @brief The ratio of its width to its height, if not its size's.
+    Maybe<float> Ratio;
+  };
+
   /// @brief A line box: the inline-level content laid out on one line of a block container.
   /// @see https://drafts.csswg.org/css-inline-3/#line-box
   struct LineFragment
@@ -101,6 +114,9 @@ namespace krys::web::layout
 
     /// @brief The text a list marker shows, with its suffix (a bullet is drawn in its place).
     utf8_string MarkerText;
+
+    /// @brief What an image shows while it's missing, if it is.
+    Maybe<MissingImageContent> MissingImage;
 
     /// @brief A table's collapsed borders, in the order they're painted, after its cells' backgrounds.
     List<CollapsedBorderLine> CollapsedBorders;

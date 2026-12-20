@@ -294,6 +294,7 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutSize ReplacedContentSize(const ElementBox &box, LayoutUnit containingBlockWidth,
                                                   Maybe<LayoutUnit> containingBlockHeight,
                                                   const BlockLayoutBoxEdges &edges,
+                                                  const MissingImageContent *missingImage,
                                                   bool percentageHeightIncludesEdges = false) noexcept
     {
       // FIXME: The constraint table for min and max sizes when both the width and height are auto.
@@ -312,19 +313,23 @@ namespace krys::web::layout
       }
       auto naturalSize = box.HasIntrinsicWidth() ? box.IntrinsicWidth() : 0_lu;
       auto naturalHeight = box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu;
-      auto hasRatio = naturalSize > 0 && naturalHeight > 0;
-      auto usedWidth = width ? *width
-                       : height && hasRatio
-                         ? LayoutUnit(height->ToFloat() * naturalSize.ToFloat() / naturalHeight.ToFloat())
-                         : naturalSize;
+      // Its ratio is its natural size's, unless it's a missing image with one of its own.
+      auto ratio = missingImage && missingImage->Ratio    ? *missingImage->Ratio
+                   : naturalSize > 0 && naturalHeight > 0 ? naturalSize.ToFloat() / naturalHeight.ToFloat()
+                                                          : 0.f;
+      auto hasRatio = ratio > 0;
+      auto usedWidth = width                ? *width
+                       : height && hasRatio ? LayoutUnit(height->ToFloat() * ratio)
+                                            : naturalSize;
       usedWidth = BlockLayoutClamp(
         usedWidth,
         BlockLayoutContentSize(style.MinWidth(), containingBlockWidth, horizontalBorderAndPadding, style),
         BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth, horizontalBorderAndPadding, style));
-      auto usedHeight = height ? *height
-                        : hasRatio
-                          ? LayoutUnit(usedWidth.ToFloat() * naturalHeight.ToFloat() / naturalSize.ToFloat())
-                          : naturalHeight;
+      // A missing image's own ratio applies only to a width it doesn't take from its size.
+      auto ratioApplies = hasRatio && !(missingImage && missingImage->Ratio && usedWidth == naturalSize);
+      auto usedHeight = height         ? *height
+                        : ratioApplies ? LayoutUnit(usedWidth.ToFloat() / ratio)
+                                       : naturalHeight;
       usedHeight = BlockLayoutClamp(
         usedHeight,
         BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style),
@@ -1664,11 +1669,15 @@ namespace krys::web::layout
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
         auto shrinksToFit = (isFloat || box.IsInlineBlockBox()) && !box.IsReplacedBox();
         // A replaced box's size comes from its content.
-        auto replacedSize =
-          box.IsReplacedBox() && !insetContentWidth
-            ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges,
-                                                    _replacedHeightsInCells.contains(&box)))
-            : null;
+        auto replacedSize = box.IsReplacedBox() && !insetContentWidth
+                              ? Maybe<LayoutSize>(ReplacedContentSize(
+                                  box, containingBlockWidth, containingBlockHeight, edges,
+                                  _tree.MissingImage(box), _replacedHeightsInCells.contains(&box)))
+                              : null;
+        if (replacedSize && ImageCollapsesToEmpty(box))
+        {
+          replacedSize = LayoutSize {};
+        }
         if (replacedSize)
         {
           insetContentWidth = replacedSize->Width();
@@ -1784,6 +1793,10 @@ namespace krys::web::layout
 
         BoxFragment fragment;
         fragment.GeneratingBox = ShareCheckedPtr<const Box>(&box);
+        if (const auto *missingImage = _tree.MissingImage(box))
+        {
+          fragment.MissingImage = *missingImage;
+        }
         auto childContentLeft = border.Left + padding.Left;
         auto contentTop = border.Top + padding.Top;
         // The bottom of the last child that margins don't collapse through, from the content box's top, and
@@ -3560,6 +3573,25 @@ namespace krys::web::layout
         return hasFlexingDescendant(cell, true);
       }
 
+      /// @brief Whether the image @p box takes no space, as the render tree's do: an inline one that failed
+      /// to load with an empty `alt`, unless it's sized in quirks mode.
+      KRYS_NODISCARD bool ImageCollapsesToEmpty(const ElementBox &box) const noexcept
+      {
+        const auto *missingImage = _tree.MissingImage(box);
+        if (!missingImage || !missingImage->ShowsBrokenImage || !missingImage->AltText.empty()
+            || box.Style().Display() != css::computed::Display::Inline)
+        {
+          return false;
+        }
+        auto *element = _tree.GeneratingElement(box);
+        if (!element || !element->HasAttribute(u8"alt"))
+        {
+          return false;
+        }
+        return _tree.GetDocument().InNoQuirksMode()
+               || (box.Style().Width().IsAuto() && box.Style().Height().IsAuto());
+      }
+
       /// @brief Whether @p cell aligns its content to its row's baseline.
       KRYS_NODISCARD static bool TableCellIsBaselineAligned(const ElementBox &cell) noexcept
       {
@@ -4211,7 +4243,8 @@ namespace krys::web::layout
         // @see https://www.w3.org/TR/CSS2/visudet.html#abs-replaced-width
         auto replacedSize =
           box.IsReplacedBox()
-            ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges))
+            ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges,
+                                                    _tree.MissingImage(box)))
             : null;
         auto horizontal =
           solveHorizontal(replacedSize ? Maybe<LayoutUnit>(replacedSize->Width())
@@ -4372,8 +4405,11 @@ namespace krys::web::layout
         auto widths = IntrinsicWidths {};
         if (box.IsReplacedBox())
         {
-          auto width =
-            ReplacedContentSize(box, 0_lu, null, ResolveBlockLayoutBoxEdges(box.Style(), 0_lu)).Width();
+          auto width = ImageCollapsesToEmpty(box)
+                         ? 0_lu
+                         : ReplacedContentSize(box, 0_lu, null, ResolveBlockLayoutBoxEdges(box.Style(), 0_lu),
+                                               _tree.MissingImage(box))
+                             .Width();
           return {width, width};
         }
         if (HasInlineContent(box))

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
@@ -188,6 +189,7 @@ namespace krys::web::layout
       Document &Document;
       HashMap<const Box *, Ref<Node>> &Nodes;
       HashMap<const Box *, utf8_string> &MarkerTexts;
+      HashMap<const Box *, MissingImageContent> &MissingImages;
 
       /// @brief The last ordinal value given in each list, by its owner.
       HashMap<const Element *, int32> ListValues {};
@@ -308,9 +310,35 @@ namespace krys::web::layout
         {
           return nullptr;
         }
-        // FIXME: The broken image icon and the alt text of images that haven't loaded or failed to.
         auto attributes = ElementBox::ReplacedAttributes {};
-        if (auto *cachedImage = image.GetCachedImage(); cachedImage && cachedImage->HasImage())
+        auto *cachedImage = image.GetCachedImage();
+        auto errorOccurred = cachedImage && cachedImage->ErrorOccurred();
+        auto missingImage = Maybe<MissingImageContent> {};
+        if (!cachedImage || errorOccurred || !cachedImage->HasImage())
+        {
+          // It shows its alternative text, or once it fails, the broken image icon, as large as they are
+          // with some padding, as the render tree's images are.
+          auto altText = image.AltText();
+          missingImage = MissingImageContent {
+            .AltText = altText ? utf8_string(*altText) : utf8_string(css::computed::AltFromContent(style)),
+            .ShowsBrokenImage = errorOccurred};
+          // One that's still loading has no size until it does.
+          if (errorOccurred || !cachedImage)
+          {
+            attributes.IntrinsicSize = MissingImageSize(missingImage->AltText, errorOccurred, style);
+          }
+          // One that failed keeps a square, or the ratio its width and height attributes give if it shows no
+          // text, rather than its size's.
+          if (errorOccurred)
+          {
+            const auto &aspectRatio = style.AspectRatio();
+            missingImage->Ratio =
+              aspectRatio.IsAutoAndRatio() && missingImage->AltText.empty()
+                ? static_cast<float>(aspectRatio.Width().Value / aspectRatio.Height().Value)
+                : 1.f;
+          }
+        }
+        else
         {
           // FIXME: The density of images chosen from a srcset.
           attributes.IntrinsicSize =
@@ -322,7 +350,42 @@ namespace krys::web::layout
                                    krys::move(attributes), css::ComputedStyle::Clone(style));
         StartBox(*box);
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(image)));
+        if (missingImage)
+        {
+          MissingImages.insert_or_assign(box.get(), krys::move(*missingImage));
+        }
         return box;
+      }
+
+      /// @brief The size of an image that failed to load or has no source, as the render tree sizes it: the
+      /// broken image icon, or its alternative text if it has some, with 4px of padding each way.
+      KRYS_NODISCARD static LayoutSize MissingImageSize(utf8_stringview altText, bool errorOccurred,
+                                                        const css::ComputedStyle &style) noexcept
+      {
+        constexpr auto padding = 4;
+        auto size = SizeI(padding, padding);
+        if (altText.empty() && !errorOccurred)
+        {
+          // With no source and no text, it shows nothing.
+          return {};
+        }
+        if (altText.empty())
+        {
+          auto [brokenImage, scaleFactor] = CachedImage::BrokenImage(style.DeviceScaleFactor());
+          auto iconSize = brokenImage->Size();
+          iconSize.Scale(1 / scaleFactor);
+          size = SizeI(static_cast<int32>(padding + iconSize.Width() * style.UsedZoom()),
+                       static_cast<int32>(padding + iconSize.Height() * style.UsedZoom()));
+        }
+        else
+        {
+          // At most 1024px wide and 256px high.
+          const auto &font = style.GetFontCascade();
+          auto textWidth = std::min(std::ceil(font.Width(TextRun {.Text = altText})), 1'024.f);
+          size = size.ExpandedTo(SizeI(padding + static_cast<int32>(textWidth),
+                                       padding + std::min(font.MetricsOfPrimaryFont().RoundedHeight(), 256)));
+        }
+        return LayoutSize(size);
       }
 
       /// @brief The ordinal value of the list item @p item: its `list-item` counter's `counter-set`, or else
@@ -778,7 +841,7 @@ namespace krys::web::layout
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
     if (auto documentElement = document.DocumentElement())
     {
-      auto builder = BoxTreeBuilder {document, tree._nodes, tree._markerTexts};
+      auto builder = BoxTreeBuilder {document, tree._nodes, tree._markerTexts, tree._missingImages};
       if (auto box = builder.CreateBox(*documentElement, tree._root->Style()); box && box->IsBlockLevelBox())
       {
         tree._root->AppendChild(krys::move(box));
@@ -807,5 +870,11 @@ namespace krys::web::layout
   {
     auto it = _markerTexts.find(&box);
     return it != _markerTexts.end() ? utf8_stringview(it->second) : utf8_stringview {};
+  }
+
+  const MissingImageContent *BoxTree::MissingImage(const Box &box) const noexcept
+  {
+    auto it = _missingImages.find(&box);
+    return it != _missingImages.end() ? &it->second : nullptr;
   }
 }
