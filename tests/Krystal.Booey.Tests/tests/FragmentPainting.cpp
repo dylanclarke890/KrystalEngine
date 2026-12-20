@@ -203,6 +203,27 @@ namespace krys::boo::tests
       u8R"html(<ul style="margin: 4px 0"><li style="list-style-image: cross-fade(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 40%, url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==))">marker</li></ul>)html");
   }
 
+  TEST_CASE("FragmentPainting: overflow clipping matches the render tree's", "[FragmentPainting]")
+  {
+    // A box that clips its overflow clips its content to its padding box, rounded by its border radii, or
+    // along one axis for `overflow: clip`; positioned boxes in it are clipped unless their containing block
+    // is outside it. It's painted whole after the flow it's in, as the render tree paints it as a layer.
+    CheckFragmentPaintingMatchesRenderTree(
+      "overflow",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } .o { width: 60px; height: 40px; )html"
+      u8R"html(border: 3px solid teal; background: #eef; margin: 4px; display: inline-block; vertical-align: top } )html"
+      u8R"html(.w { width: 90px; height: 60px; background: orange }</style>)html"
+      u8R"html(<div class=o style="overflow: hidden"><div class=w>Clipped text runs on</div></div>)html"
+      u8R"html(<div class=o style="overflow: hidden; border-radius: 16px"><div class=w></div></div>)html"
+      u8R"html(<div class=o style="overflow-x: clip"><div class=w>Wide</div></div>)html"
+      u8R"html(<div class=o style="overflow: hidden; position: relative"><div class=w style="position: absolute; left: 20px; top: 10px"></div></div>)html"
+      u8R"html(<div class=o style="overflow: hidden"><div class=w style="position: absolute; margin: 10px 0 0 20px; background: rgb(0 128 0 / 50%)"></div>)html"
+      u8R"html(<div class=w style="position: relative; left: 10px; background: purple"></div></div>)html"
+      u8R"html(<div class=o style="contain: paint"><div class=w style="background: pink">Contained</div></div>)html"
+      u8R"html(<p style="margin: 4px 0">Text under <span class=o style="overflow: hidden; margin-left: -40px">over it</span> )html"
+      u8R"html(and <span style="float: right; overflow: hidden; width: 30px; height: 20px; background: gold">floated</span></p>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave

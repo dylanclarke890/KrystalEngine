@@ -5,6 +5,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
@@ -1209,22 +1210,136 @@ namespace krys::web::painting
       return outermost;
     }
 
+    /// @brief Whether @p box clips its content to its padding box: a block container whose overflow isn't
+    /// visible, or that contains its paint, other than the root, whose overflow is the viewport's, and the
+    /// body when its overflow is too.
+    /// @see https://drafts.csswg.org/css-overflow-3/#overflow-control
+    /// @see https://drafts.csswg.org/css-contain-2/#paint-containment
+    KRYS_NODISCARD bool ClipsOverflow(const layout::Box &box) noexcept
+    {
+      if (!box.IsBlockContainer() || box.IsDocumentBox() || Is<layout::InitialContainingBlock>(box))
+      {
+        return false;
+      }
+      if (box.IsPaintContainmentBox())
+      {
+        return true;
+      }
+      auto isVisible = [](const css::ComputedStyle &style)
+      {
+        return style.OverflowX() == css::computed::Overflow::Visible
+               && style.OverflowY() == css::computed::Overflow::Visible;
+      };
+      if (isVisible(box.Style()))
+      {
+        return false;
+      }
+      // The body's goes to the viewport if the root's is visible and neither contains anything.
+      if (box.IsBodyBox() && box.Parent().IsDocumentBox())
+      {
+        const auto &root = box.Parent();
+        return !isVisible(root.Style()) || !css::used::Contain(box.Style()).IsNone()
+               || !css::used::Contain(root.Style()).IsNone();
+      }
+      return true;
+    }
+
+    /// @brief Whether @p fragment is painted as a layer of its own in the flow it's in, after that flow, as
+    /// the render tree paints a box that clips its overflow: whole, rather than phase by phase with the flow.
+    KRYS_NODISCARD bool IsNormalFlowLayerFragment(const BoxFragment &fragment) noexcept
+    {
+      return ClipsOverflow(*fragment.GeneratingBox) && !IsLayerFragment(fragment);
+    }
+
     KRYS_NODISCARD bool IsFloatFragment(const BoxFragment &fragment) noexcept
     {
-      return fragment.GeneratingBox->IsFloatingPositioned() && !IsLayerFragment(fragment);
+      return fragment.GeneratingBox->IsFloatingPositioned() && !IsLayerFragment(fragment)
+             && !IsNormalFlowLayerFragment(fragment);
     }
 
     /// @brief Whether @p fragment is an atomic inline-level box's, which paints with its line.
     KRYS_NODISCARD bool IsAtomicInlineFragment(const BoxFragment &fragment) noexcept
     {
-      return fragment.GeneratingBox->IsAtomicInlineBox() && !IsLayerFragment(fragment);
+      return fragment.GeneratingBox->IsAtomicInlineBox() && !IsLayerFragment(fragment)
+             && !IsNormalFlowLayerFragment(fragment);
     }
 
     /// @brief Whether @p fragment is painted on its own, rather than with the block flow it's in: a float, a
-    /// positioned box, or an atomic inline-level box.
+    /// positioned box, an atomic inline-level box, or a box that clips its overflow.
     KRYS_NODISCARD bool IsPaintedSeparately(const BoxFragment &fragment) noexcept
     {
-      return IsFloatFragment(fragment) || IsLayerFragment(fragment) || IsAtomicInlineFragment(fragment);
+      return IsFloatFragment(fragment) || IsLayerFragment(fragment) || IsAtomicInlineFragment(fragment)
+             || IsNormalFlowLayerFragment(fragment);
+    }
+
+    /// @brief A box clipping its overflow, at @p BorderBox.
+    struct FragmentOverflowClip
+    {
+      const layout::Box *Box;
+      LayoutRect BorderBox;
+    };
+
+    /// @brief Clips @p context to @p clip's padding box, rounded by its inner border radii; along an axis
+    /// whose overflow is visible while the other's is `clip`, not at all.
+    void ApplyFragmentOverflowClip(GraphicsContext &context, const FragmentOverflowClip &clip,
+                                   float deviceScaleFactor) noexcept
+    {
+      const auto &style = clip.Box->Style();
+      auto border = FragmentBorderWidths(style);
+      auto rect = clip.BorderBox;
+      rect.Contract({border.Left() + border.Right(), border.Top() + border.Bottom()});
+      rect.Move(border.Left(), border.Top());
+      auto overflowX = style.OverflowX();
+      auto overflowY = style.OverflowY();
+      if (overflowX == css::computed::Overflow::Clip && overflowY == css::computed::Overflow::Visible)
+      {
+        ExpandToInfiniteY(rect);
+      }
+      else if (overflowY == css::computed::Overflow::Clip && overflowX == css::computed::Overflow::Visible)
+      {
+        ExpandToInfiniteX(rect);
+      }
+      if (css::computed::HasBorderRadius(style))
+      {
+        BorderShape::ShapeForBorderRect(style, clip.BorderBox).ClipToInnerShape(context, deviceScaleFactor);
+      }
+      context.Clip(SnapRectToDevicePixels(rect, deviceScaleFactor));
+    }
+
+    /// @brief The box an absolutely positioned @p box is placed in, as layout finds it.
+    KRYS_NODISCARD const layout::Box &PaintedOutOfFlowContainingBlock(const layout::Box &box) noexcept
+    {
+      for (const auto *ancestor = &static_cast<const layout::Box &>(box.Parent());;
+           ancestor = &ancestor->Parent())
+      {
+        auto contains = ancestor->IsInlineBox()   ? !box.IsFixedPositioned() && ancestor->IsPositioned()
+                        : box.IsFixedPositioned() ? ancestor->IsContainingBlockForFixedPosition()
+                                                  : ancestor->IsContainingBlockForOutOfFlowPosition();
+        if (Is<layout::InitialContainingBlock>(*ancestor) || contains)
+        {
+          return *ancestor;
+        }
+      }
+    }
+
+    /// @brief Whether the overflow clip of @p clipping, an ancestor of @p box, clips @p box: unless @p box is
+    /// absolutely positioned in a box outside it.
+    KRYS_NODISCARD bool OverflowClipApplies(const layout::Box &clipping, const layout::Box &box) noexcept
+    {
+      if (!box.IsOutOfFlowPositioned())
+      {
+        return true;
+      }
+      const auto &containingBlock = PaintedOutOfFlowContainingBlock(box);
+      for (const auto *ancestor = &containingBlock; !Is<layout::InitialContainingBlock>(*ancestor);
+           ancestor = &ancestor->Parent())
+      {
+        if (ancestor == &clipping)
+        {
+          return true;
+        }
+      }
+      return false;
     }
 
     void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
@@ -1741,7 +1856,7 @@ namespace krys::web::painting
             // Painted whole, as if it established a stacking context.
             auto it = std::ranges::find_if(fragment.Children, [&](const BoxFragment &child)
                                            { return child.GeneratingBox.get() == item.GeneratingBox.get(); });
-            if (it != fragment.Children.end() && !IsLayerFragment(*it))
+            if (it != fragment.Children.end() && IsAtomicInlineFragment(*it))
             {
               auto borderBox = it->BorderBoxRect;
               borderBox.MoveBy(offset);
@@ -1971,7 +2086,7 @@ namespace krys::web::painting
     {
       for (const auto &child : fragment.Children)
       {
-        if (IsLayerFragment(child) || IsAtomicInlineFragment(child))
+        if (IsLayerFragment(child) || IsAtomicInlineFragment(child) || IsNormalFlowLayerFragment(child))
         {
           continue;
         }
@@ -1988,15 +2103,90 @@ namespace krys::web::painting
       }
     }
 
+    /// @brief Paints the boxes under @p fragment, which is at @p offset, that clip their overflow and are in
+    /// its flow (floats and atomic inline-level boxes included, but not layers), in tree order, each whole:
+    /// its background and borders, its content clipped, its outline, then those in its own flow.
+    void PaintNormalFlowLayers(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                               const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        if (IsLayerFragment(child))
+        {
+          continue;
+        }
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        if (!IsNormalFlowLayerFragment(child))
+        {
+          PaintNormalFlowLayers(context, child, borderBox.Location(), scope, deviceScaleFactor);
+          continue;
+        }
+        PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
+        auto clip = FragmentOverflowClip {child.GeneratingBox.get(), borderBox};
+        {
+          GraphicsContextStateSaver clipStateSaver(context);
+          ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+          PaintBlockContents(context, child, borderBox.Location(), scope, deviceScaleFactor);
+        }
+        PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
+        GraphicsContextStateSaver clipStateSaver(context);
+        ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+        PaintNormalFlowLayers(context, child, borderBox.Location(), scope, deviceScaleFactor);
+      }
+    }
+
+    /// @brief Paints a layer's own flow under @p fragment, at @p offset (its block contents, clipped if it
+    /// clips its overflow), its outline at @p borderBox, then the boxes clipping their overflow in its flow.
+    void PaintLayerFlow(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                        const LayoutRect &borderBox, const FragmentPaintScope &scope,
+                        float deviceScaleFactor) noexcept
+    {
+      auto clips = ClipsOverflow(*fragment.GeneratingBox);
+      auto clip = FragmentOverflowClip {fragment.GeneratingBox.get(), borderBox};
+      {
+        GraphicsContextStateSaver clipStateSaver(context, clips);
+        if (clips)
+        {
+          ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+        }
+        PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor);
+      }
+      PaintBoxOutline(context, fragment, borderBox, deviceScaleFactor);
+      GraphicsContextStateSaver clipStateSaver(context, clips);
+      if (clips)
+      {
+        ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+      }
+      PaintNormalFlowLayers(context, fragment, offset, scope, deviceScaleFactor);
+    }
+
     /// @brief A box painted as a layer in a stacking context: a box fragment at @p BorderBox, or an inline
-    /// box @p InlineBox on the lines of the block container fragment at @p BorderBox.
+    /// box @p InlineBox on the lines of the block container fragment at @p BorderBox; with the overflow
+    /// clips of the boxes between it and the stacking context that clip it.
     struct PositionedFragment
     {
       const BoxFragment *Fragment;
       LayoutRect BorderBox;
       const layout::Box *InlineBox;
       int32 ZIndex;
+      List<FragmentOverflowClip> Clips;
     };
+
+    /// @brief Of @p clips, those that clip @p box.
+    KRYS_NODISCARD List<FragmentOverflowClip> OverflowClipsFor(const List<FragmentOverflowClip> &clips,
+                                                               const layout::Box &box) noexcept
+    {
+      List<FragmentOverflowClip> applying;
+      for (const auto &clip : clips)
+      {
+        if (OverflowClipApplies(*clip.Box, box))
+        {
+          applying.push_back(clip);
+        }
+      }
+      return applying;
+    }
 
     KRYS_NODISCARD int32 LayerZIndex(const layout::Box &box) noexcept
     {
@@ -2008,8 +2198,8 @@ namespace krys::web::painting
     /// @p within if there's one (an inline box on its lines): those in a layer that doesn't establish a
     /// stacking context too, and not those in one that does.
     void CollectPositionedFragments(const BoxFragment &fragment, LayoutPoint offset,
-                                    List<PositionedFragment> &positioned,
-                                    const layout::Box *within = nullptr) noexcept
+                                    List<PositionedFragment> &positioned, const layout::Box *within = nullptr,
+                                    const List<FragmentOverflowClip> &clips = {}) noexcept
     {
       // The inline boxes on its lines painted as layers, and those that keep what's in them.
       List<const layout::Box *> stackingInlineBoxes;
@@ -2030,7 +2220,7 @@ namespace krys::web::painting
             continue;
           }
           positioned.push_back({&fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()), inlineBox,
-                                LayerZIndex(*inlineBox)});
+                                LayerZIndex(*inlineBox), OverflowClipsFor(clips, *inlineBox)});
           if (EstablishesStackingContext(*inlineBox))
           {
             stackingInlineBoxes.push_back(inlineBox);
@@ -2050,13 +2240,21 @@ namespace krys::web::painting
         borderBox.MoveBy(offset);
         if (IsLayerFragment(child))
         {
-          positioned.push_back({&child, borderBox, nullptr, LayerZIndex(box)});
+          positioned.push_back({&child, borderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box)});
           if (EstablishesStackingContext(box))
           {
             continue;
           }
         }
-        CollectPositionedFragments(child, borderBox.Location(), positioned);
+        // What it clips, in it.
+        if (ClipsOverflow(box))
+        {
+          auto childClips = clips;
+          childClips.push_back({&box, borderBox});
+          CollectPositionedFragments(child, borderBox.Location(), positioned, nullptr, childClips);
+          continue;
+        }
+        CollectPositionedFragments(child, borderBox.Location(), positioned, nullptr, clips);
       }
     }
 
@@ -2078,6 +2276,10 @@ namespace krys::web::painting
       const auto &style = box.Style();
       auto borderBox = positioned.BorderBox;
       GraphicsContextStateSaver stateSaver(context);
+      for (const auto &clip : positioned.Clips)
+      {
+        ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+      }
       if (!positioned.InlineBox && css::computed::HasTransform(style))
       {
         // Transformed about its origin in its reference box, its border box or content box.
@@ -2122,8 +2324,7 @@ namespace krys::web::painting
         else
         {
           // With the layers in it left to the stacking context it's in.
-          PaintBlockContents(context, fragment, borderBox.Location(), scope, deviceScaleFactor);
-          PaintBoxOutline(context, fragment, borderBox, deviceScaleFactor);
+          PaintLayerFlow(context, fragment, borderBox.Location(), borderBox, scope, deviceScaleFactor);
         }
       }
       if (groups)
@@ -2141,7 +2342,13 @@ namespace krys::web::painting
                               const layout::Box *inlineBox) noexcept
     {
       List<PositionedFragment> positioned;
-      CollectPositionedFragments(fragment, offset, positioned, inlineBox);
+      auto rootClips = List<FragmentOverflowClip> {};
+      if (!inlineBox && ClipsOverflow(*fragment.GeneratingBox))
+      {
+        rootClips.push_back(
+          {fragment.GeneratingBox.get(), LayoutRect(offset, fragment.BorderBoxRect.Size())});
+      }
+      CollectPositionedFragments(fragment, offset, positioned, inlineBox, rootClips);
       if (inlineBox)
       {
         // Not itself.
@@ -2162,9 +2369,8 @@ namespace krys::web::painting
       }
       else
       {
-        PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor);
-        PaintBoxOutline(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
-                        deviceScaleFactor);
+        PaintLayerFlow(context, fragment, offset, LayoutRect(offset, fragment.BorderBoxRect.Size()), scope,
+                       deviceScaleFactor);
       }
       for (auto it = firstNonNegative; it != positioned.end(); ++it)
       {
