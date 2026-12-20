@@ -346,27 +346,32 @@ namespace krys::web::layout
 
   bool Box::IsLayoutContainmentBox() const noexcept
   {
-    auto supportsLayoutContainment = [&]
+    return css::used::Contain(_style).Contains(css::computed::ContainValue::Layout) && SupportsContainment();
+  }
+
+  bool Box::IsPaintContainmentBox() const noexcept
+  {
+    return css::used::Contain(_style).Contains(css::computed::ContainValue::Paint) && SupportsContainment();
+  }
+
+  bool Box::SupportsContainment() const noexcept
+  {
+    // If the element does not generate a principal box (as is the case with display values of contents or
+    // none), or its principal box is an internal table box other than table-cell, or an internal ruby box,
+    // or a non-atomic inline-level box, layout containment has no effect.
+    if (IsInternalTableBox())
     {
-      // If the element does not generate a principal box (as is the case with display values of contents or
-      // none), or its principal box is an internal table box other than table-cell, or an internal ruby box,
-      // or a non-atomic inline-level box, layout containment has no effect.
-      if (IsInternalTableBox())
-      {
-        return IsTableCell();
-      }
-      if (IsInternalRubyBox())
-      {
-        return false;
-      }
-      if (IsInlineLevelBox())
-      {
-        return IsAtomicInlineBox();
-      }
-      return true;
-    };
-    return css::used::Contain(_style).Contains(css::computed::ContainValue::Layout)
-           && supportsLayoutContainment();
+      return IsTableCell();
+    }
+    if (IsInternalRubyBox())
+    {
+      return false;
+    }
+    if (IsInlineLevelBox())
+    {
+      return IsAtomicInlineBox();
+    }
+    return true;
   }
 
   bool Box::IsRubyAnnotationBox() const noexcept

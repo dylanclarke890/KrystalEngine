@@ -8,8 +8,11 @@
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -27,6 +30,7 @@
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
+#include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -1073,27 +1077,69 @@ namespace krys::web::painting
       }
     }
 
-    KRYS_NODISCARD bool IsPositionedFragment(const BoxFragment &fragment) noexcept
+    /// @brief Whether @p box establishes a stacking context, which paints what's in it as a whole in the one
+    /// it's in: a positioned box with a z-index, or one with opacity, a transform, a filter, a mask, a clip
+    /// path, a blend mode, isolation, paint or layout containment, or a `will-change` for one of them.
+    /// @see https://drafts.csswg.org/css-position-4/#stacking-context
+    KRYS_NODISCARD bool EstablishesStackingContext(const layout::Box &box) noexcept
     {
-      return fragment.GeneratingBox->IsPositioned();
+      const auto &style = box.Style();
+      return (box.IsPositioned() && !style.UsedZIndex().IsAuto()) || !style.Opacity().IsOpaque()
+             || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))
+             || !style.Filter().IsNone() || !style.BackdropFilter().IsNone() || !style.ClipPath().IsNone()
+             || css::computed::HasMask(style) || style.MixBlendMode() != css::computed::MixBlendMode::Normal
+             || style.Isolation() != css::computed::Isolation::Auto || box.IsLayoutContainmentBox()
+             || box.IsPaintContainmentBox() || style.WillChange().CanCreateStackingContext();
+    }
+
+    /// @brief Whether @p box is painted in its stacking context's z-order rather than with the flow it's in:
+    /// a positioned box, or one establishing a stacking context, which sits at z-index 0 if it has none.
+    /// @see https://drafts.csswg.org/css2/#painting-order
+    KRYS_NODISCARD bool IsLayerBox(const layout::Box &box) noexcept
+    {
+      return box.IsPositioned() || EstablishesStackingContext(box);
+    }
+
+    KRYS_NODISCARD bool IsLayerFragment(const BoxFragment &fragment) noexcept
+    {
+      return IsLayerBox(*fragment.GeneratingBox);
+    }
+
+    /// @brief The outermost inline box painted as a layer that @p box is (or is in), below @p container and
+    /// @p within, if any.
+    KRYS_NODISCARD const layout::Box *OutermostLayerInlineBox(const layout::Box &box,
+                                                              const layout::Box &container,
+                                                              const layout::Box *within) noexcept
+    {
+      const layout::Box *outermost = nullptr;
+      for (const auto *ancestor = &box;
+           ancestor != &container && ancestor != within && !Is<layout::InitialContainingBlock>(*ancestor);
+           ancestor = &ancestor->Parent())
+      {
+        if (ancestor->IsInlineBox() && IsLayerBox(*ancestor))
+        {
+          outermost = ancestor;
+        }
+      }
+      return outermost;
     }
 
     KRYS_NODISCARD bool IsFloatFragment(const BoxFragment &fragment) noexcept
     {
-      return fragment.GeneratingBox->IsFloatingPositioned() && !IsPositionedFragment(fragment);
+      return fragment.GeneratingBox->IsFloatingPositioned() && !IsLayerFragment(fragment);
     }
 
     /// @brief Whether @p fragment is an atomic inline-level box's, which paints with its line.
     KRYS_NODISCARD bool IsAtomicInlineFragment(const BoxFragment &fragment) noexcept
     {
-      return fragment.GeneratingBox->IsAtomicInlineBox() && !IsPositionedFragment(fragment);
+      return fragment.GeneratingBox->IsAtomicInlineBox() && !IsLayerFragment(fragment);
     }
 
     /// @brief Whether @p fragment is painted on its own, rather than with the block flow it's in: a float, a
     /// positioned box, or an atomic inline-level box.
     KRYS_NODISCARD bool IsPaintedSeparately(const BoxFragment &fragment) noexcept
     {
-      return IsFloatFragment(fragment) || IsPositionedFragment(fragment) || IsAtomicInlineFragment(fragment);
+      return IsFloatFragment(fragment) || IsLayerFragment(fragment) || IsAtomicInlineFragment(fragment);
     }
 
     void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
@@ -1212,15 +1258,16 @@ namespace krys::web::painting
     /// it, in tree order: a replaced box's image, and on each line, its inline boxes' backgrounds and borders
     /// and its text, in order.
     void PaintInlineContent(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+                            const FragmentPaintScope &scope, float deviceScaleFactor,
+                            const layout::Box *layer = nullptr) noexcept
     {
       // A replaced box's content, and a list marker, paint with the inline content.
-      if (fragment.GeneratingBox->IsListMarkerBox())
+      if (!layer && fragment.GeneratingBox->IsListMarkerBox())
       {
         PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
                         deviceScaleFactor);
       }
-      else if (fragment.GeneratingBox->IsReplacedBox())
+      else if (!layer && fragment.GeneratingBox->IsReplacedBox())
       {
         PaintReplacedContent(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
                              deviceScaleFactor);
@@ -1229,6 +1276,12 @@ namespace krys::web::painting
       {
         for (const auto &item : line.Items)
         {
+          // An inline box painted as a layer paints what's in it.
+          if ((layer && !IsInInlineBox(*item.GeneratingBox, *layer))
+              || OutermostLayerInlineBox(*item.GeneratingBox, *fragment.GeneratingBox, layer))
+          {
+            continue;
+          }
           auto itemRect = item.Rect;
           itemRect.MoveBy(offset);
           if (Is<layout::InlineTextBox>(*item.GeneratingBox))
@@ -1244,7 +1297,7 @@ namespace krys::web::painting
             // Painted whole, as if it established a stacking context.
             auto it = std::ranges::find_if(fragment.Children, [&](const BoxFragment &child)
                                            { return child.GeneratingBox.get() == item.GeneratingBox.get(); });
-            if (it != fragment.Children.end() && !IsPositionedFragment(*it))
+            if (it != fragment.Children.end() && !IsLayerFragment(*it))
             {
               auto borderBox = it->BorderBoxRect;
               borderBox.MoveBy(offset);
@@ -1270,7 +1323,7 @@ namespace krys::web::painting
       }
       for (const auto &child : fragment.Children)
       {
-        if (IsPaintedSeparately(child))
+        if (layer || IsPaintedSeparately(child))
         {
           continue;
         }
@@ -1301,7 +1354,7 @@ namespace krys::web::painting
     {
       for (const auto &child : fragment.Children)
       {
-        if (IsPositionedFragment(child) || IsAtomicInlineFragment(child))
+        if (IsLayerFragment(child) || IsAtomicInlineFragment(child))
         {
           continue;
         }
@@ -1317,29 +1370,70 @@ namespace krys::web::painting
       }
     }
 
-    /// @brief A positioned box painted in a stacking context, at @p BorderBox.
+    /// @brief A box painted as a layer in a stacking context: a box fragment at @p BorderBox, or an inline
+    /// box @p InlineBox on the lines of the block container fragment at @p BorderBox.
     struct PositionedFragment
     {
       const BoxFragment *Fragment;
       LayoutRect BorderBox;
+      const layout::Box *InlineBox;
       int32 ZIndex;
     };
 
-    /// @brief Collects the positioned boxes under @p fragment, which is at @p offset, in tree order: those in
-    /// a positioned box whose z-index is auto too, as it doesn't establish a stacking context, and not those
-    /// in one that does.
-    void CollectPositionedFragments(const BoxFragment &fragment, LayoutPoint offset,
-                                    List<PositionedFragment> &positioned) noexcept
+    KRYS_NODISCARD int32 LayerZIndex(const layout::Box &box) noexcept
     {
+      auto zIndex = box.Style().UsedZIndex().TryValue();
+      return zIndex ? static_cast<int32>(zIndex->Value) : 0;
+    }
+
+    /// @brief Collects the layers under @p fragment, which is at @p offset, in tree order, that are in
+    /// @p within if there's one (an inline box on its lines): those in a layer that doesn't establish a
+    /// stacking context too, and not those in one that does.
+    void CollectPositionedFragments(const BoxFragment &fragment, LayoutPoint offset,
+                                    List<PositionedFragment> &positioned,
+                                    const layout::Box *within = nullptr) noexcept
+    {
+      // The inline boxes on its lines painted as layers, and those that keep what's in them.
+      List<const layout::Box *> stackingInlineBoxes;
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          if (within && !IsInInlineBox(*item.GeneratingBox, *within))
+          {
+            continue;
+          }
+          const auto *inlineBox =
+            OutermostLayerInlineBox(*item.GeneratingBox, *fragment.GeneratingBox, within);
+          if (!inlineBox
+              || std::ranges::any_of(positioned,
+                                     [&](const auto &entry) { return entry.InlineBox == inlineBox; }))
+          {
+            continue;
+          }
+          positioned.push_back({&fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()), inlineBox,
+                                LayerZIndex(*inlineBox)});
+          if (EstablishesStackingContext(*inlineBox))
+          {
+            stackingInlineBoxes.push_back(inlineBox);
+          }
+        }
+      }
       for (const auto &child : fragment.Children)
       {
+        const auto &box = *child.GeneratingBox;
+        if ((within && !IsInInlineBox(box, *within))
+            || std::ranges::any_of(stackingInlineBoxes, [&](const layout::Box *inlineBox)
+                                   { return IsInInlineBox(box, *inlineBox); }))
+        {
+          continue;
+        }
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
-        if (IsPositionedFragment(child))
+        if (IsLayerFragment(child))
         {
-          auto zIndex = child.GeneratingBox->Style().UsedZIndex().TryValue();
-          positioned.push_back({&child, borderBox, zIndex ? static_cast<int32>(zIndex->Value) : 0});
-          if (zIndex)
+          positioned.push_back({&child, borderBox, nullptr, LayerZIndex(box)});
+          if (EstablishesStackingContext(box))
           {
             continue;
           }
@@ -1349,34 +1443,91 @@ namespace krys::web::painting
     }
 
     void PaintStackingContext(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                              const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
+                              const FragmentPaintScope &scope, float deviceScaleFactor,
+                              const layout::Box *inlineBox = nullptr) noexcept;
 
+    /// @brief Paints @p positioned, a layer: within its transform, and as a group at its opacity, blended
+    /// into what's under it by its blend mode; as a stacking context if it establishes one, or else with the
+    /// layers in it left to the stacking context it's in.
+    /// @see https://drafts.csswg.org/css-transforms-1/#transform-rendering
+    /// @see https://drafts.csswg.org/css-color-4/#transparency
+    /// @see https://drafts.csswg.org/compositing-1/#mix-blend-mode
     void PaintPositionedFragment(GraphicsContext &context, const PositionedFragment &positioned,
                                  const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &fragment = *positioned.Fragment;
-      PaintBoxDecorations(context, fragment, positioned.BorderBox, scope, deviceScaleFactor);
-      if (fragment.GeneratingBox->Style().UsedZIndex().IsAuto())
+      const auto &box = positioned.InlineBox ? *positioned.InlineBox : *fragment.GeneratingBox;
+      const auto &style = box.Style();
+      auto borderBox = positioned.BorderBox;
+      GraphicsContextStateSaver stateSaver(context);
+      if (!positioned.InlineBox && css::computed::HasTransform(style))
       {
-        // Painted as if it established a stacking context, with the positioned boxes in it left to the one
-        // it's in.
-        PaintBlockContents(context, fragment, positioned.BorderBox.Location(), scope, deviceScaleFactor);
-        return;
+        // Transformed about its origin in its reference box, its border box or content box.
+        auto reference = style.TransformBox() == css::computed::TransformBox::ContentBox
+                           ? fragment.ContentBoxRect
+                           : LayoutRect(LayoutPoint {}, borderBox.Size());
+        auto data = TransformOperationData(RectF(reference));
+        data.Zoom = style.UsedZoomForLength();
+        context.Translate(borderBox.X().ToFloat(), borderBox.Y().ToFloat());
+        context.ConcatTransform(css::TransformResolver::ComputeTransform(style, data).ToAffineTransform());
+        borderBox.SetLocation({});
       }
-      PaintStackingContext(context, fragment, positioned.BorderBox.Location(), scope, deviceScaleFactor);
+      auto blendMode = style.MixBlendMode();
+      if (blendMode != css::computed::MixBlendMode::Normal)
+      {
+        context.SetCompositeOperation(context.CompositeOperation(), css::ConvertToPlatform(blendMode));
+      }
+      auto groups = !style.Opacity().IsOpaque() || blendMode != css::computed::MixBlendMode::Normal;
+      if (groups)
+      {
+        context.BeginTransparencyLayer(style.Opacity().Value.Value);
+      }
+      if (positioned.InlineBox)
+      {
+        if (EstablishesStackingContext(box))
+        {
+          PaintStackingContext(context, fragment, borderBox.Location(), scope, deviceScaleFactor, &box);
+        }
+        else
+        {
+          PaintInlineContent(context, fragment, borderBox.Location(), scope, deviceScaleFactor, &box);
+        }
+      }
+      else
+      {
+        PaintBoxDecorations(context, fragment, borderBox, scope, deviceScaleFactor);
+        if (EstablishesStackingContext(box))
+        {
+          PaintStackingContext(context, fragment, borderBox.Location(), scope, deviceScaleFactor);
+        }
+        else
+        {
+          // With the layers in it left to the stacking context it's in.
+          PaintBlockContents(context, fragment, borderBox.Location(), scope, deviceScaleFactor);
+        }
+      }
+      if (groups)
+      {
+        context.EndTransparencyLayer();
+      }
     }
 
-    /// @brief Paints what's under @p fragment, which is at @p offset, as a stacking context: the positioned
-    /// boxes with negative z-indices, then the block flow, then the other positioned boxes, from the lowest
-    /// z-index up, and in tree order for the same z-index.
+    /// @brief Paints what's under @p fragment, which is at @p offset, as a stacking context: the layers with
+    /// negative z-indices, then the block flow, then the other layers, from the lowest z-index up, and in
+    /// tree order for the same z-index. For an inline box @p inlineBox on its lines, only what's in that.
     /// @see https://www.w3.org/TR/CSS2/zindex.html#painting-order
     void PaintStackingContext(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                              const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+                              const FragmentPaintScope &scope, float deviceScaleFactor,
+                              const layout::Box *inlineBox) noexcept
     {
-      // FIXME: Opacity, transforms and the other properties that establish stacking contexts, and
-      // relatively positioned inline boxes, which paint with their lines.
       List<PositionedFragment> positioned;
-      CollectPositionedFragments(fragment, offset, positioned);
+      CollectPositionedFragments(fragment, offset, positioned, inlineBox);
+      if (inlineBox)
+      {
+        // Not itself.
+        std::erase_if(positioned,
+                      [&](const PositionedFragment &entry) { return entry.InlineBox == inlineBox; });
+      }
       std::ranges::stable_sort(positioned, {}, &PositionedFragment::ZIndex);
       auto firstNonNegative =
         std::ranges::find_if(positioned, [](const auto &item) { return item.ZIndex >= 0; });
@@ -1384,7 +1535,14 @@ namespace krys::web::painting
       {
         PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
       }
-      PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor);
+      if (inlineBox)
+      {
+        PaintInlineContent(context, fragment, offset, scope, deviceScaleFactor, inlineBox);
+      }
+      else
+      {
+        PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor);
+      }
       for (auto it = firstNonNegative; it != positioned.end(); ++it)
       {
         PaintPositionedFragment(context, *it, scope, deviceScaleFactor);

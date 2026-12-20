@@ -345,6 +345,23 @@ namespace krys::boo::tests
       u8R"html(</b></span></p>)html");
   }
 
+  TEST_CASE("FragmentPainting: stacking contexts match the render tree's", "[FragmentPainting]")
+  {
+    // Opacity, transforms and blend modes paint a box as a layer in z-order, its content grouped; a
+    // relatively positioned inline box paints over the content after it. (The render tree doesn't paint an
+    // inline box with opacity at all, so there's none here.)
+    CheckFragmentPaintingMatchesRenderTree(
+      "stacking-contexts",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } div { width: 60px; height: 20px } p { margin: 4px 0 })html"
+      u8R"html(</style><div style="background: red; opacity: 0.5"><div style="background: blue; width: 30px; )html"
+      u8R"html(margin-left: 20px"></div></div><div style="background: orange; margin-top: -10px"></div>)html"
+      u8R"html(<div style="background: teal; transform: translate(80px, -50px) rotate(20deg); border: 2px solid">Turned</div>)html"
+      u8R"html(<div style="background: rgb(0 200 0); transform: scale(0.5); transform-origin: 0 0"></div>)html"
+      u8R"html(<div style="background: gold; mix-blend-mode: multiply; margin-top: -10px; width: 100px"></div>)html"
+      u8R"html(<div style="position: relative; z-index: -1; background: pink; margin-top: -20px"></div>)html"
+      u8R"html(<p>Text <span style="position: relative; left: 30px; background: yellow">moved over</span> after it</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: sticky boxes match the render tree's", "[FragmentPainting]")
   {
     // Sticky boxes move into the viewport, or their scroll container, and paint over the boxes after them.
