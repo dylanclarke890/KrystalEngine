@@ -37,7 +37,7 @@
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 #include <cmath>
@@ -763,15 +763,7 @@ namespace krys::web::painting
         if (!destination.IsEmpty())
         {
           auto tileSize = SizeF(tiling.Tile);
-          RefPtr<Image> drawn;
-          if (auto *gradient = DynamicDowncast<StyleGradientImage>(*image))
-          {
-            drawn = gradient->ImageForStyle(*area.LayersStyle, tileSize);
-          }
-          else
-          {
-            drawn = image->GetImage(nullptr, tileSize, context, false);
-          }
+          auto drawn = image->ImageForStyle(*area.LayersStyle, tileSize, context);
           if (drawn && !drawn->IsNull())
           {
             auto phase = tiling.Phase + (destination.Location() - tiling.Destination.Location());
@@ -837,12 +829,12 @@ namespace krys::web::painting
     }
 
     /// @brief The image @p fragment shows: its generated image drawn into @p rect, or else its box's.
-    KRYS_NODISCARD RefPtr<Image> FragmentImage(const BoxFragment &fragment, const RectF &rect) noexcept
+    KRYS_NODISCARD RefPtr<Image> FragmentImage(const GraphicsContext &context, const BoxFragment &fragment,
+                                               const RectF &rect) noexcept
     {
-      if (auto *gradient =
-            fragment.GeneratedImage ? DynamicDowncast<StyleGradientImage>(*fragment.GeneratedImage) : nullptr)
+      if (fragment.GeneratedImage)
       {
-        return gradient->ImageForStyle(fragment.GeneratingBox->Style(), rect.Size());
+        return fragment.GeneratedImage->ImageForStyle(fragment.GeneratingBox->Style(), rect.Size(), context);
       }
       return ShareRefPtr(Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage());
     }
@@ -861,7 +853,7 @@ namespace krys::web::painting
       if (const auto &marker = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
           marker.IsListMarkerImage())
       {
-        if (auto image = FragmentImage(fragment, RectF(borderBox));
+        if (auto image = FragmentImage(context, fragment, RectF(borderBox));
             image && !image->IsNull() && !borderBox.IsEmpty())
         {
           (void)context.DrawImage(*image, RectF(borderBox));
@@ -1032,7 +1024,7 @@ namespace krys::web::painting
                            : LayoutSize(box.IntrinsicWidth(), box.IntrinsicHeight());
       auto imageRect = ObjectFitRect(style, contentBox, naturalSize);
       auto rect = SnapRectToDevicePixels(imageRect, deviceScaleFactor);
-      auto image = FragmentImage(fragment, rect);
+      auto image = FragmentImage(context, fragment, rect);
       if (!image || image->IsNull() || !IsFragmentVisible(style) || contentBox.IsEmpty() || rect.Width() <= 0
           || rect.Height() <= 0)
       {

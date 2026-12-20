@@ -32,7 +32,6 @@
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web
@@ -304,10 +303,9 @@ namespace krys::web
         ComputeTileScales(destinationRects, sourceRects, ninePieceImage.Repeat.HorizontalRule(),
                           ninePieceImage.Repeat.VerticalRule());
 
-      // Without a renderer, a box of the new pipeline's: a gradient is drawn for its style.
-      auto *gradient = renderer ? nullptr : DynamicDowncast<StyleGradientImage>(*styleImage);
-      RefPtr image = gradient ? gradient->ImageForStyle(style, SizeF(source))
-                              : styleImage->GetImage(renderer, SizeF(source), graphicsContext);
+      // Without a renderer, a box of the new pipeline's: the image is drawn for its style.
+      RefPtr image = renderer ? styleImage->GetImage(renderer, SizeF(source), graphicsContext)
+                              : styleImage->ImageForStyle(style, SizeF(source), graphicsContext);
       if (!image)
       {
         return;

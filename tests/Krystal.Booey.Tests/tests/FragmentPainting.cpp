@@ -189,6 +189,20 @@ namespace krys::boo::tests
       u8R"html(text that wraps</span> over.</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: cross-faded images match the render tree's", "[FragmentPainting]")
+  {
+    // A cross-fade of images and gradients as a background, a border image and a list marker. (As content,
+    // the render tree lays it out empty: its cross-fade doesn't tell it when its images load.)
+    CheckFragmentPaintingMatchesRenderTree(
+      "cross-fades",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 12px } div { display: inline-block; )html"
+      u8R"html(width: 50px; height: 30px; margin: 6px; vertical-align: top }</style>)html"
+      u8R"html(<div style="background: cross-fade(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 30%, linear-gradient(red, blue))"></div>)html"
+      u8R"html(<div style="background: cross-fade(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==), url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 50%) 0 0 / 16px 16px"></div>)html"
+      u8R"html(<div style="border: 6px solid; border-image: cross-fade(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 60%, linear-gradient(green, yellow)) 3"></div>)html"
+      u8R"html(<ul style="margin: 4px 0"><li style="list-style-image: cross-fade(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 40%, url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==))">marker</li></ul>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave

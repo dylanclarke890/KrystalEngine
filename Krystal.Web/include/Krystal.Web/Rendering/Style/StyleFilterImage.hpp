@@ -90,7 +90,7 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD SizeF FixedSize(const RenderElement &) const noexcept final;
+    KRYS_NODISCARD SizeF FixedSize(const RenderElement *) const noexcept final;
 
     // CachedImageClient.
     void ImageChanged(CachedImage *, const RectI *) noexcept final;

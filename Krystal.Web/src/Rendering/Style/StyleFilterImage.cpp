@@ -169,11 +169,11 @@ namespace krys::web
     return _image && _image->IsPending();
   }
 
-  SizeF StyleFilterImage::FixedSize(const RenderElement &renderer) const noexcept
+  SizeF StyleFilterImage::FixedSize(const RenderElement *renderer) const noexcept
   {
     if (_image)
     {
-      return _image->ImageSize(&renderer, 1);
+      return _image->ImageSize(renderer, 1);
     }
     return {};
   }

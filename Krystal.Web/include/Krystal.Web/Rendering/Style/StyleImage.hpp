@@ -196,6 +196,15 @@ namespace krys::web
       return nullptr;
     }
 
+    /// @brief The image to draw for a box without a renderer, with @p style, at @p size, into
+    /// @p destinationContext.
+    KRYS_NODISCARD virtual RefPtr<Image>
+      ImageForStyle(const css::ComputedStyle &, const SizeF &size,
+                    const GraphicsContext &destinationContext) const noexcept
+    {
+      return GetImage(nullptr, size, destinationContext);
+    }
+
     KRYS_NODISCARD virtual bool KnownToBeOpaque(const RenderElement &) const noexcept
     {
       return false;

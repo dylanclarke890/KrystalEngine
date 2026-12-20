@@ -74,7 +74,8 @@ namespace krys::web
     return ImageForStyle(isForFirstLine ? renderer->FirstLineStyle() : renderer->Style(), size);
   }
 
-  RefPtr<Image> StyleGradientImage::ImageForStyle(const css::ComputedStyle &style, const SizeF &size) const noexcept
+  RefPtr<Image> StyleGradientImage::ImageForStyle(const css::ComputedStyle &style,
+                                                  const SizeF &size) const noexcept
   {
     if (size.IsEmpty())
     {
@@ -104,7 +105,7 @@ namespace krys::web
     return css::IsOpaque(_gradient, renderer.Style());
   }
 
-  SizeF StyleGradientImage::FixedSize(const RenderElement &) const noexcept
+  SizeF StyleGradientImage::FixedSize(const RenderElement *) const noexcept
   {
     return {};
   }

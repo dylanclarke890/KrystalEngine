@@ -95,9 +95,16 @@ namespace krys::web
                                           const GraphicsContext &destinationContext,
                                           bool isForFirstLine) const noexcept final;
 
+    KRYS_NODISCARD RefPtr<Image> ImageForStyle(const css::ComputedStyle &, const SizeF &,
+                                               const GraphicsContext &) const noexcept final;
+
     KRYS_NODISCARD bool KnownToBeOpaque(const RenderElement &) const noexcept final;
 
-    KRYS_NODISCARD SizeF FixedSize(const RenderElement &) const noexcept final;
+    KRYS_NODISCARD SizeF FixedSize(const RenderElement *) const noexcept final;
+
+    /// @brief @p fromImage and @p toImage blended by its percentage, @p size large, as if @p fixedSize.
+    KRYS_NODISCARD RefPtr<Image> Blend(RefPtr<Image> fromImage, RefPtr<Image> toImage, const SizeF &fixedSize,
+                                       const SizeF &size) const noexcept;
 
     // CachedImageClient.
     void ImageChanged(CachedImage *, const RectI *) noexcept final;

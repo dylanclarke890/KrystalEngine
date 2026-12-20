@@ -55,7 +55,14 @@ namespace krys::web
     KRYS_NODISCARD bool Equals(const StyleGradientImage &) const noexcept;
 
     /// @brief The gradient drawn @p size large, its colours resolved in @p style.
-    KRYS_NODISCARD RefPtr<Image> ImageForStyle(const css::ComputedStyle &style, const SizeF &size) const noexcept;
+    KRYS_NODISCARD RefPtr<Image> ImageForStyle(const css::ComputedStyle &style,
+                                               const SizeF &size) const noexcept;
+
+    KRYS_NODISCARD RefPtr<Image> ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
+                                               const GraphicsContext &) const noexcept final
+    {
+      return ImageForStyle(style, size);
+    }
 
   private:
     explicit StyleGradientImage(css::computed::Gradient &&) noexcept;
@@ -73,7 +80,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool KnownToBeOpaque(const RenderElement &) const noexcept final;
 
-    KRYS_NODISCARD SizeF FixedSize(const RenderElement &) const noexcept final;
+    KRYS_NODISCARD SizeF FixedSize(const RenderElement *) const noexcept final;
   };
 }
 

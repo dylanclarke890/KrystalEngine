@@ -93,7 +93,8 @@ namespace krys::web
     void SaveCachedImageForSize(SizeF size, GeneratedImage &image) noexcept;
 
     /// @brief The size of a fixed-size image for @p renderer, at a zoom of 1.
-    KRYS_NODISCARD virtual SizeF FixedSize(const RenderElement &renderer) const noexcept = 0;
+    /// @brief Its size, for @p renderer if there's one.
+    KRYS_NODISCARD virtual SizeF FixedSize(const RenderElement *renderer) const noexcept = 0;
 
   private:
     void SweepDrawnImages() noexcept;

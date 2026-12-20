@@ -77,6 +77,12 @@ namespace krys::web
 
     KRYS_NODISCARD bool CanRender(const RenderElement *, float multiplier) const noexcept final;
 
+    KRYS_NODISCARD RefPtr<Image> ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
+                                               const GraphicsContext &destinationContext) const noexcept final
+    {
+      return _chosen ? _chosen->ImageForStyle(style, size, destinationContext) : nullptr;
+    }
+
     KRYS_NODISCARD RefPtr<Image> GetImage(const RenderElement *, const SizeF &, const GraphicsContext &,
                                           bool isForFirstLine) const noexcept final;
 

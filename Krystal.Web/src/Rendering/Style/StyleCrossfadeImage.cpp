@@ -179,9 +179,29 @@ namespace krys::web
       return ShareRefPtr(&Image::NullImage());
     }
 
-    RefPtr fromImage = _from->GetImage(renderer, size, destinationContext, isForFirstLine);
-    RefPtr toImage = _to->GetImage(renderer, size, destinationContext, isForFirstLine);
+    return Blend(_from->GetImage(renderer, size, destinationContext, isForFirstLine),
+                 _to->GetImage(renderer, size, destinationContext, isForFirstLine), FixedSize(renderer),
+                 size);
+  }
 
+  RefPtr<Image> StyleCrossfadeImage::ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
+                                                   const GraphicsContext &destinationContext) const noexcept
+  {
+    if (size.IsEmpty())
+    {
+      return nullptr;
+    }
+    if (!_from || !_to)
+    {
+      return ShareRefPtr(&Image::NullImage());
+    }
+    return Blend(_from->ImageForStyle(style, size, destinationContext),
+                 _to->ImageForStyle(style, size, destinationContext), FixedSize(nullptr), size);
+  }
+
+  RefPtr<Image> StyleCrossfadeImage::Blend(RefPtr<Image> fromImage, RefPtr<Image> toImage,
+                                           const SizeF &fixedSize, const SizeF &size) const noexcept
+  {
     if (!fromImage || !toImage)
     {
       return ShareRefPtr(&Image::NullImage());
@@ -198,8 +218,8 @@ namespace krys::web
       toImage = SVGImageForContainer::Create(toSVGImage, size, 1, toUrl);
     }
 
-    return CrossfadeGeneratedImage::Create(*fromImage, *toImage, static_cast<float>(_percentage),
-                                           FixedSize(*renderer), size);
+    return CrossfadeGeneratedImage::Create(*fromImage, *toImage, static_cast<float>(_percentage), fixedSize,
+                                           size);
   }
 
   bool StyleCrossfadeImage::KnownToBeOpaque(const RenderElement &renderer) const noexcept
@@ -242,15 +262,15 @@ namespace krys::web
     return false;
   }
 
-  SizeF StyleCrossfadeImage::FixedSize(const RenderElement &renderer) const noexcept
+  SizeF StyleCrossfadeImage::FixedSize(const RenderElement *renderer) const noexcept
   {
     if (!_from || !_to)
     {
       return {};
     }
 
-    auto fromImageSize = _from->ImageSize(&renderer, 1);
-    auto toImageSize = _to->ImageSize(&renderer, 1);
+    auto fromImageSize = _from->ImageSize(renderer, 1);
+    auto toImageSize = _to->ImageSize(renderer, 1);
 
     // Rounding issues can cause transitions between images of equal size to return a different fixed size;
     // avoid performing the interpolation if the images are the same size.

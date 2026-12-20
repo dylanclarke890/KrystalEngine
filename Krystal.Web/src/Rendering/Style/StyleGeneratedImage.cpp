@@ -46,19 +46,15 @@ namespace krys::web
     {
       return _containerSize;
     }
-    if (!renderer)
-    {
-      return {};
-    }
 
-    auto size = FixedSize(*renderer);
+    auto size = FixedSize(renderer);
     if (multiplier == 1)
     {
       return size;
     }
 
     // Zooming out doesn't shrink a side that has a size below a device pixel.
-    float devicePixel = 1 / renderer->GetDocument().DeviceScaleFactor();
+    float devicePixel = renderer ? 1 / renderer->GetDocument().DeviceScaleFactor() : 1.f;
     auto zoomed = [&](float side)
     {
       return side > 0 ? std::max(side * multiplier, devicePixel) : side * multiplier;
