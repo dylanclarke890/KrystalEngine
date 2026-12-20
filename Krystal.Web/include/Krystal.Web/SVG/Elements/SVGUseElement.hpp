@@ -1,26 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2015-2025 Apple Inc. All rights reserved.
- * Copyright (C) 2015 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 #include "Krystal.Web/Loader/Cache/CachedSVGDocumentClient.hpp"
@@ -31,8 +9,8 @@ namespace krys::web
 {
   class CachedSVGDocument;
 
-  /// @brief The `<use>` element: draws a copy of another element, cloned into its user agent shadow tree
-  /// (its instances) and kept in step with the original.
+  /// @brief The `<use>` element: a copy of its referenced element, cloned into its use-element shadow tree
+  /// (as element instances) and kept in step with the original.
   /// @see https://svgwg.org/svg2-draft/struct.html#UseElement
   class SVGUseElement final : public SVGGraphicsElement,
                               public SVGURIReference,
@@ -46,23 +24,55 @@ namespace krys::web
     Ref<SVGAnimatedLength> _width;
     Ref<SVGAnimatedLength> _height;
 
+    // The other file the `href` points into, while it's loading or loaded.
+    CachedResourceHandle<CachedSVGDocument> _externalDocument;
+    bool _shadowTreeNeedsUpdate {true};
     bool _haveFiredLoadEvent {false};
     bool _errorOccurred {false};
-    bool _shadowTreeNeedsUpdate {true};
-    CachedResourceHandle<CachedSVGDocument> _externalDocument;
 
   public:
     explicit SVGUseElement(Document &document) noexcept;
 
     ~SVGUseElement() noexcept override;
 
-    void InvalidateShadowTree() noexcept;
+#pragma region SVGUseElement
 
-    void UpdateUserAgentShadowTree() noexcept final;
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGUseElement__x
+    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
+    {
+      return *_x;
+    }
 
-    KRYS_NODISCARD RefPtr<SVGElement> ClipChild() const noexcept;
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGUseElement__y
+    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
+    {
+      return *_y;
+    }
 
-    KRYS_NODISCARD RenderElement *RendererClipChild() const noexcept;
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGUseElement__width
+    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
+    {
+      return *_width;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGUseElement__height
+    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
+    {
+      return *_height;
+    }
+
+    /// @brief The instance root, the shadow root's first child; null without a shadow tree.
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGUseElement__instanceRoot
+    KRYS_NODISCARD RefPtr<SVGElement> InstanceRoot() const noexcept;
+
+    /// @brief The instance root, as `instanceRoot`.
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGUseElement__animatedInstanceRoot
+    KRYS_NODISCARD RefPtr<SVGElement> AnimatedInstanceRoot() const noexcept
+    {
+      return InstanceRoot();
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD const svg::Length &X() const noexcept
     {
@@ -84,29 +94,27 @@ namespace krys::web
       return _height->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
-    {
-      return *_x;
-    }
+    /// @brief Marks the shadow tree to be built again, and those of the uses that instance this one.
+    void InvalidateShadowTree() noexcept;
 
-    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
-    {
-      return *_y;
-    }
+    void UpdateUserAgentShadowTree() noexcept final;
 
-    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
-    {
-      return *_width;
-    }
+    /// @brief The instance root, when it's an element a `<use>` in a `<clipPath>` may reference directly: a
+    /// basic shape, `<path>` or `<text>`.
+    /// @see https://drafts.csswg.org/css-masking-1/#ClipPathElement
+    KRYS_NODISCARD RefPtr<SVGElement> ClipChild() const noexcept;
 
-    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
-    {
-      return *_height;
-    }
+    /// @brief `ClipChild()`'s renderer.
+    KRYS_NODISCARD RenderElement *RendererClipChild() const noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGUseElement, SVGGraphicsElement, SVGURIReference>;
 
   private:
+    void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                          Maybe<DOMStringView> value) noexcept final;
+
+    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
+
     void OnInsert() noexcept final;
 
     void OnPostConnection() noexcept final;
@@ -115,38 +123,41 @@ namespace krys::web
 
     void BuildPendingResource() noexcept final;
 
-    void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                          Maybe<DOMStringView> value) noexcept final;
+    void NotifyFinished(CachedResource &resource) noexcept final;
 
-    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RectF GetBBox(StyleUpdateStrategy strategy = AllowStyleUpdate) noexcept final;
 
     KRYS_NODISCARD Path ToClipPath() noexcept final;
 
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final;
 
-    void NotifyFinished(CachedResource &) noexcept final;
-
+    // The other file's document, once it's loaded.
     KRYS_NODISCARD Document *ExternalDocument() const noexcept;
 
+    // Starts loading the other file the `href` points into, or stops when it no longer does.
     void UpdateExternalDocument() noexcept;
 
-    KRYS_NODISCARD RectF GetBBox(StyleUpdateStrategy = AllowStyleUpdate) noexcept final;
+    // The referenced element, or null when there's none or the reference is in error. Sets @p pendingId to
+    // the id to wait for when it's a missing element of this document.
+    KRYS_NODISCARD RefPtr<SVGElement> ReferencedElement(DOMStringAtom *pendingId = nullptr) const noexcept;
 
-    KRYS_NODISCARD RefPtr<SVGElement> FindTarget(DOMStringAtom *targetID = nullptr) const noexcept;
+    // Appends the instances of @p referenced to @p parent.
+    void AppendInstances(ContainerNode &parent, SVGElement &referenced) const noexcept;
 
-    void CloneTarget(ContainerNode &container, SVGElement &target) const noexcept;
+    // Replaces each `<use>` in the shadow tree with a `<g>` holding its own instances.
+    void ExpandUseInstances() const noexcept;
 
-    KRYS_NODISCARD RefPtr<SVGElement> TargetClone() const noexcept;
+    // Replaces each `<symbol>` in the shadow tree with an `<svg>`.
+    void ExpandSymbolInstances() const noexcept;
 
-    void ExpandUseElementsInShadowTree() const noexcept;
+    // Gives each instance its corresponding element's event listeners.
+    void CopyEventListenersToInstances() const noexcept;
 
-    void ExpandSymbolElementsInShadowTree() const noexcept;
-
-    void TransferEventListenersToShadowTree() const noexcept;
-
-    void TransferSizeAttributesToTargetClone(SVGElement &shadowElement) const noexcept;
+    // Gives the instance root, when it's an `<svg>` or `<symbol>`, the width and height of this element, or
+    // else its corresponding element's.
+    void TransferSizeToInstanceRoot(SVGElement &instanceRoot) const noexcept;
 
     void ClearShadowTree() noexcept;
 

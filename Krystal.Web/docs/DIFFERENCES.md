@@ -286,6 +286,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - Path data whose commands differ only in being absolute or relative still interpolates, as in Chrome: each segment's coordinates take the first path's kind up to halfway and the second's after. SVG 2 asks for the same types of commands.
 - `preserveAspectRatio`'s keywords are matched with their case as given, as in Chrome, rather than ASCII case-insensitively as SVG 2's CSS value definition syntax would.
 - The `transform`, `gradientTransform` and `patternTransform` attributes aren't presentation attributes for the `transform` property: the element keeps them as its transform list, which applies when no `transform`, `translate`, `rotate` or `scale` property is set (`SVGGraphicsElement::AnimatedLocalTransform`).
+- A `<use>` instances only SVG 1.1's template elements (the structural and graphics elements and the text content elements), as in Chrome: a reference to any other element is invalid, and such elements inside the referenced one are left out of the shadow tree. SVG 2 lets any SVG element be cloned.
 - A negative `stdDeviation` on `<feGaussianBlur>` or `<feDropShadow>`, or a negative `baseFrequency` on `<feTurbulence>`, puts the filter in error, as in Chrome, where the spec disables the primitive (passing its input through) or leaves negative frequencies unsupported. An `<feSpotLight>`'s `limitingConeAngle` of 0 is no cone, as in Chrome, where the spec has no cone only when the attribute is absent.
 
 ### From Chrome
