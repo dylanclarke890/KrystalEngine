@@ -122,6 +122,21 @@ namespace krys::boo::tests
       u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg=="> a scaled one.</p>)html"
       u8R"html(<img style="display: block; width: 64px; height: 24px; margin: 0 auto" )html"
       u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html");
+    // object-fit sizes the image in the content box and object-position places it there, clipped to it;
+    // image-rendering picks its interpolation.
+    CheckFragmentPaintingMatchesRenderTree(
+      "object-fit",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px } img { width: 48px; height: 24px; margin: 2px; )html"
+      u8R"html(background: yellow; border: 1px solid }</style>)html"
+      u8R"html(<img style="object-fit: fill" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: contain" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: cover" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: none" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: scale-down" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: contain; object-position: 0 0" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: cover; object-position: 100% 20%" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: none; object-position: -3px 5px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="object-fit: fill; image-rendering: pixelated" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html");
     CheckFragmentPaintingMatchesRenderTree(
       "generated-content",
       u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } p::before { content: "Before "; )html"

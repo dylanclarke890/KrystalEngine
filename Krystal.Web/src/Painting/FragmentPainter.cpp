@@ -2,6 +2,7 @@
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
@@ -16,6 +17,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include <algorithm>
 #include <cmath>
@@ -292,12 +294,50 @@ namespace krys::web::painting
       context.DrawBidiText(font, run, PointF(x.ToFloat(), y.ToFloat()));
     }
 
-    /// @brief Paints the image a replaced box's @p fragment shows, whose border box is @p borderBox, into its
-    /// content box.
+    /// @brief Where a replaced box draws its image of natural size @p naturalSize in its content box
+    /// @p contentBox, as its `object-fit` sizes it and its `object-position` places it.
+    /// @see https://drafts.csswg.org/css-images-3/#the-object-fit
+    /// @see https://drafts.csswg.org/css-images-3/#the-object-position
+    KRYS_NODISCARD LayoutRect ObjectFitRect(const css::ComputedStyle &style, const LayoutRect &contentBox,
+                                            const LayoutSize &naturalSize) noexcept
+    {
+      if (naturalSize.IsEmpty())
+      {
+        return contentBox;
+      }
+      auto rect = contentBox;
+      switch (style.ObjectFit())
+      {
+        case css::computed::ObjectFit::Fill: break;
+        case css::computed::ObjectFit::None: rect.SetSize(naturalSize); break;
+        case css::computed::ObjectFit::Contain:
+        case css::computed::ObjectFit::ScaleDown:
+        case css::computed::ObjectFit::Cover:
+        {
+          auto fit = style.ObjectFit() == css::computed::ObjectFit::Cover ? AspectRatioFit::Grow
+                                                                          : AspectRatioFit::Shrink;
+          rect.SetSize(FitToAspectRatio(rect.Size(), naturalSize, fit));
+          // Scaled down, it's never larger than its natural size.
+          if (style.ObjectFit() == css::computed::ObjectFit::ScaleDown && rect.Width() > naturalSize.Width())
+          {
+            rect.SetSize(naturalSize);
+          }
+          break;
+        }
+      }
+      const auto &position = style.ObjectPosition();
+      rect.Move(
+        css::ToUsed<LayoutUnit>(position.X, contentBox.Width() - rect.Width(), style.UsedZoomForLength()),
+        css::ToUsed<LayoutUnit>(position.Y, contentBox.Height() - rect.Height(), style.UsedZoomForLength()));
+      return rect;
+    }
+
+    /// @brief Paints the image a replaced box's @p fragment shows, whose border box is @p borderBox, where
+    /// its `object-fit` and `object-position` put it, clipped to its content box, in its `image-orientation`
+    /// and with the interpolation its `image-rendering` asks for.
     void PaintReplacedContent(GraphicsContext &context, const BoxFragment &fragment,
                               const LayoutRect &borderBox, float deviceScaleFactor) noexcept
     {
-      // FIXME: object-fit and object-position, the image's orientation and its interpolation quality.
       if (fragment.MissingImage)
       {
         if (IsFragmentVisible(fragment.GeneratingBox->Style()))
@@ -308,16 +348,33 @@ namespace krys::web::painting
       }
       auto contentBox = fragment.ContentBoxRect;
       contentBox.MoveBy(borderBox.Location());
-      auto rect = SnapRectToDevicePixels(contentBox, deviceScaleFactor);
+      const auto &box = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
+      const auto &style = box.Style();
+      // A generated image has no natural size, and fills its content box.
+      auto naturalSize = fragment.GeneratedImage || !box.HasIntrinsicWidth() || !box.HasIntrinsicHeight()
+                           ? LayoutSize {}
+                           : LayoutSize(box.IntrinsicWidth(), box.IntrinsicHeight());
+      auto imageRect = ObjectFitRect(style, contentBox, naturalSize);
+      auto rect = SnapRectToDevicePixels(imageRect, deviceScaleFactor);
       auto image = FragmentImage(fragment, rect);
-      if (!image || image->IsNull() || !IsFragmentVisible(fragment.GeneratingBox->Style()))
+      if (!image || image->IsNull() || !IsFragmentVisible(style) || contentBox.IsEmpty() || rect.Width() <= 0
+          || rect.Height() <= 0)
       {
         return;
       }
-      if (rect.Width() > 0 && rect.Height() > 0)
+      auto clips = !contentBox.Contains(imageRect);
+      GraphicsContextStateSaver stateSaver(context, clips);
+      if (clips)
       {
-        (void)context.DrawImage(*image, rect);
+        context.Clip(RectF(contentBox));
       }
+      auto quality = image->IsBitmapImage()
+                       ? ImageQualityController::InterpolationQualityFromStyle(style).value_or(
+                           InterpolationQuality::Default)
+                       : InterpolationQuality::Default;
+      (void)context.DrawImage(
+        *image, rect,
+        {css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation()), quality});
     }
 
     /// @brief Paints the background and borders of @p fragment, whose border box is @p borderBox.
