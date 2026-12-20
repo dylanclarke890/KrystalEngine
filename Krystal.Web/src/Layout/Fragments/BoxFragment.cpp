@@ -4,32 +4,22 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 
 namespace krys::web::layout
 {
   namespace
   {
-    void AppendFragmentDump(StringBuilder &builder, const BoxFragment &fragment, const BoxTree &tree,
-                            uint32 depth) noexcept
+    void AppendFragmentIndent(StringBuilder &builder, uint32 depth) noexcept
     {
       for (uint32 i = 0; i < depth; ++i)
       {
         builder.Append(u8"  ");
       }
-      if (auto *element = fragment.GeneratingBox ? tree.GeneratingElement(*fragment.GeneratingBox) : nullptr)
-      {
-        builder.Append(element->LocalName());
-        if (auto id = element->Id(); !id.empty())
-        {
-          builder.Append(u8"#");
-          builder.Append(id);
-        }
-      }
-      else
-      {
-        builder.Append(u8"(initial containing block)");
-      }
-      const auto &rect = fragment.BorderBoxRect;
+    }
+
+    void AppendFragmentRect(StringBuilder &builder, const LayoutRect &rect) noexcept
+    {
       builder.Append(u8" at (");
       builder.Append(rect.X().ToFloat());
       builder.Append(u8",");
@@ -39,6 +29,57 @@ namespace krys::web::layout
       builder.Append(u8"x");
       builder.Append(rect.Height().ToFloat());
       builder.Append(u8"\n");
+    }
+
+    void AppendBoxName(StringBuilder &builder, const Box *box, const BoxTree &tree) noexcept
+    {
+      if (auto *element = box ? tree.GeneratingElement(*box) : nullptr)
+      {
+        builder.Append(element->LocalName());
+        if (auto id = element->Id(); !id.empty())
+        {
+          builder.Append(u8"#");
+          builder.Append(id);
+        }
+      }
+      else if (box && box->IsAnonymous())
+      {
+        builder.Append(u8"(anonymous)");
+      }
+      else
+      {
+        builder.Append(u8"(initial containing block)");
+      }
+    }
+
+    void AppendFragmentDump(StringBuilder &builder, const BoxFragment &fragment, const BoxTree &tree,
+                            uint32 depth) noexcept
+    {
+      AppendFragmentIndent(builder, depth);
+      AppendBoxName(builder, fragment.GeneratingBox.get(), tree);
+      AppendFragmentRect(builder, fragment.BorderBoxRect);
+      for (const auto &line : fragment.Lines)
+      {
+        AppendFragmentIndent(builder, depth + 1);
+        builder.Append(u8"line");
+        AppendFragmentRect(builder, line.LineBoxRect);
+        for (const auto &item : line.Items)
+        {
+          AppendFragmentIndent(builder, depth + 2);
+          if (auto *text = DynamicDowncast<InlineTextBox>(*item.GeneratingBox))
+          {
+            builder.Append(u8"\"");
+            builder.Append(
+              utf8_stringview(text->Content()).substr(item.TextStart, item.TextEnd - item.TextStart));
+            builder.Append(u8"\"");
+          }
+          else
+          {
+            AppendBoxName(builder, item.GeneratingBox.get(), tree);
+          }
+          AppendFragmentRect(builder, item.Rect);
+        }
+      }
       for (const auto &child : fragment.Children)
       {
         AppendFragmentDump(builder, child, tree, depth + 1);

@@ -2,7 +2,13 @@
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
+#include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
+#include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include <algorithm>
@@ -97,28 +103,134 @@ namespace krys::web::layout
       return size;
     }
 
-    /// @brief Lays out a block box in a containing block @p containingBlockWidth wide, and
-    /// @p containingBlockHeight high if that's definite.
-    KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
-                                                  Maybe<LayoutUnit> containingBlockHeight) noexcept
+    /// @brief A box's used margins, borders and padding.
+    struct BlockLayoutBoxEdges
     {
-      const auto &style = box.Style();
+      BlockLayoutEdges Margin;
+      BlockLayoutEdges Border;
+      BlockLayoutEdges Padding;
+    };
+
+    /// @brief A box's margins, borders and padding in a containing block @p containingBlockWidth wide, which
+    /// percentages of margins and padding refer to. Auto margins are 0.
+    KRYS_NODISCARD BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const css::ComputedStyle &style,
+                                                                  LayoutUnit containingBlockWidth) noexcept
+    {
       auto zoom = style.UsedZoomForLength();
       auto resolve = [&](const auto &value)
       {
         return css::ToUsedKeywordsAsZero<LayoutUnit>(value, containingBlockWidth, zoom);
       };
+      return {{resolve(style.MarginTop()), resolve(style.MarginRight()), resolve(style.MarginBottom()),
+               resolve(style.MarginLeft())},
+              {css::ToUsed<LayoutUnit>(style.BorderTopWidth(), zoom),
+               css::ToUsed<LayoutUnit>(style.BorderRightWidth(), zoom),
+               css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), zoom),
+               css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), zoom)},
+              {resolve(style.PaddingTop()), resolve(style.PaddingRight()), resolve(style.PaddingBottom()),
+               resolve(style.PaddingLeft())}};
+    }
 
-      auto border = BlockLayoutEdges {css::ToUsed<LayoutUnit>(style.BorderTopWidth(), zoom),
-                                      css::ToUsed<LayoutUnit>(style.BorderRightWidth(), zoom),
-                                      css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), zoom),
-                                      css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), zoom)};
-      auto padding = BlockLayoutEdges {resolve(style.PaddingTop()), resolve(style.PaddingRight()),
-                                       resolve(style.PaddingBottom()), resolve(style.PaddingLeft())};
-      // Percentages of margins and padding refer to the containing block's width, and auto margins start as
-      // 0.
-      auto margin = BlockLayoutEdges {resolve(style.MarginTop()), resolve(style.MarginRight()),
-                                      resolve(style.MarginBottom()), resolve(style.MarginLeft())};
+    /// @brief Gives the inline formatting context the margins, borders and padding of the inline boxes in
+    /// @p container.
+    void SetInlineBoxGeometries(LayoutState &layoutState, const ElementBox &container,
+                                LayoutUnit containingBlockWidth) noexcept
+    {
+      for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+      {
+        auto *inlineBox = DynamicDowncast<ElementBox>(*child);
+        if (!inlineBox)
+        {
+          continue;
+        }
+        auto edges = ResolveBlockLayoutBoxEdges(inlineBox->Style(), containingBlockWidth);
+        auto &geometry = layoutState.EnsureGeometryForBox(*inlineBox);
+        geometry.SetHorizontalMargin({edges.Margin.Left, edges.Margin.Right});
+        geometry.SetVerticalMargin({edges.Margin.Top, edges.Margin.Bottom});
+        geometry.SetBorder(
+          {{edges.Border.Left, edges.Border.Right}, {edges.Border.Top, edges.Border.Bottom}});
+        geometry.SetPadding(
+          {{edges.Padding.Left, edges.Padding.Right}, {edges.Padding.Top, edges.Padding.Bottom}});
+        SetInlineBoxGeometries(layoutState, *inlineBox, containingBlockWidth);
+      }
+    }
+
+    /// @brief A block container's inline content, laid out in lines.
+    struct LaidOutInlineContent
+    {
+      List<LineFragment> Lines;
+
+      /// @brief The bottom of the last line with content, from the top of the first.
+      LayoutUnit Height;
+
+      /// @brief Whether any line has content, rather than only collapsed white space.
+      bool HasContent {false};
+    };
+
+    /// @brief Lays out @p container's inline content in lines @p width wide, with the inline formatting
+    /// context. The fragments are offset by @p contentBoxOffset, the content box's position in the border
+    /// box.
+    KRYS_NODISCARD LaidOutInlineContent LayoutInlineContent(LayoutState &layoutState,
+                                                            const ElementBox &container, LayoutUnit width,
+                                                            LayoutSize contentBoxOffset) noexcept
+    {
+      SetInlineBoxGeometries(layoutState, container, width);
+      // There are no floats yet, so the block formatting context the lines are in has none to avoid.
+      const auto *blockFormattingContextRoot = &container;
+      while (!blockFormattingContextRoot->EstablishesBlockFormattingContext())
+      {
+        blockFormattingContextRoot = &blockFormattingContextRoot->Parent();
+      }
+      auto placedFloats = CreateUnique<PlacedFloats>(*blockFormattingContextRoot);
+      auto parentBlockLayoutState = BlockLayoutState {*placedFloats, {}};
+      auto inlineFormattingContext = InlineFormattingContext {container, layoutState, parentBlockLayoutState};
+      auto constraints =
+        ConstraintsForInlineContent {ConstraintsForInFlowContent {HorizontalConstraints {0_lu, width}, 0_lu},
+                                     0_lu, LayoutSize {width, 0_lu}};
+      auto result = inlineFormattingContext.Layout(constraints);
+      const auto &displayContent = result.DisplayContent;
+
+      LaidOutInlineContent laidOut;
+      for (const auto &line : displayContent.LineList)
+      {
+        LineFragment lineFragment;
+        lineFragment.LineBoxRect = LayoutRect(line.LineBoxRect());
+        lineFragment.LineBoxRect.Move(contentBoxOffset);
+        laidOut.Lines.push_back(krys::move(lineFragment));
+        if (line.HasContentfulInFlowBox())
+        {
+          laidOut.Height = LayoutUnit(line.LineBoxRect().MaxY());
+          laidOut.HasContent = true;
+        }
+      }
+      for (const auto &displayBox : displayContent.BoxList)
+      {
+        if (displayBox.IsRootInlineBox())
+        {
+          continue;
+        }
+        InlineFragment item;
+        item.GeneratingBox = ShareCheckedPtr<const Box>(&displayBox.LayoutBox());
+        item.Rect = LayoutRect(displayBox.VisualRectIgnoringBlockDirection());
+        item.Rect.Move(contentBoxOffset);
+        if (displayBox.IsText())
+        {
+          item.TextStart = displayBox.GetText().Start();
+          item.TextEnd = displayBox.GetText().End();
+        }
+        laidOut.Lines[displayBox.LineIndex()].Items.push_back(krys::move(item));
+      }
+      return laidOut;
+    }
+
+    /// @brief Lays out a block box in a containing block @p containingBlockWidth wide, and
+    /// @p containingBlockHeight high if that's definite.
+    KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(LayoutState &layoutState, const ElementBox &box,
+                                                  LayoutUnit containingBlockWidth,
+                                                  Maybe<LayoutUnit> containingBlockHeight) noexcept
+    {
+      const auto &style = box.Style();
+      auto [margin, border, padding] = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
       auto horizontalBorderAndPadding = border.Left + padding.Left + padding.Right + border.Right;
       auto verticalBorderAndPadding = border.Top + padding.Top + padding.Bottom + border.Bottom;
 
@@ -181,6 +293,14 @@ namespace krys::web::layout
       auto bottomMargins = AdjoiningMargins {};
       bottomMargins.Add(margin.Bottom);
 
+      // The inline formatting context reads the geometry of its root and the boxes containing it.
+      auto &geometry = layoutState.EnsureGeometryForBox(box);
+      geometry.SetContentBoxWidth(width);
+      geometry.SetHorizontalMargin({margin.Left, margin.Right});
+      geometry.SetVerticalMargin({margin.Top, margin.Bottom});
+      geometry.SetBorder({{border.Left, border.Right}, {border.Top, border.Bottom}});
+      geometry.SetPadding({{padding.Left, padding.Right}, {padding.Top, padding.Bottom}});
+
       BoxFragment fragment;
       fragment.GeneratingBox = ShareCheckedPtr<const Box>(&box);
       // The bottom of the last child that margins don't collapse through, and the margins after it that
@@ -188,9 +308,18 @@ namespace krys::web::layout
       auto contentHeight = 0_lu;
       auto pendingMargins = AdjoiningMargins {};
       auto atTop = true;
-      for (auto *child = box.FirstChild(); child; child = child->NextSibling())
+      if (auto *firstChild = box.FirstChild(); firstChild && !firstChild->IsBlockLevelBox())
       {
-        auto laidOut = LayoutBlockBox(Downcast<ElementBox>(*child), width, definiteHeight);
+        // Inline content: margins collapse through it only if no line has content.
+        auto inlineContent = LayoutInlineContent(
+          layoutState, box, width, LayoutSize(border.Left + padding.Left, border.Top + padding.Top));
+        fragment.Lines = krys::move(inlineContent.Lines);
+        contentHeight = inlineContent.Height;
+        atTop = !inlineContent.HasContent;
+      }
+      for (auto *child = box.FirstChild(); child && child->IsBlockLevelBox(); child = child->NextSibling())
+      {
+        auto laidOut = LayoutBlockBox(layoutState, Downcast<ElementBox>(*child), width, definiteHeight);
         auto childTopMargins = pendingMargins;
         childTopMargins.Add(laidOut.TopMargins);
         // A child whose margins collapse with this box's top margin is at the top of its content box, and
@@ -235,6 +364,7 @@ namespace krys::web::layout
       }
 
       auto height = definiteHeight ? *definiteHeight : BlockLayoutClamp(contentHeight, minHeight, maxHeight);
+      geometry.SetContentBoxHeight(height);
       fragment.BorderBoxRect =
         LayoutRect(0_lu, 0_lu, width + horizontalBorderAndPadding, height + verticalBorderAndPadding);
       auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
@@ -245,13 +375,18 @@ namespace krys::web::layout
   BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize) noexcept
   {
     const auto &root = tree.Root();
+    // The formatting contexts don't lay out boxes inside them (floats, inline blocks) yet.
+    auto layoutState = CreateUnique<LayoutState>(
+      tree.GetDocument(), root, LayoutState::Type::Primary, [](auto &&...) {},
+      [](auto &&...) { return 0_lu; }, [](auto &&...) { return 0_lu; }, [](auto &&...) {});
+    layoutState->EnsureGeometryForBox(root).SetContentBoxSize(viewportSize);
     BoxFragment fragment;
     fragment.GeneratingBox = ShareCheckedPtr<const Box>(&root);
     fragment.BorderBoxRect = LayoutRect(LayoutPoint {}, viewportSize);
     for (auto *child = root.FirstChild(); child; child = child->NextSibling())
     {
-      auto laidOut =
-        LayoutBlockBox(Downcast<ElementBox>(*child), viewportSize.Width(), viewportSize.Height());
+      auto laidOut = LayoutBlockBox(*layoutState, Downcast<ElementBox>(*child), viewportSize.Width(),
+                                    viewportSize.Height());
       const auto &rect = laidOut.Fragment.BorderBoxRect;
       laidOut.Fragment.BorderBoxRect =
         LayoutRect(laidOut.Margin.Left, laidOut.TopMargins.Collapsed(), rect.Width(), rect.Height());

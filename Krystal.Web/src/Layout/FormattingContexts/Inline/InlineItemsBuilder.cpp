@@ -1189,8 +1189,10 @@ namespace krys::web::layout
         inlineTextBox, {}, static_cast<uint32>(contentLength), text::DefaultLeftToRightBidiLevel, false, {}));
     }
 
-    // SVG text splits its items at text chunks, which the cache doesn't know about.
-    auto isSVGText = inlineTextBox.RendererForIntegration()->IsRenderSVGInlineText();
+    // SVG text splits its items at text chunks, which the cache doesn't know about. A box tree built without
+    // renderers has no SVG text yet.
+    auto *renderer = inlineTextBox.RendererForIntegration();
+    auto isSVGText = renderer && renderer->IsRenderSVGInlineText();
     if (!partialContentOffset && !isSVGText
         && BuildInlineItemListForTextFromBreakingPositionsCache(inlineTextBox, inlineItemList))
     {

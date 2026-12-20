@@ -3,9 +3,13 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
+#include "Krystal.Web/Rendering/RenderInline.hpp"
+#include "Krystal.Web/Rendering/RenderText.hpp"
+#include <cmath>
 
 namespace krys::web::layout::tests
 {
@@ -30,17 +34,74 @@ namespace krys::web::layout::tests
       return krys::move(builder).ToString();
     }
 
-    /// @brief Checks that each fragment's border box is where the render tree put its element's box.
+    /// @brief The smallest rectangle in whole pixels that encloses @p rect, as the render tree reports lines'
+    /// bounding boxes.
+    KRYS_NODISCARD utf8_string BlockLayoutEnclosingRectText(const LayoutRect &rect) noexcept
+    {
+      auto left = std::floor(rect.X().ToFloat());
+      auto top = std::floor(rect.Y().ToFloat());
+      auto right = std::ceil(rect.MaxX().ToFloat());
+      auto bottom = std::ceil(rect.MaxY().ToFloat());
+      return BlockLayoutRectText(
+        LayoutRect(LayoutUnit(left), LayoutUnit(top), LayoutUnit(right - left), LayoutUnit(bottom - top)));
+    }
+
+    /// @brief Checks that the text and inline boxes on @p fragment's lines span what the render tree's text
+    /// and inline renderers do.
+    void CheckLinesMatchRenderTree(const BoxFragment &fragment, const BoxTree &tree) noexcept
+    {
+      List<std::pair<const Box *, LayoutRect>> boundingBoxes;
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          auto it = std::ranges::find(boundingBoxes, item.GeneratingBox.get(),
+                                      &std::pair<const Box *, LayoutRect>::first);
+          if (it == boundingBoxes.end())
+          {
+            boundingBoxes.emplace_back(item.GeneratingBox.get(), item.Rect);
+            continue;
+          }
+          auto left = std::min(it->second.X(), item.Rect.X());
+          auto top = std::min(it->second.Y(), item.Rect.Y());
+          it->second = LayoutRect(left, top, std::max(it->second.MaxX(), item.Rect.MaxX()) - left,
+                                  std::max(it->second.MaxY(), item.Rect.MaxY()) - top);
+        }
+      }
+      for (const auto &[box, rect] : boundingBoxes)
+      {
+        auto *node = tree.GeneratingNode(*box);
+        REQUIRE(node);
+        auto *renderer = node->Renderer();
+        if (auto *text = DynamicDowncast<RenderText>(renderer))
+        {
+          INFO("text " << Catch::Detail::stringify(Downcast<web::Text>(*node).Data()));
+          CHECK(BlockLayoutEnclosingRectText(rect)
+                == BlockLayoutRectText(LayoutRect(text->LinesBoundingBox())));
+        }
+        else if (auto *inlineRenderer = DynamicDowncast<RenderInline>(renderer))
+        {
+          INFO("inline box #" << Catch::Detail::stringify(Downcast<Element>(*node).Id()));
+          CHECK(BlockLayoutEnclosingRectText(rect)
+                == BlockLayoutRectText(LayoutRect(inlineRenderer->LinesBoundingBox())));
+        }
+      }
+    }
+
+    /// @brief Checks that each fragment's border box is where the render tree put its element's box, and
+    /// that their lines match.
     void CheckFragmentsMatchRenderTree(const BoxFragment &fragment, const BoxTree &tree) noexcept
     {
+      CheckLinesMatchRenderTree(fragment, tree);
       for (const auto &child : fragment.Children)
       {
-        const auto *element = tree.GeneratingElement(*child.GeneratingBox);
-        REQUIRE(element);
-        INFO("element #" << Catch::Detail::stringify(element->Id()));
-        const auto *renderer = DynamicDowncast<RenderBox>(element->Renderer());
-        REQUIRE(renderer);
-        CHECK(BlockLayoutRectText(child.BorderBoxRect) == BlockLayoutRectText(renderer->FrameRect()));
+        if (const auto *element = tree.GeneratingElement(*child.GeneratingBox))
+        {
+          INFO("element #" << Catch::Detail::stringify(element->Id()));
+          const auto *renderer = DynamicDowncast<RenderBox>(element->Renderer());
+          REQUIRE(renderer);
+          CHECK(BlockLayoutRectText(child.BorderBoxRect) == BlockLayoutRectText(renderer->FrameRect()));
+        }
         CheckFragmentsMatchRenderTree(child, tree);
       }
     }
@@ -155,5 +216,59 @@ namespace krys::web::layout::tests
       u8R"html(<div style="padding-bottom: 3px"><div style="margin: 9px 0"></div></div>)html"
       u8R"html(<div style="min-height: 40px"><div style="margin-bottom: 30px; height: 10px"></div></div>)html"
       u8R"html(<div style="height: 10px"></div>)html");
+  }
+
+  TEST_CASE("BlockLayout: lines of text", "[Layout][BlockLayout]")
+  {
+    ResolverFixture fixture {
+      AhemDocument(u8"", u8R"html(<div id=a style="width: 50px">xx xxx xxxx</div>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x30\n"
+             u8"    body at (0,0) size 800x30\n"
+             u8"      div#a at (0,0) size 50x30\n"
+             u8"        line at (0,0) size 50x10\n"
+             u8"          \"xx\" at (0,0) size 20x10\n"
+             u8"        line at (0,10) size 50x10\n"
+             u8"          \"xxx\" at (0,10) size 30x10\n"
+             u8"        line at (0,20) size 50x10\n"
+             u8"          \"xxxx\" at (0,20) size 40x10\n");
+  }
+
+  TEST_CASE("BlockLayout: text matches the render tree", "[Layout][BlockLayout]")
+  {
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px } .c { text-align: center } .r { text-align: right }",
+      u8R"html(<p>xxx xx xxxx x xxxxx xx</p><p class=c>xxx xx xxxx x xxxxx xx</p><p class=r>xx xxxxx x</p>)html"
+      u8R"html(<div style="line-height: 30px; padding: 3px; border: 2px solid">xx<br>xx<br><br>x</div>)html"
+      u8R"html(<div style="white-space: pre">a  b
+ c</div>)html"
+      u8R"html(<div>x<span style="font-size: 20px">x</span>x <span style="font-size: 5px">xx</span></div>)html"));
+  }
+
+  TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")
+  {
+    CheckBlockLayoutMatchesRenderTree(
+      AhemDocument(u8"span { padding: 0 5px; border: 2px solid; margin: 0 3px }",
+                   u8R"html(<div>aa <span id=a>bb cc</span> dd</div>)html"
+                   u8R"html(<div style="width: 60px">aa <span id=b>bb cc dd ee</span> ff</div>)html"
+                   u8R"html(<div>x<span id=c><span id=d style="padding: 4px">yy</span></span>z</div>)html"
+                   u8R"html(<div>x<span id=e style="padding: 10%"></span></div>)html"));
+  }
+
+  TEST_CASE("BlockLayout: anonymous blocks match the render tree", "[Layout][BlockLayout]")
+  {
+    // Text next to blocks is wrapped in anonymous blocks, and white space between blocks is dropped.
+    CheckBlockLayoutMatchesRenderTree(
+      AhemDocument(u8"div div { margin: 5px 0 }",
+                   u8R"html(<div>xx <div>yy</div> zz <span>ww</span> <div>vv</div></div>)html"
+                   u8R"html(<div>
+  <div>x</div>
+  <div>y</div>
+</div>)html"
+                   u8R"html(<div><span></span></div><div style="margin-top: 7px">z</div>)html"));
   }
 }

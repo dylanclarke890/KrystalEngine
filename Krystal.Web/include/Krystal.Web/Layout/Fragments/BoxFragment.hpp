@@ -10,6 +10,32 @@ namespace krys::web::layout
   class Box;
   class BoxTree;
 
+  /// @brief A piece of inline-level content on one line: a fragment of an inline box or line break, or a run
+  /// of text.
+  struct InlineFragment
+  {
+    /// @brief The inline box, line break or text box this is a fragment of.
+    CheckedPtr<const Box> GeneratingBox;
+
+    /// @brief Its rectangle, relative to the border box of the block container holding the line.
+    LayoutRect Rect;
+
+    /// @brief For text, the range of the text box's content it shows.
+    size_t TextStart {0};
+
+    size_t TextEnd {0};
+  };
+
+  /// @brief A line box: the inline-level content laid out on one line of a block container.
+  /// @see https://drafts.csswg.org/css-inline-3/#line-box
+  struct LineFragment
+  {
+    /// @brief The line box, relative to the block container's border box.
+    LayoutRect LineBoxRect;
+
+    List<InlineFragment> Items;
+  };
+
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
   /// @see https://drafts.csswg.org/css-break-4/#box-fragment
   struct BoxFragment
@@ -20,9 +46,14 @@ namespace krys::web::layout
     /// @brief The border box, relative to the parent fragment's border box.
     LayoutRect BorderBoxRect;
 
+    /// @brief The fragments of block-level children.
     List<BoxFragment> Children;
+
+    /// @brief The lines of a block container with inline content.
+    List<LineFragment> Lines;
   };
 
-  /// @brief A text dump of @p fragment and its descendants, one line each: `div#id at (x,y) size wxh`.
+  /// @brief A text dump of @p fragment and its descendants, one line each: `div#id at (x,y) size wxh` for a
+  /// box, `line at ...` for a line box and `"text" at ...` for a run of text.
   KRYS_NODISCARD utf8_string DumpFragmentTree(const BoxFragment &fragment, const BoxTree &tree) noexcept;
 }
