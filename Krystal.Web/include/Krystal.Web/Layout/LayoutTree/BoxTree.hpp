@@ -39,6 +39,7 @@ namespace krys::web::layout
     HashMap<const Box *, Ref<Node>> _nodes;
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
+    HashMap<const Box *, const StyleImage *> _generatedImages;
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -74,6 +75,10 @@ namespace krys::web::layout
     /// @brief What the image @p box shows while it's missing, or null if it isn't (or @p box isn't an
     /// image's).
     KRYS_NODISCARD const MissingImageContent *MissingImage(const Box &box) const noexcept;
+
+    /// @brief The image with no natural size, such as a gradient, the image or list marker @p box shows, or
+    /// null if it shows none.
+    KRYS_NODISCARD const StyleImage *GeneratedImage(const Box &box) const noexcept;
 
   private:
     BoxTree(Document &document, UniquePtr<InitialContainingBlock> root) noexcept;

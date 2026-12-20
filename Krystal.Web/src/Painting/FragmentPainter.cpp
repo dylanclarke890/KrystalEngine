@@ -16,6 +16,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -157,6 +158,17 @@ namespace krys::web::painting
                 {innerLeft, innerBottom});
     }
 
+    /// @brief The image @p fragment shows: its generated image drawn into @p rect, or else its box's.
+    KRYS_NODISCARD RefPtr<Image> FragmentImage(const BoxFragment &fragment, const RectF &rect) noexcept
+    {
+      if (auto *gradient =
+            fragment.GeneratedImage ? DynamicDowncast<StyleGradientImage>(*fragment.GeneratedImage) : nullptr)
+      {
+        return gradient->ImageForStyle(fragment.GeneratingBox->Style(), rect.Size());
+      }
+      return ShareRefPtr(Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage());
+    }
+
     /// @brief Paints a list marker's @p fragment, whose border box is @p borderBox: a bullet as a filled
     /// circle, a circle's outline or a filled square a third of the ascent across, or else its text, as the
     /// render tree's markers paint.
@@ -171,7 +183,8 @@ namespace krys::web::painting
       if (const auto &marker = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
           marker.IsListMarkerImage())
       {
-        if (auto *image = marker.GetImage(); image && !image->IsNull() && !borderBox.IsEmpty())
+        if (auto image = FragmentImage(fragment, RectF(borderBox));
+            image && !image->IsNull() && !borderBox.IsEmpty())
         {
           (void)context.DrawImage(*image, RectF(borderBox));
         }
@@ -293,14 +306,14 @@ namespace krys::web::painting
         }
         return;
       }
-      auto *image = Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage();
+      auto contentBox = fragment.ContentBoxRect;
+      contentBox.MoveBy(borderBox.Location());
+      auto rect = SnapRectToDevicePixels(contentBox, deviceScaleFactor);
+      auto image = FragmentImage(fragment, rect);
       if (!image || image->IsNull() || !IsFragmentVisible(fragment.GeneratingBox->Style()))
       {
         return;
       }
-      auto contentBox = fragment.ContentBoxRect;
-      contentBox.MoveBy(borderBox.Location());
-      auto rect = SnapRectToDevicePixels(contentBox, deviceScaleFactor);
       if (rect.Width() > 0 && rect.Height() > 0)
       {
         (void)context.DrawImage(*image, rect);

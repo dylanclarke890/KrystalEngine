@@ -230,6 +230,36 @@ namespace krys::web::layout::tests
       u8R"html(<p>e</p></div><p>f</p>)html"));
   }
 
+  TEST_CASE("BlockLayout: generated images match the render tree", "[Layout][BlockLayout][css-images-3]")
+  {
+    // An image with no natural size, such as a gradient, as a list marker is as large as a bullet.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"ul { list-style-image: linear-gradient(red, blue) }",
+      u8R"html(<ul><li id=c1>z</li><li id=c2 style="list-style-position: inside">w</li></ul>)html"));
+
+    // As content, it takes the default object size, where the render tree stretches it to fill the view.
+    ResolverFixture fixture {
+      AhemDocument(u8"p::before { content: linear-gradient(red, blue) }", u8"<p>x</p>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    auto imageSizes = List<LayoutSize> {};
+    auto find = [&](this auto &self, const BoxFragment &fragment) -> void
+    {
+      if (fragment.GeneratingBox->IsImage())
+      {
+        imageSizes.push_back(fragment.BorderBoxRect.Size());
+      }
+      for (const auto &child : fragment.Children)
+      {
+        self(child);
+      }
+    };
+    find(fragments);
+    REQUIRE(imageSizes.size() == 1);
+    CHECK(imageSizes[0] == LayoutSize(300, 150));
+  }
+
   TEST_CASE("BlockLayout: generated quotes match the render tree",
             "[Layout][BlockLayout][css-content-3:quotes]")
   {

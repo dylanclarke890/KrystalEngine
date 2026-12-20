@@ -140,6 +140,11 @@ namespace krys::boo::tests
       u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } ul { list-style-image: )html"
       u8R"html(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==") })html"
       u8R"html(</style><ul><li>Outside</li><li style="list-style-position: inside">Inside</li></ul>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "list-gradient-markers",
+      u8R"html(<!DOCTYPE html><style>body { font: 40px "Liberation Sans"; margin: 8px } ul { list-style-image: )html"
+      u8R"html(linear-gradient(red, currentcolor); color: blue }</style><ul><li>Outside</li>)html"
+      u8R"html(<li style="list-style-position: inside">Inside</li></ul>)html");
   }
 
   TEST_CASE("FragmentPainting: list markers match the render tree's", "[FragmentPainting]")

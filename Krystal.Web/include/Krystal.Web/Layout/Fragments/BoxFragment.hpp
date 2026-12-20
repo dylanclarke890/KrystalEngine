@@ -10,6 +10,11 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
+namespace krys::web
+{
+  class StyleImage;
+}
+
 namespace krys::web::layout
 {
   class Box;
@@ -117,6 +122,10 @@ namespace krys::web::layout
 
     /// @brief What an image shows while it's missing, if it is.
     Maybe<MissingImageContent> MissingImage;
+
+    /// @brief The image with no natural size, such as a gradient, a generated image or a list marker shows,
+    /// drawn as large as its content box; its box's style keeps it alive.
+    const StyleImage *GeneratedImage {nullptr};
 
     /// @brief A table's collapsed borders, in the order they're painted, after its cells' backgrounds.
     List<CollapsedBorderLine> CollapsedBorders;

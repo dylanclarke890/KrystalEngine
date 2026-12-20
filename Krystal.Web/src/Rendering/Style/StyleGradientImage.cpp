@@ -71,6 +71,11 @@ namespace krys::web
       return ShareRefPtr(&Image::NullImage());
     }
 
+    return ImageForStyle(isForFirstLine ? renderer->FirstLineStyle() : renderer->Style(), size);
+  }
+
+  RefPtr<Image> StyleGradientImage::ImageForStyle(const css::ComputedStyle &style, const SizeF &size) const noexcept
+  {
     if (size.IsEmpty())
     {
       return nullptr;
@@ -85,7 +90,6 @@ namespace krys::web
       }
     }
 
-    const auto &style = isForFirstLine ? renderer->FirstLineStyle() : renderer->Style();
     auto gradient = css::CreatePlatformGradient(_gradient, size, style);
     auto newImage = GradientImage::Create(*gradient, size);
     if (_knownCacheableBarringFilter)

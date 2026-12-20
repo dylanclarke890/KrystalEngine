@@ -202,6 +202,7 @@ namespace krys::web::layout
       HashMap<const Box *, Ref<Node>> &Nodes;
       HashMap<const Box *, utf8_string> &MarkerTexts;
       HashMap<const Box *, MissingImageContent> &MissingImages;
+      HashMap<const Box *, const StyleImage *> &GeneratedImages;
 
       /// @brief The last ordinal value given in each list, by its owner.
       HashMap<const Element *, int32> ListValues {};
@@ -471,11 +472,13 @@ namespace krys::web::layout
         }
         // A list-style-image replaces the list-style-type unless it failed to load, as large as the image
         // (and empty until it loads), as the render tree's markers are.
-        // FIXME: Generated images, such as gradients, which are as large as a bullet.
+        // A gradient is as large as a bullet: half the ascent square.
+        // FIXME: Generated images other than gradients, such as cross-fades.
         auto markerImage = markerStyle->ListStyleImage().TryStyleImage();
+        auto isGradient = markerImage && markerImage->IsGradientImage();
         auto *cachedImage =
           markerImage && !markerImage->ErrorOccurred() ? markerImage->GetCachedImage() : nullptr;
-        if (style.ListStyleType().IsNone() && !cachedImage)
+        if (style.ListStyleType().IsNone() && !cachedImage && !isGradient)
         {
           return;
         }
@@ -485,12 +488,20 @@ namespace krys::web::layout
           attributes.Add(ElementBox::ListMarkerAttribute::Outside);
         }
         UniquePtr<ElementBox> marker;
-        if (cachedImage)
+        if (cachedImage || isGradient)
         {
           attributes.Add(ElementBox::ListMarkerAttribute::Image);
           auto replaced = ElementBox::ReplacedAttributes {};
-          replaced.IntrinsicSize = LayoutSize(markerImage->ImageSize(nullptr, markerStyle->UsedZoom()));
-          if (cachedImage->HasImage())
+          if (isGradient)
+          {
+            auto bulletWidth = LayoutUnit(markerStyle->MetricsOfPrimaryFont().RoundedAscent()) / 2;
+            replaced.IntrinsicSize = LayoutSize(bulletWidth, bulletWidth);
+          }
+          else
+          {
+            replaced.IntrinsicSize = LayoutSize(markerImage->ImageSize(nullptr, markerStyle->UsedZoom()));
+          }
+          if (cachedImage && cachedImage->HasImage())
           {
             replaced.Image = ShareRefPtr(cachedImage->GetImage());
           }
@@ -499,6 +510,10 @@ namespace krys::web::layout
             css::ComputedStyle::Clone(*markerStyle));
           marker->SetListMarkerAttributes(attributes);
           MarkerTexts.insert_or_assign(marker.get(), utf8_string {});
+          if (isGradient)
+          {
+            GeneratedImages.insert_or_assign(marker.get(), markerImage.get());
+          }
         }
         else
         {
@@ -967,12 +982,19 @@ namespace krys::web::layout
                                                             const css::ComputedStyle &pseudoStyle,
                                                             const Maybe<CSSOMString> &altText) noexcept
       {
-        // FIXME: Generated images, such as gradients.
+        // FIXME: Generated images other than gradients, such as cross-fades.
         auto style = CreateStyleInheritingFromPseudoStyle(pseudoStyle);
         auto attributes = ElementBox::ReplacedAttributes {};
         auto missingImage = Maybe<MissingImageContent> {};
         auto *cachedImage = image.GetCachedImage();
-        if (cachedImage && cachedImage->HasImage() && !image.ErrorOccurred())
+        auto isGradient = image.IsGradientImage();
+        if (isGradient)
+        {
+          // With no natural size, it takes the default object size, 300 by 150.
+          // @see https://drafts.csswg.org/css-images-3/#default-sizing
+          attributes.IntrinsicSize = LayoutSize(300, 150);
+        }
+        else if (cachedImage && cachedImage->HasImage() && !image.ErrorOccurred())
         {
           attributes.IntrinsicSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom()));
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
@@ -994,6 +1016,10 @@ namespace krys::web::layout
         if (missingImage)
         {
           MissingImages.insert_or_assign(box.get(), krys::move(*missingImage));
+        }
+        if (isGradient)
+        {
+          GeneratedImages.insert_or_assign(box.get(), &image);
         }
         return box;
       }
@@ -1334,7 +1360,8 @@ namespace krys::web::layout
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
     if (auto documentElement = document.DocumentElement())
     {
-      auto builder = BoxTreeBuilder {document, tree._nodes, tree._markerTexts, tree._missingImages};
+      auto builder =
+        BoxTreeBuilder {document, tree._nodes, tree._markerTexts, tree._missingImages, tree._generatedImages};
       if (const auto *style = documentElement->ExistingComputedStyle();
           style && style->Display() != css::computed::Display::None)
       {
@@ -1368,6 +1395,12 @@ namespace krys::web::layout
   {
     auto it = _markerTexts.find(&box);
     return it != _markerTexts.end() ? utf8_stringview(it->second) : utf8_stringview {};
+  }
+
+  const StyleImage *BoxTree::GeneratedImage(const Box &box) const noexcept
+  {
+    auto it = _generatedImages.find(&box);
+    return it != _generatedImages.end() ? it->second : nullptr;
   }
 
   const MissingImageContent *BoxTree::MissingImage(const Box &box) const noexcept

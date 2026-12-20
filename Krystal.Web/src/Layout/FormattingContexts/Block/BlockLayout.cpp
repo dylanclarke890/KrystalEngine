@@ -1793,6 +1793,7 @@ namespace krys::web::layout
 
         BoxFragment fragment;
         fragment.GeneratingBox = ShareCheckedPtr<const Box>(&box);
+        fragment.GeneratedImage = _tree.GeneratedImage(box);
         if (const auto *missingImage = _tree.MissingImage(box))
         {
           fragment.MissingImage = *missingImage;
@@ -4034,6 +4035,7 @@ namespace krys::web::layout
             markerFragment.BorderBoxRect = LayoutRect(item.Rect.Location(), geometry.ContentBoxSize());
             markerFragment.ContentBoxRect = LayoutRect(LayoutPoint {}, geometry.ContentBoxSize());
             markerFragment.MarkerText = utf8_string(_tree.MarkerText(box));
+            markerFragment.GeneratedImage = _tree.GeneratedImage(box);
             fragment.Children.push_back(krys::move(markerFragment));
           }
           else if (displayBox.IsAtomicInlineBox())
