@@ -4474,6 +4474,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/DocumentExtensions.hpp
   include/Krystal.Web/SVG/Internals/ElementFactory.hpp
   include/Krystal.Web/SVG/ElementRareData.hpp
+  include/Krystal.Web/SVG/ImageElementLoader.hpp
   include/Krystal.Web/SVG/Length.hpp
   include/Krystal.Web/SVG/LengthContext.hpp
   include/Krystal.Web/SVG/Properties/ListInterface.hpp
@@ -4564,7 +4565,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGGradientElement.hpp
   include/Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp
   include/Krystal.Web/SVG/Elements/SVGImageElement.hpp
-  include/Krystal.Web/SVG/SVGImageLoader.hpp
   include/Krystal.Web/SVG/SVGLength.hpp
   include/Krystal.Web/SVG/SVGLengthList.hpp
   include/Krystal.Web/SVG/Elements/SVGLinearGradientElement.hpp
@@ -4639,6 +4639,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/DocumentExtensions.cpp
   src/SVG/Internals/ElementFactory.cpp
   src/SVG/ElementRareData.cpp
+  src/SVG/ImageElementLoader.cpp
   src/SVG/Length.cpp
   src/SVG/LengthContext.cpp
   src/SVG/Internals/ParserUtilities.cpp
@@ -4700,7 +4701,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGGradientElement.cpp
   src/SVG/Elements/SVGGraphicsElement.cpp
   src/SVG/Elements/SVGImageElement.cpp
-  src/SVG/SVGImageLoader.cpp
   src/SVG/SVGLength.cpp
   src/SVG/SVGLengthList.cpp
   src/SVG/Elements/SVGLinearGradientElement.cpp

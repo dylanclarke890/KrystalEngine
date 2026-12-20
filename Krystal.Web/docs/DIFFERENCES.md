@@ -270,6 +270,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 ### From the specs
 
 - `SVGSVGElement`'s deprecated no-op methods (`suspendRedraw`, `unsuspendRedraw`, `unsuspendRedrawAll` and `forceRedraw`) are left out.
+- `SVGAElement` doesn't include `HTMLHyperlinkElementUtils`, as in Chrome: its `href` is `SVGURIReference`'s `SVGAnimatedString`, which the mixin's `href` string would clash with.
 - `getIntersectionList`, `getEnclosureList`, `checkIntersection` and `checkEnclosure` take a graphics element's region sensitive to hit detection to be its painted bounds (nothing when its `pointer-events` is `none`), rather than its shape and the pointer-events rules.
 
 - The deprecated `zoomAndPan` attribute and `SVGZoomAndPan` interface aren't supported; `zoomAndPan()` in an `svgView(...)` fragment is parsed and ignored. So, as in Chrome and Firefox, a standalone SVG document isn't zoomed or panned by the user (WebKit pans it with an Alt-drag); the host can set `currentScale` and `currentTranslate`.

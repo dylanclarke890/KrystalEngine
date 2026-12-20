@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2006-2019 Apple Inc. All rights reserved.
- * Copyright (C) 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2014 Adobe Systems Incorporated. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
@@ -36,10 +15,10 @@ namespace krys::web
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal)),
         _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGForeignObjectElement::_x>(SVGNames::XAttr());
       PropertyRegistry::RegisterProperty<&SVGForeignObjectElement::_y>(SVGNames::YAttr());
       PropertyRegistry::RegisterProperty<&SVGForeignObjectElement::_width>(SVGNames::WidthAttr());
@@ -51,7 +30,6 @@ namespace krys::web
                                                  Maybe<DOMStringView> value) noexcept
   {
     auto string = value.value_or(DOMStringView {});
-
     if (name == SVGNames::XAttr())
     {
       _x->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
@@ -62,81 +40,61 @@ namespace krys::web
     }
     else if (name == SVGNames::WidthAttr())
     {
-      _width->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
+      _width->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string, svg::NegativeLengths::Forbid));
     }
     else if (name == SVGNames::HeightAttr())
     {
-      _height->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string));
+      _height->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Vertical, string, svg::NegativeLengths::Forbid));
     }
-
     SVGGraphicsElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGForeignObjectElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
+    // The rectangle is in the style (they're presentation attributes) and the renderer lays out to it.
     if (PropertyRegistry::IsKnownAttribute(attributeName))
     {
       InstanceInvalidationGuard guard(*this);
-      if (attributeName == SVGNames::WidthAttr() || attributeName == SVGNames::HeightAttr())
-      {
-        SetPresentationalHintStyleIsDirty();
-      }
-      else
-      {
-        krys_debug_assert(attributeName == SVGNames::XAttr() || attributeName == SVGNames::YAttr());
-        UpdateRelativeLengthsInformation();
-        UpdateSVGRendererForElementChange();
-      }
+      SetPresentationalHintStyleIsDirty();
+      UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
-  }
-
-  RenderPtr<RenderElement> SVGForeignObjectElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
-  {
-    // The document isn't told it may have rendered foreign objects (setMayHaveRenderedSVGForeignObjects): its
-    // only reader keeps boxes inside them from composited scrolling, and nothing inside them is composited
-    // (see DIFFERENCES.md).
-    return CreateRenderer<LegacyRenderSVGForeignObject>(*this, krys::move(style));
-  }
-
-  bool SVGForeignObjectElement::ChildShouldCreateRenderer(const Node &child) const noexcept
-  {
-    // Disallow arbitary SVG content. Only allow proper <svg xmlns="svgNS"> subdocuments.
-    if (auto *svgChild = DynamicDowncast<SVGElement>(child))
-    {
-      return Is<SVGSvgElement>(*svgChild);
-    }
-
-    // Skip over SVG rules which disallow non-SVG kids
-    // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
-    return StyledElement::ChildShouldCreateRenderer(child);
   }
 
   bool SVGForeignObjectElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
-    // Suppress foreignObject renderers in SVG hidden containers.
-    // (https://bugs.webkit.org/show_bug.cgi?id=87297)
-    // Note that we currently do not support foreignObject instantiation via <use>, hence it is safe
-    // to use parentElement() here. If that changes, this method should be updated to use
-    // parentOrShadowHostElement() instead.
-    auto *ancestor = ParentElement();
-    if (!ancestor)
-    {
-      return false;
-    }
-
-    while (ancestor && Is<SVGElement>(*ancestor))
+    // Not inside an element whose content is never painted (<defs>, <symbol>, a resource); <use> doesn't
+    // instance a foreign object, so the parent elements are enough.
+    for (auto *ancestor = ParentElement(); ancestor && Is<SVGElement>(*ancestor);
+         ancestor = ancestor->ParentElement())
     {
       if (ancestor->Renderer() && ancestor->Renderer()->IsLegacyRenderSVGHiddenContainer())
       {
         return false;
       }
-
-      ancestor = ancestor->ParentElement();
     }
+    return ParentElement() && SVGGraphicsElement::RendererIsNeeded(style);
+  }
 
-    return SVGGraphicsElement::RendererIsNeeded(style);
+  bool SVGForeignObjectElement::ChildShouldCreateRenderer(const Node &child) const noexcept
+  {
+    // Of SVG content, only an <svg> (a new SVG document fragment) is rendered; other content is rendered as
+    // it would be outside SVG.
+    if (auto *svgChild = DynamicDowncast<SVGElement>(child))
+    {
+      return Is<SVGSvgElement>(*svgChild);
+    }
+    // NOLINTNEXTLINE(bugprone-parent-virtual-call): SVG's restriction to SVG children doesn't apply here.
+    return StyledElement::ChildShouldCreateRenderer(child);
+  }
+
+  RenderPtr<RenderElement> SVGForeignObjectElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept
+  {
+    // Nothing inside a foreign object is composited (see DIFFERENCES.md), so the document isn't told it may
+    // have them.
+    return CreateRenderer<LegacyRenderSVGForeignObject>(*this, krys::move(style));
   }
 }

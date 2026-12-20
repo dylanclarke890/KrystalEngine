@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
+#include "Krystal.Web/HTML/Elements/Algorithms/HyperlinkAlgorithms.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDetailsElement.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
@@ -107,7 +108,7 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE("SVGAElement: the element", "[SVG][SVGAElement]")
+  TEST_CASE("SVGAElement: the element", "[SVG][SVGAElement][svg:InterfaceSVGAElement]")
   {
     NavigationFixture fixture(
       u8R"(<details><summary id=summary><svg><a id=a href="x.html" target=t rel="noopener other"><rect id=r width=10 height=10 />)"
@@ -120,6 +121,36 @@ namespace krys::web::svg::tests
     CHECK(a.RelList().Length() == 2);
     CHECK(a.RelList().Supports(u8"noopener").Value());
     CHECK_FALSE(a.RelList().Supports(u8"other").Value());
+
+    // The attributes SVG 2 reflects as HTML's <a> does.
+    a.Download(u8"file.svg");
+    CHECK(a.GetAttribute(u8"download") == u8"file.svg");
+    CHECK(a.Download() == u8"file.svg");
+    a.Ping(u8"https://example.com/ping");
+    CHECK(a.Ping() == u8"https://example.com/ping");
+    a.HrefLang(u8"fr");
+    CHECK(a.HrefLang() == u8"fr");
+    a.Type(u8"image/svg+xml");
+    CHECK(a.Type() == u8"image/svg+xml");
+    CHECK(a.ReferrerPolicy() == u8"");
+    a.ReferrerPolicy(u8"NO-REFERRER");
+    CHECK(a.ReferrerPolicy() == u8"no-referrer");
+    a.ReferrerPolicy(u8"bogus");
+    CHECK(a.ReferrerPolicy() == u8"");
+
+    // rel says how the link is followed, as it is now.
+    CHECK(a.Rel() == u8"noopener other");
+    a.Rel(u8"noreferrer");
+    CHECK(html::HyperlinkAlgorithms::HyperlinkReferrerPolicy(a) == ReferrerPolicy::NoReferrer);
+    CHECK(a.RelList().Length() == 1);
+    a.Rel(u8"");
+    CHECK(html::HyperlinkAlgorithms::HyperlinkReferrerPolicy(a) == ReferrerPolicy::EmptyString);
+
+    // A change to target goes through the element's attribute change steps, as any change does.
+    REQUIRE_FALSE(a.SetAttribute(u8"target", u8"u").HasException());
+    CHECK(a.Target() == u8"u");
+    CHECK(a.TargetAnimated().BaseVal() == u8"u");
+    REQUIRE_FALSE(a.SetAttribute(u8"target", u8"t").HasException());
 
     // It renders as a group; an <a> in an <a> isn't rendered.
     CHECK(Is<LegacyRenderSVGTransformableContainer>(a.Renderer()));

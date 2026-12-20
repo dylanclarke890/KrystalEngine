@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2013-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/HTML/Elements/InlineStyleSheetOwner.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
@@ -28,7 +7,7 @@ namespace krys::web
 {
   class CSSStyleSheet;
 
-  /// @brief The `<style>` element in SVG: a style sheet made from its text, as HTML's.
+  /// @brief The `<style>` element in SVG: a style sheet made from its text, as HTML's is.
   /// @see https://svgwg.org/svg2-draft/styling.html#InterfaceSVGStyleElement
   class SVGStyleElement final : public SVGElement
   {
@@ -42,6 +21,38 @@ namespace krys::web
 
     ~SVGStyleElement() noexcept override;
 
+#pragma region SVGStyleElement
+
+    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__type
+    KRYS_NODISCARD DOMString Type() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__type
+    void Type(DOMString value) noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__media
+    KRYS_NODISCARD DOMString Media() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__media
+    void Media(DOMString value) noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__title
+    KRYS_NODISCARD DOMString Title() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__title
+    void Title(DOMString value) noexcept;
+
+    /// @brief Whether the element's style sheet is disabled, as HTML's `<style>`.
+    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__disabled
+    /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-style-disabled
+    KRYS_NODISCARD bool Disabled() const noexcept;
+
+    /// @see https://html.spec.whatwg.org/multipage/semantics.html#dom-style-disabled
+    void Disabled(bool value) noexcept;
+
+#pragma endregion
+
+#pragma region LinkStyle - https://drafts.csswg.org/cssom/#the-linkstyle-interface
+
     /// @brief The associated CSS style sheet, if any.
     /// @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
     KRYS_NODISCARD CSSStyleSheet *Sheet() const noexcept
@@ -49,25 +60,7 @@ namespace krys::web
       return _styleSheetOwner.Sheet();
     }
 
-    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__disabled
-    KRYS_NODISCARD bool Disabled() const noexcept;
-
-    void Disabled(bool value) const noexcept;
-
-    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__type
-    KRYS_NODISCARD DOMString Type() const noexcept;
-
-    void Type(DOMString value) noexcept;
-
-    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__media
-    KRYS_NODISCARD DOMString Media() const noexcept;
-
-    void Media(DOMString value) noexcept;
-
-    /// @see https://svgwg.org/svg2-draft/styling.html#__svg__SVGStyleElement__title
-    KRYS_NODISCARD DOMString Title() const noexcept;
-
-    void Title(DOMString value) noexcept;
+#pragma endregion
 
     bool SheetLoaded() noexcept final
     {
@@ -89,19 +82,14 @@ namespace krys::web
 
     void OnChildrenChanged() noexcept final;
 
+    void FinishParsingChildren() noexcept final;
+
     KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final
     {
       return false;
     }
 
-    void FinishParsingChildren() noexcept final;
-
     void NotifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred) noexcept final;
-
-    KRYS_NODISCARD bool IsLoading() const noexcept
-    {
-      return _styleSheetOwner.IsLoading();
-    }
   };
 }
 

@@ -1,50 +1,14 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005 Rob Buis <buis@kde.org>
- * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
+﻿#pragma once
 
-#pragma once
-
-#include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Web/DOM/Types/USVString.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
 
 namespace krys::web
 {
   class DOMTokenList;
-}
 
-namespace krys::web
-{
-  /// @brief The link types of an `<a>`'s `rel` that change how it's followed.
-  enum class SVGALinkRelation : uint8
-  {
-    NoReferrer,
-  };
-
-  consteval SVGALinkRelation MaxEnumValue(SVGALinkRelation) noexcept
-  {
-    return SVGALinkRelation::NoReferrer;
-  }
-
-  /// @brief The `<a>` element: a hyperlink around graphics.
+  /// @brief The `<a>` element: a hyperlink around graphics or text, followed as HTML's are.
   /// @see https://svgwg.org/svg2-draft/linking.html#InterfaceSVGAElement
   class SVGAElement final : public SVGGraphicsElement, public SVGURIReference
   {
@@ -52,9 +16,6 @@ namespace krys::web
 
   private:
     Ref<SVGAnimatedString> _target;
-
-    EnumSet<SVGALinkRelation> _linkRelations;
-
     UniquePtr<DOMTokenList> _relList;
 
   public:
@@ -62,19 +23,62 @@ namespace krys::web
 
     ~SVGAElement() noexcept override;
 
+#pragma region SVGAElement
+
     /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__target
+    KRYS_NODISCARD SVGAnimatedString &TargetAnimated() noexcept
+    {
+      return *_target;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__download
+    KRYS_NODISCARD DOMString Download() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__download
+    void Download(DOMString value) noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__ping
+    KRYS_NODISCARD USVString Ping() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__ping
+    void Ping(USVString value) noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__rel
+    KRYS_NODISCARD DOMString Rel() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__rel
+    void Rel(DOMString value) noexcept;
+
+    /// @brief The `rel` attribute's tokens; those that change how the link is followed are supported.
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__relList
+    KRYS_NODISCARD DOMTokenList &RelList() noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__hreflang
+    KRYS_NODISCARD DOMString HrefLang() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__hreflang
+    void HrefLang(DOMString value) noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__type
+    KRYS_NODISCARD DOMString Type() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__type
+    void Type(DOMString value) noexcept;
+
+    /// @brief The `referrerpolicy` attribute, limited to only known values.
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__referrerPolicy
+    KRYS_NODISCARD DOMString ReferrerPolicy() const noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__referrerPolicy
+    void ReferrerPolicy(DOMString value) noexcept;
+
+#pragma endregion
+
+    /// @brief The browsing context the link navigates: `target`'s current value.
     KRYS_NODISCARD DOMStringAtom Target() const noexcept
     {
       return DOMStringAtom {_target->CurrentValue()};
     }
-
-    KRYS_NODISCARD Ref<SVGAnimatedString> &TargetAnimated() noexcept
-    {
-      return _target;
-    }
-
-    /// @see https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__relList
-    KRYS_NODISCARD DOMTokenList &RelList() noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGAElement, SVGGraphicsElement, SVGURIReference>;
 
@@ -84,9 +88,9 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
-    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &) const noexcept final;
+    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept final;
 
     KRYS_NODISCARD bool IsValid() const noexcept final
     {
@@ -97,10 +101,9 @@ namespace krys::web
 
     void DefaultEventHandler(Event &event) noexcept final;
 
-    KRYS_NODISCARD bool HasRel(SVGALinkRelation) const noexcept;
-
     KRYS_NODISCARD bool CanStartSelection() const noexcept final;
 
+    /// @brief Follows the link: begins the SMIL animation a same-document link names, or navigates.
     void FollowTheHyperlink(Event &event) noexcept;
   };
 }
