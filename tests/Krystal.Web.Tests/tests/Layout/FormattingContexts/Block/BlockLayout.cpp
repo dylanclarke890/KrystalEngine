@@ -4,8 +4,12 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -14,11 +18,21 @@
 namespace krys::web::layout::tests
 {
   using css::tests::ResolverFixture;
+  using web::tests::LoaderFixture;
+  using web::tests::PageInFrameFixture;
+  using web::tests::RunNetworkingTasks;
 
   namespace
   {
     // The old engine's view is 800 by 600.
     constexpr auto BlockLayoutViewportSize = LayoutSize(800_lu, 600_lu);
+
+    // An 8x8 PNG of four coloured squares.
+    constexpr uint8 BlockLayoutTestPNG[] = {
+      137, 80, 78,  71, 13, 10,  26,  10,  0,   0,   0,   13,  73,  72, 68, 82, 0,  0,  0,   8,   0,   0,
+      0,   8,  8,   2,  0,  0,   0,   75,  109, 41,  220, 0,   0,   0,  31, 73, 68, 65, 84,  120, 218, 99,
+      184, 35, 39,  7,  71, 72,  204, 59,  12,  84,  148, 144, 219, 34, 7,  71, 31, 78, 136, 192, 17,  21,
+      37,  0,  203, 44, 78, 193, 125, 220, 75,  179, 0,   0,   0,   0,  73, 69, 78, 68, 174, 66,  96,  130};
 
     KRYS_NODISCARD utf8_string BlockLayoutRectText(const LayoutRect &rect) noexcept
     {
@@ -408,6 +422,40 @@ namespace krys::web::layout::tests
       u8R"html(<section>xxxx xxxx <span class=ib style="width: 100px">yy</span> <span id=s>zz</span></section>)html"
       u8R"html(<section><div style="float: left"><span class=ib>yyy</span> <span class=ib>yy yy</span></div></section>)html"
       u8R"html(<section>xx <span class=ib>yy <b style="float: right; width: 15px">f</b>yy</span></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: images match the render tree",
+            "[Layout][BlockLayout][css2:inline-replaced-width][css2:inline-replaced-height]")
+  {
+    // An image takes its natural size, or keeps its aspect ratio when given one dimension; on a line it sits
+    // on the baseline by its bottom margin edge.
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { position: relative; width: 200px; )html"
+      u8R"html(margin-bottom: 10px }</style>)html"
+      u8R"html(<section>xx <img id=natural src="file:///image.png"> yy</section>)html"
+      u8R"html(<section>xx <img src="file:///image.png" style="width: 40px"> <img src="file:///image.png" )html"
+      u8R"html(style="height: 24px"> <img src="file:///image.png" style="width: 30px; height: 10px"></section>)html"
+      u8R"html(<section><img src="file:///image.png" style="display: block; width: 25%; margin: 0 auto; )html"
+      u8R"html(border: 2px solid; padding: 3px"></section>)html"
+      u8R"html(<section><img src="file:///image.png" style="float: right; width: 20px; margin: 4px">)html"
+      u8R"html(xx xx xx xx xx xx xx xx xx xx xx xx xx xx xx</section>)html"
+      u8R"html(<section>xx <img src="file:///image.png" style="width: 50px; max-width: 16px"></section>)html"
+      u8R"html(<section style="display: flow-root"><div style="float: left; width: 50px; height: 20px"></div>)html"
+      u8R"html(<img src="file:///image.png" style="display: block; width: 60px"></section>)html"
+      u8R"html(<section style="height: 40px"><img src="file:///image.png" style="position: absolute; )html"
+      u8R"html(right: 5px; bottom: 5px; height: 20px"></section>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"natural")).GetCachedImage();
+    REQUIRE(cachedImage);
+    REQUIRE(cachedImage->HasImage());
+
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
   }
 
   TEST_CASE("BlockLayout: floats in inline content match the render tree",

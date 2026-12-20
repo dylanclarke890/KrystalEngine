@@ -68,7 +68,11 @@ namespace krys::web::layout
     /// @brief The border box, relative to the parent fragment's border box.
     LayoutRect BorderBoxRect;
 
-    /// @brief The fragments of block-level children.
+    /// @brief The content box, relative to the border box.
+    LayoutRect ContentBoxRect;
+
+    /// @brief The fragments of block-level children, and of the floats, atomic inline-level boxes and
+    /// absolutely positioned boxes in its inline content.
     List<BoxFragment> Children;
 
     /// @brief The lines of a block container with inline content.

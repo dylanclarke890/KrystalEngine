@@ -267,6 +267,66 @@ namespace krys::web::layout
       }
     }
 
+    /// @brief A replaced box's content size in a containing block @p containingBlockWidth wide (and
+    /// @p containingBlockHeight high if that's definite): its specified width and height, with an auto one
+    /// from the other by its natural aspect ratio, or else its natural size, each then clamped by its min and
+    /// max.
+    /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-width
+    /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-height
+    KRYS_NODISCARD LayoutSize ReplacedContentSize(const ElementBox &box, LayoutUnit containingBlockWidth,
+                                                  Maybe<LayoutUnit> containingBlockHeight,
+                                                  const BlockLayoutBoxEdges &edges) noexcept
+    {
+      // FIXME: The constraint table for min and max sizes when both the width and height are auto.
+      const auto &style = box.Style();
+      auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
+      auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
+      auto width =
+        BlockLayoutContentSize(style.Width(), containingBlockWidth, horizontalBorderAndPadding, style);
+      auto height =
+        BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
+      auto naturalSize = box.HasIntrinsicWidth() ? box.IntrinsicWidth() : 0_lu;
+      auto naturalHeight = box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu;
+      auto hasRatio = naturalSize > 0 && naturalHeight > 0;
+      auto usedWidth = width ? *width
+                       : height && hasRatio
+                         ? LayoutUnit(height->ToFloat() * naturalSize.ToFloat() / naturalHeight.ToFloat())
+                         : naturalSize;
+      usedWidth = BlockLayoutClamp(
+        usedWidth,
+        BlockLayoutContentSize(style.MinWidth(), containingBlockWidth, horizontalBorderAndPadding, style),
+        BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth, horizontalBorderAndPadding, style));
+      auto usedHeight = height ? *height
+                        : hasRatio
+                          ? LayoutUnit(usedWidth.ToFloat() * naturalHeight.ToFloat() / naturalSize.ToFloat())
+                          : naturalHeight;
+      usedHeight = BlockLayoutClamp(
+        usedHeight,
+        BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style),
+        BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style));
+      return {usedWidth, usedHeight};
+    }
+
+    /// @brief Whether @p box, block-level and in normal flow, mustn't overlap the floats beside it: it
+    /// establishes a block formatting context, or it's replaced.
+    /// @see https://www.w3.org/TR/CSS2/visuren.html#bfc-next-to-float
+    KRYS_NODISCARD bool AvoidsFloats(const ElementBox &box) noexcept
+    {
+      return IsBlockFormattingContextRoot(box) || box.IsReplacedBox();
+    }
+
+    /// @brief The box establishing the block formatting context @p box is in, or @p box if it establishes
+    /// one.
+    KRYS_NODISCARD const ElementBox &BlockFormattingContextRootOf(const ElementBox &box) noexcept
+    {
+      const auto *root = &box;
+      while (!IsBlockFormattingContextRoot(*root))
+      {
+        root = &root->Parent();
+      }
+      return *root;
+    }
+
     KRYS_NODISCARD Maybe<css::computed::Clear> ClearedFloats(const css::ComputedStyle &style) noexcept
     {
       switch (style.Clear())
@@ -359,7 +419,17 @@ namespace krys::web::layout
         // Floats and inline-blocks shrink to fit, and their auto margins are 0.
         // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
-        auto shrinksToFit = isFloat || box.IsInlineBlockBox();
+        auto shrinksToFit = (isFloat || box.IsInlineBlockBox()) && !box.IsReplacedBox();
+        // A replaced box's size comes from its content.
+        auto replacedSize =
+          box.IsReplacedBox() && !insetContentWidth
+            ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges))
+            : null;
+        if (replacedSize)
+        {
+          insetContentWidth = replacedSize->Width();
+          insetContentHeight = replacedSize->Height();
+        }
 
         // Width: the specified one, or else what's left of the containing block (or for a float, as much as
         // its content needs of that), then clamped by min and max.
@@ -386,11 +456,12 @@ namespace krys::web::layout
                                               BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth,
                                                                      horizontalBorderAndPadding, style));
 
-        // Auto margins of a box in normal flow take what's left: shared if both are auto. Over-constrained,
-        // the right margin gives way, which doesn't move the box. A float's are 0.
+        // Auto margins of a block-level box in normal flow take what's left: shared if both are auto.
+        // Over-constrained, the right margin gives way, which doesn't move the box. A float's and an
+        // inline-level box's are 0.
         if (auto remaining =
               containingBlockWidth - margin.Left - horizontalBorderAndPadding - usedWidth - margin.Right;
-            !shrinksToFit && !insetContentWidth && remaining > 0)
+            !isFloat && box.IsBlockLevelBox() && (!insetContentWidth || replacedSize) && remaining > 0)
         {
           auto leftIsAuto = style.MarginLeft().IsAuto();
           auto rightIsAuto = style.MarginRight().IsAuto();
@@ -527,11 +598,11 @@ namespace krys::web::layout
               }
             }
 
-            // A block formatting context root's border box mustn't overlap the floats beside it: it's laid
+            // A float avoider's border box mustn't overlap the floats beside it: it's laid
             // out as wide as the line at its top allows, and then placed beside the floats over its height,
             // or below them where it doesn't fit, as the render tree does.
             // @see https://www.w3.org/TR/CSS2/visuren.html#bfc-next-to-float
-            auto avoidsFloats = IsBlockFormattingContextRoot(childBox) && !childFloats.IsEmpty();
+            auto avoidsFloats = AvoidsFloats(childBox) && !childFloats.IsEmpty();
             auto besideFloats = Maybe<FloatAvoidance> {};
             if (avoidsFloats)
             {
@@ -655,6 +726,7 @@ namespace krys::web::layout
         fragment.BorderBoxRect =
           LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,
                      height + verticalBorderAndPadding);
+        fragment.ContentBoxRect = LayoutRect(childContentLeft, contentTop, usedWidth, height);
         // The absolutely positioned boxes it contains are placed in its padding box, now that it's sized.
         if (box.IsContainingBlockForOutOfFlowPosition())
         {
@@ -686,7 +758,9 @@ namespace krys::web::layout
                                                 LayoutUnit contentLeft, LayoutUnit top, LayoutUnit height,
                                                 const PlacedFloats &placedFloats) const noexcept
       {
-        auto widthIsAuto = !BlockLayoutContentSize(child.Style().Width(), width, 0_lu, child.Style());
+        // A replaced box's width comes from its content, so it doesn't narrow.
+        auto widthIsAuto = !child.IsReplacedBox()
+                           && !BlockLayoutContentSize(child.Style().Width(), width, 0_lu, child.Style());
         auto margin = ResolveBlockLayoutBoxEdges(child.Style(), width).Margin;
         auto contentRight = contentLeft + width;
         auto floatingContext = FloatingContext(parent, *_layoutState, placedFloats);
@@ -771,8 +845,9 @@ namespace krys::web::layout
       {
         const auto &containingBlock = FormattingContext::ContainingBlock(box);
         auto width = _layoutState->GeometryForBox(containingBlock).ContentBoxWidth();
-        // It establishes its own block formatting context, so these floats are never placed in.
-        auto unusedFloats = CreateUnique<PlacedFloats>(box);
+        // It establishes its own block formatting context, or is replaced, so these floats are never placed
+        // in.
+        auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
         auto laidOut = LayoutBlockBox(box, width, null, 0_lu, 0_lu, *unusedFloats);
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
@@ -1046,8 +1121,16 @@ namespace krys::web::layout
           }
           return {left ? *left : rest - *right - *width, *width, margin.Left};
         };
-        auto horizontal = solveHorizontal(
-          BlockLayoutContentSize(style.Width(), containingBlockWidth, horizontalBorderAndPadding, style));
+        // A replaced box's width and height are its replaced size's, as if specified.
+        // @see https://www.w3.org/TR/CSS2/visudet.html#abs-replaced-width
+        auto replacedSize =
+          box.IsReplacedBox()
+            ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges))
+            : null;
+        auto horizontal =
+          solveHorizontal(replacedSize ? Maybe<LayoutUnit>(replacedSize->Width())
+                                       : BlockLayoutContentSize(style.Width(), containingBlockWidth,
+                                                                horizontalBorderAndPadding, style));
         if (auto maximum = BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth,
                                                   horizontalBorderAndPadding, style);
             maximum && horizontal.Width > *maximum)
@@ -1068,10 +1151,15 @@ namespace krys::web::layout
           BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style);
         auto maxHeight =
           BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style);
-        auto height =
-          BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
+        auto height = replacedSize ? Maybe<LayoutUnit>(replacedSize->Height())
+                                   : BlockLayoutContentSize(style.Height(), containingBlockHeight,
+                                                            verticalBorderAndPadding, style);
         auto contentHeight = Maybe<LayoutUnit> {};
-        if (height)
+        if (replacedSize)
+        {
+          contentHeight = height;
+        }
+        else if (height)
         {
           height = BlockLayoutClamp(*height, minHeight, maxHeight);
           contentHeight = height;
@@ -1087,8 +1175,8 @@ namespace krys::web::layout
           }
         }
 
-        // It establishes a block formatting context, so it places no floats in its parent's.
-        auto unusedFloats = CreateUnique<PlacedFloats>(box);
+        // It establishes a block formatting context, or is replaced, so it places no floats in its parent's.
+        auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
         auto laidOut = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, 0_lu, 0_lu,
                                       *unusedFloats, null, horizontal.Width, contentHeight);
         auto borderBoxHeight = laidOut.Fragment.BorderBoxRect.Height();
@@ -1186,23 +1274,25 @@ namespace krys::web::layout
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
       {
         auto widths = IntrinsicWidths {};
+        if (box.IsReplacedBox())
+        {
+          auto width =
+            ReplacedContentSize(box, 0_lu, null, ResolveBlockLayoutBoxEdges(box.Style(), 0_lu)).Width();
+          return {width, width};
+        }
         if (HasInlineContent(box))
         {
           // Percentages of the inline boxes' margins and padding don't count. The floats in the content are
           // measured in the container before it's sized, so it has no width yet.
           SetInlineBoxGeometries(box, 0_lu);
           _layoutState->EnsureGeometryForBox(box).SetContentBoxWidth(0_lu);
-          const auto *blockFormattingContextRoot = &box;
-          while (!IsBlockFormattingContextRoot(*blockFormattingContextRoot))
-          {
-            blockFormattingContextRoot = &blockFormattingContextRoot->Parent();
-          }
+          const auto &blockFormattingContextRoot = BlockFormattingContextRootOf(box);
           // The atomic inline-level boxes and floats are as wide as their minimum widths for the minimum,
           // and their maximum widths for the maximum. Each measurement places the floats afresh.
           auto measure = [&](LayoutUnit IntrinsicWidths::*width, auto measurement)
           {
             SetAtomicInlineBoxIntrinsicWidths(box, width);
-            auto placedFloats = CreateUnique<PlacedFloats>(*blockFormattingContextRoot);
+            auto placedFloats = CreateUnique<PlacedFloats>(blockFormattingContextRoot);
             auto parentBlockLayoutState = BlockLayoutState {*placedFloats, {}};
             auto inlineFormattingContext =
               InlineFormattingContext {box, *_layoutState, parentBlockLayoutState};
@@ -1227,9 +1317,8 @@ namespace krys::web::layout
           auto isFloat = childBox.IsFloatingPositioned();
           // Text flows around the floats beside it, so an anonymous block's inline content avoids them as a
           // block formatting context root does.
-          auto avoidsFloats = !isFloat
-                              && (IsBlockFormattingContextRoot(childBox)
-                                  || (childBox.IsAnonymous() && HasInlineContent(childBox)));
+          auto avoidsFloats =
+            !isFloat && (AvoidsFloats(childBox) || (childBox.IsAnonymous() && HasInlineContent(childBox)));
           if (isFloat || avoidsFloats)
           {
             auto clear = ClearedFloats(childStyle);

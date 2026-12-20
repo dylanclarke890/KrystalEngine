@@ -6,6 +6,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+#include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
@@ -147,6 +148,26 @@ namespace krys::web::painting
                 {innerLeft, innerBottom});
     }
 
+    /// @brief Paints the image a replaced box's @p fragment shows, whose border box is @p borderBox, into its
+    /// content box.
+    void PaintReplacedContent(GraphicsContext &context, const BoxFragment &fragment,
+                              const LayoutRect &borderBox, float deviceScaleFactor) noexcept
+    {
+      // FIXME: object-fit and object-position, the image's orientation and its interpolation quality.
+      auto *image = Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage();
+      if (!image || image->IsNull())
+      {
+        return;
+      }
+      auto contentBox = fragment.ContentBoxRect;
+      contentBox.MoveBy(borderBox.Location());
+      auto rect = SnapRectToDevicePixels(contentBox, deviceScaleFactor);
+      if (rect.Width() > 0 && rect.Height() > 0)
+      {
+        (void)context.DrawImage(*image, rect);
+      }
+    }
+
     /// @brief Paints the background and borders of @p fragment, whose border box is @p borderBox.
     void PaintBoxDecorations(GraphicsContext &context, const BoxFragment &fragment,
                              const LayoutRect &borderBox, const layout::Box *canvasBackgroundBox,
@@ -233,11 +254,18 @@ namespace krys::web::painting
       (void)style.GetFontCascade().DrawText(context, run, origin);
     }
 
-    /// @brief Paints the lines of each block container under @p fragment, which is at @p offset, in tree
-    /// order: on each line, its inline boxes' backgrounds and borders and its text, in order.
+    /// @brief Paints the inline content of @p fragment, which is at @p offset, and of each block box under
+    /// it, in tree order: a replaced box's image, and on each line, its inline boxes' backgrounds and borders
+    /// and its text, in order.
     void PaintInlineContent(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                             const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
     {
+      // A replaced box's content paints with the inline content.
+      if (fragment.GeneratingBox->IsReplacedBox())
+      {
+        PaintReplacedContent(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
+                             deviceScaleFactor);
+      }
       for (const auto &line : fragment.Lines)
       {
         for (const auto &item : line.Items)

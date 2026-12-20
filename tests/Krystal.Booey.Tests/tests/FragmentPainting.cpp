@@ -110,6 +110,20 @@ namespace krys::boo::tests
       u8R"html(style="float: right; background: pink">float</span></span> the rest.</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: images match the render tree's", "[FragmentPainting]")
+  {
+    // Images paint into their content boxes, at their natural size or scaled, after the floats.
+    CheckFragmentPaintingMatchesRenderTree(
+      "images",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px })html"
+      u8R"html(img { background: yellow }</style>)html"
+      u8R"html(<p>An <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg=="> image )html"
+      u8R"html(and <img style="width: 32px; border: 3px solid navy; padding: 2px" )html"
+      u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg=="> a scaled one.</p>)html"
+      u8R"html(<img style="display: block; width: 64px; height: 24px; margin: 0 auto" )html"
+      u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html");
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a

@@ -5,12 +5,15 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp"
+#include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include <algorithm>
 
@@ -100,6 +103,12 @@ namespace krys::web::layout
           return nullptr;
         }
 
+        if (auto *htmlElement = DynamicDowncast<HTMLElement>(*element);
+            htmlElement && Is<HTMLImageElement>(*htmlElement))
+        {
+          return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
+        }
+
         // A float's or an absolutely positioned box's display is blockified.
         auto display = style->Display();
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
@@ -120,6 +129,32 @@ namespace krys::web::layout
           AppendInlineBoxChildren(*box, *element);
         }
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(*element)));
+        return box;
+      }
+
+      /// @brief A replaced box showing @p image's image, sized by it once it has loaded.
+      KRYS_NODISCARD UniquePtr<Box> CreateImageBox(HTMLImageElement &image,
+                                                   const css::ComputedStyle &style) noexcept
+      {
+        auto display = style.Display();
+        if (display != css::computed::Display::Inline && display != css::computed::Display::Block
+            && display != css::computed::Display::InlineBlock)
+        {
+          return nullptr;
+        }
+        // FIXME: The broken image icon and the alt text of images that haven't loaded or failed to.
+        auto attributes = ElementBox::ReplacedAttributes {};
+        if (auto *cachedImage = image.GetCachedImage(); cachedImage && cachedImage->HasImage())
+        {
+          // FIXME: The density of images chosen from a srcset.
+          attributes.IntrinsicSize =
+            cachedImage->ImageSizeForRenderer(nullptr, style.UsedZoom(), CachedImage::IntrinsicSize);
+          attributes.Image = ShareRefPtr(cachedImage->GetImage());
+        }
+        auto box =
+          CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::Image, Box::AnonymousBox::No},
+                                   krys::move(attributes), css::ComputedStyle::Clone(style));
+        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(image)));
         return box;
       }
 

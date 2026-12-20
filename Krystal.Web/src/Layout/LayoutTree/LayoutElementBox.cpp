@@ -54,6 +54,7 @@ namespace krys::web::layout
   {
     _replacedData->IntrinsicSize = replacedAttributes.IntrinsicSize;
     _replacedData->IntrinsicRatio = replacedAttributes.IntrinsicRatio;
+    _replacedData->Image = krys::move(replacedAttributes.Image);
   }
 
   ElementBox::~ElementBox() noexcept

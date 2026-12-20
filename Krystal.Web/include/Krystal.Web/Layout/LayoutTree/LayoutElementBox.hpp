@@ -28,6 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -37,6 +38,7 @@
 
 namespace krys::web
 {
+  class Image;
   class RenderElement;
 }
 
@@ -60,7 +62,9 @@ namespace krys::web::layout
     {
       LayoutSize IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
-      // FIXME: The cached image.
+
+      /// @brief The image it shows, if it has one.
+      RefPtr<web::Image> Image;
     };
 
   private:
@@ -70,6 +74,7 @@ namespace krys::web::layout
       Pair<int32, int32> LayoutBounds;
       Maybe<LayoutSize> IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
+      RefPtr<web::Image> Image;
     };
 
     UniquePtr<Box> _firstChild;
@@ -165,6 +170,12 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit IntrinsicRatio() const noexcept;
 
     KRYS_NODISCARD bool HasAspectRatio() const noexcept;
+
+    /// @brief The image a replaced box shows, if it has one.
+    KRYS_NODISCARD web::Image *GetImage() const noexcept
+    {
+      return _replacedData ? _replacedData->Image.get() : nullptr;
+    }
 
     void SetListMarkerAttributes(EnumSet<ListMarkerAttribute> listMarkerAttributes) noexcept
     {
