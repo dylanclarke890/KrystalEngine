@@ -638,7 +638,12 @@ namespace krys::web::layout::tests
       u8R"html(<div id=a3 class=r><div id=a4 class=c>row</div></div></div>)html"
       u8R"html(<div><div id=b1 style="display: table-row-group"><div id=b2 class=c>group</div></div>)html"
       u8R"html(<div id=b3 style="display: table-caption">caption</div><div id=b4>block</div></div>)html"
-      u8R"html(<div>x <span id=s>y <span id=c1 class=c>in</span><span id=c2 class=c>line</span> z</span></div>)html"));
+      u8R"html(<div>x <span id=s>y <span id=c1 class=c>in</span><span id=c2 class=c>line</span> z</span></div>)html"
+      u8R"html(<div style="display: table"><div id=d1 style="display: table-row-group"><div id=d2 class=r>)html"
+      u8R"html(<div id=d3 class=c>a</div></div><div id=d4 style="display: table-row-group"><div id=d5 class=r>)html"
+      u8R"html(<div id=d6 class=c>nested</div></div></div></div></div>)html"
+      u8R"html(<div style="display: table"><div id=e1 class=r><div id=e2 class=c>b</div><div id=e3 class=r>)html"
+      u8R"html(<div id=e4 class=c>inner</div></div><div id=e5 style="display: table-caption">cap</div></div></div>)html"));
   }
 
   TEST_CASE("BlockLayout: inline and floated tables match the render tree",

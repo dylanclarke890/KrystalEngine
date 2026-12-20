@@ -564,7 +564,7 @@ namespace krys::web::layout
           {
             continue;
           }
-          // FIXME: Row groups in row groups, which end the anonymous table they're in.
+          // Anything else, row groups too, goes in an anonymous row, as the render tree has it.
           if (TablePartOf(*box) == BoxTreeTablePart::Row)
           {
             appendRun();
@@ -588,23 +588,22 @@ namespace krys::web::layout
             return;
           }
           auto cell = CreateAnonymousTableBox(row, css::computed::Display::TableCell);
-          AppendBlockContainerBoxes(*cell, krys::move(run));
+          AppendBlockContainerBoxes(
+            *cell, WrapTablePartsInAnonymousTables(*cell, krys::move(run), css::computed::Display::Table));
           row.AppendChild(krys::move(cell));
           run.clear();
         };
         for (auto &box : children)
         {
-          // FIXME: Rows and row groups in rows, which end the anonymous table they're in.
+          // Anything else, rows and row groups too, goes in an anonymous cell, where table parts get an
+          // anonymous table, as the render tree has it.
           if (TablePartOf(*box) == BoxTreeTablePart::Cell)
           {
             appendRun();
             row.AppendChild(krys::move(box));
             continue;
           }
-          if (TablePartOf(*box) == BoxTreeTablePart::None)
-          {
-            run.push_back(krys::move(box));
-          }
+          run.push_back(krys::move(box));
         }
         appendRun();
       }
