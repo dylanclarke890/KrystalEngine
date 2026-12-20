@@ -1739,9 +1739,9 @@ namespace krys::web
     {
       return;
     }
-    BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument(), RectF(rect), side,
-                                      Style().ColorResolvingCurrentColor(borderColor), borderStyle, 0, 0,
-                                      antialias);
+    BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument().DeviceScaleFactor(), RectF(rect),
+                                      side, Style().ColorResolvingCurrentColor(borderColor), borderStyle, 0,
+                                      0, antialias);
   }
 
   LayoutUnit RenderTableSection::OffsetLeftForRowGroupBorder(RenderTableCell *cell,

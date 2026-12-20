@@ -2115,7 +2115,7 @@ namespace krys::web
       if (border->Border.IsSameIgnoringColor(*Table()->CurrentBorderValue()))
       {
         BorderPainter::DrawLineForBoxSide(
-          graphicsContext, GetDocument(),
+          graphicsContext, GetDocument().DeviceScaleFactor(),
           RectF(LayoutRect(LayoutPoint(border->X1, border->Y1), LayoutPoint(border->X2, border->Y2))),
           border->Side, border->Border.GetColor(), border->Style, 0, 0, antialias);
       }

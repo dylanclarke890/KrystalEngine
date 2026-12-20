@@ -1819,22 +1819,25 @@ namespace krys::web::layout
         CollapsedBorder::AdjustedCollapsedBorderWidth(bottomWidth.ToFloat(), deviceScaleFactor, true);
       auto borderRect = LayoutRect(rect.X() - left, rect.Y() - top, rect.Width() + left + right,
                                    rect.Height() + top + bottom);
-      auto add = [&](const CollapsedBorder &side, LayoutUnit width, const LayoutRect &line)
+      auto add = [&](const CollapsedBorder &side, LayoutUnit width, const LayoutRect &line, BoxSide boxSide)
       {
         auto style = CollapsedBorderStyle(side.Style());
         if (side.Exists() && style > css::computed::BorderStyle::Hidden && !side.IsTransparent()
             && FloorToDevicePixel(width, deviceScaleFactor) && side.IsSameIgnoringColor(border))
         {
-          lines.push_back({line, side.GetColor(), style});
+          lines.push_back({line, side.GetColor(), style, boxSide});
         }
       };
-      add(borders.Top, topWidth, LayoutRect(borderRect.X(), borderRect.Y(), borderRect.Width(), topWidth));
+      add(borders.Top, topWidth, LayoutRect(borderRect.X(), borderRect.Y(), borderRect.Width(), topWidth),
+          BoxSide::Top);
       add(borders.Bottom, bottomWidth,
-          LayoutRect(borderRect.X(), borderRect.MaxY() - bottomWidth, borderRect.Width(), bottomWidth));
-      add(borders.Left, leftWidth,
-          LayoutRect(borderRect.X(), borderRect.Y(), leftWidth, borderRect.Height()));
+          LayoutRect(borderRect.X(), borderRect.MaxY() - bottomWidth, borderRect.Width(), bottomWidth),
+          BoxSide::Bottom);
+      add(borders.Left, leftWidth, LayoutRect(borderRect.X(), borderRect.Y(), leftWidth, borderRect.Height()),
+          BoxSide::Left);
       add(borders.Right, rightWidth,
-          LayoutRect(borderRect.MaxX() - rightWidth, borderRect.Y(), rightWidth, borderRect.Height()));
+          LayoutRect(borderRect.MaxX() - rightWidth, borderRect.Y(), rightWidth, borderRect.Height()),
+          BoxSide::Right);
     }
 
     KRYS_NODISCARD Maybe<css::computed::Clear> ClearedFloats(const css::ComputedStyle &style) noexcept

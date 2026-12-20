@@ -160,7 +160,15 @@ namespace krys::web
   }
 
   BorderPainter::BorderPainter(const RenderElement &renderer, const PaintInfo &paintInfo) noexcept
-      : _renderer(renderer), _paintInfo(paintInfo)
+      : _renderer(&renderer), _context(paintInfo.Context()), _paintRect(paintInfo.Rect),
+        _deviceScaleFactor(renderer.GetDocument().DeviceScaleFactor()),
+        _forceBlackBorder(paintInfo.PaintBehavior.contains(PaintBehavior::ForceBlackBorder))
+  {
+  }
+
+  BorderPainter::BorderPainter(GraphicsContext &context, float deviceScaleFactor) noexcept
+      : _renderer(nullptr), _context(context), _paintRect(LayoutRect::InfiniteRect()),
+        _deviceScaleFactor(deviceScaleFactor), _forceBlackBorder(false)
   {
   }
 
@@ -208,7 +216,7 @@ namespace krys::web
   void BorderPainter::PaintBorder(const LayoutRect &rect, const css::ComputedStyle &style,
                                   BleedAvoidance bleedAvoidance, RectEdges<bool> closedEdges) const noexcept
   {
-    auto &graphicsContext = _paintInfo.Context();
+    auto &graphicsContext = _context;
 
     if (graphicsContext.PaintingDisabled())
     {
@@ -223,12 +231,12 @@ namespace krys::web
         return false;
       }
 
-      if (!image->IsLoaded(&_renderer))
+      if (!_renderer || !image->IsLoaded(_renderer))
       {
         return false;
       }
 
-      if (!image->CanRender(&_renderer, style.UsedZoom()))
+      if (!image->CanRender(_renderer, style.UsedZoom()))
       {
         return false;
       }
@@ -243,12 +251,13 @@ namespace krys::web
       return;
     }
 
-    auto rectToClipOut = const_cast<RenderElement &>(_renderer).PaintRectToClipOutFromBorder(rect);
+    auto rectToClipOut =
+      _renderer ? const_cast<RenderElement &>(*_renderer).PaintRectToClipOutFromBorder(rect) : LayoutRect {};
     bool appliedClipAlready = !rectToClipOut.IsEmpty();
     GraphicsContextStateSaver stateSave(graphicsContext, appliedClipAlready);
     if (!rectToClipOut.IsEmpty())
     {
-      graphicsContext.ClipOut(SnapRectToDevicePixels(rectToClipOut, Document().DeviceScaleFactor()));
+      graphicsContext.ClipOut(SnapRectToDevicePixels(rectToClipOut, _deviceScaleFactor));
     }
 
     // border-image is not affected by border-radius.
@@ -257,7 +266,7 @@ namespace krys::web
       return;
     }
 
-    bool forceBlackBorder = _paintInfo.PaintBehavior.contains(PaintBehavior::ForceBlackBorder);
+    bool forceBlackBorder = _forceBlackBorder;
     auto [shape, edges] = [&]() -> Pair<BorderShape, BorderEdges>
     {
       switch (bleedAvoidance)
@@ -266,15 +275,14 @@ namespace krys::web
         case BleedAvoidance::ShrinkBackground:
         case BleedAvoidance::UseTransparencyLayer:
           return {BorderShape::ShapeForBorderRect(style, rect, closedEdges),
-                  GetBorderEdges(style, Document().DeviceScaleFactor(), closedEdges, {}, forceBlackBorder)};
+                  GetBorderEdges(style, _deviceScaleFactor, closedEdges, {}, forceBlackBorder)};
 
         case BleedAvoidance::BackgroundOverBorder:
         {
           // Shrink the inner edge so there's no gap between the border and the background, which will be
           // painted atop.
-          auto shrinkAmount = SizeForDevicePixel(_paintInfo.Context(), Document().DeviceScaleFactor());
-          auto edges = GetBorderEdges(style, Document().DeviceScaleFactor(), closedEdges, shrinkAmount,
-                                      forceBlackBorder);
+          auto shrinkAmount = SizeForDevicePixel(_context, _deviceScaleFactor);
+          auto edges = GetBorderEdges(style, _deviceScaleFactor, closedEdges, shrinkAmount, forceBlackBorder);
           auto borderWidths = RectEdges<LayoutUnit> {edges.Top().Width(), edges.Right().Width(),
                                                      edges.Bottom().Width(), edges.Left().Width()};
 
@@ -285,7 +293,7 @@ namespace krys::web
       return {BorderShape({}, {0_lu}), {}};
     }();
 
-    bool outerEdgeIsRectangular = !shape.IsRounded() || shape.OuterShapeContains(_paintInfo.Rect);
+    bool outerEdgeIsRectangular = !shape.IsRounded() || shape.OuterShapeContains(_paintRect);
     bool innerEdgeIsRectangular = shape.InnerShapeIsRectangular();
 
     PaintSides(shape, {
@@ -304,17 +312,17 @@ namespace krys::web
 
   void BorderPainter::PaintSides(const BorderShape &borderShape, const Sides &sides) const noexcept
   {
-    GraphicsContext &graphicsContext = _paintInfo.Context();
+    GraphicsContext &graphicsContext = _context;
 
     krys_debug_assert(!graphicsContext.PaintingDisabled());
 
     // If no borders intersects with the dirty area, we can skip the painting.
-    if (borderShape.InnerShapeContains(_paintInfo.Rect))
+    if (borderShape.InnerShapeContains(_paintRect))
     {
       return;
     }
 
-    auto deviceScaleFactor = Document().DeviceScaleFactor();
+    auto deviceScaleFactor = _deviceScaleFactor;
     bool haveAlphaColor = false;
     bool haveAllDoubleEdges = true;
     int32 numEdgesVisible = 4;
@@ -483,23 +491,23 @@ namespace krys::web
                                               const T &ninePieceImage, CompositeOperator op) const noexcept
   {
     auto image = ninePieceImage.Source.TryStyleImage();
-    if (!image)
+    if (!image || !_renderer)
     {
       return false;
     }
 
-    if (!image->IsLoaded(&_renderer))
+    if (!image->IsLoaded(_renderer))
     {
       return true; // Never paint a nine-piece image incrementally, but don't paint the fallback borders
                    // either.
     }
 
-    if (!image->CanRender(&_renderer, style.UsedZoom()))
+    if (!image->CanRender(_renderer, style.UsedZoom()))
     {
       return false;
     }
 
-    const auto *modelObject = DynamicDowncast<RenderBoxModelObject>(_renderer);
+    const auto *modelObject = DynamicDowncast<RenderBoxModelObject>(*_renderer);
     if (!modelObject)
     {
       return false;
@@ -510,7 +518,7 @@ namespace krys::web
 
     // FIXME: border-image is broken with full page zooming when tiling has to happen, since the tiling
     // function doesn't have any understanding of the zoom that is in effect on the tile.
-    float deviceScaleFactor = Document().DeviceScaleFactor();
+    float deviceScaleFactor = _deviceScaleFactor;
 
     LayoutRect rectWithOutsets = rect;
     Expand(rectWithOutsets, css::used::ImageOutsets(style, ninePieceImage));
@@ -520,9 +528,9 @@ namespace krys::web
                                                                  RenderBoxModelObject::ScaleByUsedZoom::No);
 
     // If both values are ‘auto’ then the intrinsic width and/or height of the image should be used, if any.
-    image->SetContainerContextForRenderer(_renderer, SizeF(source), style.UsedZoom());
+    image->SetContainerContextForRenderer(*_renderer, SizeF(source), style.UsedZoom());
 
-    NinePieceImagePainter::Paint(ninePieceImage, _paintInfo.Context(), &_renderer, style, destination, source,
+    NinePieceImagePainter::Paint(ninePieceImage, _context, _renderer, style, destination, source,
                                  deviceScaleFactor, options);
     return true;
   }
@@ -583,7 +591,7 @@ namespace krys::web
       bool useTransparencyLayer = IncludesAdjacentEdges(commonColorEdgeSet) && !commonColor.IsOpaque();
       if (useTransparencyLayer)
       {
-        _paintInfo.Context().BeginTransparencyLayer(commonColor.AlphaAsFloat());
+        _context.BeginTransparencyLayer(commonColor.AlphaAsFloat());
         commonColor = commonColor.OpaqueColour();
       }
 
@@ -591,7 +599,7 @@ namespace krys::web
 
       if (useTransparencyLayer)
       {
-        _paintInfo.Context().EndTransparencyLayer();
+        _context.EndTransparencyLayer();
       }
 
       edgesToDraw.Remove(commonColorEdgeSet);
@@ -758,7 +766,7 @@ namespace krys::web
     Path roundedPath;
     if (!sides.OuterEdgeIsRectangular)
     {
-      float deviceScaleFactor = Document().DeviceScaleFactor();
+      float deviceScaleFactor = _deviceScaleFactor;
       roundedPath = borderShape.PathForOuterShape(deviceScaleFactor);
     }
 
@@ -841,7 +849,7 @@ namespace krys::web
 
     const Colour &colorToPaint = overrideColor ? *overrideColor : edgeToRender.GetColor();
 
-    auto &graphicsContext = _paintInfo.Context();
+    auto &graphicsContext = _context;
 
     if (path)
     {
@@ -874,7 +882,7 @@ namespace krys::web
         mitreAdjacentSide1 = false;
         mitreAdjacentSide2 = false;
       }
-      DrawLineForBoxSide(graphicsContext, Document(), RectF(sideRect), side, colorToPaint,
+      DrawLineForBoxSide(graphicsContext, _deviceScaleFactor, RectF(sideRect), side, colorToPaint,
                          edgeToRender.Style(), mitreAdjacentSide1 ? adjacentEdge1.WidthForPainting() : 0,
                          mitreAdjacentSide2 ? adjacentEdge2.WidthForPainting() : 0, antialias);
     }
@@ -890,7 +898,7 @@ namespace krys::web
       return;
     }
 
-    auto &graphicsContext = _paintInfo.Context();
+    auto &graphicsContext = _context;
 
     if (borderStyle == css::computed::BorderStyle::Double && thickness < 3)
     {
@@ -918,7 +926,7 @@ namespace krys::web
         {
           // Along the middle of the border, where corners are shorter than on its outside edge. The extra
           // thickness is, as above, so that the clip antialiases the edges (see DIFFERENCES.md).
-          auto centerline = borderShape.DeprecatedPixelSnappedRoundedRect(Document().DeviceScaleFactor());
+          auto centerline = borderShape.DeprecatedPixelSnappedRoundedRect(_deviceScaleFactor);
           const float top = edges.At(BoxSide::Top).WidthForPainting() / 2;
           const float right = edges.At(BoxSide::Right).WidthForPainting() / 2;
           const float bottom = edges.At(BoxSide::Bottom).WidthForPainting() / 2;
@@ -984,8 +992,7 @@ namespace krys::web
           GraphicsContextStateSaver stateSaver(graphicsContext);
 
           auto innerThirdShape = borderShape.ShapeWithBorderWidths(innerThirdInsets);
-          // FIXME: Cache document().deviceScaleFactor().
-          innerThirdShape.ClipToInnerShape(graphicsContext, Document().DeviceScaleFactor());
+          innerThirdShape.ClipToInnerShape(graphicsContext, _deviceScaleFactor);
 
           DrawBoxSideFromPath(borderShape, borderPath, edges, thickness, drawThickness, side, color,
                               css::computed::BorderStyle::Solid, bleedAvoidance);
@@ -994,7 +1001,7 @@ namespace krys::web
         // Draw outer border line
         {
           auto outerThirdShape = borderShape.ShapeWithBorderWidths(outerThirdInsets);
-          outerThirdShape.ClipOutInnerShape(graphicsContext, Document().DeviceScaleFactor());
+          outerThirdShape.ClipOutInnerShape(graphicsContext, _deviceScaleFactor);
 
           DrawBoxSideFromPath(borderShape, borderPath, edges, thickness, drawThickness, side, color,
                               css::computed::BorderStyle::Solid, bleedAvoidance);
@@ -1032,7 +1039,7 @@ namespace krys::web
         };
 
         auto midBorderShape = borderShape.ShapeWithBorderWidths(midWidths);
-        midBorderShape.ClipToInnerShape(graphicsContext, Document().DeviceScaleFactor());
+        midBorderShape.ClipToInnerShape(graphicsContext, _deviceScaleFactor);
 
         DrawBoxSideFromPath(borderShape, borderPath, edges, thickness, drawThickness, side, color, s2,
                             bleedAvoidance);
@@ -1048,16 +1055,16 @@ namespace krys::web
     graphicsContext.SetLineStyle(LineStyle::None);
     graphicsContext.SetFillColor(color);
 
-    auto borderRect = borderShape.SnappedOuterRect(Document().DeviceScaleFactor());
+    auto borderRect = borderShape.SnappedOuterRect(_deviceScaleFactor);
     graphicsContext.DrawRect(borderRect);
   }
 
   void BorderPainter::ClipBorderSidePolygon(const BorderShape &borderShape, BoxSide side,
                                             bool firstEdgeMatches, bool secondEdgeMatches) const noexcept
   {
-    auto &graphicsContext = _paintInfo.Context();
+    auto &graphicsContext = _context;
 
-    float deviceScaleFactor = Document().DeviceScaleFactor();
+    float deviceScaleFactor = _deviceScaleFactor;
     auto outerRect = borderShape.SnappedOuterRect(deviceScaleFactor);
 
     auto innerRect = borderShape.SnappedInnerRect(deviceScaleFactor);
@@ -1182,7 +1189,7 @@ namespace krys::web
     graphicsContext.SetShouldAntialias(wasAntialiased);
   }
 
-  void BorderPainter::DrawLineForBoxSide(GraphicsContext &graphicsContext, const web::Document &document,
+  void BorderPainter::DrawLineForBoxSide(GraphicsContext &graphicsContext, float deviceScaleFactor,
                                          const RectF &rect, BoxSide side, Colour color,
                                          css::computed::BorderStyle borderStyle, float adjacentWidth1,
                                          float adjacentWidth2, bool antialias) noexcept
@@ -1196,15 +1203,15 @@ namespace krys::web
       graphicsContext.DrawRect(rect);
     };
 
-    auto drawLineFor = [&graphicsContext, &document, color, antialias](const RectF &rect, BoxSide side,
-                                                                       css::computed::BorderStyle borderStyle,
-                                                                       const SizeF &adjacent)
+    auto drawLineFor = [&graphicsContext, deviceScaleFactor, color,
+                        antialias](const RectF &rect, BoxSide side, css::computed::BorderStyle borderStyle,
+                                   const SizeF &adjacent)
     {
       if (rect.IsEmpty())
       {
         return;
       }
-      DrawLineForBoxSide(graphicsContext, document, rect, side, color, borderStyle, adjacent.Width(),
+      DrawLineForBoxSide(graphicsContext, deviceScaleFactor, rect, side, color, borderStyle, adjacent.Width(),
                          adjacent.Height(), antialias);
     };
 
@@ -1232,7 +1239,6 @@ namespace krys::web
       return;
     }
 
-    float deviceScaleFactor = document.DeviceScaleFactor();
     if (borderStyle == css::computed::BorderStyle::Double && (thickness * deviceScaleFactor) < 3)
     {
       borderStyle = css::computed::BorderStyle::Solid;
@@ -1543,7 +1549,7 @@ namespace krys::web
 
     // We shrink the rectangle by one device pixel on each side to make it fully overlap the anti-aliased
     // background border
-    return ShrinkRectByOneDevicePixel(_paintInfo.Context(), rect, Document().DeviceScaleFactor());
+    return ShrinkRectByOneDevicePixel(_context, rect, _deviceScaleFactor);
   }
 
   bool BorderPainter::ShouldAntialiasLines(GraphicsContext &context) noexcept
@@ -1595,10 +1601,5 @@ namespace krys::web
     krys_debug_assert(operation == Lighten);
 
     return isVeryLightColor ? color : color.Lightened();
-  }
-
-  const web::Document &BorderPainter::Document() const noexcept
-  {
-    return _renderer.GetDocument();
   }
 }

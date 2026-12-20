@@ -745,8 +745,9 @@ namespace krys::web
           IsHorizontalWritingMode() ? ruleTop + ContentBoxHeight() : ruleTop + ruleThickness;
         RectI pixelSnappedRuleRect =
           SnappedRectI(ruleLeft, ruleTop, ruleRight - ruleLeft, ruleBottom - ruleTop);
-        BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument(), RectF(pixelSnappedRuleRect),
-                                          boxSide, ruleColor, ruleStyle, 0, 0, antialias);
+        BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument().DeviceScaleFactor(),
+                                          RectF(pixelSnappedRuleRect), boxSide, ruleColor, ruleStyle, 0, 0,
+                                          antialias);
       }
 
       ruleLogicalLeft = currentLogicalLeftOffset;

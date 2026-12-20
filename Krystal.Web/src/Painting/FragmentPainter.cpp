@@ -17,6 +17,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include <algorithm>
@@ -64,100 +65,16 @@ namespace krys::web::painting
       return rootElement.GeneratingBox.get();
     }
 
-    struct FragmentBorderSide
+    /// @brief Paints the borders of @p rect in @p style as the render tree's border painter does, each side
+    /// in its style, joined at the corners and following the border radii, with the left and right sides left
+    /// out of an inline box fragment that doesn't start or end the box.
+    void PaintFragmentBorders(GraphicsContext &context, const css::ComputedStyle &style,
+                              const LayoutRect &rect, float deviceScaleFactor, bool includeLeft = true,
+                              bool includeRight = true) noexcept
     {
-      float Width;
-      Colour Colour;
-      bool IsPainted;
-    };
-
-    KRYS_NODISCARD FragmentBorderSide FragmentBorder(const css::ComputedStyle &style,
-                                                     css::PropertyId colourProperty,
-                                                     css::computed::BorderStyle borderStyle,
-                                                     float width) noexcept
-    {
-      // FIXME: Paint the other border styles.
-      auto colour = style.ColorResolvingCurrentColor(colourProperty);
-      return {width, colour,
-              borderStyle == css::computed::BorderStyle::Solid && width > 0 && colour.IsVisible()};
-    }
-
-    /// @brief Paints the borders of @p rect, with the start and end sides left out of an inline box fragment
-    /// that doesn't start or end the box.
-    void PaintFragmentBorders(GraphicsContext &context, const css::ComputedStyle &style, const RectF &rect,
-                              bool includeLeft = true, bool includeRight = true) noexcept
-    {
-      auto zoom = style.UsedZoomForLength();
-      auto top = FragmentBorder(style, css::PropertyId::BorderTopColor, style.BorderTopStyle(),
-                                css::ToUsed<float>(style.BorderTopWidth(), zoom));
-      auto right = FragmentBorder(style, css::PropertyId::BorderRightColor, style.BorderRightStyle(),
-                                  includeRight ? css::ToUsed<float>(style.BorderRightWidth(), zoom) : 0.f);
-      auto bottom = FragmentBorder(style, css::PropertyId::BorderBottomColor, style.BorderBottomStyle(),
-                                   css::ToUsed<float>(style.BorderBottomWidth(), zoom));
-      auto left = FragmentBorder(style, css::PropertyId::BorderLeftColor, style.BorderLeftStyle(),
-                                 includeLeft ? css::ToUsed<float>(style.BorderLeftWidth(), zoom) : 0.f);
-
-      auto outerLeft = rect.X();
-      auto outerTop = rect.Y();
-      auto outerRight = rect.MaxX();
-      auto outerBottom = rect.MaxY();
-      auto innerLeft = outerLeft + left.Width;
-      auto innerTop = outerTop + top.Width;
-      auto innerRight = outerRight - right.Width;
-      auto innerBottom = outerBottom - bottom.Width;
-
-      // Sides of one colour are rectangles, so the corners have no seams. Otherwise the top and bottom sides
-      // are rectangles and the left and right sides trapezoids mitred over their corners, so a corner blends
-      // one side's colour into the other's rather than into what's behind.
-      auto sides = {&top, &right, &bottom, &left};
-      const FragmentBorderSide *firstPainted = nullptr;
-      auto oneColour = true;
-      for (const auto *side : sides)
-      {
-        if (!side->IsPainted)
-        {
-          oneColour &= side->Width == 0;
-          continue;
-        }
-        firstPainted = firstPainted ? firstPainted : side;
-        oneColour &= side->Colour == firstPainted->Colour;
-      }
-      if (!firstPainted)
-      {
-        return;
-      }
-      if (oneColour)
-      {
-        auto colour = firstPainted->Colour;
-        context.FillRect({outerLeft, outerTop, outerRight - outerLeft, top.Width}, colour);
-        context.FillRect({outerLeft, innerBottom, outerRight - outerLeft, bottom.Width}, colour);
-        context.FillRect({outerLeft, innerTop, left.Width, innerBottom - innerTop}, colour);
-        context.FillRect({innerRight, innerTop, right.Width, innerBottom - innerTop}, colour);
-        return;
-      }
-      auto paintSide = [&](const FragmentBorderSide &side, PointF a, PointF b, PointF c, PointF d)
-      {
-        if (!side.IsPainted)
-        {
-          return;
-        }
-        Path path;
-        path.MoveTo(a);
-        path.AddLineTo(b);
-        path.AddLineTo(c);
-        path.AddLineTo(d);
-        path.CloseSubpath();
-        context.SetFillColor(side.Colour);
-        context.FillPath(path);
-      };
-      paintSide(top, {outerLeft, outerTop}, {outerRight, outerTop}, {outerRight, innerTop},
-                {outerLeft, innerTop});
-      paintSide(bottom, {outerRight, outerBottom}, {outerLeft, outerBottom}, {outerLeft, innerBottom},
-                {outerRight, innerBottom});
-      paintSide(right, {outerRight, outerTop}, {outerRight, outerBottom}, {innerRight, innerBottom},
-                {innerRight, innerTop});
-      paintSide(left, {outerLeft, outerBottom}, {outerLeft, outerTop}, {innerLeft, innerTop},
-                {innerLeft, innerBottom});
+      BorderPainter(context, deviceScaleFactor)
+        .PaintBorder(rect, style, BleedAvoidance::None,
+                     RectEdges<bool> {true, bool {includeRight}, true, bool {includeLeft}});
     }
 
     /// @brief The image @p fragment shows: its generated image drawn into @p rect, or else its box's.
@@ -414,7 +331,7 @@ namespace krys::web::painting
       }
       if (fragment.PaintsOwnBorders)
       {
-        PaintFragmentBorders(context, style, rect);
+        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor);
       }
     }
 
@@ -422,16 +339,17 @@ namespace krys::web::painting
     void PaintCollapsedBorderLines(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                                    float deviceScaleFactor) noexcept
     {
+      auto antialias = BorderPainter::ShouldAntialiasLines(context);
       for (const auto &line : fragment.CollapsedBorders)
       {
-        // FIXME: Paint the other border styles.
-        if (line.Style != css::computed::BorderStyle::Solid || !line.Colour.IsVisible())
+        if (!line.Colour.IsVisible())
         {
           continue;
         }
         auto rect = line.Rect;
         rect.MoveBy(offset);
-        context.FillRect(SnapRectToDevicePixels(rect, deviceScaleFactor), line.Colour);
+        BorderPainter::DrawLineForBoxSide(context, deviceScaleFactor, RectF(rect), line.Side, line.Colour,
+                                          line.Style, 0.f, 0.f, antialias);
       }
     }
 
@@ -560,7 +478,8 @@ namespace krys::web::painting
           {
             context.FillRect(rect, colour);
           }
-          PaintFragmentBorders(context, style, rect, item.IsFirstForBox, item.IsLastForBox);
+          PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, item.IsFirstForBox,
+                               item.IsLastForBox);
         }
       }
       for (const auto &child : fragment.Children)

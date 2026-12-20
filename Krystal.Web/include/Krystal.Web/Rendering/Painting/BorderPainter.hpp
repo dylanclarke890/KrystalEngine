@@ -59,11 +59,20 @@ namespace krys::web
       bool AppliedClipAlready {false};
     };
 
-    const RenderElement &_renderer;
-    const PaintInfo &_paintInfo;
+    /// @brief The renderer whose border it paints, for its border image; none for a box without one.
+    const RenderElement *_renderer;
+    GraphicsContext &_context;
+    /// @brief The area being painted.
+    LayoutRect _paintRect;
+    float _deviceScaleFactor;
+    bool _forceBlackBorder;
 
   public:
     BorderPainter(const RenderElement &, const PaintInfo &) noexcept;
+
+    /// @brief Paints borders into @p context for a box without a renderer, such as a box fragment, at
+    /// @p deviceScaleFactor; border images aren't painted.
+    BorderPainter(GraphicsContext &context, float deviceScaleFactor) noexcept;
 
     void PaintBorder(const LayoutRect &, const css::ComputedStyle &, BleedAvoidance = BleedAvoidance::None,
                      RectEdges<bool> closedEdges = {true}) const noexcept;
@@ -76,7 +85,7 @@ namespace krys::web
                              const css::computed::MaskBorder &,
                              CompositeOperator = CompositeOperator::SourceOver) const noexcept;
 
-    static void DrawLineForBoxSide(GraphicsContext &, const web::Document &, const RectF &, BoxSide, Colour,
+    static void DrawLineForBoxSide(GraphicsContext &, float deviceScaleFactor, const RectF &, BoxSide, Colour,
                                    css::computed::BorderStyle, float adjacentWidth1, float adjacentWidth2,
                                    bool antialias = false) noexcept;
 
@@ -117,8 +126,6 @@ namespace krys::web
 
     KRYS_NODISCARD static Colour CalculateBorderStyleColor(const css::computed::BorderStyle &,
                                                            const BoxSide &, const Colour &) noexcept;
-
-    KRYS_NODISCARD const web::Document &Document() const noexcept;
   };
 
   /// @brief @p rect inset by a device pixel on each side.

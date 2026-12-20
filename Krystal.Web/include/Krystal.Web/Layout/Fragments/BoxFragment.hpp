@@ -6,6 +6,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
+#include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -95,6 +96,9 @@ namespace krys::web::layout
     Colour Colour;
 
     css::computed::BorderStyle Style {css::computed::BorderStyle::None};
+
+    /// @brief The cell's side it is.
+    BoxSide Side {BoxSide::Top};
   };
 
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.

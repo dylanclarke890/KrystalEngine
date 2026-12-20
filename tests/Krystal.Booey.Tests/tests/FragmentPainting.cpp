@@ -68,6 +68,27 @@ namespace krys::boo::tests
                          u8R"html(<div style="height: 30px; background: white"></div></body>)html");
   }
 
+  TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
+  {
+    // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave
+    // the sides out where they continue on another line, and collapsed borders paint each style too.
+    CheckFragmentPaintingMatchesRenderTree(
+      "border-styles",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } div { display: inline-block; )html"
+      u8R"html(width: 40px; height: 16px; margin: 2px; border: 6px navy; color: teal }</style>)html"
+      u8R"html(<div style="border-style: dotted"></div><div style="border-style: dashed"></div>)html"
+      u8R"html(<div style="border-style: double"></div><div style="border-style: groove"></div>)html"
+      u8R"html(<div style="border-style: ridge"></div><div style="border-style: inset"></div>)html"
+      u8R"html(<div style="border-style: outset"></div><div style="border-style: solid dashed double dotted; )html"
+      u8R"html(border-color: red green blue orange"></div><div style="border: 4px solid; border-radius: 10px"></div>)html"
+      u8R"html(<div style="border: 5px dashed rgb(255 0 0 / 50%); border-radius: 6px 12px"></div>)html"
+      u8R"html(<p style="width: 180px; margin: 4px 0">Some <span style="border: 3px dotted purple">inline text )html"
+      u8R"html(that wraps</span> <span style="border: 4px double">x</span></p>)html"
+      u8R"html(<table style="border-collapse: collapse"><tr><td style="border: 4px dashed red">a</td>)html"
+      u8R"html(<td style="border: 6px double blue">b</td><td style="border: 4px groove green">c</td>)html"
+      u8R"html(<td style="border: 3px dotted">d</td><td style="border: 4px inset orange">e</td></tr></table>)html");
+  }
+
   TEST_CASE("FragmentPainting: text and inline boxes match the render tree's", "[FragmentPainting]")
   {
     CheckFragmentPaintingMatchesRenderTree(
