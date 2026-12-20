@@ -1622,7 +1622,6 @@ namespace krys::web::layout
         const auto &style = box.Style();
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
-          // FIXME: Absolutely positioned tables.
           return LayoutTableBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
                                 borderBoxWidthBesideFloats);
         }
@@ -4022,6 +4021,48 @@ namespace krys::web::layout
           }
           return {left ? *left : rest - *right - *width, *width, margin.Left};
         };
+        // A table is as wide as it would be in flow in the containing block, and as high as its rows and
+        // captions, which the insets never stretch, as the render tree has it; the insets place it.
+        if (style.Display() == css::computed::Display::Table)
+        {
+          auto laidOutTable =
+            LayoutTableBox(box, containingBlockWidth, containingBlockHeight, 0_lu, 0_lu, null);
+          auto tableRect = laidOutTable.Fragment.BorderBoxRect;
+          auto tableHorizontal =
+            solveHorizontal(std::max(0_lu, tableRect.Width() - horizontalBorderAndPadding));
+          if (style.Width().IsAuto() && left && right)
+          {
+            tableHorizontal.MarginLeft = margin.Left;
+          }
+          // Its height counts as given, so with top and bottom, auto margins share what's left.
+          auto tableTop = staticPosition.Y() + margin.Top;
+          if (top && bottom)
+          {
+            auto remaining = containingBlockHeight - *top - *bottom - tableRect.Height();
+            auto marginTop = margin.Top;
+            if (style.MarginTop().IsAuto() && style.MarginBottom().IsAuto())
+            {
+              marginTop = remaining / 2;
+            }
+            else if (style.MarginTop().IsAuto())
+            {
+              marginTop = remaining - margin.Bottom;
+            }
+            tableTop = *top + marginTop;
+          }
+          else if (top)
+          {
+            tableTop = *top + margin.Top;
+          }
+          else if (bottom)
+          {
+            tableTop = containingBlockHeight - *bottom - margin.Bottom - tableRect.Height();
+          }
+          laidOutTable.Fragment.BorderBoxRect = LayoutRect(tableHorizontal.Left + tableHorizontal.MarginLeft,
+                                                           tableTop, tableRect.Width(), tableRect.Height());
+          return krys::move(laidOutTable.Fragment);
+        }
+
         // A replaced box's width and height are its replaced size's, as if specified.
         // @see https://www.w3.org/TR/CSS2/visudet.html#abs-replaced-width
         auto replacedSize =

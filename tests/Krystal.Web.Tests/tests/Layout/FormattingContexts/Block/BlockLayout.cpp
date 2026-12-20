@@ -676,6 +676,23 @@ namespace krys::web::layout::tests
       u8R"html(<tr><td id=e3>x</td><td id=e4>x</td><td id=e5>x</td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: absolutely positioned tables match the render tree",
+            "[Layout][BlockLayout][css2:tables]")
+  {
+    // An absolutely positioned table is as wide as in flow, as high as its rows, and placed by its insets.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 1px solid; padding: 2px } table { position: absolute; border: 2px solid }",
+      u8R"html(<div style="position: relative; width: 400px; height: 300px; padding: 5px">)html"
+      u8R"html(<table id=a style="left: 10px; top: 20px"><tr><td id=a1>xx xx</td><td id=a2>x</td></tr></table>)html"
+      u8R"html(<table id=b style="right: 15px; bottom: 5px; margin: 3px"><tr><td id=b1>xxx</td></tr></table>)html"
+      u8R"html(<table id=c style="left: 0; right: 0; top: 50px; bottom: 0; width: 100px; margin: auto"><tr><td id=c1>x</td>)html"
+      u8R"html(</tr></table>)html"
+      u8R"html(<table id=d style="left: 0; right: 0; top: 100px"><tr><td id=d1>xxxx</td></tr></table>)html"
+      u8R"html(<p id=e1>x</p><table id=e><caption id=e2>caption</caption><tr><td id=e3 style="width: 300px">x</td></tr>)html"
+      u8R"html(</table><table id=f style="top: 150px; left: 20px; width: 50%; height: 60px; border-collapse: collapse">)html"
+      u8R"html(<tr><td id=f1>x</td><td id=f2>x</td></tr></table></div>)html"));
+  }
+
   TEST_CASE("BlockLayout: tables in cells match the render tree", "[Layout][BlockLayout][css2:tables]")
   {
     // A table's percentage columns widen it to fit their content at those percentages, but not in a cell,
