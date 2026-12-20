@@ -97,5 +97,18 @@ namespace krys::web
   KRYS_NODISCARD float OverlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
                                                         const css::ComputedStyle &style) noexcept;
 
+  /// @brief How far below the top of a decorating box's content an underline of its decorations (with
+  /// @p style) is drawn, for a box without a renderer: @p contentBoxHeight is its content box's height and
+  /// @p offsetFromBottomMost how far below its bottom the lowest underlined content on its line reaches,
+  /// which `text-underline-position: under` aligns to.
+  KRYS_NODISCARD float UnderlineOffsetForDecoratingBox(const css::ComputedStyle &style,
+                                                       float contentBoxHeight, float offsetFromBottomMost,
+                                                       bool isRootInlineBox) noexcept;
+
+  /// @brief How far below the top of a decorating box's content an overline of its decorations (with
+  /// @p style) is drawn, for a box without a renderer, whose content box is @p contentBoxHeight high.
+  KRYS_NODISCARD float OverlineOffsetForDecoratingBox(const css::ComputedStyle &style,
+                                                      float contentBoxHeight) noexcept;
+
   KRYS_NODISCARD float TextBoxEdgeAdjustmentForUnderline(const css::ComputedStyle &style) noexcept;
 }

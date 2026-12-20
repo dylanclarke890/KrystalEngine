@@ -6,6 +6,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
+#include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
@@ -31,7 +32,11 @@
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
+#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
+#include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
+#include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
+#include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
@@ -1277,6 +1282,358 @@ namespace krys::web::painting
       (void)style.GetFontCascade().DrawText(context, run, origin);
     }
 
+    /// @brief The colours and styles of the decorations of @p requested that apply to @p box: each from the
+    /// nearest box, it or an ancestor, that has it, but not past an anchor, which gives those left its own.
+    /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
+    KRYS_NODISCARD TextDecorationPainter::Styles
+      FragmentDecorationStyles(const layout::Box &box, css::computed::TextDecorationLine requested) noexcept
+    {
+      using Flag = css::computed::TextDecorationLine::Flag;
+      auto result = TextDecorationPainter::Styles {};
+      if (requested.IsNone())
+      {
+        return result;
+      }
+      auto remaining = requested;
+      auto extract = [&](const css::ComputedStyle &style, css::computed::TextDecorationLine decorations)
+      {
+        if (!decorations.ContainsAny({Flag::Underline, Flag::Overline, Flag::LineThrough}))
+        {
+          return;
+        }
+        auto colour = TextDecorationPainter::DecorationColor(style);
+        auto decorationStyle = style.TextDecorationStyle();
+        if (decorations.HasUnderline())
+        {
+          remaining.Remove(Flag::Underline);
+          result.Underline = {colour, decorationStyle};
+        }
+        if (decorations.HasOverline())
+        {
+          remaining.Remove(Flag::Overline);
+          result.Overline = {colour, decorationStyle};
+        }
+        if (decorations.HasLineThrough())
+        {
+          remaining.Remove(Flag::LineThrough);
+          result.Linethrough = {colour, decorationStyle};
+        }
+      };
+      const auto *current = &box;
+      do
+      {
+        extract(current->Style(), current->Style().TextDecorationLine());
+        if (current->Style().Display() == css::computed::Display::RubyAnnotation)
+        {
+          return result;
+        }
+        current = Is<layout::InitialContainingBlock>(*current) ? nullptr : &current->Parent();
+        if (remaining.IsNone())
+        {
+          break;
+        }
+      } while (current && !current->IsAnchorBox());
+      if (!remaining.IsNone() && current)
+      {
+        extract(current->Style(), remaining);
+      }
+      return result;
+    }
+
+    /// @brief Whether a text box's emphasis marks, which @p style gives it, go above it rather than below, or
+    /// nothing if it has none.
+    /// @see https://drafts.csswg.org/css-text-decor-4/#text-emphasis-position-property
+    KRYS_NODISCARD Maybe<bool> FragmentEmphasisMarkIsAbove(const css::ComputedStyle &style) noexcept
+    {
+      if (style.TextEmphasisStyle().IsNone())
+      {
+        return {};
+      }
+      auto position = style.TextEmphasisPosition();
+      if (style.GetWritingMode().IsVerticalTypographic())
+      {
+        return !position.Contains(css::computed::TextEmphasisPositionValue::Left);
+      }
+      return !position.Contains(css::computed::TextEmphasisPositionValue::Under);
+    }
+
+    /// @brief How a text box with @p style is painted: its fill and stroke, and its emphasis marks' colour.
+    KRYS_NODISCARD TextPaintStyle FragmentTextPaintStyle(const css::ComputedStyle &style,
+                                                         const FragmentPaintScope &scope) noexcept
+    {
+      auto paintStyle = TextPaintStyle {};
+      auto viewport = SizeI(scope.Viewport.Width().ToInt(), scope.Viewport.Height().ToInt());
+      paintStyle.StrokeWidth = css::used::StrokeWidth(style, viewport);
+      paintStyle.PaintOrder = style.PaintOrder();
+      paintStyle.Join = css::ConvertToPlatform(style.StrokeLinejoin());
+      paintStyle.Cap = css::ConvertToPlatform(style.StrokeLinecap());
+      paintStyle.MiterLimit = style.StrokeMiterLimit().Value.Value;
+      paintStyle.FillColor = style.ColorResolvingCurrentColor(css::PropertyId::Color);
+      paintStyle.StrokeColor = css::used::StrokeColor(style);
+      paintStyle.EmphasisMarkColor = style.ColorResolvingCurrentColor(css::PropertyId::TextEmphasisColor);
+      return paintStyle;
+    }
+
+    /// @brief The top of the content box of @p box, an inline box on @p line, or of the line's root inline
+    /// box if it's @p container, the block container whose content box is @p containerWidth wide; nothing if
+    /// it isn't on the line.
+    KRYS_NODISCARD Maybe<float> FragmentDecoratingBoxContentTop(const layout::Box &box,
+                                                                const layout::Box &container,
+                                                                const layout::LineFragment &line,
+                                                                LayoutUnit containerWidth) noexcept
+    {
+      if (&box == &container)
+      {
+        return line.RootInlineBoxRect.Y().ToFloat();
+      }
+      auto it = std::ranges::find_if(line.Items, [&](const layout::InlineFragment &item)
+                                     { return item.GeneratingBox.get() == &box; });
+      if (it == line.Items.end())
+      {
+        return {};
+      }
+      const auto &style = box.Style();
+      auto zoom = style.UsedZoomForLength();
+      return (it->Rect.Y() + css::ToUsed<LayoutUnit>(style.BorderTopWidth(), zoom)
+              + css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingTop(), containerWidth, zoom))
+        .ToFloat();
+    }
+
+    /// @brief Paints @p item, a text fragment on @p line of @p fragment (which is at @p offset), at @p rect:
+    /// its text with its shadows, strokes and emphasis marks, the underlines and overlines of its decorating
+    /// boxes under it and its line-through over it, as the render tree's text box painter does.
+    /// @see https://drafts.csswg.org/css-text-decor-4/
+    void PaintDecoratedFragmentText(GraphicsContext &context, const BoxFragment &fragment,
+                                    const layout::LineFragment &line, const layout::InlineFragment &item,
+                                    const RectF &rect, const FragmentPaintScope &scope,
+                                    float deviceScaleFactor) noexcept
+    {
+      const auto &style = item.GeneratingBox->Style();
+      if (item.RenderedText.empty() || !IsFragmentVisible(style))
+      {
+        return;
+      }
+      const auto &textBox = static_cast<const layout::InlineTextBox &>(*item.GeneratingBox);
+      auto run = TextRun {.Text = item.RenderedText,
+                          .Direction = item.Direction,
+                          .XPos = item.TextLogicalLeft,
+                          .Expansion = item.Expansion,
+                          .ExpansionBehavior = item.ExpansionBehavior,
+                          .TabSize = css::UsedTabSize(
+                            style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                            style.UsedZoomForLength()),
+                          .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
+      const auto &font = style.GetFontCascade();
+      auto paintStyle = FragmentTextPaintStyle(style, scope);
+      const auto &shadow = style.TextShadow();
+
+      // The baseline is the font's ascent below the top, rounded as the render tree's text painter does.
+      auto textOriginFor = [&](const RectF &box)
+      {
+        return PointF(
+          box.X(), RoundToDevicePixel(LayoutUnit(box.Y() + std::round(style.MetricsOfPrimaryFont().Ascent)),
+                                      deviceScaleFactor));
+      };
+
+      // The decorations its decorating boxes give it: the root inline box (its block container's, or the
+      // nearest element's above an anonymous one) and the inline boxes it's in.
+      const auto &container = *fragment.GeneratingBox;
+      auto decorations = style.TextDecorationLineInEffect();
+      auto ownStyles = FragmentDecorationStyles(textBox, decorations);
+      auto snapped =
+        SnapRectToDevicePixelsWithWritingDirection(LayoutRect(rect), deviceScaleFactor, run.Ltr());
+      TextDecorationPainter decorationPainter {context, font, shadow, false, style.GetWritingMode()};
+      const auto &parentBox = textBox.Parent();
+      const auto *parent =
+        parentBox.IsInlineBox() ? &static_cast<const layout::Box &>(parentBox) : &container;
+      if (!decorations.IsNone())
+      {
+        UpdateGraphicsContext(context, paintStyle);
+
+        struct DecoratingBox
+        {
+          const layout::Box *Box;
+          const css::ComputedStyle *Style;
+          TextDecorationPainter::Styles Styles;
+          PointF Location;
+        };
+
+        auto rootStyle = [&]() -> const css::ComputedStyle &
+        {
+          for (const auto *box = &container; !Is<layout::InitialContainingBlock>(*box); box = &box->Parent())
+          {
+            if (!box->IsAnonymous())
+            {
+              return box->Style();
+            }
+          }
+          return container.Style();
+        };
+        auto isDecorating = [&](const layout::Box &box, const css::ComputedStyle &boxStyle)
+        {
+          using Flag = css::computed::TextDecorationLine::Flag;
+          return box.IsAnchorBox() || box.IsFontBox()
+                 || boxStyle.TextDecorationLine().ContainsAny({Flag::Underline, Flag::Overline})
+                 || (&box == &container
+                     && boxStyle.TextDecorationLineInEffect().ContainsAny({Flag::Underline, Flag::Overline}));
+        };
+        auto containerWidth = fragment.ContentBoxRect.Width();
+        List<DecoratingBox> decoratingBoxes;
+        if (parent == &container)
+        {
+          decoratingBoxes.push_back({&container, &rootStyle(), ownStyles, snapped.Location()});
+        }
+        else
+        {
+          auto parentTop = FragmentDecoratingBoxContentTop(*parent, container, line, containerWidth);
+          for (const auto *box = parent;;)
+          {
+            auto isRoot = box == &container;
+            const auto &boxStyle = isRoot ? rootStyle() : box->Style();
+            auto isParent = box == parent;
+            auto computed = [&]
+            {
+              return FragmentDecorationStyles(*box, boxStyle.TextDecorationLineInEffect());
+            };
+            // Its parent takes the text's own decorations, if they differ from its.
+            if (isDecorating(*box, boxStyle) || (isParent && !(ownStyles == computed())))
+            {
+              auto location = snapped.Location();
+              if (isParent)
+              {
+                location.Move(0.f, TextBoxEdgeAdjustmentForUnderline(box->Style()));
+              }
+              else if (auto top = FragmentDecoratingBoxContentTop(*box, container, line, containerWidth);
+                       top && parentTop)
+              {
+                location.Move(0.f, *top - *parentTop + TextBoxEdgeAdjustmentForUnderline(parent->Style()));
+              }
+              decoratingBoxes.push_back({box, &boxStyle, isParent ? ownStyles : computed(), location});
+            }
+            if (isRoot)
+            {
+              break;
+            }
+            const auto &next = box->Parent();
+            box = next.IsInlineBox() ? &static_cast<const layout::Box &>(next) : &container;
+          }
+        }
+
+        // The outermost's first.
+        for (const auto &decorating : decoratingBoxes | std::views::reverse)
+        {
+          const auto &boxStyle = *decorating.Style;
+          auto type = boxStyle.TextDecorationLineInEffect();
+          type.AddOrReplaceIfNotNone(
+            TextDecorationPainter::TextDecorationsInEffectForStyle(decorating.Styles));
+          auto thickness =
+            CeilToDevicePixel(boxStyle.TextDecorationThickness().Resolve(boxStyle), deviceScaleFactor);
+          auto autoThickness = CeilToDevicePixel(
+            css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(boxStyle),
+            deviceScaleFactor);
+          auto isRoot = decorating.Box == &container;
+          auto contentHeight = 0.f;
+          auto offsetFromBottomMost = 0.f;
+          if (auto top = FragmentDecoratingBoxContentTop(*decorating.Box, container, line, containerWidth))
+          {
+            // The box's content box, and how far below it the lowest underlined content in it on the line
+            // reaches, for underlines aligned as for `under`.
+            auto it = std::ranges::find_if(line.Items, [&](const layout::InlineFragment &candidate)
+                                           { return candidate.GeneratingBox.get() == decorating.Box; });
+            auto borderBox = isRoot ? line.RootInlineBoxRect : it->Rect;
+            auto zoom = boxStyle.UsedZoomForLength();
+            auto bottomEdge = isRoot ? 0_lu
+                                     : css::ToUsed<LayoutUnit>(boxStyle.BorderBottomWidth(), zoom)
+                                         + css::ToUsedKeywordsAsZero<LayoutUnit>(boxStyle.PaddingBottom(),
+                                                                                 containerWidth, zoom);
+            contentHeight = (borderBox.MaxY() - bottomEdge).ToFloat() - *top;
+            auto bottom = borderBox.MaxY().ToFloat();
+            for (const auto &candidate : line.Items)
+            {
+              const auto &candidateBox = *candidate.GeneratingBox;
+              if ((candidateBox.IsInlineBox() && !Is<layout::InlineTextBox>(candidateBox))
+                  || candidateBox.IsOutOfFlowPositioned()
+                  || !candidateBox.Style().TextDecorationLineInEffect().HasUnderline()
+                  || (!isRoot && !IsInInlineBox(candidateBox, *decorating.Box)))
+              {
+                continue;
+              }
+              if (Is<layout::InlineTextBox>(candidateBox)
+                  || candidateBox.Style().TextDecorationSkipInk()
+                       == css::computed::TextDecorationSkipInk::None)
+              {
+                bottom = std::max(bottom, candidate.Rect.MaxY().ToFloat());
+              }
+            }
+            offsetFromBottomMost = bottom - borderBox.MaxY().ToFloat();
+          }
+          auto underlineOffset = 0.f;
+          if (type.HasUnderline())
+          {
+            underlineOffset =
+              UnderlineOffsetForDecoratingBox(boxStyle, contentHeight, offsetFromBottomMost, isRoot)
+              + (decorating.Styles.Underline.DecorationStyle == css::computed::TextDecorationStyle::Wavy
+                   ? WavyOffsetFromDecoration()
+                   : 0.f);
+          }
+          auto overlineOffset = 0.f;
+          if (type.HasOverline())
+          {
+            overlineOffset =
+              OverlineOffsetForDecoratingBox(boxStyle, contentHeight) + (autoThickness - thickness)
+              - (decorating.Styles.Overline.DecorationStyle == css::computed::TextDecorationStyle::Wavy
+                   ? WavyOffsetFromDecoration()
+                   : 0.f);
+          }
+          auto ascent = std::round(boxStyle.MetricsOfPrimaryFont().Ascent);
+          auto center = 2 * boxStyle.MetricsOfPrimaryFont().Ascent / 3 + autoThickness / 2 - thickness / 2;
+          decorationPainter.PaintBackgroundDecorations(
+            style, run,
+            {textOriginFor(snapped),
+             RoundPointToDevicePixels(LayoutPoint(decorating.Location), deviceScaleFactor, run.Ltr()),
+             snapped.Width(), thickness, underlineOffset, overlineOffset, center, ascent + 2.f,
+             GetWavyStrokeParameters(boxStyle.ComputedFontSize())},
+            type, decorating.Styles);
+        }
+      }
+
+      // The text, with its shadows, strokes and emphasis marks.
+      {
+        auto emphasisIsAbove = FragmentEmphasisMarkIsAbove(style);
+        auto emphasisMark = emphasisIsAbove ? style.TextEmphasisStyle().MarkString() : StringAtom {};
+        auto emphasisMarkOffset = 0.f;
+        if (!emphasisMark.View().empty())
+        {
+          emphasisMarkOffset =
+            *emphasisIsAbove
+              ? -std::round(font.MetricsOfPrimaryFont().Ascent) - font.EmphasisMarkDescent(emphasisMark)
+              : std::round(font.MetricsOfPrimaryFont().Descent) + font.EmphasisMarkAscent(emphasisMark);
+        }
+        TextPainter textPainter {context, font, style, paintStyle, shadow, emphasisMark, emphasisMarkOffset};
+        GraphicsContextStateSaver stateSaver(context, paintStyle.StrokeWidth > 0);
+        UpdateGraphicsContext(context, paintStyle);
+        textPainter.PaintRange(run, rect, textOriginFor(rect), 0, static_cast<uint32>(run.Length()));
+      }
+
+      // The line-through its parent inline box gives it, over it.
+      const auto &parentStyle = parent == &container ? container.Style() : parent->Style();
+      auto foregroundType = parentStyle.TextDecorationLineInEffect();
+      foregroundType.AddOrReplaceIfNotNone(TextDecorationPainter::TextDecorationsInEffectForStyle(ownStyles));
+      if (!decorations.IsNone() && foregroundType.HasLineThrough())
+      {
+        auto thickness =
+          CeilToDevicePixel(parentStyle.TextDecorationThickness().Resolve(parentStyle), deviceScaleFactor);
+        auto autoThickness = CeilToDevicePixel(
+          css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(parentStyle),
+          deviceScaleFactor);
+        auto center = 2 * parentStyle.MetricsOfPrimaryFont().Ascent / 3 + autoThickness / 2 - thickness / 2;
+        decorationPainter.PaintForegroundDecorations(
+          {snapped.Location(), snapped.Width(), thickness, center,
+           GetWavyStrokeParameters(parentStyle.ComputedFontSize())},
+          ownStyles);
+      }
+    }
+
     /// @brief Paints the background of @p item, a fragment of an inline box on @p fragment's lines (which is
     /// at @p offset) whose rectangle there is @p itemRect. Its images run along the strip its fragments make
     /// end to end, unless it's in one piece or `box-decoration-break: clone` repeats them in each.
@@ -1380,9 +1737,11 @@ namespace krys::web::painting
           if (Is<layout::InlineTextBox>(*item.GeneratingBox))
           {
             // From its exact position, as the render tree paints text from its display boxes.
-            PaintFragmentText(context, item,
-                              RectF(offset.X().ToFloat() + item.TextLeft, offset.Y().ToFloat() + item.TextTop,
-                                    itemRect.Width().ToFloat(), itemRect.Height().ToFloat()));
+            PaintDecoratedFragmentText(context, fragment, line, item,
+                                       RectF(offset.X().ToFloat() + item.TextLeft,
+                                             offset.Y().ToFloat() + item.TextTop, itemRect.Width().ToFloat(),
+                                             itemRect.Height().ToFloat()),
+                                       scope, deviceScaleFactor);
             continue;
           }
           if (item.GeneratingBox->IsAtomicInlineBox())
@@ -1522,8 +1881,8 @@ namespace krys::web::painting
         for (const auto &item : line.Items)
         {
           const auto &box = *item.GeneratingBox;
-          if (box.IsInlineBox() && css::computed::HasOutline(box.Style()) && IsFragmentVisible(box.Style())
-              && (!layer || IsInInlineBox(box, *layer))
+          if (box.IsInlineBox() && !Is<layout::InlineTextBox>(box) && css::computed::HasOutline(box.Style())
+              && IsFragmentVisible(box.Style()) && (!layer || IsInInlineBox(box, *layer))
               && !OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer)
               && std::ranges::find(boxes, &box) == boxes.end())
           {

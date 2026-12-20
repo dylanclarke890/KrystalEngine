@@ -79,6 +79,10 @@ namespace krys::web::layout
       LineBreak,
       WordBreakOpportunity,
       ListMarker,
+      // An <a> or <font> element, always a decorating box for its text decorations' positions; an <a> also
+      // stops the decorations its ancestors propagate from taking their colours and styles from above it.
+      Anchor,
+      Font,
       // These boxes are implicit flex boxes with no flex display type and they should probably turned into
       // proper flex boxes.
       ImplicitFlexBox,
@@ -266,6 +270,16 @@ namespace krys::web::layout
     KRYS_NODISCARD bool IsBodyBox() const noexcept
     {
       return _nodeType == NodeType::Body;
+    }
+
+    KRYS_NODISCARD bool IsAnchorBox() const noexcept
+    {
+      return _nodeType == NodeType::Anchor;
+    }
+
+    KRYS_NODISCARD bool IsFontBox() const noexcept
+    {
+      return _nodeType == NodeType::Font;
     }
 
     KRYS_NODISCARD bool IsLineBreakBox() const noexcept

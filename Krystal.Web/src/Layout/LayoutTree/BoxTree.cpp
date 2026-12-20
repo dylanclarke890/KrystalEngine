@@ -15,6 +15,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
@@ -46,10 +47,20 @@ namespace krys::web::layout
       {
         return Box::NodeType::Body;
       }
-      if (auto *htmlElement = DynamicDowncast<HTMLElement>(element);
-          htmlElement && Is<HTMLBRElement>(*htmlElement))
+      if (auto *htmlElement = DynamicDowncast<HTMLElement>(element))
       {
-        return Box::NodeType::LineBreak;
+        if (Is<HTMLBRElement>(*htmlElement))
+        {
+          return Box::NodeType::LineBreak;
+        }
+        if (Is<HTMLAnchorElement>(*htmlElement))
+        {
+          return Box::NodeType::Anchor;
+        }
+        if (htmlElement->TagQualifiedName().TagName() == TagName::font)
+        {
+          return Box::NodeType::Font;
+        }
       }
       return Box::NodeType::GenericElement;
     }

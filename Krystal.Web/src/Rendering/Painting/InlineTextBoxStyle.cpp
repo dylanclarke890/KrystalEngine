@@ -462,24 +462,37 @@ namespace krys::web
   float UnderlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
                                           const css::ComputedStyle &style) noexcept
   {
-    auto underlineOffset = 0.f;
     if (!IsAlignedForUnder(style))
     {
-      underlineOffset = ComputedUnderlineOffset({style, {}});
+      return UnderlineOffsetForDecoratingBox(style, 0.f, 0.f, inlineBox.IsRootInlineBox());
     }
-    else
-    {
-      auto textRunOffset = BoxOffsetFromBottomMost(inlineBox.GetLineBox(), inlineBox.Renderer(),
-                                                   inlineBox.LogicalTop(), inlineBox.LogicalBottom());
-      underlineOffset = ComputedUnderlineOffset(
-        {style, TextUnderlinePositionUnder {InlineBoxContentBoxHeight(inlineBox), textRunOffset}});
-    }
+    auto textRunOffset = BoxOffsetFromBottomMost(inlineBox.GetLineBox(), inlineBox.Renderer(),
+                                                 inlineBox.LogicalTop(), inlineBox.LogicalBottom());
+    return UnderlineOffsetForDecoratingBox(style, InlineBoxContentBoxHeight(inlineBox), textRunOffset,
+                                           inlineBox.IsRootInlineBox());
+  }
 
-    return underlineOffset - (!inlineBox.IsRootInlineBox() ? TextBoxEdgeAdjustmentForUnderline(style) : 0.f);
+  float UnderlineOffsetForDecoratingBox(const css::ComputedStyle &style, float contentBoxHeight,
+                                        float offsetFromBottomMost, bool isRootInlineBox) noexcept
+  {
+    auto underlineOffset = IsAlignedForUnder(style)
+                             ? ComputedUnderlineOffset(
+                                 {style, TextUnderlinePositionUnder {contentBoxHeight, offsetFromBottomMost}})
+                             : ComputedUnderlineOffset({style, {}});
+    return underlineOffset - (!isRootInlineBox ? TextBoxEdgeAdjustmentForUnderline(style) : 0.f);
   }
 
   float OverlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
                                          const css::ComputedStyle &style) noexcept
+  {
+    if (!style.GetWritingMode().IsVerticalTypographic())
+    {
+      return {};
+    }
+    return OverlineOffsetForDecoratingBox(style, InlineBoxContentBoxHeight(inlineBox));
+  }
+
+  float OverlineOffsetForDecoratingBox(const css::ComputedStyle &style, float contentBoxHeight) noexcept
   {
     if (!style.GetWritingMode().IsVerticalTypographic())
     {
@@ -490,7 +503,7 @@ namespace krys::web
     // switches sides and is drawn on the "under" side.
     auto underlinePosition = style.TextUnderlinePosition();
     return underlinePosition.VerticalTypographySide() == css::computed::TextUnderlinePosition::Side::Right
-             ? InlineBoxContentBoxHeight(inlineBox) + DefaultGap(style)
+             ? contentBoxHeight + DefaultGap(style)
              : (0.f - DefaultGap(style));
   }
 }

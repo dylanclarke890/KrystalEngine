@@ -150,6 +150,25 @@ namespace krys::boo::tests
       u8R"html(<section style="outline: 2px solid teal; width: 150px">Block <b style="float: right; outline: 1px solid red">f</b></section>)html");
   }
 
+  TEST_CASE("FragmentPainting: text decorations, shadows and emphasis marks match the render tree's",
+            "[FragmentPainting]")
+  {
+    // Underlines and overlines go under the text, each at its decorating box's position, line-throughs over
+    // it; shadows go under the text and its decorations; strokes and emphasis marks with it.
+    CheckFragmentPaintingMatchesRenderTree(
+      "text-decorations",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } p { margin: 4px 0 }</style>)html"
+      u8R"html(<p style="text-decoration: underline">Underlined <span style="font-size: 20px">bigger</span> <a href="#">a link</a></p>)html"
+      u8R"html(<p><span style="text-decoration: overline wavy red">over</span> <s>struck</s> )html"
+      u8R"html(<span style="text-decoration: underline dotted blue 2px; text-underline-offset: 3px">dotted</span> )html"
+      u8R"html(<span style="text-decoration: underline line-through; text-decoration-color: green">both <span style="color: red">in</span></span></p>)html"
+      u8R"html(<p style="text-shadow: 2px 2px 2px gray">Shadowed <u>underline</u> <span style="text-shadow: 0 0 3px blue, 1px 1px red">two</span></p>)html"
+      u8R"html(<p style="line-height: 30px"><span style="text-emphasis: filled circle red">Dots</span> )html"
+      u8R"html(<span style="text-emphasis: open sesame; text-emphasis-position: under right">below</span> )html"
+      u8R"html(<span style="stroke-color: navy; stroke-width: 1px; color: yellow; font-size: 20px">Stroked</span></p>)html"
+      u8R"html(<p style="text-decoration: underline; text-underline-position: under">Under <sub>sub</sub> y</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave
