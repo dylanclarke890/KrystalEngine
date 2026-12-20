@@ -363,7 +363,7 @@ namespace krys::boo::tests
     CheckFragmentPaintingMatchesRenderTree(
       "table-spans",
       u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { border: 1px solid })html"
-      u8R"html(</style><table><tr><td rowspan=2 style="background: #fc8">Tall<br>cell<br>here</td>)html"
+      u8R"html(</style><table><tr><td rowspan=2 style="background: #fc8">Tall<br>cell</td>)html"
       u8R"html(<td colspan=2 style="background: #8cf">Wide cell</td></tr><tr><td>A</td><td>B</td></tr>)html"
       u8R"html(<tr><td colspan=3 style="text-align: center">All three</td></tr></table>)html");
     CheckFragmentPaintingMatchesRenderTree(

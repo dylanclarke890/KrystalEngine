@@ -1612,8 +1612,10 @@ namespace krys::web::layout
         {
           conflict.Against(borderOf(*below->Box, TableBorderSide::Top, BorderPrecedence::Cell));
         }
-        // FIXME: The bottom of the last row a cell spans, rather than its first.
-        conflict.Against(borderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Bottom, BorderPrecedence::Row));
+        // The bottom of the last row it spans, where its bottom edge is. (The render tree takes its first
+        // row's.)
+        conflict.Against(borderOf(*rowGroup.Rows[cell.Row + cell.RowSpan - 1], TableBorderSide::Bottom,
+                                  BorderPrecedence::Row));
         if (below)
         {
           conflict.Against(borderOf(*rowBelow, TableBorderSide::Top, BorderPrecedence::Row));
@@ -2895,7 +2897,7 @@ namespace krys::web::layout
           return css::ToUsed<LayoutUnit>(*fixed, style.UsedZoomForLength())
                  - (isHTMLTable || isBorderBox ? borderAndPadding : 0_lu);
         }
-        // FIXME: Percentages of the heights the render tree finds for containing blocks with auto heights.
+        // With no height to resolve against, it takes its content's height.
         if (!containingBlockHeight)
         {
           return 0_lu;
@@ -3492,7 +3494,6 @@ namespace krys::web::layout
 
           // The cells in each row, by column.
           auto rowCount = rowGroup.Rows.size();
-          const auto &slots = rowGroup.Slots;
           List<List<size_t>> rowCells(rowCount);
           for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
           {
@@ -3509,10 +3510,9 @@ namespace krys::web::layout
 
           // Each row as high as its specified height, its highest cell, and what its baseline-aligned cells
           // need above and below the row's baseline, with the spacing after it (and before the first). A cell
-          // spanning rows makes the last of them high enough for it, or the one before a row with no cell of
-          // its own, as the render tree's do.
-          // FIXME: Share a spanning cell's height between its rows, as other browsers do
-          // (webkit.org/b/52185).
+          // spanning rows then shares what more it needs between them, as other browsers do; the render tree
+          // gives it all to the last of them (webkit.org/b/52185).
+          // @see https://github.com/w3c/csswg-drafts/issues/4418
           auto &rowPositions = rowGroupLayout.RowPositions;
           rowPositions.push_back(group ? 0_lu : spacing.Height());
           auto &rowBaselines = rowGroupLayout.RowBaselines;
@@ -3523,8 +3523,11 @@ namespace krys::web::layout
             auto height = cells[index].Fragment.BorderBoxRect.Height();
             if (auto fixed = cell.Style().Height().TryFixed(); fixed && fixed->IsPositive())
             {
+              // In quirks mode, it includes its borders and padding.
+              // @see https://quirks.spec.whatwg.org/#the-table-cell-height-box-sizing-quirk
               auto specified = css::ToUsed<LayoutUnit>(*fixed, cell.Style().UsedZoomForLength());
-              if (cell.Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
+              if (cell.Style().BoxSizing() != css::computed::BoxSizing::BorderBox
+                  && !_tree.GetDocument().InQuirksMode())
               {
                 specified += cellEdges[index].VerticalBorderAndPadding();
               }
@@ -3532,26 +3535,9 @@ namespace krys::web::layout
             }
             return height;
           };
-          auto nextRowHasOwnCell = [&](size_t rowIndex)
-          {
-            if (rowIndex + 1 >= rowCount)
-            {
-              return false;
-            }
-            for (const auto &slot : slots[rowIndex + 1])
-            {
-              if (!slot)
-              {
-                return false;
-              }
-              const auto &cell = rowGroup.Cells[*slot];
-              if (cell.RowSpan <= 1 || cell.Row >= rowIndex + 1)
-              {
-                return true;
-              }
-            }
-            return false;
-          };
+          List<LayoutUnit> rowHeights(rowCount);
+          List<bool> rowIsConstrained(rowCount);
+          List<bool> rowStartsSpan(rowCount);
           for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
           {
             // Its own and its single-row cells' specified heights; a percentage counts only once the table's
@@ -3563,46 +3549,137 @@ namespace krys::web::layout
               {
                 singleRowCells.push_back(cell.Box);
               }
+              rowStartsSpan[rowIndex] = rowStartsSpan[rowIndex] || (cell.Row == rowIndex && cell.RowSpan > 1);
             }
             const auto &rowHeight = rowGroupLayout.RowHeights.emplace_back(
               TableRowSpecifiedHeight(*rowGroup.Rows[rowIndex], singleRowCells));
-            auto specifiedHeight = rowHeight.Percent ? 0.f : rowHeight.Fixed.value_or(0.f);
-            rowPositions.push_back(std::max(rowPositions[rowIndex] + LayoutUnit(specifiedHeight), 0_lu));
+            rowIsConstrained[rowIndex] = rowHeight.Fixed && !rowHeight.Percent;
+            auto &height = rowHeights[rowIndex];
+            height = std::max(LayoutUnit(rowHeight.Percent ? 0.f : rowHeight.Fixed.value_or(0.f)), 0_lu);
 
             auto baselineDescent = 0_lu;
             for (auto index : rowCells[rowIndex])
             {
               const auto &cell = rowGroup.Cells[index];
-              if (cell.Row + cell.RowSpan - 1 != rowIndex && nextRowHasOwnCell(rowIndex))
+              if (cell.Row != rowIndex)
               {
                 continue;
               }
               const auto &thisCellEdges = cellEdges[index];
-              auto height = rowSizingHeight(index);
-              rowPositions[rowIndex + 1] =
-                std::max(rowPositions[rowIndex + 1], rowPositions[cell.Row] + height);
+              auto cellHeight = rowSizingHeight(index);
+              if (cell.RowSpan == 1)
+              {
+                height = std::max(height, cellHeight);
+              }
               // The baseline is the first row's.
               if (TableCellIsBaselineAligned(*cell.Box))
               {
                 auto cellBaseline = TableCellBaseline(cells[index], thisCellEdges);
                 if (cellBaseline > thisCellEdges.Border.Top + thisCellEdges.Padding.Top)
                 {
-                  auto &baseline = rowBaselines[cell.Row];
+                  auto &baseline = rowBaselines[rowIndex];
                   baseline = std::max(baseline, cellBaseline);
                   // A spanning cell's descent doesn't count in its first row.
-                  auto startRowDescent = 0_lu;
                   if (cell.RowSpan == 1)
                   {
-                    baselineDescent = std::max(baselineDescent, height - cellBaseline);
-                    startRowDescent = baselineDescent;
+                    baselineDescent = std::max(baselineDescent, cellHeight - cellBaseline);
                   }
-                  rowPositions[cell.Row + 1] =
-                    std::max(rowPositions[cell.Row + 1], rowPositions[cell.Row] + baseline + startRowDescent);
+                  height = std::max(height, baseline + baselineDescent);
                 }
               }
             }
-            rowPositions[rowIndex + 1] =
-              std::max(rowPositions[rowIndex + 1] + spacing.Height(), rowPositions[rowIndex]);
+          }
+
+          // Each spanning cell, those spanning fewer rows first, shares the height it needs past its rows'
+          // and the spacing between them: between the rows after its first that start spanning cells of their
+          // own, or else in proportion to their heights between the rows that have some and no fixed height,
+          // or the last row if none has any, or else the rows that have some.
+          List<size_t> spanningCells;
+          for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
+          {
+            if (rowGroup.Cells[index].RowSpan > 1)
+            {
+              spanningCells.push_back(index);
+            }
+          }
+          std::ranges::stable_sort(spanningCells,
+                                   [&](size_t a, size_t b)
+                                   {
+                                     const auto &first = rowGroup.Cells[a];
+                                     const auto &second = rowGroup.Cells[b];
+                                     return std::pair(first.RowSpan, first.Row)
+                                            < std::pair(second.RowSpan, second.Row);
+                                   });
+          for (auto index : spanningCells)
+          {
+            const auto &cell = rowGroup.Cells[index];
+            auto first = cell.Row;
+            auto last = cell.Row + cell.RowSpan - 1;
+            auto total = 0_lu;
+            List<size_t> startingSpans;
+            List<size_t> unconstrainedNonEmpty;
+            List<size_t> nonEmpty;
+            auto unconstrainedNonEmptyHeight = 0_lu;
+            for (auto row = first; row <= last; ++row)
+            {
+              total += rowHeights[row];
+              if (row != first && rowStartsSpan[row])
+              {
+                startingSpans.push_back(row);
+              }
+              if (rowHeights[row] > 0)
+              {
+                nonEmpty.push_back(row);
+                if (!rowIsConstrained[row])
+                {
+                  unconstrainedNonEmpty.push_back(row);
+                  unconstrainedNonEmptyHeight += rowHeights[row];
+                }
+              }
+            }
+            auto extra =
+              rowSizingHeight(index) - spacing.Height() * static_cast<int32>(cell.RowSpan - 1) - total;
+            if (extra <= 0)
+            {
+              continue;
+            }
+            // Shares @p extra between @p rows, each its share of @p whole by @p part, the last the rest.
+            auto share = [&](const List<size_t> &rows, auto part, LayoutUnit whole)
+            {
+              auto remaining = extra;
+              for (auto row : rows)
+              {
+                auto delta = LayoutUnit::FromRawValue(
+                  static_cast<int32>(static_cast<int64>(extra.RawValue()) * part(row).RawValue()
+                                     / std::max(whole.RawValue(), 1)));
+                rowHeights[row] += delta;
+                remaining -= delta;
+              }
+              rowHeights[rows.back()] += remaining;
+            };
+            if (!startingSpans.empty())
+            {
+              auto count = LayoutUnit(static_cast<int32>(startingSpans.size()));
+              share(startingSpans, [](size_t) { return 1_lu; }, count);
+            }
+            else if (!unconstrainedNonEmpty.empty())
+            {
+              share(
+                unconstrainedNonEmpty, [&](size_t row) { return rowHeights[row]; },
+                unconstrainedNonEmptyHeight);
+            }
+            else if (nonEmpty.empty())
+            {
+              rowHeights[last] += extra;
+            }
+            else
+            {
+              share(nonEmpty, [&](size_t row) { return rowHeights[row]; }, total);
+            }
+          }
+          for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
+          {
+            rowPositions.push_back(rowPositions[rowIndex] + rowHeights[rowIndex] + spacing.Height());
           }
           // A row with visibility: collapse takes no height, nor spacing.
           for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
@@ -4143,15 +4220,30 @@ namespace krys::web::layout
         }
         // A replaced box's percentage of a cell's height is of its specified height if that's fixed, or else
         // of its height so far, never squeezing the box below its natural height; and it includes the box's
-        // borders and padding, as the render tree has it.
-        // FIXME: Cells further up, past blocks with auto heights.
+        // borders and padding, as the render tree has it. In quirks mode, it reaches a cell past blocks with
+        // auto heights, and takes the cell's whole height.
+        // @see https://quirks.spec.whatwg.org/#the-percentage-height-calculation-quirk
+        auto isQuirksMode = _tree.GetDocument().InQuirksMode();
+        if (box.IsReplacedBox() && isQuirksMode)
+        {
+          const auto *ancestor = heightContainer;
+          while (!ancestor->IsTableCell() && !ancestor->IsInitialContainingBlock()
+                 && !ancestor->IsOutOfFlowPositioned() && ancestor->Style().Height().IsAuto())
+          {
+            ancestor = &ancestor->Parent();
+          }
+          if (ancestor->IsTableCell())
+          {
+            heightContainer = ancestor;
+          }
+        }
         if (box.IsReplacedBox() && heightContainer->IsTableCell())
         {
           const auto &cellStyle = heightContainer->Style();
           if (auto fixed = cellStyle.Height().TryFixed())
           {
             auto height = css::ToUsed<LayoutUnit>(*fixed, cellStyle.UsedZoomForLength());
-            if (cellStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
+            if (cellStyle.BoxSizing() == css::computed::BoxSizing::BorderBox && !isQuirksMode)
             {
               height -= ResolveBlockLayoutBoxEdges(cellStyle, 0_lu).VerticalBorderAndPadding();
             }

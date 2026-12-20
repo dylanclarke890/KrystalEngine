@@ -890,19 +890,154 @@ namespace krys::web::layout::tests
   TEST_CASE("BlockLayout: table cells spanning rows match the render tree",
             "[Layout][BlockLayout][css2:tables]")
   {
-    // A cell takes the slots of the rows it spans, so the cells below it start after it; the last of its
-    // rows grows to fit it, and its first row's baseline aligns it.
+    // A cell takes the slots of the rows it spans, so the cells below it start after it. (How rows share what
+    // a spanning cell needs, and its baseline, differ from the render tree's: see the next test.)
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
       u8"table { margin-bottom: 4px } td { border: 1px solid }",
-      u8R"html(<table><tr><td id=a1 rowspan=2>x<br>x<br>x<br>x</td><td id=a2>a</td><td id=a3 rowspan=3>b</td></tr>)html"
+      u8R"html(<table><tr><td id=a1 rowspan=2>x</td><td id=a2>a</td><td id=a3 rowspan=3>b</td></tr>)html"
       u8R"html(<tr><td id=a4>c</td></tr><tr><td id=a5>d</td><td id=a6>e</td></tr></table>)html"
-      u8R"html(<table><tr><td id=b1 rowspan=2 style="vertical-align: baseline; font-size: 20px">x</td>)html"
-      u8R"html(<td id=b2 style="vertical-align: baseline">x</td></tr><tr><td id=b3>y</td></tr></table>)html"
-      u8R"html(<table><tr><td id=c1 rowspan=2>x<br>x<br>x</td><td id=c2>x</td></tr><tr id=c3></tr></table>)html"
       u8R"html(<table><tbody><tr><td id=d1 rowspan=0>x</td><td id=d2>a</td></tr><tr><td id=d3>b</td></tr></tbody>)html"
       u8R"html(<tbody><tr><td id=d4>c</td><td id=d5>d</td></tr></tbody></table>)html"
-      u8R"html(<table><tr><td id=e1 rowspan=2 colspan=2>xx xx xx</td><td id=e2>a</td></tr>)html"
+      u8R"html(<table><tr><td id=e1 rowspan=2 colspan=2>xx</td><td id=e2>a</td></tr>)html"
       u8R"html(<tr><td id=e3>b</td></tr><tr><td id=e4>c</td><td id=e5>d</td><td id=e6>e</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: rows share what a cell spanning them needs as other browsers' do",
+            "[Layout][BlockLayout][css2:tables]")
+  {
+    // What more a spanning cell needs goes to the rows in proportion to their heights (#a), only to those
+    // without a fixed height (#b), to the last if they're all empty (#c), or to the later rows starting
+    // spanning cells of their own, equally (#d); shorter spans share first. A spanning cell aligns to its
+    // first row's baseline, which the row's height then takes with its cells' descents below it (#e). (The
+    // render tree gives it all to the last row, and raises the first row to the baseline only after laying
+    // out the rows below it, so that it loses their descents.)
+    // @see https://github.com/w3c/csswg-drafts/issues/4418
+    ResolverFixture fixture {AhemDocument(
+      u8"table { border-spacing: 0 } td { padding: 0 }",
+      u8R"html(<table id=a><tr><td rowspan=2>x<br>x<br>x<br>x<br>x<br>x</td><td>x</td></tr>)html"
+      u8R"html(<tr><td>x<br>x</td></tr></table>)html"
+      u8R"html(<table id=b><tr style="height: 10px"><td rowspan=2>x<br>x<br>x<br>x<br>x</td><td>x</td></tr>)html"
+      u8R"html(<tr><td>x</td></tr></table>)html"
+      u8R"html(<table id=c><tr><td rowspan=2>x<br>x</td></tr><tr></tr></table>)html"
+      u8R"html(<table id=d><tr><td rowspan=3>x<br>x<br>x<br>x<br>x<br>x</td><td>x</td></tr>)html"
+      u8R"html(<tr><td rowspan=2>x</td></tr><tr></tr></table>)html"
+      u8R"html(<table id=e><tr><td rowspan=2 style="vertical-align: baseline; font-size: 20px">x</td>)html"
+      u8R"html(<td style="vertical-align: baseline">x</td></tr><tr><td>y</td></tr></table>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x218\n"
+             u8"    body at (0,0) size 800x218\n"
+             u8"      table#a at (0,0) size 20x60\n"
+             u8"        tbody at (0,0) size 20x60\n"
+             u8"          tr at (0,0) size 20x20\n"
+             u8"            td at (0,0) size 10x60\n"
+             u8"              line at (0,0) size 10x10\n"
+             u8"                \"x\" at (0,0) size 10x10\n"
+             u8"                br at (10,0) size 0x10\n"
+             u8"              line at (0,10) size 10x10\n"
+             u8"                \"x\" at (0,10) size 10x10\n"
+             u8"                br at (10,10) size 0x10\n"
+             u8"              line at (0,20) size 10x10\n"
+             u8"                \"x\" at (0,20) size 10x10\n"
+             u8"                br at (10,20) size 0x10\n"
+             u8"              line at (0,30) size 10x10\n"
+             u8"                \"x\" at (0,30) size 10x10\n"
+             u8"                br at (10,30) size 0x10\n"
+             u8"              line at (0,40) size 10x10\n"
+             u8"                \"x\" at (0,40) size 10x10\n"
+             u8"                br at (10,40) size 0x10\n"
+             u8"              line at (0,50) size 10x10\n"
+             u8"                \"x\" at (0,50) size 10x10\n"
+             u8"            td at (10,0) size 10x20\n"
+             u8"              line at (0,5) size 10x10\n"
+             u8"                \"x\" at (0,5) size 10x10\n"
+             u8"          tr at (0,20) size 20x40\n"
+             u8"            td at (10,0) size 10x40\n"
+             u8"              line at (0,10) size 10x10\n"
+             u8"                \"x\" at (0,10) size 10x10\n"
+             u8"                br at (10,10) size 0x10\n"
+             u8"              line at (0,20) size 10x10\n"
+             u8"                \"x\" at (0,20) size 10x10\n"
+             u8"      table#b at (0,60) size 20x50\n"
+             u8"        tbody at (0,0) size 20x50\n"
+             u8"          tr at (0,0) size 20x10\n"
+             u8"            td at (0,0) size 10x50\n"
+             u8"              line at (0,0) size 10x10\n"
+             u8"                \"x\" at (0,0) size 10x10\n"
+             u8"                br at (10,0) size 0x10\n"
+             u8"              line at (0,10) size 10x10\n"
+             u8"                \"x\" at (0,10) size 10x10\n"
+             u8"                br at (10,10) size 0x10\n"
+             u8"              line at (0,20) size 10x10\n"
+             u8"                \"x\" at (0,20) size 10x10\n"
+             u8"                br at (10,20) size 0x10\n"
+             u8"              line at (0,30) size 10x10\n"
+             u8"                \"x\" at (0,30) size 10x10\n"
+             u8"                br at (10,30) size 0x10\n"
+             u8"              line at (0,40) size 10x10\n"
+             u8"                \"x\" at (0,40) size 10x10\n"
+             u8"            td at (10,0) size 10x10\n"
+             u8"              line at (0,0) size 10x10\n"
+             u8"                \"x\" at (0,0) size 10x10\n"
+             u8"          tr at (0,10) size 20x40\n"
+             u8"            td at (10,0) size 10x40\n"
+             u8"              line at (0,15) size 10x10\n"
+             u8"                \"x\" at (0,15) size 10x10\n"
+             u8"      table#c at (0,110) size 10x20\n"
+             u8"        tbody at (0,0) size 10x20\n"
+             u8"          tr at (0,0) size 10x0\n"
+             u8"            td at (0,0) size 10x20\n"
+             u8"              line at (0,0) size 10x10\n"
+             u8"                \"x\" at (0,0) size 10x10\n"
+             u8"                br at (10,0) size 0x10\n"
+             u8"              line at (0,10) size 10x10\n"
+             u8"                \"x\" at (0,10) size 10x10\n"
+             u8"          tr at (0,0) size 10x20\n"
+             u8"      table#d at (0,130) size 20x60\n"
+             u8"        tbody at (0,0) size 20x60\n"
+             u8"          tr at (0,0) size 20x10\n"
+             u8"            td at (0,0) size 10x60\n"
+             u8"              line at (0,0) size 10x10\n"
+             u8"                \"x\" at (0,0) size 10x10\n"
+             u8"                br at (10,0) size 0x10\n"
+             u8"              line at (0,10) size 10x10\n"
+             u8"                \"x\" at (0,10) size 10x10\n"
+             u8"                br at (10,10) size 0x10\n"
+             u8"              line at (0,20) size 10x10\n"
+             u8"                \"x\" at (0,20) size 10x10\n"
+             u8"                br at (10,20) size 0x10\n"
+             u8"              line at (0,30) size 10x10\n"
+             u8"                \"x\" at (0,30) size 10x10\n"
+             u8"                br at (10,30) size 0x10\n"
+             u8"              line at (0,40) size 10x10\n"
+             u8"                \"x\" at (0,40) size 10x10\n"
+             u8"                br at (10,40) size 0x10\n"
+             u8"              line at (0,50) size 10x10\n"
+             u8"                \"x\" at (0,50) size 10x10\n"
+             u8"            td at (10,0) size 10x10\n"
+             u8"              line at (0,0) size 10x10\n"
+             u8"                \"x\" at (0,0) size 10x10\n"
+             u8"          tr at (0,10) size 20x40\n"
+             u8"            td at (10,0) size 10x50\n"
+             u8"              line at (0,20) size 10x10\n"
+             u8"                \"x\" at (0,20) size 10x10\n"
+             u8"          tr at (0,50) size 20x10\n"
+             u8"      table#e at (0,190) size 30x28\n"
+             u8"        tbody at (0,0) size 30x28\n"
+             u8"          tr at (0,0) size 30x18\n"
+             u8"            td at (0,0) size 20x28\n"
+             u8"              line at (0,0) size 20x20\n"
+             u8"                \"x\" at (0,0) size 20x20\n"
+             u8"            td at (20,0) size 10x18\n"
+             u8"              line at (0,8) size 10x10\n"
+             u8"                \"x\" at (0,8) size 10x10\n"
+             u8"          tr at (0,18) size 30x10\n"
+             u8"            td at (20,0) size 10x10\n"
+             u8"              line at (0,0) size 10x10\n"
+             u8"                \"y\" at (0,0) size 10x10\n");
   }
 
   TEST_CASE("BlockLayout: tables with collapsed borders match the render tree",
@@ -936,6 +1071,37 @@ namespace krys::web::layout::tests
       u8R"html(<table style="border: 9px hidden"><tr><td id=c1 style="border-width: 4px">x</td></tr></table>)html"
       u8R"html(<table><tr><td id=d1 rowspan=2 style="border-width: 3px">x</td><td id=d2 colspan=2>xx</td></tr>)html"
       u8R"html(<tr><td id=d3 style="border-width: 5px">x</td><td id=d4>x</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: a cell spanning rows meets the bottom border of the last of them",
+            "[Layout][BlockLayout][css2:collapsing-borders]")
+  {
+    // Its bottom edge is on its last row's bottom, so that row's border competes there, winning as the
+    // wider; its first row's, wider still, doesn't. (The render tree takes its first row's.)
+    ResolverFixture fixture {AhemDocument(
+      u8"table { border-collapse: collapse } td { border: 1px solid; padding: 0 }",
+      u8R"html(<table><tr style="border-bottom: 10px solid"><td id=a rowspan=2 style="vertical-align: bottom">x</td><td id=b>x</td></tr>)html"
+      u8R"html(<tr style="border-bottom: 2px solid"><td id=c>x</td></tr></table>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x33\n"
+             u8"    body at (0,0) size 800x33\n"
+             u8"      table at (0,0) size 23x33\n"
+             u8"        tbody at (0,0) size 22x32\n"
+             u8"          tr at (0,0) size 22x16\n"
+             u8"            td#a at (0,0) size 11x32\n"
+             u8"              line at (1,21) size 10x10\n"
+             u8"                \"x\" at (1,21) size 10x10\n"
+             u8"            td#b at (11,0) size 11x16\n"
+             u8"              line at (1,1) size 10x10\n"
+             u8"                \"x\" at (1,1) size 10x10\n"
+             u8"          tr at (0,16) size 22x16\n"
+             u8"            td#c at (11,0) size 11x16\n"
+             u8"              line at (1,5) size 10x10\n"
+             u8"                \"x\" at (1,5) size 10x10\n");
   }
 
   TEST_CASE("BlockLayout: table captions match the render tree", "[Layout][BlockLayout][css2:tables]")
@@ -1104,6 +1270,63 @@ namespace krys::web::layout::tests
       u8R"html(<td id=i3 style="height: 40px">x <span><img id=i4 src="file:///image.png" style="height: 100%"></span></td></tr>)html"
       u8R"html(</table><table style="height: 80px"><tr><td id=j1>x <img id=j2 src="file:///image.png" style="height: 25%">)html"
       u8R"html(<div id=j3>block</div></td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: table percentage heights match the render tree",
+            "[Layout][BlockLayout][css2:height-layout]")
+  {
+    // A table's percentage height resolves against its containing block's height wherever a block's would: a
+    // fixed height through anonymous blocks, a cell's in a table with a height, a positioned box's from its
+    // insets, an inline-block's or a float's; and with none, it takes its content's height.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px; border: 1px solid } td { border: 1px solid }",
+      u8R"html(<table><tr><td style="height: 100px">x</td><td id=a1><table id=a2 style="height: 50%"><tr><td>x</td></tr></table>)html"
+      u8R"html(</td></tr></table>)html"
+      u8R"html(<div style="display: inline-block; height: 60px; width: 50px"><table id=b style="height: 50%"><tr><td>x</td></tr>)html"
+      u8R"html(</table></div>)html"
+      u8R"html(<div style="float: left; height: 60px; width: 50px"><table id=c style="height: 50%"><tr><td>x</td></tr></table></div>)html"
+      u8R"html(<div style="position: fixed; height: 60px; top: 400px; width: 50px"><table id=d style="height: 50%"><tr><td>x</td>)html"
+      u8R"html(</tr></table></div>)html"
+      u8R"html(<div style="height: 80px">text<table id=e style="height: 50%"><tr><td>x</td></tr></table>more</div>)html"
+      u8R"html(<div style="height: 80px"><div><table id=f style="min-height: 50%"><tr><td>x</td></tr></table></div></div>)html"
+      u8R"html(<div style="height: 80px"><div style="height: 50%"><table id=g style="height: 50%"><tr><td>x</td></tr></table>)html"
+      u8R"html(</div></div>)html"
+      u8R"html(<div style="height: 80px"><table id=h style="height: 50%; max-height: 10%"><tr><td>x<br>x</td></tr></table></div>)html"
+      u8R"html(<div style="display: table; height: 80px"><div style="display: table-cell"><table id=i style="height: 50%"><tr>)html"
+      u8R"html(<td>x</td></tr></table></div></div>)html"));
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px; border: 1px solid } td { border: 1px solid }",
+      u8R"html(<table style="height: 100px"><tr><td id=j1><table id=j2 style="height: 50%"><tr><td>x</td></tr></table></td></tr>)html"
+      u8R"html(</table>)html"
+      u8R"html(<table><tr><td id=k1 style="height: 80px"><table id=k2 style="height: 50%"><tr><td>x</td></tr></table></td></tr>)html"
+      u8R"html(</table>)html"
+      u8R"html(<div style="height: 100px"><div><table id=l style="height: 50%"><tr><td>x</td></tr></table></div></div>)html"
+      u8R"html(<div style="position: absolute; top: 300px; bottom: 100px; left: 400px"><table id=m style="height: 50%"><tr>)html"
+      u8R"html(<td>x</td></tr></table></div>)html"
+      u8R"html(<div style="height: 60px"><span><table id=n style="height: 50%"><tr><td>x</td></tr></table></span></div>)html"
+      u8R"html(<table style="height: 90px"><tr><td><div><table id=o style="height: 50%"><tr><td>x</td></tr></table></div></td>)html"
+      u8R"html(</tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: quirks mode table cells match the render tree", "[Layout][BlockLayout][quirks]")
+  {
+    // In quirks mode, a cell's specified height includes its borders and padding, and a replaced box's
+    // percentage height reaches a cell past blocks with auto heights, taking the cell's whole height; a
+    // block's doesn't, nor a replaced box's past a block with a height.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<style>table { margin-bottom: 4px } td { border: 1px solid } img { width: 10px }</style>)html"
+      u8R"html(<table><tr><td id=a1 style="height: 50px"><div id=a2>x <img id=a3 src="file:///image.png" )html"
+      u8R"html(style="height: 50%"></div></td></tr></table>)html"
+      u8R"html(<table><tr><td id=b1 style="height: 50px"><div><div id=b2><img id=b3 src="file:///image.png" )html"
+      u8R"html(style="height: 100%"></div></div></td></tr></table>)html"
+      u8R"html(<table style="height: 60px"><tr><td id=c1><div id=c2><img id=c3 src="file:///image.png" )html"
+      u8R"html(style="height: 50%"></div></td></tr></table>)html"
+      u8R"html(<table><tr><td id=d1><div id=d2><img id=d3 src="file:///image.png" style="height: 50%"></div></td></tr>)html"
+      u8R"html(</table>)html"
+      u8R"html(<table><tr><td id=e1 style="height: 50px"><div id=e2><div id=e3 style="height: 50%; border: 1px solid">)html"
+      u8R"html(</div></div></td></tr></table>)html"
+      u8R"html(<table><tr><td id=f1 style="height: 40px"><div id=f2 style="height: 30px"><div><img id=f3 )html"
+      u8R"html(src="file:///image.png" style="height: 50%"></div></div></td></tr></table>)html");
   }
 
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")
