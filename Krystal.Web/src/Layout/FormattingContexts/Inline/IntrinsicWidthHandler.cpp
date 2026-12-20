@@ -281,8 +281,9 @@ namespace krys::web::layout
           }
           else
           {
-            rightWidth =
-              std::max<InlineLayoutUnit>(rightWidth, availableWidth - marginBoxRect.Left().ToFloat());
+            // Floats are placed against the root's horizontal constraints, which are empty while measuring,
+            // so a right float's left edge is its width before the line's start.
+            rightWidth = std::max<InlineLayoutUnit>(rightWidth, -marginBoxRect.Left().ToFloat());
           }
         }
         return (leftWidth + rightWidth);

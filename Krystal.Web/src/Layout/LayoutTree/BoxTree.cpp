@@ -102,8 +102,8 @@ namespace krys::web::layout
 
         // A float's or an absolutely positioned box's display is blockified.
         auto display = style->Display();
-        auto isBlock =
-          display == css::computed::Display::Block || display == css::computed::Display::FlowRoot;
+        auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
+                       || display == css::computed::Display::InlineBlock;
         if (!isBlock && display != css::computed::Display::Inline)
         {
           return nullptr;

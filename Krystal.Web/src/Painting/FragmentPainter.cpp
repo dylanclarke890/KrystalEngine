@@ -174,12 +174,21 @@ namespace krys::web::painting
       return fragment.GeneratingBox->IsFloatingPositioned() && !IsPositionedFragment(fragment);
     }
 
-    /// @brief Whether @p fragment is painted on its own, rather than with the block flow it's in: a float, or
-    /// a positioned box.
+    /// @brief Whether @p fragment is an atomic inline-level box's, which paints with its line.
+    KRYS_NODISCARD bool IsAtomicInlineFragment(const BoxFragment &fragment) noexcept
+    {
+      return fragment.GeneratingBox->IsAtomicInlineBox() && !IsPositionedFragment(fragment);
+    }
+
+    /// @brief Whether @p fragment is painted on its own, rather than with the block flow it's in: a float, a
+    /// positioned box, or an atomic inline-level box.
     KRYS_NODISCARD bool IsPaintedSeparately(const BoxFragment &fragment) noexcept
     {
-      return IsFloatFragment(fragment) || IsPositionedFragment(fragment);
+      return IsFloatFragment(fragment) || IsPositionedFragment(fragment) || IsAtomicInlineFragment(fragment);
     }
+
+    void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                            const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept;
 
     /// @brief Paints the background and borders of each in-flow block box under @p fragment, which is at
     /// @p offset, in tree order.
@@ -227,7 +236,7 @@ namespace krys::web::painting
     /// @brief Paints the lines of each block container under @p fragment, which is at @p offset, in tree
     /// order: on each line, its inline boxes' backgrounds and borders and its text, in order.
     void PaintInlineContent(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                            float deviceScaleFactor) noexcept
+                            const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
     {
       for (const auto &line : fragment.Lines)
       {
@@ -238,6 +247,20 @@ namespace krys::web::painting
           if (Is<layout::InlineTextBox>(*item.GeneratingBox))
           {
             PaintFragmentText(context, item, RectF(itemRect));
+            continue;
+          }
+          if (item.GeneratingBox->IsAtomicInlineBox())
+          {
+            // Painted whole, as if it established a stacking context.
+            auto it = std::ranges::find_if(fragment.Children, [&](const BoxFragment &child)
+                                           { return child.GeneratingBox.get() == item.GeneratingBox.get(); });
+            if (it != fragment.Children.end() && !IsPositionedFragment(*it))
+            {
+              auto borderBox = it->BorderBoxRect;
+              borderBox.MoveBy(offset);
+              PaintBoxDecorations(context, *it, borderBox, canvasBackgroundBox, deviceScaleFactor);
+              PaintBlockContents(context, *it, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+            }
             continue;
           }
           auto rect = SnapRectToDevicePixels(itemRect, deviceScaleFactor);
@@ -257,7 +280,7 @@ namespace krys::web::painting
         }
         auto childOffset = offset;
         childOffset.MoveBy(child.BorderBoxRect.Location());
-        PaintInlineContent(context, child, childOffset, deviceScaleFactor);
+        PaintInlineContent(context, child, childOffset, canvasBackgroundBox, deviceScaleFactor);
       }
     }
 
@@ -271,7 +294,7 @@ namespace krys::web::painting
     {
       PaintBlockDecorations(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
       PaintFloats(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
-      PaintInlineContent(context, fragment, offset, deviceScaleFactor);
+      PaintInlineContent(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
     }
 
     /// @brief Paints each float under @p fragment, which is at @p offset, in tree order, each as a whole: its
@@ -282,7 +305,7 @@ namespace krys::web::painting
     {
       for (const auto &child : fragment.Children)
       {
-        if (IsPositionedFragment(child))
+        if (IsPositionedFragment(child) || IsAtomicInlineFragment(child))
         {
           continue;
         }

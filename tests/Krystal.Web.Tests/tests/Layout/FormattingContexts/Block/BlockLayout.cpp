@@ -391,6 +391,25 @@ namespace krys::web::layout::tests
                    u8R"html(<section>xx <b>yy <i class=a style="top: 0"></i>zz</b></section>)html"));
   }
 
+  TEST_CASE("BlockLayout: inline-blocks match the render tree",
+            "[Layout][BlockLayout][css2:inlineblock-width]")
+  {
+    // An inline-block shrinks to fit and sits on its line by its last line's baseline, or its bottom margin
+    // edge if it has no line or its overflow isn't visible.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 150px; margin-bottom: 10px } .ib { display: inline-block; border: 1px solid; "
+      u8"padding: 2px }",
+      u8R"html(<section>xx <span class=ib>yy yy</span> zz</section>)html"
+      u8R"html(<section>xx <span class=ib style="width: 40px; height: 30px; margin: 3px auto 5px"></span> zz</section>)html"
+      u8R"html(<section>x <span class=ib>yy<br>yy yy</span> z <span class=ib style="font-size: 20px">w</span></section>)html"
+      u8R"html(<section>xx <span class=ib style="overflow: hidden">yy<br>yy</span> zz</section>)html"
+      u8R"html(<section>xx <span class=ib><div>aa</div><div style="margin-bottom: 4px">bb</div></span> zz</section>)html"
+      u8R"html(<section>xx <span class=ib><div style="height: 12px; overflow: hidden; margin-bottom: 2px"></div></span></section>)html"
+      u8R"html(<section>xxxx xxxx <span class=ib style="width: 100px">yy</span> <span id=s>zz</span></section>)html"
+      u8R"html(<section><div style="float: left"><span class=ib>yyy</span> <span class=ib>yy yy</span></div></section>)html"
+      u8R"html(<section>xx <span class=ib>yy <b style="float: right; width: 15px">f</b>yy</span></section>)html"));
+  }
+
   TEST_CASE("BlockLayout: floats in inline content match the render tree",
             "[Layout][BlockLayout][css2:floats]")
   {

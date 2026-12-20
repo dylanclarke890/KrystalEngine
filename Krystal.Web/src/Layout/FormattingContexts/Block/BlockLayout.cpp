@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
@@ -8,6 +9,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp"
 #include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
@@ -71,6 +73,22 @@ namespace krys::web::layout
 
       /// @brief Whether its top and bottom margins adjoin, so that its margins collapse through it.
       bool CollapsesThrough {false};
+
+      /// @brief The baseline of its last line box in normal flow, from its border box's top, if it has one.
+      Maybe<LayoutUnit> Baseline;
+    };
+
+    /// @brief What a block container's inline content came to.
+    struct InlineContentLayout
+    {
+      /// @brief The bottom of the last line with content, from the content box's top.
+      LayoutUnit Height;
+
+      /// @brief Whether any line has content, rather than only collapsed white space.
+      bool HasContent {false};
+
+      /// @brief The last line with content's baseline, from the container's border box's top.
+      Maybe<LayoutUnit> Baseline;
     };
 
     /// @brief A box's minimum and maximum content widths.
@@ -176,6 +194,19 @@ namespace krys::web::layout
       return false;
     }
 
+    /// @brief Whether @p box's content is lines: it has no in-flow block-level children.
+    KRYS_NODISCARD bool HoldsLines(const ElementBox &box) noexcept
+    {
+      for (auto *child = box.FirstChild(); child; child = child->NextSibling())
+      {
+        if (child->IsBlockLevelBox() && child->IsInFlow())
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+
     /// @brief Whether @p box establishes a block formatting context, which contains its floats and keeps its
     /// children's margins from collapsing with its own.
     KRYS_NODISCARD bool IsBlockFormattingContextRoot(const ElementBox &box) noexcept
@@ -258,17 +289,17 @@ namespace krys::web::layout
     private:
       UniquePtr<LayoutState> _layoutState;
 
-      /// @brief The floats in inline content that the inline formatting context had laid out, for their
-      /// fragments once it places them.
-      HashMap<const Box *, LaidOutBlockBox> _inlineFloatLayouts;
+      /// @brief The floats and atomic inline-level boxes in inline content that the inline formatting
+      /// context had laid out, for their fragments once it places them.
+      HashMap<const Box *, LaidOutBlockBox> _inlineContentLayouts;
 
     public:
       explicit BlockLayout(const BoxTree &tree) noexcept
       {
         _layoutState = CreateUnique<LayoutState>(
           tree.GetDocument(), tree.Root(), LayoutState::Type::Primary,
-          [this](const ElementBox &floatBox, Maybe<LayoutUnit>, Maybe<LayoutUnit>, LayoutState &)
-          { LayoutFloatInInlineContent(floatBox); },
+          [this](const ElementBox &box, Maybe<LayoutUnit>, Maybe<LayoutUnit>, LayoutState &)
+          { LayoutBoxInInlineContent(box); },
           [this](const ElementBox &box, layout_integration::LogicalWidthType type)
           {
             auto widths = BorderBoxIntrinsicWidths(box);
@@ -325,6 +356,10 @@ namespace krys::web::layout
         auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
         auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
         auto isFloat = box.IsFloatingPositioned();
+        // Floats and inline-blocks shrink to fit, and their auto margins are 0.
+        // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
+        // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
+        auto shrinksToFit = isFloat || box.IsInlineBlockBox();
 
         // Width: the specified one, or else what's left of the containing block (or for a float, as much as
         // its content needs of that), then clamped by min and max.
@@ -333,10 +368,8 @@ namespace krys::web::layout
         auto width = insetContentWidth ? insetContentWidth
                                        : BlockLayoutContentSize(style.Width(), containingBlockWidth,
                                                                 horizontalBorderAndPadding, style);
-        if (!width && isFloat)
+        if (!width && shrinksToFit)
         {
-          // Shrink to fit.
-          // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
           auto intrinsic = ContentIntrinsicWidths(box);
           width = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
         }
@@ -357,7 +390,7 @@ namespace krys::web::layout
         // the right margin gives way, which doesn't move the box. A float's are 0.
         if (auto remaining =
               containingBlockWidth - margin.Left - horizontalBorderAndPadding - usedWidth - margin.Right;
-            !isFloat && !insetContentWidth && remaining > 0)
+            !shrinksToFit && !insetContentWidth && remaining > 0)
         {
           auto leftIsAuto = style.MarginLeft().IsAuto();
           auto rightIsAuto = style.MarginRight().IsAuto();
@@ -428,13 +461,17 @@ namespace krys::web::layout
         auto contentHeight = 0_lu;
         auto pendingMargins = AdjoiningMargins {};
         auto atTop = true;
+        // The baseline of the last line box in normal flow: the last line with content's, or else that of the
+        // last in-flow child that has one.
+        auto baseline = Maybe<LayoutUnit> {};
         if (HasInlineContent(box))
         {
           // Inline content: margins collapse through it only if no line has content.
           auto inlineContent = LayoutInlineContent(
             box, usedWidth, definiteHeight, LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
-          contentHeight = inlineContent.first;
-          atTop = !inlineContent.second;
+          contentHeight = inlineContent.Height;
+          atTop = !inlineContent.HasContent;
+          baseline = inlineContent.Baseline;
         }
         else
         {
@@ -568,6 +605,21 @@ namespace krys::web::layout
             auto childPosition = LayoutPoint(childLeft, finalTop);
             childPosition.Move(RelativePositionOffset(childBox.Style(), usedWidth, definiteHeight));
             laidOut.Fragment.BorderBoxRect = LayoutRect(childPosition, rect.Size());
+            // A child that holds lines but has none with content gives no baseline; otherwise one whose
+            // overflow isn't visible has its bottom margin edge as its baseline.
+            if (!HoldsLines(childBox) || laidOut.Baseline)
+            {
+              if (childBox.Style().OverflowY() != css::computed::Overflow::Visible)
+              {
+                baseline = finalTop + rect.Height() + laidOut.Margin.Bottom;
+              }
+              else if (laidOut.Baseline)
+              {
+                baseline =
+                  LayoutUnit(InlineFormattingUtils::SnapToInt((finalTop + *laidOut.Baseline).ToFloat(), box,
+                                                              InlineFormattingUtils::SnapDirection::Floor));
+              }
+            }
             fragment.Children.push_back(krys::move(laidOut.Fragment));
           }
         }
@@ -611,7 +663,8 @@ namespace krys::web::layout
                                          height + padding.Top + padding.Bottom));
         }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
-        return LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, collapsesThrough};
+        return LaidOutBlockBox {krys::move(fragment), margin,           topMargins,
+                                bottomMargins,        collapsesThrough, krys::move(baseline)};
       }
 
       /// @brief Where a float avoider goes beside the floats: its border box's top left in its parent, and
@@ -712,15 +765,23 @@ namespace krys::web::layout
         fragment.Children.push_back(krys::move(laidOut.Fragment));
       }
 
-      /// @brief Lays out a float the inline formatting context met, for it to place.
-      void LayoutFloatInInlineContent(const ElementBox &floatBox) noexcept
+      /// @brief Lays out a float or an atomic inline-level box the inline formatting context met, for it to
+      /// place, giving an inline-block's baseline to the line it's on.
+      void LayoutBoxInInlineContent(const ElementBox &box) noexcept
       {
-        const auto &containingBlock = FormattingContext::ContainingBlock(floatBox);
+        const auto &containingBlock = FormattingContext::ContainingBlock(box);
         auto width = _layoutState->GeometryForBox(containingBlock).ContentBoxWidth();
-        // A float establishes its own block formatting context, so these floats are never placed in.
-        auto unusedFloats = CreateUnique<PlacedFloats>(floatBox);
-        _inlineFloatLayouts.insert_or_assign(
-          &floatBox, LayoutBlockBox(floatBox, width, null, 0_lu, 0_lu, *unusedFloats));
+        // It establishes its own block formatting context, so these floats are never placed in.
+        auto unusedFloats = CreateUnique<PlacedFloats>(box);
+        auto laidOut = LayoutBlockBox(box, width, null, 0_lu, 0_lu, *unusedFloats);
+        // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
+        // visible, when it's the bottom margin edge (which the line takes when the box gives none).
+        // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
+        if (!box.IsFloatingPositioned() && laidOut.Baseline && css::computed::IsOverflowVisible(box.Style()))
+        {
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *laidOut.Baseline);
+        }
+        _inlineContentLayouts.insert_or_assign(&box, krys::move(laidOut));
       }
 
       /// @brief Gives the inline formatting context the margins, borders and padding of the inline boxes in
@@ -737,7 +798,7 @@ namespace krys::web::layout
           auto &geometry = _layoutState->EnsureGeometryForBox(*inlineBox);
           SetBlockLayoutGeometryEdges(geometry,
                                       ResolveBlockLayoutBoxEdges(inlineBox->Style(), containingBlockWidth));
-          if (inlineBox->IsInFlow())
+          if (inlineBox->IsInlineBox())
           {
             SetInlineBoxGeometries(*inlineBox, containingBlockWidth);
           }
@@ -748,12 +809,11 @@ namespace krys::web::layout
       /// definite) from @p contentTopLeft, with the inline formatting context, around the floats in
       /// @p placedFloats, adding its lines, the floats in it and its absolutely positioned boxes' static
       /// positions to @p fragment.
-      /// @return The bottom of the last line with content, from the content box's top, and whether any line
-      /// has content, rather than only collapsed white space.
-      KRYS_NODISCARD std::pair<LayoutUnit, bool>
-        LayoutInlineContent(const ElementBox &container, LayoutUnit width, Maybe<LayoutUnit> height,
-                            LayoutPoint contentTopLeft, PlacedFloats &placedFloats,
-                            BoxFragment &fragment) noexcept
+      KRYS_NODISCARD InlineContentLayout LayoutInlineContent(const ElementBox &container, LayoutUnit width,
+                                                             Maybe<LayoutUnit> height,
+                                                             LayoutPoint contentTopLeft,
+                                                             PlacedFloats &placedFloats,
+                                                             BoxFragment &fragment) noexcept
       {
         SetInlineBoxGeometries(container, width);
         auto floatsBefore = placedFloats.GetList().size();
@@ -766,8 +826,7 @@ namespace krys::web::layout
         auto result = inlineFormattingContext.Layout(constraints);
         const auto &displayContent = result.DisplayContent;
 
-        auto contentHeight = 0_lu;
-        auto hasContent = false;
+        auto laidOut = InlineContentLayout {};
         for (const auto &line : displayContent.LineList)
         {
           LineFragment lineFragment;
@@ -775,8 +834,10 @@ namespace krys::web::layout
           fragment.Lines.push_back(krys::move(lineFragment));
           if (line.HasContentfulInFlowBox())
           {
-            contentHeight = LayoutUnit(line.LineBoxRect().MaxY()) - contentTopLeft.Y();
-            hasContent = true;
+            laidOut.Height = LayoutUnit(line.LineBoxRect().MaxY()) - contentTopLeft.Y();
+            laidOut.HasContent = true;
+            laidOut.Baseline = LayoutUnit(InlineFormattingUtils::SnapToInt(
+              line.LineBoxTop() + line.Baseline(), container, InlineFormattingUtils::SnapDirection::Floor));
           }
         }
         auto firstLine = fragment.Lines.size() - displayContent.LineList.size();
@@ -824,6 +885,19 @@ namespace krys::web::layout
             item.ExpansionBehavior = expansion.Behavior;
             item.Direction = displayBox.BidiLevel() % 2 ? text::TextDirection::RTL : text::TextDirection::LTR;
           }
+          else if (displayBox.IsAtomicInlineBox())
+          {
+            // An atomic inline-level box's own fragment goes where the line put it, with its content.
+            if (auto it = _inlineContentLayouts.find(&displayBox.LayoutBox());
+                it != _inlineContentLayouts.end())
+            {
+              auto atomicFragment = krys::move(it->second.Fragment);
+              _inlineContentLayouts.erase(it);
+              atomicFragment.BorderBoxRect =
+                LayoutRect(item.Rect.Location(), atomicFragment.BorderBoxRect.Size());
+              fragment.Children.push_back(krys::move(atomicFragment));
+            }
+          }
           fragment.Lines[firstLine + displayBox.LineIndex()].Items.push_back(krys::move(item));
         }
 
@@ -832,13 +906,13 @@ namespace krys::web::layout
         for (auto index = floatsBefore; index < floats.size(); ++index)
         {
           const auto *floatBox = floats[index].LayoutBox();
-          auto it = floatBox ? _inlineFloatLayouts.find(floatBox) : _inlineFloatLayouts.end();
-          if (it == _inlineFloatLayouts.end())
+          auto it = floatBox ? _inlineContentLayouts.find(floatBox) : _inlineContentLayouts.end();
+          if (it == _inlineContentLayouts.end())
           {
             continue;
           }
           auto floatFragment = krys::move(it->second.Fragment);
-          _inlineFloatLayouts.erase(it);
+          _inlineContentLayouts.erase(it);
           const auto &rect = floatFragment.BorderBoxRect;
           auto position = BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*floatBox));
           position.Move(RelativePositionOffset(floatBox->Style(), width, height));
@@ -848,7 +922,7 @@ namespace krys::web::layout
 
         // The absolutely positioned boxes in the lines, at the static positions the lines gave them.
         AddOutOfFlowPlaceholders(container, fragment);
-        return {contentHeight, hasContent};
+        return laidOut;
       }
 
       /// @brief Adds a fragment at the static position the inline formatting context gave each absolutely
@@ -864,7 +938,10 @@ namespace krys::web::layout
           }
           if (!childBox->IsOutOfFlowPositioned())
           {
-            AddOutOfFlowPlaceholders(*childBox, fragment);
+            if (childBox->IsInlineBox())
+            {
+              AddOutOfFlowPlaceholders(*childBox, fragment);
+            }
             continue;
           }
           BoxFragment placeholder;
@@ -1075,24 +1152,65 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief Gives the atomic inline-level boxes and floats in @p container's inline content one of their
+      /// intrinsic widths, @p width, for the inline formatting context to measure the content with.
+      void SetAtomicInlineBoxIntrinsicWidths(const ElementBox &container,
+                                             LayoutUnit IntrinsicWidths::*width) noexcept
+      {
+        for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          auto *childBox = DynamicDowncast<ElementBox>(*child);
+          if (!childBox)
+          {
+            continue;
+          }
+          if (childBox->IsInlineBox())
+          {
+            SetAtomicInlineBoxIntrinsicWidths(*childBox, width);
+            continue;
+          }
+          if (!childBox->IsAtomicInlineBox() && !childBox->IsFloatingPositioned())
+          {
+            continue;
+          }
+          auto &geometry = _layoutState->EnsureGeometryForBox(*childBox);
+          auto borderAndPadding =
+            ResolveBlockLayoutBoxEdges(childBox->Style(), 0_lu).HorizontalBorderAndPadding();
+          geometry.SetContentBoxWidth(
+            std::max(0_lu, BorderBoxIntrinsicWidths(*childBox).*width - borderAndPadding));
+          geometry.SetContentBoxHeight(0_lu);
+        }
+      }
+
       /// @brief @p box's minimum and maximum content widths.
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
       {
         auto widths = IntrinsicWidths {};
         if (HasInlineContent(box))
         {
-          // Percentages of the inline boxes' margins and padding don't count.
+          // Percentages of the inline boxes' margins and padding don't count. The floats in the content are
+          // measured in the container before it's sized, so it has no width yet.
           SetInlineBoxGeometries(box, 0_lu);
+          _layoutState->EnsureGeometryForBox(box).SetContentBoxWidth(0_lu);
           const auto *blockFormattingContextRoot = &box;
           while (!IsBlockFormattingContextRoot(*blockFormattingContextRoot))
           {
             blockFormattingContextRoot = &blockFormattingContextRoot->Parent();
           }
-          auto placedFloats = CreateUnique<PlacedFloats>(*blockFormattingContextRoot);
-          auto parentBlockLayoutState = BlockLayoutState {*placedFloats, {}};
-          auto inlineFormattingContext = InlineFormattingContext {box, *_layoutState, parentBlockLayoutState};
-          auto [minimum, maximum] = inlineFormattingContext.MinimumMaximumContentSize();
-          return {minimum, maximum};
+          // The atomic inline-level boxes and floats are as wide as their minimum widths for the minimum,
+          // and their maximum widths for the maximum. Each measurement places the floats afresh.
+          auto measure = [&](LayoutUnit IntrinsicWidths::*width, auto measurement)
+          {
+            SetAtomicInlineBoxIntrinsicWidths(box, width);
+            auto placedFloats = CreateUnique<PlacedFloats>(*blockFormattingContextRoot);
+            auto parentBlockLayoutState = BlockLayoutState {*placedFloats, {}};
+            auto inlineFormattingContext =
+              InlineFormattingContext {box, *_layoutState, parentBlockLayoutState};
+            return (inlineFormattingContext.*measurement)(nullptr);
+          };
+          auto minimum = measure(&IntrinsicWidths::Minimum, &InlineFormattingContext::MinimumContentSize);
+          auto maximum = measure(&IntrinsicWidths::Maximum, &InlineFormattingContext::MaximumContentSize);
+          return {std::min(minimum, maximum), maximum};
         }
         // Floats in a row sit side by side, so their widths add up, on each side, until a box that clears
         // them or a block box below them.

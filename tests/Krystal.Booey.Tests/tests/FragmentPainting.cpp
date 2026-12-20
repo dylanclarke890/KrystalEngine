@@ -96,6 +96,20 @@ namespace krys::boo::tests
       u8R"html(color: white; background: green">inline float</span>block.</div>)html");
   }
 
+  TEST_CASE("FragmentPainting: inline-blocks match the render tree's", "[FragmentPainting]")
+  {
+    // Each inline-block paints whole where its line puts it, over the text before it and under the text
+    // after.
+    CheckFragmentPaintingMatchesRenderTree(
+      "inline-blocks",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px })html"
+      u8R"html(.ib { display: inline-block; background: orange; border: 2px solid brown; padding: 3px }</style>)html"
+      u8R"html(<p style="background: #eee">Text with <span class=ib>an inline<br>block</span> on its baseline, )html"
+      u8R"html(<span class=ib style="width: 60px; height: 30px; background: teal; overflow: hidden"></span> and )html"
+      u8R"html(<span class=ib style="margin-left: -20px; background: rgb(0 0 255 / 50%)">over<span )html"
+      u8R"html(style="float: right; background: pink">float</span></span> the rest.</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a
