@@ -607,6 +607,32 @@ namespace krys::web::layout::tests
       u8R"html(<section>xx <span id=rel style="position: relative; left: 7px; top: -2px">yy <b>zz</b></span> ww</section>)html"));
   }
 
+  TEST_CASE("BlockLayout: sticky boxes match the render tree",
+            "[Layout][BlockLayout][css-position-3:stickypos-insets]")
+  {
+    // Each inset keeps the box inside the viewport, or its scroll container's content box, as far as its
+    // containing block lets it (less its margins); a percentage inset is of the scrollport, and when the box
+    // doesn't fit between left and right, right gives way.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 200px; height: 60px; margin-bottom: 10px } div { height: 10px }"
+      u8" .s { position: sticky } p { margin: 0; height: 20px }",
+      u8R"html(<section><div id=j class=s style="top: 30px; height: 30px"><div id=k class=s style="top: 35px; width: 20px"></div></div></section>)html"
+      u8R"html(<section><div id=a class=s style="top: 100px"></div></section>)html"
+      u8R"html(<section><div id=b class=s style="top: 50%"></div></section>)html"
+      u8R"html(<section style="height: 30px"><div id=c class=s style="top: 260px; margin-bottom: 5px"></div></section>)html"
+      u8R"html(<section><p></p><div id=d class=s style="bottom: 450px"></div></section>)html"
+      u8R"html(<section><div id=e class=s style="width: 50px; left: 100px"></div>)html"
+      u8R"html(<div id=f class=s style="width: 50px; margin-left: auto; right: 700px"></div>)html"
+      u8R"html(<div id=g class=s style="width: 150px; left: 400px; right: 400px"></div></section>)html"
+      u8R"html(<section style="overflow: hidden; padding: 5px; height: 50px"><div id=h class=s style="top: 10px"></div>)html"
+      u8R"html(<article style="height: 25px"><div id=i class=s style="top: 30px"></div></article></section>)html"));
+    // A sticky inline box moves with what's in it.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 300px; height: 60px }",
+      u8R"html(<section>xx <span id=l style="position: sticky; left: 100px">yy <b id=m>zz</b></span> ww</section>)html"
+      u8R"html(<section>xx <span id=n style="position: sticky; top: 150px">yy <img id=o width=10 height=10 style="background: red"></span></section>)html"));
+  }
+
   TEST_CASE("BlockLayout: absolutely positioned boxes match the render tree",
             "[Layout][BlockLayout][css2:abs-non-replaced-width][css2:abs-non-replaced-height]")
   {

@@ -262,7 +262,7 @@ namespace krys::web::layout
                                                      LayoutUnit containingBlockWidth,
                                                      Maybe<LayoutUnit> containingBlockHeight) noexcept
     {
-      // FIXME: Sticky positioning.
+      // A sticky box's offset depends on where everything ends up, so it's applied once layout is done.
       if (style.Position() != css::computed::PositionType::Relative)
       {
         return {};
@@ -290,6 +290,255 @@ namespace krys::web::layout
           return *ancestor;
         }
       }
+    }
+
+    /// @brief A fragment on the way down to a sticky box, with its border box in the view.
+    struct StickyAncestor
+    {
+      const BoxFragment *Fragment;
+      LayoutRect BorderBox;
+    };
+
+    /// @brief Whether @p box is a scroll container, whose scrollport sticky boxes in it stick to: the root
+    /// element's overflow, and the body's while the root's is visible, apply to the viewport instead.
+    /// @see https://drafts.csswg.org/css-overflow-3/#scroll-container
+    KRYS_NODISCARD bool IsStickyScrollContainer(const Box &box) noexcept
+    {
+      if (Is<InitialContainingBlock>(box) || box.IsDocumentBox()
+          || (box.IsBodyBox() && box.Parent().IsDocumentBox() && box.Parent().IsOverflowVisible()))
+      {
+        return false;
+      }
+      auto scrolls = [](css::computed::Overflow overflow)
+      {
+        return overflow != css::computed::Overflow::Visible && overflow != css::computed::Overflow::Clip;
+      };
+      return scrolls(box.Style().OverflowX()) || scrolls(box.Style().OverflowY());
+    }
+
+    /// @brief Whether @p box is the containing block of the in-flow boxes in it: a block container or table
+    /// that an element generates, or the initial containing block.
+    KRYS_NODISCARD bool IsStickyContainingBlock(const Box &box) noexcept
+    {
+      return Is<InitialContainingBlock>(box)
+             || (!box.IsAnonymous() && (box.IsBlockContainer() || box.IsTableBox()));
+    }
+
+    /// @brief How far `position: sticky` moves a box whose border box in the view is @p borderBox, under
+    /// @p ancestors' fragments, in a viewport @p viewportSize in size that isn't scrolled. Each inset that
+    /// isn't auto keeps that side of the box inside the nearest scrollport inset by it, but moves the box no
+    /// further than its margins fit in its containing block; where the box doesn't fit between opposite
+    /// insets, the end one gives way.
+    /// @see https://drafts.csswg.org/css-position-3/#stickypos-insets
+    KRYS_NODISCARD LayoutSize StickyPositionOffset(const Box &box, const LayoutRect &borderBox,
+                                                   Span<const StickyAncestor> ancestors,
+                                                   LayoutSize viewportSize) noexcept
+    {
+      const StickyAncestor *containingBlock = nullptr;
+      const StickyAncestor *scrollContainer = nullptr;
+      for (auto it = ancestors.rbegin(); it != ancestors.rend(); ++it)
+      {
+        const auto &ancestorBox = *it->Fragment->GeneratingBox;
+        if (!containingBlock && IsStickyContainingBlock(ancestorBox))
+        {
+          containingBlock = &*it;
+        }
+        if (IsStickyScrollContainer(ancestorBox))
+        {
+          scrollContainer = &*it;
+          break;
+        }
+      }
+      if (!containingBlock)
+      {
+        containingBlock = scrollContainer ? scrollContainer : &ancestors.front();
+      }
+      auto contentBox = [](const StickyAncestor &ancestor)
+      {
+        auto rect = ancestor.Fragment->ContentBoxRect;
+        rect.MoveBy(ancestor.BorderBox.Location());
+        return rect;
+      };
+      auto scrollport =
+        scrollContainer ? contentBox(*scrollContainer) : LayoutRect(LayoutPoint {}, viewportSize);
+
+      // A scroll container's content box takes in what overflows it.
+      auto limits = contentBox(*containingBlock);
+      if (containingBlock == scrollContainer)
+      {
+        for (const auto &child : containingBlock->Fragment->Children)
+        {
+          auto childBox = child.BorderBoxRect;
+          childBox.MoveBy(containingBlock->BorderBox.Location());
+          limits.Unite(childBox);
+        }
+      }
+      const auto &style = box.Style();
+      auto margin =
+        ResolveBlockLayoutBoxEdges(style, containingBlock->Fragment->ContentBoxRect.Width()).Margin;
+      limits =
+        LayoutRect(limits.X() + margin.Left, limits.Y() + margin.Top,
+                   limits.Width() - margin.Left - margin.Right, limits.Height() - margin.Top - margin.Bottom);
+
+      auto left = BlockLayoutInset(style.Left(), scrollport.Width(), style);
+      auto right = BlockLayoutInset(style.Right(), scrollport.Width(), style);
+      auto top = BlockLayoutInset(style.Top(), scrollport.Height(), style);
+      auto bottom = BlockLayoutInset(style.Bottom(), scrollport.Height(), style);
+      if (left && right && borderBox.Width() > scrollport.Width() - *left - *right)
+      {
+        auto excess = borderBox.Width() - (scrollport.Width() - *left - *right);
+        if (style.GetWritingMode().IsAnyLeftToRight())
+        {
+          *right -= excess;
+        }
+        else
+        {
+          *left -= excess;
+        }
+      }
+      if (top && bottom && borderBox.Height() > scrollport.Height() - *top - *bottom)
+      {
+        auto excess = borderBox.Height() - (scrollport.Height() - *top - *bottom);
+        if (style.GetWritingMode().IsAnyTopToBottom())
+        {
+          *bottom -= excess;
+        }
+        else
+        {
+          *top -= excess;
+        }
+      }
+
+      // Each side moves the box back from the scrollport's edge, as far as its containing block lets it.
+      auto offset = LayoutSize {};
+      if (right)
+      {
+        offset.Expand(std::max(std::min(0_lu, scrollport.MaxX() - *right - borderBox.MaxX()),
+                               std::min(0_lu, limits.X() - borderBox.X())),
+                      0_lu);
+      }
+      if (left)
+      {
+        offset.Expand(std::min(std::max(0_lu, scrollport.X() + *left - borderBox.X()),
+                               std::max(0_lu, limits.MaxX() - borderBox.MaxX())),
+                      0_lu);
+      }
+      if (bottom)
+      {
+        offset.Expand(0_lu, std::max(std::min(0_lu, scrollport.MaxY() - *bottom - borderBox.MaxY()),
+                                     std::min(0_lu, limits.Y() - borderBox.Y())));
+      }
+      if (top)
+      {
+        offset.Expand(0_lu, std::min(std::max(0_lu, scrollport.Y() + *top - borderBox.Y()),
+                                     std::max(0_lu, limits.MaxY() - borderBox.MaxY())));
+      }
+      return offset;
+    }
+
+    /// @brief Moves the sticky inline boxes on @p fragment's lines, whose border box in the view is the last
+    /// of @p ancestors, with the inline-level content in them.
+    void ApplyStickyInlineOffsets(BoxFragment &fragment, Span<const StickyAncestor> ancestors,
+                                  LayoutSize viewportSize) noexcept
+    {
+      List<const Box *> stickyBoxes;
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          if (item.GeneratingBox->IsInlineBox() && item.GeneratingBox->IsStickyPositioned()
+              && std::ranges::find(stickyBoxes, item.GeneratingBox.get()) == stickyBoxes.end())
+          {
+            stickyBoxes.push_back(item.GeneratingBox.get());
+          }
+        }
+      }
+      // An inline box's first fragment comes before what's in it, so outer boxes move first.
+      for (const auto *stickyBox : stickyBoxes)
+      {
+        auto isIn = [&](const Box &box)
+        {
+          for (const auto *ancestor = &box;; ancestor = &ancestor->Parent())
+          {
+            if (ancestor == stickyBox)
+            {
+              return true;
+            }
+            if (ancestor == fragment.GeneratingBox.get() || Is<InitialContainingBlock>(*ancestor))
+            {
+              return false;
+            }
+          }
+        };
+        Maybe<LayoutRect> bounds;
+        for (const auto &line : fragment.Lines)
+        {
+          for (const auto &item : line.Items)
+          {
+            if (item.GeneratingBox.get() == stickyBox)
+            {
+              if (bounds)
+              {
+                bounds->UniteEvenIfEmpty(item.Rect);
+              }
+              else
+              {
+                bounds = item.Rect;
+              }
+            }
+          }
+        }
+        bounds->MoveBy(ancestors.back().BorderBox.Location());
+        auto offset = StickyPositionOffset(*stickyBox, *bounds, ancestors, viewportSize);
+        if (offset.IsZero())
+        {
+          continue;
+        }
+        for (auto &line : fragment.Lines)
+        {
+          for (auto &item : line.Items)
+          {
+            if (isIn(*item.GeneratingBox))
+            {
+              item.Rect.Move(offset);
+              item.TextLeft += offset.Width().ToFloat();
+              item.TextTop += offset.Height().ToFloat();
+            }
+          }
+        }
+        for (auto &child : fragment.Children)
+        {
+          if (child.GeneratingBox->IsInlineLevelBox() && isIn(*child.GeneratingBox))
+          {
+            child.BorderBoxRect.Move(offset);
+          }
+        }
+      }
+    }
+
+    /// @brief Moves the sticky boxes under @p fragment, whose border box is at @p borderBox in the view, by
+    /// their offsets, with what's in them; @p ancestors are the fragments above it.
+    void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox,
+                            List<StickyAncestor> &ancestors, LayoutSize viewportSize) noexcept
+    {
+      ancestors.push_back({&fragment, borderBox});
+      if (!fragment.Lines.empty())
+      {
+        ApplyStickyInlineOffsets(fragment, ancestors, viewportSize);
+      }
+      for (auto &child : fragment.Children)
+      {
+        auto childBox = child.BorderBoxRect;
+        childBox.MoveBy(borderBox.Location());
+        if (child.GeneratingBox->IsStickyPositioned() && !child.GeneratingBox->IsInlineBox())
+        {
+          auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewportSize);
+          child.BorderBoxRect.Move(offset);
+          childBox.Move(offset);
+        }
+        ApplyStickyOffsets(child, childBox, ancestors, viewportSize);
+      }
+      ancestors.pop_back();
     }
 
     /// @brief A replaced box's content size in a containing block @p containingBlockWidth wide (and
@@ -4708,6 +4957,9 @@ namespace krys::web::layout
   BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize) noexcept
   {
     auto layout = CreateUnique<BlockLayout>(tree);
-    return layout->Layout(tree.Root(), viewportSize);
+    auto fragment = layout->Layout(tree.Root(), viewportSize);
+    List<StickyAncestor> ancestors;
+    ApplyStickyOffsets(fragment, fragment.BorderBoxRect, ancestors, viewportSize);
+    return fragment;
   }
 }

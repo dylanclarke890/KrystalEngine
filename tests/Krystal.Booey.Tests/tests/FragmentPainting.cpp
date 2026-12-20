@@ -242,6 +242,21 @@ namespace krys::boo::tests
       u8R"html(<tr><td colspan=2>Wide</td><td style="background: #8cf">Last</td></tr></table>)html");
   }
 
+  TEST_CASE("FragmentPainting: sticky boxes match the render tree's", "[FragmentPainting]")
+  {
+    // Sticky boxes move into the viewport, or their scroll container, and paint over the boxes after them.
+    // (The render tree measures a sticky inline box in whole pixels, so this one starts at one.)
+    CheckFragmentPaintingMatchesRenderTree(
+      "sticky",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } section { width: 200px; )html"
+      u8R"html(height: 70px; margin-bottom: 4px; background: #eee } .s { position: sticky; height: 20px; )html"
+      u8R"html(background: rgb(0 128 255 / 70%) }</style>)html"
+      u8R"html(<section><div class=s style="top: 30px">Sticky</div><div style="background: orange; height: 30px">)html"
+      u8R"html(After</div></section><section style="overflow: hidden; padding: 4px; height: 40px">)html"
+      u8R"html(<div class=s style="top: 10px; left: 30px; width: 100px">Scroller</div></section>)html"
+      u8R"html(<p style="margin: 0"><span style="position: sticky; left: 150px; background: yellow">inline</span> xx</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a
