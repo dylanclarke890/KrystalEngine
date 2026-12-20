@@ -9,6 +9,7 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
@@ -387,18 +388,34 @@ namespace krys::web::layout
       return bounds;
     }
 
-    /// @brief A table's rows, by row group, and their cells by column.
-    /// @see https://www.w3.org/TR/CSS2/tables.html#table-layout
-    struct TableGridRow
+    /// @brief A cell's place in its row group's grid of slots, in the table's effective columns (each
+    /// spanning the columns between two places where a cell ends, as the render tree's do).
+    /// @see https://html.spec.whatwg.org/multipage/tables.html#forming-a-table
+    struct TableGridCell
     {
-      const ElementBox *Row {nullptr};
-      List<const ElementBox *> Cells;
+      const ElementBox *Box {nullptr};
+
+      /// @brief The row it starts in, in its row group.
+      size_t Row {0};
+
+      size_t RowSpan {1};
+
+      /// @brief The effective column it starts in, and how many it spans.
+      size_t Column {0};
+
+      size_t ColumnSpan {1};
+
+      /// @brief How many columns its `colspan` spans.
+      size_t ColSpanAttribute {1};
     };
 
     struct TableGridRowGroup
     {
       const ElementBox *RowGroup {nullptr};
-      List<TableGridRow> Rows;
+      List<const ElementBox *> Rows;
+
+      /// @brief Its cells in tree order.
+      List<TableGridCell> Cells;
     };
 
     struct TableGrid
@@ -406,12 +423,30 @@ namespace krys::web::layout
       /// @brief The row groups in the order they're laid out: the first header group, the body groups, then
       /// the first footer group.
       List<TableGridRowGroup> RowGroups;
+
+      /// @brief How many effective columns it has.
       size_t ColumnCount {0};
     };
 
-    KRYS_NODISCARD TableGrid BuildTableGrid(const ElementBox &table) noexcept
+    /// @brief How many columns and rows @p cell spans, from its `colspan` and `rowspan`.
+    KRYS_NODISCARD Pair<size_t, size_t> TableCellSpans(const BoxTree &tree, const ElementBox &cell) noexcept
     {
-      // FIXME: Cells spanning rows and columns, and the columns of col and colgroup elements.
+      auto *element = tree.GeneratingElement(cell);
+      auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
+      if (auto *cellElement = htmlElement ? DynamicDowncast<HTMLTableCellElement>(*htmlElement) : nullptr)
+      {
+        return {cellElement->ColSpan(), cellElement->RowSpan()};
+      }
+      return {1, 1};
+    }
+
+    /// @brief Places a table's cells in its row groups' slots as HTML's table model does: each after the
+    /// slots in its row that cells from rows above take, its rows spanned ending with its row group (all of
+    /// the rest of it for `rowspan=0`).
+    /// @see https://html.spec.whatwg.org/multipage/tables.html#algorithm-for-processing-rows
+    KRYS_NODISCARD TableGrid BuildTableGrid(const BoxTree &tree, const ElementBox &table) noexcept
+    {
+      // FIXME: The columns of col and colgroup elements.
       const ElementBox *header = nullptr;
       const ElementBox *footer = nullptr;
       List<const ElementBox *> bodies;
@@ -441,20 +476,57 @@ namespace krys::web::layout
         bodies.push_back(footer);
       }
 
+      // Cells are placed in columns first, which become effective columns once every cell's end is known.
       auto grid = TableGrid {};
+      List<size_t> columnEnds;
       for (const auto *rowGroup : bodies)
       {
         auto &gridRowGroup = grid.RowGroups.emplace_back();
         gridRowGroup.RowGroup = rowGroup;
         for (auto *row = rowGroup->FirstChild(); row; row = row->NextSibling())
         {
-          auto &gridRow = gridRowGroup.Rows.emplace_back();
-          gridRow.Row = &Downcast<ElementBox>(*row);
-          for (auto *cell = gridRow.Row->FirstChild(); cell; cell = cell->NextSibling())
+          gridRowGroup.Rows.push_back(&Downcast<ElementBox>(*row));
+        }
+        auto rowCount = gridRowGroup.Rows.size();
+        // The row each column is taken until, by the cells from rows above.
+        List<size_t> takenUntil;
+        for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
+        {
+          size_t column = 0;
+          for (auto *cell = gridRowGroup.Rows[rowIndex]->FirstChild(); cell; cell = cell->NextSibling())
           {
-            gridRow.Cells.push_back(&Downcast<ElementBox>(*cell));
+            while (column < takenUntil.size() && takenUntil[column] > rowIndex)
+            {
+              ++column;
+            }
+            const auto &cellBox = Downcast<ElementBox>(*cell);
+            auto [columnSpan, rowSpan] = TableCellSpans(tree, cellBox);
+            rowSpan = rowSpan ? std::min(rowSpan, rowCount - rowIndex) : rowCount - rowIndex;
+            takenUntil.resize(std::max(takenUntil.size(), column + columnSpan));
+            for (auto taken = column; taken < column + columnSpan; ++taken)
+            {
+              takenUntil[taken] = rowIndex + rowSpan;
+            }
+            gridRowGroup.Cells.push_back({&cellBox, rowIndex, rowSpan, column, columnSpan, columnSpan});
+            columnEnds.push_back(column + columnSpan);
+            column += columnSpan;
           }
-          grid.ColumnCount = std::max(grid.ColumnCount, gridRow.Cells.size());
+        }
+      }
+      std::ranges::sort(columnEnds);
+      columnEnds.erase(std::unique(columnEnds.begin(), columnEnds.end()), columnEnds.end());
+      grid.ColumnCount = columnEnds.size();
+      for (auto &rowGroup : grid.RowGroups)
+      {
+        for (auto &cell : rowGroup.Cells)
+        {
+          // A cell starts where another ends (or at 0), and ends at an effective column's end.
+          auto start =
+            static_cast<size_t>(std::ranges::upper_bound(columnEnds, cell.Column) - columnEnds.begin());
+          auto end = static_cast<size_t>(std::ranges::lower_bound(columnEnds, cell.Column + cell.ColumnSpan)
+                                         - columnEnds.begin());
+          cell.Column = start;
+          cell.ColumnSpan = end - start + 1;
         }
       }
       return grid;
@@ -472,11 +544,18 @@ namespace krys::web::layout
     /// @see https://www.w3.org/TR/CSS2/tables.html#auto-table-layout
     struct TableColumnLayout
     {
+      /// @brief What the cells that span only it need and ask for.
+      float CellMinimum {0};
+      float CellMaximum {0};
+      TableColumnWidthType CellType {TableColumnWidthType::Auto};
+
+      /// @brief A fixed width's border box width, or a percentage.
+      float CellWidth {0};
+
+      /// @brief The same, once the cells spanning it and others have their share.
       float Minimum {0};
       float Maximum {0};
       TableColumnWidthType Type {TableColumnWidthType::Auto};
-
-      /// @brief A fixed width's border box width, or a percentage.
       float Width {0};
 
       /// @brief Whether none of its cells has content, borders, padding or a background.
@@ -966,62 +1045,106 @@ namespace krys::web::layout
         const auto &style = table.Style();
         auto widths = TableWidths {};
         widths.Columns.resize(grid.ColumnCount);
+        auto spacing = TableBorderSpacing(style).Width();
+
+        struct SpanningCell
+        {
+          const TableGridCell *Cell;
+          float Minimum;
+          float Maximum;
+        };
+
+        List<SpanningCell> spanningCells;
         for (const auto &rowGroup : grid.RowGroups)
         {
-          for (const auto &row : rowGroup.Rows)
+          for (const auto &cell : rowGroup.Cells)
           {
-            for (size_t index = 0; index < row.Cells.size(); ++index)
+            const auto &cellStyle = cell.Box->Style();
+            auto &column = widths.Columns[cell.Column];
+            auto edges = ResolveBlockLayoutBoxEdges(cellStyle, 0_lu);
+            const auto &cellPadding = edges.Padding;
+            auto hasPadding = cellPadding.Top || cellPadding.Right || cellPadding.Bottom || cellPadding.Left;
+            if (cell.Box->FirstChild() || css::computed::HasBorder(cellStyle) || hasPadding
+                || css::computed::HasBackground(cellStyle))
             {
-              const auto &cell = *row.Cells[index];
-              const auto &cellStyle = cell.Style();
-              auto &column = widths.Columns[index];
-              auto edges = ResolveBlockLayoutBoxEdges(cellStyle, 0_lu);
-              const auto &cellPadding = edges.Padding;
-              auto hasPadding =
-                cellPadding.Top || cellPadding.Right || cellPadding.Bottom || cellPadding.Left;
-              if (cell.FirstChild() || css::computed::HasBorder(cellStyle) || hasPadding
-                  || css::computed::HasBackground(cellStyle))
-              {
-                column.EmptyCellsOnly = false;
-              }
-              auto content = ContentIntrinsicWidths(cell);
-              auto borderAndPadding = edges.HorizontalBorderAndPadding();
-              column.Minimum = std::max(column.Minimum, (content.Minimum + borderAndPadding).CeilToFloat());
-              column.Maximum = std::max(column.Maximum, (content.Maximum + borderAndPadding).CeilToFloat());
+              column.EmptyCellsOnly = false;
+            }
+            auto content = ContentIntrinsicWidths(*cell.Box);
+            auto borderAndPadding = edges.HorizontalBorderAndPadding();
+            if (cell.ColSpanAttribute != 1)
+            {
+              // Spanning cells get their share once the others have theirs, but a cell starting in a column
+              // makes it at least 1px wide if it has any width.
+              auto maximum = (content.Maximum + borderAndPadding).ToFloat();
+              column.CellMinimum = std::max(column.CellMinimum, maximum ? 1.f : 0.f);
+              spanningCells.push_back({&cell, (content.Minimum + borderAndPadding).ToFloat(), maximum});
+              continue;
+            }
+            column.CellMinimum =
+              std::max(column.CellMinimum, (content.Minimum + borderAndPadding).CeilToFloat());
+            column.CellMaximum =
+              std::max(column.CellMaximum, (content.Maximum + borderAndPadding).CeilToFloat());
 
-              const auto &width = cellStyle.Width();
-              if (auto fixed = width.TryFixed(); fixed && fixed->IsPositive())
+            const auto &width = cellStyle.Width();
+            if (auto fixed = width.TryFixed(); fixed && fixed->IsPositive())
+            {
+              // Its border box width, which a fixed width larger than the others' sets.
+              auto borderBoxWidth = css::ToUsed<float>(*fixed, cellStyle.UsedZoomForLength());
+              if (cellStyle.BoxSizing() != css::computed::BoxSizing::BorderBox)
               {
-                // Its border box width, which a fixed width larger than the others' sets.
-                auto borderBoxWidth = css::ToUsed<float>(*fixed, cellStyle.UsedZoomForLength());
-                if (cellStyle.BoxSizing() != css::computed::BoxSizing::BorderBox)
-                {
-                  borderBoxWidth += borderAndPadding.ToFloat();
-                }
-                // A percentage from another cell wins.
-                if (column.Type == TableColumnWidthType::Auto
-                    || (column.Type == TableColumnWidthType::Fixed && borderBoxWidth > column.Width))
-                {
-                  column.Type = TableColumnWidthType::Fixed;
-                  column.Width = borderBoxWidth;
-                }
+                borderBoxWidth += borderAndPadding.ToFloat();
               }
-              else if (auto percentage = width.TryPercentage())
+              // A percentage from another cell wins.
+              if (column.CellType == TableColumnWidthType::Auto
+                  || (column.CellType == TableColumnWidthType::Fixed && borderBoxWidth > column.CellWidth))
               {
-                widths.HasPercent = true;
-                if (percentage->Value > 0
-                    && (column.Type != TableColumnWidthType::Percent || percentage->Value > column.Width))
-                {
-                  column.Type = TableColumnWidthType::Percent;
-                  column.Width = percentage->Value;
-                }
-              }
-              else if (width.IsCalculated())
-              {
-                column.Type = TableColumnWidthType::Auto;
+                column.CellType = TableColumnWidthType::Fixed;
+                column.CellWidth = borderBoxWidth;
               }
             }
+            else if (auto percentage = width.TryPercentage())
+            {
+              widths.HasPercent = true;
+              if (percentage->Value > 0
+                  && (column.CellType != TableColumnWidthType::Percent
+                      || percentage->Value > column.CellWidth))
+              {
+                column.CellType = TableColumnWidthType::Percent;
+                column.CellWidth = percentage->Value;
+              }
+            }
+            else if (width.IsCalculated())
+            {
+              column.CellType = TableColumnWidthType::Auto;
+            }
           }
+        }
+        for (auto &column : widths.Columns)
+        {
+          column.CellMaximum = std::max(column.CellMaximum, column.CellMinimum);
+          column.Minimum = column.CellMinimum;
+          column.Maximum = column.CellMaximum;
+          column.Type = column.CellType;
+          column.Width = column.CellWidth;
+        }
+
+        // Spanning cells by column, then the fewest columns first; of those spanning as many, the last first.
+        std::ranges::stable_sort(spanningCells, {},
+                                 [](const SpanningCell &cell) { return cell.Cell->Column; });
+        List<SpanningCell> orderedSpanningCells;
+        for (const auto &cell : spanningCells)
+        {
+          auto position =
+            std::ranges::find_if(orderedSpanningCells, [&](const SpanningCell &other)
+                                 { return cell.Cell->ColSpanAttribute <= other.Cell->ColSpanAttribute; });
+          orderedSpanningCells.insert(position, cell);
+        }
+        auto spanningMaximum = 0.f;
+        for (const auto &cell : orderedSpanningCells)
+        {
+          spanningMaximum =
+            std::max(spanningMaximum, AddSpanningTableCellWidths(widths.Columns, *cell.Cell, cell.Minimum,
+                                                                 cell.Maximum, spacing.ToFloat()));
         }
 
         // The table's widths add up its columns'. Percentage columns would make it wide enough for each to
@@ -1034,7 +1157,6 @@ namespace krys::web::layout
         constexpr auto tableMaximumWidth = 1'000'000.f;
         for (auto &column : widths.Columns)
         {
-          column.Maximum = std::max(column.Maximum, column.Minimum);
           minimum += LayoutUnit(column.Minimum);
           maximum += LayoutUnit(column.Maximum);
           if (column.Type == TableColumnWidthType::Percent)
@@ -1058,9 +1180,9 @@ namespace krys::web::layout
         widths.ScaledWidth = std::min(LayoutUnit(tableMaximumWidth),
                                       LayoutUnit(std::max(maximumForPercent, maximumForNonPercent)));
         maximum = std::max(maximum, widths.ScaledWidth);
+        maximum = std::max(maximum, LayoutUnit(std::min(spanningMaximum, tableMaximumWidth)));
 
         auto edges = ResolveBlockLayoutBoxEdges(style, 0_lu);
-        auto spacing = TableBorderSpacing(style).Width();
         widths.BordersPaddingAndSpacing =
           edges.HorizontalBorderAndPadding()
           + (grid.ColumnCount ? spacing * static_cast<int32>(grid.ColumnCount + 1) : 0_lu);
@@ -1106,6 +1228,206 @@ namespace krys::web::layout
           width += ResolveBlockLayoutBoxEdges(style, containingBlockWidth).HorizontalBorderAndPadding();
         }
         return width;
+      }
+
+      /// @brief Shares what a cell spanning columns needs and asks for between them, as the render tree's
+      /// automatic table layout does: its minimum to the auto columns first, its maximum in proportion to
+      /// theirs, and a percentage over the columns without one. Returns how wide its percentage would make
+      /// the table.
+      KRYS_NODISCARD static float AddSpanningTableCellWidths(List<TableColumnLayout> &columns,
+                                                             const TableGridCell &cell, float cellMinimum,
+                                                             float cellMaximum, float spacing) noexcept
+      {
+        const auto &width = cell.Box->Style().Width();
+        auto cellPercent = Maybe<float> {};
+        if (auto percentage = width.TryPercentage(); percentage && percentage->Value > 0)
+        {
+          cellPercent = percentage->Value;
+        }
+        auto cellIsPercentOrCalculated = cellPercent || width.IsCalculated();
+        auto first = cell.Column;
+        auto last = first;
+        // The spacing between the columns is the cell's.
+        cellMinimum += spacing;
+        cellMaximum += spacing;
+        auto totalPercent = 0.f;
+        auto spanMinimum = 0.f;
+        auto spanMaximum = 0.f;
+        auto allColumnsArePercent = true;
+        auto allColumnsAreFixed = true;
+        auto haveAuto = false;
+        auto spanHasEmptyCellsOnly = true;
+        auto fixedWidth = 0.f;
+        for (; last < columns.size() && last < first + cell.ColumnSpan; ++last)
+        {
+          auto &column = columns[last];
+          switch (column.CellType)
+          {
+            case TableColumnWidthType::Percent:
+              totalPercent += column.CellWidth;
+              allColumnsAreFixed = false;
+              break;
+            case TableColumnWidthType::Fixed:
+              fixedWidth += column.CellWidth;
+              allColumnsArePercent = false;
+              break;
+            case TableColumnWidthType::Auto:
+              haveAuto = true;
+              // A percentage another spanning cell gave it stays.
+              if (column.Type == TableColumnWidthType::Percent)
+              {
+                totalPercent += column.Width;
+              }
+              else
+              {
+                column.Type = TableColumnWidthType::Auto;
+                allColumnsArePercent = false;
+              }
+              allColumnsAreFixed = false;
+              break;
+          }
+          if (!column.EmptyCellsOnly)
+          {
+            spanHasEmptyCellsOnly = false;
+          }
+          spanMinimum += column.Minimum;
+          spanMaximum += column.Maximum;
+          cellMinimum -= spacing;
+          cellMaximum -= spacing;
+        }
+
+        // A percentage the columns' own don't already reach or exceed: the columns without one share what's
+        // missing in proportion to their maximums.
+        auto tableWidth = 0.f;
+        if (cellPercent && (totalPercent > *cellPercent || allColumnsArePercent))
+        {
+          cellPercent = null;
+          cellIsPercentOrCalculated = false;
+        }
+        if (cellPercent)
+        {
+          tableWidth = std::max(spanMaximum, cellMaximum) * 100 / *cellPercent;
+          auto percentMissing = *cellPercent - totalPercent;
+          auto totalWidth = 0.f;
+          for (auto index = first; index < last; ++index)
+          {
+            if (columns[index].Type != TableColumnWidthType::Percent)
+            {
+              totalWidth += columns[index].Maximum;
+            }
+          }
+          for (auto index = first; index < last; ++index)
+          {
+            auto &column = columns[index];
+            if (column.Type != TableColumnWidthType::Percent)
+            {
+              auto percent = percentMissing * (totalWidth ? column.Maximum / totalWidth : 1);
+              totalWidth -= column.Maximum;
+              percentMissing -= percent;
+              column.Type = percent > 0 ? TableColumnWidthType::Percent : TableColumnWidthType::Auto;
+              column.Width = percent > 0 ? percent : 0;
+            }
+            if (totalWidth <= 0)
+            {
+              break;
+            }
+          }
+        }
+
+        // Its minimum, if the columns' don't reach it.
+        if (cellMinimum > spanMinimum)
+        {
+          if (allColumnsAreFixed)
+          {
+            for (auto index = first; fixedWidth > 0 && index < last; ++index)
+            {
+              auto &column = columns[index];
+              auto minimum = std::max(column.Minimum, cellMinimum * column.CellWidth / fixedWidth);
+              fixedWidth -= column.CellWidth;
+              cellMinimum -= minimum;
+              column.Minimum = minimum;
+            }
+          }
+          else if (allColumnsArePercent)
+          {
+            // Shared by the percentages.
+            auto allocatedMaximum = 0.f;
+            for (auto index = first; index < last; ++index)
+            {
+              auto &column = columns[index];
+              auto percent =
+                column.CellType == TableColumnWidthType::Percent ? column.CellWidth : column.Width;
+              column.Minimum = std::max(column.Minimum, percent * cellMinimum / totalPercent);
+              column.Maximum = percent * cellMaximum / totalPercent;
+              allocatedMaximum += column.Maximum;
+            }
+            cellMaximum -= allocatedMaximum;
+          }
+          else
+          {
+            // Fixed columns take their widths first if there are auto ones, then the rest share it in
+            // proportion to their maximums.
+            auto remainingMaximum = spanMaximum;
+            auto remainingMinimum = spanMinimum;
+            auto takesFixedWidth = [&](const TableColumnLayout &column)
+            {
+              return column.CellType == TableColumnWidthType::Fixed && haveAuto && fixedWidth <= cellMinimum;
+            };
+            for (auto index = first; remainingMaximum >= 0 && index < last; ++index)
+            {
+              auto &column = columns[index];
+              if (takesFixedWidth(column))
+              {
+                auto minimum = std::max(column.Minimum, column.CellWidth);
+                fixedWidth -= column.CellWidth;
+                remainingMinimum -= column.Minimum;
+                remainingMaximum -= column.Maximum;
+                cellMinimum -= minimum;
+                column.Minimum = minimum;
+              }
+            }
+            for (auto index = first; remainingMaximum >= 0 && index < last && remainingMinimum < cellMinimum;
+                 ++index)
+            {
+              auto &column = columns[index];
+              if (!takesFixedWidth(column))
+              {
+                auto minimum =
+                  std::max(column.Minimum,
+                           remainingMaximum ? cellMinimum * column.Maximum / remainingMaximum : cellMinimum);
+                minimum = std::min(column.Minimum + (cellMinimum - remainingMinimum), minimum);
+                remainingMaximum -= column.Maximum;
+                remainingMinimum -= column.Minimum;
+                cellMinimum -= minimum;
+                column.Minimum = minimum;
+              }
+            }
+          }
+        }
+
+        // Its maximum, unless it asks for a percentage.
+        if (!cellIsPercentOrCalculated && cellMaximum > spanMaximum)
+        {
+          for (auto index = first; spanMaximum >= 0 && index < last; ++index)
+          {
+            auto &column = columns[index];
+            auto maximum = std::max(column.Maximum,
+                                    spanMaximum ? cellMaximum * column.Maximum / spanMaximum : cellMaximum);
+            spanMaximum -= column.Maximum;
+            cellMaximum -= maximum;
+            column.Maximum = maximum;
+          }
+        }
+
+        // Columns with only empty cells spanned together count as having content.
+        if (spanHasEmptyCellsOnly)
+        {
+          for (auto index = first; index < last; ++index)
+          {
+            columns[index].EmptyCellsOnly = false;
+          }
+        }
+        return tableWidth;
       }
 
       /// @brief Gives a table's columns their widths, as the render tree's automatic table layout does: each
@@ -1328,7 +1650,7 @@ namespace krys::web::layout
         const auto &style = table.Style();
         auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
         auto &[margin, border, padding] = edges;
-        auto grid = BuildTableGrid(table);
+        auto grid = BuildTableGrid(_tree, table);
         auto widths = TableIntrinsicWidths(table, grid);
         auto spacing = TableBorderSpacing(style);
 
@@ -1395,31 +1717,91 @@ namespace krys::web::layout
         auto isFirstRowGroup = true;
         for (const auto &rowGroup : grid.RowGroups)
         {
-          // Each cell laid out at its column's width.
-          List<List<LaidOutBlockBox>> cells;
-          for (const auto &row : rowGroup.Rows)
+          // Each cell laid out at its columns' width.
+          List<LaidOutBlockBox> cells;
+          List<BlockLayoutBoxEdges> cellEdges;
+          for (const auto &cell : rowGroup.Cells)
           {
-            auto &rowCells = cells.emplace_back();
-            for (size_t index = 0; index < row.Cells.size(); ++index)
+            auto cellWidth =
+              columnPositions[cell.Column + cell.ColumnSpan] - columnPositions[cell.Column] - spacing.Width();
+            const auto &newCellEdges =
+              cellEdges.emplace_back(ResolveBlockLayoutBoxEdges(cell.Box->Style(), contentWidth));
+            auto unusedFloats = CreateUnique<PlacedFloats>(*cell.Box);
+            cells.push_back(
+              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
+                             std::max(0_lu, cellWidth - newCellEdges.HorizontalBorderAndPadding())));
+          }
+
+          // The cells in each row, by column, and the first cell in each slot.
+          auto rowCount = rowGroup.Rows.size();
+          List<List<size_t>> rowCells(rowCount);
+          List<List<Maybe<size_t>>> slots(rowCount, List<Maybe<size_t>>(grid.ColumnCount));
+          for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
+          {
+            const auto &cell = rowGroup.Cells[index];
+            for (auto row = cell.Row; row < cell.Row + cell.RowSpan; ++row)
             {
-              const auto &cell = *row.Cells[index];
-              auto cellWidth = columnPositions[index + 1] - columnPositions[index] - spacing.Width();
-              auto cellEdges = ResolveBlockLayoutBoxEdges(cell.Style(), contentWidth);
-              auto unusedFloats = CreateUnique<PlacedFloats>(cell);
-              rowCells.push_back(
-                LayoutBlockBox(cell, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
-                               std::max(0_lu, cellWidth - cellEdges.HorizontalBorderAndPadding())));
+              rowCells[row].push_back(index);
+              for (auto column = cell.Column; column < cell.Column + cell.ColumnSpan; ++column)
+              {
+                if (!slots[row][column])
+                {
+                  slots[row][column] = index;
+                }
+              }
             }
+          }
+          for (auto &indices : rowCells)
+          {
+            std::ranges::stable_sort(indices, {}, [&](size_t index) { return rowGroup.Cells[index].Column; });
           }
 
           // Each row as high as its specified height, its highest cell, and what its baseline-aligned cells
-          // need above and below the row's baseline, with the spacing after it (and before the first).
+          // need above and below the row's baseline, with the spacing after it (and before the first). A cell
+          // spanning rows makes the last of them high enough for it, or the one before a row with no cell of
+          // its own, as the render tree's do.
+          // FIXME: Share a spanning cell's height between its rows, as other browsers do
+          // (webkit.org/b/52185).
           List<LayoutUnit> rowPositions {isFirstRowGroup ? spacing.Height() : 0_lu};
-          List<LayoutUnit> rowBaselines;
-          for (size_t rowIndex = 0; rowIndex < rowGroup.Rows.size(); ++rowIndex)
+          List<LayoutUnit> rowBaselines(rowCount);
+          auto rowSizingHeight = [&](size_t index)
           {
-            const auto &row = rowGroup.Rows[rowIndex];
-            auto rowTop = rowPositions.back();
+            const auto &cell = *rowGroup.Cells[index].Box;
+            auto height = cells[index].Fragment.BorderBoxRect.Height();
+            if (auto fixed = cell.Style().Height().TryFixed(); fixed && fixed->IsPositive())
+            {
+              auto specified = css::ToUsed<LayoutUnit>(*fixed, cell.Style().UsedZoomForLength());
+              if (cell.Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
+              {
+                specified += cellEdges[index].VerticalBorderAndPadding();
+              }
+              height = std::max(height, specified);
+            }
+            return height;
+          };
+          auto nextRowHasOwnCell = [&](size_t rowIndex)
+          {
+            if (rowIndex + 1 >= rowCount)
+            {
+              return false;
+            }
+            for (const auto &slot : slots[rowIndex + 1])
+            {
+              if (!slot)
+              {
+                return false;
+              }
+              const auto &cell = rowGroup.Cells[*slot];
+              if (cell.RowSpan <= 1 || cell.Row >= rowIndex + 1)
+              {
+                return true;
+              }
+            }
+            return false;
+          };
+          for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
+          {
+            // Its own and its single-row cells' specified heights.
             auto specifiedHeight = Maybe<float> {};
             auto addSpecifiedHeight = [&](const css::ComputedStyle &heightStyle)
             {
@@ -1429,73 +1811,86 @@ namespace krys::web::layout
                 specifiedHeight = std::max(specifiedHeight.value_or(0.f), height);
               }
             };
-            addSpecifiedHeight(row.Row->Style());
-            for (const auto *cell : row.Cells)
+            addSpecifiedHeight(rowGroup.Rows[rowIndex]->Style());
+            for (const auto &cell : rowGroup.Cells)
             {
-              addSpecifiedHeight(cell->Style());
+              if (cell.Row == rowIndex && cell.RowSpan == 1)
+              {
+                addSpecifiedHeight(cell.Box->Style());
+              }
             }
-            auto rowBottom = std::max(rowTop + LayoutUnit(specifiedHeight.value_or(0.f)), 0_lu);
-            auto baseline = 0_lu;
+            rowPositions.push_back(
+              std::max(rowPositions[rowIndex] + LayoutUnit(specifiedHeight.value_or(0.f)), 0_lu));
+
             auto baselineDescent = 0_lu;
-            for (size_t index = 0; index < row.Cells.size(); ++index)
+            for (auto index : rowCells[rowIndex])
             {
-              const auto &cell = *row.Cells[index];
-              const auto &laidOut = cells[rowIndex][index];
-              auto cellEdges = ResolveBlockLayoutBoxEdges(cell.Style(), contentWidth);
-              auto height = laidOut.Fragment.BorderBoxRect.Height();
-              if (auto fixed = cell.Style().Height().TryFixed(); fixed && fixed->IsPositive())
+              const auto &cell = rowGroup.Cells[index];
+              if (cell.Row + cell.RowSpan - 1 != rowIndex && nextRowHasOwnCell(rowIndex))
               {
-                auto specified = css::ToUsed<LayoutUnit>(*fixed, cell.Style().UsedZoomForLength());
-                if (cell.Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
-                {
-                  specified += cellEdges.VerticalBorderAndPadding();
-                }
-                height = std::max(height, specified);
+                continue;
               }
-              rowBottom = std::max(rowBottom, rowTop + height);
-              if (TableCellIsBaselineAligned(cell))
+              const auto &thisCellEdges = cellEdges[index];
+              auto height = rowSizingHeight(index);
+              rowPositions[rowIndex + 1] =
+                std::max(rowPositions[rowIndex + 1], rowPositions[cell.Row] + height);
+              // The baseline is the first row's.
+              if (TableCellIsBaselineAligned(*cell.Box))
               {
-                auto cellBaseline = TableCellBaseline(laidOut, cellEdges);
-                if (cellBaseline > cellEdges.Border.Top + cellEdges.Padding.Top)
+                auto cellBaseline = TableCellBaseline(cells[index], thisCellEdges);
+                if (cellBaseline > thisCellEdges.Border.Top + thisCellEdges.Padding.Top)
                 {
+                  auto &baseline = rowBaselines[cell.Row];
                   baseline = std::max(baseline, cellBaseline);
-                  baselineDescent = std::max(baselineDescent, height - cellBaseline);
-                  rowBottom = std::max(rowBottom, rowTop + baseline + baselineDescent);
+                  // A spanning cell's descent doesn't count in its first row.
+                  auto startRowDescent = 0_lu;
+                  if (cell.RowSpan == 1)
+                  {
+                    baselineDescent = std::max(baselineDescent, height - cellBaseline);
+                    startRowDescent = baselineDescent;
+                  }
+                  rowPositions[cell.Row + 1] =
+                    std::max(rowPositions[cell.Row + 1], rowPositions[cell.Row] + baseline + startRowDescent);
                 }
               }
             }
-            rowBaselines.push_back(baseline);
-            rowPositions.push_back(std::max(rowBottom + spacing.Height(), rowTop));
+            rowPositions[rowIndex + 1] =
+              std::max(rowPositions[rowIndex + 1] + spacing.Height(), rowPositions[rowIndex]);
           }
 
-          // The row group spans the table's content box, and its rows it; each cell stretches to its row,
-          // with its content moved down to align it in there.
+          // The row group spans the table's content box, and its rows it; each cell stretches to the rows it
+          // spans, with its content moved down to align it in there, in the fragment of the row it starts in.
           BoxFragment rowGroupFragment;
           rowGroupFragment.GeneratingBox = ShareCheckedPtr<const Box>(rowGroup.RowGroup);
           rowGroupFragment.BorderBoxRect =
             LayoutRect(border.Left + padding.Left, rowGroupTop, contentWidth, rowPositions.back());
           SetTablePartGeometry(*rowGroup.RowGroup, rowGroupFragment.BorderBoxRect);
-          for (size_t rowIndex = 0; rowIndex < rowGroup.Rows.size(); ++rowIndex)
+          for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
           {
-            const auto &row = rowGroup.Rows[rowIndex];
+            const auto &row = *rowGroup.Rows[rowIndex];
             auto rowHeight = rowPositions[rowIndex + 1] - rowPositions[rowIndex] - spacing.Height();
             BoxFragment rowFragment;
-            rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(row.Row);
+            rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(&row);
             rowFragment.BorderBoxRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
-            SetTablePartGeometry(*row.Row, rowFragment.BorderBoxRect);
-            for (size_t index = 0; index < row.Cells.size(); ++index)
+            SetTablePartGeometry(row, rowFragment.BorderBoxRect);
+            for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
             {
-              const auto &cell = *row.Cells[index];
-              auto &laidOut = cells[rowIndex][index];
-              auto cellEdges = ResolveBlockLayoutBoxEdges(cell.Style(), contentWidth);
+              const auto &cell = rowGroup.Cells[index];
+              if (cell.Row != rowIndex)
+              {
+                continue;
+              }
+              auto &laidOut = cells[index];
+              auto cellHeight =
+                rowPositions[cell.Row + cell.RowSpan] - rowPositions[cell.Row] - spacing.Height();
               auto height = laidOut.Fragment.BorderBoxRect.Height();
-              auto offset =
-                TableCellContentOffset(cell, laidOut, cellEdges, rowHeight, rowBaselines[rowIndex]);
+              auto offset = TableCellContentOffset(*cell.Box, laidOut, cellEdges[index], cellHeight,
+                                                   rowBaselines[rowIndex]);
               MoveTableCellContent(laidOut.Fragment, offset);
               laidOut.Fragment.BorderBoxRect =
-                LayoutRect(columnPositions[index] + spacing.Width(), 0_lu,
-                           laidOut.Fragment.BorderBoxRect.Width(), std::max(rowHeight, height));
-              auto &cellGeometry = _layoutState->EnsureGeometryForBox(cell);
+                LayoutRect(columnPositions[cell.Column] + spacing.Width(), 0_lu,
+                           laidOut.Fragment.BorderBoxRect.Width(), std::max(cellHeight, height));
+              auto &cellGeometry = _layoutState->EnsureGeometryForBox(*cell.Box);
               cellGeometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
               rowFragment.Children.push_back(krys::move(laidOut.Fragment));
             }
@@ -2320,7 +2715,7 @@ namespace krys::web::layout
         const auto &style = box.Style();
         if (style.Display() == css::computed::Display::Table)
         {
-          return TableIntrinsicWidths(box, BuildTableGrid(box)).Widths;
+          return TableIntrinsicWidths(box, BuildTableGrid(_tree, box)).Widths;
         }
         auto borderAndPadding = ResolveBlockLayoutBoxEdges(style, 0_lu).HorizontalBorderAndPadding();
         auto widths = IntrinsicWidths {};

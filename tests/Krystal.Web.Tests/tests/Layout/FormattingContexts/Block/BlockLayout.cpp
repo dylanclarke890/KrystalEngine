@@ -518,6 +518,42 @@ namespace krys::web::layout::tests
       u8R"html(<td id=s5 style="vertical-align: baseline"><div id=s6 style="height: 9px"></div></td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: table cells spanning columns match the render tree",
+            "[Layout][BlockLayout][css2:tables]")
+  {
+    // A spanning cell's widths are shared by its columns once the other cells have theirs: its minimum
+    // first to auto columns, its maximum in proportion to theirs, its percentage to those without one.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px } td { border: 1px solid }",
+      u8R"html(<table><tr><td id=a1>x</td><td id=a2 colspan=2>xxxxxxxx xxxxxxxx</td></tr>)html"
+      u8R"html(<tr><td id=a3>xx</td><td id=a4>x</td><td id=a5>xxx</td></tr></table>)html"
+      u8R"html(<table><tr><td id=b1 style="width: 20px">x</td><td id=b2 style="width: 30px">x</td></tr>)html"
+      u8R"html(<tr><td id=b3 colspan=2>xxxxxxxxxxxx</td></tr></table>)html"
+      u8R"html(<table style="width: 400px"><tr><td id=c1>xx</td><td id=c2>x</td><td id=c3>xxx</td></tr>)html"
+      u8R"html(<tr><td id=c4 colspan=2 style="width: 60%">x</td><td id=c5>x</td></tr></table>)html"
+      u8R"html(<table><tr><td id=d1 colspan=3>xx xx</td></tr><tr><td id=d2 colspan=3>x</td></tr></table>)html"
+      u8R"html(<table><tr><td id=e1 style="width: 10%">x</td><td id=e2 style="width: 20%">x</td></tr>)html"
+      u8R"html(<tr><td id=e3 colspan=2>xxxxxxxxxx</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: table cells spanning rows match the render tree",
+            "[Layout][BlockLayout][css2:tables]")
+  {
+    // A cell takes the slots of the rows it spans, so the cells below it start after it; the last of its
+    // rows grows to fit it, and its first row's baseline aligns it.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px } td { border: 1px solid }",
+      u8R"html(<table><tr><td id=a1 rowspan=2>x<br>x<br>x<br>x</td><td id=a2>a</td><td id=a3 rowspan=3>b</td></tr>)html"
+      u8R"html(<tr><td id=a4>c</td></tr><tr><td id=a5>d</td><td id=a6>e</td></tr></table>)html"
+      u8R"html(<table><tr><td id=b1 rowspan=2 style="vertical-align: baseline; font-size: 20px">x</td>)html"
+      u8R"html(<td id=b2 style="vertical-align: baseline">x</td></tr><tr><td id=b3>y</td></tr></table>)html"
+      u8R"html(<table><tr><td id=c1 rowspan=2>x<br>x<br>x</td><td id=c2>x</td></tr><tr id=c3></tr></table>)html"
+      u8R"html(<table><tbody><tr><td id=d1 rowspan=0>x</td><td id=d2>a</td></tr><tr><td id=d3>b</td></tr></tbody>)html"
+      u8R"html(<tbody><tr><td id=d4>c</td><td id=d5>d</td></tr></tbody></table>)html"
+      u8R"html(<table><tr><td id=e1 rowspan=2 colspan=2>xx xx xx</td><td id=e2>a</td></tr>)html"
+      u8R"html(<tr><td id=e3>b</td></tr><tr><td id=e4>c</td><td id=e5>d</td><td id=e6>e</td></tr></table>)html"));
+  }
+
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")
   {
     // The header group comes first and the footer group last, wherever they are; runs of other boxes get
