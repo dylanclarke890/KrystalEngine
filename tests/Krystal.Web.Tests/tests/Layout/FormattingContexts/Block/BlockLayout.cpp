@@ -52,7 +52,7 @@ namespace krys::web::layout::tests
     }
 
     /// @brief The smallest rectangle in whole pixels that encloses @p rect, as the render tree reports lines'
-    /// bounding boxes.
+    /// bounding boxes in their container (which can be at a fractional position in the view).
     KRYS_NODISCARD utf8_string BlockLayoutEnclosingRectText(const LayoutRect &rect) noexcept
     {
       auto left = std::floor(rect.X().ToFloat());
@@ -106,13 +106,14 @@ namespace krys::web::layout::tests
         {
           INFO("text " << Catch::Detail::stringify(Downcast<web::Text>(*node).Data()));
           CHECK(BlockLayoutEnclosingRectText(rect)
-                == BlockLayoutRectText(BlockLayoutAbsoluteRect(*text, LayoutRect(text->LinesBoundingBox()))));
+                == BlockLayoutEnclosingRectText(
+                  BlockLayoutAbsoluteRect(*text, LayoutRect(text->LinesBoundingBox()))));
         }
         else if (auto *inlineRenderer = DynamicDowncast<RenderInline>(renderer))
         {
           INFO("inline box #" << Catch::Detail::stringify(Downcast<Element>(*node).Id()));
           CHECK(BlockLayoutEnclosingRectText(rect)
-                == BlockLayoutRectText(
+                == BlockLayoutEnclosingRectText(
                   BlockLayoutAbsoluteRect(*inlineRenderer, LayoutRect(inlineRenderer->LinesBoundingBox()))));
         }
       }
@@ -484,6 +485,51 @@ namespace krys::web::layout::tests
       u8"ul, ol { margin: 0 0 5px }",
       u8R"html(<ul><li>outer<ul><li>inner</li></ul></li></ul>)html"
       u8R"html(<ol><li><div style="height: 10px"></div></li><li style="float: left">f</li></ol>)html"));
+  }
+
+  TEST_CASE("BlockLayout: tables match the render tree", "[Layout][BlockLayout][css2:tables]")
+  {
+    // Columns as wide as their cells need, sharing what's left in proportion to what they'd take; rows as
+    // high as their highest cell; border spacing around each cell.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px } td { border: 1px solid }",
+      u8R"html(<table id=a><tr id=r1><td id=c1>xx</td><td id=c2>xxxx xx</td></tr>)html"
+      u8R"html(<tr id=r2><td id=c3>x</td><td id=c4></td></tr></table>)html"
+      u8R"html(<table id=b style="width: 300px; border: 3px solid; padding: 2px 4px; border-spacing: 5px 3px">)html"
+      u8R"html(<tr><td id=b1 style="width: 40px">x</td><td id=b2 style="width: 20%">xx</td><td id=b3>xxx</td>)html"
+      u8R"html(<td id=b4>x x x</td></tr></table>)html"
+      u8R"html(<table id=c style="margin: 0 auto 4px"><tr><td id=c5 style="padding: 3px 6px">xx xx</td></tr></table>)html"
+      u8R"html(<table id=d style="width: 100px"><tr><td id=d1>xxxxxxxxxx xxxx</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: table cells align their content as the render tree's do",
+            "[Layout][BlockLayout][css2:tables]")
+  {
+    // A row is as high as its specified height, its cells', and what its baseline-aligned cells need
+    // above and below its baseline; cells stretch to it, their content aligned by vertical-align.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 1px solid }",
+      u8R"html(<table><tr id=r1 style="height: 50px"><td id=t1 style="vertical-align: top">x</td>)html"
+      u8R"html(<td id=m1 style="vertical-align: middle">x<br>x</td><td id=b1 style="vertical-align: bottom">x</td>)html"
+      u8R"html(<td id=s1>x</td></tr>)html"
+      u8R"html(<tr><td id=s2 style="vertical-align: baseline; font-size: 30px">x</td>)html"
+      u8R"html(<td id=s3 style="vertical-align: baseline; padding-top: 12px">x<br>x</td>)html"
+      u8R"html(<td id=s4 style="vertical-align: baseline; height: 70px">x</td>)html"
+      u8R"html(<td id=s5 style="vertical-align: baseline"><div id=s6 style="height: 9px"></div></td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")
+  {
+    // The header group comes first and the footer group last, wherever they are; runs of other boxes get
+    // anonymous row groups, rows and cells. A table avoids floats.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 1px solid }",
+      u8R"html(<table id=a><tfoot id=f><tr><td id=f1>foot</td></tr></tfoot><tbody id=b><tr><td id=b1>body</td></tr>)html"
+      u8R"html(</tbody><thead id=h><tr><td id=h1>head</td></tr></thead></table>)html"
+      u8R"html(<div id=t style="display: table; border-spacing: 4px"><div id=t1 style="display: table-cell">a</div>)html"
+      u8R"html(text <span id=s>inline</span></div>)html"
+      u8R"html(<div id=fl style="float: left; width: 50px; height: 30px"></div>)html"
+      u8R"html(<table id=beside><tr><td id=x1>beside</td></tr></table>)html"));
   }
 
   TEST_CASE("BlockLayout: floats in inline content match the render tree",

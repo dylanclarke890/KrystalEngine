@@ -59,6 +59,35 @@ namespace krys::web::layout
                                     });
     }
 
+    /// @brief The parts of a table's structure a box can be, other than the table.
+    enum class BoxTreeTablePart : uint8
+    {
+      None,
+      RowGroup,
+      Row,
+      Cell,
+    };
+
+    KRYS_NODISCARD BoxTreeTablePart TablePartOf(const Box &box) noexcept
+    {
+      switch (box.Style().Display())
+      {
+        case css::computed::Display::TableRowGroup:
+        case css::computed::Display::TableHeaderGroup:
+        case css::computed::Display::TableFooterGroup: return BoxTreeTablePart::RowGroup;
+        case css::computed::Display::TableRow:         return BoxTreeTablePart::Row;
+        case css::computed::Display::TableCell:        return BoxTreeTablePart::Cell;
+        default:                                       return BoxTreeTablePart::None;
+      }
+    }
+
+    /// @brief Whether @p box is text that's all collapsible white space.
+    KRYS_NODISCARD bool IsCollapsibleWhiteSpaceBox(const Box &box) noexcept
+    {
+      auto *text = DynamicDowncast<InlineTextBox>(box);
+      return text && IsCollapsibleWhiteSpace(text->Content(), text->Style());
+    }
+
     KRYS_NODISCARD EnumSet<InlineTextBox::ContentCharacteristic>
       TextContentCharacteristics(utf8_stringview text, const css::ComputedStyle &style) noexcept
     {
@@ -178,15 +207,34 @@ namespace krys::web::layout
         auto display = style->Display();
         auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
-                       || display == css::computed::Display::InlineBlock || isListItem;
-        if (!isBlock && display != css::computed::Display::Inline)
+                       || display == css::computed::Display::InlineBlock || isListItem
+                       || display == css::computed::Display::TableCell;
+        auto isTable = display == css::computed::Display::Table;
+        auto isRowGroup = display == css::computed::Display::TableRowGroup
+                          || display == css::computed::Display::TableHeaderGroup
+                          || display == css::computed::Display::TableFooterGroup;
+        auto isRow = display == css::computed::Display::TableRow;
+        // FIXME: Inline tables, captions and columns.
+        if (!isBlock && !isTable && !isRowGroup && !isRow && display != css::computed::Display::Inline)
         {
           return nullptr;
         }
         auto box = CreateUnique<ElementBox>(
           Box::ElementAttributes {BoxTreeNodeType(Document, *element), Box::AnonymousBox::No},
           css::ComputedStyle::Clone(*style));
-        if (isBlock)
+        if (isTable)
+        {
+          AppendTableChildren(*box, *element);
+        }
+        else if (isRowGroup)
+        {
+          AppendTableRowGroupChildren(*box, CreateChildBoxes(*element, *box));
+        }
+        else if (isRow)
+        {
+          AppendTableRowChildren(*box, CreateChildBoxes(*element, *box));
+        }
+        else if (isBlock)
         {
           // A list item's value counts the items before it in its list, so it's taken before theirs.
           auto value = isListItem ? Maybe<int32>(ListItemValue(*element, *style)) : null;
@@ -365,11 +413,144 @@ namespace krys::web::layout
         List<UniquePtr<Box>> children;
         for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
         {
+          // FIXME: Table parts outside tables, which get anonymous table boxes around them.
+          if (auto box = CreateBox(*child, parentBox.Style());
+              box && TablePartOf(*box) == BoxTreeTablePart::None)
+          {
+            children.push_back(krys::move(box));
+          }
+        }
+        AppendBlockContainerBoxes(parentBox, krys::move(children));
+      }
+
+      /// @brief The boxes @p parent's children generate, in @p parentBox.
+      KRYS_NODISCARD List<UniquePtr<Box>> CreateChildBoxes(Element &parent,
+                                                           const ElementBox &parentBox) noexcept
+      {
+        List<UniquePtr<Box>> children;
+        for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
+        {
           if (auto box = CreateBox(*child, parentBox.Style()))
           {
             children.push_back(krys::move(box));
           }
         }
+        return children;
+      }
+
+      /// @brief Appends a table's children to @p table: its row groups, with runs of other children in
+      /// anonymous row groups, leaving out white space between them.
+      /// @see https://www.w3.org/TR/CSS2/tables.html#anonymous-boxes
+      void AppendTableChildren(ElementBox &table, Element &element) noexcept
+      {
+        List<UniquePtr<Box>> run;
+        auto appendRun = [&]
+        {
+          if (run.empty())
+          {
+            return;
+          }
+          auto rowGroup = CreateAnonymousTableBox(table, css::computed::Display::TableRowGroup);
+          AppendTableRowGroupChildren(*rowGroup, krys::move(run));
+          table.AppendChild(krys::move(rowGroup));
+          run.clear();
+        };
+        for (auto &box : CreateChildBoxes(element, table))
+        {
+          if (IsCollapsibleWhiteSpaceBox(*box))
+          {
+            continue;
+          }
+          if (TablePartOf(*box) == BoxTreeTablePart::RowGroup)
+          {
+            appendRun();
+            table.AppendChild(krys::move(box));
+            continue;
+          }
+          run.push_back(krys::move(box));
+        }
+        appendRun();
+      }
+
+      /// @brief Appends @p children to the row group @p rowGroup: rows, with runs of other boxes in anonymous
+      /// rows.
+      void AppendTableRowGroupChildren(ElementBox &rowGroup, List<UniquePtr<Box>> children) noexcept
+      {
+        List<UniquePtr<Box>> run;
+        auto appendRun = [&]
+        {
+          if (run.empty())
+          {
+            return;
+          }
+          auto row = CreateAnonymousTableBox(rowGroup, css::computed::Display::TableRow);
+          AppendTableRowChildren(*row, krys::move(run));
+          rowGroup.AppendChild(krys::move(row));
+          run.clear();
+        };
+        for (auto &box : children)
+        {
+          if (IsCollapsibleWhiteSpaceBox(*box))
+          {
+            continue;
+          }
+          // FIXME: Row groups in row groups, which end the anonymous table they're in.
+          if (TablePartOf(*box) == BoxTreeTablePart::Row)
+          {
+            appendRun();
+            rowGroup.AppendChild(krys::move(box));
+            continue;
+          }
+          run.push_back(krys::move(box));
+        }
+        appendRun();
+      }
+
+      /// @brief Appends @p children to the row @p row: cells, with runs of other boxes in anonymous cells.
+      void AppendTableRowChildren(ElementBox &row, List<UniquePtr<Box>> children) noexcept
+      {
+        List<UniquePtr<Box>> run;
+        auto appendRun = [&]
+        {
+          if (std::ranges::all_of(run, [](const auto &box) { return IsCollapsibleWhiteSpaceBox(*box); }))
+          {
+            run.clear();
+            return;
+          }
+          auto cell = CreateAnonymousTableBox(row, css::computed::Display::TableCell);
+          AppendBlockContainerBoxes(*cell, krys::move(run));
+          row.AppendChild(krys::move(cell));
+          run.clear();
+        };
+        for (auto &box : children)
+        {
+          // FIXME: Rows and row groups in rows, which end the anonymous table they're in.
+          if (TablePartOf(*box) == BoxTreeTablePart::Cell)
+          {
+            appendRun();
+            row.AppendChild(krys::move(box));
+            continue;
+          }
+          if (TablePartOf(*box) == BoxTreeTablePart::None)
+          {
+            run.push_back(krys::move(box));
+          }
+        }
+        appendRun();
+      }
+
+      KRYS_NODISCARD static UniquePtr<ElementBox>
+        CreateAnonymousTableBox(const ElementBox &parent, css::computed::Display display) noexcept
+      {
+        return CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+          CreateAnonymousStyleWithDisplay(parent.Style(), display));
+      }
+
+      /// @brief Appends @p children to the block container @p parentBox, wrapping inline-level content
+      /// next to block-level boxes in anonymous block boxes.
+      void AppendBlockContainerBoxes(ElementBox &parentBox, List<UniquePtr<Box>> children) noexcept
+      {
         auto hasBlockLevelBox = std::ranges::any_of(children, [](const auto &box)
                                                     { return box->IsBlockLevelBox() && box->IsInFlow(); });
         auto hasInlineLevelBox =
@@ -442,7 +623,8 @@ namespace krys::web::layout
         for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
         {
           if (auto box = CreateBox(*child, parentBox.Style());
-              box && (!box->IsBlockLevelBox() || !box->IsInFlow()))
+              box && (!box->IsBlockLevelBox() || !box->IsInFlow())
+              && TablePartOf(*box) == BoxTreeTablePart::None)
           {
             parentBox.AppendChild(krys::move(box));
           }

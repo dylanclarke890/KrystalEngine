@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 
+#include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsQueries.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
@@ -7,6 +9,7 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
@@ -80,6 +83,9 @@ namespace krys::web::layout
 
       /// @brief The baseline of its last line box in normal flow, from its border box's top, if it has one.
       Maybe<LayoutUnit> Baseline;
+
+      /// @brief The same for its first line box.
+      Maybe<LayoutUnit> FirstBaseline;
     };
 
     /// @brief What a block container's inline content came to.
@@ -93,6 +99,9 @@ namespace krys::web::layout
 
       /// @brief The last line with content's baseline, from the container's border box's top.
       Maybe<LayoutUnit> Baseline;
+
+      /// @brief The first line with content's.
+      Maybe<LayoutUnit> FirstBaseline;
     };
 
     /// @brief A box's minimum and maximum content widths.
@@ -312,11 +321,12 @@ namespace krys::web::layout
     }
 
     /// @brief Whether @p box, block-level and in normal flow, mustn't overlap the floats beside it: it
-    /// establishes a block formatting context, or it's replaced.
+    /// establishes a block formatting context, or it's replaced or a table.
     /// @see https://www.w3.org/TR/CSS2/visuren.html#bfc-next-to-float
     KRYS_NODISCARD bool AvoidsFloats(const ElementBox &box) noexcept
     {
-      return IsBlockFormattingContextRoot(box) || box.IsReplacedBox();
+      return IsBlockFormattingContextRoot(box) || box.IsReplacedBox()
+             || box.Style().Display() == css::computed::Display::Table;
     }
 
     /// @brief The box establishing the block formatting context @p box is in, or @p box if it establishes
@@ -375,6 +385,145 @@ namespace krys::web::layout
         bounds.second = std::max(bounds.second, fallbackBounds.second);
       }
       return bounds;
+    }
+
+    /// @brief A table's rows, by row group, and their cells by column.
+    /// @see https://www.w3.org/TR/CSS2/tables.html#table-layout
+    struct TableGridRow
+    {
+      const ElementBox *Row {nullptr};
+      List<const ElementBox *> Cells;
+    };
+
+    struct TableGridRowGroup
+    {
+      const ElementBox *RowGroup {nullptr};
+      List<TableGridRow> Rows;
+    };
+
+    struct TableGrid
+    {
+      /// @brief The row groups in the order they're laid out: the first header group, the body groups, then
+      /// the first footer group.
+      List<TableGridRowGroup> RowGroups;
+      size_t ColumnCount {0};
+    };
+
+    KRYS_NODISCARD TableGrid BuildTableGrid(const ElementBox &table) noexcept
+    {
+      // FIXME: Cells spanning rows and columns, and the columns of col and colgroup elements.
+      const ElementBox *header = nullptr;
+      const ElementBox *footer = nullptr;
+      List<const ElementBox *> bodies;
+      for (auto *child = table.FirstChild(); child; child = child->NextSibling())
+      {
+        const auto &rowGroup = Downcast<ElementBox>(*child);
+        auto display = rowGroup.Style().Display();
+        if (display == css::computed::Display::TableHeaderGroup && !header)
+        {
+          header = &rowGroup;
+        }
+        else if (display == css::computed::Display::TableFooterGroup && !footer)
+        {
+          footer = &rowGroup;
+        }
+        else
+        {
+          bodies.push_back(&rowGroup);
+        }
+      }
+      if (header)
+      {
+        bodies.insert(bodies.begin(), header);
+      }
+      if (footer)
+      {
+        bodies.push_back(footer);
+      }
+
+      auto grid = TableGrid {};
+      for (const auto *rowGroup : bodies)
+      {
+        auto &gridRowGroup = grid.RowGroups.emplace_back();
+        gridRowGroup.RowGroup = rowGroup;
+        for (auto *row = rowGroup->FirstChild(); row; row = row->NextSibling())
+        {
+          auto &gridRow = gridRowGroup.Rows.emplace_back();
+          gridRow.Row = &Downcast<ElementBox>(*row);
+          for (auto *cell = gridRow.Row->FirstChild(); cell; cell = cell->NextSibling())
+          {
+            gridRow.Cells.push_back(&Downcast<ElementBox>(*cell));
+          }
+          grid.ColumnCount = std::max(grid.ColumnCount, gridRow.Cells.size());
+        }
+      }
+      return grid;
+    }
+
+    enum class TableColumnWidthType : uint8
+    {
+      Auto,
+      Fixed,
+      Percent,
+    };
+
+    /// @brief What an automatic table layout knows of a column: its cells' minimum and maximum widths, the
+    /// width they ask for, and the width it gets.
+    /// @see https://www.w3.org/TR/CSS2/tables.html#auto-table-layout
+    struct TableColumnLayout
+    {
+      float Minimum {0};
+      float Maximum {0};
+      TableColumnWidthType Type {TableColumnWidthType::Auto};
+
+      /// @brief A fixed width's border box width, or a percentage.
+      float Width {0};
+
+      /// @brief Whether none of its cells has content, borders, padding or a background.
+      bool EmptyCellsOnly {true};
+
+      float Computed {0};
+    };
+
+    /// @brief A table's widths: its columns', and its own minimum and maximum border box widths.
+    struct TableWidths
+    {
+      List<TableColumnLayout> Columns;
+      IntrinsicWidths Widths;
+
+      /// @brief Its borders, padding and border spacing across.
+      LayoutUnit BordersPaddingAndSpacing;
+
+      /// @brief The width its percentage columns would make it.
+      LayoutUnit ScaledWidth;
+
+      bool HasPercent {false};
+    };
+
+    /// @brief A table's horizontal and vertical border spacing.
+    KRYS_NODISCARD LayoutSize TableBorderSpacing(const css::ComputedStyle &style) noexcept
+    {
+      // FIXME: The collapsing border model, which has no spacing.
+      auto zoom = style.UsedZoomForLength();
+      return {css::ToUsed<LayoutUnit>(style.BorderSpacing()->Width(), zoom),
+              css::ToUsed<LayoutUnit>(style.BorderSpacing()->Height(), zoom)};
+    }
+
+    /// @brief Moves everything in @p fragment down by @p offset.
+    void MoveTableCellContent(BoxFragment &fragment, LayoutUnit offset) noexcept
+    {
+      for (auto &child : fragment.Children)
+      {
+        child.BorderBoxRect.Move(0_lu, offset);
+      }
+      for (auto &line : fragment.Lines)
+      {
+        line.LineBoxRect.Move(0_lu, offset);
+        for (auto &item : line.Items)
+        {
+          item.Rect.Move(0_lu, offset);
+        }
+      }
     }
 
     KRYS_NODISCARD Maybe<css::computed::Clear> ClearedFloats(const css::ComputedStyle &style) noexcept
@@ -462,6 +611,11 @@ namespace krys::web::layout
                                                     Maybe<LayoutUnit> insetContentHeight = null) noexcept
       {
         const auto &style = box.Style();
+        if (style.Display() == css::computed::Display::Table)
+        {
+          // FIXME: Floated and absolutely positioned tables.
+          return LayoutTableBox(box, containingBlockWidth, contentLeft, top, borderBoxWidthBesideFloats);
+        }
         auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
         auto &[margin, border, padding] = edges;
         auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
@@ -539,6 +693,11 @@ namespace krys::web::layout
           BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style);
         auto definiteHeight =
           BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
+        if (box.IsTableCell())
+        {
+          // A cell's height is its content's: its row sizes it, from its specified height too.
+          minHeight = maxHeight = definiteHeight = null;
+        }
         if (insetContentHeight)
         {
           definiteHeight = insetContentHeight;
@@ -586,6 +745,7 @@ namespace krys::web::layout
         // The baseline of the last line box in normal flow: the last line with content's, or else that of the
         // last in-flow child that has one.
         auto baseline = Maybe<LayoutUnit> {};
+        auto firstBaseline = Maybe<LayoutUnit> {};
         if (HasInlineContent(box))
         {
           // Inline content: margins collapse through it only if no line has content.
@@ -594,6 +754,7 @@ namespace krys::web::layout
           contentHeight = inlineContent.Height;
           atTop = !inlineContent.HasContent;
           baseline = inlineContent.Baseline;
+          firstBaseline = inlineContent.FirstBaseline;
         }
         else
         {
@@ -742,6 +903,10 @@ namespace krys::web::layout
                                                               InlineFormattingUtils::SnapDirection::Floor));
               }
             }
+            if (!firstBaseline && laidOut.FirstBaseline)
+            {
+              firstBaseline = finalTop + *laidOut.FirstBaseline;
+            }
             fragment.Children.push_back(krys::move(laidOut.Fragment));
           }
         }
@@ -786,8 +951,631 @@ namespace krys::web::layout
                                          height + padding.Top + padding.Bottom));
         }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
-        return LaidOutBlockBox {krys::move(fragment), margin,           topMargins,
-                                bottomMargins,        collapsesThrough, krys::move(baseline)};
+        return LaidOutBlockBox {
+          krys::move(fragment),     margin, topMargins, bottomMargins, collapsesThrough, krys::move(baseline),
+          krys::move(firstBaseline)};
+      }
+
+      /// @brief A table's column widths and its own, as an automatic table layout measures them, as the
+      /// render tree's does: each column as wide as its widest cell needs at least and would take at most,
+      /// asking for the largest fixed width or percentage of its cells.
+      /// @see https://www.w3.org/TR/CSS2/tables.html#auto-table-layout
+      KRYS_NODISCARD TableWidths TableIntrinsicWidths(const ElementBox &table, const TableGrid &grid) noexcept
+      {
+        // FIXME: The fixed table layout.
+        const auto &style = table.Style();
+        auto widths = TableWidths {};
+        widths.Columns.resize(grid.ColumnCount);
+        for (const auto &rowGroup : grid.RowGroups)
+        {
+          for (const auto &row : rowGroup.Rows)
+          {
+            for (size_t index = 0; index < row.Cells.size(); ++index)
+            {
+              const auto &cell = *row.Cells[index];
+              const auto &cellStyle = cell.Style();
+              auto &column = widths.Columns[index];
+              auto edges = ResolveBlockLayoutBoxEdges(cellStyle, 0_lu);
+              const auto &cellPadding = edges.Padding;
+              auto hasPadding =
+                cellPadding.Top || cellPadding.Right || cellPadding.Bottom || cellPadding.Left;
+              if (cell.FirstChild() || css::computed::HasBorder(cellStyle) || hasPadding
+                  || css::computed::HasBackground(cellStyle))
+              {
+                column.EmptyCellsOnly = false;
+              }
+              auto content = ContentIntrinsicWidths(cell);
+              auto borderAndPadding = edges.HorizontalBorderAndPadding();
+              column.Minimum = std::max(column.Minimum, (content.Minimum + borderAndPadding).CeilToFloat());
+              column.Maximum = std::max(column.Maximum, (content.Maximum + borderAndPadding).CeilToFloat());
+
+              const auto &width = cellStyle.Width();
+              if (auto fixed = width.TryFixed(); fixed && fixed->IsPositive())
+              {
+                // Its border box width, which a fixed width larger than the others' sets.
+                auto borderBoxWidth = css::ToUsed<float>(*fixed, cellStyle.UsedZoomForLength());
+                if (cellStyle.BoxSizing() != css::computed::BoxSizing::BorderBox)
+                {
+                  borderBoxWidth += borderAndPadding.ToFloat();
+                }
+                // A percentage from another cell wins.
+                if (column.Type == TableColumnWidthType::Auto
+                    || (column.Type == TableColumnWidthType::Fixed && borderBoxWidth > column.Width))
+                {
+                  column.Type = TableColumnWidthType::Fixed;
+                  column.Width = borderBoxWidth;
+                }
+              }
+              else if (auto percentage = width.TryPercentage())
+              {
+                widths.HasPercent = true;
+                if (percentage->Value > 0
+                    && (column.Type != TableColumnWidthType::Percent || percentage->Value > column.Width))
+                {
+                  column.Type = TableColumnWidthType::Percent;
+                  column.Width = percentage->Value;
+                }
+              }
+              else if (width.IsCalculated())
+              {
+                column.Type = TableColumnWidthType::Auto;
+              }
+            }
+          }
+        }
+
+        // The table's widths add up its columns'. Percentage columns would make it wide enough for each to
+        // have its share, and the others the rest.
+        auto minimum = 0_lu;
+        auto maximum = 0_lu;
+        auto maximumForPercent = 0.f;
+        auto maximumForNonPercent = 0.f;
+        auto remainingPercent = 100.f;
+        constexpr auto tableMaximumWidth = 1'000'000.f;
+        for (auto &column : widths.Columns)
+        {
+          column.Maximum = std::max(column.Maximum, column.Minimum);
+          minimum += LayoutUnit(column.Minimum);
+          maximum += LayoutUnit(column.Maximum);
+          if (column.Type == TableColumnWidthType::Percent)
+          {
+            auto percent = std::min(column.Width, remainingPercent);
+            maximumForPercent =
+              std::max(maximumForPercent, percent > 0 ? column.Maximum * 100 / percent : tableMaximumWidth);
+            remainingPercent -= percent;
+          }
+          else
+          {
+            maximumForNonPercent += column.Maximum;
+          }
+        }
+        if (maximumForNonPercent > 0)
+        {
+          maximumForNonPercent =
+            remainingPercent > 0 ? maximumForNonPercent * 100 / remainingPercent : tableMaximumWidth;
+        }
+        // FIXME: Not scaling a table in a cell, whose columns the outer table scales.
+        widths.ScaledWidth = std::min(LayoutUnit(tableMaximumWidth),
+                                      LayoutUnit(std::max(maximumForPercent, maximumForNonPercent)));
+        maximum = std::max(maximum, widths.ScaledWidth);
+
+        auto edges = ResolveBlockLayoutBoxEdges(style, 0_lu);
+        auto spacing = TableBorderSpacing(style).Width();
+        widths.BordersPaddingAndSpacing =
+          edges.HorizontalBorderAndPadding()
+          + (grid.ColumnCount ? spacing * static_cast<int32>(grid.ColumnCount + 1) : 0_lu);
+        minimum += widths.BordersPaddingAndSpacing;
+        maximum += widths.BordersPaddingAndSpacing;
+
+        // A fixed width is both, if the columns fit.
+        if (auto fixed = style.Width().TryFixed(); fixed && fixed->IsPositive())
+        {
+          auto contentMinimum = minimum;
+          minimum = std::max(minimum, css::ToUsed<LayoutUnit>(*fixed, style.UsedZoomForLength()));
+          if (auto maximumWidth = style.MaxWidth().TryFixed())
+          {
+            minimum =
+              std::max(std::min(minimum, css::ToUsed<LayoutUnit>(*maximumWidth, style.UsedZoomForLength())),
+                       contentMinimum);
+          }
+          maximum = minimum;
+        }
+        widths.Widths = {minimum, std::max(maximum, minimum)};
+        return widths;
+      }
+
+      /// @brief A table's border box width from a sizing property, which for an HTML table includes its
+      /// borders and padding, and for a CSS table includes them only with `box-sizing: border-box`.
+      template <typename TSize>
+      KRYS_NODISCARD Maybe<LayoutUnit> TableSpecifiedWidth(const ElementBox &table, const TSize &size,
+                                                           LayoutUnit containingBlockWidth) noexcept
+      {
+        const auto &style = table.Style();
+        auto lengthPercentage = size.TryLengthPercentage();
+        if (!lengthPercentage)
+        {
+          return {};
+        }
+        auto width =
+          css::ToUsed<LayoutUnit>(*lengthPercentage, containingBlockWidth, style.UsedZoomForLength());
+        auto *element = _tree.GeneratingElement(table);
+        auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
+        if (!(htmlElement && Is<HTMLTableElement>(*htmlElement))
+            && style.BoxSizing() == css::computed::BoxSizing::ContentBox)
+        {
+          width += ResolveBlockLayoutBoxEdges(style, containingBlockWidth).HorizontalBorderAndPadding();
+        }
+        return width;
+      }
+
+      /// @brief Gives a table's columns their widths, as the render tree's automatic table layout does: each
+      /// at least its minimum, then percentage columns their share, fixed columns their width, and auto
+      /// columns the rest in proportion to their maximums, with what's left spread over fixed, percentage,
+      /// then all columns; or if they don't fit, taking back from auto, fixed, then percentage columns.
+      void DistributeTableColumnWidths(List<TableColumnLayout> &columns, float tableWidth,
+                                       bool hasPercent) noexcept
+      {
+        auto available = tableWidth;
+        auto fixedCount = 0;
+        size_t nonEmptyAutoCount = 0;
+        auto totalAuto = Maybe<float> {};
+        auto totalFixed = 0.f;
+        auto totalPercent = 0.f;
+        auto allocatedAuto = 0.f;
+        size_t emptyAutoCount = 0;
+        auto havePercent = false;
+        for (auto &column : columns)
+        {
+          column.Computed = column.Minimum;
+          available -= column.Minimum;
+          switch (column.Type)
+          {
+            case TableColumnWidthType::Fixed:
+              ++fixedCount;
+              totalFixed += column.Maximum;
+              break;
+            case TableColumnWidthType::Percent:
+              havePercent = true;
+              totalPercent += column.Width;
+              break;
+            case TableColumnWidthType::Auto:
+              if (column.EmptyCellsOnly)
+              {
+                ++emptyAutoCount;
+              }
+              else
+              {
+                ++nonEmptyAutoCount;
+                totalAuto = totalAuto.value_or(0.f) + column.Maximum;
+                allocatedAuto += column.Minimum;
+              }
+              break;
+          }
+        }
+
+        if (available > 0 && havePercent)
+        {
+          for (auto &column : columns)
+          {
+            if (column.Type == TableColumnWidthType::Percent)
+            {
+              // In layout units, as a used percentage is.
+              auto width = std::max(column.Minimum, LayoutUnit(tableWidth * column.Width / 100).ToFloat());
+              available += column.Computed - width;
+              column.Computed = width;
+            }
+          }
+          if (totalPercent > 100)
+          {
+            // Over 100%: the last columns give the excess back.
+            auto excess = tableWidth * (totalPercent - 100) / 100;
+            for (auto it = columns.rbegin(); it != columns.rend(); ++it)
+            {
+              if (it->Type != TableColumnWidthType::Percent)
+              {
+                continue;
+              }
+              auto reduction = std::min(it->Computed, excess);
+              excess -= reduction;
+              auto width = std::max(it->Minimum, it->Computed - reduction);
+              available += it->Computed - width;
+              it->Computed = width;
+            }
+          }
+        }
+
+        if (available > 0)
+        {
+          for (auto &column : columns)
+          {
+            if (column.Type == TableColumnWidthType::Fixed && column.Width > column.Computed)
+            {
+              available += column.Computed - column.Width;
+              column.Computed = column.Width;
+            }
+          }
+        }
+
+        if (available > 0 && nonEmptyAutoCount)
+        {
+          available += allocatedAuto;
+          auto equalWidth =
+            *totalAuto ? Maybe<float> {} : Maybe<float>(available / static_cast<float>(nonEmptyAutoCount));
+          for (auto &column : columns)
+          {
+            if (column.Type != TableColumnWidthType::Auto || column.EmptyCellsOnly)
+            {
+              continue;
+            }
+            column.Computed =
+              std::max(column.Computed, equalWidth ? *equalWidth : available * column.Maximum / *totalAuto);
+            available -= column.Computed;
+            if (!equalWidth)
+            {
+              *totalAuto -= column.Maximum;
+              if (*totalAuto <= 0)
+              {
+                break;
+              }
+            }
+          }
+        }
+
+        if (available > 0 && fixedCount)
+        {
+          for (auto &column : columns)
+          {
+            if (column.Type == TableColumnWidthType::Fixed)
+            {
+              auto width = available * column.Maximum / totalFixed;
+              available -= width;
+              totalFixed -= column.Maximum;
+              column.Computed += width;
+            }
+          }
+        }
+
+        if (available > 0 && hasPercent && totalPercent < 100)
+        {
+          for (auto &column : columns)
+          {
+            if (column.Type == TableColumnWidthType::Percent)
+            {
+              auto width = available * column.Width / totalPercent;
+              available -= width;
+              totalPercent -= column.Width;
+              column.Computed += width;
+              if (!available || !totalPercent)
+              {
+                break;
+              }
+            }
+          }
+        }
+
+        if (available > 0 && columns.size() > emptyAutoCount)
+        {
+          auto total = static_cast<float>(columns.size() - emptyAutoCount);
+          for (auto it = columns.rbegin(); it != columns.rend(); ++it)
+          {
+            // Auto columns with only empty cells get none.
+            if (it->Type == TableColumnWidthType::Auto && it->EmptyCellsOnly)
+            {
+              continue;
+            }
+            auto width = available / total;
+            available -= width;
+            total -= 1;
+            it->Computed += width;
+          }
+        }
+
+        if (available > 0 && emptyAutoCount && columns.size() == emptyAutoCount)
+        {
+          auto width = available / static_cast<float>(emptyAutoCount);
+          for (auto &column : columns)
+          {
+            column.Computed = width;
+            available -= width;
+          }
+        }
+
+        for (auto type :
+             {TableColumnWidthType::Auto, TableColumnWidthType::Fixed, TableColumnWidthType::Percent})
+        {
+          if (available >= 0)
+          {
+            break;
+          }
+          // Over-allocated: take it back in proportion to how far each column is over its minimum.
+          auto beyondMinimum = 0.f;
+          for (const auto &column : columns)
+          {
+            if (column.Type == type)
+            {
+              beyondMinimum += column.Computed - column.Minimum;
+            }
+          }
+          for (auto it = columns.rbegin(); it != columns.rend() && beyondMinimum > 0; ++it)
+          {
+            if (it->Type != type)
+            {
+              continue;
+            }
+            auto overMinimum = it->Computed - it->Minimum;
+            auto reduction = available * overMinimum / beyondMinimum;
+            it->Computed += reduction;
+            available -= reduction;
+            beyondMinimum -= overMinimum;
+            if (available >= 0)
+            {
+              break;
+            }
+          }
+        }
+      }
+
+      /// @brief Lays out a table, as the render tree does in the separated borders model: its columns sized
+      /// by the automatic table layout, its rows as high as their highest cell, or their cells' baselines
+      /// need, and its cells stretched to their rows, with their content aligned in them by
+      /// `vertical-align`.
+      /// @see https://www.w3.org/TR/CSS2/tables.html
+      KRYS_NODISCARD LaidOutBlockBox LayoutTableBox(const ElementBox &table, LayoutUnit containingBlockWidth,
+                                                    LayoutUnit contentLeft, LayoutUnit top,
+                                                    Maybe<LayoutUnit> borderBoxWidthBesideFloats) noexcept
+      {
+        // FIXME: Captions, the collapsing border model, specified heights and visibility: collapse.
+        const auto &style = table.Style();
+        auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
+        auto &[margin, border, padding] = edges;
+        auto grid = BuildTableGrid(table);
+        auto widths = TableIntrinsicWidths(table, grid);
+        auto spacing = TableBorderSpacing(style);
+
+        // Its width: the specified one, or else as much of the containing block as its columns would take,
+        // within min-width and max-width but at least its minimum.
+        auto width = 0_lu;
+        if (auto specified = TableSpecifiedWidth(table, style.Width(), containingBlockWidth);
+            specified && *specified > 0)
+        {
+          width = *specified;
+        }
+        else
+        {
+          auto available = borderBoxWidthBesideFloats.value_or(
+            std::max(0_lu, containingBlockWidth - margin.Left - margin.Right));
+          width = std::min(
+            available, std::max(widths.ScaledWidth + widths.BordersPaddingAndSpacing, widths.Widths.Maximum));
+        }
+        if (auto maximum = TableSpecifiedWidth(table, style.MaxWidth(), containingBlockWidth))
+        {
+          width = std::min(width, *maximum);
+        }
+        width = std::max(width, widths.Widths.Minimum);
+        if (auto minimum = TableSpecifiedWidth(table, style.MinWidth(), containingBlockWidth))
+        {
+          width = std::max(width, *minimum);
+        }
+        if (auto remaining = containingBlockWidth - margin.Left - width - margin.Right; remaining > 0)
+        {
+          auto leftIsAuto = style.MarginLeft().IsAuto();
+          auto rightIsAuto = style.MarginRight().IsAuto();
+          if (leftIsAuto && rightIsAuto)
+          {
+            margin.Left = remaining / 2;
+            margin.Right = remaining - margin.Left;
+          }
+          else if (leftIsAuto)
+          {
+            margin.Left = remaining;
+          }
+        }
+
+        // The columns' positions, each after the spacing before it.
+        DistributeTableColumnWidths(widths.Columns, (width - widths.BordersPaddingAndSpacing).ToFloat(),
+                                    widths.HasPercent);
+        List<LayoutUnit> columnPositions {0_lu};
+        for (const auto &column : widths.Columns)
+        {
+          columnPositions.push_back(columnPositions.back() + LayoutUnit::FromFloatCeil(column.Computed)
+                                    + spacing.Width());
+        }
+
+        auto contentWidth = std::max(0_lu, width - edges.HorizontalBorderAndPadding());
+        auto &geometry = _layoutState->EnsureGeometryForBox(table);
+        SetBlockLayoutGeometryEdges(geometry, edges);
+        geometry.SetContentBoxWidth(contentWidth);
+        geometry.SetContentBoxHeight(0_lu);
+        geometry.SetTopLeft({contentLeft + margin.Left, top});
+
+        BoxFragment fragment;
+        fragment.GeneratingBox = ShareCheckedPtr<const Box>(&table);
+        auto contentTop = border.Top + padding.Top;
+        auto rowGroupTop = contentTop;
+        auto isFirstRowGroup = true;
+        for (const auto &rowGroup : grid.RowGroups)
+        {
+          // Each cell laid out at its column's width.
+          List<List<LaidOutBlockBox>> cells;
+          for (const auto &row : rowGroup.Rows)
+          {
+            auto &rowCells = cells.emplace_back();
+            for (size_t index = 0; index < row.Cells.size(); ++index)
+            {
+              const auto &cell = *row.Cells[index];
+              auto cellWidth = columnPositions[index + 1] - columnPositions[index] - spacing.Width();
+              auto cellEdges = ResolveBlockLayoutBoxEdges(cell.Style(), contentWidth);
+              auto unusedFloats = CreateUnique<PlacedFloats>(cell);
+              rowCells.push_back(
+                LayoutBlockBox(cell, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
+                               std::max(0_lu, cellWidth - cellEdges.HorizontalBorderAndPadding())));
+            }
+          }
+
+          // Each row as high as its specified height, its highest cell, and what its baseline-aligned cells
+          // need above and below the row's baseline, with the spacing after it (and before the first).
+          List<LayoutUnit> rowPositions {isFirstRowGroup ? spacing.Height() : 0_lu};
+          List<LayoutUnit> rowBaselines;
+          for (size_t rowIndex = 0; rowIndex < rowGroup.Rows.size(); ++rowIndex)
+          {
+            const auto &row = rowGroup.Rows[rowIndex];
+            auto rowTop = rowPositions.back();
+            auto specifiedHeight = Maybe<float> {};
+            auto addSpecifiedHeight = [&](const css::ComputedStyle &heightStyle)
+            {
+              if (auto fixed = heightStyle.Height().TryFixed(); fixed && fixed->IsPositive())
+              {
+                auto height = css::ToUsed<float>(*fixed, heightStyle.UsedZoomForLength());
+                specifiedHeight = std::max(specifiedHeight.value_or(0.f), height);
+              }
+            };
+            addSpecifiedHeight(row.Row->Style());
+            for (const auto *cell : row.Cells)
+            {
+              addSpecifiedHeight(cell->Style());
+            }
+            auto rowBottom = std::max(rowTop + LayoutUnit(specifiedHeight.value_or(0.f)), 0_lu);
+            auto baseline = 0_lu;
+            auto baselineDescent = 0_lu;
+            for (size_t index = 0; index < row.Cells.size(); ++index)
+            {
+              const auto &cell = *row.Cells[index];
+              const auto &laidOut = cells[rowIndex][index];
+              auto cellEdges = ResolveBlockLayoutBoxEdges(cell.Style(), contentWidth);
+              auto height = laidOut.Fragment.BorderBoxRect.Height();
+              if (auto fixed = cell.Style().Height().TryFixed(); fixed && fixed->IsPositive())
+              {
+                auto specified = css::ToUsed<LayoutUnit>(*fixed, cell.Style().UsedZoomForLength());
+                if (cell.Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
+                {
+                  specified += cellEdges.VerticalBorderAndPadding();
+                }
+                height = std::max(height, specified);
+              }
+              rowBottom = std::max(rowBottom, rowTop + height);
+              if (TableCellIsBaselineAligned(cell))
+              {
+                auto cellBaseline = TableCellBaseline(laidOut, cellEdges);
+                if (cellBaseline > cellEdges.Border.Top + cellEdges.Padding.Top)
+                {
+                  baseline = std::max(baseline, cellBaseline);
+                  baselineDescent = std::max(baselineDescent, height - cellBaseline);
+                  rowBottom = std::max(rowBottom, rowTop + baseline + baselineDescent);
+                }
+              }
+            }
+            rowBaselines.push_back(baseline);
+            rowPositions.push_back(std::max(rowBottom + spacing.Height(), rowTop));
+          }
+
+          // The row group spans the table's content box, and its rows it; each cell stretches to its row,
+          // with its content moved down to align it in there.
+          BoxFragment rowGroupFragment;
+          rowGroupFragment.GeneratingBox = ShareCheckedPtr<const Box>(rowGroup.RowGroup);
+          rowGroupFragment.BorderBoxRect =
+            LayoutRect(border.Left + padding.Left, rowGroupTop, contentWidth, rowPositions.back());
+          SetTablePartGeometry(*rowGroup.RowGroup, rowGroupFragment.BorderBoxRect);
+          for (size_t rowIndex = 0; rowIndex < rowGroup.Rows.size(); ++rowIndex)
+          {
+            const auto &row = rowGroup.Rows[rowIndex];
+            auto rowHeight = rowPositions[rowIndex + 1] - rowPositions[rowIndex] - spacing.Height();
+            BoxFragment rowFragment;
+            rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(row.Row);
+            rowFragment.BorderBoxRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
+            SetTablePartGeometry(*row.Row, rowFragment.BorderBoxRect);
+            for (size_t index = 0; index < row.Cells.size(); ++index)
+            {
+              const auto &cell = *row.Cells[index];
+              auto &laidOut = cells[rowIndex][index];
+              auto cellEdges = ResolveBlockLayoutBoxEdges(cell.Style(), contentWidth);
+              auto height = laidOut.Fragment.BorderBoxRect.Height();
+              auto offset =
+                TableCellContentOffset(cell, laidOut, cellEdges, rowHeight, rowBaselines[rowIndex]);
+              MoveTableCellContent(laidOut.Fragment, offset);
+              laidOut.Fragment.BorderBoxRect =
+                LayoutRect(columnPositions[index] + spacing.Width(), 0_lu,
+                           laidOut.Fragment.BorderBoxRect.Width(), std::max(rowHeight, height));
+              auto &cellGeometry = _layoutState->EnsureGeometryForBox(cell);
+              cellGeometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
+              rowFragment.Children.push_back(krys::move(laidOut.Fragment));
+            }
+            rowGroupFragment.Children.push_back(krys::move(rowFragment));
+          }
+          rowGroupTop += rowPositions.back();
+          fragment.Children.push_back(krys::move(rowGroupFragment));
+          isFirstRowGroup = false;
+        }
+
+        auto height = rowGroupTop - contentTop;
+        geometry.SetContentBoxHeight(height);
+        fragment.BorderBoxRect =
+          LayoutRect(contentLeft + margin.Left, top, width, height + edges.VerticalBorderAndPadding());
+        fragment.ContentBoxRect = LayoutRect(border.Left + padding.Left, contentTop, contentWidth, height);
+        auto topMargins = AdjoiningMargins {};
+        topMargins.Add(margin.Top);
+        auto bottomMargins = AdjoiningMargins {};
+        bottomMargins.Add(margin.Bottom);
+        return LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, false, null, null};
+      }
+
+      /// @brief Gives the inline formatting context and float placement the geometry of a row group or row,
+      /// at @p rect in its parent.
+      void SetTablePartGeometry(const ElementBox &box, const LayoutRect &rect) noexcept
+      {
+        auto &geometry = _layoutState->EnsureGeometryForBox(box);
+        SetBlockLayoutGeometryEdges(geometry, {});
+        geometry.SetContentBoxWidth(rect.Width());
+        geometry.SetContentBoxHeight(rect.Height());
+        geometry.SetTopLeft(rect.Location());
+      }
+
+      /// @brief Whether @p cell aligns its content to its row's baseline.
+      KRYS_NODISCARD static bool TableCellIsBaselineAligned(const ElementBox &cell) noexcept
+      {
+        const auto &verticalAlign = cell.Style().VerticalAlign();
+        return !verticalAlign.IsTop() && !verticalAlign.IsMiddle() && !verticalAlign.IsBottom()
+               && !verticalAlign.IsWebkitBaselineMiddle();
+      }
+
+      /// @brief A cell's baseline from its border box's top: its first line's, or else the bottom of its
+      /// content box.
+      /// @see https://www.w3.org/TR/CSS2/tables.html#height-layout
+      KRYS_NODISCARD static LayoutUnit TableCellBaseline(const LaidOutBlockBox &cell,
+                                                         const BlockLayoutBoxEdges &edges) noexcept
+      {
+        return cell.FirstBaseline.value_or(cell.Fragment.BorderBoxRect.Height() - edges.Border.Bottom
+                                           - edges.Padding.Bottom);
+      }
+
+      /// @brief How far a cell's content moves down to align it in a row @p rowHeight high whose baseline is
+      /// @p rowBaseline: to the baseline, or the top, middle or bottom.
+      KRYS_NODISCARD static LayoutUnit TableCellContentOffset(const ElementBox &cell,
+                                                              const LaidOutBlockBox &laidOut,
+                                                              const BlockLayoutBoxEdges &edges,
+                                                              LayoutUnit rowHeight,
+                                                              LayoutUnit rowBaseline) noexcept
+      {
+        const auto &verticalAlign = cell.Style().VerticalAlign();
+        auto height = laidOut.Fragment.BorderBoxRect.Height();
+        if (verticalAlign.IsMiddle())
+        {
+          return (rowHeight - height) / 2;
+        }
+        if (verticalAlign.IsBottom())
+        {
+          return rowHeight - height;
+        }
+        if (!TableCellIsBaselineAligned(cell))
+        {
+          return 0_lu;
+        }
+        auto baseline = TableCellBaseline(laidOut, edges);
+        auto borderAndPaddingTop = edges.Border.Top + edges.Padding.Top;
+        if (!cell.FirstInFlowChild() && baseline == borderAndPaddingTop)
+        {
+          return 0_lu;
+        }
+        return baseline > borderAndPaddingTop || !height ? rowBaseline - baseline : 0_lu;
       }
 
       /// @brief Where a float avoider goes beside the floats: its border box's top left in its parent, and
@@ -1054,6 +1842,10 @@ namespace krys::web::layout
             laidOut.HasContent = true;
             laidOut.Baseline = LayoutUnit(InlineFormattingUtils::SnapToInt(
               line.LineBoxTop() + line.Baseline(), container, InlineFormattingUtils::SnapDirection::Floor));
+            if (!laidOut.FirstBaseline)
+            {
+              laidOut.FirstBaseline = laidOut.Baseline;
+            }
           }
         }
         auto firstLine = fragment.Lines.size() - displayContent.LineList.size();
@@ -1526,6 +2318,10 @@ namespace krys::web::layout
       KRYS_NODISCARD IntrinsicWidths BorderBoxIntrinsicWidths(const ElementBox &box) noexcept
       {
         const auto &style = box.Style();
+        if (style.Display() == css::computed::Display::Table)
+        {
+          return TableIntrinsicWidths(box, BuildTableGrid(box)).Widths;
+        }
         auto borderAndPadding = ResolveBlockLayoutBoxEdges(style, 0_lu).HorizontalBorderAndPadding();
         auto widths = IntrinsicWidths {};
         if (auto width = BlockLayoutContentSize(style.Width(), null, borderAndPadding, style))

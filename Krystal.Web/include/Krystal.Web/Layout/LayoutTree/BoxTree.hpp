@@ -22,8 +22,10 @@ namespace krys::web::layout
   /// @note So far it generates block boxes (`display: block`, `flow-root` or `list-item`, in flow, floated
   /// or absolutely positioned), inline boxes (`display: inline`), inline-blocks, images, list markers, line
   /// breaks and text, wrapping inline-level content next to in-flow block-level boxes in anonymous block
-  /// boxes. Any other element is left out with its subtree, as are in-flow block-level boxes inside inline
-  /// boxes. Text isn't transformed (`text-transform`).
+  /// boxes; and block-level tables with their row groups, rows and cells, wrapping other children of a table
+  /// in anonymous row groups, of a row group in anonymous rows and of a row in anonymous cells. Any other
+  /// element is left out with its subtree, as are in-flow block-level boxes inside inline boxes and table
+  /// parts outside tables. Text isn't transformed (`text-transform`).
   /// @see https://drafts.csswg.org/css-display-3/#box-tree
   class BoxTree
   {
