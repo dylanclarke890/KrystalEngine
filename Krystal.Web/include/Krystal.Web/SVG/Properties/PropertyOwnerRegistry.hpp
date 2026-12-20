@@ -39,16 +39,6 @@ namespace krys::web::svg
 {
   class ConditionalProcessingAttributes;
 
-  template <typename T>
-  concept HasFastPropertyForAttribute = requires(const T &element, const QualifiedName &name) {
-    { element.PropertyForAttribute(name) } -> SameType<AnimatedProperty *>;
-  };
-}
-
-namespace krys::web::svg
-{
-  class ConditionalProcessingAttributes;
-
   /// @brief The property registry of @p TOwner: the attributes its own properties reflect, each with the
   /// accessor that reaches the property, then those of @p TBaseTypes, the owner's bases that have properties.
   template <typename TOwner, typename... TBaseTypes>
@@ -259,12 +249,6 @@ namespace krys::web::svg
     void SetAnimatedPropertyDirty(const QualifiedName &attributeName,
                                   AnimatedProperty &animatedProperty) const noexcept override
     {
-      if (auto *property = FastAnimatedPropertyLookup(_owner, attributeName))
-      {
-        property->SetDirty();
-        return;
-      }
-
       LookupRecursivelyAndApply(attributeName,
                                 [&](auto &accessor) { accessor.SetDirty(_owner, animatedProperty); });
     }
@@ -280,30 +264,10 @@ namespace krys::web::svg
         });
     }
 
-    KRYS_NODISCARD static AnimatedProperty *
-      FastAnimatedPropertyLookup(TOwner &owner, const QualifiedName &attributeName) noexcept
-    {
-      if constexpr (HasFastPropertyForAttribute<TOwner>)
-      {
-        return owner.PropertyForAttribute(attributeName);
-      }
-      else
-      {
-        (void)owner;
-        (void)attributeName;
-        return nullptr;
-      }
-    }
-
     // Finds the property whose name is attributeName and returns the synchronize
     // string through the associated MemberAccessor.
     KRYS_NODISCARD Maybe<DOMString> Synchronize(const QualifiedName &attributeName) const noexcept override
     {
-      if (auto *property = FastAnimatedPropertyLookup(_owner, attributeName))
-      {
-        return property->Synchronize();
-      }
-
       Maybe<DOMString> value;
       LookupRecursivelyAndApply(attributeName, [&](auto &accessor) { value = accessor.Synchronize(_owner); });
       return value;
@@ -329,11 +293,6 @@ namespace krys::web::svg
     KRYS_NODISCARD bool
       IsAnimatedPropertyAttribute(const QualifiedName &attributeName) const noexcept override
     {
-      if (FastAnimatedPropertyLookup(_owner, attributeName))
-      {
-        return true;
-      }
-
       bool isAnimatedPropertyAttribute = false;
       LookupRecursivelyAndApply(attributeName, [&](auto &accessor)
                                 { isAnimatedPropertyAttribute = accessor.IsAnimatedProperty(); });

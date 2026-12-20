@@ -15,6 +15,7 @@
 #include "Krystal.Web/SVG/SVGPoint.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
+#include <limits>
 #include <numbers>
 
 namespace krys::web::svg::tests
@@ -35,12 +36,11 @@ namespace krys::web::svg::tests
     CHECK(rect.Rx().ToString() == u8"5");
     // Negative radii are reported as errors, but kept (the ry property ignores them).
     CHECK(rect.Ry().ToString() == u8"-6");
-    CHECK(rect.PropertyForAttribute(SVGNames::WidthAttr()) == &rect.WidthAnimated());
-    CHECK(rect.PropertyForAttribute(SVGNames::CxAttr()) == nullptr);
+    CHECK(rect.IsAnimatedPropertyAttribute(SVGNames::WidthAttr()));
+    CHECK_FALSE(rect.IsAnimatedPropertyAttribute(SVGNames::CxAttr()));
 
     auto &circle = ById<SVGCircleElement>(*document, u8"circle");
     CHECK(circle.R().ToString() == u8"3");
-    CHECK(circle.PropertyForAttribute(SVGNames::RAttr()) == &circle.RAnimated());
 
     auto &ellipse = ById<SVGEllipseElement>(*document, u8"ellipse");
     CHECK(ellipse.Ry().ToString() == u8"4");
@@ -63,13 +63,17 @@ namespace krys::web::svg::tests
 
     auto &pathLength = rect.PathLengthAnimated();
     CHECK(pathLength.BaseVal() == 0);
-    REQUIRE_FALSE(rect.SetAttribute(u8"pathLength", u8" 12.5px").HasException());
+    CHECK_FALSE(rect.PathLength());
+    REQUIRE_FALSE(rect.SetAttribute(u8"pathLength", u8" 12.5 ").HasException());
     CHECK(rect.PathLength() == 12.5f);
-    REQUIRE_FALSE(rect.SetAttribute(u8"pathLength", u8"x").HasException());
-    CHECK(rect.PathLength() == 0);
+    // pathLength is a <number>: anything else is an error, which leaves it as if it were absent.
+    REQUIRE_FALSE(rect.SetAttribute(u8"pathLength", u8"12.5px").HasException());
+    CHECK_FALSE(rect.PathLength());
+    CHECK(pathLength.BaseVal() == 0);
   }
 
-  TEST_CASE("SVGGeometryElement: lengths and points", "[SVG][SVGGeometryElement]")
+  TEST_CASE("SVGGeometryElement: lengths and points",
+            "[SVG][SVGGeometryElement][svg:InterfaceSVGGeometryElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body><svg width=200 height=100><rect id=rect x=10 y=10 width=30 height=40 />)html"
@@ -78,11 +82,11 @@ namespace krys::web::svg::tests
       u8R"html(</svg><svg style="display: none"><rect id=unrendered width=10 height=10 /></svg></body>)html"};
 
     // The perimeter of the shape's path.
-    CHECK(ById<SVGRectElement>(*fixture.Document, u8"rect").GetTotalLength() == Approx(140));
-    CHECK(ById<SVGCircleElement>(*fixture.Document, u8"circle").GetTotalLength()
+    CHECK(ById<SVGRectElement>(*fixture.Document, u8"rect").GetTotalLength().Value() == Approx(140));
+    CHECK(ById<SVGCircleElement>(*fixture.Document, u8"circle").GetTotalLength().Value()
           == Approx(20 * std::numbers::pi_v<float>).epsilon(0.01));
     auto &line = ById<SVGLineElement>(*fixture.Document, u8"line");
-    CHECK(line.GetTotalLength() == Approx(50));
+    CHECK(line.GetTotalLength().Value() == Approx(50));
 
     // Points along it, clamped to its length.
     auto point = line.GetPointAtLength(25);
@@ -96,22 +100,27 @@ namespace krys::web::svg::tests
     REQUIRE_FALSE(start.HasException());
     CHECK(start.Value()->Value() == PointF(0, 0));
 
-    // An unrendered shape has no length, and asking for a point throws.
+    // A non-rendered shape's geometry isn't computed, so the queries throw.
     auto &unrendered = ById<SVGRectElement>(*fixture.Document, u8"unrendered");
-    CHECK(unrendered.GetTotalLength() == 0);
+    CHECK(unrendered.GetTotalLength().HasException());
     CHECK(unrendered.GetPointAtLength(1).HasException());
+    CHECK(unrendered.IsPointInFill({5, 5}).HasException());
+    CHECK(unrendered.IsPointInStroke({5, 5}).HasException());
 
     // Hit testing in the shape's own coordinates, whatever its fill and stroke.
     auto &rect = ById<SVGRectElement>(*fixture.Document, u8"rect");
-    CHECK(rect.IsPointInFill({20, 20}));
-    CHECK_FALSE(rect.IsPointInFill({5, 20}));
-    CHECK_FALSE(rect.IsPointInStroke({10, 20}));
-    CHECK_FALSE(unrendered.IsPointInFill({5, 5}));
+    CHECK(rect.IsPointInFill({20, 20}).Value());
+    CHECK_FALSE(rect.IsPointInFill({5, 20}).Value());
+    CHECK_FALSE(rect.IsPointInStroke({10, 20}).Value());
 
     auto &polyline = ById<SVGPolylineElement>(*fixture.Document, u8"polyline");
-    CHECK(polyline.IsPointInFill({8, 2}));
-    CHECK(polyline.IsPointInStroke({5, 0.5f}));
-    CHECK_FALSE(polyline.IsPointInStroke({5, 2}));
+    CHECK(polyline.IsPointInFill({8, 2}).Value());
+    CHECK(polyline.IsPointInStroke({5, 0.5f}).Value());
+    CHECK_FALSE(polyline.IsPointInStroke({5, 2}).Value());
+
+    // A point that isn't finite is in neither.
+    CHECK_FALSE(rect.IsPointInFill({std::numeric_limits<double>::infinity(), 20}).Value());
+    CHECK_FALSE(rect.IsPointInStroke({10, std::numeric_limits<double>::quiet_NaN()}).Value());
 
     // getBBox is the object bounding box, in the element's coordinates.
     auto bbox = rect.GetBBox();
@@ -144,7 +153,18 @@ namespace krys::web::svg::tests
 
     // pathLength scales the dashes by the path's length over it: 100 on and 50 off rather than 10 and 5.
     auto &path = ById<SVGGeometryElement>(*fixture.Document, u8"path");
-    CHECK(path.IsPointInStroke({12, 0}));
-    CHECK_FALSE(path.IsPointInStroke({120, 0}));
+    CHECK(path.IsPointInStroke({12, 0}).Value());
+    CHECK_FALSE(path.IsPointInStroke({120, 0}).Value());
+    CHECK(path.PathLength() == 10);
+
+    // A pathLength of 0 scales them infinitely, so the first dash covers the whole path; a negative one is an
+    // error, as if it were absent.
+    REQUIRE_FALSE(path.SetAttribute(u8"pathLength", u8"0").HasException());
+    CHECK(path.PathLength() == 0);
+    CHECK(path.IsPointInStroke({60, 0}).Value());
+    REQUIRE_FALSE(path.SetAttribute(u8"pathLength", u8"-1").HasException());
+    CHECK_FALSE(path.PathLength());
+    CHECK(path.PathLengthAnimated().BaseVal() == 0);
+    CHECK_FALSE(path.IsPointInStroke({12, 0}).Value());
   }
 }

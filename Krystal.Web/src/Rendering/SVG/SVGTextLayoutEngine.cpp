@@ -206,11 +206,7 @@ namespace krys::web
       _textPathStartOffset = startOffset.Factor();
       if (RefPtr targetElement = ShareRefPtr(textPath.TargetElement()))
       {
-        // FIXME: A value of zero is valid. Need to differentiate this case from being unspecified.
-        if (float pathLength = targetElement->PathLength())
-        {
-          _textPathStartOffset *= _textPathLength / pathLength;
-        }
+        _textPathStartOffset = targetElement->ScaleDistanceAlongPath(_textPathStartOffset, _textPathLength);
       }
     }
 

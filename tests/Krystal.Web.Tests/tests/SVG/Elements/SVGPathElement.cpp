@@ -67,14 +67,16 @@ namespace krys::web::svg::tests
 
     // Measured on the path data, rendered or not.
     auto &path = PathById(*document, u8"p");
-    CHECK(path.GetTotalLength() == Approx(60));
+    CHECK(path.GetTotalLength().Value() == Approx(60));
     auto point = path.GetPointAtLength(55);
     REQUIRE_FALSE(point.HasException());
     CHECK(point.Value()->Value() == PointF(35, 40));
 
-    // An empty path has no length, and asking for a point throws.
+    // An empty path has no length, and its points are at the origin.
     auto &empty = PathById(*document, u8"empty");
-    CHECK(empty.GetTotalLength() == 0);
-    CHECK(empty.GetPointAtLength(0).HasException());
+    CHECK(empty.GetTotalLength().Value() == 0);
+    auto origin = empty.GetPointAtLength(5);
+    REQUIRE_FALSE(origin.HasException());
+    CHECK(origin.Value()->Value() == PointF());
   }
 }

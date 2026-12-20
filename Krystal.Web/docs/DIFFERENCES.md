@@ -288,6 +288,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - Filters run on the GPU in float textures: a Gaussian blur is a true Gaussian rather than three box blurs, and nothing is quantised between effects, so an edge-detecting convolution of a smooth gradient stays smooth where Chrome amplifies the banding.
 - `viewportElement` is the nearest `<svg>` ancestor, or a `<symbol>` that a `<use>` instances, as SVG 2 lists the elements that establish a viewport; Chrome also returns any `<symbol>` or `<image>` ancestor.
 - `clip` isn't a presentation attribute, as SVG 2 leaves it out; Chrome keeps it from SVG 1.1.
+- A non-rendered shape's geometry isn't computed, so `isPointInFill`, `isPointInStroke`, `getTotalLength` and `getPointAtLength` throw an `InvalidStateError` for it, as SVG 2 allows, and `getBBox` returns an empty rectangle; Chrome computes the geometry from the shape's style. A `<path>`'s length and points come from its path data either way.
 
 ## MathML
 

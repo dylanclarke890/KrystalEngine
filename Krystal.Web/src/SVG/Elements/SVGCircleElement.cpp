@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -32,38 +11,20 @@ namespace krys::web
         _cy(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical)),
         _r(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGCircleElement::_cx>(SVGNames::CxAttr());
       PropertyRegistry::RegisterProperty<&SVGCircleElement::_cy>(SVGNames::CyAttr());
       PropertyRegistry::RegisterProperty<&SVGCircleElement::_r>(SVGNames::RAttr());
     }
   }
 
-  svg::AnimatedProperty *SVGCircleElement::PropertyForAttribute(const QualifiedName &name) const noexcept
-  {
-    if (name == SVGNames::CxAttr())
-    {
-      return _cx.get();
-    }
-    if (name == SVGNames::CyAttr())
-    {
-      return _cy.get();
-    }
-    if (name == SVGNames::RAttr())
-    {
-      return _r.get();
-    }
-    return nullptr;
-  }
-
   void SVGCircleElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                           Maybe<DOMStringView> value) noexcept
   {
     auto string = value.value_or(DOMStringView {});
-
     if (name == SVGNames::CxAttr())
     {
       _cx->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string));
@@ -77,7 +38,6 @@ namespace krys::web
       _r->SetBaseValInternal(
         svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string, svg::NegativeLengths::Forbid));
     }
-
     SVGGeometryElement::AttributeChanged(name, oldValue, value);
   }
 
@@ -85,11 +45,11 @@ namespace krys::web
   {
     if (PropertyRegistry::IsKnownAttribute(attributeName))
     {
+      // They're presentation attributes, so the style brings the change to the renderer.
       InstanceInvalidationGuard guard(*this);
       SetPresentationalHintStyleIsDirty();
       return;
     }
-
     SVGGeometryElement::SVGAttributeChanged(attributeName);
   }
 

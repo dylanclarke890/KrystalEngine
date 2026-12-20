@@ -153,9 +153,8 @@ namespace krys::web::svg::tests
     CHECK(a.ViewBoxToViewTransform(200, 100) == AffineTransform(0.5, 0, 0, 0.5, 0, 0));
     CHECK(d.ViewBoxToViewTransform(200, 100).IsIdentity());
 
-    // Viewport elements, including <foreignObject>s.
-    CHECK(svg::NearestViewportElement(c) == &b);
-    CHECK(svg::NearestViewportElement(a) == nullptr);
+    CHECK(c.ViewportElement() == &b);
+    CHECK(a.ViewportElement() == nullptr);
 
     // A view box makes lengths relative, as do the default width and height.
     CHECK(b.HasRelativeLengths());

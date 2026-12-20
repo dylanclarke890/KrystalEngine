@@ -729,41 +729,34 @@ namespace krys::web
     }
     else
     {
-      float scaleFactor = 1;
-
-      if (auto *geometryElement = DynamicDowncast<SVGGeometryElement>(*element))
+      // Dashes are distances along the path, in pathLength's units if the shape has one.
+      auto *geometryElement = DynamicDowncast<SVGGeometryElement>(*element);
+      auto *shape = DynamicDowncast<LegacyRenderSVGShape>(renderer);
+      float totalLength =
+        geometryElement && shape && geometryElement->PathLength() ? shape->GetTotalLength() : 0;
+      auto alongPath = [&](float distance)
       {
-        krys_debug_assert(renderer.IsLegacyRenderSVGShape());
-        // FIXME: A value of zero is valid. Need to differentiate this case from being unspecified.
-        if (float pathLength = geometryElement->PathLength())
-        {
-          if (auto *shape = DynamicDowncast<LegacyRenderSVGShape>(renderer))
-          {
-            scaleFactor = shape->GetTotalLength() / pathLength;
-          }
-        }
-      }
+        return geometryElement ? geometryElement->ScaleDistanceAlongPath(distance, totalLength) : distance;
+      };
 
       bool canSetLineDash = false;
-      auto dashArray = List<float>(
-        std::from_range, dashes
-                           | std::views::transform(
-                             [&](const auto &dash) -> float
-                             {
-                               auto value =
-                                 lengthContext.ValueForLength(dash, style.UsedZoomForLength()) * scaleFactor;
-                               if (value > 0)
-                               {
-                                 canSetLineDash = true;
-                               }
-                               return value;
-                             }));
+      auto dashArray = List<float>(std::from_range, dashes
+                                                      | std::views::transform(
+                                                        [&](const auto &dash) -> float
+                                                        {
+                                                          auto value = alongPath(lengthContext.ValueForLength(
+                                                            dash, style.UsedZoomForLength()));
+                                                          if (value > 0)
+                                                          {
+                                                            canSetLineDash = true;
+                                                          }
+                                                          return value;
+                                                        }));
 
       if (canSetLineDash)
       {
-        context.SetLineDash(krys::move(dashArray),
-                            lengthContext.ValueForLength(style.StrokeDashOffset(), style.UsedZoomForLength())
-                              * scaleFactor);
+        context.SetLineDash(krys::move(dashArray), alongPath(lengthContext.ValueForLength(
+                                                     style.StrokeDashOffset(), style.UsedZoomForLength())));
       }
       else
       {

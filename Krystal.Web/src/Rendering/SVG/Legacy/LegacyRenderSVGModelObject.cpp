@@ -184,8 +184,7 @@ namespace krys::web
     {
       krys_debug_assert(element);
 
-      auto *stopAtElement = svg::NearestViewportElement(*element);
-      krys_debug_assert(stopAtElement);
+      auto *stopAtElement = element->ViewportElement();
 
       AffineTransform localTransform;
       Node *current = element;

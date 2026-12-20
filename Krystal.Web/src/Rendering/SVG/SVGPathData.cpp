@@ -109,7 +109,7 @@ namespace krys::web
 
     Path PathFromPolygonElement(const SVGPolygonElement &element) noexcept
     {
-      const auto &points = element.Points().Items();
+      const auto &points = element.CurrentPoints().Items();
       if (points.empty())
       {
         return {};
@@ -130,7 +130,7 @@ namespace krys::web
 
     Path PathFromPolylineElement(const SVGPolylineElement &element) noexcept
     {
-      const auto &points = element.Points().Items();
+      const auto &points = element.CurrentPoints().Items();
       if (points.empty())
       {
         return {};

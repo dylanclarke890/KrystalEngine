@@ -1,31 +1,10 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 
 namespace krys::web
 {
-  /// @brief The `<rect>` element: a rectangle, with optionally rounded corners.
+  /// @brief The `<rect>` element: a rectangle, its corners rounded by `rx` and `ry`.
   /// @see https://svgwg.org/svg2-draft/shapes.html#InterfaceSVGRectElement
   class SVGRectElement final : public SVGGeometryElement
   {
@@ -42,9 +21,21 @@ namespace krys::web
   public:
     explicit SVGRectElement(Document &document) noexcept;
 
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGRectElement__x
+    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
+    {
+      return *_x;
+    }
+
     KRYS_NODISCARD const svg::Length &X() const noexcept
     {
       return _x->CurrentValue();
+    }
+
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGRectElement__y
+    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
+    {
+      return *_y;
     }
 
     KRYS_NODISCARD const svg::Length &Y() const noexcept
@@ -52,9 +43,21 @@ namespace krys::web
       return _y->CurrentValue();
     }
 
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGRectElement__width
+    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
+    {
+      return *_width;
+    }
+
     KRYS_NODISCARD const svg::Length &Width() const noexcept
     {
       return _width->CurrentValue();
+    }
+
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGRectElement__height
+    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
+    {
+      return *_height;
     }
 
     KRYS_NODISCARD const svg::Length &Height() const noexcept
@@ -62,9 +65,21 @@ namespace krys::web
       return _height->CurrentValue();
     }
 
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGRectElement__rx
+    KRYS_NODISCARD SVGAnimatedLength &RxAnimated() noexcept
+    {
+      return *_rx;
+    }
+
     KRYS_NODISCARD const svg::Length &Rx() const noexcept
     {
       return _rx->CurrentValue();
+    }
+
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGRectElement__ry
+    KRYS_NODISCARD SVGAnimatedLength &RyAnimated() noexcept
+    {
+      return *_ry;
     }
 
     KRYS_NODISCARD const svg::Length &Ry() const noexcept
@@ -72,39 +87,7 @@ namespace krys::web
       return _ry->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
-    {
-      return *_x;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
-    {
-      return *_y;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
-    {
-      return *_width;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
-    {
-      return *_height;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &RxAnimated() noexcept
-    {
-      return *_rx;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &RyAnimated() noexcept
-    {
-      return *_ry;
-    }
-
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGRectElement, SVGGeometryElement>;
-
-    KRYS_NODISCARD svg::AnimatedProperty *PropertyForAttribute(const QualifiedName &) const noexcept;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -112,17 +95,13 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD bool IsValid() const noexcept final
-    {
-      return SVGTests::IsValid();
-    }
-
+    // The geometry comes from the style, whose lengths can be relative to the viewport.
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final
     {
       return true;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
   };
 }
 

@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
@@ -28,7 +7,8 @@
 
 namespace krys::web
 {
-  /// @brief The `<path>` element: a shape drawn by path data, from its `d` attribute or the `d` property.
+  /// @brief The `<path>` element: a shape drawn by path data, from the `d` property, which its `d` attribute
+  /// is the presentation attribute of.
   /// @see https://svgwg.org/svg2-draft/paths.html#InterfaceSVGPathElement
   class SVGPathElement final : public SVGGeometryElement
   {
@@ -40,18 +20,21 @@ namespace krys::web
   public:
     explicit SVGPathElement(Document &document) noexcept;
 
-    KRYS_NODISCARD float GetTotalLength() const noexcept final;
+    /// @brief The length of the path data, which the element has whether or not it's rendered.
+    KRYS_NODISCARD ExceptionOr<float> GetTotalLength() const noexcept final;
 
     KRYS_NODISCARD ExceptionOr<Ref<SVGPoint>> GetPointAtLength(float distance) const noexcept final;
 
-    KRYS_NODISCARD RectF GetBBox(StyleUpdateStrategy = AllowStyleUpdate) noexcept final;
+    KRYS_NODISCARD RectF GetBBox(StyleUpdateStrategy styleUpdateStrategy = AllowStyleUpdate) noexcept final;
 
     /// @brief The path data the element is drawn with: the `d` property's once it has a renderer, otherwise
     /// the `d` attribute's.
     KRYS_NODISCARD const svg::PathData &PathData() const noexcept;
 
+    /// @brief The element's path, from `PathData`.
     KRYS_NODISCARD Path GetPath() const noexcept;
 
+    /// @brief Tells the `<mpath>` elements that refer to the element that its path changed.
     void PathDidChange() noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGPathElement, SVGGeometryElement>;
@@ -62,19 +45,12 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD bool IsValid() const noexcept final
-    {
-      return SVGTests::IsValid();
-    }
-
     KRYS_NODISCARD bool SupportsMarkers() const noexcept final
     {
       return true;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
-
-    void InvalidateMPathDependencies() noexcept;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     void OnInsert() noexcept final;
 
@@ -86,6 +62,7 @@ namespace krys::web
 
     void CollectExtraStyleForPresentationalHints(css::MutableStyleProperties &style) noexcept override;
 
+    /// @brief Adds the `d` attribute's path data to @p style as the `d` property.
     void CollectDPresentationalHint(css::MutableStyleProperties &style) noexcept;
   };
 }

@@ -137,9 +137,9 @@ namespace krys::web::svg::tests
 
     // Path data animates as a byte stream.
     auto &path = fixture.ById<SVGPathElement>(u8"p");
-    CHECK(path.GetTotalLength() == Approx(20));
+    CHECK(path.GetTotalLength().Value() == Approx(20));
     fixture.Seek(3);
-    CHECK(path.GetTotalLength() == Approx(10));
+    CHECK(path.GetTotalLength().Value() == Approx(10));
   }
 
   TEST_CASE("SVGAnimationElement: the DOM interface", "[SVG][SVGAnimationElement]")

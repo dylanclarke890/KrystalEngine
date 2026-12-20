@@ -4501,6 +4501,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Properties/SharedPrimitiveProperty.hpp
   include/Krystal.Web/SVG/Animation/SMILTime.hpp
   include/Krystal.Web/SVG/Animation/SMILTimeContainer.hpp
+  include/Krystal.Web/SVG/SVGAnimatedPoints.hpp
   include/Krystal.Web/SVG/Animation/SVGSMILElement.hpp
   include/Krystal.Web/SVG/GradientAttributes.hpp
   include/Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp
@@ -4581,7 +4582,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGPatternElement.hpp
   include/Krystal.Web/SVG/SVGPoint.hpp
   include/Krystal.Web/SVG/SVGPointList.hpp
-  include/Krystal.Web/SVG/Elements/SVGPolyElement.hpp
   include/Krystal.Web/SVG/Elements/SVGPolygonElement.hpp
   include/Krystal.Web/SVG/Elements/SVGPolylineElement.hpp
   include/Krystal.Web/SVG/SVGPreserveAspectRatio.hpp
@@ -4649,6 +4649,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Animation/SMILTime.cpp
   src/SVG/Animation/SMILTimeContainer.cpp
   src/SVG/SVGAngle.cpp
+  src/SVG/SVGAnimatedPoints.cpp
   src/SVG/SVGPreserveAspectRatio.cpp
   src/SVG/Animation/SVGSMILElement.cpp
   src/SVG/Graphics/Filters/SVGFilterPrimitives.cpp
@@ -4713,7 +4714,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGPathElement.cpp
   src/SVG/Elements/SVGPatternElement.cpp
   src/SVG/SVGPointList.cpp
-  src/SVG/Elements/SVGPolyElement.cpp
   src/SVG/Elements/SVGPolygonElement.cpp
   src/SVG/Elements/SVGPolylineElement.cpp
   src/SVG/Elements/SVGRadialGradientElement.cpp

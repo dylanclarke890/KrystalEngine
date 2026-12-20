@@ -1,31 +1,10 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 
 namespace krys::web
 {
-  /// @brief The `<circle>` element: a circle about a centre.
+  /// @brief The `<circle>` element: a circle about (`cx`, `cy`) of radius `r`.
   /// @see https://svgwg.org/svg2-draft/shapes.html#InterfaceSVGCircleElement
   class SVGCircleElement final : public SVGGeometryElement
   {
@@ -39,9 +18,21 @@ namespace krys::web
   public:
     explicit SVGCircleElement(Document &document) noexcept;
 
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGCircleElement__cx
+    KRYS_NODISCARD SVGAnimatedLength &CxAnimated() noexcept
+    {
+      return *_cx;
+    }
+
     KRYS_NODISCARD const svg::Length &Cx() const noexcept
     {
       return _cx->CurrentValue();
+    }
+
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGCircleElement__cy
+    KRYS_NODISCARD SVGAnimatedLength &CyAnimated() noexcept
+    {
+      return *_cy;
     }
 
     KRYS_NODISCARD const svg::Length &Cy() const noexcept
@@ -49,29 +40,18 @@ namespace krys::web
       return _cy->CurrentValue();
     }
 
-    KRYS_NODISCARD const svg::Length &R() const noexcept
-    {
-      return _r->CurrentValue();
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &CxAnimated() noexcept
-    {
-      return *_cx;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &CyAnimated() noexcept
-    {
-      return *_cy;
-    }
-
+    /// @see https://svgwg.org/svg2-draft/shapes.html#__svg__SVGCircleElement__r
     KRYS_NODISCARD SVGAnimatedLength &RAnimated() noexcept
     {
       return *_r;
     }
 
-    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGCircleElement, SVGGeometryElement>;
+    KRYS_NODISCARD const svg::Length &R() const noexcept
+    {
+      return _r->CurrentValue();
+    }
 
-    KRYS_NODISCARD svg::AnimatedProperty *PropertyForAttribute(const QualifiedName &) const noexcept;
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGCircleElement, SVGGeometryElement>;
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
@@ -79,17 +59,13 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD bool IsValid() const noexcept final
-    {
-      return SVGTests::IsValid();
-    }
-
+    // The geometry comes from the style, whose lengths can be relative to the viewport.
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final
     {
       return true;
     }
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
   };
 }
 

@@ -65,7 +65,8 @@
 #include "Krystal.Web/SVG/Elements/SVGLinearGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGLineElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
-#include "Krystal.Web/SVG/Elements/SVGPolyElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPolygonElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGPolylineElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRadialGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
@@ -262,8 +263,10 @@ namespace krys::web
 
       if (auto *element = DynamicDowncast<SVGGeometryElement>(shape))
       {
-        double pathLength = element->PathLength();
-        WriteIfNotDefault(ts, u8"path length", pathLength, 0.0);
+        if (auto pathLength = element->PathLength())
+        {
+          WriteNameValuePair(ts, u8"path length", static_cast<double>(*pathLength));
+        }
       }
 
       ts << u8"}]";
@@ -370,9 +373,13 @@ namespace krys::web
       WriteNameValuePair(ts, u8"cy", circle->Cy().Value(lengthContext));
       WriteNameValuePair(ts, u8"r", circle->R().Value(lengthContext));
     }
-    else if (auto *poly = DynamicDowncast<SVGPolyElement>(svgElement))
+    else if (auto *polygon = DynamicDowncast<SVGPolygonElement>(svgElement))
     {
-      WriteNameAndQuotedValue(ts, u8"points", poly->Points().ValueAsString());
+      WriteNameAndQuotedValue(ts, u8"points", polygon->CurrentPoints().ValueAsString());
+    }
+    else if (auto *polyline = DynamicDowncast<SVGPolylineElement>(svgElement))
+    {
+      WriteNameAndQuotedValue(ts, u8"points", polyline->CurrentPoints().ValueAsString());
     }
     else if (auto *path = DynamicDowncast<SVGPathElement>(svgElement))
     {
