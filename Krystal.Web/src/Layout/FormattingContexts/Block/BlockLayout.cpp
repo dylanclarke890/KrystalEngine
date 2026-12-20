@@ -1589,6 +1589,8 @@ namespace krys::web::layout
       /// @brief Each block container's definite content height, if it has one, for the percentage heights of
       /// the atomic inline-level boxes in its lines.
       HashMap<const Box *, Maybe<LayoutUnit>> _definiteContentHeights;
+      LayoutUnit _viewportWidth;
+      LayoutUnit _viewportHeight;
 
       /// @brief The replaced boxes whose percentage heights are of a table cell's, which include their
       /// borders and padding.
@@ -1616,6 +1618,8 @@ namespace krys::web::layout
 
       KRYS_NODISCARD BoxFragment Layout(const InitialContainingBlock &root, LayoutSize viewportSize) noexcept
       {
+        _viewportWidth = viewportSize.Width();
+        _viewportHeight = viewportSize.Height();
         auto &rootGeometry = _layoutState->EnsureGeometryForBox(root);
         rootGeometry.SetContentBoxSize(viewportSize);
         auto placedFloats = CreateUnique<PlacedFloats>(root);
@@ -1643,6 +1647,27 @@ namespace krys::web::layout
       /// content box starts at @p contentLeft. Floats are placed in @p placedFloats, those of the block
       /// formatting context it's in. The fragment comes back at that position. An absolutely positioned box's
       /// @p insetContentWidth, and @p insetContentHeight if it's definite, come from its insets.
+      /// @brief Whether @p box, whose height is auto, passes its containing block's height on to its
+      /// children's percentage heights, as in quirks mode most blocks do.
+      /// @see https://quirks.spec.whatwg.org/#the-percentage-height-calculation-quirk
+      KRYS_NODISCARD bool PassesPercentageBasisThrough(const ElementBox &box) const noexcept
+      {
+        return _tree.GetDocument().InQuirksMode() && box.Style().Height().IsAuto() && !box.IsTableCell()
+               && !box.IsOutOfFlowPositioned() && !box.IsInitialContainingBlock()
+               && !box.Parent().IsTableCell();
+      }
+
+      /// @brief Whether @p box, the root or the body, fills the viewport, as in quirks mode they do with auto
+      /// heights in flow.
+      /// @see https://quirks.spec.whatwg.org/#the-html-element-fills-the-viewport-quirk
+      /// @see https://quirks.spec.whatwg.org/#the-body-element-fills-the-html-element-quirk
+      KRYS_NODISCARD bool StretchesToViewport(const ElementBox &box) const noexcept
+      {
+        return _tree.GetDocument().InQuirksMode() && (box.IsDocumentBox() || box.IsBodyBox())
+               && box.Style().Height().IsAuto() && !box.IsFloatingPositioned() && !box.IsOutOfFlowPositioned()
+               && box.IsBlockLevelBox();
+      }
+
       KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(
         const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
         LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
@@ -1763,6 +1788,20 @@ namespace krys::web::layout
         {
           definiteHeight = std::max(0_lu, *definiteHeight - verticalBorderAndPadding);
         }
+        // The height its children's percentage heights resolve against: its own if definite, or in quirks
+        // mode, past an auto height, its containing block's, less the body's and the root's margins, borders
+        // and padding; but not past a table cell, an absolutely positioned box or the initial containing
+        // block.
+        auto percentageBasis = definiteHeight;
+        if (!percentageBasis && containingBlockHeight && PassesPercentageBasisThrough(box))
+        {
+          percentageBasis = *containingBlockHeight;
+          if (box.IsBodyBox() || box.IsDocumentBox())
+          {
+            *percentageBasis =
+              std::max(0_lu, *percentageBasis - margin.Top - margin.Bottom - verticalBorderAndPadding);
+          }
+        }
 
         // The float placement and the inline formatting context read the geometry of the boxes containing
         // what they lay out, from the top left of each in its containing block up.
@@ -1771,7 +1810,7 @@ namespace krys::web::layout
         geometry.SetContentBoxWidth(usedWidth);
         geometry.SetContentBoxHeight(definiteHeight.value_or(0_lu));
         geometry.SetTopLeft({contentLeft + margin.Left, top});
-        _definiteContentHeights.insert_or_assign(&box, definiteHeight);
+        _definiteContentHeights.insert_or_assign(&box, percentageBasis);
 
         // A block formatting context root contains its floats, and its children's margins don't collapse with
         // its own. Otherwise margins collapse with the children's unless border or padding separates them;
@@ -1812,8 +1851,9 @@ namespace krys::web::layout
         if (HasInlineContent(box))
         {
           // Inline content: margins collapse through it only if no line has content.
-          auto inlineContent = LayoutInlineContent(
-            box, usedWidth, definiteHeight, LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
+          auto inlineContent =
+            LayoutInlineContent(box, usedWidth, percentageBasis, LayoutPoint(childContentLeft, contentTop),
+                                childFloats, fragment);
           contentHeight = inlineContent.Height;
           atTop = !inlineContent.HasContent;
           baseline = inlineContent.Baseline;
@@ -1842,7 +1882,7 @@ namespace krys::web::layout
             if (childBox.IsFloatingPositioned())
             {
               // A float's static position is where the content so far ends.
-              PlaceFloat(childBox, box, usedWidth, definiteHeight, childContentLeft,
+              PlaceFloat(childBox, box, usedWidth, percentageBasis, childContentLeft,
                          contentTop + contentHeight
                            + (atTop && topAdjoinsChildren ? 0_lu : pendingMargins.Collapsed()),
                          childFloats, fragment);
@@ -1885,7 +1925,7 @@ namespace krys::web::layout
                 AvoidFloats(box, childBox, null, usedWidth, childContentLeft, childTop, 0_lu, childFloats);
             }
             auto floatsBefore = childFloats.GetList().size();
-            auto laidOut = LayoutBlockBox(childBox, usedWidth, definiteHeight, childContentLeft, childTop,
+            auto laidOut = LayoutBlockBox(childBox, usedWidth, percentageBasis, childContentLeft, childTop,
                                           childFloats, besideFloats ? besideFloats->BorderBoxWidth : null);
             auto childTopMargins = pendingMargins;
             childTopMargins.Add(laidOut.TopMargins);
@@ -1898,7 +1938,7 @@ namespace krys::web::layout
               // out again where it is.
               RemoveFloatsAfter(childFloats, floatsBefore);
               laidOut =
-                LayoutBlockBox(childBox, usedWidth, definiteHeight, childContentLeft, finalTop, childFloats);
+                LayoutBlockBox(childBox, usedWidth, percentageBasis, childContentLeft, finalTop, childFloats);
             }
             auto childLeft = besideFloats ? besideFloats->Left : childContentLeft + laidOut.Margin.Left;
             if (avoidsFloats)
@@ -1908,8 +1948,8 @@ namespace krys::web::layout
                             childContentLeft, finalTop, laidOut.Fragment.BorderBoxRect.Height(), childFloats);
               if (placement.Top != finalTop || placement.BorderBoxWidth != besideFloats->BorderBoxWidth)
               {
-                laidOut = LayoutBlockBox(childBox, usedWidth, definiteHeight, childContentLeft, placement.Top,
-                                         childFloats, placement.BorderBoxWidth);
+                laidOut = LayoutBlockBox(childBox, usedWidth, percentageBasis, childContentLeft,
+                                         placement.Top, childFloats, placement.BorderBoxWidth);
               }
               if (placement.Top != finalTop)
               {
@@ -2004,6 +2044,20 @@ namespace krys::web::layout
         auto height = definiteHeight && !box.IsTableCell()
                         ? *definiteHeight
                         : BlockLayoutClamp(contentHeight, minHeight, maxHeight);
+        // In quirks mode, the root and the body fill the viewport, less their margins, and the body's less
+        // the root's margins, borders and padding.
+        if (StretchesToViewport(box))
+        {
+          auto stretched = _viewportHeight - topMargins.Collapsed() - bottomMargins.Collapsed();
+          if (box.IsBodyBox())
+          {
+            const auto &rootStyle = box.Parent().Style();
+            auto rootEdges = ResolveBlockLayoutBoxEdges(rootStyle, _viewportWidth);
+            stretched -= rootEdges.Margin.Top + rootEdges.Margin.Bottom + rootEdges.Border.Top
+                         + rootEdges.Border.Bottom + rootEdges.Padding.Top + rootEdges.Padding.Bottom;
+          }
+          height = std::max(height, stretched - verticalBorderAndPadding);
+        }
         geometry.SetContentBoxHeight(height);
         fragment.BorderBoxRect =
           LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,

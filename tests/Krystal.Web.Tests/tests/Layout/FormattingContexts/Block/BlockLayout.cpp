@@ -260,6 +260,20 @@ namespace krys::web::layout::tests
     CHECK(imageSizes[0] == LayoutSize(300, 150));
   }
 
+  TEST_CASE("BlockLayout: quirks mode percentage heights match the render tree",
+            "[Layout][BlockLayout][quirks]")
+  {
+    // In quirks mode, a percentage height resolves against the nearest ancestor with a definite height, and
+    // the body and html fill the viewport.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<style>div { border: 1px solid } .p { height: 50% }</style>)html"
+      u8R"html(<div style="height: 200px"><div><div class=p><div class=p></div></div></div></div>)html"
+      u8R"html(<div style="height: 100px; padding: 5px"><div><span><img class=p></span></div></div>)html"
+      u8R"html(<div style="position: absolute; height: 80px"><div><div class=p></div></div></div>)html");
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<body style="margin: 10px; border: 2px solid; padding: 3px"><div style="height: 50%"></div></body>)html");
+  }
+
   TEST_CASE("BlockLayout: generated quotes match the render tree",
             "[Layout][BlockLayout][css-content-3:quotes]")
   {
