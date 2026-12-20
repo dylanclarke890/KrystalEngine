@@ -1,32 +1,6 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
-
-namespace krys::web::svg
-{
-  struct LinearGradientAttributes;
-}
 
 namespace krys::web
 {
@@ -45,7 +19,33 @@ namespace krys::web
   public:
     explicit SVGLinearGradientElement(Document &document) noexcept;
 
-    bool CollectGradientAttributes(svg::LinearGradientAttributes &) noexcept;
+#pragma region SVGLinearGradientElement
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGLinearGradientElement__x1
+    KRYS_NODISCARD SVGAnimatedLength &X1Animated() noexcept
+    {
+      return *_x1;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGLinearGradientElement__y1
+    KRYS_NODISCARD SVGAnimatedLength &Y1Animated() noexcept
+    {
+      return *_y1;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGLinearGradientElement__x2
+    KRYS_NODISCARD SVGAnimatedLength &X2Animated() noexcept
+    {
+      return *_x2;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGLinearGradientElement__y2
+    KRYS_NODISCARD SVGAnimatedLength &Y2Animated() noexcept
+    {
+      return *_y2;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD const svg::Length &X1() const noexcept
     {
@@ -67,25 +67,11 @@ namespace krys::web
       return _y2->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &X1Animated() noexcept
-    {
-      return *_x1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &Y1Animated() noexcept
-    {
-      return *_y1;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &X2Animated() noexcept
-    {
-      return *_x2;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &Y2Animated() noexcept
-    {
-      return *_y2;
-    }
+    /// @brief Collects the gradient's attributes from it and its templates: those common to gradients from
+    /// any, and the line from the linear ones.
+    /// @return Whether they could be collected: false when a gradient in the chain isn't rendered.
+    /// @see https://svgwg.org/svg2-draft/pservers.html#LinearGradientElementHrefAttribute
+    bool CollectGradientAttributes(svg::LinearGradientAttributes &attributes) noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGLinearGradientElement, SVGGradientElement>;
 
@@ -95,7 +81,7 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final;
   };

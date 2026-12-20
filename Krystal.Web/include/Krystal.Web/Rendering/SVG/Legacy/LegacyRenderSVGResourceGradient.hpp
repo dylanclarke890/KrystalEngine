@@ -118,7 +118,7 @@ namespace krys::web
   protected:
     LegacyRenderSVGResourceGradient(Type, SVGGradientElement &, css::ComputedStyle &&) noexcept;
 
-    KRYS_NODISCARD static GradientSpreadMethod PlatformSpreadMethodFromSVGType(SVGSpreadMethodType) noexcept;
+    KRYS_NODISCARD static GradientSpreadMethod PlatformSpreadMethodFromSVGType(svg::SpreadMethod) noexcept;
 
   private:
     KRYS_NODISCARD GradientData::Inputs ComputeInputs(RenderElement &,

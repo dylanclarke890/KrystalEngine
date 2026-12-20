@@ -154,9 +154,9 @@ namespace krys::web
       return ts;
     }
 
-    TextStream &operator<<(TextStream &ts, const SVGSpreadMethodType &type) noexcept
+    TextStream &operator<<(TextStream &ts, const svg::SpreadMethod &type) noexcept
     {
-      ts << text::ToASCIIUpper(svg::PropertyTraits<SVGSpreadMethodType>::ToString(type));
+      ts << text::ToASCIIUpper(svg::PropertyTraits<svg::SpreadMethod>::ToString(type));
       return ts;
     }
 
@@ -443,13 +443,13 @@ namespace krys::web
 
   namespace
   {
-    void WriteCommonGradientProperties(TextStream &ts, SVGSpreadMethodType spreadMethod,
+    void WriteCommonGradientProperties(TextStream &ts, svg::SpreadMethod spreadMethod,
                                        const AffineTransform &gradientTransform,
                                        SVGUnitTypes::SVGUnitType gradientUnits) noexcept
     {
       WriteNameValuePair(ts, u8"gradientUnits", gradientUnits);
 
-      if (spreadMethod != SVGSpreadMethodPad)
+      if (spreadMethod != svg::SpreadMethod::Pad)
       {
         ts << u8" [spreadMethod=" << spreadMethod << ']';
       }

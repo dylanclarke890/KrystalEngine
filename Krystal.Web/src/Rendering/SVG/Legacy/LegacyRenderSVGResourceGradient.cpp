@@ -255,20 +255,20 @@ namespace krys::web
   }
 
   GradientSpreadMethod
-    LegacyRenderSVGResourceGradient::PlatformSpreadMethodFromSVGType(SVGSpreadMethodType method) noexcept
+    LegacyRenderSVGResourceGradient::PlatformSpreadMethodFromSVGType(svg::SpreadMethod method) noexcept
   {
     switch (method)
     {
-      case SVGSpreadMethodUnknown:
-      case SVGSpreadMethodPad:
+      case svg::SpreadMethod::Unknown:
+      case svg::SpreadMethod::Pad:
       {
         return GradientSpreadMethod::Pad;
       }
-      case SVGSpreadMethodReflect:
+      case svg::SpreadMethod::Reflect:
       {
         return GradientSpreadMethod::Reflect;
       }
-      case SVGSpreadMethodRepeat:
+      case svg::SpreadMethod::Repeat:
       {
         return GradientSpreadMethod::Repeat;
       }

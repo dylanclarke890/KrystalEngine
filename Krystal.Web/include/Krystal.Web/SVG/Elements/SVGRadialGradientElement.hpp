@@ -1,36 +1,10 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGradientElement.hpp"
 
-namespace krys::web::svg
-{
-  struct RadialGradientAttributes;
-}
-
 namespace krys::web
 {
-  /// @brief The `<radialGradient>` element: a gradient between a focal circle and an end circle.
+  /// @brief The `<radialGradient>` element: a gradient from a focal circle to an end circle.
   /// @see https://svgwg.org/svg2-draft/pservers.html#InterfaceSVGRadialGradientElement
   class SVGRadialGradientElement final : public SVGGradientElement
   {
@@ -47,7 +21,45 @@ namespace krys::web
   public:
     explicit SVGRadialGradientElement(Document &document) noexcept;
 
-    bool CollectGradientAttributes(svg::RadialGradientAttributes &) noexcept;
+#pragma region SVGRadialGradientElement
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGRadialGradientElement__cx
+    KRYS_NODISCARD SVGAnimatedLength &CxAnimated() noexcept
+    {
+      return *_cx;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGRadialGradientElement__cy
+    KRYS_NODISCARD SVGAnimatedLength &CyAnimated() noexcept
+    {
+      return *_cy;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGRadialGradientElement__r
+    KRYS_NODISCARD SVGAnimatedLength &RAnimated() noexcept
+    {
+      return *_r;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGRadialGradientElement__fx
+    KRYS_NODISCARD SVGAnimatedLength &FxAnimated() noexcept
+    {
+      return *_fx;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGRadialGradientElement__fy
+    KRYS_NODISCARD SVGAnimatedLength &FyAnimated() noexcept
+    {
+      return *_fy;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGRadialGradientElement__fr
+    KRYS_NODISCARD SVGAnimatedLength &FrAnimated() noexcept
+    {
+      return *_fr;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD const svg::Length &Cx() const noexcept
     {
@@ -79,35 +91,11 @@ namespace krys::web
       return _fr->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &CxAnimated() noexcept
-    {
-      return *_cx;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &CyAnimated() noexcept
-    {
-      return *_cy;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &RAnimated() noexcept
-    {
-      return *_r;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &FxAnimated() noexcept
-    {
-      return *_fx;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &FyAnimated() noexcept
-    {
-      return *_fy;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &FrAnimated() noexcept
-    {
-      return *_fr;
-    }
+    /// @brief Collects the gradient's attributes from it and its templates: those common to gradients from
+    /// any, and the circles from the radial ones.
+    /// @return Whether they could be collected: false when a gradient in the chain isn't rendered.
+    /// @see https://svgwg.org/svg2-draft/pservers.html#RadialGradientElementHrefAttribute
+    bool CollectGradientAttributes(svg::RadialGradientAttributes &attributes) noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGRadialGradientElement, SVGGradientElement>;
 
@@ -117,7 +105,7 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final;
   };

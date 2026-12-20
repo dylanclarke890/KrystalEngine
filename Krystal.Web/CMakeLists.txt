@@ -4511,10 +4511,8 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Graphics/SVGImageClients.hpp
   include/Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp
   include/Krystal.Web/SVG/Graphics/SVGResourceImage.hpp
-  include/Krystal.Web/SVG/LinearGradientAttributes.hpp
   include/Krystal.Web/SVG/PatternAttributes.hpp
   include/Krystal.Web/SVG/Properties/SVGAnimatedString.hpp
-  include/Krystal.Web/SVG/RadialGradientAttributes.hpp
   include/Krystal.Web/SVG/Elements/SVGAElement.hpp
   include/Krystal.Web/SVG/SVGAngle.hpp
   include/Krystal.Web/SVG/Elements/SVGAnimateElement.hpp
