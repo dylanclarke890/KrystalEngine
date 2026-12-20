@@ -920,6 +920,33 @@ namespace krys::web::layout
       }
     }
 
+    /// @brief Whether @p cell hides its backgrounds and borders for `empty-cells: hide`, in the separated
+    /// borders model: it has no boxes but white space that collapses away, as the render tree has no
+    /// renderers for it.
+    /// @see https://www.w3.org/TR/CSS2/tables.html#empty-cells
+    KRYS_NODISCARD bool TableCellHidesEmptyCell(const ElementBox &cell, bool collapsed) noexcept
+    {
+      if (collapsed || cell.Style().EmptyCells() != css::computed::EmptyCells::Hide)
+      {
+        return false;
+      }
+      for (auto *child = cell.FirstChild(); child; child = child->NextSibling())
+      {
+        auto *text = DynamicDowncast<InlineTextBox>(*child);
+        if (!text || !css::computed::CollapsesWhiteSpace(text->Style().WhiteSpaceCollapse())
+            || !std::ranges::all_of(text->Content(),
+                                    [](char8_t character)
+                                    {
+                                      return character == u8' ' || character == u8'\t' || character == u8'\n'
+                                             || character == u8'\r' || character == u8'\f';
+                                    }))
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+
     /// @brief Moves everything in @p fragment down by @p offset.
     void MoveTableCellContent(BoxFragment &fragment, LayoutUnit offset) noexcept
     {
@@ -3265,17 +3292,25 @@ namespace krys::web::layout
               auto &cellGeometry = _layoutState->EnsureGeometryForBox(*cell.Box);
               cellGeometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
               laidOut.Fragment.PaintsOwnBorders = !collapsed;
-              if (auto column = TableColumnAt(grid, cell.RealColumn))
+              if (TableCellHidesEmptyCell(*cell.Box, collapsed.has_value()))
               {
-                const auto &entry = grid.Columns[column->Index];
-                if (entry.Group)
-                {
-                  laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Group));
-                }
-                laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Box));
+                laidOut.Fragment.PaintsOwnBorders = false;
+                laidOut.Fragment.PaintsOwnBackground = false;
               }
-              laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(rowGroup.RowGroup));
-              laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(&row));
+              else
+              {
+                if (auto column = TableColumnAt(grid, cell.RealColumn))
+                {
+                  const auto &entry = grid.Columns[column->Index];
+                  if (entry.Group)
+                  {
+                    laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Group));
+                  }
+                  laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Box));
+                }
+                laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(rowGroup.RowGroup));
+                laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(&row));
+              }
               if (rowIndex == 0 && !hasBaselineRow && !rowBaselines[0])
               {
                 if (auto contentHeight = laidOut.Fragment.ContentBoxRect.Height())
