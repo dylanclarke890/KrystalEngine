@@ -99,8 +99,12 @@ namespace krys::web::layout::tests
       }
       for (const auto &[box, rect] : boundingBoxes)
       {
+        // An anonymous atomic inline-level box, such as an anonymous inline table, has no node.
         auto *node = tree.GeneratingNode(*box);
-        REQUIRE(node);
+        if (!node)
+        {
+          continue;
+        }
         auto *renderer = node->Renderer();
         if (auto *text = DynamicDowncast<RenderText>(renderer))
         {
@@ -613,6 +617,20 @@ namespace krys::web::layout::tests
       u8R"html(<table style="border-collapse: collapse"><colgroup style="border: 5px solid"><col><col style="border-left: 7px solid">)html"
       u8R"html(</colgroup><col style="border: 3px solid"><tr><td id=c1>x</td><td id=c2>x</td><td id=c3>x</td></tr>)html"
       u8R"html(<tr><td id=c4>x</td><td id=c5>x</td><td id=c6>x</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: table parts outside tables match the render tree",
+            "[Layout][BlockLayout][css2:tables]")
+  {
+    // A run of table parts outside a table, and the white space between them, gets an anonymous table, or an
+    // inline table in an inline box.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8".c { display: table-cell; border: 1px solid; padding: 2px } .r { display: table-row }",
+      u8R"html(<div>before <div id=a1 class=c>xx</div> <div id=a2 class=c>x x</div> after)html"
+      u8R"html(<div id=a3 class=r><div id=a4 class=c>row</div></div></div>)html"
+      u8R"html(<div><div id=b1 style="display: table-row-group"><div id=b2 class=c>group</div></div>)html"
+      u8R"html(<div id=b3 style="display: table-caption">caption</div><div id=b4>block</div></div>)html"
+      u8R"html(<div>x <span id=s>y <span id=c1 class=c>in</span><span id=c2 class=c>line</span> z</span></div>)html"));
   }
 
   TEST_CASE("BlockLayout: inline and floated tables match the render tree",

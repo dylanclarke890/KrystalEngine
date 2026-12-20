@@ -434,17 +434,55 @@ namespace krys::web::layout
       /// @see https://www.w3.org/TR/CSS2/visuren.html#anonymous-block-level
       void AppendBlockContainerChildren(ElementBox &parentBox, Element &parent) noexcept
       {
-        List<UniquePtr<Box>> children;
-        for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
+        AppendBlockContainerBoxes(
+          parentBox, WrapTablePartsInAnonymousTables(parentBox, CreateChildBoxes(parent, parentBox),
+                                                     css::computed::Display::Table));
+      }
+
+      /// @brief @p children, with each run of table parts outside a table (and the collapsible white space
+      /// between them) wrapped in an anonymous table, or an inline table in an inline box.
+      /// @see https://www.w3.org/TR/CSS2/tables.html#anonymous-boxes
+      KRYS_NODISCARD List<UniquePtr<Box>>
+        WrapTablePartsInAnonymousTables(const ElementBox &parentBox, List<UniquePtr<Box>> children,
+                                        css::computed::Display tableDisplay) noexcept
+      {
+        List<UniquePtr<Box>> boxes;
+        List<UniquePtr<Box>> parts;
+        List<UniquePtr<Box>> whiteSpace;
+        auto appendTable = [&]
         {
-          // FIXME: Table parts outside tables, which get anonymous table boxes around them.
-          if (auto box = CreateBox(*child, parentBox.Style());
-              box && TablePartOf(*box) == BoxTreeTablePart::None)
+          if (!parts.empty())
           {
-            children.push_back(krys::move(box));
+            auto table = CreateAnonymousTableBox(parentBox, tableDisplay);
+            AppendTableBoxes(*table, krys::move(parts));
+            boxes.push_back(krys::move(table));
+            parts.clear();
           }
+          for (auto &box : whiteSpace)
+          {
+            boxes.push_back(krys::move(box));
+          }
+          whiteSpace.clear();
+        };
+        for (auto &box : children)
+        {
+          if (TablePartOf(*box) != BoxTreeTablePart::None)
+          {
+            // White space between table parts is dropped.
+            whiteSpace.clear();
+            parts.push_back(krys::move(box));
+            continue;
+          }
+          if (!parts.empty() && IsCollapsibleWhiteSpaceBox(*box))
+          {
+            whiteSpace.push_back(krys::move(box));
+            continue;
+          }
+          appendTable();
+          boxes.push_back(krys::move(box));
         }
-        AppendBlockContainerBoxes(parentBox, krys::move(children));
+        appendTable();
+        return boxes;
       }
 
       /// @brief The boxes @p parent's children generate, in @p parentBox.
@@ -467,6 +505,12 @@ namespace krys::web::layout
       /// @see https://www.w3.org/TR/CSS2/tables.html#anonymous-boxes
       void AppendTableChildren(ElementBox &table, Element &element) noexcept
       {
+        AppendTableBoxes(table, CreateChildBoxes(element, table));
+      }
+
+      /// @brief Appends @p children to @p table, as AppendTableChildren does.
+      void AppendTableBoxes(ElementBox &table, List<UniquePtr<Box>> children) noexcept
+      {
         List<UniquePtr<Box>> run;
         auto appendRun = [&]
         {
@@ -479,7 +523,7 @@ namespace krys::web::layout
           table.AppendChild(krys::move(rowGroup));
           run.clear();
         };
-        for (auto &box : CreateChildBoxes(element, table))
+        for (auto &box : children)
         {
           if (IsCollapsibleWhiteSpaceBox(*box))
           {
@@ -646,11 +690,10 @@ namespace krys::web::layout
       /// generate.
       void AppendInlineBoxChildren(ElementBox &parentBox, Element &parent) noexcept
       {
-        for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
+        for (auto &box : WrapTablePartsInAnonymousTables(parentBox, CreateChildBoxes(parent, parentBox),
+                                                         css::computed::Display::InlineTable))
         {
-          if (auto box = CreateBox(*child, parentBox.Style());
-              box && (!box->IsBlockLevelBox() || !box->IsInFlow())
-              && TablePartOf(*box) == BoxTreeTablePart::None)
+          if (!box->IsBlockLevelBox() || !box->IsInFlow())
           {
             parentBox.AppendChild(krys::move(box));
           }
