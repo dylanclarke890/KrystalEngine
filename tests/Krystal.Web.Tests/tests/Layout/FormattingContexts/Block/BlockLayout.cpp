@@ -222,6 +222,12 @@ namespace krys::web::layout::tests
       u8R"html(<h2>a</h2><h3>b</h3><h3>c</h3><h2 class=set>d</h2><h3>e</h3>)html"
       u8R"html(<ol><li id=l1>x</li><li id=l2>y<ol><li id=l3>z</li><li id=l4>w</li></ol></li><li id=l5>v</li></ol><ol reversed><li id=l6>r</li><li id=l7>q</li></ol>)html"
       u8R"html(<p class=missing>m</p>)html"));
+    // Style containment scopes them: inside, they start afresh, and their changes stay there.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"body { counter-reset: c 8 } p { counter-increment: c } p::before { content: counter(c) ' ' }"
+      u8".contain { contain: style }",
+      u8R"html(<p>a</p><div class=contain><p>b</p><p>c</p></div><p>d</p><div class=contain style="counter-reset: c 98">)html"
+      u8R"html(<p>e</p></div><p>f</p>)html"));
   }
 
   TEST_CASE("BlockLayout: generated quotes match the render tree",

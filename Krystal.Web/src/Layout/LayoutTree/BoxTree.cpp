@@ -686,7 +686,6 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-lists-3/#creating-a-counter
       void InstantiateCounters(const Element &element, const css::ComputedStyle &style) noexcept
       {
-        // FIXME: Style containment, which scopes counters.
         const Element *parent = nullptr;
         if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
         {
@@ -696,8 +695,10 @@ namespace krys::web::layout
         {
           parent = element.ParentElement();
         }
+        // Style containment scopes counters: inside it, they start afresh.
+        // @see https://drafts.csswg.org/css-contain-2/#containment-style
         auto counters = List<BoxTreeCounter> {};
-        if (parent)
+        if (parent && !AppliesStyleContainment(*parent))
         {
           if (auto it = CounterSets.find(parent); it != CounterSets.end())
           {
@@ -797,6 +798,24 @@ namespace krys::web::layout
         }
         CounterSets.insert_or_assign(&element, krys::move(counters));
         LastCounterElement = &element;
+      }
+
+      /// @brief Ends @p element's subtree for counters: past one with style containment, the counters are as
+      /// it left them.
+      void EndCounterScope(const Element &element) noexcept
+      {
+        if (CounterSets.contains(&element) && AppliesStyleContainment(element))
+        {
+          LastCounterElement = &element;
+        }
+      }
+
+      /// @brief Whether @p element has style containment, once it generates a box.
+      KRYS_NODISCARD static bool AppliesStyleContainment(const Element &element) noexcept
+      {
+        const auto *style = BoxTreeStyleOf(element);
+        return style && style->Display() != css::computed::Display::None
+               && css::used::ShouldApplyStyleContainment(*style, element);
       }
 
       /// @brief Whether @p counter was instantiated by a previous sibling of @p element, whose parent is
@@ -1071,10 +1090,15 @@ namespace krys::web::layout
             if (style && style->Display() == css::computed::Display::Contents)
             {
               AppendChildBoxes(*element, *style, children, true);
+              EndCounterScope(*element);
               continue;
             }
           }
           auto box = CreateBox(*child, parentStyle);
+          if (auto *element = DynamicDowncast<Element>(*child))
+          {
+            EndCounterScope(*element);
+          }
           if (!box)
           {
             continue;
