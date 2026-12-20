@@ -631,6 +631,26 @@ namespace krys::web::layout::tests
       u8R"html(<div>x<table id=d style="display: inline-table"><tr><td id=d1></td></tr></table>x</div>)html"));
   }
 
+  TEST_CASE("BlockLayout: fixed table layouts match the render tree",
+            "[Layout][BlockLayout][css2:fixed-table-layout]")
+  {
+    // Columns take their widths from their columns or the first row's cells, whatever the cells' content;
+    // auto columns share what's left, and the rest grow to fill the table's width.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { table-layout: fixed; margin-bottom: 4px } td { border: 1px solid; padding: 2px }",
+      u8R"html(<table style="width: 300px"><tr><td id=a1 style="width: 50px">xxxxxxxxxxxx</td><td id=a2>x</td>)html"
+      u8R"html(<td id=a3 style="width: 20%">x</td><td id=a4>xx xx</td></tr><tr><td id=a5 style="width: 200px">x</td>)html"
+      u8R"html(<td id=a6>x</td><td id=a7>x</td><td id=a8>x</td></tr></table>)html"
+      u8R"html(<table style="width: 200px"><col style="width: 30px"><col span=2 style="width: 25px"><col style="width: 10%">)html"
+      u8R"html(<col style="width: 40px"><tr><td id=b1 colspan=2>x</td><td id=b2>x</td><td id=b3 style="width: 90px">x</td></tr>)html"
+      u8R"html(</table>)html"
+      u8R"html(<table style="width: 150px; border-collapse: collapse; border: 3px solid"><tr><td id=c1 style="width: 30px">x</td>)html"
+      u8R"html(<td id=c2 style="width: 40px">x</td></tr></table>)html"
+      u8R"html(<table style="width: 100px"><tr><td id=d1 style="width: 80px">x</td><td id=d2 style="width: 70px">x</td></tr></table>)html"
+      u8R"html(<table style="width: 120px"><caption id=e1>caption</caption><tr><td id=e2 colspan=3>x</td></tr>)html"
+      u8R"html(<tr><td id=e3>x</td><td id=e4>x</td><td id=e5>x</td></tr></table>)html"));
+  }
+
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")
   {
     // The header group comes first and the footer group last, wherever they are; runs of other boxes get

@@ -5,6 +5,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/CSS/Tables/Computed/TablesQueries.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
@@ -579,6 +580,19 @@ namespace krys::web::layout
               {&cellBox, rowIndex, rowSpan, column, columnSpan, columnSpan, column});
             columnEnds.push_back(column + columnSpan);
             column += columnSpan;
+          }
+        }
+      }
+      // The fixed table layout splits and adds columns where columns and column groups end too.
+      if (css::computed::IsFixedTableLayout(table.Style()))
+      {
+        size_t end = 0;
+        for (const auto &column : grid.Columns)
+        {
+          if (!column.IsGroupWithColumns)
+          {
+            end += column.Span;
+            columnEnds.push_back(end);
           }
         }
       }
@@ -1799,8 +1813,11 @@ namespace krys::web::layout
       /// @see https://www.w3.org/TR/CSS2/tables.html#auto-table-layout
       KRYS_NODISCARD TableWidths TableIntrinsicWidths(const ElementBox &table, const TableGrid &grid) noexcept
       {
-        // FIXME: The fixed table layout.
         const auto &style = table.Style();
+        if (css::computed::IsFixedTableLayout(style))
+        {
+          return FixedTableIntrinsicWidths(table, grid);
+        }
         auto widths = TableWidths {};
         widths.Columns.resize(grid.ColumnCount);
         auto spacing = TableBorderSpacing(style).Width();
@@ -2014,19 +2031,259 @@ namespace krys::web::layout
         // A caption's minimum, with its fixed margins, is the table's least.
         for (const auto *caption : grid.Captions)
         {
-          const auto &captionStyle = caption->Style();
-          auto captionMinimum = BorderBoxIntrinsicWidths(*caption).Minimum;
-          for (const auto *captionMargin : {&captionStyle.MarginLeft(), &captionStyle.MarginRight()})
-          {
-            if (auto fixed = captionMargin->TryFixed())
-            {
-              captionMinimum += css::ToUsed<LayoutUnit>(*fixed, captionStyle.UsedZoomForLength());
-            }
-          }
-          minimum = std::max(minimum, captionMinimum);
+          minimum = std::max(minimum, TableCaptionMinimumWidth(*caption));
         }
         widths.Widths = {minimum, std::max(maximum, minimum)};
         return widths;
+      }
+
+      /// @brief A table's column widths and its own, as a fixed table layout measures them, as the render
+      /// tree's does: each column's from its column or column group, or else from the cell in the first row
+      /// over it, and the table's from those and its specified width.
+      /// @see https://www.w3.org/TR/CSS2/tables.html#fixed-table-layout
+      KRYS_NODISCARD TableWidths FixedTableIntrinsicWidths(const ElementBox &table,
+                                                           const TableGrid &grid) noexcept
+      {
+        const auto &style = table.Style();
+        auto widths = TableWidths {};
+        widths.Columns.resize(grid.ColumnCount);
+        auto collapsed = ResolveTableCollapsedBorders(table, grid);
+        auto usedWidth = 0.f;
+
+        // A column's fixed width or percentage, times the columns of each effective column it spans.
+        size_t effectiveColumn = 0;
+        for (const auto &entry : grid.Columns)
+        {
+          if (entry.IsGroupWithColumns)
+          {
+            continue;
+          }
+          auto columnWidth = TableWidthOf(entry.Box->Style());
+          for (size_t span = entry.Span; span && effectiveColumn < grid.ColumnCount; ++effectiveColumn)
+          {
+            auto spanInColumn = TableEffectiveColumnSpan(grid, effectiveColumn);
+            auto &column = widths.Columns[effectiveColumn];
+            if (columnWidth.Value > 0 && columnWidth.Type != TableColumnWidthType::Auto)
+            {
+              column.Type = columnWidth.Type;
+              column.Width = columnWidth.Value * static_cast<float>(spanInColumn);
+              if (columnWidth.Type == TableColumnWidthType::Fixed)
+              {
+                usedWidth += column.Width;
+              }
+            }
+            span -= std::min(span, spanInColumn);
+          }
+        }
+
+        // The first row's cells give the columns no column gave a width, shared by the columns they span.
+        auto first =
+          std::ranges::find_if(grid.RowGroups, [](const auto &rowGroup) { return !rowGroup.Rows.empty(); });
+        if (first != grid.RowGroups.end())
+        {
+          auto group = static_cast<size_t>(first - grid.RowGroups.begin());
+          size_t column = 0;
+          for (size_t index = 0; index < first->Cells.size() && first->Cells[index].Row == 0; ++index)
+          {
+            const auto &cell = first->Cells[index];
+            auto edges = TableCellBoxEdges(*cell.Box, 0_lu, collapsed, group, index);
+            auto borderAndPadding = edges.HorizontalBorderAndPadding();
+            auto width = TableCellSpecifiedWidth(grid, cell, borderAndPadding);
+            auto borderBoxWidth = 0.f;
+            if (width.Type == TableColumnWidthType::Fixed && width.Value > 0)
+            {
+              borderBoxWidth = width.Value;
+              if (cell.Box->Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
+              {
+                borderBoxWidth += borderAndPadding.ToFloat();
+              }
+              width.Value = borderBoxWidth;
+            }
+            else if (width.IsCalculated)
+            {
+              width = {};
+            }
+            auto span = static_cast<float>(cell.ColSpanAttribute);
+            for (size_t usedSpan = 0; usedSpan < cell.ColSpanAttribute && column < grid.ColumnCount; ++column)
+            {
+              auto columnSpan = TableEffectiveColumnSpan(grid, column);
+              auto share = static_cast<float>(columnSpan) / span;
+              if (widths.Columns[column].Type == TableColumnWidthType::Auto
+                  && width.Type != TableColumnWidthType::Auto)
+              {
+                widths.Columns[column].Type = width.Type;
+                widths.Columns[column].Width = width.Value * share;
+                usedWidth += borderBoxWidth * share;
+              }
+              usedSpan += columnSpan;
+            }
+          }
+        }
+
+        // The table is as wide as its columns, or its specified width; one with a percentage width can be
+        // as wide as anything, so that tables around it can fill what they're in.
+        auto edges = TableBoxEdges(style, 0_lu, collapsed);
+        auto spacing = TableBorderSpacing(style).Width();
+        widths.BordersPaddingAndSpacing =
+          edges.HorizontalBorderAndPadding()
+          + (grid.ColumnCount ? spacing * static_cast<int32>(grid.ColumnCount + 1) : 0_lu);
+        auto minimum = LayoutUnit(usedWidth) + widths.BordersPaddingAndSpacing;
+        auto maximum = minimum;
+        if (auto fixed = style.Width().TryFixed(); fixed && fixed->IsPositive())
+        {
+          minimum = maximum = std::max(minimum, css::ToUsed<LayoutUnit>(*fixed, style.UsedZoomForLength())
+                                                  - widths.BordersPaddingAndSpacing);
+        }
+        constexpr auto tableMaximumWidth = LayoutUnit(1'000'000);
+        if ((style.Width().TryPercentage() || style.Width().IsCalculated()) && maximum < tableMaximumWidth)
+        {
+          maximum = tableMaximumWidth;
+        }
+        for (const auto *caption : grid.Captions)
+        {
+          minimum = std::max(minimum, TableCaptionMinimumWidth(*caption));
+        }
+        widths.Widths = {minimum, std::max(maximum, minimum)};
+        return widths;
+      }
+
+      /// @brief A caption's minimum width, with its fixed margins, which a table is at least as wide as.
+      KRYS_NODISCARD LayoutUnit TableCaptionMinimumWidth(const ElementBox &caption) noexcept
+      {
+        const auto &captionStyle = caption.Style();
+        auto captionMinimum = BorderBoxIntrinsicWidths(caption).Minimum;
+        for (const auto *captionMargin : {&captionStyle.MarginLeft(), &captionStyle.MarginRight()})
+        {
+          if (auto fixed = captionMargin->TryFixed())
+          {
+            captionMinimum += css::ToUsed<LayoutUnit>(*fixed, captionStyle.UsedZoomForLength());
+          }
+        }
+        return captionMinimum;
+      }
+
+      /// @brief Where a fixed table layout puts the columns in a table @p tableWidth wide less its borders,
+      /// padding and spacing, as the render tree's does: fixed widths and percentages, then auto columns
+      /// sharing what's left, or if there are none or it doesn't fit, the fixed widths growing and the
+      /// percentages sharing what the fixed widths leave.
+      KRYS_NODISCARD static List<LayoutUnit> FixedTableColumnPositions(const TableGrid &grid,
+                                                                       const List<TableColumnLayout> &columns,
+                                                                       float tableWidth,
+                                                                       float spacing) noexcept
+      {
+        auto count = columns.size();
+        List<float> columnWidths(count, 0.f);
+        size_t autoCount = 0;
+        size_t autoSpan = 0;
+        auto totalFixedWidth = 0.f;
+        auto totalPercentWidth = 0.f;
+        auto totalPercent = 0.f;
+        for (size_t index = 0; index < count; ++index)
+        {
+          switch (columns[index].Type)
+          {
+            case TableColumnWidthType::Fixed:
+              columnWidths[index] = columns[index].Width;
+              totalFixedWidth += columnWidths[index];
+              break;
+            case TableColumnWidthType::Percent:
+              columnWidths[index] = columns[index].Width * tableWidth / 100;
+              totalPercentWidth += columnWidths[index];
+              totalPercent += columns[index].Width;
+              break;
+            case TableColumnWidthType::Auto:
+              ++autoCount;
+              autoSpan += TableEffectiveColumnSpan(grid, index);
+              break;
+          }
+        }
+        auto totalWidth = totalFixedWidth + totalPercentWidth;
+        if (!autoCount || totalWidth > tableWidth)
+        {
+          if (totalWidth != tableWidth)
+          {
+            // Fixed widths only grow.
+            if (totalFixedWidth && totalWidth < tableWidth)
+            {
+              totalFixedWidth = 0;
+              for (size_t index = 0; index < count; ++index)
+              {
+                if (columns[index].Type == TableColumnWidthType::Fixed)
+                {
+                  columnWidths[index] = columnWidths[index] * tableWidth / totalWidth;
+                  totalFixedWidth += columnWidths[index];
+                }
+              }
+            }
+            if (totalPercent)
+            {
+              totalPercentWidth = 0;
+              for (size_t index = 0; index < count; ++index)
+              {
+                if (columns[index].Type == TableColumnWidthType::Percent)
+                {
+                  columnWidths[index] = columns[index].Width * (tableWidth - totalFixedWidth) / totalPercent;
+                  totalPercentWidth += columnWidths[index];
+                }
+              }
+            }
+            totalWidth = totalFixedWidth + totalPercentWidth;
+          }
+        }
+        else
+        {
+          // The auto columns share what's left, each spanning columns taking the spacing between them; the
+          // last gets the remainder.
+          auto remainingWidth = tableWidth - totalFixedWidth - totalPercentWidth
+                                - spacing * static_cast<float>(autoSpan - autoCount);
+          size_t lastAuto = 0;
+          for (size_t index = 0; index < count; ++index)
+          {
+            if (columns[index].Type != TableColumnWidthType::Auto)
+            {
+              continue;
+            }
+            auto span = TableEffectiveColumnSpan(grid, index);
+            auto width = remainingWidth * static_cast<float>(span) / static_cast<float>(autoSpan);
+            columnWidths[index] = width + spacing * static_cast<float>(span - 1);
+            remainingWidth -= width;
+            if (!remainingWidth)
+            {
+              break;
+            }
+            lastAuto = index;
+            autoSpan -= span;
+          }
+          if (remainingWidth)
+          {
+            columnWidths[lastAuto] += remainingWidth;
+          }
+          totalWidth = tableWidth;
+        }
+        if (totalWidth < tableWidth)
+        {
+          // Any extra space is shared by all the columns.
+          auto remainingWidth = tableWidth - totalWidth;
+          for (auto total = count; total;)
+          {
+            auto width = remainingWidth / static_cast<float>(total);
+            remainingWidth -= width;
+            columnWidths[--total] += width;
+          }
+          if (count)
+          {
+            columnWidths[count - 1] += remainingWidth;
+          }
+        }
+        List<LayoutUnit> positions;
+        auto position = 0.f;
+        for (auto columnWidth : columnWidths)
+        {
+          positions.push_back(LayoutUnit(position));
+          position += columnWidth + spacing;
+        }
+        positions.push_back(LayoutUnit(position));
+        return positions;
       }
 
       /// @brief A table's border box width from a sizing property, which for an HTML table includes its
@@ -2525,13 +2782,22 @@ namespace krys::web::layout
         }
 
         // The columns' positions, each after the spacing before it.
-        DistributeTableColumnWidths(widths.Columns, (width - widths.BordersPaddingAndSpacing).ToFloat(),
-                                    widths.HasPercent);
-        List<LayoutUnit> columnPositions {0_lu};
-        for (const auto &column : widths.Columns)
+        auto columnsWidth = (width - widths.BordersPaddingAndSpacing).ToFloat();
+        List<LayoutUnit> columnPositions;
+        if (css::computed::IsFixedTableLayout(style))
         {
-          columnPositions.push_back(columnPositions.back() + LayoutUnit::FromFloatCeil(column.Computed)
-                                    + spacing.Width());
+          columnPositions =
+            FixedTableColumnPositions(grid, widths.Columns, columnsWidth, spacing.Width().ToFloat());
+        }
+        else
+        {
+          DistributeTableColumnWidths(widths.Columns, columnsWidth, widths.HasPercent);
+          columnPositions.push_back(0_lu);
+          for (const auto &column : widths.Columns)
+          {
+            columnPositions.push_back(columnPositions.back() + LayoutUnit::FromFloatCeil(column.Computed)
+                                      + spacing.Width());
+          }
         }
 
         auto contentWidth = std::max(0_lu, width - edges.HorizontalBorderAndPadding());
