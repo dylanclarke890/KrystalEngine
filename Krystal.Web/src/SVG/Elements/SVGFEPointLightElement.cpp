@@ -6,8 +6,8 @@
 namespace krys::web
 {
   SVGFEPointLightElement::SVGFEPointLightElement(Document &document) noexcept
-      : SVGFELightElement(document, CreateUnique<PropertyRegistry>(*this),
-                          svg::ElementInterface::FEPointLight),
+      : svg::LightSourceElement(document, CreateUnique<PropertyRegistry>(*this),
+                                svg::ElementInterface::FEPointLight),
         _x(SVGAnimatedNumber::Create(this)), _y(SVGAnimatedNumber::Create(this)),
         _z(SVGAnimatedNumber::Create(this))
   {
@@ -42,7 +42,7 @@ namespace krys::web
     {
       _z->SetBaseValInternal(svg::NumberFromAttribute(value, 0));
     }
-    SVGFELightElement::AttributeChanged(name, oldValue, value);
+    svg::LightSourceElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGFEPointLightElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
@@ -52,6 +52,6 @@ namespace krys::web
       LightAttributeChanged(attributeName);
       return;
     }
-    SVGFELightElement::SVGAttributeChanged(attributeName);
+    svg::LightSourceElement::SVGAttributeChanged(attributeName);
   }
 }

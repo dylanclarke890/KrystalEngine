@@ -1,23 +1,23 @@
-﻿#include "Krystal.Web/SVG/Elements/SVGFELightElement.hpp"
+﻿#include "Krystal.Web/SVG/LightSourceElement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEDiffuseLightingElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFESpecularLightingElement.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
-namespace krys::web
+namespace krys::web::svg
 {
-  SVGFELightElement::SVGFELightElement(Document &document,
-                                       UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
-                                       svg::ElementInterface interface) noexcept
+  LightSourceElement::LightSourceElement(Document &document,
+                                         UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                                         ElementInterface interface) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface)
   {
   }
 
-  SVGFELightElement *SVGFELightElement::FindLightElement(const SVGElement &lightingElement) noexcept
+  LightSourceElement *LightSourceElement::FindLightElement(const SVGElement &lightingElement) noexcept
   {
     for (auto *child = lightingElement.FirstChild(); child; child = child->NextSibling())
     {
-      if (auto *light = DynamicDowncast<SVGFELightElement>(*child))
+      if (auto *light = DynamicDowncast<LightSourceElement>(*child))
       {
         return light;
       }
@@ -25,7 +25,7 @@ namespace krys::web
     return nullptr;
   }
 
-  void SVGFELightElement::LightAttributeChanged(const QualifiedName &attributeName) noexcept
+  void LightSourceElement::LightAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     auto *parent = DynamicDowncast<SVGElement>(ParentElement());
     if (!parent)
@@ -49,7 +49,7 @@ namespace krys::web
     }
   }
 
-  void SVGFELightElement::OnChildrenChanged() noexcept
+  void LightSourceElement::OnChildrenChanged() noexcept
   {
     SVGElement::OnChildrenChanged();
     if (_nodeFlags.contains(dom::NodeFlag::IsParsingChildren))

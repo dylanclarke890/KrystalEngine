@@ -32,25 +32,21 @@
 #include "Krystal.Web/SVG/Animation/SMILTime.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 
-namespace krys::web
-{
-  class SVGSMILElement;
-}
-
 namespace krys::web::svg
 {
   class ConditionEventListener;
   class SMILTimeContainer;
 }
 
-namespace krys::web
+namespace krys::web::svg
 {
   /// @brief An element timed by SMIL's interval timing model, as SVG animation needs it.
   /// @see https://svgwg.org/specs/animations/#TimingAttributes
-  class SVGSMILElement : public SVGElement
+  /// @note Not a spec interface.
+  class SMILElement : public SVGElement
   {
     KRYS_TYPE_CAST_TRAITS_ACCESS();
-    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGSMILElement);
+    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SMILElement);
     friend class svg::ConditionEventListener;
 
   public:
@@ -116,7 +112,7 @@ namespace krys::web
 
     bool _isWaitingForFirstInterval {true};
 
-    List<WeakPtr<SVGSMILElement>> _timeDependents;
+    List<WeakPtr<SMILElement>> _timeDependents;
 
     // Instance time lists
     List<svg::SMILTimeWithOrigin> _beginTimes;
@@ -144,9 +140,9 @@ namespace krys::web
     mutable svg::SMILTime _cachedMax;
 
   public:
-    SVGSMILElement(Document &, UniquePtr<svg::PropertyRegistry> &&, svg::ElementInterface) noexcept;
+    SMILElement(Document &, UniquePtr<svg::PropertyRegistry> &&, svg::ElementInterface) noexcept;
 
-    ~SVGSMILElement() noexcept override;
+    ~SMILElement() noexcept override;
 
     void SVGAttributeChanged(const QualifiedName &) noexcept override;
 
@@ -200,7 +196,7 @@ namespace krys::web
 
     void SeekToIntervalCorrespondingToTime(svg::SMILTime elapsed) noexcept;
 
-    bool Progress(svg::SMILTime elapsed, SVGSMILElement &firstAnimation, bool seekToTime) noexcept;
+    bool Progress(svg::SMILTime elapsed, SMILElement &firstAnimation, bool seekToTime) noexcept;
 
     KRYS_NODISCARD svg::SMILTime NextProgressTime() const noexcept;
 
@@ -328,11 +324,11 @@ namespace krys::web
 
     void NotifyDependentsIntervalChanged() noexcept;
 
-    void CreateInstanceTimesFromSyncbase(SVGSMILElement *syncbase) noexcept;
+    void CreateInstanceTimesFromSyncbase(SMILElement *syncbase) noexcept;
 
-    void AddTimeDependent(SVGSMILElement *) noexcept;
+    void AddTimeDependent(SMILElement *) noexcept;
 
-    void RemoveTimeDependent(SVGSMILElement *) noexcept;
+    void RemoveTimeDependent(SMILElement *) noexcept;
 
     KRYS_NODISCARD ActiveState DetermineActiveState(svg::SMILTime elapsed) const noexcept;
 
@@ -348,7 +344,7 @@ namespace krys::web
   };
 }
 
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGSMILElement)
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::svg::SMILElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &element) noexcept
   {
     return element.IsSMILElement();

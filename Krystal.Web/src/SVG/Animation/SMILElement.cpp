@@ -24,7 +24,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
+#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringToIntegerConversion.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
@@ -47,7 +47,7 @@
 #include <cmath>
 #include <limits>
 
-namespace krys::web
+namespace krys::web::svg
 {
   namespace
   {
@@ -90,12 +90,12 @@ namespace krys::web
   class svg::ConditionEventListener final : public EventListenerCallback
   {
   private:
-    WeakPtr<SVGSMILElement> _animation;
-    SVGSMILElement::Condition *_condition;
+    WeakPtr<SMILElement> _animation;
+    SMILElement::Condition *_condition;
 
   public:
-    KRYS_NODISCARD static Ref<svg::ConditionEventListener>
-      Create(SVGSMILElement *animation, SVGSMILElement::Condition *condition) noexcept
+    KRYS_NODISCARD static Ref<svg::ConditionEventListener> Create(SMILElement *animation,
+                                                                  SMILElement::Condition *condition) noexcept
     {
       return AdoptRef(*new svg::ConditionEventListener(animation, condition));
     }
@@ -106,7 +106,7 @@ namespace krys::web
     }
 
   private:
-    ConditionEventListener(SVGSMILElement *animation, SVGSMILElement::Condition *condition) noexcept
+    ConditionEventListener(SMILElement *animation, SMILElement::Condition *condition) noexcept
         : _animation(CreateWeakPtr(animation)), _condition(condition)
     {
     }
@@ -121,22 +121,22 @@ namespace krys::web
     }
   };
 
-  SVGSMILElement::Condition::Condition(Type type, BeginOrEnd beginOrEnd, DOMString baseID, DOMStringAtom name,
-                                       svg::SMILTime offset, int32 repeats) noexcept
+  SMILElement::Condition::Condition(Type type, BeginOrEnd beginOrEnd, DOMString baseID, DOMStringAtom name,
+                                    svg::SMILTime offset, int32 repeats) noexcept
       : ConditionType(type), ConditionBeginOrEnd(beginOrEnd), BaseID(krys::move(baseID)),
         Name(krys::move(name)), Offset(offset), Repeats(repeats)
   {
   }
 
-  SVGSMILElement::SVGSMILElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
-                                 svg::ElementInterface interface) noexcept
+  SMILElement::SMILElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                           svg::ElementInterface interface) noexcept
       : SVGElement(document, krys::move(propertyRegistry), interface), _attributeName(AnyQName()),
         _cachedDur(InvalidCachedTime), _cachedRepeatDur(InvalidCachedTime),
         _cachedRepeatCount(InvalidCachedTime), _cachedMin(InvalidCachedTime), _cachedMax(InvalidCachedTime)
   {
   }
 
-  SVGSMILElement::~SVGSMILElement() noexcept
+  SMILElement::~SMILElement() noexcept
   {
     ClearResourceReferences();
     DisconnectConditions();
@@ -146,27 +146,27 @@ namespace krys::web
     }
   }
 
-  svg::SMILTimeContainer *SVGSMILElement::TimeContainer() noexcept
+  svg::SMILTimeContainer *SMILElement::TimeContainer() noexcept
   {
     return _timeContainer.get();
   }
 
-  Maybe<DOMString> SVGSMILElement::AttributeValue(const QualifiedName &name) const noexcept
+  Maybe<DOMString> SMILElement::AttributeValue(const QualifiedName &name) const noexcept
   {
     return GetAttributeNS(name.NamespaceURI(), name.LocalName());
   }
 
-  void SVGSMILElement::ClearResourceReferences() noexcept
+  void SMILElement::ClearResourceReferences() noexcept
   {
     RemoveElementReference();
   }
 
-  void SVGSMILElement::ClearTarget() noexcept
+  void SMILElement::ClearTarget() noexcept
   {
     SetTargetElement(nullptr);
   }
 
-  void SVGSMILElement::BuildPendingResource() noexcept
+  void SMILElement::BuildPendingResource() noexcept
   {
     ClearResourceReferences();
 
@@ -222,7 +222,7 @@ namespace krys::web
     }
   }
 
-  QualifiedName SVGSMILElement::ConstructAttributeName() const noexcept
+  QualifiedName SMILElement::ConstructAttributeName() const noexcept
   {
     auto value = AttributeValue(SVGNames::AttributeNameAttr()).value_or(DOMString {});
     DOMStringView qualifiedName = value;
@@ -258,12 +258,12 @@ namespace krys::web
     return {namespaceURI, null, DOMStringAtom(localName)};
   }
 
-  void SVGSMILElement::UpdateAttributeName() noexcept
+  void SMILElement::UpdateAttributeName() noexcept
   {
     SetAttributeName(ConstructAttributeName());
   }
 
-  void SVGSMILElement::Reset() noexcept
+  void SMILElement::Reset() noexcept
   {
     StopAnimation(TargetElement());
 
@@ -278,7 +278,7 @@ namespace krys::web
     ResolveFirstInterval();
   }
 
-  void SVGSMILElement::OnInsert() noexcept
+  void SMILElement::OnInsert() noexcept
   {
     SVGElement::OnInsert();
     if (!IsConnected())
@@ -319,13 +319,13 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::OnPostConnection() noexcept
+  void SMILElement::OnPostConnection() noexcept
   {
     SVGElement::OnPostConnection();
     BuildPendingResource();
   }
 
-  void SVGSMILElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
+  void SMILElement::OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept
   {
     if (oldAncestor.IsConnected() && !IsConnected())
     {
@@ -340,12 +340,12 @@ namespace krys::web
     SVGElement::OnRemove(isSubtreeRoot, oldAncestor);
   }
 
-  bool SVGSMILElement::HasValidAttributeName() const noexcept
+  bool SMILElement::HasValidAttributeName() const noexcept
   {
     return AttributeName() != AnyQName();
   }
 
-  svg::SMILTime SVGSMILElement::ParseOffsetValue(DOMStringView data) noexcept
+  svg::SMILTime SMILElement::ParseOffsetValue(DOMStringView data) noexcept
   {
     Maybe<double> result;
     auto parse = Trim(data);
@@ -379,7 +379,7 @@ namespace krys::web
     return *result;
   }
 
-  svg::SMILTime SVGSMILElement::ParseClockValue(Maybe<DOMStringView> data) noexcept
+  svg::SMILTime SMILElement::ParseClockValue(Maybe<DOMStringView> data) noexcept
   {
     if (!data)
     {
@@ -429,7 +429,7 @@ namespace krys::web
     return result;
   }
 
-  bool SVGSMILElement::ParseCondition(DOMStringView value, BeginOrEnd beginOrEnd) noexcept
+  bool SMILElement::ParseCondition(DOMStringView value, BeginOrEnd beginOrEnd) noexcept
   {
     auto parseString = Trim(value);
 
@@ -530,7 +530,7 @@ namespace krys::web
     return true;
   }
 
-  void SVGSMILElement::ParseBeginOrEnd(DOMStringView parseString, BeginOrEnd beginOrEnd) noexcept
+  void SMILElement::ParseBeginOrEnd(DOMStringView parseString, BeginOrEnd beginOrEnd) noexcept
   {
     auto &timeList = beginOrEnd == Begin ? _beginTimes : _endTimes;
     if (beginOrEnd == End)
@@ -567,7 +567,7 @@ namespace krys::web
     std::sort(timeList.begin(), timeList.end());
   }
 
-  bool SVGSMILElement::IsSupportedAttribute(const QualifiedName &attrName) noexcept
+  bool SMILElement::IsSupportedAttribute(const QualifiedName &attrName) noexcept
   {
     static const Array supportedAttributes {
       &SVGNames::BeginAttr(),       &SVGNames::EndAttr(),           &SVGNames::DurAttr(),
@@ -579,8 +579,8 @@ namespace krys::web
                                [&](const auto *name) { return name->Matches(attrName); });
   }
 
-  void SVGSMILElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                                        Maybe<DOMStringView> value) noexcept
+  void SMILElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                                     Maybe<DOMStringView> value) noexcept
   {
     SVGElement::AttributeChanged(name, oldValue, value);
 
@@ -615,7 +615,7 @@ namespace krys::web
     // NOTE: onbegin, onend and onrepeat need scripting.
   }
 
-  void SVGSMILElement::SVGAttributeChanged(const QualifiedName &attrName) noexcept
+  void SMILElement::SVGAttributeChanged(const QualifiedName &attrName) noexcept
   {
     if (!IsSupportedAttribute(attrName))
     {
@@ -669,7 +669,7 @@ namespace krys::web
     AnimationAttributeChanged();
   }
 
-  RefPtr<Element> SVGSMILElement::EventBaseFor(const Condition &condition) noexcept
+  RefPtr<Element> SMILElement::EventBaseFor(const Condition &condition) noexcept
   {
     if (condition.BaseID.empty())
     {
@@ -678,7 +678,7 @@ namespace krys::web
     return dom::mixins::NonElementParentNode::GetElementById(TreeScope().RootNode(), condition.BaseID);
   }
 
-  void SVGSMILElement::ConnectConditions() noexcept
+  void SMILElement::ConnectConditions() noexcept
   {
     if (_conditionsConnected)
     {
@@ -709,7 +709,7 @@ namespace krys::web
         {
           continue;
         }
-        auto *svgSMILElement = DynamicDowncast<SVGSMILElement>(*condition.SyncBase);
+        auto *svgSMILElement = DynamicDowncast<SMILElement>(*condition.SyncBase);
         if (!svgSMILElement)
         {
           condition.SyncBase = nullptr;
@@ -720,7 +720,7 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::DisconnectConditions() noexcept
+  void SMILElement::DisconnectConditions() noexcept
   {
     if (!_conditionsConnected)
     {
@@ -753,14 +753,14 @@ namespace krys::web
       {
         if (condition.SyncBase)
         {
-          Downcast<SVGSMILElement>(*condition.SyncBase).RemoveTimeDependent(this);
+          Downcast<SMILElement>(*condition.SyncBase).RemoveTimeDependent(this);
         }
       }
       condition.SyncBase = nullptr;
     }
   }
 
-  void SVGSMILElement::SetAttributeName(const QualifiedName &attributeName) noexcept
+  void SMILElement::SetAttributeName(const QualifiedName &attributeName) noexcept
   {
     if (RefPtr timeContainer = _timeContainer;
         timeContainer && _targetElement && _attributeName != attributeName)
@@ -787,7 +787,7 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::SetTargetElement(SVGElement *target) noexcept
+  void SMILElement::SetTargetElement(SVGElement *target) noexcept
   {
     if (RefPtr timeContainer = _timeContainer; timeContainer && HasValidAttributeName())
     {
@@ -818,17 +818,17 @@ namespace krys::web
     _targetElement = CreateWeakPtr(target);
   }
 
-  svg::SMILTime SVGSMILElement::Elapsed() const noexcept
+  svg::SMILTime SMILElement::Elapsed() const noexcept
   {
     return _timeContainer ? _timeContainer->Elapsed() : 0;
   }
 
-  bool SVGSMILElement::IsFrozen() const noexcept
+  bool SMILElement::IsFrozen() const noexcept
   {
     return _activeState == Frozen;
   }
 
-  SVGSMILElement::Restart SVGSMILElement::GetRestart() const noexcept
+  SMILElement::Restart SMILElement::GetRestart() const noexcept
   {
     auto value = AttributeValue(SVGNames::RestartAttr());
     if (value == u8"never")
@@ -842,13 +842,13 @@ namespace krys::web
     return RestartAlways;
   }
 
-  SVGSMILElement::FillMode SVGSMILElement::Fill() const noexcept
+  SMILElement::FillMode SMILElement::Fill() const noexcept
   {
     auto value = AttributeValue(SVGNames::FillAttr());
     return value == u8"freeze" ? FillFreeze : FillRemove;
   }
 
-  svg::SMILTime SVGSMILElement::Dur() const noexcept
+  svg::SMILTime SMILElement::Dur() const noexcept
   {
     if (_cachedDur != InvalidCachedTime)
     {
@@ -859,7 +859,7 @@ namespace krys::web
     return _cachedDur = clockValue <= 0 ? svg::SMILTime::Unresolved() : clockValue;
   }
 
-  svg::SMILTime SVGSMILElement::RepeatDur() const noexcept
+  svg::SMILTime SMILElement::RepeatDur() const noexcept
   {
     if (_cachedRepeatDur != InvalidCachedTime)
     {
@@ -872,7 +872,7 @@ namespace krys::web
   }
 
   // So a count is not really a time but let just all pretend we did not notice.
-  svg::SMILTime SVGSMILElement::RepeatCount() const noexcept
+  svg::SMILTime SMILElement::RepeatCount() const noexcept
   {
     if (_cachedRepeatCount != InvalidCachedTime)
     {
@@ -894,7 +894,7 @@ namespace krys::web
                                   : svg::SMILTime::Unresolved();
   }
 
-  svg::SMILTime SVGSMILElement::MaxValue() const noexcept
+  svg::SMILTime SMILElement::MaxValue() const noexcept
   {
     if (_cachedMax != InvalidCachedTime)
     {
@@ -905,7 +905,7 @@ namespace krys::web
     return _cachedMax = (result.IsUnresolved() || result <= 0) ? svg::SMILTime::Indefinite() : result;
   }
 
-  svg::SMILTime SVGSMILElement::MinValue() const noexcept
+  svg::SMILTime SMILElement::MinValue() const noexcept
   {
     if (_cachedMin != InvalidCachedTime)
     {
@@ -916,13 +916,13 @@ namespace krys::web
     return _cachedMin = (result.IsUnresolved() || result < 0) ? svg::SMILTime(0) : result;
   }
 
-  svg::SMILTime SVGSMILElement::SimpleDuration() const noexcept
+  svg::SMILTime SMILElement::SimpleDuration() const noexcept
   {
     return std::min(Dur(), svg::SMILTime::Indefinite());
   }
 
-  void SVGSMILElement::AddInstanceTime(BeginOrEnd beginOrEnd, svg::SMILTime time,
-                                       svg::SMILTimeWithOrigin::Origin origin) noexcept
+  void SMILElement::AddInstanceTime(BeginOrEnd beginOrEnd, svg::SMILTime time,
+                                    svg::SMILTimeWithOrigin::Origin origin) noexcept
   {
     svg::SMILTime elapsed = Elapsed();
     if (elapsed.IsUnresolved())
@@ -940,8 +940,8 @@ namespace krys::web
     }
   }
 
-  svg::SMILTime SVGSMILElement::FindInstanceTime(BeginOrEnd beginOrEnd, svg::SMILTime minimumTime,
-                                                 bool equalsMinimumOK) const noexcept
+  svg::SMILTime SMILElement::FindInstanceTime(BeginOrEnd beginOrEnd, svg::SMILTime minimumTime,
+                                              bool equalsMinimumOK) const noexcept
   {
     const auto &list = beginOrEnd == Begin ? _beginTimes : _endTimes;
     auto sizeOfList = static_cast<int32>(list.size());
@@ -1001,7 +1001,7 @@ namespace krys::web
     return beginOrEnd == Begin ? svg::SMILTime::Unresolved() : svg::SMILTime::Indefinite();
   }
 
-  svg::SMILTime SVGSMILElement::RepeatingDuration() const noexcept
+  svg::SMILTime SMILElement::RepeatingDuration() const noexcept
   {
     // Computing the active duration
     // http://www.w3.org/TR/SMIL2/smil-timing.html#Timing-ComputingActiveDur
@@ -1016,8 +1016,8 @@ namespace krys::web
     return std::min(repeatCountDuration, std::min(repeatDur, svg::SMILTime::Indefinite()));
   }
 
-  svg::SMILTime SVGSMILElement::ResolveActiveEnd(svg::SMILTime resolvedBegin,
-                                                 svg::SMILTime resolvedEnd) const noexcept
+  svg::SMILTime SMILElement::ResolveActiveEnd(svg::SMILTime resolvedBegin,
+                                              svg::SMILTime resolvedEnd) const noexcept
   {
     // Computing the active duration
     // http://www.w3.org/TR/SMIL2/smil-timing.html#Timing-ComputingActiveDur
@@ -1048,8 +1048,8 @@ namespace krys::web
     return resolvedBegin + std::min(maxValue, std::max(minValue, preliminaryActiveDuration));
   }
 
-  void SVGSMILElement::ResolveInterval(bool first, svg::SMILTime &beginResult,
-                                       svg::SMILTime &endResult) const noexcept
+  void SMILElement::ResolveInterval(bool first, svg::SMILTime &beginResult,
+                                    svg::SMILTime &endResult) const noexcept
   {
     // See the pseudocode in http://www.w3.org/TR/SMIL3/smil-timing.html#q90.
     svg::SMILTime beginAfter = first ? -std::numeric_limits<double>::infinity() : _intervalEnd;
@@ -1090,7 +1090,7 @@ namespace krys::web
     endResult = svg::SMILTime::Unresolved();
   }
 
-  void SVGSMILElement::ResolveFirstInterval() noexcept
+  void SMILElement::ResolveFirstInterval() noexcept
   {
     svg::SMILTime begin;
     svg::SMILTime end;
@@ -1113,7 +1113,7 @@ namespace krys::web
     }
   }
 
-  bool SVGSMILElement::ResolveNextInterval() noexcept
+  bool SMILElement::ResolveNextInterval() noexcept
   {
     svg::SMILTime begin;
     svg::SMILTime end;
@@ -1131,12 +1131,12 @@ namespace krys::web
     return false;
   }
 
-  svg::SMILTime SVGSMILElement::NextProgressTime() const noexcept
+  svg::SMILTime SMILElement::NextProgressTime() const noexcept
   {
     return _nextProgressTime;
   }
 
-  void SVGSMILElement::BeginListChanged(svg::SMILTime eventTime) noexcept
+  void SMILElement::BeginListChanged(svg::SMILTime eventTime) noexcept
   {
     if (_isWaitingForFirstInterval)
     {
@@ -1179,7 +1179,7 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::EndListChanged(svg::SMILTime) noexcept
+  void SMILElement::EndListChanged(svg::SMILTime) noexcept
   {
     svg::SMILTime elapsed = Elapsed();
     if (_isWaitingForFirstInterval)
@@ -1207,7 +1207,7 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::CheckRestart(svg::SMILTime elapsed) noexcept
+  void SMILElement::CheckRestart(svg::SMILTime elapsed) noexcept
   {
     krys_debug_assert(!_isWaitingForFirstInterval);
     krys_debug_assert(elapsed >= _intervalBegin);
@@ -1238,7 +1238,7 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::SeekToIntervalCorrespondingToTime(svg::SMILTime elapsed) noexcept
+  void SMILElement::SeekToIntervalCorrespondingToTime(svg::SMILTime elapsed) noexcept
   {
     krys_debug_assert(!_isWaitingForFirstInterval);
     krys_debug_assert(elapsed >= _intervalBegin);
@@ -1282,8 +1282,7 @@ namespace krys::web
     }
   }
 
-  float SVGSMILElement::CalculateAnimationPercentAndRepeat(svg::SMILTime elapsed,
-                                                           uint32 &repeat) const noexcept
+  float SMILElement::CalculateAnimationPercentAndRepeat(svg::SMILTime elapsed, uint32 &repeat) const noexcept
   {
     svg::SMILTime simpleDuration = SimpleDuration();
     repeat = 0;
@@ -1337,7 +1336,7 @@ namespace krys::web
     return static_cast<float>(percent);
   }
 
-  svg::SMILTime SVGSMILElement::CalculateNextProgressTime(svg::SMILTime elapsed) const noexcept
+  svg::SMILTime SMILElement::CalculateNextProgressTime(svg::SMILTime elapsed) const noexcept
   {
     if (_timeContainer && _activeState == Active)
     {
@@ -1361,7 +1360,7 @@ namespace krys::web
     return _intervalBegin >= elapsed ? _intervalBegin : svg::SMILTime::Unresolved();
   }
 
-  SVGSMILElement::ActiveState SVGSMILElement::DetermineActiveState(svg::SMILTime elapsed) const noexcept
+  SMILElement::ActiveState SMILElement::DetermineActiveState(svg::SMILTime elapsed) const noexcept
   {
     if (elapsed >= _intervalBegin && elapsed < _intervalEnd)
     {
@@ -1371,7 +1370,7 @@ namespace krys::web
     return Fill() == FillFreeze ? Frozen : Inactive;
   }
 
-  bool SVGSMILElement::IsContributing(svg::SMILTime elapsed) const noexcept
+  bool SMILElement::IsContributing(svg::SMILTime elapsed) const noexcept
   {
     // Animation does not contribute during the active time if it is past its repeating duration and has
     // fill=remove.
@@ -1380,8 +1379,7 @@ namespace krys::web
            || _activeState == Frozen;
   }
 
-  bool SVGSMILElement::Progress(svg::SMILTime elapsed, SVGSMILElement &firstAnimation,
-                                bool seekToTime) noexcept
+  bool SMILElement::Progress(svg::SMILTime elapsed, SMILElement &firstAnimation, bool seekToTime) noexcept
   {
     krys_debug_assert(_timeContainer);
     krys_debug_assert(_isWaitingForFirstInterval || _intervalBegin.IsFinite());
@@ -1517,12 +1515,12 @@ namespace krys::web
     return animationIsContributing;
   }
 
-  void SVGSMILElement::NotifyDependentsIntervalChanged() noexcept
+  void SMILElement::NotifyDependentsIntervalChanged() noexcept
   {
     krys_debug_assert(_intervalBegin.IsFinite());
 
-    static NeverDestroyed<List<const SVGSMILElement *>> visitedSetStorage;
-    List<const SVGSMILElement *> &visitedSet = visitedSetStorage;
+    static NeverDestroyed<List<const SMILElement *>> visitedSetStorage;
+    List<const SMILElement *> &visitedSet = visitedSetStorage;
 
     if (std::ranges::find(visitedSet, this) != visitedSet.end())
     {
@@ -1543,7 +1541,7 @@ namespace krys::web
     std::erase(visitedSet, this);
   }
 
-  void SVGSMILElement::CreateInstanceTimesFromSyncbase(SVGSMILElement *syncbase) noexcept
+  void SMILElement::CreateInstanceTimesFromSyncbase(SMILElement *syncbase) noexcept
   {
     // FIXME: To be really correct, this should handle updating exising interval by changing
     // the associated times instead of creating new ones.
@@ -1571,7 +1569,7 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::AddTimeDependent(SVGSMILElement *animation) noexcept
+  void SMILElement::AddTimeDependent(SMILElement *animation) noexcept
   {
     std::erase_if(_timeDependents, [](const auto &dependent) { return !dependent; });
     if (std::ranges::none_of(_timeDependents,
@@ -1585,24 +1583,24 @@ namespace krys::web
     }
   }
 
-  void SVGSMILElement::RemoveTimeDependent(SVGSMILElement *animation) noexcept
+  void SMILElement::RemoveTimeDependent(SMILElement *animation) noexcept
   {
     std::erase_if(_timeDependents,
                   [&](const auto &dependent) { return !dependent || dependent.get() == animation; });
   }
 
-  void SVGSMILElement::BeginByLinkActivation() noexcept
+  void SMILElement::BeginByLinkActivation() noexcept
   {
     AddInstanceTime(Begin, Elapsed());
   }
 
-  void SVGSMILElement::EndedActiveInterval() noexcept
+  void SMILElement::EndedActiveInterval() noexcept
   {
     ClearTimesWithDynamicOrigins(_beginTimes);
     ClearTimesWithDynamicOrigins(_endTimes);
   }
 
-  void SVGSMILElement::QueueTimingEventTask(const StringAtom &eventType) noexcept
+  void SMILElement::QueueTimingEventTask(const StringAtom &eventType) noexcept
   {
     // SVG doesn't say how timing events are fired; asynchronously, as Chrome does, on the DOM manipulation
     // task source.

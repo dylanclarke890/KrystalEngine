@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGFESpecularLightingElement.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/SVG/Elements/SVGFELightElement.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
+#include "Krystal.Web/SVG/LightSourceElement.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 
@@ -34,10 +34,10 @@ namespace krys::web
     }
   }
 
-  void SVGFESpecularLightingElement::LightElementAttributeChanged(const SVGFELightElement &light,
+  void SVGFESpecularLightingElement::LightElementAttributeChanged(const svg::LightSourceElement &light,
                                                                   const QualifiedName &attributeName) noexcept
   {
-    if (SVGFELightElement::FindLightElement(*this) == &light)
+    if (svg::LightSourceElement::FindLightElement(*this) == &light)
     {
       PrimitiveAttributeChanged(attributeName);
     }
@@ -95,7 +95,7 @@ namespace krys::web
   Maybe<FilterPrimitive::Effect>
     SVGFESpecularLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
   {
-    auto *light = SVGFELightElement::FindLightElement(*this);
+    auto *light = svg::LightSourceElement::FindLightElement(*this);
     auto *renderer = Renderer();
     if (!light || !renderer)
     {

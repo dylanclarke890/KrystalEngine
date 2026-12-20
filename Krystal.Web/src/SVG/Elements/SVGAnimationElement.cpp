@@ -108,7 +108,7 @@ namespace krys::web
   }
 
   SVGAnimationElement::SVGAnimationElement(Document &document, svg::ElementInterface interface) noexcept
-      : SVGSMILElement(document, CreateUnique<PropertyRegistry>(*this), interface), SVGTests(this)
+      : svg::SMILElement(document, CreateUnique<PropertyRegistry>(*this), interface), SVGTests(this)
   {
   }
 
@@ -267,7 +267,7 @@ namespace krys::web
       }
     }
     SVGTests::ParseAttribute(name, value);
-    SVGSMILElement::AttributeChanged(name, oldValue, value);
+    svg::SMILElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGAnimationElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
@@ -289,7 +289,7 @@ namespace krys::web
       AnimationAttributeChanged();
       return;
     }
-    SVGSMILElement::SVGAttributeChanged(attributeName);
+    svg::SMILElement::SVGAttributeChanged(attributeName);
   }
 
   void SVGAnimationElement::AnimationAttributeChanged() noexcept

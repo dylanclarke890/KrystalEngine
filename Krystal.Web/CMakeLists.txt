@@ -4478,6 +4478,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/ImageElementLoader.hpp
   include/Krystal.Web/SVG/Length.hpp
   include/Krystal.Web/SVG/LengthContext.hpp
+  include/Krystal.Web/SVG/LightSourceElement.hpp
   include/Krystal.Web/SVG/Properties/ListInterface.hpp
   include/Krystal.Web/SVG/MarkerTypes.hpp
   include/Krystal.Web/SVG/Properties/MemberAccessor.hpp
@@ -4502,10 +4503,10 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Properties/PropertyTraits.hpp
   include/Krystal.Web/SVG/ResourceElementClient.hpp
   include/Krystal.Web/SVG/Properties/SharedPrimitiveProperty.hpp
+  include/Krystal.Web/SVG/Animation/SMILElement.hpp
   include/Krystal.Web/SVG/Animation/SMILTime.hpp
   include/Krystal.Web/SVG/Animation/SMILTimeContainer.hpp
   include/Krystal.Web/SVG/SVGAnimatedPoints.hpp
-  include/Krystal.Web/SVG/Animation/SVGSMILElement.hpp
   include/Krystal.Web/SVG/GradientAttributes.hpp
   include/Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp
   include/Krystal.Web/SVG/Graphics/SVGImage.hpp
@@ -4545,7 +4546,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGFEFuncRElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEGaussianBlurElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEImageElement.hpp
-  include/Krystal.Web/SVG/Elements/SVGFELightElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEMergeElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEMergeNodeElement.hpp
   include/Krystal.Web/SVG/Elements/SVGFEMorphologyElement.hpp
@@ -4641,17 +4641,18 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/ImageElementLoader.cpp
   src/SVG/Length.cpp
   src/SVG/LengthContext.cpp
+  src/SVG/LightSourceElement.cpp
   src/SVG/Internals/ParserUtilities.cpp
   src/SVG/PathData.cpp
   src/SVG/PresentationAttributes.cpp
   src/SVG/PreserveAspectRatio.cpp
   src/SVG/Properties/PropertyTraits.cpp
+  src/SVG/Animation/SMILElement.cpp
   src/SVG/Animation/SMILTime.cpp
   src/SVG/Animation/SMILTimeContainer.cpp
   src/SVG/SVGAngle.cpp
   src/SVG/SVGAnimatedPoints.cpp
   src/SVG/SVGPreserveAspectRatio.cpp
-  src/SVG/Animation/SVGSMILElement.cpp
   src/SVG/Graphics/Filters/SVGFilterPrimitives.cpp
   src/SVG/Graphics/SVGImage.cpp
   src/SVG/Graphics/SVGImageCache.cpp
@@ -4680,7 +4681,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGFEFloodElement.cpp
   src/SVG/Elements/SVGFEGaussianBlurElement.cpp
   src/SVG/Elements/SVGFEImageElement.cpp
-  src/SVG/Elements/SVGFELightElement.cpp
   src/SVG/Elements/SVGFEMergeElement.cpp
   src/SVG/Elements/SVGFEMergeNodeElement.cpp
   src/SVG/Elements/SVGFEMorphologyElement.cpp

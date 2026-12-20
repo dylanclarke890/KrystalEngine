@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include "Krystal.Web/SVG/Elements/SVGFELightElement.hpp"
+#include "Krystal.Web/SVG/LightSourceElement.hpp"
 
 namespace krys::web
 {
   /// @brief The `<fePointLight>` element: a light source at a point.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEPointLightElement
-  class SVGFEPointLightElement final : public SVGFELightElement
+  class SVGFEPointLightElement final : public svg::LightSourceElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEPointLightElement);
 

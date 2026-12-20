@@ -925,8 +925,8 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/PreserveAspectRatio.cpp
   tests/SVG/Properties/PropertyOwnerRegistry.cpp
   tests/SVG/Properties/PropertyTraits.cpp
+  tests/SVG/Animation/SMILElement.cpp
   tests/SVG/SVGAngle.cpp
-  tests/SVG/Animation/SVGSMILElement.cpp
   tests/SVG/Elements/SVGAElement.cpp
   tests/SVG/Elements/SVGAnimateMotionElement.cpp
   tests/SVG/Elements/SVGAnimateTransformElement.cpp

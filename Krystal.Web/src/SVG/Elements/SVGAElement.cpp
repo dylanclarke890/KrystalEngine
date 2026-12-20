@@ -13,7 +13,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGTransformableContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
-#include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
+#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -211,7 +211,7 @@ namespace krys::web
     if (url.starts_with(u8'#'))
     {
       auto target = dom::mixins::NonElementParentNode::GetElementById(TreeScope().RootNode(), url.substr(1));
-      if (RefPtr animation = ShareRefPtr(DynamicDowncast<SVGSMILElement>(target.get())))
+      if (RefPtr animation = ShareRefPtr(DynamicDowncast<svg::SMILElement>(target.get())))
       {
         animation->BeginByLinkActivation();
         event.SetDefaultHandled();

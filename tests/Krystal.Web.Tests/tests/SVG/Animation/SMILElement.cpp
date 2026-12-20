@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
+﻿#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
@@ -26,11 +26,11 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE("SVGSMILElement: clock values", "[SVG][SVGSMILElement]")
+  TEST_CASE("svg::SMILElement: clock values", "[SVG][svg::SMILElement]")
   {
     auto clock = [](DOMStringView value)
     {
-      return SVGSMILElement::ParseClockValue(value);
+      return svg::SMILElement::ParseClockValue(value);
     };
 
     // Full and partial clock values.
@@ -50,15 +50,15 @@ namespace krys::web::svg::tests
     // Indefinite, and the errors.
     CHECK(clock(u8"indefinite").IsIndefinite());
     CHECK(clock(u8"").IsUnresolved());
-    CHECK(SVGSMILElement::ParseClockValue(std::nullopt).IsUnresolved());
+    CHECK(svg::SMILElement::ParseClockValue(std::nullopt).IsUnresolved());
     CHECK(clock(u8"2x").IsUnresolved());
 
     // Offsets may be negative.
-    CHECK(SVGSMILElement::ParseOffsetValue(u8"-2.5s") == SMILTime(-2.5));
-    CHECK(SVGSMILElement::ParseOffsetValue(u8"+1s") == SMILTime(1));
+    CHECK(svg::SMILElement::ParseOffsetValue(u8"-2.5s") == SMILTime(-2.5));
+    CHECK(svg::SMILElement::ParseOffsetValue(u8"+1s") == SMILTime(1));
   }
 
-  TEST_CASE("SVGAnimationElement: event handlers", "[SVG][SVGSMILElement]")
+  TEST_CASE("SVGAnimationElement: event handlers", "[SVG][svg::SMILElement]")
   {
     AnimationFixture fixture(
       u8R"html(<svg id=s><rect id=r x=7><animate id=a attributeName=x from=0 to=100 begin=0s dur=0.1s )html"
@@ -106,7 +106,8 @@ namespace krys::web::svg::tests
     CHECK_FALSE(animate.OnBegin());
   }
 
-  TEST_CASE("SVGSMILElement: seeking fires the timing events it passes, in a task", "[SVG][SVGSMILElement]")
+  TEST_CASE("svg::SMILElement: seeking fires the timing events it passes, in a task",
+            "[SVG][svg::SMILElement]")
   {
     AnimationFixture fixture(
       u8R"html(<svg id=s><rect id=r x=7><animate id=a attributeName=x from=0 to=100 )html"
@@ -137,7 +138,7 @@ namespace krys::web::svg::tests
     CHECK(std::ranges::count(records, "end") == 1);
   }
 
-  TEST_CASE("SVGSMILElement: intervals", "[SVG][SVGSMILElement]")
+  TEST_CASE("svg::SMILElement: intervals", "[SVG][svg::SMILElement]")
   {
     SECTION("begin, dur and fill")
     {

@@ -62,7 +62,7 @@ namespace krys::web::svg
   {
     // SVGAnimationElement's override ignores the name; the SMIL element's records it.
     // NOLINTNEXTLINE(bugprone-parent-virtual-call)
-    SVGSMILElement::SetAttributeName(attributeName);
+    svg::SMILElement::SetAttributeName(attributeName);
     ResetAnimation();
   }
 

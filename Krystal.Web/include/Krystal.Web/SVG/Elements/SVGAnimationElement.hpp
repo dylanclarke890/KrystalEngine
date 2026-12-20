@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/UnitBezier.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
-#include "Krystal.Web/SVG/Animation/SVGSMILElement.hpp"
+#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 #include "Krystal.Web/SVG/Properties/AttributeAnimator.hpp"
 #include "Krystal.Web/SVG/SVGTests.hpp"
 
@@ -14,7 +14,7 @@ namespace krys::web
   /// duration, from `values` or `from`, `to` and `by`, timed by `calcMode`, `keyTimes`, `keySplines` and (for
   /// `<animateMotion>`) `keyPoints`.
   /// @see https://svgwg.org/specs/animations/#InterfaceSVGAnimationElement
-  class SVGAnimationElement : public SVGSMILElement, public SVGTests
+  class SVGAnimationElement : public svg::SMILElement, public SVGTests
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAnimationElement);
 

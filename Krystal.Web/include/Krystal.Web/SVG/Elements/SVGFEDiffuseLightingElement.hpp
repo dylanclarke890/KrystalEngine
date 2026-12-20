@@ -2,10 +2,13 @@
 
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
+namespace krys::web::svg
+{
+  class LightSourceElement;
+}
+
 namespace krys::web
 {
-  class SVGFELightElement;
-
   /// @brief The `<feDiffuseLighting>` element: its input's alpha as a bump map, lit by its light source
   /// child.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDiffuseLightingElement
@@ -83,7 +86,7 @@ namespace krys::web
     }
 
     /// @brief Rebuilds the primitive after an attribute of @p light changes, if it's the light source in use.
-    void LightElementAttributeChanged(const SVGFELightElement &light,
+    void LightElementAttributeChanged(const svg::LightSourceElement &light,
                                       const QualifiedName &attributeName) noexcept;
 
     using PropertyRegistry =

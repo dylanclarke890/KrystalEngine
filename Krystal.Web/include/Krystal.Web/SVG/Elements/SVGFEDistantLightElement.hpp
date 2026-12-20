@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include "Krystal.Web/SVG/Elements/SVGFELightElement.hpp"
+#include "Krystal.Web/SVG/LightSourceElement.hpp"
 
 namespace krys::web
 {
   /// @brief The `<feDistantLight>` element: a light source infinitely far away, in a direction.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFEDistantLightElement
-  class SVGFEDistantLightElement final : public SVGFELightElement
+  class SVGFEDistantLightElement final : public svg::LightSourceElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFEDistantLightElement);
 

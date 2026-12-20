@@ -4,25 +4,25 @@
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
 
-namespace krys::web
+namespace krys::web::svg
 {
   /// @brief The base of the light source elements (`<feDistantLight>`, `<fePointLight>`, `<feSpotLight>`),
   /// which light their parent `<feDiffuseLighting>` or `<feSpecularLighting>`.
-  /// @note Not a spec interface; Chrome has the same base.
-  class SVGFELightElement : public SVGElement
+  /// @note Not a spec interface.
+  class LightSourceElement : public SVGElement
   {
-    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFELightElement);
+    KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(LightSourceElement);
 
   public:
     /// @brief The light, from the attributes.
     KRYS_NODISCARD virtual FilterLightSource Light() const noexcept = 0;
 
     /// @brief The light source a lighting primitive uses: its first light source child.
-    KRYS_NODISCARD static SVGFELightElement *FindLightElement(const SVGElement &lightingElement) noexcept;
+    KRYS_NODISCARD static LightSourceElement *FindLightElement(const SVGElement &lightingElement) noexcept;
 
   protected:
-    SVGFELightElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
-                      svg::ElementInterface interface) noexcept;
+    LightSourceElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                       ElementInterface interface) noexcept;
 
     /// @brief Rebuilds the parent's primitive after one of the light's attributes changes.
     void LightAttributeChanged(const QualifiedName &attributeName) noexcept;
@@ -38,7 +38,7 @@ namespace krys::web
   };
 }
 
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::SVGFELightElement)
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::svg::LightSourceElement)
   KRYS_NODISCARD static bool IsType(const krys::web::SVGElement &target) noexcept
   {
     return target.IsSVGFEDistantLightElement() || target.IsSVGFEPointLightElement()
