@@ -2,8 +2,10 @@
 
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
+#include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web::layout
 {
@@ -24,6 +26,26 @@ namespace krys::web::layout
     size_t TextStart {0};
 
     size_t TextEnd {0};
+
+    /// @brief For text, what it shows once white space is processed.
+    utf8_string RenderedText;
+
+    /// @brief For text, how far it starts from the start of the line's content, which tab stops are measured
+    /// from.
+    float TextLogicalLeft {0};
+
+    /// @brief For text, the space justification adds to it, and where.
+    float Expansion {0};
+
+    web::ExpansionBehavior ExpansionBehavior {web::ExpansionBehavior::DefaultBehavior()};
+
+    text::TextDirection Direction {text::TextDirection::LTR};
+
+    /// @brief For an inline box, whether this is its first or last fragment, which have its start and end
+    /// borders, padding and margins.
+    bool IsFirstForBox {true};
+
+    bool IsLastForBox {true};
   };
 
   /// @brief A line box: the inline-level content laid out on one line of a block container.

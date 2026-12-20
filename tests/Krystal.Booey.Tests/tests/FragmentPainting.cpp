@@ -1,0 +1,83 @@
+﻿#include "Krystal.Booey.Tests/RepaintFixture.hpp"
+#include "Krystal.Booey.Tests/ViewTestUtils.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include <filesystem>
+#include <string>
+
+namespace krys::boo::tests
+{
+  namespace
+  {
+    /// @brief Paints @p html with the render tree and with the fragment tree, and checks they match.
+    void CheckFragmentPaintingMatchesRenderTree(const std::string &name, utf8_string html)
+    {
+      static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+      (void)fonts;
+      constexpr uint32 width = 300u;
+      constexpr uint32 height = 200u;
+      RepaintFixture fixture(width, height);
+      View view({static_cast<int32>(width), static_cast<int32>(height)});
+      view.LoadHTML(krys::move(html));
+      WaitForLoad(view);
+      auto expected = fixture.Repainted(view);
+
+      auto tree = web::layout::BoxTree::Build(view.Document());
+      auto fragments =
+        web::layout::LayoutBoxTree(tree, web::LayoutSize(web::LayoutUnit(static_cast<int32>(width)),
+                                                         web::LayoutUnit(static_cast<int32>(height))));
+      web::DisplayListRecorder recorder(SizeF(static_cast<float>(width), static_cast<float>(height)));
+      // The view shows its base background behind the canvas.
+      recorder.FillRect(RectF(0, 0, static_cast<float>(width), static_cast<float>(height)),
+                        view.Document().View()->BaseBackgroundColor());
+      web::painting::PaintFragmentTree(fragments, recorder);
+      auto actual = fixture.Replayed(view, *recorder.TakeDisplayList());
+
+      auto comparison = CompareImages(actual, expected, 2u);
+      INFO(name << ": largest difference " << comparison.LargestDifference << ", " << comparison.PixelsOver
+                << " pixels over 2");
+      if (comparison.PixelsOver > 0u)
+      {
+        (void)SavePng(GoldenOutputDirectory() / ("fragments." + name + ".fragments.png"), actual);
+        (void)SavePng(GoldenOutputDirectory() / ("fragments." + name + ".render-tree.png"), expected);
+      }
+      CHECK(comparison.PixelsOver == 0u);
+    }
+  }
+
+  TEST_CASE("FragmentPainting: backgrounds and borders match the render tree's", "[FragmentPainting]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "blocks",
+      u8R"html(<!DOCTYPE html><style>html { background: #def } div { margin: 6px; height: 20px }</style>)html"
+      u8R"html(<div style="background: orange"></div>)html"
+      u8R"html(<div style="background: teal; border: 4px solid navy; padding: 5px">)html"
+      u8R"html(<div style="background: rgb(255 255 255 / 50%); height: 8px"></div></div>)html"
+      u8R"html(<div style="border-style: solid; border-width: 2px 6px 10px 3px; )html"
+      u8R"html(border-color: red green blue purple; width: 120px"></div>)html"
+      u8R"html(<div style="border-top: 5px solid; color: maroon; width: 50%"></div>)html");
+
+    // The body's background paints the canvas when the root has none.
+    CheckFragmentPaintingMatchesRenderTree(
+      "body-background", u8R"html(<!DOCTYPE html><body style="background: pink; margin: 20px">)html"
+                         u8R"html(<div style="height: 30px; background: white"></div></body>)html");
+  }
+
+  TEST_CASE("FragmentPainting: text and inline boxes match the render tree's", "[FragmentPainting]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "text",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans" } p { margin: 4px }</style>)html"
+      u8R"html(<p>Plain text that wraps across more than one line in this narrow view.</p>)html"
+      u8R"html(<p style="color: green; text-align: center; line-height: 24px">Centred, green and spaced.</p>)html"
+      u8R"html(<p>Some <span style="background: yellow; border: 2px solid red; padding: 0 4px">inline )html"
+      u8R"html(boxes that wrap over the end of the line</span> and <b style="color: blue">bold</b> text.</p>)html"
+      u8R"html(<div style="background: #333; color: white; padding: 6px; border: 3px solid gold">)html"
+      u8R"html(Text in a <span style="font-size: 20px">box</span>.</div>)html");
+  }
+}

@@ -1,0 +1,245 @@
+﻿#include "Krystal.Web/Painting/FragmentPainter.hpp"
+
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyId.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
+#include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
+#include <cmath>
+
+namespace krys::web::painting
+{
+  namespace
+  {
+    using layout::BoxFragment;
+
+    KRYS_NODISCARD Colour FragmentBackgroundColour(const css::ComputedStyle &style) noexcept
+    {
+      return style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+    }
+
+    /// @brief The box whose background paints the canvas: the root element's, or the body's if the root's is
+    /// transparent.
+    /// @see https://drafts.csswg.org/css-backgrounds-3/#root-background
+    /// @see https://drafts.csswg.org/css-backgrounds-3/#body-background
+    KRYS_NODISCARD const layout::Box *CanvasBackgroundBox(const BoxFragment &root) noexcept
+    {
+      if (root.Children.empty())
+      {
+        return nullptr;
+      }
+      const auto &rootElement = root.Children.front();
+      if (FragmentBackgroundColour(rootElement.GeneratingBox->Style()).IsVisible())
+      {
+        return rootElement.GeneratingBox.get();
+      }
+      for (const auto &child : rootElement.Children)
+      {
+        if (child.GeneratingBox->IsBodyBox())
+        {
+          return child.GeneratingBox.get();
+        }
+      }
+      return rootElement.GeneratingBox.get();
+    }
+
+    struct FragmentBorderSide
+    {
+      float Width;
+      Colour Colour;
+      bool IsPainted;
+    };
+
+    KRYS_NODISCARD FragmentBorderSide FragmentBorder(const css::ComputedStyle &style,
+                                                     css::PropertyId colourProperty,
+                                                     css::computed::BorderStyle borderStyle,
+                                                     float width) noexcept
+    {
+      // FIXME: Paint the other border styles.
+      auto colour = style.ColorResolvingCurrentColor(colourProperty);
+      return {width, colour,
+              borderStyle == css::computed::BorderStyle::Solid && width > 0 && colour.IsVisible()};
+    }
+
+    /// @brief Paints the borders of @p rect, with the start and end sides left out of an inline box fragment
+    /// that doesn't start or end the box.
+    void PaintFragmentBorders(GraphicsContext &context, const css::ComputedStyle &style, const RectF &rect,
+                              bool includeLeft = true, bool includeRight = true) noexcept
+    {
+      auto zoom = style.UsedZoomForLength();
+      auto top = FragmentBorder(style, css::PropertyId::BorderTopColor, style.BorderTopStyle(),
+                                css::ToUsed<float>(style.BorderTopWidth(), zoom));
+      auto right = FragmentBorder(style, css::PropertyId::BorderRightColor, style.BorderRightStyle(),
+                                  includeRight ? css::ToUsed<float>(style.BorderRightWidth(), zoom) : 0.f);
+      auto bottom = FragmentBorder(style, css::PropertyId::BorderBottomColor, style.BorderBottomStyle(),
+                                   css::ToUsed<float>(style.BorderBottomWidth(), zoom));
+      auto left = FragmentBorder(style, css::PropertyId::BorderLeftColor, style.BorderLeftStyle(),
+                                 includeLeft ? css::ToUsed<float>(style.BorderLeftWidth(), zoom) : 0.f);
+
+      auto outerLeft = rect.X();
+      auto outerTop = rect.Y();
+      auto outerRight = rect.MaxX();
+      auto outerBottom = rect.MaxY();
+      auto innerLeft = outerLeft + left.Width;
+      auto innerTop = outerTop + top.Width;
+      auto innerRight = outerRight - right.Width;
+      auto innerBottom = outerBottom - bottom.Width;
+
+      // Sides of one colour are rectangles, so the corners have no seams. Otherwise the top and bottom sides
+      // are rectangles and the left and right sides trapezoids mitred over their corners, so a corner blends
+      // one side's colour into the other's rather than into what's behind.
+      auto sides = {&top, &right, &bottom, &left};
+      const FragmentBorderSide *firstPainted = nullptr;
+      auto oneColour = true;
+      for (const auto *side : sides)
+      {
+        if (!side->IsPainted)
+        {
+          oneColour &= side->Width == 0;
+          continue;
+        }
+        firstPainted = firstPainted ? firstPainted : side;
+        oneColour &= side->Colour == firstPainted->Colour;
+      }
+      if (!firstPainted)
+      {
+        return;
+      }
+      if (oneColour)
+      {
+        auto colour = firstPainted->Colour;
+        context.FillRect({outerLeft, outerTop, outerRight - outerLeft, top.Width}, colour);
+        context.FillRect({outerLeft, innerBottom, outerRight - outerLeft, bottom.Width}, colour);
+        context.FillRect({outerLeft, innerTop, left.Width, innerBottom - innerTop}, colour);
+        context.FillRect({innerRight, innerTop, right.Width, innerBottom - innerTop}, colour);
+        return;
+      }
+      auto paintSide = [&](const FragmentBorderSide &side, PointF a, PointF b, PointF c, PointF d)
+      {
+        if (!side.IsPainted)
+        {
+          return;
+        }
+        Path path;
+        path.MoveTo(a);
+        path.AddLineTo(b);
+        path.AddLineTo(c);
+        path.AddLineTo(d);
+        path.CloseSubpath();
+        context.SetFillColor(side.Colour);
+        context.FillPath(path);
+      };
+      paintSide(top, {outerLeft, outerTop}, {outerRight, outerTop}, {outerRight, innerTop},
+                {outerLeft, innerTop});
+      paintSide(bottom, {outerRight, outerBottom}, {outerLeft, outerBottom}, {outerLeft, innerBottom},
+                {outerRight, innerBottom});
+      paintSide(right, {outerRight, outerTop}, {outerRight, outerBottom}, {innerRight, innerBottom},
+                {innerRight, innerTop});
+      paintSide(left, {outerLeft, outerBottom}, {outerLeft, outerTop}, {innerLeft, innerTop},
+                {innerLeft, innerBottom});
+    }
+
+    /// @brief Paints the background and borders of each block box under @p fragment, which is at @p offset,
+    /// in tree order.
+    void PaintBlockDecorations(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                               const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        // Backgrounds and borders are snapped to device pixels, as the render tree's painters snap them.
+        auto rect = SnapRectToDevicePixels(borderBox, deviceScaleFactor);
+        const auto &style = child.GeneratingBox->Style();
+        // The canvas paints the background propagated to it.
+        if (auto colour = FragmentBackgroundColour(style);
+            child.GeneratingBox.get() != canvasBackgroundBox && colour.IsVisible())
+        {
+          context.FillRect(rect, colour);
+        }
+        PaintFragmentBorders(context, style, rect);
+        PaintBlockDecorations(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+      }
+    }
+
+    void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item,
+                           const RectF &rect) noexcept
+    {
+      const auto &style = item.GeneratingBox->Style();
+      auto colour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
+      if (!colour.IsVisible() || item.RenderedText.empty())
+      {
+        return;
+      }
+      const auto &textBox = static_cast<const layout::InlineTextBox &>(*item.GeneratingBox);
+      auto run = TextRun {.Text = item.RenderedText,
+                          .Direction = item.Direction,
+                          .XPos = item.TextLogicalLeft,
+                          .Expansion = item.Expansion,
+                          .ExpansionBehavior = item.ExpansionBehavior,
+                          .TabSize = css::UsedTabSize(
+                            style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                            style.UsedZoomForLength()),
+                          .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
+      // The baseline is the font's ascent below the top, rounded as the render tree's text painter does.
+      auto origin = PointF(rect.X(), rect.Y() + std::round(style.MetricsOfPrimaryFont().Ascent));
+      context.SetFillColor(colour);
+      (void)style.GetFontCascade().DrawText(context, run, origin);
+    }
+
+    /// @brief Paints the lines of each block container under @p fragment, which is at @p offset, in tree
+    /// order: on each line, its inline boxes' backgrounds and borders and its text, in order.
+    void PaintInlineContent(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                            float deviceScaleFactor) noexcept
+    {
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          auto itemRect = item.Rect;
+          itemRect.MoveBy(offset);
+          if (Is<layout::InlineTextBox>(*item.GeneratingBox))
+          {
+            PaintFragmentText(context, item, RectF(itemRect));
+            continue;
+          }
+          auto rect = SnapRectToDevicePixels(itemRect, deviceScaleFactor);
+          const auto &style = item.GeneratingBox->Style();
+          if (auto colour = FragmentBackgroundColour(style); colour.IsVisible())
+          {
+            context.FillRect(rect, colour);
+          }
+          PaintFragmentBorders(context, style, rect, item.IsFirstForBox, item.IsLastForBox);
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        auto childOffset = offset;
+        childOffset.MoveBy(child.BorderBoxRect.Location());
+        PaintInlineContent(context, child, childOffset, deviceScaleFactor);
+      }
+    }
+  }
+
+  void PaintFragmentTree(const layout::BoxFragment &root, GraphicsContext &context,
+                         float deviceScaleFactor) noexcept
+  {
+    auto *canvasBackgroundBox = CanvasBackgroundBox(root);
+    if (canvasBackgroundBox)
+    {
+      if (auto colour = FragmentBackgroundColour(canvasBackgroundBox->Style()); colour.IsVisible())
+      {
+        context.FillRect(RectF(root.BorderBoxRect), colour);
+      }
+    }
+    PaintBlockDecorations(context, root, {}, canvasBackgroundBox, deviceScaleFactor);
+    PaintInlineContent(context, root, {}, deviceScaleFactor);
+  }
+}

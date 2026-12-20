@@ -3927,6 +3927,14 @@ set(KRYSTAL_WEB_PAGE_SOURCES
   src/Page/VisualViewport.cpp
 )
 
+set(KRYSTAL_WEB_PAINTING_HEADERS
+  include/Krystal.Web/Painting/FragmentPainter.hpp
+)
+
+set(KRYSTAL_WEB_PAINTING_SOURCES
+  src/Painting/FragmentPainter.cpp
+)
+
 set(KRYSTAL_WEB_PLATFORM_HEADERS
   include/Krystal.Web/Platform/CaretAnimator.hpp
   include/Krystal.Web/Platform/Choosers/ColorChooser.hpp
@@ -4841,6 +4849,7 @@ target_sources(Krystal.Web
       ${KRYSTAL_WEB_LOADER_HEADERS}
       ${KRYSTAL_WEB_MATHML_HEADERS}
       ${KRYSTAL_WEB_PAGE_HEADERS}
+      ${KRYSTAL_WEB_PAINTING_HEADERS}
       ${KRYSTAL_WEB_PLATFORM_HEADERS}
       ${KRYSTAL_WEB_RENDERING_HEADERS}
       ${KRYSTAL_WEB_SELECTIONAPI_HEADERS}
@@ -4868,6 +4877,7 @@ target_sources(Krystal.Web
     ${KRYSTAL_WEB_LOADER_SOURCES}
     ${KRYSTAL_WEB_MATHML_SOURCES}
     ${KRYSTAL_WEB_PAGE_SOURCES}
+    ${KRYSTAL_WEB_PAINTING_SOURCES}
     ${KRYSTAL_WEB_PLATFORM_SOURCES}
     ${KRYSTAL_WEB_RENDERING_SOURCES}
     ${KRYSTAL_WEB_SELECTIONAPI_SOURCES}

@@ -94,6 +94,12 @@ namespace krys::boo::tests
       return Draw([&] { view.Replay(*displayList, *_renderer); });
     }
 
+    /// @brief @p displayList, painted with the view's fonts.
+    KRYS_NODISCARD GoldenImage Replayed(View &view, const web::DisplayList &displayList)
+    {
+      return Draw([&] { view.Replay(displayList, *_renderer); });
+    }
+
     /// @brief The page as the host shows it, after @p before records the host's own drawing into the
     /// frame's commands.
     KRYS_NODISCARD GoldenImage PaintedAfter(View &view, const Func<void(gfx::CommandBuffer &)> &before)

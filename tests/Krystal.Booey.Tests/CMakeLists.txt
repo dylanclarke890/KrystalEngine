@@ -54,6 +54,7 @@ target_sources(Krystal.Booey.Tests
     tests/ColorSpaces.cpp
     tests/Compositing.cpp
     tests/DragAndDrop.cpp
+    tests/FragmentPainting.cpp
     tests/InputMethod.cpp
     tests/GamepadNavigation.cpp
     tests/Golden.cpp

@@ -213,10 +213,21 @@ namespace krys::web::layout
         item.GeneratingBox = ShareCheckedPtr<const Box>(&displayBox.LayoutBox());
         item.Rect = LayoutRect(displayBox.VisualRectIgnoringBlockDirection());
         item.Rect.Move(contentBoxOffset);
+        item.IsFirstForBox = displayBox.IsFirstForLayoutBox();
+        item.IsLastForBox = displayBox.IsLastForLayoutBox();
         if (displayBox.IsText())
         {
-          item.TextStart = displayBox.GetText().Start();
-          item.TextEnd = displayBox.GetText().End();
+          const auto &line = displayContent.LineList[displayBox.LineIndex()];
+          const auto &text = displayBox.GetText();
+          auto expansion = displayBox.GetExpansion();
+          item.TextStart = text.Start();
+          item.TextEnd = text.End();
+          item.RenderedText = utf8_string(text.RenderedContent());
+          item.TextLogicalLeft = displayBox.VisualRectIgnoringBlockDirection().X()
+                                 - (line.LineBoxLeft() + line.ContentLogicalLeft());
+          item.Expansion = expansion.HorizontalExpansion;
+          item.ExpansionBehavior = expansion.Behavior;
+          item.Direction = displayBox.BidiLevel() % 2 ? text::TextDirection::RTL : text::TextDirection::LTR;
         }
         laidOut.Lines[displayBox.LineIndex()].Items.push_back(krys::move(item));
       }
