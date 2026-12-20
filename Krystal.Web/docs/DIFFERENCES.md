@@ -280,11 +280,14 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - An elliptical arc in path data that ends where it starts is drawn as a zero-length line, as in Chrome, rather than left out, so markers and line caps still see its vertex.
 - Path data whose commands differ only in being absolute or relative still interpolates, as in Chrome: each segment's coordinates take the first path's kind up to halfway and the second's after. SVG 2 asks for the same types of commands.
 - `preserveAspectRatio`'s keywords are matched with their case as given, as in Chrome, rather than ASCII case-insensitively as SVG 2's CSS value definition syntax would.
+- The `transform`, `gradientTransform` and `patternTransform` attributes aren't presentation attributes for the `transform` property: the element keeps them as its transform list, which applies when no `transform`, `translate`, `rotate` or `scale` property is set (`SVGGraphicsElement::AnimatedLocalTransform`).
 
 ### From Chrome
 
 - Nothing inside a `<foreignObject>` is composited: its positioned boxes are painted into the foreign object's layer, in SVG coordinates, whatever their styles ask for (the layer lists that compositing goes by leave it out; `RenderLayer::PaintForeignObjectLayers`). So `backdrop-filter`, which only composited layers draw, isn't drawn there, and `transform` and `opacity` animations there run on the page rather than on layers. Chrome composites them; doing so would take the SVG's transforms and viewport clip into the graphics layer tree.
 - Filters run on the GPU in float textures: a Gaussian blur is a true Gaussian rather than three box blurs, and nothing is quantised between effects, so an edge-detecting convolution of a smooth gradient stays smooth where Chrome amplifies the banding.
+- `viewportElement` is the nearest `<svg>` ancestor, or a `<symbol>` that a `<use>` instances, as SVG 2 lists the elements that establish a viewport; Chrome also returns any `<symbol>` or `<image>` ancestor.
+- `clip` isn't a presentation attribute, as SVG 2 leaves it out; Chrome keeps it from SVG 1.1.
 
 ## MathML
 

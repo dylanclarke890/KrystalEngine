@@ -294,10 +294,6 @@ namespace krys::web
 
     KRYS_NODISCARD static bool IsSupportedAttribute(const QualifiedName &) noexcept;
 
-    KRYS_NODISCARD bool
-      HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                         const DOMStringAtom &namespaceURI) const noexcept override;
-
     KRYS_NODISCARD QualifiedName ConstructAttributeName() const noexcept;
 
     void UpdateAttributeName() noexcept;

@@ -222,18 +222,6 @@ namespace krys::web
     }
   }
 
-  bool SVGSMILElement::HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                          const DOMStringAtom &namespaceURI) const noexcept
-  {
-    // https://svgwg.org/svg2-draft/styling.html#PresentationAttributes
-    if (localName == SVGNames::FillAttr().LocalName() && namespaceURI == null)
-    {
-      return false;
-    }
-    // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
-    return StyledElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
-  }
-
   QualifiedName SVGSMILElement::ConstructAttributeName() const noexcept
   {
     auto value = AttributeValue(SVGNames::AttributeNameAttr()).value_or(DOMString {});

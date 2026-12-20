@@ -4482,6 +4482,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/PathData.hpp
   include/Krystal.Web/SVG/Properties/PathDataProperty.hpp
   include/Krystal.Web/SVG/Properties/PointerMemberAccessor.hpp
+  include/Krystal.Web/SVG/PresentationAttributes.hpp
   include/Krystal.Web/SVG/PreserveAspectRatio.hpp
   include/Krystal.Web/SVG/Properties/PrimitiveList.hpp
   include/Krystal.Web/SVG/Properties/PrimitivePropertyAnimator.hpp
@@ -4642,6 +4643,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/LengthContext.cpp
   src/SVG/Internals/ParserUtilities.cpp
   src/SVG/PathData.cpp
+  src/SVG/PresentationAttributes.cpp
   src/SVG/PreserveAspectRatio.cpp
   src/SVG/Properties/PropertyTraits.cpp
   src/SVG/Animation/SMILTime.cpp

@@ -347,15 +347,12 @@ namespace krys::web::tests
     /// @brief @p markup with an SVG holding @p filter and a 40x20 rect at (10, 10) filtered by `url(#f)`.
     KRYS_NODISCARD std::string SVGFilterOutputOf(utf8_stringview filter, utf8_stringview rectAttributes = {})
     {
-      // FIXME: #ref comes before the filter: a document's teardown asserts when an element is destroyed
-      // before a non-descendant that references it (feImage's href to a later element).
-      return FilterOutputOf(
-        u8"<svg width=200 height=100><rect id=ref x=60 y=10 width=10 height=10 fill=blue />"
-        u8"<filter id=f "
-        + utf8_string(filter)
-        + u8"</filter>"
-          u8"<rect x=10 y=10 width=40 height=20 fill=green filter=\"url(#f)\" "
-        + utf8_string(rectAttributes) + u8"/></svg>");
+      // #ref comes after the filter, so an feImage refers to a later element.
+      return FilterOutputOf(u8"<svg width=200 height=100><filter id=f " + utf8_string(filter)
+                            + u8"</filter>"
+                              u8"<rect x=10 y=10 width=40 height=20 fill=green filter=\"url(#f)\" "
+                            + utf8_string(rectAttributes)
+                            + u8"/><rect id=ref x=60 y=10 width=10 height=10 fill=blue /></svg>");
     }
 
     /// @brief A 40x30 green box at (20, 20) whose filter is @p filter.

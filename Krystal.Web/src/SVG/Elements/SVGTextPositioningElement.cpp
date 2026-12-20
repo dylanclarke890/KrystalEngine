@@ -79,36 +79,6 @@ namespace krys::web
     SVGTextContentElement::AttributeChanged(name, oldValue, value);
   }
 
-  namespace
-  {
-    KRYS_NODISCARD bool IsXOrYAttribute(const DOMStringAtom &localName,
-                                        const DOMStringAtom &namespaceURI) noexcept
-    {
-      return namespaceURI == null && (localName == u8"x" || localName == u8"y");
-    }
-  }
-
-  void SVGTextPositioningElement::CollectPresentationalHintsForAttribute(
-    const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
-    css::MutableStyleProperties &style) noexcept
-  {
-    if (IsXOrYAttribute(localName, namespaceURI))
-    {
-      return;
-    }
-    SVGTextContentElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-  }
-
-  bool SVGTextPositioningElement::HasPresentationalHintsForAttribute(
-    const DOMStringAtom &localName, const DOMStringAtom &namespaceURI) const noexcept
-  {
-    if (IsXOrYAttribute(localName, namespaceURI))
-    {
-      return false;
-    }
-    return SVGTextContentElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
-  }
-
   void SVGTextPositioningElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
     if (PropertyRegistry::IsKnownAttribute(attributeName))

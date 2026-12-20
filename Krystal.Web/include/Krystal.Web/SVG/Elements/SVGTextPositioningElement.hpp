@@ -107,15 +107,6 @@ namespace krys::web
                           Maybe<DOMStringView> value) noexcept override;
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
-
-  private:
-    KRYS_NODISCARD bool
-      HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                         const DOMStringAtom &namespaceURI) const noexcept final;
-
-    void CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                const DOMStringAtom &namespaceURI, DOMStringView value,
-                                                css::MutableStyleProperties &style) noexcept final;
   };
 }
 

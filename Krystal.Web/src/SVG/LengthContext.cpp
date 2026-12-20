@@ -245,8 +245,7 @@ namespace krys::web::svg
     }
 
     // Otherwise the SVG viewport is the nearest `svg` ancestor's: its viewBox if it has one.
-    auto svg = ShareRefPtr(
-      DynamicDowncast<SVGSvgElement>(_element->ViewportElement(SVGElement::ViewportElementType::SVGSVGOnly)));
+    RefPtr svg = ShareRefPtr(_element->OwnerSVGElement());
     if (!svg)
     {
       return null;

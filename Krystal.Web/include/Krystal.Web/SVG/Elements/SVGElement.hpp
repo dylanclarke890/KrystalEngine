@@ -1,26 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2009-2025 Apple Inc. All rights reserved.
- * Copyright (C) 2013 Samsung Electronics. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
@@ -174,9 +152,11 @@ namespace krys::web::svg
 
 namespace krys::web
 {
-  /// @brief An element in the SVG namespace.
-  /// @note Subclasses react to their attributes in `AttributeChanged` (parsing them into their properties,
-  /// then calling their base's), and to an attribute or a property having changed in `SVGAttributeChanged`.
+  /// @brief An element in the SVG namespace: SVG 2's `SVGElement` interface, and what every SVG element has
+  /// beyond it (the properties that reflect its attributes, its `<use>` instances, the elements that refer to
+  /// it).
+  /// @note Subclasses parse the attributes they reflect in `AttributeChanged`, then call their base's, and
+  /// react to an attribute or the property reflecting it having changed in `SVGAttributeChanged`.
   /// @see https://svgwg.org/svg2-draft/types.html#InterfaceSVGElement
   class SVGElement : public StyledElement, public svg::PropertyOwner
   {
@@ -188,41 +168,66 @@ namespace krys::web
     svg::ElementInterface _interface : EnumBitWidth<svg::ElementInterface> {svg::ElementInterface::None};
 
   private:
-    UniquePtr<svg::ElementRareData> _svgRareData;
-
-    List<WeakPtr<SVGElement>> _childElementsWithRelativeLengths;
-    bool _hasRegisteredWithParentForRelativeLengths : 1 {false};
-    bool _selfHasRelativeLengths : 1 {false};
-    bool _hasInitializedRelativeLengthsState : 1 {false};
-
     const UniquePtr<svg::PropertyAnimatorFactory> _propertyAnimatorFactory;
-
     UniquePtr<svg::PropertyRegistry> _propertyRegistry;
     Ref<SVGAnimatedString> _className;
 
+    UniquePtr<svg::ElementRareData> _svgRareData;
+
+    // The children whose lengths, or whose descendants' lengths, are relative to the viewport.
+    List<WeakPtr<SVGElement>> _childElementsWithRelativeLengths;
+    bool _selfHasRelativeLengths : 1 {false};
+    bool _hasRegisteredWithParentForRelativeLengths : 1 {false};
+    bool _hasInitializedRelativeLengthsState : 1 {false};
+
   protected:
     SVGElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
-               svg::ElementInterface interface, svg::ElementFlags flags = svg::ElementFlags {},
-               dom::NodeFlags nodeFlags = dom::NodeFlags {}) noexcept;
+               svg::ElementInterface interface, svg::ElementFlags flags = {},
+               dom::NodeFlags nodeFlags = {}) noexcept;
 
-    // For the elements whose only properties are SVGElement's (script and unknown elements).
-    SVGElement(Document &document, svg::ElementInterface interface,
-               svg::ElementFlags flags = svg::ElementFlags {},
-               dom::NodeFlags nodeFlags = dom::NodeFlags {}) noexcept;
+    /// @brief For the elements whose only properties are `SVGElement`'s (`<script>` and unknown elements).
+    SVGElement(Document &document, svg::ElementInterface interface, svg::ElementFlags flags = {},
+               dom::NodeFlags nodeFlags = {}) noexcept;
 
   public:
     explicit SVGElement(Document &document) noexcept;
 
     ~SVGElement() noexcept override;
 
-    /// @brief The element's interface, which its tag name selects.
-    KRYS_NODISCARD svg::ElementInterface Interface() const noexcept
+#pragma region SVGElement
+
+    /// @brief The `className` attribute's object, which reflects the `class` attribute.
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGElement__className
+    KRYS_NODISCARD SVGAnimatedString &ClassNameAnimated() noexcept
     {
-      return _interface;
+      return *_className;
     }
 
-    /// @brief The colour space the element's filter effects operate in: its `color-interpolation-filters`.
-    KRYS_NODISCARD css::computed::ColorInterpolation GetColorInterpolation() const noexcept;
+    /// @brief The current value of the `class` attribute's reflection.
+    KRYS_NODISCARD DOMStringAtom ClassName() const noexcept;
+
+    /// @brief The nearest ancestor `<svg>`, or null for the outermost `<svg>` element.
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGElement__ownerSVGElement
+    KRYS_NODISCARD SVGSvgElement *OwnerSVGElement() const noexcept;
+
+    /// @brief The nearest ancestor that establishes an SVG viewport (an `<svg>`, or a `<symbol>` a `<use>`
+    /// instances), or null for the outermost `<svg>` element.
+    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGElement__viewportElement
+    KRYS_NODISCARD SVGElement *ViewportElement() const noexcept;
+
+#pragma endregion
+
+#pragma region SVGElementInstance - https://svgwg.org/svg2-draft/struct.html#InterfaceSVGElementInstance
+
+    /// @brief The element this one is an instance of, if it's in a `<use>` element's shadow tree.
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGElementInstance__correspondingElement
+    KRYS_NODISCARD SVGElement *CorrespondingElement() const noexcept;
+
+    /// @brief The `<use>` element whose shadow tree this element is in, if any.
+    /// @see https://svgwg.org/svg2-draft/struct.html#__svg__SVGElementInstance__correspondingUseElement
+    KRYS_NODISCARD SVGUseElement *CorrespondingUseElement() const noexcept;
+
+#pragma endregion
 
 #pragma region HTMLOrSVGOrMathMLElement Mixin - https://html.spec.whatwg.org/#htmlorsvgormathmlelement
 
@@ -264,6 +269,21 @@ namespace krys::web
 
 #pragma endregion
 
+#pragma region GlobalEventHandlers, DocumentAndElementEventHandlers - https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes
+
+    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+    KRYS_DOCUMENT_AND_ELEMENT_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+
+#pragma endregion
+
+#pragma region Element kinds
+
+    /// @brief The element's interface, which its tag name selects.
+    KRYS_NODISCARD svg::ElementInterface Interface() const noexcept
+    {
+      return _interface;
+    }
+
     KRYS_NODISCARD virtual bool IsSVGAnimationElement() const noexcept
     {
       return false;
@@ -274,52 +294,34 @@ namespace krys::web
       return false;
     }
 
-    /// @brief Whether this is an `<svg>` element inside another SVG element.
+    /// @brief Whether this is an `<svg>` element whose parent is an SVG element.
     KRYS_NODISCARD bool IsInnerSVGSVGElement() const noexcept;
 
-    /// @brief Whether this is an `<svg>` element that establishes an SVG document fragment: it has no parent
-    /// node, its parent isn't an SVG element, or its parent is a `<foreignObject>`.
+    /// @brief Whether this is an `<svg>` element that starts an SVG document fragment: it has no parent, its
+    /// parent isn't an SVG element or is a `<foreignObject>`, and it isn't in a `<use>` element's shadow
+    /// tree.
     KRYS_NODISCARD bool IsOutermostSVGSVGElement() const noexcept;
-
-    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGElement__ownerSVGElement
-    KRYS_NODISCARD SVGSvgElement *OwnerSVGElement() const noexcept;
-
-    enum class ViewportElementType : uint8
-    {
-      Any,        // Returns first SVGSVGElement, SVGImageElement, or symbol
-      SVGSVGOnly, // Returns only SVGSVGElement
-    };
-
-    /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGElement__viewportElement
-    KRYS_NODISCARD SVGElement *
-      ViewportElement(ViewportElementType type = ViewportElementType::Any) const noexcept;
 
     KRYS_NODISCARD virtual bool SupportsMarkers() const noexcept
     {
       return false;
     }
 
-    /// @brief Whether the element or one of its descendants has lengths relative to the viewport.
-    KRYS_NODISCARD bool HasRelativeLengths() const noexcept;
-
-    KRYS_NODISCARD bool InstanceUpdatesBlocked() const noexcept;
-
-    void SetInstanceUpdatesBlocked(bool value) noexcept;
-
-    KRYS_NODISCARD virtual AffineTransform LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept;
-
-    // For SVGTests
+    /// @brief Whether the element's conditional processing attributes let it render.
+    /// @see https://svgwg.org/svg2-draft/struct.html#ConditionalProcessing
     KRYS_NODISCARD virtual bool IsValid() const noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &) const noexcept override;
+#pragma endregion
 
-    /// @brief Reacts to the attribute @p attributeName, or the property that reflects it, having changed.
-    virtual void SVGAttributeChanged(const QualifiedName &attributeName) noexcept;
+#pragma region Geometry
 
-    void SendLoadEventIfPossible() noexcept;
+    /// @brief The transform from the element's user space to its viewport's (`NearestViewport`) or to the
+    /// document's viewport (`Screen`). Only graphics elements and a few others have one.
+    KRYS_NODISCARD virtual AffineTransform
+      LocalCoordinateSpaceTransform(svg::TransformScope scope) const noexcept;
 
     KRYS_NODISCARD virtual AffineTransform *EnsureSupplementalTransform() noexcept
     {
@@ -331,12 +333,6 @@ namespace krys::web
       return nullptr;
     }
 
-    void SetAnimatedSVGAttributesAreDirty() noexcept;
-
-    void SetPresentationalHintStyleIsDirty() noexcept;
-
-    void UpdateSVGRendererForElementChange() noexcept;
-
     /// @brief The object bounding box of a rendered graphics element, in its renderer's local coordinates.
     KRYS_NODISCARD Maybe<RectF> GetBoundingBox() const noexcept;
 
@@ -344,31 +340,153 @@ namespace krys::web
     /// box), whose bounds come from SVG geometry rather than the box model.
     KRYS_NODISCARD bool HasAssociatedSVGLayoutBox() const noexcept;
 
-    /// @brief The element's instances: the clones made of it in the shadow trees of `<use>` elements.
+    /// @brief Whether the element or one of its descendants has lengths relative to the viewport.
+    KRYS_NODISCARD bool HasRelativeLengths() const noexcept;
+
+#pragma endregion
+
+#pragma region Style
+
+    /// @brief The colour space the element's filter effects operate in: its `color-interpolation-filters`.
+    KRYS_NODISCARD css::computed::ColorInterpolation GetColorInterpolation() const noexcept;
+
+    using Node::ComputedStyle;
+
+    /// @brief The element's computed style, or, while a SMIL animation asks for it, its style without the
+    /// animations (the base value they animate from).
+    KRYS_NODISCARD const css::ComputedStyle *
+      ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
+
+    KRYS_NODISCARD Maybe<css::ResolvedStyle>
+      ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
+                         const css::ComputedStyle *shadowHostStyle) noexcept override;
+
+    void SetPresentationalHintStyleIsDirty() noexcept;
+
+    void UpdateSVGRendererForElementChange() noexcept;
+
+    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept override;
+
+#pragma endregion
+
+#pragma region Properties
+
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGElement>;
+
+    KRYS_NODISCARD const svg::PropertyRegistry &GetPropertyRegistry() const noexcept
+    {
+      return *_propertyRegistry;
+    }
+
+    KRYS_NODISCARD const SVGElement *AttributeContextElement() const noexcept override
+    {
+      return this;
+    }
+
+    /// @brief Reacts to the attribute @p attributeName, or the property that reflects it, having changed.
+    virtual void SVGAttributeChanged(const QualifiedName &attributeName) noexcept;
+
+    void CommitPropertyChange(svg::Property *property) noexcept override;
+
+    void CommitPropertyChange(svg::AnimatedProperty &animatedProperty) noexcept;
+
+    /// @brief Writes the property that reflects @p name back to the attribute, if it has changed.
+    void SynchronizeSVGAttribute(const QualifiedName &name) noexcept;
+
+    /// @brief Writes the properties that have changed back to the attributes they reflect.
+    void SynchronizeAllSVGAttributes() noexcept;
+
+    void SetAnimatedSVGAttributesAreDirty() noexcept;
+
+    /// @brief Detaches the element's properties' DOM objects (`SVGLength` and so on) from it.
+    void DetachAllProperties() noexcept;
+
+    KRYS_NODISCARD bool IsAnimatedPropertyAttribute(const QualifiedName &attributeName) const noexcept;
+
+    KRYS_NODISCARD svg::ConditionalProcessingAttributes &ConditionalProcessingAttributes() noexcept;
+
+    KRYS_NODISCARD svg::ConditionalProcessingAttributes *
+      ConditionalProcessingAttributesIfExists() const noexcept;
+
+#pragma endregion
+
+#pragma region SMIL animation
+
+    /// @brief Whether a SMIL animation can animate @p attributeName: a presentation attribute or a property.
+    KRYS_NODISCARD bool IsAnimatedAttribute(const QualifiedName &attributeName) const noexcept;
+
+    /// @brief Whether animating @p attributeName animates a property in the element's style.
+    KRYS_NODISCARD bool IsAnimatedStyleAttribute(const QualifiedName &attributeName) const noexcept;
+
+    KRYS_NODISCARD svg::PropertyAnimatorFactory &PropertyAnimatorFactory() noexcept
+    {
+      return *_propertyAnimatorFactory;
+    }
+
+    /// @brief The animator for @p attributeName, shared with the element's instances, or null if it can't be
+    /// animated.
+    KRYS_NODISCARD RefPtr<svg::AttributeAnimator> CreateAnimator(const QualifiedName &attributeName,
+                                                                 svg::AnimationMode animationMode,
+                                                                 svg::CalcMode calcMode, bool isAccumulated,
+                                                                 bool isAdditive) noexcept;
+
+    void AnimatorWillBeDeleted(const QualifiedName &attributeName) noexcept;
+
+    /// @brief The animatable attribute named @p localName, or the null name if there's none.
+    KRYS_NODISCARD static QualifiedName AnimatableAttributeForName(DOMStringView localName) noexcept;
+
+#if KRYS_DEBUG
+    KRYS_NODISCARD bool IsAnimatableAttribute(const QualifiedName &name) const noexcept;
+#endif
+
+    KRYS_NODISCARD css::MutableStyleProperties *AnimatedSMILStyleProperties() const noexcept;
+
+    KRYS_NODISCARD css::MutableStyleProperties &EnsureAnimatedSMILStyleProperties() noexcept;
+
+    /// @brief Makes `ComputedStyle` give the style without SMIL animations, or the style again.
+    void SetUseOverrideComputedStyle(bool use) noexcept;
+
+#pragma endregion
+
+#pragma region Use element instances
+
+    class InstanceInvalidationGuard;
+    class InstanceUpdateBlocker;
+
+    /// @brief The clones made of the element in the shadow trees of `<use>` elements.
     KRYS_NODISCARD List<Ref<SVGElement>> Instances() const noexcept;
 
+    /// @brief Makes this element an instance of @p correspondingElement, or of none.
+    void SetCorrespondingElement(SVGElement *correspondingElement) noexcept;
+
+    /// @brief Has the `<use>` elements showing the element's instances clone it again.
+    void InvalidateInstances() noexcept;
+
+    KRYS_NODISCARD bool InstanceUpdatesBlocked() const noexcept;
+
+    void SetInstanceUpdatesBlocked(bool blocked) noexcept;
+
+#pragma endregion
+
+#pragma region URL references
+
+    /// @brief The elements whose URL references (`href`) resolve to this one.
     KRYS_NODISCARD List<Ref<SVGElement>> ReferencingElements() const noexcept;
 
-    KRYS_NODISCARD List<WeakPtr<svg::ResourceElementClient>> ReferencingCSSClients() const noexcept;
-
-    void AddReferencingCSSClient(svg::ResourceElementClient &) noexcept;
-
-    void RemoveReferencingCSSClient(svg::ResourceElementClient &) noexcept;
-
+    /// @brief Records that @p element's URL reference resolves to this element.
     void AddReferencingElement(SVGElement &element) noexcept;
 
     void RemoveReferencingElement(SVGElement &element) noexcept;
 
+    /// @brief Forgets the element this one's URL reference resolves to.
     void RemoveElementReference() noexcept;
 
-    /// @brief The element this is an instance of, if it's in a `<use>` element's shadow tree.
-    KRYS_NODISCARD SVGElement *CorrespondingElement() const noexcept;
+    /// @brief The renderers whose properties refer to this element by URL.
+    KRYS_NODISCARD List<WeakPtr<svg::ResourceElementClient>> ReferencingCSSClients() const noexcept;
 
-    KRYS_NODISCARD SVGUseElement *CorrespondingUseElement() const noexcept;
+    void AddReferencingCSSClient(svg::ResourceElementClient &client) noexcept;
 
-    void SetCorrespondingElement(SVGElement *correspondingElement) noexcept;
-
-    KRYS_NODISCARD virtual bool HaveLoadedRequiredResources() noexcept;
+    void RemoveReferencingCSSClient(svg::ResourceElementClient &client) noexcept;
 
     /// @brief Whether the element waits for ids as a pending resource of its tree scope.
     KRYS_NODISCARD bool HasPendingResources() const noexcept
@@ -392,108 +510,26 @@ namespace krys::web
     {
     }
 
-    KRYS_NODISCARD Maybe<css::ResolvedStyle>
-      ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
-                         const css::ComputedStyle *shadowHostStyle) noexcept override;
+#pragma endregion
 
-    /// @brief The animatable attribute named @p localName, or the null name if there's none.
-    KRYS_NODISCARD static QualifiedName AnimatableAttributeForName(DOMStringView localName) noexcept;
-#if KRYS_DEBUG
-    KRYS_NODISCARD bool IsAnimatableAttribute(const QualifiedName &) const noexcept;
-#endif
+#pragma region Loading
 
-    KRYS_NODISCARD css::MutableStyleProperties *AnimatedSMILStyleProperties() const noexcept;
+    /// @brief Whether the element's and its descendants' external resources have loaded.
+    KRYS_NODISCARD virtual bool HaveLoadedRequiredResources() noexcept;
 
-    KRYS_NODISCARD css::MutableStyleProperties &EnsureAnimatedSMILStyleProperties() noexcept;
+    /// @brief Fires `load` at the element if it's connected, in a document with a frame, and its required
+    /// resources have loaded.
+    void SendLoadEventIfPossible() noexcept;
 
-    void SetUseOverrideComputedStyle(bool) noexcept;
-
-    class InstanceInvalidationGuard;
-    class InstanceUpdateBlocker;
-
-    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGElement>;
-
-    KRYS_NODISCARD const svg::PropertyRegistry &GetPropertyRegistry() const noexcept
-    {
-      return *_propertyRegistry;
-    }
-
-    void DetachAllProperties() noexcept;
-
-    KRYS_NODISCARD bool IsAnimatedPropertyAttribute(const QualifiedName &attributeName) const noexcept;
-
-    KRYS_NODISCARD bool IsAnimatedAttribute(const QualifiedName &attributeName) const noexcept;
-
-    KRYS_NODISCARD bool IsAnimatedStyleAttribute(const QualifiedName &attributeName) const noexcept;
-
-    /// @brief Writes the property that reflects @p name back to the attribute, if it has changed.
-    void SynchronizeSVGAttribute(const QualifiedName &name) noexcept;
-
-    /// @brief Writes the properties that have changed back to the attributes they reflect.
-    void SynchronizeAllSVGAttributes() noexcept;
-
-    void CommitPropertyChange(svg::Property *property) noexcept override;
-
-    void CommitPropertyChange(svg::AnimatedProperty &animatedProperty) noexcept;
-
-    KRYS_NODISCARD svg::PropertyAnimatorFactory &PropertyAnimatorFactory() noexcept
-    {
-      return *_propertyAnimatorFactory;
-    }
-
-    KRYS_NODISCARD RefPtr<svg::AttributeAnimator> CreateAnimator(const QualifiedName &, svg::AnimationMode,
-                                                                 svg::CalcMode, bool isAccumulated,
-                                                                 bool isAdditive) noexcept;
-
-    void AnimatorWillBeDeleted(const QualifiedName &) noexcept;
-
-    using Node::ComputedStyle;
-
-    KRYS_NODISCARD const css::ComputedStyle *
-      ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
-
-    KRYS_NODISCARD const SVGElement *AttributeContextElement() const noexcept override
-    {
-      return this;
-    }
-
-    // These are needed for the RenderTree, animation and DOM.
-    KRYS_NODISCARD DOMStringAtom ClassName() const noexcept;
-
-    KRYS_NODISCARD SVGAnimatedString &ClassNameAnimated() noexcept
-    {
-      return *_className;
-    }
-
-    KRYS_NODISCARD svg::ConditionalProcessingAttributes &ConditionalProcessingAttributes() noexcept;
-
-    KRYS_NODISCARD svg::ConditionalProcessingAttributes *
-      ConditionalProcessingAttributesIfExists() const noexcept;
-
-    void InvalidateInstances() noexcept;
-
-    /// @brief The property a presentation attribute maps to, or `PropertyId::Invalid` if the attribute isn't
-    /// one.
-    /// @see https://svgwg.org/svg2-draft/styling.html#PresentationAttributes
-    KRYS_NODISCARD static css::PropertyId
-      CssPropertyIdForSVGAttributeName(const DOMStringAtom &localName,
-                                       const DOMStringAtom &namespaceURI) noexcept;
+#pragma endregion
 
   protected:
-    void FinishParsingChildren() noexcept override;
-
-#if KRYS_DEBUG
-    KRYS_NODISCARD virtual bool FilterOutAnimatableAttribute(const QualifiedName &) const noexcept;
-#endif
-
     /// @brief The attribute change steps of SVG elements, run for every change to one of the element's
     /// attributes. Overrides parse the attributes they reflect, then call their base's.
     /// @param oldValue The previous value, or null if the attribute was added.
     /// @param value The new value, or null if the attribute was removed.
     virtual void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                                   Maybe<DOMStringView> value) noexcept;
-
-    KRYS_NODISCARD svg::ElementRareData &EnsureSVGRareData() noexcept;
 
     KRYS_NODISCARD bool
       HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
@@ -505,44 +541,44 @@ namespace krys::web
 
     void OnInsert() noexcept override;
 
-    /// @brief Focuses the element if it's focusable, and clicks it, as in Chrome.
-    bool AccessKeyAction(bool sendMouseEvents) noexcept override;
-
     void OnPostConnection() noexcept override;
 
     void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept override;
 
+    void OnChildrenChanged() noexcept override;
+
+    void FinishParsingChildren() noexcept override;
+
+    /// @brief Focuses the element if it's focusable, and clicks it, as in Chrome.
+    bool AccessKeyAction(bool sendMouseEvents) noexcept override;
+
     void DidAddEventListener(const EventListener &listener) noexcept override;
 
     void DidRemoveEventListener(const EventListener &listener) noexcept override;
+
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept override;
 
     KRYS_NODISCARD virtual bool NeedsPendingResourceHandling() const noexcept
     {
       return true;
     }
 
-    void OnChildrenChanged() noexcept override;
-
-    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept override;
-
     KRYS_NODISCARD virtual bool SelfHasRelativeLengths() const noexcept
     {
       return false;
     }
 
+    /// @brief Works out again whether the element's own lengths are relative, telling its ancestors.
     void UpdateRelativeLengthsInformation() noexcept;
 
-    void UpdateRelativeLengthsInformationForChild(bool hasRelativeLengths, SVGElement &element) noexcept;
+    void UpdateRelativeLengthsInformationForChild(bool hasRelativeLengths, SVGElement &child) noexcept;
 
-  public:
-#pragma region GlobalEventHandlers, DocumentAndElementEventHandlers - https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes
+#if KRYS_DEBUG
+    KRYS_NODISCARD virtual bool FilterOutAnimatableAttribute(const QualifiedName &name) const noexcept;
+#endif
 
-    KRYS_GLOBAL_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
-    KRYS_DOCUMENT_AND_ELEMENT_EVENT_HANDLERS(KRYS_DECLARE_EVENT_HANDLER)
+    KRYS_NODISCARD svg::ElementRareData &EnsureSVGRareData() noexcept;
 
-#pragma endregion
-
-  protected:
 #pragma region Type Checks
 
     KRYS_NODISCARD bool IsSVGAElement() const noexcept
@@ -866,11 +902,12 @@ namespace krys::web
 #pragma endregion
 
   private:
-    void WillRecalcStyle(EnumSet<css::StyleChange>) noexcept override;
+    void WillRecalcStyle(EnumSet<css::StyleChange> change) noexcept override;
 
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                             Maybe<DOMStringView> value, const DOMStringAtom &namespaceURI) noexcept final;
 
+    /// @brief Forgets the target of the element's URL reference, as it left the document.
     virtual void ClearTarget() noexcept
     {
     }
@@ -878,6 +915,7 @@ namespace krys::web
     void BuildPendingResourcesIfNeeded() noexcept;
   };
 
+  /// @brief Invalidates the element's instances when it goes out of scope.
   class SVGElement::InstanceInvalidationGuard
   {
     KRYS_NON_COPY_MOVABLE(InstanceInvalidationGuard);
@@ -896,6 +934,7 @@ namespace krys::web
     }
   };
 
+  /// @brief Keeps the element's instances from being invalidated while it's in scope.
   class SVGElement::InstanceUpdateBlocker
   {
     KRYS_NON_COPY_MOVABLE(InstanceUpdateBlocker);
