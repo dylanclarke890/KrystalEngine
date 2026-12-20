@@ -1328,17 +1328,14 @@ namespace krys::web::layout
         appendAnonymousBlock();
       }
 
-      /// @brief Appends the inline-level boxes, floats and absolutely positioned boxes @p parent's children
-      /// generate.
+      /// @brief Appends the boxes @p parent's children generate: block-level ones among them each take a
+      /// line of their own in the inline content.
       void AppendInlineBoxChildren(ElementBox &parentBox, Element &parent) noexcept
       {
         for (auto &box : WrapTablePartsInAnonymousTables(parentBox, CreateChildBoxes(parent, parentBox),
                                                          css::computed::Display::InlineTable))
         {
-          if (!box->IsBlockLevelBox() || !box->IsInFlow())
-          {
-            parentBox.AppendChild(krys::move(box));
-          }
+          parentBox.AppendChild(krys::move(box));
         }
       }
     };

@@ -80,6 +80,25 @@ namespace krys::web::layout::tests
       return rect;
     }
 
+    /// @brief Whether the inline box @p box holds a block-level box.
+    KRYS_NODISCARD bool ContainsBlockInInlineBox(const Box &box) noexcept
+    {
+      auto *element = DynamicDowncast<ElementBox>(box);
+      if (!element)
+      {
+        return false;
+      }
+      for (auto *child = element->FirstChild(); child; child = child->NextSibling())
+      {
+        if ((child->IsBlockLevelBox() && child->IsInFlow())
+            || (child->IsInlineBox() && ContainsBlockInInlineBox(*child)))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
     /// @brief Checks that the text and inline boxes on @p fragment's lines, which is at @p offset, span what
     /// the render tree's text and inline renderers do.
     void CheckLinesMatchRenderTree(const BoxFragment &fragment, LayoutPoint offset,
@@ -125,6 +144,12 @@ namespace krys::web::layout::tests
         }
         else if (auto *inlineRenderer = DynamicDowncast<RenderInline>(renderer))
         {
+          // Around the blocks inside it, the render tree's bounding box takes in the lines around them in
+          // its own way; the painting tests compare what's drawn there.
+          if (ContainsBlockInInlineBox(*box))
+          {
+            continue;
+          }
           INFO("inline box #" << Catch::Detail::stringify(Downcast<Element>(*node).Id()));
           CHECK(BlockLayoutEnclosingRectText(rect)
                 == BlockLayoutEnclosingRectText(
@@ -272,6 +297,22 @@ namespace krys::web::layout::tests
       u8R"html(<div style="position: absolute; height: 80px"><div><div class=p></div></div></div>)html");
     CheckBlockLayoutMatchesRenderTree(
       u8R"html(<body style="margin: 10px; border: 2px solid; padding: 3px"><div style="height: 50%"></div></body>)html");
+  }
+
+  TEST_CASE("BlockLayout: blocks inside inline boxes match the render tree",
+            "[Layout][BlockLayout][css-display-3]")
+  {
+    // A block inside an inline box splits it around the block, which goes between the lines before and after.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"span { border: 2px solid; padding: 0 3px; margin: 0 4px } div { height: 10px; margin: 5px 0 }",
+      u8"<section>a <span id=s>b <em id=i>c<div id=d1>d</div>e</em> f<div id=d2></div></span> g</section>"));
+    // Their margins collapse with each other's, and one may come first or last; a float shrinks to fit them.
+    CheckBlockLayoutMatchesRenderTree(
+      AhemDocument(u8"div { height: 10px; margin: 8px 0 } .m { margin: 3px 2px 12px }",
+                   u8"<section><span id=s><div id=d1></div><div id=d2 class=m>x</div><i><b><div "
+                   u8"id=d3></div></b></i></span></section>"
+                   u8"<section style='float: left'>a<span id=s2>bb<div id=d4 style='height: auto'>ccc "
+                   u8"ddd</div></span></section>"));
   }
 
   TEST_CASE("BlockLayout: generated quotes match the render tree",

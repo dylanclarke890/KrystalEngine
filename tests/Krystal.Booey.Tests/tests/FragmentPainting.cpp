@@ -147,6 +147,17 @@ namespace krys::boo::tests
       u8R"html(<li style="list-style-position: inside">Inside</li></ul>)html");
   }
 
+  TEST_CASE("FragmentPainting: blocks inside inline boxes match the render tree's", "[FragmentPainting]")
+  {
+    // The inline box's pieces around a block are painted on the lines before and after it.
+    CheckFragmentPaintingMatchesRenderTree(
+      "blocks-in-inline-boxes",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } span { border: 2px solid red; )html"
+      u8R"html(background: yellow; padding: 0 4px } div { background: lightblue; border: 1px solid; margin: 3px 0 } p { margin: 0 })html"
+      u8R"html(</style><p>Before <span>start <em style="color: green">em <div>Block one</div> after</em> more)html"
+      u8R"html(<div>Block two</div></span> end</p><p><span><div>Alone</div></span></p>)html");
+  }
+
   TEST_CASE("FragmentPainting: list markers match the render tree's", "[FragmentPainting]")
   {
     // Bullets are drawn as shapes, and other markers as text, before the items' content.
