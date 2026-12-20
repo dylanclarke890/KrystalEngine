@@ -54,8 +54,8 @@ namespace krys::web::svg
   private:
     void SetFromAndToValues(SVGElement &targetElement, DOMStringView from, DOMStringView to) noexcept final
     {
-      auto pairFrom = PropertyTraits<std::pair<Angle, SVGMarkerOrientType>>::FromString(targetElement, from);
-      auto pairTo = PropertyTraits<std::pair<Angle, SVGMarkerOrientType>>::FromString(targetElement, to);
+      auto pairFrom = PropertyTraits<std::pair<Angle, svg::MarkerOrient>>::FromString(targetElement, from);
+      auto pairTo = PropertyTraits<std::pair<Angle, svg::MarkerOrient>>::FromString(targetElement, to);
 
       _animatedPropertyAnimator1->_function._from = pairFrom.first;
       _animatedPropertyAnimator1->_function._to = pairTo.first;
@@ -67,8 +67,8 @@ namespace krys::web::svg
     void SetFromAndByValues(SVGElement &targetElement, DOMStringView from, DOMStringView by) noexcept final
     {
       SetFromAndToValues(targetElement, from, by);
-      if (_animatedPropertyAnimator2->_function._from != SVGMarkerOrientAngle
-          || _animatedPropertyAnimator2->_function._to != SVGMarkerOrientAngle)
+      if (_animatedPropertyAnimator2->_function._from != svg::MarkerOrient::Angle
+          || _animatedPropertyAnimator2->_function._to != svg::MarkerOrient::Angle)
       {
         return;
       }
@@ -83,11 +83,11 @@ namespace krys::web::svg
         _animatedPropertyAnimator2->Animate(targetElement, progress, repeatCount);
 
         Angle animatedAngle;
-        if (progress < 0.5f && _animatedPropertyAnimator2->_function._from == SVGMarkerOrientAngle)
+        if (progress < 0.5f && _animatedPropertyAnimator2->_function._from == svg::MarkerOrient::Angle)
         {
           animatedAngle = _animatedPropertyAnimator1->_function._from;
         }
-        else if (progress >= 0.5f && _animatedPropertyAnimator2->_function._to == SVGMarkerOrientAngle)
+        else if (progress >= 0.5f && _animatedPropertyAnimator2->_function._to == svg::MarkerOrient::Angle)
         {
           animatedAngle = _animatedPropertyAnimator1->_function._to;
         }
@@ -96,11 +96,11 @@ namespace krys::web::svg
         return;
       }
 
-      if (_animatedPropertyAnimator2->_function._from == SVGMarkerOrientAngle)
+      if (_animatedPropertyAnimator2->_function._from == svg::MarkerOrient::Angle)
       {
         // Regular from- toangle animation, with support for smooth interpolation, and additive and
         // accumulated animation.
-        _animatedPropertyAnimator2->_animated->SetAnimVal(SVGMarkerOrientAngle);
+        _animatedPropertyAnimator2->_animated->SetAnimVal(svg::MarkerOrient::Angle);
 
         _animatedPropertyAnimator1->Animate(targetElement, progress, repeatCount);
         return;
@@ -109,14 +109,14 @@ namespace krys::web::svg
       // auto, auto-start-reverse, or unknown.
       _animatedPropertyAnimator1->_animated->AnimVal()->Value() = Angle {};
 
-      if (_animatedPropertyAnimator2->_function._from == SVGMarkerOrientAuto
-          || _animatedPropertyAnimator2->_function._from == SVGMarkerOrientAutoStartReverse)
+      if (_animatedPropertyAnimator2->_function._from == svg::MarkerOrient::Auto
+          || _animatedPropertyAnimator2->_function._from == svg::MarkerOrient::AutoStartReverse)
       {
         _animatedPropertyAnimator2->_animated->SetAnimVal(_animatedPropertyAnimator2->_function._from);
       }
       else
       {
-        _animatedPropertyAnimator2->_animated->SetAnimVal(SVGMarkerOrientUnknown);
+        _animatedPropertyAnimator2->_animated->SetAnimVal(svg::MarkerOrient::Unknown);
       }
     }
 

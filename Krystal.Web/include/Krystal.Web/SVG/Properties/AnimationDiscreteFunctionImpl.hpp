@@ -25,10 +25,10 @@
 
 #pragma once
 
+#include "Krystal.Web/SVG/MarkerTypes.hpp"
 #include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
 #include "Krystal.Web/SVG/Properties/AnimationDiscreteFunction.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyTraits.hpp"
-#include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 
 namespace krys::web::svg
 {
@@ -64,12 +64,12 @@ namespace krys::web::svg
     }
   };
 
-  class AnimationOrientTypeFunction : public AnimationDiscreteFunction<SVGMarkerOrientType>
+  class AnimationOrientTypeFunction : public AnimationDiscreteFunction<svg::MarkerOrient>
   {
     friend class AnimatedAngleOrientAnimator;
 
   public:
-    using Base = AnimationDiscreteFunction<SVGMarkerOrientType>;
+    using Base = AnimationDiscreteFunction<svg::MarkerOrient>;
     using Base::Base;
 
     void SetFromAndToValues(SVGElement &, DOMStringView, DOMStringView) noexcept override

@@ -43,6 +43,23 @@ namespace krys::web::tests
     CHECK(attributes.Width().ToString() == u8"10");
   }
 
+  TEST_CASE("LegacyRenderSVGResourcePattern: descriptive children aren't content",
+            "[Rendering][SVG][LegacyRenderSVGResourcePattern][svg:PaintServerTemplates]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><body><svg>)html"
+      u8R"html(<pattern id=p width=10 height=10><rect width=5 height=5 /></pattern>)html"
+      u8R"html(<pattern id=q href="#p"><desc>A tile</desc><title>Tile</title></pattern>)html"
+      u8R"html(<rect width=40 height=40 fill="url(#q)" /></svg></body>)html"};
+    (void)fixture.Document->UpdateLayout();
+
+    // A pattern with only descriptive children uses its template's content.
+    svg::PatternAttributes attributes;
+    Downcast<LegacyRenderSVGResourcePattern>(*ById(*fixture.Document, u8"q").Renderer())
+      .CollectPatternAttributes(attributes);
+    CHECK(attributes.PatternContentElement() == &ById(*fixture.Document, u8"p"));
+  }
+
   TEST_CASE("LegacyRenderSVGResourcePattern: painting", "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
   {
     // The tile is drawn into an image buffer at the scale it's painted at, and fills the shape as a pattern

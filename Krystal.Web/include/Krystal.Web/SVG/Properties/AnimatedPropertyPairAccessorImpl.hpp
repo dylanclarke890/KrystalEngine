@@ -25,10 +25,10 @@
 
 #pragma once
 
+#include "Krystal.Web/SVG/MarkerTypes.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPropertyAccessorImpl.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPropertyPairAccessor.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPropertyPairAnimatorImpl.hpp"
-#include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 
 namespace krys::web::svg
 {
@@ -57,12 +57,12 @@ namespace krys::web::svg
   private:
     void SetDirty(const TOwner &owner, AnimatedProperty &animatedProperty) const noexcept final
     {
-      auto type = Property2(owner)->BaseVal();
-      if (_accessor1.Matches(owner, animatedProperty) && type != SVGMarkerOrientAngle)
+      auto type = static_cast<svg::MarkerOrient>(Property2(owner)->BaseVal());
+      if (_accessor1.Matches(owner, animatedProperty) && type != svg::MarkerOrient::Angle)
       {
-        Property2(owner)->SetBaseValInternal(SVGMarkerOrientAngle);
+        Property2(owner)->SetBaseValInternal(svg::MarkerOrient::Angle);
       }
-      else if (_accessor2.Matches(owner, animatedProperty) && type != SVGMarkerOrientAngle)
+      else if (_accessor2.Matches(owner, animatedProperty) && type != svg::MarkerOrient::Angle)
       {
         Property1(owner)->SetBaseValInternal({});
       }
@@ -78,11 +78,12 @@ namespace krys::web::svg
         return {};
       }
 
-      auto type = Property2(owner)->BaseVal();
+      auto type = static_cast<svg::MarkerOrient>(Property2(owner)->BaseVal());
 
       DOMString string1 = dirty1 ? *Property1(owner)->Synchronize() : Property1(owner)->BaseValAsString();
       DOMString string2 = dirty2 ? *Property2(owner)->Synchronize() : Property2(owner)->BaseValAsString();
-      return type == SVGMarkerOrientAuto || type == SVGMarkerOrientAutoStartReverse ? string2 : string1;
+      return type == svg::MarkerOrient::Auto || type == svg::MarkerOrient::AutoStartReverse ? string2
+                                                                                            : string1;
     }
 
     KRYS_NODISCARD RefPtr<AttributeAnimator> CreateAnimator(TOwner &owner, const QualifiedName &attributeName,

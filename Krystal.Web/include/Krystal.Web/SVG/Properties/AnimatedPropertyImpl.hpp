@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/SVG/MarkerTypes.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedDecoratedProperty.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPrimitiveProperty.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPropertyList.hpp"
@@ -35,7 +36,6 @@
 #include "Krystal.Web/SVG/SVGAngle.hpp"
 #include "Krystal.Web/SVG/SVGLength.hpp"
 #include "Krystal.Web/SVG/SVGLengthList.hpp"
-#include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 #include "Krystal.Web/SVG/SVGNumberList.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
 #include "Krystal.Web/SVG/SVGPreserveAspectRatio.hpp"
@@ -113,10 +113,9 @@ namespace krys::web::svg
     using SVGAnimatedEnumeration::SVGAnimatedEnumeration;
 
     KRYS_NODISCARD static Ref<AnimatedOrientType> Create(SVGElement *contextElement,
-                                                         SVGMarkerOrientType baseValue) noexcept
+                                                         svg::MarkerOrient baseValue) noexcept
     {
-      return SVGAnimatedEnumeration::Create<SVGMarkerOrientType, AnimatedOrientType>(contextElement,
-                                                                                     baseValue);
+      return SVGAnimatedEnumeration::Create<svg::MarkerOrient, AnimatedOrientType>(contextElement, baseValue);
     }
   };
 }

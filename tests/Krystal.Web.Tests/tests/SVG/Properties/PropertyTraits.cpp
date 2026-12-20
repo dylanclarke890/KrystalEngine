@@ -3,7 +3,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
-#include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
+#include "Krystal.Web/SVG/MarkerTypes.hpp"
 #include "Krystal.Web/SVG/SVGUnitTypes.hpp"
 
 namespace krys::web::svg::tests
@@ -66,18 +66,18 @@ namespace krys::web::svg::tests
     CHECK(Units::ToString(SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE) == u8"userSpaceOnUse");
     CHECK(Units::HighestEnumValue() == 2);
 
-    using MarkerUnits = svg::PropertyTraits<SVGMarkerUnitsType>;
-    CHECK(MarkerUnits::FromString(element, u8"strokeWidth") == SVGMarkerUnitsType::StrokeWidth);
-    CHECK(MarkerUnits::ToString(SVGMarkerUnitsType::UserSpaceOnUse) == u8"userSpaceOnUse");
+    using MarkerUnits = svg::PropertyTraits<svg::MarkerUnits>;
+    CHECK(MarkerUnits::FromString(element, u8"strokeWidth") == svg::MarkerUnits::StrokeWidth);
+    CHECK(MarkerUnits::ToString(svg::MarkerUnits::UserSpaceOnUse) == u8"userSpaceOnUse");
 
-    using Orient = svg::PropertyTraits<std::pair<svg::Angle, SVGMarkerOrientType>>;
-    CHECK(Orient::FromString(element, u8"auto").second == SVGMarkerOrientAuto);
-    CHECK(Orient::FromString(element, u8"auto-start-reverse").second == SVGMarkerOrientAutoStartReverse);
+    using Orient = svg::PropertyTraits<std::pair<svg::Angle, svg::MarkerOrient>>;
+    CHECK(Orient::FromString(element, u8"auto").second == svg::MarkerOrient::Auto);
+    CHECK(Orient::FromString(element, u8"auto-start-reverse").second == svg::MarkerOrient::AutoStartReverse);
     auto angle = Orient::FromString(element, u8"45deg");
-    CHECK(angle.second == SVGMarkerOrientAngle);
+    CHECK(angle.second == svg::MarkerOrient::Angle);
     CHECK(angle.first.Degrees() == 45);
-    CHECK(Orient::FromString(element, u8"sideways").second == SVGMarkerOrientUnknown);
-    CHECK(svg::PropertyTraits<SVGMarkerOrientType>::ToString(SVGMarkerOrientAutoStartReverse)
+    CHECK(Orient::FromString(element, u8"sideways").second == svg::MarkerOrient::Unknown);
+    CHECK(svg::PropertyTraits<svg::MarkerOrient>::ToString(svg::MarkerOrient::AutoStartReverse)
           == u8"auto-start-reverse");
   }
 }

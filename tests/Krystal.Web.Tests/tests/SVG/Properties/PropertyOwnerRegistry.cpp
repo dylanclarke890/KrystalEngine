@@ -187,11 +187,11 @@ namespace krys::web::svg::tests
       // An orientation is an angle or a keyword; setting one resets the other.
       REQUIRE_FALSE(element->OrientAngle->BaseVal()->SetValueAsString(u8"45deg").HasException());
       CHECK(element->GetAttribute(u8"orient") == DOMString(u8"45deg"));
-      REQUIRE_FALSE(element->OrientType->SetBaseVal(SVGMarkerOrientAuto).HasException());
+      REQUIRE_FALSE(element->OrientType->SetBaseVal(ToUnderlying(svg::MarkerOrient::Auto)).HasException());
       CHECK(element->OrientAngle->BaseVal()->ValueAsString() == u8"0");
       CHECK(element->GetAttribute(u8"orient") == DOMString(u8"auto"));
       REQUIRE_FALSE(element->OrientAngle->BaseVal()->SetValueAsString(u8"10deg").HasException());
-      CHECK(element->OrientType->BaseVal() == SVGMarkerOrientAngle);
+      CHECK(element->OrientType->BaseVal() == ToUnderlying(svg::MarkerOrient::Angle));
       CHECK(element->GetAttribute(u8"orient") == DOMString(u8"10deg"));
     }
 

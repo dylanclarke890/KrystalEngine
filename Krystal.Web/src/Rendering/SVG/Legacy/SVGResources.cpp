@@ -435,7 +435,7 @@ namespace krys::web
   bool SVGResources::MarkerReverseStart() const noexcept
   {
     return _markerData && _markerData->MarkerStart
-           && _markerData->MarkerStart->MarkerElement().OrientType() == SVGMarkerOrientAutoStartReverse;
+           && _markerData->MarkerStart->MarkerElement().OrientType() == svg::MarkerOrient::AutoStartReverse;
   }
 
   bool SVGResources::IsEmpty() const noexcept

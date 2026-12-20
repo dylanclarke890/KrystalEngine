@@ -157,9 +157,9 @@ namespace krys::web::svg::tests
 
     // Orientations are enumerations too, set to auto-start-reverse by parsing.
     auto &orient = element->OrientType;
-    CHECK(orient->BaseVal() == SVGMarkerOrientAngle);
-    orient->SetBaseValInternal(SVGMarkerOrientAutoStartReverse);
-    CHECK(orient->BaseVal() == SVGMarkerOrientAutoStartReverse);
+    CHECK(orient->BaseVal() == ToUnderlying(svg::MarkerOrient::Angle));
+    orient->SetBaseValInternal(svg::MarkerOrient::AutoStartReverse);
+    CHECK(orient->BaseVal() == ToUnderlying(svg::MarkerOrient::AutoStartReverse));
     CHECK(orient->BaseValAsString() == u8"auto-start-reverse");
   }
 }

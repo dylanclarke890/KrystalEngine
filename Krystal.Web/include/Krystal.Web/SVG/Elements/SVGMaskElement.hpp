@@ -1,24 +1,4 @@
-﻿/*
- * Copyright (C) 2005 Alexander Kellett <lypanov@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
@@ -28,41 +8,63 @@
 namespace krys::web
 {
   /// @brief The `<mask>` element: graphics whose luminance or alpha masks the elements that reference it.
+  /// @note It includes SVGTests, as in Chrome, for its conditional processing attributes, which css-masking's
+  /// interface leaves out (see DIFFERENCES.md).
   /// @see https://drafts.csswg.org/css-masking-1/#InterfaceSVGMaskElement
   class SVGMaskElement final : public SVGElement, public SVGTests
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGMaskElement);
 
   private:
+    Ref<SVGAnimatedEnumeration> _maskUnits;
+    Ref<SVGAnimatedEnumeration> _maskContentUnits;
     Ref<SVGAnimatedLength> _x;
     Ref<SVGAnimatedLength> _y;
     Ref<SVGAnimatedLength> _width;
     Ref<SVGAnimatedLength> _height;
-    Ref<SVGAnimatedEnumeration> _maskUnits;
-    Ref<SVGAnimatedEnumeration> _maskContentUnits;
 
   public:
     explicit SVGMaskElement(Document &document) noexcept;
 
-    KRYS_NODISCARD const svg::Length &X() const noexcept
+#pragma region SVGMaskElement
+
+    /// @see https://drafts.csswg.org/css-masking-1/#dom-svgmaskelement-maskunits
+    KRYS_NODISCARD SVGAnimatedEnumeration &MaskUnitsAnimated() noexcept
     {
-      return _x->CurrentValue();
+      return *_maskUnits;
     }
 
-    KRYS_NODISCARD const svg::Length &Y() const noexcept
+    /// @see https://drafts.csswg.org/css-masking-1/#dom-svgmaskelement-maskcontentunits
+    KRYS_NODISCARD SVGAnimatedEnumeration &MaskContentUnitsAnimated() noexcept
     {
-      return _y->CurrentValue();
+      return *_maskContentUnits;
     }
 
-    KRYS_NODISCARD const svg::Length &Width() const noexcept
+    /// @see https://drafts.csswg.org/css-masking-1/#dom-svgmaskelement-x
+    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
     {
-      return _width->CurrentValue();
+      return *_x;
     }
 
-    KRYS_NODISCARD const svg::Length &Height() const noexcept
+    /// @see https://drafts.csswg.org/css-masking-1/#dom-svgmaskelement-y
+    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
     {
-      return _height->CurrentValue();
+      return *_y;
     }
+
+    /// @see https://drafts.csswg.org/css-masking-1/#dom-svgmaskelement-width
+    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
+    {
+      return *_width;
+    }
+
+    /// @see https://drafts.csswg.org/css-masking-1/#dom-svgmaskelement-height
+    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
+    {
+      return *_height;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType MaskUnits() const noexcept
     {
@@ -74,34 +76,26 @@ namespace krys::web
       return _maskContentUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
+    KRYS_NODISCARD const svg::Length &X() const noexcept
     {
-      return *_x;
+      return _x->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
+    KRYS_NODISCARD const svg::Length &Y() const noexcept
     {
-      return *_y;
+      return _y->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
+    /// @brief The width of the mask's region; zero or negative, nothing is masked in.
+    KRYS_NODISCARD const svg::Length &Width() const noexcept
     {
-      return *_width;
+      return _width->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
+    /// @brief The height of the mask's region; zero or negative, nothing is masked in.
+    KRYS_NODISCARD const svg::Length &Height() const noexcept
     {
-      return *_height;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &MaskUnitsAnimated() noexcept
-    {
-      return *_maskUnits;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &MaskContentUnitsAnimated() noexcept
-    {
-      return *_maskContentUnits;
+      return _height->CurrentValue();
     }
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGMaskElement, SVGElement, SVGTests>;
@@ -114,18 +108,20 @@ namespace krys::web
 
     void OnChildrenChanged() noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     KRYS_NODISCARD bool IsValid() const noexcept final
     {
       return SVGTests::IsValid();
     }
 
+    // A mask that doesn't exist yet masks nothing.
     KRYS_NODISCARD bool NeedsPendingResourceHandling() const noexcept final
     {
       return false;
     }
 
+    // The region's lengths can be relative to the viewport.
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final
     {
       return true;

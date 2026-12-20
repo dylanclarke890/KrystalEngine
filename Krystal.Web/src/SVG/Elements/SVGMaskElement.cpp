@@ -1,29 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2005 Alexander Kellett <lypanov@kde.org>
- * Copyright (C) 2009 Dirk Schulze <krit@webkit.org>
- * Copyright (C) Research In Motion Limited 2009-2010. All rights reserved.
- * Copyright (C) 2014 Adobe Systems Incorporated. All rights reserved.
- * Copyright (C) 2018-2025 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGMaskElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGMaskElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMasker.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -32,28 +7,26 @@ namespace krys::web
 {
   SVGMaskElement::SVGMaskElement(Document &document) noexcept
       : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Mask),
-        SVGTests(this), _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"-10%")),
+        SVGTests(this),
+        _maskUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
+        _maskContentUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
+        _x(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"-10%")),
         _y(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"-10%")),
         _width(SVGAnimatedLength::Create(this, svg::LengthDirection::Horizontal, u8"120%")),
-        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"120%")),
-        _maskUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)),
-        _maskContentUnits(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE))
+        _height(SVGAnimatedLength::Create(this, svg::LengthDirection::Vertical, u8"120%"))
   {
-    // Spec: If the x/y attribute is not specified, the effect is as if a value of "-10%" were specified.
-    // Spec: If the width/height attribute is not specified, the effect is as if a value of "120%" were
-    // specified.
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
-      PropertyRegistry::RegisterProperty<&SVGMaskElement::_x>(SVGNames::XAttr());
-      PropertyRegistry::RegisterProperty<&SVGMaskElement::_y>(SVGNames::YAttr());
-      PropertyRegistry::RegisterProperty<&SVGMaskElement::_width>(SVGNames::WidthAttr());
-      PropertyRegistry::RegisterProperty<&SVGMaskElement::_height>(SVGNames::HeightAttr());
+      registered = true;
       PropertyRegistry::RegisterProperty<SVGUnitTypes::SVGUnitType, &SVGMaskElement::_maskUnits>(
         SVGNames::MaskUnitsAttr());
       PropertyRegistry::RegisterProperty<SVGUnitTypes::SVGUnitType, &SVGMaskElement::_maskContentUnits>(
         SVGNames::MaskContentUnitsAttr());
+      PropertyRegistry::RegisterProperty<&SVGMaskElement::_x>(SVGNames::XAttr());
+      PropertyRegistry::RegisterProperty<&SVGMaskElement::_y>(SVGNames::YAttr());
+      PropertyRegistry::RegisterProperty<&SVGMaskElement::_width>(SVGNames::WidthAttr());
+      PropertyRegistry::RegisterProperty<&SVGMaskElement::_height>(SVGNames::HeightAttr());
     }
   }
 
@@ -61,22 +34,19 @@ namespace krys::web
                                         Maybe<DOMStringView> value) noexcept
   {
     auto string = value.value_or(DOMStringView {});
-
     if (name == SVGNames::MaskUnitsAttr())
     {
-      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _maskUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, objectBoundingBox.
+      auto units = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      _maskUnits->SetBaseValInternal(
+        units == SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN ? SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX : units);
     }
     else if (name == SVGNames::MaskContentUnitsAttr())
     {
-      auto propertyValue = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _maskContentUnits->SetBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
-      }
+      // An absent or invalid value is the initial value, userSpaceOnUse.
+      auto units = svg::PropertyTraits<SVGUnitTypes::SVGUnitType>::FromString(*this, string);
+      _maskContentUnits->SetBaseValInternal(
+        units == SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN ? SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE : units);
     }
     else if (name == SVGNames::XAttr())
     {
@@ -90,6 +60,7 @@ namespace krys::web
     }
     else if (name == SVGNames::WidthAttr())
     {
+      // A negative width or height disables the mask's content rather than being an error.
       _width->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Horizontal, string,
                                                             svg::NegativeLengths::Allow, u8"120%"));
     }
@@ -98,39 +69,32 @@ namespace krys::web
       _height->SetBaseValInternal(svg::Length::FromAttribute(svg::LengthDirection::Vertical, string,
                                                              svg::NegativeLengths::Allow, u8"120%"));
     }
-
     SVGTests::ParseAttribute(name, value);
     SVGElement::AttributeChanged(name, oldValue, value);
   }
 
   void SVGMaskElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
   {
-    if (PropertyRegistry::IsAnimatedLengthAttribute(attributeName))
-    {
-      InstanceInvalidationGuard guard(*this);
-      SetPresentationalHintStyleIsDirty();
-      return;
-    }
-
     if (PropertyRegistry::IsKnownAttribute(attributeName))
     {
+      InstanceInvalidationGuard guard(*this);
+      if (PropertyRegistry::IsAnimatedLengthAttribute(attributeName))
+      {
+        UpdateRelativeLengthsInformation();
+      }
       UpdateSVGRendererForElementChange();
       return;
     }
-
     SVGElement::SVGAttributeChanged(attributeName);
   }
 
   void SVGMaskElement::OnChildrenChanged() noexcept
   {
     SVGElement::OnChildrenChanged();
-
-    if (!IsFinishedParsingChildren())
+    if (IsFinishedParsingChildren())
     {
-      return;
+      UpdateSVGRendererForElementChange();
     }
-
-    UpdateSVGRendererForElementChange();
   }
 
   RenderPtr<RenderElement> SVGMaskElement::CreateElementRenderer(css::ComputedStyle &&style) noexcept

@@ -291,7 +291,7 @@ namespace krys::web::svg
   private:
     void Animate(SVGElement &targetElement, float progress, uint32 repeatCount) noexcept final
     {
-      SVGMarkerOrientType animated {};
+      svg::MarkerOrient animated {};
       _function.Animate(targetElement, progress, repeatCount, animated);
       _animated->SetAnimVal(animated);
     }

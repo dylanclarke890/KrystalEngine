@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2006, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Properties/AnimatedPropertyImpl.hpp"
@@ -31,12 +10,14 @@
 
 namespace krys::web::svg
 {
-  struct PatternAttributes;
+  class PatternAttributes;
 }
 
 namespace krys::web
 {
   /// @brief The `<pattern>` element: a tile of graphics repeated to fill or stroke a shape.
+  /// @note It has SVGTests' attributes, as in Chrome, where SVG 2 gives `<pattern>` no conditional processing
+  /// attributes (see DIFFERENCES.md).
   /// @see https://svgwg.org/svg2-draft/pservers.html#InterfaceSVGPatternElement
   class SVGPatternElement final : public SVGElement,
                                   public SVGFitToViewBox,
@@ -46,20 +27,77 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGPatternElement);
 
   private:
+    Ref<SVGAnimatedEnumeration> _patternUnits;
+    Ref<SVGAnimatedEnumeration> _patternContentUnits;
+    Ref<SVGAnimatedTransformList> _patternTransform;
     Ref<SVGAnimatedLength> _x;
     Ref<SVGAnimatedLength> _y;
     Ref<SVGAnimatedLength> _width;
     Ref<SVGAnimatedLength> _height;
-    Ref<SVGAnimatedEnumeration> _patternUnits;
-    Ref<SVGAnimatedEnumeration> _patternContentUnits;
-    Ref<SVGAnimatedTransformList> _patternTransform;
 
   public:
     explicit SVGPatternElement(Document &document) noexcept;
 
-    void CollectPatternAttributes(svg::PatternAttributes &) const noexcept;
+#pragma region SVGPatternElement
 
-    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept final;
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGPatternElement__patternUnits
+    KRYS_NODISCARD SVGAnimatedEnumeration &PatternUnitsAnimated() noexcept
+    {
+      return *_patternUnits;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGPatternElement__patternContentUnits
+    KRYS_NODISCARD SVGAnimatedEnumeration &PatternContentUnitsAnimated() noexcept
+    {
+      return *_patternContentUnits;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGPatternElement__patternTransform
+    KRYS_NODISCARD SVGAnimatedTransformList &PatternTransformAnimated() noexcept
+    {
+      return *_patternTransform;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGPatternElement__x
+    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
+    {
+      return *_x;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGPatternElement__y
+    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
+    {
+      return *_y;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGPatternElement__width
+    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
+    {
+      return *_width;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/pservers.html#__svg__SVGPatternElement__height
+    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
+    {
+      return *_height;
+    }
+
+#pragma endregion
+
+    KRYS_NODISCARD SVGUnitTypes::SVGUnitType PatternUnits() const noexcept
+    {
+      return _patternUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
+    }
+
+    KRYS_NODISCARD SVGUnitTypes::SVGUnitType PatternContentUnits() const noexcept
+    {
+      return _patternContentUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
+    }
+
+    KRYS_NODISCARD const SVGTransformList &PatternTransform() const noexcept
+    {
+      return _patternTransform->CurrentValue();
+    }
 
     KRYS_NODISCARD const svg::Length &X() const noexcept
     {
@@ -81,55 +119,11 @@ namespace krys::web
       return _height->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGUnitTypes::SVGUnitType PatternUnits() const noexcept
-    {
-      return _patternUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
-    }
+    /// @brief Sets the attributes that @p attributes doesn't have yet from this pattern, and makes it the
+    /// content element if it has content and none was found yet.
+    void CollectPatternAttributes(svg::PatternAttributes &attributes) const noexcept;
 
-    KRYS_NODISCARD SVGUnitTypes::SVGUnitType PatternContentUnits() const noexcept
-    {
-      return _patternContentUnits->CurrentValue<SVGUnitTypes::SVGUnitType>();
-    }
-
-    KRYS_NODISCARD const SVGTransformList &PatternTransform() const noexcept
-    {
-      return _patternTransform->CurrentValue();
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &XAnimated() noexcept
-    {
-      return *_x;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &YAnimated() noexcept
-    {
-      return *_y;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &WidthAnimated() noexcept
-    {
-      return *_width;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &HeightAnimated() noexcept
-    {
-      return *_height;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &PatternUnitsAnimated() noexcept
-    {
-      return *_patternUnits;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &PatternContentUnitsAnimated() noexcept
-    {
-      return *_patternContentUnits;
-    }
-
-    KRYS_NODISCARD SVGAnimatedTransformList &PatternTransformAnimated() noexcept
-    {
-      return *_patternTransform;
-    }
+    KRYS_NODISCARD AffineTransform LocalCoordinateSpaceTransform(svg::TransformScope) const noexcept final;
 
     using PropertyRegistry =
       svg::PropertyOwnerRegistry<SVGPatternElement, SVGElement, SVGFitToViewBox, SVGTests, SVGURIReference>;
@@ -142,18 +136,20 @@ namespace krys::web
 
     void OnChildrenChanged() noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
     KRYS_NODISCARD bool IsValid() const noexcept final
     {
       return SVGTests::IsValid();
     }
 
+    // A pattern whose template doesn't exist yet is drawn without it.
     KRYS_NODISCARD bool NeedsPendingResourceHandling() const noexcept final
     {
       return false;
     }
 
+    // The tile's lengths can be relative to the viewport.
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final
     {
       return true;

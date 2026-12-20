@@ -145,5 +145,11 @@ namespace krys::web::svg::tests
     CHECK(p.LocalCoordinateSpaceTransform(TransformScope::NearestViewport)
           == AffineTransform::CreateScale({2, 2}));
     CHECK(p.ViewBox() == RectF(0, 0, 10, 10));
+
+    // An invalid or removed unit is the initial value.
+    REQUIRE_FALSE(p.SetAttribute(u8"patternContentUnits", u8"bogus").HasException());
+    CHECK(p.PatternContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
+    p.RemoveAttribute(u8"patternUnits");
+    CHECK(p.PatternUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
   }
 }

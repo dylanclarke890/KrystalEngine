@@ -66,7 +66,7 @@ namespace krys::web::svg::tests
           StdDeviationY(SVGAnimatedNumber::Create(this)),
           Units(SVGAnimatedEnumeration::Create(this, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)),
           OrientAngle(SVGAnimatedAngle::Create(this)),
-          OrientType(svg::AnimatedOrientType::Create(this, SVGMarkerOrientAngle)),
+          OrientType(svg::AnimatedOrientType::Create(this, svg::MarkerOrient::Angle)),
           Lengths(SVGAnimatedLengthList::Create(this, svg::LengthDirection::Vertical)),
           Numbers(SVGAnimatedNumberList::Create(this)), Points(SVGAnimatedPointList::Create(this)),
           PreserveAspectRatio(SVGAnimatedPreserveAspectRatio::Create(this)),

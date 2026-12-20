@@ -1,23 +1,4 @@
-﻿/*
- * Copyright (C) 2006 Nikolas Zimmermann <zimmermann@kde.org>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
@@ -29,193 +10,174 @@
 
 namespace krys::web::svg
 {
-  /// @brief A pattern's attributes, collected from it and the patterns it references.
-  struct PatternAttributes
+  /// @brief The attributes of a pattern that its templates (the patterns its `href` references) can supply,
+  /// collected from it and then them; what none specifies has its initial value.
+  /// @see https://svgwg.org/svg2-draft/pservers.html#PatternElementHrefAttribute
+  class PatternAttributes
   {
   private:
-    // Properties
-    svg::Length _x;
-    svg::Length _y;
-    svg::Length _width;
-    svg::Length _height;
-    RectF _viewBox;
-    svg::PreserveAspectRatio _preserveAspectRatio;
-    SVGUnitTypes::SVGUnitType _patternUnits {SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX};
-    SVGUnitTypes::SVGUnitType _patternContentUnits {SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE};
-    AffineTransform _patternTransform;
+    Maybe<Length> _x;
+    Maybe<Length> _y;
+    Maybe<Length> _width;
+    Maybe<Length> _height;
+    Maybe<RectF> _viewBox;
+    Maybe<svg::PreserveAspectRatio> _preserveAspectRatio;
+    Maybe<SVGUnitTypes::SVGUnitType> _patternUnits;
+    Maybe<SVGUnitTypes::SVGUnitType> _patternContentUnits;
+    Maybe<AffineTransform> _patternTransform;
     WeakPtr<const SVGPatternElement> _patternContentElement;
 
-    // Property states
-    bool _xSet : 1 {false};
-    bool _ySet : 1 {false};
-    bool _widthSet : 1 {false};
-    bool _heightSet : 1 {false};
-    bool _viewBoxSet : 1 {false};
-    bool _preserveAspectRatioSet : 1 {false};
-    bool _patternUnitsSet : 1 {false};
-    bool _patternContentUnitsSet : 1 {false};
-    bool _patternTransformSet : 1 {false};
-    bool _patternContentElementSet : 1 {false};
-
   public:
-    KRYS_NODISCARD svg::Length X() const noexcept
+    KRYS_NODISCARD Length X() const noexcept
     {
-      return _x;
+      return _x.value_or(Length(LengthDirection::Horizontal));
     }
 
-    KRYS_NODISCARD svg::Length Y() const noexcept
+    KRYS_NODISCARD Length Y() const noexcept
     {
-      return _y;
+      return _y.value_or(Length(LengthDirection::Vertical));
     }
 
-    KRYS_NODISCARD svg::Length Width() const noexcept
+    KRYS_NODISCARD Length Width() const noexcept
     {
-      return _width;
+      return _width.value_or(Length(LengthDirection::Horizontal));
     }
 
-    KRYS_NODISCARD svg::Length Height() const noexcept
+    KRYS_NODISCARD Length Height() const noexcept
     {
-      return _height;
+      return _height.value_or(Length(LengthDirection::Vertical));
     }
 
     KRYS_NODISCARD RectF ViewBox() const noexcept
     {
-      return _viewBox;
+      return _viewBox.value_or(RectF {});
     }
 
     KRYS_NODISCARD svg::PreserveAspectRatio PreserveAspectRatio() const noexcept
     {
-      return _preserveAspectRatio;
+      return _preserveAspectRatio.value_or(svg::PreserveAspectRatio {});
     }
 
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType PatternUnits() const noexcept
     {
-      return _patternUnits;
+      return _patternUnits.value_or(SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
     }
 
     KRYS_NODISCARD SVGUnitTypes::SVGUnitType PatternContentUnits() const noexcept
     {
-      return _patternContentUnits;
+      return _patternContentUnits.value_or(SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
     }
 
-    KRYS_NODISCARD const AffineTransform &PatternTransform() const noexcept
+    KRYS_NODISCARD AffineTransform PatternTransform() const noexcept
     {
-      return _patternTransform;
+      return _patternTransform.value_or(AffineTransform {});
     }
 
+    /// @brief The nearest pattern with content (children other than descriptive elements), whose content is
+    /// drawn in the tile.
     KRYS_NODISCARD const SVGPatternElement *PatternContentElement() const noexcept
     {
       return _patternContentElement.get();
     }
 
-    void SetX(svg::Length value) noexcept
+    KRYS_NODISCARD bool HasX() const noexcept
     {
-      _x = krys::move(value);
-      _xSet = true;
+      return _x.has_value();
     }
 
-    void SetY(svg::Length value) noexcept
+    KRYS_NODISCARD bool HasY() const noexcept
     {
-      _y = krys::move(value);
-      _ySet = true;
+      return _y.has_value();
     }
 
-    void SetWidth(svg::Length value) noexcept
+    KRYS_NODISCARD bool HasWidth() const noexcept
     {
-      _width = krys::move(value);
-      _widthSet = true;
+      return _width.has_value();
     }
 
-    void SetHeight(svg::Length value) noexcept
+    KRYS_NODISCARD bool HasHeight() const noexcept
     {
-      _height = krys::move(value);
-      _heightSet = true;
+      return _height.has_value();
+    }
+
+    KRYS_NODISCARD bool HasViewBox() const noexcept
+    {
+      return _viewBox.has_value();
+    }
+
+    KRYS_NODISCARD bool HasPreserveAspectRatio() const noexcept
+    {
+      return _preserveAspectRatio.has_value();
+    }
+
+    KRYS_NODISCARD bool HasPatternUnits() const noexcept
+    {
+      return _patternUnits.has_value();
+    }
+
+    KRYS_NODISCARD bool HasPatternContentUnits() const noexcept
+    {
+      return _patternContentUnits.has_value();
+    }
+
+    KRYS_NODISCARD bool HasPatternTransform() const noexcept
+    {
+      return _patternTransform.has_value();
+    }
+
+    KRYS_NODISCARD bool HasPatternContentElement() const noexcept
+    {
+      return _patternContentElement.get() != nullptr;
+    }
+
+    void SetX(const Length &value) noexcept
+    {
+      _x = value;
+    }
+
+    void SetY(const Length &value) noexcept
+    {
+      _y = value;
+    }
+
+    void SetWidth(const Length &value) noexcept
+    {
+      _width = value;
+    }
+
+    void SetHeight(const Length &value) noexcept
+    {
+      _height = value;
     }
 
     void SetViewBox(const RectF &value) noexcept
     {
       _viewBox = value;
-      _viewBoxSet = true;
     }
 
-    void SetPreserveAspectRatio(svg::PreserveAspectRatio value) noexcept
+    void SetPreserveAspectRatio(const svg::PreserveAspectRatio &value) noexcept
     {
       _preserveAspectRatio = value;
-      _preserveAspectRatioSet = true;
     }
 
     void SetPatternUnits(SVGUnitTypes::SVGUnitType value) noexcept
     {
       _patternUnits = value;
-      _patternUnitsSet = true;
     }
 
     void SetPatternContentUnits(SVGUnitTypes::SVGUnitType value) noexcept
     {
       _patternContentUnits = value;
-      _patternContentUnitsSet = true;
     }
 
     void SetPatternTransform(const AffineTransform &value) noexcept
     {
       _patternTransform = value;
-      _patternTransformSet = true;
     }
 
-    void SetPatternContentElement(const SVGPatternElement *value) noexcept
+    void SetPatternContentElement(const SVGPatternElement &value) noexcept
     {
-      _patternContentElement = CreateWeakPtr(value);
-      _patternContentElementSet = true;
-    }
-
-    KRYS_NODISCARD bool HasX() const noexcept
-    {
-      return _xSet;
-    }
-
-    KRYS_NODISCARD bool HasY() const noexcept
-    {
-      return _ySet;
-    }
-
-    KRYS_NODISCARD bool HasWidth() const noexcept
-    {
-      return _widthSet;
-    }
-
-    KRYS_NODISCARD bool HasHeight() const noexcept
-    {
-      return _heightSet;
-    }
-
-    KRYS_NODISCARD bool HasViewBox() const noexcept
-    {
-      return _viewBoxSet;
-    }
-
-    KRYS_NODISCARD bool HasPreserveAspectRatio() const noexcept
-    {
-      return _preserveAspectRatioSet;
-    }
-
-    KRYS_NODISCARD bool HasPatternUnits() const noexcept
-    {
-      return _patternUnitsSet;
-    }
-
-    KRYS_NODISCARD bool HasPatternContentUnits() const noexcept
-    {
-      return _patternContentUnitsSet;
-    }
-
-    KRYS_NODISCARD bool HasPatternTransform() const noexcept
-    {
-      return _patternTransformSet;
-    }
-
-    KRYS_NODISCARD bool HasPatternContentElement() const noexcept
-    {
-      return _patternContentElementSet;
+      _patternContentElement = CreateWeakPtr(&value);
     }
   };
 }

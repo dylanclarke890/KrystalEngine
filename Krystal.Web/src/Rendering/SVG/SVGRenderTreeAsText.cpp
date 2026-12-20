@@ -72,8 +72,8 @@
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/MarkerTypes.hpp"
 #include "Krystal.Web/SVG/PathData.hpp"
-#include "Krystal.Web/SVG/SVGMarkerTypes.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
 #include "Krystal.Web/SVG/UrlReferences.hpp"
 
@@ -134,9 +134,9 @@ namespace krys::web
       return ts;
     }
 
-    TextStream &operator<<(TextStream &ts, const SVGMarkerUnitsType &markerUnit) noexcept
+    TextStream &operator<<(TextStream &ts, const svg::MarkerUnits &markerUnit) noexcept
     {
-      ts << svg::PropertyTraits<SVGMarkerUnitsType>::ToString(markerUnit);
+      ts << svg::PropertyTraits<svg::MarkerUnits>::ToString(markerUnit);
       return ts;
     }
 
