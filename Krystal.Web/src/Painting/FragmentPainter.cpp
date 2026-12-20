@@ -146,25 +146,42 @@ namespace krys::web::painting
                 {innerLeft, innerBottom});
     }
 
-    /// @brief Paints the background and borders of each block box under @p fragment, which is at @p offset,
-    /// in tree order.
+    /// @brief Paints the background and borders of @p fragment, whose border box is @p borderBox.
+    void PaintBoxDecorations(GraphicsContext &context, const BoxFragment &fragment,
+                             const LayoutRect &borderBox, const layout::Box *canvasBackgroundBox,
+                             float deviceScaleFactor) noexcept
+    {
+      // Backgrounds and borders are snapped to device pixels, as the render tree's painters snap them.
+      auto rect = SnapRectToDevicePixels(borderBox, deviceScaleFactor);
+      const auto &style = fragment.GeneratingBox->Style();
+      // The canvas paints the background propagated to it.
+      if (auto colour = FragmentBackgroundColour(style);
+          fragment.GeneratingBox.get() != canvasBackgroundBox && colour.IsVisible())
+      {
+        context.FillRect(rect, colour);
+      }
+      PaintFragmentBorders(context, style, rect);
+    }
+
+    KRYS_NODISCARD bool IsFloatFragment(const BoxFragment &fragment) noexcept
+    {
+      return fragment.GeneratingBox->IsFloatingPositioned();
+    }
+
+    /// @brief Paints the background and borders of each in-flow block box under @p fragment, which is at
+    /// @p offset, in tree order.
     void PaintBlockDecorations(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                                const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
     {
       for (const auto &child : fragment.Children)
       {
+        if (IsFloatFragment(child))
+        {
+          continue;
+        }
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
-        // Backgrounds and borders are snapped to device pixels, as the render tree's painters snap them.
-        auto rect = SnapRectToDevicePixels(borderBox, deviceScaleFactor);
-        const auto &style = child.GeneratingBox->Style();
-        // The canvas paints the background propagated to it.
-        if (auto colour = FragmentBackgroundColour(style);
-            child.GeneratingBox.get() != canvasBackgroundBox && colour.IsVisible())
-        {
-          context.FillRect(rect, colour);
-        }
-        PaintFragmentBorders(context, style, rect);
+        PaintBoxDecorations(context, child, borderBox, canvasBackgroundBox, deviceScaleFactor);
         PaintBlockDecorations(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
       }
     }
@@ -221,9 +238,46 @@ namespace krys::web::painting
       }
       for (const auto &child : fragment.Children)
       {
+        if (IsFloatFragment(child))
+        {
+          continue;
+        }
         auto childOffset = offset;
         childOffset.MoveBy(child.BorderBoxRect.Location());
         PaintInlineContent(context, child, childOffset, deviceScaleFactor);
+      }
+    }
+
+    void PaintFloats(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                     const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept;
+
+    /// @brief Paints what's under @p fragment, which is at @p offset: the in-flow block boxes' backgrounds
+    /// and borders, then the floats, then the inline content.
+    void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                            const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+    {
+      PaintBlockDecorations(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
+      PaintFloats(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
+      PaintInlineContent(context, fragment, offset, deviceScaleFactor);
+    }
+
+    /// @brief Paints each float under @p fragment, which is at @p offset, in tree order, each as a whole: its
+    /// background and borders, then its contents.
+    /// @see https://www.w3.org/TR/CSS2/zindex.html#painting-order
+    void PaintFloats(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                     const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        if (!IsFloatFragment(child))
+        {
+          PaintFloats(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+          continue;
+        }
+        PaintBoxDecorations(context, child, borderBox, canvasBackgroundBox, deviceScaleFactor);
+        PaintBlockContents(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
       }
     }
   }
@@ -239,7 +293,6 @@ namespace krys::web::painting
         context.FillRect(RectF(root.BorderBoxRect), colour);
       }
     }
-    PaintBlockDecorations(context, root, {}, canvasBackgroundBox, deviceScaleFactor);
-    PaintInlineContent(context, root, {}, deviceScaleFactor);
+    PaintBlockContents(context, root, {}, canvasBackgroundBox, deviceScaleFactor);
   }
 }

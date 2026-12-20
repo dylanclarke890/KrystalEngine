@@ -95,13 +95,14 @@ namespace krys::web::layout
         }
         auto *element = DynamicDowncast<Element>(node);
         auto *style = element ? element->ExistingComputedStyle() : nullptr;
-        if (!style || style->Floating() != css::computed::Float::None
+        if (!style
             || (style->Position() != css::computed::PositionType::Static
                 && style->Position() != css::computed::PositionType::Relative))
         {
           return nullptr;
         }
 
+        // A float's display is blockified.
         auto display = style->Display();
         auto isBlock =
           display == css::computed::Display::Block || display == css::computed::Display::FlowRoot;
@@ -153,8 +154,8 @@ namespace krys::web::layout
             children.push_back(krys::move(box));
           }
         }
-        auto hasBlockLevelBox =
-          std::ranges::any_of(children, [](const auto &box) { return box->IsBlockLevelBox(); });
+        auto hasBlockLevelBox = std::ranges::any_of(
+          children, [](const auto &box) { return box->IsBlockLevelBox() && !box->IsFloatingPositioned(); });
         auto hasInlineLevelBox =
           std::ranges::any_of(children, [](const auto &box) { return !box->IsBlockLevelBox(); });
         if (!hasBlockLevelBox || !hasInlineLevelBox)
@@ -166,6 +167,22 @@ namespace krys::web::layout
           return;
         }
 
+        // Floats aren't in flow: one next to inline-level content (other than collapsible white space) goes
+        // in its anonymous block, and otherwise it stays a sibling of the block-level boxes.
+        auto nextInFlowIsInlineLevel = [&](size_t index)
+        {
+          for (; index < children.size(); ++index)
+          {
+            const auto &box = *children[index];
+            auto *text = DynamicDowncast<InlineTextBox>(box);
+            if (!box.IsFloatingPositioned()
+                && !(text && IsCollapsibleWhiteSpace(text->Content(), text->Style())))
+            {
+              return !box.IsBlockLevelBox();
+            }
+          }
+          return false;
+        };
         UniquePtr<ElementBox> anonymousBlock;
         auto anonymousBlockHasContent = false;
         auto appendAnonymousBlock = [&]
@@ -177,9 +194,13 @@ namespace krys::web::layout
           anonymousBlock = nullptr;
           anonymousBlockHasContent = false;
         };
-        for (auto &box : children)
+        for (size_t index = 0; index < children.size(); ++index)
         {
-          if (box->IsBlockLevelBox())
+          auto &box = children[index];
+          auto isFloat = box->IsFloatingPositioned();
+          if ((box->IsBlockLevelBox() && !isFloat)
+              || (isFloat && !(anonymousBlock && anonymousBlockHasContent)
+                  && !nextInFlowIsInlineLevel(index + 1)))
           {
             appendAnonymousBlock();
             parentBox.AppendChild(krys::move(box));
@@ -198,12 +219,13 @@ namespace krys::web::layout
         appendAnonymousBlock();
       }
 
-      /// @brief Appends the inline-level boxes @p parent's children generate.
+      /// @brief Appends the inline-level boxes and floats @p parent's children generate.
       void AppendInlineBoxChildren(ElementBox &parentBox, Element &parent) noexcept
       {
         for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
         {
-          if (auto box = CreateBox(*child, parentBox.Style()); box && !box->IsBlockLevelBox())
+          if (auto box = CreateBox(*child, parentBox.Style());
+              box && (!box->IsBlockLevelBox() || box->IsFloatingPositioned()))
           {
             parentBox.AppendChild(krys::move(box));
           }

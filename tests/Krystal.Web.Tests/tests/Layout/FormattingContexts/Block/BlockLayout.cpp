@@ -271,4 +271,64 @@ namespace krys::web::layout::tests
 </div>)html"
                    u8R"html(<div><span></span></div><div style="margin-top: 7px">z</div>)html"));
   }
+
+  TEST_CASE("BlockLayout: floats match the render tree", "[Layout][BlockLayout][css2:floats]")
+  {
+    // Left and right floats among blocks, with text flowing around them, and floats that no longer fit
+    // beside each other dropping below.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8".l { float: left } .r { float: right } section { width: 200px; margin-bottom: 30px }",
+      u8R"html(<section><div class=l style="width: 50px; height: 30px"></div>
+<div class=r style="width: 40px; height: 45px"></div>
+<div style="height: 10px"></div>
+<p style="margin: 0">xxx xx xxxx x xxxxx xx xxx xxxx xx x xxx xxxxxx</p></section>)html"
+      u8R"html(<section><div class=l style="width: 120px; height: 10px"></div><div class=l style="width: 120px; height: 10px">)html"
+      u8R"html(</div><div class=r style="width: 30px; height: 5px; margin: 3px 4px"></div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: floats shrink to fit their content as the render tree's do",
+            "[Layout][BlockLayout][css2:float-width]")
+  {
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 200px; display: flow-root } .l { float: left; padding: 2px; border: 1px solid }",
+      u8R"html(<section><div class=l>xx xxx</div></section>)html"
+      u8R"html(<section><div class=l>xxxx xx xxxxxxxx xx xxxx xxxxx xx xxx xxxx</div></section>)html"
+      u8R"html(<section><div class=l><div style="width: 70px; height: 5px"></div><div>xx xx</div></div></section>)html"
+      u8R"html(<section><div class=l style="max-width: 50px">xx xxx</div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: floats in inline content match the render tree",
+            "[Layout][BlockLayout][css2:floats]")
+  {
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 150px; margin-bottom: 40px }",
+      u8R"html(<section>xx <span style="float: right; width: 30px; height: 25px"></span>xx xxx xxxx xx xxx xxxx x</section>)html"
+      u8R"html(<section>xxx <span><b style="float: left">yy</b>xx</span> xx xxxx xxx xxxx</section>)html"
+      u8R"html(<section><div style="height: 5px"></div>xx <i style="float: left; height: 20px">zz z</i> xx</section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: clearance and contained floats match the render tree",
+            "[Layout][BlockLayout][css2:flow-control]")
+  {
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8".l { float: left; width: 20px } .r { float: right; width: 20px } section { width: 200px }",
+      u8R"html(<section><div class=l style="height: 40px"></div><div class=r style="height: 25px"></div>)html"
+      u8R"html(<div style="clear: right; height: 10px"></div><div style="clear: left; height: 10px"></div>)html"
+      u8R"html(<div style="clear: both; margin-top: 5px">xx</div></section>)html"
+      u8R"html(<section style="display: flow-root; border: 1px solid"><div class=l style="height: 50px"></div>x</section>)html"
+      u8R"html(<section style="overflow: hidden"><div class=r style="height: 30px"></div></section>)html"
+      u8R"html(<section><div style="height: 10px; margin-bottom: 20px"></div><div class=l style="height: 10px"></div>)html"
+      u8R"html(<div style="margin-top: 30px; height: 10px"></div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: floats next to collapsing margins match the render tree",
+            "[Layout][BlockLayout][css2:floats]")
+  {
+    // The second block's margins collapse through it with its child's, so it moves once laid out, and its
+    // text then flows around the float where it ends up.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 120px; display: flow-root }",
+      u8R"html(<section><div style="float: left; width: 30px; height: 60px"></div>)html"
+      u8R"html(<div style="margin-top: 10px"><div style="margin-top: 25px">xx xx xx xx xx xx</div></div></section>)html"));
+  }
 }

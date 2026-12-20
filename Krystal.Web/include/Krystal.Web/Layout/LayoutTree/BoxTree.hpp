@@ -18,10 +18,11 @@ namespace krys::web::layout
 
   /// @brief The box tree a document generates, built straight from its nodes and their computed styles, with
   /// no render tree in between.
-  /// @note So far it generates in-flow block boxes (`display: block` or `flow-root`, not floated or
+  /// @note So far it generates block boxes (`display: block` or `flow-root`, in flow or floated, not
   /// absolutely positioned), inline boxes (`display: inline`), line breaks and text, wrapping inline-level
-  /// content next to block-level boxes in anonymous block boxes. Any other element is left out with its
-  /// subtree, as are block-level boxes inside inline boxes. Text isn't transformed (`text-transform`).
+  /// content next to in-flow block-level boxes in anonymous block boxes. Any other element is left out with
+  /// its subtree, as are in-flow block-level boxes inside inline boxes. Text isn't transformed
+  /// (`text-transform`).
   /// @see https://drafts.csswg.org/css-display-3/#box-tree
   class BoxTree
   {

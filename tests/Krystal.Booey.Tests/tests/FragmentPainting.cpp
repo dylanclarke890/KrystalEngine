@@ -80,4 +80,19 @@ namespace krys::boo::tests
       u8R"html(<div style="background: #333; color: white; padding: 6px; border: 3px solid gold">)html"
       u8R"html(Text in a <span style="font-size: 20px">box</span>.</div>)html");
   }
+
+  TEST_CASE("FragmentPainting: floats match the render tree's", "[FragmentPainting]")
+  {
+    // The floats paint over the following blocks' backgrounds, and under the text around them.
+    CheckFragmentPaintingMatchesRenderTree(
+      "floats",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px })html"
+      u8R"html(.l { float: left; background: orange; border: 2px solid brown; padding: 4px; margin: 0 6px 4px 0 })html"
+      u8R"html(.r { float: right; width: 60px; height: 50px; background: rgb(0 128 255 / 60%) }</style>)html"
+      u8R"html(<div class=l>Left float</div><div class=r></div>)html"
+      u8R"html(<p style="background: #eee; margin: 0">Text that wraps around the floats on both sides of it, )html"
+      u8R"html(and carries on under them.</p>)html"
+      u8R"html(<div style="clear: both; background: pink; border: 1px solid">Cleared <span style="float: right; )html"
+      u8R"html(color: white; background: green">inline float</span>block.</div>)html");
+  }
 }

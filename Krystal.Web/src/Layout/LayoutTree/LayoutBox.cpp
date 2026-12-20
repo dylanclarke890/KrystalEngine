@@ -131,6 +131,14 @@ namespace krys::web::layout
       return true;
     }
 
+    // The root element and `display: flow-root` establish one.
+    // @see https://www.w3.org/TR/CSS2/visuren.html#block-formatting
+    // @see https://drafts.csswg.org/css-display-3/#valdef-display-flow-root
+    if (IsDocumentBox() || _style.Display() == css::computed::Display::FlowRoot)
+    {
+      return true;
+    }
+
     // A block box that establishes an independent formatting context establishes a new block formatting
     // context for its contents.
     if (IsBlockBox() && EstablishesIndependentFormattingContext())
