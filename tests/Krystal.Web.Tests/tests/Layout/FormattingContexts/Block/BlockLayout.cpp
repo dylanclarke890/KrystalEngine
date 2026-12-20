@@ -53,14 +53,19 @@ namespace krys::web::layout::tests
 
     /// @brief The smallest rectangle in whole pixels that encloses @p rect, as the render tree reports lines'
     /// bounding boxes in their container (which can be at a fractional position in the view).
-    KRYS_NODISCARD utf8_string BlockLayoutEnclosingRectText(const LayoutRect &rect) noexcept
+    KRYS_NODISCARD LayoutRect BlockLayoutEnclosingRect(const LayoutRect &rect) noexcept
     {
       auto left = std::floor(rect.X().ToFloat());
       auto top = std::floor(rect.Y().ToFloat());
       auto right = std::ceil(rect.MaxX().ToFloat());
       auto bottom = std::ceil(rect.MaxY().ToFloat());
-      return BlockLayoutRectText(
-        LayoutRect(LayoutUnit(left), LayoutUnit(top), LayoutUnit(right - left), LayoutUnit(bottom - top)));
+      return LayoutRect(LayoutUnit(left), LayoutUnit(top), LayoutUnit(right - left),
+                        LayoutUnit(bottom - top));
+    }
+
+    KRYS_NODISCARD utf8_string BlockLayoutEnclosingRectText(const LayoutRect &rect) noexcept
+    {
+      return BlockLayoutRectText(BlockLayoutEnclosingRect(rect));
     }
 
     /// @brief @p rect moved from @p renderer's coordinates to the view's, through relative offsets and
@@ -82,8 +87,8 @@ namespace krys::web::layout::tests
       {
         for (const auto &item : line.Items)
         {
+          // Bounding boxes are taken in the container first, as the render tree takes them.
           auto itemRect = item.Rect;
-          itemRect.MoveBy(offset);
           auto it = std::ranges::find(boundingBoxes, item.GeneratingBox.get(),
                                       &std::pair<const Box *, LayoutRect>::first);
           if (it == boundingBoxes.end())
@@ -97,8 +102,10 @@ namespace krys::web::layout::tests
                                   std::max(it->second.MaxY(), itemRect.MaxY()) - top);
         }
       }
-      for (const auto &[box, rect] : boundingBoxes)
+      for (auto &[box, rect] : boundingBoxes)
       {
+        rect = BlockLayoutEnclosingRect(rect);
+        rect.MoveBy(offset);
         // An anonymous atomic inline-level box, such as an anonymous inline table, has no node.
         auto *node = tree.GeneratingNode(*box);
         if (!node)
@@ -667,6 +674,29 @@ namespace krys::web::layout::tests
       u8R"html(<table style="width: 100px"><tr><td id=d1 style="width: 80px">x</td><td id=d2 style="width: 70px">x</td></tr></table>)html"
       u8R"html(<table style="width: 120px"><caption id=e1>caption</caption><tr><td id=e2 colspan=3>x</td></tr>)html"
       u8R"html(<tr><td id=e3>x</td><td id=e4>x</td><td id=e5>x</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: table heights match the render tree", "[Layout][BlockLayout][css2:height-layout]")
+  {
+    // A table's specified height gives its first body's rows the height they don't take: rows with
+    // percentages first, then auto rows, then all of them; cells with children of percentage heights are
+    // laid out again for them to fill.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px } td { border: 1px solid; padding: 2px }",
+      u8R"html(<table style="height: 100px; border: 2px solid; padding: 3px"><thead><tr><td id=a1>head</td></tr></thead>)html"
+      u8R"html(<tr><td id=a2>x</td></tr><tr style="height: 20px"><td id=a3>x</td></tr><tr><td id=a4>x<br>x</td></tr></table>)html"
+      u8R"html(<table style="height: 120px"><tr style="height: 30%"><td id=b1>x</td></tr><tr><td id=b2 style="height: 50%">x</td></tr>)html"
+      u8R"html(<tr style="height: 15px"><td id=b3>x</td></tr></table>)html"
+      u8R"html(<table style="height: 90px"><tr style="height: 20px"><td id=c1>x</td></tr><tr style="height: 30px"><td id=c2>x</td>)html"
+      u8R"html(</tr></table>)html"
+      u8R"html(<table style="height: 20px; min-height: 60px"><tr><td id=d1>x</td></tr></table>)html"));
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { margin-bottom: 4px } td { border: 1px solid; padding: 2px }",
+      u8R"html(<div style="display: table; height: 50px; padding: 5px; border: 1px solid"><div id=e1 style="display: table-cell">x</div></div>)html"
+      u8R"html(<table id=f style="height: 30px"></table>)html"
+      u8R"html(<table style="height: 80px"><tr><td id=g1><div id=g2 style="height: 50%; border: 1px solid"></div></td>)html"
+      u8R"html(<td id=g3 style="vertical-align: baseline">x</td></tr></table>)html"
+      u8R"html(<table><tr><td id=h1 style="height: 60px"><div id=h2 style="height: 50%; border: 1px solid"></div>x</td></tr></table>)html"));
   }
 
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")

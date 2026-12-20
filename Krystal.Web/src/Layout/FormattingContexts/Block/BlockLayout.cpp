@@ -467,6 +467,9 @@ namespace krys::web::layout
 
       /// @brief Its captions, in tree order.
       List<const ElementBox *> Captions;
+
+      /// @brief Its first body row group, neither the header nor the footer, if it has one.
+      Maybe<size_t> FirstBody;
     };
 
     /// @brief How many columns and rows @p cell spans, from its `colspan` and `rowspan`.
@@ -536,6 +539,10 @@ namespace krys::web::layout
         {
           bodies.push_back(&rowGroup);
         }
+      }
+      if (!bodies.empty())
+      {
+        grid.FirstBody = header ? 1 : 0;
       }
       if (header)
       {
@@ -782,6 +789,135 @@ namespace krys::web::layout
       auto zoom = style.UsedZoomForLength();
       return {css::ToUsed<LayoutUnit>(style.BorderSpacing()->Width(), zoom),
               css::ToUsed<LayoutUnit>(style.BorderSpacing()->Height(), zoom)};
+    }
+
+    /// @brief The height a table row asks for, as the render tree takes it: its own, or the largest of its
+    /// single-row cells' fixed heights or percentages, a percentage winning over a fixed height.
+    struct TableRowHeight
+    {
+      Maybe<float> Fixed;
+      Maybe<float> Percent;
+
+      KRYS_NODISCARD bool IsAuto() const noexcept
+      {
+        return !Fixed && !Percent;
+      }
+    };
+
+    KRYS_NODISCARD TableRowHeight TableRowSpecifiedHeight(const ElementBox &row,
+                                                          const List<const ElementBox *> &cells) noexcept
+    {
+      auto height = TableRowHeight {};
+      const auto &rowHeight = row.Style().Height();
+      if (auto fixed = rowHeight.TryFixed())
+      {
+        height.Fixed = css::ToUsed<float>(*fixed, row.Style().UsedZoomForLength());
+      }
+      else if (auto percentage = rowHeight.TryPercentage())
+      {
+        height.Percent = percentage->Value;
+      }
+      for (const auto *cell : cells)
+      {
+        const auto &cellHeight = cell->Style().Height();
+        if (auto percentage = cellHeight.TryPercentage(); percentage && percentage->Value > 0)
+        {
+          if (!height.Percent || *height.Percent < percentage->Value)
+          {
+            height.Percent = percentage->Value;
+          }
+        }
+        else if (auto fixed = cellHeight.TryFixed(); fixed && fixed->IsPositive())
+        {
+          auto value = css::ToUsed<float>(*fixed, cell->Style().UsedZoomForLength());
+          if (height.IsAuto() || (height.Fixed && !height.Percent && *height.Fixed < value))
+          {
+            height.Fixed = value;
+          }
+        }
+      }
+      return height;
+    }
+
+    /// @brief Gives a row group's rows @p extra height as the render tree does: rows with percentages first,
+    /// up to their share of the row group's new height, then rows with auto heights equally, then all the
+    /// rows in proportion to their heights. @p rowPositions are where each row starts, and the last where
+    /// they end.
+    void DistributeExtraTableRowHeight(List<LayoutUnit> &rowPositions, const List<TableRowHeight> &rowHeights,
+                                       LayoutUnit extra, bool hasNextSibling) noexcept
+    {
+      auto rowCount = rowHeights.size();
+      if (!extra || !rowCount || (!rowPositions[rowCount] && hasNextSibling))
+      {
+        return;
+      }
+      size_t autoCount = 0;
+      auto totalPercent = 0;
+      for (const auto &height : rowHeights)
+      {
+        if (height.IsAuto())
+        {
+          ++autoCount;
+        }
+        else if (height.Percent)
+        {
+          totalPercent += static_cast<int32>(*height.Percent);
+        }
+      }
+
+      if (totalPercent)
+      {
+        auto totalHeight = rowPositions[rowCount] + extra;
+        auto added = 0_lu;
+        totalPercent = std::min(totalPercent, 100);
+        auto rowHeight = rowPositions[1] - rowPositions[0];
+        for (size_t row = 0; row < rowCount; ++row)
+        {
+          if (auto percent = rowHeights[row].Percent; totalPercent > 0 && percent)
+          {
+            // A row never shrinks.
+            auto toAdd =
+              std::max(0_lu, std::min(extra, LayoutUnit((totalHeight * *percent / 100) - rowHeight)));
+            added += toAdd;
+            extra -= toAdd;
+            totalPercent -= static_cast<int32>(*percent);
+          }
+          if (row < rowCount - 1)
+          {
+            rowHeight = rowPositions[row + 2] - rowPositions[row + 1];
+          }
+          rowPositions[row + 1] += added;
+        }
+      }
+
+      if (autoCount)
+      {
+        auto added = 0_lu;
+        for (size_t row = 0; row < rowCount; ++row)
+        {
+          if (autoCount > 0 && rowHeights[row].IsAuto())
+          {
+            auto toAdd = extra / static_cast<int32>(autoCount);
+            added += toAdd;
+            extra -= toAdd;
+            --autoCount;
+          }
+          rowPositions[row + 1] += added;
+        }
+      }
+
+      if (extra > 0 && rowPositions[rowCount])
+      {
+        auto totalRowHeight = rowPositions[rowCount];
+        auto added = 0_lu;
+        auto previousPosition = rowPositions[0];
+        for (size_t row = 0; row < rowCount; ++row)
+        {
+          added += extra * (rowPositions[row + 1] - previousPosition) / totalRowHeight;
+          previousPosition = rowPositions[row + 1];
+          rowPositions[row + 1] += added;
+        }
+      }
     }
 
     /// @brief Moves everything in @p fragment down by @p offset.
@@ -1460,7 +1596,8 @@ namespace krys::web::layout
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
           // FIXME: Absolutely positioned tables.
-          return LayoutTableBox(box, containingBlockWidth, contentLeft, top, borderBoxWidthBesideFloats);
+          return LayoutTableBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
+                                borderBoxWidthBesideFloats);
         }
         auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
         if (borders)
@@ -1556,6 +1693,14 @@ namespace krys::web::layout
         else if (definiteHeight)
         {
           definiteHeight = BlockLayoutClamp(*definiteHeight, minHeight, maxHeight);
+        }
+        // A percentage height in a table cell as high as its row includes the box's borders and padding, as
+        // the render tree has it.
+        if (definiteHeight && containingBlockHeight && !box.IsInitialContainingBlock()
+            && box.Parent().IsTableCell() && (style.Height().TryPercentage() || style.Height().IsCalculated())
+            && style.BoxSizing() == css::computed::BoxSizing::ContentBox)
+        {
+          definiteHeight = std::max(0_lu, *definiteHeight - verticalBorderAndPadding);
         }
 
         // The float placement and the inline formatting context read the geometry of the boxes containing
@@ -1787,8 +1932,11 @@ namespace krys::web::layout
           }
         }
 
-        auto height =
-          definiteHeight ? *definiteHeight : BlockLayoutClamp(contentHeight, minHeight, maxHeight);
+        // A table cell given its row's height for its children's percentages is still as high as its
+        // content, which its row aligns in it.
+        auto height = definiteHeight && !box.IsTableCell()
+                        ? *definiteHeight
+                        : BlockLayoutClamp(contentHeight, minHeight, maxHeight);
         geometry.SetContentBoxHeight(height);
         fragment.BorderBoxRect =
           LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,
@@ -2286,6 +2434,37 @@ namespace krys::web::layout
         return positions;
       }
 
+      /// @brief The content height a table's sizing property gives, as the render tree computes it: an HTML
+      /// table's or a `box-sizing: border-box` one's includes its borders and padding (@p borderAndPadding).
+      template <typename TSize>
+      KRYS_NODISCARD Maybe<LayoutUnit> TableContentHeight(const ElementBox &table, const TSize &size,
+                                                          LayoutUnit borderAndPadding,
+                                                          Maybe<LayoutUnit> containingBlockHeight) noexcept
+      {
+        const auto &style = table.Style();
+        auto lengthPercentage = size.TryLengthPercentage();
+        if (!lengthPercentage)
+        {
+          return {};
+        }
+        auto *element = _tree.GeneratingElement(table);
+        auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
+        auto isHTMLTable = htmlElement && Is<HTMLTableElement>(*htmlElement);
+        auto isBorderBox = style.BoxSizing() == css::computed::BoxSizing::BorderBox;
+        if (auto fixed = size.TryFixed())
+        {
+          return css::ToUsed<LayoutUnit>(*fixed, style.UsedZoomForLength())
+                 - (isHTMLTable || isBorderBox ? borderAndPadding : 0_lu);
+        }
+        // FIXME: Percentages of the heights the render tree finds for containing blocks with auto heights.
+        if (!containingBlockHeight)
+        {
+          return 0_lu;
+        }
+        return css::ToUsed<LayoutUnit>(*lengthPercentage, *containingBlockHeight, style.UsedZoomForLength())
+               - (isBorderBox ? borderAndPadding : 0_lu);
+      }
+
       /// @brief A table's border box width from a sizing property, which for an HTML table includes its
       /// borders and padding, and for a CSS table includes them only with `box-sizing: border-box`.
       template <typename TSize>
@@ -2724,10 +2903,11 @@ namespace krys::web::layout
       /// `vertical-align`.
       /// @see https://www.w3.org/TR/CSS2/tables.html
       KRYS_NODISCARD LaidOutBlockBox LayoutTableBox(const ElementBox &table, LayoutUnit containingBlockWidth,
+                                                    Maybe<LayoutUnit> containingBlockHeight,
                                                     LayoutUnit contentLeft, LayoutUnit top,
                                                     Maybe<LayoutUnit> borderBoxWidthBesideFloats) noexcept
       {
-        // FIXME: Specified heights and visibility: collapse.
+        // FIXME: visibility: collapse.
         const auto &style = table.Style();
         auto grid = BuildTableGrid(_tree, table);
         auto collapsed = ResolveTableCollapsedBorders(table, grid);
@@ -2836,15 +3016,27 @@ namespace krys::web::layout
         auto tableBaseline = Maybe<LayoutUnit> {};
         auto hasBaselineRow = false;
         auto rowGroupTop = contentTop;
-        auto isFirstRowGroup = true;
         // Each cell's border box in the table, for its collapsed borders.
         List<List<LayoutRect>> cellRects;
+
+        // Each row group's cells laid out at their columns' widths, and its rows' positions and baselines.
+        struct RowGroupLayout
+        {
+          List<LaidOutBlockBox> Cells;
+          List<BlockLayoutBoxEdges> CellEdges;
+          List<LayoutUnit> RowPositions;
+          List<LayoutUnit> RowBaselines;
+          List<TableRowHeight> RowHeights;
+        };
+
+        List<RowGroupLayout> rowGroupLayouts;
+        auto totalRowGroupHeight = 0_lu;
         for (size_t group = 0; group < grid.RowGroups.size(); ++group)
         {
           const auto &rowGroup = grid.RowGroups[group];
-          // Each cell laid out at its columns' width.
-          List<LaidOutBlockBox> cells;
-          List<BlockLayoutBoxEdges> cellEdges;
+          auto &rowGroupLayout = rowGroupLayouts.emplace_back();
+          auto &cells = rowGroupLayout.Cells;
+          auto &cellEdges = rowGroupLayout.CellEdges;
           for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
           {
             const auto &cell = rowGroup.Cells[index];
@@ -2882,8 +3074,10 @@ namespace krys::web::layout
           // its own, as the render tree's do.
           // FIXME: Share a spanning cell's height between its rows, as other browsers do
           // (webkit.org/b/52185).
-          List<LayoutUnit> rowPositions {isFirstRowGroup ? spacing.Height() : 0_lu};
-          List<LayoutUnit> rowBaselines(rowCount);
+          auto &rowPositions = rowGroupLayout.RowPositions;
+          rowPositions.push_back(group ? 0_lu : spacing.Height());
+          auto &rowBaselines = rowGroupLayout.RowBaselines;
+          rowBaselines.resize(rowCount);
           auto rowSizingHeight = [&](size_t index)
           {
             const auto &cell = *rowGroup.Cells[index].Box;
@@ -2921,26 +3115,20 @@ namespace krys::web::layout
           };
           for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
           {
-            // Its own and its single-row cells' specified heights.
-            auto specifiedHeight = Maybe<float> {};
-            auto addSpecifiedHeight = [&](const css::ComputedStyle &heightStyle)
-            {
-              if (auto fixed = heightStyle.Height().TryFixed(); fixed && fixed->IsPositive())
-              {
-                auto height = css::ToUsed<float>(*fixed, heightStyle.UsedZoomForLength());
-                specifiedHeight = std::max(specifiedHeight.value_or(0.f), height);
-              }
-            };
-            addSpecifiedHeight(rowGroup.Rows[rowIndex]->Style());
+            // Its own and its single-row cells' specified heights; a percentage counts only once the table's
+            // height is shared out.
+            List<const ElementBox *> singleRowCells;
             for (const auto &cell : rowGroup.Cells)
             {
               if (cell.Row == rowIndex && cell.RowSpan == 1)
               {
-                addSpecifiedHeight(cell.Box->Style());
+                singleRowCells.push_back(cell.Box);
               }
             }
-            rowPositions.push_back(
-              std::max(rowPositions[rowIndex] + LayoutUnit(specifiedHeight.value_or(0.f)), 0_lu));
+            const auto &rowHeight = rowGroupLayout.RowHeights.emplace_back(
+              TableRowSpecifiedHeight(*rowGroup.Rows[rowIndex], singleRowCells));
+            auto specifiedHeight = rowHeight.Percent ? 0.f : rowHeight.Fixed.value_or(0.f);
+            rowPositions.push_back(std::max(rowPositions[rowIndex] + LayoutUnit(specifiedHeight), 0_lu));
 
             auto baselineDescent = 0_lu;
             for (auto index : rowCells[rowIndex])
@@ -2977,7 +3165,45 @@ namespace krys::web::layout
             rowPositions[rowIndex + 1] =
               std::max(rowPositions[rowIndex + 1] + spacing.Height(), rowPositions[rowIndex]);
           }
+          totalRowGroupHeight += rowPositions.back();
+        }
 
+        // A specified height gives the first body's rows the height they don't take, or else a table with no
+        // rows that height.
+        auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
+        auto specifiedHeight = 0_lu;
+        if (auto height =
+              TableContentHeight(table, style.Height(), verticalBorderAndPadding, containingBlockHeight);
+            height && *height > 0)
+        {
+          specifiedHeight = *height;
+        }
+        if (auto maximum =
+              TableContentHeight(table, style.MaxHeight(), verticalBorderAndPadding, containingBlockHeight))
+        {
+          specifiedHeight = std::min(specifiedHeight, *maximum);
+        }
+        if (auto minimum =
+              TableContentHeight(table, style.MinHeight(), verticalBorderAndPadding, containingBlockHeight))
+        {
+          specifiedHeight = std::max(specifiedHeight, *minimum);
+        }
+        if (auto extra = specifiedHeight - totalRowGroupHeight; extra > 0 && grid.FirstBody)
+        {
+          const auto &body = grid.RowGroups[*grid.FirstBody];
+          DistributeExtraTableRowHeight(rowGroupLayouts[*grid.FirstBody].RowPositions,
+                                        rowGroupLayouts[*grid.FirstBody].RowHeights, extra,
+                                        body.RowGroup->NextSibling() != nullptr);
+        }
+
+        for (size_t group = 0; group < grid.RowGroups.size(); ++group)
+        {
+          const auto &rowGroup = grid.RowGroups[group];
+          auto rowCount = rowGroup.Rows.size();
+          auto &cells = rowGroupLayouts[group].Cells;
+          const auto &cellEdges = rowGroupLayouts[group].CellEdges;
+          const auto &rowPositions = rowGroupLayouts[group].RowPositions;
+          auto &rowBaselines = rowGroupLayouts[group].RowBaselines;
           // The row group spans the table's content box, and its rows it; each cell stretches to the rows it
           // spans, with its content moved down to align it in there, in the fragment of the row it starts in.
           BoxFragment rowGroupFragment;
@@ -3009,6 +3235,26 @@ namespace krys::web::layout
               auto &laidOut = cells[index];
               auto cellHeight =
                 rowPositions[cell.Row + cell.RowSpan] - rowPositions[cell.Row] - spacing.Height();
+              if (TableCellChildrenFlex(*cell.Box, laidOut, cellHeight))
+              {
+                // Its children with percentage heights fill its row: it's laid out again that high, and may
+                // move the row's baseline.
+                auto cellWidth = laidOut.Fragment.BorderBoxRect.Width();
+                auto unusedFloats = CreateUnique<PlacedFloats>(*cell.Box);
+                laidOut =
+                  LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
+                                 std::max(0_lu, cellWidth - cellEdges[index].HorizontalBorderAndPadding()),
+                                 std::max(0_lu, cellHeight - cellEdges[index].VerticalBorderAndPadding()),
+                                 cellEdges[index].Border);
+                if (TableCellIsBaselineAligned(*cell.Box))
+                {
+                  auto baseline = TableCellBaseline(laidOut, cellEdges[index]);
+                  if (baseline > cellEdges[index].Border.Top + cellEdges[index].Padding.Top)
+                  {
+                    rowBaselines[cell.Row] = std::max(rowBaselines[cell.Row], baseline);
+                  }
+                }
+              }
               auto height = laidOut.Fragment.BorderBoxRect.Height();
               auto offset = TableCellContentOffset(*cell.Box, laidOut, cellEdges[index], cellHeight,
                                                    rowBaselines[rowIndex]);
@@ -3066,7 +3312,10 @@ namespace krys::web::layout
           }
           rowGroupTop += rowPositions.back();
           fragment.Children.push_back(krys::move(rowGroupFragment));
-          isFirstRowGroup = false;
+        }
+        if (grid.RowGroups.empty() && !_tree.GetDocument().InQuirksMode())
+        {
+          rowGroupTop += specifiedHeight;
         }
 
         if (collapsed)
@@ -3144,6 +3393,44 @@ namespace krys::web::layout
         geometry.SetContentBoxWidth(rect.Width());
         geometry.SetContentBoxHeight(rect.Height());
         geometry.SetTopLeft(rect.Location());
+      }
+
+      /// @brief Whether a cell, laid out @p laidOut and stretched @p height high, is laid out again that high
+      /// for its children with percentage heights to fill, as the render tree's are: all of them if its own
+      /// height is fixed or the table has one that stretches it, or else replaced and scrolling ones, if it
+      /// has a height.
+      KRYS_NODISCARD static bool TableCellChildrenFlex(const ElementBox &cell, const LaidOutBlockBox &laidOut,
+                                                       LayoutUnit height) noexcept
+      {
+        // FIXME: Descendants with percentage heights deeper in the cell, and form controls.
+        const auto &style = cell.Style();
+        const auto &table = cell.Parent().Parent().Parent();
+        auto flexAll =
+          style.Height().TryFixed()
+          || (!table.Style().Height().IsAuto() && height != laidOut.Fragment.BorderBoxRect.Height());
+        for (auto *child = cell.FirstChild(); child; child = child->NextSibling())
+        {
+          const auto &childHeight = child->Style().Height();
+          if (!childHeight.TryPercentage() && !childHeight.IsCalculated())
+          {
+            continue;
+          }
+          auto flexes =
+            flexAll
+            || (!style.Height().IsAuto()
+                && (child->Style().OverflowY() == css::computed::Overflow::Scroll
+                    || child->Style().OverflowY() == css::computed::Overflow::Auto
+                    || (child->IsReplacedBox() && (child->IsBlockLevelBox() || child->IsAtomicInlineBox()))));
+          // A table with no rows doesn't.
+          auto *childBox = DynamicDowncast<ElementBox>(*child);
+          if (flexes
+              && !(childBox && childBox->Style().Display() == css::computed::Display::Table
+                   && !childBox->FirstChild()))
+          {
+            return true;
+          }
+        }
+        return false;
       }
 
       /// @brief Whether @p cell aligns its content to its row's baseline.
