@@ -108,6 +108,13 @@ namespace krys::web
       return;
     }
 
+    PaintOutline(_paintInfo.Context(), DeviceScaleFactor(renderer), styleToUse, paintRect);
+  }
+
+  void OutlinePainter::PaintOutline(GraphicsContext &context, float deviceScaleFactor,
+                                    const css::ComputedStyle &styleToUse,
+                                    const LayoutRect &paintRect) noexcept
+  {
     auto borderStyle = ToBorderStyle(styleToUse.OutlineStyle());
     if (!borderStyle || *borderStyle == css::computed::BorderStyle::None)
     {
@@ -134,10 +141,10 @@ namespace krys::web
 
     auto bleedAvoidance = BleedAvoidance::ShrinkBackground;
     auto appliedClipAlready = false;
-    auto edges = GetBorderEdgesForOutline(styleToUse, *borderStyle, DeviceScaleFactor(renderer));
+    auto edges = GetBorderEdgesForOutline(styleToUse, *borderStyle, deviceScaleFactor);
     auto haveAllSolidEdges = BorderPainter::DecorationHasAllSolidEdges(edges);
 
-    BorderPainter {renderer, _paintInfo}.PaintSides(
+    BorderPainter {context, deviceScaleFactor}.PaintSides(
       outlineShape,
       {
         hasBorderRadius ? Maybe<css::computed::BorderRadius>(styleToUse.BorderRadii()) : std::nullopt,
@@ -225,20 +232,32 @@ namespace krys::web
       PaintOutline(static_cast<const RenderElement &>(renderer), adjustedPaintRect);
       return;
     }
+    auto movedRects = lineRects;
+    for (auto &rect : movedRects)
+    {
+      rect.MoveBy(paintOffset);
+    }
+    PaintOutlineWithLineRects(_paintInfo.Context(), DeviceScaleFactor(renderer), renderer.Style(),
+                              movedRects);
+  }
 
-    const auto &styleToUse = renderer.Style();
+  void OutlinePainter::PaintOutlineWithLineRects(GraphicsContext &graphicsContext, float deviceScaleFactor,
+                                                 const css::ComputedStyle &styleToUse,
+                                                 const List<LayoutRect> &lineRects) noexcept
+  {
+    if (lineRects.size() == 1)
+    {
+      PaintOutline(graphicsContext, deviceScaleFactor, styleToUse, lineRects[0]);
+      return;
+    }
 
     auto outlineOffset = css::ToUsed<float>(styleToUse.OutlineOffset(), styleToUse.UsedZoomForLength());
     auto outlineWidth = css::ToUsed<float>(styleToUse.OutlineWidth(), styleToUse.UsedZoomForLength());
-
-    auto deviceScaleFactor = DeviceScaleFactor(renderer);
 
     List<RectF> pixelSnappedRects;
     for (size_t index = 0; index < lineRects.size(); ++index)
     {
       auto rect = lineRects[index];
-
-      rect.MoveBy(paintOffset);
       rect.Inflate(LayoutUnit(outlineOffset + outlineWidth / 2));
       pixelSnappedRects.push_back(SnapRectToDevicePixels(rect, deviceScaleFactor));
     }
@@ -248,15 +267,13 @@ namespace krys::web
     if (path.IsEmpty())
     {
       // Disjoint line spanning inline boxes.
-      for (auto rect : lineRects)
+      for (const auto &rect : lineRects)
       {
-        rect.MoveBy(paintOffset);
-        PaintOutline(static_cast<const RenderElement &>(renderer), rect);
+        PaintOutline(graphicsContext, deviceScaleFactor, styleToUse, rect);
       }
       return;
     }
 
-    auto &graphicsContext = _paintInfo.Context();
     auto outlineColor = styleToUse.ColorResolvingCurrentColor(css::PropertyId::OutlineColor);
     auto useTransparencyLayer = !outlineColor.IsOpaque();
     if (useTransparencyLayer)
@@ -279,11 +296,15 @@ namespace krys::web
   void OutlinePainter::PaintFocusRing(const RenderElement &renderer,
                                       const List<LayoutRect> &focusRingRects) const noexcept
   {
-    const auto &style = renderer.Style();
+    PaintFocusRing(_paintInfo.Context(), DeviceScaleFactor(renderer), renderer.Style(), focusRingRects);
+  }
 
+  void OutlinePainter::PaintFocusRing(GraphicsContext &context, float deviceScaleFactor,
+                                      const css::ComputedStyle &style,
+                                      const List<LayoutRect> &focusRingRects) noexcept
+  {
     krys_debug_assert(style.OutlineStyle() == css::computed::OutlineStyle::Auto);
 
-    auto deviceScaleFactor = DeviceScaleFactor(renderer);
     auto outlineOffset = css::ToUsed<float>(style.OutlineOffset(), style.UsedZoomForLength());
 
     List<RectF> pixelSnappedFocusRingRects;
@@ -305,11 +326,11 @@ namespace krys::web
           path.AddRect(rect);
         }
       }
-      DrawFocusRing(_paintInfo.Context(), path, style, focusRingColor);
+      DrawFocusRing(context, path, style, focusRingColor);
     }
     else
     {
-      DrawFocusRing(_paintInfo.Context(), pixelSnappedFocusRingRects, style, focusRingColor);
+      DrawFocusRing(context, pixelSnappedFocusRingRects, style, focusRingColor);
     }
   }
 

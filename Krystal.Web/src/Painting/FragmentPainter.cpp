@@ -13,6 +13,7 @@
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -30,6 +31,7 @@
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
+#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
@@ -1342,6 +1344,9 @@ namespace krys::web::painting
       PaintFragmentBackground(context, area, scope, deviceScaleFactor);
     }
 
+    void PaintBoxOutline(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
+                         float deviceScaleFactor) noexcept;
+
     /// @brief Paints the inline content of @p fragment, which is at @p offset, and of each block box under
     /// it, in tree order: a replaced box's image, and on each line, its inline boxes' backgrounds and borders
     /// and its text, in order.
@@ -1391,6 +1396,7 @@ namespace krys::web::painting
               borderBox.MoveBy(offset);
               PaintBoxDecorations(context, *it, borderBox, scope, deviceScaleFactor);
               PaintBlockContents(context, *it, borderBox.Location(), scope, deviceScaleFactor);
+              PaintBoxOutline(context, *it, borderBox, deviceScaleFactor);
             }
             continue;
           }
@@ -1443,12 +1449,167 @@ namespace krys::web::painting
 
     /// @brief Paints what's under @p fragment, which is at @p offset: the in-flow block boxes' backgrounds
     /// and borders, then the floats, then the inline content.
+    /// @brief Collects the rectangles a focus ring goes around for @p fragment at @p offset: its border box,
+    /// its lines' root inline boxes and its children's, unless it clips its overflow.
+    void CollectFragmentFocusRingRects(const BoxFragment &fragment, LayoutPoint offset,
+                                       List<LayoutRect> &rects) noexcept
+    {
+      if (!fragment.BorderBoxRect.IsEmpty())
+      {
+        rects.emplace_back(offset, fragment.BorderBoxRect.Size());
+      }
+      if (!fragment.GeneratingBox->IsOverflowVisible())
+      {
+        return;
+      }
+      for (const auto &line : fragment.Lines)
+      {
+        if (line.HoldsBlock)
+        {
+          continue;
+        }
+        const auto &root = line.RootInlineBoxRect;
+        auto top = std::max(line.ContentTop, root.Y());
+        auto bottom = std::min(line.ContentBottom, root.MaxY());
+        auto rect = LayoutRect(offset.X() + root.X(), offset.Y() + top, root.Width(), bottom - top);
+        if (!rect.IsEmpty())
+        {
+          rects.push_back(rect);
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        if (child.GeneratingBox->IsListMarkerBox() || child.GeneratingBox->IsOutOfFlowPositioned())
+        {
+          continue;
+        }
+        auto childOffset = offset;
+        childOffset.MoveBy(child.BorderBoxRect.Location());
+        CollectFragmentFocusRingRects(child, childOffset, rects);
+      }
+    }
+
+    /// @brief Paints the outline of @p fragment, whose border box is @p borderBox, if it's visible and has
+    /// one: a focus ring around it and its content for `outline-style: auto`.
+    /// @see https://drafts.csswg.org/css-ui-4/#outline-props
+    void PaintBoxOutline(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
+                         float deviceScaleFactor) noexcept
+    {
+      const auto &style = fragment.GeneratingBox->Style();
+      if (!css::computed::HasOutline(style) || !IsFragmentVisible(style))
+      {
+        return;
+      }
+      if (style.OutlineStyle() == css::computed::OutlineStyle::Auto)
+      {
+        List<LayoutRect> rects;
+        CollectFragmentFocusRingRects(fragment, borderBox.Location(), rects);
+        OutlinePainter::PaintFocusRing(context, deviceScaleFactor, style, rects);
+        return;
+      }
+      OutlinePainter::PaintOutline(context, deviceScaleFactor, style, borderBox);
+    }
+
+    /// @brief Paints the outlines of the inline boxes on @p fragment's lines (it being at @p offset), around
+    /// their pieces where their content is, or only those in @p layer if there's one: those in an inline box
+    /// painted as a layer are its to paint. A line of its own for a block breaks an outline in two.
+    void PaintInlineOutlines(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                             float deviceScaleFactor, const layout::Box *layer = nullptr) noexcept
+    {
+      List<const layout::Box *> boxes;
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          const auto &box = *item.GeneratingBox;
+          if (box.IsInlineBox() && css::computed::HasOutline(box.Style()) && IsFragmentVisible(box.Style())
+              && (!layer || IsInInlineBox(box, *layer))
+              && !OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer)
+              && std::ranges::find(boxes, &box) == boxes.end())
+          {
+            boxes.push_back(&box);
+          }
+        }
+      }
+      for (const auto *box : boxes)
+      {
+        const auto &style = box->Style();
+        List<LayoutRect> rects;
+        if (style.OutlineStyle() == css::computed::OutlineStyle::Auto)
+        {
+          // Around its pieces and everything in it.
+          for (const auto &line : fragment.Lines)
+          {
+            for (const auto &item : line.Items)
+            {
+              if (IsInInlineBox(*item.GeneratingBox, *box) && !item.Rect.IsEmpty())
+              {
+                auto rect = item.Rect;
+                rect.MoveBy(offset);
+                rects.push_back(rect);
+              }
+            }
+          }
+          OutlinePainter::PaintFocusRing(context, deviceScaleFactor, style, rects);
+          continue;
+        }
+        auto paint = [&]
+        {
+          if (!rects.empty())
+          {
+            OutlinePainter::PaintOutlineWithLineRects(context, deviceScaleFactor, style, rects);
+            rects.clear();
+          }
+        };
+        for (const auto &line : fragment.Lines)
+        {
+          if (line.HoldsBlock)
+          {
+            paint();
+            continue;
+          }
+          for (const auto &item : line.Items)
+          {
+            if (item.GeneratingBox.get() != box)
+            {
+              continue;
+            }
+            auto top = std::max(line.ContentTop, item.Rect.Y());
+            auto bottom = std::min(line.ContentBottom, item.Rect.MaxY());
+            rects.emplace_back(offset.X() + item.Rect.X(), offset.Y() + top, item.Rect.Width(), bottom - top);
+          }
+        }
+        paint();
+      }
+    }
+
+    /// @brief Paints the outlines under @p fragment, which is at @p offset, that its flow paints: its inline
+    /// boxes', then each in-flow block's under it, its descendants' first; floats, atomic inline-level boxes
+    /// and layers paint their own.
+    void PaintFlowOutlines(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                           float deviceScaleFactor) noexcept
+    {
+      PaintInlineOutlines(context, fragment, offset, deviceScaleFactor);
+      for (const auto &child : fragment.Children)
+      {
+        if (IsPaintedSeparately(child))
+        {
+          continue;
+        }
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        PaintFlowOutlines(context, child, borderBox.Location(), deviceScaleFactor);
+        PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
+      }
+    }
+
     void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                             const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       PaintBlockDecorations(context, fragment, offset, scope, deviceScaleFactor);
       PaintFloats(context, fragment, offset, scope, deviceScaleFactor);
       PaintInlineContent(context, fragment, offset, scope, deviceScaleFactor);
+      PaintFlowOutlines(context, fragment, offset, deviceScaleFactor);
     }
 
     /// @brief Paints each float under @p fragment, which is at @p offset, in tree order, each as a whole: its
@@ -1472,6 +1633,7 @@ namespace krys::web::painting
         }
         PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
         PaintBlockContents(context, child, borderBox.Location(), scope, deviceScaleFactor);
+        PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
       }
     }
 
@@ -1596,6 +1758,7 @@ namespace krys::web::painting
         else
         {
           PaintInlineContent(context, fragment, borderBox.Location(), scope, deviceScaleFactor, &box);
+          PaintInlineOutlines(context, fragment, borderBox.Location(), deviceScaleFactor, &box);
         }
       }
       else
@@ -1609,6 +1772,7 @@ namespace krys::web::painting
         {
           // With the layers in it left to the stacking context it's in.
           PaintBlockContents(context, fragment, borderBox.Location(), scope, deviceScaleFactor);
+          PaintBoxOutline(context, fragment, borderBox, deviceScaleFactor);
         }
       }
       if (groups)
@@ -1643,10 +1807,13 @@ namespace krys::web::painting
       if (inlineBox)
       {
         PaintInlineContent(context, fragment, offset, scope, deviceScaleFactor, inlineBox);
+        PaintInlineOutlines(context, fragment, offset, deviceScaleFactor, inlineBox);
       }
       else
       {
         PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor);
+        PaintBoxOutline(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
+                        deviceScaleFactor);
       }
       for (auto it = firstNonNegative; it != positioned.end(); ++it)
       {

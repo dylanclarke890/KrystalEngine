@@ -83,6 +83,16 @@ namespace krys::web::layout
     /// @brief The line box, relative to the block container's border box.
     LayoutRect LineBoxRect;
 
+    /// @brief The top and bottom of the content on it, the inline boxes' content areas.
+    LayoutUnit ContentTop;
+    LayoutUnit ContentBottom;
+
+    /// @brief Its root inline box, which holds its content.
+    LayoutRect RootInlineBoxRect;
+
+    /// @brief Whether it's a line of its own for a block inside an inline box.
+    bool HoldsBlock {false};
+
     List<InlineFragment> Items;
   };
 

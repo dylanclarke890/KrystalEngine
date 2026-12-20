@@ -57,6 +57,22 @@ namespace krys::web
     /// touch.
     void PaintOutline(const RenderInline &, const LayoutPoint &paintOffset) const noexcept;
 
+    /// @brief Paints an outline of @p style (not `auto`) around @p paintRect into @p context at
+    /// @p deviceScaleFactor, for a box without a renderer.
+    static void PaintOutline(GraphicsContext &context, float deviceScaleFactor,
+                             const css::ComputedStyle &style, const LayoutRect &paintRect) noexcept;
+
+    /// @brief Paints an inline box's outline of @p style (not `auto`) around @p lineRects, its rectangles on
+    /// its lines, shrink-wrapped into one shape where they touch, for a box without a renderer.
+    static void PaintOutlineWithLineRects(GraphicsContext &context, float deviceScaleFactor,
+                                          const css::ComputedStyle &style,
+                                          const List<LayoutRect> &lineRects) noexcept;
+
+    /// @brief Paints the focus ring of `outline-style: auto` in @p style around @p focusRingRects.
+    static void PaintFocusRing(GraphicsContext &context, float deviceScaleFactor,
+                               const css::ComputedStyle &style,
+                               const List<LayoutRect> &focusRingRects) noexcept;
+
     KRYS_NODISCARD static List<LayoutRect>
       CollectFocusRingRects(const RenderElement &, const LayoutPoint &additionalOffset,
                             const RenderLayerModelObject *paintContainer) noexcept;

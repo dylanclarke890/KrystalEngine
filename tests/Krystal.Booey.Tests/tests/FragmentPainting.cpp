@@ -132,6 +132,24 @@ namespace krys::boo::tests
       u8R"html(that wraps over</span> and <span style="box-shadow: inset 0 -3px blue">inset</span>.</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: outlines match the render tree's", "[FragmentPainting]")
+  {
+    // Outlines go over the flow they're in, outside the border box by their offset, in their styles; an
+    // inline box's wraps its pieces into one shape where they touch; `auto` draws a focus ring around a box
+    // and its content.
+    CheckFragmentPaintingMatchesRenderTree(
+      "outlines",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 12px } div { display: inline-block; )html"
+      u8R"html(width: 44px; height: 24px; margin: 8px; background: #eee; vertical-align: top }</style>)html"
+      u8R"html(<div style="outline: 3px solid red"></div><div style="outline: 2px dashed navy; outline-offset: 4px"></div>)html"
+      u8R"html(<div style="outline: 4px double green; outline-offset: -8px"></div>)html"
+      u8R"html(<div style="outline: 3px solid rgb(0 0 255 / 50%); border-radius: 10px"></div>)html"
+      u8R"html(<div style="outline: 2px auto orange"></div>)html"
+      u8R"html(<p style="width: 200px; margin: 10px 0">Some <span style="outline: 2px solid purple">inline text that )html"
+      u8R"html(wraps over</span> and <span style="outline: 1px dotted">dots</span>.</p>)html"
+      u8R"html(<section style="outline: 2px solid teal; width: 150px">Block <b style="float: right; outline: 1px solid red">f</b></section>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave

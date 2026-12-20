@@ -4367,6 +4367,8 @@ namespace krys::web::layout
         {
           LineFragment lineFragment;
           lineFragment.LineBoxRect = LayoutRect(line.LineBoxRect());
+          lineFragment.ContentTop = LayoutUnit(line.EnclosingContentLogicalTop());
+          lineFragment.ContentBottom = LayoutUnit(line.EnclosingContentLogicalBottom());
           fragment.Lines.push_back(krys::move(lineFragment));
           if (line.HasContentfulInFlowBox())
           {
@@ -4401,10 +4403,16 @@ namespace krys::web::layout
         };
         for (const auto &displayBox : displayContent.BoxList)
         {
-          // A block inside an inline box has a fragment of its own, which its line doesn't hold.
-          if (displayBox.IsRootInlineBox()
-              || (displayBox.LayoutBox().IsBlockLevelBox() && displayBox.LayoutBox().IsInFlow()))
+          auto &lineFragment = fragment.Lines[firstLine + displayBox.LineIndex()];
+          if (displayBox.IsRootInlineBox())
           {
+            lineFragment.RootInlineBoxRect = LayoutRect(displayBox.VisualRectIgnoringBlockDirection());
+            continue;
+          }
+          // A block inside an inline box has a fragment of its own, which its line doesn't hold.
+          if (displayBox.LayoutBox().IsBlockLevelBox() && displayBox.LayoutBox().IsInFlow())
+          {
+            lineFragment.HoldsBlock = true;
             continue;
           }
           InlineFragment item;
