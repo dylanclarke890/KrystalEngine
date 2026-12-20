@@ -682,6 +682,20 @@ namespace krys::web::layout::tests
       u8R"html(<tr><td id=e3>x</td><td id=e4>x</td><td id=e5>x</td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: right-to-left tables match the render tree", "[Layout][BlockLayout][css2:tables]")
+  {
+    // Columns run from the right, and collapsed borders' start and end sides are the boxes' right and left.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 1px solid; padding: 2px } table { margin-bottom: 4px; direction: rtl }",
+      u8R"html(<table style="border-spacing: 3px"><tr><td id=a1>x</td><td id=a2 colspan=2>xxx</td></tr>)html"
+      u8R"html(<tr><td id=a3 rowspan=2>xx</td><td id=a4>x</td><td id=a5>xxxx</td></tr><tr><td id=a6>x</td><td id=a7>x</td>)html"
+      u8R"html(</tr></table><table style="border-collapse: collapse; border: 5px solid; border-left-width: 9px">)html"
+      u8R"html(<tr><td id=b1 style="border-right: 7px solid">x</td><td id=b2 style="border-left: 4px solid">xx</td>)html"
+      u8R"html(<td id=b3 style="border-right: 3px double">x</td></tr><tr><td id=b4>x</td><td id=b5 colspan=2>x</td></tr>)html"
+      u8R"html(</table><table style="width: 200px; table-layout: fixed"><tr><td id=c1 style="width: 50px">x</td>)html"
+      u8R"html(<td id=c2>x</td></tr></table>)html"));
+  }
+
   TEST_CASE("BlockLayout: collapsed table rows match the render tree",
             "[Layout][BlockLayout][css2:dynamic-effects]")
   {

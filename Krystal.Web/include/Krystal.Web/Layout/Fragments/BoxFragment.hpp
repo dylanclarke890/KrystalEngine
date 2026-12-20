@@ -25,6 +25,12 @@ namespace krys::web::layout
     /// @brief Its rectangle, relative to the border box of the block container holding the line.
     LayoutRect Rect;
 
+    /// @brief For text, the exact left and top of @p Rect, which the text is painted from: @p Rect is in
+    /// layout units.
+    float TextLeft {0.f};
+
+    float TextTop {0.f};
+
     /// @brief For text, the range of the text box's content it shows.
     size_t TextStart {0};
 

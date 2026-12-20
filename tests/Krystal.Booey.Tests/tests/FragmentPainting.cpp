@@ -172,6 +172,13 @@ namespace krys::boo::tests
       u8R"html(<tr style="background: #fcf"><td>Four</td><td style="background: #fff">Five</td><td>Six</td></tr></tbody>)html"
       u8R"html(<caption style="caption-side: bottom">Below</caption></table>)html");
     CheckFragmentPaintingMatchesRenderTree(
+      "table-right-to-left",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } table { direction: rtl; )html"
+      u8R"html(margin-bottom: 6px } td { border: 1px solid #357; padding: 3px }</style><table><col style="background: #fc8">)html"
+      u8R"html(<tr><td>One</td><td colspan=2>Two wide</td></tr><tr><td>A</td><td>B</td><td>C</td></tr></table>)html"
+      u8R"html(<table style="border-collapse: collapse; border: 4px solid #a33"><tr><td style="border-right: 6px solid #3a3">)html"
+      u8R"html(Start</td><td style="border-left: 5px solid #33a">Middle</td><td>End</td></tr></table>)html");
+    CheckFragmentPaintingMatchesRenderTree(
       "table-visibility",
       u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { border: 2px solid #357; )html"
       u8R"html(background: #fc8 } table { margin-bottom: 6px }</style><table><tr><td>One</td><td>Two</td></tr>)html"

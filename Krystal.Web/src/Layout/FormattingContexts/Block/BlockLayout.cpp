@@ -968,6 +968,7 @@ namespace krys::web::layout
         for (auto &item : line.Items)
         {
           item.Rect.Move(0_lu, offset);
+          item.TextTop += offset.ToFloat();
         }
       }
     }
@@ -1087,12 +1088,31 @@ namespace krys::web::layout
     KRYS_NODISCARD Maybe<TableCollapsedBorders> ResolveTableCollapsedBorders(const ElementBox &table,
                                                                              const TableGrid &grid) noexcept
     {
-      // FIXME: Right-to-left and vertical tables.
+      // FIXME: Vertical tables, once vertical writing modes are laid out.
       const auto &style = table.Style();
       if (style.BorderCollapse() != css::computed::BorderCollapse::Collapse)
       {
         return {};
       }
+      // The conflicts are resolved by the grid's start and end sides, Left and Right below, which in a
+      // right-to-left table are the boxes' right and left sides.
+      auto rightToLeft = !style.IsLeftToRightDirection();
+      auto physical = [&](TableBorderSide side)
+      {
+        if (rightToLeft && side == TableBorderSide::Left)
+        {
+          return TableBorderSide::Right;
+        }
+        if (rightToLeft && side == TableBorderSide::Right)
+        {
+          return TableBorderSide::Left;
+        }
+        return side;
+      };
+      auto borderOf = [&](const ElementBox &box, TableBorderSide side, BorderPrecedence precedence)
+      {
+        return TableCollapsedBorderOf(box, physical(side), precedence);
+      };
       auto deviceScaleFactor = style.DeviceScaleFactor();
       auto half = [&](const CollapsedBorder &border, bool roundUp)
       {
@@ -1167,16 +1187,14 @@ namespace krys::web::layout
         {
           if (isStartSide ? position->IsStart : position->IsEnd)
           {
-            conflict.Against(TableCollapsedBorderOf(*entry->Box, side, BorderPrecedence::ColumnGroup),
-                             otherFirst);
+            conflict.Against(borderOf(*entry->Box, side, BorderPrecedence::ColumnGroup), otherFirst);
           }
           return;
         }
-        conflict.Against(TableCollapsedBorderOf(*entry->Box, side, BorderPrecedence::Column), otherFirst);
+        conflict.Against(borderOf(*entry->Box, side, BorderPrecedence::Column), otherFirst);
         if (entry->Group && !(isStartSide ? entry->HasPreviousSibling : entry->HasNextSibling))
         {
-          conflict.Against(TableCollapsedBorderOf(*entry->Group, side, BorderPrecedence::ColumnGroup),
-                           otherFirst);
+          conflict.Against(borderOf(*entry->Group, side, BorderPrecedence::ColumnGroup), otherFirst);
         }
       };
       // At the table's top or bottom, its column's and column group's.
@@ -1185,10 +1203,10 @@ namespace krys::web::layout
         auto [entry, position] = columnEntry(column);
         if (entry)
         {
-          conflict.Against(TableCollapsedBorderOf(*entry->Box, side, BorderPrecedence::Column));
+          conflict.Against(borderOf(*entry->Box, side, BorderPrecedence::Column));
           if (entry->Group)
           {
-            conflict.Against(TableCollapsedBorderOf(*entry->Group, side, BorderPrecedence::ColumnGroup));
+            conflict.Against(borderOf(*entry->Group, side, BorderPrecedence::ColumnGroup));
           }
         }
       };
@@ -1198,21 +1216,17 @@ namespace krys::web::layout
       auto left = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto conflict =
-          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Left, BorderPrecedence::Cell)};
+        auto conflict = Conflict {borderOf(*cell.Box, TableBorderSide::Left, BorderPrecedence::Cell)};
         const auto *before = cell.Column ? cellAt(group, cell.Row, cell.Column - 1) : nullptr;
         if (before)
         {
-          conflict.Against(
-            TableCollapsedBorderOf(*before->Box, TableBorderSide::Right, BorderPrecedence::Cell), true);
+          conflict.Against(borderOf(*before->Box, TableBorderSide::Right, BorderPrecedence::Cell), true);
         }
         auto isAtTable = !cell.Column;
         if (isAtTable)
         {
-          conflict.Against(
-            TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Left, BorderPrecedence::Row));
-          conflict.Against(
-            TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Left, BorderPrecedence::RowGroup));
+          conflict.Against(borderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Left, BorderPrecedence::Row));
+          conflict.Against(borderOf(*rowGroup.RowGroup, TableBorderSide::Left, BorderPrecedence::RowGroup));
         }
         againstColumn(conflict, cell.RealColumn, TableBorderSide::Left, false);
         if (before)
@@ -1221,27 +1235,23 @@ namespace krys::web::layout
         }
         if (isAtTable)
         {
-          conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Left, BorderPrecedence::Table));
+          conflict.Against(borderOf(table, TableBorderSide::Left, BorderPrecedence::Table));
         }
         return conflict.Result;
       };
       auto right = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto conflict =
-          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Right, BorderPrecedence::Cell)};
+        auto conflict = Conflict {borderOf(*cell.Box, TableBorderSide::Right, BorderPrecedence::Cell)};
         auto isAtTable = cell.Column + cell.ColumnSpan >= grid.ColumnCount;
         if (const auto *after = isAtTable ? nullptr : cellAt(group, cell.Row, cell.Column + cell.ColumnSpan))
         {
-          conflict.Against(
-            TableCollapsedBorderOf(*after->Box, TableBorderSide::Left, BorderPrecedence::Cell));
+          conflict.Against(borderOf(*after->Box, TableBorderSide::Left, BorderPrecedence::Cell));
         }
         if (isAtTable)
         {
-          conflict.Against(
-            TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Right, BorderPrecedence::Row));
-          conflict.Against(
-            TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Right, BorderPrecedence::RowGroup));
+          conflict.Against(borderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Right, BorderPrecedence::Row));
+          conflict.Against(borderOf(*rowGroup.RowGroup, TableBorderSide::Right, BorderPrecedence::RowGroup));
         }
         againstColumn(conflict, cell.RealColumn + cell.ColSpanAttribute - 1, TableBorderSide::Right, false);
         if (!isAtTable)
@@ -1250,7 +1260,7 @@ namespace krys::web::layout
         }
         if (isAtTable)
         {
-          conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Right, BorderPrecedence::Table));
+          conflict.Against(borderOf(table, TableBorderSide::Right, BorderPrecedence::Table));
         }
         return conflict.Result;
       };
@@ -1260,8 +1270,7 @@ namespace krys::web::layout
       auto top = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto conflict =
-          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Top, BorderPrecedence::Cell)};
+        auto conflict = Conflict {borderOf(*cell.Box, TableBorderSide::Top, BorderPrecedence::Cell)};
         const TableGridCell *above = nullptr;
         const ElementBox *rowAbove = nullptr;
         if (cell.Row)
@@ -1276,38 +1285,33 @@ namespace krys::web::layout
         }
         if (above)
         {
-          conflict.Against(
-            TableCollapsedBorderOf(*above->Box, TableBorderSide::Bottom, BorderPrecedence::Cell), true);
+          conflict.Against(borderOf(*above->Box, TableBorderSide::Bottom, BorderPrecedence::Cell), true);
         }
-        conflict.Against(
-          TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Top, BorderPrecedence::Row));
+        conflict.Against(borderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Top, BorderPrecedence::Row));
         if (above)
         {
-          conflict.Against(TableCollapsedBorderOf(*rowAbove, TableBorderSide::Bottom, BorderPrecedence::Row),
-                           true);
+          conflict.Against(borderOf(*rowAbove, TableBorderSide::Bottom, BorderPrecedence::Row), true);
         }
         if (cell.Row)
         {
           return conflict.Result;
         }
-        conflict.Against(
-          TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Top, BorderPrecedence::RowGroup));
+        conflict.Against(borderOf(*rowGroup.RowGroup, TableBorderSide::Top, BorderPrecedence::RowGroup));
         if (auto previous = groupAbove(group))
         {
-          conflict.Against(TableCollapsedBorderOf(*grid.RowGroups[*previous].RowGroup,
-                                                  TableBorderSide::Bottom, BorderPrecedence::RowGroup),
+          conflict.Against(borderOf(*grid.RowGroups[*previous].RowGroup, TableBorderSide::Bottom,
+                                    BorderPrecedence::RowGroup),
                            true);
           return conflict.Result;
         }
         againstColumnEnds(conflict, cell.RealColumn, TableBorderSide::Top);
-        conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Top, BorderPrecedence::Table));
+        conflict.Against(borderOf(table, TableBorderSide::Top, BorderPrecedence::Table));
         return conflict.Result;
       };
       auto bottom = [&](size_t group, const TableGridCell &cell)
       {
         const auto &rowGroup = grid.RowGroups[group];
-        auto conflict =
-          Conflict {TableCollapsedBorderOf(*cell.Box, TableBorderSide::Bottom, BorderPrecedence::Cell)};
+        auto conflict = Conflict {borderOf(*cell.Box, TableBorderSide::Bottom, BorderPrecedence::Cell)};
         const TableGridCell *below = nullptr;
         const ElementBox *rowBelow = nullptr;
         auto isInLastRow = cell.Row + cell.RowSpan >= rowGroup.Rows.size();
@@ -1323,29 +1327,27 @@ namespace krys::web::layout
         }
         if (below)
         {
-          conflict.Against(TableCollapsedBorderOf(*below->Box, TableBorderSide::Top, BorderPrecedence::Cell));
+          conflict.Against(borderOf(*below->Box, TableBorderSide::Top, BorderPrecedence::Cell));
         }
         // FIXME: The bottom of the last row a cell spans, rather than its first.
-        conflict.Against(
-          TableCollapsedBorderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Bottom, BorderPrecedence::Row));
+        conflict.Against(borderOf(*rowGroup.Rows[cell.Row], TableBorderSide::Bottom, BorderPrecedence::Row));
         if (below)
         {
-          conflict.Against(TableCollapsedBorderOf(*rowBelow, TableBorderSide::Top, BorderPrecedence::Row));
+          conflict.Against(borderOf(*rowBelow, TableBorderSide::Top, BorderPrecedence::Row));
         }
         if (!isInLastRow)
         {
           return conflict.Result;
         }
-        conflict.Against(
-          TableCollapsedBorderOf(*rowGroup.RowGroup, TableBorderSide::Bottom, BorderPrecedence::RowGroup));
+        conflict.Against(borderOf(*rowGroup.RowGroup, TableBorderSide::Bottom, BorderPrecedence::RowGroup));
         if (auto next = groupBelow(group))
         {
-          conflict.Against(TableCollapsedBorderOf(*grid.RowGroups[*next].RowGroup, TableBorderSide::Top,
-                                                  BorderPrecedence::RowGroup));
+          conflict.Against(
+            borderOf(*grid.RowGroups[*next].RowGroup, TableBorderSide::Top, BorderPrecedence::RowGroup));
           return conflict.Result;
         }
         againstColumnEnds(conflict, cell.RealColumn, TableBorderSide::Bottom);
-        conflict.Against(TableCollapsedBorderOf(table, TableBorderSide::Bottom, BorderPrecedence::Table));
+        conflict.Against(borderOf(table, TableBorderSide::Bottom, BorderPrecedence::Table));
         return conflict.Result;
       };
 
@@ -1360,6 +1362,10 @@ namespace krys::web::layout
           cellBorders.Right = right(group, cell);
           cellBorders.Bottom = bottom(group, cell);
           cellBorders.Left = left(group, cell);
+          if (rightToLeft)
+          {
+            std::swap(cellBorders.Left, cellBorders.Right);
+          }
           // A cell takes the larger half of the borders at its top and left.
           cellBorders.Border = {half(cellBorders.Top, true), half(cellBorders.Right, false),
                                 half(cellBorders.Bottom, false), half(cellBorders.Left, true)};
@@ -1371,7 +1377,7 @@ namespace krys::web::layout
       auto widest = 0.f;
       auto widen = [&](const ElementBox &box, TableBorderSide side)
       {
-        const auto &border = TableBorderSideOf(box.Style(), side);
+        const auto &border = TableBorderSideOf(box.Style(), physical(side));
         if (border.HasVisibleStyle())
         {
           widest = std::max(widest, css::ToUsed<float>(border.Width, box.Style().UsedZoomForLength()));
@@ -1440,8 +1446,8 @@ namespace krys::web::layout
               // As at the sides, the effective column's index is taken as a column's.
               auto position = TableColumnAt(grid, column);
               const auto *columnBox = position ? grid.Columns[position->Index].Box : nullptr;
-              if (TableBorderSideOf(cell->Box->Style(), side).HasHiddenStyle()
-                  || (columnBox && TableBorderSideOf(columnBox->Style(), side).HasHiddenStyle()))
+              if (TableBorderSideOf(cell->Box->Style(), physical(side)).HasHiddenStyle()
+                  || (columnBox && TableBorderSideOf(columnBox->Style(), physical(side)).HasHiddenStyle()))
               {
                 continue;
               }
@@ -1472,8 +1478,11 @@ namespace krys::web::layout
         auto tableHalf = LayoutUnit((isTop ? width : width + 1 / deviceScaleFactor) / 2);
         return LayoutUnit(FloorToDevicePixel(std::max(rowGroupHalf, tableHalf), deviceScaleFactor));
       };
-      borders.TableBorder = {vertical(TableBorderSide::Top), horizontal(TableBorderSide::Right, true),
-                             vertical(TableBorderSide::Bottom), horizontal(TableBorderSide::Left, false)};
+      // The table rounds the half at its right up, whichever side is its start.
+      borders.TableBorder = {vertical(TableBorderSide::Top),
+                             horizontal(rightToLeft ? TableBorderSide::Left : TableBorderSide::Right, true),
+                             vertical(TableBorderSide::Bottom),
+                             horizontal(rightToLeft ? TableBorderSide::Right : TableBorderSide::Left, false)};
       return borders;
     }
 
@@ -3336,13 +3345,17 @@ namespace krys::web::layout
               auto offset = TableCellContentOffset(*cell.Box, laidOut, cellEdges[index], cellHeight,
                                                    rowBaselines[rowIndex]);
               MoveTableCellContent(laidOut.Fragment, offset);
-              laidOut.Fragment.BorderBoxRect = LayoutRect(
-                columnPositions[cell.Column] + spacing.Width(), 0_lu, laidOut.Fragment.BorderBoxRect.Width(),
-                // A cell in a collapsed row takes what's left of its rows' height, less the
-                // spacing, even below 0, as the render tree's does; it's invisible.
-                row.Style().Visibility() == css::computed::Visibility::Collapse
-                  ? cellHeight
-                  : std::max(cellHeight, height));
+              laidOut.Fragment.BorderBoxRect =
+                LayoutRect((style.IsLeftToRightDirection()
+                              ? columnPositions[cell.Column]
+                              : columnPositions.back() - columnPositions[cell.Column + cell.ColumnSpan])
+                             + spacing.Width(),
+                           0_lu, laidOut.Fragment.BorderBoxRect.Width(),
+                           // A cell in a collapsed row takes what's left of its rows' height, less the
+                           // spacing, even below 0, as the render tree's does; it's invisible.
+                           row.Style().Visibility() == css::computed::Visibility::Collapse
+                             ? cellHeight
+                             : std::max(cellHeight, height));
               auto &cellGeometry = _layoutState->EnsureGeometryForBox(*cell.Box);
               cellGeometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
               laidOut.Fragment.PaintsOwnBorders = !collapsed;
@@ -3944,7 +3957,10 @@ namespace krys::web::layout
           InlineFragment item;
           item.GeneratingBox = ShareCheckedPtr<const Box>(&displayBox.LayoutBox());
           item.Rect = LayoutRect(displayBox.VisualRectIgnoringBlockDirection());
-          item.Rect.Move(relativeOffset(displayBox.LayoutBox()));
+          auto itemOffset = relativeOffset(displayBox.LayoutBox());
+          item.Rect.Move(itemOffset);
+          item.TextLeft = displayBox.VisualRectIgnoringBlockDirection().X() + itemOffset.Width().ToFloat();
+          item.TextTop = displayBox.VisualRectIgnoringBlockDirection().Y() + itemOffset.Height().ToFloat();
           item.IsFirstForBox = displayBox.IsFirstForLayoutBox();
           item.IsLastForBox = displayBox.IsLastForLayoutBox();
           if (displayBox.IsText())

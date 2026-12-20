@@ -377,7 +377,10 @@ namespace krys::web::painting
           itemRect.MoveBy(offset);
           if (Is<layout::InlineTextBox>(*item.GeneratingBox))
           {
-            PaintFragmentText(context, item, RectF(itemRect));
+            // From its exact position, as the render tree paints text from its display boxes.
+            PaintFragmentText(context, item,
+                              RectF(offset.X().ToFloat() + item.TextLeft, offset.Y().ToFloat() + item.TextTop,
+                                    itemRect.Width().ToFloat(), itemRect.Height().ToFloat()));
             continue;
           }
           if (item.GeneratingBox->IsAtomicInlineBox())
