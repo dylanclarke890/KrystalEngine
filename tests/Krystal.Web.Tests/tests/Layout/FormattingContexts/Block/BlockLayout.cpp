@@ -188,6 +188,26 @@ namespace krys::web::layout::tests
              u8"        div#b at (17,7) size 100x20\n");
   }
 
+  TEST_CASE("BlockLayout: list image markers match the render tree", "[Layout][BlockLayout][css-lists]")
+  {
+    // A list-style-image replaces the bullet, as large as the image, inside or outside the line; one that
+    // fails to load leaves the bullet.
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } ul { list-style-image: url(file:///image.png); )html"
+      u8R"html(margin: 0 0 4px 40px }</style><ul><li id=a1>x</li><li id=a2 style="list-style-position: inside">xx</li>)html"
+      u8R"html(<li id=a3 style="list-style-image: none">x</li></ul><ul style="list-style-type: none"><li id=b1>x</li></ul>)html"
+      u8R"html(<ul style="list-style-image: url(file:///missing.png)"><li id=c1>x</li></ul>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
+
   TEST_CASE("BlockLayout: transformed text matches the render tree",
             "[Layout][BlockLayout][css-text:text-transform]")
   {

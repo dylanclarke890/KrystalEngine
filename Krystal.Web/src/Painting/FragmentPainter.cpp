@@ -167,6 +167,15 @@ namespace krys::web::painting
       {
         return;
       }
+      if (const auto &marker = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
+          marker.IsListMarkerImage())
+      {
+        if (auto *image = marker.GetImage(); image && !image->IsNull() && !borderBox.IsEmpty())
+        {
+          (void)context.DrawImage(*image, RectF(borderBox));
+        }
+        return;
+      }
       auto colour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
       const auto &metrics = style.MetricsOfPrimaryFont();
       const auto &listStyleType = style.ListStyleType();

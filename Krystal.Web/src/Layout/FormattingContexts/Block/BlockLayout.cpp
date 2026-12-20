@@ -3833,7 +3833,17 @@ namespace krys::web::layout
         auto offset = roundedAscent * 2 / 3;
         auto marginStart = 0_lu;
         auto marginEnd = 0_lu;
-        if (!marker.IsListMarkerOutside())
+        auto height = LayoutUnit(metrics.RoundedHeight());
+        auto isImage = marker.IsListMarkerImage();
+        if (isImage)
+        {
+          // An image is as large as it is, 7px from the line.
+          width = marker.IntrinsicWidth();
+          height = marker.IntrinsicHeight();
+          marginStart = marker.IsListMarkerOutside() ? -width - markerGap : 0_lu;
+          marginEnd = LayoutUnit(markerGap);
+        }
+        else if (!marker.IsListMarkerOutside())
         {
           if (isBullet)
           {
@@ -3878,13 +3888,19 @@ namespace krys::web::layout
         geometry.SetHorizontalMargin({marginStart, marginEnd});
         geometry.SetVerticalMargin({});
         geometry.SetContentBoxWidth(width);
-        geometry.SetContentBoxHeight(LayoutUnit(metrics.RoundedHeight()));
+        geometry.SetContentBoxHeight(height);
 
+        // An image's baseline is its bottom.
+        auto &mutableMarker = const_cast<ElementBox &>(marker);
+        if (isImage)
+        {
+          mutableMarker.SetListMarkerLayoutBounds({height.ToInt(), 0});
+          return;
+        }
         // Its baseline is its font's, centred in its line height.
         auto fontHeight = std::round(LayoutUnit(metrics.Ascent).ToFloat())
                           + std::round(LayoutUnit(metrics.Descent).ToFloat());
         auto lineHeight = LayoutUnit::FromFloatCeil(style.ComputedLineHeight()).ToFloat();
-        auto &mutableMarker = const_cast<ElementBox &>(marker);
         mutableMarker.SetBaselineForIntegration(
           LayoutUnit(std::floor(LayoutUnit(roundedAscent + (lineHeight - fontHeight) / 2).ToFloat())));
         mutableMarker.SetListMarkerLayoutBounds(ListMarkerLayoutBounds(style, text));

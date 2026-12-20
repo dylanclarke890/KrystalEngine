@@ -122,6 +122,11 @@ namespace krys::boo::tests
       u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg=="> a scaled one.</p>)html"
       u8R"html(<img style="display: block; width: 64px; height: 24px; margin: 0 auto" )html"
       u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "list-image-markers",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } ul { list-style-image: )html"
+      u8R"html(url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==") })html"
+      u8R"html(</style><ul><li>Outside</li><li style="list-style-position: inside">Inside</li></ul>)html");
   }
 
   TEST_CASE("FragmentPainting: list markers match the render tree's", "[FragmentPainting]")

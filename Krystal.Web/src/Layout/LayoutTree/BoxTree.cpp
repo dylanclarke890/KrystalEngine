@@ -23,6 +23,7 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
+#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include <algorithm>
 
 namespace krys::web::layout
@@ -367,11 +368,19 @@ namespace krys::web::layout
       void AddListMarker(ElementBox &box, Element &item, const css::ComputedStyle &style,
                          int32 value) noexcept
       {
-        // FIXME: list-style-image.
-        const auto &listStyleType = style.ListStyleType();
         auto *markerStyle =
           style.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Marker});
-        if (listStyleType.IsNone() || !markerStyle)
+        if (!markerStyle)
+        {
+          return;
+        }
+        // A list-style-image replaces the list-style-type unless it failed to load, as large as the image
+        // (and empty until it loads), as the render tree's markers are.
+        // FIXME: Generated images, such as gradients, which are as large as a bullet.
+        auto markerImage = markerStyle->ListStyleImage().TryStyleImage();
+        auto *cachedImage =
+          markerImage && !markerImage->ErrorOccurred() ? markerImage->GetCachedImage() : nullptr;
+        if (style.ListStyleType().IsNone() && !cachedImage)
         {
           return;
         }
@@ -380,11 +389,30 @@ namespace krys::web::layout
         {
           attributes.Add(ElementBox::ListMarkerAttribute::Outside);
         }
-        auto marker =
-          CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::ListMarker, Box::AnonymousBox::No},
-                                   attributes, css::ComputedStyle::Clone(*markerStyle));
+        UniquePtr<ElementBox> marker;
+        if (cachedImage)
+        {
+          attributes.Add(ElementBox::ListMarkerAttribute::Image);
+          auto replaced = ElementBox::ReplacedAttributes {};
+          replaced.IntrinsicSize = LayoutSize(markerImage->ImageSize(nullptr, markerStyle->UsedZoom()));
+          if (cachedImage->HasImage())
+          {
+            replaced.Image = ShareRefPtr(cachedImage->GetImage());
+          }
+          marker = CreateUnique<ElementBox>(
+            Box::ElementAttributes {Box::NodeType::ListMarker, Box::AnonymousBox::No}, krys::move(replaced),
+            css::ComputedStyle::Clone(*markerStyle));
+          marker->SetListMarkerAttributes(attributes);
+          MarkerTexts.insert_or_assign(marker.get(), utf8_string {});
+        }
+        else
+        {
+          marker = CreateUnique<ElementBox>(
+            Box::ElementAttributes {Box::NodeType::ListMarker, Box::AnonymousBox::No}, attributes,
+            css::ComputedStyle::Clone(*markerStyle));
+          MarkerTexts.insert_or_assign(marker.get(), MarkerText(item, *markerStyle, value));
+        }
         Nodes.insert_or_assign(marker.get(), ShareRef(static_cast<Node &>(item)));
-        MarkerTexts.insert_or_assign(marker.get(), MarkerText(item, *markerStyle, value));
 
         // An inside marker goes in the item's first line, unless its first child is an element's block box.
         auto [parent, fallback] = BoxTreeMarkerParent(box);
