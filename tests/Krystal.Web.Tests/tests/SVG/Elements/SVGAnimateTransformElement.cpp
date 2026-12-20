@@ -61,4 +61,36 @@ namespace krys::web::svg::tests
     CHECK(TransformOf(fixture, u8"t").IsIdentity());
     CHECK(TransformOf(fixture, u8"sum").A() == Approx(1));
   }
+
+  TEST_CASE("SVGAnimateTransformElement: type's initial value is translate",
+            "[SVG][SVGAnimateTransformElement][svg:AnimateTransformElementTypeAttribute]")
+  {
+    AnimationFixture fixture(
+      u8R"html(<svg id=s><rect><animateTransform id=a attributeName=transform type=scale )html"
+      u8R"html(from=1 to=3 dur=2s /></rect></svg>)html");
+    auto &animation = fixture.ById<SVGAnimateTransformElement>(u8"a");
+    REQUIRE(animation.TransformType() == svg::TransformType::Scale);
+
+    (void)animation.SetAttribute(u8"type", u8"matrix");
+    CHECK(animation.TransformType() == svg::TransformType::Unknown);
+    animation.RemoveAttribute(u8"type");
+    CHECK(animation.TransformType() == svg::TransformType::Translate);
+  }
+
+  TEST_CASE("SVGAnimateTransformElement: paced animation goes by the transforms' distance",
+            "[SVG][SVGAnimateTransformElement][svg:complexDistances]")
+  {
+    AnimationFixture fixture(
+      u8R"html(<svg id=s><rect id=t><animateTransform attributeName=transform type=translate calcMode=paced )html"
+      u8R"html(values="0 0;10 0;40 0" dur=4s /></rect>)html"
+      u8R"html(<rect id=k><animateTransform attributeName=transform type=skewX calcMode=paced )html"
+      u8R"html(values="0;-30;30" dur=3s /></rect></svg>)html");
+
+    // 40 units over 4s: 10 at 1s, where linear timing would give 5.
+    fixture.Seek(1);
+    CHECK(TransformOf(fixture, u8"t").E() == Approx(10));
+
+    // A skew's distance is the size of the change in angle, so -30 (30 of 90) is a third of the way.
+    CHECK(TransformOf(fixture, u8"k").C() == Approx(std::tan(-std::numbers::pi / 6)));
+  }
 }

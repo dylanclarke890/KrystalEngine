@@ -25,12 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Web/SVG/Animation/TransformInterpolation.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/AnimationAdditiveListFunction.hpp"
 #include "Krystal.Web/SVG/SVGLengthList.hpp"
 #include "Krystal.Web/SVG/SVGNumberList.hpp"
 #include "Krystal.Web/SVG/SVGPointList.hpp"
-#include "Krystal.Web/SVG/SVGTransformDistance.hpp"
 #include "Krystal.Web/SVG/SVGTransformList.hpp"
 
 namespace krys::web
@@ -254,6 +254,20 @@ namespace krys::web::svg
       _toAtEndOfDuration->Parse(toAtEndOfDuration);
     }
 
+    // The distance between two transforms of the <animateTransform>'s type, for paced animation.
+    KRYS_NODISCARD Maybe<float> CalculateDistance(SVGElement &, DOMStringView from,
+                                                  DOMStringView to) const noexcept override
+    {
+      auto fromList = ParseTransformList(from);
+      auto toList = ParseTransformList(to);
+      if (!fromList || !toList || fromList->size() != 1 || toList->size() != 1
+          || (*fromList)[0].Type() != (*toList)[0].Type() || (*fromList)[0].Type() == TransformType::Matrix)
+      {
+        return {};
+      }
+      return TransformDistance((*fromList)[0], (*toList)[0]);
+    }
+
     void Animate(SVGElement &, float progress, uint32 repeatCount,
                  RefPtr<SVGTransformList> &animated) noexcept
     {
@@ -287,14 +301,13 @@ namespace krys::web::svg
       const Transform zerosTransform = Transform(to.Type(), zerosAffineTransform);
 
       const Transform &from = fromItemsSize ? fromItems[0]->Value() : zerosTransform;
-      Transform current = SVGTransformDistance(from, to).ScaledDistance(progress).AddToSVGTransform(from);
+      Transform current = InterpolateTransforms(from, to, progress);
 
       if (_isAccumulated && repeatCount)
       {
         const Transform &toAtEndOfDuration =
           !toAtEndOfDurationItems.empty() ? toAtEndOfDurationItems[0]->Value() : zerosTransform;
-        animatedItems.push_back(SVGTransform::Create(
-          SVGTransformDistance::AddSVGTransforms(current, toAtEndOfDuration, repeatCount)));
+        animatedItems.push_back(SVGTransform::Create(AddTransforms(current, toAtEndOfDuration, repeatCount)));
       }
       else
       {
@@ -317,7 +330,7 @@ namespace krys::web::svg
       const Ref<SVGTransform> &from = fromItems[0];
       Ref<SVGTransform> &to = toItems[0];
 
-      to->SetValue(SVGTransformDistance::AddSVGTransforms(from->Value(), to->Value()));
+      to->SetValue(AddTransforms(from->Value(), to->Value()));
     }
   };
 }

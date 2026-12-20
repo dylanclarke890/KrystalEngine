@@ -246,7 +246,8 @@ namespace krys::web
 
     if (RefPtr animator = ShareRefPtr(Animator()))
     {
-      return animator->CalculateDistance(*target, fromString, toString);
+      return animator->CalculateDistance(*target, AnimateRangeString(fromString),
+                                         AnimateRangeString(toString));
     }
 
     return {};

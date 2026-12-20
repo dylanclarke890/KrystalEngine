@@ -4601,7 +4601,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGTextPositioningElement.hpp
   include/Krystal.Web/SVG/Elements/SVGTitleElement.hpp
   include/Krystal.Web/SVG/SVGTransform.hpp
-  include/Krystal.Web/SVG/SVGTransformDistance.hpp
   include/Krystal.Web/SVG/SVGTransformList.hpp
   include/Krystal.Web/SVG/Elements/SVGTSpanElement.hpp
   include/Krystal.Web/SVG/SVGUnitTypes.hpp
@@ -4610,6 +4609,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Elements/SVGUseElement.hpp
   include/Krystal.Web/SVG/Elements/SVGViewElement.hpp
   include/Krystal.Web/SVG/Transform.hpp
+  include/Krystal.Web/SVG/Animation/TransformInterpolation.hpp
   include/Krystal.Web/SVG/UrlReferences.hpp
   include/Krystal.Web/SVG/Properties/ValueProperty.hpp
   include/Krystal.Web/SVG/Properties/ValuePropertyAnimator.hpp
@@ -4730,7 +4730,6 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGTextPositioningElement.cpp
   src/SVG/Elements/SVGTitleElement.cpp
   src/SVG/SVGTransform.cpp
-  src/SVG/SVGTransformDistance.cpp
   src/SVG/SVGTransformList.cpp
   src/SVG/Elements/SVGTSpanElement.cpp
   src/SVG/Elements/SVGUnknownElement.cpp
@@ -4738,6 +4737,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/Elements/SVGUseElement.cpp
   src/SVG/Elements/SVGViewElement.cpp
   src/SVG/Transform.cpp
+  src/SVG/Animation/TransformInterpolation.cpp
   src/SVG/UrlReferences.cpp
   src/SVG/ViewSpecification.cpp
 )
