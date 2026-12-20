@@ -77,6 +77,9 @@ namespace krys::web::layout
 
     /// @brief The lines of a block container with inline content.
     List<LineFragment> Lines;
+
+    /// @brief The text a list marker shows, with its suffix (a bullet is drawn in its place).
+    utf8_string MarkerText;
   };
 
   /// @brief A text dump of @p fragment and its descendants, one line each: `div#id at (x,y) size wxh` for a

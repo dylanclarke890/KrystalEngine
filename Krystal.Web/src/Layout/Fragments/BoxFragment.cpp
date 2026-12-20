@@ -41,6 +41,10 @@ namespace krys::web::layout
           builder.Append(u8"#");
           builder.Append(id);
         }
+        if (box->IsListMarkerBox())
+        {
+          builder.Append(u8"::marker");
+        }
       }
       else if (box && box->IsAnonymous())
       {

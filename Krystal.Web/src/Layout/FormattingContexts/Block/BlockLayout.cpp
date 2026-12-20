@@ -1,8 +1,12 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Font.hpp"
+#include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
@@ -327,6 +331,52 @@ namespace krys::web::layout
       return *root;
     }
 
+    /// @brief Whether a list marker in @p style is a bullet, drawn rather than its text.
+    KRYS_NODISCARD bool IsBulletMarker(const css::ComputedStyle &style) noexcept
+    {
+      const auto &listStyleType = style.ListStyleType();
+      return listStyleType.IsDisc() || listStyleType.IsCircle() || listStyleType.IsSquare();
+    }
+
+    /// @brief How far a list marker's line reaches above and below its baseline for @p text in @p style:
+    /// its primary font's ascent and descent with half the leading each, or with `line-height: normal`, the
+    /// largest of those of the fonts the text uses that are taller than the primary one, as the render
+    /// tree's markers measure them.
+    KRYS_NODISCARD Pair<int32, int32> ListMarkerLayoutBounds(const css::ComputedStyle &style,
+                                                             utf8_stringview text) noexcept
+    {
+      auto ascentAndDescent = [](const FontMetrics &metrics, float lineHeight)
+      {
+        auto ascent = std::round(metrics.Ascent);
+        auto descent = std::round(metrics.Descent);
+        auto halfLeading = (lineHeight - (ascent + descent)) / 2.f;
+        return Pair<int32, int32> {static_cast<int32>(std::floor(ascent + halfLeading)),
+                                   static_cast<int32>(std::ceil(descent + halfLeading))};
+      };
+      const auto &primaryMetrics = style.MetricsOfPrimaryFont();
+      if (!style.LineHeight().IsNormal())
+      {
+        return ascentAndDescent(primaryMetrics, std::floor(style.ComputedLineHeight()));
+      }
+      auto bounds = ascentAndDescent(primaryMetrics, std::round(primaryMetrics.LineSpacing));
+      auto primaryHeight = std::round(primaryMetrics.Height());
+      HashSet<RefPtr<const Font>> fallbackFonts;
+      (void)style.GetFontCascade().Width(
+        TextRun {.Text = text, .Direction = style.GetWritingMode().BidiDirection()}, &fallbackFonts);
+      for (const auto &font : fallbackFonts)
+      {
+        const auto &metrics = font->Metrics();
+        if (primaryHeight >= std::floor(metrics.Height()))
+        {
+          continue;
+        }
+        auto fallbackBounds = ascentAndDescent(metrics, std::round(metrics.LineSpacing));
+        bounds.first = std::max(bounds.first, fallbackBounds.first);
+        bounds.second = std::max(bounds.second, fallbackBounds.second);
+      }
+      return bounds;
+    }
+
     KRYS_NODISCARD Maybe<css::computed::Clear> ClearedFloats(const css::ComputedStyle &style) noexcept
     {
       switch (style.Clear())
@@ -347,6 +397,7 @@ namespace krys::web::layout
       KRYS_NON_COPY_MOVABLE(BlockLayout);
 
     private:
+      const BoxTree &_tree;
       UniquePtr<LayoutState> _layoutState;
 
       /// @brief The floats and atomic inline-level boxes in inline content that the inline formatting
@@ -354,7 +405,7 @@ namespace krys::web::layout
       HashMap<const Box *, LaidOutBlockBox> _inlineContentLayouts;
 
     public:
-      explicit BlockLayout(const BoxTree &tree) noexcept
+      explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
       {
         _layoutState = CreateUnique<LayoutState>(
           tree.GetDocument(), tree.Root(), LayoutState::Type::Primary,
@@ -843,6 +894,11 @@ namespace krys::web::layout
       /// place, giving an inline-block's baseline to the line it's on.
       void LayoutBoxInInlineContent(const ElementBox &box) noexcept
       {
+        // A list marker's geometry is set with the inline boxes'.
+        if (box.IsListMarkerBox())
+        {
+          return;
+        }
         const auto &containingBlock = FormattingContext::ContainingBlock(box);
         auto width = _layoutState->GeometryForBox(containingBlock).ContentBoxWidth();
         // It establishes its own block formatting context, or is replaced, so these floats are never placed
@@ -860,8 +916,10 @@ namespace krys::web::layout
       }
 
       /// @brief Gives the inline formatting context the margins, borders and padding of the inline boxes in
-      /// @p container, and of the floats among them.
-      void SetInlineBoxGeometries(const ElementBox &container, LayoutUnit containingBlockWidth) noexcept
+      /// @p container, and of the floats among them, and the geometry of its list marker. An outside marker
+      /// is placed from its list item's edge once @p container is being laid out, in place.
+      void SetInlineBoxGeometries(const ElementBox &container, LayoutUnit containingBlockWidth,
+                                  bool isInPlace = false) noexcept
       {
         for (auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
@@ -870,14 +928,97 @@ namespace krys::web::layout
           {
             continue;
           }
+          if (inlineBox->IsListMarkerBox())
+          {
+            SetListMarkerGeometry(*inlineBox, isInPlace);
+            continue;
+          }
           auto &geometry = _layoutState->EnsureGeometryForBox(*inlineBox);
           SetBlockLayoutGeometryEdges(geometry,
                                       ResolveBlockLayoutBoxEdges(inlineBox->Style(), containingBlockWidth));
           if (inlineBox->IsInlineBox())
           {
-            SetInlineBoxGeometries(*inlineBox, containingBlockWidth);
+            SetInlineBoxGeometries(*inlineBox, containingBlockWidth, isInPlace);
           }
         }
+      }
+
+      /// @brief Gives the inline formatting context a list marker's geometry, as the render tree's markers
+      /// size themselves: a bullet is a square a third of the ascent across with a margin, and text is as
+      /// wide as it measures; both are as high as the font. An outside marker's margins pull it out of the
+      /// line to its start, by its width and a gap, from the list item's content edge when @p fromListItem.
+      /// @see https://drafts.csswg.org/css-lists-3/#list-style-position-property
+      void SetListMarkerGeometry(const ElementBox &marker, bool fromListItem) noexcept
+      {
+        const auto &style = marker.Style();
+        const auto &metrics = style.MetricsOfPrimaryFont();
+        auto roundedAscent = metrics.RoundedAscent();
+        auto text = _tree.MarkerText(marker);
+        auto isBullet = IsBulletMarker(style);
+        auto width = isBullet ? LayoutUnit((roundedAscent * 2 / 3 + 1) / 2 + 2)
+                              : LayoutUnit(style.GetFontCascade().Width(TextRun {.Text = text}));
+
+        // The gap between an outside marker and the line is 7px, and for a bullet, a third of the ascent
+        // more on each side.
+        constexpr auto markerGap = 7;
+        auto offset = roundedAscent * 2 / 3;
+        auto marginStart = 0_lu;
+        auto marginEnd = 0_lu;
+        if (!marker.IsListMarkerOutside())
+        {
+          if (isBullet)
+          {
+            marginStart = LayoutUnit(-1);
+            marginEnd = LayoutUnit(roundedAscent) - width + 1;
+          }
+        }
+        else if (isBullet)
+        {
+          marginStart = LayoutUnit(-offset - markerGap - 1);
+          marginEnd = LayoutUnit(offset + markerGap + 1) - width;
+        }
+        else if (!text.empty())
+        {
+          auto isString = style.ListStyleType().IsString();
+          marginStart = -width - (isString ? 0_lu : LayoutUnit(offset / 2));
+          marginEnd = isString ? 0_lu : LayoutUnit(offset / 2);
+        }
+        if (marker.IsListMarkerOutside() && fromListItem)
+        {
+          // Its margins are from the list item's content edge, not its line's.
+          auto fromLine = 0_lu;
+          for (const auto *ancestor = &marker.Parent();; ancestor = &ancestor->Parent())
+          {
+            const auto &geometry = _layoutState->GeometryForBox(*ancestor);
+            fromLine -= geometry.BorderStart() + geometry.PaddingStart();
+            if (ancestor->Style().Display() == css::computed::Display::ListItem
+                || Is<InitialContainingBlock>(*ancestor))
+            {
+              break;
+            }
+            fromLine -= geometry.MarginStart();
+          }
+          // FIXME: The offset of a nested list's marker that shares its line with its list item's.
+          marginStart += fromLine;
+          marginEnd -= fromLine;
+        }
+
+        auto &geometry = _layoutState->EnsureGeometryForBox(marker);
+        geometry.SetBorder({});
+        geometry.SetPadding({});
+        geometry.SetHorizontalMargin({marginStart, marginEnd});
+        geometry.SetVerticalMargin({});
+        geometry.SetContentBoxWidth(width);
+        geometry.SetContentBoxHeight(LayoutUnit(metrics.RoundedHeight()));
+
+        // Its baseline is its font's, centred in its line height.
+        auto fontHeight = std::round(LayoutUnit(metrics.Ascent).ToFloat())
+                          + std::round(LayoutUnit(metrics.Descent).ToFloat());
+        auto lineHeight = LayoutUnit::FromFloatCeil(style.ComputedLineHeight()).ToFloat();
+        auto &mutableMarker = const_cast<ElementBox &>(marker);
+        mutableMarker.SetBaselineForIntegration(
+          LayoutUnit(std::floor(LayoutUnit(roundedAscent + (lineHeight - fontHeight) / 2).ToFloat())));
+        mutableMarker.SetListMarkerLayoutBounds(ListMarkerLayoutBounds(style, text));
       }
 
       /// @brief Lays out @p container's inline content in lines @p width wide (and @p height high, if that's
@@ -890,7 +1031,7 @@ namespace krys::web::layout
                                                              PlacedFloats &placedFloats,
                                                              BoxFragment &fragment) noexcept
       {
-        SetInlineBoxGeometries(container, width);
+        SetInlineBoxGeometries(container, width, true);
         auto floatsBefore = placedFloats.GetList().size();
         auto parentBlockLayoutState = BlockLayoutState {placedFloats, {}};
         auto inlineFormattingContext =
@@ -959,6 +1100,17 @@ namespace krys::web::layout
             item.Expansion = expansion.HorizontalExpansion;
             item.ExpansionBehavior = expansion.Behavior;
             item.Direction = displayBox.BidiLevel() % 2 ? text::TextDirection::RTL : text::TextDirection::LTR;
+          }
+          else if (const auto &box = displayBox.LayoutBox(); box.IsListMarkerBox())
+          {
+            // A list marker's fragment goes where the line put it.
+            const auto &geometry = _layoutState->GeometryForBox(box);
+            BoxFragment markerFragment;
+            markerFragment.GeneratingBox = ShareCheckedPtr<const Box>(&box);
+            markerFragment.BorderBoxRect = LayoutRect(item.Rect.Location(), geometry.ContentBoxSize());
+            markerFragment.ContentBoxRect = LayoutRect(LayoutPoint {}, geometry.ContentBoxSize());
+            markerFragment.MarkerText = utf8_string(_tree.MarkerText(box));
+            fragment.Children.push_back(krys::move(markerFragment));
           }
           else if (displayBox.IsAtomicInlineBox())
           {
@@ -1257,7 +1409,8 @@ namespace krys::web::layout
             SetAtomicInlineBoxIntrinsicWidths(*childBox, width);
             continue;
           }
-          if (!childBox->IsAtomicInlineBox() && !childBox->IsFloatingPositioned())
+          if ((!childBox->IsAtomicInlineBox() && !childBox->IsFloatingPositioned())
+              || childBox->IsListMarkerBox())
           {
             continue;
           }

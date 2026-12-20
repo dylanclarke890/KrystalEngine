@@ -124,6 +124,19 @@ namespace krys::boo::tests
       u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html");
   }
 
+  TEST_CASE("FragmentPainting: list markers match the render tree's", "[FragmentPainting]")
+  {
+    // Bullets are drawn as shapes, and other markers as text, before the items' content.
+    CheckFragmentPaintingMatchesRenderTree(
+      "lists",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } ul, ol { margin: 4px 0 })html"
+      u8R"html(</style><ul><li>Disc</li><li style="list-style-type: circle; color: blue">Circle</li>)html"
+      u8R"html(<li style="list-style-type: square; color: green">Square</li></ul>)html"
+      u8R"html(<ol start=9><li>Nine</li><li style="list-style-type: lower-alpha">Letter</li></ol>)html"
+      u8R"html(<ul style="list-style-position: inside; background: #eee"><li>Inside</li>)html"
+      u8R"html(<li style="list-style-type: '92  '">Arrow</li></ul>)html");
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a

@@ -1,6 +1,10 @@
 ﻿#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
+#include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
@@ -9,6 +13,9 @@
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLMenuElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLOListElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
@@ -85,10 +92,68 @@ namespace krys::web::layout
       return characteristics;
     }
 
+    /// @brief The element whose list a list item @p item is in: the nearest `ol`, `ul` or `menu` ancestor, or
+    /// else its parent.
+    /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#list-owner
+    KRYS_NODISCARD Element *BoxTreeListOwner(const Element &item) noexcept
+    {
+      // FIXME: Style containment, which scopes counters.
+      for (auto *ancestor = item.ParentElement(); ancestor; ancestor = ancestor->ParentElement())
+      {
+        if (auto *htmlElement = DynamicDowncast<HTMLElement>(*ancestor);
+            htmlElement
+            && (Is<HTMLOListElement>(*htmlElement) || Is<HTMLUListElement>(*htmlElement)
+                || Is<HTMLMenuElement>(*htmlElement)))
+        {
+          return ancestor;
+        }
+      }
+      return item.ParentElement();
+    }
+
+    /// @brief Where a list item's marker goes: in the first block container under @p block, in tree order
+    /// through in-flow block boxes, that holds a line, or else in the first empty one, as the render tree
+    /// puts it.
+    /// @return The block container holding the first line, and the empty one to fall back to.
+    KRYS_NODISCARD std::pair<ElementBox *, ElementBox *> BoxTreeMarkerParent(ElementBox &block) noexcept
+    {
+      ElementBox *fallback = nullptr;
+      for (auto *child = block.FirstChild(); child; child = child->NextSibling())
+      {
+        if (!child->IsBlockLevelBox())
+        {
+          return {&block, nullptr};
+        }
+        auto *childBox = DynamicDowncast<ElementBox>(*child);
+        if (!child->IsInFlow() || !childBox)
+        {
+          continue;
+        }
+        if (childBox->IsReplacedBox())
+        {
+          break;
+        }
+        auto [parent, nestedFallback] = BoxTreeMarkerParent(*childBox);
+        if (parent)
+        {
+          return {parent, nullptr};
+        }
+        if (!fallback)
+        {
+          fallback = nestedFallback ? nestedFallback : !childBox->FirstInFlowChild() ? childBox : nullptr;
+        }
+      }
+      return {nullptr, fallback};
+    }
+
     struct BoxTreeBuilder
     {
       Document &Document;
       HashMap<const Box *, Ref<Node>> &Nodes;
+      HashMap<const Box *, utf8_string> &MarkerTexts;
+
+      /// @brief The last ordinal value given in each list, by its owner.
+      HashMap<const Element *, int32> ListValues {};
 
       KRYS_NODISCARD UniquePtr<Box> CreateBox(Node &node, const css::ComputedStyle &parentStyle) noexcept
       {
@@ -111,8 +176,9 @@ namespace krys::web::layout
 
         // A float's or an absolutely positioned box's display is blockified.
         auto display = style->Display();
+        auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
-                       || display == css::computed::Display::InlineBlock;
+                       || display == css::computed::Display::InlineBlock || isListItem;
         if (!isBlock && display != css::computed::Display::Inline)
         {
           return nullptr;
@@ -122,7 +188,13 @@ namespace krys::web::layout
           css::ComputedStyle::Clone(*style));
         if (isBlock)
         {
+          // A list item's value counts the items before it in its list, so it's taken before theirs.
+          auto value = isListItem ? Maybe<int32>(ListItemValue(*element, *style)) : null;
           AppendBlockContainerChildren(*box, *element);
+          if (value)
+          {
+            AddListMarker(*box, *element, *style, *value);
+          }
         }
         else
         {
@@ -156,6 +228,117 @@ namespace krys::web::layout
                                    krys::move(attributes), css::ComputedStyle::Clone(style));
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(image)));
         return box;
+      }
+
+      /// @brief The ordinal value of the list item @p item: its `list-item` counter's `counter-set`, or else
+      /// the previous item's value in its list (or the list's start) plus its increment, 1, or -1 in a
+      /// reversed list.
+      /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#ordinal-value
+      KRYS_NODISCARD int32 ListItemValue(const Element &item, const css::ComputedStyle &style) noexcept
+      {
+        auto *owner = BoxTreeListOwner(item);
+        auto *htmlOwner = owner ? DynamicDowncast<HTMLElement>(*owner) : nullptr;
+        auto *orderedList = htmlOwner ? DynamicDowncast<HTMLOListElement>(*htmlOwner) : nullptr;
+        auto defaultIncrement = orderedList && orderedList->IsReversed() ? -1 : 1;
+        auto it = ListValues.find(owner);
+        auto previous = 0;
+        if (it != ListValues.end())
+        {
+          previous = it->second;
+        }
+        else if (auto *ownerStyle = owner ? owner->ExistingComputedStyle() : nullptr;
+                 ownerStyle && ownerStyle->GetCounters().EffectsOn(u8"list-item").Reset)
+        {
+          previous = *ownerStyle->GetCounters().EffectsOn(u8"list-item").Reset;
+        }
+        else if (orderedList)
+        {
+          previous = orderedList->StartValue() - defaultIncrement;
+        }
+        auto effects = style.GetCounters().EffectsOn(u8"list-item");
+        auto value = effects.Set     ? *effects.Set
+                     : effects.Reset ? *effects.Reset + effects.Increment.value_or(defaultIncrement)
+                                     : previous + effects.Increment.value_or(defaultIncrement);
+        // counter-reset starts a nested counter, which the list's doesn't count.
+        if (!effects.Reset)
+        {
+          ListValues.insert_or_assign(owner, value);
+        }
+        return value;
+      }
+
+      /// @brief Gives the list item @p box its marker, `::marker`, at the start of its first line, unless its
+      /// `list-style-type` is none.
+      /// @see https://drafts.csswg.org/css-lists-3/#marker-pseudo
+      void AddListMarker(ElementBox &box, Element &item, const css::ComputedStyle &style,
+                         int32 value) noexcept
+      {
+        // FIXME: list-style-image.
+        const auto &listStyleType = style.ListStyleType();
+        auto *markerStyle =
+          style.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Marker});
+        if (listStyleType.IsNone() || !markerStyle)
+        {
+          return;
+        }
+        auto attributes = EnumSet<ElementBox::ListMarkerAttribute> {};
+        if (markerStyle->ListStylePosition() != css::computed::ListStylePosition::Inside)
+        {
+          attributes.Add(ElementBox::ListMarkerAttribute::Outside);
+        }
+        auto marker =
+          CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::ListMarker, Box::AnonymousBox::No},
+                                   attributes, css::ComputedStyle::Clone(*markerStyle));
+        Nodes.insert_or_assign(marker.get(), ShareRef(static_cast<Node &>(item)));
+        MarkerTexts.insert_or_assign(marker.get(), MarkerText(item, *markerStyle, value));
+
+        // An inside marker goes in the item's first line, unless its first child is an element's block box.
+        auto [parent, fallback] = BoxTreeMarkerParent(box);
+        if (!attributes.contains(ElementBox::ListMarkerAttribute::Outside))
+        {
+          fallback = nullptr;
+          if (auto *first = box.FirstChild();
+              first && first->IsBlockLevelBox() && first->IsInFlow() && !first->IsAnonymous())
+          {
+            parent = nullptr;
+          }
+        }
+        if (parent || fallback)
+        {
+          auto &markerParent = parent ? *parent : *fallback;
+          markerParent.InsertChild(krys::move(marker), nullptr);
+          return;
+        }
+        // The item holds only block-level boxes: the marker gets a line of its own, in an anonymous block
+        // box.
+        auto anonymousBlock = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+          CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
+        anonymousBlock->AppendChild(krys::move(marker));
+        box.InsertChild(krys::move(anonymousBlock), nullptr);
+      }
+
+      /// @brief The text of a marker in @p style for the list item @p item, whose ordinal value is @p value:
+      /// a string `list-style-type`'s string, or its counter style's representation of the value with its
+      /// prefix and suffix (for a bullet, the character it's drawn in place of).
+      KRYS_NODISCARD static utf8_string MarkerText(const Element &item, const css::ComputedStyle &style,
+                                                   int32 value) noexcept
+      {
+        const auto &listStyleType = style.ListStyleType();
+        if (auto string = listStyleType.TryString())
+        {
+          return utf8_string(string->View());
+        }
+        auto counterStyle = listStyleType.TryCounterStyle();
+        if (!counterStyle)
+        {
+          return {};
+        }
+        auto counter = css::ResolvedCounterStyleFor(item, counterStyle->Identifier.Value);
+        StringBuilder text;
+        text.Append(counter->Prefix().Text, counter->Text(value, style.GetWritingMode()),
+                    counter->Suffix().Text);
+        return krys::move(text).ToString();
       }
 
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(web::Text &text,
@@ -284,7 +467,7 @@ namespace krys::web::layout
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
     if (auto documentElement = document.DocumentElement())
     {
-      auto builder = BoxTreeBuilder {document, tree._nodes};
+      auto builder = BoxTreeBuilder {document, tree._nodes, tree._markerTexts};
       if (auto box = builder.CreateBox(*documentElement, tree._root->Style()); box && box->IsBlockLevelBox())
       {
         tree._root->AppendChild(krys::move(box));
@@ -307,5 +490,11 @@ namespace krys::web::layout
   Element *BoxTree::GeneratingElement(const Box &box) const noexcept
   {
     return DynamicDowncast<Element>(GeneratingNode(box));
+  }
+
+  utf8_stringview BoxTree::MarkerText(const Box &box) const noexcept
+  {
+    auto it = _markerTexts.find(&box);
+    return it != _markerTexts.end() ? utf8_stringview(it->second) : utf8_stringview {};
   }
 }

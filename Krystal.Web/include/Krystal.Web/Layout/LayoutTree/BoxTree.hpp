@@ -3,6 +3,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Strings/String.hpp"
 
 namespace krys::web
 {
@@ -18,11 +19,11 @@ namespace krys::web::layout
 
   /// @brief The box tree a document generates, built straight from its nodes and their computed styles, with
   /// no render tree in between.
-  /// @note So far it generates block boxes (`display: block` or `flow-root`, in flow or floated, not
-  /// absolutely positioned), inline boxes (`display: inline`), line breaks and text, wrapping inline-level
-  /// content next to in-flow block-level boxes in anonymous block boxes. Any other element is left out with
-  /// its subtree, as are in-flow block-level boxes inside inline boxes. Text isn't transformed
-  /// (`text-transform`).
+  /// @note So far it generates block boxes (`display: block`, `flow-root` or `list-item`, in flow, floated
+  /// or absolutely positioned), inline boxes (`display: inline`), inline-blocks, images, list markers, line
+  /// breaks and text, wrapping inline-level content next to in-flow block-level boxes in anonymous block
+  /// boxes. Any other element is left out with its subtree, as are in-flow block-level boxes inside inline
+  /// boxes. Text isn't transformed (`text-transform`).
   /// @see https://drafts.csswg.org/css-display-3/#box-tree
   class BoxTree
   {
@@ -30,6 +31,7 @@ namespace krys::web::layout
     Ref<Document> _document;
     UniquePtr<InitialContainingBlock> _root;
     HashMap<const Box *, Ref<Node>> _nodes;
+    HashMap<const Box *, utf8_string> _markerTexts;
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -54,8 +56,13 @@ namespace krys::web::layout
     /// the initial containing block.
     KRYS_NODISCARD Node *GeneratingNode(const Box &box) const noexcept;
 
-    /// @brief The element that generated @p box, or null if no element did.
+    /// @brief The element that generated @p box, or null if no element did. A list marker's is its list
+    /// item.
     KRYS_NODISCARD Element *GeneratingElement(const Box &box) const noexcept;
+
+    /// @brief The text the list marker @p box shows, with its suffix. A bullet (`disc`, `circle` or
+    /// `square`) is drawn in place of its text.
+    KRYS_NODISCARD utf8_stringview MarkerText(const Box &box) const noexcept;
 
   private:
     BoxTree(Document &document, UniquePtr<InitialContainingBlock> root) noexcept;

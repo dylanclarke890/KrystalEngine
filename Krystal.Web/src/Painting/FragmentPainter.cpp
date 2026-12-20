@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Painting/FragmentPainter.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -148,6 +149,50 @@ namespace krys::web::painting
                 {innerLeft, innerBottom});
     }
 
+    /// @brief Paints a list marker's @p fragment, whose border box is @p borderBox: a bullet as a filled
+    /// circle, a circle's outline or a filled square a third of the ascent across, or else its text, as the
+    /// render tree's markers paint.
+    void PaintListMarker(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
+                         float deviceScaleFactor) noexcept
+    {
+      const auto &style = fragment.GeneratingBox->Style();
+      auto colour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
+      const auto &metrics = style.MetricsOfPrimaryFont();
+      const auto &listStyleType = style.ListStyleType();
+      if (listStyleType.IsDisc() || listStyleType.IsCircle() || listStyleType.IsSquare())
+      {
+        auto ascent = std::round(metrics.Ascent);
+        auto bulletWidth = (ascent * 2 / 3 + 1) / 2;
+        auto rect =
+          RectF(borderBox.X().ToFloat() + 1, borderBox.Y().ToFloat() + 3 * (ascent - ascent * 2 / 3) / 2,
+                bulletWidth, bulletWidth);
+        context.SetFillColor(colour);
+        if (listStyleType.IsDisc())
+        {
+          context.FillEllipse(rect);
+        }
+        else if (listStyleType.IsCircle())
+        {
+          context.SetStrokeColor(colour);
+          context.SetStrokeThickness(1.f);
+          context.StrokeEllipse(rect);
+        }
+        else
+        {
+          context.FillRect(rect, colour);
+        }
+        return;
+      }
+      if (fragment.MarkerText.empty())
+      {
+        return;
+      }
+      auto origin = PointF(borderBox.X().ToFloat(), borderBox.Y().ToFloat() + std::round(metrics.Ascent));
+      origin = RoundPointToDevicePixels(LayoutPoint(origin), deviceScaleFactor, true);
+      context.SetFillColor(colour);
+      (void)style.GetFontCascade().DrawText(context, TextRun {.Text = fragment.MarkerText}, origin);
+    }
+
     /// @brief Paints the image a replaced box's @p fragment shows, whose border box is @p borderBox, into its
     /// content box.
     void PaintReplacedContent(GraphicsContext &context, const BoxFragment &fragment,
@@ -260,8 +305,13 @@ namespace krys::web::painting
     void PaintInlineContent(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                             const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
     {
-      // A replaced box's content paints with the inline content.
-      if (fragment.GeneratingBox->IsReplacedBox())
+      // A replaced box's content, and a list marker, paint with the inline content.
+      if (fragment.GeneratingBox->IsListMarkerBox())
+      {
+        PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
+                        deviceScaleFactor);
+      }
+      else if (fragment.GeneratingBox->IsReplacedBox())
       {
         PaintReplacedContent(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
                              deviceScaleFactor);

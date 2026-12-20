@@ -9,7 +9,10 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
+#include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -127,8 +130,12 @@ namespace krys::web::layout::tests
         borderBox.MoveBy(offset);
         if (const auto *element = tree.GeneratingElement(*child.GeneratingBox))
         {
-          INFO("element #" << Catch::Detail::stringify(element->Id()));
-          const auto *renderer = DynamicDowncast<RenderBox>(element->Renderer());
+          INFO("element #" << Catch::Detail::stringify(element->Id())
+                           << (child.GeneratingBox->IsListMarkerBox() ? "::marker" : ""));
+          // A list marker's element is its list item.
+          const auto *renderer = child.GeneratingBox->IsListMarkerBox()
+                                   ? Downcast<RenderListItem>(*element->Renderer()).MarkerRenderer()
+                                   : DynamicDowncast<RenderBox>(element->Renderer());
           REQUIRE(renderer);
           CHECK(BlockLayoutRectText(borderBox)
                 == BlockLayoutRectText(BlockLayoutAbsoluteRect(
@@ -456,6 +463,27 @@ namespace krys::web::layout::tests
 
     auto tree = BoxTree::Build(*fixture.Document);
     CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
+
+  TEST_CASE("BlockLayout: list items and their markers match the render tree",
+            "[Layout][BlockLayout][css-lists-3:marker-pseudo]")
+  {
+    // Outside markers hang before the item's content edge, in its first line wherever that is; inside ones
+    // start the line. Items are numbered in their list, from its start, by their values.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"ul, ol { margin: 0 0 5px }",
+      u8R"html(<ul><li>xx</li><li style="padding-left: 3px; border-left: 2px solid">xx xx</li></ul>)html"
+      u8R"html(<ol><li>a</li><li>b</li><li value=9>c</li><li>d</li></ol>)html"
+      u8R"html(<ol start=3 reversed style="list-style-type: upper-roman"><li>a</li><li>b</li></ol>)html"
+      u8R"html(<ul style="list-style-position: inside"><li>xx</li><li style="list-style-type: square">yy</li>)html"
+      u8R"html(<li style="list-style-type: circle"><div>zz</div></li></ul>)html"
+      u8R"html(<ul><li><div style="margin-left: 6px"><p style="margin: 0">nested</p></div></li><li></li>)html"
+      u8R"html(<li><div></div><div>after</div></li><li style="list-style-type: '- '">dash</li>)html"
+      u8R"html(<li style="list-style-type: none">none</li><li style="line-height: 30px">tall</li></ul>)html"));
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"ul, ol { margin: 0 0 5px }",
+      u8R"html(<ul><li>outer<ul><li>inner</li></ul></li></ul>)html"
+      u8R"html(<ol><li><div style="height: 10px"></div></li><li style="float: left">f</li></ol>)html"));
   }
 
   TEST_CASE("BlockLayout: floats in inline content match the render tree",
