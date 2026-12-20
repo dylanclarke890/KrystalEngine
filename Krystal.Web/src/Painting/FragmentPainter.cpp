@@ -1,6 +1,10 @@
 ﻿#include "Krystal.Web/Painting/FragmentPainter.hpp"
 
+#include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundLayers.hpp"
+#include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
@@ -15,9 +19,12 @@
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include <algorithm>
@@ -40,8 +47,14 @@ namespace krys::web::painting
       return style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     }
 
+    /// @brief Whether a box with @p style has a background to paint: a visible colour or an image.
+    KRYS_NODISCARD bool HasFragmentBackground(const css::ComputedStyle &style) noexcept
+    {
+      return FragmentBackgroundColour(style).IsVisible() || css::HasImageInAnyLayer(style.BackgroundLayers());
+    }
+
     /// @brief The box whose background paints the canvas: the root element's, or the body's if the root's is
-    /// transparent.
+    /// transparent and has no image.
     /// @see https://drafts.csswg.org/css-backgrounds-3/#root-background
     /// @see https://drafts.csswg.org/css-backgrounds-3/#body-background
     KRYS_NODISCARD const layout::Box *CanvasBackgroundBox(const BoxFragment &root) noexcept
@@ -51,7 +64,7 @@ namespace krys::web::painting
         return nullptr;
       }
       const auto &rootElement = root.Children.front();
-      if (FragmentBackgroundColour(rootElement.GeneratingBox->Style()).IsVisible())
+      if (HasFragmentBackground(rootElement.GeneratingBox->Style()))
       {
         return rootElement.GeneratingBox.get();
       }
@@ -65,15 +78,682 @@ namespace krys::web::painting
       return rootElement.GeneratingBox.get();
     }
 
+    /// @brief What painting a fragment tree needs throughout.
+    struct FragmentPaintScope
+    {
+      /// @brief The box whose background the canvas paints, which doesn't paint it itself.
+      const layout::Box *CanvasBackgroundBox;
+
+      /// @brief The viewport, which fixed backgrounds are attached to.
+      LayoutRect Viewport;
+    };
+
+    /// @brief The used widths of the borders of a box with @p style.
+    KRYS_NODISCARD RectEdges<LayoutUnit> FragmentBorderWidths(const css::ComputedStyle &style) noexcept
+    {
+      auto zoom = style.UsedZoomForLength();
+      return {css::ToUsed<LayoutUnit>(style.BorderTopWidth(), zoom),
+              css::ToUsed<LayoutUnit>(style.BorderRightWidth(), zoom),
+              css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), zoom),
+              css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), zoom)};
+    }
+
+    /// @brief A box fragment's padding: from its border box @p borderBox to its content box, less its
+    /// borders.
+    KRYS_NODISCARD RectEdges<LayoutUnit> FragmentPadding(const BoxFragment &fragment,
+                                                         const LayoutSize &borderBox,
+                                                         const RectEdges<LayoutUnit> &border) noexcept
+    {
+      const auto &content = fragment.ContentBoxRect;
+      return {std::max(0_lu, content.Y() - border.Top()),
+              std::max(0_lu, borderBox.Width() - content.MaxX() - border.Right()),
+              std::max(0_lu, borderBox.Height() - content.MaxY() - border.Bottom()),
+              std::max(0_lu, content.X() - border.Left())};
+    }
+
+    /// @brief How a box's background keeps from showing past its rounded borders' outer edges, as the render
+    /// tree decides: by shrinking it a device pixel when its borders cover its edge, by painting its padding
+    /// box over the borders when they hide it and it's opaque, or else by painting both into a layer clipped
+    /// to the border box.
+    KRYS_NODISCARD BleedAvoidance FragmentBleedAvoidance(const css::ComputedStyle &style,
+                                                         float deviceScaleFactor) noexcept
+    {
+      if (!HasFragmentBackground(style) || !css::computed::HasBorder(style)
+          || !css::computed::HasBorderRadius(style))
+      {
+        return BleedAvoidance::None;
+      }
+      auto edges = GetBorderEdges(style, deviceScaleFactor);
+      if (std::ranges::all_of(AllBoxSides,
+                              [&](BoxSide side) { return edges.At(side).ObscuresBackgroundEdge(1.f); }))
+      {
+        return BleedAvoidance::ShrinkBackground;
+      }
+      // A top layer is known to be opaque only as a single colour: images aren't decoded to tell.
+      const auto &layers = style.BackgroundLayers();
+      auto opaqueTopLayer = layers.UsedFirst().GetClip() == css::computed::FillBox::BorderBox
+                            && layers.UsedLength() == 1 && !layers.UsedFirst().HasImage()
+                            && FragmentBackgroundColour(style).IsOpaque();
+      if (opaqueTopLayer
+          && std::ranges::all_of(AllBoxSides,
+                                 [&](BoxSide side) { return edges.At(side).ObscuresBackground(); }))
+      {
+        return BleedAvoidance::BackgroundOverBorder;
+      }
+      return BleedAvoidance::UseTransparencyLayer;
+    }
+
+    /// @brief Where a box's background is painted, and what places its layers.
+    struct FragmentBackgroundArea
+    {
+      /// @brief The style its colour and layers come from.
+      const css::ComputedStyle *LayersStyle {nullptr};
+
+      /// @brief The style of the box painting it, whose border radii clip it.
+      const css::ComputedStyle *BoxStyle {nullptr};
+
+      /// @brief The border box it's painted in.
+      LayoutRect Rect;
+
+      /// @brief Where its images are positioned from: the border box, or for an inline box broken across
+      /// lines, the strip its fragments make end to end, or a table row's or row group's rectangle.
+      LayoutRect ImageRect;
+
+      /// @brief The box's borders and padding, which place its padding and content boxes in @p ImageRect.
+      RectEdges<LayoutUnit> Border;
+      RectEdges<LayoutUnit> Padding;
+
+      /// @brief The sides of the box this fragment has, which an inline box's continued fragments don't.
+      RectEdges<bool> ClosedEdges {true};
+
+      /// @brief Whether its layers are clipped to and positioned from the border box whatever their clip and
+      /// origin, as a table cell paints its row's, row group's, column's and column group's.
+      bool AtBorderBox {false};
+
+      BleedAvoidance Bleed {BleedAvoidance::None};
+
+      /// @brief For the canvas, the root element's border box, which positions the images of the background
+      /// propagated to the canvas.
+      Maybe<LayoutRect> RootBox;
+
+      /// @brief For a layer clipped to text: the fragment whose text it is, at @p TextOffset, and the inline
+      /// box the text must be in, if it's an inline box's background.
+      const BoxFragment *TextFragment {nullptr};
+      LayoutPoint TextOffset;
+      const layout::Box *TextInlineBox {nullptr};
+    };
+
+    /// @brief How a background layer's image tiles: where tiles are drawn, how large each is (and before
+    /// snapping to device pixels), where in a tile the drawing starts, and the space between tiles.
+    struct BackgroundTiling
+    {
+      LayoutRect Destination;
+      LayoutSize Tile;
+      LayoutSize UnsnappedTile;
+      LayoutSize Phase;
+      LayoutSize Space;
+    };
+
+    /// @brief An image's size before `background-size` in a positioning area @p areaSize, by CSS's default
+    /// sizing algorithm: its natural size at the zoom, with a missing dimension from the other by its ratio
+    /// or else the area's, or with none, the largest size at its ratio in the area, or the area.
+    /// @see https://drafts.csswg.org/css-images-3/#default-sizing
+    KRYS_NODISCARD LayoutSize BackgroundImageDefaultSize(const StyleImage &image,
+                                                         const css::ComputedStyle &style,
+                                                         LayoutSize areaSize) noexcept
+    {
+      if (!image.ImageHasNaturalDimensions())
+      {
+        return areaSize;
+      }
+      auto natural = image.NaturalDimensions(nullptr);
+      auto size = LayoutSize(LayoutUnit(natural.Width), LayoutUnit(natural.Height));
+      auto minimum = LayoutSize(size.Width() > 0 ? 1_lu : 0_lu, size.Height() > 0 ? 1_lu : 0_lu);
+      size.Scale(style.UsedZoom());
+      size.ClampToMinimumSize(minimum);
+      if (!size.IsEmpty())
+      {
+        return size;
+      }
+      auto ratio = LayoutSize(natural.Ratio);
+      auto heightFor = [&](LayoutUnit width)
+      {
+        return LayoutUnit(width.ToFloat() * ratio.Height().ToFloat() / ratio.Width().ToFloat());
+      };
+      auto widthFor = [&](LayoutUnit height)
+      {
+        return LayoutUnit(height.ToFloat() * ratio.Width().ToFloat() / ratio.Height().ToFloat());
+      };
+      if (size.Width() > 0 || size.Height() > 0)
+      {
+        if (ratio.IsEmpty())
+        {
+          return size.Width() ? LayoutSize(size.Width(), areaSize.Height())
+                              : LayoutSize(areaSize.Width(), size.Height());
+        }
+        return size.Width() ? LayoutSize(size.Width(), heightFor(size.Width()))
+                            : LayoutSize(widthFor(size.Height()), size.Height());
+      }
+      if (ratio.IsEmpty())
+      {
+        return areaSize;
+      }
+      // The larger of the two sizes at the ratio that fit.
+      auto width = widthFor(areaSize.Height());
+      auto height = heightFor(areaSize.Width());
+      if (width <= areaSize.Width()
+          && (height > areaSize.Height() || width * areaSize.Height() >= areaSize.Width() * height))
+      {
+        return {width, areaSize.Height()};
+      }
+      return {areaSize.Width(), height};
+    }
+
+    /// @brief A background layer's tile size in a positioning area @p areaSize, by its `background-size`.
+    /// @see https://drafts.csswg.org/css-backgrounds-3/#background-size
+    KRYS_NODISCARD LayoutSize BackgroundTileSize(const css::computed::BackgroundLayer &layer,
+                                                 const StyleImage *image, const css::ComputedStyle &style,
+                                                 LayoutSize areaSize, float deviceScaleFactor) noexcept
+    {
+      auto devicePixel = LayoutUnit(1.f / deviceScaleFactor);
+      auto natural = areaSize;
+      if (image)
+      {
+        natural = BackgroundImageDefaultSize(*image, style, areaSize);
+        natural.Scale(1.f / image->ImageScaleFactor(), 1.f / image->ImageScaleFactor());
+      }
+      auto zoom = style.UsedZoomForLength();
+      auto scaled = [&](bool contain) -> LayoutSize
+      {
+        auto imageSize = SizeF(natural);
+        if (imageSize.IsEmpty())
+        {
+          return {};
+        }
+        auto horizontal = imageSize.Width() ? areaSize.Width().ToFloat() / imageSize.Width() : 1.f;
+        auto vertical = imageSize.Height() ? areaSize.Height().ToFloat() / imageSize.Height() : 1.f;
+        auto scale = contain ? std::min(horizontal, vertical) : std::max(horizontal, vertical);
+        return LayoutSize(
+          imageSize.Scaled(scale).ExpandedTo(SizeF(devicePixel.ToFloat(), devicePixel.ToFloat())));
+      };
+      return layer.GetSize().SwitchOn([&](const css::keywords::Cover &) { return scaled(false); },
+                                      [&](const css::keywords::Contain &) { return scaled(true); },
+                                      [&](const css::computed::BackgroundSize::LengthSize &size)
+                                      {
+                                        auto tile = areaSize;
+                                        const auto &width = size->Width();
+                                        const auto &height = size->Height();
+                                        // A percentage that isn't 0 covers a device pixel at least.
+                                        auto resolve = [&](const auto &length,
+                                                           LayoutUnit basis) -> Maybe<LayoutUnit>
+                                        {
+                                          if (auto fixed = length.TryFixed())
+                                          {
+                                            return css::ToUsed<LayoutUnit>(*fixed, zoom);
+                                          }
+                                          if (length.IsPercentOrCalculated())
+                                          {
+                                            auto resolved = css::ToUsed<LayoutUnit>(length, basis, zoom);
+                                            return resolved ? std::max(devicePixel, resolved) : resolved;
+                                          }
+                                          return {};
+                                        };
+                                        if (auto used = resolve(width, areaSize.Width()))
+                                        {
+                                          tile.SetWidth(*used);
+                                        }
+                                        if (auto used = resolve(height, areaSize.Height()))
+                                        {
+                                          tile.SetHeight(*used);
+                                        }
+                                        auto hasRatio = image && image->ImageHasNaturalDimensions();
+                                        if (width.IsAuto() && height.IsAuto())
+                                        {
+                                          tile = natural;
+                                        }
+                                        else if (width.IsAuto() && hasRatio && natural.Height())
+                                        {
+                                          tile.SetWidth(natural.Width() * tile.Height() / natural.Height());
+                                        }
+                                        else if (height.IsAuto() && hasRatio && natural.Width())
+                                        {
+                                          tile.SetHeight(natural.Height() * tile.Width() / natural.Width());
+                                        }
+                                        tile.ClampNegativeToZero();
+                                        return tile;
+                                      });
+    }
+
+    /// @brief How a background layer's image tiles over @p area, in device pixels, by its origin, size,
+    /// position, repeat and attachment; fixed, it tiles over the viewport @p viewport.
+    /// @see https://drafts.csswg.org/css-backgrounds-3/#background-repeat
+    KRYS_NODISCARD BackgroundTiling ComputeBackgroundTiling(const css::computed::BackgroundLayer &layer,
+                                                            const StyleImage &image,
+                                                            const FragmentBackgroundArea &area,
+                                                            const LayoutRect &viewport,
+                                                            float deviceScaleFactor) noexcept
+    {
+      const auto &style = *area.BoxStyle;
+      auto fixed = layer.GetAttachment() == css::computed::FillAttachment::FixedBackground;
+      auto destination = area.ImageRect;
+      auto left = 0_lu;
+      auto top = 0_lu;
+      auto areaSize = LayoutSize {};
+      if (fixed)
+      {
+        destination = viewport;
+        areaSize = LayoutSize(SnapRectToDevicePixels(viewport, deviceScaleFactor).Size());
+      }
+      else
+      {
+        // The positioning area is the border, padding or content box.
+        auto origin = area.AtBorderBox ? css::computed::FillBox::BorderBox : layer.GetOrigin();
+        auto insets = RectEdges<LayoutUnit> {0_lu};
+        if (origin != css::computed::FillBox::BorderBox)
+        {
+          insets = area.Border;
+          if (origin == css::computed::FillBox::ContentBox)
+          {
+            insets = {insets.Top() + area.Padding.Top(), insets.Right() + area.Padding.Right(),
+                      insets.Bottom() + area.Padding.Bottom(), insets.Left() + area.Padding.Left()};
+          }
+        }
+        auto box = area.RootBox ? *area.RootBox : area.ImageRect;
+        areaSize = box.Size() - LayoutSize(insets.Left() + insets.Right(), insets.Top() + insets.Bottom());
+        areaSize =
+          area.RootBox
+            ? LayoutSize(SnapSizeToDevicePixel(areaSize, LayoutPoint {}, deviceScaleFactor))
+            : LayoutSize(
+                SnapRectToDevicePixels(LayoutRect(box.Location(), areaSize), deviceScaleFactor).Size());
+        left = box.X() - area.ImageRect.X() + insets.Left();
+        top = box.Y() - area.ImageRect.Y() + insets.Top();
+      }
+
+      auto tile = BackgroundTileSize(layer, &image, style, areaSize, deviceScaleFactor);
+      auto repeatX = layer.GetRepeat().X();
+      auto repeatY = layer.GetRepeat().Y();
+      auto zoom = style.UsedZoomForLength();
+      auto positionX = css::ToUsed<LayoutUnit>(layer.GetPositionX(), areaSize.Width() - tile.Width(), zoom);
+      auto positionY = css::ToUsed<LayoutUnit>(layer.GetPositionY(), areaSize.Height() - tile.Height(), zoom);
+      auto phase = LayoutSize {};
+      auto space = LayoutSize {};
+      // Where in its tile the image starts, for tiles that line up with one at @p position.
+      auto phaseFor = [](LayoutUnit tileLength, LayoutUnit position)
+      {
+        return LayoutUnit(
+          tileLength ? tileLength.ToFloat() - std::fmod(position.ToFloat(), tileLength.ToFloat()) : 0.f);
+      };
+      // Rounded, a whole number of tiles fills the area, and an auto other side keeps the ratio.
+      if (repeatX == css::computed::FillRepeat::Round && areaSize.Width() > 0 && tile.Width() > 0)
+      {
+        auto tiles = std::max(1, RoundToInt(areaSize.Width() / tile.Width()));
+        if (!layer.GetSize().SpecifiedHeight() && repeatY != css::computed::FillRepeat::Round)
+        {
+          tile.SetHeight(tile.Height() * areaSize.Width() / (tiles * tile.Width()));
+        }
+        tile.SetWidth(areaSize.Width() / tiles);
+        phase.SetWidth(phaseFor(tile.Width(), positionX + left));
+      }
+      if (repeatY == css::computed::FillRepeat::Round && areaSize.Height() > 0 && tile.Height() > 0)
+      {
+        auto tiles = std::max(1, RoundToInt(areaSize.Height() / tile.Height()));
+        if (!layer.GetSize().SpecifiedWidth() && repeatX != css::computed::FillRepeat::Round)
+        {
+          tile.SetWidth(tile.Width() * areaSize.Height() / (tiles * tile.Height()));
+        }
+        tile.SetHeight(areaSize.Height() / tiles);
+        phase.SetHeight(phaseFor(tile.Height(), positionY + top));
+      }
+      // Spaced, as many whole tiles as fit spread over the area, with the first at its start.
+      auto spaceFor = [](LayoutUnit areaLength, LayoutUnit tileLength) -> Maybe<LayoutUnit>
+      {
+        if (auto tiles = (areaLength / tileLength).ToInt(); tiles > 1)
+        {
+          return (areaLength - tiles * tileLength) / (tiles - 1);
+        }
+        return {};
+      };
+      auto axis = [&](css::computed::FillRepeat repeat, LayoutUnit areaLength, LayoutUnit tileLength,
+                      LayoutUnit position, LayoutUnit offset, auto setPhase, auto setSpace, auto place)
+      {
+        if (repeat == css::computed::FillRepeat::Repeat)
+        {
+          setPhase(phaseFor(tileLength, position + offset));
+          setSpace(0_lu);
+          return;
+        }
+        if (repeat == css::computed::FillRepeat::Space && tileLength > 0)
+        {
+          if (auto gap = spaceFor(areaLength, tileLength))
+          {
+            setSpace(*gap);
+            setPhase(phaseFor(tileLength + *gap, offset));
+            return;
+          }
+          repeat = css::computed::FillRepeat::NoRepeat;
+        }
+        // Once, at its position.
+        if (repeat == css::computed::FillRepeat::NoRepeat)
+        {
+          auto start = offset + position;
+          place(std::max(start, 0_lu), tileLength + std::min(start, 0_lu));
+          setPhase(-std::min(start, 0_lu));
+          setSpace(0_lu);
+        }
+      };
+      axis(
+        repeatX, areaSize.Width(), tile.Width(), positionX, left,
+        [&](LayoutUnit value) { phase.SetWidth(value); }, [&](LayoutUnit value) { space.SetWidth(value); },
+        [&](LayoutUnit move, LayoutUnit length)
+        {
+          destination.Move(move, 0_lu);
+          destination.SetWidth(length);
+        });
+      axis(
+        repeatY, areaSize.Height(), tile.Height(), positionY, top,
+        [&](LayoutUnit value) { phase.SetHeight(value); }, [&](LayoutUnit value) { space.SetHeight(value); },
+        [&](LayoutUnit move, LayoutUnit length)
+        {
+          destination.Move(0_lu, move);
+          destination.SetHeight(length);
+        });
+      if (fixed)
+      {
+        phase.Expand(std::max(area.ImageRect.X() - destination.X(), 0_lu),
+                     std::max(area.ImageRect.Y() - destination.Y(), 0_lu));
+      }
+      destination.Intersect(area.ImageRect);
+
+      auto tiling = BackgroundTiling {};
+      tiling.UnsnappedTile = tile;
+      tiling.Tile = LayoutSize(
+        SnapRectToDevicePixels(LayoutRect(destination.Location(), tile), deviceScaleFactor).Size());
+      tiling.Phase = LayoutSize(
+        SnapRectToDevicePixels(LayoutRect(destination.Location(), phase), deviceScaleFactor).Size());
+      tiling.Space =
+        LayoutSize(SnapRectToDevicePixels(LayoutRect(LayoutPoint {}, space), deviceScaleFactor).Size());
+      tiling.Destination = LayoutRect(SnapRectToDevicePixels(destination, deviceScaleFactor));
+      return tiling;
+    }
+
+    void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item, const RectF &rect,
+                           Maybe<Colour> colourOverride = {}) noexcept;
+
+    /// @brief Whether @p box is @p inlineBox or in it.
+    KRYS_NODISCARD bool IsInInlineBox(const layout::Box &box, const layout::Box &inlineBox) noexcept
+    {
+      for (const auto *ancestor = &box; !Is<layout::InitialContainingBlock>(*ancestor);
+           ancestor = &ancestor->Parent())
+      {
+        if (ancestor == &inlineBox)
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /// @brief Paints the text under @p fragment, at @p offset, in black, as a mask for a background clipped
+    /// to it: only what's in @p inlineBox, if there is one.
+    void PaintFragmentTextMask(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                               const layout::Box *inlineBox) noexcept
+    {
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          if (Is<layout::InlineTextBox>(*item.GeneratingBox)
+              && (!inlineBox || IsInInlineBox(*item.GeneratingBox, *inlineBox)))
+          {
+            PaintFragmentText(context, item,
+                              RectF(offset.X().ToFloat() + item.TextLeft, offset.Y().ToFloat() + item.TextTop,
+                                    item.Rect.Width().ToFloat(), item.Rect.Height().ToFloat()),
+                              Colour(Colour::black));
+          }
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        if (!inlineBox || IsInInlineBox(*child.GeneratingBox, *inlineBox))
+        {
+          auto childOffset = offset;
+          childOffset.MoveBy(child.BorderBoxRect.Location());
+          PaintFragmentTextMask(context, child, childOffset, nullptr);
+        }
+      }
+    }
+
+    /// @brief Paints one of @p area's background layers, @p layer, with the background colour @p colour under
+    /// it if it's the bottom one.
+    void PaintFragmentBackgroundLayer(GraphicsContext &context, const FragmentBackgroundArea &area,
+                                      const css::computed::BackgroundLayer &layer, bool isBottom,
+                                      Colour colour, const FragmentPaintScope &scope,
+                                      float deviceScaleFactor) noexcept
+    {
+      const auto &boxStyle = *area.BoxStyle;
+      auto clip = area.AtBorderBox ? css::computed::FillBox::BorderBox : layer.GetClip();
+      auto hasRoundedBorder = !area.RootBox && css::computed::HasBorderRadius(boxStyle)
+                              && (area.ClosedEdges.Left() || area.ClosedEdges.Right());
+      auto image = layer.GetImage().TryStyleImage();
+      auto paintsImage = image && image->CanRender(nullptr, boxStyle.UsedZoom());
+      auto snapped = SnapRectToDevicePixels(area.Rect, deviceScaleFactor);
+      auto shape = [&](bool shrink)
+      {
+        auto rect = area.Rect;
+        if (shrink && area.Bleed == BleedAvoidance::ShrinkBackground)
+        {
+          rect = ShrinkRectByOneDevicePixel(context, rect, deviceScaleFactor);
+        }
+        return BorderShape::ShapeForBorderRect(boxStyle, rect, area.ClosedEdges);
+      };
+
+      // A colour alone fills the border box.
+      if (!area.RootBox && !paintsImage && clip == css::computed::FillBox::BorderBox && isBottom)
+      {
+        if (!colour.IsVisible())
+        {
+          return;
+        }
+        if (hasRoundedBorder && area.Bleed != BleedAvoidance::UseTransparencyLayer)
+        {
+          if (area.Bleed == BleedAvoidance::BackgroundOverBorder)
+          {
+            shape(true).FillInnerShape(context, colour, deviceScaleFactor);
+          }
+          else
+          {
+            shape(true).FillOuterShape(context, colour, deviceScaleFactor);
+          }
+          return;
+        }
+        context.FillRect(snapped, colour);
+        return;
+      }
+
+      GraphicsContextStateSaver stateSaver(context);
+      // Rounded borders clip it to the box's rounded border, padding or content box.
+      auto roundedClip = Maybe<css::computed::FillBox> {};
+      if (hasRoundedBorder
+          && !(clip == css::computed::FillBox::BorderBox
+               && area.Bleed == BleedAvoidance::UseTransparencyLayer))
+      {
+        roundedClip =
+          area.Bleed == BleedAvoidance::BackgroundOverBorder ? css::computed::FillBox::PaddingBox : clip;
+      }
+      auto atBorderBox = clip == css::computed::FillBox::BorderBox;
+      if (roundedClip)
+      {
+        switch (*roundedClip)
+        {
+          case css::computed::FillBox::PaddingBox:
+            shape(atBorderBox).ClipToInnerShape(context, deviceScaleFactor);
+            break;
+          case css::computed::FillBox::ContentBox:
+          {
+            auto insets = RectEdges<LayoutUnit> {
+              area.Border.Top() + area.Padding.Top(), area.Border.Right() + area.Padding.Right(),
+              area.Border.Bottom() + area.Padding.Bottom(), area.Border.Left() + area.Padding.Left()};
+            BorderShape::ShapeForBorderRect(boxStyle, area.Rect, insets, area.ClosedEdges)
+              .ClipToInnerShape(context, deviceScaleFactor);
+            break;
+          }
+          default: shape(atBorderBox).ClipToOuterShape(context, deviceScaleFactor); break;
+        }
+      }
+
+      // Text and border-area clips draw what clips the layer into a layer of its own first, which the
+      // background is then drawn into a second layer over, composited onto it with source-in.
+      auto maskLayers = false;
+      auto drawMask = [&](const Func<void(GraphicsContext &)> &paintMask)
+      {
+        auto bounds = snapped;
+        bounds.Inflate(1);
+        context.Clip(bounds);
+        context.BeginTransparencyLayer(1);
+        paintMask(context);
+        context.SetCompositeOperation(CompositeOperator::SourceIn);
+        context.BeginTransparencyLayer(1);
+        context.SetCompositeOperation(CompositeOperator::SourceOver);
+        maskLayers = true;
+      };
+      auto left = area.ClosedEdges.Left() ? area.Border.Left() : 0_lu;
+      auto right = area.ClosedEdges.Right() ? area.Border.Right() : 0_lu;
+      auto paddingLeft = area.ClosedEdges.Left() ? area.Padding.Left() : 0_lu;
+      auto paddingRight = area.ClosedEdges.Right() ? area.Padding.Right() : 0_lu;
+      switch (clip)
+      {
+        case css::computed::FillBox::PaddingBox:
+        case css::computed::FillBox::ContentBox:
+        {
+          if (!roundedClip)
+          {
+            auto content = clip == css::computed::FillBox::ContentBox;
+            const auto &rect = area.Rect;
+            context.Clip(
+              RectF(LayoutRect(rect.X() + left + (content ? paddingLeft : 0_lu),
+                               rect.Y() + area.Border.Top() + (content ? area.Padding.Top() : 0_lu),
+                               rect.Width() - left - right - (content ? paddingLeft + paddingRight : 0_lu),
+                               rect.Height() - area.Border.Top() - area.Border.Bottom()
+                                 - (content ? area.Padding.Top() + area.Padding.Bottom() : 0_lu))));
+          }
+          break;
+        }
+        case css::computed::FillBox::Text:
+        case css::computed::FillBox::BorderAreaText:
+        {
+          drawMask(
+            [&](GraphicsContext &maskContext)
+            {
+              if (clip == css::computed::FillBox::BorderAreaText)
+              {
+                BorderPainter(maskContext, deviceScaleFactor, true).PaintBorder(area.Rect, boxStyle);
+              }
+              if (area.TextFragment)
+              {
+                PaintFragmentTextMask(maskContext, *area.TextFragment, area.TextOffset, area.TextInlineBox);
+              }
+            });
+          break;
+        }
+        case css::computed::FillBox::BorderArea:
+        {
+          if (auto path =
+                BorderPainter::PathForBorderArea(area.Rect, boxStyle, deviceScaleFactor, area.ClosedEdges))
+          {
+            context.ClipPath(*path);
+            break;
+          }
+          // Borders that make no path, such as dotted ones, are drawn as the mask.
+          drawMask([&](GraphicsContext &maskContext)
+                   { BorderPainter(maskContext, deviceScaleFactor, true).PaintBorder(area.Rect, boxStyle); });
+          break;
+        }
+        case css::computed::FillBox::BorderBox:
+        case css::computed::FillBox::NoClip:    break;
+      }
+
+      if (isBottom && colour.IsVisible())
+      {
+        context.FillRect(snapped, colour);
+      }
+      if (paintsImage)
+      {
+        auto tiling = ComputeBackgroundTiling(layer, *image, area, scope.Viewport, deviceScaleFactor);
+        auto destination = tiling.Destination;
+        destination.Intersect(LayoutRect(snapped));
+        if (!destination.IsEmpty())
+        {
+          auto tileSize = SizeF(tiling.Tile);
+          RefPtr<Image> drawn;
+          if (auto *gradient = DynamicDowncast<StyleGradientImage>(*image))
+          {
+            drawn = gradient->ImageForStyle(*area.LayersStyle, tileSize);
+          }
+          else
+          {
+            drawn = image->GetImage(nullptr, tileSize, context, false);
+          }
+          if (drawn && !drawn->IsNull())
+          {
+            auto phase = tiling.Phase + (destination.Location() - tiling.Destination.Location());
+            auto quality = drawn->IsBitmapImage()
+                             ? ImageQualityController::InterpolationQualityFromStyle(boxStyle).value_or(
+                                 InterpolationQuality::Default)
+                             : InterpolationQuality::Default;
+            (void)context.DrawTiledImage(
+              *drawn, RectF(destination), PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
+              SizeF(tiling.Space),
+              {CompositeOperator::SourceOver, css::ConvertToPlatform(layer.GetBlendMode()),
+               img::ImageOrientation::Orientation::FromImage, quality});
+          }
+        }
+      }
+      if (maskLayers)
+      {
+        context.EndTransparencyLayer();
+        context.EndTransparencyLayer();
+      }
+    }
+
+    /// @brief Paints @p area's background: its colour, then its layers from the bottom up, blended together
+    /// in a layer of their own if any blends.
+    /// @see https://drafts.csswg.org/css-backgrounds-3/#backgrounds
+    void PaintFragmentBackground(GraphicsContext &context, const FragmentBackgroundArea &area,
+                                 const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      if (area.Rect.IsEmpty())
+      {
+        return;
+      }
+      const auto &layers = area.LayersStyle->BackgroundLayers();
+      auto colour = FragmentBackgroundColour(*area.LayersStyle);
+      auto blends =
+        std::ranges::any_of(layers.UsedValues(), [](const css::computed::BackgroundLayer &layer)
+                            { return layer.GetBlendMode() != css::computed::MixBlendMode::Normal; });
+      if (blends)
+      {
+        context.BeginTransparencyLayer(1);
+      }
+      for (const auto &layer : layers.UsedValues() | std::views::reverse)
+      {
+        PaintFragmentBackgroundLayer(context, area, layer, &layer == &layers.UsedLast(), colour, scope,
+                                     deviceScaleFactor);
+      }
+      if (blends)
+      {
+        context.EndTransparencyLayer();
+      }
+    }
+
     /// @brief Paints the borders of @p rect in @p style as the render tree's border painter does, each side
     /// in its style, joined at the corners and following the border radii, with the left and right sides left
     /// out of an inline box fragment that doesn't start or end the box.
     void PaintFragmentBorders(GraphicsContext &context, const css::ComputedStyle &style,
                               const LayoutRect &rect, float deviceScaleFactor, bool includeLeft = true,
-                              bool includeRight = true) noexcept
+                              bool includeRight = true, BleedAvoidance bleed = BleedAvoidance::None) noexcept
     {
       BorderPainter(context, deviceScaleFactor)
-        .PaintBorder(rect, style, BleedAvoidance::None,
+        .PaintBorder(rect, style, bleed,
                      RectEdges<bool> {true, bool {includeRight}, true, bool {includeLeft}});
     }
 
@@ -294,44 +974,84 @@ namespace krys::web::painting
         {css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation()), quality});
     }
 
-    /// @brief Paints the background and borders of @p fragment, whose border box is @p borderBox.
+    /// @brief Paints the background and borders of @p fragment, whose border box is @p borderBox: a table
+    /// cell its column group's, column's, row group's and row's backgrounds under its own, with their images
+    /// positioned in the column or cell, or the row or row group; the background propagated to the canvas is
+    /// the canvas's to paint.
     void PaintBoxDecorations(GraphicsContext &context, const BoxFragment &fragment,
-                             const LayoutRect &borderBox, const layout::Box *canvasBackgroundBox,
+                             const LayoutRect &borderBox, const FragmentPaintScope &scope,
                              float deviceScaleFactor) noexcept
     {
-      // Backgrounds and borders are snapped to device pixels, as the render tree's painters snap them.
       auto decorationRect = borderBox;
       if (fragment.DecorationRect)
       {
         decorationRect = *fragment.DecorationRect;
         decorationRect.MoveBy(borderBox.Location());
       }
-      auto rect = SnapRectToDevicePixels(decorationRect, deviceScaleFactor);
       const auto &style = fragment.GeneratingBox->Style();
-      // The canvas paints the root's background whatever its visibility.
       if (!IsFragmentVisible(style))
       {
         return;
       }
-      // A table cell paints its column group's, column's, row group's and row's backgrounds under its own.
-      // FIXME: Background images, positioned in the box they're from.
-      for (const auto &box : fragment.BackgroundBoxes)
+      auto area = FragmentBackgroundArea {};
+      area.BoxStyle = &style;
+      area.Rect = decorationRect;
+      area.ImageRect = decorationRect;
+      area.Border = FragmentBorderWidths(style);
+      area.Padding = FragmentPadding(fragment, borderBox.Size(), area.Border);
+      area.TextFragment = &fragment;
+      area.TextOffset = borderBox.Location();
+      for (const auto &background : fragment.BackgroundBoxes)
       {
-        if (auto colour = FragmentBackgroundColour(box->Style()); colour.IsVisible())
+        const auto &backgroundStyle = background.GeneratingBox->Style();
+        if (!HasFragmentBackground(backgroundStyle))
         {
-          context.FillRect(rect, colour);
+          continue;
         }
+        auto backgroundArea = area;
+        backgroundArea.LayersStyle = &backgroundStyle;
+        backgroundArea.AtBorderBox = true;
+        // A row's or row group's images are painted across it, clipped to the cell.
+        auto spansRow = css::HasImageInAnyLayer(backgroundStyle.BackgroundLayers())
+                        && !background.GeneratingBox->IsTableColumn()
+                        && !background.GeneratingBox->IsTableColumnGroup();
+        GraphicsContextStateSaver stateSaver(context, spansRow);
+        if (spansRow)
+        {
+          backgroundArea.ImageRect = background.ImageRect;
+          backgroundArea.ImageRect.MoveBy(borderBox.Location());
+          backgroundArea.Rect = backgroundArea.ImageRect;
+          context.Clip(RectF(decorationRect));
+        }
+        PaintFragmentBackground(context, backgroundArea, scope, deviceScaleFactor);
       }
-      // The canvas paints the background propagated to it.
-      if (auto colour = FragmentBackgroundColour(style);
-          fragment.PaintsOwnBackground && fragment.GeneratingBox.get() != canvasBackgroundBox
-          && colour.IsVisible())
+      // Table cells, tables and their parts keep their backgrounds from bleeding past rounded borders as
+      // other boxes do.
+      const auto &box = *fragment.GeneratingBox;
+      auto bleed = box.IsTableCell() || box.IsTableBox() || box.IsInternalTableBox()
+                     ? BleedAvoidance::None
+                     : FragmentBleedAvoidance(style, deviceScaleFactor);
+      GraphicsContextStateSaver bleedStateSaver(context, false);
+      if (bleed == BleedAvoidance::UseTransparencyLayer)
       {
-        context.FillRect(rect, colour);
+        bleedStateSaver.Save();
+        BorderShape::ShapeForBorderRect(style, decorationRect).ClipToOuterShape(context, deviceScaleFactor);
+        context.BeginTransparencyLayer(1);
+      }
+      if (fragment.PaintsOwnBackground && fragment.GeneratingBox.get() != scope.CanvasBackgroundBox
+          && HasFragmentBackground(style))
+      {
+        area.LayersStyle = &style;
+        area.Bleed = bleed;
+        PaintFragmentBackground(context, area, scope, deviceScaleFactor);
       }
       if (fragment.PaintsOwnBorders)
       {
-        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor);
+        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, true, true, bleed);
+      }
+      if (bleed == BleedAvoidance::UseTransparencyLayer)
+      {
+        context.EndTransparencyLayer();
       }
     }
 
@@ -377,12 +1097,12 @@ namespace krys::web::painting
     }
 
     void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                            const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept;
+                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
     /// @brief Paints the background and borders of each in-flow block box under @p fragment, which is at
     /// @p offset, in tree order.
     void PaintBlockDecorations(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                               const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+                               const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       for (const auto &child : fragment.Children)
       {
@@ -392,17 +1112,17 @@ namespace krys::web::painting
         }
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
-        PaintBoxDecorations(context, child, borderBox, canvasBackgroundBox, deviceScaleFactor);
-        PaintBlockDecorations(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+        PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
+        PaintBlockDecorations(context, child, borderBox.Location(), scope, deviceScaleFactor);
         PaintCollapsedBorderLines(context, child, borderBox.Location(), deviceScaleFactor);
       }
     }
 
-    void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item,
-                           const RectF &rect) noexcept
+    void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item, const RectF &rect,
+                           Maybe<Colour> colourOverride) noexcept
     {
       const auto &style = item.GeneratingBox->Style();
-      auto colour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
+      auto colour = colourOverride.value_or(style.ColorResolvingCurrentColor(css::PropertyId::Color));
       if (!colour.IsVisible() || item.RenderedText.empty() || !IsFragmentVisible(style))
       {
         return;
@@ -423,11 +1143,76 @@ namespace krys::web::painting
       (void)style.GetFontCascade().DrawText(context, run, origin);
     }
 
+    /// @brief Paints the background of @p item, a fragment of an inline box on @p fragment's lines (which is
+    /// at @p offset) whose rectangle there is @p itemRect. Its images run along the strip its fragments make
+    /// end to end, unless it's in one piece or `box-decoration-break: clone` repeats them in each.
+    /// @see https://drafts.csswg.org/css-break-4/#break-decoration
+    void PaintInlineBoxBackground(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                                  const layout::InlineFragment &item, const LayoutRect &itemRect,
+                                  const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      const auto &style = item.GeneratingBox->Style();
+      auto area = FragmentBackgroundArea {};
+      area.LayersStyle = &style;
+      area.BoxStyle = &style;
+      area.Rect = itemRect;
+      area.ImageRect = itemRect;
+      area.Border = FragmentBorderWidths(style);
+      auto zoom = style.UsedZoomForLength();
+      auto basis = fragment.ContentBoxRect.Width();
+      area.Padding = {css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingTop(), basis, zoom),
+                      css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingRight(), basis, zoom),
+                      css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingBottom(), basis, zoom),
+                      css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingLeft(), basis, zoom)};
+      // Cloned, each fragment has all its sides.
+      auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
+      area.ClosedEdges = {true, bool {item.IsLastForBox || clones}, true,
+                          bool {item.IsFirstForBox || clones}};
+      area.TextFragment = &fragment;
+      area.TextOffset = offset;
+      area.TextInlineBox = item.GeneratingBox.get();
+      // Only images and rounded corners care where the other fragments are.
+      auto inOnePiece =
+        (item.IsFirstForBox && item.IsLastForBox)
+        || (!css::HasImageInAnyLayer(style.BackgroundLayers()) && !css::computed::HasBorderRadius(style));
+      GraphicsContextStateSaver stateSaver(context, !inOnePiece);
+      if (!inOnePiece)
+      {
+        context.Clip(RectF(itemRect));
+        if (style.BoxDecorationBreak() != css::computed::BoxDecorationBreak::Clone)
+        {
+          // The widths of the fragments before it and of them all, in line order.
+          auto before = 0_lu;
+          auto total = 0_lu;
+          auto seenItem = false;
+          for (const auto &line : fragment.Lines)
+          {
+            for (const auto &other : line.Items)
+            {
+              if (other.GeneratingBox.get() != item.GeneratingBox.get())
+              {
+                continue;
+              }
+              seenItem |= &other == &item;
+              before += seenItem ? 0_lu : other.Rect.Width();
+              total += other.Rect.Width();
+            }
+          }
+          if (!style.IsLeftToRightDirection())
+          {
+            before = total - before - itemRect.Width();
+          }
+          area.ImageRect = LayoutRect(itemRect.X() - before, itemRect.Y(), total, itemRect.Height());
+        }
+      }
+      PaintFragmentBackground(context, area, scope, deviceScaleFactor);
+    }
+
     /// @brief Paints the inline content of @p fragment, which is at @p offset, and of each block box under
     /// it, in tree order: a replaced box's image, and on each line, its inline boxes' backgrounds and borders
     /// and its text, in order.
     void PaintInlineContent(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                            const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       // A replaced box's content, and a list marker, paint with the inline content.
       if (fragment.GeneratingBox->IsListMarkerBox())
@@ -463,23 +1248,24 @@ namespace krys::web::painting
             {
               auto borderBox = it->BorderBoxRect;
               borderBox.MoveBy(offset);
-              PaintBoxDecorations(context, *it, borderBox, canvasBackgroundBox, deviceScaleFactor);
-              PaintBlockContents(context, *it, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+              PaintBoxDecorations(context, *it, borderBox, scope, deviceScaleFactor);
+              PaintBlockContents(context, *it, borderBox.Location(), scope, deviceScaleFactor);
             }
             continue;
           }
-          auto rect = SnapRectToDevicePixels(itemRect, deviceScaleFactor);
           const auto &style = item.GeneratingBox->Style();
           if (!IsFragmentVisible(style))
           {
             continue;
           }
-          if (auto colour = FragmentBackgroundColour(style); colour.IsVisible())
+          if (HasFragmentBackground(style))
           {
-            context.FillRect(rect, colour);
+            PaintInlineBoxBackground(context, fragment, offset, item, itemRect, scope, deviceScaleFactor);
           }
-          PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, item.IsFirstForBox,
-                               item.IsLastForBox);
+          // Cloned, each fragment has all its sides.
+          auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
+          PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, item.IsFirstForBox || clones,
+                               item.IsLastForBox || clones);
         }
       }
       for (const auto &child : fragment.Children)
@@ -490,28 +1276,28 @@ namespace krys::web::painting
         }
         auto childOffset = offset;
         childOffset.MoveBy(child.BorderBoxRect.Location());
-        PaintInlineContent(context, child, childOffset, canvasBackgroundBox, deviceScaleFactor);
+        PaintInlineContent(context, child, childOffset, scope, deviceScaleFactor);
       }
     }
 
     void PaintFloats(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                     const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept;
+                     const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
     /// @brief Paints what's under @p fragment, which is at @p offset: the in-flow block boxes' backgrounds
     /// and borders, then the floats, then the inline content.
     void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                            const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
-      PaintBlockDecorations(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
-      PaintFloats(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
-      PaintInlineContent(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
+      PaintBlockDecorations(context, fragment, offset, scope, deviceScaleFactor);
+      PaintFloats(context, fragment, offset, scope, deviceScaleFactor);
+      PaintInlineContent(context, fragment, offset, scope, deviceScaleFactor);
     }
 
     /// @brief Paints each float under @p fragment, which is at @p offset, in tree order, each as a whole: its
     /// background and borders, then its contents.
     /// @see https://www.w3.org/TR/CSS2/zindex.html#painting-order
     void PaintFloats(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                     const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+                     const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       for (const auto &child : fragment.Children)
       {
@@ -523,11 +1309,11 @@ namespace krys::web::painting
         borderBox.MoveBy(offset);
         if (!IsFloatFragment(child))
         {
-          PaintFloats(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+          PaintFloats(context, child, borderBox.Location(), scope, deviceScaleFactor);
           continue;
         }
-        PaintBoxDecorations(context, child, borderBox, canvasBackgroundBox, deviceScaleFactor);
-        PaintBlockContents(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+        PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
+        PaintBlockContents(context, child, borderBox.Location(), scope, deviceScaleFactor);
       }
     }
 
@@ -563,23 +1349,21 @@ namespace krys::web::painting
     }
 
     void PaintStackingContext(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                              const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept;
+                              const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
     void PaintPositionedFragment(GraphicsContext &context, const PositionedFragment &positioned,
-                                 const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+                                 const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &fragment = *positioned.Fragment;
-      PaintBoxDecorations(context, fragment, positioned.BorderBox, canvasBackgroundBox, deviceScaleFactor);
+      PaintBoxDecorations(context, fragment, positioned.BorderBox, scope, deviceScaleFactor);
       if (fragment.GeneratingBox->Style().UsedZIndex().IsAuto())
       {
         // Painted as if it established a stacking context, with the positioned boxes in it left to the one
         // it's in.
-        PaintBlockContents(context, fragment, positioned.BorderBox.Location(), canvasBackgroundBox,
-                           deviceScaleFactor);
+        PaintBlockContents(context, fragment, positioned.BorderBox.Location(), scope, deviceScaleFactor);
         return;
       }
-      PaintStackingContext(context, fragment, positioned.BorderBox.Location(), canvasBackgroundBox,
-                           deviceScaleFactor);
+      PaintStackingContext(context, fragment, positioned.BorderBox.Location(), scope, deviceScaleFactor);
     }
 
     /// @brief Paints what's under @p fragment, which is at @p offset, as a stacking context: the positioned
@@ -587,7 +1371,7 @@ namespace krys::web::painting
     /// z-index up, and in tree order for the same z-index.
     /// @see https://www.w3.org/TR/CSS2/zindex.html#painting-order
     void PaintStackingContext(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                              const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+                              const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       // FIXME: Opacity, transforms and the other properties that establish stacking contexts, and
       // relatively positioned inline boxes, which paint with their lines.
@@ -598,12 +1382,12 @@ namespace krys::web::painting
         std::ranges::find_if(positioned, [](const auto &item) { return item.ZIndex >= 0; });
       for (auto it = positioned.begin(); it != firstNonNegative; ++it)
       {
-        PaintPositionedFragment(context, *it, canvasBackgroundBox, deviceScaleFactor);
+        PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
       }
-      PaintBlockContents(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
+      PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor);
       for (auto it = firstNonNegative; it != positioned.end(); ++it)
       {
-        PaintPositionedFragment(context, *it, canvasBackgroundBox, deviceScaleFactor);
+        PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
       }
     }
   }
@@ -611,15 +1395,28 @@ namespace krys::web::painting
   void PaintFragmentTree(const layout::BoxFragment &root, GraphicsContext &context,
                          float deviceScaleFactor) noexcept
   {
-    auto *canvasBackgroundBox = CanvasBackgroundBox(root);
-    if (canvasBackgroundBox)
+    auto scope = FragmentPaintScope {CanvasBackgroundBox(root), root.BorderBoxRect};
+    // The canvas paints the root's background, or the body's, over all of it, its images positioned in the
+    // root element's box.
+    if (scope.CanvasBackgroundBox)
     {
-      if (auto colour = FragmentBackgroundColour(canvasBackgroundBox->Style()); colour.IsVisible())
-      {
-        context.FillRect(RectF(root.BorderBoxRect), colour);
-      }
+      const auto &rootElement = root.Children.front();
+      auto rootBox = rootElement.BorderBoxRect;
+      rootBox.MoveBy(root.BorderBoxRect.Location());
+      const auto &rootStyle = rootElement.GeneratingBox->Style();
+      auto area = FragmentBackgroundArea {};
+      area.LayersStyle = &scope.CanvasBackgroundBox->Style();
+      area.BoxStyle = &rootStyle;
+      area.Rect = root.BorderBoxRect;
+      area.ImageRect = root.BorderBoxRect;
+      area.Border = FragmentBorderWidths(rootStyle);
+      area.Padding = FragmentPadding(rootElement, rootBox.Size(), area.Border);
+      area.RootBox = rootBox;
+      area.TextFragment = &rootElement;
+      area.TextOffset = rootBox.Location();
+      PaintFragmentBackground(context, area, scope, deviceScaleFactor);
     }
     // FIXME: The root element's stacking context paints its background under its negative z-indices.
-    PaintStackingContext(context, root, {}, canvasBackgroundBox, deviceScaleFactor);
+    PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
   }
 }

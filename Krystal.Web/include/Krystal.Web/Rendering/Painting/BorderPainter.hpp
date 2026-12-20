@@ -71,8 +71,8 @@ namespace krys::web
     BorderPainter(const RenderElement &, const PaintInfo &) noexcept;
 
     /// @brief Paints borders into @p context for a box without a renderer, such as a box fragment, at
-    /// @p deviceScaleFactor; border images aren't painted.
-    BorderPainter(GraphicsContext &context, float deviceScaleFactor) noexcept;
+    /// @p deviceScaleFactor, in black if @p forceBlackBorder (as a mask); border images aren't painted.
+    BorderPainter(GraphicsContext &context, float deviceScaleFactor, bool forceBlackBorder = false) noexcept;
 
     void PaintBorder(const LayoutRect &, const css::ComputedStyle &, BleedAvoidance = BleedAvoidance::None,
                      RectEdges<bool> closedEdges = {true}) const noexcept;

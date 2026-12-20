@@ -68,6 +68,53 @@ namespace krys::boo::tests
                          u8R"html(<div style="height: 30px; background: white"></div></body>)html");
   }
 
+  TEST_CASE("FragmentPainting: background images match the render tree's", "[FragmentPainting]")
+  {
+    // Each layer is sized, positioned and tiled in its origin box, clipped to its clip box (or the text or
+    // borders), under rounded corners; an inline box's run along its fragments, a row's across its cells, and
+    // the canvas's from the root element's box.
+    CheckFragmentPaintingMatchesRenderTree(
+      "background-images",
+      u8R"html(<!DOCTYPE html><style>body { margin: 6px } div { display: inline-block; width: 52px; height: 30px; margin: 2px; vertical-align: top }</style>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat center"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) repeat-x 0 50%"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) space"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) round; background-size: 7px 7px"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat; background-size: contain"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat; background-size: cover"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat 100% 100% / 12px auto content-box; padding: 4px"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) padding-box; border: 4px dashed navy"></div>)html"
+      u8R"html(<div style="background: lime url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) content-box content-box; padding: 5px"></div>)html"
+      u8R"html(<div style="background: linear-gradient(to right, rgb(255 0 0 / 50%), transparent), url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==), linear-gradient(red, blue); background-blend-mode: multiply"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) orange; border: 4px solid rgb(0 0 0 / 50%); border-radius: 10px"></div>)html"
+      u8R"html(<div style="background: teal; border: 3px dotted; border-radius: 12px"></div>)html"
+      u8R"html(<div style="background: coral; border: 6px solid navy; border-radius: 14px"></div>)html"
+      u8R"html(<div style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 2px 3px; border: 5px solid rgb(0 0 255 / 40%); border-radius: 8px 0"></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "inline-backgrounds",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px; width: 200px } p { margin: 2px 0 } span { padding: 0 3px; border: 2px solid }</style>)html"
+      u8R"html(<p>Some <span style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)">inline text with an image that wraps</span> here.</p>)html"
+      u8R"html(<p>And <span style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==); box-decoration-break: clone">cloned in each of its pieces</span>.</p>)html"
+      u8R"html(<p style="font: bold 20px 'Liberation Sans'; background: linear-gradient(90deg, red, blue); background-clip: text; color: transparent">Clipped</p>)html"
+      u8R"html(<p style="background: linear-gradient(red, blue) border-area; border: 6px dashed; color: transparent; height: 10px"></p>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "table-background-images",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { padding: 4px; border: 1px solid }</style>)html"
+      u8R"html(<table style="border-spacing: 3px"><col style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 2px 2px"><tbody style="background: linear-gradient(to right, #fcc, #ccf)">)html"
+      u8R"html(<tr style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat 50% 0"><td>One</td><td>Two</td><td>Three</td></tr>)html"
+      u8R"html(<tr><td>Four</td><td style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat 100% 100%">Five</td><td>Six</td></tr></tbody></table>)html"
+      u8R"html(<table style="border-collapse: collapse; margin-top: 4px"><tr style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 1px 0"><td>Seven</td><td>Eight</td></tr></table>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "canvas-background-image",
+      u8R"html(<!DOCTYPE html><style>html { background: #eef url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat 20px 30px } body { margin: 8px; height: 100px; border: 2px solid }</style>)html"
+      u8R"html(<div style="height: 40px; margin: 10px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) fixed no-repeat 50% 50%; border: 1px solid"></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "body-background-image",
+      u8R"html(<!DOCTYPE html><style>body { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) repeat-y 10px 0; margin: 8px }</style><p>The body background paints the canvas.</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave

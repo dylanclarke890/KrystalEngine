@@ -101,6 +101,17 @@ namespace krys::web::layout
     BoxSide Side {BoxSide::Top};
   };
 
+  /// @brief A box whose background a table cell paints under its own.
+  struct CellBackgroundBox
+  {
+    /// @brief The column group, column, row group or row.
+    CheckedPtr<const Box> GeneratingBox;
+
+    /// @brief Where its background images are positioned, relative to the cell's border box: a row's or row
+    /// group's own rectangle less the border spacing at its ends, or the cell's for a column or column group.
+    LayoutRect ImageRect;
+  };
+
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
   /// @see https://drafts.csswg.org/css-break-4/#box-fragment
   struct BoxFragment
@@ -140,7 +151,7 @@ namespace krys::web::layout
 
     /// @brief The boxes whose backgrounds a table cell paints under its own: its column group's, column's,
     /// row group's and row's.
-    List<CheckedPtr<const Box>> BackgroundBoxes;
+    List<CellBackgroundBox> BackgroundBoxes;
 
     /// @brief Whether it paints its own background: not a table row's or row group's, which their cells
     /// paint.

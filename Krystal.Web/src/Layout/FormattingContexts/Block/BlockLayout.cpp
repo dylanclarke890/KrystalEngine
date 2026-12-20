@@ -3738,17 +3738,30 @@ namespace krys::web::layout
               }
               else
               {
+                // A column's images are positioned in the cell, and a row's or row group's in it, less the
+                // border spacing at its ends, as the render tree has them.
+                auto &backgrounds = laidOut.Fragment.BackgroundBoxes;
+                const auto &cellRect = laidOut.Fragment.BorderBoxRect;
+                auto ownRect = LayoutRect(LayoutPoint {}, cellRect.Size());
                 if (auto column = TableColumnAt(grid, cell.RealColumn))
                 {
                   const auto &entry = grid.Columns[column->Index];
                   if (entry.Group)
                   {
-                    laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Group));
+                    backgrounds.push_back({ShareCheckedPtr<const Box>(entry.Group), ownRect});
                   }
-                  laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(entry.Box));
+                  backgrounds.push_back({ShareCheckedPtr<const Box>(entry.Box), ownRect});
                 }
-                laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(rowGroup.RowGroup));
-                laidOut.Fragment.BackgroundBoxes.push_back(ShareCheckedPtr<const Box>(&row));
+                auto ends = collapsed ? 0_lu : spacing.Width();
+                auto groupTop = collapsed || group ? 0_lu : spacing.Height();
+                auto groupBottom = collapsed ? 0_lu : spacing.Height();
+                backgrounds.push_back(
+                  {ShareCheckedPtr<const Box>(rowGroup.RowGroup),
+                   LayoutRect(ends - cellRect.X(), groupTop - rowPositions[rowIndex],
+                              contentWidth - ends - ends, rowPositions.back() - groupTop - groupBottom)});
+                backgrounds.push_back({ShareCheckedPtr<const Box>(&row),
+                                       LayoutRect(ends - cellRect.X(), 0_lu, contentWidth - ends - ends,
+                                                  rowFragment.BorderBoxRect.Height())});
               }
               if (rowIndex == 0 && !hasBaselineRow && !rowBaselines[0])
               {
@@ -3759,6 +3772,10 @@ namespace krys::web::layout
                   cellContentBottom = std::max(cellContentBottom.value_or(contentBottom), contentBottom);
                 }
               }
+              // Its content box stretches with it.
+              laidOut.Fragment.ContentBoxRect.SetHeight(
+                std::max(0_lu, laidOut.Fragment.BorderBoxRect.Height() - laidOut.Fragment.ContentBoxRect.Y()
+                                 - cellEdges[index].Border.Bottom - cellEdges[index].Padding.Bottom));
               groupCellRects[index] = laidOut.Fragment.BorderBoxRect;
               groupCellRects[index].Move(rowGroupFragment.BorderBoxRect.X(),
                                          rowGroupFragment.BorderBoxRect.Y() + rowPositions[rowIndex]);

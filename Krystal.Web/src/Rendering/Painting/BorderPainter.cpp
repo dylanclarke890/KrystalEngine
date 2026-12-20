@@ -166,9 +166,10 @@ namespace krys::web
   {
   }
 
-  BorderPainter::BorderPainter(GraphicsContext &context, float deviceScaleFactor) noexcept
+  BorderPainter::BorderPainter(GraphicsContext &context, float deviceScaleFactor,
+                               bool forceBlackBorder) noexcept
       : _renderer(nullptr), _context(context), _paintRect(LayoutRect::InfiniteRect()),
-        _deviceScaleFactor(deviceScaleFactor), _forceBlackBorder(false)
+        _deviceScaleFactor(deviceScaleFactor), _forceBlackBorder(forceBlackBorder)
   {
   }
 
