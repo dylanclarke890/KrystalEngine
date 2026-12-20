@@ -340,9 +340,10 @@ namespace krys::web::layout
         }
         else
         {
-          // FIXME: The density of images chosen from a srcset.
+          // A source chosen from a srcset by its density covers fewer pixels the denser it is.
           attributes.IntrinsicSize =
             cachedImage->ImageSizeForRenderer(nullptr, style.UsedZoom(), CachedImage::IntrinsicSize);
+          attributes.IntrinsicSize.Scale(image.ImageDevicePixelRatio());
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
         }
         auto box =

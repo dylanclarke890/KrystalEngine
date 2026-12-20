@@ -525,6 +525,7 @@ namespace krys::web::layout::tests
       u8R"html(<section>xx <img src="file:///image.png" style="width: 50px; max-width: 16px"></section>)html"
       u8R"html(<section style="display: flow-root"><div style="float: left; width: 50px; height: 20px"></div>)html"
       u8R"html(<img src="file:///image.png" style="display: block; width: 60px"></section>)html"
+      u8R"html(<section>x <img srcset="file:///image.png 2x"> <img srcset="file:///image.png 0.5x"> y</section>)html"
       u8R"html(<section style="height: 40px"><img src="file:///image.png" style="position: absolute; )html"
       u8R"html(right: 5px; bottom: 5px; height: 20px"></section>)html",
       SizeI(800, 600));

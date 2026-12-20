@@ -232,6 +232,13 @@ namespace krys::web
     /// @brief The `alt` attribute, or else the `title` attribute, or null if it has neither.
     KRYS_NODISCARD Maybe<DOMString> AltText() const noexcept;
 
+    /// @brief The ratio its image's size is scaled by: the inverse of the density of the source chosen from
+    /// its `srcset`.
+    KRYS_NODISCARD float ImageDevicePixelRatio() const noexcept
+    {
+      return _imageDevicePixelRatio;
+    }
+
     /// @brief The image the element shows, as loaded, as decoded, and the loader that loads it.
     KRYS_NODISCARD CachedImage *GetCachedImage() const noexcept;
 
