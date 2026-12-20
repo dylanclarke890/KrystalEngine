@@ -676,6 +676,19 @@ namespace krys::web::layout::tests
       u8R"html(<tr><td id=e3>x</td><td id=e4>x</td><td id=e5>x</td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: tables in cells match the render tree", "[Layout][BlockLayout][css2:tables]")
+  {
+    // A table's percentage columns widen it to fit their content at those percentages, but not in a cell,
+    // whose own table's columns do.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 1px solid; padding: 2px } table { margin-bottom: 4px }",
+      u8R"html(<table><tr><td id=a1 style="width: 20%">xx</td><td id=a2>xxxxxxxx</td></tr></table>)html"
+      u8R"html(<table><tr><td id=b1><table id=b2><tr><td id=b3 style="width: 20%">xx</td><td id=b4>xxxxxxxx</td></tr>)html"
+      u8R"html(</table></td><td id=b5>x</td></tr></table>)html"
+      u8R"html(<table><tr><td id=c1><div id=c2><table id=c3><tr><td id=c4 style="width: 50%">x</td><td id=c5>xxx</td></tr>)html"
+      u8R"html(</table></div></td></tr></table>)html"));
+  }
+
   TEST_CASE("BlockLayout: table heights match the render tree", "[Layout][BlockLayout][css2:height-layout]")
   {
     // A table's specified height gives its first body's rows the height they don't take: rows with

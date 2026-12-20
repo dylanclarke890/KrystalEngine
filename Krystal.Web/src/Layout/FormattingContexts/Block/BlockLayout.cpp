@@ -1079,7 +1079,7 @@ namespace krys::web::layout
     KRYS_NODISCARD Maybe<TableCollapsedBorders> ResolveTableCollapsedBorders(const ElementBox &table,
                                                                              const TableGrid &grid) noexcept
     {
-      // FIXME: Columns and column groups, and right-to-left and vertical tables.
+      // FIXME: Right-to-left and vertical tables.
       const auto &style = table.Style();
       if (style.BorderCollapse() != css::computed::BorderCollapse::Collapse)
       {
@@ -2177,10 +2177,24 @@ namespace krys::web::layout
           maximumForNonPercent =
             remainingPercent > 0 ? maximumForNonPercent * 100 / remainingPercent : tableMaximumWidth;
         }
-        // FIXME: Not scaling a table in a cell, whose columns the outer table scales.
         widths.ScaledWidth = std::min(LayoutUnit(tableMaximumWidth),
                                       LayoutUnit(std::max(maximumForPercent, maximumForNonPercent)));
-        maximum = std::max(maximum, widths.ScaledWidth);
+        // A table in a cell isn't scaled: the outer table's columns are.
+        // FIXME: Nor in a flex or grid container, once they're laid out.
+        auto isInTableCell = false;
+        for (const auto *ancestor = &table; !ancestor->IsInitialContainingBlock();
+             ancestor = &ancestor->Parent())
+        {
+          if (ancestor != &table && ancestor->IsTableCell())
+          {
+            isInTableCell = true;
+            break;
+          }
+        }
+        if (!isInTableCell)
+        {
+          maximum = std::max(maximum, widths.ScaledWidth);
+        }
         maximum = std::max(maximum, LayoutUnit(std::min(spanningMaximum, tableMaximumWidth)));
 
         auto edges = TableBoxEdges(style, 0_lu, collapsed);
