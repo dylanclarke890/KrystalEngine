@@ -172,6 +172,16 @@ namespace krys::boo::tests
       u8R"html(<tr style="background: #fcf"><td>Four</td><td style="background: #fff">Five</td><td>Six</td></tr></tbody>)html"
       u8R"html(<caption style="caption-side: bottom">Below</caption></table>)html");
     CheckFragmentPaintingMatchesRenderTree(
+      "table-visibility",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { border: 2px solid #357; )html"
+      u8R"html(background: #fc8 } table { margin-bottom: 6px }</style><table><tr><td>One</td><td>Two</td></tr>)html"
+      u8R"html(<tr style="visibility: collapse; background: #8cf"><td>Gone</td><td>Too</td></tr><tr><td>Three</td>)html"
+      u8R"html(<td style="visibility: hidden">Hidden</td></tr></table>)html"
+      u8R"html(<table style="border-collapse: collapse"><tr><td>A</td><td style="visibility: hidden">B</td><td>C</td></tr></table>)html"
+      u8R"html(<div style="visibility: hidden; border: 3px solid red; background: pink">Hidden <span )html"
+      u8R"html(style="visibility: visible; border: 1px solid">shown</span> <img style="width: 10px; height: 10px; )html"
+      u8R"html(background: blue"></div><ul style="visibility: hidden"><li>item</li></ul>)html");
+    CheckFragmentPaintingMatchesRenderTree(
       "table-empty-cells",
       u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { border: 2px solid #357; )html"
       u8R"html(background: #fc8; width: 40px; height: 20px } table { empty-cells: hide; margin-bottom: 6px })html"

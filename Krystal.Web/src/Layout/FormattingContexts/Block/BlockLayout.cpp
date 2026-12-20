@@ -3,6 +3,7 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesQueries.hpp"
@@ -292,7 +293,8 @@ namespace krys::web::layout
     /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-height
     KRYS_NODISCARD LayoutSize ReplacedContentSize(const ElementBox &box, LayoutUnit containingBlockWidth,
                                                   Maybe<LayoutUnit> containingBlockHeight,
-                                                  const BlockLayoutBoxEdges &edges) noexcept
+                                                  const BlockLayoutBoxEdges &edges,
+                                                  bool percentageHeightIncludesEdges = false) noexcept
     {
       // FIXME: The constraint table for min and max sizes when both the width and height are auto.
       const auto &style = box.Style();
@@ -302,6 +304,12 @@ namespace krys::web::layout
         BlockLayoutContentSize(style.Width(), containingBlockWidth, horizontalBorderAndPadding, style);
       auto height =
         BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
+      if (const auto &specifiedHeight = style.Height();
+          percentageHeightIncludesEdges && height && style.BoxSizing() == css::computed::BoxSizing::ContentBox
+          && (specifiedHeight.TryPercentage() || specifiedHeight.IsCalculated()))
+      {
+        height = std::max(0_lu, *height - verticalBorderAndPadding);
+      }
       auto naturalSize = box.HasIntrinsicWidth() ? box.IntrinsicWidth() : 0_lu;
       auto naturalHeight = box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu;
       auto hasRatio = naturalSize > 0 && naturalHeight > 0;
@@ -1564,6 +1572,14 @@ namespace krys::web::layout
       /// context had laid out, for their fragments once it places them.
       HashMap<const Box *, LaidOutBlockBox> _inlineContentLayouts;
 
+      /// @brief Each block container's definite content height, if it has one, for the percentage heights of
+      /// the atomic inline-level boxes in its lines.
+      HashMap<const Box *, Maybe<LayoutUnit>> _definiteContentHeights;
+
+      /// @brief The replaced boxes whose percentage heights are of a table cell's, which include their
+      /// borders and padding.
+      HashSet<const Box *> _replacedHeightsInCells;
+
     public:
       explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
       {
@@ -1641,7 +1657,8 @@ namespace krys::web::layout
         // A replaced box's size comes from its content.
         auto replacedSize =
           box.IsReplacedBox() && !insetContentWidth
-            ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges))
+            ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges,
+                                                    _replacedHeightsInCells.contains(&box)))
             : null;
         if (replacedSize)
         {
@@ -1736,6 +1753,7 @@ namespace krys::web::layout
         geometry.SetContentBoxWidth(usedWidth);
         geometry.SetContentBoxHeight(definiteHeight.value_or(0_lu));
         geometry.SetTopLeft({contentLeft + margin.Left, top});
+        _definiteContentHeights.insert_or_assign(&box, definiteHeight);
 
         // A block formatting context root contains its floats, and its children's margins don't collapse with
         // its own. Otherwise margins collapse with the children's unless border or padding separates them;
@@ -2947,7 +2965,7 @@ namespace krys::web::layout
                                                     LayoutUnit contentLeft, LayoutUnit top,
                                                     Maybe<LayoutUnit> borderBoxWidthBesideFloats) noexcept
       {
-        // FIXME: visibility: collapse.
+        // FIXME: visibility: collapse on columns and column groups, which the render tree ignores.
         const auto &style = table.Style();
         auto grid = BuildTableGrid(_tree, table);
         auto collapsed = ResolveTableCollapsedBorders(table, grid);
@@ -3205,6 +3223,20 @@ namespace krys::web::layout
             rowPositions[rowIndex + 1] =
               std::max(rowPositions[rowIndex + 1] + spacing.Height(), rowPositions[rowIndex]);
           }
+          // A row with visibility: collapse takes no height, nor spacing.
+          for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
+          {
+            if (rowGroup.Rows[rowIndex]->Style().Visibility() == css::computed::Visibility::Collapse)
+            {
+              if (auto delta = rowPositions[rowIndex + 1] - rowPositions[rowIndex]; delta > 0)
+              {
+                for (auto later = rowIndex + 1; later <= rowCount; ++later)
+                {
+                  rowPositions[later] -= delta;
+                }
+              }
+            }
+          }
           totalRowGroupHeight += rowPositions.back();
         }
 
@@ -3258,7 +3290,12 @@ namespace krys::web::layout
           for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
           {
             const auto &row = *rowGroup.Rows[rowIndex];
-            auto rowHeight = rowPositions[rowIndex + 1] - rowPositions[rowIndex] - spacing.Height();
+            // A collapsed row, or any row of a collapsed row group, is 0 high.
+            auto rowHeight =
+              row.Style().Visibility() == css::computed::Visibility::Collapse
+                  || rowGroup.RowGroup->Style().Visibility() == css::computed::Visibility::Collapse
+                ? 0_lu
+                : rowPositions[rowIndex + 1] - rowPositions[rowIndex] - spacing.Height();
             BoxFragment rowFragment;
             rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(&row);
             rowFragment.PaintsOwnBorders = false;
@@ -3299,9 +3336,13 @@ namespace krys::web::layout
               auto offset = TableCellContentOffset(*cell.Box, laidOut, cellEdges[index], cellHeight,
                                                    rowBaselines[rowIndex]);
               MoveTableCellContent(laidOut.Fragment, offset);
-              laidOut.Fragment.BorderBoxRect =
-                LayoutRect(columnPositions[cell.Column] + spacing.Width(), 0_lu,
-                           laidOut.Fragment.BorderBoxRect.Width(), std::max(cellHeight, height));
+              laidOut.Fragment.BorderBoxRect = LayoutRect(
+                columnPositions[cell.Column] + spacing.Width(), 0_lu, laidOut.Fragment.BorderBoxRect.Width(),
+                // A cell in a collapsed row takes what's left of its rows' height, less the
+                // spacing, even below 0, as the render tree's does; it's invisible.
+                row.Style().Visibility() == css::computed::Visibility::Collapse
+                  ? cellHeight
+                  : std::max(cellHeight, height));
               auto &cellGeometry = _layoutState->EnsureGeometryForBox(*cell.Box);
               cellGeometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
               laidOut.Fragment.PaintsOwnBorders = !collapsed;
@@ -3399,7 +3440,10 @@ namespace krys::web::layout
                 for (auto column = grid.ColumnCount; column-- > 0;)
                 {
                   auto index = rowGroup.Slots[row][column];
-                  if (!index || rowGroup.Cells[*index].Row != row || rowGroup.Cells[*index].Column != column)
+                  // An invisible cell paints none of its collapsed borders.
+                  if (!index || rowGroup.Cells[*index].Row != row || rowGroup.Cells[*index].Column != column
+                      || css::used::Visibility(rowGroup.Cells[*index].Box->Style())
+                           != css::computed::Visibility::Visible)
                   {
                     continue;
                   }
@@ -3450,35 +3494,57 @@ namespace krys::web::layout
       KRYS_NODISCARD static bool TableCellChildrenFlex(const ElementBox &cell, const LaidOutBlockBox &laidOut,
                                                        LayoutUnit height) noexcept
       {
-        // FIXME: Descendants with percentage heights deeper in the cell, and form controls.
+        // FIXME: Form controls, once the box tree has them.
         const auto &style = cell.Style();
         const auto &table = cell.Parent().Parent().Parent();
         auto flexAll =
           style.Height().TryFixed()
           || (!table.Style().Height().IsAuto() && height != laidOut.Fragment.BorderBoxRect.Height());
+        auto flexes = [&](const Box &descendant)
+        {
+          const auto &descendantHeight = descendant.Style().Height();
+          if (!descendantHeight.TryPercentage() && !descendantHeight.IsCalculated())
+          {
+            return false;
+          }
+          return flexAll
+                 || (!style.Height().IsAuto()
+                     && (descendant.Style().OverflowY() == css::computed::Overflow::Scroll
+                         || descendant.Style().OverflowY() == css::computed::Overflow::Auto
+                         || (descendant.IsReplacedBox()
+                             && (descendant.IsBlockLevelBox() || descendant.IsAtomicInlineBox()))));
+        };
         for (auto *child = cell.FirstChild(); child; child = child->NextSibling())
         {
-          const auto &childHeight = child->Style().Height();
-          if (!childHeight.TryPercentage() && !childHeight.IsCalculated())
-          {
-            continue;
-          }
-          auto flexes =
-            flexAll
-            || (!style.Height().IsAuto()
-                && (child->Style().OverflowY() == css::computed::Overflow::Scroll
-                    || child->Style().OverflowY() == css::computed::Overflow::Auto
-                    || (child->IsReplacedBox() && (child->IsBlockLevelBox() || child->IsAtomicInlineBox()))));
           // A table with no rows doesn't.
           auto *childBox = DynamicDowncast<ElementBox>(*child);
-          if (flexes
+          if (flexes(*child)
               && !(childBox && childBox->Style().Display() == css::computed::Display::Table
                    && !childBox->FirstChild()))
           {
             return true;
           }
         }
-        return false;
+        // Nor do boxes whose percentages resolve against the cell's height deeper in it: in anonymous blocks
+        // and inline boxes, which aren't containing blocks.
+        auto hasFlexingDescendant = [&](this auto &self, const ElementBox &container, bool isCell) -> bool
+        {
+          for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+          {
+            if (!isCell && flexes(*child))
+            {
+              return true;
+            }
+            auto *childBox = DynamicDowncast<ElementBox>(*child);
+            if (childBox && ((childBox->IsAnonymous() && childBox->IsBlockBox()) || childBox->IsInlineBox())
+                && self(*childBox, false))
+            {
+              return true;
+            }
+          }
+          return false;
+        };
+        return hasFlexingDescendant(cell, true);
       }
 
       /// @brief Whether @p cell aligns its content to its row's baseline.
@@ -3641,10 +3707,46 @@ namespace krys::web::layout
         }
         const auto &containingBlock = FormattingContext::ContainingBlock(box);
         auto width = _layoutState->GeometryForBox(containingBlock).ContentBoxWidth();
+        // Its percentage height resolves against its containing block's height, or past an anonymous block,
+        // its parent's, as the render tree's do.
+        const auto *heightContainer = &containingBlock;
+        while (heightContainer->IsAnonymous() && heightContainer->IsBlockBox()
+               && !heightContainer->IsInitialContainingBlock())
+        {
+          heightContainer = &heightContainer->Parent();
+        }
+        auto containingBlockHeight = Maybe<LayoutUnit> {};
+        if (auto it = _definiteContentHeights.find(heightContainer); it != _definiteContentHeights.end())
+        {
+          containingBlockHeight = it->second;
+        }
+        // A replaced box's percentage of a cell's height is of its specified height if that's fixed, or else
+        // of its height so far, never squeezing the box below its natural height; and it includes the box's
+        // borders and padding, as the render tree has it.
+        // FIXME: Cells further up, past blocks with auto heights.
+        if (box.IsReplacedBox() && heightContainer->IsTableCell())
+        {
+          const auto &cellStyle = heightContainer->Style();
+          if (auto fixed = cellStyle.Height().TryFixed())
+          {
+            auto height = css::ToUsed<LayoutUnit>(*fixed, cellStyle.UsedZoomForLength());
+            if (cellStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
+            {
+              height -= ResolveBlockLayoutBoxEdges(cellStyle, 0_lu).VerticalBorderAndPadding();
+            }
+            containingBlockHeight = std::max(0_lu, height);
+          }
+          else
+          {
+            auto natural = box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu;
+            containingBlockHeight = std::max(containingBlockHeight.value_or(0_lu), natural);
+          }
+          _replacedHeightsInCells.insert(&box);
+        }
         // It establishes its own block formatting context, or is replaced, so these floats are never placed
         // in.
         auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
-        auto laidOut = LayoutBlockBox(box, width, null, 0_lu, 0_lu, *unusedFloats);
+        auto laidOut = LayoutBlockBox(box, width, containingBlockHeight, 0_lu, 0_lu, *unusedFloats);
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
@@ -3655,6 +3757,16 @@ namespace krys::web::layout
         if (!box.IsFloatingPositioned() && baseline)
         {
           const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *baseline);
+        }
+        else if (!box.IsFloatingPositioned() && box.IsReplacedBox()
+                 && box.Style().Display() == css::computed::Display::Inline)
+        {
+          // An inline replaced box's baseline is its bottom margin edge, rounded to a whole pixel, as the
+          // render tree gives it.
+          auto marginBoxHeight =
+            laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(
+            LayoutUnit(std::round(marginBoxHeight.ToFloat())));
         }
         _inlineContentLayouts.insert_or_assign(&box, krys::move(laidOut));
       }

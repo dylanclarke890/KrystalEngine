@@ -458,6 +458,7 @@ namespace krys::web::layout::tests
       u8R"html(style="height: 24px"> <img src="file:///image.png" style="width: 30px; height: 10px"></section>)html"
       u8R"html(<section><img src="file:///image.png" style="display: block; width: 25%; margin: 0 auto; )html"
       u8R"html(border: 2px solid; padding: 3px"></section>)html"
+      u8R"html(<section>x <img src="file:///image.png" style="height: 17.5px; margin-bottom: 0.25px"> y</section>)html"
       u8R"html(<section><img src="file:///image.png" style="float: right; width: 20px; margin: 4px">)html"
       u8R"html(xx xx xx xx xx xx xx xx xx xx xx xx xx xx xx</section>)html"
       u8R"html(<section>xx <img src="file:///image.png" style="width: 50px; max-width: 16px"></section>)html"
@@ -676,6 +677,20 @@ namespace krys::web::layout::tests
       u8R"html(<tr><td id=e3>x</td><td id=e4>x</td><td id=e5>x</td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: collapsed table rows match the render tree",
+            "[Layout][BlockLayout][css2:dynamic-effects]")
+  {
+    // A row with visibility: collapse takes no height or spacing.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 1px solid; padding: 2px } table { margin-bottom: 4px; border-spacing: 3px }",
+      u8R"html(<table><tr><td id=a1>x</td><td id=a2>xx</td></tr><tr id=a3 style="visibility: collapse"><td id=a4>x<br>x</td>)html"
+      u8R"html(<td id=a5>xxxx</td></tr><tr><td id=a6>x</td><td id=a7>x</td></tr></table>)html"
+      u8R"html(<table style="height: 100px"><tr style="visibility: collapse"><td id=b1>x</td></tr><tr><td id=b2>x</td></tr>)html"
+      u8R"html(</table>)html"
+      u8R"html(<table><tbody id=c1 style="visibility: collapse"><tr><td id=c2>x</td></tr></tbody><tr><td id=c3>x</td></tr>)html"
+      u8R"html(</table>)html"));
+  }
+
   TEST_CASE("BlockLayout: absolutely positioned tables match the render tree",
             "[Layout][BlockLayout][css2:tables]")
   {
@@ -726,7 +741,11 @@ namespace krys::web::layout::tests
       u8R"html(<table id=f style="height: 30px"></table>)html"
       u8R"html(<table style="height: 80px"><tr><td id=g1><div id=g2 style="height: 50%; border: 1px solid"></div></td>)html"
       u8R"html(<td id=g3 style="vertical-align: baseline">x</td></tr></table>)html"
-      u8R"html(<table><tr><td id=h1 style="height: 60px"><div id=h2 style="height: 50%; border: 1px solid"></div>x</td></tr></table>)html"));
+      u8R"html(<table><tr><td id=h1 style="height: 60px"><div id=h2 style="height: 50%; border: 1px solid"></div>x</td></tr></table>)html"
+      u8R"html(<table><tr><td id=i1 style="height: 50px">x <img id=i2 src="file:///image.png" style="height: 50%"></td>)html"
+      u8R"html(<td id=i3 style="height: 40px">x <span><img id=i4 src="file:///image.png" style="height: 100%"></span></td></tr>)html"
+      u8R"html(</table><table style="height: 80px"><tr><td id=j1>x <img id=j2 src="file:///image.png" style="height: 25%">)html"
+      u8R"html(<div id=j3>block</div></td></tr></table>)html"));
   }
 
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")

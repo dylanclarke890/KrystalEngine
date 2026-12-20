@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Painting/FragmentPainter.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
@@ -22,6 +23,12 @@ namespace krys::web::painting
   namespace
   {
     using layout::BoxFragment;
+
+    /// @brief Whether a box with @p style paints itself: its descendants may still, if they're visible.
+    KRYS_NODISCARD bool IsFragmentVisible(const css::ComputedStyle &style) noexcept
+    {
+      return css::used::Visibility(style) == css::computed::Visibility::Visible;
+    }
 
     KRYS_NODISCARD Colour FragmentBackgroundColour(const css::ComputedStyle &style) noexcept
     {
@@ -156,6 +163,10 @@ namespace krys::web::painting
                          float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
+      if (!IsFragmentVisible(style))
+      {
+        return;
+      }
       auto colour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
       const auto &metrics = style.MetricsOfPrimaryFont();
       const auto &listStyleType = style.ListStyleType();
@@ -200,7 +211,7 @@ namespace krys::web::painting
     {
       // FIXME: object-fit and object-position, the image's orientation and its interpolation quality.
       auto *image = Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage();
-      if (!image || image->IsNull())
+      if (!image || image->IsNull() || !IsFragmentVisible(fragment.GeneratingBox->Style()))
       {
         return;
       }
@@ -227,6 +238,11 @@ namespace krys::web::painting
       }
       auto rect = SnapRectToDevicePixels(decorationRect, deviceScaleFactor);
       const auto &style = fragment.GeneratingBox->Style();
+      // The canvas paints the root's background whatever its visibility.
+      if (!IsFragmentVisible(style))
+      {
+        return;
+      }
       // A table cell paints its column group's, column's, row group's and row's backgrounds under its own.
       // FIXME: Background images, positioned in the box they're from.
       for (const auto &box : fragment.BackgroundBoxes)
@@ -316,7 +332,7 @@ namespace krys::web::painting
     {
       const auto &style = item.GeneratingBox->Style();
       auto colour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
-      if (!colour.IsVisible() || item.RenderedText.empty())
+      if (!colour.IsVisible() || item.RenderedText.empty() || !IsFragmentVisible(style))
       {
         return;
       }
@@ -380,6 +396,10 @@ namespace krys::web::painting
           }
           auto rect = SnapRectToDevicePixels(itemRect, deviceScaleFactor);
           const auto &style = item.GeneratingBox->Style();
+          if (!IsFragmentVisible(style))
+          {
+            continue;
+          }
           if (auto colour = FragmentBackgroundColour(style); colour.IsVisible())
           {
             context.FillRect(rect, colour);
