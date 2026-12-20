@@ -253,10 +253,10 @@ namespace krys::web::layout
       /// @p containingBlockHeight high if that's definite, expecting it at @p top in its parent, whose
       /// content box starts at @p contentLeft. Floats are placed in @p placedFloats, those of the block
       /// formatting context it's in. The fragment comes back at that position.
-      KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
-                                                    Maybe<LayoutUnit> containingBlockHeight,
-                                                    LayoutUnit contentLeft, LayoutUnit top,
-                                                    PlacedFloats &placedFloats) noexcept
+      KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(
+        const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
+        LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
+        Maybe<LayoutUnit> borderBoxWidthBesideFloats = null) noexcept
       {
         const auto &style = box.Style();
         auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
@@ -277,6 +277,11 @@ namespace krys::web::layout
           // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
           auto intrinsic = ContentIntrinsicWidths(box);
           width = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
+        }
+        if (!width && borderBoxWidthBesideFloats)
+        {
+          // A float avoider narrowed to fit beside floats.
+          width = std::max(0_lu, *borderBoxWidthBesideFloats - horizontalBorderAndPadding);
         }
         auto usedWidth = BlockLayoutClamp(
           width.value_or(available),
@@ -330,8 +335,6 @@ namespace krys::web::layout
         // A block formatting context root contains its floats, and its children's margins don't collapse with
         // its own. Otherwise margins collapse with the children's unless border or padding separates them;
         // at the bottom, only if the height is auto.
-        // FIXME: Narrow or move a block formatting context root in normal flow so it doesn't overlap the
-        // floats beside it.
         auto establishesBlockFormattingContext = IsBlockFormattingContextRoot(box);
         UniquePtr<PlacedFloats> ownFloats;
         if (establishesBlockFormattingContext)
@@ -403,9 +406,20 @@ namespace krys::web::layout
               }
             }
 
+            // A block formatting context root's border box mustn't overlap the floats beside it: it's laid
+            // out as wide as the line at its top allows, and then placed beside the floats over its height,
+            // or below them where it doesn't fit, as the render tree does.
+            // @see https://www.w3.org/TR/CSS2/visuren.html#bfc-next-to-float
+            auto avoidsFloats = IsBlockFormattingContextRoot(childBox) && !childFloats.IsEmpty();
+            auto besideFloats = Maybe<FloatAvoidance> {};
+            if (avoidsFloats)
+            {
+              besideFloats =
+                AvoidFloats(box, childBox, null, usedWidth, childContentLeft, childTop, 0_lu, childFloats);
+            }
             auto floatsBefore = childFloats.GetList().size();
-            auto laidOut =
-              LayoutBlockBox(childBox, usedWidth, definiteHeight, childContentLeft, childTop, childFloats);
+            auto laidOut = LayoutBlockBox(childBox, usedWidth, definiteHeight, childContentLeft, childTop,
+                                          childFloats, besideFloats ? besideFloats->BorderBoxWidth : null);
             auto childTopMargins = pendingMargins;
             childTopMargins.Add(laidOut.TopMargins);
             auto finalTop = clearance          ? *clearance
@@ -418,6 +432,25 @@ namespace krys::web::layout
               RemoveFloatsAfter(childFloats, floatsBefore);
               laidOut =
                 LayoutBlockBox(childBox, usedWidth, definiteHeight, childContentLeft, finalTop, childFloats);
+            }
+            auto childLeft = besideFloats ? besideFloats->Left : childContentLeft + laidOut.Margin.Left;
+            if (avoidsFloats)
+            {
+              auto placement =
+                AvoidFloats(box, childBox, laidOut.Fragment.BorderBoxRect.Width(), usedWidth,
+                            childContentLeft, finalTop, laidOut.Fragment.BorderBoxRect.Height(), childFloats);
+              if (placement.Top != finalTop || placement.BorderBoxWidth != besideFloats->BorderBoxWidth)
+              {
+                laidOut = LayoutBlockBox(childBox, usedWidth, definiteHeight, childContentLeft, placement.Top,
+                                         childFloats, placement.BorderBoxWidth);
+              }
+              if (placement.Top != finalTop)
+              {
+                // Moving below floats is clearance.
+                clearance = placement.Top;
+                finalTop = placement.Top;
+              }
+              childLeft = placement.Left;
             }
             const auto &rect = laidOut.Fragment.BorderBoxRect;
             if (clearance)
@@ -446,10 +479,8 @@ namespace krys::web::layout
               pendingMargins = laidOut.BottomMargins;
               atTop = false;
             }
-            _layoutState->EnsureGeometryForBox(childBox).SetTopLeft(
-              {childContentLeft + laidOut.Margin.Left, finalTop});
-            laidOut.Fragment.BorderBoxRect =
-              LayoutRect(childContentLeft + laidOut.Margin.Left, finalTop, rect.Width(), rect.Height());
+            _layoutState->EnsureGeometryForBox(childBox).SetTopLeft({childLeft, finalTop});
+            laidOut.Fragment.BorderBoxRect = LayoutRect(childLeft, finalTop, rect.Width(), rect.Height());
             fragment.Children.push_back(krys::move(laidOut.Fragment));
           }
         }
@@ -487,6 +518,82 @@ namespace krys::web::layout
                      height + verticalBorderAndPadding);
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, collapsesThrough};
+      }
+
+      /// @brief Where a float avoider goes beside the floats: its border box's top left in its parent, and
+      /// its border box width if that's auto and narrowed to fit.
+      struct FloatAvoidance
+      {
+        LayoutUnit Top;
+        LayoutUnit Left;
+        Maybe<LayoutUnit> BorderBoxWidth;
+      };
+
+      /// @brief Finds where @p child, a float avoider in @p parent's content box (@p contentLeft, @p width
+      /// wide), goes from @p top so that a border box @p height high doesn't overlap the floats: the first
+      /// position, from @p top down to each float's bottom in turn, where the line beside the floats is wide
+      /// enough for @p borderBoxWidth, or for an auto width (null) at all. An auto width narrows to the line,
+      /// less the margins the floats don't already take up.
+      KRYS_NODISCARD FloatAvoidance AvoidFloats(const ElementBox &parent, const ElementBox &child,
+                                                Maybe<LayoutUnit> borderBoxWidth, LayoutUnit width,
+                                                LayoutUnit contentLeft, LayoutUnit top, LayoutUnit height,
+                                                const PlacedFloats &placedFloats) const noexcept
+      {
+        auto widthIsAuto = !BlockLayoutContentSize(child.Style().Width(), width, 0_lu, child.Style());
+        auto margin = ResolveBlockLayoutBoxEdges(child.Style(), width).Margin;
+        auto contentRight = contentLeft + width;
+        auto floatingContext = FloatingContext(parent, *_layoutState, placedFloats);
+        auto offset = OffsetInBlockFormattingContext(parent, placedFloats).Y();
+        for (auto candidateTop = top;;)
+        {
+          auto constraints = floatingContext.GetConstraints(candidateTop, candidateTop + height,
+                                                            FloatingContext::MayBeAboveLastFloat::Yes);
+          auto lineLeft = constraints.Start ? std::max(contentLeft, constraints.Start->X) : contentLeft;
+          auto lineRight = constraints.End ? std::min(contentRight, constraints.End->X) : contentRight;
+          if (lineLeft == contentLeft && lineRight == contentRight)
+          {
+            return {candidateTop, contentLeft + margin.Left, null};
+          }
+
+          auto lineWidth = lineRight - lineLeft;
+          auto widthBesideFloats = borderBoxWidth.value_or(0_lu);
+          if (widthIsAuto)
+          {
+            // A positive margin the floats already reach past isn't taken off again.
+            widthBesideFloats = lineWidth - margin.Left - margin.Right;
+            if (margin.Left > 0)
+            {
+              widthBesideFloats +=
+                lineLeft > contentLeft + margin.Left ? margin.Left : lineLeft - contentLeft;
+            }
+            if (margin.Right > 0)
+            {
+              widthBesideFloats +=
+                contentRight - lineRight > margin.Right ? margin.Right : contentRight - lineRight;
+            }
+          }
+          auto left = std::max(contentLeft + margin.Left,
+                               child.Style().MarginLeft().IsAuto() ? lineLeft + margin.Left : lineLeft);
+          if (widthBesideFloats <= lineWidth)
+          {
+            return {candidateTop, left, widthIsAuto ? Maybe<LayoutUnit>(widthBesideFloats) : null};
+          }
+
+          auto nextFloatBottom = Maybe<LayoutUnit> {};
+          for (const auto &item : placedFloats.GetList())
+          {
+            auto bottom = item.AbsoluteRectWithMargin().Bottom() - offset;
+            if (bottom > candidateTop && (!nextFloatBottom || bottom < *nextFloatBottom))
+            {
+              nextFloatBottom = bottom;
+            }
+          }
+          if (!nextFloatBottom)
+          {
+            return {candidateTop, left, widthIsAuto ? Maybe<LayoutUnit>(widthBesideFloats) : null};
+          }
+          candidateTop = *nextFloatBottom;
+        }
       }
 
       /// @brief Places a float child of @p parent, whose content box starts at @p contentLeft and is @p width

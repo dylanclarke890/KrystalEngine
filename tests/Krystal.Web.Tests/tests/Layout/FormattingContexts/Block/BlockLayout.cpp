@@ -331,4 +331,23 @@ namespace krys::web::layout::tests
       u8R"html(<section><div style="float: left; width: 30px; height: 60px"></div>)html"
       u8R"html(<div style="margin-top: 10px"><div style="margin-top: 25px">xx xx xx xx xx xx</div></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: block formatting context roots avoid floats as the render tree's do",
+            "[Layout][BlockLayout][css2:bfc-next-to-float]")
+  {
+    // Auto widths narrow beside the floats, fixed widths that don't fit move below them, and positive
+    // margins the floats already reach past aren't taken off again.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8".l { float: left; width: 50px; height: 30px } .r { float: right; width: 40px; height: 20px }"
+      u8" .bfc { display: flow-root } section { width: 200px; display: flow-root; margin-bottom: 10px }",
+      u8R"html(<section><div class=l></div><div class=bfc>xx xx</div></section>)html"
+      u8R"html(<section><div class=r></div><div style="overflow: hidden; border: 1px solid">xx xxx xxxx xx</div></section>)html"
+      u8R"html(<section><div class=l></div><div class=r></div><div class=bfc style="padding: 2px">x</div></section>)html"
+      u8R"html(<section><div class=l style="width: 120px"></div><div class=bfc style="width: 100px; height: 10px"></div></section>)html"
+      u8R"html(<section><div class=l></div><div class=bfc style="margin-left: 20px">xx</div></section>)html"
+      u8R"html(<section><div class=l></div><div class=bfc style="margin-left: 80px; margin-right: 10px">xx</div></section>)html"
+      u8R"html(<section><div class=l></div><div class=bfc style="height: 60px">xx</div><div class=bfc>yy</div></section>)html"
+      u8R"html(<section><div class=l style="height: 10px"></div><div class=l style="width: 100px; height: 20px"></div>)html"
+      u8R"html(<div class=bfc style="width: 120px; height: 5px"></div></section>)html"));
+  }
 }
