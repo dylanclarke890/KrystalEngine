@@ -4,7 +4,7 @@
 namespace krys::web
 {
   SVGAnimateTransformElement::SVGAnimateTransformElement(Document &document) noexcept
-      : SVGAnimateElementBase(document, svg::ElementInterface::AnimateTransform)
+      : svg::AttributeAnimationElement(document, svg::ElementInterface::AnimateTransform)
   {
   }
 
@@ -26,14 +26,14 @@ namespace krys::web
           type && rest.empty() && *type != svg::TransformType::Matrix ? *type : svg::TransformType::Unknown;
       }
     }
-    SVGAnimateElementBase::AttributeChanged(name, oldValue, value);
+    svg::AttributeAnimationElement::AttributeChanged(name, oldValue, value);
   }
 
   bool SVGAnimateTransformElement::HasValidAttributeType() const noexcept
   {
     // The transform list is an attribute, not a CSS property.
     return TargetElement() && GetAttributeType() != AttributeType::CSS
-           && SVGAnimateElementBase::HasValidAttributeType();
+           && svg::AttributeAnimationElement::HasValidAttributeType();
   }
 
   DOMString SVGAnimateTransformElement::AnimateRangeString(DOMStringView string) const noexcept

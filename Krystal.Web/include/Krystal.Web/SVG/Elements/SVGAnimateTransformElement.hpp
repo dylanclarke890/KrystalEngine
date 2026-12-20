@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
+#include "Krystal.Web/SVG/Animation/AttributeAnimationElement.hpp"
 #include "Krystal.Web/SVG/Transform.hpp"
 
 namespace krys::web
@@ -8,7 +8,7 @@ namespace krys::web
   /// @brief The `<animateTransform>` element: animates one type of transform, post-multiplied onto its
   /// target's transform list.
   /// @see https://svgwg.org/specs/animations/#AnimateTransformElement
-  class SVGAnimateTransformElement final : public SVGAnimateElementBase
+  class SVGAnimateTransformElement final : public svg::AttributeAnimationElement
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAnimateTransformElement);
 

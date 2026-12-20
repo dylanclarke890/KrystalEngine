@@ -59,6 +59,23 @@ namespace krys::web::svg::tests
     CHECK(X(fixture, u8"bad", 1) == Approx(7));
   }
 
+  TEST_CASE("SVGAnimationElement: keyTimes start at 0 and don't decrease",
+            "[SVG][SVGAnimationElement][smil-animation:KeyTimesAttribute]")
+  {
+    AnimationFixture fixture(
+      u8R"html(<svg id=s><rect id=late x=7><animate attributeName=x values="0;10;30" keyTimes="0.1;0.5;1" )html"
+      u8R"html(dur=2s /></rect><rect id=back x=7><animate attributeName=x values="0;10;30" keyTimes="0;0.8;0.5" )html"
+      u8R"html(dur=2s /></rect><rect id=equal><animate attributeName=x values="0;10;30" keyTimes=" 0 ; 0.5;0.5 " )html"
+      u8R"html(calcMode=discrete dur=2s /></rect></svg>)html");
+
+    // Either is invalid, so the animation has no effect.
+    CHECK(X(fixture, u8"late", 1) == Approx(7));
+    CHECK(X(fixture, u8"back", 1) == Approx(7));
+
+    // Equal times are allowed, as is white space around them: the second value is skipped.
+    CHECK(X(fixture, u8"equal", 1.5) == Approx(30));
+  }
+
   TEST_CASE("SVGAnimationElement: animation modes", "[SVG][SVGAnimationElement]")
   {
     AnimationFixture fixture(

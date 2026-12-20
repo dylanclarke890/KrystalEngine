@@ -1,45 +1,19 @@
-﻿/*
- * Copyright (C) 2004, 2005 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007 Rob Buis <buis@kde.org>
- * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
- * Copyright (C) 2008-2024 Apple Inc. All rights reserved.
- * Copyright (C) 2009 Cameron McCormack <cam@mcc.id.au>
- * Copyright (C) Research In Motion Limited 2010. All rights reserved.
- * Copyright (C) 2014 Adobe Systems Incorporated. All rights reserved.
- * Copyright (C) 2013-2021 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGAnimationElement.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGAnimationElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
-#include "Krystal.Web/SVG/SVGAnimateElementBase.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
-#include <numeric>
 
 namespace krys::web
 {
   namespace
   {
+    // @p string without the leading and trailing characters @p isWhitespace matches.
     template <typename TPredicate>
-    KRYS_NODISCARD DOMStringView Trim(DOMStringView string, TPredicate isWhitespace) noexcept
+    KRYS_NODISCARD DOMStringView TrimAnimationValue(DOMStringView string, TPredicate isWhitespace) noexcept
     {
       while (!string.empty() && isWhitespace(string.front()))
       {
@@ -52,129 +26,84 @@ namespace krys::web
       return string;
     }
 
-    /// @brief Calls @p function with each part of @p string between semicolons.
-    template <typename TFunction>
-    void ForEachSemicolonSeparated(DOMStringView string, TFunction function) noexcept
+    // The parts of @p string between semicolons, trimmed of ASCII whitespace.
+    KRYS_NODISCARD List<DOMStringView> SplitAnimationList(DOMStringView string) noexcept
     {
+      List<DOMStringView> parts;
       while (true)
       {
         auto separator = string.find(u8';');
-        function(string.substr(0, separator));
+        parts.push_back(TrimAnimationValue(string.substr(0, separator), &text::IsASCIIWhitespace<char8_t>));
         if (separator == DOMStringView::npos)
         {
-          return;
+          return parts;
         }
         string.remove_prefix(separator + 1);
       }
     }
 
-    KRYS_NODISCARD List<float> ParseKeyTimes(DOMStringView value, bool verifyOrder) noexcept
+    // A semicolon-separated list of numbers from 0 to 1 (keyPoints); empty if any isn't one.
+    KRYS_NODISCARD List<float> ParseUnitIntervalList(DOMStringView string) noexcept
     {
-      List<float> result;
-      bool failed = false;
-
-      ForEachSemicolonSeparated(value,
-                                [&](DOMStringView keyTime)
-                                {
-                                  if (failed)
-                                  {
-                                    return;
-                                  }
-
-                                  keyTime = Trim(keyTime, &text::IsUnicodeCompatibleASCIIWhitespace<char8_t>);
-
-                                  auto parsed = svg::ToDouble(keyTime);
-                                  auto time = static_cast<float>(parsed.value_or(0));
-                                  if (!parsed || time < 0 || time > 1)
-                                  {
-                                    failed = true;
-                                    return;
-                                  }
-
-                                  if (verifyOrder && (result.empty() ? time != 0 : time < result.back()))
-                                  {
-                                    failed = true;
-                                    return;
-                                  }
-
-                                  result.push_back(time);
-                                });
-
-      if (failed)
+      List<float> numbers;
+      for (auto part : SplitAnimationList(string))
       {
-        return {};
+        auto number = svg::ToDouble(part);
+        if (!number || *number < 0 || *number > 1)
+        {
+          return {};
+        }
+        numbers.push_back(static_cast<float>(*number));
       }
-
-      if (verifyOrder && !result.empty() && !result.back())
-      {
-        krys_debug_assert(!std::accumulate(result.begin(), result.end(), 0.0f));
-        return {};
-      }
-
-      return result;
+      return numbers;
     }
 
+    // keyTimes: numbers from 0 to 1, starting at 0, each at least the one before it; empty if invalid.
+    // @see https://www.w3.org/TR/2001/REC-smil-animation-20010904/#KeyTimesAttribute
+    KRYS_NODISCARD List<float> ParseKeyTimes(DOMStringView string) noexcept
+    {
+      auto times = ParseUnitIntervalList(string);
+      if (times.empty() || times.front() != 0 || times.back() == 0 || !std::ranges::is_sorted(times))
+      {
+        return {};
+      }
+      return times;
+    }
+
+    // keySplines: sets of four control points from 0 to 1, separated by semicolons; null if invalid.
+    // @see https://www.w3.org/TR/2001/REC-smil-animation-20010904/#KeySplinesAttribute
     KRYS_NODISCARD Maybe<List<UnitBezier>> ParseKeySplines(DOMStringView string) noexcept
     {
       if (string.empty())
       {
-        return {};
+        return null;
       }
-
       auto buffer = string;
       svg::SkipWhitespace(buffer);
-
-      List<UnitBezier> result;
-
-      auto isInRange = [](Maybe<float> value)
-      {
-        return value && *value >= 0 && *value <= 1;
-      };
-
+      List<UnitBezier> splines;
       while (!buffer.empty())
       {
-        auto posA = svg::ParseNumber(buffer);
-        if (!isInRange(posA))
+        std::array<float, 4> points;
+        for (size_t i = 0; i < points.size(); ++i)
         {
-          return {};
+          // The last number of a set is followed by a semicolon, not a comma.
+          auto number = svg::ParseNumber(buffer, i + 1 < points.size() ? svg::SuffixSkippingPolicy::Skip
+                                                                       : svg::SuffixSkippingPolicy::DontSkip);
+          if (!number || *number < 0 || *number > 1)
+          {
+            return null;
+          }
+          points[i] = *number;
         }
-
-        auto posB = svg::ParseNumber(buffer);
-        if (!isInRange(posB))
-        {
-          return {};
-        }
-
-        auto posC = svg::ParseNumber(buffer);
-        if (!isInRange(posC))
-        {
-          return {};
-        }
-
-        auto posD = svg::ParseNumber(buffer, svg::SuffixSkippingPolicy::DontSkip);
-        if (!isInRange(posD))
-        {
-          return {};
-        }
-
         svg::SkipWhitespace(buffer);
-
         if (!buffer.empty() && buffer.front() == u8';')
         {
           buffer.remove_prefix(1);
         }
-
         svg::SkipWhitespace(buffer);
-
-        result.emplace_back(*posA, *posB, *posC, *posD);
+        splines.emplace_back(points[0], points[1], points[2], points[3]);
       }
-
-      return result;
-    }
-
-    KRYS_NODISCARD double SolveEpsilon(double duration) noexcept
-    {
-      return 1 / (200 * duration);
+      return splines;
     }
   }
 
@@ -183,111 +112,17 @@ namespace krys::web
   {
   }
 
-  bool SVGAnimationElement::IsSupportedAttribute(const QualifiedName &attrName) noexcept
-  {
-    static const Array supportedAttributes {
-      &SVGNames::ValuesAttr(),
-      &SVGNames::KeyTimesAttr(),
-      &SVGNames::KeyPointsAttr(),
-      &SVGNames::KeySplinesAttr(),
-      &SVGNames::AttributeTypeAttr(),
-      &SVGNames::CalcModeAttr(),
-      &SVGNames::FromAttr(),
-      &SVGNames::ToAttr(),
-      &SVGNames::ByAttr(),
-    };
-    return SVGTests::PropertyRegistry::IsKnownAttribute(attrName)
-           || std::ranges::any_of(supportedAttributes,
-                                  [&](const auto *name) { return name->Matches(attrName); });
-  }
-
-  void SVGAnimationElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                                             Maybe<DOMStringView> value) noexcept
-  {
-    auto newValue = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::ValuesAttr())
-    {
-      // Per the SMIL specification, leading and trailing white space,
-      // and white space before and after semicolon separators, is allowed and will be ignored.
-      // http://www.w3.org/TR/SVG11/animate.html#ValuesAttribute
-      _values.clear();
-      if (value)
-      {
-        ForEachSemicolonSeparated(
-          newValue, [this](DOMStringView innerValue)
-          { _values.emplace_back(Trim(innerValue, &text::IsASCIIWhitespace<char8_t>)); });
-      }
-      UpdateAnimationMode();
-    }
-    else if (name == SVGNames::KeyTimesAttr())
-    {
-      _keyTimesFromAttribute = ParseKeyTimes(newValue, true);
-    }
-    else if (name == SVGNames::KeyPointsAttr())
-    {
-      if (Interface() == svg::ElementInterface::AnimateMotion)
-      {
-        // This is specified to be an animateMotion attribute only but it is simpler to put it here
-        // where the other timing calculatations are.
-        _keyPoints = ParseKeyTimes(newValue, false);
-      }
-    }
-    else if (name == SVGNames::KeySplinesAttr())
-    {
-      if (auto keySplines = ParseKeySplines(newValue))
-      {
-        _keySplines = krys::move(*keySplines);
-      }
-      else
-      {
-        _keySplines.clear();
-      }
-    }
-    else if (name == SVGNames::AttributeTypeAttr())
-    {
-      SetAttributeType(newValue);
-    }
-    else if (name == SVGNames::CalcModeAttr())
-    {
-      SetCalcMode(newValue);
-    }
-    else if (name == SVGNames::FromAttr() || name == SVGNames::ToAttr() || name == SVGNames::ByAttr())
-    {
-      UpdateAnimationMode();
-    }
-
-    SVGTests::ParseAttribute(name, value);
-    SVGSMILElement::AttributeChanged(name, oldValue, value);
-  }
-
-  void SVGAnimationElement::SVGAttributeChanged(const QualifiedName &attrName) noexcept
-  {
-    if (!IsSupportedAttribute(attrName))
-    {
-      SVGSMILElement::SVGAttributeChanged(attrName);
-      return;
-    }
-
-    AnimationAttributeChanged();
-  }
-
-  void SVGAnimationElement::AnimationAttributeChanged() noexcept
-  {
-    // Assumptions may not hold after an attribute change.
-    _animationValid = false;
-    SetInactive();
-  }
+#pragma region SVGAnimationElement
 
   ExceptionOr<float> SVGAnimationElement::GetStartTime() const noexcept
   {
-    auto intervalBegin = IntervalBegin();
-    if (!intervalBegin.IsFinite())
+    auto begin = IntervalBegin();
+    if (!begin.IsFinite())
     {
       return Exception {ExceptionCode::InvalidStateError,
                         u8"The animation element does not have a current interval."};
     }
-    return static_cast<float>(intervalBegin.Value());
+    return static_cast<float>(begin.Value());
   }
 
   float SVGAnimationElement::GetCurrentTime() const noexcept
@@ -297,13 +132,13 @@ namespace krys::web
 
   ExceptionOr<float> SVGAnimationElement::GetSimpleDuration() const noexcept
   {
-    auto simpleDuration = SimpleDuration();
-    if (!simpleDuration.IsFinite())
+    auto duration = SimpleDuration();
+    if (!duration.IsFinite())
     {
       return Exception {ExceptionCode::NotSupportedError,
                         u8"The simple duration is not determined on the given element."};
     }
-    return static_cast<float>(simpleDuration.Value());
+    return static_cast<float>(duration.Value());
   }
 
   void SVGAnimationElement::BeginElementAt(float offset) noexcept
@@ -314,17 +149,164 @@ namespace krys::web
 
   void SVGAnimationElement::EndElementAt(float offset) noexcept
   {
+    // An inactive element has no interval to end.
     krys_debug_assert(std::isfinite(offset));
-    if (GetActiveState() == Inactive)
+    if (GetActiveState() != Inactive)
     {
+      AddInstanceTime(End, Elapsed() + offset, svg::SMILTimeWithOrigin::Origin::Script);
+    }
+  }
+
+#pragma endregion
+
+  bool SVGAnimationElement::IsTargetAttributeCSSProperty(SVGElement *targetElement,
+                                                         const QualifiedName &attributeName) noexcept
+  {
+    return targetElement->IsAnimatedStyleAttribute(attributeName);
+  }
+
+  bool SVGAnimationElement::IsAdditive() const noexcept
+  {
+    return AttributeValue(SVGNames::AdditiveAttr()) == DOMStringView {u8"sum"}
+           || GetAnimationMode() == svg::AnimationMode::By;
+  }
+
+  bool SVGAnimationElement::IsAccumulated() const noexcept
+  {
+    // Cumulative animation isn't defined for to animation.
+    return AttributeValue(SVGNames::AccumulateAttr()) == DOMStringView {u8"sum"}
+           && GetAnimationMode() != svg::AnimationMode::To;
+  }
+
+  void SVGAnimationElement::AnimateAdditiveNumber(float progress, uint32 repeatCount, float from, float to,
+                                                  float toAtEndOfDuration, float &animated) const noexcept
+  {
+    auto number = GetCalcMode() == svg::CalcMode::Discrete ? (progress < 0.5f ? from : to)
+                                                           : from + (to - from) * progress;
+    if (IsAccumulated() && repeatCount)
+    {
+      number += toAtEndOfDuration * static_cast<float>(repeatCount);
+    }
+    if (IsAdditive() && GetAnimationMode() != svg::AnimationMode::To)
+    {
+      animated += number;
+    }
+    else
+    {
+      animated = number;
+    }
+  }
+
+  void SVGAnimationElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                                             Maybe<DOMStringView> value) noexcept
+  {
+    auto string = value.value_or(DOMStringView {});
+    if (name == SVGNames::ValuesAttr())
+    {
+      // White space around the values and the separators is ignored.
+      _values.clear();
+      if (value)
+      {
+        for (auto part : SplitAnimationList(string))
+        {
+          _values.emplace_back(part);
+        }
+      }
+      UpdateAnimationMode();
+    }
+    else if (name == SVGNames::FromAttr() || name == SVGNames::ToAttr() || name == SVGNames::ByAttr())
+    {
+      UpdateAnimationMode();
+    }
+    else if (name == SVGNames::KeyTimesAttr())
+    {
+      _keyTimes = ParseKeyTimes(string);
+    }
+    else if (name == SVGNames::KeyPointsAttr())
+    {
+      // keyPoints is <animateMotion>'s, but timed here with keyTimes.
+      if (Interface() == svg::ElementInterface::AnimateMotion)
+      {
+        _keyPoints = ParseUnitIntervalList(string);
+      }
+    }
+    else if (name == SVGNames::KeySplinesAttr())
+    {
+      _keySplines = ParseKeySplines(string).value_or(List<UnitBezier> {});
+    }
+    else if (name == SVGNames::AttributeTypeAttr())
+    {
+      // CSS | XML | auto, initially auto.
+      _attributeType = string == u8"CSS"   ? AttributeType::CSS
+                       : string == u8"XML" ? AttributeType::XML
+                                           : AttributeType::Auto;
+    }
+    else if (name == SVGNames::CalcModeAttr())
+    {
+      // discrete | linear | paced | spline, initially linear (paced for <animateMotion>).
+      if (string == u8"discrete")
+      {
+        SetCalcMode(svg::CalcMode::Discrete);
+      }
+      else if (string == u8"linear")
+      {
+        SetCalcMode(svg::CalcMode::Linear);
+      }
+      else if (string == u8"paced")
+      {
+        SetCalcMode(svg::CalcMode::Paced);
+      }
+      else if (string == u8"spline")
+      {
+        SetCalcMode(svg::CalcMode::Spline);
+      }
+      else
+      {
+        SetCalcMode(Interface() == svg::ElementInterface::AnimateMotion ? svg::CalcMode::Paced
+                                                                        : svg::CalcMode::Linear);
+      }
+    }
+    SVGTests::ParseAttribute(name, value);
+    SVGSMILElement::AttributeChanged(name, oldValue, value);
+  }
+
+  void SVGAnimationElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
+  {
+    // The animation's own attributes make it start over.
+    for (const auto *name :
+         {&SVGNames::ValuesAttr(), &SVGNames::KeyTimesAttr(), &SVGNames::KeyPointsAttr(),
+          &SVGNames::KeySplinesAttr(), &SVGNames::AttributeTypeAttr(), &SVGNames::CalcModeAttr(),
+          &SVGNames::FromAttr(), &SVGNames::ToAttr(), &SVGNames::ByAttr()})
+    {
+      if (name->Matches(attributeName))
+      {
+        AnimationAttributeChanged();
+        return;
+      }
+    }
+    if (SVGTests::PropertyRegistry::IsKnownAttribute(attributeName))
+    {
+      AnimationAttributeChanged();
       return;
     }
-    AddInstanceTime(End, Elapsed() + offset, svg::SMILTimeWithOrigin::Origin::Script);
+    SVGSMILElement::SVGAttributeChanged(attributeName);
+  }
+
+  void SVGAnimationElement::AnimationAttributeChanged() noexcept
+  {
+    _animationValid = false;
+    SetInactive();
+  }
+
+  void SVGAnimationElement::ResetAnimation() noexcept
+  {
+    _lastFrom = null;
+    _lastTo = null;
   }
 
   void SVGAnimationElement::UpdateAnimationMode() noexcept
   {
-    // http://www.w3.org/TR/2001/REC-smil-animation-20010904/#AnimFuncValues
+    // values overrides from, to and by; to overrides by.
     if (AttributeValue(SVGNames::ValuesAttr()))
     {
       SetAnimationMode(svg::AnimationMode::Values);
@@ -343,45 +325,9 @@ namespace krys::web
     }
   }
 
-  void SVGAnimationElement::SetCalcMode(DOMStringView calcMode) noexcept
+  DOMString SVGAnimationElement::FromValue() const noexcept
   {
-    if (calcMode == u8"discrete")
-    {
-      SetCalcMode(svg::CalcMode::Discrete);
-    }
-    else if (calcMode == u8"linear")
-    {
-      SetCalcMode(svg::CalcMode::Linear);
-    }
-    else if (calcMode == u8"paced")
-    {
-      SetCalcMode(svg::CalcMode::Paced);
-    }
-    else if (calcMode == u8"spline")
-    {
-      SetCalcMode(svg::CalcMode::Spline);
-    }
-    else
-    {
-      SetCalcMode(Interface() == svg::ElementInterface::AnimateMotion ? svg::CalcMode::Paced
-                                                                      : svg::CalcMode::Linear);
-    }
-  }
-
-  void SVGAnimationElement::SetAttributeType(DOMStringView attributeType) noexcept
-  {
-    if (attributeType == u8"CSS")
-    {
-      _attributeType = AttributeType::CSS;
-    }
-    else if (attributeType == u8"XML")
-    {
-      _attributeType = AttributeType::XML;
-    }
-    else
-    {
-      _attributeType = AttributeType::Auto;
-    }
+    return AttributeValue(SVGNames::FromAttr()).value_or(DOMString {});
   }
 
   DOMString SVGAnimationElement::ToValue() const noexcept
@@ -394,341 +340,85 @@ namespace krys::web
     return AttributeValue(SVGNames::ByAttr()).value_or(DOMString {});
   }
 
-  DOMString SVGAnimationElement::FromValue() const noexcept
-  {
-    return AttributeValue(SVGNames::FromAttr()).value_or(DOMString {});
-  }
-
-  bool SVGAnimationElement::IsAdditive() const noexcept
-  {
-    return AttributeValue(SVGNames::AdditiveAttr()) == DOMStringView {u8"sum"}
-           || GetAnimationMode() == svg::AnimationMode::By;
-  }
-
-  bool SVGAnimationElement::IsAccumulated() const noexcept
-  {
-    return AttributeValue(SVGNames::AccumulateAttr()) == DOMStringView {u8"sum"}
-           && GetAnimationMode() != svg::AnimationMode::To;
-  }
-
-  bool SVGAnimationElement::IsTargetAttributeCSSProperty(SVGElement *targetElement,
-                                                         const QualifiedName &attributeName) noexcept
-  {
-    return targetElement->IsAnimatedStyleAttribute(attributeName);
-  }
-
-  void SVGAnimationElement::CalculateKeyTimesForCalcModePaced() noexcept
-  {
-    krys_debug_assert(GetCalcMode() == svg::CalcMode::Paced);
-    krys_debug_assert(GetAnimationMode() == svg::AnimationMode::Values);
-
-    auto valuesCount = static_cast<uint32>(_values.size());
-    krys_debug_assert(valuesCount >= 1);
-    if (valuesCount == 1)
-    {
-      return;
-    }
-
-    _keyTimesForPaced.clear();
-
-    List<float> keyTimesForPaced;
-    float totalDistance = 0;
-    keyTimesForPaced.push_back(0);
-    for (uint32 n = 0; n < valuesCount - 1; ++n)
-    {
-      // Distance in any units
-      auto distance = CalculateDistance(_values[n], _values[n + 1]);
-      if (!distance)
-      {
-        return;
-      }
-      totalDistance += *distance;
-      keyTimesForPaced.push_back(*distance);
-    }
-    if (!std::isfinite(totalDistance) || !totalDistance)
-    {
-      return;
-    }
-
-    // Normalize.
-    for (size_t n = 1; n < keyTimesForPaced.size() - 1; ++n)
-    {
-      keyTimesForPaced[n] = keyTimesForPaced[n - 1] + keyTimesForPaced[n] / totalDistance;
-    }
-    keyTimesForPaced[keyTimesForPaced.size() - 1] = 1;
-
-    _keyTimesForPaced = krys::move(keyTimesForPaced);
-  }
-
-  const List<float> &SVGAnimationElement::KeyTimes() const noexcept
-  {
-    return (GetCalcMode() == svg::CalcMode::Paced && GetAnimationMode() != svg::AnimationMode::Path)
-             ? _keyTimesForPaced
-             : _keyTimesFromAttribute;
-  }
-
-  uint32 SVGAnimationElement::CalculateKeyTimesIndex(float percent) const noexcept
-  {
-    const auto &keyTimes = KeyTimes();
-    uint32 index;
-    auto keyTimesCount = static_cast<uint32>(keyTimes.size());
-    // For linear and spline animations, the last value must be '1'. In those
-    // cases we don't need to consider the last value, since |percent| is never
-    // greater than one.
-    if (keyTimesCount && GetCalcMode() != svg::CalcMode::Discrete)
-    {
-      --keyTimesCount;
-    }
-    for (index = 1; index < keyTimesCount; ++index)
-    {
-      if (keyTimes[index] > percent)
-      {
-        break;
-      }
-    }
-    return --index;
-  }
-
-  float SVGAnimationElement::CalculatePercentForSpline(float percent, uint32 splineIndex) const noexcept
-  {
-    krys_debug_assert(GetCalcMode() == svg::CalcMode::Spline);
-    krys_assert(splineIndex < _keySplines.size());
-    const UnitBezier &bezier = _keySplines[splineIndex];
-    svg::SMILTime duration = SimpleDuration();
-    if (!duration.IsFinite())
-    {
-      duration = 100.0;
-    }
-    return static_cast<float>(bezier.Solve(percent, SolveEpsilon(duration.Value())));
-  }
-
-  float SVGAnimationElement::CalculatePercentFromKeyPoints(float percent) const noexcept
-  {
-    const auto &keyTimes = _keyTimesFromAttribute;
-
-    krys_debug_assert(!_keyPoints.empty());
-    krys_debug_assert(GetCalcMode() != svg::CalcMode::Paced
-                      || GetAnimationMode() == svg::AnimationMode::Path);
-    krys_debug_assert(keyTimes.size() > 1);
-    krys_debug_assert(_keyPoints.size() == keyTimes.size());
-
-    if (percent == 1)
-    {
-      return _keyPoints[_keyPoints.size() - 1];
-    }
-
-    uint32 index = CalculateKeyTimesIndex(percent);
-    float fromKeyPoint = _keyPoints[index];
-
-    if (GetCalcMode() == svg::CalcMode::Discrete)
-    {
-      return fromKeyPoint;
-    }
-
-    krys_debug_assert(index + 1 < keyTimes.size());
-    float fromPercent = keyTimes[index];
-    float toPercent = keyTimes[index + 1];
-    float toKeyPoint = _keyPoints[index + 1];
-    float keyPointPercent = (percent - fromPercent) / (toPercent - fromPercent);
-
-    if (GetCalcMode() == svg::CalcMode::Spline)
-    {
-      krys_debug_assert(_keySplines.size() == _keyPoints.size() - 1);
-      keyPointPercent = CalculatePercentForSpline(keyPointPercent, index);
-    }
-    return (toKeyPoint - fromKeyPoint) * keyPointPercent + fromKeyPoint;
-  }
-
-  float SVGAnimationElement::CalculatePercentForFromTo(float percent) const noexcept
-  {
-    const auto &keyTimes = KeyTimes();
-    if (GetCalcMode() == svg::CalcMode::Discrete && keyTimes.size() == 2)
-    {
-      return percent > keyTimes[1] ? 1.0f : 0.0f;
-    }
-
-    return percent;
-  }
-
-  void SVGAnimationElement::CurrentValuesFromKeyPoints(float percent, float &effectivePercent,
-                                                       DOMString &from, DOMString &to) const noexcept
-  {
-    krys_debug_assert(!_keyPoints.empty());
-    krys_debug_assert(_keyPoints.size() == KeyTimes().size());
-    krys_debug_assert(GetCalcMode() != svg::CalcMode::Paced);
-    effectivePercent = CalculatePercentFromKeyPoints(percent);
-    auto index = effectivePercent == 1
-                   ? _values.size() - 2
-                   : static_cast<size_t>(effectivePercent * static_cast<float>(_values.size() - 1));
-    from = _values[index];
-    to = _values[index + 1];
-  }
-
-  void SVGAnimationElement::CurrentValuesForValuesAnimation(float percent, float &effectivePercent,
-                                                            DOMString &from, DOMString &to) noexcept
-  {
-    auto valuesCount = static_cast<uint32>(_values.size());
-    krys_debug_assert(_animationValid);
-    krys_debug_assert(valuesCount >= 1);
-
-    if (percent == 1 || valuesCount == 1)
-    {
-      from = _values[valuesCount - 1];
-      to = _values[valuesCount - 1];
-      effectivePercent = 1;
-      return;
-    }
-
-    svg::CalcMode calcMode = GetCalcMode();
-    if (Interface() == svg::ElementInterface::Animate)
-    {
-      krys_debug_assert(TargetElement());
-      if (static_cast<SVGAnimateElementBase &>(*this).IsDiscreteAnimator())
-      {
-        calcMode = svg::CalcMode::Discrete;
-      }
-    }
-    if (!_keyPoints.empty() && calcMode != svg::CalcMode::Paced)
-    {
-      return CurrentValuesFromKeyPoints(percent, effectivePercent, from, to);
-    }
-
-    const auto &keyTimes = KeyTimes();
-    auto keyTimesCount = static_cast<uint32>(keyTimes.size());
-    krys_debug_assert(!keyTimesCount || valuesCount == keyTimesCount);
-    krys_debug_assert(!keyTimesCount || (keyTimesCount > 1 && !keyTimes[0]));
-
-    uint32 index = CalculateKeyTimesIndex(percent);
-    if (calcMode == svg::CalcMode::Discrete)
-    {
-      if (!keyTimesCount)
-      {
-        index = static_cast<uint32>(percent * static_cast<float>(valuesCount));
-      }
-      from = _values[index];
-      to = _values[index];
-      effectivePercent = 0;
-      return;
-    }
-
-    float fromPercent;
-    float toPercent;
-    if (keyTimesCount)
-    {
-      fromPercent = keyTimes[index];
-      toPercent = keyTimes[index + 1];
-    }
-    else
-    {
-      index = static_cast<uint32>(std::floor(percent * static_cast<float>(valuesCount - 1)));
-      fromPercent = static_cast<float>(index) / static_cast<float>(valuesCount - 1);
-      toPercent = static_cast<float>(index + 1) / static_cast<float>(valuesCount - 1);
-    }
-
-    if (index == valuesCount - 1)
-    {
-      --index;
-    }
-    from = _values[index];
-    to = _values[index + 1];
-    krys_debug_assert(toPercent > fromPercent);
-    effectivePercent = (percent - fromPercent) / (toPercent - fromPercent);
-
-    if (calcMode == svg::CalcMode::Spline)
-    {
-      krys_debug_assert(_keySplines.size() == _values.size() - 1);
-      effectivePercent = CalculatePercentForSpline(effectivePercent, index);
-    }
-  }
-
   void SVGAnimationElement::StartedActiveInterval() noexcept
   {
-    _animationValid = false;
+    _animationValid = HasValidAttributeType() && StartAnimationValues();
+  }
 
-    if (!HasValidAttributeType())
-    {
-      return;
-    }
-
+  bool SVGAnimationElement::StartAnimationValues() noexcept
+  {
+    auto mode = GetAnimationMode();
+    auto calcMode = GetCalcMode();
     bool hasKeyPoints = AttributeValue(SVGNames::KeyPointsAttr()).has_value();
     bool hasKeyTimes = AttributeValue(SVGNames::KeyTimesAttr()).has_value();
+    const auto &keyTimes = ActiveKeyTimes();
 
-    // These validations are appropriate for all animation modes.
-    if (hasKeyPoints && _keyPoints.size() != _keyTimesFromAttribute.size())
+    // Each key point needs a key time.
+    if (mode == svg::AnimationMode::None || (hasKeyPoints && _keyPoints.size() != _keyTimes.size()))
     {
-      return;
+      return false;
     }
 
-    const auto &keyTimes = KeyTimes();
-
-    svg::AnimationMode animationMode = GetAnimationMode();
-    svg::CalcMode calcMode = GetCalcMode();
+    // Each interval needs a spline.
     if (calcMode == svg::CalcMode::Spline)
     {
-      auto splinesCount = _keySplines.size();
-      if (!splinesCount || (hasKeyPoints && _keyPoints.size() - 1 != splinesCount)
-          || (animationMode == svg::AnimationMode::Values && _values.size() - 1 != splinesCount)
-          || (hasKeyTimes && keyTimes.size() - 1 != splinesCount))
+      auto splines = _keySplines.size();
+      if (!splines || (hasKeyPoints && _keyPoints.size() - 1 != splines)
+          || (mode == svg::AnimationMode::Values && _values.size() - 1 != splines)
+          || (hasKeyTimes && keyTimes.size() - 1 != splines))
       {
-        return;
+        return false;
       }
     }
 
-    DOMString from = FromValue();
-    DOMString to = ToValue();
-    DOMString by = ByValue();
-    if (animationMode == svg::AnimationMode::None)
+    switch (mode)
     {
-      return;
-    }
-    if ((animationMode == svg::AnimationMode::FromTo || animationMode == svg::AnimationMode::FromBy
-         || animationMode == svg::AnimationMode::To || animationMode == svg::AnimationMode::By)
-        && (hasKeyPoints && hasKeyTimes
-            && (keyTimes.size() < 2 || keyTimes.back() != 1 || keyTimes.size() != _keyPoints.size())))
-    {
-      return;
-    }
-    if (animationMode == svg::AnimationMode::FromTo)
-    {
-      _animationValid = SetFromAndToValues(from, to);
-    }
-    else if (animationMode == svg::AnimationMode::To)
-    {
-      // For to-animations the from value is the current accumulated value from lower priority animations.
-      // The value is not static and is determined during the animation.
-      _animationValid = SetFromAndToValues({}, to);
-    }
-    else if (animationMode == svg::AnimationMode::FromBy)
-    {
-      _animationValid = SetFromAndByValues(from, by);
-    }
-    else if (animationMode == svg::AnimationMode::By)
-    {
-      _animationValid = SetFromAndByValues({}, by);
-    }
-    else if (animationMode == svg::AnimationMode::Values)
-    {
-      _animationValid = !_values.empty()
-                        && (calcMode == svg::CalcMode::Paced || !hasKeyTimes || hasKeyPoints
-                            || (_values.size() == keyTimes.size()))
-                        && (calcMode == svg::CalcMode::Discrete || keyTimes.empty() || keyTimes.back() == 1)
-                        && (calcMode != svg::CalcMode::Spline
-                            || ((!_keySplines.empty() && (_keySplines.size() == _values.size() - 1))
-                                || _keySplines.size() == _keyPoints.size() - 1))
-                        && (!hasKeyPoints || (keyTimes.size() > 1 && keyTimes.size() == _keyPoints.size()));
-      if (_animationValid)
+      case svg::AnimationMode::FromTo:
+      case svg::AnimationMode::FromBy:
+      case svg::AnimationMode::To:
+      case svg::AnimationMode::By:
       {
-        _animationValid = SetToAtEndOfDurationValue(_values.back());
+        if (hasKeyPoints && hasKeyTimes
+            && (keyTimes.size() < 2 || keyTimes.back() != 1 || keyTimes.size() != _keyPoints.size()))
+        {
+          return false;
+        }
+        // A to or by animation's from value is the underlying value, found as it animates.
+        if (mode == svg::AnimationMode::FromTo || mode == svg::AnimationMode::To)
+        {
+          return SetFromAndToValues(mode == svg::AnimationMode::To ? DOMString {} : FromValue(), ToValue());
+        }
+        return SetFromAndByValues(mode == svg::AnimationMode::By ? DOMString {} : FromValue(), ByValue());
       }
-      if (calcMode == svg::CalcMode::Paced && _animationValid)
+      case svg::AnimationMode::Values:
       {
-        CalculateKeyTimesForCalcModePaced();
+        // keyTimes (unless paced) has a time for each value and ends at 1 (unless discrete); keyPoints has a
+        // point for each key time; spline has a spline for each interval.
+        bool valid = !_values.empty()
+                     && (calcMode == svg::CalcMode::Paced || !hasKeyTimes || hasKeyPoints
+                         || _values.size() == keyTimes.size())
+                     && (calcMode == svg::CalcMode::Discrete || keyTimes.empty() || keyTimes.back() == 1)
+                     && (calcMode != svg::CalcMode::Spline
+                         || (!_keySplines.empty() && _keySplines.size() == _values.size() - 1)
+                         || _keySplines.size() == _keyPoints.size() - 1)
+                     && (!hasKeyPoints || (keyTimes.size() > 1 && keyTimes.size() == _keyPoints.size()));
+        if (!valid || !SetToAtEndOfDurationValue(_values.back()))
+        {
+          return false;
+        }
+        if (calcMode == svg::CalcMode::Paced)
+        {
+          ComputePacedKeyTimes();
+        }
+        return true;
       }
+      case svg::AnimationMode::Path:
+      {
+        return !hasKeyPoints || (keyTimes.size() > 1 && keyTimes.size() == _keyPoints.size());
+      }
+      case svg::AnimationMode::None: break;
     }
-    else if (animationMode == svg::AnimationMode::Path)
-    {
-      _animationValid = !hasKeyPoints || (keyTimes.size() > 1 && keyTimes.size() == _keyPoints.size());
-    }
+    return false;
   }
 
   void SVGAnimationElement::UpdateAnimation(float percent, uint32 repeatCount) noexcept
@@ -738,49 +428,193 @@ namespace krys::web
       return;
     }
 
-    float effectivePercent;
-    svg::CalcMode calcMode = GetCalcMode();
-    svg::AnimationMode animationMode = GetAnimationMode();
-    if (animationMode == svg::AnimationMode::Values)
+    auto mode = GetAnimationMode();
+    auto calcMode = GetCalcMode();
+    float progress = percent;
+    if (mode == svg::AnimationMode::Values)
     {
-      DOMString from;
-      DOMString to;
-      CurrentValuesForValuesAnimation(percent, effectivePercent, from, to);
-      if (from != _lastValuesAnimationFrom || to != _lastValuesAnimationTo)
+      // The subclass takes the two values the time is between when they change.
+      auto interval = ValuesIntervalAt(percent);
+      if (interval.From != _lastFrom || interval.To != _lastTo)
       {
-        _animationValid = SetFromAndToValues(from, to);
+        _animationValid = SetFromAndToValues(interval.From, interval.To);
         if (!_animationValid)
         {
           return;
         }
-        _lastValuesAnimationFrom = from;
-        _lastValuesAnimationTo = to;
+        _lastFrom = interval.From;
+        _lastTo = interval.To;
       }
+      progress = interval.Progress;
     }
-    else if (!_keyPoints.empty()
-             && (calcMode != svg::CalcMode::Paced || animationMode == svg::AnimationMode::Path))
+    else if (!_keyPoints.empty() && (calcMode != svg::CalcMode::Paced || mode == svg::AnimationMode::Path))
     {
-      effectivePercent = CalculatePercentFromKeyPoints(percent);
+      progress = KeyPointAt(percent);
     }
-    else if (_keyPoints.empty() && calcMode == svg::CalcMode::Spline && KeyTimes().size() > 1)
+    else if (_keyPoints.empty() && calcMode == svg::CalcMode::Spline && ActiveKeyTimes().size() > 1)
     {
-      effectivePercent = CalculatePercentForSpline(percent, CalculateKeyTimesIndex(percent));
+      progress = SplineProgress(percent, KeyTimeIndexAt(percent));
     }
-    else if (animationMode == svg::AnimationMode::FromTo || animationMode == svg::AnimationMode::To)
+    else if ((mode == svg::AnimationMode::FromTo || mode == svg::AnimationMode::To)
+             && calcMode == svg::CalcMode::Discrete && ActiveKeyTimes().size() == 2)
     {
-      effectivePercent = CalculatePercentForFromTo(percent);
+      // Discrete from-to animation jumps to the to value at the second key time.
+      progress = percent > ActiveKeyTimes()[1] ? 1.0f : 0.0f;
+    }
+    CalculateAnimatedValue(progress, repeatCount);
+  }
+
+  const List<float> &SVGAnimationElement::ActiveKeyTimes() const noexcept
+  {
+    return GetCalcMode() == svg::CalcMode::Paced && GetAnimationMode() != svg::AnimationMode::Path
+             ? _pacedKeyTimes
+             : _keyTimes;
+  }
+
+  void SVGAnimationElement::ComputePacedKeyTimes() noexcept
+  {
+    // Each value's key time is the distance to it along the values, as a fraction of the total; with a
+    // distance that isn't defined, the key times are left as they were.
+    krys_debug_assert(GetCalcMode() == svg::CalcMode::Paced
+                      && GetAnimationMode() == svg::AnimationMode::Values);
+    if (_values.size() < 2)
+    {
+      return;
+    }
+    _pacedKeyTimes.clear();
+    List<float> times {0};
+    float total = 0;
+    for (size_t i = 0; i + 1 < _values.size(); ++i)
+    {
+      auto distance = CalculateDistance(_values[i], _values[i + 1]);
+      if (!distance)
+      {
+        return;
+      }
+      total += *distance;
+      times.push_back(total);
+    }
+    if (!std::isfinite(total) || !total)
+    {
+      return;
+    }
+    for (auto &time : times)
+    {
+      time /= total;
+    }
+    times.back() = 1;
+    _pacedKeyTimes = krys::move(times);
+  }
+
+  uint32 SVGAnimationElement::KeyTimeIndexAt(float percent) const noexcept
+  {
+    // Linear and spline animation never reach past the last key time, 1, so it isn't checked.
+    const auto &keyTimes = ActiveKeyTimes();
+    auto count = static_cast<uint32>(keyTimes.size());
+    if (count && GetCalcMode() != svg::CalcMode::Discrete)
+    {
+      --count;
+    }
+    uint32 index = 1;
+    while (index < count && keyTimes[index] <= percent)
+    {
+      ++index;
+    }
+    return index - 1;
+  }
+
+  float SVGAnimationElement::SplineProgress(float progress, uint32 index) const noexcept
+  {
+    // Solved to a precision that suits the duration (or 100s when it's indefinite).
+    krys_debug_assert(GetCalcMode() == svg::CalcMode::Spline);
+    krys_assert(index < _keySplines.size());
+    auto duration = SimpleDuration();
+    double seconds = duration.IsFinite() ? duration.Value() : 100.0;
+    return static_cast<float>(_keySplines[index].Solve(progress, 1 / (200 * seconds)));
+  }
+
+  float SVGAnimationElement::KeyPointAt(float percent) const noexcept
+  {
+    krys_debug_assert(!_keyPoints.empty() && _keyTimes.size() > 1 && _keyPoints.size() == _keyTimes.size());
+    if (percent == 1)
+    {
+      return _keyPoints.back();
+    }
+    auto index = KeyTimeIndexAt(percent);
+    auto from = _keyPoints[index];
+    if (GetCalcMode() == svg::CalcMode::Discrete)
+    {
+      return from;
+    }
+    krys_debug_assert(index + 1 < _keyTimes.size());
+    auto progress = (percent - _keyTimes[index]) / (_keyTimes[index + 1] - _keyTimes[index]);
+    if (GetCalcMode() == svg::CalcMode::Spline)
+    {
+      progress = SplineProgress(progress, index);
+    }
+    return from + (_keyPoints[index + 1] - from) * progress;
+  }
+
+  auto SVGAnimationElement::ValuesIntervalAt(float percent) const noexcept -> ValuesInterval
+  {
+    auto count = static_cast<uint32>(_values.size());
+    krys_debug_assert(_animationValid && count);
+
+    // At the end, or with one value, it's the last value.
+    if (percent == 1 || count == 1)
+    {
+      return {_values.back(), _values.back(), 1};
+    }
+
+    // With key points, the point says where along the values the animation is.
+    auto calcMode = AnimatesDiscreteValues() ? svg::CalcMode::Discrete : GetCalcMode();
+    if (!_keyPoints.empty() && calcMode != svg::CalcMode::Paced)
+    {
+      auto point = KeyPointAt(percent);
+      auto index = point == 1 ? count - 2 : static_cast<uint32>(point * static_cast<float>(count - 1));
+      return {_values[index], _values[index + 1], point};
+    }
+
+    const auto &keyTimes = ActiveKeyTimes();
+    auto keyTimesCount = static_cast<uint32>(keyTimes.size());
+    krys_debug_assert(!keyTimesCount || (keyTimesCount == count && keyTimes[0] == 0));
+    auto index = KeyTimeIndexAt(percent);
+
+    // Discrete animation holds each value; without key times, for an equal share of the duration.
+    if (calcMode == svg::CalcMode::Discrete)
+    {
+      if (!keyTimesCount)
+      {
+        index = static_cast<uint32>(percent * static_cast<float>(count));
+      }
+      return {_values[index], _values[index], 0};
+    }
+
+    // Otherwise it's between two values; without key times, the intervals are equal.
+    float begin = 0;
+    float end = 0;
+    if (keyTimesCount)
+    {
+      begin = keyTimes[index];
+      end = keyTimes[index + 1];
     }
     else
     {
-      effectivePercent = percent;
+      index = static_cast<uint32>(std::floor(percent * static_cast<float>(count - 1)));
+      begin = static_cast<float>(index) / static_cast<float>(count - 1);
+      end = static_cast<float>(index + 1) / static_cast<float>(count - 1);
     }
-
-    CalculateAnimatedValue(effectivePercent, repeatCount);
-  }
-
-  void SVGAnimationElement::ResetAnimation() noexcept
-  {
-    _lastValuesAnimationFrom = {};
-    _lastValuesAnimationTo = {};
+    if (index == count - 1)
+    {
+      --index;
+    }
+    krys_debug_assert(end > begin);
+    auto progress = (percent - begin) / (end - begin);
+    if (calcMode == svg::CalcMode::Spline)
+    {
+      krys_debug_assert(_keySplines.size() == count - 1);
+      progress = SplineProgress(progress, index);
+    }
+    return {_values[index], _values[index + 1], progress};
   }
 }
