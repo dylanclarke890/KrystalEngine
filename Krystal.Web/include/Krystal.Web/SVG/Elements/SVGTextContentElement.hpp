@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2008 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
@@ -28,65 +7,71 @@
 
 namespace krys::web
 {
+  class DOMPoint;
   struct DOMPointInit;
+  class DOMRect;
   class RenderObject;
-  class SVGPoint;
-  class SVGRect;
+}
 
-  enum SVGLengthAdjustType : uint8
+namespace krys::web::svg
+{
+  /// @brief A `lengthAdjust` value: what is adjusted to make text fit its `textLength`.
+  /// @see https://svgwg.org/svg2-draft/text.html#TextElementLengthAdjustAttribute
+  enum class LengthAdjust : uint8
   {
-    SVGLengthAdjustUnknown,
-    SVGLengthAdjustSpacing,
-    SVGLengthAdjustSpacingAndGlyphs,
+    /// @brief An invalid value, which the attribute's initial value stands in for.
+    Unknown,
+    /// @brief The space between typographic characters only.
+    Spacing,
+    /// @brief The space between them and the glyphs themselves.
+    SpacingAndGlyphs,
   };
 
+  consteval LengthAdjust MaxEnumValue(LengthAdjust) noexcept
+  {
+    return LengthAdjust::SpacingAndGlyphs;
+  }
+
   template <>
-  struct svg::PropertyTraits<SVGLengthAdjustType>
+  struct PropertyTraits<LengthAdjust>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return SVGLengthAdjustSpacingAndGlyphs;
+      return ToUnderlying(LengthAdjust::SpacingAndGlyphs);
     }
 
-    KRYS_NODISCARD static DOMString ToString(SVGLengthAdjustType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(LengthAdjust value) noexcept
     {
-      switch (type)
+      switch (value)
       {
-        case SVGLengthAdjustUnknown:
-        {
-          return {};
-        }
-        case SVGLengthAdjustSpacing:
-        {
-          return u8"spacing";
-        }
-        case SVGLengthAdjustSpacingAndGlyphs:
-        {
-          return u8"spacingAndGlyphs";
-        }
+        case LengthAdjust::Unknown:          return {};
+        case LengthAdjust::Spacing:          return u8"spacing";
+        case LengthAdjust::SpacingAndGlyphs: return u8"spacingAndGlyphs";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
 
-    KRYS_NODISCARD static SVGLengthAdjustType FromString(SVGElement &, DOMStringView value) noexcept
+    KRYS_NODISCARD static LengthAdjust FromString(SVGElement &, DOMStringView value) noexcept
     {
-      if (value == u8"spacingAndGlyphs")
-      {
-        return SVGLengthAdjustSpacingAndGlyphs;
-      }
       if (value == u8"spacing")
       {
-        return SVGLengthAdjustSpacing;
+        return LengthAdjust::Spacing;
       }
-      return SVGLengthAdjustUnknown;
+      if (value == u8"spacingAndGlyphs")
+      {
+        return LengthAdjust::SpacingAndGlyphs;
+      }
+      return LengthAdjust::Unknown;
     }
   };
+}
 
-  /// @brief The base of the text content elements (`<text>`, `<tspan>`, `<textPath>`): their text length and
-  /// its adjustment, and the queries on their laid out characters.
-  /// @note Character numbers are UTF-8 code units, as the DOM's offsets are.
+namespace krys::web
+{
+  /// @brief The base of the elements that render text (`<text>`, `<tspan>`, `<textPath>`): their text length
+  /// and its adjustment, and the queries on their laid out characters.
+  /// @note Character numbers count UTF-8 code units, as the DOM's offsets do (see DIFFERENCES.md).
   /// @see https://svgwg.org/svg2-draft/text.html#InterfaceSVGTextContentElement
   class SVGTextContentElement : public SVGGraphicsElement
   {
@@ -95,18 +80,29 @@ namespace krys::web
   private:
     Ref<SVGAnimatedLength> _textLength;
     Ref<SVGAnimatedEnumeration> _lengthAdjust;
-    svg::Length _specifiedTextLength {svg::LengthDirection::Unspecified};
 
   public:
-    enum : uint8
+    enum : uint16
     {
-      LENGTHADJUST_UNKNOWN = SVGLengthAdjustUnknown,
-      LENGTHADJUST_SPACING = SVGLengthAdjustSpacing,
-      LENGTHADJUST_SPACINGANDGLYPHS = SVGLengthAdjustSpacingAndGlyphs,
+      LENGTHADJUST_UNKNOWN = ToUnderlying(svg::LengthAdjust::Unknown),
+      LENGTHADJUST_SPACING = ToUnderlying(svg::LengthAdjust::Spacing),
+      LENGTHADJUST_SPACINGANDGLYPHS = ToUnderlying(svg::LengthAdjust::SpacingAndGlyphs),
     };
 
+#pragma region SVGTextContentElement
+
+    /// @brief The `textLength` attribute; while it's absent, its base value is the computed text length.
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__textLength
+    KRYS_NODISCARD SVGAnimatedLength &TextLengthAnimated() noexcept;
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__lengthAdjust
+    KRYS_NODISCARD SVGAnimatedEnumeration &LengthAdjustAnimated() noexcept
+    {
+      return *_lengthAdjust;
+    }
+
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__getNumberOfChars
-    KRYS_NODISCARD uint32 GetNumberOfChars() noexcept;
+    KRYS_NODISCARD int32 GetNumberOfChars() noexcept;
 
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__getComputedTextLength
     KRYS_NODISCARD float GetComputedTextLength() noexcept;
@@ -115,60 +111,49 @@ namespace krys::web
     KRYS_NODISCARD ExceptionOr<float> GetSubStringLength(uint32 charnum, uint32 nchars) noexcept;
 
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__getStartPositionOfChar
-    KRYS_NODISCARD ExceptionOr<Ref<SVGPoint>> GetStartPositionOfChar(uint32 charnum) noexcept;
+    KRYS_NODISCARD ExceptionOr<Ref<DOMPoint>> GetStartPositionOfChar(uint32 charnum) noexcept;
 
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__getEndPositionOfChar
-    KRYS_NODISCARD ExceptionOr<Ref<SVGPoint>> GetEndPositionOfChar(uint32 charnum) noexcept;
+    KRYS_NODISCARD ExceptionOr<Ref<DOMPoint>> GetEndPositionOfChar(uint32 charnum) noexcept;
 
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__getExtentOfChar
-    KRYS_NODISCARD ExceptionOr<Ref<SVGRect>> GetExtentOfChar(uint32 charnum) noexcept;
+    KRYS_NODISCARD ExceptionOr<Ref<DOMRect>> GetExtentOfChar(uint32 charnum) noexcept;
 
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__getRotationOfChar
     KRYS_NODISCARD ExceptionOr<float> GetRotationOfChar(uint32 charnum) noexcept;
 
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__getCharNumAtPosition
-    KRYS_NODISCARD int32 GetCharNumAtPosition(DOMPointInit) noexcept;
+    KRYS_NODISCARD int32 GetCharNumAtPosition(const DOMPointInit &point) noexcept;
 
+    /// @note Deprecated: it duplicates the Selection API.
     /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextContentElement__selectSubString
     ExceptionOr<void> SelectSubString(uint32 charnum, uint32 nchars) noexcept;
 
-    KRYS_NODISCARD static const SVGTextContentElement *ElementFromRenderer(const RenderObject *) noexcept;
+#pragma endregion
+
+    /// @brief The length the text is adjusted to, in user units: the `textLength` attribute's current value
+    /// when it's specified or animated, else 0.
+    KRYS_NODISCARD float DesiredTextLength() const noexcept;
+
+    KRYS_NODISCARD svg::LengthAdjust LengthAdjust() const noexcept
+    {
+      return _lengthAdjust->CurrentValue<svg::LengthAdjust>();
+    }
+
+    /// @brief The text content element @p renderer renders, if it's a text or inline text renderer.
+    KRYS_NODISCARD static const SVGTextContentElement *
+      ElementFromRenderer(const RenderObject *renderer) noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGTextContentElement, SVGGraphicsElement>;
 
-    KRYS_NODISCARD const svg::Length &SpecifiedTextLength() const noexcept
-    {
-      return _specifiedTextLength;
-    }
-
-    KRYS_NODISCARD const svg::Length &TextLength() const noexcept
-    {
-      return _textLength->CurrentValue();
-    }
-
-    KRYS_NODISCARD SVGLengthAdjustType LengthAdjust() const noexcept
-    {
-      return _lengthAdjust->CurrentValue<SVGLengthAdjustType>();
-    }
-
-    KRYS_NODISCARD SVGAnimatedLength &TextLengthAnimated() noexcept;
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &LengthAdjustAnimated() noexcept
-    {
-      return *_lengthAdjust;
-    }
-
   protected:
-    SVGTextContentElement(Document &, UniquePtr<svg::PropertyRegistry> &&, svg::ElementInterface,
-                          svg::ElementFlags = svg::ElementFlags {}) noexcept;
-
-    KRYS_NODISCARD bool IsValid() const noexcept override
-    {
-      return SVGTests::IsValid();
-    }
+    SVGTextContentElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                          svg::ElementInterface interface, svg::ElementFlags flags = {}) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;
+
+    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
 
     KRYS_NODISCARD bool
       HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
@@ -178,9 +163,19 @@ namespace krys::web
                                                 const DOMStringAtom &namespaceURI, DOMStringView value,
                                                 css::MutableStyleProperties &style) noexcept override;
 
-    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
+    KRYS_NODISCARD bool IsValid() const noexcept override
+    {
+      return SVGTests::IsValid();
+    }
 
-    KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept override;
+    // Text lays out by its font size, which can be relative to the viewport.
+    KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept override
+    {
+      return true;
+    }
+
+  private:
+    void UpdateLayoutForTextQueries() noexcept;
   };
 }
 

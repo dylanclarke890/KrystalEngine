@@ -1,25 +1,4 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2008 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Web/SVG/SVGLengthList.hpp"
@@ -44,10 +23,39 @@ namespace krys::web
     Ref<SVGAnimatedNumberList> _rotate;
 
   public:
-    KRYS_NODISCARD static RefPtr<SVGTextPositioningElement>
-      ElementFromRenderer(RenderBoxModelObject &) noexcept;
+#pragma region SVGTextPositioningElement
 
-    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGTextPositioningElement, SVGTextContentElement>;
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPositioningElement__x
+    KRYS_NODISCARD SVGAnimatedLengthList &XAnimated() noexcept
+    {
+      return *_x;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPositioningElement__y
+    KRYS_NODISCARD SVGAnimatedLengthList &YAnimated() noexcept
+    {
+      return *_y;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPositioningElement__dx
+    KRYS_NODISCARD SVGAnimatedLengthList &DxAnimated() noexcept
+    {
+      return *_dx;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPositioningElement__dy
+    KRYS_NODISCARD SVGAnimatedLengthList &DyAnimated() noexcept
+    {
+      return *_dy;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPositioningElement__rotate
+    KRYS_NODISCARD SVGAnimatedNumberList &RotateAnimated() noexcept
+    {
+      return *_rotate;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD const SVGLengthList &X() const noexcept
     {
@@ -74,34 +82,15 @@ namespace krys::web
       return _rotate->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGAnimatedLengthList &XAnimated() noexcept
-    {
-      return *_x;
-    }
+    /// @brief The `<text>` or `<tspan>` @p renderer renders, if it's a text or inline text renderer.
+    KRYS_NODISCARD static RefPtr<SVGTextPositioningElement>
+      ElementFromRenderer(RenderBoxModelObject &renderer) noexcept;
 
-    KRYS_NODISCARD SVGAnimatedLengthList &YAnimated() noexcept
-    {
-      return *_y;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLengthList &DxAnimated() noexcept
-    {
-      return *_dx;
-    }
-
-    KRYS_NODISCARD SVGAnimatedLengthList &DyAnimated() noexcept
-    {
-      return *_dy;
-    }
-
-    KRYS_NODISCARD SVGAnimatedNumberList &RotateAnimated() noexcept
-    {
-      return *_rotate;
-    }
+    using PropertyRegistry = svg::PropertyOwnerRegistry<SVGTextPositioningElement, SVGTextContentElement>;
 
   protected:
-    SVGTextPositioningElement(Document &, UniquePtr<svg::PropertyRegistry> &&,
-                              svg::ElementInterface) noexcept;
+    SVGTextPositioningElement(Document &document, UniquePtr<svg::PropertyRegistry> &&propertyRegistry,
+                              svg::ElementInterface interface) noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;

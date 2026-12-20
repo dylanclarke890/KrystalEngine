@@ -1,133 +1,120 @@
-﻿/*
- * Copyright (C) 2007 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
+#include "Krystal.Web/SVG/PathData.hpp"
 #include "Krystal.Web/SVG/SVGURIReference.hpp"
 
-namespace krys::web
+namespace krys::web::svg
 {
-  enum SVGTextPathMethodType : uint8
+  /// @brief A `<textPath>`'s `method`: how typographic characters follow the path.
+  /// @see https://svgwg.org/svg2-draft/text.html#TextPathElementMethodAttribute
+  enum class TextPathMethod : uint8
   {
-    SVGTextPathMethodUnknown = 0,
-    SVGTextPathMethodAlign,
-    SVGTextPathMethodStretch,
+    /// @brief An invalid value, which the attribute's initial value stands in for.
+    Unknown,
+    /// @brief Each is rotated and moved onto the path, without warping.
+    Align,
+    /// @brief Each is warped along the path.
+    Stretch,
   };
 
-  enum SVGTextPathSpacingType : uint8
+  consteval TextPathMethod MaxEnumValue(TextPathMethod) noexcept
   {
-    SVGTextPathSpacingUnknown = 0,
-    SVGTextPathSpacingAuto,
-    SVGTextPathSpacingExact,
+    return TextPathMethod::Stretch;
+  }
+
+  /// @brief A `<textPath>`'s `spacing`: how typographic characters are spaced along the path.
+  /// @see https://svgwg.org/svg2-draft/text.html#TextPathElementSpacingAttribute
+  enum class TextPathSpacing : uint8
+  {
+    /// @brief An invalid value, which the attribute's initial value stands in for.
+    Unknown,
+    /// @brief Adjusted by the user agent to look good.
+    Auto,
+    /// @brief Exactly as the text on a path layout rules place them.
+    Exact,
   };
+
+  consteval TextPathSpacing MaxEnumValue(TextPathSpacing) noexcept
+  {
+    return TextPathSpacing::Exact;
+  }
 
   template <>
-  struct svg::PropertyTraits<SVGTextPathMethodType>
+  struct PropertyTraits<TextPathMethod>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return SVGTextPathMethodStretch;
+      return ToUnderlying(TextPathMethod::Stretch);
     }
 
-    KRYS_NODISCARD static DOMString ToString(SVGTextPathMethodType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(TextPathMethod value) noexcept
     {
-      switch (type)
+      switch (value)
       {
-        case SVGTextPathMethodUnknown:
-        {
-          return {};
-        }
-        case SVGTextPathMethodAlign:
-        {
-          return u8"align";
-        }
-        case SVGTextPathMethodStretch:
-        {
-          return u8"stretch";
-        }
+        case TextPathMethod::Unknown: return {};
+        case TextPathMethod::Align:   return u8"align";
+        case TextPathMethod::Stretch: return u8"stretch";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
 
-    KRYS_NODISCARD static SVGTextPathMethodType FromString(SVGElement &, DOMStringView value) noexcept
+    KRYS_NODISCARD static TextPathMethod FromString(SVGElement &, DOMStringView value) noexcept
     {
       if (value == u8"align")
       {
-        return SVGTextPathMethodAlign;
+        return TextPathMethod::Align;
       }
       if (value == u8"stretch")
       {
-        return SVGTextPathMethodStretch;
+        return TextPathMethod::Stretch;
       }
-      return SVGTextPathMethodUnknown;
+      return TextPathMethod::Unknown;
     }
   };
 
   template <>
-  struct svg::PropertyTraits<SVGTextPathSpacingType>
+  struct PropertyTraits<TextPathSpacing>
   {
     KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
     {
-      return SVGTextPathSpacingExact;
+      return ToUnderlying(TextPathSpacing::Exact);
     }
 
-    KRYS_NODISCARD static DOMString ToString(SVGTextPathSpacingType type) noexcept
+    KRYS_NODISCARD static DOMString ToString(TextPathSpacing value) noexcept
     {
-      switch (type)
+      switch (value)
       {
-        case SVGTextPathSpacingUnknown:
-        {
-          return {};
-        }
-        case SVGTextPathSpacingAuto:
-        {
-          return u8"auto";
-        }
-        case SVGTextPathSpacingExact:
-        {
-          return u8"exact";
-        }
+        case TextPathSpacing::Unknown: return {};
+        case TextPathSpacing::Auto:    return u8"auto";
+        case TextPathSpacing::Exact:   return u8"exact";
       }
-
       krys_assert_msg(false, "Not reached");
       return {};
     }
 
-    KRYS_NODISCARD static SVGTextPathSpacingType FromString(SVGElement &, DOMStringView value) noexcept
+    KRYS_NODISCARD static TextPathSpacing FromString(SVGElement &, DOMStringView value) noexcept
     {
       if (value == u8"auto")
       {
-        return SVGTextPathSpacingAuto;
+        return TextPathSpacing::Auto;
       }
       if (value == u8"exact")
       {
-        return SVGTextPathSpacingExact;
+        return TextPathSpacing::Exact;
       }
-      return SVGTextPathSpacingUnknown;
+      return TextPathSpacing::Unknown;
     }
   };
+}
 
-  /// @brief The `<textPath>` element: text laid out along a referenced shape's path.
+namespace krys::web
+{
+  /// @brief The `<textPath>` element: text laid out along a path, given by its `path` attribute or else the
+  /// `<path>` or basic shape its `href` references.
+  /// @note FIXME: `method="stretch"`, `spacing="auto"` and the `side` attribute aren't supported, and the
+  /// `path` attribute isn't animatable.
   /// @see https://svgwg.org/svg2-draft/text.html#InterfaceSVGTextPathElement
   class SVGTextPathElement final : public SVGTextContentElement, public SVGURIReference
   {
@@ -137,77 +124,88 @@ namespace krys::web
     Ref<SVGAnimatedLength> _startOffset;
     Ref<SVGAnimatedEnumeration> _method;
     Ref<SVGAnimatedEnumeration> _spacing;
+    Maybe<svg::PathData> _path;
 
   public:
-    // Forward declare enumerations in the W3C naming scheme, for IDL generation.
-    enum : uint8
+    enum : uint16
     {
-      TEXTPATH_METHODTYPE_UNKNOWN = SVGTextPathMethodUnknown,
-      TEXTPATH_METHODTYPE_ALIGN = SVGTextPathMethodAlign,
-      TEXTPATH_METHODTYPE_STRETCH = SVGTextPathMethodStretch,
-      TEXTPATH_SPACINGTYPE_UNKNOWN = SVGTextPathSpacingUnknown,
-      TEXTPATH_SPACINGTYPE_AUTO = SVGTextPathSpacingAuto,
-      TEXTPATH_SPACINGTYPE_EXACT = SVGTextPathSpacingExact,
+      TEXTPATH_METHODTYPE_UNKNOWN = ToUnderlying(svg::TextPathMethod::Unknown),
+      TEXTPATH_METHODTYPE_ALIGN = ToUnderlying(svg::TextPathMethod::Align),
+      TEXTPATH_METHODTYPE_STRETCH = ToUnderlying(svg::TextPathMethod::Stretch),
+      TEXTPATH_SPACINGTYPE_UNKNOWN = ToUnderlying(svg::TextPathSpacing::Unknown),
+      TEXTPATH_SPACINGTYPE_AUTO = ToUnderlying(svg::TextPathSpacing::Auto),
+      TEXTPATH_SPACINGTYPE_EXACT = ToUnderlying(svg::TextPathSpacing::Exact),
     };
 
-    explicit SVGTextPathElement(Document &) noexcept;
+    explicit SVGTextPathElement(Document &document) noexcept;
 
     ~SVGTextPathElement() noexcept override;
+
+#pragma region SVGTextPathElement
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPathElement__startOffset
+    KRYS_NODISCARD SVGAnimatedLength &StartOffsetAnimated() noexcept
+    {
+      return *_startOffset;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPathElement__method
+    KRYS_NODISCARD SVGAnimatedEnumeration &MethodAnimated() noexcept
+    {
+      return *_method;
+    }
+
+    /// @see https://svgwg.org/svg2-draft/text.html#__svg__SVGTextPathElement__spacing
+    KRYS_NODISCARD SVGAnimatedEnumeration &SpacingAnimated() noexcept
+    {
+      return *_spacing;
+    }
+
+#pragma endregion
 
     KRYS_NODISCARD const svg::Length &StartOffset() const noexcept
     {
       return _startOffset->CurrentValue();
     }
 
-    KRYS_NODISCARD SVGTextPathMethodType Method() const noexcept
+    KRYS_NODISCARD svg::TextPathMethod Method() const noexcept
     {
-      return _method->CurrentValue<SVGTextPathMethodType>();
+      return _method->CurrentValue<svg::TextPathMethod>();
     }
 
-    KRYS_NODISCARD SVGTextPathSpacingType Spacing() const noexcept
+    KRYS_NODISCARD svg::TextPathSpacing Spacing() const noexcept
     {
-      return _spacing->CurrentValue<SVGTextPathSpacingType>();
+      return _spacing->CurrentValue<svg::TextPathSpacing>();
     }
 
-    KRYS_NODISCARD SVGAnimatedLength &StartOffsetAnimated() noexcept
+    /// @brief The `path` attribute's path data, if it's present: it's used rather than `href`'s, and when
+    /// empty, the text isn't rendered.
+    /// @see https://svgwg.org/svg2-draft/text.html#TextPathElementPathAttribute
+    KRYS_NODISCARD const svg::PathData *PathAttribute() const noexcept
     {
-      return *_startOffset;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &MethodAnimated() noexcept
-    {
-      return *_method;
-    }
-
-    KRYS_NODISCARD SVGAnimatedEnumeration &SpacingAnimated() noexcept
-    {
-      return *_spacing;
+      return _path ? &*_path : nullptr;
     }
 
     using PropertyRegistry =
       svg::PropertyOwnerRegistry<SVGTextPathElement, SVGTextContentElement, SVGURIReference>;
 
   private:
-    void OnPostConnection() noexcept override;
-
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                          Maybe<DOMStringView> value) noexcept override;
+                          Maybe<DOMStringView> value) noexcept final;
 
-    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
+    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept final;
+    void OnPostConnection() noexcept final;
 
-    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &) const noexcept final;
+    void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept final;
 
-    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final;
+    void BuildPendingResource() noexcept final;
 
-    void ClearResourceReferences() noexcept;
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept final;
 
-    void BuildPendingResource() noexcept override;
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
 
-    void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept override;
-
-    KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept override;
+    KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept final;
   };
 }
 

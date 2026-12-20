@@ -1,40 +1,17 @@
-﻿/*
- * Copyright (C) 2004, 2005, 2007, 2008 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006, 2007, 2008 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2019 Apple Inc. All rights reserved.
- * Copyright (C) 2015 Google Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
-#include "Krystal.Core/Memory/NeverDestroyed.hpp"
+﻿#include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
-#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
+#include "Krystal.Web/Geometry/DOMPoint.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextQuery.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
-#include "Krystal.Web/SVG/SVGPoint.hpp"
-#include "Krystal.Web/SVG/SVGRect.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -46,133 +23,233 @@ namespace krys::web
       : SVGGraphicsElement(document, krys::move(propertyRegistry), interface,
                            flags | svg::ElementFlag::IsSvgTextContentElement),
         _textLength(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified)),
-        _lengthAdjust(SVGAnimatedEnumeration::Create(this, SVGLengthAdjustSpacing))
+        _lengthAdjust(SVGAnimatedEnumeration::Create(this, svg::LengthAdjust::Spacing))
   {
-    static bool didRegistration = false;
-    if (!didRegistration) KRYS_UNLIKELY
+    static bool registered = false;
+    if (!registered) KRYS_UNLIKELY
     {
-      didRegistration = true;
+      registered = true;
       PropertyRegistry::RegisterProperty<&SVGTextContentElement::_textLength>(SVGNames::TextLengthAttr());
-      PropertyRegistry::RegisterProperty<SVGLengthAdjustType, &SVGTextContentElement::_lengthAdjust>(
+      PropertyRegistry::RegisterProperty<svg::LengthAdjust, &SVGTextContentElement::_lengthAdjust>(
         SVGNames::LengthAdjustAttr());
     }
   }
 
-  uint32 SVGTextContentElement::GetNumberOfChars() noexcept
+#pragma region SVGTextContentElement
+
+  SVGAnimatedLength &SVGTextContentElement::TextLengthAnimated() noexcept
+  {
+    // The initial value of the textLength content attribute is the user agent's calculated length for the
+    // element: while it's absent, the base value is the computed text length, in user units.
+    if (!HasAttribute(SVGNames::TextLengthAttr().LocalName()))
+    {
+      _textLength->SetBaseValInternal(
+        svg::Length {svg::LengthDirection::Unspecified, GetComputedTextLength()});
+    }
+    return *_textLength;
+  }
+
+  void SVGTextContentElement::UpdateLayoutForTextQueries() noexcept
   {
     NodeDocument().UpdateLayoutIgnorePendingStylesheets(
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
-    return SVGTextQuery(Renderer()).NumberOfCharacters();
+  }
+
+  int32 SVGTextContentElement::GetNumberOfChars() noexcept
+  {
+    // The addressable characters of the element's rendered text; none when it isn't rendered.
+    UpdateLayoutForTextQueries();
+    return static_cast<int32>(SVGTextQuery(Renderer()).NumberOfCharacters());
   }
 
   float SVGTextContentElement::GetComputedTextLength() noexcept
   {
-    NodeDocument().UpdateLayoutIgnorePendingStylesheets(
-      {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
-       layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
-      this);
+    // 1. Let count be the value that would be returned if the getNumberOfChars method were called on this
+    //    element.
+    // 2. Let length be the value that would be returned if the getSubStringLength method were called on this
+    //    element, passing 0 and count as arguments.
+    // 3. Return length.
+    UpdateLayoutForTextQueries();
     return SVGTextQuery(Renderer()).TextLength();
   }
 
   ExceptionOr<float> SVGTextContentElement::GetSubStringLength(uint32 charnum, uint32 nchars) noexcept
   {
-    uint32 numberOfChars = GetNumberOfChars();
+    // 1. Assign an index to each addressable character in the DOM within this element, where the first
+    //    character has index 0.
+    auto numberOfChars = static_cast<uint32>(GetNumberOfChars());
+    // 2. If charnum is greater than the highest index assigned to a character or if nchars is negative, then
+    //    throw an IndexSizeError.
     if (charnum >= numberOfChars)
     {
       return Exception {ExceptionCode::IndexSizeError};
     }
-
-    nchars = std::min(nchars, numberOfChars - charnum);
-    return SVGTextQuery(Renderer()).SubStringLength(charnum, nchars);
+    // 3. Let length be a length in user units, initialized to 0.
+    // 4. For each addressable character in the DOM within this element that has an index such that charnum ≤
+    //    index < (charnum + nchars): ...
+    // 5. Return length.
+    return SVGTextQuery(Renderer()).SubStringLength(charnum, std::min(nchars, numberOfChars - charnum));
   }
 
-  ExceptionOr<Ref<SVGPoint>> SVGTextContentElement::GetStartPositionOfChar(uint32 charnum) noexcept
+  ExceptionOr<Ref<DOMPoint>> SVGTextContentElement::GetStartPositionOfChar(uint32 charnum) noexcept
   {
-    if (charnum >= GetNumberOfChars())
+    // 1. Let cluster be the result of finding the typographic character for the character at index charnum
+    //    within the current element.
+    // 2. If cluster is null, then throw an IndexSizeError.
+    if (charnum >= static_cast<uint32>(GetNumberOfChars()))
     {
       return Exception {ExceptionCode::IndexSizeError};
     }
-
-    return SVGPoint::Create(SVGTextQuery(Renderer()).StartPositionOfCharacter(charnum));
+    // 3. Let p be the alignment point of the typographic character that correspond to the character at index
+    //    charnum, in the coordinate system of the current element.
+    // 4. Return a newly created, detached DOMPoint object representing the point p.
+    auto point = SVGTextQuery(Renderer()).StartPositionOfCharacter(charnum);
+    return DOMPoint::Create(point.X(), point.Y());
   }
 
-  ExceptionOr<Ref<SVGPoint>> SVGTextContentElement::GetEndPositionOfChar(uint32 charnum) noexcept
+  ExceptionOr<Ref<DOMPoint>> SVGTextContentElement::GetEndPositionOfChar(uint32 charnum) noexcept
   {
-    if (charnum >= GetNumberOfChars())
+    // 1. Let cluster be the result of finding the typographic character for the character at index charnum
+    //    within the current element.
+    // 2. If cluster is null, then throw an IndexSizeError.
+    if (charnum >= static_cast<uint32>(GetNumberOfChars()))
     {
       return Exception {ExceptionCode::IndexSizeError};
     }
-
-    return SVGPoint::Create(SVGTextQuery(Renderer()).EndPositionOfCharacter(charnum));
+    // 3. Let p be the alignment point of cluster that correspond to the character at index charnum, in the
+    //    coordinate system of the current element.
+    // 4. Let direction be a unit vector in the direction of the cluster's advance. ...
+    // 5. Let advance be cluster's advance.
+    // 6. Set p to p + advance · direction.
+    // 7. Return a newly created, detached DOMPoint object representing the point p.
+    auto point = SVGTextQuery(Renderer()).EndPositionOfCharacter(charnum);
+    return DOMPoint::Create(point.X(), point.Y());
   }
 
-  ExceptionOr<Ref<SVGRect>> SVGTextContentElement::GetExtentOfChar(uint32 charnum) noexcept
+  ExceptionOr<Ref<DOMRect>> SVGTextContentElement::GetExtentOfChar(uint32 charnum) noexcept
   {
-    if (charnum >= GetNumberOfChars())
+    // 1. Let cluster be the result of finding the typographic character for the character at index charnum
+    //    within the current element.
+    // 2. If cluster is null, then throw an IndexSizeError.
+    if (charnum >= static_cast<uint32>(GetNumberOfChars()))
     {
       return Exception {ExceptionCode::IndexSizeError};
     }
-
-    return SVGRect::Create(SVGTextQuery(Renderer()).ExtentOfCharacter(charnum));
+    // 3. Let quad be the potentially rotated rectangle in the current element's coordinate system that is the
+    //    glyph cell for cluster.
+    // 4. Let rect be the rectangle that forms the tightest bounding box around quad in the current element's
+    //    coordinate system.
+    // 5. Return a newly created DOMRect object representing the rectangle rect.
+    return DOMRect::Create(SVGTextQuery(Renderer()).ExtentOfCharacter(charnum));
   }
 
   ExceptionOr<float> SVGTextContentElement::GetRotationOfChar(uint32 charnum) noexcept
   {
-    if (charnum >= GetNumberOfChars())
+    // 1. Let cluster be the result of finding the typographic character for the character at index charnum
+    //    within the current element.
+    // 2. If cluster is null, then throw an IndexSizeError.
+    if (charnum >= static_cast<uint32>(GetNumberOfChars()))
     {
       return Exception {ExceptionCode::IndexSizeError};
     }
-
+    // 3. Let direction be the angle in degrees that represents the direction of the cluster's advance. ...
+    // 4. Return direction.
     return SVGTextQuery(Renderer()).RotationOfCharacter(charnum);
   }
 
-  int32 SVGTextContentElement::GetCharNumAtPosition(DOMPointInit pointInit) noexcept
+  int32 SVGTextContentElement::GetCharNumAtPosition(const DOMPointInit &point) noexcept
   {
-    NodeDocument().UpdateLayoutIgnorePendingStylesheets(
-      {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
-       layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
-      this);
-    PointF transformPoint {static_cast<float>(pointInit.X), static_cast<float>(pointInit.Y)};
-    return SVGTextQuery(Renderer()).CharacterNumberAtPosition(transformPoint);
+    // The first character of the typographic character whose glyph cell contains point, in this element's
+    // coordinate system, or -1.
+    UpdateLayoutForTextQueries();
+    return SVGTextQuery(Renderer())
+      .CharacterNumberAtPosition(PointF(static_cast<float>(point.X), static_cast<float>(point.Y)));
   }
 
   ExceptionOr<void> SVGTextContentElement::SelectSubString(uint32 charnum, uint32 nchars) noexcept
   {
-    uint32 numberOfChars = GetNumberOfChars();
+    // As in Chrome, nchars is clamped to the characters after charnum rather than end ≥ count throwing (see
+    // DIFFERENCES.md); the selection runs over the characters as editing sees them.
+    auto numberOfChars = static_cast<uint32>(GetNumberOfChars());
     if (charnum >= numberOfChars)
     {
       return Exception {ExceptionCode::IndexSizeError};
     }
-
     nchars = std::min(nchars, numberOfChars - charnum);
 
-    auto &selection = NodeDocument().Selection();
-
-    // Find selection start
     VisiblePosition start(FirstPositionInNode(this));
     for (uint32 i = 0; i < charnum; ++i)
     {
       start = start.Next();
     }
-
-    // Find selection end
     VisiblePosition end(start);
     for (uint32 i = 0; i < nchars; ++i)
     {
       end = end.Next();
     }
-
-    selection.SetSelection(VisibleSelection(start, end));
-
+    NodeDocument().Selection().SetSelection(VisibleSelection(start, end));
     return {};
+  }
+
+#pragma endregion
+
+  float SVGTextContentElement::DesiredTextLength() const noexcept
+  {
+    // While the attribute is absent, the base value may hold the computed length TextLengthAnimated()
+    // reported.
+    if (!_textLength->IsAnimating() && !HasAttribute(SVGNames::TextLengthAttr().LocalName()))
+    {
+      return 0;
+    }
+    return _textLength->CurrentValue().Value(svg::LengthContext(this));
+  }
+
+  const SVGTextContentElement *
+    SVGTextContentElement::ElementFromRenderer(const RenderObject *renderer) noexcept
+  {
+    if (!renderer || (!renderer->IsRenderSVGText() && !renderer->IsRenderSVGInline()))
+    {
+      return nullptr;
+    }
+    return DynamicDowncast<SVGTextContentElement>(Downcast<SVGElement>(renderer->GetNode()));
+  }
+
+  void SVGTextContentElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
+                                               Maybe<DOMStringView> value) noexcept
+  {
+    auto string = value.value_or(DOMStringView {});
+    if (name == SVGNames::LengthAdjustAttr())
+    {
+      // An absent or invalid value is the initial value, spacing.
+      auto lengthAdjust = svg::PropertyTraits<svg::LengthAdjust>::FromString(*this, string);
+      _lengthAdjust->SetBaseValInternal(
+        lengthAdjust == svg::LengthAdjust::Unknown ? svg::LengthAdjust::Spacing : lengthAdjust);
+    }
+    else if (name == SVGNames::TextLengthAttr())
+    {
+      _textLength->SetBaseValInternal(
+        svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string, svg::NegativeLengths::Forbid));
+    }
+    SVGGraphicsElement::AttributeChanged(name, oldValue, value);
+  }
+
+  void SVGTextContentElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
+  {
+    if (PropertyRegistry::IsKnownAttribute(attributeName))
+    {
+      InstanceInvalidationGuard guard(*this);
+      UpdateSVGRendererForElementChange();
+      return;
+    }
+    SVGGraphicsElement::SVGAttributeChanged(attributeName);
   }
 
   namespace
   {
-    KRYS_NODISCARD bool IsXMLSpaceAttribute(const DOMStringAtom &localName,
-                                            const DOMStringAtom &namespaceURI) noexcept
+    KRYS_NODISCARD bool IsXmlSpaceAttributeOfTextContent(const DOMStringAtom &localName,
+                                                         const DOMStringAtom &namespaceURI) noexcept
     {
       return localName == u8"space" && namespaceURI == infra::namespaces::XML;
     }
@@ -181,109 +258,23 @@ namespace krys::web
   bool SVGTextContentElement::HasPresentationalHintsForAttribute(
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI) const noexcept
   {
-    if (IsXMLSpaceAttribute(localName, namespaceURI))
-    {
-      return true;
-    }
-    return SVGGraphicsElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
+    return IsXmlSpaceAttributeOfTextContent(localName, namespaceURI)
+           || SVGGraphicsElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
   }
 
   void SVGTextContentElement::CollectPresentationalHintsForAttribute(
     const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
     css::MutableStyleProperties &style) noexcept
   {
-    if (IsXMLSpaceAttribute(localName, namespaceURI))
+    // The deprecated xml:space, as the white-space properties: preserve keeps every space, on one line.
+    if (IsXmlSpaceAttributeOfTextContent(localName, namespaceURI))
     {
-      if (value == u8"preserve")
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                             css::KeywordId::Preserve);
-      }
-      else
-      {
-        AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                             css::KeywordId::Collapse);
-      }
+      AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
+                                           value == u8"preserve" ? css::KeywordId::Preserve
+                                                                 : css::KeywordId::Collapse);
       AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::KeywordId::Nowrap);
       return;
     }
-
     SVGGraphicsElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
-  }
-
-  void SVGTextContentElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                                               Maybe<DOMStringView> value) noexcept
-  {
-    auto string = value.value_or(DOMStringView {});
-
-    if (name == SVGNames::LengthAdjustAttr())
-    {
-      auto propertyValue = svg::PropertyTraits<SVGLengthAdjustType>::FromString(*this, string);
-      if (propertyValue > 0)
-      {
-        _lengthAdjust->SetBaseValInternal<SVGLengthAdjustType>(propertyValue);
-      }
-    }
-    else if (name == SVGNames::TextLengthAttr())
-    {
-      _textLength->SetBaseValInternal(
-        svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string, svg::NegativeLengths::Forbid));
-    }
-
-    SVGGraphicsElement::AttributeChanged(name, oldValue, value);
-  }
-
-  void SVGTextContentElement::SVGAttributeChanged(const QualifiedName &attributeName) noexcept
-  {
-    if (PropertyRegistry::IsKnownAttribute(attributeName))
-    {
-      if (attributeName == SVGNames::TextLengthAttr())
-      {
-        _specifiedTextLength = _textLength->BaseVal()->Value();
-      }
-
-      InstanceInvalidationGuard guard(*this);
-      UpdateSVGRendererForElementChange();
-      return;
-    }
-
-    SVGGraphicsElement::SVGAttributeChanged(attributeName);
-  }
-
-  SVGAnimatedLength &SVGTextContentElement::TextLengthAnimated() noexcept
-  {
-    static NeverDestroyed<svg::Length> defaultTextLength(svg::LengthDirection::Unspecified);
-    if (_textLength->BaseVal()->Value() == *defaultTextLength)
-    {
-      _textLength->BaseVal()->Value() =
-        svg::Length {svg::LengthDirection::Unspecified, GetComputedTextLength()};
-    }
-    return *_textLength;
-  }
-
-  bool SVGTextContentElement::SelfHasRelativeLengths() const noexcept
-  {
-    // Any element of the <text> subtree is advertized as using relative lengths.
-    // On any window size change, we have to relayout the text subtree, as the
-    // effective 'on-screen' font size may change.
-    return true;
-  }
-
-  const SVGTextContentElement *
-    SVGTextContentElement::ElementFromRenderer(const RenderObject *renderer) noexcept
-  {
-    if (!renderer)
-    {
-      return nullptr;
-    }
-
-    if (!renderer->IsRenderSVGText() && !renderer->IsRenderSVGInline())
-    {
-      return nullptr;
-    }
-
-    auto *element = Downcast<SVGElement>(renderer->GetNode());
-    krys_debug_assert(element);
-    return DynamicDowncast<SVGTextContentElement>(element);
   }
 }

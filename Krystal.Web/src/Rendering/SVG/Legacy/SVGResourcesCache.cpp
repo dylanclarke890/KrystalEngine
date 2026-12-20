@@ -238,7 +238,11 @@ namespace krys::web
       cache.AddResourcesFromRenderer(renderer, newStyle);
     }
 
-    LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(renderer, false);
+    // A change that lays the renderer out again, such as a shape's geometry, lays out the elements referencing
+    // it (a <textPath> following it) too.
+    bool needsLayout =
+      diff == css::StyleDifferenceResult::Layout || diff == css::StyleDifferenceResult::NewStyle;
+    LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(renderer, needsLayout);
   }
 
   void SVGResourcesCache::ClientWasAddedToTree(RenderObject &renderer) noexcept

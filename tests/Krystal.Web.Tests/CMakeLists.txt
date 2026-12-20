@@ -941,6 +941,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Elements/SVGStyleElement.cpp
   tests/SVG/Elements/SVGSvgElement.cpp
   tests/SVG/Elements/SVGTextContentElement.cpp
+  tests/SVG/Elements/SVGTextPathElement.cpp
   tests/SVG/SVGTransform.cpp
   tests/SVG/Elements/SVGUseElement.cpp
   tests/SVG/Elements/SVGViewElement.cpp

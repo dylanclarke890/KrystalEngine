@@ -4,11 +4,10 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Geometry/DOMPointReadOnly.hpp"
+#include "Krystal.Web/Geometry/DOMPoint.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
-#include "Krystal.Web/SVG/SVGPoint.hpp"
-#include "Krystal.Web/SVG/SVGRect.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -25,7 +24,8 @@ namespace krys::web::svg::tests
     }
   }
 
-  TEST_CASE("SVGTextContentElement: the queries", "[SVG][SVGTextContentElement]")
+  TEST_CASE("SVGTextContentElement: the queries",
+            "[SVG][SVGTextContentElement][svg:InterfaceSVGTextContentElement]")
   {
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
@@ -46,9 +46,9 @@ namespace krys::web::svg::tests
     CHECK(text.GetRotationOfChar(0).ReleaseValue() == 0);
 
     auto extent = text.GetExtentOfChar(0).ReleaseValue();
-    CHECK(extent->Value().X() == Approx(10));
-    CHECK(extent->Value().Width() == Approx(8.8984375));
-    CHECK(extent->Value().Height() == Approx(17.875));
+    CHECK(extent->X() == Approx(10));
+    CHECK(extent->Width() == Approx(8.8984375));
+    CHECK(extent->Height() == Approx(17.875));
 
     // The rotate list has a value for each character, the last one repeating for the rest. A code unit inside
     // a character answers for the whole character.
@@ -104,13 +104,52 @@ namespace krys::web::svg::tests
     auto &a = TextById(*fixture.Document, u8"a");
     CHECK(a.TextLengthAnimated().BaseVal()->Value().Value(svg::LengthContext(&a))
           == Approx(a.GetComputedTextLength()));
-    CHECK(a.LengthAdjust() == SVGLengthAdjustSpacing);
+    CHECK(a.LengthAdjust() == svg::LengthAdjust::Spacing);
+    CHECK(a.DesiredTextLength() == 0);
 
     // With it, the glyphs are stretched to fill it, but the computed length is still the unstretched
     // advances'.
     auto &b = TextById(*fixture.Document, u8"b");
-    CHECK(b.SpecifiedTextLength().Value(svg::LengthContext(&b)) == Approx(100));
-    CHECK(b.LengthAdjust() == SVGLengthAdjustSpacingAndGlyphs);
+    CHECK(b.DesiredTextLength() == Approx(100));
+    CHECK(b.LengthAdjust() == svg::LengthAdjust::SpacingAndGlyphs);
     CHECK(b.GetComputedTextLength() == Approx(a.GetComputedTextLength()));
+  }
+
+  TEST_CASE("SVGTextContentElement: textLength and lengthAdjust reflect their attributes",
+            "[SVG][SVGTextContentElement][svg:__svg__SVGTextContentElement__textLength]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><body style="margin: 0"><svg width=200 height=100>)html"
+      u8R"html(<text id=t x=10 y=20 textLength=0 lengthAdjust=spacingAndGlyphs>abc</text></svg></body>)html"};
+    auto &text = TextById(*fixture.Document, u8"t");
+
+    // A textLength of 0 is a length like any other, not the computed length the absent attribute reads as.
+    CHECK(text.TextLengthAnimated().BaseVal()->Value().Value(svg::LengthContext(&text)) == 0);
+    CHECK(text.DesiredTextLength() == 0);
+    REQUIRE_FALSE(text.SetAttribute(u8"textLength", u8"50").HasException());
+    CHECK(text.DesiredTextLength() == Approx(50));
+    text.RemoveAttribute(u8"textLength");
+    CHECK(text.DesiredTextLength() == 0);
+    CHECK(text.TextLengthAnimated().BaseVal()->Value().Value(svg::LengthContext(&text))
+          == Approx(text.GetComputedTextLength()));
+
+    // An invalid or absent lengthAdjust is the initial value, spacing.
+    REQUIRE_FALSE(text.SetAttribute(u8"lengthAdjust", u8"bogus").HasException());
+    CHECK(text.LengthAdjust() == svg::LengthAdjust::Spacing);
+    REQUIRE_FALSE(text.SetAttribute(u8"lengthAdjust", u8"spacingAndGlyphs").HasException());
+    CHECK(text.LengthAdjust() == svg::LengthAdjust::SpacingAndGlyphs);
+    text.RemoveAttribute(u8"lengthAdjust");
+    CHECK(text.LengthAdjust() == svg::LengthAdjust::Spacing);
+  }
+
+  TEST_CASE("SVGTextContentElement: an element that isn't rendered has no characters",
+            "[SVG][SVGTextContentElement][svg:__svg__SVGTextContentElement__getNumberOfChars]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><body><svg><text id=t style="display: none">abc</text></svg></body>)html"};
+    auto &text = TextById(*fixture.Document, u8"t");
+    CHECK(text.GetNumberOfChars() == 0);
+    CHECK(text.GetComputedTextLength() == 0);
+    CHECK(text.GetStartPositionOfChar(0).GetException().Code() == ExceptionCode::IndexSizeError);
   }
 }
