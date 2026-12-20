@@ -362,6 +362,19 @@ namespace krys::boo::tests
       u8R"html(<p>Text <span style="position: relative; left: 30px; background: yellow">moved over</span> after it</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: the root stacking context matches the render tree's", "[FragmentPainting]")
+  {
+    // The root element establishes the root stacking context: its background, on the canvas, and its borders
+    // go under the boxes with negative z-indices, and the body's background over them.
+    CheckFragmentPaintingMatchesRenderTree(
+      "root-stacking-context",
+      u8R"html(<!DOCTYPE html><style>html { background: #def; border: 8px solid navy } body { margin: 8px; )html"
+      u8R"html(background: lightyellow; height: 60px } div { position: absolute; width: 60px; height: 40px }</style>)html"
+      u8R"html(<div style="z-index: -1; background: rgb(255 0 0 / 70%); left: 0; top: 0"></div>)html"
+      u8R"html(<div style="z-index: -2; background: green; left: 40px; top: 20px"></div>)html"
+      u8R"html(<div style="z-index: 1; background: rgb(0 0 255 / 50%); left: 80px; top: 30px"></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: sticky boxes match the render tree's", "[FragmentPainting]")
   {
     // Sticky boxes move into the viewport, or their scroll container, and paint over the boxes after them.

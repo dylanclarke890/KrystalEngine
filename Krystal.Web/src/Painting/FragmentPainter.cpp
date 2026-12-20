@@ -1078,13 +1078,16 @@ namespace krys::web::painting
     }
 
     /// @brief Whether @p box establishes a stacking context, which paints what's in it as a whole in the one
-    /// it's in: a positioned box with a z-index, or one with opacity, a transform, a filter, a mask, a clip
-    /// path, a blend mode, isolation, paint or layout containment, or a `will-change` for one of them.
+    /// it's in: the root element's (whose background the canvas has painted, under the boxes with negative
+    /// z-indices, and whose borders it paints before them), a positioned box with a z-index, or one with
+    /// opacity, a transform, a filter, a mask, a clip path, a blend mode, isolation, paint or layout
+    /// containment, or a `will-change` for one of them.
     /// @see https://drafts.csswg.org/css-position-4/#stacking-context
     KRYS_NODISCARD bool EstablishesStackingContext(const layout::Box &box) noexcept
     {
       const auto &style = box.Style();
-      return (box.IsPositioned() && !style.UsedZIndex().IsAuto()) || !style.Opacity().IsOpaque()
+      return box.IsDocumentBox() || (box.IsPositioned() && !style.UsedZIndex().IsAuto())
+             || !style.Opacity().IsOpaque()
              || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))
              || !style.Filter().IsNone() || !style.BackdropFilter().IsNone() || !style.ClipPath().IsNone()
              || css::computed::HasMask(style) || style.MixBlendMode() != css::computed::MixBlendMode::Normal
@@ -1574,7 +1577,6 @@ namespace krys::web::painting
       area.TextOffset = rootBox.Location();
       PaintFragmentBackground(context, area, scope, deviceScaleFactor);
     }
-    // FIXME: The root element's stacking context paints its background under its negative z-indices.
     PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
   }
 }
