@@ -1087,8 +1087,16 @@ namespace krys::web
                                          css::computed::ShadowStyle shadowStyle,
                                          RectEdges<bool> closedEdges) const noexcept
   {
+    PaintBoxShadow(_paintInfo.Context(), Document().DeviceScaleFactor(), paintRect, style, shadowStyle,
+                   closedEdges, _paintInfo.Rect);
+  }
+
+  void BackgroundPainter::PaintBoxShadow(GraphicsContext &context, float deviceScaleFactor,
+                                         const LayoutRect &paintRect, const css::ComputedStyle &style,
+                                         css::computed::ShadowStyle shadowStyle, RectEdges<bool> closedEdges,
+                                         const LayoutRect &dirtyRect) noexcept
+  {
     // FIXME: Deal with border-image. Would be great to use border-image as a mask.
-    GraphicsContext &context = _paintInfo.Context();
     if (context.PaintingDisabled() || style.BoxShadow().IsNone())
     {
       return;
@@ -1097,7 +1105,6 @@ namespace krys::web
     const auto borderShape = BorderShape::ShapeForBorderRect(style, paintRect, closedEdges);
 
     bool hasBorderRadius = css::computed::HasBorderRadius(style);
-    float deviceScaleFactor = Document().DeviceScaleFactor();
 
     bool hasOpaqueBackground = style.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor).IsOpaque();
     const auto &zoomFactor = style.UsedZoomForLength();
@@ -1234,7 +1241,7 @@ namespace krys::web
           influenceRadii.Expand(2 * shadowPaintingExtent + shadowSpread);
           influenceShape.SetRadii(influenceRadii);
 
-          if (influenceShape.OuterShapeContains(_paintInfo.Rect))
+          if (influenceShape.OuterShapeContains(dirtyRect))
           {
             context.FillRect(shadowShape.SnappedOuterRect(deviceScaleFactor), Colour::black);
           }

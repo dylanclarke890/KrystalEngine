@@ -135,6 +135,14 @@ namespace krys::web
     void PaintBoxShadow(const LayoutRect &, const css::ComputedStyle &, css::computed::ShadowStyle,
                         RectEdges<bool> closedEdges = {true}) const noexcept;
 
+    /// @brief Paints the box shadows of @p style in @p shadowStyle around or inside the border box @p rect
+    /// into @p context at @p deviceScaleFactor, for a box without a renderer, with the sides in
+    /// @p closedEdges; @p dirtyRect is the area being painted.
+    static void PaintBoxShadow(GraphicsContext &context, float deviceScaleFactor, const LayoutRect &rect,
+                               const css::ComputedStyle &style, css::computed::ShadowStyle shadowStyle,
+                               RectEdges<bool> closedEdges = {true},
+                               const LayoutRect &dirtyRect = LayoutRect::InfiniteRect()) noexcept;
+
     KRYS_NODISCARD static bool PaintsOwnBackground(const RenderBoxModelObject &) noexcept;
 
     KRYS_NODISCARD static BackgroundImageGeometry CalculateFillLayerImageGeometry(

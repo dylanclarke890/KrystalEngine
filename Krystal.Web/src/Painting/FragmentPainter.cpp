@@ -25,6 +25,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
@@ -180,12 +181,69 @@ namespace krys::web::painting
       /// propagated to the canvas.
       Maybe<LayoutRect> RootBox;
 
+      /// @brief Whether its colour carries its box shadow as a drop shadow.
+      bool CarriesShadow {false};
+
       /// @brief For a layer clipped to text: the fragment whose text it is, at @p TextOffset, and the inline
       /// box the text must be in, if it's an inline box's background.
       const BoxFragment *TextFragment {nullptr};
       LayoutPoint TextOffset;
       const layout::Box *TextInlineBox {nullptr};
     };
+
+    /// @brief Whether a box with @p style, whose background keeps from bleeding by @p bleed, paints its one
+    /// outer box shadow as a drop shadow of its opaque background colour, as the render tree does, rather
+    /// than on its own: not if it has an inset or spread one, a background clipped inside its border box, an
+    /// image with rounded corners, or for an inline box's piece, an image or rounded corners; nor for a cell.
+    KRYS_NODISCARD bool FragmentShadowGoesWithBackground(const css::ComputedStyle &style,
+                                                         BleedAvoidance bleed, bool isTableCell,
+                                                         bool isInlinePiece) noexcept
+    {
+      if (bleed != BleedAvoidance::None || isTableCell)
+      {
+        return false;
+      }
+      auto outerShadows = 0;
+      for (const auto &shadow : style.BoxShadow())
+      {
+        if (css::computed::IsInset(shadow))
+        {
+          continue;
+        }
+        if (++outerShadows > 1 || !shadow.Spread.IsZero())
+        {
+          return false;
+        }
+      }
+      if (!outerShadows || !FragmentBackgroundColour(style).IsOpaque())
+      {
+        return false;
+      }
+      const auto &bottom = style.BackgroundLayers().UsedLast();
+      auto hasImage = bottom.GetImage().TryStyleImage() != nullptr;
+      auto rounded = css::computed::HasBorderRadius(style);
+      return bottom.GetClip() == css::computed::FillBox::BorderBox && !(hasImage && rounded)
+             && !(isInlinePiece && (hasImage || rounded));
+    }
+
+    /// @brief Gives @p context the drop shadow of @p style's one outer box shadow.
+    void ApplyFragmentBackgroundShadow(GraphicsContext &context, const css::ComputedStyle &style) noexcept
+    {
+      for (const auto &shadow : style.BoxShadow())
+      {
+        if (css::computed::IsInset(shadow))
+        {
+          continue;
+        }
+        const auto &zoom = style.UsedZoomForLength();
+        auto blur = shadow.Blur.ResolveZoom(zoom);
+        context.SetDropShadow(
+          {.Offset = SizeF(shadow.Location->x().ResolveZoom(zoom), shadow.Location->y().ResolveZoom(zoom)),
+           .BlurRadius = {blur, blur},
+           .Colour = style.ColorResolvingCurrentColor(shadow.Color).ToColourTypeLossy<SRGBA<uint8>>()});
+        return;
+      }
+    }
 
     /// @brief How a background layer's image tiles: where tiles are drawn, how large each is (and before
     /// snapping to device pixels), where in a tile the drawing starts, and the space between tiles.
@@ -558,6 +616,11 @@ namespace krys::web::painting
         {
           return;
         }
+        GraphicsContextStateSaver shadowStateSaver(context, area.CarriesShadow);
+        if (area.CarriesShadow)
+        {
+          ApplyFragmentBackgroundShadow(context, boxStyle);
+        }
         if (hasRoundedBorder && area.Bleed != BleedAvoidance::UseTransparencyLayer)
         {
           if (area.Bleed == BleedAvoidance::BackgroundOverBorder)
@@ -678,6 +741,11 @@ namespace krys::web::painting
 
       if (isBottom && colour.IsVisible())
       {
+        GraphicsContextStateSaver shadowStateSaver(context, area.CarriesShadow);
+        if (area.CarriesShadow)
+        {
+          ApplyFragmentBackgroundShadow(context, boxStyle);
+        }
         context.FillRect(snapped, colour);
       }
       if (paintsImage)
@@ -1029,18 +1097,31 @@ namespace krys::web::painting
         }
         PaintFragmentBackground(context, backgroundArea, scope, deviceScaleFactor);
       }
-      // Table cells, tables and their parts keep their backgrounds from bleeding past rounded borders as
-      // other boxes do.
+      // Table cells don't keep their backgrounds from bleeding past rounded borders, as other boxes do.
       const auto &box = *fragment.GeneratingBox;
-      auto bleed = box.IsTableCell() || box.IsTableBox() || box.IsInternalTableBox()
+      auto bleed = box.IsTableCell() || box.IsInternalTableBox()
                      ? BleedAvoidance::None
                      : FragmentBleedAvoidance(style, deviceScaleFactor);
+      // The outer box shadow goes under it all.
+      area.CarriesShadow = fragment.PaintsOwnBackground
+                           && FragmentShadowGoesWithBackground(style, bleed, box.IsTableCell(), false);
+      if (!area.CarriesShadow)
+      {
+        BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, decorationRect, style,
+                                          css::computed::ShadowStyle::Normal);
+      }
       GraphicsContextStateSaver bleedStateSaver(context, false);
       if (bleed == BleedAvoidance::UseTransparencyLayer)
       {
         bleedStateSaver.Save();
         BorderShape::ShapeForBorderRect(style, decorationRect).ClipToOuterShape(context, deviceScaleFactor);
         context.BeginTransparencyLayer(1);
+      }
+      // A background painted over its borders comes after them.
+      auto bordersFirst = bleed == BleedAvoidance::BackgroundOverBorder;
+      if (fragment.PaintsOwnBorders && bordersFirst)
+      {
+        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, true, true, bleed);
       }
       if (fragment.PaintsOwnBackground && fragment.GeneratingBox.get() != scope.CanvasBackgroundBox
           && HasFragmentBackground(style))
@@ -1049,7 +1130,9 @@ namespace krys::web::painting
         area.Bleed = bleed;
         PaintFragmentBackground(context, area, scope, deviceScaleFactor);
       }
-      if (fragment.PaintsOwnBorders)
+      BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, decorationRect, style,
+                                        css::computed::ShadowStyle::Inset);
+      if (fragment.PaintsOwnBorders && !bordersFirst)
       {
         PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, true, true, bleed);
       }
@@ -1198,7 +1281,8 @@ namespace krys::web::painting
     /// @see https://drafts.csswg.org/css-break-4/#break-decoration
     void PaintInlineBoxBackground(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                                   const layout::InlineFragment &item, const LayoutRect &itemRect,
-                                  const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+                                  const FragmentPaintScope &scope, float deviceScaleFactor,
+                                  bool carriesShadow) noexcept
     {
       const auto &style = item.GeneratingBox->Style();
       auto area = FragmentBackgroundArea {};
@@ -1220,6 +1304,7 @@ namespace krys::web::painting
       area.TextFragment = &fragment;
       area.TextOffset = offset;
       area.TextInlineBox = item.GeneratingBox.get();
+      area.CarriesShadow = carriesShadow;
       // Only images and rounded corners care where the other fragments are.
       auto inOnePiece =
         (item.IsFirstForBox && item.IsLastForBox)
@@ -1314,10 +1399,27 @@ namespace krys::web::painting
           {
             continue;
           }
+          // Its outer shadow, background and inset shadow, with the sides it doesn't have left out.
+          auto clonesShadow = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
+          auto inOnePiece = (item.IsFirstForBox && item.IsLastForBox) || clonesShadow;
+          auto shadowEdges =
+            inOnePiece ? RectEdges<bool> {true}
+                       : RectEdges<bool> {true, bool {item.IsLastForBox}, true, bool {item.IsFirstForBox}};
+          auto carriesShadow =
+            HasFragmentBackground(style)
+            && FragmentShadowGoesWithBackground(style, BleedAvoidance::None, false, !inOnePiece);
+          if (!carriesShadow)
+          {
+            BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
+                                              css::computed::ShadowStyle::Normal, shadowEdges);
+          }
           if (HasFragmentBackground(style))
           {
-            PaintInlineBoxBackground(context, fragment, offset, item, itemRect, scope, deviceScaleFactor);
+            PaintInlineBoxBackground(context, fragment, offset, item, itemRect, scope, deviceScaleFactor,
+                                     carriesShadow);
           }
+          BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
+                                            css::computed::ShadowStyle::Inset, shadowEdges);
           // Cloned, each fragment has all its sides.
           auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
           PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, item.IsFirstForBox || clones,

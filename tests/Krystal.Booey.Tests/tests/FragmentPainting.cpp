@@ -115,6 +115,23 @@ namespace krys::boo::tests
       u8R"html(<!DOCTYPE html><style>body { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) repeat-y 10px 0; margin: 8px }</style><p>The body background paints the canvas.</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: box shadows match the render tree's", "[FragmentPainting]")
+  {
+    // Outer shadows go under the background and inset ones over it, under the borders, following the border
+    // radii; an inline box's pieces leave out the sides they don't have.
+    CheckFragmentPaintingMatchesRenderTree(
+      "box-shadows",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 12px } div { display: inline-block; )html"
+      u8R"html(width: 50px; height: 30px; margin: 6px; background: #eee; vertical-align: top }</style>)html"
+      u8R"html(<div style="box-shadow: 3px 4px navy"></div><div style="box-shadow: 0 0 6px red"></div>)html"
+      u8R"html(<div style="box-shadow: 2px 2px 0 4px rgb(0 128 0 / 50%); border-radius: 8px"></div>)html"
+      u8R"html(<div style="box-shadow: inset 4px 4px 6px black; border: 3px solid teal"></div>)html"
+      u8R"html(<div style="box-shadow: 4px 4px orange, -3px -3px 2px purple; background: none"></div>)html"
+      u8R"html(<div style="box-shadow: inset 0 0 0 5px gold, 2px 2px 3px gray; border-radius: 12px; border: 2px dashed"></div>)html"
+      u8R"html(<p style="width: 200px">Some <span style="box-shadow: 2px 2px 3px red; background: yellow">inline text )html"
+      u8R"html(that wraps over</span> and <span style="box-shadow: inset 0 -3px blue">inset</span>.</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave
