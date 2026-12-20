@@ -123,6 +123,12 @@ namespace krys::boo::tests
       u8R"html(<img style="display: block; width: 64px; height: 24px; margin: 0 auto" )html"
       u8R"html(src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==">)html");
     CheckFragmentPaintingMatchesRenderTree(
+      "generated-content",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } p::before { content: "Before "; )html"
+      u8R"html(color: #a33 } p::after { content: " " url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==") " after"; )html"
+      u8R"html(background: #ffd } div::before { content: "Block"; display: block; border: 2px solid #357 }</style>)html"
+      u8R"html(<p>Paragraph</p><div>Division</div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
       "missing-images",
       u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px }</style>)html"
       u8R"html(<p>Alt <img src="data:image/png;base64,AAAA" alt="Alternative"> broken )html"

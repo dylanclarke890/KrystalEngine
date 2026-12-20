@@ -2,6 +2,7 @@
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
+#include "Krystal.Web/CSS/Content/Computed/Content.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
@@ -9,6 +10,7 @@
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
@@ -222,7 +224,7 @@ namespace krys::web::layout
           return CreateTextBox(*text, parentStyle);
         }
         auto *element = DynamicDowncast<Element>(node);
-        auto *style = element ? element->ExistingComputedStyle() : nullptr;
+        auto *style = element ? BoxTreeStyleOf(*element) : nullptr;
         if (!style)
         {
           return nullptr;
@@ -538,14 +540,25 @@ namespace krys::web::layout
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(web::Text &text,
                                                   const css::ComputedStyle &parentStyle) noexcept
       {
-        const auto &content = text.Data();
+        auto box = CreateTextBox(text.Data(), parentStyle);
+        if (box)
+        {
+          Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(text)));
+        }
+        return box;
+      }
+
+      /// @brief A text box showing @p content, styled from @p parentStyle, or null if @p content is empty.
+      KRYS_NODISCARD UniquePtr<Box> CreateTextBox(utf8_stringview content,
+                                                  const css::ComputedStyle &parentStyle) noexcept
+      {
         if (content.empty())
         {
           return nullptr;
         }
         auto style = CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Inline);
         // Its text is transformed (`text-transform`), as the render tree's is.
-        auto transformed = ApplyTextTransform(style, content, PreviousCharacter);
+        auto transformed = ApplyTextTransform(style, utf8_string(content), PreviousCharacter);
         if (!transformed.empty())
         {
           auto start = transformed.size() - 1;
@@ -556,8 +569,117 @@ namespace krys::web::layout
           PreviousCharacter = transformed.substr(start);
         }
         auto characteristics = TextContentCharacteristics(transformed, style);
-        auto box = CreateUnique<InlineTextBox>(transformed, false, characteristics, krys::move(style));
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(text)));
+        return CreateUnique<InlineTextBox>(transformed, false, characteristics, krys::move(style));
+      }
+
+      /// @brief The style @p element generates its box with: a `::before` or `::after` pseudo-element's is
+      /// its host's for it.
+      KRYS_NODISCARD static const css::ComputedStyle *BoxTreeStyleOf(const Element &element) noexcept
+      {
+        if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
+        {
+          auto *host = pseudoElement->HostElement();
+          auto *hostStyle = host ? host->ExistingComputedStyle() : nullptr;
+          return hostStyle ? hostStyle->GetCachedPseudoStyle(
+                               css::PseudoElementIdentifier {pseudoElement->GetPseudoElementType()})
+                           : nullptr;
+        }
+        return element.ExistingComputedStyle();
+      }
+
+      /// @brief Appends the box @p host's `::before` or `::after` pseudo-element (@p type) generates, if it
+      /// has content and a box, to @p children, or with `display: contents` its content's.
+      /// @see https://drafts.csswg.org/css-pseudo-4/#generated-content
+      void AppendPseudoElementBox(Element &host, css::PseudoElementType type,
+                                  const css::ComputedStyle &parentStyle,
+                                  List<UniquePtr<Box>> &children) noexcept
+      {
+        auto *hostStyle = host.ExistingComputedStyle();
+        auto *style =
+          hostStyle ? hostStyle->GetCachedPseudoStyle(css::PseudoElementIdentifier {type}) : nullptr;
+        if (!style || style->Display() == css::computed::Display::None || !style->Content().IsData())
+        {
+          return;
+        }
+        auto &pseudoElement = host.EnsurePseudoElement(type);
+        if (style->Display() == css::computed::Display::Contents)
+        {
+          AppendChildBoxes(pseudoElement, *style, children, true);
+          return;
+        }
+        if (auto box = CreateBox(pseudoElement, parentStyle))
+        {
+          children.push_back(krys::move(box));
+        }
+      }
+
+      /// @brief Appends the boxes a pseudo-element's `content` generates, styled from @p style, to
+      /// @p children: text, and images.
+      /// @see https://drafts.csswg.org/css-content-3/#content-property
+      void AppendGeneratedContentBoxes(const css::ComputedStyle &style,
+                                       List<UniquePtr<Box>> &children) noexcept
+      {
+        const auto *data = style.Content().TryData();
+        if (!data)
+        {
+          return;
+        }
+        for (const auto &item : data->List)
+        {
+          // FIXME: Counters and quotes.
+          krys::SwitchOn(
+            item,
+            [&](const css::computed::Content::Text &text)
+            {
+              if (auto box = CreateTextBox(utf8_stringview(text.Value), style))
+              {
+                children.push_back(krys::move(box));
+              }
+            },
+            [&](const css::computed::Content::Image &image)
+            {
+              if (auto *styleImage = image.Value.Value.get())
+              {
+                children.push_back(CreateGeneratedImageBox(*styleImage, style, data->AltText));
+              }
+            },
+            [](const auto &) {});
+        }
+      }
+
+      /// @brief An image box showing @p image, as a pseudo-element's content, styled from @p pseudoStyle.
+      KRYS_NODISCARD UniquePtr<Box> CreateGeneratedImageBox(StyleImage &image,
+                                                            const css::ComputedStyle &pseudoStyle,
+                                                            const Maybe<CSSOMString> &altText) noexcept
+      {
+        // FIXME: Generated images, such as gradients.
+        auto style = CreateStyleInheritingFromPseudoStyle(pseudoStyle);
+        auto attributes = ElementBox::ReplacedAttributes {};
+        auto missingImage = Maybe<MissingImageContent> {};
+        auto *cachedImage = image.GetCachedImage();
+        if (cachedImage && cachedImage->HasImage() && !image.ErrorOccurred())
+        {
+          attributes.IntrinsicSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom()));
+          attributes.Image = ShareRefPtr(cachedImage->GetImage());
+        }
+        else
+        {
+          missingImage = MissingImageContent {.AltText = altText ? utf8_string(*altText) : utf8_string {},
+                                              .ShowsBrokenImage = image.ErrorOccurred()};
+          if (image.ErrorOccurred())
+          {
+            attributes.IntrinsicSize = MissingImageSize(missingImage->AltText, true, style);
+            missingImage->Ratio = 1.f;
+          }
+        }
+        auto box =
+          CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::Image, Box::AnonymousBox::Yes},
+                                   krys::move(attributes), krys::move(style));
+        StartBox(*box);
+        if (missingImage)
+        {
+          MissingImages.insert_or_assign(box.get(), krys::move(*missingImage));
+        }
         return box;
       }
 
@@ -635,6 +757,12 @@ namespace krys::web::layout
       void AppendChildBoxes(Element &parent, const css::ComputedStyle &parentStyle,
                             List<UniquePtr<Box>> &children, bool isContents = false) noexcept
       {
+        if (Is<PseudoElement>(parent))
+        {
+          AppendGeneratedContentBoxes(parentStyle, children);
+          return;
+        }
+        AppendPseudoElementBox(parent, css::PseudoElementType::Before, parentStyle, children);
         for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
         {
           if (auto *element = DynamicDowncast<Element>(*child))
@@ -662,6 +790,7 @@ namespace krys::web::layout
           }
           children.push_back(krys::move(box));
         }
+        AppendPseudoElementBox(parent, css::PseudoElementType::After, parentStyle, children);
       }
 
       /// @brief Appends a table's children to @p table: its row groups, captions, column groups and columns,

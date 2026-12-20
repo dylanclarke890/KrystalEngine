@@ -188,6 +188,24 @@ namespace krys::web::layout::tests
              u8"        div#b at (17,7) size 100x20\n");
   }
 
+  TEST_CASE("BlockLayout: generated content matches the render tree", "[Layout][BlockLayout][css-content-3]")
+  {
+    // ::before and ::after generate boxes before and after their host's content, showing their content.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"#a::before { content: 'xx ' } #a::after { content: ' yyy'; font-size: 20px }"
+      u8"#b::before { content: 'block'; display: block; border: 2px solid } #b::after { content: ''; "
+      u8"display: block; height: 7px }"
+      u8"#c::before { content: 'float'; float: right } #d::after { content: 'abs'; position: absolute; top: "
+      u8"0; right: 0 }"
+      u8"#e::before { content: 'cap'; text-transform: uppercase; display: inline-block; padding: 3px }"
+      u8"#f::before { content: none } #f::after { content: 'x'; display: none } #g::before { content: 'c'; "
+      u8"display: contents }"
+      u8"#h::before { content: 'cell'; display: table-cell } #i::before { content: 'm' }",
+      u8R"html(<p id=a>text</p><div id=b>inner</div><p id=c>c</p><p id=d style="position: relative">d</p>)html"
+      u8R"html(<p id=e>e</p><p id=f>f</p><p id=g>g</p><div id=h style="display: table">t</div>)html"
+      u8R"html(<ul><li id=i>item</li></ul><p><span id=a2 style="font-size: 20px">s <span id=a>t</span></span></p>)html"));
+  }
+
   TEST_CASE("BlockLayout: display: contents matches the render tree",
             "[Layout][BlockLayout][css-display-3:contents]")
   {

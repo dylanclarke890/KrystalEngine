@@ -26,9 +26,10 @@ namespace krys::web::layout
   /// boxes; and tables (`display: table` or `inline-table`) with their captions, column groups, columns, row
   /// groups, rows and cells, wrapping other children of a table in anonymous row groups, of a row group in
   /// anonymous rows and of a row in anonymous cells, and table parts outside tables in anonymous tables. An
-  /// element with `display: contents` leaves its children's boxes in its place. Any other element is left out
-  /// with its subtree, as are in-flow block-level boxes inside inline boxes. Text is transformed by
-  /// `text-transform`, as the render tree's renderers transform it.
+  /// element with `display: contents` leaves its children's boxes in its place. `::before` and `::after`
+  /// generate boxes around their host's children, holding their content's text and images. Any other element
+  /// is left out with its subtree, as are in-flow block-level boxes inside inline boxes. Text is transformed
+  /// by `text-transform`, as the render tree's renderers transform it.
   /// @see https://drafts.csswg.org/css-display-3/#box-tree
   class BoxTree
   {
