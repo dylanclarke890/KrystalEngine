@@ -827,6 +827,15 @@ namespace krys::web::layout::tests
       u8"ul, ol { margin: 0 0 5px }",
       u8R"html(<ul><li>outer<ul><li>inner</li></ul></li></ul>)html"
       u8R"html(<ol><li><div style="height: 10px"></div></li><li style="float: left">f</li></ol>)html"));
+    // A nested list's first line holds the markers of the items it starts in, each placed from its own
+    // item's content edge as if it had a line of its own.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"ul, ol { margin: 0 0 5px }",
+      u8R"html(<ul><li><ul><li>two</li></ul></li></ul>)html"
+      u8R"html(<ol><li><ol style="padding-left: 30px; border-left: 3px solid"><li style="padding-left: 4px">)html"
+      u8R"html(<ul style="margin-left: 6px"><li>three</li></ul></li></ol></li></ol>)html"
+      u8R"html(<section style="padding-left: 50px"><div style="float: left; width: 20px; height: 30px"></div>)html"
+      u8R"html(<ul style="padding-left: 10px"><li><ul style="padding-left: 10px"><li>float</li></ul></li></ul></section>)html"));
   }
 
   TEST_CASE("BlockLayout: tables match the render tree", "[Layout][BlockLayout][css2:tables]")

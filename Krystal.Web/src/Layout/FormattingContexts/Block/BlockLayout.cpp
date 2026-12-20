@@ -1864,6 +1864,10 @@ namespace krys::web::layout
       /// context had laid out, for their fragments once it places them.
       HashMap<const Box *, LaidOutBlockBox> _inlineContentLayouts;
 
+      /// @brief How much further out than their lines' list items' the outside markers on them that belong to
+      /// items further up go, for the inline formatting context about to lay those lines out.
+      HashMap<const ElementBox *, LayoutUnit> _nestedListMarkerOffsets;
+
       /// @brief Each block container's definite content height, if it has one, for the percentage heights of
       /// the atomic inline-level boxes in its lines.
       HashMap<const Box *, Maybe<LayoutUnit>> _definiteContentHeights;
@@ -4250,20 +4254,40 @@ namespace krys::web::layout
         {
           // Its margins are from the list item's content edge, not its line's.
           auto fromLine = 0_lu;
-          for (const auto *ancestor = &marker.Parent();; ancestor = &ancestor->Parent())
+          const auto *listItem = &marker.Parent();
+          for (;; listItem = &listItem->Parent())
           {
-            const auto &geometry = _layoutState->GeometryForBox(*ancestor);
+            const auto &geometry = _layoutState->GeometryForBox(*listItem);
             fromLine -= geometry.BorderStart() + geometry.PaddingStart();
-            if (ancestor->Style().Display() == css::computed::Display::ListItem
-                || Is<InitialContainingBlock>(*ancestor))
+            if (listItem->Style().Display() == css::computed::Display::ListItem
+                || Is<InitialContainingBlock>(*listItem))
             {
               break;
             }
             fromLine -= geometry.MarginStart();
           }
-          // FIXME: The offset of a nested list's marker that shares its line with its list item's.
           marginStart += fromLine;
           marginEnd -= fromLine;
+          // On a nested list's first line, a marker of an item further up goes as if on a line of its own,
+          // from that item's content edge: the line's inline formatting context moves it, keeping it clear of
+          // the floats beside the line.
+          const auto *ownListItem = _tree.GeneratingElement(marker);
+          if (ownListItem && _tree.GeneratingElement(*listItem) != ownListItem)
+          {
+            auto nestedOffset = -_layoutState->GeometryForBox(*listItem).MarginStart();
+            for (const auto *ancestor = &listItem->Parent(); !Is<InitialContainingBlock>(*ancestor);
+                 ancestor = &ancestor->Parent())
+            {
+              const auto &geometry = _layoutState->GeometryForBox(*ancestor);
+              nestedOffset -= geometry.BorderStart() + geometry.PaddingStart();
+              if (_tree.GeneratingElement(*ancestor) == ownListItem)
+              {
+                break;
+              }
+              nestedOffset -= geometry.MarginStart();
+            }
+            _nestedListMarkerOffsets.insert_or_assign(&marker, nestedOffset);
+          }
         }
 
         auto &geometry = _layoutState->EnsureGeometryForBox(marker);
@@ -4307,6 +4331,8 @@ namespace krys::web::layout
         auto parentBlockLayoutState = BlockLayoutState {placedFloats, {}};
         auto inlineFormattingContext =
           InlineFormattingContext {container, *_layoutState, parentBlockLayoutState};
+        inlineFormattingContext.GetLayoutState().SetNestedListMarkerOffsets(
+          std::exchange(_nestedListMarkerOffsets, {}));
         auto constraints = ConstraintsForInlineContent {
           ConstraintsForInFlowContent {HorizontalConstraints {contentTopLeft.X(), width}, contentTopLeft.Y()},
           contentTopLeft.X(), LayoutSize {width, 0_lu}};

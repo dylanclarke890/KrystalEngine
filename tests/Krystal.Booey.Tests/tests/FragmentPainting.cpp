@@ -160,6 +160,12 @@ namespace krys::boo::tests
 
   TEST_CASE("FragmentPainting: list markers match the render tree's", "[FragmentPainting]")
   {
+    // A nested list's first line holds its items' markers and those of the items it starts in.
+    CheckFragmentPaintingMatchesRenderTree(
+      "nested-list-markers",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } ul, ol { margin: 4px 0 })html"
+      u8R"html(</style><ol><li><ul><li><ol type=a><li>three markers</li></ol></li></ul></li><li>next</li></ol>)html");
+
     // Bullets are drawn as shapes, and other markers as text, before the items' content.
     CheckFragmentPaintingMatchesRenderTree(
       "lists",
