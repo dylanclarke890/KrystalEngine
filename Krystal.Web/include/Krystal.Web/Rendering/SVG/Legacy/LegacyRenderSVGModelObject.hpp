@@ -72,10 +72,6 @@ namespace krys::web
 
     void StyleDidChange(css::StyleDifference, const css::ComputedStyle *oldStyle) noexcept override;
 
-    KRYS_NODISCARD static bool CheckIntersection(RenderElement *, const RectF &) noexcept;
-
-    KRYS_NODISCARD static bool CheckEnclosure(RenderElement *, const RectF &) noexcept;
-
     KRYS_NODISCARD SVGElement &GetElement() const noexcept;
 
     virtual void AddFocusRingRects(List<LayoutRect> &, const LayoutPoint &additionalOffset,

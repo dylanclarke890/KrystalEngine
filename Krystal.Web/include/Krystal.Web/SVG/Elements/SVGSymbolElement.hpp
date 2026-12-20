@@ -1,32 +1,12 @@
-﻿/*
- * Copyright (C) 2004, 2005 Nikolas Zimmermann <zimmermann@kde.org>
- * Copyright (C) 2004, 2005, 2006 Rob Buis <buis@kde.org>
- * Copyright (C) 2018-2024 Apple Inc. All rights reserved.
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/SVGFitToViewBox.hpp"
 
 namespace krys::web
 {
-  /// @brief The `<symbol>` element: graphics drawn only where `<use>` instantiates them.
+  /// @brief The `<symbol>` element: a template of graphics, rendered only where a `<use>` instances it, in a
+  /// viewport of its own.
   /// @see https://svgwg.org/svg2-draft/struct.html#InterfaceSVGSymbolElement
   class SVGSymbolElement final : public SVGGraphicsElement, public SVGFitToViewBox
   {
@@ -40,11 +20,13 @@ namespace krys::web
 
   private:
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
-                          Maybe<DOMStringView> value) noexcept override;
+                          Maybe<DOMStringView> value) noexcept final;
 
-    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&) noexcept override;
+    void SVGAttributeChanged(const QualifiedName &attributeName) noexcept final;
 
-    KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept override;
+    KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final;
+
+    KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
   };
 }
 

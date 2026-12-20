@@ -13,6 +13,7 @@
 #include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGRectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
 
 namespace krys::web::svg::tests
 {
@@ -239,5 +240,24 @@ layer at (0,0) size 800x104
     CHECK(missingEvents->Loads == 0);
     auto *missingRoot = missing.UserAgentShadowRoot();
     CHECK((!missingRoot || !missingRoot->FirstChild()));
+  }
+
+  TEST_CASE("SVGUseElement: a symbol's view box", "[SVG][SVGUseElement][SVGSymbolElement]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><svg><symbol id=s viewBox="0 0 10 10"><rect width=10 height=10 />)html"
+      u8R"html(</symbol><use id=u href="#s" width=20 height=20 /></svg>)html"};
+    auto &use = ById<SVGUseElement>(*fixture.Document, u8"u");
+    auto &symbol = ById<SVGSymbolElement>(*fixture.Document, u8"s");
+    REQUIRE(TargetClone(fixture, use));
+    REQUIRE(symbol.Instances().size() == 1);
+
+    // A change to the view box has the <use> clone the symbol again.
+    REQUIRE_FALSE(symbol.SetAttribute(u8"viewBox", u8"0 0 5 5").HasException());
+    CHECK(symbol.Instances().empty());
+    auto *clone = TargetClone(fixture, use);
+    REQUIRE(clone);
+    REQUIRE(Is<SVGSvgElement>(*clone));
+    CHECK(Downcast<SVGSvgElement>(*clone).ViewBox() == RectF(0, 0, 5, 5));
   }
 }
