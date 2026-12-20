@@ -155,6 +155,13 @@ namespace krys::boo::tests
       u8R"html(</style><table><tr><td rowspan=2 style="background: #fc8">Tall<br>cell<br>here</td>)html"
       u8R"html(<td colspan=2 style="background: #8cf">Wide cell</td></tr><tr><td>A</td><td>B</td></tr>)html"
       u8R"html(<tr><td colspan=3 style="text-align: center">All three</td></tr></table>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "table-collapsed-borders",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px })html"
+      u8R"html(table { border-collapse: collapse; border: 4px solid navy } td { border: 1px solid gray; padding: 3px })html"
+      u8R"html(</style><table><tr style="background: #eef"><td style="border-right: 5px solid red">One</td>)html"
+      u8R"html(<td style="background: #fc8">Two</td><td>Three</td></tr><tr><td colspan=2 style="border-top: 3px solid green">)html"
+      u8R"html(Wide</td><td style="border-style: hidden">Hidden</td></tr></table>)html");
   }
 
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")

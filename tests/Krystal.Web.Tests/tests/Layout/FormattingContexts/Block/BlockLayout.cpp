@@ -554,6 +554,39 @@ namespace krys::web::layout::tests
       u8R"html(<tr><td id=e3>b</td></tr><tr><td id=e4>c</td><td id=e5>d</td><td id=e6>e</td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: tables with collapsed borders match the render tree",
+            "[Layout][BlockLayout][css2:collapsing-borders]")
+  {
+    // Neighbouring cells share the border that wins between them, each taking half; the table takes half of
+    // the widest at its edges and has no padding or spacing.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { border-collapse: collapse; margin-bottom: 4px; padding: 7px } td { border: 1px solid }",
+      u8R"html(<table id=a style="border: 3px solid"><tr><td id=a1>x</td><td id=a2 style="border-right-width: 5px">xx</td>)html"
+      u8R"html(<td id=a3>x</td></tr><tr><td id=a4 style="border-top: 4px solid">xxx</td><td id=a5>x</td>)html"
+      u8R"html(<td id=a6 style="border-width: 6px">x</td></tr></table>)html"
+      u8R"html(<table id=b style="width: 200px; border: 2px solid"><tr><td id=b1 style="width: 50px">x</td>)html"
+      u8R"html(<td id=b2>x</td></tr></table>)html"
+      u8R"html(<div id=c style="display: table; border-collapse: collapse; width: 150px; border: 4px solid">)html"
+      u8R"html(<div id=c1 style="display: table-cell; border: 2px solid">x</div></div>)html"));
+  }
+
+  TEST_CASE("BlockLayout: border conflicts resolve as the render tree's do",
+            "[Layout][BlockLayout][css2:collapsing-borders]")
+  {
+    // Hidden borders suppress the others, none loses, then the wider border wins; rows' and row groups'
+    // borders compete at their cells' edges, and the table's at its own.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"table { border-collapse: collapse; margin-bottom: 4px } td { border: 1px solid }",
+      u8R"html(<table style="border: 2px solid"><tr><td id=a1 style="border-right-style: hidden">x</td>)html"
+      u8R"html(<td id=a2 style="border-left: 8px solid">x</td><td id=a3 style="border: none">x</td></tr>)html"
+      u8R"html(<tr style="border: 5px solid"><td id=a4>x</td><td id=a5>x</td><td id=a6>x</td></tr></table>)html"
+      u8R"html(<table style="border: 1px solid"><thead style="border-bottom: 6px solid"><tr><td id=b1>x</td></tr></thead>)html"
+      u8R"html(<tbody style="border: 3px solid"><tr><td id=b2>x</td></tr><tr><td id=b3>x</td></tr></tbody></table>)html"
+      u8R"html(<table style="border: 9px hidden"><tr><td id=c1 style="border-width: 4px">x</td></tr></table>)html"
+      u8R"html(<table><tr><td id=d1 rowspan=2 style="border-width: 3px">x</td><td id=d2 colspan=2>xx</td></tr>)html"
+      u8R"html(<tr><td id=d3 style="border-width: 5px">x</td><td id=d4>x</td></tr></table>)html"));
+  }
+
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")
   {
     // The header group comes first and the footer group last, wherever they are; runs of other boxes get

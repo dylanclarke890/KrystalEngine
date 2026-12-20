@@ -227,7 +227,27 @@ namespace krys::web::painting
       {
         context.FillRect(rect, colour);
       }
-      PaintFragmentBorders(context, style, rect);
+      if (fragment.PaintsOwnBorders)
+      {
+        PaintFragmentBorders(context, style, rect);
+      }
+    }
+
+    /// @brief Paints the collapsed borders of the table whose fragment is @p fragment, at @p offset.
+    void PaintCollapsedBorderLines(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                                   float deviceScaleFactor) noexcept
+    {
+      for (const auto &line : fragment.CollapsedBorders)
+      {
+        // FIXME: Paint the other border styles.
+        if (line.Style != css::computed::BorderStyle::Solid || !line.Colour.IsVisible())
+        {
+          continue;
+        }
+        auto rect = line.Rect;
+        rect.MoveBy(offset);
+        context.FillRect(SnapRectToDevicePixels(rect, deviceScaleFactor), line.Colour);
+      }
     }
 
     KRYS_NODISCARD bool IsPositionedFragment(const BoxFragment &fragment) noexcept
@@ -271,6 +291,7 @@ namespace krys::web::painting
         borderBox.MoveBy(offset);
         PaintBoxDecorations(context, child, borderBox, canvasBackgroundBox, deviceScaleFactor);
         PaintBlockDecorations(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+        PaintCollapsedBorderLines(context, child, borderBox.Location(), deviceScaleFactor);
       }
     }
 

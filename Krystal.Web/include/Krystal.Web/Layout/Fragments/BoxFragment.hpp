@@ -1,8 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Text/TextDirection.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -58,6 +60,18 @@ namespace krys::web::layout
     List<InlineFragment> Items;
   };
 
+  /// @brief A border a table in the collapsing border model paints over its cells: one side of a cell's.
+  /// @see https://www.w3.org/TR/CSS2/tables.html#collapsing-borders
+  struct CollapsedBorderLine
+  {
+    /// @brief The line's rectangle, relative to the table's border box.
+    LayoutRect Rect;
+
+    Colour Colour;
+
+    css::computed::BorderStyle Style {css::computed::BorderStyle::None};
+  };
+
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
   /// @see https://drafts.csswg.org/css-break-4/#box-fragment
   struct BoxFragment
@@ -80,6 +94,13 @@ namespace krys::web::layout
 
     /// @brief The text a list marker shows, with its suffix (a bullet is drawn in its place).
     utf8_string MarkerText;
+
+    /// @brief A table's collapsed borders, in the order they're painted, after its cells' backgrounds.
+    List<CollapsedBorderLine> CollapsedBorders;
+
+    /// @brief Whether its borders are painted with its background: not a table's or its cells' in the
+    /// collapsing border model, whose table paints the borders that win, nor a row's or row group's.
+    bool PaintsOwnBorders {true};
   };
 
   /// @brief A text dump of @p fragment and its descendants, one line each: `div#id at (x,y) size wxh` for a
