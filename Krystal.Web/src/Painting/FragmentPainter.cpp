@@ -12,6 +12,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
+#include <algorithm>
 #include <cmath>
 
 namespace krys::web::painting
@@ -163,9 +164,21 @@ namespace krys::web::painting
       PaintFragmentBorders(context, style, rect);
     }
 
+    KRYS_NODISCARD bool IsPositionedFragment(const BoxFragment &fragment) noexcept
+    {
+      return fragment.GeneratingBox->IsPositioned();
+    }
+
     KRYS_NODISCARD bool IsFloatFragment(const BoxFragment &fragment) noexcept
     {
-      return fragment.GeneratingBox->IsFloatingPositioned();
+      return fragment.GeneratingBox->IsFloatingPositioned() && !IsPositionedFragment(fragment);
+    }
+
+    /// @brief Whether @p fragment is painted on its own, rather than with the block flow it's in: a float, or
+    /// a positioned box.
+    KRYS_NODISCARD bool IsPaintedSeparately(const BoxFragment &fragment) noexcept
+    {
+      return IsFloatFragment(fragment) || IsPositionedFragment(fragment);
     }
 
     /// @brief Paints the background and borders of each in-flow block box under @p fragment, which is at
@@ -175,7 +188,7 @@ namespace krys::web::painting
     {
       for (const auto &child : fragment.Children)
       {
-        if (IsFloatFragment(child))
+        if (IsPaintedSeparately(child))
         {
           continue;
         }
@@ -238,7 +251,7 @@ namespace krys::web::painting
       }
       for (const auto &child : fragment.Children)
       {
-        if (IsFloatFragment(child))
+        if (IsPaintedSeparately(child))
         {
           continue;
         }
@@ -269,6 +282,10 @@ namespace krys::web::painting
     {
       for (const auto &child : fragment.Children)
       {
+        if (IsPositionedFragment(child))
+        {
+          continue;
+        }
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
         if (!IsFloatFragment(child))
@@ -278,6 +295,82 @@ namespace krys::web::painting
         }
         PaintBoxDecorations(context, child, borderBox, canvasBackgroundBox, deviceScaleFactor);
         PaintBlockContents(context, child, borderBox.Location(), canvasBackgroundBox, deviceScaleFactor);
+      }
+    }
+
+    /// @brief A positioned box painted in a stacking context, at @p BorderBox.
+    struct PositionedFragment
+    {
+      const BoxFragment *Fragment;
+      LayoutRect BorderBox;
+      int32 ZIndex;
+    };
+
+    /// @brief Collects the positioned boxes under @p fragment, which is at @p offset, in tree order: those in
+    /// a positioned box whose z-index is auto too, as it doesn't establish a stacking context, and not those
+    /// in one that does.
+    void CollectPositionedFragments(const BoxFragment &fragment, LayoutPoint offset,
+                                    List<PositionedFragment> &positioned) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        if (IsPositionedFragment(child))
+        {
+          auto zIndex = child.GeneratingBox->Style().UsedZIndex().TryValue();
+          positioned.push_back({&child, borderBox, zIndex ? static_cast<int32>(zIndex->Value) : 0});
+          if (zIndex)
+          {
+            continue;
+          }
+        }
+        CollectPositionedFragments(child, borderBox.Location(), positioned);
+      }
+    }
+
+    void PaintStackingContext(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                              const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept;
+
+    void PaintPositionedFragment(GraphicsContext &context, const PositionedFragment &positioned,
+                                 const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+    {
+      const auto &fragment = *positioned.Fragment;
+      PaintBoxDecorations(context, fragment, positioned.BorderBox, canvasBackgroundBox, deviceScaleFactor);
+      if (fragment.GeneratingBox->Style().UsedZIndex().IsAuto())
+      {
+        // Painted as if it established a stacking context, with the positioned boxes in it left to the one
+        // it's in.
+        PaintBlockContents(context, fragment, positioned.BorderBox.Location(), canvasBackgroundBox,
+                           deviceScaleFactor);
+        return;
+      }
+      PaintStackingContext(context, fragment, positioned.BorderBox.Location(), canvasBackgroundBox,
+                           deviceScaleFactor);
+    }
+
+    /// @brief Paints what's under @p fragment, which is at @p offset, as a stacking context: the positioned
+    /// boxes with negative z-indices, then the block flow, then the other positioned boxes, from the lowest
+    /// z-index up, and in tree order for the same z-index.
+    /// @see https://www.w3.org/TR/CSS2/zindex.html#painting-order
+    void PaintStackingContext(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                              const layout::Box *canvasBackgroundBox, float deviceScaleFactor) noexcept
+    {
+      // FIXME: Opacity, transforms and the other properties that establish stacking contexts, and
+      // relatively positioned inline boxes, which paint with their lines.
+      List<PositionedFragment> positioned;
+      CollectPositionedFragments(fragment, offset, positioned);
+      std::ranges::stable_sort(positioned, {}, &PositionedFragment::ZIndex);
+      auto firstNonNegative =
+        std::ranges::find_if(positioned, [](const auto &item) { return item.ZIndex >= 0; });
+      for (auto it = positioned.begin(); it != firstNonNegative; ++it)
+      {
+        PaintPositionedFragment(context, *it, canvasBackgroundBox, deviceScaleFactor);
+      }
+      PaintBlockContents(context, fragment, offset, canvasBackgroundBox, deviceScaleFactor);
+      for (auto it = firstNonNegative; it != positioned.end(); ++it)
+      {
+        PaintPositionedFragment(context, *it, canvasBackgroundBox, deviceScaleFactor);
       }
     }
   }
@@ -293,6 +386,7 @@ namespace krys::web::painting
         context.FillRect(RectF(root.BorderBoxRect), colour);
       }
     }
-    PaintBlockContents(context, root, {}, canvasBackgroundBox, deviceScaleFactor);
+    // FIXME: The root element's stacking context paints its background under its negative z-indices.
+    PaintStackingContext(context, root, {}, canvasBackgroundBox, deviceScaleFactor);
   }
 }

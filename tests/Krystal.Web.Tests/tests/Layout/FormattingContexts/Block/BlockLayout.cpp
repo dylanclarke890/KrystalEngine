@@ -46,26 +46,38 @@ namespace krys::web::layout::tests
         LayoutRect(LayoutUnit(left), LayoutUnit(top), LayoutUnit(right - left), LayoutUnit(bottom - top)));
     }
 
-    /// @brief Checks that the text and inline boxes on @p fragment's lines span what the render tree's text
-    /// and inline renderers do.
-    void CheckLinesMatchRenderTree(const BoxFragment &fragment, const BoxTree &tree) noexcept
+    /// @brief @p rect moved from @p renderer's coordinates to the view's, through relative offsets and
+    /// containing blocks.
+    KRYS_NODISCARD LayoutRect BlockLayoutAbsoluteRect(const RenderObject &renderer, LayoutRect rect) noexcept
+    {
+      auto origin = renderer.LocalToAbsolute();
+      rect.Move(LayoutUnit(origin.X()), LayoutUnit(origin.Y()));
+      return rect;
+    }
+
+    /// @brief Checks that the text and inline boxes on @p fragment's lines, which is at @p offset, span what
+    /// the render tree's text and inline renderers do.
+    void CheckLinesMatchRenderTree(const BoxFragment &fragment, LayoutPoint offset,
+                                   const BoxTree &tree) noexcept
     {
       List<std::pair<const Box *, LayoutRect>> boundingBoxes;
       for (const auto &line : fragment.Lines)
       {
         for (const auto &item : line.Items)
         {
+          auto itemRect = item.Rect;
+          itemRect.MoveBy(offset);
           auto it = std::ranges::find(boundingBoxes, item.GeneratingBox.get(),
                                       &std::pair<const Box *, LayoutRect>::first);
           if (it == boundingBoxes.end())
           {
-            boundingBoxes.emplace_back(item.GeneratingBox.get(), item.Rect);
+            boundingBoxes.emplace_back(item.GeneratingBox.get(), itemRect);
             continue;
           }
-          auto left = std::min(it->second.X(), item.Rect.X());
-          auto top = std::min(it->second.Y(), item.Rect.Y());
-          it->second = LayoutRect(left, top, std::max(it->second.MaxX(), item.Rect.MaxX()) - left,
-                                  std::max(it->second.MaxY(), item.Rect.MaxY()) - top);
+          auto left = std::min(it->second.X(), itemRect.X());
+          auto top = std::min(it->second.Y(), itemRect.Y());
+          it->second = LayoutRect(left, top, std::max(it->second.MaxX(), itemRect.MaxX()) - left,
+                                  std::max(it->second.MaxY(), itemRect.MaxY()) - top);
         }
       }
       for (const auto &[box, rect] : boundingBoxes)
@@ -77,32 +89,38 @@ namespace krys::web::layout::tests
         {
           INFO("text " << Catch::Detail::stringify(Downcast<web::Text>(*node).Data()));
           CHECK(BlockLayoutEnclosingRectText(rect)
-                == BlockLayoutRectText(LayoutRect(text->LinesBoundingBox())));
+                == BlockLayoutRectText(BlockLayoutAbsoluteRect(*text, LayoutRect(text->LinesBoundingBox()))));
         }
         else if (auto *inlineRenderer = DynamicDowncast<RenderInline>(renderer))
         {
           INFO("inline box #" << Catch::Detail::stringify(Downcast<Element>(*node).Id()));
           CHECK(BlockLayoutEnclosingRectText(rect)
-                == BlockLayoutRectText(LayoutRect(inlineRenderer->LinesBoundingBox())));
+                == BlockLayoutRectText(
+                  BlockLayoutAbsoluteRect(*inlineRenderer, LayoutRect(inlineRenderer->LinesBoundingBox()))));
         }
       }
     }
 
-    /// @brief Checks that each fragment's border box is where the render tree put its element's box, and
-    /// that their lines match.
-    void CheckFragmentsMatchRenderTree(const BoxFragment &fragment, const BoxTree &tree) noexcept
+    /// @brief Checks that each fragment's border box under @p fragment, which is at @p offset, is where the
+    /// render tree put its element's box in the view, and that their lines match.
+    void CheckFragmentsMatchRenderTree(const BoxFragment &fragment, LayoutPoint offset,
+                                       const BoxTree &tree) noexcept
     {
-      CheckLinesMatchRenderTree(fragment, tree);
+      CheckLinesMatchRenderTree(fragment, offset, tree);
       for (const auto &child : fragment.Children)
       {
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
         if (const auto *element = tree.GeneratingElement(*child.GeneratingBox))
         {
           INFO("element #" << Catch::Detail::stringify(element->Id()));
           const auto *renderer = DynamicDowncast<RenderBox>(element->Renderer());
           REQUIRE(renderer);
-          CHECK(BlockLayoutRectText(child.BorderBoxRect) == BlockLayoutRectText(renderer->FrameRect()));
+          CHECK(BlockLayoutRectText(borderBox)
+                == BlockLayoutRectText(BlockLayoutAbsoluteRect(
+                  *renderer, LayoutRect(LayoutPoint {}, renderer->FrameRect().Size()))));
         }
-        CheckFragmentsMatchRenderTree(child, tree);
+        CheckFragmentsMatchRenderTree(child, borderBox.Location(), tree);
       }
     }
 
@@ -112,7 +130,7 @@ namespace krys::web::layout::tests
       ResolverFixture fixture {krys::move(markup)};
       (void)fixture.Document->UpdateLayout();
       auto tree = BoxTree::Build(*fixture.Document);
-      CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
+      CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
     }
   }
 
@@ -315,6 +333,62 @@ namespace krys::web::layout::tests
       u8R"html(<section><div class=f><div class=a></div><div class=bfc style="margin-left: 10px">xxxx</div></div></section>)html"
       u8R"html(<section><div class=f><div class=a></div><div class=bfc style="margin-left: 50px">xxxx</div></div></section>)html"
       u8R"html(<section><div class=f><div class=r></div><div class=bfc style="margin-left: -5px">xx</div></div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: relatively positioned boxes match the render tree",
+            "[Layout][BlockLayout][css-position-3:relpos-insets]")
+  {
+    // Left wins over right and top over bottom; a percentage top of an auto-height containing block doesn't
+    // apply, so bottom does.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 200px; margin-bottom: 10px } div { height: 10px; position: relative }",
+      u8R"html(<section><div style="left: 10px; top: 5px"></div><div style="right: 20px; bottom: 3px"></div>)html"
+      u8R"html(<div style="left: 10%; right: 50px; top: 50%; bottom: 4px"></div></section>)html"
+      u8R"html(<section style="height: 100px"><div style="top: 10%; left: -5px"></div></section>)html"
+      u8R"html(<section><div style="float: left; width: 30px; left: 15px"></div>xx</section>)html"
+      u8R"html(<section>xx <span id=rel style="position: relative; left: 7px; top: -2px">yy <b>zz</b></span> ww</section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned boxes match the render tree",
+            "[Layout][BlockLayout][css2:abs-non-replaced-width][css2:abs-non-replaced-height]")
+  {
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { position: relative; width: 200px; height: 40px; border: 3px solid; padding: 5px;"
+      u8" margin-bottom: 10px } .a { position: absolute }",
+      // Insets from the padding box, with auto widths and heights from the content or between the insets.
+      u8R"html(<section><div class=a style="left: 10px; top: 20px">xx xx</div></section>)html"
+      u8R"html(<section><div class=a style="right: 10px; bottom: 20px; padding: 2px">xxx</div></section>)html"
+      u8R"html(<section><div class=a style="left: 10px; right: 30px; top: 5%; bottom: 10%"></div></section>)html"
+      u8R"html(<section><div class=a style="left: 0; right: 0; width: 50px; margin: 0 auto; top: 0; bottom: 0; height: 20px; margin-top: auto; margin-bottom: auto"></div></section>)html"
+      u8R"html(<section><div class=a style="left: 0; right: 0; width: 300px; margin: 0 auto; height: 5px"></div></section>)html"
+      u8R"html(<section><div class=a style="left: 10px; width: 50%; max-width: 60px; min-height: 30px; margin: 4px">xx</div></section>)html"
+      u8R"html(<section><div class=a style="left: 10px; right: 10px; top: 0; bottom: 0; max-height: 20px; margin: 3px"></div></section>)html"));
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { position: relative; width: 200px; height: 60px; border: 3px solid; padding: 5px;"
+      u8" margin-bottom: 10px } .a { position: absolute }",
+      // Static positions: below the content so far and the margins after it.
+      u8R"html(<section><div style="height: 10px; margin-bottom: 15px"></div><div class=a style="margin: 2px">xx</div>)html"
+      u8R"html(<div style="margin-top: 5px; height: 5px"></div><div class=a style="left: 30px">yy</div></section>)html"
+      // Nested: a positioned box contains the absolutely positioned ones in it; a fixed one goes in the view.
+      u8R"html(<section><div class=a style="left: 20px; top: 20px; width: 100px; height: 50px; border: 2px solid">)html"
+      u8R"html(<div class=a style="right: 0; bottom: 0; width: 10px; height: 10px"></div>)html"
+      u8R"html(<div style="position: fixed; right: 5px; top: 5px; width: 10px; height: 10px"></div></div></section>)html"
+      // No positioned ancestor: the initial containing block.
+      u8R"html(<div><div class=a style="left: 400px; top: 300px; width: 10px; height: 10px"></div></div>)html"));
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned boxes in inline content match the render tree",
+            "[Layout][BlockLayout][css2:abs-non-replaced-width]")
+  {
+    // Their static positions are where they'd sit on the line: after the text before them, or for a box that
+    // was block-level, under the line it would have broken.
+    CheckBlockLayoutMatchesRenderTree(
+      AhemDocument(u8"section { position: relative; width: 150px; margin-bottom: 10px }"
+                   u8" .a { position: absolute; width: 10px; height: 10px }",
+                   u8R"html(<section>xx <span class=a></span>yy</section>)html"
+                   u8R"html(<section><div class=a style="display: block"></div>xx yy</section>)html"
+                   u8R"html(<section>xx <div class=a style="display: block"></div>yy</section>)html"
+                   u8R"html(<section>xx <b>yy <i class=a style="top: 0"></i>zz</b></section>)html"));
   }
 
   TEST_CASE("BlockLayout: floats in inline content match the render tree",

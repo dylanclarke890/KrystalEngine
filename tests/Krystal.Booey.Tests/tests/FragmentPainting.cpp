@@ -95,4 +95,23 @@ namespace krys::boo::tests
       u8R"html(<div style="clear: both; background: pink; border: 1px solid">Cleared <span style="float: right; )html"
       u8R"html(color: white; background: green">inline float</span>block.</div>)html");
   }
+
+  TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
+  {
+    // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a
+    // negative one goes under the blocks, and a box establishing a stacking context keeps its children in it.
+    CheckFragmentPaintingMatchesRenderTree(
+      "positioned",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } div { width: 80px; height: 40px })html"
+      u8R"html(.a { position: absolute }</style>)html"
+      u8R"html(<div style="background: #ccc; position: relative; left: 20px; top: 10px; border: 2px solid">Relative)html"
+      u8R"html(<div class=a style="right: -50px; bottom: -30px; background: rgb(255 0 0 / 70%)"></div></div>)html"
+      u8R"html(<div style="background: orange; height: 60px">In flow</div>)html"
+      u8R"html(<div class=a style="left: 60px; top: 70px; background: blue; z-index: 2"></div>)html"
+      u8R"html(<div class=a style="left: 150px; top: 60px; background: green; z-index: 1">)html"
+      u8R"html(<div class=a style="left: 20px; top: 20px; background: purple; z-index: 5"></div></div>)html"
+      u8R"html(<div class=a style="left: 4px; top: 100px; width: 200px; background: teal; z-index: -1"></div>)html"
+      u8R"html(<div style="position: fixed; right: 0; bottom: 0; width: auto; height: auto; padding: 4px; )html"
+      u8R"html(background: yellow; border: 1px solid">Fixed</div>)html");
+  }
 }

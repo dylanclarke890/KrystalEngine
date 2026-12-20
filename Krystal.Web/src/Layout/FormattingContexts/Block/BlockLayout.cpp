@@ -12,6 +12,7 @@
 #include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include <algorithm>
@@ -182,6 +183,59 @@ namespace krys::web::layout
       return box.EstablishesBlockFormattingContext();
     }
 
+    /// @brief The used value of an inset property, in a containing block @p basis wide or high if that's
+    /// definite, or nothing if it's auto or a percentage of an indefinite size.
+    template <typename TInset>
+    KRYS_NODISCARD Maybe<LayoutUnit> BlockLayoutInset(const TInset &inset, Maybe<LayoutUnit> basis,
+                                                      const css::ComputedStyle &style) noexcept
+    {
+      auto lengthPercentage = inset.TryLengthPercentage();
+      if (!lengthPercentage || (lengthPercentage->IsPercentOrCalculated() && !basis))
+      {
+        return {};
+      }
+      return css::ToUsed<LayoutUnit>(*lengthPercentage, basis.value_or(0_lu), style.UsedZoomForLength());
+    }
+
+    /// @brief How far `position: relative` moves a box from where it's laid out, in a containing block
+    /// @p containingBlockWidth wide and @p containingBlockHeight high if that's definite: by left, or else
+    /// by right the other way; and by top, or else by bottom, where a percentage of an indefinite height
+    /// doesn't apply.
+    /// @see https://drafts.csswg.org/css-position-3/#relpos-insets
+    KRYS_NODISCARD LayoutSize RelativePositionOffset(const css::ComputedStyle &style,
+                                                     LayoutUnit containingBlockWidth,
+                                                     Maybe<LayoutUnit> containingBlockHeight) noexcept
+    {
+      // FIXME: Sticky positioning.
+      if (style.Position() != css::computed::PositionType::Relative)
+      {
+        return {};
+      }
+      auto left = BlockLayoutInset(style.Left(), containingBlockWidth, style);
+      auto right = BlockLayoutInset(style.Right(), containingBlockWidth, style);
+      auto top = BlockLayoutInset(style.Top(), containingBlockHeight, style);
+      auto bottom = BlockLayoutInset(style.Bottom(), containingBlockHeight, style);
+      return {left ? *left : right ? -*right : 0_lu, top ? *top : bottom ? -*bottom : 0_lu};
+    }
+
+    /// @brief The box an absolutely positioned box is placed in: the nearest positioned ancestor, or for a
+    /// fixed one the nearest that contains fixed boxes, or else the initial containing block.
+    /// @see https://www.w3.org/TR/CSS2/visudet.html#containing-block-details
+    KRYS_NODISCARD const ElementBox &OutOfFlowContainingBlock(const Box &box) noexcept
+    {
+      // FIXME: A positioned inline box contains the absolutely positioned boxes in it, in a box formed from
+      // its first and last fragments; they're placed in the nearest block-level one's instead.
+      for (const auto *ancestor = &box.Parent();; ancestor = &ancestor->Parent())
+      {
+        auto contains = box.IsFixedPositioned() ? ancestor->IsContainingBlockForFixedPosition()
+                                                : ancestor->IsContainingBlockForOutOfFlowPosition();
+        if (Is<InitialContainingBlock>(*ancestor) || (contains && !ancestor->IsInlineBox()))
+        {
+          return *ancestor;
+        }
+      }
+    }
+
     KRYS_NODISCARD Maybe<css::computed::Clear> ClearedFloats(const css::ComputedStyle &style) noexcept
     {
       switch (style.Clear())
@@ -243,8 +297,11 @@ namespace krys::web::layout
           auto top = ResolveBlockLayoutBoxEdges(childBox.Style(), viewportSize.Width()).Margin.Top;
           auto laidOut =
             LayoutBlockBox(childBox, viewportSize.Width(), viewportSize.Height(), 0_lu, top, *placedFloats);
+          laidOut.Fragment.BorderBoxRect.Move(
+            RelativePositionOffset(childBox.Style(), viewportSize.Width(), viewportSize.Height()));
           fragment.Children.push_back(krys::move(laidOut.Fragment));
         }
+        PlaceOutOfFlowBoxes(root, fragment, LayoutRect(LayoutPoint {}, viewportSize));
         return fragment;
       }
 
@@ -252,11 +309,15 @@ namespace krys::web::layout
       /// @brief Lays out a block box in a containing block @p containingBlockWidth wide, and
       /// @p containingBlockHeight high if that's definite, expecting it at @p top in its parent, whose
       /// content box starts at @p contentLeft. Floats are placed in @p placedFloats, those of the block
-      /// formatting context it's in. The fragment comes back at that position.
-      KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(
-        const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
-        LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
-        Maybe<LayoutUnit> borderBoxWidthBesideFloats = null) noexcept
+      /// formatting context it's in. The fragment comes back at that position. An absolutely positioned box's
+      /// @p insetContentWidth, and @p insetContentHeight if it's definite, come from its insets.
+      KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
+                                                    Maybe<LayoutUnit> containingBlockHeight,
+                                                    LayoutUnit contentLeft, LayoutUnit top,
+                                                    PlacedFloats &placedFloats,
+                                                    Maybe<LayoutUnit> borderBoxWidthBesideFloats = null,
+                                                    Maybe<LayoutUnit> insetContentWidth = null,
+                                                    Maybe<LayoutUnit> insetContentHeight = null) noexcept
       {
         const auto &style = box.Style();
         auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
@@ -269,8 +330,9 @@ namespace krys::web::layout
         // its content needs of that), then clamped by min and max.
         auto available =
           std::max(0_lu, containingBlockWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
-        auto width =
-          BlockLayoutContentSize(style.Width(), containingBlockWidth, horizontalBorderAndPadding, style);
+        auto width = insetContentWidth ? insetContentWidth
+                                       : BlockLayoutContentSize(style.Width(), containingBlockWidth,
+                                                                horizontalBorderAndPadding, style);
         if (!width && isFloat)
         {
           // Shrink to fit.
@@ -283,16 +345,19 @@ namespace krys::web::layout
           // A float avoider narrowed to fit beside floats.
           width = std::max(0_lu, *borderBoxWidthBesideFloats - horizontalBorderAndPadding);
         }
-        auto usedWidth = BlockLayoutClamp(
-          width.value_or(available),
-          BlockLayoutContentSize(style.MinWidth(), containingBlockWidth, horizontalBorderAndPadding, style),
-          BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth, horizontalBorderAndPadding, style));
+        auto usedWidth = insetContentWidth
+                           ? *insetContentWidth
+                           : BlockLayoutClamp(width.value_or(available),
+                                              BlockLayoutContentSize(style.MinWidth(), containingBlockWidth,
+                                                                     horizontalBorderAndPadding, style),
+                                              BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth,
+                                                                     horizontalBorderAndPadding, style));
 
         // Auto margins of a box in normal flow take what's left: shared if both are auto. Over-constrained,
         // the right margin gives way, which doesn't move the box. A float's are 0.
         if (auto remaining =
               containingBlockWidth - margin.Left - horizontalBorderAndPadding - usedWidth - margin.Right;
-            !isFloat && remaining > 0)
+            !isFloat && !insetContentWidth && remaining > 0)
         {
           auto leftIsAuto = style.MarginLeft().IsAuto();
           auto rightIsAuto = style.MarginRight().IsAuto();
@@ -319,7 +384,11 @@ namespace krys::web::layout
           BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style);
         auto definiteHeight =
           BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
-        if (definiteHeight)
+        if (insetContentHeight)
+        {
+          definiteHeight = insetContentHeight;
+        }
+        else if (definiteHeight)
         {
           definiteHeight = BlockLayoutClamp(*definiteHeight, minHeight, maxHeight);
         }
@@ -362,8 +431,8 @@ namespace krys::web::layout
         if (HasInlineContent(box))
         {
           // Inline content: margins collapse through it only if no line has content.
-          auto inlineContent = LayoutInlineContent(box, usedWidth, LayoutPoint(childContentLeft, contentTop),
-                                                   childFloats, fragment);
+          auto inlineContent = LayoutInlineContent(
+            box, usedWidth, definiteHeight, LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
           contentHeight = inlineContent.first;
           atTop = !inlineContent.second;
         }
@@ -372,6 +441,21 @@ namespace krys::web::layout
           for (auto *child = box.FirstChild(); child; child = child->NextSibling())
           {
             const auto &childBox = Downcast<ElementBox>(*child);
+            if (childBox.IsOutOfFlowPositioned())
+            {
+              // An absolutely positioned box's static position is where its top margin edge would be in flow,
+              // after the content so far and the margins below it (its own don't collapse with them). It's
+              // placed once its containing block is laid out.
+              BoxFragment placeholder;
+              placeholder.GeneratingBox = ShareCheckedPtr<const Box>(&childBox);
+              placeholder.BorderBoxRect = LayoutRect(
+                childContentLeft,
+                contentTop
+                  + (atTop && topAdjoinsChildren ? 0_lu : contentHeight + pendingMargins.Collapsed()),
+                0_lu, 0_lu);
+              fragment.Children.push_back(krys::move(placeholder));
+              continue;
+            }
             if (childBox.IsFloatingPositioned())
             {
               // A float's static position is where the content so far ends.
@@ -480,7 +564,10 @@ namespace krys::web::layout
               atTop = false;
             }
             _layoutState->EnsureGeometryForBox(childBox).SetTopLeft({childLeft, finalTop});
-            laidOut.Fragment.BorderBoxRect = LayoutRect(childLeft, finalTop, rect.Width(), rect.Height());
+            // Relative positioning moves the box where it's painted, and not the boxes around it.
+            auto childPosition = LayoutPoint(childLeft, finalTop);
+            childPosition.Move(RelativePositionOffset(childBox.Style(), usedWidth, definiteHeight));
+            laidOut.Fragment.BorderBoxRect = LayoutRect(childPosition, rect.Size());
             fragment.Children.push_back(krys::move(laidOut.Fragment));
           }
         }
@@ -516,6 +603,13 @@ namespace krys::web::layout
         fragment.BorderBoxRect =
           LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,
                      height + verticalBorderAndPadding);
+        // The absolutely positioned boxes it contains are placed in its padding box, now that it's sized.
+        if (box.IsContainingBlockForOutOfFlowPosition())
+        {
+          PlaceOutOfFlowBoxes(box, fragment,
+                              LayoutRect(border.Left, border.Top, usedWidth + padding.Left + padding.Right,
+                                         height + padding.Top + padding.Bottom));
+        }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, collapsesThrough};
       }
@@ -612,7 +706,9 @@ namespace krys::web::layout
         geometry.SetTopLeft(topLeft);
         placedFloats.Add(floatingContext.MakeFloatItem(floatBox, geometry));
         const auto &rect = laidOut.Fragment.BorderBoxRect;
-        laidOut.Fragment.BorderBoxRect = LayoutRect(topLeft, rect.Size());
+        auto position = topLeft;
+        position.Move(RelativePositionOffset(floatBox.Style(), width, containingBlockHeight));
+        laidOut.Fragment.BorderBoxRect = LayoutRect(position, rect.Size());
         fragment.Children.push_back(krys::move(laidOut.Fragment));
       }
 
@@ -641,21 +737,23 @@ namespace krys::web::layout
           auto &geometry = _layoutState->EnsureGeometryForBox(*inlineBox);
           SetBlockLayoutGeometryEdges(geometry,
                                       ResolveBlockLayoutBoxEdges(inlineBox->Style(), containingBlockWidth));
-          if (!inlineBox->IsFloatingPositioned())
+          if (inlineBox->IsInFlow())
           {
             SetInlineBoxGeometries(*inlineBox, containingBlockWidth);
           }
         }
       }
 
-      /// @brief Lays out @p container's inline content in lines @p width wide from @p contentTopLeft, with
-      /// the inline formatting context, around the floats in @p placedFloats, adding its lines and the floats
-      /// in it to @p fragment.
+      /// @brief Lays out @p container's inline content in lines @p width wide (and @p height high, if that's
+      /// definite) from @p contentTopLeft, with the inline formatting context, around the floats in
+      /// @p placedFloats, adding its lines, the floats in it and its absolutely positioned boxes' static
+      /// positions to @p fragment.
       /// @return The bottom of the last line with content, from the content box's top, and whether any line
       /// has content, rather than only collapsed white space.
       KRYS_NODISCARD std::pair<LayoutUnit, bool>
-        LayoutInlineContent(const ElementBox &container, LayoutUnit width, LayoutPoint contentTopLeft,
-                            PlacedFloats &placedFloats, BoxFragment &fragment) noexcept
+        LayoutInlineContent(const ElementBox &container, LayoutUnit width, Maybe<LayoutUnit> height,
+                            LayoutPoint contentTopLeft, PlacedFloats &placedFloats,
+                            BoxFragment &fragment) noexcept
       {
         SetInlineBoxGeometries(container, width);
         auto floatsBefore = placedFloats.GetList().size();
@@ -668,7 +766,7 @@ namespace krys::web::layout
         auto result = inlineFormattingContext.Layout(constraints);
         const auto &displayContent = result.DisplayContent;
 
-        auto height = 0_lu;
+        auto contentHeight = 0_lu;
         auto hasContent = false;
         for (const auto &line : displayContent.LineList)
         {
@@ -677,11 +775,29 @@ namespace krys::web::layout
           fragment.Lines.push_back(krys::move(lineFragment));
           if (line.HasContentfulInFlowBox())
           {
-            height = LayoutUnit(line.LineBoxRect().MaxY()) - contentTopLeft.Y();
+            contentHeight = LayoutUnit(line.LineBoxRect().MaxY()) - contentTopLeft.Y();
             hasContent = true;
           }
         }
         auto firstLine = fragment.Lines.size() - displayContent.LineList.size();
+        // Relatively positioned inline boxes move with what's in them.
+        HashMap<const Box *, LayoutSize> relativeOffsets;
+        auto relativeOffset = [&](const Box &box)
+        {
+          auto offset = LayoutSize {};
+          for (const auto *ancestor = &box; ancestor != &container; ancestor = &ancestor->Parent())
+          {
+            auto it = relativeOffsets.find(ancestor);
+            if (it == relativeOffsets.end())
+            {
+              it = relativeOffsets
+                     .insert_or_assign(ancestor, RelativePositionOffset(ancestor->Style(), width, height))
+                     .first;
+            }
+            offset += it->second;
+          }
+          return offset;
+        };
         for (const auto &displayBox : displayContent.BoxList)
         {
           if (displayBox.IsRootInlineBox())
@@ -691,6 +807,7 @@ namespace krys::web::layout
           InlineFragment item;
           item.GeneratingBox = ShareCheckedPtr<const Box>(&displayBox.LayoutBox());
           item.Rect = LayoutRect(displayBox.VisualRectIgnoringBlockDirection());
+          item.Rect.Move(relativeOffset(displayBox.LayoutBox()));
           item.IsFirstForBox = displayBox.IsFirstForLayoutBox();
           item.IsLastForBox = displayBox.IsLastForLayoutBox();
           if (displayBox.IsText())
@@ -723,11 +840,211 @@ namespace krys::web::layout
           auto floatFragment = krys::move(it->second.Fragment);
           _inlineFloatLayouts.erase(it);
           const auto &rect = floatFragment.BorderBoxRect;
-          floatFragment.BorderBoxRect =
-            LayoutRect(BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*floatBox)), rect.Size());
+          auto position = BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*floatBox));
+          position.Move(RelativePositionOffset(floatBox->Style(), width, height));
+          floatFragment.BorderBoxRect = LayoutRect(position, rect.Size());
           fragment.Children.push_back(krys::move(floatFragment));
         }
-        return {height, hasContent};
+
+        // The absolutely positioned boxes in the lines, at the static positions the lines gave them.
+        AddOutOfFlowPlaceholders(container, fragment);
+        return {contentHeight, hasContent};
+      }
+
+      /// @brief Adds a fragment at the static position the inline formatting context gave each absolutely
+      /// positioned box in @p container's inline content to @p fragment, for its containing block to place.
+      void AddOutOfFlowPlaceholders(const ElementBox &container, BoxFragment &fragment) noexcept
+      {
+        for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          auto *childBox = DynamicDowncast<ElementBox>(*child);
+          if (!childBox || childBox->IsFloatingPositioned())
+          {
+            continue;
+          }
+          if (!childBox->IsOutOfFlowPositioned())
+          {
+            AddOutOfFlowPlaceholders(*childBox, fragment);
+            continue;
+          }
+          BoxFragment placeholder;
+          placeholder.GeneratingBox = ShareCheckedPtr<const Box>(childBox);
+          placeholder.BorderBoxRect =
+            LayoutRect(BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*childBox)), LayoutSize {});
+          fragment.Children.push_back(krys::move(placeholder));
+        }
+      }
+
+      /// @brief Places the absolutely positioned boxes whose containing block is @p containingBlock, whose
+      /// fragment is @p fragment, in its padding box @p paddingBox (from its border box's top left),
+      /// replacing the fragments at their static positions.
+      void PlaceOutOfFlowBoxes(const ElementBox &containingBlock, BoxFragment &fragment,
+                               const LayoutRect &paddingBox) noexcept
+      {
+        PlaceOutOfFlowBoxesUnder(containingBlock, fragment, LayoutPoint {}, paddingBox);
+      }
+
+      void PlaceOutOfFlowBoxesUnder(const ElementBox &containingBlock, BoxFragment &parent,
+                                    LayoutPoint parentOffset, const LayoutRect &paddingBox) noexcept
+      {
+        for (auto &child : parent.Children)
+        {
+          const auto &childBox = Downcast<ElementBox>(*child.GeneratingBox);
+          if (childBox.IsOutOfFlowPositioned() && &OutOfFlowContainingBlock(childBox) == &containingBlock)
+          {
+            auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - paddingBox.X(),
+                                              parentOffset.Y() + child.BorderBoxRect.Y() - paddingBox.Y());
+            child = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition);
+            child.BorderBoxRect.Move(paddingBox.X() - parentOffset.X(), paddingBox.Y() - parentOffset.Y());
+          }
+          auto childOffset = parentOffset;
+          childOffset.MoveBy(child.BorderBoxRect.Location());
+          PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
+        }
+      }
+
+      /// @brief Lays out an absolutely positioned box in a containing block of @p containingBlockSize, from
+      /// its insets, or else its static position @p staticPosition there. Its fragment comes back at its
+      /// border box's position from the containing block's top left.
+      /// @see https://www.w3.org/TR/CSS2/visudet.html#abs-non-replaced-width
+      /// @see https://www.w3.org/TR/CSS2/visudet.html#abs-non-replaced-height
+      KRYS_NODISCARD BoxFragment LayoutOutOfFlowBox(const ElementBox &box, LayoutSize containingBlockSize,
+                                                    LayoutPoint staticPosition) noexcept
+      {
+        const auto &style = box.Style();
+        auto containingBlockWidth = containingBlockSize.Width();
+        auto containingBlockHeight = containingBlockSize.Height();
+        auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
+        const auto &margin = edges.Margin;
+        auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
+        auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
+        auto left = BlockLayoutInset(style.Left(), containingBlockWidth, style);
+        auto right = BlockLayoutInset(style.Right(), containingBlockWidth, style);
+        auto top = BlockLayoutInset(style.Top(), containingBlockHeight, style);
+        auto bottom = BlockLayoutInset(style.Bottom(), containingBlockHeight, style);
+
+        // Horizontally: left + margin-left + border box + margin-right + right fill the containing block,
+        // with what's auto solved for. Auto margins are 0 unless left, width and right are all given; an auto
+        // width shrinks to fit; and left takes the static position if right is auto too. Over-constrained,
+        // right is ignored.
+        struct Horizontal
+        {
+          LayoutUnit Left;
+          LayoutUnit Width;
+          LayoutUnit MarginLeft;
+        };
+
+        auto shrinkToFit = [&](LayoutUnit available)
+        {
+          auto intrinsic = ContentIntrinsicWidths(box);
+          return std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
+        };
+        auto solveHorizontal = [&](Maybe<LayoutUnit> width) -> Horizontal
+        {
+          auto rest = containingBlockWidth - margin.Left - margin.Right - horizontalBorderAndPadding;
+          if (left && width && right)
+          {
+            auto remaining = containingBlockWidth - *left - *width - *right - horizontalBorderAndPadding;
+            auto marginLeft = margin.Left;
+            if (style.MarginLeft().IsAuto() && style.MarginRight().IsAuto())
+            {
+              marginLeft = std::max(0_lu, remaining / 2);
+            }
+            else if (style.MarginLeft().IsAuto())
+            {
+              marginLeft = remaining - margin.Right;
+            }
+            return {*left, *width, marginLeft};
+          }
+          if (!left && !right)
+          {
+            return {staticPosition.X(), width ? *width : shrinkToFit(rest - staticPosition.X()), margin.Left};
+          }
+          if (!width)
+          {
+            auto usedWidth = !left    ? shrinkToFit(rest - *right)
+                             : !right ? shrinkToFit(rest - *left)
+                                      : std::max(0_lu, rest - *left - *right);
+            return {left ? *left : rest - *right - usedWidth, usedWidth, margin.Left};
+          }
+          return {left ? *left : rest - *right - *width, *width, margin.Left};
+        };
+        auto horizontal = solveHorizontal(
+          BlockLayoutContentSize(style.Width(), containingBlockWidth, horizontalBorderAndPadding, style));
+        if (auto maximum = BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth,
+                                                  horizontalBorderAndPadding, style);
+            maximum && horizontal.Width > *maximum)
+        {
+          horizontal = solveHorizontal(maximum);
+        }
+        if (auto minimum = BlockLayoutContentSize(style.MinWidth(), containingBlockWidth,
+                                                  horizontalBorderAndPadding, style);
+            minimum && horizontal.Width < *minimum)
+        {
+          horizontal = solveHorizontal(minimum);
+        }
+
+        // Vertically the same, except that an auto height is the content's, and top takes the static position
+        // if bottom is auto too. Given top and bottom, an auto height fills what's between, within min and
+        // max.
+        auto minHeight =
+          BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style);
+        auto maxHeight =
+          BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style);
+        auto height =
+          BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
+        auto contentHeight = Maybe<LayoutUnit> {};
+        if (height)
+        {
+          height = BlockLayoutClamp(*height, minHeight, maxHeight);
+          contentHeight = height;
+        }
+        else if (top && bottom)
+        {
+          auto fill = std::max(0_lu, containingBlockHeight - *top - *bottom - margin.Top - margin.Bottom
+                                       - verticalBorderAndPadding);
+          contentHeight = BlockLayoutClamp(fill, minHeight, maxHeight);
+          if (*contentHeight != fill)
+          {
+            height = contentHeight;
+          }
+        }
+
+        // It establishes a block formatting context, so it places no floats in its parent's.
+        auto unusedFloats = CreateUnique<PlacedFloats>(box);
+        auto laidOut = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, 0_lu, 0_lu,
+                                      *unusedFloats, null, horizontal.Width, contentHeight);
+        auto borderBoxHeight = laidOut.Fragment.BorderBoxRect.Height();
+        auto borderBoxTop = 0_lu;
+        if (top && bottom && height)
+        {
+          auto remaining = containingBlockHeight - *top - *bottom - borderBoxHeight;
+          auto marginTop = margin.Top;
+          if (style.MarginTop().IsAuto() && style.MarginBottom().IsAuto())
+          {
+            marginTop = remaining / 2;
+          }
+          else if (style.MarginTop().IsAuto())
+          {
+            marginTop = remaining - margin.Bottom;
+          }
+          borderBoxTop = *top + marginTop;
+        }
+        else if (top)
+        {
+          borderBoxTop = *top + margin.Top;
+        }
+        else if (bottom)
+        {
+          borderBoxTop = containingBlockHeight - *bottom - margin.Bottom - borderBoxHeight;
+        }
+        else
+        {
+          borderBoxTop = staticPosition.Y() + margin.Top;
+        }
+        laidOut.Fragment.BorderBoxRect = LayoutRect(horizontal.Left + horizontal.MarginLeft, borderBoxTop,
+                                                    laidOut.Fragment.BorderBoxRect.Width(), borderBoxHeight);
+        return krys::move(laidOut.Fragment);
       }
 
       /// @brief The top left of @p box's border box in the block formatting context @p placedFloats belongs
@@ -784,6 +1101,10 @@ namespace krys::web::layout
         for (auto *child = box.FirstChild(); child; child = child->NextSibling())
         {
           const auto &childBox = Downcast<ElementBox>(*child);
+          if (childBox.IsOutOfFlowPositioned())
+          {
+            continue;
+          }
           const auto &childStyle = childBox.Style();
           auto isFloat = childBox.IsFloatingPositioned();
           // Text flows around the floats beside it, so an anonymous block's inline content avoids them as a
