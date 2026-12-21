@@ -1132,7 +1132,8 @@ namespace krys::web::painting
     /// far along as its content is scrolled from its start.
     /// @see https://drafts.csswg.org/css-overflow-3/#scrollbar-layout
     void PaintFragmentScrollbars(GraphicsContext &context, const BoxFragment &fragment,
-                                 const LayoutRect &borderBox, const FragmentPaintScope &scope) noexcept
+                                 const LayoutRect &borderBox, const FragmentPaintScope &scope,
+                                 bool overlayPass = false) noexcept
     {
       const auto &box = *fragment.GeneratingBox;
       if (!IsScrollContainerBox(box))
@@ -1141,14 +1142,16 @@ namespace krys::web::painting
       }
       const auto &style = box.Style();
       auto &theme = ScrollbarTheme::Theme();
-      // FIXME: Overlay scrollbars, which the render tree paints over everything else once it's painted.
-      if (theme.UsesOverlayScrollbars())
-      {
-        return;
-      }
+      auto overlay = theme.UsesOverlayScrollbars();
       auto hasResizer = style.Resize() != css::computed::Resize::None && !style.GetPseudoElementType();
       auto vertical = fragment.HasVerticalScrollbar;
       auto horizontal = fragment.HasHorizontalScrollbar;
+      // Overlay scrollbars, and the resizer with them, are painted over everything else, in a pass of their
+      // own.
+      if ((overlay && (vertical || horizontal)) != overlayPass)
+      {
+        return;
+      }
       if (!vertical && !horizontal && !hasResizer)
       {
         return;
@@ -1163,7 +1166,7 @@ namespace krys::web::painting
       auto horizontalHeight = horizontal ? thickness : 0;
       auto verticalWidth = vertical ? thickness : 0;
       auto onLeft = css::computed::ShouldPlaceVerticalScrollbarOnLeft(style);
-      auto avoidsCorner = ((horizontal && vertical) || (hasResizer && (horizontal || vertical)))
+      auto avoidsCorner = !overlay && ((horizontal && vertical) || (hasResizer && (horizontal || vertical)))
                           && style.ScrollbarWidth() != css::computed::ScrollbarWidth::None;
       auto corner = avoidsCorner ? SizeI(verticalWidth ? verticalWidth : horizontalHeight,
                                          horizontalHeight ? horizontalHeight : verticalWidth)
@@ -1184,6 +1187,8 @@ namespace krys::web::painting
         std::max(0_lu, borderBox.Height() - border.Top() - border.Bottom() - space.Bottom());
       const auto &overflow = fragment.ScrollableOverflow;
       auto scrolled = FragmentScrollOffset(box, scope);
+      auto state = scope.ScrollStates->find(&box);
+      auto overlayOpacity = state == scope.ScrollStates->end() ? 1.f : state->second.OverlayScrollbarOpacity;
       auto colours = css::used::ScrollbarColor(style);
       auto dark = scope.Tree->GetDocument().UseDarkAppearance(&style);
       auto paintScrollbar = [&](const RectI &rect, ScrollbarOrientation orientation, int32 visibleSize,
@@ -1198,6 +1203,7 @@ namespace krys::web::painting
                               .Orientation = orientation,
                               .WidthStyle = widthStyle,
                               .Enabled = enabled,
+                              .Opacity = overlayOpacity,
                               .ThumbPosition = thumbPosition,
                               .ThumbLength = thumbLength,
                               .OnLeft = onLeft,
@@ -1253,7 +1259,8 @@ namespace krys::web::painting
         auto resizerSize = theme.ScrollbarThickness();
         auto resizer = LayoutRect(avoidsCorner ? cornerRect(corner) : cornerRect({resizerSize, resizerSize}));
         RenderTheme::Singleton().PaintPlatformResizer(style, context, resizer);
-        if ((horizontal || vertical) && style.ScrollbarWidth() != css::computed::ScrollbarWidth::None)
+        if (!overlay && (horizontal || vertical)
+            && style.ScrollbarWidth() != css::computed::ScrollbarWidth::None)
         {
           RenderTheme::Singleton().PaintPlatformResizerFrame(style, context, resizer);
         }
@@ -3025,6 +3032,47 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief Paints the overlay scrollbars under @p fragment, which is at @p offset, over everything else,
+    /// as the render tree paints them in a pass of their own: each scroll container's within the clips of the
+    /// boxes clipping it (@p clips and those under them), where they're scrolled to.
+    void PaintOverlayScrollbars(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                                const FragmentPaintScope &scope, const List<FragmentOverflowClip> &clips,
+                                float deviceScaleFactor) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        const auto &box = *child.GeneratingBox;
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        borderBox.Move(UnscrolledOffsetFor(clips, box));
+        if (IsScrollContainerBox(box) && IsFragmentVisible(box.Style()))
+        {
+          GraphicsContextStateSaver stateSaver(context);
+          for (const auto &clip : OverflowClipsFor(clips, box))
+          {
+            ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+          }
+          PaintFragmentScrollbars(context, child, borderBox, scope, true);
+        }
+        auto childClips = clips;
+        auto contentOffset = borderBox.Location();
+        if (HasClipProperty(box))
+        {
+          childClips.push_back({&box, borderBox, true});
+        }
+        if (ClipsOverflow(box))
+        {
+          auto scrolled = FragmentScrollOffset(box, scope);
+          childClips.push_back({&box, borderBox, false, child.ScrollbarSpace, scrolled});
+          contentOffset -= scrolled;
+        }
+        PaintOverlayScrollbars(context, child, contentOffset, scope, childClips, deviceScaleFactor);
+      }
+    }
+  }
+
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
                          float deviceScaleFactor) noexcept
@@ -3051,5 +3099,9 @@ namespace krys::web::painting
       PaintFragmentBackground(context, area, scope, deviceScaleFactor);
     }
     PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
+    if (ScrollbarTheme::Theme().UsesOverlayScrollbars())
+    {
+      PaintOverlayScrollbars(context, root, {}, scope, {}, deviceScaleFactor);
+    }
   }
 }

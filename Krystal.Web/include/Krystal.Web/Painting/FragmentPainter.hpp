@@ -23,9 +23,13 @@ namespace krys::web::painting
     /// @brief How far its content has moved up and to the left from where layout put it, which is its
     /// start: negative across for right-to-left content scrolled towards its end.
     ScrollPosition Position;
+
+    /// @brief How far its overlay scrollbars have faded in, from 0 to 1.
+    float OverlayScrollbarOpacity {1};
   };
 
-  /// @brief The scrolling of the scroll containers that have moved, by their boxes.
+  /// @brief The scrolling of the scroll containers that have moved or whose overlay scrollbars have faded,
+  /// by their boxes.
   using FragmentScrollStates = HashMap<const layout::Box *, FragmentScrollState>;
 
   /// @brief Paints a fragment tree, from the initial containing block's fragment @p root laid out from

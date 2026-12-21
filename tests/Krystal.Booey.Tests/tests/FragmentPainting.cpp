@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 
@@ -9,6 +10,9 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
+
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -31,11 +35,17 @@ namespace krys::boo::tests
         const auto *element = tree.GeneratingElement(*child.GeneratingBox);
         const auto *renderer = element ? DynamicDowncast<web::RenderBox>(element->Renderer()) : nullptr;
         const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
-        if (const auto *area = layer ? layer->GetScrollableArea() : nullptr;
-            area && area->GetScrollPosition() != web::ScrollPosition {})
+        if (const auto *area = layer ? layer->GetScrollableArea() : nullptr)
         {
-          states.insert_or_assign(child.GeneratingBox.get(),
-                                  web::painting::FragmentScrollState {area->GetScrollPosition()});
+          // Overlay scrollbars fade together.
+          const auto *scrollbar =
+            area->VerticalScrollbar() ? area->VerticalScrollbar() : area->HorizontalScrollbar();
+          auto opacity = scrollbar && scrollbar->IsOverlayScrollbar() ? scrollbar->Opacity() : 1.f;
+          if (area->GetScrollPosition() != web::ScrollPosition {} || opacity != 1.f)
+          {
+            states.insert_or_assign(child.GeneratingBox.get(),
+                                    web::painting::FragmentScrollState {area->GetScrollPosition(), opacity});
+          }
         }
         CollectFragmentScrollStates(child, tree, states);
       }
@@ -394,6 +404,30 @@ namespace krys::boo::tests
        {u8"n", {0, 15}},
        {u8"i", {0, 10}},
        {u8"z", {0, 25}}});
+  }
+
+  TEST_CASE("FragmentPainting: overlay scrollbars match the render tree's", "[FragmentPainting]")
+  {
+    // Overlay scrollbars take no room and are painted over everything else once it's painted, within the
+    // clips of the boxes they're in, as far as they've faded in; they leave no corner, and a resizer is
+    // painted with them.
+    web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
+    auto classic = MakeScopeExit([] { web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });
+    CheckFragmentPaintingMatchesRenderTree(
+      "overlay-scrollbars",
+      u8R"html(<!DOCTYPE html><style>body { font: 12px "Liberation Sans"; margin: 6px } .s { width: 62px; height: 50px; )html"
+      u8R"html(border: 2px solid teal; margin: 3px; background: lightyellow; display: inline-block; vertical-align: top; )html"
+      u8R"html(line-height: 14px } .w { width: 150px; height: 8px; background: coral }</style>)html"
+      u8R"html(<div class=s style="overflow: scroll">Hi</div>)html"
+      u8R"html(<div class=s id=v style="overflow: auto">One two three four five six seven</div>)html"
+      u8R"html(<div class=s style="overflow: auto"><div class=w></div><div style="height: 60px"></div></div>)html"
+      u8R"html(<div class=s style="overflow: auto; direction: rtl"><div class=w></div>x</div>)html"
+      u8R"html(<div class=s style="overflow: auto; resize: both">Resize me</div>)html"
+      u8R"html(<div class=s style="overflow: hidden"><div class=s style="overflow: auto; margin-left: 30px">)html"
+      u8R"html(a b c d e f g h i j</div></div>)html"
+      u8R"html(<div class=s style="overflow: auto; position: relative; z-index: 2">a b c d e f g h i j k l</div>)html"
+      u8R"html(<div style="position: relative; z-index: 3; margin-top: -40px; height: 30px; background: plum"></div>)html",
+      {{u8"v", {0, 14}}});
   }
 
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")

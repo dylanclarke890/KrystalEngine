@@ -1520,8 +1520,10 @@ namespace krys::web
     {
       _cachedOverlayScrollbarOffset = paintOffset;
 
-      // It's not necessary to do the second pass if the scrollbars paint into layers.
-      if ((_hBar && LayerForHorizontalScrollbar()) || (_vBar && LayerForVerticalScrollbar()))
+      // It's not necessary to do the second pass if the scrollbars paint into layers, unless those are
+      // flattened into what's painted.
+      if (((_hBar && LayerForHorizontalScrollbar()) || (_vBar && LayerForVerticalScrollbar()))
+          && !paintBehavior.contains(PaintBehavior::FlattenCompositingLayers))
       {
         return;
       }
@@ -1532,7 +1534,10 @@ namespace krys::web
         return;
       }
 
-      auto *paintingRoot = _layer.EnclosingCompositingLayer();
+      // Flattened, the composited layers paint with the view, which paints the overlay scrollbars after.
+      auto *paintingRoot = paintBehavior.contains(PaintBehavior::FlattenCompositingLayers)
+                             ? nullptr
+                             : _layer.EnclosingCompositingLayer();
       if (!paintingRoot)
       {
         paintingRoot = renderer.View().Layer();
