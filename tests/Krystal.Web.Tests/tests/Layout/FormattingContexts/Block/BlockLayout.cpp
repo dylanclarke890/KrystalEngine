@@ -1848,4 +1848,24 @@ namespace krys::web::layout::tests
              u8"        p at (1,11) size 200x10\n"
              u8"        div at (1,31) size 200x0\n");
   }
+
+  TEST_CASE("BlockLayout: intrinsic sizing keywords match the render tree",
+            "[Layout][BlockLayout][css-sizing-3:sizing-values]")
+  {
+    // `min-content`, `max-content` and `fit-content` widths, and min and max widths, size a block by its
+    // content, in flow, floated, and in an inline block's intrinsic widths.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 100px; border: 1px solid; margin-bottom: 10px } div { border: 2px solid; padding: 1px }",
+      u8R"html(<section><div id=a style="width: min-content">xx xxx x</div><div id=b style="width: max-content">xx xxx x</div><div id=c style="width: fit-content">xx xxx x</div><div id=d style="width: fit-content">xxxx xxxx xxxx</div></section>)html"
+      u8R"html(<section><div id=e style="min-width: max-content; width: 10px">xx xxx</div><div id=f style="max-width: min-content">xx xxx x</div><div id=g style="min-width: min-content; width: 0">xxx xx</div><div id=h style="max-width: fit-content">xx x</div></section>)html"
+      u8R"html(<section><div id=i style="float: left; width: min-content">xx xxx x</div><span id=j style="display: inline-block"><div id=k style="width: max-content">xx xxx</div><div id=l style="max-width: min-content">xxxx xx</div></span></section>)html"
+      u8R"html(<section><span id=m style="display: inline-block"><div id=n style="min-width: max-content">xx xxx</div></span><div id=o style="width: stretch; margin: 0 5px"></div></section>)html"
+      u8R"html(<section style="width: 20px"><span id=p style="display: inline-block"><div id=q style="width: max-content">xx xxx</div></span><span id=r style="display: inline-block"><div id=s style="min-width: max-content">xx xxx</div></span></section>)html"));
+    // In a flex container, keyword widths are the items' hypothetical sizes, and keyword flex bases too.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 200px; border: 1px solid; margin-bottom: 10px } div { border: 2px solid }",
+      u8R"html(<section><div id=a style="width: min-content">xx xxx x</div><div id=b style="width: max-content">xx xxx</div><div id=c style="flex-basis: min-content">xx xxx</div></section>)html"
+      u8R"html(<section><div id=d style="flex-basis: max-content">xx xxx</div><div id=e style="flex-basis: fit-content; flex-grow: 1">xx xxx</div><div id=f style="max-width: min-content; flex-grow: 1">xx xxx</div></section>)html"
+      u8R"html(<section style="flex-direction: column"><div id=g style="width: min-content">xx xxx x</div><div id=h style="width: fit-content">xx xxx x</div><div id=i style="width: max-content; align-self: flex-start">xx</div></section>)html"));
+  }
 }

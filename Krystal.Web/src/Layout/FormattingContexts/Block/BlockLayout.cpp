@@ -2707,11 +2707,19 @@ namespace krys::web::layout
           std::max(0_lu, containingBlockWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
         auto width =
           insetContentWidth ? insetContentWidth : contentWidthFromStyle(style.Width(), containingBlockWidth);
+        auto keywordWidth = [&](const auto &size)
+        {
+          return box.IsReplacedBox() || box.IsTableBox() ? null : IntrinsicKeywordWidth(box, size, available);
+        };
         // With a ratio, an auto width comes from a definite height, before the containing block or the
         // content sizes it; and an auto height from the width.
         // @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio
         auto aspectRatio = BlockLayoutAspectRatioOf(box, edges);
         auto widthIsSpecified = !insetContentWidth && width.has_value();
+        if (!width && !insetContentWidth)
+        {
+          width = keywordWidth(style.Width());
+        }
         auto widthFromRatio = false;
         if (!width && aspectRatio)
         {
@@ -2742,6 +2750,14 @@ namespace krys::web::layout
         }
         auto minWidth = contentWidthFromStyle(style.MinWidth(), containingBlockWidth);
         auto maxWidth = contentWidthFromStyle(style.MaxWidth(), containingBlockWidth);
+        if (!minWidth)
+        {
+          minWidth = keywordWidth(style.MinWidth());
+        }
+        if (!maxWidth)
+        {
+          maxWidth = keywordWidth(style.MaxWidth());
+        }
         if (aspectRatio && !insetContentWidth)
         {
           // The automatic minimum width of a width from the ratio is its minimum content width: the width
@@ -4549,6 +4565,13 @@ namespace krys::web::layout
             auto content = BlockLayoutLessScrollbars(
               BlockLayoutContentSize(size, width, horizontalWithScrollbars, itemStyle), horizontalScrollbars,
               itemStyle);
+            if (!content && !child->IsReplacedBox() && itemStyle.Display() != css::computed::Display::Table)
+            {
+              // An intrinsic sizing keyword's, with the container's width less the item's margins available.
+              content = IntrinsicKeywordWidth(*child, size,
+                                              width - item.Edges.Margin.Left - item.Edges.Margin.Right
+                                                - horizontalWithScrollbars);
+            }
             return content ? Maybe<LayoutUnit>(*content + horizontalScrollbars) : null;
           };
           auto innerHeightFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
@@ -7135,6 +7158,35 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief The content width the intrinsic sizing keyword @p size gives @p box, with @p available of
+      /// its containing block's width left for its content: `min-content` and `max-content` its content's,
+      /// `fit-content` its maximum within what's available but at least its minimum, and `stretch` what's
+      /// available; nothing for any other value.
+      /// @see https://drafts.csswg.org/css-sizing-3/#sizing-values
+      template <typename TSize>
+      KRYS_NODISCARD Maybe<LayoutUnit> IntrinsicKeywordWidth(const ElementBox &box, const TSize &size,
+                                                             LayoutUnit available) noexcept
+      {
+        if (size.IsFillAvailable())
+        {
+          return std::max(0_lu, available);
+        }
+        if (!size.IsMinContent() && !size.IsMaxContent() && !size.IsFitContent())
+        {
+          return null;
+        }
+        auto widths = ContentIntrinsicWidths(box);
+        if (size.IsMinContent())
+        {
+          return widths.Minimum;
+        }
+        if (size.IsMaxContent())
+        {
+          return widths.Maximum;
+        }
+        return std::max(widths.Minimum, std::min(widths.Maximum, available));
+      }
+
       /// @brief @p box's minimum and maximum content widths.
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
       {
@@ -7274,6 +7326,11 @@ namespace krys::web::layout
         {
           widths = {*width, *width};
         }
+        else if (style.Width().IsMaxContent())
+        {
+          auto maximum = ContentIntrinsicWidths(box).Maximum;
+          widths = {maximum, maximum};
+        }
         else if (auto height = aspectRatio ? contentHeightFromStyle(style.Height()) : null)
         {
           // A definite height gives the width through the ratio, or the content's minimum if wider.
@@ -7305,6 +7362,16 @@ namespace krys::web::layout
         }
         auto minimum = contentWidthFromStyle(style.MinWidth());
         auto maximum = contentWidthFromStyle(style.MaxWidth());
+        // A `max-content` min width is the box's maximum width, and a `min-content` max width its minimum,
+        // as the render tree measures them.
+        if (!minimum && style.MinWidth().IsMaxContent())
+        {
+          minimum = widths.Maximum;
+        }
+        if (!maximum && style.MaxWidth().IsMinContent())
+        {
+          maximum = widths.Minimum;
+        }
         return {BlockLayoutClamp(widths.Minimum, minimum, maximum) + borderAndPadding,
                 BlockLayoutClamp(widths.Maximum, minimum, maximum) + borderAndPadding};
       }
