@@ -1,12 +1,18 @@
 ﻿#include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
+#include "Krystal.Web/Rendering/RenderBox.hpp"
+
 #include <filesystem>
 #include <string>
 
@@ -14,8 +20,31 @@ namespace krys::boo::tests
 {
   namespace
   {
-    /// @brief Paints @p html with the render tree and with the fragment tree, and checks they match.
-    void CheckFragmentPaintingMatchesRenderTree(const std::string &name, utf8_string html)
+    /// @brief Gathers how far the render tree has scrolled the scroll containers under @p fragment, for the
+    /// fragment tree to paint them as far.
+    void CollectFragmentScrollStates(const web::layout::BoxFragment &fragment,
+                                     const web::layout::BoxTree &tree,
+                                     web::painting::FragmentScrollStates &states)
+    {
+      for (const auto &child : fragment.Children)
+      {
+        const auto *element = tree.GeneratingElement(*child.GeneratingBox);
+        const auto *renderer = element ? DynamicDowncast<web::RenderBox>(element->Renderer()) : nullptr;
+        const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
+        if (const auto *area = layer ? layer->GetScrollableArea() : nullptr;
+            area && area->GetScrollPosition() != web::ScrollPosition {})
+        {
+          states.insert_or_assign(child.GeneratingBox.get(),
+                                  web::painting::FragmentScrollState {area->GetScrollPosition()});
+        }
+        CollectFragmentScrollStates(child, tree, states);
+      }
+    }
+
+    /// @brief Paints @p html with the render tree and with the fragment tree, and checks they match, once the
+    /// elements with the ids in @p scrolls are scrolled to their positions.
+    void CheckFragmentPaintingMatchesRenderTree(const std::string &name, utf8_string html,
+                                                const List<Pair<utf8_string, PointI>> &scrolls = {})
     {
       static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
       (void)fonts;
@@ -25,6 +54,12 @@ namespace krys::boo::tests
       View view({static_cast<int32>(width), static_cast<int32>(height)});
       view.LoadHTML(krys::move(html));
       WaitForLoad(view);
+      for (const auto &[id, position] : scrolls)
+      {
+        auto element = view.Document().GetElementById(id);
+        REQUIRE(element);
+        element->ScrollTo(position.X(), position.Y());
+      }
       auto expected = fixture.Repainted(view);
 
       auto tree = web::layout::BoxTree::Build(view.Document());
@@ -35,7 +70,9 @@ namespace krys::boo::tests
       // The view shows its base background behind the canvas.
       recorder.FillRect(RectF(0, 0, static_cast<float>(width), static_cast<float>(height)),
                         view.Document().View()->BaseBackgroundColor());
-      web::painting::PaintFragmentTree(tree, fragments, recorder);
+      web::painting::FragmentScrollStates scrollStates;
+      CollectFragmentScrollStates(fragments, tree, scrollStates);
+      web::painting::PaintFragmentTree(tree, fragments, recorder, scrollStates);
       auto actual = fixture.Replayed(view, *recorder.TakeDisplayList());
 
       auto comparison = CompareImages(actual, expected, 2u);
@@ -324,6 +361,39 @@ namespace krys::boo::tests
       u8R"html(<!DOCTYPE html><div style="overflow: scroll; position: relative; z-index: 1; width: 80px; height: 60px; )html"
       u8R"html(border: 2px solid teal; margin: 10px; background: lightyellow"><div style="position: absolute; )html"
       u8R"html(right: -15px; bottom: -15px; width: 40px; height: 40px; background: blue"></div></div>)html");
+  }
+
+  TEST_CASE("FragmentPainting: scrolled content matches the render tree's", "[FragmentPainting]")
+  {
+    // Scrolling moves a scroll container's content, and the layers it contains, back within its clip, and
+    // its thumbs along; layers positioned outside it stay put.
+    CheckFragmentPaintingMatchesRenderTree(
+      "scrolled",
+      u8R"html(<!DOCTYPE html><style>body { font: 12px "Liberation Sans"; margin: 6px; position: relative } )html"
+      u8R"html(.s { width: 62px; height: 50px; border: 2px solid teal; margin: 3px; background: lightyellow; )html"
+      u8R"html(display: inline-block; vertical-align: top; overflow: auto; line-height: 14px } )html"
+      u8R"html(.w { width: 150px; height: 8px; background: linear-gradient(90deg, coral, navy) }</style>)html"
+      u8R"html(<div class=s id=v>One two three four five six seven eight nine</div>)html"
+      u8R"html(<div class=s id=h><div class=w></div>x</div>)html"
+      u8R"html(<div class=s id=r style="direction: rtl"><div class=w></div>x</div>)html"
+      u8R"html(<div class=s id=p style="position: relative"><div style="height: 30px; background: plum"></div>)html"
+      u8R"html(<div style="position: absolute; top: 40px; left: 5px; width: 20px; height: 20px; background: green"></div>)html"
+      u8R"html(<div style="height: 60px"></div></div>)html"
+      u8R"html(<div class=s id=o><div style="height: 70px"></div><div style="position: absolute; top: 80px; left: 20px; )html"
+      u8R"html(width: 20px; height: 20px; background: red"></div></div>)html"
+      u8R"html(<div class=s id=n><div class=s id=i style="width: 40px; height: 40px">a b c d e f g h</div>)html"
+      u8R"html(<div style="height: 40px"></div></div>)html"
+      u8R"html(<div class=s id=z style="position: relative; z-index: 1"><div style="height: 30px; background: plum"></div>)html"
+      u8R"html(<div style="position: absolute; top: 45px; left: 5px; width: 20px; height: 20px; background: green"></div>)html"
+      u8R"html(<div style="height: 60px"></div></div>)html",
+      {{u8"v", {0, 20}},
+       {u8"h", {40, 0}},
+       {u8"r", {-40, 0}},
+       {u8"p", {0, 25}},
+       {u8"o", {0, 30}},
+       {u8"n", {0, 15}},
+       {u8"i", {0, 10}},
+       {u8"z", {0, 25}}});
   }
 
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")

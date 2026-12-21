@@ -1,5 +1,8 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
+
 namespace krys::web
 {
   class GraphicsContext;
@@ -7,12 +10,24 @@ namespace krys::web
 
 namespace krys::web::layout
 {
+  class Box;
   struct BoxFragment;
   class BoxTree;
 }
 
 namespace krys::web::painting
 {
+  /// @brief A scroll container's scrolling, which the painter's caller keeps.
+  struct FragmentScrollState
+  {
+    /// @brief How far its content has moved up and to the left from where layout put it, which is its
+    /// start: negative across for right-to-left content scrolled towards its end.
+    ScrollPosition Position;
+  };
+
+  /// @brief The scrolling of the scroll containers that have moved, by their boxes.
+  using FragmentScrollStates = HashMap<const layout::Box *, FragmentScrollState>;
+
   /// @brief Paints a fragment tree, from the initial containing block's fragment @p root laid out from
   /// @p tree, into @p context, snapping to the pixels of a device with @p deviceScaleFactor.
   /// @note In the order CSS 2's Appendix E gives: the canvas background (the root element's, or the body's),
@@ -21,5 +36,6 @@ namespace krys::web::painting
   /// overflow, and its other layers, each layer within its clips, transform, clip path, filter and mask.
   /// @see https://www.w3.org/TR/CSS2/zindex.html
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
-                         GraphicsContext &context, float deviceScaleFactor = 1) noexcept;
+                         GraphicsContext &context, const FragmentScrollStates &scrollStates = {},
+                         float deviceScaleFactor = 1) noexcept;
 }

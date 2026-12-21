@@ -119,7 +119,22 @@ namespace krys::web::painting
 
       /// @brief The box tree laid out, which knows the boxes' elements.
       const layout::BoxTree *Tree;
+
+      /// @brief How far the scroll containers that have moved are scrolled.
+      const FragmentScrollStates *ScrollStates;
     };
+
+    /// @brief How far @p box, a scroll container, is scrolled: as a distance its content moves back by.
+    KRYS_NODISCARD LayoutSize FragmentScrollOffset(const layout::Box &box,
+                                                   const FragmentPaintScope &scope) noexcept
+    {
+      auto it = scope.ScrollStates->find(&box);
+      if (it == scope.ScrollStates->end())
+      {
+        return {};
+      }
+      return LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
+    }
 
     /// @brief The used widths of the borders of a box with @p style.
     KRYS_NODISCARD RectEdges<LayoutUnit> FragmentBorderWidths(const css::ComputedStyle &style) noexcept
@@ -1168,6 +1183,7 @@ namespace krys::web::painting
       auto clientHeight =
         std::max(0_lu, borderBox.Height() - border.Top() - border.Bottom() - space.Bottom());
       const auto &overflow = fragment.ScrollableOverflow;
+      auto scrolled = FragmentScrollOffset(box, scope);
       auto colours = css::used::ScrollbarColor(style);
       auto dark = scope.Tree->GetDocument().UseDarkAppearance(&style);
       auto paintScrollbar = [&](const RectI &rect, ScrollbarOrientation orientation, int32 visibleSize,
@@ -1206,7 +1222,8 @@ namespace krys::web::painting
         }
         // Scrolled to its start, which is on the right for right-to-left content.
         paintScrollbar(rect, ScrollbarOrientation::Horizontal, RoundToInt(clientWidth),
-                       RoundToInt(overflow.Width()), (clientLeft - overflow.X()).ToFloat());
+                       RoundToInt(overflow.Width()),
+                       (clientLeft - overflow.X() + scrolled.Width()).ToFloat());
       }
       if (vertical)
       {
@@ -1224,7 +1241,8 @@ namespace krys::web::painting
           rect.Contract(0, corner.Height());
         }
         paintScrollbar(rect, ScrollbarOrientation::Vertical, RoundToInt(clientHeight),
-                       RoundToInt(overflow.Height()), (border.Top() - overflow.Y()).ToFloat());
+                       RoundToInt(overflow.Height()),
+                       (border.Top() - overflow.Y() + scrolled.Height()).ToFloat());
       }
       if (avoidsCorner)
       {
@@ -1486,6 +1504,9 @@ namespace krys::web::painting
 
       /// @brief The room its scrollbars take inside its borders, which its content is clipped out of.
       RectEdges<LayoutUnit> ScrollbarSpace;
+
+      /// @brief How far it's scrolled, which moves what it contains.
+      LayoutSize ScrollOffset;
     };
 
     /// @brief Whether @p box clips itself and its content by its `clip`: absolutely positioned, with one.
@@ -2451,15 +2472,16 @@ namespace krys::web::painting
         }
         PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
         auto clip = FragmentOverflowClip {child.GeneratingBox.get(), borderBox, false, child.ScrollbarSpace};
+        auto contentOffset = borderBox.Location() - FragmentScrollOffset(*child.GeneratingBox, scope);
         {
           GraphicsContextStateSaver clipStateSaver(context);
           ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
-          PaintBlockContents(context, child, borderBox.Location(), scope, deviceScaleFactor);
+          PaintBlockContents(context, child, contentOffset, scope, deviceScaleFactor);
         }
         PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
         GraphicsContextStateSaver clipStateSaver(context);
         ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
-        PaintNormalFlowLayers(context, child, borderBox.Location(), scope, deviceScaleFactor);
+        PaintNormalFlowLayers(context, child, contentOffset, scope, deviceScaleFactor);
       }
     }
 
@@ -2472,13 +2494,14 @@ namespace krys::web::painting
       auto clips = ClipsOverflow(*fragment.GeneratingBox);
       auto clip =
         FragmentOverflowClip {fragment.GeneratingBox.get(), borderBox, false, fragment.ScrollbarSpace};
+      auto contentOffset = clips ? offset - FragmentScrollOffset(*fragment.GeneratingBox, scope) : offset;
       {
         GraphicsContextStateSaver clipStateSaver(context, clips);
         if (clips)
         {
           ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
         }
-        PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor);
+        PaintBlockContents(context, fragment, contentOffset, scope, deviceScaleFactor);
       }
       PaintBoxOutline(context, fragment, borderBox, deviceScaleFactor);
       GraphicsContextStateSaver clipStateSaver(context, clips);
@@ -2486,7 +2509,7 @@ namespace krys::web::painting
       {
         ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
       }
-      PaintNormalFlowLayers(context, fragment, offset, scope, deviceScaleFactor);
+      PaintNormalFlowLayers(context, fragment, contentOffset, scope, deviceScaleFactor);
     }
 
     /// @brief A box painted as a layer in a stacking context: a box fragment at @p BorderBox, or an inline
@@ -2500,6 +2523,11 @@ namespace krys::web::painting
       int32 ZIndex;
       List<FragmentOverflowClip> Clips;
     };
+
+    /// @brief How far @p box, a layer collected through the boxes clipping @p clips, moves back from where it
+    /// was collected: by how far those it's positioned outside of are scrolled, which don't move it.
+    KRYS_NODISCARD LayoutSize UnscrolledOffsetFor(const List<FragmentOverflowClip> &clips,
+                                                  const layout::Box &box) noexcept;
 
     /// @brief Of @p clips, those that clip @p box.
     KRYS_NODISCARD List<FragmentOverflowClip> OverflowClipsFor(const List<FragmentOverflowClip> &clips,
@@ -2516,6 +2544,19 @@ namespace krys::web::painting
       return applying;
     }
 
+    LayoutSize UnscrolledOffsetFor(const List<FragmentOverflowClip> &clips, const layout::Box &box) noexcept
+    {
+      auto offset = LayoutSize {};
+      for (const auto &clip : clips)
+      {
+        if (!clip.IsClipProperty && !OverflowClipApplies(clip, box))
+        {
+          offset += clip.ScrollOffset;
+        }
+      }
+      return offset;
+    }
+
     KRYS_NODISCARD int32 LayerZIndex(const layout::Box &box) noexcept
     {
       auto zIndex = box.Style().UsedZIndex().TryValue();
@@ -2526,7 +2567,8 @@ namespace krys::web::painting
     /// @p within if there's one (an inline box on its lines): those in a layer that doesn't establish a
     /// stacking context too, and not those in one that does.
     void CollectPositionedFragments(const BoxFragment &fragment, LayoutPoint offset,
-                                    List<PositionedFragment> &positioned, const layout::Box *within = nullptr,
+                                    List<PositionedFragment> &positioned, const FragmentPaintScope &scope,
+                                    const layout::Box *within = nullptr,
                                     const List<FragmentOverflowClip> &clips = {}) noexcept
     {
       // The inline boxes on its lines painted as layers, and those that keep what's in them.
@@ -2547,8 +2589,10 @@ namespace krys::web::painting
           {
             continue;
           }
-          positioned.push_back({&fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()), inlineBox,
-                                LayerZIndex(*inlineBox), OverflowClipsFor(clips, *inlineBox)});
+          positioned.push_back(
+            {&fragment,
+             LayoutRect(offset + UnscrolledOffsetFor(clips, *inlineBox), fragment.BorderBoxRect.Size()),
+             inlineBox, LayerZIndex(*inlineBox), OverflowClipsFor(clips, *inlineBox)});
           if (EstablishesStackingContext(*inlineBox))
           {
             stackingInlineBoxes.push_back(inlineBox);
@@ -2568,7 +2612,10 @@ namespace krys::web::painting
         borderBox.MoveBy(offset);
         if (IsLayerFragment(child))
         {
-          positioned.push_back({&child, borderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box)});
+          auto layerBorderBox = borderBox;
+          layerBorderBox.Move(UnscrolledOffsetFor(clips, box));
+          positioned.push_back(
+            {&child, layerBorderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box)});
           if (EstablishesStackingContext(box))
           {
             continue;
@@ -2582,14 +2629,17 @@ namespace krys::web::painting
           {
             childClips.push_back({&box, borderBox, true});
           }
+          auto contentOffset = borderBox.Location();
           if (ClipsOverflow(box))
           {
-            childClips.push_back({&box, borderBox, false, child.ScrollbarSpace});
+            auto scrolled = FragmentScrollOffset(box, scope);
+            childClips.push_back({&box, borderBox, false, child.ScrollbarSpace, scrolled});
+            contentOffset -= scrolled;
           }
-          CollectPositionedFragments(child, borderBox.Location(), positioned, nullptr, childClips);
+          CollectPositionedFragments(child, contentOffset, positioned, scope, nullptr, childClips);
           continue;
         }
-        CollectPositionedFragments(child, borderBox.Location(), positioned, nullptr, clips);
+        CollectPositionedFragments(child, borderBox.Location(), positioned, scope, nullptr, clips);
       }
     }
 
@@ -2936,12 +2986,15 @@ namespace krys::web::painting
     {
       List<PositionedFragment> positioned;
       auto rootClips = List<FragmentOverflowClip> {};
+      auto contentOffset = offset;
       if (!inlineBox && ClipsOverflow(*fragment.GeneratingBox))
       {
+        auto scrolled = FragmentScrollOffset(*fragment.GeneratingBox, scope);
         rootClips.push_back({fragment.GeneratingBox.get(), LayoutRect(offset, fragment.BorderBoxRect.Size()),
-                             false, fragment.ScrollbarSpace});
+                             false, fragment.ScrollbarSpace, scrolled});
+        contentOffset -= scrolled;
       }
-      CollectPositionedFragments(fragment, offset, positioned, inlineBox, rootClips);
+      CollectPositionedFragments(fragment, contentOffset, positioned, scope, inlineBox, rootClips);
       if (inlineBox)
       {
         // Not itself.
@@ -2973,9 +3026,10 @@ namespace krys::web::painting
   }
 
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
-                         GraphicsContext &context, float deviceScaleFactor) noexcept
+                         GraphicsContext &context, const FragmentScrollStates &scrollStates,
+                         float deviceScaleFactor) noexcept
   {
-    auto scope = FragmentPaintScope {CanvasBackgroundBox(root), root.BorderBoxRect, &tree};
+    auto scope = FragmentPaintScope {CanvasBackgroundBox(root), root.BorderBoxRect, &tree, &scrollStates};
     // The canvas paints the root's background, or the body's, over all of it, its images positioned in the
     // root element's box.
     if (scope.CanvasBackgroundBox)
