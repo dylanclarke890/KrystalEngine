@@ -3648,6 +3648,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp
+  include/Krystal.Web/Layout/FormattingContexts/Grid/GridTrackSizer.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp
@@ -3742,6 +3743,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/Grid/GridFormattingContext.cpp
   src/Layout/FormattingContexts/Grid/GridLayout.cpp
   src/Layout/FormattingContexts/Grid/GridLayoutUtils.cpp
+  src/Layout/FormattingContexts/Grid/GridTrackSizer.cpp
   src/Layout/FormattingContexts/Grid/ImplicitGrid.cpp
   src/Layout/FormattingContexts/Grid/PlacedGridItem.cpp
   src/Layout/FormattingContexts/Grid/TrackSizingAlgorithm.cpp

@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Grid/GridTrackSizer.hpp"
 
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
@@ -358,7 +359,7 @@ namespace krys::web::layout
     /// containment or overflow that isn't visible, unless it's the body's, which goes to the viewport.
     KRYS_NODISCARD bool BlockLayoutClipsOverflow(const Box &box) noexcept
     {
-      if ((!box.IsBlockContainer() && !box.IsFlexBox()) || box.IsDocumentBox()
+      if ((!box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridBox()) || box.IsDocumentBox()
           || Is<InitialContainingBlock>(box))
       {
         return false;
@@ -467,7 +468,7 @@ namespace krys::web::layout
     {
       // A flex container is one too from outside: it contains what's in it, its margins don't collapse with
       // its items', and it avoids floats.
-      return box.EstablishesBlockFormattingContext() || box.IsFlexBox();
+      return box.EstablishesBlockFormattingContext() || box.IsFlexBox() || box.IsGridBox();
     }
 
     /// @brief How far a flex container's content overflows its start edge on an axis, for
@@ -2729,7 +2730,8 @@ namespace krys::web::layout
         // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
         auto shrinksToFit =
-          (isFloat || box.IsInlineBlockBox() || style.Display() == css::computed::Display::InlineFlex)
+          (isFloat || box.IsInlineBlockBox() || style.Display() == css::computed::Display::InlineFlex
+           || style.Display() == css::computed::Display::InlineGrid)
           && !box.IsReplacedBox();
         // A replaced box's size comes from its content.
         // A flex item given only its width takes its height from it.
@@ -2840,7 +2842,8 @@ namespace krys::web::layout
         // Over-constrained, the end margin gives way: the right one, which doesn't move the box, or in a
         // right-to-left containing block the left one, which does. A float's and an inline-level box's are 0.
         // @see https://www.w3.org/TR/CSS2/visudet.html#blockwidth
-        auto solvesMargins = !isFloat && !box.IsFlexItem() && (box.IsBlockLevelBox() || box.IsTableCaption())
+        auto solvesMargins = !isFloat && !box.IsFlexItem() && !box.IsGridItem()
+                             && (box.IsBlockLevelBox() || box.IsTableCaption())
                              && (!insetContentWidth || replacedSize);
         auto leftIsAuto = style.MarginLeft().IsAuto();
         auto rightIsAuto = style.MarginRight().IsAuto();
@@ -2936,7 +2939,7 @@ namespace krys::web::layout
         auto establishesBlockFormattingContext = IsBlockFormattingContextRoot(box);
         UniquePtr<PlacedFloats> ownFloats;
         // A flex container's items hold their own floats.
-        if (establishesBlockFormattingContext && !box.IsFlexBox())
+        if (establishesBlockFormattingContext && !box.IsFlexBox() && !box.IsGridBox())
         {
           ownFloats = CreateUnique<PlacedFloats>(box);
         }
@@ -2976,6 +2979,13 @@ namespace krys::web::layout
           baseline = flex.LastBaseline;
           firstBaseline = flex.FirstBaseline;
           flexItemsBottom = flex.ItemsBottom;
+        }
+        else if (box.IsGridBox())
+        {
+          auto grid = LayoutGridItems(box, usedWidth, definiteHeight, minHeight, maxHeight,
+                                      LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
+          contentHeight = grid.Height;
+          flexItemsBottom = grid.ItemsBottom;
         }
         else if (HasInlineContent(box))
         {
@@ -3171,7 +3181,8 @@ namespace krys::web::layout
         }
 
         // `margin-trim: block-end` trims the margins at the end of its content.
-        if (style.MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd) && !box.IsFlexBox())
+        if (style.MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd) && !box.IsFlexBox()
+            && !box.IsGridBox())
         {
           pendingMargins = {};
         }
@@ -3507,13 +3518,14 @@ namespace krys::web::layout
         }
         widths.ScaledWidth = std::min(LayoutUnit(tableMaximumWidth),
                                       LayoutUnit(std::max(maximumForPercent, maximumForNonPercent)));
-        // A table in a cell isn't scaled: the outer table's columns are; nor in a flex container, as the
-        // render tree has it. FIXME: Nor in a grid container, once it's laid out.
+        // A table in a cell isn't scaled: the outer table's columns are; nor in a flex or grid container, as
+        // the render tree has it.
         auto isInTableCell = false;
         for (const auto *ancestor = &table; !ancestor->IsInitialContainingBlock();
              ancestor = &ancestor->Parent())
         {
-          if (ancestor != &table && (ancestor->IsTableCell() || ancestor->IsFlexBox()))
+          if (ancestor != &table
+              && (ancestor->IsTableCell() || ancestor->IsFlexBox() || ancestor->IsGridBox()))
           {
             isInTableCell = true;
             break;
@@ -4348,6 +4360,279 @@ namespace krys::web::layout
         /// @brief The bottom of its items' margin boxes, which its padding goes below for scrolling.
         LayoutUnit ItemsBottom;
       };
+
+      /// @brief A grid item's used `justify-self` (along @p inlineAxis) or `align-self`: a non-replaced
+      /// item's
+      /// normal alignment stretches it, a replaced one's puts it at the start, as the render tree has it.
+      /// @see https://drafts.csswg.org/css-align-3/#justify-grid
+      KRYS_NODISCARD static css::used::SelfAlignment
+        GridItemAlignment(const ElementBox &container, const ElementBox &item, bool inlineAxis) noexcept
+      {
+        const auto &style = container.Style();
+        const auto &itemStyle = item.Style();
+        auto normal = css::used::SelfAlignment {item.IsReplacedBox() ? css::used::SelfPosition::Start
+                                                                     : css::used::SelfPosition::Stretch};
+        if (inlineAxis)
+        {
+          return css::ToUsed<css::used::SelfAlignment>(
+            itemStyle.JustifySelf(), style.JustifyItems(), normal,
+            css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, style.GetWritingMode(),
+                                             itemStyle.GetWritingMode()});
+        }
+        return css::ToUsed<css::used::SelfAlignment>(
+          itemStyle.AlignSelf(), style.AlignItems(), normal,
+          css::used::SelfAlignmentContext {LogicalBoxAxis::Block, style.GetWritingMode(),
+                                           itemStyle.GetWritingMode()});
+      }
+
+      /// @brief Lays @p item out in a grid area @p areaWidth wide and, once the rows are sized, @p areaHeight
+      /// high: an auto width or height stretched across the area if its alignment stretches it and its
+      /// margins in that axis aren't auto, or else the width shrunk to fit, within its min and max sizes, as
+      /// the render tree has it. FIXME: Replaced and table items.
+      /// @see https://drafts.csswg.org/css-grid-2/#grid-item-sizing
+      KRYS_NODISCARD LaidOutBlockBox LayOutGridItem(const ElementBox &container, const ElementBox &item,
+                                                    LayoutUnit areaWidth, Maybe<LayoutUnit> areaHeight,
+                                                    PlacedFloats &floats) noexcept
+      {
+        const auto &itemStyle = item.Style();
+        auto edges = ResolveBlockLayoutBoxEdges(itemStyle, areaWidth);
+        edges.Scrollbar = ScrollbarSpace(item);
+        const auto &margin = edges.Margin;
+        auto horizontalScrollbars = edges.Scrollbar.Left + edges.Scrollbar.Right;
+        auto verticalScrollbars = edges.Scrollbar.Top + edges.Scrollbar.Bottom;
+        auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
+        auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
+        auto sizesItself = item.IsReplacedBox() || item.IsTableBox();
+        auto insetWidth = Maybe<LayoutUnit> {};
+        if (!sizesItself && itemStyle.Width().IsAuto())
+        {
+          auto available =
+            std::max(0_lu, areaWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
+          auto stretches =
+            GridItemAlignment(container, item, true).Position() == css::used::SelfPosition::Stretch
+            && !itemStyle.MarginLeft().IsAuto() && !itemStyle.MarginRight().IsAuto();
+          auto width = available;
+          if (!stretches)
+          {
+            auto intrinsic = ContentIntrinsicWidths(item);
+            width = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
+          }
+          auto contentWidthFromStyle = [&](const auto &length)
+          {
+            return BlockLayoutLessScrollbars(
+              BlockLayoutContentSize(length, areaWidth, horizontalBorderAndPadding, itemStyle),
+              horizontalScrollbars, itemStyle);
+          };
+          insetWidth = BlockLayoutClamp(width, contentWidthFromStyle(itemStyle.MinWidth()),
+                                        contentWidthFromStyle(itemStyle.MaxWidth()))
+                       + horizontalScrollbars;
+        }
+        auto insetHeight = Maybe<LayoutUnit> {};
+        if (areaHeight && !sizesItself && itemStyle.Height().IsAuto()
+            && GridItemAlignment(container, item, false).Position() == css::used::SelfPosition::Stretch
+            && !itemStyle.MarginTop().IsAuto() && !itemStyle.MarginBottom().IsAuto())
+        {
+          auto contentHeightFromStyle = [&](const auto &length)
+          {
+            return BlockLayoutLessScrollbars(
+              BlockLayoutContentSize(length, areaHeight, verticalBorderAndPadding, itemStyle),
+              verticalScrollbars, itemStyle);
+          };
+          auto height = std::max(0_lu, *areaHeight - margin.Top - margin.Bottom - verticalBorderAndPadding);
+          insetHeight = BlockLayoutClamp(height, contentHeightFromStyle(itemStyle.MinHeight()),
+                                         contentHeightFromStyle(itemStyle.MaxHeight()))
+                        + verticalScrollbars;
+        }
+        return LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, insetHeight);
+      }
+
+      /// @brief The sizes grid track sizing asks of a grid container's items, from their layout here.
+      class GridMeasurer final : public GridItemMeasurer
+      {
+      private:
+        BlockLayout &_layout;
+        const ElementBox &_container;
+        PlacedFloats &_floats;
+
+      public:
+        GridMeasurer(BlockLayout &layout, const ElementBox &container, PlacedFloats &floats) noexcept
+            : _layout(layout), _container(container), _floats(floats)
+        {
+        }
+
+        KRYS_NODISCARD GridItemWidths PreferredWidths(const ElementBox &item) noexcept override
+        {
+          auto widths = _layout.BorderBoxIntrinsicWidths(item);
+          return {widths.Minimum, widths.Maximum};
+        }
+
+        KRYS_NODISCARD LayoutUnit LaidOutHeight(const ElementBox &item,
+                                                LayoutUnit areaWidth) noexcept override
+        {
+          return _layout.LayOutGridItem(_container, item, areaWidth, null, _floats)
+            .Fragment.BorderBoxRect.Height();
+        }
+
+        KRYS_NODISCARD LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
+                                          LayoutUnit areaWidth) noexcept override
+        {
+          auto margin = ResolveBlockLayoutBoxEdges(item.Style(), areaWidth).Margin;
+          return direction == css::GridTrackSizingDirection::Columns ? margin.Left + margin.Right
+                                                                     : margin.Top + margin.Bottom;
+        }
+
+        KRYS_NODISCARD LayoutUnit BorderAndPadding(const ElementBox &item,
+                                                   css::GridTrackSizingDirection direction,
+                                                   LayoutUnit areaWidth) noexcept override
+        {
+          auto edges = ResolveBlockLayoutBoxEdges(item.Style(), areaWidth);
+          return direction == css::GridTrackSizingDirection::Columns ? edges.HorizontalBorderAndPadding()
+                                                                     : edges.VerticalBorderAndPadding();
+        }
+
+        KRYS_NODISCARD LayoutUnit MinSize(const ElementBox &item, css::GridTrackSizingDirection direction,
+                                          LayoutUnit areaWidth) noexcept override
+        {
+          const auto &style = item.Style();
+          auto edges = ResolveBlockLayoutBoxEdges(style, areaWidth);
+          if (direction == css::GridTrackSizingDirection::Columns)
+          {
+            auto borderAndPadding = edges.HorizontalBorderAndPadding();
+            auto content = BlockLayoutContentSize(style.MinWidth(), areaWidth, borderAndPadding, style);
+            if (!content)
+            {
+              content = _layout.IntrinsicKeywordWidth(item, style.MinWidth(),
+                                                      std::max(0_lu, areaWidth - borderAndPadding));
+            }
+            return content ? *content + borderAndPadding : 0_lu;
+          }
+          // A percentage has nothing to resolve against.
+          auto borderAndPadding = edges.VerticalBorderAndPadding();
+          auto content = BlockLayoutContentSize(style.MinHeight(), null, borderAndPadding, style);
+          return content ? *content + borderAndPadding : 0_lu;
+        }
+      };
+
+      /// @brief How far an item of @p itemSize goes into an alignment container @p containerSize long, at its
+      /// end: with `safe`, never past its start.
+      KRYS_NODISCARD static LayoutUnit GridOverflowAlignmentOffset(css::used::OverflowAlignment overflow,
+                                                                   LayoutUnit containerSize,
+                                                                   LayoutUnit itemSize) noexcept
+      {
+        auto offset = containerSize - itemSize;
+        return overflow == css::used::OverflowAlignment::Safe ? std::max(0_lu, offset) : offset;
+      }
+
+      /// @brief Lays a grid container's items out in its content box, @p width wide and @p definiteHeight
+      /// high if that's definite, or else between @p minHeight and @p maxHeight, at @p contentOrigin in its
+      /// border box, as the render tree does: its tracks sized, each item in its grid area, aligned by its
+      /// self alignment or its auto margins. FIXME: Baselines, and absolutely positioned children's static
+      /// positions.
+      /// @see https://drafts.csswg.org/css-grid-2/#layout-algorithm
+      KRYS_NODISCARD FlexContentLayout LayoutGridItems(const ElementBox &container, LayoutUnit width,
+                                                       Maybe<LayoutUnit> definiteHeight,
+                                                       Maybe<LayoutUnit> minHeight,
+                                                       Maybe<LayoutUnit> maxHeight, LayoutPoint contentOrigin,
+                                                       PlacedFloats &floats, BoxFragment &fragment) noexcept
+      {
+        const auto &style = container.Style();
+        // Absolutely positioned children aren't items.
+        for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          const auto &childBox = Downcast<ElementBox>(*child);
+          if (childBox.IsOutOfFlowPositioned())
+          {
+            BoxFragment placeholder;
+            placeholder.GeneratingBox = ShareCheckedPtr<const Box>(&childBox);
+            placeholder.BorderBoxRect = LayoutRect(contentOrigin, LayoutSize {});
+            fragment.Children.push_back(krys::move(placeholder));
+          }
+        }
+        GridMeasurer measurer(*this, container, floats);
+        auto tracks =
+          GridTrackSizer::Layout(container, measurer, width, definiteHeight, minHeight, maxHeight);
+        auto leftToRight = style.IsLeftToRightDirection();
+        auto result = FlexContentLayout {tracks.ContentHeight};
+        for (const auto &[item, area] : tracks.Items)
+        {
+          const auto &itemStyle = item->Style();
+          auto areaWidth = tracks.Columns.AreaBreadth(area.Columns);
+          auto areaHeight = tracks.Rows.AreaBreadth(area.Rows);
+          auto laidOut = LayOutGridItem(container, *item, areaWidth, areaHeight, floats);
+          auto size = laidOut.Fragment.BorderBoxRect.Size();
+          auto margin = ResolveBlockLayoutBoxEdges(itemStyle, areaWidth).Margin;
+          auto [columnStart, columnEnd] = tracks.Columns.AreaPosition(area.Columns);
+          auto [rowStart, rowEnd] = tracks.Rows.AreaPosition(area.Rows);
+
+          // Auto margins take what the area leaves in their axis, shared if both are auto.
+          auto &marginStart = leftToRight ? margin.Left : margin.Right;
+          auto &marginEnd = leftToRight ? margin.Right : margin.Left;
+          auto startIsAuto = (leftToRight ? itemStyle.MarginLeft() : itemStyle.MarginRight()).IsAuto();
+          auto endIsAuto = (leftToRight ? itemStyle.MarginRight() : itemStyle.MarginLeft()).IsAuto();
+          auto resolveAutoMargins =
+            [](LayoutUnit available, bool startAuto, bool endAuto, LayoutUnit &start, LayoutUnit &end)
+          {
+            if (available <= 0)
+            {
+              return;
+            }
+            if (startAuto && endAuto)
+            {
+              start = available / 2;
+              end = available / 2;
+            }
+            else if (startAuto)
+            {
+              start = available;
+            }
+            else if (endAuto)
+            {
+              end = available;
+            }
+          };
+          resolveAutoMargins(areaWidth - size.Width() - marginStart - marginEnd, startIsAuto, endIsAuto,
+                             marginStart, marginEnd);
+          auto topIsAuto = itemStyle.MarginTop().IsAuto();
+          auto bottomIsAuto = itemStyle.MarginBottom().IsAuto();
+          resolveAutoMargins(areaHeight - size.Height() - margin.Top - margin.Bottom, topIsAuto, bottomIsAuto,
+                             margin.Top, margin.Bottom);
+
+          // Along each axis from the area's start, by its self alignment unless it has auto margins there.
+          auto axisOffset = [](const css::used::SelfAlignment &alignment, bool hasAutoMargins,
+                               LayoutUnit start, LayoutUnit areaSize, LayoutUnit outerSize)
+          {
+            if (hasAutoMargins)
+            {
+              return start;
+            }
+            auto offset = GridOverflowAlignmentOffset(alignment.Overflow(), areaSize, outerSize);
+            switch (alignment.Position())
+            {
+              case css::used::SelfPosition::Center:
+              case css::used::SelfPosition::AnchorCenter: return start + offset / 2;
+              case css::used::SelfPosition::End:          return start + offset;
+              default:                                    return start;
+            }
+          };
+          auto rowAxisOffset = axisOffset(GridItemAlignment(container, *item, true), startIsAuto || endIsAuto,
+                                          columnStart + marginStart, columnEnd - columnStart,
+                                          size.Width() + marginStart + marginEnd);
+          auto columnAxisOffset =
+            axisOffset(GridItemAlignment(container, *item, false), topIsAuto || bottomIsAuto,
+                       rowStart + margin.Top, rowEnd - rowStart, size.Height() + margin.Top + margin.Bottom);
+          // Columns run from the right in a right-to-left container.
+          auto location = LayoutPoint(leftToRight ? contentOrigin.X() + rowAxisOffset
+                                                  : contentOrigin.X() + width - rowAxisOffset - size.Width(),
+                                      contentOrigin.Y() + columnAxisOffset);
+          _layoutState->EnsureGeometryForBox(*item).SetTopLeft(location);
+          result.ItemsBottom = std::max(result.ItemsBottom, location.Y() + size.Height() + margin.Bottom);
+          // Relative positioning moves the item where it's painted.
+          location.Move(RelativePositionOffset(itemStyle, areaWidth, areaHeight));
+          laidOut.Fragment.BorderBoxRect = LayoutRect(location, size);
+          fragment.Children.push_back(krys::move(laidOut.Fragment));
+        }
+        return result;
+      }
 
       /// @brief A flex line: its items, and where it goes along the cross axis and how much of it it takes.
       struct FlexLineLayout
@@ -6274,8 +6559,10 @@ namespace krys::web::layout
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
-        // An inline table's is its first row's, and an inline flex container's its first line's.
+        // An inline table's is its first row's, and an inline flex container's its first line's. FIXME: An
+        // inline grid container's.
         auto baseline = box.IsInlineTableBox() || box.Style().Display() == css::computed::Display::InlineFlex
+                            || box.Style().Display() == css::computed::Display::InlineGrid
                           ? laidOut.FirstBaseline
                         : css::computed::IsOverflowVisible(box.Style()) ? laidOut.Baseline
                                                                         : null;
@@ -7297,6 +7584,13 @@ namespace krys::web::layout
         if (box.IsFlexBox())
         {
           return FlexIntrinsicWidths(box);
+        }
+        if (box.IsGridBox())
+        {
+          auto unusedFloats = CreateUnique<PlacedFloats>(box);
+          GridMeasurer measurer(*this, box, *unusedFloats);
+          auto gridWidths = GridTrackSizer::IntrinsicWidths(box, measurer);
+          return {gridWidths.Minimum, gridWidths.Maximum};
         }
         if (box.IsReplacedBox())
         {

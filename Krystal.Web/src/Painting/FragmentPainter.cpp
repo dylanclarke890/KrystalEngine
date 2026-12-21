@@ -1392,8 +1392,9 @@ namespace krys::web::painting
     KRYS_NODISCARD bool EstablishesStackingContext(const layout::Box &box) noexcept
     {
       const auto &style = box.Style();
-      // A flex item's z-index applies though it isn't positioned.
-      return box.IsDocumentBox() || ((box.IsPositioned() || box.IsFlexItem()) && !style.UsedZIndex().IsAuto())
+      // A flex or grid item's z-index applies though it isn't positioned.
+      return box.IsDocumentBox()
+             || ((box.IsPositioned() || box.IsFlexItem() || box.IsGridItem()) && !style.UsedZIndex().IsAuto())
              || !style.Opacity().IsOpaque()
              || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))
              || !style.Filter().IsNone() || !style.BackdropFilter().IsNone() || !style.ClipPath().IsNone()
@@ -1441,7 +1442,7 @@ namespace krys::web::painting
     /// @see https://drafts.csswg.org/css-contain-2/#paint-containment
     KRYS_NODISCARD bool ClipsOverflow(const layout::Box &box) noexcept
     {
-      if ((!box.IsBlockContainer() && !box.IsFlexBox()) || box.IsDocumentBox()
+      if ((!box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridBox()) || box.IsDocumentBox()
           || Is<layout::InitialContainingBlock>(box))
       {
         return false;
@@ -1490,11 +1491,13 @@ namespace krys::web::painting
     }
 
     /// @brief Whether @p fragment paints whole, as if it established a stacking context, with its
-    /// container's inline content: an atomic inline-level box's, with its line, or a flex item's.
+    /// container's inline content: an atomic inline-level box's, with its line, or a flex or grid item's.
     /// @see https://drafts.csswg.org/css-flexbox-1/#painting
+    /// @see https://drafts.csswg.org/css-grid-2/#z-order
     KRYS_NODISCARD bool IsAtomicFragment(const BoxFragment &fragment) noexcept
     {
-      return (fragment.GeneratingBox->IsAtomicInlineBox() || fragment.GeneratingBox->IsFlexItem())
+      return (fragment.GeneratingBox->IsAtomicInlineBox() || fragment.GeneratingBox->IsFlexItem()
+              || fragment.GeneratingBox->IsGridItem())
              && !IsLayerFragment(fragment) && !IsNormalFlowLayerFragment(fragment);
     }
 
@@ -2183,8 +2186,8 @@ namespace krys::web::painting
         PaintReplacedContent(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
                              deviceScaleFactor);
       }
-      // A flex container's items, in their order.
-      if (!layer && fragment.GeneratingBox->IsFlexBox())
+      // A flex or grid container's items, in their order.
+      if (!layer && (fragment.GeneratingBox->IsFlexBox() || fragment.GeneratingBox->IsGridBox()))
       {
         for (const auto &child : fragment.Children)
         {

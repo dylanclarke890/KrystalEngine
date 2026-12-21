@@ -1,0 +1,1842 @@
+﻿/*
+ * Copyright (C) 2011, 2022 Apple Inc. All rights reserved.
+ * Copyright (C) 2013-2017 Igalia S.L.
+ * Copyright (C) 2024-2025 Apple Inc. All rights reserved.
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "Krystal.Web/Layout/FormattingContexts/Grid/GridTrackSizer.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp"
+#include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
+#include <algorithm>
+
+namespace krys::web::layout
+{
+  using css::GridTrackSizingDirection;
+
+  namespace
+  {
+    /// @brief Where the track sizing algorithm is, as the render tree's grid moves through it: an item's
+    /// grid area in the axis not being sized is estimated on the first pass over the columns.
+    enum class GridSizerState : uint8
+    {
+      ColumnSizingFirstIteration,
+      RowSizingFirstIteration,
+      ColumnSizingSecondIteration,
+      RowSizingSecondIteration,
+    };
+
+    /// @brief The steps of resolving intrinsic track sizes, each resolving a kind of base size or growth
+    /// limit.
+    /// @see https://drafts.csswg.org/css-grid-2/#algo-content
+    enum class GridSizerPhase : uint8
+    {
+      ResolveIntrinsicMinimums,
+      ResolveContentBasedMinimums,
+      ResolveMaxContentMinimums,
+      ResolveIntrinsicMaximums,
+      ResolveMaxContentMaximums,
+      MaximizeTracks,
+    };
+
+    /// @brief Where content alignment puts the first track, and the space it puts between tracks.
+    struct GridSizerContentOffsets
+    {
+      LayoutUnit PositionOffset;
+      LayoutUnit DistributionOffset;
+    };
+
+    /// @brief An item spanning tracks, ordered by how many.
+    struct GridSizerSpanningItem
+    {
+      const ElementBox *Box;
+      GridSpan Span;
+
+      KRYS_NODISCARD bool operator<(const GridSizerSpanningItem &other) const noexcept
+      {
+        return Span.IntegerSpan() < other.Span.IntegerSpan();
+      }
+    };
+
+    KRYS_NODISCARD GridTrackSizingDirection GridSizerOrthogonal(GridTrackSizingDirection direction) noexcept
+    {
+      return direction == GridTrackSizingDirection::Columns ? GridTrackSizingDirection::Rows
+                                                            : GridTrackSizingDirection::Columns;
+    }
+
+    KRYS_NODISCARD LayoutUnit GridSizerTrackLength(const auto &length, Maybe<LayoutUnit> availableSpace,
+                                                   const css::ComputedStyle &style) noexcept
+    {
+      return css::ToUsedKeywordsAsZero<LayoutUnit>(length, availableSpace.value_or(0_lu),
+                                                   style.UsedZoomForLength());
+    }
+
+    /// @brief Whether a percentage breadth counts as auto, with no definite space to resolve it against.
+    KRYS_NODISCARD bool GridSizerBreadthIsAuto(const auto &length, Maybe<LayoutUnit> availableSpace) noexcept
+    {
+      return length.IsPercentOrCalculated() && !availableSpace;
+    }
+
+    /// @brief A grid's cells and the items occupying them, as placement fills them in.
+    class GridSizerGrid
+    {
+    private:
+      List<List<List<const ElementBox *>>> _cells;
+      uint32 _columnCount {0};
+      HashMap<const ElementBox *, GridArea> _areas;
+
+    public:
+      uint32 ExplicitRowStart {0};
+      uint32 ExplicitColumnStart {0};
+
+      KRYS_NODISCARD uint32 NumTracks(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Rows ? static_cast<uint32>(_cells.size())
+                                                           : _columnCount;
+      }
+
+      KRYS_NODISCARD uint32 ExplicitGridStart(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Rows ? ExplicitRowStart : ExplicitColumnStart;
+      }
+
+      KRYS_NODISCARD bool HasGridItems() const noexcept
+      {
+        return !_areas.empty();
+      }
+
+      void EnsureGridSize(uint32 rows, uint32 columns) noexcept
+      {
+        _columnCount = std::max(_columnCount, columns);
+        if (rows > _cells.size())
+        {
+          _cells.resize(rows);
+        }
+        for (auto &row : _cells)
+        {
+          row.resize(_columnCount);
+        }
+      }
+
+      KRYS_NODISCARD const List<const ElementBox *> &Cell(uint32 row, uint32 column) const noexcept
+      {
+        return _cells[row][column];
+      }
+
+      GridArea Insert(const ElementBox &item, const GridArea &area) noexcept
+      {
+        EnsureGridSize(area.Rows.EndLine(), area.Columns.EndLine());
+        for (auto row : area.Rows)
+        {
+          for (auto column : area.Columns)
+          {
+            _cells[row][column].push_back(&item);
+          }
+        }
+        _areas.insert_or_assign(&item, area);
+        return area;
+      }
+
+      KRYS_NODISCARD GridArea Area(const ElementBox &item) const noexcept
+      {
+        return _areas.at(&item);
+      }
+
+      void SetArea(const ElementBox &item, const GridArea &area) noexcept
+      {
+        _areas.insert_or_assign(&item, area);
+      }
+    };
+
+    /// @brief Walks a grid's cells along one track, for the items in it or an empty area to place one in.
+    class GridSizerIterator
+    {
+    private:
+      const GridSizerGrid &_grid;
+      GridTrackSizingDirection _direction;
+      uint32 _rowIndex;
+      uint32 _columnIndex;
+      size_t _itemIndex {0};
+
+    public:
+      GridSizerIterator(const GridSizerGrid &grid, GridTrackSizingDirection direction, uint32 fixedTrackIndex,
+                        uint32 varyingTrackIndex = 0) noexcept
+          : _grid(grid), _direction(direction),
+            _rowIndex(direction == GridTrackSizingDirection::Columns ? varyingTrackIndex : fixedTrackIndex),
+            _columnIndex(direction == GridTrackSizingDirection::Columns ? fixedTrackIndex : varyingTrackIndex)
+      {
+      }
+
+      KRYS_NODISCARD const ElementBox *NextGridItem() noexcept
+      {
+        auto &varyingTrackIndex = _direction == GridTrackSizingDirection::Columns ? _rowIndex : _columnIndex;
+        auto endOfVaryingTrackIndex = _grid.NumTracks(GridSizerOrthogonal(_direction));
+        for (; varyingTrackIndex < endOfVaryingTrackIndex; ++varyingTrackIndex)
+        {
+          const auto &items = _grid.Cell(_rowIndex, _columnIndex);
+          if (_itemIndex < items.size())
+          {
+            return items[_itemIndex++];
+          }
+          _itemIndex = 0;
+        }
+        return nullptr;
+      }
+
+      KRYS_NODISCARD bool IsEmptyAreaEnough(uint32 rowSpan, uint32 columnSpan) const noexcept
+      {
+        // Cells outside the grid are empty; it grows later if needed.
+        auto maxRows = std::min(_rowIndex + rowSpan, _grid.NumTracks(GridTrackSizingDirection::Rows));
+        auto maxColumns =
+          std::min(_columnIndex + columnSpan, _grid.NumTracks(GridTrackSizingDirection::Columns));
+        for (auto row = _rowIndex; row < maxRows; ++row)
+        {
+          for (auto column = _columnIndex; column < maxColumns; ++column)
+          {
+            if (!_grid.Cell(row, column).empty())
+            {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      KRYS_NODISCARD Maybe<GridArea> NextEmptyGridArea(uint32 fixedTrackSpan,
+                                                       uint32 varyingTrackSpan) noexcept
+      {
+        if (!_grid.HasGridItems())
+        {
+          return null;
+        }
+        auto rowSpan = _direction == GridTrackSizingDirection::Columns ? varyingTrackSpan : fixedTrackSpan;
+        auto columnSpan = _direction == GridTrackSizingDirection::Columns ? fixedTrackSpan : varyingTrackSpan;
+        auto &varyingTrackIndex = _direction == GridTrackSizingDirection::Columns ? _rowIndex : _columnIndex;
+        auto endOfVaryingTrackIndex = _grid.NumTracks(GridSizerOrthogonal(_direction));
+        for (; varyingTrackIndex < endOfVaryingTrackIndex; ++varyingTrackIndex)
+        {
+          if (IsEmptyAreaEnough(rowSpan, columnSpan))
+          {
+            auto result =
+              GridArea {GridSpan::TranslatedDefiniteGridSpan(_rowIndex, _rowIndex + rowSpan),
+                        GridSpan::TranslatedDefiniteGridSpan(_columnIndex, _columnIndex + columnSpan)};
+            // Move on, so as not to return the same area again.
+            ++varyingTrackIndex;
+            return result;
+          }
+        }
+        return null;
+      }
+    };
+
+    /// @brief A grid container's items placed and its tracks sized, as the render tree's grid and its
+    /// track sizing algorithm do.
+    /// @see https://drafts.csswg.org/css-grid-2/#algo-track-sizing
+    class GridSizerAlgorithm
+    {
+      KRYS_NON_COPY_MOVABLE(GridSizerAlgorithm);
+
+    private:
+      const ElementBox &_container;
+      const css::ComputedStyle &_style;
+      GridItemMeasurer &_measurer;
+      GridSizerGrid _grid;
+      List<const ElementBox *> _items;
+
+      GridTrackSizingDirection _direction {GridTrackSizingDirection::Columns};
+      bool _isDefinite {false};
+      GridSizerState _state {GridSizerState::ColumnSizingFirstIteration};
+      List<GridTrack> _columns;
+      List<GridTrack> _rows;
+      Maybe<LayoutUnit> _availableSpaceColumns;
+      Maybe<LayoutUnit> _availableSpaceRows;
+      Maybe<LayoutUnit> _freeSpaceColumns;
+      Maybe<LayoutUnit> _freeSpaceRows;
+      List<uint32> _contentSizedTracks;
+      List<uint32> _flexibleSizedTracks;
+      List<uint32> _autoSizedTracksForStretch;
+      LayoutUnit _minContentSize;
+      LayoutUnit _maxContentSize;
+      bool _hasPercentSizedRowsIndefiniteHeight {false};
+      bool _hasFlexibleMaxTrackBreadth {false};
+      bool _hasDefiniteHeight {false};
+      Maybe<LayoutUnit> _minHeight;
+      Maybe<LayoutUnit> _maxHeight;
+      GridSizerContentOffsets _offsetBetweenColumns;
+      GridSizerContentOffsets _offsetBetweenRows;
+
+    public:
+      GridSizerAlgorithm(const ElementBox &container, GridItemMeasurer &measurer) noexcept
+          : _container(container), _style(container.Style()), _measurer(measurer)
+      {
+      }
+
+      /// @brief The intrinsic widths: the columns sized with no definite width.
+      KRYS_NODISCARD GridItemWidths IntrinsicWidths() noexcept
+      {
+        PlaceItems();
+        Run(GridTrackSizingDirection::Columns, false, null);
+        auto gutters =
+          GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
+        return {_minContentSize + gutters, _maxContentSize + gutters};
+      }
+
+      KRYS_NODISCARD GridTrackLayout Layout(LayoutUnit contentWidth, Maybe<LayoutUnit> contentHeight,
+                                            Maybe<LayoutUnit> minHeight, Maybe<LayoutUnit> maxHeight) noexcept
+      {
+        _hasDefiniteHeight = contentHeight.has_value();
+        _minHeight = minHeight;
+        _maxHeight = maxHeight;
+        PlaceItems();
+        _availableSpaceColumns = contentWidth;
+
+        // 1. The columns, in the definite width.
+        Run(GridTrackSizingDirection::Columns, true, contentWidth);
+        _offsetBetweenColumns = ContentPositionAndDistributionOffset(
+          GridTrackSizingDirection::Columns, *_freeSpaceColumns, static_cast<uint32>(_columns.size()));
+
+        // 2. The rows, with the column sizes.
+        if (contentHeight)
+        {
+          Run(GridTrackSizingDirection::Rows, true, contentHeight);
+        }
+        else
+        {
+          Run(GridTrackSizingDirection::Rows, false, null);
+        }
+        auto trackBasedHeight = TrackBasedSize(GridTrackSizingDirection::Rows);
+        auto height = contentHeight
+                        ? *contentHeight
+                        : std::max(minHeight.value_or(0_lu),
+                                   std::min(trackBasedHeight, maxHeight.value_or(trackBasedHeight)));
+        // Once its indefinite height is resolved, there's free space for content alignment.
+        if (!contentHeight)
+        {
+          _freeSpaceRows = height - trackBasedHeight;
+        }
+        _offsetBetweenRows = ContentPositionAndDistributionOffset(
+          GridTrackSizingDirection::Rows, *_freeSpaceRows, static_cast<uint32>(_rows.size()));
+
+        // 3. With percentage or flexible rows in an indefinite height, both again, the rows in the height
+        // they gave it.
+        if (_hasPercentSizedRowsIndefiniteHeight || _hasFlexibleMaxTrackBreadth)
+        {
+          Run(GridTrackSizingDirection::Columns, true, contentWidth);
+          _offsetBetweenColumns = ContentPositionAndDistributionOffset(
+            GridTrackSizingDirection::Columns, *_freeSpaceColumns, static_cast<uint32>(_columns.size()));
+          Run(GridTrackSizingDirection::Rows, true, height);
+          _offsetBetweenRows = ContentPositionAndDistributionOffset(
+            GridTrackSizingDirection::Rows, *_freeSpaceRows, static_cast<uint32>(_rows.size()));
+        }
+
+        auto result = GridTrackLayout {};
+        result.Columns = AxisLayout(GridTrackSizingDirection::Columns, contentWidth);
+        result.Rows = AxisLayout(GridTrackSizingDirection::Rows, height);
+        result.ContentHeight = height;
+        for (const auto *item : _items)
+        {
+          result.Items.push_back({item, _grid.Area(*item)});
+        }
+        return result;
+      }
+
+    private:
+#pragma region Placement
+
+      KRYS_NODISCARD css::GridPlacementContainer PlacementContainer() const noexcept
+      {
+        // FIXME: The tracks auto repeat()s give.
+        return {&_style, 0, 0, nullptr};
+      }
+
+      KRYS_NODISCARD GridTrackSizingDirection AutoPlacementMajorAxisDirection() const noexcept
+      {
+        return _style.GridAutoFlow().IsColumn() ? GridTrackSizingDirection::Columns
+                                                : GridTrackSizingDirection::Rows;
+      }
+
+      KRYS_NODISCARD uint32 SpanSizeForAutoPlacedItem(const ElementBox &item,
+                                                      GridTrackSizingDirection direction) const noexcept
+      {
+        return css::GridPositionsResolver::SpanSizeForAutoPlacedItem(item.Style(), nullptr, direction);
+      }
+
+      /// @brief An area for @p item past the end of the grid in the axis other than @p specifiedDirection,
+      /// at @p specifiedPositions in it.
+      KRYS_NODISCARD GridArea EmptyAreaOutsideGrid(const ElementBox &item,
+                                                   GridTrackSizingDirection specifiedDirection,
+                                                   const GridSpan &specifiedPositions) const noexcept
+      {
+        auto crossDirection = GridSizerOrthogonal(specifiedDirection);
+        auto endOfCrossDirection = _grid.NumTracks(crossDirection);
+        auto crossDirectionPositions = GridSpan::TranslatedDefiniteGridSpan(
+          endOfCrossDirection, endOfCrossDirection + SpanSizeForAutoPlacedItem(item, crossDirection));
+        return specifiedDirection == GridTrackSizingDirection::Columns
+                 ? GridArea {crossDirectionPositions, specifiedPositions}
+                 : GridArea {specifiedPositions, crossDirectionPositions};
+      }
+
+      /// @brief Places the items: those with definite positions, then those locked to a track in the
+      /// auto-placement's major axis, then the rest.
+      /// @see https://drafts.csswg.org/css-grid-2/#auto-placement-algo
+      void PlaceItems() noexcept
+      {
+        if (!_items.empty() || _grid.NumTracks(GridTrackSizingDirection::Rows))
+        {
+          return;
+        }
+        for (const auto *child = _container.FirstChild(); child; child = child->NextSibling())
+        {
+          if (!child->IsOutOfFlowPositioned())
+          {
+            _items.push_back(&Downcast<ElementBox>(*child));
+          }
+        }
+        std::ranges::stable_sort(_items, {},
+                                 [](const ElementBox *item) { return item->Style().Order().Value; });
+
+        // The explicit grid, grown for items placed outside it.
+        auto container = PlacementContainer();
+        uint32 explicitRowStart = 0;
+        uint32 explicitColumnStart = 0;
+        auto maximumRowIndex =
+          css::GridPositionsResolver::ExplicitGridCount(container, GridTrackSizingDirection::Rows);
+        auto maximumColumnIndex =
+          css::GridPositionsResolver::ExplicitGridCount(container, GridTrackSizingDirection::Columns);
+        for (const auto *item : _items)
+        {
+          auto rowPositions = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
+            container, item->Style(), nullptr, GridTrackSizingDirection::Rows);
+          if (!rowPositions.IsIndefinite())
+          {
+            explicitRowStart = static_cast<uint32>(
+              std::max(static_cast<int>(explicitRowStart), -rowPositions.UntranslatedStartLine()));
+            maximumRowIndex = static_cast<uint32>(
+              std::max(static_cast<int>(maximumRowIndex), rowPositions.UntranslatedEndLine()));
+          }
+          else
+          {
+            maximumRowIndex =
+              std::max(maximumRowIndex, SpanSizeForAutoPlacedItem(*item, GridTrackSizingDirection::Rows));
+          }
+          auto columnPositions = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
+            container, item->Style(), nullptr, GridTrackSizingDirection::Columns);
+          if (!columnPositions.IsIndefinite())
+          {
+            explicitColumnStart = static_cast<uint32>(
+              std::max(static_cast<int>(explicitColumnStart), -columnPositions.UntranslatedStartLine()));
+            maximumColumnIndex = static_cast<uint32>(
+              std::max(static_cast<int>(maximumColumnIndex), columnPositions.UntranslatedEndLine()));
+          }
+          else
+          {
+            maximumColumnIndex = std::max(
+              maximumColumnIndex, SpanSizeForAutoPlacedItem(*item, GridTrackSizingDirection::Columns));
+          }
+          _grid.SetArea(*item, {rowPositions, columnPositions});
+        }
+        _grid.ExplicitRowStart = explicitRowStart;
+        _grid.ExplicitColumnStart = explicitColumnStart;
+        _grid.EnsureGridSize(maximumRowIndex + explicitRowStart, maximumColumnIndex + explicitColumnStart);
+
+        // Items with definite positions in both axes go in; the rest wait.
+        List<const ElementBox *> autoMajorAxisAutoItems;
+        List<const ElementBox *> specifiedMajorAxisAutoItems;
+        auto majorAxisIsColumns = AutoPlacementMajorAxisDirection() == GridTrackSizingDirection::Columns;
+        for (const auto *item : _items)
+        {
+          auto area = _grid.Area(*item);
+          if (!area.Rows.IsIndefinite())
+          {
+            area.Rows.Translate(explicitRowStart);
+          }
+          if (!area.Columns.IsIndefinite())
+          {
+            area.Columns.Translate(explicitColumnStart);
+          }
+          if (area.Rows.IsIndefinite() || area.Columns.IsIndefinite())
+          {
+            _grid.SetArea(*item, area);
+            if ((majorAxisIsColumns && area.Columns.IsIndefinite())
+                || (!majorAxisIsColumns && area.Rows.IsIndefinite()))
+            {
+              autoMajorAxisAutoItems.push_back(item);
+            }
+            else
+            {
+              specifiedMajorAxisAutoItems.push_back(item);
+            }
+            continue;
+          }
+          (void)_grid.Insert(*item, area);
+        }
+        PlaceSpecifiedMajorAxisItems(specifiedMajorAxisAutoItems);
+        PlaceAutoMajorAxisItems(autoMajorAxisAutoItems);
+      }
+
+      void PlaceSpecifiedMajorAxisItems(const List<const ElementBox *> &items) noexcept
+      {
+        auto majorAxis = AutoPlacementMajorAxisDirection();
+        auto minorAxis = GridSizerOrthogonal(majorAxis);
+        auto isDense = _style.GridAutoFlow().IsDense();
+        // The last auto-placed item's position on each major axis track, for sparse packing.
+        HashMap<uint32, uint32> minorAxisCursors;
+        for (const auto *item : items)
+        {
+          auto majorAxisPositions = _grid.Area(*item).Span(majorAxis);
+          auto minorAxisSpanSize = SpanSizeForAutoPlacedItem(*item, minorAxis);
+          auto majorAxisInitialPosition = majorAxisPositions.StartLine();
+          auto cursor = minorAxisCursors.find(majorAxisInitialPosition);
+          GridSizerIterator iterator(_grid, majorAxis, majorAxisPositions.StartLine(),
+                                     isDense || cursor == minorAxisCursors.end() ? 0 : cursor->second);
+          auto emptyArea = iterator.NextEmptyGridArea(majorAxisPositions.IntegerSpan(), minorAxisSpanSize);
+          if (!emptyArea)
+          {
+            emptyArea = EmptyAreaOutsideGrid(*item, majorAxis, majorAxisPositions);
+          }
+          emptyArea = _grid.Insert(*item, *emptyArea);
+          if (!isDense)
+          {
+            minorAxisCursors.insert_or_assign(majorAxisInitialPosition,
+                                              majorAxis == GridTrackSizingDirection::Columns
+                                                ? emptyArea->Rows.StartLine()
+                                                : emptyArea->Columns.StartLine());
+          }
+        }
+      }
+
+      void PlaceAutoMajorAxisItems(const List<const ElementBox *> &items) noexcept
+      {
+        // The auto-placement cursor's row and column.
+        auto cursor = Pair<uint32, uint32> {0, 0};
+        auto isDense = _style.GridAutoFlow().IsDense();
+        for (const auto *item : items)
+        {
+          PlaceAutoMajorAxisItem(*item, cursor);
+          if (isDense)
+          {
+            cursor = {0, 0};
+          }
+        }
+      }
+
+      void PlaceAutoMajorAxisItem(const ElementBox &item, Pair<uint32, uint32> &cursor) noexcept
+      {
+        auto majorAxis = AutoPlacementMajorAxisDirection();
+        auto minorAxis = GridSizerOrthogonal(majorAxis);
+        auto majorAxisSpanSize = SpanSizeForAutoPlacedItem(item, majorAxis);
+        auto endOfMajorAxis = _grid.NumTracks(majorAxis);
+        auto majorAxisCursor = majorAxis == GridTrackSizingDirection::Columns ? cursor.second : cursor.first;
+        auto minorAxisCursor = majorAxis == GridTrackSizingDirection::Columns ? cursor.first : cursor.second;
+        auto emptyArea = Maybe<GridArea> {};
+        auto minorAxisPositions = _grid.Area(item).Span(minorAxis);
+        if (minorAxisPositions.IsTranslatedDefinite())
+        {
+          // On the next major axis track if its minor axis position is before the cursor.
+          if (minorAxisPositions.StartLine() < minorAxisCursor)
+          {
+            ++majorAxisCursor;
+          }
+          if (majorAxisCursor < endOfMajorAxis)
+          {
+            GridSizerIterator iterator(_grid, minorAxis, minorAxisPositions.StartLine(), majorAxisCursor);
+            emptyArea = iterator.NextEmptyGridArea(minorAxisPositions.IntegerSpan(), majorAxisSpanSize);
+          }
+          if (!emptyArea)
+          {
+            emptyArea = EmptyAreaOutsideGrid(item, minorAxis, minorAxisPositions);
+          }
+        }
+        else
+        {
+          auto minorAxisSpanSize = SpanSizeForAutoPlacedItem(item, minorAxis);
+          for (auto majorAxisIndex = majorAxisCursor; majorAxisIndex < endOfMajorAxis; ++majorAxisIndex)
+          {
+            GridSizerIterator iterator(_grid, majorAxis, majorAxisIndex, minorAxisCursor);
+            emptyArea = iterator.NextEmptyGridArea(majorAxisSpanSize, minorAxisSpanSize);
+            if (emptyArea)
+            {
+              // It mustn't grow the grid in the minor axis here: the explicit grid already did.
+              auto minorAxisFinalPosition = minorAxis == GridTrackSizingDirection::Columns
+                                              ? emptyArea->Columns.EndLine()
+                                              : emptyArea->Rows.EndLine();
+              if (minorAxisFinalPosition <= _grid.NumTracks(minorAxis))
+              {
+                break;
+              }
+              emptyArea = null;
+            }
+            // The next major axis track starts at the start of the minor axis.
+            minorAxisCursor = 0;
+          }
+          if (!emptyArea)
+          {
+            emptyArea = EmptyAreaOutsideGrid(item, minorAxis,
+                                             GridSpan::TranslatedDefiniteGridSpan(0, minorAxisSpanSize));
+          }
+        }
+        emptyArea = _grid.Insert(item, *emptyArea);
+        cursor = {emptyArea->Rows.StartLine(), emptyArea->Columns.StartLine()};
+      }
+
+#pragma endregion
+
+#pragma region Track sizes
+
+      KRYS_NODISCARD List<GridTrack> &Tracks(GridTrackSizingDirection direction) noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _columns : _rows;
+      }
+
+      KRYS_NODISCARD const List<GridTrack> &Tracks(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _columns : _rows;
+      }
+
+      KRYS_NODISCARD Maybe<LayoutUnit> AvailableSpace(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _availableSpaceColumns : _availableSpaceRows;
+      }
+
+      KRYS_NODISCARD Maybe<LayoutUnit> AvailableSpace() const noexcept
+      {
+        return AvailableSpace(_direction);
+      }
+
+      KRYS_NODISCARD Maybe<LayoutUnit> FreeSpace(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _freeSpaceColumns : _freeSpaceRows;
+      }
+
+      void SetFreeSpace(GridTrackSizingDirection direction, Maybe<LayoutUnit> freeSpace) noexcept
+      {
+        (direction == GridTrackSizingDirection::Columns ? _freeSpaceColumns : _freeSpaceRows) = freeSpace;
+      }
+
+      KRYS_NODISCARD LayoutUnit GridGap(GridTrackSizingDirection direction,
+                                        Maybe<LayoutUnit> availableSize) const noexcept
+      {
+        const auto &gap = _style.Gap(direction);
+        if (gap.IsNormal())
+        {
+          return 0_lu;
+        }
+        return css::ToUsedKeywordsAsZero<LayoutUnit>(gap, availableSize.value_or(0_lu),
+                                                     _style.UsedZoomForLength());
+      }
+
+      KRYS_NODISCARD LayoutUnit GuttersSize(GridTrackSizingDirection direction, uint32 /*startLine*/,
+                                            uint32 span, Maybe<LayoutUnit> availableSize) const noexcept
+      {
+        if (span <= 1)
+        {
+          return 0_lu;
+        }
+        // FIXME: Gutters collapsing around empty auto-fit tracks.
+        return GridGap(direction, availableSize) * static_cast<int>(span - 1);
+      }
+
+      /// @brief The track size for track @p translatedIndex as specified: an explicit track's, or an implicit
+      /// one's from the auto track list.
+      KRYS_NODISCARD const css::computed::GridTrackSize &
+        RawGridTrackSize(GridTrackSizingDirection direction, uint32 translatedIndex) const noexcept
+      {
+        const auto &autoTrackStyles = _style.GridAutoList(direction);
+        const auto &trackStyles = _style.GridTemplateList(direction).Sizes;
+        auto explicitTracksCount = static_cast<uint32>(trackStyles.size());
+        auto untranslatedIndex =
+          static_cast<int>(translatedIndex) - static_cast<int>(_grid.ExplicitGridStart(direction));
+        auto autoTrackStylesSize = static_cast<int>(autoTrackStyles.size());
+        if (untranslatedIndex < 0)
+        {
+          // The first implicit track before the explicit grid gets the last auto track size, and so on.
+          auto index = untranslatedIndex % autoTrackStylesSize;
+          index += index ? autoTrackStylesSize : 0;
+          return autoTrackStyles[static_cast<size_t>(index)];
+        }
+        if (static_cast<uint32>(untranslatedIndex) >= explicitTracksCount)
+        {
+          return autoTrackStyles[(static_cast<uint32>(untranslatedIndex) - explicitTracksCount)
+                                 % static_cast<uint32>(autoTrackStylesSize)];
+        }
+        return trackStyles[static_cast<size_t>(untranslatedIndex)];
+      }
+
+      /// @brief The track size the algorithm uses: percentages with no definite space and flexible minimums
+      /// as auto.
+      KRYS_NODISCARD css::computed::GridTrackSize
+        CalculateGridTrackSize(GridTrackSizingDirection direction, uint32 translatedIndex) const noexcept
+      {
+        const auto &trackSize = RawGridTrackSize(direction, translatedIndex);
+        if (trackSize.IsFitContent())
+        {
+          if (GridSizerBreadthIsAuto(trackSize.FitContentTrackLength(), AvailableSpace(direction)))
+          {
+            return css::computed::GridTrackSize::MinMax {
+              {css::computed::GridTrackBreadth {css::keywords::Auto {}},
+               css::computed::GridTrackBreadth {css::keywords::MaxContent {}}}};
+          }
+          return trackSize;
+        }
+        auto minTrackBreadth = trackSize.MinTrackBreadth();
+        auto maxTrackBreadth = trackSize.MaxTrackBreadth();
+        if (GridSizerBreadthIsAuto(trackSize.MinTrackBreadth(), AvailableSpace(direction)))
+        {
+          minTrackBreadth = css::keywords::Auto {};
+        }
+        if (GridSizerBreadthIsAuto(trackSize.MaxTrackBreadth(), AvailableSpace(direction)))
+        {
+          maxTrackBreadth = css::keywords::Auto {};
+        }
+        // A flexible minimum is an automatic one.
+        if (minTrackBreadth.IsFlex())
+        {
+          minTrackBreadth = css::keywords::Auto {};
+        }
+        return css::computed::GridTrackSize::MinMax {
+          {krys::move(minTrackBreadth), krys::move(maxTrackBreadth)}};
+      }
+
+      KRYS_NODISCARD LayoutUnit InitialBaseSize(const css::computed::GridTrackSize &trackSize) const noexcept
+      {
+        const auto &gridLength = trackSize.MinTrackBreadth();
+        if (gridLength.IsFlex())
+        {
+          return 0_lu;
+        }
+        const auto &trackLength = gridLength.Length();
+        if (trackLength.IsSpecified())
+        {
+          return GridSizerTrackLength(trackLength, std::max(AvailableSpace().value_or(0_lu), 0_lu), _style);
+        }
+        return 0_lu;
+      }
+
+      KRYS_NODISCARD LayoutUnit InitialGrowthLimit(const css::computed::GridTrackSize &trackSize,
+                                                   LayoutUnit baseSize) const noexcept
+      {
+        const auto &gridLength = trackSize.MaxTrackBreadth();
+        if (gridLength.IsFlex())
+        {
+          return trackSize.MinTrackBreadth().IsContentSized() ? LayoutUnit(infinity) : baseSize;
+        }
+        const auto &trackLength = gridLength.Length();
+        if (trackLength.IsSpecified())
+        {
+          return GridSizerTrackLength(trackLength, std::max(AvailableSpace().value_or(0_lu), 0_lu), _style);
+        }
+        return LayoutUnit(infinity);
+      }
+
+      KRYS_NODISCARD LayoutUnit TrackBasedSize(GridTrackSizingDirection direction) const noexcept
+      {
+        const auto &tracks = Tracks(direction);
+        auto size = 0_lu;
+        for (const auto &track : tracks)
+        {
+          size += track.BaseSize();
+        }
+        return size
+               + GuttersSize(direction, 0, static_cast<uint32>(tracks.size()), AvailableSpace(direction));
+      }
+
+      KRYS_NODISCARD css::used::ContentAlignment
+        ContentAlignment(GridTrackSizingDirection direction) const noexcept
+      {
+        auto normalBehavior = css::used::ContentAlignment {css::used::ContentPosition::Normal,
+                                                           css::used::ContentDistribution::Stretch};
+        if (direction == GridTrackSizingDirection::Columns)
+        {
+          return css::ToUsed<css::used::ContentAlignment>(
+            _style.JustifyContent(), normalBehavior,
+            css::used::ContentAlignmentContext {LogicalBoxAxis::Inline, _style.GetWritingMode()});
+        }
+        return css::ToUsed<css::used::ContentAlignment>(
+          _style.AlignContent(), normalBehavior,
+          css::used::ContentAlignmentContext {LogicalBoxAxis::Block, _style.GetWritingMode()});
+      }
+
+      /// @brief Where `justify-content` or `align-content` put the first track and the space they put
+      /// between tracks, with @p availableFreeSpace left.
+      /// @see https://drafts.csswg.org/css-align-3/#distribution-grid
+      KRYS_NODISCARD GridSizerContentOffsets ContentPositionAndDistributionOffset(
+        GridTrackSizingDirection direction, LayoutUnit availableFreeSpace,
+        uint32 numberOfGridTracks) const noexcept
+      {
+        auto alignment = ContentAlignment(direction);
+        auto distribution = alignment.Distribution();
+        if (distribution != css::used::ContentDistribution::Default && availableFreeSpace > 0)
+        {
+          switch (distribution)
+          {
+            case css::used::ContentDistribution::SpaceBetween:
+              if (numberOfGridTracks >= 2)
+              {
+                return {0_lu, availableFreeSpace / static_cast<int>(numberOfGridTracks - 1)};
+              }
+              break;
+            case css::used::ContentDistribution::SpaceAround:
+              if (numberOfGridTracks >= 1)
+              {
+                auto spaceBetweenTracks = availableFreeSpace / static_cast<int>(numberOfGridTracks);
+                return {spaceBetweenTracks / 2, spaceBetweenTracks};
+              }
+              break;
+            case css::used::ContentDistribution::SpaceEvenly:
+            {
+              auto space = availableFreeSpace / static_cast<int>(numberOfGridTracks + 1);
+              return {space, space};
+            }
+            default: break;
+          }
+        }
+        // The distribution's fallback.
+        auto fallbackOverflow = css::used::OverflowAlignment::Default;
+        auto fallbackPosition = css::used::ContentPosition::Start;
+        if (distribution == css::used::ContentDistribution::SpaceAround
+            || distribution == css::used::ContentDistribution::SpaceEvenly)
+        {
+          fallbackOverflow = css::used::OverflowAlignment::Safe;
+          fallbackPosition = css::used::ContentPosition::Center;
+        }
+        if (availableFreeSpace <= 0
+            && (alignment.Overflow() == css::used::OverflowAlignment::Safe
+                || fallbackOverflow == css::used::OverflowAlignment::Safe))
+        {
+          return {};
+        }
+        auto position =
+          distribution == css::used::ContentDistribution::Default ? alignment.Position() : fallbackPosition;
+        switch (position)
+        {
+          case css::used::ContentPosition::Center: return {availableFreeSpace / 2, 0_lu};
+          case css::used::ContentPosition::End:    return {availableFreeSpace, 0_lu};
+          default:                                 return {};
+        }
+      }
+
+      KRYS_NODISCARD GridAxisLayout AxisLayout(GridTrackSizingDirection direction,
+                                               LayoutUnit contentSize) const noexcept
+      {
+        const auto &tracks = Tracks(direction);
+        const auto &offsets =
+          direction == GridTrackSizingDirection::Columns ? _offsetBetweenColumns : _offsetBetweenRows;
+        auto layout = GridAxisLayout {};
+        layout.Gap = GridGap(
+          direction, _style.Gap(direction).IsPercentOrCalculated() ? Maybe<LayoutUnit>(contentSize) : null);
+        layout.DistributionOffset = offsets.DistributionOffset;
+        auto numberOfLines = tracks.size() + 1;
+        layout.Positions.resize(numberOfLines);
+        layout.Positions[0] = offsets.PositionOffset;
+        for (const auto &track : tracks)
+        {
+          layout.Sizes.push_back(track.UnclampedBaseSize());
+        }
+        if (numberOfLines > 1)
+        {
+          auto nextToLastLine = numberOfLines - 2;
+          for (size_t i = 0; i < nextToLastLine; ++i)
+          {
+            layout.Positions[i + 1] =
+              layout.Positions[i] + offsets.DistributionOffset + layout.Sizes[i] + layout.Gap;
+          }
+          layout.Positions[numberOfLines - 1] =
+            layout.Positions[nextToLastLine] + layout.Sizes[nextToLastLine];
+        }
+        return layout;
+      }
+
+#pragma endregion
+
+#pragma region Contributions
+
+      KRYS_NODISCARD LayoutUnit ComputeGridSpanSize(const List<GridTrack> &tracks, const GridSpan &span,
+                                                    Maybe<LayoutUnit> itemOffset,
+                                                    LayoutUnit gutters) const noexcept
+      {
+        auto size = 0_lu;
+        for (auto trackPosition : span)
+        {
+          size += tracks[trackPosition].BaseSize();
+        }
+        return size + gutters + static_cast<int>(span.IntegerSpan() - 1) * itemOffset.value_or(0_lu);
+      }
+
+      /// @brief An estimate of @p item's grid area in @p direction before its tracks are sized: its fixed
+      /// tracks', or in the inline axis, at least its maximum content width.
+      KRYS_NODISCARD Maybe<LayoutUnit>
+        EstimatedGridAreaBreadth(const ElementBox &item, GridTrackSizingDirection direction) const noexcept
+      {
+        const auto &span = _grid.Area(item).Span(direction);
+        auto gridAreaSize = 0_lu;
+        auto gridAreaIsIndefinite = false;
+        auto availableSize = AvailableSpace(direction);
+        for (auto trackPosition : span)
+        {
+          auto trackSize = RawGridTrackSize(direction, trackPosition);
+          const auto &maxTrackSize = trackSize.MaxTrackBreadth();
+          if (maxTrackSize.IsContentSized() || maxTrackSize.IsFlex()
+              || GridSizerBreadthIsAuto(maxTrackSize, availableSize))
+          {
+            gridAreaIsIndefinite = true;
+          }
+          else
+          {
+            gridAreaSize += GridSizerTrackLength(maxTrackSize.Length(), availableSize, _style);
+          }
+        }
+        gridAreaSize += GuttersSize(direction, span.StartLine(), span.IntegerSpan(), availableSize);
+        if (gridAreaIsIndefinite)
+        {
+          return direction == GridTrackSizingDirection::Columns
+                   ? Maybe<LayoutUnit>(std::max(_measurer.PreferredWidths(item).Maximum, gridAreaSize))
+                   : null;
+        }
+        return gridAreaSize;
+      }
+
+      /// @brief @p item's grid area in @p direction as sized so far: on a first pass, estimated in the axis
+      /// not yet sized, or with the content distribution's space in the columns while sizing the rows.
+      KRYS_NODISCARD Maybe<LayoutUnit> GridAreaBreadth(const ElementBox &item,
+                                                       GridTrackSizingDirection direction) const noexcept
+      {
+        auto addContentAlignmentOffset =
+          direction == GridTrackSizingDirection::Columns && _state == GridSizerState::RowSizingFirstIteration;
+        if (direction == GridTrackSizingDirection::Rows
+            && (_state == GridSizerState::ColumnSizingFirstIteration
+                || _state == GridSizerState::ColumnSizingSecondIteration))
+        {
+          if (_state == GridSizerState::ColumnSizingFirstIteration)
+          {
+            // FIXME: The row content distribution's space in it, with all rows of definite lengths.
+            return EstimatedGridAreaBreadth(item, GridTrackSizingDirection::Rows);
+          }
+          addContentAlignmentOffset = true;
+        }
+        const auto &span = _grid.Area(item).Span(direction);
+        const auto &offsets =
+          direction == GridTrackSizingDirection::Columns ? _offsetBetweenColumns : _offsetBetweenRows;
+        return ComputeGridSpanSize(
+          Tracks(direction), span,
+          addContentAlignmentOffset ? Maybe<LayoutUnit>(offsets.DistributionOffset) : null,
+          GuttersSize(direction, span.StartLine(), span.IntegerSpan(), AvailableSpace(direction)));
+      }
+
+      KRYS_NODISCARD LayoutUnit ColumnAreaWidth(const ElementBox &item) const noexcept
+      {
+        return GridAreaBreadth(item, GridTrackSizingDirection::Columns).value_or(0_lu);
+      }
+
+      KRYS_NODISCARD LayoutUnit ItemMargins(const ElementBox &item,
+                                            GridTrackSizingDirection direction) const noexcept
+      {
+        // FIXME: Percentages of the grid area as the render tree resolves them while sizing.
+        return _measurer.Margins(item, direction, 0_lu);
+      }
+
+      /// @brief @p item's height with its margins, laid out in its column area.
+      KRYS_NODISCARD LayoutUnit LogicalHeightForItem(const ElementBox &item) const noexcept
+      {
+        return _measurer.LaidOutHeight(item, ColumnAreaWidth(item))
+               + ItemMargins(item, GridTrackSizingDirection::Rows);
+      }
+
+      KRYS_NODISCARD LayoutUnit MinContentContribution(const ElementBox &item) const noexcept
+      {
+        if (_direction == GridTrackSizingDirection::Columns)
+        {
+          auto widths = _measurer.PreferredWidths(item);
+          // A fixed or max-content min width is at least the minimum.
+          auto minLogicalWidth = 0_lu;
+          const auto &minWidth = item.Style().MinWidth();
+          if (auto fixed = minWidth.TryFixed())
+          {
+            minLogicalWidth = LayoutUnit {fixed->ResolveZoom(item.Style().UsedZoomForLength())};
+          }
+          else if (minWidth.IsMaxContent())
+          {
+            minLogicalWidth = widths.Maximum;
+          }
+          return std::max(widths.Minimum, minLogicalWidth)
+                 + ItemMargins(item, GridTrackSizingDirection::Columns);
+        }
+        return LogicalHeightForItem(item);
+      }
+
+      KRYS_NODISCARD LayoutUnit MaxContentContribution(const ElementBox &item) const noexcept
+      {
+        if (_direction == GridTrackSizingDirection::Columns)
+        {
+          return _measurer.PreferredWidths(item).Maximum
+                 + ItemMargins(item, GridTrackSizingDirection::Columns);
+        }
+        return LogicalHeightForItem(item);
+      }
+
+      /// @brief @p item's minimum contribution: its min size, or with an automatic one, its minimum content
+      /// contribution, no more than its fixed tracks unless its borders, padding and margins need it.
+      /// @see https://drafts.csswg.org/css-grid-2/#min-size-auto
+      KRYS_NODISCARD LayoutUnit MinContribution(const ElementBox &item) const noexcept
+      {
+        auto isRowAxis = _direction == GridTrackSizingDirection::Columns;
+        const auto &itemStyle = item.Style();
+        const auto &itemSize = isRowAxis ? itemStyle.Width() : itemStyle.Height();
+        if (!itemSize.IsAuto() && !itemSize.IsPercentOrCalculated())
+        {
+          return MinContentContribution(item);
+        }
+        const auto &itemMinSize = isRowAxis ? itemStyle.MinWidth() : itemStyle.MinHeight();
+        if (itemMinSize.IsAuto())
+        {
+          auto overflow = isRowAxis ? itemStyle.OverflowX() : itemStyle.OverflowY();
+          if (overflow != css::computed::Overflow::Visible && overflow != css::computed::Overflow::Clip)
+          {
+            return 0_lu;
+          }
+          auto minSize = MinContentContribution(item);
+          const auto &span = _grid.Area(item).Span(_direction);
+          auto maxBreadth = 0_lu;
+          auto allFixed = true;
+          for (auto trackPosition : span)
+          {
+            const auto &trackSize = Tracks(_direction)[trackPosition].CachedTrackSize();
+            if (trackSize.MaxTrackBreadth().IsFlex() && span.IntegerSpan() > 1)
+            {
+              return 0_lu;
+            }
+            if (!trackSize.HasFixedMaxTrackBreadth())
+            {
+              allFixed = false;
+            }
+            else if (allFixed)
+            {
+              maxBreadth +=
+                GridSizerTrackLength(trackSize.MaxTrackBreadth().Length(), AvailableSpace(), _style);
+            }
+          }
+          if (!allFixed)
+          {
+            return minSize;
+          }
+          if (minSize > maxBreadth)
+          {
+            auto areaWidth = isRowAxis ? 0_lu : ColumnAreaWidth(item);
+            minSize = std::max(maxBreadth, ItemMargins(item, _direction)
+                                             + _measurer.BorderAndPadding(item, _direction, areaWidth));
+          }
+          return minSize;
+        }
+        auto areaWidth = GridAreaBreadth(item, GridTrackSizingDirection::Columns).value_or(0_lu);
+        return _measurer.MinSize(item, _direction, areaWidth) + ItemMargins(item, _direction);
+      }
+
+      KRYS_NODISCARD LayoutUnit ItemSizeForPhase(GridSizerPhase phase, const ElementBox &item) const noexcept
+      {
+        switch (phase)
+        {
+          case GridSizerPhase::ResolveIntrinsicMinimums:    return MinContribution(item);
+          case GridSizerPhase::ResolveContentBasedMinimums:
+          case GridSizerPhase::ResolveIntrinsicMaximums:    return MinContentContribution(item);
+          case GridSizerPhase::ResolveMaxContentMinimums:
+          case GridSizerPhase::ResolveMaxContentMaximums:   return MaxContentContribution(item);
+          case GridSizerPhase::MaximizeTracks:              break;
+        }
+        krys_debug_assert(false);
+        return 0_lu;
+      }
+
+#pragma endregion
+
+#pragma region The algorithm
+
+      /// @brief Sizes the tracks in @p direction, in @p availableSpace for a definite size, or else for an
+      /// intrinsic one.
+      void Run(GridTrackSizingDirection direction, bool isDefinite, Maybe<LayoutUnit> availableSpace) noexcept
+      {
+        Setup(direction, isDefinite, availableSpace);
+        RunSteps();
+        // The next pass.
+        switch (_state)
+        {
+          case GridSizerState::ColumnSizingFirstIteration:
+            _state = GridSizerState::RowSizingFirstIteration;
+            break;
+          case GridSizerState::RowSizingFirstIteration:
+            _state = GridSizerState::ColumnSizingSecondIteration;
+            break;
+          case GridSizerState::ColumnSizingSecondIteration:
+            _state = GridSizerState::RowSizingSecondIteration;
+            break;
+          case GridSizerState::RowSizingSecondIteration:
+            _state = GridSizerState::ColumnSizingFirstIteration;
+            break;
+        }
+      }
+
+      void Setup(GridTrackSizingDirection direction, bool isDefinite,
+                 Maybe<LayoutUnit> availableSpace) noexcept
+      {
+        _direction = direction;
+        _isDefinite = isDefinite;
+        auto available = availableSpace ? Maybe<LayoutUnit>(std::max(0_lu, *availableSpace)) : null;
+        (direction == GridTrackSizingDirection::Columns ? _availableSpaceColumns : _availableSpaceRows) =
+          available;
+        _contentSizedTracks.clear();
+        _flexibleSizedTracks.clear();
+        _autoSizedTracksForStretch.clear();
+        auto numTracks = _grid.NumTracks(direction);
+        if (availableSpace)
+        {
+          SetFreeSpace(direction,
+                       *availableSpace - GuttersSize(direction, 0, numTracks, AvailableSpace(direction)));
+        }
+        else
+        {
+          SetFreeSpace(direction, null);
+        }
+        auto &tracks = Tracks(direction);
+        tracks.clear();
+        tracks.resize(numTracks);
+        _hasPercentSizedRowsIndefiniteHeight = false;
+        _hasFlexibleMaxTrackBreadth = false;
+      }
+
+      void RunSteps() noexcept
+      {
+        // 1. Initialize the track sizes.
+        auto initialFreeSpace = FreeSpace(_direction);
+        InitializeTrackSizes();
+
+        // 2. Resolve intrinsic track sizes.
+        if (!_contentSizedTracks.empty())
+        {
+          ResolveIntrinsicTrackSizes();
+        }
+
+        // The track sizes up to now are the grid's intrinsic sizes.
+        ComputeGridContainerIntrinsicSizes();
+        if (auto freeSpace = FreeSpace(_direction))
+        {
+          auto updatedFreeSpace = *freeSpace - _minContentSize;
+          SetFreeSpace(_direction, updatedFreeSpace);
+          if (updatedFreeSpace <= 0)
+          {
+            return;
+          }
+        }
+
+        // 3. Maximize tracks.
+        MaximizeTracks();
+
+        // 4. Expand flexible tracks.
+        StretchFlexibleTracks(initialFreeSpace);
+
+        // 5. Stretch auto tracks.
+        StretchAutoTracks();
+      }
+
+      void InitializeTrackSizes() noexcept
+      {
+        auto &tracks = Tracks(_direction);
+        auto indefiniteHeight = _direction == GridTrackSizingDirection::Rows && !_hasDefiniteHeight;
+        auto maxSize = std::max(0_lu, AvailableSpace().value_or(0_lu));
+        for (uint32 i = 0; i < tracks.size(); ++i)
+        {
+          auto &track = tracks[i];
+          auto trackSize = CalculateGridTrackSize(_direction, i);
+          track.SetCachedTrackSize(trackSize);
+          track.SetBaseSize(InitialBaseSize(trackSize));
+          track.SetGrowthLimit(InitialGrowthLimit(trackSize, track.BaseSize()));
+          track.SetInfinitelyGrowable(false);
+          if (trackSize.IsFitContent())
+          {
+            track.SetGrowthLimitCap(GridSizerTrackLength(trackSize.FitContentTrackLength(), maxSize, _style));
+          }
+          if (trackSize.IsContentSized())
+          {
+            _contentSizedTracks.push_back(i);
+          }
+          if (trackSize.MaxTrackBreadth().IsFlex())
+          {
+            _flexibleSizedTracks.push_back(i);
+          }
+          if (trackSize.HasAutoMaxTrackBreadth() && !trackSize.IsFitContent())
+          {
+            _autoSizedTracksForStretch.push_back(i);
+          }
+          if (indefiniteHeight)
+          {
+            // Flexible or percentage rows in an indefinite height size the tracks again in the height they
+            // give it.
+            const auto &rawTrackSize = RawGridTrackSize(_direction, i);
+            if (rawTrackSize.MaxTrackBreadth().IsFlex())
+            {
+              _hasFlexibleMaxTrackBreadth = true;
+            }
+            if (rawTrackSize.MinTrackBreadth().IsPercentOrCalculated()
+                || rawTrackSize.MaxTrackBreadth().IsPercentOrCalculated())
+            {
+              _hasPercentSizedRowsIndefiniteHeight = true;
+            }
+          }
+        }
+      }
+
+      void SizeTrackToFitNonSpanningItem(const ElementBox &item, GridTrack &track) noexcept
+      {
+        const auto &trackSize = track.CachedTrackSize();
+        if (trackSize.HasMinContentMinTrackBreadth())
+        {
+          track.SetBaseSize(std::max(track.BaseSize(), MinContentContribution(item)));
+        }
+        else if (trackSize.HasMaxContentMinTrackBreadth())
+        {
+          track.SetBaseSize(std::max(track.BaseSize(), MaxContentContribution(item)));
+        }
+        else if (trackSize.HasAutoMinTrackBreadth())
+        {
+          track.SetBaseSize(std::max(track.BaseSize(), MinContribution(item)));
+        }
+        if (trackSize.HasMinContentMaxTrackBreadth())
+        {
+          track.SetGrowthLimit(std::max(track.GrowthLimit(), MinContentContribution(item)));
+        }
+        else if (trackSize.HasMaxContentOrAutoMaxTrackBreadth())
+        {
+          auto growthLimit = MaxContentContribution(item);
+          if (trackSize.IsFitContent())
+          {
+            growthLimit = std::min(
+              growthLimit, GridSizerTrackLength(trackSize.FitContentTrackLength(), AvailableSpace(), _style));
+          }
+          track.SetGrowthLimit(std::max(track.GrowthLimit(), growthLimit));
+        }
+      }
+
+      KRYS_NODISCARD bool SpanningItemCrossesFlexibleSizedTracks(const GridSpan &span) const noexcept
+      {
+        for (auto trackPosition : span)
+        {
+          const auto &trackSize = Tracks(_direction)[trackPosition].CachedTrackSize();
+          if (trackSize.MinTrackBreadth().IsFlex() || trackSize.MaxTrackBreadth().IsFlex())
+          {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      void ResolveIntrinsicTrackSizes() noexcept
+      {
+        auto &tracks = Tracks(_direction);
+        List<GridSizerSpanningItem> itemsSortedByIncreasingSpan;
+        List<GridSizerSpanningItem> itemsCrossingFlexibleTracks;
+        HashSet<const ElementBox *> itemsSet;
+        if (_grid.HasGridItems())
+        {
+          for (auto trackIndex : _contentSizedTracks)
+          {
+            GridSizerIterator iterator(_grid, _direction, trackIndex);
+            while (const auto *item = iterator.NextGridItem())
+            {
+              if (!itemsSet.insert(item).second)
+              {
+                continue;
+              }
+              auto span = _grid.Area(*item).Span(_direction);
+              if (SpanningItemCrossesFlexibleSizedTracks(span))
+              {
+                itemsCrossingFlexibleTracks.push_back({item, span});
+              }
+              else if (span.IntegerSpan() == 1)
+              {
+                SizeTrackToFitNonSpanningItem(*item, tracks[trackIndex]);
+              }
+              else
+              {
+                itemsSortedByIncreasingSpan.push_back({item, span});
+              }
+            }
+          }
+          std::stable_sort(itemsSortedByIncreasingSpan.begin(), itemsSortedByIncreasingSpan.end());
+        }
+        auto remaining = Span<GridSizerSpanningItem>(itemsSortedByIncreasingSpan);
+        while (!remaining.empty())
+        {
+          auto upperBound = std::upper_bound(remaining.begin(), remaining.end(), remaining[0]);
+          auto groupSize = static_cast<size_t>(upperBound - remaining.begin());
+          IncreaseSizesToAccommodateSpanningItems(remaining.first(groupSize), false);
+          remaining = remaining.subspan(groupSize);
+        }
+        IncreaseSizesToAccommodateSpanningItems(Span<GridSizerSpanningItem>(itemsCrossingFlexibleTracks),
+                                                true);
+        // Infinite growth limits become their base sizes.
+        for (auto trackIndex : _contentSizedTracks)
+        {
+          auto &track = tracks[trackIndex];
+          if (track.GrowthLimit() == infinity)
+          {
+            track.SetGrowthLimit(track.BaseSize());
+          }
+        }
+      }
+
+      void IncreaseSizesToAccommodateSpanningItems(Span<GridSizerSpanningItem> items,
+                                                   bool crossingFlexibleTracks) noexcept
+      {
+        for (auto phase :
+             {GridSizerPhase::ResolveIntrinsicMinimums, GridSizerPhase::ResolveContentBasedMinimums,
+              GridSizerPhase::ResolveMaxContentMinimums, GridSizerPhase::ResolveIntrinsicMaximums,
+              GridSizerPhase::ResolveMaxContentMaximums})
+        {
+          IncreaseSizesForPhase(items, crossingFlexibleTracks, phase);
+        }
+      }
+
+      KRYS_NODISCARD static bool
+        ShouldProcessTrackForPhase(GridSizerPhase phase,
+                                   const css::computed::GridTrackSize &trackSize) noexcept
+      {
+        switch (phase)
+        {
+          case GridSizerPhase::ResolveIntrinsicMinimums: return trackSize.HasIntrinsicMinTrackBreadth();
+          case GridSizerPhase::ResolveContentBasedMinimums:
+            return trackSize.HasMinOrMaxContentMinTrackBreadth();
+          case GridSizerPhase::ResolveMaxContentMinimums: return trackSize.HasMaxContentMinTrackBreadth();
+          case GridSizerPhase::ResolveIntrinsicMaximums:  return trackSize.HasIntrinsicMaxTrackBreadth();
+          case GridSizerPhase::ResolveMaxContentMaximums:
+            return trackSize.HasMaxContentOrAutoMaxTrackBreadth();
+          case GridSizerPhase::MaximizeTracks: break;
+        }
+        krys_debug_assert(false);
+        return false;
+      }
+
+      KRYS_NODISCARD static LayoutUnit TrackSizeForPhase(GridSizerPhase phase, const GridTrack &track,
+                                                         bool allowInfinity) noexcept
+      {
+        switch (phase)
+        {
+          case GridSizerPhase::ResolveIntrinsicMinimums:
+          case GridSizerPhase::ResolveContentBasedMinimums:
+          case GridSizerPhase::ResolveMaxContentMinimums:
+          case GridSizerPhase::MaximizeTracks:              return track.BaseSize();
+          case GridSizerPhase::ResolveIntrinsicMaximums:
+          case GridSizerPhase::ResolveMaxContentMaximums:
+            return allowInfinity ? track.GrowthLimit() : track.GrowthLimitIfNotInfinite();
+        }
+        krys_debug_assert(false);
+        return track.BaseSize();
+      }
+
+      static void UpdateTrackSizeForPhase(GridSizerPhase phase, GridTrack &track) noexcept
+      {
+        switch (phase)
+        {
+          case GridSizerPhase::ResolveIntrinsicMinimums:
+          case GridSizerPhase::ResolveContentBasedMinimums:
+          case GridSizerPhase::ResolveMaxContentMinimums:   track.SetBaseSize(track.PlannedSize()); return;
+          case GridSizerPhase::ResolveIntrinsicMaximums:
+          case GridSizerPhase::ResolveMaxContentMaximums:   track.SetGrowthLimit(track.PlannedSize()); return;
+          case GridSizerPhase::MaximizeTracks:              break;
+        }
+        krys_debug_assert(false);
+      }
+
+      KRYS_NODISCARD static bool
+        TrackShouldGrowBeyondGrowthLimitsForPhase(GridSizerPhase phase,
+                                                  const css::computed::GridTrackSize &trackSize) noexcept
+      {
+        switch (phase)
+        {
+          case GridSizerPhase::ResolveIntrinsicMinimums:
+          case GridSizerPhase::ResolveContentBasedMinimums:
+            return trackSize.HasAutoOrMinContentMinTrackBreadthAndIntrinsicMaxTrackBreadth();
+          case GridSizerPhase::ResolveMaxContentMinimums:
+            return trackSize.HasMaxContentMinTrackBreadthAndMaxContentMaxTrackBreadth();
+          case GridSizerPhase::ResolveIntrinsicMaximums:
+          case GridSizerPhase::ResolveMaxContentMaximums: return true;
+          case GridSizerPhase::MaximizeTracks:            break;
+        }
+        krys_debug_assert(false);
+        return false;
+      }
+
+      static void MarkAsInfinitelyGrowableForPhase(GridSizerPhase phase, GridTrack &track) noexcept
+      {
+        if (phase == GridSizerPhase::ResolveIntrinsicMaximums)
+        {
+          if (TrackSizeForPhase(phase, track, true) == infinity && track.PlannedSize() != infinity)
+          {
+            track.SetInfinitelyGrowable(true);
+          }
+        }
+        else if (phase == GridSizerPhase::ResolveMaxContentMaximums && track.InfinitelyGrowable())
+        {
+          track.SetInfinitelyGrowable(false);
+        }
+      }
+
+      void IncreaseSizesForPhase(Span<GridSizerSpanningItem> items, bool crossingFlexibleTracks,
+                                 GridSizerPhase phase) noexcept
+      {
+        auto &tracks = Tracks(_direction);
+        for (auto trackIndex : _contentSizedTracks)
+        {
+          auto &track = tracks[trackIndex];
+          track.SetPlannedSize(TrackSizeForPhase(phase, track, true));
+        }
+        List<GridTrack *> growBeyondGrowthLimitsTracks;
+        List<GridTrack *> filteredTracks;
+        for (const auto &item : items)
+        {
+          filteredTracks.clear();
+          growBeyondGrowthLimitsTracks.clear();
+          auto spanningTracksSize = 0_lu;
+          for (auto trackPosition : item.Span)
+          {
+            auto &track = tracks[trackPosition];
+            const auto &trackSize = track.CachedTrackSize();
+            spanningTracksSize += TrackSizeForPhase(phase, track, false);
+            if (crossingFlexibleTracks && !trackSize.MaxTrackBreadth().IsFlex())
+            {
+              continue;
+            }
+            if (!ShouldProcessTrackForPhase(phase, trackSize))
+            {
+              continue;
+            }
+            filteredTracks.push_back(&track);
+            if (TrackShouldGrowBeyondGrowthLimitsForPhase(phase, trackSize))
+            {
+              growBeyondGrowthLimitsTracks.push_back(&track);
+            }
+          }
+          if (filteredTracks.empty())
+          {
+            continue;
+          }
+          spanningTracksSize +=
+            GuttersSize(_direction, item.Span.StartLine(), item.Span.IntegerSpan(), AvailableSpace());
+          auto extraSpace = std::max(0_lu, ItemSizeForPhase(phase, *item.Box) - spanningTracksSize);
+          auto &tracksToGrowBeyondGrowthLimits =
+            growBeyondGrowthLimitsTracks.empty() ? filteredTracks : growBeyondGrowthLimitsTracks;
+          DistributeSpaceToTracks(crossingFlexibleTracks, phase, filteredTracks,
+                                  &tracksToGrowBeyondGrowthLimits, extraSpace);
+        }
+        for (auto trackIndex : _contentSizedTracks)
+        {
+          auto &track = tracks[trackIndex];
+          MarkAsInfinitelyGrowableForPhase(phase, track);
+          UpdateTrackSizeForPhase(phase, track);
+        }
+      }
+
+      KRYS_NODISCARD static bool SortByGrowthPotential(const GridTrack *track1,
+                                                       const GridTrack *track2) noexcept
+      {
+        auto track1HasInfiniteGrowthPotentialWithoutCap =
+          track1->InfiniteGrowthPotential() && !track1->GrowthLimitCap();
+        auto track2HasInfiniteGrowthPotentialWithoutCap =
+          track2->InfiniteGrowthPotential() && !track2->GrowthLimitCap();
+        if (track1HasInfiniteGrowthPotentialWithoutCap && track2HasInfiniteGrowthPotentialWithoutCap)
+        {
+          return false;
+        }
+        if (track1HasInfiniteGrowthPotentialWithoutCap || track2HasInfiniteGrowthPotentialWithoutCap)
+        {
+          return track2HasInfiniteGrowthPotentialWithoutCap;
+        }
+        auto track1Limit = track1->GrowthLimitCap().value_or(track1->GrowthLimit());
+        auto track2Limit = track2->GrowthLimitCap().value_or(track2->GrowthLimit());
+        return track1Limit - track1->BaseSize() < track2Limit - track2->BaseSize();
+      }
+
+      static void DistributeIncreaseToTrack(GridSizerPhase phase, bool beyondGrowthLimit, GridTrack &track,
+                                            LayoutUnit &freeSpace, double shareFraction) noexcept
+      {
+        auto freeSpaceShare = LayoutUnit(freeSpace.ToDouble() / shareFraction);
+        auto growthShare =
+          beyondGrowthLimit || track.InfiniteGrowthPotential()
+            ? freeSpaceShare
+            : std::min(freeSpaceShare, track.GrowthLimit() - TrackSizeForPhase(phase, track, false));
+        // A fit-content() track stops growing at its cap.
+        if (phase == GridSizerPhase::ResolveMaxContentMaximums && track.GrowthLimitCap())
+        {
+          auto distanceToCap = *track.GrowthLimitCap() - track.TempSize();
+          if (distanceToCap > 0)
+          {
+            growthShare = std::min(growthShare, distanceToCap);
+          }
+        }
+        track.GrowTempSize(growthShare);
+        freeSpace -= growthShare;
+      }
+
+      static void DistributeIncreases(bool crossingFlexibleTracks, GridSizerPhase phase,
+                                      bool beyondGrowthLimit, List<GridTrack *> &tracks,
+                                      LayoutUnit &freeSpace) noexcept
+      {
+        auto tracksSize = static_cast<uint32>(tracks.size());
+        if (!tracksSize)
+        {
+          return;
+        }
+        if (!crossingFlexibleTracks)
+        {
+          // By growth potential, even beyond growth limits, for the tracks with fit-content() caps.
+          std::ranges::sort(tracks, SortByGrowthPotential);
+          for (uint32 i = 0; i < tracksSize; ++i)
+          {
+            DistributeIncreaseToTrack(phase, beyondGrowthLimit, *tracks[i], freeSpace, tracksSize - i);
+          }
+          return;
+        }
+        // Flexible tracks share by their flex factors.
+        List<double> fractionsOfRemainingSpace(tracksSize);
+        double weightSum = 0;
+        for (auto i = static_cast<int32>(tracksSize) - 1; i >= 0; --i)
+        {
+          auto weight = tracks[static_cast<size_t>(i)]->CachedTrackSize().MaxTrackBreadth().GetFlex().Value;
+          weightSum += weight;
+          fractionsOfRemainingSpace[static_cast<size_t>(i)] =
+            weightSum > 0 ? weightSum / weight : tracksSize - i;
+        }
+        for (uint32 i = 0; i < tracksSize; ++i)
+        {
+          DistributeIncreaseToTrack(phase, beyondGrowthLimit, *tracks[i], freeSpace,
+                                    fractionsOfRemainingSpace[i]);
+        }
+      }
+
+      static void DistributeSpaceToTracks(bool crossingFlexibleTracks, GridSizerPhase phase,
+                                          List<GridTrack *> &tracks,
+                                          List<GridTrack *> *growBeyondGrowthLimitsTracks,
+                                          LayoutUnit &freeSpace) noexcept
+      {
+        for (auto *track : tracks)
+        {
+          track->SetTempSize(TrackSizeForPhase(phase, *track, false));
+        }
+        if (freeSpace > 0)
+        {
+          DistributeIncreases(crossingFlexibleTracks, phase, false, tracks, freeSpace);
+        }
+        if (freeSpace > 0 && growBeyondGrowthLimitsTracks)
+        {
+          DistributeIncreases(crossingFlexibleTracks, phase, true, *growBeyondGrowthLimitsTracks, freeSpace);
+        }
+        for (auto *track : tracks)
+        {
+          track->SetPlannedSize(track->PlannedSize() == infinity
+                                  ? track->TempSize()
+                                  : std::max(track->PlannedSize(), track->TempSize()));
+        }
+      }
+
+      void ComputeGridContainerIntrinsicSizes() noexcept
+      {
+        _minContentSize = _maxContentSize = 0_lu;
+        for (auto &track : Tracks(_direction))
+        {
+          _minContentSize += track.BaseSize();
+          _maxContentSize += track.GrowthLimitIsInfinite() ? track.BaseSize() : track.GrowthLimit();
+          // The caps go, for sorting by growth potential when the tracks are maximized.
+          track.SetGrowthLimitCap(null);
+        }
+      }
+
+      void MaximizeTracks() noexcept
+      {
+        auto &tracks = Tracks(_direction);
+        if (!_isDefinite)
+        {
+          for (auto &track : tracks)
+          {
+            track.SetBaseSize(track.GrowthLimit());
+          }
+          return;
+        }
+        List<GridTrack *> tracksForDistribution;
+        for (auto &track : tracks)
+        {
+          track.SetPlannedSize(track.BaseSize());
+          tracksForDistribution.push_back(&track);
+        }
+        auto freeSpace = *FreeSpace(_direction);
+        DistributeSpaceToTracks(false, GridSizerPhase::MaximizeTracks, tracksForDistribution, nullptr,
+                                freeSpace);
+        for (auto *track : tracksForDistribution)
+        {
+          track->SetBaseSize(track->PlannedSize());
+        }
+      }
+
+      KRYS_NODISCARD double
+        ComputeFlexFactorUnitSize(double flexFactorSum, LayoutUnit leftOverSpace,
+                                  const List<uint32> &flexibleTracksIndexes,
+                                  HashSet<uint32> tracksToTreatAsInflexible) const noexcept
+      {
+        const auto &tracks = Tracks(_direction);
+        // Flex factors summing to less than 1 don't grow the unit.
+        auto hypotheticalFactorUnitSize = leftOverSpace.ToDouble() / std::max<double>(1, flexFactorSum);
+        auto validFlexFactorUnit = true;
+        for (auto index : flexibleTracksIndexes)
+        {
+          if (tracksToTreatAsInflexible.contains(index))
+          {
+            continue;
+          }
+          auto baseSize = tracks[index].BaseSize();
+          auto flexFactor = tracks[index].CachedTrackSize().MaxTrackBreadth().GetFlex().Value;
+          // A track whose base size is more than its share is inflexible.
+          if (baseSize.ToDouble() > hypotheticalFactorUnitSize * flexFactor)
+          {
+            leftOverSpace -= baseSize;
+            flexFactorSum -= flexFactor;
+            tracksToTreatAsInflexible.insert(index);
+            validFlexFactorUnit = false;
+          }
+        }
+        if (!validFlexFactorUnit)
+        {
+          return ComputeFlexFactorUnitSize(flexFactorSum, leftOverSpace, flexibleTracksIndexes,
+                                           krys::move(tracksToTreatAsInflexible));
+        }
+        return hypotheticalFactorUnitSize;
+      }
+
+      /// @brief The size of 1fr filling @p leftOverSpace in @p tracksSpan.
+      /// @see https://drafts.csswg.org/css-grid-2/#algo-find-fr-size
+      KRYS_NODISCARD double FindFrUnitSize(const GridSpan &tracksSpan,
+                                           LayoutUnit leftOverSpace) const noexcept
+      {
+        if (leftOverSpace <= 0)
+        {
+          return 0;
+        }
+        const auto &tracks = Tracks(_direction);
+        double flexFactorSum = 0;
+        List<uint32> flexibleTracksIndexes;
+        for (auto trackIndex : tracksSpan)
+        {
+          const auto &trackSize = tracks[trackIndex].CachedTrackSize();
+          if (!trackSize.MaxTrackBreadth().IsFlex())
+          {
+            leftOverSpace -= tracks[trackIndex].BaseSize();
+          }
+          else
+          {
+            flexibleTracksIndexes.push_back(trackIndex);
+            flexFactorSum += trackSize.MaxTrackBreadth().GetFlex().Value;
+          }
+        }
+        return ComputeFlexFactorUnitSize(flexFactorSum, leftOverSpace, flexibleTracksIndexes, {});
+      }
+
+      KRYS_NODISCARD double FindUsedFlexFraction(Maybe<LayoutUnit> freeSpace) const noexcept
+      {
+        const auto &tracks = Tracks(_direction);
+        auto allTracksSpan = GridSpan::TranslatedDefiniteGridSpan(0, static_cast<uint32>(tracks.size()));
+        if (_isDefinite)
+        {
+          return FindFrUnitSize(allTracksSpan, *freeSpace);
+        }
+        double flexFraction = 0;
+        for (auto trackIndex : _flexibleSizedTracks)
+        {
+          const auto &track = tracks[trackIndex];
+          auto flexFactor = track.CachedTrackSize().MaxTrackBreadth().GetFlex().Value;
+          flexFraction =
+            std::max(flexFraction, track.BaseSize().ToDouble() / std::max<double>(1, flexFactor));
+        }
+        if (!_grid.HasGridItems())
+        {
+          return flexFraction;
+        }
+        HashSet<const ElementBox *> itemsSet;
+        for (auto trackIndex : _flexibleSizedTracks)
+        {
+          GridSizerIterator iterator(_grid, _direction, trackIndex);
+          while (const auto *item = iterator.NextGridItem())
+          {
+            if (!itemsSet.insert(item).second)
+            {
+              continue;
+            }
+            // Without the gutters, which the fr size leaves out.
+            auto span = _grid.Area(*item).Span(_direction);
+            auto leftOverSpace =
+              MaxContentContribution(*item)
+              - GuttersSize(_direction, span.StartLine(), span.IntegerSpan(), AvailableSpace());
+            flexFraction = std::max(flexFraction, FindFrUnitSize(span, leftOverSpace));
+          }
+        }
+        return flexFraction;
+      }
+
+      void ComputeFlexSizedTracksGrowth(double flexFraction, List<LayoutUnit> &increments,
+                                        LayoutUnit &totalGrowth) const noexcept
+      {
+        const auto &tracks = Tracks(_direction);
+        // The fractions each track's size loses to LayoutUnit carry over to the next.
+        double leftOverSize = 0;
+        for (size_t i = 0; i < _flexibleSizedTracks.size(); ++i)
+        {
+          const auto &track = tracks[_flexibleSizedTracks[i]];
+          auto oldBaseSize = track.BaseSize();
+          auto frShare =
+            flexFraction * track.CachedTrackSize().MaxTrackBreadth().GetFlex().Value + leftOverSize;
+          auto stretchedSize = LayoutUnit(frShare);
+          auto newBaseSize = std::max(oldBaseSize, stretchedSize);
+          increments[i] = newBaseSize - oldBaseSize;
+          totalGrowth += increments[i];
+          leftOverSize = std::max(frShare - stretchedSize.ToDouble(), 0.0);
+        }
+      }
+
+      /// @brief With rows in an indefinite height, the flex fraction again if they'd make the grid shorter
+      /// than its min height or taller than its max height, filling that.
+      KRYS_NODISCARD bool RecomputeUsedFlexFractionIfNeeded(double &flexFraction,
+                                                            LayoutUnit totalGrowth) const noexcept
+      {
+        if (_isDefinite || _direction == GridTrackSizingDirection::Columns)
+        {
+          return false;
+        }
+        auto rowsSize = totalGrowth + TrackBasedSize(GridTrackSizingDirection::Rows);
+        auto checkMinSize = _minHeight && rowsSize < *_minHeight;
+        auto checkMaxSize = _maxHeight && rowsSize > *_maxHeight;
+        if (!checkMinSize && !checkMaxSize)
+        {
+          return false;
+        }
+        auto freeSpace = checkMaxSize ? *_maxHeight : -1_lu;
+        freeSpace = std::max(freeSpace, _minHeight.value_or(0_lu))
+                    - GuttersSize(GridTrackSizingDirection::Rows, 0, static_cast<uint32>(_rows.size()),
+                                  AvailableSpace());
+        flexFraction = FindFrUnitSize(
+          GridSpan::TranslatedDefiniteGridSpan(0, static_cast<uint32>(_rows.size())), freeSpace);
+        return true;
+      }
+
+      void StretchFlexibleTracks(Maybe<LayoutUnit> freeSpace) noexcept
+      {
+        if (_flexibleSizedTracks.empty())
+        {
+          return;
+        }
+        auto flexFraction = FindUsedFlexFraction(freeSpace);
+        auto totalGrowth = 0_lu;
+        List<LayoutUnit> increments(_flexibleSizedTracks.size());
+        ComputeFlexSizedTracksGrowth(flexFraction, increments, totalGrowth);
+        if (RecomputeUsedFlexFractionIfNeeded(flexFraction, totalGrowth))
+        {
+          totalGrowth = 0_lu;
+          ComputeFlexSizedTracksGrowth(flexFraction, increments, totalGrowth);
+        }
+        auto &tracks = Tracks(_direction);
+        for (size_t i = 0; i < _flexibleSizedTracks.size(); ++i)
+        {
+          if (auto increment = increments[i])
+          {
+            auto &track = tracks[_flexibleSizedTracks[i]];
+            track.SetBaseSize(track.BaseSize() + increment);
+          }
+        }
+        if (auto current = FreeSpace(_direction))
+        {
+          SetFreeSpace(_direction, *current - totalGrowth);
+        }
+        _maxContentSize += totalGrowth;
+      }
+
+      void StretchAutoTracks() noexcept
+      {
+        auto currentFreeSpace = 0_lu;
+        if (_isDefinite)
+        {
+          currentFreeSpace = *FreeSpace(_direction);
+        }
+        else if (_direction == GridTrackSizingDirection::Rows && _minHeight)
+        {
+          currentFreeSpace = *_minHeight - TrackBasedSize(GridTrackSizingDirection::Rows);
+        }
+        if (_autoSizedTracksForStretch.empty() || currentFreeSpace <= 0
+            || ContentAlignment(_direction).Distribution() != css::used::ContentDistribution::Stretch)
+        {
+          return;
+        }
+        auto sizeToIncrease = currentFreeSpace / static_cast<int32>(_autoSizedTracksForStretch.size());
+        auto &tracks = Tracks(_direction);
+        for (auto trackIndex : _autoSizedTracksForStretch)
+        {
+          auto &track = tracks[trackIndex];
+          track.SetBaseSize(track.BaseSize() + sizeToIncrease);
+        }
+        SetFreeSpace(_direction, 0_lu);
+      }
+
+#pragma endregion
+    };
+  }
+
+  Pair<LayoutUnit, LayoutUnit> GridAxisLayout::AreaPosition(const GridSpan &span) const noexcept
+  {
+    auto start = Positions[span.StartLine()];
+    auto end = Positions[span.EndLine()];
+    // The positions include the gaps and content distribution's space, but the last track has none after.
+    if (span.EndLine() < Positions.size() - 1)
+    {
+      end -= Gap + DistributionOffset;
+    }
+    return {start, end};
+  }
+
+  LayoutUnit GridAxisLayout::AreaBreadth(const GridSpan &span) const noexcept
+  {
+    return Positions[span.EndLine() - 1] - Positions[span.StartLine()] + Sizes[span.EndLine() - 1];
+  }
+
+  GridItemWidths GridTrackSizer::IntrinsicWidths(const ElementBox &container,
+                                                 GridItemMeasurer &measurer) noexcept
+  {
+    GridSizerAlgorithm algorithm(container, measurer);
+    return algorithm.IntrinsicWidths();
+  }
+
+  GridTrackLayout GridTrackSizer::Layout(const ElementBox &container, GridItemMeasurer &measurer,
+                                         LayoutUnit contentWidth, Maybe<LayoutUnit> contentHeight,
+                                         Maybe<LayoutUnit> minHeight, Maybe<LayoutUnit> maxHeight) noexcept
+  {
+    GridSizerAlgorithm algorithm(container, measurer);
+    return algorithm.Layout(contentWidth, contentHeight, minHeight, maxHeight);
+  }
+}

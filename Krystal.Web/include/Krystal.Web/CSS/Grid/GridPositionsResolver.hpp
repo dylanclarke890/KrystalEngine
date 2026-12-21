@@ -43,8 +43,19 @@ namespace krys::web
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   enum class GridPositionSide : uint8;
   enum class GridTrackSizingDirection : bool;
+
+  /// @brief What placing items in a grid container needs of it: its style, how many tracks its auto
+  /// repeat()s give each axis, and if it's a render tree grid, the grid, which a subgrid inherits from.
+  struct GridPlacementContainer
+  {
+    const ComputedStyle *Style {nullptr};
+    uint32 AutoRepeatRows {0};
+    uint32 AutoRepeatColumns {0};
+    const RenderGrid *Renderer {nullptr};
+  };
 
   /// @brief Resolves grid items' positions from their style.
   class GridPositionsResolver
@@ -57,11 +68,28 @@ namespace krys::web::css
     KRYS_NODISCARD static uint32 SpanSizeForAutoPlacedItem(const RenderBox &gridItem,
                                                            GridTrackSizingDirection direction) noexcept;
 
+    /// @brief The span of an auto-placed item with style @p gridItemStyle, and if it's in the render tree,
+    /// renderer @p gridItem.
+    KRYS_NODISCARD static uint32 SpanSizeForAutoPlacedItem(const ComputedStyle &gridItemStyle,
+                                                           const RenderBox *gridItem,
+                                                           GridTrackSizingDirection direction) noexcept;
+
     KRYS_NODISCARD static GridSpan ResolveGridPositionsFromStyle(const RenderGrid &gridContainer,
                                                                  const RenderBox &gridItem,
                                                                  GridTrackSizingDirection direction) noexcept;
 
+    /// @brief The lines an item with style @p gridItemStyle (and if it's in the render tree, renderer
+    /// @p gridItem) is placed between in @p gridContainer, untranslated, or indefinite if it's auto-placed.
+    KRYS_NODISCARD static GridSpan ResolveGridPositionsFromStyle(const GridPlacementContainer &gridContainer,
+                                                                 const ComputedStyle &gridItemStyle,
+                                                                 const RenderBox *gridItem,
+                                                                 GridTrackSizingDirection direction) noexcept;
+
     KRYS_NODISCARD static uint32 ExplicitGridCount(const RenderGrid &gridContainer,
+                                                   GridTrackSizingDirection direction) noexcept;
+
+    /// @brief How many tracks @p gridContainer's explicit grid has in @p direction.
+    KRYS_NODISCARD static uint32 ExplicitGridCount(const GridPlacementContainer &gridContainer,
                                                    GridTrackSizingDirection direction) noexcept;
   };
 }

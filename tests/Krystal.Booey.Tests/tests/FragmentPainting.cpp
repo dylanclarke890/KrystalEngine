@@ -792,6 +792,22 @@ namespace krys::boo::tests
       u8R"html( after</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: grid containers match the render tree's", "[FragmentPainting]")
+  {
+    // A grid container's items paint whole in their `order`, overlapping where their areas do, and an item
+    // with a z-index stacks without being positioned.
+    CheckFragmentPaintingMatchesRenderTree(
+      "grid",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } b { padding: 2px 4px; )html"
+      u8R"html(border: 1px solid navy; font-weight: normal }</style>)html"
+      u8R"html(<div style="display: grid; grid-template-columns: 60px 1fr 2fr; gap: 6px; width: 300px; )html"
+      u8R"html(background: #eee; padding: 4px"><b style="background: coral">One</b><b style="background: gold; )html"
+      u8R"html(justify-self: center">Two</b><b style="background: plum; grid-row: span 2">Three<br>tall</b>)html"
+      u8R"html(<b style="background: skyblue; grid-column: 1 / 3; order: -1">Four, first</b>)html"
+      u8R"html(<b style="background: rgb(0 128 0 / 60%); grid-area: 1 / 2 / 3 / 4; margin: 10px; z-index: 1">)html"
+      u8R"html(over</b><b style="background: wheat; grid-area: 1 / 1 / 3 / 3; margin: 16px 20px">under</b></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")
   {
     // A flex container clips and scrolls its items like a block, and a reversed or end-aligned one starts

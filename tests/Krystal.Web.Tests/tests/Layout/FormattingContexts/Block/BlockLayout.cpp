@@ -2010,4 +2010,28 @@ namespace krys::web::layout::tests
       u8R"html(<div id=g style="display: flex; position: absolute; top: 30px; right: 0; flex-direction: column"><div>xx xx</div><div>x</div></div></section>)html"
       u8R"html(<section style="width: 30px"><div id=h class=f><div>xx xxx</div><div>xxxx xx</div></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: grid tracks match the render tree", "[Layout][BlockLayout][css-grid-2]")
+  {
+    // Fixed, percentage, flexible and intrinsic tracks, with gaps, sized by the items in them, spanning ones
+    // too; items stretched across their areas by default.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px; border: 1px solid } div { border: 1px "
+      u8"solid }",
+      u8R"html(<section style="grid-template-columns: 50px 20% 1fr 2fr"><div id=a>x</div><div id=b>xx</div><div id=c>xxx</div><div id=d>x</div><div id=e>xxxxx xx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto 1fr; gap: 5px 7px"><div id=f>xx xx</div><div id=g>xxx</div><div id=h style="grid-column: span 2">xxxxxxxxxx</div><div id=i>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: min-content max-content minmax(30px, 1fr) fit-content(40px)"><div id=j>xx xx</div><div id=k>xx xx</div><div id=l>xx</div><div id=m>xxx xxx xxx</div></section>)html"
+      u8R"html(<section style="grid-template-rows: 30px 1fr; height: 120px; grid-template-columns: 1fr 1fr"><div id=n>x</div><div id=o style="grid-row: 1 / 3">xx<br>xx</div><div id=p>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: repeat(3, 60px); grid-auto-rows: 25px"><div id=q style="grid-column: 2; grid-row: 2">x</div><div id=r>x</div><div id=s style="grid-column: 1 / -1">x</div><div id=t style="grid-row: span 2">x<br>x<br>x</div></section>)html"
+      u8R"html(<section style="grid-auto-flow: column; grid-template-rows: 20px 20px"><div id=u>x</div><div id=v>xx</div><div id=w>xxx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 100px 100px; grid-auto-flow: row dense"><div id=x style="grid-column: span 2">x</div><div id=y style="grid-column: 2">x</div><div id=z>x</div></section>)html"));
+    // Self and content alignment, and auto margins.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; height: 100px; margin-bottom: 10px; grid-template-columns: "
+      u8"100px 100px; grid-template-rows: 40px 40px } div { border: 1px solid }",
+      u8R"html(<section><div id=a style="justify-self: start">x</div><div id=b style="justify-self: center; align-self: end">x</div><div id=c style="justify-self: end; align-self: center">x</div><div id=d style="margin: auto">x</div></section>)html"
+      u8R"html(<section style="justify-content: center; align-content: end"><div id=e>x</div><div id=f style="margin-left: auto; margin-top: 5px">x</div></section>)html"
+      u8R"html(<section style="justify-content: space-between; align-content: space-around; justify-items: start; align-items: start"><div id=g>x</div><div id=h>x</div><div id=i style="grid-column: span 2">x</div></section>)html"
+      u8R"html(<section style="justify-content: space-evenly; align-content: stretch; grid-template-rows: auto auto; direction: rtl"><div id=j>x</div><div id=k>x</div><div id=l style="width: 30px; justify-self: end">x</div></section>)html"));
+  }
 }

@@ -1,0 +1,133 @@
+﻿/*
+ * Copyright (C) 2011, 2022 Apple Inc. All rights reserved.
+ * Copyright (C) 2013-2017 Igalia S.L.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/CSS/Grid/GridTrackSizingDirection.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Rendering/Style/GridArea.hpp"
+
+namespace krys::web::layout
+{
+  class ElementBox;
+
+  /// @brief A grid item's minimum and maximum content widths, of its border box.
+  struct GridItemWidths
+  {
+    LayoutUnit Minimum;
+    LayoutUnit Maximum;
+  };
+
+  /// @brief What grid track sizing asks of the layout that lays a grid container's items out: their sizes,
+  /// as the render tree measures them for its grids.
+  class GridItemMeasurer
+  {
+  public:
+    virtual ~GridItemMeasurer() noexcept = default;
+
+    /// @brief @p item's minimum and maximum content widths, with its width, min width and max width
+    /// applied, as the render tree's preferred widths.
+    KRYS_NODISCARD virtual GridItemWidths PreferredWidths(const ElementBox &item) noexcept = 0;
+
+    /// @brief The height of @p item's border box when it's laid out in a grid area @p areaWidth wide, with
+    /// percentage heights in it unresolved.
+    KRYS_NODISCARD virtual LayoutUnit LaidOutHeight(const ElementBox &item,
+                                                    LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief @p item's margins in @p direction that aren't auto, with percentages of @p areaWidth.
+    KRYS_NODISCARD virtual LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
+                                              LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief @p item's borders and padding in @p direction, with percentages of @p areaWidth.
+    KRYS_NODISCARD virtual LayoutUnit BorderAndPadding(const ElementBox &item,
+                                                       css::GridTrackSizingDirection direction,
+                                                       LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief @p item's min width, as a border box, with percentages of @p areaWidth; or its min height after
+    /// it's laid out in a grid area @p areaWidth wide, with percentages unresolved.
+    KRYS_NODISCARD virtual LayoutUnit MinSize(const ElementBox &item, css::GridTrackSizingDirection direction,
+                                              LayoutUnit areaWidth) noexcept = 0;
+  };
+
+  /// @brief A grid item and the grid area it's placed in, between translated lines.
+  struct GridPlacedItem
+  {
+    const ElementBox *Box;
+    GridArea Area;
+  };
+
+  /// @brief A grid container's tracks as laid out along one axis.
+  struct GridAxisLayout
+  {
+    /// @brief Each track's size.
+    List<LayoutUnit> Sizes;
+    /// @brief Each line's position from the start of the content box: each track's start, and the end of
+    /// the last, with the gaps and content alignment's offsets between them.
+    List<LayoutUnit> Positions;
+    /// @brief The gap between tracks.
+    LayoutUnit Gap;
+    /// @brief The space content distribution puts between tracks, besides the gap.
+    LayoutUnit DistributionOffset;
+
+    /// @brief Where @p span starts and ends: its first track's start and its last track's end.
+    KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit> AreaPosition(const GridSpan &span) const noexcept;
+
+    /// @brief How long @p span is with the gaps and content distribution's space in it.
+    KRYS_NODISCARD LayoutUnit AreaBreadth(const GridSpan &span) const noexcept;
+  };
+
+  /// @brief A grid container's tracks and items as laid out.
+  struct GridTrackLayout
+  {
+    GridAxisLayout Columns;
+    GridAxisLayout Rows;
+    /// @brief Its content height: its rows' sizes and gaps, or its own height if that's definite.
+    LayoutUnit ContentHeight;
+    /// @brief Its in-flow items, in `order`-modified document order, and where they're placed.
+    List<GridPlacedItem> Items;
+  };
+
+  /// @brief Places a grid container's items in its grid and sizes its tracks, as the render tree does.
+  /// @see https://drafts.csswg.org/css-grid-2/#layout-algorithm
+  class GridTrackSizer
+  {
+  public:
+    /// @brief The grid's intrinsic widths: its columns' and gaps' when sized with no definite width.
+    KRYS_NODISCARD static GridItemWidths IntrinsicWidths(const ElementBox &container,
+                                                         GridItemMeasurer &measurer) noexcept;
+
+    /// @brief Lays the grid's tracks out in a content box @p contentWidth wide and, if definite,
+    /// @p contentHeight high, or else between @p minHeight and @p maxHeight.
+    KRYS_NODISCARD static GridTrackLayout Layout(const ElementBox &container, GridItemMeasurer &measurer,
+                                                 LayoutUnit contentWidth, Maybe<LayoutUnit> contentHeight,
+                                                 Maybe<LayoutUnit> minHeight,
+                                                 Maybe<LayoutUnit> maxHeight) noexcept;
+  };
+}

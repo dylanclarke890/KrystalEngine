@@ -284,8 +284,9 @@ namespace krys::web::layout
         auto isRow = display == css::computed::Display::TableRow;
         auto isColumnGroup = display == css::computed::Display::TableColumnGroup;
         auto isColumn = display == css::computed::Display::TableColumn;
-        auto isFlex =
-          display == css::computed::Display::Flex || display == css::computed::Display::InlineFlex;
+        auto isFlex = display == css::computed::Display::Flex || display == css::computed::Display::InlineFlex
+                      || display == css::computed::Display::Grid
+                      || display == css::computed::Display::InlineGrid;
         if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn && !isFlex
             && display != css::computed::Display::Inline)
         {
@@ -301,7 +302,7 @@ namespace krys::web::layout
         }
         else if (isFlex)
         {
-          AppendFlexContainerChildren(*box, *element);
+          AppendFlexOrGridContainerChildren(*box, *element);
         }
         else if (isRowGroup)
         {
@@ -1055,11 +1056,12 @@ namespace krys::web::layout
                                                      css::computed::Display::Table));
       }
 
-      /// @brief Appends the flex items @p parent's children generate: each in-flow child, its display
+      /// @brief Appends the flex or grid items @p parent's children generate: each in-flow child, its display
       /// blockified, and each run of text between them in an anonymous block, unless it's all collapsible
       /// white space. Absolutely positioned children stay children of the container, between the runs.
       /// @see https://drafts.csswg.org/css-flexbox-1/#flex-items
-      void AppendFlexContainerChildren(ElementBox &parentBox, Element &parent) noexcept
+      /// @see https://drafts.csswg.org/css-grid-2/#grid-items
+      void AppendFlexOrGridContainerChildren(ElementBox &parentBox, Element &parent) noexcept
       {
         UniquePtr<ElementBox> anonymousBlock;
         auto anonymousBlockHasContent = false;
