@@ -922,6 +922,24 @@ namespace krys::boo::tests
       u8R"html(line.</p><p class=u>all but the first letter</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: text emphasis and decoration offsets match the render tree's",
+            "[FragmentPainting]")
+  {
+    // Emphasis marks above and below, underlines offset, thickened and under the text, and punctuation
+    // hanging outside the line.
+    CheckFragmentPaintingMatchesRenderTree(
+      "text emphasis",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { width: 280px; )html"
+      u8R"html(margin: 0 0 3px }</style><p style="text-emphasis: filled circle crimson; line-height: 1.6">)html"
+      u8R"html(Marked with circles</p><p style="text-emphasis: open triangle; text-emphasis-position: under )html"
+      u8R"html(right; line-height: 1.6">Marked below</p><p style="text-decoration: underline; )html"
+      u8R"html(text-underline-offset: 5px; text-decoration-thickness: 3px; text-decoration-color: teal">Offset )html"
+      u8R"html(underline</p><p style="text-decoration: underline wavy navy; text-underline-position: under">)html"
+      u8R"html(Under gjpqy</p><p style="hanging-punctuation: first last; background: #eef; width: 150px">)html"
+      u8R"html("Hanging quotes either side."</p><p style="text-wrap: balance; width: 160px; background: )html"
+      u8R"html(#efe">Balanced lines share the width out</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")
   {
     // Vertical boxes in a horizontal page, laid out in their own writing modes with their text turned, in

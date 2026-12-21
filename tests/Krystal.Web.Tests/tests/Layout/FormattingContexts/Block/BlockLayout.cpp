@@ -769,6 +769,36 @@ namespace krys::web::layout::tests
       u8"div::first-letter { font-size: 25px; padding-left: 3px }", u8"<div><div>inner</div>outer</div>"));
   }
 
+  TEST_CASE("BlockLayout: text wrapping and hanging punctuation match the render tree",
+            "[Layout][BlockLayout]")
+  {
+    // Balanced, pretty and stable wrapping, the white space longhands, hanging punctuation, emphasis marks,
+    // decoration offsets and text box edges.
+    CAPTURE(1);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px }",
+      u8R"html(<p style="text-wrap: balance">xx xxx xx xxxx xx xxx xx x</p><p style="text-wrap: pretty">xx xxx xx xxxx xx xxx xx x</p>)html"
+      u8R"html(<p style="text-wrap: stable">xx xxx xx xxxx xx</p><p style="text-wrap-mode: nowrap">xx xxx xx xxxx</p>)html"
+      u8R"html(<p style="white-space-collapse: preserve; text-wrap-mode: wrap">xx  xxx  xx  xxxx</p>)html"
+      u8R"html(<p style="white-space-collapse: preserve-spaces">xx  xxx
+xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)html"));
+    CAPTURE(2);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px }",
+      u8R"html(<p style="hanging-punctuation: first">"xx xxx xx xxxx"</p><p style="hanging-punctuation: last">"xx xxx xx xxxx."</p>)html"
+      u8R"html(<p style="hanging-punctuation: allow-end; text-align: right">xx xxx, xx xxx, xx.</p>)html"
+      u8R"html(<p style="hanging-punctuation: force-end">xx xxx. xx xxx. xx.</p>)html"));
+    CAPTURE(3);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px }",
+      u8R"html(<p style="text-emphasis: filled circle">xx xxx xx</p><p style="text-emphasis: open dot; text-emphasis-position: under right">xx xxx xx</p>)html"
+      u8R"html(<p style="text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 4px">xx xxx</p>)html"
+      u8R"html(<p style="text-decoration: underline; text-underline-position: under">xx xxx</p>)html"
+      u8R"html(<p style="text-spacing-trim: trim-start">xx xxx</p><p style="text-autospace: no-autospace">xx xxx</p>)html"
+      u8R"html(<p style="text-indent: 5px; text-align: justify; text-justify: inter-word">xx xxx xx xxxx xx</p>)html"
+      u8R"html(<p style="line-height: 25px; text-box-edge: cap alphabetic">xx xxx</p>)html"));
+  }
+
   TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")
   {
     CheckBlockLayoutMatchesRenderTree(
