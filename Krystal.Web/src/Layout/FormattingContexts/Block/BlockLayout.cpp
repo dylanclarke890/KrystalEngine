@@ -63,6 +63,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
@@ -517,6 +518,9 @@ namespace krys::web::layout
 
       /// @brief The bottom margins of the block inside an inline box on the last line, if one is there.
       AdjoiningMargins TrailingMargins;
+
+      /// @brief How many lines it has.
+      size_t LineCount {0};
     };
 
     /// @brief A box's minimum and maximum content widths.
@@ -2730,6 +2734,11 @@ namespace krys::web::layout
       /// box on its first line collapses its top margin with it.
       bool _inlineContentTopAdjoins {false};
 
+      /// @brief The `line-clamp` the content being laid out is under: how many more lines may show, and
+      /// whether what's after them is discarded.
+      /// @see https://drafts.csswg.org/css-overflow-4/#line-clamp
+      Maybe<BlockLayoutState::LineClamp> _lineClamp;
+
       /// @brief The top margins of such a block, once it has collapsed them with the container's.
       Maybe<AdjoiningMargins> _leadingInlineBlockMargins;
 
@@ -3579,9 +3588,11 @@ namespace krys::web::layout
         {
           // Inline content: margins collapse through it only if no line has content.
           auto previousTopAdjoins = std::exchange(_inlineContentTopAdjoins, topAdjoinsChildren);
+          auto lineClamp = EnterLineClamp(box);
           auto inlineContent =
             LayoutInlineContent(box, usedWidth, percentageBasis, LayoutPoint(childContentLeft, contentTop),
                                 childFloats, fragment);
+          LeaveLineClamp(lineClamp, inlineContent.LineCount);
           _inlineContentTopAdjoins = previousTopAdjoins;
           contentHeight = inlineContent.Height;
           atTop = !inlineContent.HasContent;
@@ -3596,6 +3607,7 @@ namespace krys::web::layout
         }
         else
         {
+          auto lineClamp = EnterLineClamp(box);
           for (auto *child = box.FirstChild(); child; child = child->NextSibling())
           {
             const auto &childBox = Downcast<ElementBox>(*child);
@@ -3767,6 +3779,7 @@ namespace krys::web::layout
             }
             fragment.Children.push_back(krys::move(laidOut.Fragment));
           }
+          LeaveLineClamp(lineClamp, 0);
         }
 
         // `margin-trim: block-end` trims the margins at the end of its content.
@@ -7714,6 +7727,77 @@ namespace krys::web::layout
       /// definite) from @p contentTopLeft, with the inline formatting context, around the floats in
       /// @p placedFloats, adding its lines, the floats in it and its absolutely positioned boxes' static
       /// positions to @p fragment.
+      /// @brief What a block container's content changes of the `line-clamp` it's under, to be undone after.
+      struct BlockLayoutLineClampScope
+      {
+        Maybe<BlockLayoutState::LineClamp> Previous;
+        bool StartsLineClamp {false};
+        bool SkipsLineCounting {false};
+      };
+
+      /// @brief Whether @p box, a block container, establishes an independent formatting context whose lines
+      /// a `line-clamp` around it skips over, as the render tree has them: a float, a block scroll container,
+      /// a box with layout or paint containment, a size query container, or a grid item that isn't a subgrid.
+      /// (An absolutely positioned box is laid out once its containing block is, outside the clamp.)
+      /// @see https://drafts.csswg.org/css-overflow-4/#line-clamp
+      // FIXME: A block with `block-step-size` too, once block layout steps blocks.
+      KRYS_NODISCARD bool SkipsLineClamp(const ElementBox &box) const noexcept
+      {
+        const auto &style = box.Style();
+        auto display = style.Display();
+        auto isBlockScrollContainer = css::computed::IsBlockType(display)
+                                      && css::computed::GeneratesBlockContainer(display)
+                                      && style.OverflowX() != css::computed::Overflow::Visible
+                                      && style.OverflowX() != css::computed::Overflow::Clip;
+        const auto *element = _tree.GeneratingElement(box);
+        return box.IsFloatingPositioned() || isBlockScrollContainer
+               || css::used::Contain(style).Contains(css::computed::ContainValue::Layout)
+               || style.ContainerType() != css::computed::ContainerType::Normal
+               || (element && css::used::ShouldApplyPaintContainment(style, *element))
+               || (box.IsGridItem() && !style.GridTemplateColumns().Subgrid
+                   && !style.GridTemplateRows().Subgrid);
+      }
+
+      /// @brief Puts the content of @p box, a block container, under its `line-clamp`, as the render tree
+      /// does: a new one if it has `max-lines`, else the one it's in, unless it's skipped over (and its lines
+      /// don't count); its own `continue: discard` discards what's after it too.
+      KRYS_NODISCARD BlockLayoutLineClampScope EnterLineClamp(const ElementBox &box) noexcept
+      {
+        auto scope = BlockLayoutLineClampScope {_lineClamp};
+        const auto &style = box.Style();
+        auto discards = style.OverflowContinue() == css::computed::OverflowContinue::Discard;
+        if (auto maxLines = style.MaxLines().TryValue())
+        {
+          _lineClamp = BlockLayoutState::LineClamp {static_cast<size_t>(maxLines->Value), discards};
+          scope.StartsLineClamp = true;
+        }
+        else if (_lineClamp && SkipsLineClamp(box))
+        {
+          _lineClamp = null;
+          scope.SkipsLineCounting = true;
+        }
+        else if (_lineClamp)
+        {
+          _lineClamp->ShouldDiscardOverflow |= discards;
+        }
+        return scope;
+      }
+
+      /// @brief Takes the lines a block container laid out off the `line-clamp` it was under before
+      /// @p scope: those of its inline content (@p lineCount) and of the blocks in it in the same block
+      /// formatting context (which the render tree loses), none if it was skipped over, and only its own if
+      /// it had a clamp of its own.
+      void LeaveLineClamp(const BlockLayoutLineClampScope &scope, size_t lineCount) noexcept
+      {
+        auto inner = std::exchange(_lineClamp, scope.Previous);
+        if (!_lineClamp || scope.SkipsLineCounting)
+        {
+          return;
+        }
+        auto remaining = scope.StartsLineClamp || !inner ? _lineClamp->MaximumLines : inner->MaximumLines;
+        _lineClamp->MaximumLines = remaining - std::min(remaining, lineCount);
+      }
+
       KRYS_NODISCARD InlineContentLayout LayoutInlineContent(const ElementBox &container, LayoutUnit width,
                                                              Maybe<LayoutUnit> height,
                                                              LayoutPoint contentTopLeft,
@@ -7724,7 +7808,7 @@ namespace krys::web::layout
         auto floatsBefore = placedFloats.GetList().size();
         auto previousInlineContentTopLeft = std::exchange(_inlineContentTopLeft, contentTopLeft);
         auto previousLeadingMargins = std::exchange(_leadingInlineBlockMargins, null);
-        auto parentBlockLayoutState = BlockLayoutState {placedFloats, {}};
+        auto parentBlockLayoutState = BlockLayoutState {placedFloats, {}, _lineClamp};
         auto inlineFormattingContext =
           InlineFormattingContext {container, *_layoutState, parentBlockLayoutState};
         inlineFormattingContext.GetLayoutState().SetNestedListMarkerOffsets(
@@ -7793,6 +7877,7 @@ namespace krys::web::layout
             }
           }
         }
+        laidOut.LineCount = displayContent.LineList.size();
         auto firstLine = fragment.Lines.size() - displayContent.LineList.size();
         // Relatively positioned inline boxes move with what's in them.
         HashMap<const Box *, LayoutSize> relativeOffsets;

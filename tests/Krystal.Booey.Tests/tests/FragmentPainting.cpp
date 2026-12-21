@@ -956,6 +956,21 @@ namespace krys::boo::tests
       u8R"html(auto">Vertical text that runs on</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: line clamps match the render tree's", "[FragmentPainting]")
+  {
+    // A block clamped to its first lines ends in an ellipsis, the lines after them discarded, through the
+    // blocks in it; `max-lines` alone only ends it there.
+    CheckFragmentPaintingMatchesRenderTree(
+      "line clamps",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } div { width: 200px; )html"
+      u8R"html(margin: 0 0 6px; background: #eef }</style><div style="line-clamp: 2">A block clamped to its )html"
+      u8R"html(first two lines ends in an ellipsis, and the lines after them are left out.</div><div )html"
+      u8R"html(style="line-clamp: 3 ' [more]'"><p style="margin: 0">A first paragraph of one line.</p><p )html"
+      u8R"html(style="margin: 0; color: teal">A second paragraph running on to the clamp and past it.</p>)html"
+      u8R"html(</div><div style="max-lines: 2">Max lines alone stops the block after its second line and )html"
+      u8R"html(lets the rest overflow it.</div>)html");
+  }
+
   TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")
   {
     // Vertical boxes in a horizontal page, laid out in their own writing modes with their text turned, in
