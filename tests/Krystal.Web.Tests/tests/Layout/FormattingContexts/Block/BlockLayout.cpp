@@ -2345,6 +2345,84 @@ namespace krys::web::layout::tests
              u8"      div#a at (0,30) size 20x70\n");
   }
 
+  TEST_CASE("BlockLayout: positioned inline containing blocks in vertical-rl",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // An absolutely positioned box in a relatively positioned inline box is placed in the inline box's
+    // padding box, the block axis flipped as everywhere in `vertical-rl`; the render tree places it from the
+    // unflipped side (see KNOWN-ISSUES.md).
+    RegisterAhem();
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-rl } )html"
+      u8R"html(body { margin: 5px; font: 10px Ahem } )html"
+      u8R"html(#cb { position: relative; width: 150px; height: 200px }</style>)html"
+      u8R"html(<div id=cb>xx <span id=i style="position: relative; padding: 2px">xx )html"
+      u8R"html(<span id=a style="position: absolute; left: 0; bottom: 0">x</span> xx</span></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (640,0) size 160x600\n"
+             u8"    body at (5,5) size 150x590\n"
+             u8"      div#cb at (0,0) size 150x200\n"
+             u8"        line at (140,0) size 10x200\n"
+             u8"          \"xx \" at (140,0) size 10x30\n"
+             u8"          span#i at (138,30) size 14x54\n"
+             u8"          \"xx \" at (140,32) size 10x30\n"
+             u8"          \"xx\" at (140,62) size 10x20\n"
+             u8"        span#a at (138,74) size 10x10\n"
+             u8"          line at (0,0) size 10x10\n"
+             u8"            \"x\" at (0,0) size 10x10\n");
+  }
+
+  TEST_CASE("BlockLayout: positioned boxes in vertical writing modes match the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Insets are physical, and resolve against the containing block's physical sizes; auto insets and
+    // sizes resolve along the containing block's logical axes, and static positions are where the boxes
+    // would be in flow.
+    for (auto writingMode : {u8"horizontal-tb", u8"vertical-rl", u8"vertical-lr", u8"sideways-lr"})
+    {
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } body { margin: 5px } #cb { position: relative; width: 150px; height: 200px; padding: 3px "
+            u8"4px 5px"
+            u8" 6px; border: 1px solid } .a { position: absolute }",
+        u8R"html(<div id=cb><div id=r style="position: relative; left: 7px; top: 10%; width: 30px; )html"
+        u8R"html(height: 20px"></div><div id=a1 class=a style="left: 10px; top: 20px; width: 30px; height: 40px">)html"
+        u8R"html(</div><div id=a2 class=a style="right: 10%; bottom: 5px">xx</div><div id=a3 class=a )html"
+        u8R"html(style="left: 10px; right: 20px; top: 5px; bottom: 15px; margin: auto; width: 50px; height: 60px">)html"
+        u8R"html(</div><div id=a4 class=a>x</div><div id=a5 class=a style="left: 0; right: 0; top: 0">x xx</div>)html"
+        u8R"html(xx <span id=a6 class=a>x</span> xx</div><div id=a7 style="position: fixed; right: 3px; )html"
+        u8R"html(top: 4px">x</div>)html"));
+      // Right to left, positioned inline boxes as containing blocks, shrink-to-fit sizes, percentages and
+      // sticky offsets.
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } body { margin: 5px } #cb { position: relative; direction: rtl; width: 150px; height: 200px "
+            u8"}"
+            u8" .a { position: absolute }",
+        u8R"html(<div id=cb>xx <span id=i style="position: relative; padding: 2px">xx</span> )html"
+        u8R"html(<div id=a2 class=a style="top: 10%; )html"
+        u8R"html(width: 20%; height: 25%">x</div><div id=a3 class=a style="right: 5px">xx xx xx</div>)html"
+        u8R"html(<div id=a4 class=a style="direction: ltr">xx</div><div id=s style="position: sticky; top: 3px; )html"
+        u8R"html(left: 4px">x</div></div><div id=cb2 style="position: relative; direction: rtl; padding: 0 6px">)html"
+        u8R"html(<div>xx</div><div id=b1 class=a>x</div><p id=b2 class=a style="margin: 0 3px">xx</p></div>)html"));
+      // A relatively positioned inline box as the containing block, which the render tree gets wrong in
+      // `vertical-rl` (see "positioned inline containing blocks in vertical-rl").
+      if (utf8_stringview {writingMode} != u8"vertical-rl")
+      {
+        CheckBlockLayoutMatchesRenderTree(AhemDocument(
+          utf8_string {u8"html { writing-mode: "} + writingMode
+            + u8" } body { margin: 5px } #cb { position: relative; direction: rtl; width: 150px; height: "
+              u8"200px }",
+          u8R"html(<div id=cb>xx <span id=i style="position: relative; padding: 2px">xx <span id=a1 )html"
+          u8R"html(style="position: absolute; left: 0; bottom: 0">x</span> xx</span></div>)html"));
+      }
+    }
+  }
+
   TEST_CASE("BlockLayout: floats in vertical writing modes match the render tree",
             "[Layout][BlockLayout][css-writing-modes-4]")
   {

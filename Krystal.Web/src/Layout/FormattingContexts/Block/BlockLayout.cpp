@@ -3309,11 +3309,12 @@ namespace krys::web::layout
               // placed once its containing block is laid out.
               BoxFragment placeholder;
               placeholder.GeneratingBox = ShareCheckedPtr<const Box>(&childBox);
+              // It spans the content box, as the box would in flow, for its static position's line-right end.
               placeholder.BorderBoxRect = LayoutRect(
                 childContentLeft,
                 contentTop
                   + (atTop && topAdjoinsChildren ? 0_lu : contentHeight + pendingMargins.Collapsed()),
-                0_lu, 0_lu);
+                usedWidth, 0_lu);
               fragment.Children.push_back(krys::move(placeholder));
               continue;
             }
@@ -7493,7 +7494,7 @@ namespace krys::web::layout
 
         // The absolutely positioned boxes in the lines, at the static positions the lines gave them, and
         // placed now if a positioned inline box on them contains them.
-        AddOutOfFlowPlaceholders(container, fragment, width, height);
+        AddOutOfFlowPlaceholders(container, fragment, width, height, contentTopLeft.X() + width);
         PlaceOutOfFlowBoxesInInlineBoxes(container, fragment);
         return laidOut;
       }
@@ -7645,9 +7646,10 @@ namespace krys::web::layout
       /// @brief Adds a fragment at the static position the inline formatting context gave each absolutely
       /// positioned box in @p container's inline content to @p fragment, for its containing block to place.
       /// One whose containing block is a relatively positioned inline box moves with it, as the inline boxes
-      /// it's in do, in lines @p width wide (and @p height high, if that's definite).
+      /// it's in do, in lines @p width wide (and @p height high, if that's definite) to @p contentRight.
+      /// One that would be block-level spans the lines to there, as it would in flow.
       void AddOutOfFlowPlaceholders(const ElementBox &container, BoxFragment &fragment, LayoutUnit width,
-                                    Maybe<LayoutUnit> height) noexcept
+                                    Maybe<LayoutUnit> height, LayoutUnit contentRight) noexcept
       {
         for (auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
@@ -7660,7 +7662,7 @@ namespace krys::web::layout
           {
             if (childBox->IsInlineBox())
             {
-              AddOutOfFlowPlaceholders(*childBox, fragment, width, height);
+              AddOutOfFlowPlaceholders(*childBox, fragment, width, height, contentRight);
             }
             continue;
           }
@@ -7679,7 +7681,10 @@ namespace krys::web::layout
               }
             }
           }
-          placeholder.BorderBoxRect = LayoutRect(staticPosition, LayoutSize {});
+          auto staticWidth = css::computed::IsInlineType(childBox->Style().OriginalDisplay())
+                               ? 0_lu
+                               : std::max(0_lu, contentRight - staticPosition.X());
+          placeholder.BorderBoxRect = LayoutRect(staticPosition, LayoutSize {staticWidth, 0_lu});
           fragment.Children.push_back(krys::move(placeholder));
         }
       }
@@ -7720,8 +7725,8 @@ namespace krys::web::layout
               auto align = GridOutOfFlowAlignment(containingBlock, childBox, false).Position();
               auto stretchesHorizontally = horizontalStatic && justify == css::used::SelfPosition::Stretch;
               auto stretchesVertically = verticalStatic && align == css::used::SelfPosition::Stretch;
-              child = LayoutOutOfFlowBox(childBox, areaRect.Size(), LayoutPoint {}, stretchesHorizontally,
-                                         stretchesVertically);
+              child = LayoutOutOfFlowBox(childBox, areaRect.Size(), LayoutPoint {}, null,
+                                         stretchesHorizontally, stretchesVertically);
               auto margin = ResolveBlockLayoutBoxEdges(childStyle, areaRect.Width()).Margin;
               auto alignmentOffset =
                 [](css::used::SelfPosition position, LayoutUnit freeSpace, bool startsAtEnd)
@@ -7758,7 +7763,13 @@ namespace krys::web::layout
             }
             auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - paddingBox.X(),
                                               parentOffset.Y() + child.BorderBoxRect.Y() - paddingBox.Y());
-            auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition);
+            auto staticRight = Maybe<LayoutUnit> {};
+            // (A flex container's child's static position is its own, from its size, as below.)
+            if (childBox.Parent().Style().GetWritingMode().IsBidiRTL() && !childBox.Parent().IsFlexBox())
+            {
+              staticRight = staticPosition.X() + child.BorderBoxRect.Width();
+            }
+            auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition, staticRight);
             // A flex container's child's static position depends on its size: it's laid out again there.
             if (childBox.Parent().IsFlexBox())
             {
@@ -7885,12 +7896,14 @@ namespace krys::web::layout
       }
 
       /// @brief Lays out an absolutely positioned box in a containing block of @p containingBlockSize, from
-      /// its insets, or else its static position @p staticPosition there. Its fragment comes back at its
-      /// border box's position from the containing block's top left.
+      /// its insets, or else its static position @p staticPosition there, or where its parent is right to
+      /// left, the static position's line-right end @p staticRight. Its fragment comes back at its border
+      /// box's position from the containing block's top left.
       /// @see https://www.w3.org/TR/CSS2/visudet.html#abs-non-replaced-width
       /// @see https://www.w3.org/TR/CSS2/visudet.html#abs-non-replaced-height
       KRYS_NODISCARD BoxFragment LayoutOutOfFlowBox(const ElementBox &box, LayoutSize containingBlockSize,
                                                     LayoutPoint staticPosition,
+                                                    Maybe<LayoutUnit> staticRight = {},
                                                     bool stretchesHorizontally = false,
                                                     bool stretchesVertically = false) noexcept
       {
@@ -7919,6 +7932,11 @@ namespace krys::web::layout
         {
           top = top.value_or(0_lu);
           bottom = bottom.value_or(0_lu);
+        }
+        // Right to left, its static position is its right.
+        if (!left && !right && staticRight)
+        {
+          right = containingBlockWidth - *staticRight;
         }
 
         // Horizontally: left + margin-left + border box + margin-right + right fill the containing block,
@@ -8134,7 +8152,8 @@ namespace krys::web::layout
         if (ScrollbarSpace(box) != scrollbars && !_outOfFlowScrollbarRelayouts.contains(&box))
         {
           _outOfFlowScrollbarRelayouts.insert(&box);
-          auto relaidOut = LayoutOutOfFlowBox(box, containingBlockSize, staticPosition);
+          auto relaidOut = LayoutOutOfFlowBox(box, containingBlockSize, staticPosition, staticRight,
+                                              stretchesHorizontally, stretchesVertically);
           _outOfFlowScrollbarRelayouts.erase(&box);
           return relaidOut;
         }
