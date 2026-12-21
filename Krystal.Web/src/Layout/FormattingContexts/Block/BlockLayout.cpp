@@ -3074,7 +3074,14 @@ namespace krys::web::layout
         }
         else if (box.IsGridBox())
         {
-          auto grid = LayoutGridItems(box, usedWidth, definiteHeight, minHeight, maxHeight,
+          // Its height from its ratio is at least as high as its rows stretch, the content making it taller.
+          auto gridMinHeight = minHeight;
+          if (!definiteHeight && heightFromRatio)
+          {
+            gridMinHeight =
+              std::max(minHeight.value_or(0_lu), std::max(0_lu, *heightFromRatio - verticalBorderAndPadding));
+          }
+          auto grid = LayoutGridItems(box, usedWidth, definiteHeight, gridMinHeight, maxHeight,
                                       LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
           contentHeight = grid.Height;
           baseline = grid.LastBaseline;
@@ -8007,10 +8014,25 @@ namespace krys::web::layout
               BlockLayoutContentSize(length, null, gridEdges.VerticalBorderAndPadding(), gridStyle),
               gridEdges.Scrollbar.Top + gridEdges.Scrollbar.Bottom, gridStyle);
           };
+          // An automatic min width comes from the min height through the ratio.
+          auto gridMinWidth = gridWidthFromStyle(gridStyle.MinWidth());
+          if (auto ratio = BlockLayoutAspectRatioOf(box, gridEdges); ratio && gridStyle.MinWidth().IsAuto())
+          {
+            if (auto gridMinHeight = gridHeightFromStyle(gridStyle.MinHeight()))
+            {
+              auto transferred = TransferredAspectRatioLimits(*ratio, gridMinHeight, null,
+                                                              gridEdges.VerticalBorderAndPadding(), true)
+                                   .Minimum;
+              if (transferred > 0)
+              {
+                gridMinWidth = std::max(0_lu, transferred - gridEdges.HorizontalBorderAndPadding());
+              }
+            }
+          }
           auto gridWidths = GridTrackSizer::IntrinsicWidths(
-            box, measurer, SubgridParentOf(box), gridWidthFromStyle(gridStyle.MinWidth()),
-            gridWidthFromStyle(gridStyle.MaxWidth()), gridHeightFromStyle(gridStyle.Height()),
-            gridHeightFromStyle(gridStyle.MinHeight()), gridHeightFromStyle(gridStyle.MaxHeight()));
+            box, measurer, SubgridParentOf(box), gridMinWidth, gridWidthFromStyle(gridStyle.MaxWidth()),
+            gridHeightFromStyle(gridStyle.Height()), gridHeightFromStyle(gridStyle.MinHeight()),
+            gridHeightFromStyle(gridStyle.MaxHeight()));
           return {gridWidths.Minimum, gridWidths.Maximum};
         }
         if (box.IsReplacedBox())

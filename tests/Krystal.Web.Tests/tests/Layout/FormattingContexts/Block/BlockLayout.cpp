@@ -2059,7 +2059,9 @@ namespace krys::web::layout::tests
       u8R"html(<div style="width: 300px; margin-bottom: 10px"><div id=s4 style="display: grid; float: left; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 20px); height: 50px; border: 1px solid"><div>x</div><div>xx</div><div>x</div><div>xxx</div><div>x</div></div></div>)html"
       u8R"html(<div style="width: 300px; clear: left; margin-bottom: 10px"><div id=s5 style="display: grid; float: left; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 20px); min-height: 45px; border: 1px solid"><div>x</div><div>xx</div><div>x</div><div>xxx</div></div></div>)html"
       u8R"html(<section style="grid-template-columns: 20px repeat(auto-fit, 40px) 30px; gap: 6px; justify-content: space-between"><div id=u>x</div><div id=v style="grid-column: -2">x</div><div id=w style="grid-column: -3">x</div></section>)html"
-      u8R"html(<section style="grid-template-rows: repeat(auto-fill, 25px); min-height: 60px; grid-auto-flow: column"><div id=x>x</div><div id=y>x</div><div id=z>x</div><div id=z1>x</div></section>)html"));
+      u8R"html(<section style="grid-template-rows: repeat(auto-fill, 25px); min-height: 60px; grid-auto-flow: column"><div id=x>x</div><div id=y>x</div><div id=z>x</div><div id=z1>x</div></section>)html"
+      u8R"html(<div style="width: 300px; clear: left; margin-bottom: 10px"><div id=s6 style="display: grid; float: left; grid-template-columns: repeat(auto-fill, 30px); aspect-ratio: 2 / 1; min-height: 50px"><div>x</div><div>xx</div><div>x</div><div>x</div><div>x</div></div></div>)html"
+      u8R"html(<div style="width: 300px; clear: left; margin-bottom: 10px"><div id=s7 style="display: grid; width: 90px; grid-template-columns: 30px 30px 30px; aspect-ratio: 3 / 1"><div>x<br>x<br>x</div><div>x</div><div>x</div><div>x<br>x<br>x<br>x</div></div></div>)html"));
   }
 
   TEST_CASE("BlockLayout: grid baselines match the render tree", "[Layout][BlockLayout][css-grid-2]")

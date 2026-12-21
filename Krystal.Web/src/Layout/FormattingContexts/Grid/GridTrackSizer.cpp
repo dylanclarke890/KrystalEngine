@@ -1015,7 +1015,6 @@ namespace krys::web::layout
         auto needsToFulfillMinimumSize = false;
         if (!availableSize)
         {
-          // FIXME: A min size from the aspect ratio.
           if (!maxSize && !minSize)
           {
             return autoRepeatTrackListLength;
