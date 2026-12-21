@@ -7950,9 +7950,17 @@ namespace krys::web::layout
               BlockLayoutContentSize(length, null, gridEdges.HorizontalBorderAndPadding(), gridStyle),
               gridEdges.Scrollbar.Left + gridEdges.Scrollbar.Right, gridStyle);
           };
-          auto gridWidths =
-            GridTrackSizer::IntrinsicWidths(box, measurer, gridWidthFromStyle(gridStyle.MinWidth()),
-                                            gridWidthFromStyle(gridStyle.MaxWidth()));
+          // Rows repeat to fit a fixed height, or else its min and max heights.
+          auto gridHeightFromStyle = [&](const auto &length)
+          {
+            return BlockLayoutLessScrollbars(
+              BlockLayoutContentSize(length, null, gridEdges.VerticalBorderAndPadding(), gridStyle),
+              gridEdges.Scrollbar.Top + gridEdges.Scrollbar.Bottom, gridStyle);
+          };
+          auto gridWidths = GridTrackSizer::IntrinsicWidths(
+            box, measurer, gridWidthFromStyle(gridStyle.MinWidth()), gridWidthFromStyle(gridStyle.MaxWidth()),
+            gridHeightFromStyle(gridStyle.Height()), gridHeightFromStyle(gridStyle.MinHeight()),
+            gridHeightFromStyle(gridStyle.MaxHeight()));
           return {gridWidths.Minimum, gridWidths.Maximum};
         }
         if (box.IsReplacedBox())

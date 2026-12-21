@@ -317,13 +317,15 @@ namespace krys::web::layout
       }
 
       /// @brief The intrinsic widths: the columns sized with no definite width.
-      KRYS_NODISCARD GridItemWidths IntrinsicWidths(Maybe<LayoutUnit> minWidth,
-                                                    Maybe<LayoutUnit> maxWidth) noexcept
+      KRYS_NODISCARD GridItemWidths IntrinsicWidths(Maybe<LayoutUnit> minWidth, Maybe<LayoutUnit> maxWidth,
+                                                    Maybe<LayoutUnit> height, Maybe<LayoutUnit> minHeight,
+                                                    Maybe<LayoutUnit> maxHeight) noexcept
       {
         _minWidth = minWidth;
         _maxWidth = maxWidth;
-        // FIXME: The rows' auto repeats in a definite height.
-        PlaceItems(null, null);
+        _minHeight = minHeight;
+        _maxHeight = maxHeight;
+        PlaceItems(null, height);
         Run(GridTrackSizingDirection::Columns, false, null);
         auto gutters =
           GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
@@ -2431,11 +2433,12 @@ namespace krys::web::layout
   }
 
   GridItemWidths GridTrackSizer::IntrinsicWidths(const ElementBox &container, GridItemMeasurer &measurer,
-                                                 Maybe<LayoutUnit> minWidth,
-                                                 Maybe<LayoutUnit> maxWidth) noexcept
+                                                 Maybe<LayoutUnit> minWidth, Maybe<LayoutUnit> maxWidth,
+                                                 Maybe<LayoutUnit> height, Maybe<LayoutUnit> minHeight,
+                                                 Maybe<LayoutUnit> maxHeight) noexcept
   {
     GridSizerAlgorithm algorithm(container, measurer);
-    return algorithm.IntrinsicWidths(minWidth, maxWidth);
+    return algorithm.IntrinsicWidths(minWidth, maxWidth, height, minHeight, maxHeight);
   }
 
   GridTrackLayout GridTrackSizer::Layout(const ElementBox &container, GridItemMeasurer &measurer,

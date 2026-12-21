@@ -182,11 +182,12 @@ namespace krys::web::layout
   public:
     /// @brief The grid's intrinsic widths: its columns' and gaps' when sized with no definite width, as
     /// many `auto-fill` or `auto-fit` columns as fit its content min width @p minWidth and max width
-    /// @p maxWidth.
-    KRYS_NODISCARD static GridItemWidths IntrinsicWidths(const ElementBox &container,
-                                                         GridItemMeasurer &measurer,
-                                                         Maybe<LayoutUnit> minWidth,
-                                                         Maybe<LayoutUnit> maxWidth) noexcept;
+    /// @p maxWidth, and rows as fit its content height @p height if it's definite, or else @p minHeight and
+    /// @p maxHeight.
+    KRYS_NODISCARD static GridItemWidths
+      IntrinsicWidths(const ElementBox &container, GridItemMeasurer &measurer, Maybe<LayoutUnit> minWidth,
+                      Maybe<LayoutUnit> maxWidth, Maybe<LayoutUnit> height, Maybe<LayoutUnit> minHeight,
+                      Maybe<LayoutUnit> maxHeight) noexcept;
 
     /// @brief Lays the grid's tracks out in a content box @p contentWidth wide and, if definite,
     /// @p contentHeight high, or else between @p minHeight and @p maxHeight.

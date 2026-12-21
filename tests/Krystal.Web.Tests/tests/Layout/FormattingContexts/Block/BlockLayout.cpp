@@ -2056,6 +2056,8 @@ namespace krys::web::layout::tests
       u8R"html(<section style="grid-template-columns: repeat(auto-fit, minmax(50px, 1fr))"><div id=m>x</div><div id=n>x</div></section>)html"
       u8R"html(<section style="grid-template-columns: 20px [x] repeat(auto-fill, [y] 40px) 30px; gap: 4px"><div id=o style="grid-column: y 2">x</div><div id=p style="grid-column: -2">x</div></section>)html"
       u8R"html(<section style="grid-template-rows: repeat(auto-fill, 20px); height: 70px; grid-auto-flow: column"><div id=q>x</div><div id=r>x</div><div id=s>x</div><div id=t>x</div></section>)html"
+      u8R"html(<div style="width: 300px; margin-bottom: 10px"><div id=s4 style="display: grid; float: left; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 20px); height: 50px; border: 1px solid"><div>x</div><div>xx</div><div>x</div><div>xxx</div><div>x</div></div></div>)html"
+      u8R"html(<div style="width: 300px; clear: left; margin-bottom: 10px"><div id=s5 style="display: grid; float: left; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 20px); min-height: 45px; border: 1px solid"><div>x</div><div>xx</div><div>x</div><div>xxx</div></div></div>)html"
       u8R"html(<section style="grid-template-columns: 20px repeat(auto-fit, 40px) 30px; gap: 6px; justify-content: space-between"><div id=u>x</div><div id=v style="grid-column: -2">x</div><div id=w style="grid-column: -3">x</div></section>)html"
       u8R"html(<section style="grid-template-rows: repeat(auto-fill, 25px); min-height: 60px; grid-auto-flow: column"><div id=x>x</div><div id=y>x</div><div id=z>x</div><div id=z1>x</div></section>)html"));
   }
