@@ -755,13 +755,16 @@ namespace krys::web::layout
                                                   Maybe<LayoutUnit> containingBlockHeight,
                                                   const BlockLayoutBoxEdges &edges,
                                                   const MissingImageContent *missingImage,
-                                                  bool percentageHeightIncludesEdges = false) noexcept
+                                                  bool percentageHeightIncludesEdges = false,
+                                                  Maybe<LayoutUnit> givenWidth = null) noexcept
     {
       const auto &style = box.Style();
       auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
       auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
-      auto width =
-        BlockLayoutContentSize(style.Width(), containingBlockWidth, horizontalBorderAndPadding, style);
+      // A width it's given, as a flex item's, is its used width.
+      auto width = givenWidth ? givenWidth
+                              : BlockLayoutContentSize(style.Width(), containingBlockWidth,
+                                                       horizontalBorderAndPadding, style);
       auto height =
         BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
       if (const auto &specifiedHeight = style.Height();
@@ -803,7 +806,10 @@ namespace krys::web::layout
       auto usedWidth = width                ? *width
                        : height && hasRatio ? LayoutUnit(height->ToFloat() * ratio)
                                             : naturalSize;
-      usedWidth = BlockLayoutClamp(usedWidth, minWidth, maxWidth);
+      if (!givenWidth)
+      {
+        usedWidth = BlockLayoutClamp(usedWidth, minWidth, maxWidth);
+      }
       // A missing image's own ratio applies only to a width it doesn't take from its size.
       auto ratioApplies = hasRatio && !(missingImage && missingImage->Ratio && usedWidth == naturalSize);
       auto usedHeight = height         ? *height
@@ -2499,11 +2505,13 @@ namespace krys::web::layout
           (isFloat || box.IsInlineBlockBox() || style.Display() == css::computed::Display::InlineFlex)
           && !box.IsReplacedBox();
         // A replaced box's size comes from its content.
-        auto replacedSize = box.IsReplacedBox() && !insetContentWidth
-                              ? Maybe<LayoutSize>(ReplacedContentSize(
-                                  box, containingBlockWidth, containingBlockHeight, edges,
-                                  _tree.MissingImage(box), _replacedHeightsInCells.contains(&box)))
-                              : null;
+        // A flex item given only its width takes its height from it.
+        auto replacedSize =
+          box.IsReplacedBox() && (!insetContentWidth || (box.IsFlexItem() && !insetContentHeight))
+            ? Maybe<LayoutSize>(ReplacedContentSize(
+                box, containingBlockWidth, containingBlockHeight, edges, _tree.MissingImage(box),
+                _replacedHeightsInCells.contains(&box), insetContentWidth))
+            : null;
         if (replacedSize && ImageCollapsesToEmpty(box))
         {
           replacedSize = LayoutSize {};
@@ -2540,8 +2548,8 @@ namespace krys::web::layout
         // Over-constrained, the end margin gives way: the right one, which doesn't move the box, or in a
         // right-to-left containing block the left one, which does. A float's and an inline-level box's are 0.
         // @see https://www.w3.org/TR/CSS2/visudet.html#blockwidth
-        auto solvesMargins =
-          !isFloat && (box.IsBlockLevelBox() || box.IsTableCaption()) && (!insetContentWidth || replacedSize);
+        auto solvesMargins = !isFloat && !box.IsFlexItem() && (box.IsBlockLevelBox() || box.IsTableCaption())
+                             && (!insetContentWidth || replacedSize);
         auto leftIsAuto = style.MarginLeft().IsAuto();
         auto rightIsAuto = style.MarginRight().IsAuto();
         if (auto remaining =
@@ -4165,7 +4173,7 @@ namespace krys::web::layout
       /// @p definiteHeight high if that's definite (with @p minHeight and @p maxHeight limiting an auto one),
       /// at @p contentOrigin in its border box, as the render tree does, adding their fragments to
       /// @p fragment in their order; and returns the height its content asks for and its baselines.
-      /// @note FIXME: Replaced and table items.
+      /// @note FIXME: Table items.
       /// @see https://drafts.csswg.org/css-flexbox-1/#layout-algorithm
       KRYS_NODISCARD FlexContentLayout LayoutFlexItems(const ElementBox &container, LayoutUnit width,
                                                        Maybe<LayoutUnit> definiteHeight,
@@ -4266,7 +4274,10 @@ namespace krys::web::layout
             if (!crossWidth)
             {
               auto available = width - item.Edges.Margin.Left - item.Edges.Margin.Right;
-              auto stretches = !wraps && item.Alignment.Position() == css::used::SelfPosition::Stretch
+              // A replaced item keeps its own width until stretch alignment widens it, as the render tree
+              // has it.
+              auto stretches = !wraps && !child->IsReplacedBox()
+                               && item.Alignment.Position() == css::used::SelfPosition::Stretch
                                && !itemStyle.MarginLeft().IsAuto() && !itemStyle.MarginRight().IsAuto();
               if (stretches)
               {
@@ -4297,6 +4308,50 @@ namespace krys::web::layout
               base = innerFromStyle(*preferred);
             }
           }
+          // A replaced item with a ratio and a definite cross size takes its main size from them: its own
+          // cross size, or, stretched in a single line, its container's less its margins, as the render tree
+          // has it. FIXME: The cross axis's min and max sizes carried through the ratio.
+          // @see https://drafts.csswg.org/css-flexbox-1/#algo-main-item
+          auto ratio = Maybe<double> {};
+          auto explicitCross = Maybe<LayoutUnit> {};
+          auto transferredCross = Maybe<LayoutUnit> {};
+          if (child->IsReplacedBox() && child->HasIntrinsicWidth() && child->HasIntrinsicHeight()
+              && child->IntrinsicWidth() > 0 && child->IntrinsicHeight() > 0)
+          {
+            ratio = isColumn ? child->IntrinsicHeight().ToDouble() / child->IntrinsicWidth().ToDouble()
+                             : child->IntrinsicWidth().ToDouble() / child->IntrinsicHeight().ToDouble();
+            const auto &crossSizeStyle = isColumn ? itemStyle.Width() : itemStyle.Height();
+            auto crossBorderAndPadding = isColumn ? horizontalWithScrollbars : verticalWithScrollbars;
+            auto cross =
+              BlockLayoutContentSize(crossSizeStyle, isColumn ? Maybe<LayoutUnit>(width) : definiteHeight,
+                                     crossBorderAndPadding, itemStyle);
+            explicitCross = cross;
+            const auto &margin = item.Edges.Margin;
+            auto hasAutoCrossMargins =
+              isColumn ? itemStyle.MarginLeft().IsAuto() || itemStyle.MarginRight().IsAuto()
+                       : itemStyle.MarginTop().IsAuto() || itemStyle.MarginBottom().IsAuto();
+            auto containerCross = isColumn                               ? Maybe<LayoutUnit>(width)
+                                  : style.Height().TryLengthPercentage() ? definiteHeight
+                                                                         : null;
+            if (!cross && crossSizeStyle.IsAuto() && !wraps && containerCross && !hasAutoCrossMargins
+                && item.Alignment.Position() == css::used::SelfPosition::Stretch)
+            {
+              cross = *containerCross - (isColumn ? margin.Left + margin.Right : margin.Top + margin.Bottom);
+              if (itemStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
+              {
+                *cross -= crossBorderAndPadding;
+              }
+            }
+            transferredCross = cross;
+          }
+          auto throughRatio = [&](LayoutUnit cross)
+          {
+            return LayoutUnit(cross.ToDouble() * *ratio);
+          };
+          if (!base && transferredCross)
+          {
+            base = throughRatio(*transferredCross);
+          }
           if (!base)
           {
             base = isColumn ? item.IntrinsicMainSize
@@ -4312,8 +4367,12 @@ namespace krys::web::layout
                    && (mainOverflow == css::computed::Overflow::Visible
                        || mainOverflow == css::computed::Overflow::Clip))
           {
-            auto content =
-              isColumn ? *contentSize : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
+            // A replaced item's content size is its size through its ratio from a cross size it's given, or
+            // else in a column its natural height; and a size through its ratio from a definite cross size
+            // caps its minimum, as the render tree has it.
+            auto content = ratio && explicitCross ? throughRatio(*explicitCross)
+                           : isColumn ? (child->IsReplacedBox() ? child->IntrinsicHeight() : *contentSize)
+                                      : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
             if (item.MaxSize)
             {
               content = std::min(content, *item.MaxSize);
@@ -4321,6 +4380,10 @@ namespace krys::web::layout
             if (auto specified = innerFromStyle(mainSizeStyle))
             {
               content = std::min(content, item.MaxSize ? std::min(*specified, *item.MaxSize) : *specified);
+            }
+            else if (transferredCross)
+            {
+              content = std::min(content, throughRatio(*transferredCross));
             }
             item.MinSize = content;
           }

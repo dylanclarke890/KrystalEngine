@@ -1690,4 +1690,31 @@ namespace krys::web::layout::tests
       u8R"html(<section style="direction: rtl; align-items: flex-end"><i id=h></i></section>)html"
       u8R"html(<section style="direction: rtl; flex-direction: column; align-items: flex-start; flex-wrap: wrap-reverse"><i id=i></i></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: replaced flex items match the render tree", "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // An image's flex base size is its width (or its height carried through its ratio), its height follows
+    // the width it's flexed to unless it's stretched, and in a column it keeps its width until it's
+    // stretched.
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { display: flex; width: 200px; margin-bottom: 10px })html"
+      u8R"html( img { min-width: 0 }</style>)html"
+      u8R"html(<section style="align-items: flex-start"><img id=a src="file:///image.png"><img id=b src="file:///image.png" style="flex: 1">)html"
+      u8R"html(<img id=c src="file:///image.png" style="height: 20px"><img id=d src="file:///image.png" style="width: 30px; max-height: 12px"></section>)html"
+      u8R"html(<section style="height: 40px"><img id=e src="file:///image.png"><img id=f src="file:///image.png" style="width: 20px; align-self: center"></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 100px"><img id=g src="file:///image.png"><img id=h src="file:///image.png" style="flex: 1; align-self: center">)html"
+      u8R"html(<img id=i src="file:///image.png" style="width: 16px; align-self: flex-end"></section>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"a")).GetCachedImage();
+    REQUIRE(cachedImage);
+    REQUIRE(cachedImage->HasImage());
+
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
 }
