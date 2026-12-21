@@ -1028,10 +1028,16 @@ namespace krys::web::layout
       }
       limits.Move(-containingBlock->Scrolled);
       const auto &style = box.Style();
-      auto margin = ResolveBlockLayoutBoxEdges(box, containingBlock->Fragment->ContentBoxRect.Width()).Margin;
-      limits =
-        LayoutRect(limits.X() + margin.Left, limits.Y() + margin.Top,
-                   limits.Width() - margin.Left - margin.Right, limits.Height() - margin.Top - margin.Bottom);
+      // The fragments are physical by now, and so its margins are taken.
+      auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+      auto basis = containingBlock->Fragment->ContentBoxRect.Size();
+      auto logicalMargin =
+        ResolveBlockLayoutBoxEdges(box, flowWritingMode.IsVertical() ? basis.Height() : basis.Width()).Margin;
+      auto margin = BlockLayoutPhysicalEdges(
+        {logicalMargin.Top, logicalMargin.Right, logicalMargin.Bottom, logicalMargin.Left}, flowWritingMode);
+      limits = LayoutRect(limits.X() + margin.Left(), limits.Y() + margin.Top(),
+                          limits.Width() - margin.Left() - margin.Right(),
+                          limits.Height() - margin.Top() - margin.Bottom());
 
       auto left = BlockLayoutInset(style.Left(), scrollport.Width(), style);
       auto right = BlockLayoutInset(style.Right(), scrollport.Width(), style);

@@ -103,7 +103,7 @@ namespace krys::web
   TextPainter::TextPainter(GraphicsContext &context, const FontCascade &font,
                            const css::ComputedStyle &renderStyle, TextPaintStyle textPaintStyle,
                            const css::computed::TextShadow &shadow, StringAtom emphasisMark,
-                           float emphasisMarkOffset, const RenderCombineText *combinedText) noexcept
+                           float emphasisMarkOffset, const TextPainterCombinedText *combinedText) noexcept
       : _context(context), _font(font), _renderStyle(renderStyle), _style(krys::move(textPaintStyle)),
         _emphasisMark(krys::move(emphasisMark)), _shadow(shadow), _emphasisMarkOffset(emphasisMarkOffset),
         _combinedText(combinedText)
@@ -185,7 +185,7 @@ namespace krys::web
                                                       const css::computed::TextShadow &shadow) noexcept
   {
     // Combined text too wide for an em is compressed horizontally about its origin.
-    auto compression = _combinedText ? _combinedText->HorizontalScale() : 1.f;
+    auto compression = _combinedText ? _combinedText->HorizontalScale : 1.f;
     GraphicsContextStateSaver compressionSaver(_context, false);
     if (auto scale = compression; scale != 1.f)
     {
@@ -263,7 +263,7 @@ namespace krys::web
     }
 
     // FIXME: Truncate right-to-left text correctly.
-    PaintTextWithShadows(&shadow, _combinedText ? _combinedText->OriginalFont() : _font, emphasisMarkTextRun,
+    PaintTextWithShadows(&shadow, _combinedText ? _combinedText->OriginalFont : _font, emphasisMarkTextRun,
                          boxRect, emphasisMarkTextOrigin, startOffset, endOffset, _emphasisMark,
                          _emphasisMarkOffset, paintStyle.StrokeWidth > 0);
 

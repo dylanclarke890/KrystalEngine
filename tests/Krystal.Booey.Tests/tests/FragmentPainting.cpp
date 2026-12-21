@@ -832,6 +832,8 @@ namespace krys::boo::tests
       u8R"html(<p style="writing-mode: sideways-lr; background: skyblue">Sideways up</p>)html"
       u8R"html(<p style="background: linear-gradient(red, blue); background-clip: text; color: transparent; )html"
       u8R"html(font-size: 20px">Clipped</p><p><a href="#" style="outline: 2px solid green">A link</a></p>)html"
+      u8R"html(<p>Year <span style="text-combine-upright: all">12</span> and <span style="text-combine-upright: )html"
+      u8R"html(all; text-decoration: underline">2025</span> <span style="text-orientation: upright">ab</span></p>)html"
       u8R"html(<p><span style="float: left; width: 20px; height: 30px; background: coral"></span>Text by a )html"
       u8R"html(float</p>)html");
   }

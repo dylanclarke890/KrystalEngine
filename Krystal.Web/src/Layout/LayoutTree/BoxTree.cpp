@@ -626,7 +626,12 @@ namespace krys::web::layout
           PreviousCharacter = transformed.substr(start);
         }
         auto characteristics = TextContentCharacteristics(transformed, style);
-        return CreateUnique<InlineTextBox>(transformed, false, characteristics, krys::move(style));
+        // `text-combine-upright` sets it one em wide across the line, in vertical typographic modes only, as
+        // the render tree's combined text is.
+        // @see https://drafts.csswg.org/css-writing-modes-4/#text-combine-upright
+        auto isCombined = style.TextCombine() != css::computed::TextCombineUpright::None
+                          && style.GetWritingMode().IsVerticalTypographic() && !transformed.empty();
+        return CreateUnique<InlineTextBox>(transformed, isCombined, characteristics, krys::move(style));
       }
 
       /// @brief The style @p element generates its box with: a `::before` or `::after` pseudo-element's is

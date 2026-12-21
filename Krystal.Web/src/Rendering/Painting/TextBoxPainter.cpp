@@ -741,6 +741,12 @@ namespace krys::web
           : Snap(font.MetricsOfPrimaryFont().Descent) + font.EmphasisMarkAscent(emphasisMark);
     }
 
+    auto combinedText = Maybe<TextPainterCombinedText> {};
+    if (_isCombinedText)
+    {
+      const auto &combineTextRenderer = Downcast<RenderCombineText>(_renderer);
+      combinedText.emplace(combineTextRenderer.HorizontalScale(), combineTextRenderer.OriginalFont());
+    }
     TextPainter textPainter {context,
                              font,
                              _style,
@@ -748,7 +754,7 @@ namespace krys::web
                              markedText.MarkedStyle.TextShadow,
                              emphasisMark,
                              emphasisMarkOffset,
-                             _isCombinedText ? &Downcast<RenderCombineText>(_renderer) : nullptr};
+                             combinedText ? &*combinedText : nullptr};
 
     bool isTransparentMarkedText = markedText.MarkedType == MarkedText::Type::DraggedContent
                                    || markedText.MarkedType == MarkedText::Type::TransparentContent;

@@ -38,7 +38,6 @@ namespace krys::web
 {
   class FontCascade;
   class GraphicsContext;
-  class RenderCombineText;
   struct TextRun;
 
   /// @brief The transform turning @p boxRect a quarter turn in @p direction about its top left corner's
@@ -49,6 +48,14 @@ namespace krys::web
              ? AffineTransform(0, 1, -1, 0, boxRect.X() + boxRect.MaxY(), boxRect.MaxY() - boxRect.X())
              : AffineTransform(0, -1, 1, 0, boxRect.X() - boxRect.MaxY(), boxRect.X() + boxRect.MaxY());
   }
+
+  /// @brief What text painting needs of text combined upright (`text-combine-upright`): how much it's
+  /// compressed horizontally, and the font its box has, which its emphasis mark is drawn in.
+  struct TextPainterCombinedText
+  {
+    float HorizontalScale {1};
+    const FontCascade &OriginalFont;
+  };
 
   /// @brief Paints a range of a text run: its shadows, the text, and its emphasis marks.
   /// FIXME: Cached glyph display lists (`setGlyphDisplayListIfNeeded`, `GlyphDisplayListCache`) are still to
@@ -63,13 +70,13 @@ namespace krys::web
     StringAtom _emphasisMark;
     const css::computed::TextShadow &_shadow;
     float _emphasisMarkOffset {0};
-    const RenderCombineText *_combinedText;
+    const TextPainterCombinedText *_combinedText;
 
   public:
     TextPainter(GraphicsContext &context, const FontCascade &font, const css::ComputedStyle &renderStyle,
                 TextPaintStyle textPaintStyle, const css::computed::TextShadow &shadow,
                 StringAtom emphasisMark, float emphasisMarkOffset,
-                const RenderCombineText *combinedText = nullptr) noexcept;
+                const TextPainterCombinedText *combinedText = nullptr) noexcept;
 
     /// @brief Paints @p textRun from byte offset @p start to @p end.
     /// @param boxRect The rect of the whole text box.

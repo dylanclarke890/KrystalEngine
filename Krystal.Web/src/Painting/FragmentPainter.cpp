@@ -53,6 +53,7 @@
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
+#include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
@@ -1859,15 +1860,18 @@ namespace krys::web::painting
         return;
       }
       const auto &textBox = static_cast<const layout::InlineTextBox &>(*item.GeneratingBox);
-      auto run = TextRun {.Text = item.RenderedText,
-                          .Direction = item.Direction,
-                          .XPos = item.TextLogicalLeft,
-                          .Expansion = item.Expansion,
-                          .ExpansionBehavior = item.ExpansionBehavior,
-                          .TabSize = css::UsedTabSize(
-                            style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
-                            style.UsedZoomForLength()),
-                          .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
+      // Text combined upright is drawn whole, in the font and compression that fit it in its em.
+      auto isCombined = textBox.IsCombined();
+      auto run = TextRun {
+        .Text = isCombined ? utf8_stringview {textBox.Content()} : utf8_stringview {item.RenderedText},
+        .Direction = item.Direction,
+        .XPos = item.TextLogicalLeft,
+        .Expansion = item.Expansion,
+        .ExpansionBehavior = item.ExpansionBehavior,
+        .TabSize =
+          css::UsedTabSize(style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                           style.UsedZoomForLength()),
+        .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
       const auto &font = style.GetFontCascade();
       auto paintStyle = FragmentTextPaintStyle(style, scope);
       const auto &shadow = style.TextShadow();
@@ -2058,10 +2062,31 @@ namespace krys::web::painting
               ? -std::round(font.MetricsOfPrimaryFont().Ascent) - font.EmphasisMarkDescent(emphasisMark)
               : std::round(font.MetricsOfPrimaryFont().Descent) + font.EmphasisMarkAscent(emphasisMark);
         }
-        TextPainter textPainter {context, font, style, paintStyle, shadow, emphasisMark, emphasisMarkOffset};
-        GraphicsContextStateSaver stateSaver(context, paintStyle.StrokeWidth > 0);
-        UpdateGraphicsContext(context, paintStyle);
-        textPainter.PaintRange(run, rect, textOriginFor(rect), 0, static_cast<uint32>(run.Length()));
+        if (isCombined)
+        {
+          // Upright, not turned with the line, centred in its box, as the render tree's text box painter
+          // draws it.
+          auto combined = CombineText(style, textBox.Content());
+          auto combinedFont = FontCascade(FontCascadeDescription {combined.Description}, font);
+          combinedFont.Update(ShareRefPtr(font.GetFontSelector()));
+          auto combinedText = TextPainterCombinedText {combined.HorizontalScale, font};
+          TextPainter textPainter {context,      combinedFont,       style,        paintStyle, shadow,
+                                   emphasisMark, emphasisMarkOffset, &combinedText};
+          GraphicsContextStateSaver stateSaver(context);
+          context.ConcatTransform(Rotation(rect, RotationDirection::Counterclockwise));
+          UpdateGraphicsContext(context, paintStyle);
+          auto origin = CombinedTextOrigin(combined, rect);
+          origin.SetX(RoundToDevicePixel(LayoutUnit(origin.X()), deviceScaleFactor));
+          textPainter.PaintRange(run, rect, origin, 0, static_cast<uint32>(run.Length()));
+        }
+        else
+        {
+          TextPainter textPainter {context,           font, style, paintStyle, shadow, emphasisMark,
+                                   emphasisMarkOffset};
+          GraphicsContextStateSaver stateSaver(context, paintStyle.StrokeWidth > 0);
+          UpdateGraphicsContext(context, paintStyle);
+          textPainter.PaintRange(run, rect, textOriginFor(rect), 0, static_cast<uint32>(run.Length()));
+        }
       }
 
       // The line-through its parent inline box gives it, over it.

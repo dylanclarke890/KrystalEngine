@@ -2426,8 +2426,9 @@ namespace krys::web::layout::tests
             "[Layout][BlockLayout][css-writing-modes-4]")
   {
     // A flex scroll container's items are aligned along the main axis within its content box, less its
-    // scrollbars, as horizontally; in vertical writing modes the render tree leaves out the horizontal
-    // scrollbar, which is on the inline axis there, so it aligns them further (see KNOWN-ISSUES.md).
+    // scrollbars, as horizontally; in vertical writing modes the render tree doesn't lay it out again for
+    // the horizontal scrollbar its vertical one brings, which is on the inline axis there, so it aligns
+    // them as if that took no room (see KNOWN-ISSUES.md).
     RegisterAhem();
     ResolverFixture fixture {
       u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-lr } )html"
@@ -2478,6 +2479,45 @@ namespace krys::web::layout::tests
              u8"        div#a at (6,83) size 12x30\n"
              u8"          line at (1,1) size 10x28\n"
              u8"            \"xx\" at (1,9) size 10x20\n");
+  }
+
+  TEST_CASE(
+    "BlockLayout: replaced and inline-level boxes and lists in vertical writing modes match the render tree",
+    "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Images, inline-blocks and list markers sit on the lines along the inline axis; sticky boxes and scroll
+    // containers follow the block axis.
+    RegisterAhem();
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    for (auto writingMode : {u8"vertical-rl", u8"vertical-lr", u8"sideways-lr"})
+    {
+      PageInFrameFixture fixture(
+        utf8_string {
+          u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 10px Ahem } html { writing-mode: )html"}
+          + writingMode
+          + u8R"html( } section { margin: 5px; height: 150px }</style>)html"
+            u8R"html(<section>xx <img id=natural src="file:///image.png"> yy <img src="file:///image.png" )html"
+            u8R"html(style="width: 30px"> <span id=ib style="display: inline-block; padding: 2px; border: 1px )html"
+            u8R"html(solid">x xx</span> z</section><section><img src="file:///image.png" style="display: block; )html"
+            u8R"html(height: 25%; margin: 0 auto"><img src="file:///image.png" style="float: left; width: 20px">)html"
+            u8R"html(xx xx xx</section><ul id=u><li id=l1>xx</li><li id=l2 style="list-style-position: inside">)html"
+            u8R"html(x</li></ul><ol><li id=l3>xx</li></ol><section id=sc style="overflow: auto; width: 80px; )html"
+            u8R"html(height: 50px"><div id=s style="position: sticky; top: 2px; left: 3px">x</div><div )html"
+            u8R"html(style="width: 30px; height: 90px">xx</div></section>)html",
+        SizeI(800, 600));
+      (void)fixture.Document->UpdateLayout();
+      RunNetworkingTasks();
+      (void)fixture.Document->UpdateLayout();
+      auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"natural")).GetCachedImage();
+      REQUIRE(cachedImage);
+      REQUIRE(cachedImage->HasImage());
+
+      auto tree = BoxTree::Build(*fixture.Document);
+      auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      ApplyStickyPositions(fragments);
+      CheckFragmentsMatchRenderTree(fragments, LayoutPoint {}, tree);
+    }
   }
 
   TEST_CASE("BlockLayout: grid containers in vertical writing modes match the render tree",
@@ -2588,9 +2628,9 @@ namespace krys::web::layout::tests
         u8R"html(style="font-size: 20px">x</span></span> x<div id=f4 class=f style="position: relative; )html"
         u8R"html(height: 90px; justify-content: center; align-items: flex-end"><div id=i style="position: )html"
         u8R"html(absolute">xx</div><div id=j style="aspect-ratio: 2; height: 20px"></div></div>)html"));
-      // A scroll container, whose items the render tree aligns as if its horizontal scrollbar took no room
-      // where it's at their start (in `sideways-lr`; see "content alignment in vertical flex scroll
-      // containers").
+      // A scroll container, whose items the render tree places as if its horizontal scrollbar took no room
+      // (see "content alignment in vertical flex scroll containers"), which shows where it's at their start,
+      // in `sideways-lr`.
       if (utf8_stringview {writingMode} != u8"sideways-lr")
       {
         CheckBlockLayoutMatchesRenderTree(AhemDocument(
@@ -2723,6 +2763,13 @@ namespace krys::web::layout::tests
       u8R"html(<p id=a>xx xx xx xxx</p><p id=b style="text-align: center">x xx</p><p id=c style="direction: rtl">xx x</p>)html"
       u8R"html(<p id=d>x <span id=e style="padding: 2px 3px; border: 1px solid">yy y</span> z</p>)html"
       u8R"html(<p id=f style="line-height: 20px">xx xx</p><p id=g style="text-align: end; width: 50px">x</p>)html"));
+    // Text combined upright takes an em along the line, in vertical typographic modes; upright text and
+    // decorated text run along the line as other text does.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"html { writing-mode: vertical-rl } p { height: 100px }",
+      u8R"html(<p>x <span id=t style="text-combine-upright: all">12</span> xx <span id=u style="text-orientation: )html"
+      u8R"html(upright">ab</span> <span id=w style="text-decoration: underline; text-emphasis: dot">xx</span></p>)html"
+      u8R"html(<p style="writing-mode: sideways-rl">x <span id=v style="text-combine-upright: all">12</span> x</p>)html"));
     for (auto writingMode : {u8"sideways-rl", u8"sideways-lr"})
     {
       CheckBlockLayoutMatchesRenderTree(AhemDocument(
