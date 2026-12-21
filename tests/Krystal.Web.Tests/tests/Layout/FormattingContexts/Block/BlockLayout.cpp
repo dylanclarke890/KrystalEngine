@@ -1784,7 +1784,8 @@ namespace krys::web::layout::tests
     // An auto width comes from a specified height, or from top and bottom unless left and right are set too;
     // otherwise an auto height comes from the width, even between top and bottom.
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
-      u8"section { position: relative; width: 200px; height: 100px; margin-bottom: 10px } div { position: absolute; aspect-ratio: 2 }",
+      u8"section { position: relative; width: 200px; height: 100px; margin-bottom: 10px } div { position: "
+      u8"absolute; aspect-ratio: 2 }",
       u8R"html(<section><div id=a style="height: 20px"></div><div id=b style="top: 10px; bottom: 50px; left: 5px"></div><div id=c style="top: 10px; bottom: 50px; left: 5px; right: 5px"></div></section>)html"
       u8R"html(<section><div id=d style="width: 40px; top: 30px"></div><div id=e style="left: 0; right: 100px"></div><div id=f style="height: 10px">xxxxxxxx</div><div id=g style="top: 0; max-height: 15px">x</div></section>)html"));
   }
@@ -1803,7 +1804,8 @@ namespace krys::web::layout::tests
       u8R"html(<section style="flex-direction: column"><div id=j style="width: 60px; flex: 1"></div><div id=k style="aspect-ratio: 1 / 2; align-self: center; width: 10px"></div></section>)html"));
   }
 
-  TEST_CASE("BlockLayout: margin trimming matches the render tree", "[Layout][BlockLayout][css-box-4:margin-trim]")
+  TEST_CASE("BlockLayout: margin trimming matches the render tree",
+            "[Layout][BlockLayout][css-box-4:margin-trim]")
   {
     // A block container trims its first children's top margins, and those collapsing with them.
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
@@ -1815,7 +1817,8 @@ namespace krys::web::layout::tests
     // A flex container trims its items' margins at the start and end of each line along the main axis, and
     // at the start of its first line and the end of its last across it.
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
-      u8"section { display: flex; width: 200px; border: 1px solid; margin-bottom: 10px } div { width: 50px; height: 10px; margin: 5px 7px }",
+      u8"section { display: flex; width: 200px; border: 1px solid; margin-bottom: 10px } div { width: 50px; "
+      u8"height: 10px; margin: 5px 7px }",
       u8R"html(<section style="margin-trim: inline"><div id=a></div><div id=b></div></section>)html"
       u8R"html(<section style="margin-trim: block; align-items: flex-start"><div id=c></div><div id=d style="height: 20px"></div></section>)html"
       u8R"html(<section style="margin-trim: inline-end; flex-wrap: wrap; width: 121px"><div id=e></div><div id=f></div><div id=g></div></section>)html"
@@ -1829,10 +1832,11 @@ namespace krys::web::layout::tests
   {
     // A block container trims the margins at the end of its content: its last child's bottom margin, and
     // those collapsing with it. (The render tree marks them trimmed but still counts them in its height.)
-    ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { width: 200px; )html"
-                             u8R"html(border: 1px solid; margin-trim: block-end } p { margin: 10px 0; height: 10px })html"
-                             u8R"html(</style><body><section><p></p><div style="margin-bottom: 6px"><p></p></div></section>)html"
-                             u8R"html(<section><p></p><div></div></section>)html"};
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { width: 200px; )html"
+      u8R"html(border: 1px solid; margin-trim: block-end } p { margin: 10px 0; height: 10px })html"
+      u8R"html(</style><body><section><p></p><div style="margin-bottom: 6px"><p></p></div></section>)html"
+      u8R"html(<section><p></p><div></div></section>)html"};
     (void)fixture.Document->UpdateLayout();
     auto tree = BoxTree::Build(*fixture.Document);
 
@@ -1855,7 +1859,8 @@ namespace krys::web::layout::tests
     // `min-content`, `max-content` and `fit-content` widths, and min and max widths, size a block by its
     // content, in flow, floated, and in an inline block's intrinsic widths.
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
-      u8"section { width: 100px; border: 1px solid; margin-bottom: 10px } div { border: 2px solid; padding: 1px }",
+      u8"section { width: 100px; border: 1px solid; margin-bottom: 10px } div { border: 2px solid; padding: "
+      u8"1px }",
       u8R"html(<section><div id=a style="width: min-content">xx xxx x</div><div id=b style="width: max-content">xx xxx x</div><div id=c style="width: fit-content">xx xxx x</div><div id=d style="width: fit-content">xxxx xxxx xxxx</div></section>)html"
       u8R"html(<section><div id=e style="min-width: max-content; width: 10px">xx xxx</div><div id=f style="max-width: min-content">xx xxx x</div><div id=g style="min-width: min-content; width: 0">xxx xx</div><div id=h style="max-width: fit-content">xx x</div></section>)html"
       u8R"html(<section><div id=i style="float: left; width: min-content">xx xxx x</div><span id=j style="display: inline-block"><div id=k style="width: max-content">xx xxx</div><div id=l style="max-width: min-content">xxxx xx</div></span></section>)html"
@@ -1863,9 +1868,44 @@ namespace krys::web::layout::tests
       u8R"html(<section style="width: 20px"><span id=p style="display: inline-block"><div id=q style="width: max-content">xx xxx</div></span><span id=r style="display: inline-block"><div id=s style="min-width: max-content">xx xxx</div></span></section>)html"));
     // In a flex container, keyword widths are the items' hypothetical sizes, and keyword flex bases too.
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
-      u8"section { display: flex; width: 200px; border: 1px solid; margin-bottom: 10px } div { border: 2px solid }",
+      u8"section { display: flex; width: 200px; border: 1px solid; margin-bottom: 10px } div { border: 2px "
+      u8"solid }",
       u8R"html(<section><div id=a style="width: min-content">xx xxx x</div><div id=b style="width: max-content">xx xxx</div><div id=c style="flex-basis: min-content">xx xxx</div></section>)html"
       u8R"html(<section><div id=d style="flex-basis: max-content">xx xxx</div><div id=e style="flex-basis: fit-content; flex-grow: 1">xx xxx</div><div id=f style="max-width: min-content; flex-grow: 1">xx xxx</div></section>)html"
       u8R"html(<section style="flex-direction: column"><div id=g style="width: min-content">xx xxx x</div><div id=h style="width: fit-content">xx xxx x</div><div id=i style="width: max-content; align-self: flex-start">xx</div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: flex items' cross limits through their ratios match the render tree",
+            "[Layout][BlockLayout][css-flexbox-1][css-sizing-4:aspect-ratio]")
+  {
+    // An item's min and max cross sizes, carried through its ratio, limit a flex base size from the ratio
+    // and its automatic minimum size.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 200px; height: 30px; margin-bottom: 10px } div { aspect-ratio: 2 }",
+      u8R"html(<section><div id=a style="max-height: 20px"></div><div id=b style="height: 10px; min-height: 15px"></div><div id=c style="min-height: 25px; height: 5px; flex-shrink: 0"></div></section>)html"
+      u8R"html(<section><div id=d style="max-height: 12px; flex-grow: 1">xxxxxxxx</div><div id=e style="height: 10px; padding: 2px; align-self: flex-start"></div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: auto; width: 100px"><div id=f style="max-width: 40px"></div><div id=g style="width: 10px; min-width: 20px"></div></section>)html"));
+
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { display: flex; width: 300px; height: 40px }</style>)html"
+      u8R"html(<section><img id=a src="file:///image.png" style="max-height: 16px"><img id=b src="file:///image.png" style="height: 10px; min-height: 20px; min-width: 0">)html"
+      u8R"html(<img id=c src="file:///image.png" style="min-height: 24px"></section>)html"
+      u8R"html(<section style="width: 2px"><img id=d src="file:///image.png" style="max-height: 4px"></section>)html"
+      u8R"html(<section style="width: 2px; height: auto; align-items: flex-start"><img id=e src="file:///image.png" style="min-height: 20px"></section>)html"
+      u8R"html(<section style="width: 2px; height: auto; align-items: flex-start"><div id=f style="aspect-ratio: 2; min-height: 20px"></div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 2px; width: 100px; align-items: flex-start"><img id=g src="file:///image.png" style="max-width: 4px"><img id=h src="file:///image.png" style="min-width: 20px"></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 2px; width: 30px"><img id=i src="file:///image.png" style="max-width: 4px"></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 2px; width: 10px"><img id=j src="file:///image.png" style="min-width: 20px"></section>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"a")).GetCachedImage();
+    REQUIRE(cachedImage);
+    REQUIRE(cachedImage->HasImage());
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
   }
 }

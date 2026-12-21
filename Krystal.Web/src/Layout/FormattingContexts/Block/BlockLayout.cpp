@@ -4646,8 +4646,8 @@ namespace krys::web::layout
           }
           // An item with a ratio (a replaced item's natural one, or its `aspect-ratio`) and a definite cross
           // size takes its main size from them: its own cross size, or, stretched in a single line, its
-          // container's less its margins, as the render tree has it. FIXME: The cross axis's min and max
-          // sizes carried through the ratio.
+          // container's less its margins, as the render tree has it; the cross axis's min and max sizes,
+          // carried through the ratio, limit it.
           // @see https://drafts.csswg.org/css-flexbox-1/#algo-main-item
           auto ratio = Maybe<double> {};
           auto explicitCross = Maybe<LayoutUnit> {};
@@ -4704,9 +4704,24 @@ namespace krys::web::layout
             }
             return LayoutUnit(cross.ToDouble() * *ratio);
           };
+          auto crossLimited = [&](LayoutUnit size)
+          {
+            auto crossBasis = isColumn ? Maybe<LayoutUnit>(width) : definiteHeight;
+            if (auto maximum = BlockLayoutContentSize(isColumn ? itemStyle.MaxWidth() : itemStyle.MaxHeight(),
+                                                      crossBasis, crossBorderAndPadding, itemStyle))
+            {
+              size = std::min(size, throughRatio(*maximum));
+            }
+            if (auto minimum = BlockLayoutContentSize(isColumn ? itemStyle.MinWidth() : itemStyle.MinHeight(),
+                                                      crossBasis, crossBorderAndPadding, itemStyle))
+            {
+              size = std::max(size, throughRatio(*minimum));
+            }
+            return size;
+          };
           if (!base && transferredCross)
           {
-            base = throughRatio(*transferredCross);
+            base = crossLimited(throughRatio(*transferredCross));
           }
           if (!base)
           {
@@ -4732,6 +4747,10 @@ namespace krys::web::layout
                            : isTable || isStyleRatio
                              ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
                              : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
+            if (ratio)
+            {
+              content = crossLimited(content);
+            }
             if (item.MaxSize)
             {
               content = std::min(content, *item.MaxSize);
@@ -4742,7 +4761,7 @@ namespace krys::web::layout
             }
             else if (transferredCross && isReplacedRatio)
             {
-              content = std::min(content, throughRatio(*transferredCross));
+              content = std::min(content, crossLimited(throughRatio(*transferredCross)));
             }
             item.MinSize = content;
           }
