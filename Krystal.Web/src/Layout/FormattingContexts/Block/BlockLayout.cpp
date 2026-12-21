@@ -916,11 +916,36 @@ namespace krys::web::layout
       }
       auto naturalSize = box.HasIntrinsicWidth() ? box.IntrinsicWidth() : 0_lu;
       auto naturalHeight = box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu;
-      // Its ratio is its natural size's, unless it's a missing image with one of its own.
+      // Its ratio is its natural size's, unless it's a missing image with one of its own; `aspect-ratio`
+      // gives it one, in place of its natural one, or with `auto`, only if it has none. With an auto width
+      // and height, its natural size still holds, as the render tree has it, the ratio only carrying its
+      // limits.
+      // @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio
       auto ratio = missingImage && missingImage->Ratio    ? *missingImage->Ratio
                    : naturalSize > 0 && naturalHeight > 0 ? naturalSize.ToFloat() / naturalHeight.ToFloat()
                                                           : 0.f;
+      const auto &aspectRatio = style.AspectRatio();
+      auto styleRatio = aspectRatio.IsRatio() || (aspectRatio.IsAutoAndRatio() && ratio <= 0);
+      if (styleRatio)
+      {
+        ratio = static_cast<float>(style.LogicalAspectRatio());
+      }
       auto hasRatio = ratio > 0;
+      // A ratio alone with `box-sizing: border-box` is of its border box.
+      auto ofBorderBox =
+        aspectRatio.HasRatio() && style.BoxSizingForAspectRatio() == css::computed::BoxSizing::BorderBox;
+      auto widthForHeight = [&](LayoutUnit height)
+      {
+        return ofBorderBox ? LayoutUnit((height + verticalBorderAndPadding).ToFloat() * ratio)
+                               - horizontalBorderAndPadding
+                           : LayoutUnit(height.ToFloat() * ratio);
+      };
+      auto heightForWidth = [&](LayoutUnit width)
+      {
+        return ofBorderBox ? LayoutUnit((width + horizontalBorderAndPadding).ToFloat() / ratio)
+                               - verticalBorderAndPadding
+                           : LayoutUnit(width.ToFloat() / ratio);
+      };
       auto minWidth =
         BlockLayoutContentSize(style.MinWidth(), containingBlockWidth, horizontalBorderAndPadding, style);
       auto maxWidth =
@@ -944,18 +969,14 @@ namespace krys::web::layout
         return {BlockLayoutClamp(std::clamp(naturalSize, widthMin, widthMax), minWidth, maxWidth),
                 BlockLayoutClamp(std::clamp(naturalHeight, heightMin, heightMax), minHeight, maxHeight)};
       }
-      auto usedWidth = width                ? *width
-                       : height && hasRatio ? LayoutUnit(height->ToFloat() * ratio)
-                                            : naturalSize;
+      auto usedWidth = width ? *width : height && hasRatio ? widthForHeight(*height) : naturalSize;
       if (!givenWidth)
       {
         usedWidth = BlockLayoutClamp(usedWidth, minWidth, maxWidth);
       }
       // A missing image's own ratio applies only to a width it doesn't take from its size.
       auto ratioApplies = hasRatio && !(missingImage && missingImage->Ratio && usedWidth == naturalSize);
-      auto usedHeight = height         ? *height
-                        : ratioApplies ? LayoutUnit(usedWidth.ToFloat() / ratio)
-                                       : naturalHeight;
+      auto usedHeight = height ? *height : ratioApplies ? heightForWidth(usedWidth) : naturalHeight;
       usedHeight = BlockLayoutClamp(usedHeight, minHeight, maxHeight);
       return {usedWidth, usedHeight};
     }
@@ -4543,20 +4564,35 @@ namespace krys::web::layout
               base = innerFromStyle(*preferred);
             }
           }
-          // A replaced item with a ratio and a definite cross size takes its main size from them: its own
-          // cross size, or, stretched in a single line, its container's less its margins, as the render tree
-          // has it. FIXME: The cross axis's min and max sizes carried through the ratio.
+          // An item with a ratio (a replaced item's natural one, or its `aspect-ratio`) and a definite cross
+          // size takes its main size from them: its own cross size, or, stretched in a single line, its
+          // container's less its margins, as the render tree has it. FIXME: The cross axis's min and max
+          // sizes carried through the ratio.
           // @see https://drafts.csswg.org/css-flexbox-1/#algo-main-item
           auto ratio = Maybe<double> {};
           auto explicitCross = Maybe<LayoutUnit> {};
           auto transferredCross = Maybe<LayoutUnit> {};
-          if (child->IsReplacedBox() && child->HasIntrinsicWidth() && child->HasIntrinsicHeight()
-              && child->IntrinsicWidth() > 0 && child->IntrinsicHeight() > 0)
+          auto isReplacedRatio = child->IsReplacedBox() && child->HasIntrinsicWidth()
+                                 && child->HasIntrinsicHeight() && child->IntrinsicWidth() > 0
+                                 && child->IntrinsicHeight() > 0;
+          auto isStyleRatio = !child->IsReplacedBox() && itemStyle.AspectRatio().HasRatio()
+                              && itemStyle.Display() != css::computed::Display::Table;
+          if (isReplacedRatio)
           {
             ratio = isColumn ? child->IntrinsicHeight().ToDouble() / child->IntrinsicWidth().ToDouble()
                              : child->IntrinsicWidth().ToDouble() / child->IntrinsicHeight().ToDouble();
+          }
+          else if (isStyleRatio)
+          {
+            ratio = isColumn ? 1 / itemStyle.LogicalAspectRatio() : itemStyle.LogicalAspectRatio();
+          }
+          // A ratio alone with `box-sizing: border-box` is of the border boxes.
+          auto crossBorderAndPadding = isColumn ? horizontalWithScrollbars : verticalWithScrollbars;
+          auto ratioOfBorderBox = isStyleRatio && itemStyle.AspectRatio().IsRatio()
+                                  && itemStyle.BoxSizing() == css::computed::BoxSizing::BorderBox;
+          if (ratio)
+          {
             const auto &crossSizeStyle = isColumn ? itemStyle.Width() : itemStyle.Height();
-            auto crossBorderAndPadding = isColumn ? horizontalWithScrollbars : verticalWithScrollbars;
             auto cross =
               BlockLayoutContentSize(crossSizeStyle, isColumn ? Maybe<LayoutUnit>(width) : definiteHeight,
                                      crossBorderAndPadding, itemStyle);
@@ -4581,6 +4617,11 @@ namespace krys::web::layout
           }
           auto throughRatio = [&](LayoutUnit cross)
           {
+            if (ratioOfBorderBox)
+            {
+              return std::max(0_lu, LayoutUnit((cross + crossBorderAndPadding).ToDouble() * *ratio)
+                                      - item.MainBorderAndPadding);
+            }
             return LayoutUnit(cross.ToDouble() * *ratio);
           };
           if (!base && transferredCross)
@@ -4606,10 +4647,11 @@ namespace krys::web::layout
             // else in a column its natural height; and a size through its ratio from a definite cross size
             // caps its minimum, as the render tree has it.
             auto isTable = itemStyle.Display() == css::computed::Display::Table;
-            auto content = ratio && explicitCross ? throughRatio(*explicitCross)
+            auto content = isReplacedRatio && explicitCross ? throughRatio(*explicitCross)
                            : isColumn ? (child->IsReplacedBox() ? child->IntrinsicHeight() : *contentSize)
-                           : isTable  ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
-                                      : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
+                           : isTable || isStyleRatio
+                             ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
+                             : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
             if (item.MaxSize)
             {
               content = std::min(content, *item.MaxSize);
@@ -4618,7 +4660,7 @@ namespace krys::web::layout
             {
               content = std::min(content, item.MaxSize ? std::min(*specified, *item.MaxSize) : *specified);
             }
-            else if (transferredCross)
+            else if (transferredCross && isReplacedRatio)
             {
               content = std::min(content, throughRatio(*transferredCross));
             }
@@ -6754,10 +6796,52 @@ namespace krys::web::layout
             ? Maybe<LayoutSize>(ReplacedContentSize(box, containingBlockWidth, containingBlockHeight, edges,
                                                     _tree.MissingImage(box)))
             : null;
+        // With a ratio, an auto width comes from a specified height, or from top and bottom unless left and
+        // right size it too; an auto height otherwise comes from the width, even between top and bottom, as
+        // the render tree has it.
+        // @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio
+        auto aspectRatio = replacedSize ? null : BlockLayoutAspectRatioOf(box, edges);
+        auto ratioMinHeight =
+          BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style);
+        auto ratioMaxHeight =
+          BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style);
+        auto widthFromRatio = Maybe<LayoutUnit> {};
+        auto heightFromRatio = aspectRatio && style.Height().IsAuto() && !(top && bottom && !(left && right));
+        if (aspectRatio && style.Width().IsAuto())
+        {
+          auto heightForWidth =
+            BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
+          if (!heightForWidth && top && bottom && !(left && right))
+          {
+            heightForWidth = std::max(0_lu, containingBlockHeight - *top - *bottom - margin.Top
+                                              - margin.Bottom - verticalBorderAndPadding);
+          }
+          if (heightForWidth)
+          {
+            widthFromRatio = std::max(
+              0_lu, aspectRatio->WidthFor(BlockLayoutClamp(*heightForWidth, ratioMinHeight, ratioMaxHeight)
+                                          + verticalBorderAndPadding)
+                      - horizontalBorderAndPadding);
+          }
+        }
         auto horizontal =
-          solveHorizontal(replacedSize ? Maybe<LayoutUnit>(replacedSize->Width())
-                                       : BlockLayoutContentSize(style.Width(), containingBlockWidth,
-                                                                horizontalBorderAndPadding, style));
+          solveHorizontal(replacedSize     ? Maybe<LayoutUnit>(replacedSize->Width())
+                          : widthFromRatio ? widthFromRatio
+                                           : BlockLayoutContentSize(style.Width(), containingBlockWidth,
+                                                                    horizontalBorderAndPadding, style));
+        // A height from the ratio carries the height's limits to the width's.
+        auto transferredWidths =
+          heightFromRatio ? TransferredAspectRatioLimits(*aspectRatio, ratioMinHeight, ratioMaxHeight,
+                                                         verticalBorderAndPadding, true)
+                          : BlockLayoutSizeLimits {};
+        if (transferredWidths.Maximum != LayoutUnit::Max())
+        {
+          if (auto maximum = std::max(0_lu, transferredWidths.Maximum - horizontalBorderAndPadding);
+              horizontal.Width > maximum)
+          {
+            horizontal = solveHorizontal(maximum);
+          }
+        }
         if (auto maximum = BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth,
                                                   horizontalBorderAndPadding, style);
             maximum && horizontal.Width > *maximum)
@@ -6769,6 +6853,20 @@ namespace krys::web::layout
             minimum && horizontal.Width < *minimum)
         {
           horizontal = solveHorizontal(minimum);
+        }
+        // A width from the ratio is at least the content's minimum, with an auto min width; one carried from
+        // the height's minimum is a minimum too.
+        auto ratioMinimum =
+          transferredWidths.Minimum > 0
+            ? Maybe<LayoutUnit>(std::max(0_lu, transferredWidths.Minimum - horizontalBorderAndPadding))
+            : null;
+        if (widthFromRatio && style.MinWidth().IsAuto())
+        {
+          ratioMinimum = ContentIntrinsicWidths(box).Minimum;
+        }
+        if (ratioMinimum && horizontal.Width < *ratioMinimum)
+        {
+          horizontal = solveHorizontal(ratioMinimum);
         }
 
         // Vertically the same, except that an auto height is the content's, and top takes the static position
@@ -6791,7 +6889,7 @@ namespace krys::web::layout
           height = BlockLayoutClamp(*height, minHeight, maxHeight);
           contentHeight = height;
         }
-        else if (top && bottom)
+        else if (top && bottom && !heightFromRatio)
         {
           auto fill = std::max(0_lu, containingBlockHeight - *top - *bottom - margin.Top - margin.Bottom
                                        - verticalBorderAndPadding);

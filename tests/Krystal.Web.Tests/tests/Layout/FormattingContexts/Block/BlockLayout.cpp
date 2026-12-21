@@ -1750,4 +1750,56 @@ namespace krys::web::layout::tests
       u8R"html(<div id=x style="float: left; clear: left"><div id=y style="max-height: 10px; aspect-ratio: 2">xxxxxxxx</div></div>)html"
       u8R"html(<div id=z style="float: left; clear: left"><div id=z1 style="min-height: 30px; aspect-ratio: 2"></div></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: images with aspect ratios match the render tree",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio]")
+  {
+    // `aspect-ratio` replaces an image's natural ratio, or with `auto` gives it one only when it has none;
+    // with `box-sizing: border-box`, a ratio alone is of its border box.
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { width: 200px; margin-bottom: 10px })html"
+      u8R"html( img { display: block }</style><section>)html"
+      u8R"html(<img id=a src="file:///image.png" style="aspect-ratio: 2"><img id=b src="file:///image.png" style="aspect-ratio: 2; width: 40px">)html"
+      u8R"html(<img id=c src="file:///image.png" style="aspect-ratio: 1 / 2; height: 30px"><img id=d src="file:///image.png" style="aspect-ratio: auto 3; width: 30px">)html"
+      u8R"html(<img id=e src="file:///image.png" style="aspect-ratio: 2; width: 40px; padding: 4px; box-sizing: border-box">)html"
+      u8R"html(<img id=f src="file:///image.png" style="aspect-ratio: auto 2; width: 40px; padding: 4px; box-sizing: border-box">)html"
+      u8R"html(<img id=g style="aspect-ratio: 2; width: 40px; border: 1px solid"></section>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"a")).GetCachedImage();
+    REQUIRE(cachedImage);
+    REQUIRE(cachedImage->HasImage());
+
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned boxes with aspect ratios match the render tree",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio]")
+  {
+    // An auto width comes from a specified height, or from top and bottom unless left and right are set too;
+    // otherwise an auto height comes from the width, even between top and bottom.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { position: relative; width: 200px; height: 100px; margin-bottom: 10px } div { position: absolute; aspect-ratio: 2 }",
+      u8R"html(<section><div id=a style="height: 20px"></div><div id=b style="top: 10px; bottom: 50px; left: 5px"></div><div id=c style="top: 10px; bottom: 50px; left: 5px; right: 5px"></div></section>)html"
+      u8R"html(<section><div id=d style="width: 40px; top: 30px"></div><div id=e style="left: 0; right: 100px"></div><div id=f style="height: 10px">xxxxxxxx</div><div id=g style="top: 0; max-height: 15px">x</div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: flex items with aspect ratios match the render tree",
+            "[Layout][BlockLayout][css-flexbox-1][css-sizing-4:aspect-ratio]")
+  {
+    // An item's flex base size comes through its ratio from a definite cross size, its own or its single
+    // line's when it's stretched; its height follows the width it's flexed to, and in a column its height
+    // laid out at its width.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 200px; margin-bottom: 10px } div { aspect-ratio: 2 }",
+      u8R"html(<section style="align-items: flex-start"><div id=a style="height: 20px"></div><div id=b style="width: 30px"></div><div id=c style="flex: 1">x</div></section>)html"
+      u8R"html(<section style="height: 30px"><div id=d></div><div id=e style="align-self: center">xx</div><div id=f style="height: 10px; box-sizing: border-box; padding: 2px; min-width: 0"></div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 150px"><div id=g></div><div id=h style="width: 40px"></div><div id=i style="align-self: flex-start">xxx</div></section>)html"
+      u8R"html(<section style="flex-direction: column"><div id=j style="width: 60px; flex: 1"></div><div id=k style="aspect-ratio: 1 / 2; align-self: center; width: 10px"></div></section>)html"));
+  }
 }
