@@ -1953,4 +1953,24 @@ namespace krys::web::layout::tests
       u8R"html(<section id=g style="flex-direction: column; justify-content: flex-end; padding: 2px"><div></div><div></div></section>)html"
       u8R"html(<section id=h style="flex-wrap: wrap-reverse"><div style="width: 80px"></div><div style="width: 80px"></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: percentages in flex containers match the render tree",
+            "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // A percentage flex basis or height in a column with no definite height counts as `content`; an item's
+    // children resolve percentage heights against its stretched or flexed size, which counts as definite.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 200px; margin-bottom: 10px; border: 1px solid } div { border: 1px "
+      u8"solid }",
+      u8R"html(<section style="flex-direction: column"><div id=a style="flex-basis: 50%">x</div><div id=b style="height: 50%">x</div><div id=c style="flex: 1 1 30%">xx</div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 100px"><div id=d style="flex-basis: 50%">x</div><div id=e style="height: 20%">x</div><div id=f style="flex: 1"><div id=g style="height: 50%"></div></div></section>)html"
+      u8R"html(<section style="height: 60px"><div id=h><div id=i style="height: 50%"></div></div><div id=j style="align-self: flex-start"><div id=k style="height: 50%">x</div></div></section>)html"
+      u8R"html(<section><div id=l style="height: 40px"></div><div id=m><div id=n style="height: 50%"></div></div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 80px"><div id=o style="flex: 1 0 0"><div id=p style="height: 25%"></div></div><div id=q style="flex: 2 0 0"><div id=r style="height: 100%; min-height: 0"></div></div></section>)html"
+      u8R"html(<section style="flex-direction: column; min-height: 50px"><div id=s style="flex: 1"><div id=t style="height: 50%"></div></div></section>)html"
+      u8R"html(<section style="flex-wrap: wrap; height: 60px"><div id=u style="width: 150px"><div id=v style="height: 50%"></div></div><div id=w style="width: 150px">x</div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 70px"><div id=x style="flex-basis: 10%; flex-shrink: 0"><div id=y style="height: 100%"></div></div><div id=z style="height: 40%; flex-shrink: 0"></div></section>)html"
+      u8R"html(<section style="flex-direction: column"><div id=a1 style="flex: 0 0 40px"><div id=a2 style="height: 50%"></div></div><div id=a3 style="height: 30px"><div id=a4 style="height: 50%"></div></div>)html"
+      u8R"html(<div id=a5 style="height: 30px; flex-grow: 1; min-height: 40px"><div id=a6 style="height: 50%"></div></div></section>)html"));
+  }
 }

@@ -2309,6 +2309,10 @@ namespace krys::web::layout
       /// across its lines, which its scrollable overflow takes in.
       HashMap<const Box *, LayoutSize> _flexStartOverflows;
 
+      /// @brief The flex items given heights their children's percentage heights don't resolve against: those
+      /// flexed from an indefinite basis in a column with no definite height.
+      HashSet<const Box *> _indefiniteFlexedHeights;
+
     public:
       explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
       {
@@ -2895,7 +2899,7 @@ namespace krys::web::layout
         // mode, past an auto height, its containing block's, less the body's and the root's margins, borders
         // and padding; but not past a table cell, an absolutely positioned box or the initial containing
         // block.
-        auto percentageBasis = definiteHeight;
+        auto percentageBasis = _indefiniteFlexedHeights.contains(&box) ? null : definiteHeight;
         // With a ratio, an auto height comes from the width, which children's percentages resolve against
         // (by the ratio rounded to a 64th, as the render tree has it).
         auto heightFromRatio = Maybe<LayoutUnit> {};
@@ -4282,6 +4286,8 @@ namespace krys::web::layout
         Maybe<LayoutUnit> MaxSize;
         LayoutUnit FlexedSize;
         bool Frozen {false};
+        /// @brief Whether its flex basis is definite: a length, or its main size's.
+        bool DefiniteBasis {false};
 
         css::used::SelfAlignment Alignment;
         BoxFragment Fragment;
@@ -4693,6 +4699,7 @@ namespace krys::web::layout
               base = innerFromStyle(*preferred);
             }
           }
+          item.DefiniteBasis = base.has_value();
           // An item with a ratio (a replaced item's natural one, or its `aspect-ratio`) and a definite cross
           // size takes its main size from them: its own cross size, or, stretched in a single line, its
           // container's less its margins, as the render tree has it; the cross axis's min and max sizes,
@@ -4969,10 +4976,18 @@ namespace krys::web::layout
           for (auto &item : line.Items)
           {
             const auto &itemStyle = item.Box->Style();
+            // Its flexed height is definite only in a column of definite height, or from a definite flex
+            // basis, as the render tree has it.
+            // @see https://drafts.csswg.org/css-flexbox-1/#definite-sizes
+            if (isColumn && !definiteHeight && !item.DefiniteBasis)
+            {
+              _indefiniteFlexedHeights.insert(item.Box);
+            }
             auto laidOut = isColumn ? LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats,
                                                      null, item.CrossSize, item.FlexedSize)
                                     : LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats,
                                                      null, item.FlexedSize, null);
+            _indefiniteFlexedHeights.erase(item.Box);
             auto &margin = item.Edges.Margin;
             auto setAutoMargin = [&](const auto &marginStyle, LayoutUnit &used)
             {
