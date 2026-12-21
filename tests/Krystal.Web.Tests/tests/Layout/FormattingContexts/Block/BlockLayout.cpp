@@ -1717,4 +1717,17 @@ namespace krys::web::layout::tests
     auto tree = BoxTree::Build(*fixture.Document);
     CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
   }
+
+  TEST_CASE("BlockLayout: table flex items match the render tree", "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // A table flexes from its columns' widths, never below its minimum, and stretches its rows across the
+    // line.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 300px; margin-bottom: 10px } table { border-spacing: 2px } td { "
+      u8"padding: 0 }",
+      u8R"html(<section><table id=a><tr><td id=b>xx xx</td><td id=c>x</td></tr></table><div id=d style="flex: 1; height: 10px"></div></section>)html"
+      u8R"html(<section style="height: 50px"><table id=e style="flex: 1; border: 3px solid; border-top: 0"><tr><td id=f>xx</td></tr><tr><td id=g>x</td></tr></table><div id=h style="width: 50px">x</div></section>)html"
+      u8R"html(<section style="width: 30px"><table id=i style="flex-shrink: 1"><tr><td id=j>xxxx</td><td id=k>xx</td></tr></table><table id=l style="min-width: 0"><tr><td id=m>xxx</td></tr></table></section>)html"
+      u8R"html(<section style="flex-direction: column; width: 100px"><table id=n><tr><td id=o>xx</td></tr></table><table id=p style="align-self: center"><tr><td id=q>x</td></tr></table></section>)html"));
+  }
 }

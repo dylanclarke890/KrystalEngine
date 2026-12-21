@@ -2462,8 +2462,16 @@ namespace krys::web::layout
         auto originalInsetContentHeight = insetContentHeight;
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
+          // A flex item's sizes are its border box's, less its borders and padding.
+          auto flexEdges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
+          auto givenWidth = box.IsFlexItem() && insetContentWidth
+                              ? Maybe<LayoutUnit>(*insetContentWidth + flexEdges.HorizontalBorderAndPadding())
+                              : null;
+          auto givenHeight = box.IsFlexItem() && insetContentHeight
+                               ? Maybe<LayoutUnit>(*insetContentHeight + flexEdges.VerticalBorderAndPadding())
+                               : null;
           return LayoutTableBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
-                                borderBoxWidthBesideFloats);
+                                borderBoxWidthBesideFloats, givenWidth, givenHeight);
         }
         auto edges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
         if (borders)
@@ -4173,7 +4181,6 @@ namespace krys::web::layout
       /// @p definiteHeight high if that's definite (with @p minHeight and @p maxHeight limiting an auto one),
       /// at @p contentOrigin in its border box, as the render tree does, adding their fragments to
       /// @p fragment in their order; and returns the height its content asks for and its baselines.
-      /// @note FIXME: Table items.
       /// @see https://drafts.csswg.org/css-flexbox-1/#layout-algorithm
       KRYS_NODISCARD FlexContentLayout LayoutFlexItems(const ElementBox &container, LayoutUnit width,
                                                        Maybe<LayoutUnit> definiteHeight,
@@ -4295,7 +4302,10 @@ namespace krys::web::layout
             // Its content's height, with percentages in it unresolved.
             auto laidOut =
               LayoutBlockBox(*child, width, null, 0_lu, 0_lu, floats, null, item.CrossSize, null);
-            contentSize = laidOut.ContentHeight + verticalScrollbars;
+            // A table's is its height.
+            contentSize = itemStyle.Display() == css::computed::Display::Table
+                            ? laidOut.Fragment.BorderBoxRect.Height() - item.MainBorderAndPadding
+                            : laidOut.ContentHeight + verticalScrollbars;
             item.IntrinsicMainSize = laidOut.Fragment.BorderBoxRect.Height() - item.MainBorderAndPadding;
           }
 
@@ -4370,8 +4380,10 @@ namespace krys::web::layout
             // A replaced item's content size is its size through its ratio from a cross size it's given, or
             // else in a column its natural height; and a size through its ratio from a definite cross size
             // caps its minimum, as the render tree has it.
+            auto isTable = itemStyle.Display() == css::computed::Display::Table;
             auto content = ratio && explicitCross ? throughRatio(*explicitCross)
                            : isColumn ? (child->IsReplacedBox() ? child->IntrinsicHeight() : *contentSize)
+                           : isTable  ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
                                       : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
             if (item.MaxSize)
             {
@@ -4386,6 +4398,12 @@ namespace krys::web::layout
               content = std::min(content, throughRatio(*transferredCross));
             }
             item.MinSize = content;
+          }
+          // A table is never narrower than its minimum width, as the render tree has it.
+          if (!isColumn && itemStyle.Display() == css::computed::Display::Table)
+          {
+            item.MinSize =
+              std::max(item.MinSize, BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding);
           }
           item.HypotheticalSize = item.ConstrainedSize(item.BaseSize);
           items.push_back(krys::move(item));
@@ -4805,7 +4823,9 @@ namespace krys::web::layout
       KRYS_NODISCARD LaidOutBlockBox LayoutTableBox(const ElementBox &table, LayoutUnit containingBlockWidth,
                                                     Maybe<LayoutUnit> containingBlockHeight,
                                                     LayoutUnit contentLeft, LayoutUnit top,
-                                                    Maybe<LayoutUnit> borderBoxWidthBesideFloats) noexcept
+                                                    Maybe<LayoutUnit> borderBoxWidthBesideFloats,
+                                                    Maybe<LayoutUnit> givenWidth = null,
+                                                    Maybe<LayoutUnit> givenHeight = null) noexcept
       {
         // FIXME: visibility: collapse on columns and column groups, which the render tree ignores.
         const auto &style = table.Style();
@@ -4819,10 +4839,16 @@ namespace krys::web::layout
 
         // Its width: the specified one, or else as much of the containing block as its columns would take,
         // within min-width and max-width but at least its minimum.
+        // A width it's given, as a flex item's border box, is its own, even below its minimum, as the render
+        // tree has it.
         auto width = 0_lu;
-        if (auto specified =
-              TableSpecifiedWidth(table, style.Width(), containingBlockWidth, borderAndPadding);
-            specified && *specified > 0)
+        if (givenWidth)
+        {
+          width = *givenWidth;
+        }
+        else if (auto specified =
+                   TableSpecifiedWidth(table, style.Width(), containingBlockWidth, borderAndPadding);
+                 specified && *specified > 0)
         {
           width = *specified;
         }
@@ -4834,19 +4860,25 @@ namespace krys::web::layout
             available, std::max(widths.ScaledWidth + widths.BordersPaddingAndSpacing, widths.Widths.Maximum));
         }
         if (auto maximum =
-              TableSpecifiedWidth(table, style.MaxWidth(), containingBlockWidth, borderAndPadding))
+              TableSpecifiedWidth(table, style.MaxWidth(), containingBlockWidth, borderAndPadding);
+            maximum && !givenWidth)
         {
           width = std::min(width, *maximum);
         }
-        width = std::max(width, widths.Widths.Minimum);
+        if (!givenWidth)
+        {
+          width = std::max(width, widths.Widths.Minimum);
+        }
         if (auto minimum =
-              TableSpecifiedWidth(table, style.MinWidth(), containingBlockWidth, borderAndPadding))
+              TableSpecifiedWidth(table, style.MinWidth(), containingBlockWidth, borderAndPadding);
+            minimum && !givenWidth)
         {
           width = std::max(width, *minimum);
         }
-        // A float's and an inline table's auto margins are 0.
+        // A float's, an inline table's and a flex item's auto margins are 0.
         if (auto remaining = containingBlockWidth - margin.Left - width - margin.Right;
-            remaining > 0 && !table.IsFloatingPositioned() && !table.IsInlineTableBox())
+            remaining > 0 && !table.IsFloatingPositioned() && !table.IsInlineTableBox()
+            && !table.IsFlexItem())
         {
           auto leftIsAuto = style.MarginLeft().IsAuto();
           auto rightIsAuto = style.MarginRight().IsAuto();
@@ -5166,6 +5198,12 @@ namespace krys::web::layout
             height && *height > 0)
         {
           specifiedHeight = *height;
+        }
+        // A height it's given, as a flex item's border box, takes in its captions above and its borders and
+        // padding. FIXME: Captions below it.
+        if (givenHeight)
+        {
+          specifiedHeight = std::max(specifiedHeight, *givenHeight - verticalBorderAndPadding - tableBoxTop);
         }
         if (auto maximum =
               TableContentHeight(table, style.MaxHeight(), verticalBorderAndPadding, containingBlockHeight))
