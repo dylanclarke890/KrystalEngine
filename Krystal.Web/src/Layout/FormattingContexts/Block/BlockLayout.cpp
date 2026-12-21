@@ -2272,6 +2272,9 @@ namespace krys::web::layout
       /// scrollbars.
       HashSet<const Box *> _outOfFlowScrollbarRelayouts;
 
+      /// @brief The block boxes whose top margins their containers' `margin-trim` trims, as they're laid out.
+      HashSet<const Box *> _trimmedTopMargins;
+
     public:
       explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
       {
@@ -2643,6 +2646,12 @@ namespace krys::web::layout
         // Its scrollbars take room from its content: from a width or height its caller gives too.
         edges.Scrollbar = ScrollbarSpace(box);
         auto &[margin, border, padding, scrollbar] = edges;
+        // Its container's `margin-trim` may trim its top margin.
+        auto topIsTrimmed = _trimmedTopMargins.contains(&box);
+        if (topIsTrimmed)
+        {
+          margin.Top = 0_lu;
+        }
         auto horizontalScrollbars = scrollbar.Left + scrollbar.Right;
         auto verticalScrollbars = scrollbar.Top + scrollbar.Bottom;
         if (insetContentWidth)
@@ -2955,7 +2964,22 @@ namespace krys::web::layout
             // this box's top margin, and otherwise after the content so far and the margins between.
             // Clearance moves it below the floats it clears, and its margins no longer collapse with those
             // above.
-            auto childTopMargin = ResolveBlockLayoutBoxEdges(childBox.Style(), usedWidth).Margin.Top;
+            // `margin-trim: block-start` trims the top margins of the children at the top, and of those in
+            // them that collapse with theirs, as the render tree has it.
+            // @see https://drafts.csswg.org/css-box-4/#margin-trim-block
+            auto trimsTop = atTop
+                            && (style.MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart)
+                                || (topIsTrimmed && topAdjoinsChildren));
+            if (trimsTop)
+            {
+              _trimmedTopMargins.insert(&childBox);
+            }
+            else
+            {
+              _trimmedTopMargins.erase(&childBox);
+            }
+            auto childTopMargin =
+              trimsTop ? 0_lu : ResolveBlockLayoutBoxEdges(childBox.Style(), usedWidth).Margin.Top;
             auto estimatedMargins = pendingMargins;
             estimatedMargins.Add(childTopMargin);
             auto collapsesWithTop = atTop && topAdjoinsChildren;
@@ -3035,8 +3059,12 @@ namespace krys::web::layout
             }
             else if (laidOut.CollapsesThrough)
             {
-              pendingMargins = childTopMargins;
-              pendingMargins.Add(laidOut.BottomMargins);
+              // One collapsing through at the top loses its bottom margins too.
+              if (!trimsTop)
+              {
+                pendingMargins = childTopMargins;
+                pendingMargins.Add(laidOut.BottomMargins);
+              }
             }
             else
             {
@@ -3076,6 +3104,11 @@ namespace krys::web::layout
           }
         }
 
+        // `margin-trim: block-end` trims the margins at the end of its content.
+        if (style.MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd) && !box.IsFlexBox())
+        {
+          pendingMargins = {};
+        }
         // Margins of children that collapse through join the top margin if nothing comes after them, and the
         // last margins join the bottom margin, or else end the content.
         if (atTop && topAdjoinsChildren)
@@ -4390,6 +4423,18 @@ namespace krys::web::layout
         auto wraps = style.FlexWrap() != css::computed::FlexWrap::NoWrap;
         auto widths = IntrinsicWidths {};
         auto count = 0;
+        // `margin-trim` leaves out the first item's inline start margin and the last's inline end one.
+        const ElementBox *first = nullptr;
+        const ElementBox *last = nullptr;
+        for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          if (!Downcast<ElementBox>(*child).IsOutOfFlowPositioned())
+          {
+            first = first ? first : &Downcast<ElementBox>(*child);
+            last = &Downcast<ElementBox>(*child);
+          }
+        }
+        const auto &marginTrim = style.MarginTrim();
         for (auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
           const auto &item = Downcast<ElementBox>(*child);
@@ -4399,6 +4444,18 @@ namespace krys::web::layout
           }
           ++count;
           auto itemWidths = FlexItemOuterIntrinsicWidths(item);
+          auto margin = ResolveBlockLayoutBoxEdges(item.Style(), 0_lu).Margin;
+          auto leftToRight = style.IsLeftToRightDirection();
+          auto trimmed = 0_lu;
+          if (&item == first && marginTrim.Contains(css::computed::MarginTrimSide::InlineStart))
+          {
+            trimmed += leftToRight ? margin.Left : margin.Right;
+          }
+          if (&item == last && marginTrim.Contains(css::computed::MarginTrimSide::InlineEnd))
+          {
+            trimmed += leftToRight ? margin.Right : margin.Left;
+          }
+          itemWidths = {itemWidths.Minimum - trimmed, itemWidths.Maximum - trimmed};
           if (!isRow)
           {
             widths.Minimum = std::max(widths.Minimum, itemWidths.Minimum);
@@ -4682,15 +4739,53 @@ namespace krys::web::layout
         // @see https://drafts.csswg.org/css-flexbox-1/#algo-line-break
         auto lineBreakLength =
           isColumn ? (definiteHeight ? definiteHeight : maxHeight) : Maybe<LayoutUnit>(width);
+        // `margin-trim` trims the main axis margins at the start and end of each line, an item fitting if its
+        // trimmed end margin was all that didn't, and the cross axis margins at the start of the first line
+        // and the end of the last, as the render tree has it.
+        // @see https://drafts.csswg.org/css-box-4/#margin-trim-flex
         List<FlexLineLayout> lines;
+        const auto &marginTrim = style.MarginTrim();
+        auto leftToRight = style.IsLeftToRightDirection();
+        auto trimsMainStart = marginTrim.Contains(isColumn ? css::computed::MarginTrimSide::BlockStart
+                                                           : css::computed::MarginTrimSide::InlineStart);
+        auto trimsMainEnd = marginTrim.Contains(isColumn ? css::computed::MarginTrimSide::BlockEnd
+                                                         : css::computed::MarginTrimSide::InlineEnd);
+        auto trimsCrossStart = marginTrim.Contains(isColumn ? css::computed::MarginTrimSide::InlineStart
+                                                            : css::computed::MarginTrimSide::BlockStart);
+        auto trimsCrossEnd = marginTrim.Contains(isColumn ? css::computed::MarginTrimSide::InlineEnd
+                                                          : css::computed::MarginTrimSide::BlockEnd);
+        auto mainStartMarginOf = [&](FlexItemLayout &item) -> LayoutUnit &
+        {
+          auto &margin = item.Edges.Margin;
+          return isColumn ? margin.Top : leftToRight ? margin.Left : margin.Right;
+        };
+        auto mainEndMarginOf = [&](FlexItemLayout &item) -> LayoutUnit &
+        {
+          auto &margin = item.Edges.Margin;
+          return isColumn ? margin.Bottom : leftToRight ? margin.Right : margin.Left;
+        };
+        auto crossStartMarginOf = [&](FlexItemLayout &item) -> LayoutUnit &
+        {
+          auto &margin = item.Edges.Margin;
+          return isColumn ? (leftToRight ? margin.Left : margin.Right) : margin.Top;
+        };
+        auto crossEndMarginOf = [&](FlexItemLayout &item) -> LayoutUnit &
+        {
+          auto &margin = item.Edges.Margin;
+          return isColumn ? (leftToRight ? margin.Right : margin.Left) : margin.Bottom;
+        };
+        auto endLine = [&]
+        {
+          if (trimsMainEnd && !lines.empty() && !lines.back().Items.empty())
+          {
+            mainEndMarginOf(lines.back().Items.back()) = 0_lu;
+          }
+        };
         for (auto &item : items)
         {
           auto outer = item.HypotheticalSize + item.MainBorderAndPadding + item.MainMargins();
-          if (lines.empty())
-          {
-            lines.emplace_back();
-          }
-          else if (wraps && lineBreakLength)
+          auto startsLine = lines.empty();
+          if (!startsLine && wraps && lineBreakLength)
           {
             // Each item counts the gap after it, as the render tree has it.
             auto used = 0_lu;
@@ -4698,12 +4793,37 @@ namespace krys::web::layout
             {
               used += placed.HypotheticalSize + placed.MainBorderAndPadding + placed.MainMargins() + itemGap;
             }
-            if (used + outer > *lineBreakLength)
+            startsLine = used + outer > *lineBreakLength
+                         && !(trimsMainEnd && used + outer - mainEndMarginOf(item) <= *lineBreakLength);
+          }
+          if (startsLine)
+          {
+            endLine();
+            lines.emplace_back();
+            if (trimsMainStart)
             {
-              lines.emplace_back();
+              mainStartMarginOf(item) = 0_lu;
             }
           }
           lines.back().Items.push_back(krys::move(item));
+        }
+        endLine();
+        if (!lines.empty())
+        {
+          for (auto &item : lines.front().Items)
+          {
+            if (trimsCrossStart)
+            {
+              crossStartMarginOf(item) = 0_lu;
+            }
+          }
+          for (auto &item : lines.back().Items)
+          {
+            if (trimsCrossEnd)
+            {
+              crossEndMarginOf(item) = 0_lu;
+            }
+          }
         }
 
         auto justify = css::ToUsed<css::used::ContentAlignment>(

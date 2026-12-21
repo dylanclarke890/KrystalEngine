@@ -1802,4 +1802,50 @@ namespace krys::web::layout::tests
       u8R"html(<section style="flex-direction: column; height: 150px"><div id=g></div><div id=h style="width: 40px"></div><div id=i style="align-self: flex-start">xxx</div></section>)html"
       u8R"html(<section style="flex-direction: column"><div id=j style="width: 60px; flex: 1"></div><div id=k style="aspect-ratio: 1 / 2; align-self: center; width: 10px"></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: margin trimming matches the render tree", "[Layout][BlockLayout][css-box-4:margin-trim]")
+  {
+    // A block container trims its first children's top margins, and those collapsing with them.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 200px; border: 1px solid; margin-bottom: 10px } p { margin: 10px 0; height: 10px }",
+      u8R"html(<section style="margin-trim: block-start"><p id=a></p><p id=b></p></section>)html"
+      u8R"html(<section style="margin-trim: block-start"><div id=c style="margin-top: 5px"><p id=d></p></div><p id=e></p></section>)html"
+      u8R"html(<section style="margin-trim: block-start"><div id=f style="margin: 7px 0"></div><p id=g></p></section>)html"
+      u8R"html(<section style="margin-trim: block-start"><div id=k style="border-top: 1px solid"><p id=l></p></div><p id=m></p></section>)html"));
+    // A flex container trims its items' margins at the start and end of each line along the main axis, and
+    // at the start of its first line and the end of its last across it.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 200px; border: 1px solid; margin-bottom: 10px } div { width: 50px; height: 10px; margin: 5px 7px }",
+      u8R"html(<section style="margin-trim: inline"><div id=a></div><div id=b></div></section>)html"
+      u8R"html(<section style="margin-trim: block; align-items: flex-start"><div id=c></div><div id=d style="height: 20px"></div></section>)html"
+      u8R"html(<section style="margin-trim: inline-end; flex-wrap: wrap; width: 121px"><div id=e></div><div id=f></div><div id=g></div></section>)html"
+      u8R"html(<section style="margin-trim: block inline; flex-wrap: wrap; width: 130px"><div id=h></div><div id=i></div><div id=j></div></section>)html"
+      u8R"html(<section style="margin-trim: block; flex-direction: column"><div id=k></div><div id=l></div></section>)html"
+      u8R"html(<section style="margin-trim: inline-start; direction: rtl"><div id=m></div><div id=n></div></section>)html"
+      u8R"html(<section style="margin-trim: inline; float: left; width: auto"><div id=o></div><div id=p></div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: block-end margin trimming", "[Layout][BlockLayout][css-box-4:margin-trim-block]")
+  {
+    // A block container trims the margins at the end of its content: its last child's bottom margin, and
+    // those collapsing with it. (The render tree marks them trimmed but still counts them in its height.)
+    ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { width: 200px; )html"
+                             u8R"html(border: 1px solid; margin-trim: block-end } p { margin: 10px 0; height: 10px })html"
+                             u8R"html(</style><body><section><p></p><div style="margin-bottom: 6px"><p></p></div></section>)html"
+                             u8R"html(<section><p></p><div></div></section>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x64\n"
+             u8"    body at (0,0) size 800x64\n"
+             u8"      section at (0,0) size 202x42\n"
+             u8"        p at (1,11) size 200x10\n"
+             u8"        div at (1,31) size 200x10\n"
+             u8"          p at (0,0) size 200x10\n"
+             u8"      section at (0,42) size 202x22\n"
+             u8"        p at (1,11) size 200x10\n"
+             u8"        div at (1,31) size 200x0\n");
+  }
 }
