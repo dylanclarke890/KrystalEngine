@@ -204,6 +204,147 @@ namespace krys::web::layout
       return std::max(0_lu, *size - scrollbars);
     }
 
+    /// @brief A box's preferred aspect ratio, from its `aspect-ratio`, and its borders and padding, which a
+    /// ratio of its content box leaves out.
+    /// @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio
+    struct BlockLayoutAspectRatio
+    {
+      /// @brief Its width over its height.
+      double Ratio;
+      LayoutUnit HorizontalBorderAndPadding;
+      LayoutUnit VerticalBorderAndPadding;
+
+      /// @brief Whether the ratio is of its border box: `box-sizing: border-box` with a ratio alone.
+      bool OfBorderBox;
+
+      /// @brief The border box height a border box @p width wide gives, as the render tree works it out, by
+      /// @p ratio if given rather than its own.
+      KRYS_NODISCARD LayoutUnit HeightFor(LayoutUnit width, Maybe<double> ratio = null) const noexcept
+      {
+        auto used = ratio.value_or(Ratio);
+        if (OfBorderBox)
+        {
+          return std::max(VerticalBorderAndPadding, LayoutUnit(width.ToDouble() / used));
+        }
+        return LayoutUnit((width - HorizontalBorderAndPadding).ToDouble() / used) + VerticalBorderAndPadding;
+      }
+
+      /// @brief The border box width a border box @p height high gives.
+      KRYS_NODISCARD LayoutUnit WidthFor(LayoutUnit height) const noexcept
+      {
+        if (OfBorderBox)
+        {
+          return std::max(HorizontalBorderAndPadding, LayoutUnit(height.ToDouble() * Ratio));
+        }
+        return LayoutUnit((height - VerticalBorderAndPadding).ToDouble() * Ratio)
+               + HorizontalBorderAndPadding;
+      }
+    };
+
+    /// @brief @p box's preferred aspect ratio with its edges @p edges, if it applies: not to a replaced box
+    /// (whose ratio its own sizing takes), a table or a table cell. FIXME: Tables and replaced boxes.
+    KRYS_NODISCARD Maybe<BlockLayoutAspectRatio>
+      BlockLayoutAspectRatioOf(const ElementBox &box, const BlockLayoutBoxEdges &edges) noexcept
+    {
+      const auto &style = box.Style();
+      if (!style.AspectRatio().HasRatio() || box.IsReplacedBox() || box.IsTableBox() || box.IsTableCell()
+          || box.IsInitialContainingBlock())
+      {
+        return null;
+      }
+      return BlockLayoutAspectRatio {
+        style.LogicalAspectRatio(),
+        edges.Border.Left + edges.Padding.Left + edges.Padding.Right + edges.Border.Right,
+        edges.Border.Top + edges.Padding.Top + edges.Padding.Bottom + edges.Border.Bottom,
+        style.BoxSizingForAspectRatio() == css::computed::BoxSizing::BorderBox
+          && style.AspectRatio().IsRatio()};
+    }
+
+    /// @brief A box's limits along one axis, of its border box.
+    struct BlockLayoutSizeLimits
+    {
+      LayoutUnit Minimum;
+      LayoutUnit Maximum {LayoutUnit::Max()};
+    };
+
+    /// @brief @p limits on a size @p size along an axis, adjusted for an aspect ratio as the render tree
+    /// does: an automatic minimum (@p isAutomatic) no more than the size if it's specified (@p
+    /// sizeIsSpecified), nor than the maximum; and unless the size is specified, a min or max that isn't (@p
+    /// minIsSpecified,
+    /// @p maxIsSpecified) taking the limits of the other axis carried through the ratio, @p transferred.
+    /// @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio-size-transfers
+    /// @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio-minimum
+    KRYS_NODISCARD BlockLayoutSizeLimits ConstrainLimitsByAspectRatio(
+      BlockLayoutSizeLimits limits, BlockLayoutSizeLimits transferred, LayoutUnit size, bool isAutomatic,
+      bool sizeIsSpecified, bool minIsSpecified, bool maxIsSpecified) noexcept
+    {
+      auto &[minimum, maximum] = limits;
+      if (isAutomatic)
+      {
+        if (sizeIsSpecified)
+        {
+          minimum = std::min(minimum, size);
+        }
+        minimum = std::min(minimum, maximum);
+      }
+      if (sizeIsSpecified)
+      {
+        return limits;
+      }
+      if (!maxIsSpecified && transferred.Maximum != LayoutUnit::Max())
+      {
+        auto transferredMaximum = transferred.Maximum;
+        if (minIsSpecified && !isAutomatic)
+        {
+          transferredMaximum = std::max(transferredMaximum, minimum);
+        }
+        maximum = std::min(maximum, transferredMaximum);
+        if (isAutomatic)
+        {
+          minimum = std::min(minimum, maximum);
+        }
+      }
+      if (!minIsSpecified && transferred.Minimum > 0)
+      {
+        auto transferredMinimum = transferred.Minimum;
+        if (maxIsSpecified)
+        {
+          transferredMinimum = std::min(transferredMinimum, maximum);
+        }
+        minimum = std::max(minimum, transferredMinimum);
+      }
+      return limits;
+    }
+
+    /// @brief The limits along one axis that a box's min and max sizes along the other, @p otherMinimum and
+    /// @p otherMaximum (of its content box, with @p otherBorderAndPadding round it), give through its ratio
+    /// @p ratio: widths from heights if @p toWidth, else heights from widths. The maximum is never below the
+    /// minimum.
+    KRYS_NODISCARD BlockLayoutSizeLimits TransferredAspectRatioLimits(const BlockLayoutAspectRatio &ratio,
+                                                                      Maybe<LayoutUnit> otherMinimum,
+                                                                      Maybe<LayoutUnit> otherMaximum,
+                                                                      LayoutUnit otherBorderAndPadding,
+                                                                      bool toWidth) noexcept
+    {
+      auto limits = BlockLayoutSizeLimits {};
+      auto transfer = [&](LayoutUnit size)
+      {
+        return toWidth ? ratio.WidthFor(size) : ratio.HeightFor(size);
+      };
+      auto minimum = otherMinimum ? *otherMinimum + otherBorderAndPadding : 0_lu;
+      if (otherMinimum && minimum > 0)
+      {
+        limits.Minimum = transfer(minimum);
+      }
+      if (otherMaximum)
+      {
+        // A height's max is never below its min, as the render tree has it.
+        auto maximum = *otherMaximum + otherBorderAndPadding;
+        limits.Maximum = std::max(transfer(toWidth ? std::max(maximum, minimum) : maximum), limits.Minimum);
+      }
+      return limits;
+    }
+
     /// @brief How thick the scrollbars of a box with @p style are, as the theme draws them: 0 for overlay
     /// scrollbars, which take no room.
     KRYS_NODISCARD LayoutUnit BlockLayoutScrollbarThickness(const css::ComputedStyle &style) noexcept
@@ -2536,6 +2677,29 @@ namespace krys::web::layout
           std::max(0_lu, containingBlockWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
         auto width =
           insetContentWidth ? insetContentWidth : contentWidthFromStyle(style.Width(), containingBlockWidth);
+        // With a ratio, an auto width comes from a definite height, before the containing block or the
+        // content sizes it; and an auto height from the width.
+        // @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio
+        auto aspectRatio = BlockLayoutAspectRatioOf(box, edges);
+        auto widthIsSpecified = !insetContentWidth && width.has_value();
+        auto widthFromRatio = false;
+        if (!width && aspectRatio)
+        {
+          if (auto height = insetContentHeight
+                              ? insetContentHeight
+                              : contentHeightFromStyle(style.Height(), containingBlockHeight))
+          {
+            if (!insetContentHeight)
+            {
+              height =
+                BlockLayoutClamp(*height, contentHeightFromStyle(style.MinHeight(), containingBlockHeight),
+                                 contentHeightFromStyle(style.MaxHeight(), containingBlockHeight));
+            }
+            width = std::max(0_lu, aspectRatio->WidthFor(*height + verticalBorderAndPadding)
+                                     - horizontalBorderAndPadding);
+            widthFromRatio = true;
+          }
+        }
         if (!width && shrinksToFit)
         {
           auto intrinsic = ContentIntrinsicWidths(box);
@@ -2546,11 +2710,37 @@ namespace krys::web::layout
           // A float avoider narrowed to fit beside floats.
           width = std::max(0_lu, *borderBoxWidthBesideFloats - horizontalBorderAndPadding);
         }
-        auto usedWidth = insetContentWidth
-                           ? *insetContentWidth
-                           : BlockLayoutClamp(width.value_or(available),
-                                              contentWidthFromStyle(style.MinWidth(), containingBlockWidth),
-                                              contentWidthFromStyle(style.MaxWidth(), containingBlockWidth));
+        auto minWidth = contentWidthFromStyle(style.MinWidth(), containingBlockWidth);
+        auto maxWidth = contentWidthFromStyle(style.MaxWidth(), containingBlockWidth);
+        if (aspectRatio && !insetContentWidth)
+        {
+          // The automatic minimum width of a width from the ratio is its minimum content width: the width
+          // from the ratio, or the content's if wider. Unspecified limits come from the height's.
+          auto isAutomatic = widthFromRatio && style.MinWidth().IsAuto()
+                             && style.OverflowX() == css::computed::Overflow::Visible;
+          auto limits =
+            BlockLayoutSizeLimits {minWidth ? *minWidth + horizontalBorderAndPadding : 0_lu,
+                                   maxWidth ? *maxWidth + horizontalBorderAndPadding : LayoutUnit::Max()};
+          if (isAutomatic)
+          {
+            limits.Minimum = std::max(*width, box.FirstChild() ? ContentIntrinsicWidths(box).Minimum : 0_lu)
+                             + horizontalBorderAndPadding;
+          }
+          limits = ConstrainLimitsByAspectRatio(
+            limits,
+            TransferredAspectRatioLimits(*aspectRatio,
+                                         contentHeightFromStyle(style.MinHeight(), containingBlockHeight),
+                                         contentHeightFromStyle(style.MaxHeight(), containingBlockHeight),
+                                         verticalBorderAndPadding, true),
+            width.value_or(available) + horizontalBorderAndPadding, isAutomatic, widthIsSpecified,
+            minWidth.has_value(), maxWidth.has_value());
+          minWidth = std::max(0_lu, limits.Minimum - horizontalBorderAndPadding);
+          maxWidth = limits.Maximum == LayoutUnit::Max()
+                       ? null
+                       : Maybe<LayoutUnit>(std::max(0_lu, limits.Maximum - horizontalBorderAndPadding));
+        }
+        auto usedWidth = insetContentWidth ? *insetContentWidth
+                                           : BlockLayoutClamp(width.value_or(available), minWidth, maxWidth);
 
         // Auto margins of a block-level box in normal flow take what's left: shared if both are auto.
         // Over-constrained, the end margin gives way: the right one, which doesn't move the box, or in a
@@ -2616,6 +2806,16 @@ namespace krys::web::layout
         // and padding; but not past a table cell, an absolutely positioned box or the initial containing
         // block.
         auto percentageBasis = definiteHeight;
+        // With a ratio, an auto height comes from the width, which children's percentages resolve against
+        // (by the ratio rounded to a 64th, as the render tree has it).
+        auto heightFromRatio = Maybe<LayoutUnit> {};
+        if (aspectRatio && !definiteHeight && !insetContentHeight)
+        {
+          heightFromRatio = aspectRatio->HeightFor(usedWidth + horizontalBorderAndPadding);
+          percentageBasis = std::max(0_lu, aspectRatio->HeightFor(usedWidth + horizontalBorderAndPadding,
+                                                                  LayoutUnit(aspectRatio->Ratio).ToDouble())
+                                             - verticalBorderAndPadding);
+        }
         if (!percentageBasis && containingBlockHeight && PassesPercentageBasisThrough(box))
         {
           percentageBasis = *containingBlockHeight;
@@ -2888,6 +3088,31 @@ namespace krys::web::layout
         auto height = definiteHeight && !box.IsTableCell()
                         ? *definiteHeight
                         : BlockLayoutClamp(contentHeight, minHeight, maxHeight);
+        if (heightFromRatio)
+        {
+          // The automatic minimum height lets the content make it taller; unspecified limits come from the
+          // width's.
+          auto isAutomatic =
+            style.MinHeight().IsAuto() && style.OverflowY() == css::computed::Overflow::Visible;
+          auto limits =
+            BlockLayoutSizeLimits {minHeight ? *minHeight + verticalBorderAndPadding : 0_lu,
+                                   maxHeight ? *maxHeight + verticalBorderAndPadding : LayoutUnit::Max()};
+          if (isAutomatic)
+          {
+            limits.Minimum = box.FirstChild()
+                               ? std::max(*heightFromRatio, contentHeight + verticalBorderAndPadding)
+                               : *heightFromRatio;
+          }
+          limits = ConstrainLimitsByAspectRatio(
+            limits,
+            TransferredAspectRatioLimits(*aspectRatio,
+                                         contentWidthFromStyle(style.MinWidth(), containingBlockWidth),
+                                         contentWidthFromStyle(style.MaxWidth(), containingBlockWidth),
+                                         horizontalBorderAndPadding, false),
+            *heightFromRatio, isAutomatic, false, minHeight.has_value(), maxHeight.has_value());
+          height = std::max(0_lu, std::max(std::min(*heightFromRatio, limits.Maximum), limits.Minimum)
+                                    - verticalBorderAndPadding);
+        }
         // In quirks mode, the root and the body fill the viewport, less their margins, and the body's less
         // the root's margins, borders and padding.
         if (StretchesToViewport(box))
@@ -6817,13 +7042,48 @@ namespace krys::web::layout
                                            scrollbars, style);
         };
         auto widths = IntrinsicWidths {};
+        auto aspectRatio = BlockLayoutAspectRatioOf(box, edges);
+        auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
+        auto contentHeightFromStyle = [&](const auto &length)
+        {
+          return BlockLayoutLessScrollbars(
+            BlockLayoutContentSize(length, null, verticalBorderAndPadding, style),
+            edges.Scrollbar.Top + edges.Scrollbar.Bottom, style);
+        };
+        auto minHeight = contentHeightFromStyle(style.MinHeight());
+        auto maxHeight = contentHeightFromStyle(style.MaxHeight());
         if (auto width = contentWidthFromStyle(style.Width()))
         {
           widths = {*width, *width};
         }
+        else if (auto height = aspectRatio ? contentHeightFromStyle(style.Height()) : null)
+        {
+          // A definite height gives the width through the ratio, or the content's minimum if wider.
+          auto fromRatio =
+            aspectRatio->WidthFor(BlockLayoutClamp(*height, minHeight, maxHeight) + verticalBorderAndPadding)
+            - borderAndPadding;
+          if (style.MinWidth().IsAuto() && style.OverflowX() == css::computed::Overflow::Visible
+              && box.FirstChild())
+          {
+            fromRatio = std::max(fromRatio, ContentIntrinsicWidths(box).Minimum);
+          }
+          widths = {std::max(0_lu, fromRatio), std::max(0_lu, fromRatio)};
+        }
         else
         {
           widths = ContentIntrinsicWidths(box);
+          if (aspectRatio)
+          {
+            // The height's limits carried through the ratio limit the content's widths.
+            auto transferred = TransferredAspectRatioLimits(*aspectRatio, minHeight, maxHeight,
+                                                            verticalBorderAndPadding, true);
+            auto low = std::max(0_lu, transferred.Minimum - borderAndPadding);
+            auto high = std::max(0_lu, transferred.Maximum == LayoutUnit::Max()
+                                         ? LayoutUnit::Max()
+                                         : transferred.Maximum - borderAndPadding);
+            widths = {std::clamp(widths.Minimum, low, std::max(low, high)),
+                      std::clamp(widths.Maximum, low, std::max(low, high))};
+          }
         }
         auto minimum = contentWidthFromStyle(style.MinWidth());
         auto maximum = contentWidthFromStyle(style.MaxWidth());

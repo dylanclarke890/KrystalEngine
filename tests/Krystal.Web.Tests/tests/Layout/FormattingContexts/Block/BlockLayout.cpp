@@ -1730,4 +1730,24 @@ namespace krys::web::layout::tests
       u8R"html(<section style="width: 30px"><table id=i style="flex-shrink: 1"><tr><td id=j>xxxx</td><td id=k>xx</td></tr></table><table id=l style="min-width: 0"><tr><td id=m>xxx</td></tr></table></section>)html"
       u8R"html(<section style="flex-direction: column; width: 100px"><table id=n><tr><td id=o>xx</td></tr></table><table id=p style="align-self: center"><tr><td id=q>x</td></tr></table></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: aspect ratios match the render tree",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio]")
+  {
+    // An auto height comes from the width through the ratio (its content may make it taller, unless a min
+    // height or overflow says otherwise); an auto width from a definite height; and min and max sizes carry
+    // through the ratio from the other axis.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 200px; margin-bottom: 10px } div { aspect-ratio: 2 }",
+      u8R"html(<section><div id=a></div><div id=b style="width: 60px; padding: 3px 5px; border: 2px solid"></div><div id=c style="width: 50px; box-sizing: border-box; padding: 5px"></div></section>)html"
+      u8R"html(<section><div id=d style="width: 40px">xx xx xx xx xx xx</div><div id=e style="width: 40px; min-height: 0">xx xx xx xx xx xx</div><div id=f style="width: 40px; overflow: hidden">xx xx xx</div></section>)html"
+      u8R"html(<section><div id=g style="height: 30px"></div><div id=h style="height: 30px">xxxxxxxx</div><div id=i style="height: 30px; max-width: 40px"></div><div id=j style="aspect-ratio: auto 1 / 2; width: 20px; padding: 2px"></div></section>)html"
+      u8R"html(<section><div id=k style="max-height: 50px"></div><div id=l style="min-height: 120px; width: 50px"></div><div id=m style="max-width: 100px; min-height: 20px"></div></section>)html"
+      u8R"html(<section><div id=n style="width: 100px"><div id=o style="height: 50%; aspect-ratio: auto"></div></div><div id=p style="float: left; height: 20px"></div><div id=q style="float: left; max-height: 10px">x</div></section>)html"
+      u8R"html(<section><span id=r style="display: inline-block; height: 16px">x</span><span id=s style="display: inline-block; aspect-ratio: 1; width: 25px"></span></section>)html"
+      u8R"html(<section><div id=t style="min-height: 120px"></div><div id=u style="max-height: 20px"></div></section>)html"
+      u8R"html(<section><div id=v style="float: left"><div id=w style="height: 20px; aspect-ratio: 3"></div></div>)html"
+      u8R"html(<div id=x style="float: left; clear: left"><div id=y style="max-height: 10px; aspect-ratio: 2">xxxxxxxx</div></div>)html"
+      u8R"html(<div id=z style="float: left; clear: left"><div id=z1 style="min-height: 30px; aspect-ratio: 2"></div></div></section>)html"));
+  }
 }
