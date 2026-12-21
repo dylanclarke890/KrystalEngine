@@ -3,6 +3,7 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundLayers.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
@@ -12,6 +13,7 @@
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskLayer.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
@@ -195,6 +197,9 @@ namespace krys::web::painting
       /// @brief Whether its colour carries its box shadow as a drop shadow.
       bool CarriesShadow {false};
 
+      /// @brief Whether it's painted with its box's mask layers rather than its background.
+      bool IsMask {false};
+
       /// @brief For a layer clipped to text: the fragment whose text it is, at @p TextOffset, and the inline
       /// box the text must be in, if it's an inline box's background.
       const BoxFragment *TextFragment {nullptr};
@@ -324,9 +329,10 @@ namespace krys::web::painting
 
     /// @brief A background layer's tile size in a positioning area @p areaSize, by its `background-size`.
     /// @see https://drafts.csswg.org/css-backgrounds-3/#background-size
-    KRYS_NODISCARD LayoutSize BackgroundTileSize(const css::computed::BackgroundLayer &layer,
-                                                 const StyleImage *image, const css::ComputedStyle &style,
-                                                 LayoutSize areaSize, float deviceScaleFactor) noexcept
+    template <typename TLayer>
+    KRYS_NODISCARD LayoutSize BackgroundTileSize(const TLayer &layer, const StyleImage *image,
+                                                 const css::ComputedStyle &style, LayoutSize areaSize,
+                                                 float deviceScaleFactor) noexcept
     {
       auto devicePixel = LayoutUnit(1.f / deviceScaleFactor);
       auto natural = areaSize;
@@ -400,8 +406,8 @@ namespace krys::web::painting
     /// @brief How a background layer's image tiles over @p area, in device pixels, by its origin, size,
     /// position, repeat and attachment; fixed, it tiles over the viewport @p viewport.
     /// @see https://drafts.csswg.org/css-backgrounds-3/#background-repeat
-    KRYS_NODISCARD BackgroundTiling ComputeBackgroundTiling(const css::computed::BackgroundLayer &layer,
-                                                            const StyleImage &image,
+    template <typename TLayer>
+    KRYS_NODISCARD BackgroundTiling ComputeBackgroundTiling(const TLayer &layer, const StyleImage &image,
                                                             const FragmentBackgroundArea &area,
                                                             const LayoutRect &viewport,
                                                             float deviceScaleFactor) noexcept
@@ -598,10 +604,29 @@ namespace krys::web::painting
 
     /// @brief Paints one of @p area's background layers, @p layer, with the background colour @p colour under
     /// it if it's the bottom one.
+    /// @brief The operator a mask layer is drawn onto the layers below it with: none for the bottom one.
+    /// @see https://drafts.csswg.org/css-masking-1/#the-mask-composite
+    KRYS_NODISCARD CompositeOperator FragmentMaskCompositeOperator(css::computed::MaskComposite composite,
+                                                                   bool isBottomLayer) noexcept
+    {
+      if (isBottomLayer)
+      {
+        return CompositeOperator::SourceOver;
+      }
+      switch (composite)
+      {
+        case css::computed::MaskComposite::Add:       return CompositeOperator::SourceOver;
+        case css::computed::MaskComposite::Subtract:  return CompositeOperator::SourceOut;
+        case css::computed::MaskComposite::Intersect: return CompositeOperator::SourceIn;
+        case css::computed::MaskComposite::Exclude:   return CompositeOperator::Xor;
+      }
+      krys_unreachable();
+    }
+
+    template <typename TLayer>
     void PaintFragmentBackgroundLayer(GraphicsContext &context, const FragmentBackgroundArea &area,
-                                      const css::computed::BackgroundLayer &layer, bool isBottom,
-                                      Colour colour, const FragmentPaintScope &scope,
-                                      float deviceScaleFactor) noexcept
+                                      const TLayer &layer, bool isBottom, Colour colour,
+                                      const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &boxStyle = *area.BoxStyle;
       auto clip = area.AtBorderBox ? css::computed::FillBox::BorderBox : layer.GetClip();
@@ -775,11 +800,19 @@ namespace krys::web::painting
                              ? ImageQualityController::InterpolationQualityFromStyle(boxStyle).value_or(
                                  InterpolationQuality::Default)
                              : InterpolationQuality::Default;
-            (void)context.DrawTiledImage(
-              *drawn, RectF(destination), PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
-              SizeF(tiling.Space),
-              {CompositeOperator::SourceOver, css::ConvertToPlatform(layer.GetBlendMode()),
-               img::ImageOrientation::Orientation::FromImage, quality});
+            // A mask layer combines with those below it by its composite operator, by alpha or luminance.
+            auto op = CompositeOperator::SourceOver;
+            GraphicsContextStateSaver maskStateSaver(context, SameType<TLayer, css::computed::MaskLayer>);
+            if constexpr (SameType<TLayer, css::computed::MaskLayer>)
+            {
+              op = FragmentMaskCompositeOperator(layer.GetComposite(), isBottom);
+              context.SetDrawLuminanceMask(layer.GetMaskMode() == css::computed::MaskMode::Luminance);
+            }
+            (void)context.DrawTiledImage(*drawn, RectF(destination),
+                                         PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
+                                         SizeF(tiling.Space),
+                                         {op, css::ConvertToPlatform(layer.GetBlendMode()),
+                                          img::ImageOrientation::Orientation::FromImage, quality});
           }
         }
       }
@@ -798,6 +831,16 @@ namespace krys::web::painting
     {
       if (area.Rect.IsEmpty())
       {
+        return;
+      }
+      if (area.IsMask)
+      {
+        const auto &maskLayers = area.LayersStyle->MaskLayers();
+        for (const auto &layer : maskLayers.UsedValues() | std::views::reverse)
+        {
+          PaintFragmentBackgroundLayer(context, area, layer, &layer == &maskLayers.UsedLast(), Colour(),
+                                       scope, deviceScaleFactor);
+        }
         return;
       }
       const auto &layers = area.LayersStyle->BackgroundLayers();
@@ -1800,6 +1843,58 @@ namespace krys::web::painting
       }
     }
 
+    /// @brief Paints @p image (a border image or mask border) of @p item, a piece of a split inline box on
+    /// @p fragment's lines at @p itemRect, as the render tree does: one image over the strip its pieces make
+    /// end to end in line order, clipped to the piece, out to the image's outsets on its closed sides.
+    template <typename TImage>
+    void PaintInlineNinePieceStrip(GraphicsContext &context, const BoxFragment &fragment,
+                                   const layout::InlineFragment &item, const LayoutRect &itemRect,
+                                   const TImage &image, float deviceScaleFactor, bool asBorder) noexcept
+    {
+      const auto &style = item.GeneratingBox->Style();
+      auto before = 0_lu;
+      auto total = 0_lu;
+      auto seenItem = false;
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &other : line.Items)
+        {
+          if (other.GeneratingBox.get() != item.GeneratingBox.get())
+          {
+            continue;
+          }
+          seenItem |= &other == &item;
+          before += seenItem ? 0_lu : other.Rect.Width();
+          total += other.Rect.Width();
+        }
+      }
+      auto outsets = css::used::ImageOutsets(style, image);
+      auto clipRect = itemRect;
+      clipRect.SetY(itemRect.Y() - outsets.Top());
+      clipRect.SetHeight(itemRect.Height() + outsets.Top() + outsets.Bottom());
+      if (item.IsFirstForBox)
+      {
+        clipRect.SetX(itemRect.X() - outsets.Left());
+        clipRect.SetWidth(itemRect.Width() + outsets.Left());
+      }
+      if (item.IsLastForBox)
+      {
+        clipRect.SetWidth(clipRect.Width() + outsets.Right());
+      }
+      GraphicsContextStateSaver stateSaver(context);
+      context.Clip(RectF(clipRect));
+      auto strip = LayoutRect(itemRect.X() - before, itemRect.Y(), total, itemRect.Height());
+      if (asBorder)
+      {
+        BorderPainter(context, deviceScaleFactor).PaintBorder(strip, style);
+        return;
+      }
+      if constexpr (SameType<TImage, css::computed::MaskBorder>)
+      {
+        BorderPainter(context, deviceScaleFactor).PaintNinePieceImage(strip, style, image);
+      }
+    }
+
     /// @brief Paints the background of @p item, a fragment of an inline box on @p fragment's lines (which is
     /// at @p offset) whose rectangle there is @p itemRect. Its images run along the strip its fragments make
     /// end to end, unless it's in one piece or `box-decoration-break: clone` repeats them in each.
@@ -1807,7 +1902,7 @@ namespace krys::web::painting
     void PaintInlineBoxBackground(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                                   const layout::InlineFragment &item, const LayoutRect &itemRect,
                                   const FragmentPaintScope &scope, float deviceScaleFactor,
-                                  bool carriesShadow) noexcept
+                                  bool carriesShadow, bool isMask = false) noexcept
     {
       const auto &style = item.GeneratingBox->Style();
       auto area = FragmentBackgroundArea {};
@@ -1830,10 +1925,12 @@ namespace krys::web::painting
       area.TextOffset = offset;
       area.TextInlineBox = item.GeneratingBox.get();
       area.CarriesShadow = carriesShadow;
+      area.IsMask = isMask;
       // Only images and rounded corners care where the other fragments are.
+      auto hasImage = isMask ? css::HasImageInAnyLayer(style.MaskLayers())
+                             : css::HasImageInAnyLayer(style.BackgroundLayers());
       auto inOnePiece =
-        (item.IsFirstForBox && item.IsLastForBox)
-        || (!css::HasImageInAnyLayer(style.BackgroundLayers()) && !css::computed::HasBorderRadius(style));
+        (item.IsFirstForBox && item.IsLastForBox) || (!hasImage && !css::computed::HasBorderRadius(style));
       GraphicsContextStateSaver stateSaver(context, !inOnePiece);
       if (!inOnePiece)
       {
@@ -1951,8 +2048,16 @@ namespace krys::web::painting
           }
           BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
                                             css::computed::ShadowStyle::Inset, shadowEdges);
-          // Cloned, each fragment has all its sides.
+          // Cloned, each fragment has all its sides; a border image runs along the strip its pieces make.
           auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
+          auto borderImage = style.BorderImage().Source.TryStyleImage();
+          if (borderImage && borderImage->CanRender(nullptr, style.UsedZoom())
+              && !(item.IsFirstForBox && item.IsLastForBox) && !clones)
+          {
+            PaintInlineNinePieceStrip(context, fragment, item, itemRect, style.BorderImage(),
+                                      deviceScaleFactor, true);
+            continue;
+          }
           PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, item.IsFirstForBox || clones,
                                item.IsLastForBox || clones);
         }
@@ -2408,6 +2513,73 @@ namespace krys::web::painting
       // FIXME: References to SVG clipPath elements, once SVG is painted.
     }
 
+    /// @brief Whether @p style masks its box: with an image in a mask layer, or a mask border.
+    /// @see https://drafts.csswg.org/css-masking-1/#masking
+    KRYS_NODISCARD bool HasFragmentMask(const css::ComputedStyle &style) noexcept
+    {
+      return css::HasImageInAnyLayer(style.MaskLayers()) || style.MaskBorderSource().TryStyleImage();
+    }
+
+    /// @brief Masks what's been painted of @p positioned, whose border box is @p borderBox, by its mask
+    /// layers and mask border, drawn into a layer of their own composited onto it with destination-in; an
+    /// inline box's, piece by piece.
+    void PaintFragmentMask(GraphicsContext &context, const PositionedFragment &positioned,
+                           const LayoutRect &borderBox, const FragmentPaintScope &scope,
+                           float deviceScaleFactor) noexcept
+    {
+      const auto &fragment = *positioned.Fragment;
+      const auto &style =
+        positioned.InlineBox ? positioned.InlineBox->Style() : fragment.GeneratingBox->Style();
+      GraphicsContextStateSaver stateSaver(context);
+      context.SetCompositeOperation(CompositeOperator::DestinationIn);
+      context.BeginTransparencyLayer(1);
+      context.SetCompositeOperation(CompositeOperator::SourceOver);
+      if (positioned.InlineBox)
+      {
+        for (const auto &line : fragment.Lines)
+        {
+          for (const auto &item : line.Items)
+          {
+            if (item.GeneratingBox.get() != positioned.InlineBox)
+            {
+              continue;
+            }
+            auto itemRect = item.Rect;
+            itemRect.MoveBy(borderBox.Location());
+            PaintInlineBoxBackground(context, fragment, borderBox.Location(), item, itemRect, scope,
+                                     deviceScaleFactor, false, true);
+            if (item.IsFirstForBox && item.IsLastForBox)
+            {
+              BorderPainter(context, deviceScaleFactor)
+                .PaintNinePieceImage(itemRect, style, style.MaskBorder(), CompositeOperator::SourceOver);
+            }
+            else if (style.MaskBorderSource().TryStyleImage())
+            {
+              PaintInlineNinePieceStrip(context, fragment, item, itemRect, style.MaskBorder(),
+                                        deviceScaleFactor, false);
+            }
+          }
+        }
+      }
+      else
+      {
+        auto area = FragmentBackgroundArea {};
+        area.LayersStyle = &style;
+        area.BoxStyle = &style;
+        area.Rect = borderBox;
+        area.ImageRect = borderBox;
+        area.Border = FragmentBorderWidths(style);
+        area.Padding = FragmentPadding(fragment, borderBox.Size(), area.Border);
+        area.TextFragment = &fragment;
+        area.TextOffset = borderBox.Location();
+        area.IsMask = true;
+        PaintFragmentBackground(context, area, scope, deviceScaleFactor);
+        BorderPainter(context, deviceScaleFactor)
+          .PaintNinePieceImage(borderBox, style, style.MaskBorder(), CompositeOperator::SourceOver);
+      }
+      context.EndTransparencyLayer();
+    }
+
     /// @brief Paints @p positioned, a layer: within its transform, and as a group at its opacity, blended
     /// into what's under it by its blend mode; as a stacking context if it establishes one, or else with the
     /// layers in it left to the stacking context it's in.
@@ -2448,7 +2620,8 @@ namespace krys::web::painting
       {
         context.SetCompositeOperation(context.CompositeOperation(), css::ConvertToPlatform(blendMode));
       }
-      auto groups = !style.Opacity().IsOpaque() || blendMode != css::computed::MixBlendMode::Normal;
+      auto masks = HasFragmentMask(style);
+      auto groups = !style.Opacity().IsOpaque() || blendMode != css::computed::MixBlendMode::Normal || masks;
       if (groups)
       {
         context.BeginTransparencyLayer(style.Opacity().Value.Value);
@@ -2477,6 +2650,10 @@ namespace krys::web::painting
           // With the layers in it left to the stacking context it's in.
           PaintLayerFlow(context, fragment, borderBox.Location(), borderBox, scope, deviceScaleFactor);
         }
+      }
+      if (masks)
+      {
+        PaintFragmentMask(context, positioned, borderBox, scope, deviceScaleFactor);
       }
       if (groups)
       {

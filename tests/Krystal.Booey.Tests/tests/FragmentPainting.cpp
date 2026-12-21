@@ -186,7 +186,9 @@ namespace krys::boo::tests
       u8R"html(<div style="border-image: linear-gradient(red, blue) 10 / 8px"></div>)html"
       u8R"html(<div style="border-image: repeating-linear-gradient(45deg, green 0 3px, yellow 3px 6px) 6 round; border-style: dashed"></div>)html"
       u8R"html(<p style="width: 200px; margin: 6px 0">Some <span style="border: 4px solid; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 3 repeat">inline )html"
-      u8R"html(text that wraps</span> over.</p>)html");
+      u8R"html(text that wraps</span> over.</p>)html"
+      u8R"html(<p style="width: 110px; margin: 0">Split <span style="border: 4px solid; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 3 round; )html"
+      u8R"html(border-image-outset: 2px">across two lines</span> here.</p>)html");
   }
 
   TEST_CASE("FragmentPainting: cross-faded images match the render tree's", "[FragmentPainting]")
@@ -246,6 +248,28 @@ namespace krys::boo::tests
       u8R"html(<div style="position: absolute; left: 190px; top: 125px; width: 80px; height: 60px; background: pink; )html"
       u8R"html(clip: rect(10px, 60px, 50px, auto)"><div style="position: absolute; left: 30px; top: 30px; width: 60px; )html"
       u8R"html(height: 40px; background: navy"></div></div>)html");
+  }
+
+  TEST_CASE("FragmentPainting: masks match the render tree's", "[FragmentPainting]")
+  {
+    // A mask's layers, like a background's, and its mask border mask a box and everything in it: by alpha
+    // or luminance, each layer combined with those below by its composite operator; an inline box's piece
+    // by piece.
+    CheckFragmentPaintingMatchesRenderTree(
+      "masks",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } .m { width: 44px; height: 30px; )html"
+      u8R"html(border: 3px solid teal; margin: 4px; background: orange; display: inline-block; vertical-align: top }</style>)html"
+      u8R"html(<div class=m style="mask: linear-gradient(black, transparent)">Fade</div>)html"
+      u8R"html(<div class=m style="mask: radial-gradient(black 40%, transparent 41%)"></div>)html"
+      u8R"html(<div class=m style="mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 0 0 / 12px 12px"></div>)html"
+      u8R"html(<div class=m style="mask: linear-gradient(white, black) luminance"></div>)html"
+      u8R"html(<div class=m style="mask: linear-gradient(90deg, black, transparent), linear-gradient(black, transparent); )html"
+      u8R"html(mask-composite: intersect"></div>)html"
+      u8R"html(<div class=m style="mask: linear-gradient(black, black) content-box, linear-gradient(black, black) 0 0 / 10px 10px )html"
+      u8R"html(no-repeat; mask-composite: exclude; padding: 4px"></div>)html"
+      u8R"html(<div class=m style="mask-border: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 3 / 8px round"></div>)html"
+      u8R"html(<p style="width: 150px; margin: 4px 0">Some <span style="mask: linear-gradient(90deg, black, transparent); )html"
+      u8R"html(background: gold">masked inline text that wraps</span> on.</p>)html");
   }
 
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
