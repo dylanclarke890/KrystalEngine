@@ -90,6 +90,16 @@ namespace krys::web::layout
       }
     };
 
+    class GridSizerAlgorithm;
+
+    /// @brief A subgrid between an item and the ancestor grid sizing it, and the item's area there, or that
+    /// of the subgrid in it the item is in.
+    struct GridSizerSubgridLink
+    {
+      const GridSizerAlgorithm *Sizer;
+      GridArea Area;
+    };
+
     /// @brief An item of a subgrid, or of a subgrid in that, as its ancestor grid sizes its tracks.
     struct GridSizerNestedItem
     {
@@ -102,28 +112,12 @@ namespace krys::web::layout
       /// ancestor's.
       bool InColumns {false};
       bool InRows {false};
-      /// @brief What the subgrids between take of its area in each axis, as extra margins: their margins,
-      /// borders and padding where it's at their edges, and half the difference of their gaps from their
-      /// parents' elsewhere.
-      LayoutUnit ExtraColumns;
-      LayoutUnit ExtraRows;
-      /// @brief The half gaps' differences alone, which a subgrid adds to its own edge tracks.
-      LayoutUnit GutterColumns;
-      LayoutUnit GutterRows;
+      /// @brief The subgrids between, innermost first, which take of its area as extra margins.
+      List<GridSizerSubgridLink> Subgrids;
 
       KRYS_NODISCARD bool In(GridTrackSizingDirection direction) const noexcept
       {
         return direction == GridTrackSizingDirection::Columns ? InColumns : InRows;
-      }
-
-      KRYS_NODISCARD LayoutUnit Extra(GridTrackSizingDirection direction) const noexcept
-      {
-        return direction == GridTrackSizingDirection::Columns ? ExtraColumns : ExtraRows;
-      }
-
-      KRYS_NODISCARD LayoutUnit Gutter(GridTrackSizingDirection direction) const noexcept
-      {
-        return direction == GridTrackSizingDirection::Columns ? GutterColumns : GutterRows;
       }
     };
 
@@ -694,11 +688,28 @@ namespace krys::web::layout
         PlaceSubgrids();
       }
 
+      /// @brief This subgrid's column area's width in its parent once the parent's columns are sized, or else
+      /// 0, which percentages of its margins and padding resolve against.
+      KRYS_NODISCARD LayoutUnit ParentAreaWidth() const noexcept
+      {
+        if (!_subgridParent || _subgridParent->ColumnSizes.empty())
+        {
+          return 0_lu;
+        }
+        const auto &span = _subgridParent->Area.Columns;
+        auto width = _subgridParent->ColumnGap * static_cast<int>(span.IntegerSpan() - 1);
+        for (auto track : span)
+        {
+          width += _subgridParent->ColumnSizes[track];
+        }
+        return width;
+      }
+
       /// @brief @p subgrid's margin, border and padding at the start and end of its own tracks in
       /// @p direction: its own start being its left in a left-to-right subgrid.
       KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit> OwnEdges(GridTrackSizingDirection direction) const noexcept
       {
-        auto [first, second] = _measurer.MarginBorderAndPadding(_container, direction, 0_lu);
+        auto [first, second] = _measurer.MarginBorderAndPadding(_container, direction, ParentAreaWidth());
         if (direction == GridTrackSizingDirection::Columns && !_style.IsLeftToRightDirection())
         {
           return {second, first};
@@ -727,6 +738,28 @@ namespace krys::web::layout
         auto atEnd = span.EndLine() == _grid.NumTracks(direction);
         return {(atStart ? edges.first : halfGap) + (atEnd ? edges.second : halfGap),
                 (atStart ? 0_lu : halfGap) + (atEnd ? 0_lu : halfGap)};
+      }
+
+      /// @brief What the subgrids between @p nested and this grid take of its area in @p direction, as extra
+      /// margins: their margins, borders and padding where it's at their edges, and half the difference of
+      /// their gaps from their parents' elsewhere; and those half differences alone, which a subgrid adds to
+      /// its own edge tracks.
+      KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
+        NestedExtraMargin(const GridSizerNestedItem &nested,
+                          GridTrackSizingDirection direction) const noexcept
+      {
+        auto total = Pair<LayoutUnit, LayoutUnit> {0_lu, 0_lu};
+        if (!nested.In(direction))
+        {
+          return total;
+        }
+        for (const auto &link : nested.Subgrids)
+        {
+          auto [extra, gutter] = link.Sizer->ExtraMargin(link.Area.Span(direction), direction);
+          total.first += extra;
+          total.second += gutter;
+        }
+        return total;
       }
 
       /// @brief Places the items that are subgrids, each with its own sizer, and keeps the items in them,
@@ -770,24 +803,14 @@ namespace krys::web::layout
               translated.TranslateTo(parent.Area.Span(direction), sizer->IsReversedIn(direction));
               (direction == GridTrackSizingDirection::Columns ? entry.Area.Columns : entry.Area.Rows) =
                 translated;
-              if (inner && !inner->In(direction))
-              {
-                continue;
-              }
-              auto [extra, gutter] = sizer->ExtraMargin(span, direction);
-              if (direction == GridTrackSizingDirection::Columns)
-              {
-                entry.InColumns = true;
-                entry.ExtraColumns = extra + (inner ? inner->ExtraColumns : 0_lu);
-                entry.GutterColumns = gutter + (inner ? inner->GutterColumns : 0_lu);
-              }
-              else
-              {
-                entry.InRows = true;
-                entry.ExtraRows = extra + (inner ? inner->ExtraRows : 0_lu);
-                entry.GutterRows = gutter + (inner ? inner->GutterRows : 0_lu);
-              }
+              (direction == GridTrackSizingDirection::Columns ? entry.InColumns : entry.InRows) =
+                !inner || inner->In(direction);
             }
+            if (inner)
+            {
+              entry.Subgrids = inner->Subgrids;
+            }
+            entry.Subgrids.push_back({sizer.get(), areaInSubgrid});
             _nestedItems.insert_or_assign(&nested, entry);
           };
           for (const auto *nested : sizer->_items)
@@ -1640,7 +1663,9 @@ namespace krys::web::layout
         if (nested == _nestedItems.end() || nested->second.InColumns)
         {
           auto width = GridAreaBreadth(item, GridTrackSizingDirection::Columns).value_or(0_lu);
-          return nested == _nestedItems.end() ? width : width - nested->second.ExtraColumns;
+          return nested == _nestedItems.end()
+                   ? width
+                   : width - NestedExtraMargin(nested->second, GridTrackSizingDirection::Columns).first;
         }
         const auto &subgridBox = *nested->second.Subgrid;
         auto &subgrid = *_subgrids.find(&subgridBox)->second.Sizer;
@@ -1675,7 +1700,7 @@ namespace krys::web::layout
           item, direction, direction == GridTrackSizingDirection::Rows ? ColumnAreaWidth(item) : 0_lu);
         if (auto nested = _nestedItems.find(&item); nested != _nestedItems.end())
         {
-          margins += nested->second.Extra(direction);
+          margins += NestedExtraMargin(nested->second, direction).first;
         }
         return margins;
       }
@@ -1797,8 +1822,8 @@ namespace krys::web::layout
                           const GridAxisLayout &axis, Maybe<LayoutUnit> &start,
                           Maybe<LayoutUnit> &end) const noexcept
       {
-        auto span = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
-          _placement, child.Style(), false, direction);
+        auto span = css::GridPositionsResolver::ResolveGridPositionsFromStyle(_placement, child.Style(),
+                                                                              false, direction);
         if (span.IsIndefinite())
         {
           return;
@@ -2285,7 +2310,8 @@ namespace krys::web::layout
             if (track.CachedTrackSize().HasIntrinsicMinTrackBreadth())
             {
               // Its edge on this grid's start side and on its end side.
-              auto [first, second] = _measurer.MarginBorderAndPadding(*item, _direction, 0_lu);
+              auto [first, second] =
+                _measurer.MarginBorderAndPadding(*item, _direction, subgrid->ParentAreaWidth());
               auto startIsFirst =
                 _direction == GridTrackSizingDirection::Rows || _style.IsLeftToRightDirection();
               if (trackIndex == span.StartLine())
@@ -2302,7 +2328,7 @@ namespace krys::web::layout
             {
               if (auto nested = _nestedItems.find(item); nested != _nestedItems.end())
               {
-                gutters = nested->second.Gutter(_direction);
+                gutters = NestedExtraMargin(nested->second, _direction).second;
               }
             }
             track.SetBaseSize(std::max(track.BaseSize(), edges + gutters));
