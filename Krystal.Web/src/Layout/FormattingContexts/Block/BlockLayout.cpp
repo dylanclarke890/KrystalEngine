@@ -2309,6 +2309,16 @@ namespace krys::web::layout
       }
     }
 
+    /// @brief Where a grid container's content box is, from its border box's top left, which way its columns
+    /// run, and an absolutely positioned child's grid area in it.
+    struct GridOutOfFlowArea
+    {
+      LayoutPoint ContentOrigin;
+      LayoutUnit ContentWidth;
+      bool LeftToRight {true};
+      GridOutOfFlowItem Item;
+    };
+
     /// @brief Lays out block boxes in normal flow, and the floats among them, recording each box's geometry
     /// in a `LayoutState` as the inline formatting context and the float placement read it.
     class BlockLayout
@@ -2365,6 +2375,10 @@ namespace krys::web::layout
       /// @brief How far each flex container's content overflows its start edges, along its main axis and
       /// across its lines, which its scrollable overflow takes in.
       HashMap<const Box *, LayoutSize> _flexStartOverflows;
+
+      /// @brief Each grid container's absolutely positioned children's grid areas, for placing them when it's
+      /// their containing block.
+      HashMap<const ElementBox *, GridOutOfFlowArea> _gridOutOfFlowAreas;
 
       /// @brief The flex items given heights their children's percentage heights don't resolve against: those
       /// flexed from an indefinite basis in a column with no definite height.
@@ -4580,8 +4594,8 @@ namespace krys::web::layout
       /// high if that's definite, or else between @p minHeight and @p maxHeight, at @p contentOrigin in its
       /// border box, as the render tree does: its tracks sized, each item in its grid area, aligned by its
       /// self alignment, baseline alignment included, or its auto margins, and its baselines from them.
-      /// FIXME:
-      /// Absolutely positioned children's static positions.
+      /// Absolutely positioned children's static positions are its content box's start, and their grid
+      /// areas are kept for when it's their containing block.
       /// @see https://drafts.csswg.org/css-grid-2/#layout-algorithm
       KRYS_NODISCARD FlexContentLayout LayoutGridItems(const ElementBox &container, LayoutUnit width,
                                                        Maybe<LayoutUnit> definiteHeight,
@@ -4605,6 +4619,12 @@ namespace krys::web::layout
         GridMeasurer measurer(*this, container, floats);
         auto tracks =
           GridTrackSizer::Layout(container, measurer, width, definiteHeight, minHeight, maxHeight);
+        for (const auto &outOfFlow : tracks.OutOfFlowItems)
+        {
+          _gridOutOfFlowAreas.insert_or_assign(
+            outOfFlow.Box,
+            GridOutOfFlowArea {contentOrigin, width, style.IsLeftToRightDirection(), outOfFlow});
+        }
         auto leftToRight = style.IsLeftToRightDirection();
         auto result = FlexContentLayout {tracks.ContentHeight};
 
@@ -7290,6 +7310,58 @@ namespace krys::web::layout
           const auto &childBox = Downcast<ElementBox>(*child.GeneratingBox);
           if (childBox.IsOutOfFlowPositioned() && &OutOfFlowContainingBlock(childBox) == &containingBlock)
           {
+            // A grid container's child's containing block is its grid area, when the grid is its containing
+            // block.
+            // @see https://drafts.csswg.org/css-grid-2/#abspos-items
+            if (auto area = _gridOutOfFlowAreas.find(&childBox);
+                area != _gridOutOfFlowAreas.end() && &childBox.Parent() == &containingBlock)
+            {
+              // In an axis whose insets are both auto, it's aligned in its area by its self alignment,
+              // `normal` as `start`, its auto margins 0, as the render tree has it.
+              auto areaRect = GridOutOfFlowAreaRect(area->second, paddingBox);
+              const auto &childStyle = childBox.Style();
+              auto horizontalStatic = childStyle.Left().IsAuto() && childStyle.Right().IsAuto();
+              auto verticalStatic = childStyle.Top().IsAuto() && childStyle.Bottom().IsAuto();
+              auto justify = GridOutOfFlowAlignment(containingBlock, childBox, true).Position();
+              auto align = GridOutOfFlowAlignment(containingBlock, childBox, false).Position();
+              auto stretchesHorizontally = horizontalStatic && justify == css::used::SelfPosition::Stretch;
+              auto stretchesVertically = verticalStatic && align == css::used::SelfPosition::Stretch;
+              child = LayoutOutOfFlowBox(childBox, areaRect.Size(), LayoutPoint {}, stretchesHorizontally,
+                                         stretchesVertically);
+              auto margin = ResolveBlockLayoutBoxEdges(childStyle, areaRect.Width()).Margin;
+              auto alignmentOffset =
+                [](css::used::SelfPosition position, LayoutUnit freeSpace, bool startsAtEnd)
+              {
+                switch (position)
+                {
+                  case css::used::SelfPosition::Center:
+                  case css::used::SelfPosition::AnchorCenter: return freeSpace / 2;
+                  case css::used::SelfPosition::End:          return startsAtEnd ? 0_lu : freeSpace;
+                  default:                                    return startsAtEnd ? freeSpace : 0_lu;
+                }
+              };
+              if (horizontalStatic && !stretchesHorizontally)
+              {
+                child.BorderBoxRect.Move(
+                  alignmentOffset(justify,
+                                  areaRect.Width() - child.BorderBoxRect.Width() - margin.Left - margin.Right,
+                                  !area->second.LeftToRight),
+                  0_lu);
+              }
+              if (verticalStatic && !stretchesVertically)
+              {
+                child.BorderBoxRect.Move(0_lu,
+                                         alignmentOffset(align,
+                                                         areaRect.Height() - child.BorderBoxRect.Height()
+                                                           - margin.Top - margin.Bottom,
+                                                         false));
+              }
+              child.BorderBoxRect.Move(areaRect.X() - parentOffset.X(), areaRect.Y() - parentOffset.Y());
+              auto childOffset = parentOffset;
+              childOffset.MoveBy(child.BorderBoxRect.Location());
+              PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
+              continue;
+            }
             auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - paddingBox.X(),
                                               parentOffset.Y() + child.BorderBoxRect.Y() - paddingBox.Y());
             auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition);
@@ -7314,6 +7386,55 @@ namespace krys::web::layout
           childOffset.MoveBy(child.BorderBoxRect.Location());
           PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
         }
+      }
+
+      /// @brief The used `justify-self` (along @p inlineAxis) or `align-self` of an absolutely positioned
+      /// child
+      /// of @p container, its containing block: `normal` as `start`, as the render tree has it.
+      KRYS_NODISCARD static css::used::SelfAlignment
+        GridOutOfFlowAlignment(const ElementBox &container, const ElementBox &child, bool inlineAxis) noexcept
+      {
+        const auto &style = container.Style();
+        const auto &childStyle = child.Style();
+        auto normal = css::used::SelfAlignment {css::used::SelfPosition::Start};
+        if (inlineAxis)
+        {
+          return css::ToUsed<css::used::SelfAlignment>(
+            childStyle.JustifySelf(), style.JustifyItems(), normal,
+            css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, style.GetWritingMode(),
+                                             childStyle.GetWritingMode()});
+        }
+        return css::ToUsed<css::used::SelfAlignment>(
+          childStyle.AlignSelf(), style.AlignItems(), normal,
+          css::used::SelfAlignmentContext {LogicalBoxAxis::Block, style.GetWritingMode(),
+                                           childStyle.GetWritingMode()});
+      }
+
+      /// @brief The grid area of an absolutely positioned child of a grid container, from the container's
+      /// border
+      /// box's top left: its lines' positions in its content box, or the edges of its padding box @p
+      /// paddingBox where they're auto, columns from the right in a right-to-left grid.
+      KRYS_NODISCARD static LayoutRect GridOutOfFlowAreaRect(const GridOutOfFlowArea &area,
+                                                             const LayoutRect &paddingBox) noexcept
+      {
+        const auto &item = area.Item;
+        auto origin = area.ContentOrigin;
+        auto left = paddingBox.X();
+        auto right = paddingBox.MaxX();
+        if (area.LeftToRight)
+        {
+          left = item.ColumnStart ? origin.X() + *item.ColumnStart : left;
+          right = item.ColumnEnd ? origin.X() + *item.ColumnEnd : right;
+        }
+        else
+        {
+          auto contentRight = origin.X() + area.ContentWidth;
+          right = item.ColumnStart ? contentRight - *item.ColumnStart : right;
+          left = item.ColumnEnd ? contentRight - *item.ColumnEnd : left;
+        }
+        auto top = item.RowStart ? origin.Y() + *item.RowStart : paddingBox.Y();
+        auto bottom = item.RowEnd ? origin.Y() + *item.RowEnd : paddingBox.MaxY();
+        return LayoutRect(left, top, std::max(0_lu, right - left), std::max(0_lu, bottom - top));
       }
 
       /// @brief The static position of an absolutely positioned child of @p container, whose fragment is
@@ -7375,7 +7496,9 @@ namespace krys::web::layout
       /// @see https://www.w3.org/TR/CSS2/visudet.html#abs-non-replaced-width
       /// @see https://www.w3.org/TR/CSS2/visudet.html#abs-non-replaced-height
       KRYS_NODISCARD BoxFragment LayoutOutOfFlowBox(const ElementBox &box, LayoutSize containingBlockSize,
-                                                    LayoutPoint staticPosition) noexcept
+                                                    LayoutPoint staticPosition,
+                                                    bool stretchesHorizontally = false,
+                                                    bool stretchesVertically = false) noexcept
       {
         const auto &style = box.Style();
         auto containingBlockWidth = containingBlockSize.Width();
@@ -7388,6 +7511,17 @@ namespace krys::web::layout
         auto right = BlockLayoutInset(style.Right(), containingBlockWidth, style);
         auto top = BlockLayoutInset(style.Top(), containingBlockHeight, style);
         auto bottom = BlockLayoutInset(style.Bottom(), containingBlockHeight, style);
+        // Stretched across its containing block, its auto insets are 0.
+        if (stretchesHorizontally)
+        {
+          left = left.value_or(0_lu);
+          right = right.value_or(0_lu);
+        }
+        if (stretchesVertically)
+        {
+          top = top.value_or(0_lu);
+          bottom = bottom.value_or(0_lu);
+        }
 
         // Horizontally: left + margin-left + border box + margin-right + right fill the containing block,
         // with what's auto solved for. Auto margins are 0 unless left, width and right are all given; an auto

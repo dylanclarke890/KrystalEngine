@@ -2092,4 +2092,52 @@ namespace krys::web::layout::tests
       u8R"html(<section style="grid-template-columns: 60px 60px; align-items: baseline"><div id=t></div><div id=u style="height: 30px"></div><div id=v style="height: 50%">x</div><div id=w>x</div></section>)html"
       u8R"html(<section style="grid-template-columns: 60px 60px 60px; align-items: baseline; height: 100px"><div id=x style="height: 30%; padding-top: 6px"></div><div id=y style="padding-top: 20px">x</div><div id=z style="font-size: 26px">x</div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: absolutely positioned grid children match the render tree",
+            "[Layout][BlockLayout][css-grid-2]")
+  {
+    // A positioned grid is its absolutely positioned children's containing block: each's is its grid area,
+    // or the padding box's edge where a line is auto or outside the grid. A static grid's are placed at its
+    // content box's start.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; position: relative; width: 300px; margin-bottom: 10px; padding: 5px 7px; "
+      u8"border: 2px solid; grid-template-columns: 50px 1fr 80px; grid-template-rows: 30px 40px; gap: 4px "
+      u8"6px } i { position: absolute; border: 1px solid }",
+      u8R"html(<section><div id=a>x</div><i id=b style="grid-area: 2 / 2; inset: 0">x</i><i id=c style="grid-column: 1 / 3; grid-row: 1; right: 0">x</i>)html"
+      u8R"html(<i id=d style="grid-column: 2 / auto; top: 3px; left: 4px; width: 50%; height: 50%">x</i><i id=e style="grid-row: 3; grid-column: 8">x</i><i id=f>x</i></section>)html"
+      u8R"html(<section style="justify-content: center; align-content: space-between; height: 120px; grid-template-columns: 50px 50px"><i id=g style="grid-column: 1 / 2; grid-row: 1 / 2; inset: 0"></i><i id=h style="grid-column: 2; grid-row: 2; bottom: 0; right: 0">x</i></section>)html"
+      u8R"html(<section style="height: 60px; grid-template-rows: 1fr"><i id=q style="justify-self: center; align-self: end">x</i><i id=r style="grid-column: 2; justify-self: stretch; align-self: stretch; margin: 3px auto"></i><i id=s style="grid-column: 3; justify-self: end; margin-right: 4px; top: 5px">x</i></section>)html"
+      u8R"html(<section style="grid-template-areas: 'p q r' 's t u'"><i id=l style="grid-area: t; inset: 2px">x</i><i id=m style="grid-column: q-start / u-end; grid-row: auto / s; left: 0; top: 0">x</i></section>)html"
+      u8R"html(<div style="position: relative; padding: 3px"><section style="position: static"><div id=n>x</div><i id=o>x</i><i id=p style="grid-area: 2 / 2; left: 10px">x</i></section></div>)html"));
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned children of right-to-left grids",
+            "[Layout][BlockLayout][css-grid-2]")
+  {
+    // A right-to-left grid's columns run from the right for its absolutely positioned children's grid areas
+    // too, an auto end line at the left padding edge, and their self alignment's start is on the right. (The
+    // render tree places their areas from the left.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { display: grid; position: relative; )html"
+      u8R"html(direction: rtl; width: 300px; padding: 5px 7px; border: 2px solid; grid-template-columns: 50px 1fr 80px; )html"
+      u8R"html(grid-template-rows: 30px 40px; gap: 4px 6px } i { position: absolute; height: 10px }</style>)html"
+      u8R"html(<body><section><i style="grid-column: 1; grid-row: 2; left: 0; top: 0; width: 10px"></i>)html"
+      u8R"html(<i style="grid-column: 2 / -1; inset: 0; height: auto"></i><i style="grid-column: 1; grid-row: 2; width: 12px"></i>)html"
+      u8R"html(<i style="grid-column: 1; grid-row: 1; justify-self: center; width: 12px"></i><i style="grid-column: 2; grid-row: 2; justify-self: end; width: 12px"></i>)html"
+      u8R"html(<i style="grid-column: 3; grid-row: 1; justify-self: start; margin-right: 3px; width: 12px"></i></section>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x88\n"
+             u8"    body at (0,0) size 800x88\n"
+             u8"      section at (0,0) size 318x88\n"
+             u8"        i at (2,41) size 10x10\n"
+             u8"        i at (9,2) size 244x84\n"
+             u8"        i at (297,41) size 12x10\n"
+             u8"        i at (149.5,7) size 12x10\n"
+             u8"        i at (2,41) size 12x10\n"
+             u8"        i at (74,7) size 12x10\n");
+  }
 }

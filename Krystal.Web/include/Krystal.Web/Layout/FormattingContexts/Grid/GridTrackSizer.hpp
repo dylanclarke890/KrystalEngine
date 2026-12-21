@@ -114,6 +114,18 @@ namespace krys::web::layout
     Maybe<LayoutUnit> JustifyBaselineGroupAscent;
   };
 
+  /// @brief An absolutely positioned child's grid area, from the start of the content box in each axis: none
+  /// where its line is auto or outside the grid, where the padding box's edge is instead.
+  /// @see https://drafts.csswg.org/css-grid-2/#abspos-items
+  struct GridOutOfFlowItem
+  {
+    const ElementBox *Box;
+    Maybe<LayoutUnit> ColumnStart;
+    Maybe<LayoutUnit> ColumnEnd;
+    Maybe<LayoutUnit> RowStart;
+    Maybe<LayoutUnit> RowEnd;
+  };
+
   /// @brief A grid container's tracks as laid out along one axis.
   struct GridAxisLayout
   {
@@ -145,6 +157,8 @@ namespace krys::web::layout
     LayoutUnit ContentHeight;
     /// @brief Its in-flow items, in `order`-modified document order, and where they're placed.
     List<GridPlacedItem> Items;
+    /// @brief Its absolutely positioned children's grid areas, for when it's their containing block.
+    List<GridOutOfFlowItem> OutOfFlowItems;
   };
 
   /// @brief Places a grid container's items in its grid and sizes its tracks, as the render tree does.

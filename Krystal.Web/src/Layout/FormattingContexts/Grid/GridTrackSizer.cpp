@@ -406,6 +406,18 @@ namespace krys::web::layout
         result.Columns = AxisLayout(GridTrackSizingDirection::Columns, contentWidth);
         result.Rows = AxisLayout(GridTrackSizingDirection::Rows, height);
         result.ContentHeight = height;
+        for (const auto *child = _container.FirstChild(); child; child = child->NextSibling())
+        {
+          if (child->IsOutOfFlowPositioned())
+          {
+            auto &outOfFlow =
+              result.OutOfFlowItems.emplace_back(GridOutOfFlowItem {&Downcast<ElementBox>(*child)});
+            OutOfFlowRange(*outOfFlow.Box, GridTrackSizingDirection::Columns, result.Columns,
+                           outOfFlow.ColumnStart, outOfFlow.ColumnEnd);
+            OutOfFlowRange(*outOfFlow.Box, GridTrackSizingDirection::Rows, result.Rows, outOfFlow.RowStart,
+                           outOfFlow.RowEnd);
+          }
+        }
         for (const auto *item : _items)
         {
           result.Items.push_back({item, _grid.Area(*item),
@@ -420,7 +432,6 @@ namespace krys::web::layout
 
       KRYS_NODISCARD css::GridPlacementContainer PlacementContainer() const noexcept
       {
-        // FIXME: The tracks auto repeat()s give.
         return {&_style, _autoRepeatRows, _autoRepeatColumns, nullptr};
       }
 
@@ -1365,6 +1376,51 @@ namespace krys::web::layout
         }
         auto areaWidth = GridAreaBreadth(item, GridTrackSizingDirection::Columns).value_or(0_lu);
         return _measurer.MinSize(item, _direction, areaWidth) + ItemMargins(item, _direction) + baselineShim;
+      }
+
+#pragma endregion
+
+#pragma region Absolutely positioned children
+
+      /// @brief Where an absolutely positioned child's grid area starts and ends in @p direction, laid out in
+      /// @p axis, from the content box's start: its lines' positions, except one that's auto or outside the
+      /// grid, as the render tree has it. Its end is its last track's, before the gap and content
+      /// distribution's space after it.
+      void OutOfFlowRange(const ElementBox &child, GridTrackSizingDirection direction,
+                          const GridAxisLayout &axis, Maybe<LayoutUnit> &start,
+                          Maybe<LayoutUnit> &end) const noexcept
+      {
+        auto span = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
+          PlacementContainer(), child.Style(), nullptr, direction);
+        if (span.IsIndefinite())
+        {
+          return;
+        }
+        auto lastLine = static_cast<int>(_grid.NumTracks(direction));
+        auto explicitStart = static_cast<int>(_grid.ExplicitGridStart(direction));
+        auto startLine = span.UntranslatedStartLine() + explicitStart;
+        auto endLine = span.UntranslatedEndLine() + explicitStart;
+        const auto &style = child.Style();
+        auto startIsAuto = style.GridItemStart(direction).IsAuto() || startLine < 0 || startLine > lastLine;
+        auto endIsAuto = style.GridItemEnd(direction).IsAuto() || endLine < 0 || endLine > lastLine;
+        if (startIsAuto && endIsAuto)
+        {
+          return;
+        }
+        if (!startIsAuto)
+        {
+          start = axis.Positions[static_cast<size_t>(startLine)];
+        }
+        if (!endIsAuto)
+        {
+          auto position = axis.Positions[static_cast<size_t>(endLine)];
+          if (endLine > 0 && endLine < lastLine)
+          {
+            position -= GuttersSize(direction, static_cast<uint32>(endLine - 1), 2, AvailableSpace(direction))
+                        + axis.DistributionOffset;
+          }
+          end = position;
+        }
       }
 
 #pragma endregion
