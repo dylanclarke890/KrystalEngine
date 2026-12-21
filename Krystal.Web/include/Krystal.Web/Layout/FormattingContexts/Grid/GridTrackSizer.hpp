@@ -126,6 +126,18 @@ namespace krys::web::layout
     /// applied, as the render tree's preferred widths.
     KRYS_NODISCARD virtual GridItemWidths PreferredWidths(const ElementBox &item) noexcept = 0;
 
+    /// @brief For @p item in an orthogonal flow, its minimum and maximum content widths along its own inline
+    /// axis, the grid's block axis, as `PreferredWidths` gives them along the grid's; null for any other
+    /// item.
+    /// @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-flows
+    KRYS_NODISCARD virtual Maybe<GridItemWidths>
+      OrthogonalPreferredWidths(const ElementBox &item) noexcept = 0;
+
+    /// @brief For @p item in an orthogonal flow, its border box's width laid out in a row area
+    /// @p rowAreaHeight high if that's known, or else where its height isn't; null for any other item.
+    KRYS_NODISCARD virtual Maybe<LayoutUnit> OrthogonalWidth(const ElementBox &item,
+                                                             Maybe<LayoutUnit> rowAreaHeight) noexcept = 0;
+
     /// @brief Tells the layout which of @p item's margins `margin-trim` trims, once it's placed, before
     /// anything is measured.
     virtual void TrimMargins(const ElementBox &item, GridItemTrimmedMargins trimmed) noexcept = 0;

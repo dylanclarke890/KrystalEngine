@@ -870,6 +870,35 @@ namespace krys::boo::tests
       u8R"html(style="border-top: 3px double red">Start</td><td>End</td></tr></table>)html");
   }
 
+  TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")
+  {
+    // Vertical boxes in a horizontal page, laid out in their own writing modes with their text turned, in
+    // flow, floated and as an inline-block, and a horizontal box in a vertical one.
+    CheckFragmentPaintingMatchesRenderTree(
+      "orthogonal flows",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } .v { writing-mode: )html"
+      u8R"html(vertical-rl; border: 1px solid navy; padding: 2px 4px }</style><div class=v style="background: )html"
+      u8R"html(gold; height: 60px; text-decoration: underline">Vertical text</div><div class=v style="float: )html"
+      u8R"html(left; background: plum; margin: 4px">Floated</div><p>Text beside the float that wraps <span )html"
+      u8R"html(class=v style="display: inline-block; background: skyblue">up</span> along.</p><div class=v )html"
+      u8R"html(style="height: 50px; background: #eef"><div style="writing-mode: horizontal-tb; border: 1px solid )html"
+      u8R"html(green; background: white">Horizontal</div></div>)html");
+  }
+
+  TEST_CASE("FragmentPainting: orthogonal flex and grid items match the render tree's", "[FragmentPainting]")
+  {
+    // Vertical and sideways items in a horizontal flex row and grid, sized along their own axes.
+    CheckFragmentPaintingMatchesRenderTree(
+      "orthogonal flex and grid items",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } .v { writing-mode: )html"
+      u8R"html(vertical-rl; border: 1px solid navy; padding: 2px 4px } .s { writing-mode: sideways-lr }</style>)html"
+      u8R"html(<div style="display: flex; gap: 4px; height: 80px; background: #eee"><div class=v style="background: )html"
+      u8R"html(coral">One</div><div class="v s" style="background: wheat; flex: 1">Two</div></div><div )html"
+      u8R"html(style="display: grid; grid-template-columns: auto 1fr; grid-template-rows: 60px; background: #ddd; )html"
+      u8R"html(margin-top: 4px"><div class=v style="background: coral">Grid item text</div><div class="v s" )html"
+      u8R"html(style="background: wheat">Three</div></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")
   {
     // A flex container clips and scrolls its items like a block, and a reversed or end-aligned one starts

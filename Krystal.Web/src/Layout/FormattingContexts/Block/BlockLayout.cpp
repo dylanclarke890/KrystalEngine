@@ -215,6 +215,33 @@ namespace krys::web::layout
       return physical;
     }
 
+    /// @brief The writing mode of the coordinates @p box's border box is in: its parent's (the root element's
+    /// own, as the initial containing block's is).
+    KRYS_NODISCARD WritingMode BlockLayoutParentWritingMode(const Box &box) noexcept
+    {
+      const auto &parent = box.Parent();
+      return Is<InitialContainingBlock>(parent) ? box.Style().GetWritingMode()
+                                                : parent.Style().GetWritingMode();
+    }
+
+    /// @brief The writing mode @p box is laid out in: its parent's, which its margins and insets follow (the
+    /// root element's own, as the initial containing block's is). An absolutely positioned box whose writing
+    /// mode is perpendicular to its parent's is placed in its own.
+    /// @see https://drafts.csswg.org/css-position-3/#abspos-layout
+    KRYS_NODISCARD WritingMode BlockLayoutFlowWritingMode(const Box &box) noexcept
+    {
+      const auto &parent = box.Parent();
+      auto writingMode = box.Style().GetWritingMode();
+      if (Is<InitialContainingBlock>(parent))
+      {
+        return writingMode;
+      }
+      auto parentWritingMode = parent.Style().GetWritingMode();
+      return box.IsOutOfFlowPositioned() && writingMode.IsVertical() != parentWritingMode.IsVertical()
+               ? writingMode
+               : parentWritingMode;
+    }
+
     /// @brief Turns what's in @p fragment, laid out in the logical coordinates of writing mode
     /// @p writingMode, and its children, into physical coordinates, its own border box being physical
     /// already.
@@ -265,19 +292,74 @@ namespace krys::web::layout
       for (auto &child : fragment.Children)
       {
         child.BorderBoxRect = physical(child.BorderBoxRect);
-        // Its margins are on the sides of this flow.
-        child.Margin = BlockLayoutPhysicalEdges(child.Margin, writingMode);
+        // Its margins are on the sides of the flow it's in.
+        child.Margin =
+          BlockLayoutPhysicalEdges(child.Margin, BlockLayoutFlowWritingMode(*child.GeneratingBox));
         ConvertBlockLayoutFragmentToPhysical(child, child.GeneratingBox->Style().GetWritingMode());
       }
     }
 
-    /// @brief The writing mode @p box is laid out in: its parent's, which its margins and insets follow (the
-    /// root element's own, as the initial containing block's is).
-    KRYS_NODISCARD WritingMode BlockLayoutFlowWritingMode(const Box &box) noexcept
+    /// @brief Whether @p box's writing mode is perpendicular to that of the flow it's in.
+    KRYS_NODISCARD bool BlockLayoutIsOrthogonal(const Box &box) noexcept
     {
-      const auto &parent = box.Parent();
-      return Is<InitialContainingBlock>(parent) ? box.Style().GetWritingMode()
-                                                : parent.Style().GetWritingMode();
+      return box.Style().GetWritingMode().IsVertical() != BlockLayoutFlowWritingMode(box).IsVertical();
+    }
+
+    /// @brief Edges @p edges on the logical sides of writing mode @p writingMode, on those of
+    /// @p flowWritingMode.
+    KRYS_NODISCARD BlockLayoutEdges BlockLayoutEdgesInFlow(const BlockLayoutEdges &edges,
+                                                           WritingMode writingMode,
+                                                           WritingMode flowWritingMode) noexcept
+    {
+      auto physical =
+        BlockLayoutPhysicalEdges({edges.Top, edges.Right, edges.Bottom, edges.Left}, writingMode);
+      return BlockLayoutLogicalEdges({physical.Top(), physical.Right(), physical.Bottom(), physical.Left()},
+                                     flowWritingMode);
+    }
+
+    /// @brief @p edges, on @p box's own logical sides, on those of the flow it's in.
+    KRYS_NODISCARD BlockLayoutEdges BlockLayoutEdgesOnFlowSides(const Box &box,
+                                                                const BlockLayoutEdges &edges) noexcept
+    {
+      return BlockLayoutIsOrthogonal(box)
+               ? BlockLayoutEdgesInFlow(edges, box.Style().GetWritingMode(), BlockLayoutFlowWritingMode(box))
+               : edges;
+    }
+
+    /// @brief @p box's width along its flow's inline axis from its style: its height in an orthogonal flow.
+    KRYS_NODISCARD const css::computed::PreferredSize &BlockLayoutFlowWidth(const Box &box) noexcept
+    {
+      return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalHeight() : box.Style().LogicalWidth();
+    }
+
+    /// @brief The same along its flow's block axis.
+    KRYS_NODISCARD const css::computed::PreferredSize &BlockLayoutFlowHeight(const Box &box) noexcept
+    {
+      return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalWidth() : box.Style().LogicalHeight();
+    }
+
+    /// @brief @p box's min width along its flow's inline axis.
+    KRYS_NODISCARD const css::computed::MinimumSize &BlockLayoutFlowMinWidth(const Box &box) noexcept
+    {
+      return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMinHeight() : box.Style().LogicalMinWidth();
+    }
+
+    /// @brief The same along its flow's block axis.
+    KRYS_NODISCARD const css::computed::MinimumSize &BlockLayoutFlowMinHeight(const Box &box) noexcept
+    {
+      return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMinWidth() : box.Style().LogicalMinHeight();
+    }
+
+    /// @brief @p box's max width along its flow's inline axis.
+    KRYS_NODISCARD const css::computed::MaximumSize &BlockLayoutFlowMaxWidth(const Box &box) noexcept
+    {
+      return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMaxHeight() : box.Style().LogicalMaxWidth();
+    }
+
+    /// @brief The same along its flow's block axis.
+    KRYS_NODISCARD const css::computed::MaximumSize &BlockLayoutFlowMaxHeight(const Box &box) noexcept
+    {
+      return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMaxWidth() : box.Style().LogicalMaxHeight();
     }
 
     /// @brief @p box's margin on the logical side @p side of the flow it's in.
@@ -293,6 +375,41 @@ namespace krys::web::layout
         case BoxSide::Left:   break;
       }
       return style.MarginLeft();
+    }
+
+    /// @brief Gives @p box's auto margins on the line-left and line-right, @p margin there, what's left of
+    /// its containing block @p containingBlockWidth wide beside its border box @p borderBoxWidth wide: shared
+    /// if both are auto. Over-constrained, the end margin gives way: the right one, which doesn't move the
+    /// box, or in a right-to-left containing block the left one, which does.
+    /// @see https://www.w3.org/TR/CSS2/visudet.html#blockwidth
+    void SolveBlockLayoutInlineMargins(const Box &box, BlockLayoutEdges &margin,
+                                       LayoutUnit containingBlockWidth, LayoutUnit borderBoxWidth) noexcept
+    {
+      auto leftIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalLeft).IsAuto();
+      auto rightIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalRight).IsAuto();
+      auto remaining = containingBlockWidth - margin.Left - borderBoxWidth - margin.Right;
+      if (remaining != 0 && !box.IsInitialContainingBlock()
+          && !box.Parent().Style().GetWritingMode().IsBidiLTR()
+          && (remaining < 0 || !(leftIsAuto || rightIsAuto)))
+      {
+        margin.Left += remaining;
+      }
+      else if (remaining > 0)
+      {
+        if (leftIsAuto && rightIsAuto)
+        {
+          margin.Left = remaining / 2;
+          margin.Right = remaining - margin.Left;
+        }
+        else if (leftIsAuto)
+        {
+          margin.Left = remaining;
+        }
+        else if (rightIsAuto)
+        {
+          margin.Right = remaining;
+        }
+      }
     }
 
     /// @brief @p box's inset on the logical side @p side of the flow it's in.
@@ -2494,7 +2611,10 @@ namespace krys::web::layout
                                                          const Maybe<TableCollapsedBorders> &collapsed,
                                                          size_t group, size_t index) noexcept
     {
+      // An orthogonal cell's borders and padding are on its own sides, and taken on its table's.
       auto edges = ResolveBlockLayoutBoxEdges(cell, containingBlockWidth);
+      edges.Border = BlockLayoutEdgesOnFlowSides(cell, edges.Border);
+      edges.Padding = BlockLayoutEdgesOnFlowSides(cell, edges.Padding);
       if (collapsed)
       {
         edges.Border = collapsed->Cells[group][index].Border;
@@ -2592,6 +2712,9 @@ namespace krys::web::layout
       /// @brief Each block container's definite content height, if it has one, for the percentage heights of
       /// the atomic inline-level boxes in its lines.
       HashMap<const Box *, Maybe<LayoutUnit>> _definiteContentHeights;
+      /// @brief The root element's writing mode, which the viewport's sizes follow.
+      WritingMode _rootWritingMode;
+
       LayoutUnit _viewportWidth;
       LayoutUnit _viewportHeight;
 
@@ -2623,6 +2746,10 @@ namespace krys::web::layout
 
       /// @brief The block boxes whose top margins their containers' `margin-trim` trims, as they're laid out.
       HashSet<const Box *> _trimmedTopMargins;
+
+      /// @brief The edges of the boxes in orthogonal flows being laid out in their own writing modes: their
+      /// margins on their own sides, percentages of their containing blocks' inline sizes.
+      HashMap<const Box *, BlockLayoutBoxEdges> _orthogonalEdges;
 
       /// @brief How far each flex or grid container's content alignment pushes its content past its start
       /// edges: a flex container's along its main axis and across its lines, a grid's along its rows and
@@ -2677,6 +2804,7 @@ namespace krys::web::layout
         {
           viewportSize = viewportSize.TransposedSize();
         }
+        _rootWritingMode = writingMode;
         _viewportWidth = viewportSize.Width();
         _viewportHeight = viewportSize.Height();
         auto &rootGeometry = _layoutState->EnsureGeometryForBox(root);
@@ -2766,9 +2894,9 @@ namespace krys::web::layout
         {
           return rect;
         }
-        // Its own overflow is in its own writing mode's coordinates, and its border box in its flow's.
+        // Its own overflow is in its own writing mode's coordinates, and its border box in its parent's.
         auto writingMode = box.Style().GetWritingMode();
-        auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+        auto flowWritingMode = BlockLayoutParentWritingMode(box);
         auto ownSize = writingMode.IsVertical() == flowWritingMode.IsVertical()
                          ? rect.Size()
                          : rect.Size().TransposedSize();
@@ -3030,6 +3158,78 @@ namespace krys::web::layout
                && !box.IsOutOfFlowPositioned() && box.IsBlockLevelBox();
       }
 
+      /// @brief The extent of the viewport along the block axis of a box in writing mode @p writingMode.
+      KRYS_NODISCARD LayoutUnit ViewportBlockExtent(WritingMode writingMode) const noexcept
+      {
+        // The viewport sizes are along the root element's axes.
+        auto rootIsVertical = _rootWritingMode.IsVertical();
+        auto physicalWidth = rootIsVertical ? _viewportHeight : _viewportWidth;
+        auto physicalHeight = rootIsVertical ? _viewportWidth : _viewportHeight;
+        return writingMode.IsVertical() ? physicalWidth : physicalHeight;
+      }
+
+      /// @brief Lays out @p box, whose writing mode is perpendicular to its flow's, as `LayoutBlockBox` does
+      /// (@p insetContentWidth and @p insetContentHeight along its flow's axes):
+      /// in its own writing mode, as wide (along its inline axis) as its containing block is high if that's
+      /// definite, or else as the viewport is along that axis, as the render tree has it; and places it in
+      /// its flow, its border box turned into the flow's axes.
+      /// @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-flows
+      KRYS_NODISCARD LaidOutBlockBox LayoutOrthogonalBlockBox(
+        const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
+        LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
+        Maybe<LayoutUnit> insetContentWidth = null, Maybe<LayoutUnit> insetContentHeight = null) noexcept
+      {
+        auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+        auto flowEdges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+        auto availableInlineSize =
+          containingBlockHeight ? *containingBlockHeight : ViewportBlockExtent(flowWritingMode);
+        _orthogonalEdges.insert_or_assign(
+          &box, ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, box.Style().GetWritingMode()));
+        // The sizes a flex or grid container gives it are along its flow's axes.
+        auto laidOut = LayoutBlockBox(box, availableInlineSize, containingBlockWidth, 0_lu, 0_lu,
+                                      placedFloats, null, insetContentHeight, insetContentWidth);
+        _orthogonalEdges.erase(&box);
+
+        // Its margins are on its flow's sides there, and its border box turned.
+        auto margin = flowEdges.Margin;
+        auto ownSize = laidOut.Fragment.BorderBoxRect.Size();
+        if (!box.IsFloatingPositioned() && box.IsBlockLevelBox() && !box.IsFlexItem() && !box.IsGridItem())
+        {
+          SolveBlockLayoutInlineMargins(box, margin, containingBlockWidth, ownSize.Height());
+        }
+        laidOut.Fragment.BorderBoxRect =
+          LayoutRect(LayoutPoint(contentLeft + margin.Left, top), ownSize.TransposedSize());
+        // Its geometry, which the inline formatting context places floats and atomic inline-level boxes by,
+        // is on the flow's sides too.
+        auto ownWritingMode = box.Style().GetWritingMode();
+        auto ownEdges = ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, ownWritingMode);
+        ownEdges.Scrollbar = ScrollbarSpace(box);
+        auto inFlow = [&](const BlockLayoutEdges &edges)
+        {
+          return BlockLayoutEdgesInFlow(edges, ownWritingMode, flowWritingMode);
+        };
+        auto edges = BlockLayoutBoxEdges {margin, inFlow(ownEdges.Border), inFlow(ownEdges.Padding),
+                                          inFlow(ownEdges.Scrollbar)};
+        auto flowSize = ownSize.TransposedSize();
+        auto &geometry = _layoutState->EnsureGeometryForBox(box);
+        SetBlockLayoutGeometryEdges(geometry, edges);
+        geometry.SetSpaceForScrollbar(LayoutSize(edges.Scrollbar.Left + edges.Scrollbar.Right,
+                                                 edges.Scrollbar.Top + edges.Scrollbar.Bottom));
+        geometry.SetContentBoxWidth(std::max(0_lu, flowSize.Width() - edges.HorizontalBorderAndPadding()));
+        geometry.SetContentBoxHeight(std::max(0_lu, flowSize.Height() - edges.VerticalBorderAndPadding()));
+        geometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
+        laidOut.Margin = margin;
+        laidOut.TopMargins = AdjoiningMargins {};
+        laidOut.TopMargins.Add(margin.Top);
+        laidOut.BottomMargins = AdjoiningMargins {};
+        laidOut.BottomMargins.Add(margin.Bottom);
+        laidOut.CollapsesThrough = false;
+        laidOut.Baseline = null;
+        laidOut.FirstBaseline = null;
+        laidOut.ContentHeight = laidOut.Fragment.ContentBoxRect.Width();
+        return laidOut;
+      }
+
       /// @brief Lays out a block box in a containing block @p containingBlockWidth wide, and
       /// @p containingBlockHeight high if that's definite, expecting it at @p top in its parent, whose
       /// content box starts at @p contentLeft. Floats are placed in @p placedFloats, those of the block
@@ -3041,6 +3241,13 @@ namespace krys::web::layout
         Maybe<LayoutUnit> borderBoxWidthBesideFloats = null, Maybe<LayoutUnit> insetContentWidth = null,
         Maybe<LayoutUnit> insetContentHeight = null, Maybe<BlockLayoutEdges> borders = null) noexcept
       {
+        // A box in an orthogonal flow is laid out in its own writing mode, its inline size from its flow's
+        // block size.
+        if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
+        {
+          return LayoutOrthogonalBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
+                                          placedFloats, insetContentWidth, insetContentHeight);
+        }
         const auto &style = box.Style();
         auto originalInsetContentWidth = insetContentWidth;
         auto originalInsetContentHeight = insetContentHeight;
@@ -3058,6 +3265,10 @@ namespace krys::web::layout
                                 borderBoxWidthBesideFloats, givenWidth, givenHeight);
         }
         auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+        if (auto orthogonal = _orthogonalEdges.find(&box); orthogonal != _orthogonalEdges.end())
+        {
+          edges = orthogonal->second;
+        }
         if (borders)
         {
           edges.Border = *borders;
@@ -3096,13 +3307,14 @@ namespace krys::web::layout
             style);
         };
         auto isFloat = box.IsFloatingPositioned();
-        // Floats and inline-blocks shrink to fit, and their auto margins are 0.
+        // Floats, inline-blocks and boxes in orthogonal flows shrink to fit, and their auto margins are 0.
+        // @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
         // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
         auto shrinksToFit =
           (isFloat || box.IsInlineBlockBox() || style.Display() == css::computed::Display::InlineFlex
            || style.Display() == css::computed::Display::InlineGrid
-           || style.Display() == css::computed::Display::InlineGridLanes)
+           || style.Display() == css::computed::Display::InlineGridLanes || _orthogonalEdges.contains(&box))
           && !box.IsReplacedBox();
         // A replaced box's size comes from its content.
         // A flex item given only its width takes its height from it.
@@ -3217,31 +3429,10 @@ namespace krys::web::layout
         auto solvesMargins = !isFloat && !box.IsFlexItem() && !box.IsGridItem()
                              && (box.IsBlockLevelBox() || box.IsTableCaption())
                              && (!insetContentWidth || replacedSize);
-        auto leftIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalLeft).IsAuto();
-        auto rightIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalRight).IsAuto();
-        if (auto remaining =
-              containingBlockWidth - margin.Left - horizontalBorderAndPadding - usedWidth - margin.Right;
-            solvesMargins && remaining != 0 && !box.IsInitialContainingBlock()
-            && !box.Parent().Style().GetWritingMode().IsBidiLTR()
-            && (remaining < 0 || !(leftIsAuto || rightIsAuto)))
+        if (solvesMargins)
         {
-          margin.Left += remaining;
-        }
-        else if (solvesMargins && remaining > 0)
-        {
-          if (leftIsAuto && rightIsAuto)
-          {
-            margin.Left = remaining / 2;
-            margin.Right = remaining - margin.Left;
-          }
-          else if (leftIsAuto)
-          {
-            margin.Left = remaining;
-          }
-          else if (rightIsAuto)
-          {
-            margin.Right = remaining;
-          }
+          SolveBlockLayoutInlineMargins(box, margin, containingBlockWidth,
+                                        horizontalBorderAndPadding + usedWidth);
         }
 
         // Height: the specified one if it resolves, which children's percentages resolve against too; or
@@ -4757,7 +4948,10 @@ namespace krys::web::layout
       KRYS_NODISCARD BlockLayoutBoxEdges GridItemEdges(const ElementBox &item,
                                                        LayoutUnit areaWidth) const noexcept
       {
+        // An orthogonal item's borders and padding are on its own sides, and taken on its grid's.
         auto edges = ResolveBlockLayoutBoxEdges(item, areaWidth);
+        edges.Border = BlockLayoutEdgesOnFlowSides(item, edges.Border);
+        edges.Padding = BlockLayoutEdgesOnFlowSides(item, edges.Padding);
         if (auto trimmed = _trimmedGridItemMargins.find(&item); trimmed != _trimmedGridItemMargins.end())
         {
           auto &margin = edges.Margin;
@@ -4780,7 +4974,7 @@ namespace krys::web::layout
       {
         const auto &itemStyle = item.Style();
         auto edges = GridItemEdges(item, areaWidth);
-        edges.Scrollbar = ScrollbarSpace(item);
+        edges.Scrollbar = BlockLayoutEdgesOnFlowSides(item, ScrollbarSpace(item));
         const auto &margin = edges.Margin;
         auto horizontalScrollbars = edges.Scrollbar.Left + edges.Scrollbar.Right;
         auto verticalScrollbars = edges.Scrollbar.Top + edges.Scrollbar.Bottom;
@@ -4794,8 +4988,8 @@ namespace krys::web::layout
         // render tree has it.
         auto hasRatio = itemStyle.AspectRatio().HasRatio();
         auto alignSelfIsStretch = itemStyle.AlignSelf().IsStretch();
-        auto heightIsDefinite = itemStyle.LogicalHeight().TryFixed()
-                                || (itemStyle.LogicalHeight().IsPercentOrCalculated() && areaHeight);
+        auto heightIsDefinite = BlockLayoutFlowHeight(item).TryFixed()
+                                || (BlockLayoutFlowHeight(item).IsPercentOrCalculated() && areaHeight);
         auto widthFromRatio = hasRatio && !alignSelfIsStretch && heightIsDefinite;
         // Along masonry columns, its width fits its content, as the render tree has it.
         auto stretchesWidth =
@@ -4803,7 +4997,7 @@ namespace krys::web::layout
           && GridItemAlignment(container, item, true).Position() == css::used::SelfPosition::Stretch
           && !BlockLayoutMargin(item, LogicalBoxSide::LogicalLeft).IsAuto()
           && !BlockLayoutMargin(item, LogicalBoxSide::LogicalRight).IsAuto() && !widthFromRatio;
-        if (itemStyle.LogicalWidth().IsAuto() && (!sizesItself || stretchesWidth) && !widthFromRatio)
+        if (BlockLayoutFlowWidth(item).IsAuto() && (!sizesItself || stretchesWidth) && !widthFromRatio)
         {
           auto available =
             std::max(0_lu, areaWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
@@ -4819,18 +5013,19 @@ namespace krys::web::layout
               BlockLayoutContentSize(length, areaWidth, horizontalBorderAndPadding, itemStyle),
               horizontalScrollbars, itemStyle);
           };
-          insetWidth = BlockLayoutClamp(width, contentWidthFromStyle(itemStyle.LogicalMinWidth()),
-                                        contentWidthFromStyle(itemStyle.LogicalMaxWidth()))
+          insetWidth = BlockLayoutClamp(width, contentWidthFromStyle(BlockLayoutFlowMinWidth(item)),
+                                        contentWidthFromStyle(BlockLayoutFlowMaxWidth(item)))
                        + horizontalScrollbars;
         }
         auto insetHeight = Maybe<LayoutUnit> {};
         auto heightStretchAllowed =
           !hasRatio
           || (itemStyle.AlignSelf().ResolvesToStretch(container.Style().AlignItems(), false)
-              && (alignSelfIsStretch || itemStyle.LogicalWidth().IsAuto()));
-        if (areaHeight && itemStyle.LogicalHeight().IsAuto() && heightStretchAllowed
+              && (alignSelfIsStretch || BlockLayoutFlowWidth(item).IsAuto()));
+        if (areaHeight && BlockLayoutFlowHeight(item).IsAuto() && heightStretchAllowed
             && GridItemAlignment(container, item, false).Position() == css::used::SelfPosition::Stretch
-            && !itemStyle.MarginBefore().IsAuto() && !itemStyle.MarginAfter().IsAuto())
+            && !BlockLayoutMargin(item, LogicalBoxSide::BlockStart).IsAuto()
+            && !BlockLayoutMargin(item, LogicalBoxSide::BlockEnd).IsAuto())
         {
           auto contentHeightFromStyle = [&](const auto &length)
           {
@@ -4839,8 +5034,8 @@ namespace krys::web::layout
               verticalScrollbars, itemStyle);
           };
           auto height = std::max(0_lu, *areaHeight - margin.Top - margin.Bottom - verticalBorderAndPadding);
-          insetHeight = BlockLayoutClamp(height, contentHeightFromStyle(itemStyle.LogicalMinHeight()),
-                                         contentHeightFromStyle(itemStyle.LogicalMaxHeight()))
+          insetHeight = BlockLayoutClamp(height, contentHeightFromStyle(BlockLayoutFlowMinHeight(item)),
+                                         contentHeightFromStyle(BlockLayoutFlowMaxHeight(item)))
                         + verticalScrollbars;
         }
         return LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, insetHeight);
@@ -4870,6 +5065,29 @@ namespace krys::web::layout
         {
           auto widths = _layout.BorderBoxIntrinsicWidths(item);
           return {widths.Minimum, widths.Maximum};
+        }
+
+        KRYS_NODISCARD Maybe<GridItemWidths>
+          OrthogonalPreferredWidths(const ElementBox &item) noexcept override
+        {
+          if (!BlockLayoutIsOrthogonal(item))
+          {
+            return null;
+          }
+          auto widths = _layout.InOwnAxes(item, [&] { return _layout.BorderBoxIntrinsicWidths(item); });
+          return GridItemWidths {widths.Minimum, widths.Maximum};
+        }
+
+        KRYS_NODISCARD Maybe<LayoutUnit> OrthogonalWidth(const ElementBox &item,
+                                                         Maybe<LayoutUnit> rowAreaHeight) noexcept override
+        {
+          if (!BlockLayoutIsOrthogonal(item))
+          {
+            return null;
+          }
+          // Its margins are the sizer's to add; its layout leaves them out of the row area.
+          return _layout.LayoutOrthogonalBlockBox(item, 0_lu, rowAreaHeight, 0_lu, 0_lu, _floats)
+            .Fragment.BorderBoxRect.Width();
         }
 
         void TrimMargins(const ElementBox &item, GridItemTrimmedMargins trimmed) noexcept override
@@ -4950,6 +5168,8 @@ namespace krys::web::layout
                                                    LayoutUnit areaWidth) noexcept override
         {
           auto edges = ResolveBlockLayoutBoxEdges(item, areaWidth);
+          edges.Border = BlockLayoutEdgesOnFlowSides(item, edges.Border);
+          edges.Padding = BlockLayoutEdgesOnFlowSides(item, edges.Padding);
           return direction == css::GridTrackSizingDirection::Columns ? edges.HorizontalBorderAndPadding()
                                                                      : edges.VerticalBorderAndPadding();
         }
@@ -4959,21 +5179,24 @@ namespace krys::web::layout
         {
           const auto &style = item.Style();
           auto edges = ResolveBlockLayoutBoxEdges(item, areaWidth);
+          edges.Border = BlockLayoutEdgesOnFlowSides(item, edges.Border);
+          edges.Padding = BlockLayoutEdgesOnFlowSides(item, edges.Padding);
           if (direction == css::GridTrackSizingDirection::Columns)
           {
             auto borderAndPadding = edges.HorizontalBorderAndPadding();
             auto content =
-              BlockLayoutContentSize(style.LogicalMinWidth(), areaWidth, borderAndPadding, style);
+              BlockLayoutContentSize(BlockLayoutFlowMinWidth(item), areaWidth, borderAndPadding, style);
             if (!content)
             {
-              content = _layout.IntrinsicKeywordWidth(item, style.LogicalMinWidth(),
+              content = _layout.IntrinsicKeywordWidth(item, BlockLayoutFlowMinWidth(item),
                                                       std::max(0_lu, areaWidth - borderAndPadding));
             }
             return content ? *content + borderAndPadding : 0_lu;
           }
           // A percentage has nothing to resolve against.
           auto borderAndPadding = edges.VerticalBorderAndPadding();
-          auto content = BlockLayoutContentSize(style.LogicalMinHeight(), null, borderAndPadding, style);
+          auto content =
+            BlockLayoutContentSize(BlockLayoutFlowMinHeight(item), null, borderAndPadding, style);
           return content ? *content + borderAndPadding : 0_lu;
         }
       };
@@ -5505,6 +5728,11 @@ namespace krys::web::layout
           auto item = FlexItemLayout {child, ResolveBlockLayoutBoxEdges(*child, width)};
           item.InColumn = isColumn;
           item.Edges.Scrollbar = ScrollbarSpace(*child);
+          // An orthogonal item's borders, padding and scrollbars are on its own sides, and taken on its
+          // flow's.
+          item.Edges.Border = BlockLayoutEdgesOnFlowSides(*child, item.Edges.Border);
+          item.Edges.Padding = BlockLayoutEdgesOnFlowSides(*child, item.Edges.Padding);
+          item.Edges.Scrollbar = BlockLayoutEdgesOnFlowSides(*child, item.Edges.Scrollbar);
           auto horizontalWithScrollbars = item.Edges.HorizontalBorderAndPadding();
           auto horizontalScrollbars = item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right;
           auto verticalWithScrollbars = item.Edges.VerticalBorderAndPadding();
@@ -5534,8 +5762,9 @@ namespace krys::web::layout
           {
             return isColumn ? innerHeightFromStyle(size) : innerWidthFromStyle(size);
           };
-          const auto &mainSizeStyle = isColumn ? itemStyle.LogicalHeight() : itemStyle.LogicalWidth();
-          const auto &minSizeStyle = isColumn ? itemStyle.LogicalMinHeight() : itemStyle.LogicalMinWidth();
+          const auto &mainSizeStyle = isColumn ? BlockLayoutFlowHeight(*child) : BlockLayoutFlowWidth(*child);
+          const auto &minSizeStyle =
+            isColumn ? BlockLayoutFlowMinHeight(*child) : BlockLayoutFlowMinWidth(*child);
           auto mainOverflow =
             isColumn ? BlockLayoutBlockOverflow(itemStyle) : BlockLayoutInlineOverflow(itemStyle);
           item.MainBorderAndPadding = isColumn ? verticalWithScrollbars - verticalScrollbars
@@ -5552,7 +5781,7 @@ namespace krys::web::layout
           auto contentSize = Maybe<LayoutUnit> {};
           if (isColumn)
           {
-            auto crossWidth = innerWidthFromStyle(itemStyle.LogicalWidth());
+            auto crossWidth = innerWidthFromStyle(BlockLayoutFlowWidth(*child));
             auto horizontalBorderAndPadding = horizontalWithScrollbars - horizontalScrollbars;
             if (!crossWidth)
             {
@@ -5574,8 +5803,9 @@ namespace krys::web::layout
                              - horizontalBorderAndPadding;
               }
             }
-            item.CrossSize = BlockLayoutClamp(*crossWidth, innerWidthFromStyle(itemStyle.LogicalMinWidth()),
-                                              innerWidthFromStyle(itemStyle.LogicalMaxWidth()));
+            item.CrossSize =
+              BlockLayoutClamp(*crossWidth, innerWidthFromStyle(BlockLayoutFlowMinWidth(*child)),
+                               innerWidthFromStyle(BlockLayoutFlowMaxWidth(*child)));
             // Its content's height, with percentages in it unresolved.
             auto laidOut =
               LayoutBlockBox(*child, width, null, 0_lu, 0_lu, floats, null, item.CrossSize, null);
@@ -5616,7 +5846,10 @@ namespace krys::web::layout
           }
           else if (isStyleRatio)
           {
-            ratio = isColumn ? 1 / itemStyle.LogicalAspectRatio() : itemStyle.LogicalAspectRatio();
+            // An orthogonal item's ratio is of its own axes.
+            auto flowRatio = BlockLayoutIsOrthogonal(*child) ? 1 / itemStyle.LogicalAspectRatio()
+                                                             : itemStyle.LogicalAspectRatio();
+            ratio = isColumn ? 1 / flowRatio : flowRatio;
           }
           // A ratio alone with `box-sizing: border-box` is of the border boxes.
           auto crossBorderAndPadding = isColumn ? horizontalWithScrollbars : verticalWithScrollbars;
@@ -5624,7 +5857,8 @@ namespace krys::web::layout
                                   && itemStyle.BoxSizing() == css::computed::BoxSizing::BorderBox;
           if (ratio)
           {
-            const auto &crossSizeStyle = isColumn ? itemStyle.LogicalWidth() : itemStyle.LogicalHeight();
+            const auto &crossSizeStyle =
+              isColumn ? BlockLayoutFlowWidth(*child) : BlockLayoutFlowHeight(*child);
             auto cross =
               BlockLayoutContentSize(crossSizeStyle, isColumn ? Maybe<LayoutUnit>(width) : definiteHeight,
                                      crossBorderAndPadding, itemStyle);
@@ -5660,14 +5894,14 @@ namespace krys::web::layout
           auto crossLimited = [&](LayoutUnit size)
           {
             auto crossBasis = isColumn ? Maybe<LayoutUnit>(width) : definiteHeight;
-            if (auto maximum = BlockLayoutContentSize(isColumn ? itemStyle.LogicalMaxWidth()
-                                                               : itemStyle.LogicalMaxHeight(),
+            if (auto maximum = BlockLayoutContentSize(isColumn ? BlockLayoutFlowMaxWidth(*child)
+                                                               : BlockLayoutFlowMaxHeight(*child),
                                                       crossBasis, crossBorderAndPadding, itemStyle))
             {
               size = std::min(size, throughRatio(*maximum));
             }
-            if (auto minimum = BlockLayoutContentSize(isColumn ? itemStyle.LogicalMinWidth()
-                                                               : itemStyle.LogicalMinHeight(),
+            if (auto minimum = BlockLayoutContentSize(isColumn ? BlockLayoutFlowMinWidth(*child)
+                                                               : BlockLayoutFlowMinHeight(*child),
                                                       crossBasis, crossBorderAndPadding, itemStyle))
             {
               size = std::max(size, throughRatio(*minimum));
@@ -5685,7 +5919,7 @@ namespace krys::web::layout
           }
           item.BaseSize = std::max(0_lu, *base);
           item.MaxSize =
-            innerFromStyle(isColumn ? itemStyle.LogicalMaxHeight() : itemStyle.LogicalMaxWidth());
+            innerFromStyle(isColumn ? BlockLayoutFlowMaxHeight(*child) : BlockLayoutFlowMaxWidth(*child));
           if (auto minimum = innerFromStyle(minSizeStyle))
           {
             item.MinSize = *minimum;
@@ -5698,7 +5932,12 @@ namespace krys::web::layout
             // else in a column its natural height; and a size through its ratio from a definite cross size
             // caps its minimum, as the render tree has it.
             auto isTable = itemStyle.Display() == css::computed::Display::Table;
+            // An orthogonal item's main axis in a column is its own inline axis, so its minimum content
+            // width there.
             auto content = isReplacedRatio && explicitCross ? throughRatio(*explicitCross)
+                           : isColumn && BlockLayoutIsOrthogonal(*child)
+                             ? InOwnAxes(*child, [&] { return ContentIntrinsicWidths(*child); }).Minimum
+                                 + verticalScrollbars
                            : isColumn ? (child->IsReplacedBox() ? child->IntrinsicHeight() : *contentSize)
                            : isTable || isStyleRatio
                              ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
@@ -6070,11 +6309,11 @@ namespace krys::web::layout
             const auto &crossStartStyle =
               isColumn ? (crossFlipped ? BlockLayoutMargin(*item.Box, LogicalBoxSide::LogicalRight)
                                        : BlockLayoutMargin(*item.Box, LogicalBoxSide::LogicalLeft))
-                       : itemStyle.MarginBefore();
+                       : BlockLayoutMargin(*item.Box, LogicalBoxSide::BlockStart);
             const auto &crossEndStyle =
               isColumn ? (crossFlipped ? BlockLayoutMargin(*item.Box, LogicalBoxSide::LogicalLeft)
                                        : BlockLayoutMargin(*item.Box, LogicalBoxSide::LogicalRight))
-                       : itemStyle.MarginAfter();
+                       : BlockLayoutMargin(*item.Box, LogicalBoxSide::BlockEnd);
             auto available = line.CrossSize - item.CrossMarginBoxSize();
             auto position = item.Alignment.Position();
             if (crossStartStyle.IsAuto() || crossEndStyle.IsAuto())
@@ -6087,7 +6326,7 @@ namespace krys::web::layout
             }
             auto crossMargins = isColumn ? margin.Left + margin.Right : margin.Top + margin.Bottom;
             if (position == css::used::SelfPosition::Stretch && !isColumn
-                && itemStyle.LogicalHeight().IsAuto())
+                && BlockLayoutFlowHeight(*item.Box).IsAuto())
             {
               auto verticalBorderAndPadding = item.Edges.VerticalBorderAndPadding();
               auto verticalScrollbars = item.Edges.Scrollbar.Top + item.Edges.Scrollbar.Bottom;
@@ -6098,9 +6337,10 @@ namespace krys::web::layout
                   verticalScrollbars, itemStyle);
                 return content ? Maybe<LayoutUnit>(*content + verticalBorderAndPadding) : null;
               };
-              auto stretched = BlockLayoutClamp(
-                std::max(verticalBorderAndPadding, line.CrossSize - crossMargins),
-                heightFromStyle(itemStyle.LogicalMinHeight()), heightFromStyle(itemStyle.LogicalMaxHeight()));
+              auto stretched =
+                BlockLayoutClamp(std::max(verticalBorderAndPadding, line.CrossSize - crossMargins),
+                                 heightFromStyle(BlockLayoutFlowMinHeight(*item.Box)),
+                                 heightFromStyle(BlockLayoutFlowMaxHeight(*item.Box)));
               auto relaidOut =
                 LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null, item.FlexedSize,
                                stretched - verticalBorderAndPadding + verticalScrollbars);
@@ -6109,7 +6349,7 @@ namespace krys::web::layout
               item.Fragment = krys::move(relaidOut.Fragment);
             }
             else if (position == css::used::SelfPosition::Stretch && isColumn
-                     && itemStyle.LogicalWidth().IsAuto())
+                     && BlockLayoutFlowWidth(*item.Box).IsAuto())
             {
               auto horizontalBorderAndPadding = item.Edges.HorizontalBorderAndPadding();
               auto horizontalScrollbars = item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right;
@@ -6121,8 +6361,8 @@ namespace krys::web::layout
                 return content ? Maybe<LayoutUnit>(*content + horizontalBorderAndPadding) : null;
               };
               auto stretched = BlockLayoutClamp(std::max(0_lu, line.CrossSize - crossMargins),
-                                                widthFromStyle(itemStyle.LogicalMinWidth()),
-                                                widthFromStyle(itemStyle.LogicalMaxWidth()));
+                                                widthFromStyle(BlockLayoutFlowMinWidth(*item.Box)),
+                                                widthFromStyle(BlockLayoutFlowMaxWidth(*item.Box)));
               if (stretched != item.Fragment.BorderBoxRect.Width())
               {
                 item.CrossSize = stretched - horizontalBorderAndPadding + horizontalScrollbars;
@@ -7031,14 +7271,28 @@ namespace krys::web::layout
                                                 LayoutUnit contentLeft, LayoutUnit top, LayoutUnit height,
                                                 const PlacedFloats &placedFloats) const noexcept
       {
-        // A replaced box's width comes from its content, so it doesn't narrow.
+        // A replaced box's width comes from its content, so it doesn't narrow, nor does a box in an
+        // orthogonal flow, whose width in this one is its height.
         auto widthIsAuto =
-          !child.IsReplacedBox()
+          !child.IsReplacedBox() && !BlockLayoutIsOrthogonal(child)
           && !BlockLayoutContentSize(child.Style().LogicalWidth(), width, 0_lu, child.Style());
         auto margin = ResolveBlockLayoutBoxEdges(child, width).Margin;
         auto contentRight = contentLeft + width;
         auto floatingContext = FloatingContext(parent, *_layoutState, placedFloats);
         auto offset = OffsetInBlockFormattingContext(parent, placedFloats).Y();
+        auto leftIsAuto = BlockLayoutMargin(child, LogicalBoxSide::LogicalLeft).IsAuto();
+        auto rightIsAuto = BlockLayoutMargin(child, LogicalBoxSide::LogicalRight).IsAuto();
+        // Auto margins share out the line beside the floats, as the render tree has them.
+        auto withAutoMargins = [&](LayoutUnit left, LayoutUnit lineLeft, LayoutUnit lineRight)
+        {
+          auto lineWidth = lineRight - lineLeft;
+          if (borderBoxWidth && !widthIsAuto && leftIsAuto && *borderBoxWidth < lineWidth)
+          {
+            return rightIsAuto ? lineLeft + (lineWidth - *borderBoxWidth) / 2
+                               : std::max(left, lineRight - margin.Right - *borderBoxWidth);
+          }
+          return left;
+        };
         for (auto candidateTop = top;;)
         {
           auto constraints = floatingContext.GetConstraints(candidateTop, candidateTop + height,
@@ -7047,7 +7301,8 @@ namespace krys::web::layout
           auto lineRight = constraints.End ? std::min(contentRight, constraints.End->X) : contentRight;
           if (lineLeft == contentLeft && lineRight == contentRight)
           {
-            return {candidateTop, contentLeft + margin.Left, null};
+            return {candidateTop, withAutoMargins(contentLeft + margin.Left, contentLeft, contentRight),
+                    null};
           }
 
           auto lineWidth = lineRight - lineLeft;
@@ -7067,10 +7322,9 @@ namespace krys::web::layout
                 contentRight - lineRight > margin.Right ? margin.Right : contentRight - lineRight;
             }
           }
-          auto left =
-            std::max(contentLeft + margin.Left, BlockLayoutMargin(child, LogicalBoxSide::LogicalLeft).IsAuto()
-                                                  ? lineLeft + margin.Left
-                                                  : lineLeft);
+          auto left = withAutoMargins(
+            std::max(contentLeft + margin.Left, leftIsAuto ? lineLeft + margin.Left : lineLeft), lineLeft,
+            lineRight);
           if (widthBesideFloats <= lineWidth)
           {
             return {candidateTop, left, widthIsAuto ? Maybe<LayoutUnit>(widthBesideFloats) : null};
@@ -7201,6 +7455,19 @@ namespace krys::web::layout
         {
           // An inline replaced box's baseline is its bottom margin edge, rounded to a whole pixel, as the
           // render tree gives it.
+          auto marginBoxHeight =
+            laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(
+            LayoutUnit(std::round(marginBoxHeight.ToFloat())));
+        }
+        else if (!box.IsFloatingPositioned() && !box.IsReplacedBox() && !box.IsInlineTableBox()
+                 && box.Style().Display() == css::computed::Display::InlineBlock
+                 && box.Style().GetWritingMode().ComputedWritingMode()
+                      != BlockLayoutParentWritingMode(box).ComputedWritingMode()
+                 && (HasInlineContent(box) ? !laidOut.Fragment.Lines.empty() : box.FirstChild() != nullptr))
+        {
+          // An inline-block with content in a writing mode other than its line's sits on its bottom margin
+          // edge, rounded to a whole pixel, as the render tree gives it.
           auto marginBoxHeight =
             laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
           const_cast<ElementBox &>(box).SetBaselineForIntegration(
@@ -7995,6 +8262,62 @@ namespace krys::web::layout
                                                     bool stretchesHorizontally = false,
                                                     bool stretchesVertically = false) noexcept
       {
+        // A box whose writing mode is perpendicular to its parent's is solved in its own, against its
+        // containing block turned into it, and its border box turned back.
+        if (const auto &parent = box.Parent(); !Is<InitialContainingBlock>(parent))
+        {
+          auto writingMode = box.Style().GetWritingMode();
+          auto parentWritingMode = parent.Style().GetWritingMode();
+          if (writingMode.IsVertical() != parentWritingMode.IsVertical())
+          {
+            auto ownContainingBlockSize = containingBlockSize.TransposedSize();
+            auto ownStaticPosition =
+              BlockLayoutRectInFlow(LayoutRect(staticPosition, LayoutSize {}), parentWritingMode, writingMode,
+                                    containingBlockSize)
+                .Location();
+            // Where its inline axis runs against its parent's coordinates, the room from the static position
+            // to the containing block's far edge ends at it.
+            auto ownStaticRect = BlockLayoutRectInFlow(
+              LayoutRect(staticPosition,
+                         containingBlockSize - LayoutSize(staticPosition.X(), staticPosition.Y())),
+              parentWritingMode, writingMode, containingBlockSize);
+            auto ownStaticRight =
+              ownStaticRect.X() != ownStaticPosition.X() ? Maybe<LayoutUnit>(ownStaticRect.MaxX()) : null;
+            auto fragment =
+              LayoutOutOfFlowBoxInOwnWritingMode(box, ownContainingBlockSize, ownStaticPosition,
+                                                 ownStaticRight, stretchesVertically, stretchesHorizontally);
+            // With auto block insets, its margin box's corner at the static position is its block-start
+            // corner only once its size is known, where its block axis runs against its parent's coordinates.
+            if (!stretchesHorizontally && BlockLayoutLogicalInset(box, LogicalBoxSide::BlockStart).IsAuto()
+                && BlockLayoutLogicalInset(box, LogicalBoxSide::BlockEnd).IsAuto())
+            {
+              auto margin = ResolveBlockLayoutBoxEdges(box, ownContainingBlockSize.Width()).Margin;
+              auto &rect = fragment.BorderBoxRect;
+              auto marginBoxSize = LayoutSize(rect.Width() + margin.Left + margin.Right,
+                                              rect.Height() + margin.Top + margin.Bottom);
+              auto start = BlockLayoutRectInFlow(LayoutRect(staticPosition, marginBoxSize.TransposedSize()),
+                                                 parentWritingMode, writingMode, containingBlockSize)
+                             .Location();
+              rect.SetY(start.Y() + margin.Top);
+            }
+            fragment.BorderBoxRect = BlockLayoutRectInFlow(fragment.BorderBoxRect, writingMode,
+                                                           parentWritingMode, ownContainingBlockSize);
+            return fragment;
+          }
+        }
+        return LayoutOutOfFlowBoxInOwnWritingMode(box, containingBlockSize, staticPosition, staticRight,
+                                                  stretchesHorizontally, stretchesVertically);
+      }
+
+      /// @brief `LayoutOutOfFlowBox` in @p box's own writing mode, which its containing block's size
+      /// @p containingBlockSize and its static position @p staticPosition are in.
+      KRYS_NODISCARD BoxFragment LayoutOutOfFlowBoxInOwnWritingMode(const ElementBox &box,
+                                                                    LayoutSize containingBlockSize,
+                                                                    LayoutPoint staticPosition,
+                                                                    Maybe<LayoutUnit> staticRight = {},
+                                                                    bool stretchesHorizontally = false,
+                                                                    bool stretchesVertically = false) noexcept
+      {
         const auto &style = box.Style();
         auto containingBlockWidth = containingBlockSize.Width();
         auto containingBlockHeight = containingBlockSize.Height();
@@ -8240,8 +8563,9 @@ namespace krys::web::layout
         if (ScrollbarSpace(box) != scrollbars && !_outOfFlowScrollbarRelayouts.contains(&box))
         {
           _outOfFlowScrollbarRelayouts.insert(&box);
-          auto relaidOut = LayoutOutOfFlowBox(box, containingBlockSize, staticPosition, staticRight,
-                                              stretchesHorizontally, stretchesVertically);
+          auto relaidOut =
+            LayoutOutOfFlowBoxInOwnWritingMode(box, containingBlockSize, staticPosition, staticRight,
+                                               stretchesHorizontally, stretchesVertically);
           _outOfFlowScrollbarRelayouts.erase(&box);
           return relaidOut;
         }
@@ -8375,9 +8699,38 @@ namespace krys::web::layout
         return std::max(widths.Minimum, std::min(widths.Maximum, available));
       }
 
-      /// @brief @p box's minimum and maximum content widths.
+      /// @brief What @p measure gives of @p box, measured along its own axes, in an orthogonal flow too.
+      KRYS_NODISCARD auto InOwnAxes(const ElementBox &box, const auto &measure) noexcept
+      {
+        if (!BlockLayoutIsOrthogonal(box) || _orthogonalEdges.contains(&box))
+        {
+          return measure();
+        }
+        _orthogonalEdges.insert_or_assign(
+          &box, ResolveBlockLayoutBoxEdges(box.Style(), 0_lu, box.Style().GetWritingMode()));
+        auto result = measure();
+        _orthogonalEdges.erase(&box);
+        return result;
+      }
+
+      /// @brief @p box's minimum and maximum content widths, along its flow's inline axis.
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
       {
+        // A box in an orthogonal flow's is its content height, less its borders and padding in its flow.
+        if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
+        {
+          auto borderBox = BorderBoxIntrinsicWidths(box).Maximum;
+          auto edges = ResolveBlockLayoutBoxEdges(box, 0_lu);
+          auto horizontal = BlockLayoutPhysicalEdges(
+            {edges.Border.Top + edges.Padding.Top, edges.Border.Right + edges.Padding.Right,
+             edges.Border.Bottom + edges.Padding.Bottom, edges.Border.Left + edges.Padding.Left},
+            box.Style().GetWritingMode());
+          auto flowSides = BlockLayoutLogicalEdges(
+            {horizontal.Top(), horizontal.Right(), horizontal.Bottom(), horizontal.Left()},
+            BlockLayoutFlowWritingMode(box));
+          auto content = std::max(0_lu, borderBox - flowSides.Left - flowSides.Right);
+          return {content, content};
+        }
         auto widths = IntrinsicWidths {};
         if (box.IsFlexBox())
         {
@@ -8532,6 +8885,16 @@ namespace krys::web::layout
       /// isn't a percentage, or else its content's.
       KRYS_NODISCARD IntrinsicWidths BorderBoxIntrinsicWidths(const ElementBox &box) noexcept
       {
+        // A box in an orthogonal flow is as wide, in its flow, as it's high once laid out where its
+        // containing block's height isn't known.
+        // @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
+        if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
+        {
+          auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
+          auto width = LayoutOrthogonalBlockBox(box, 0_lu, null, 0_lu, 0_lu, *unusedFloats)
+                         .Fragment.BorderBoxRect.Width();
+          return {width, width};
+        }
         const auto &style = box.Style();
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {

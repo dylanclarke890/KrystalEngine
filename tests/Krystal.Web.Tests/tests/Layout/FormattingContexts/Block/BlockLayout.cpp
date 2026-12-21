@@ -2520,6 +2520,189 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BlockLayout: orthogonal flows match the render tree", "[Layout][BlockLayout]")
+  {
+    RegisterAhem();
+    // A vertical box in a horizontal flow: its inline size comes from its containing block's height if
+    // definite, or else the viewport's; its block size from its content.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"body { margin: 0 } .v { writing-mode: vertical-rl; border: 2px solid; padding: 1px 3px; margin: 4px "
+      u8"5px 6px 7px } "
+      u8"#h { height: 120px }",
+      u8R"html(<div class=v id=a>xx xxx x</div><div id=h><div class=v id=b>xx xxx xxxx xx xx</div></div>)html"
+      u8R"html(<div class=v id=c style="height: 50px; width: 30px">xx xx</div><div class=v id=e style="margin: 0 auto">xx</div><p>after</p>)html"));
+    // A horizontal box in a vertical flow.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"html { writing-mode: vertical-lr } body { margin: 0 } .h { writing-mode: horizontal-tb; border: 2px "
+      u8"solid; "
+      u8"padding: 1px 3px; margin: 4px 5px 6px 7px }",
+      u8R"html(<div class=h id=a>xx xxx x</div><div style="width: 90px"><div class=h id=b>xx xxx xxxx</div></div>)html"
+      u8R"html(<p>after</p>)html"));
+    // Floats, inline-blocks, auto margins, percentages and absolutely positioned boxes. Auto margins beside
+    // floats, and shrink-to-fit containers around these boxes, are the render tree's own (see "auto margins
+    // of orthogonal float avoiders" and "shrink-to-fit containers around orthogonal boxes").
+    for (auto writingMode : {u8"vertical-rl", u8"vertical-lr", u8"sideways-rl", u8"sideways-lr"})
+    {
+      CAPTURE(writingMode);
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string(u8"body { margin: 0 } .v { writing-mode: ") + writingMode
+          + u8"; border: 1px solid; padding: 2px } #w { height: 150px }",
+        u8R"html(<div id=w><div class=v id=f style="float: left; margin: 3px">xx xxx</div>)html"
+        u8R"html(<div class=v id=g style="float: right; height: 50%">xx xx xx</div>xxx <span class=v id=i )html"
+        u8R"html(style="display: inline-block">x xx</span> xx<div class=v id=m style="margin: 0 auto; height: 40px; )html"
+        u8R"html(clear: both">xx</div></div><div style="position: relative; height: 100px"><div class=v id=p )html"
+        u8R"html(style="position: absolute; top: 5px; right: 6px; margin: 1px 2px 3px 4px">xx xxx</div></div>)html"));
+    }
+    // Horizontal boxes in a sideways-lr flow, its line-left at the bottom.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"html { writing-mode: sideways-lr } body { margin: 0 } .h { writing-mode: horizontal-tb; border: 1px "
+      u8"solid; margin: 1px 2px 3px 4px }",
+      u8R"html(<div class=h id=a>xx xxx</div><div class=h id=b style="float: left">xx</div>x <span class=h )html"
+      u8R"html(id=c style="display: inline-block">x</span>)html"));
+    // An inline-block in another writing mode sits on its bottom margin edge rounded to a whole pixel; one
+    // clipping its overflow on its bottom margin edge as it is.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"",
+      u8R"html(<p>xx <span id=o style="display: inline-block; writing-mode: vertical-rl; padding: 0.3px">x</span> )html"
+      u8R"html(<span id=c style="display: inline-block; overflow: hidden; height: 20.4px">x</span> x</p>)html"));
+  }
+
+  TEST_CASE(
+    "BlockLayout: orthogonal boxes in positioned and flex and grid and table layout match the render tree",
+    "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Orthogonal boxes absolutely positioned (at their static positions or by their insets), as flex and grid
+    // items, as table cells and tables, with a percentage height, in each direction across the flow.
+    RegisterAhem();
+
+    struct OrthogonalPair
+    {
+      const char8 *Outer;
+      const char8 *Inner;
+    };
+
+    for (auto [outer, inner] : {OrthogonalPair {u8"horizontal-tb", u8"vertical-rl"},
+                                OrthogonalPair {u8"horizontal-tb", u8"vertical-lr"},
+                                OrthogonalPair {u8"horizontal-tb", u8"sideways-rl"},
+                                OrthogonalPair {u8"horizontal-tb", u8"sideways-lr"},
+                                OrthogonalPair {u8"vertical-rl", u8"horizontal-tb"},
+                                OrthogonalPair {u8"vertical-lr", u8"horizontal-tb"},
+                                OrthogonalPair {u8"sideways-lr", u8"horizontal-tb"}})
+    {
+      CAPTURE(outer, inner);
+      auto css = utf8_string(u8"html { writing-mode: ") + outer
+                 + u8" } body { margin: 0 } .v { writing-mode: " + inner
+                 + u8"; border: 1px solid; border-left-width: 3px; padding: 1px 2px 3px 4px }";
+      // The render tree mirrors inline boxes in `sideways-lr` (see "inline boxes in sideways-lr"), so there
+      // the inline-level one isn't in one.
+      auto inlineLevel =
+        utf8_string(outer) == u8"sideways-lr"
+          ? utf8_string(u8"xx <span class=v id=q style=\"position: absolute\">x xx</span>")
+          : utf8_string(u8"<span>xx <span class=v id=q style=\"position: absolute\">x xx</span></span>");
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        css,
+        u8R"html(<div style="position: relative; block-size: 80px; padding: 5px">x<div class=v id=p )html"
+        u8R"html(style="position: absolute">xx xxx</div>)html"
+          + inlineLevel
+          + u8R"html(<div class=v id=r style="position: absolute; inset-block-start: 3px; )html"
+            u8R"html(inset-inline-end: 4px">x</div></div>)html"));
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        css,
+        u8R"html(<div style="display: flex; block-size: 100px"><div class=v id=a>xx xxx</div><div class=v )html"
+        u8R"html(id=b style="flex: 1">xx</div><div class=v id=s style="width: 25px; height: 40px; min-height: )html"
+        u8R"html(50px">x</div><div class=v id=u style="max-width: 15px; flex: 1">xx xx</div></div><div )html"
+        u8R"html(style="display: flex; flex-direction: column; )html"
+        u8R"html(inline-size: 200px"><div class=v id=c>xx xxx</div></div><div style="display: flex; )html"
+        u8R"html(flex-direction: column; block-size: 45px"><div class=v id=d style="flex: 1">x xx xxx</div>)html"
+        u8R"html(</div><div style="display: flex; flex-direction: column; block-size: 20px"><div class=v id=w )html"
+        u8R"html(style="flex: 1">xxxx</div></div>)html"));
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        css,
+        u8R"html(<div style="display: grid; grid-template-columns: 50px auto; block-size: 120px"><div )html"
+        u8R"html(class=v id=a>xx xxx</div><div class=v id=b>xx xx xx</div><div class=v id=g style="width: )html"
+        u8R"html(30px; max-height: 50px; min-width: 40px">x xx</div></div><div style="display: grid; )html"
+        u8R"html(grid-template-rows: 35px 50px; justify-content: start"><div class=v id=j>xx xxx xx</div>)html"
+        u8R"html(<div class=v id=k style="grid-row: 1 / 3">x xx xxx xx</div></div><div style="display: grid; )html"
+        u8R"html(grid-template-rows: min-content 10px; block-size: 150px"><div class=v id=l>xx xxx xx</div></div>)html"));
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        css,
+        u8R"html(<table><tr><td class=v id=a>xx xxx</td><td>xx</td></tr></table><div style="block-size: )html"
+        u8R"html(60px"><div class=v id=h style="block-size: 50%">xx xx xx</div></div><table class=v id=t><tr>)html"
+        u8R"html(<td>xx xx</td><td>x</td></tr></table>)html"));
+    }
+  }
+
+  TEST_CASE("BlockLayout: auto margins of orthogonal float avoiders",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Auto margins centre a float avoider in the line beside the floats, in an orthogonal flow too; the
+    // render tree centres an orthogonal one in its whole containing block and then moves it past the floats
+    // (see KNOWN-ISSUES.md).
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 }</style><div style="float: left; width: 22px; )html"
+      u8R"html(height: 100px"></div><div style="float: right; width: 26px; height: 100px"></div><div id=n )html"
+      u8R"html(style="writing-mode: vertical-rl; width: 16px; height: 46px; margin: 0 auto"></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x100\n"
+             u8"    body at (0,0) size 800x46\n"
+             u8"      div at (0,0) size 22x100\n"
+             u8"      div at (774,0) size 26x100\n"
+             u8"      div#n at (390,0) size 16x46\n");
+  }
+
+  TEST_CASE("BlockLayout: shrink-to-fit containers around orthogonal boxes",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // An orthogonal box's width in its flow is its height, laid out where its containing block's height
+    // isn't known, so a float around it is as wide; the render tree counts only its borders and padding,
+    // before it's laid out (see KNOWN-ISSUES.md).
+    // @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
+    RegisterAhem();
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 10px Ahem }</style>)html"
+      u8R"html(<div style="float: left; border: 1px solid"><div id=s style="writing-mode: )html"
+      u8R"html(vertical-rl; border: 1px solid; padding: 2px">xx xxx xx</div></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x98\n"
+             u8"    body at (0,0) size 800x0\n"
+             u8"      div at (0,0) size 18x98\n"
+             u8"        div#s at (1,1) size 16x96\n"
+             u8"          line at (3,3) size 10x90\n"
+             u8"            \"xx xxx xx\" at (3,3) size 10x90\n");
+  }
+
+  TEST_CASE("BlockLayout: inline boxes in sideways-lr", "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // An inline box runs up the line in `sideways-lr`, as its text does; the render tree's bounding box for
+    // it runs down from the top (see KNOWN-ISSUES.md).
+    RegisterAhem();
+    ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>html { writing-mode: sideways-lr } )html"
+                             u8R"html(body { margin: 0; font: 10px Ahem }</style><div>x<span id=s>xx )html"
+                             u8R"html(<b>x</b></span></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 10x600\n"
+             u8"    body at (0,0) size 10x600\n"
+             u8"      div at (0,0) size 10x600\n"
+             u8"        line at (0,0) size 10x600\n"
+             u8"          \"x\" at (0,590) size 10x10\n"
+             u8"          span#s at (0,550) size 10x40\n"
+             u8"          \"xx \" at (0,560) size 10x30\n"
+             u8"          b at (0,550) size 10x10\n"
+             u8"          \"x\" at (0,550) size 10x10\n");
+  }
+
   TEST_CASE("BlockLayout: grid containers in vertical writing modes match the render tree",
             "[Layout][BlockLayout][css-writing-modes-4]")
   {

@@ -1841,6 +1841,25 @@ namespace krys::web::layout
 
       KRYS_NODISCARD LayoutUnit MinContentContribution(const ElementBox &item) const noexcept
       {
+        // An item in an orthogonal flow contributes to the rows along its own inline axis.
+        if (_direction == GridTrackSizingDirection::Rows)
+        {
+          if (auto widths = _measurer.OrthogonalPreferredWidths(item))
+          {
+            return widths->Minimum + ItemMargins(item, GridTrackSizingDirection::Rows)
+                   + BaselineShim(item, _direction);
+          }
+        }
+        // And to the columns as wide as it is laid out in its row area, as sized so far.
+        if (_direction == GridTrackSizingDirection::Columns)
+        {
+          if (auto width =
+                _measurer.OrthogonalWidth(item, GridAreaBreadth(item, GridTrackSizingDirection::Rows)))
+          {
+            return *width + ItemMargins(item, GridTrackSizingDirection::Columns)
+                   + BaselineShim(item, _direction);
+          }
+        }
         if (_direction == GridTrackSizingDirection::Columns)
         {
           auto widths = _measurer.PreferredWidths(item);
@@ -1863,8 +1882,22 @@ namespace krys::web::layout
 
       KRYS_NODISCARD LayoutUnit MaxContentContribution(const ElementBox &item) const noexcept
       {
+        if (_direction == GridTrackSizingDirection::Rows)
+        {
+          if (auto widths = _measurer.OrthogonalPreferredWidths(item))
+          {
+            return widths->Maximum + ItemMargins(item, GridTrackSizingDirection::Rows)
+                   + BaselineShim(item, _direction);
+          }
+        }
         if (_direction == GridTrackSizingDirection::Columns)
         {
+          if (auto width =
+                _measurer.OrthogonalWidth(item, GridAreaBreadth(item, GridTrackSizingDirection::Rows)))
+          {
+            return *width + ItemMargins(item, GridTrackSizingDirection::Columns)
+                   + BaselineShim(item, _direction);
+          }
           return _measurer.PreferredWidths(item).Maximum
                  + ItemMargins(item, GridTrackSizingDirection::Columns) + BaselineShim(item, _direction);
         }
