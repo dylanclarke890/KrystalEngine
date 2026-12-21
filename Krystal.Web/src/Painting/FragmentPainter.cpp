@@ -33,6 +33,7 @@
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
@@ -3094,6 +3095,24 @@ namespace krys::web::painting
 
   namespace
   {
+    /// @brief Whether there's a sticky box under @p fragment, or on its lines.
+    KRYS_NODISCARD bool HasStickyFragments(const BoxFragment &fragment) noexcept
+    {
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          if (item.GeneratingBox->IsStickyPositioned())
+          {
+            return true;
+          }
+        }
+      }
+      return std::ranges::any_of(
+        fragment.Children, [](const BoxFragment &child)
+        { return child.GeneratingBox->IsStickyPositioned() || HasStickyFragments(child); });
+    }
+
     /// @brief The view @p root, the initial containing block's fragment, is laid out in: it, and the
     /// viewport's scrollbars beside it.
     KRYS_NODISCARD LayoutRect ViewRect(const BoxFragment &root) noexcept
@@ -3183,10 +3202,26 @@ namespace krys::web::painting
     }
   }
 
-  void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
+  void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
                          float deviceScaleFactor) noexcept
   {
+    // Sticky boxes are where scrolling has moved them to.
+    Maybe<BoxFragment> stuck;
+    if (HasStickyFragments(laidOut))
+    {
+      stuck = laidOut;
+      layout::ApplyStickyPositions(*stuck,
+                                   [&](const layout::Box &box)
+                                   {
+                                     auto it = scrollStates.find(&box);
+                                     return it == scrollStates.end()
+                                              ? LayoutSize {}
+                                              : LayoutSize(LayoutUnit(it->second.Position.X()),
+                                                           LayoutUnit(it->second.Position.Y()));
+                                   });
+    }
+    const auto &root = stuck ? *stuck : laidOut;
     auto scope = FragmentPaintScope {CanvasBackgroundBox(root), root.BorderBoxRect, &tree, &scrollStates};
     // The canvas paints the root's background, or the body's, over all of it, its images positioned in the
     // root element's box.

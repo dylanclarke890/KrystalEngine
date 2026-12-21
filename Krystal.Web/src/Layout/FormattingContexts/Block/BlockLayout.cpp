@@ -379,6 +379,9 @@ namespace krys::web::layout
     {
       const BoxFragment *Fragment;
       LayoutRect BorderBox;
+
+      /// @brief How far its content is scrolled, if it's a scroll container or the viewport.
+      LayoutSize Scrolled;
     };
 
     /// @brief Whether @p box is a scroll container, whose scrollport sticky boxes in it stick to: the root
@@ -444,7 +447,7 @@ namespace krys::web::layout
       auto scrollport =
         scrollContainer ? contentBox(*scrollContainer) : LayoutRect(LayoutPoint {}, viewportSize);
 
-      // A scroll container's content box takes in what overflows it.
+      // A scroll container's content box takes in what overflows it, and moves as it's scrolled.
       auto limits = contentBox(*containingBlock);
       if (containingBlock == scrollContainer)
       {
@@ -455,6 +458,7 @@ namespace krys::web::layout
           limits.Unite(childBox);
         }
       }
+      limits.Move(-containingBlock->Scrolled);
       const auto &style = box.Style();
       auto margin =
         ResolveBlockLayoutBoxEdges(style, containingBlock->Fragment->ContentBoxRect.Width()).Margin;
@@ -570,7 +574,7 @@ namespace krys::web::layout
             }
           }
         }
-        bounds->MoveBy(ancestors.back().BorderBox.Location());
+        bounds->MoveBy(ancestors.back().BorderBox.Location() - ancestors.back().Scrolled);
         auto offset = StickyPositionOffset(*stickyBox, *bounds, ancestors, viewportSize);
         if (offset.IsZero())
         {
@@ -604,9 +608,11 @@ namespace krys::web::layout
     /// @brief Moves the sticky boxes under @p fragment, whose border box is at @p borderBox in the view, by
     /// their offsets, with what's in them; @p ancestors are the fragments above it.
     void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox,
-                            List<StickyAncestor> &ancestors, LayoutSize viewportSize) noexcept
+                            List<StickyAncestor> &ancestors, LayoutSize viewportSize,
+                            const Func<LayoutSize(const Box &)> &scrollOffset) noexcept
     {
-      ancestors.push_back({&fragment, borderBox});
+      auto scrolled = scrollOffset ? scrollOffset(*fragment.GeneratingBox) : LayoutSize {};
+      ancestors.push_back({&fragment, borderBox, scrolled});
       if (!fragment.Lines.empty())
       {
         ApplyStickyInlineOffsets(fragment, ancestors, viewportSize);
@@ -614,14 +620,14 @@ namespace krys::web::layout
       for (auto &child : fragment.Children)
       {
         auto childBox = child.BorderBoxRect;
-        childBox.MoveBy(borderBox.Location());
+        childBox.MoveBy(borderBox.Location() - scrolled);
         if (child.GeneratingBox->IsStickyPositioned() && !child.GeneratingBox->IsInlineBox())
         {
           auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewportSize);
           child.BorderBoxRect.Move(offset);
           childBox.Move(offset);
         }
-        ApplyStickyOffsets(child, childBox, ancestors, viewportSize);
+        ApplyStickyOffsets(child, childBox, ancestors, viewportSize, scrollOffset);
       }
       ancestors.pop_back();
     }
@@ -5818,8 +5824,12 @@ namespace krys::web::layout
         break;
       }
     }
-    List<StickyAncestor> ancestors;
-    ApplyStickyOffsets(fragment, fragment.BorderBoxRect, ancestors, fragment.BorderBoxRect.Size());
     return fragment;
+  }
+
+  void ApplyStickyPositions(BoxFragment &root, const Func<LayoutSize(const Box &)> &scrollOffset) noexcept
+  {
+    List<StickyAncestor> ancestors;
+    ApplyStickyOffsets(root, root.BorderBoxRect, ancestors, root.BorderBoxRect.Size(), scrollOffset);
   }
 }

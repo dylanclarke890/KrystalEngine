@@ -209,6 +209,7 @@ namespace krys::web::layout::tests
       (void)fixture.Document->UpdateLayout();
       auto tree = BoxTree::Build(*fixture.Document);
       auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      ApplyStickyPositions(fragments);
       // The viewport's scrollbars take room from the initial containing block, as the frame view's do.
       const auto &view = *fixture.Document->View();
       CHECK(BlockLayoutRectText(LayoutRect(LayoutPoint {}, fragments.BorderBoxRect.Size()))

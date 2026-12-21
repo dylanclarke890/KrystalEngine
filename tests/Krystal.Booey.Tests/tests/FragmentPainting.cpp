@@ -736,6 +736,22 @@ namespace krys::boo::tests
       u8R"html(<p style="margin: 0"><span style="position: sticky; left: 150px; background: yellow">inline</span> xx</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: scrolled sticky boxes match the render tree's", "[FragmentPainting]")
+  {
+    // Scrolling moves sticky boxes to keep them in their scrollports, as far as their containing blocks let
+    // them: the viewport's and a scroll container's.
+    CheckFragmentPaintingMatchesRenderTree(
+      "sticky-scrolled",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px; height: 600px } )html"
+      u8R"html(.s { position: sticky; height: 20px; background: rgb(0 128 255 / 70%) }</style>)html"
+      u8R"html(<div style="height: 120px; background: #eee"><div class=s style="top: 5px">Page</div></div>)html"
+      u8R"html(<div id=c style="overflow: auto; width: 160px; height: 80px; background: lightyellow">)html"
+      u8R"html(<div style="height: 30px"></div><div class=s style="top: 0">Scroller</div>)html"
+      u8R"html(<div style="height: 140px; background: linear-gradient(coral, gold)"></div></div>)html"
+      u8R"html(<p style="width: 160px">Some <span style="position: sticky; top: 10px; background: yellow">inline</span></p>)html",
+      {{u8"", {0, 60}}, {u8"c", {0, 50}}});
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a

@@ -1,19 +1,25 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 
 namespace krys::web::layout
 {
+  class Box;
   class BoxTree;
 
   /// @brief Lays out @p tree in a viewport of @p viewportSize, producing its fragment tree: the initial
-  /// containing block's fragment, the viewport's size.
-  /// @note Block layout only, in `horizontal-tb` and left to right: block boxes stack in normal flow, sized
-  /// by CSS 2's rules for block-level, non-replaced elements in normal flow, and their
-  /// margins collapse.
-  /// @see https://www.w3.org/TR/CSS2/visudet.html#blockwidth
-  /// @see https://www.w3.org/TR/CSS2/visudet.html#normal-block
-  /// @see https://www.w3.org/TR/CSS2/box.html#collapsing-margins
+  /// containing block's fragment, the viewport less its scrollbars.
+  /// @note Block, inline and table layout, in `horizontal-tb`. Sticky boxes are where they'd be in flow:
+  /// ApplyStickyPositions moves them for how far things are scrolled.
+  /// @see https://www.w3.org/TR/CSS2/visudet.html
   KRYS_NODISCARD BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize) noexcept;
+
+  /// @brief Moves the sticky boxes under @p root, a laid out initial containing block's fragment, and what's
+  /// in them, to keep them in their scrollports, with each scroll container, and the viewport (the initial
+  /// containing block), scrolled by @p scrollOffset.
+  /// @see https://drafts.csswg.org/css-position-3/#stickypos-insets
+  void ApplyStickyPositions(BoxFragment &root,
+                            const Func<LayoutSize(const Box &)> &scrollOffset = {}) noexcept;
 }
