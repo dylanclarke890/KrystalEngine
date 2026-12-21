@@ -971,7 +971,8 @@ namespace krys::web::layout
       ancestors.pop_back();
     }
 
-    /// @brief A replaced box's content size in a containing block @p containingBlockWidth wide (and
+    /// @brief A replaced box's content size in a containing block @p containingBlockWidth wide, if that's
+    /// known, for percentages of it (and
     /// @p containingBlockHeight high if that's definite): its specified width and height, with an auto one
     /// from the other by its natural aspect ratio, or else its natural size, each then clamped by its min and
     /// max. With both auto, its natural width and height are first clamped by the min and max sizes the
@@ -979,12 +980,10 @@ namespace krys::web::layout
     /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-width
     /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-height
     /// @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio-size-transfers
-    KRYS_NODISCARD LayoutSize ReplacedContentSize(const ElementBox &box, LayoutUnit containingBlockWidth,
-                                                  Maybe<LayoutUnit> containingBlockHeight,
-                                                  const BlockLayoutBoxEdges &edges,
-                                                  const MissingImageContent *missingImage,
-                                                  bool percentageHeightIncludesEdges = false,
-                                                  Maybe<LayoutUnit> givenWidth = null) noexcept
+    KRYS_NODISCARD LayoutSize ReplacedContentSize(
+      const ElementBox &box, Maybe<LayoutUnit> containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
+      const BlockLayoutBoxEdges &edges, const MissingImageContent *missingImage,
+      bool percentageHeightIncludesEdges = false, Maybe<LayoutUnit> givenWidth = null) noexcept
     {
       const auto &style = box.Style();
       auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
@@ -2746,12 +2745,12 @@ namespace krys::web::layout
         auto originalInsetContentHeight = insetContentHeight;
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
-          // A flex item's sizes are its border box's, less its borders and padding.
+          // A flex or grid item's sizes are its border box's, less its borders and padding.
           auto flexEdges = ResolveBlockLayoutBoxEdges(style, containingBlockWidth);
-          auto givenWidth = box.IsFlexItem() && insetContentWidth
+          auto givenWidth = (box.IsFlexItem() || box.IsGridItem()) && insetContentWidth
                               ? Maybe<LayoutUnit>(*insetContentWidth + flexEdges.HorizontalBorderAndPadding())
                               : null;
-          auto givenHeight = box.IsFlexItem() && insetContentHeight
+          auto givenHeight = (box.IsFlexItem() || box.IsGridItem()) && insetContentHeight
                                ? Maybe<LayoutUnit>(*insetContentHeight + flexEdges.VerticalBorderAndPadding())
                                : null;
           return LayoutTableBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
@@ -2806,7 +2805,8 @@ namespace krys::web::layout
         // A replaced box's size comes from its content.
         // A flex item given only its width takes its height from it.
         auto replacedSize =
-          box.IsReplacedBox() && (!insetContentWidth || (box.IsFlexItem() && !insetContentHeight))
+          box.IsReplacedBox()
+              && (!insetContentWidth || ((box.IsFlexItem() || box.IsGridItem()) && !insetContentHeight))
             ? Maybe<LayoutSize>(ReplacedContentSize(
                 box, containingBlockWidth, containingBlockHeight, edges, _tree.MissingImage(box),
                 _replacedHeightsInCells.contains(&box), insetContentWidth))
@@ -4444,7 +4444,7 @@ namespace krys::web::layout
       /// @brief Lays @p item out in a grid area @p areaWidth wide and, once the rows are sized, @p areaHeight
       /// high: an auto width or height stretched across the area if its alignment stretches it and its
       /// margins in that axis aren't auto, or else the width shrunk to fit, within its min and max sizes, as
-      /// the render tree has it. FIXME: Replaced and table items.
+      /// the render tree has it; a replaced box or table keeps its own size unless it's stretched.
       /// @see https://drafts.csswg.org/css-grid-2/#grid-item-sizing
       KRYS_NODISCARD LaidOutBlockBox LayOutGridItem(const ElementBox &container, const ElementBox &item,
                                                     LayoutUnit areaWidth, Maybe<LayoutUnit> areaHeight,
@@ -4458,17 +4458,26 @@ namespace krys::web::layout
         auto verticalScrollbars = edges.Scrollbar.Top + edges.Scrollbar.Bottom;
         auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
         auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
-        auto sizesItself = item.IsReplacedBox() || item.IsTableBox();
+        // A replaced box or table keeps its own size unless it's stretched.
+        auto sizesItself = item.IsReplacedBox() || itemStyle.Display() == css::computed::Display::Table;
         auto insetWidth = Maybe<LayoutUnit> {};
-        if (!sizesItself && itemStyle.Width().IsAuto())
+        // With a ratio, a definite height sizes its width unless `align-self` is `stretch`, a width its
+        // height, and its height stretches only if its alignment is `stretch` rather than `normal`, as the
+        // render tree has it.
+        auto hasRatio = itemStyle.AspectRatio().HasRatio();
+        auto alignSelfIsStretch = itemStyle.AlignSelf().IsStretch();
+        auto heightIsDefinite =
+          itemStyle.Height().TryFixed() || (itemStyle.Height().IsPercentOrCalculated() && areaHeight);
+        auto widthFromRatio = hasRatio && !alignSelfIsStretch && heightIsDefinite;
+        auto stretchesWidth =
+          GridItemAlignment(container, item, true).Position() == css::used::SelfPosition::Stretch
+          && !itemStyle.MarginLeft().IsAuto() && !itemStyle.MarginRight().IsAuto() && !widthFromRatio;
+        if (itemStyle.Width().IsAuto() && (!sizesItself || stretchesWidth) && !widthFromRatio)
         {
           auto available =
             std::max(0_lu, areaWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
-          auto stretches =
-            GridItemAlignment(container, item, true).Position() == css::used::SelfPosition::Stretch
-            && !itemStyle.MarginLeft().IsAuto() && !itemStyle.MarginRight().IsAuto();
           auto width = available;
-          if (!stretches)
+          if (!stretchesWidth)
           {
             auto intrinsic = ContentIntrinsicWidths(item);
             width = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
@@ -4484,7 +4493,11 @@ namespace krys::web::layout
                        + horizontalScrollbars;
         }
         auto insetHeight = Maybe<LayoutUnit> {};
-        if (areaHeight && !sizesItself && itemStyle.Height().IsAuto()
+        auto heightStretchAllowed =
+          !hasRatio
+          || (itemStyle.AlignSelf().ResolvesToStretch(container.Style().AlignItems(), false)
+              && (alignSelfIsStretch || itemStyle.Width().IsAuto()));
+        if (areaHeight && itemStyle.Height().IsAuto() && heightStretchAllowed
             && GridItemAlignment(container, item, false).Position() == css::used::SelfPosition::Stretch
             && !itemStyle.MarginTop().IsAuto() && !itemStyle.MarginBottom().IsAuto())
         {
@@ -7898,12 +7911,18 @@ namespace krys::web::layout
         }
         if (box.IsReplacedBox())
         {
-          auto width = ImageCollapsesToEmpty(box)
-                         ? 0_lu
-                         : ReplacedContentSize(box, 0_lu, null, ResolveBlockLayoutBoxEdges(box.Style(), 0_lu),
-                                               _tree.MissingImage(box))
-                             .Width();
-          return {width, width};
+          // Percentages of its width, min width and max width have nothing to resolve against, and with a
+          // percentage width or max width it may be as narrow as nothing, as the render tree has it.
+          const auto &replacedStyle = box.Style();
+          auto width =
+            ImageCollapsesToEmpty(box)
+              ? 0_lu
+              : ReplacedContentSize(box, null, null, ResolveBlockLayoutBoxEdges(replacedStyle, 0_lu),
+                                    _tree.MissingImage(box))
+                  .Width();
+          auto relativeWidth =
+            replacedStyle.Width().IsPercentOrCalculated() || replacedStyle.MaxWidth().IsPercentOrCalculated();
+          return {relativeWidth ? 0_lu : width, width};
         }
         if (HasInlineContent(box))
         {

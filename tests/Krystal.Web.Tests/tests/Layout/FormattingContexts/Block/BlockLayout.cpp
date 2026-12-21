@@ -2140,4 +2140,45 @@ namespace krys::web::layout::tests
              u8"        i at (2,41) size 12x10\n"
              u8"        i at (74,7) size 12x10\n");
   }
+
+  TEST_CASE("BlockLayout: replaced grid items match the render tree", "[Layout][BlockLayout][css-grid-2]")
+  {
+    // An image sits at its area's start at its natural size, its width or height carried through its ratio,
+    // unless its self alignment stretches it; it sizes auto tracks by its own size.
+    LoaderFixture loader;
+    loader.Strategy.Resources[u8"file:///image.png"] = Span<const uint8>(BlockLayoutTestPNG);
+    PageInFrameFixture fixture(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { display: grid; width: 200px; margin-bottom: 10px })html"
+      u8R"html( img { border: 1px solid }</style>)html"
+      u8R"html(<section style="grid-template-columns: 50px auto 1fr; grid-template-rows: 40px"><img id=a src="file:///image.png"><img id=b src="file:///image.png" style="width: 20px">)html"
+      u8R"html(<img id=c src="file:///image.png" style="height: 15px; justify-self: end; align-self: center"></section>)html"
+      u8R"html(<section style="grid-template-columns: 60px 60px; grid-template-rows: 30px"><img id=d src="file:///image.png" style="justify-self: stretch"><img id=e src="file:///image.png" style="align-self: stretch; justify-self: stretch"></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto"><img id=f src="file:///image.png" style="width: 50%"><img id=g src="file:///image.png" style="max-width: 5px; margin: 3px"></section>)html"
+      u8R"html(<section style="grid-template-columns: min-content 1fr min-content"><img id=h src="file:///image.png" style="width: 50%"><div>x</div><img id=i src="file:///image.png" style="max-width: 80%"></section>)html",
+      SizeI(800, 600));
+    (void)fixture.Document->UpdateLayout();
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"a")).GetCachedImage();
+    REQUIRE(cachedImage);
+    REQUIRE(cachedImage->HasImage());
+
+    auto tree = BoxTree::Build(*fixture.Document);
+    CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
+
+  TEST_CASE("BlockLayout: table and aspect-ratio grid items match the render tree",
+            "[Layout][BlockLayout][css-grid-2]")
+  {
+    // A table is as wide as its columns within its area unless it's stretched; a box with a ratio takes its
+    // height from its width in its area, or its width from a definite height, unless it's stretched
+    // explicitly. (The render tree counts a stretched table's top border twice.)
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px } table { border-spacing: 2px } td { "
+      u8"padding: 0 }",
+      u8R"html(<section style="grid-template-columns: 100px auto"><table id=a><tr><td>xx xx</td><td>x</td></tr></table><table id=b style="justify-self: center"><tr><td>x</td></tr></table></section>)html"
+      u8R"html(<section style="grid-template-columns: 20px 1fr; grid-template-rows: 50px"><table id=c><tr><td>xxxx</td></tr></table><table id=d style="width: 100%; border: 2px solid; border-top: 0"><tr><td>x</td></tr><tr><td>x</td></tr></table></section>)html"
+      u8R"html(<section style="grid-template-columns: 80px 80px 80px"><div id=e style="aspect-ratio: 2"></div><div id=f style="aspect-ratio: 1; justify-self: start">xx</div><div id=g style="aspect-ratio: 4; align-self: start"></div></section>)html"
+      u8R"html(<section style="grid-template-columns: 80px auto; grid-template-rows: 30px"><div id=h style="aspect-ratio: 2"></div><div id=i style="aspect-ratio: 1 / 2; height: 20px"></div></section>)html"));
+  }
 }
