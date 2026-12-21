@@ -93,6 +93,9 @@ namespace krys::web::layout
     /// @brief Whether it's a line of its own for a block inside an inline box.
     bool HoldsBlock {false};
 
+    /// @brief How far its content reaches for scrolling, relative to the block container's border box.
+    LayoutRect ScrollableOverflow;
+
     List<InlineFragment> Items;
   };
 
@@ -157,6 +160,17 @@ namespace krys::web::layout
 
     /// @brief A table's collapsed borders, in the order they're painted, after its cells' backgrounds.
     List<CollapsedBorderLine> CollapsedBorders;
+
+    /// @brief For a block container, its scrollable overflow rectangle, relative to its border box: its
+    /// padding box less its scrollbars, and as far past that as its content reaches (if it's a scroll
+    /// container, only to the end and bottom). Empty for other boxes, which only their border boxes take in.
+    /// @see https://drafts.csswg.org/css-overflow-3/#scrollable
+    LayoutRect ScrollableOverflow;
+
+    /// @brief For a scroll container, whether it has a vertical and a horizontal scrollbar.
+    bool HasVerticalScrollbar {false};
+
+    bool HasHorizontalScrollbar {false};
 
     /// @brief Where its background and borders are painted, relative to its border box, if not there: a
     /// table's leave out its captions.

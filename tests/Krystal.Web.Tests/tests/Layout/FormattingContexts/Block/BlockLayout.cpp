@@ -16,6 +16,8 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -180,6 +182,21 @@ namespace krys::web::layout::tests
           CHECK(BlockLayoutRectText(borderBox)
                 == BlockLayoutRectText(BlockLayoutAbsoluteRect(
                   *renderer, LayoutRect(LayoutPoint {}, renderer->FrameRect().Size()))));
+          // A scroll container's scrollbars take room from its content, and it scrolls as far as its
+          // content reaches.
+          const auto *layer = renderer->HasLayer() ? renderer->Layer() : nullptr;
+          if (const auto *scrollableArea = layer ? layer->GetScrollableArea() : nullptr)
+          {
+            // Its content box as it's laid out: ContentBoxRect() takes a scrollbar on the left off twice.
+            CHECK(BlockLayoutRectText(child.ContentBoxRect)
+                  == BlockLayoutRectText(
+                    LayoutRect(renderer->ContentBoxLocation(),
+                               LayoutSize(renderer->ContentBoxWidth(), renderer->ContentBoxHeight()))));
+            CHECK(child.HasVerticalScrollbar == scrollableArea->HasVerticalScrollbar());
+            CHECK(child.HasHorizontalScrollbar == scrollableArea->HasHorizontalScrollbar());
+            CHECK(RoundToInt(child.ScrollableOverflow.Width()) == scrollableArea->ScrollWidth());
+            CHECK(RoundToInt(child.ScrollableOverflow.Height()) == scrollableArea->ScrollHeight());
+          }
         }
         CheckFragmentsMatchRenderTree(child, borderBox.Location(), tree);
       }
@@ -1395,5 +1412,104 @@ namespace krys::web::layout::tests
       u8R"html(<section><div class=l></div><div class=bfc style="height: 60px">xx</div><div class=bfc>yy</div></section>)html"
       u8R"html(<section><div class=l style="height: 10px"></div><div class=l style="width: 100px; height: 20px"></div>)html"
       u8R"html(<div class=bfc style="width: 120px; height: 5px"></div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: scroll containers match the render tree", "[Layout][BlockLayout][css-overflow-3]")
+  {
+    // Scrollbars take room from a scroll container's content, between its borders and its padding: always
+    // for `scroll`, if the content overflows for `auto` (laid out again with them), and a vertical one's for
+    // a stable gutter. The content reaches its padding below it, the absolutely positioned boxes it contains
+    // and its floats, but not past its top or start.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 120px; height: 60px; border: 3px solid; padding: 4px; margin: 0 5px 5px 0;"
+      u8" display: inline-block; vertical-align: top }"
+      u8" .wide { width: 200px; height: 10px } .tall { height: 100px }",
+      u8R"html(<section id=s1 style="overflow: scroll">xx xx</section>)html"
+      u8R"html(<section id=s2 style="overflow: auto">xx xx xx xx xx xx xx xx xx xx xx xx xx xx xx</section>)html"
+      u8R"html(<section id=s3 style="overflow: auto"><div class=wide></div></section>)html"
+      u8R"html(<section id=s4 style="overflow: auto"><div class=wide></div><div class=tall></div></section>)html"
+      u8R"html(<section id=s5 style="overflow: auto; height: auto"><div class=wide></div>xx</section>)html"
+      u8R"html(<section id=s6 style="overflow: hidden"><div class=wide></div><div class=tall></div></section>)html"
+      u8R"html(<section id=s7 style="overflow: auto; scrollbar-gutter: stable">xx</section>)html"
+      u8R"html(<section id=s9 style="overflow: scroll; box-sizing: border-box">xx</section>)html"
+      u8R"html(<section id=s10 style="overflow: auto; direction: rtl"><div class=tall></div>xx</section>)html"
+      u8R"html(<section id=s11 style="overflow: scroll; scrollbar-width: thin">xx</section>)html"
+      u8R"html(<section id=s12 style="overflow: scroll; scrollbar-width: none">xx</section>)html"
+      u8R"html(<section id=s13 style="overflow: auto; position: relative"><div style="position: absolute; )html"
+      u8R"html(left: 150px; top: 80px; width: 10px; height: 10px"></div></section>)html"
+      u8R"html(<section id=s14 style="overflow: auto"><div style="float: left; width: 30px; height: 90px"></div></section>)html"
+      u8R"html(<section id=s15 style="overflow: auto; padding-bottom: 30px"><div style="height: 50px"></div></section>)html"
+      u8R"html(<section id=s16 style="overflow: auto"><div style="position: relative; top: 70px">xx</div></section>)html"
+      u8R"html(<section id=s17 style="overflow: auto"><div style="margin-left: -30px; margin-top: -20px; width: 10px; )html"
+      u8R"html(height: 10px"></div></section>)html"
+      u8R"html(<section id=s18 style="overflow: auto">xxxxxxxxxxxxxxxxxxxx</section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: shrink-to-fit scroll containers match the render tree",
+            "[Layout][BlockLayout][css-overflow-3]")
+  {
+    // Floats, inline blocks and absolutely positioned boxes make room for their scrollbars beside their
+    // content.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"body { position: relative } .c { overflow: scroll; border: 2px solid; padding: 3px }",
+      u8R"html(<div id=a class=c style="float: left">xx xxx</div>)html"
+      u8R"html(<div style="clear: both"><span id=b class=c style="display: inline-block">xxx</span> yy</div>)html"
+      u8R"html(<div id=c class=c style="position: absolute; left: 300px; top: 0">xx</div>)html"
+      u8R"html(<div id=d class=c style="position: absolute; left: 300px; right: 200px; top: 60px">xx</div>)html"
+      u8R"html(<table><tr><td id=g class=c style="width: 60px">xx</td></tr></table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: shrink-to-fit boxes widen for their auto scrollbars",
+            "[Layout][BlockLayout][css-overflow-3]")
+  {
+    // A float or absolutely positioned box given a scrollbar for its overflow is sized again with room for
+    // it, as other browsers' are; the render tree keeps the width it had without, leaving none for the
+    // content.
+    ResolverFixture fixture {AhemDocument(
+      u8"body { margin: 0 } div { overflow: auto; height: 20px }",
+      u8R"html(<div id=f style="float: left">xx<br>xx<br>xx</div>)html"
+      u8R"html(<div id=a style="position: absolute; left: 300px; top: 0">x<br>x<br>x</div>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x20\n"
+             u8"    body at (0,0) size 800x0\n"
+             u8"      div#f at (0,0) size 41x20\n"
+             u8"        line at (0,0) size 20x10\n"
+             u8"          \"xx\" at (0,0) size 20x10\n"
+             u8"          br at (20,0) size 0x10\n"
+             u8"        line at (0,10) size 20x10\n"
+             u8"          \"xx\" at (0,10) size 20x10\n"
+             u8"          br at (20,10) size 0x10\n"
+             u8"        line at (0,20) size 20x10\n"
+             u8"          \"xx\" at (0,20) size 20x10\n"
+             u8"      div#a at (300,0) size 31x20\n"
+             u8"        line at (0,0) size 10x10\n"
+             u8"          \"x\" at (0,0) size 10x10\n"
+             u8"          br at (10,0) size 0x10\n"
+             u8"        line at (0,10) size 10x10\n"
+             u8"          \"x\" at (0,10) size 10x10\n"
+             u8"          br at (10,10) size 0x10\n"
+             u8"        line at (0,20) size 10x10\n"
+             u8"          \"x\" at (0,20) size 10x10\n");
+  }
+
+  TEST_CASE("BlockLayout: scrollbar gutters on both edges", "[Layout][BlockLayout][css-overflow-3]")
+  {
+    // `scrollbar-gutter: stable both-edges` takes a scrollbar's room at the start as well as the end, from
+    // the content, as other browsers' do; the render tree leaves the content where it was and narrows the
+    // box (webkit.org/b/266938).
+    ResolverFixture fixture {AhemDocument(
+      u8"body { margin: 0 } div { overflow: auto; scrollbar-gutter: stable both-edges; width: 100px; height: "
+      u8"30px; border: 2px solid; padding: 3px }",
+      u8R"html(<div>xx</div>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto &div = fragments.Children[0].Children[0].Children[0];
+    CHECK(BlockLayoutRectText(div.BorderBoxRect) == u8"(0,0) 110x40");
+    CHECK(BlockLayoutRectText(div.ContentBoxRect) == u8"(26,5) 58x30");
+    CHECK(BlockLayoutRectText(div.Lines[0].Items[0].Rect) == u8"(26,5) 20x10");
   }
 }

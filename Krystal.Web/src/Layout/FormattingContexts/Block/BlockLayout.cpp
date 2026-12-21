@@ -3,9 +3,12 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesQueries.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -28,6 +31,8 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
+#include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include <algorithm>
 
@@ -41,6 +46,8 @@ namespace krys::web::layout
       LayoutUnit Right;
       LayoutUnit Bottom;
       LayoutUnit Left;
+
+      KRYS_NODISCARD bool operator==(const BlockLayoutEdges &) const noexcept = default;
     };
 
     /// @brief A set of adjoining margins, which collapse into one: the largest positive margin plus the most
@@ -158,22 +165,96 @@ namespace krys::web::layout
       return size;
     }
 
-    /// @brief A box's used margins, borders and padding.
+    /// @brief A box's used margins, borders and padding, and the room its scrollbars take between its
+    /// borders and its padding.
     struct BlockLayoutBoxEdges
     {
       BlockLayoutEdges Margin;
       BlockLayoutEdges Border;
       BlockLayoutEdges Padding;
+      BlockLayoutEdges Scrollbar;
 
       KRYS_NODISCARD LayoutUnit HorizontalBorderAndPadding() const noexcept
       {
-        return Border.Left + Padding.Left + Padding.Right + Border.Right;
+        return Border.Left + Scrollbar.Left + Padding.Left + Padding.Right + Scrollbar.Right + Border.Right;
       }
 
       KRYS_NODISCARD LayoutUnit VerticalBorderAndPadding() const noexcept
       {
-        return Border.Top + Padding.Top + Padding.Bottom + Border.Bottom;
+        return Border.Top + Scrollbar.Top + Padding.Top + Padding.Bottom + Scrollbar.Bottom + Border.Bottom;
       }
+    };
+
+    /// @brief @p size, a box's content width or height from its style, less @p scrollbars, the room its
+    /// scrollbars take across that axis, when its sizes are its content box's: scrollbars take room from its
+    /// content and never add to its border box, as the render tree has it.
+    KRYS_NODISCARD Maybe<LayoutUnit> BlockLayoutLessScrollbars(Maybe<LayoutUnit> size, LayoutUnit scrollbars,
+                                                               const css::ComputedStyle &style) noexcept
+    {
+      if (!size || style.BoxSizing() != css::computed::BoxSizing::ContentBox)
+      {
+        return size;
+      }
+      return std::max(0_lu, *size - scrollbars);
+    }
+
+    /// @brief How thick the scrollbars of a box with @p style are, as the theme draws them: 0 for overlay
+    /// scrollbars, which take no room.
+    KRYS_NODISCARD LayoutUnit BlockLayoutScrollbarThickness(const css::ComputedStyle &style) noexcept
+    {
+      return LayoutUnit(ScrollbarTheme::Theme().ScrollbarThickness(
+        css::ToPlatform<css::computed::ScrollbarWidth> {}(style.ScrollbarWidth()),
+        OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize));
+    }
+
+    /// @brief Whether @p box clips its overflow: a block container, not the root, with paint containment or
+    /// overflow that isn't visible, unless it's the body's, which goes to the viewport.
+    KRYS_NODISCARD bool BlockLayoutClipsOverflow(const Box &box) noexcept
+    {
+      if (!box.IsBlockContainer() || box.IsDocumentBox() || Is<InitialContainingBlock>(box))
+      {
+        return false;
+      }
+      if (box.IsPaintContainmentBox())
+      {
+        return true;
+      }
+      auto isVisible = [](const css::ComputedStyle &style)
+      {
+        return style.OverflowX() == css::computed::Overflow::Visible
+               && style.OverflowY() == css::computed::Overflow::Visible;
+      };
+      if (isVisible(box.Style()))
+      {
+        return false;
+      }
+      // The body's goes to the viewport if the root's is visible and neither contains anything.
+      if (box.IsBodyBox() && box.Parent().IsDocumentBox())
+      {
+        const auto &root = box.Parent();
+        return !isVisible(root.Style()) || !css::used::Contain(box.Style()).IsNone()
+               || !css::used::Contain(root.Style()).IsNone();
+      }
+      return true;
+    }
+
+    /// @brief Whether @p box is a scroll container, which may have scrollbars: it clips its overflow, and it
+    /// isn't `overflow: clip`.
+    /// @see https://drafts.csswg.org/css-overflow-3/#scroll-container
+    KRYS_NODISCARD bool BlockLayoutIsScrollContainer(const Box &box) noexcept
+    {
+      auto overflow = box.Style().OverflowX();
+      return BlockLayoutClipsOverflow(box) && overflow != css::computed::Overflow::Visible
+             && overflow != css::computed::Overflow::Clip;
+    }
+
+    /// @brief The scrollbars a scroll container shows on each axis.
+    struct BlockLayoutScrollbarAxes
+    {
+      bool Vertical {false};
+      bool Horizontal {false};
+
+      KRYS_NODISCARD bool operator==(const BlockLayoutScrollbarAxes &) const noexcept = default;
     };
 
     /// @brief A box's margins, borders and padding in a containing block @p containingBlockWidth wide, which
@@ -1894,6 +1975,17 @@ namespace krys::web::layout
       /// borders and padding.
       HashSet<const Box *> _replacedHeightsInCells;
 
+      /// @brief The auto scrollbars each scroll container with an `auto` axis was last laid out with.
+      HashMap<const Box *, BlockLayoutScrollbarAxes> _autoScrollbars;
+
+      /// @brief The scroll containers being laid out again for a change in their auto scrollbars, which
+      /// aren't laid out again for another.
+      HashSet<const Box *> _scrollbarRelayouts;
+
+      /// @brief The absolutely positioned scroll containers being sized again for a change in their auto
+      /// scrollbars.
+      HashSet<const Box *> _outOfFlowScrollbarRelayouts;
+
     public:
       explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
       {
@@ -1941,6 +2033,253 @@ namespace krys::web::layout
       }
 
     private:
+      /// @brief The auto scrollbars @p box was last laid out with.
+      KRYS_NODISCARD BlockLayoutScrollbarAxes AutoScrollbars(const Box &box) const noexcept
+      {
+        auto it = _autoScrollbars.find(&box);
+        return it == _autoScrollbars.end() ? BlockLayoutScrollbarAxes {} : it->second;
+      }
+
+      /// @brief The room @p box's scrollbars take on each side, as the render tree makes it: a vertical
+      /// scrollbar's at the end of its lines (on the left unless its lines run left to right), and a
+      /// horizontal one's at the bottom; with `scrollbar-gutter: stable`, a vertical scrollbar's whether or
+      /// not it shows, at both sides with `both-edges` (where the top takes a horizontal one's too).
+      /// @see https://drafts.csswg.org/css-overflow-3/#scrollbar-gutter-property
+      KRYS_NODISCARD BlockLayoutEdges ScrollbarSpace(const ElementBox &box) const noexcept
+      {
+        if (!BlockLayoutIsScrollContainer(box))
+        {
+          return {};
+        }
+        const auto &style = box.Style();
+        auto thickness = BlockLayoutScrollbarThickness(style);
+        auto autoShown = AutoScrollbars(box);
+        auto horizontalWritingMode = style.GetWritingMode().IsHorizontal();
+        auto gutter = !style.ScrollbarGutter().IsAuto();
+        auto vertical = style.OverflowY() == css::computed::Overflow::Scroll || autoShown.Vertical
+                            || (gutter && horizontalWritingMode)
+                          ? thickness
+                          : 0_lu;
+        auto horizontal = style.OverflowX() == css::computed::Overflow::Scroll || autoShown.Horizontal
+                              || (gutter && !horizontalWritingMode)
+                            ? thickness
+                            : 0_lu;
+        auto space = BlockLayoutEdges {};
+        space.Bottom = horizontal;
+        if (style.ScrollbarGutter().IsStableBothEdges())
+        {
+          space.Left = space.Right = vertical;
+          space.Top = horizontal;
+        }
+        else if (css::computed::ShouldPlaceVerticalScrollbarOnLeft(style))
+        {
+          space.Left = vertical;
+        }
+        else
+        {
+          space.Right = vertical;
+        }
+        return space;
+      }
+
+      /// @brief Where @p fragment's content reaches, relative to its border box, for its parent's scrollable
+      /// overflow: its border box, and its own scrollable overflow unless it clips that (along an axis it
+      /// clips), or contains its layout.
+      KRYS_NODISCARD static LayoutRect OverflowForPropagation(const BoxFragment &fragment) noexcept
+      {
+        auto rect = LayoutRect(LayoutPoint {}, fragment.BorderBoxRect.Size());
+        const auto &box = *fragment.GeneratingBox;
+        if (box.IsLayoutContainmentBox())
+        {
+          return rect;
+        }
+        if (!BlockLayoutClipsOverflow(box))
+        {
+          rect.Unite(fragment.ScrollableOverflow);
+          return rect;
+        }
+        const auto &style = box.Style();
+        auto clipped = fragment.ScrollableOverflow;
+        if (style.OverflowX() == css::computed::Overflow::Clip
+            && style.OverflowY() == css::computed::Overflow::Visible)
+        {
+          clipped.SetX(rect.X());
+          clipped.SetWidth(rect.Width());
+          rect.Unite(clipped);
+        }
+        else if (style.OverflowY() == css::computed::Overflow::Clip
+                 && style.OverflowX() == css::computed::Overflow::Visible)
+        {
+          clipped.SetY(rect.Y());
+          clipped.SetHeight(rect.Height());
+          rect.Unite(clipped);
+        }
+        return rect;
+      }
+
+      /// @brief The client box of @p fragment, a block container's: its padding box less its scrollbars,
+      /// relative to its border box, as the render tree has it (a gutter on both sides leaves the left one
+      /// in).
+      KRYS_NODISCARD static LayoutRect ClientBoxRect(const ElementBox &box, const BoxFragment &fragment,
+                                                     const BlockLayoutBoxEdges &edges) noexcept
+      {
+        auto vertical = std::max(edges.Scrollbar.Left, edges.Scrollbar.Right);
+        auto onLeft = !box.Style().ScrollbarGutter().IsStableBothEdges() && edges.Scrollbar.Left > 0;
+        auto size = fragment.BorderBoxRect.Size();
+        return LayoutRect(
+          edges.Border.Left + (onLeft ? vertical : 0_lu), edges.Border.Top,
+          std::max(0_lu, size.Width() - edges.Border.Left - edges.Border.Right - vertical),
+          std::max(0_lu, size.Height() - edges.Border.Top - edges.Border.Bottom - edges.Scrollbar.Bottom));
+      }
+
+      /// @brief @p fragment's scrollable overflow rectangle, relative to its border box, as the render tree
+      /// adds it up: its client box, and what reaches past it of its in-flow children, its lines, the floats
+      /// in it if it contains them, the absolutely positioned boxes it's the containing block of, and if it
+      /// clips its overflow, its padding below its content (@p clientBottom). A scroll container's grows
+      /// only towards its end and bottom, which scrolling can reach.
+      /// @see https://drafts.csswg.org/css-overflow-3/#scrollable
+      KRYS_NODISCARD LayoutRect ScrollableOverflowRect(const ElementBox &box, const BoxFragment &fragment,
+                                                       const BlockLayoutBoxEdges &edges,
+                                                       LayoutUnit clientBottom) const noexcept
+      {
+        const auto &style = box.Style();
+        auto client = ClientBoxRect(box, fragment, edges);
+        auto overflow = client;
+        auto limited = BlockLayoutIsScrollContainer(box);
+        auto writingMode = style.GetWritingMode();
+        auto add = [&](LayoutRect rect)
+        {
+          if (rect.IsEmpty() || client.Contains(rect))
+          {
+            return;
+          }
+          if (limited)
+          {
+            if (writingMode.IsHorizontal())
+            {
+              rect.ShiftYEdgeTo(std::max(rect.Y(), client.Y()));
+              if (writingMode.IsInlineLeftToRight())
+              {
+                rect.ShiftXEdgeTo(std::max(rect.X(), client.X()));
+              }
+              else
+              {
+                rect.ShiftMaxXEdgeTo(std::min(rect.MaxX(), client.MaxX()));
+              }
+            }
+            else
+            {
+              rect.ShiftXEdgeTo(std::max(rect.X(), client.X()));
+              if (writingMode.IsInlineTopToBottom())
+              {
+                rect.ShiftYEdgeTo(std::max(rect.Y(), client.Y()));
+              }
+              else
+              {
+                rect.ShiftMaxYEdgeTo(std::min(rect.MaxY(), client.MaxY()));
+              }
+            }
+            if (rect.IsEmpty() || client.Contains(rect))
+            {
+              return;
+            }
+          }
+          overflow.Unite(rect);
+        };
+
+        // In-flow children, and atomic inline-level boxes on its lines.
+        auto containsFloats = IsBlockFormattingContextRoot(box);
+        for (const auto &child : fragment.Children)
+        {
+          const auto &childBox = *child.GeneratingBox;
+          if (childBox.IsOutOfFlowPositioned() || (childBox.IsFloatingPositioned() && !containsFloats))
+          {
+            continue;
+          }
+          auto rect = OverflowForPropagation(child);
+          rect.MoveBy(child.BorderBoxRect.Location());
+          add(rect);
+        }
+        // The floats in the blocks in it that don't contain their own.
+        if (containsFloats)
+        {
+          AddFloatsOverflow(fragment, LayoutPoint {}, add, true);
+        }
+        for (const auto &line : fragment.Lines)
+        {
+          add(line.ScrollableOverflow);
+        }
+        AddOutOfFlowOverflow(box, fragment, LayoutPoint {}, add);
+        if (BlockLayoutClipsOverflow(box))
+        {
+          add(LayoutRect(client.X(), client.Y(), 1_lu, std::max(0_lu, clientBottom - client.Y())));
+        }
+        return overflow;
+      }
+
+      template <typename TAdd>
+      static void AddFloatsOverflow(const BoxFragment &parent, LayoutPoint offset, TAdd &add,
+                                    bool top) noexcept
+      {
+        for (const auto &child : parent.Children)
+        {
+          const auto *childBox = DynamicDowncast<ElementBox>(*child.GeneratingBox);
+          if (!childBox || childBox->IsOutOfFlowPositioned())
+          {
+            continue;
+          }
+          auto childOffset = offset;
+          childOffset.MoveBy(child.BorderBoxRect.Location());
+          if (childBox->IsFloatingPositioned())
+          {
+            if (!top)
+            {
+              auto rect = OverflowForPropagation(child);
+              rect.MoveBy(childOffset);
+              add(rect);
+            }
+            continue;
+          }
+          if (childBox->IsBlockLevelBox() && !IsBlockFormattingContextRoot(*childBox))
+          {
+            AddFloatsOverflow(child, childOffset, add, false);
+          }
+        }
+      }
+
+      template <typename TAdd>
+      static void AddOutOfFlowOverflow(const ElementBox &containingBlock, const BoxFragment &parent,
+                                       LayoutPoint offset, TAdd &add) noexcept
+      {
+        for (const auto &child : parent.Children)
+        {
+          auto childOffset = offset;
+          childOffset.MoveBy(child.BorderBoxRect.Location());
+          const auto &childBox = *child.GeneratingBox;
+          // Fixed positioned boxes don't scroll with the content.
+          if (childBox.IsOutOfFlowPositioned() && &OutOfFlowContainingBlock(childBox) == &containingBlock
+              && !childBox.IsFixedPositioned())
+          {
+            auto rect = OverflowForPropagation(child);
+            rect.MoveBy(childOffset);
+            add(rect);
+          }
+          AddOutOfFlowOverflow(containingBlock, child, childOffset, add);
+        }
+      }
+
+      /// @brief Whether @p box's content overflows its client box, vertically and horizontally, as the render
+      /// tree's scrollable areas tell: rounded to whole pixels.
+      KRYS_NODISCARD static BlockLayoutScrollbarAxes
+        ContentOverflows(const ElementBox &box, const BoxFragment &fragment,
+                         const BlockLayoutBoxEdges &edges) noexcept
+      {
+        auto client = ClientBoxRect(box, fragment, edges);
+        const auto &overflow = fragment.ScrollableOverflow;
+        return {RoundToInt(overflow.Height()) > RoundToInt(client.Height()),
+                RoundToInt(overflow.Width()) > RoundToInt(client.Width())};
+      }
+
       /// @brief Records the used margins of @p fragment and those under it.
       void RecordMargins(BoxFragment &fragment) const noexcept
       {
@@ -1990,6 +2329,8 @@ namespace krys::web::layout
         Maybe<LayoutUnit> insetContentHeight = null, Maybe<BlockLayoutEdges> borders = null) noexcept
       {
         const auto &style = box.Style();
+        auto originalInsetContentWidth = insetContentWidth;
+        auto originalInsetContentHeight = insetContentHeight;
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
           return LayoutTableBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
@@ -2000,9 +2341,33 @@ namespace krys::web::layout
         {
           edges.Border = *borders;
         }
-        auto &[margin, border, padding] = edges;
+        // Its scrollbars take room from its content: from a width or height its caller gives too.
+        edges.Scrollbar = ScrollbarSpace(box);
+        auto &[margin, border, padding, scrollbar] = edges;
+        auto horizontalScrollbars = scrollbar.Left + scrollbar.Right;
+        auto verticalScrollbars = scrollbar.Top + scrollbar.Bottom;
+        if (insetContentWidth)
+        {
+          insetContentWidth = std::max(0_lu, *insetContentWidth - horizontalScrollbars);
+        }
+        if (insetContentHeight)
+        {
+          insetContentHeight = std::max(0_lu, *insetContentHeight - verticalScrollbars);
+        }
         auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
         auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
+        auto contentWidthFromStyle = [&](const auto &length, Maybe<LayoutUnit> basis)
+        {
+          return BlockLayoutLessScrollbars(
+            BlockLayoutContentSize(length, basis, horizontalBorderAndPadding, style), horizontalScrollbars,
+            style);
+        };
+        auto contentHeightFromStyle = [&](const auto &length, Maybe<LayoutUnit> basis)
+        {
+          return BlockLayoutLessScrollbars(
+            BlockLayoutContentSize(length, basis, verticalBorderAndPadding, style), verticalScrollbars,
+            style);
+        };
         auto isFloat = box.IsFloatingPositioned();
         // Floats and inline-blocks shrink to fit, and their auto margins are 0.
         // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
@@ -2028,9 +2393,8 @@ namespace krys::web::layout
         // its content needs of that), then clamped by min and max.
         auto available =
           std::max(0_lu, containingBlockWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
-        auto width = insetContentWidth ? insetContentWidth
-                                       : BlockLayoutContentSize(style.Width(), containingBlockWidth,
-                                                                horizontalBorderAndPadding, style);
+        auto width =
+          insetContentWidth ? insetContentWidth : contentWidthFromStyle(style.Width(), containingBlockWidth);
         if (!width && shrinksToFit)
         {
           auto intrinsic = ContentIntrinsicWidths(box);
@@ -2044,10 +2408,8 @@ namespace krys::web::layout
         auto usedWidth = insetContentWidth
                            ? *insetContentWidth
                            : BlockLayoutClamp(width.value_or(available),
-                                              BlockLayoutContentSize(style.MinWidth(), containingBlockWidth,
-                                                                     horizontalBorderAndPadding, style),
-                                              BlockLayoutContentSize(style.MaxWidth(), containingBlockWidth,
-                                                                     horizontalBorderAndPadding, style));
+                                              contentWidthFromStyle(style.MinWidth(), containingBlockWidth),
+                                              contentWidthFromStyle(style.MaxWidth(), containingBlockWidth));
 
         // Auto margins of a block-level box in normal flow take what's left: shared if both are auto.
         // Over-constrained, the right margin gives way, which doesn't move the box. A float's and an
@@ -2076,12 +2438,9 @@ namespace krys::web::layout
 
         // Height: the specified one if it resolves, which children's percentages resolve against too; or
         // else the children's.
-        auto minHeight =
-          BlockLayoutContentSize(style.MinHeight(), containingBlockHeight, verticalBorderAndPadding, style);
-        auto maxHeight =
-          BlockLayoutContentSize(style.MaxHeight(), containingBlockHeight, verticalBorderAndPadding, style);
-        auto definiteHeight =
-          BlockLayoutContentSize(style.Height(), containingBlockHeight, verticalBorderAndPadding, style);
+        auto minHeight = contentHeightFromStyle(style.MinHeight(), containingBlockHeight);
+        auto maxHeight = contentHeightFromStyle(style.MaxHeight(), containingBlockHeight);
+        auto definiteHeight = contentHeightFromStyle(style.Height(), containingBlockHeight);
         if (box.IsTableCell())
         {
           // A cell's height is its content's: its row sizes it, from its specified height too.
@@ -2122,6 +2481,7 @@ namespace krys::web::layout
         // what they lay out, from the top left of each in its containing block up.
         auto &geometry = _layoutState->EnsureGeometryForBox(box);
         SetBlockLayoutGeometryEdges(geometry, edges);
+        geometry.SetSpaceForScrollbar(LayoutSize(horizontalScrollbars, verticalScrollbars));
         geometry.SetContentBoxWidth(usedWidth);
         geometry.SetContentBoxHeight(definiteHeight.value_or(0_lu));
         geometry.SetTopLeft({contentLeft + margin.Left, top});
@@ -2152,8 +2512,8 @@ namespace krys::web::layout
         {
           fragment.MissingImage = *missingImage;
         }
-        auto childContentLeft = border.Left + padding.Left;
-        auto contentTop = border.Top + padding.Top;
+        auto childContentLeft = border.Left + scrollbar.Left + padding.Left;
+        auto contentTop = border.Top + scrollbar.Top + padding.Top;
         // The bottom of the last child that margins don't collapse through, from the content box's top, and
         // the margins after it that haven't been placed yet.
         auto contentHeight = 0_lu;
@@ -2362,6 +2722,9 @@ namespace krys::web::layout
           }
         }
 
+        // Its content reaches its padding below it, for scrolling: the client box's bottom edge, with an
+        // auto height.
+        auto clientBottom = contentTop + contentHeight + padding.Bottom;
         // A table cell given its row's height for its children's percentages is still as high as its
         // content, which its row aligns in it.
         auto height = definiteHeight && !box.IsTableCell()
@@ -2390,8 +2753,38 @@ namespace krys::web::layout
         if (box.IsContainingBlockForOutOfFlowPosition())
         {
           PlaceOutOfFlowBoxes(box, fragment,
-                              LayoutRect(border.Left, border.Top, usedWidth + padding.Left + padding.Right,
+                              LayoutRect(border.Left + scrollbar.Left, border.Top + scrollbar.Top,
+                                         usedWidth + padding.Left + padding.Right,
                                          height + padding.Top + padding.Bottom));
+        }
+        fragment.ScrollableOverflow = ScrollableOverflowRect(box, fragment, edges, clientBottom);
+        if (BlockLayoutIsScrollContainer(box))
+        {
+          // An auto scrollbar shows if the content overflows: laid out again if that changes its room, once.
+          auto overflows = ContentOverflows(box, fragment, edges);
+          auto shown = BlockLayoutScrollbarAxes {
+            style.OverflowY() == css::computed::Overflow::Scroll
+              || (style.OverflowY() == css::computed::Overflow::Auto && overflows.Vertical),
+            style.OverflowX() == css::computed::Overflow::Scroll
+              || (style.OverflowX() == css::computed::Overflow::Auto && overflows.Horizontal)};
+          auto autoShown =
+            BlockLayoutScrollbarAxes {shown.Vertical && style.OverflowY() == css::computed::Overflow::Auto,
+                                      shown.Horizontal && style.OverflowX() == css::computed::Overflow::Auto};
+          if (AutoScrollbars(box) != autoShown)
+          {
+            _autoScrollbars.insert_or_assign(&box, autoShown);
+            if (!_scrollbarRelayouts.contains(&box))
+            {
+              _scrollbarRelayouts.insert(&box);
+              auto relaidOut = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft,
+                                              top, placedFloats, borderBoxWidthBesideFloats,
+                                              originalInsetContentWidth, originalInsetContentHeight, borders);
+              _scrollbarRelayouts.erase(&box);
+              return relaidOut;
+            }
+          }
+          fragment.HasVerticalScrollbar = shown.Vertical;
+          fragment.HasHorizontalScrollbar = shown.Horizontal;
         }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {
@@ -2470,6 +2863,9 @@ namespace krys::web::layout
             const auto &cellStyle = cell.Box->Style();
             auto &column = widths.Columns[cell.Column];
             auto edges = TableCellBoxEdges(*cell.Box, 0_lu, collapsed, group, index);
+            // A cell's scrollbars widen its column, as the render tree has it, rather than take room from a
+            // width it's given.
+            edges.Scrollbar = ScrollbarSpace(*cell.Box);
             const auto &cellPadding = edges.Padding;
             auto hasPadding = cellPadding.Top || cellPadding.Right || cellPadding.Bottom || cellPadding.Left;
             if (cell.Box->FirstChild() || css::computed::HasBorder(cellStyle) || hasPadding
@@ -2693,6 +3089,9 @@ namespace krys::web::layout
           {
             const auto &cell = first->Cells[index];
             auto edges = TableCellBoxEdges(*cell.Box, 0_lu, collapsed, group, index);
+            // A cell's scrollbars widen its column, as the render tree has it, rather than take room from a
+            // width it's given.
+            edges.Scrollbar = ScrollbarSpace(*cell.Box);
             auto borderAndPadding = edges.HorizontalBorderAndPadding();
             auto width = TableCellSpecifiedWidth(grid, cell, borderAndPadding);
             auto borderBoxWidth = 0.f;
@@ -3370,7 +3769,7 @@ namespace krys::web::layout
         auto grid = BuildTableGrid(_tree, table);
         auto collapsed = ResolveTableCollapsedBorders(table, grid);
         auto edges = TableBoxEdges(style, containingBlockWidth, collapsed);
-        auto &[margin, border, padding] = edges;
+        auto &[margin, border, padding, scrollbar] = edges;
         auto borderAndPadding = edges.HorizontalBorderAndPadding();
         auto widths = TableIntrinsicWidths(table, grid);
         auto spacing = TableBorderSpacing(style);
@@ -3866,10 +4265,11 @@ namespace krys::web::layout
                   cellContentBottom = std::max(cellContentBottom.value_or(contentBottom), contentBottom);
                 }
               }
-              // Its content box stretches with it.
+              // Its content box stretches with it, above its horizontal scrollbar.
               laidOut.Fragment.ContentBoxRect.SetHeight(
                 std::max(0_lu, laidOut.Fragment.BorderBoxRect.Height() - laidOut.Fragment.ContentBoxRect.Y()
-                                 - cellEdges[index].Border.Bottom - cellEdges[index].Padding.Bottom));
+                                 - cellEdges[index].Border.Bottom - ScrollbarSpace(*cell.Box).Bottom
+                                 - cellEdges[index].Padding.Bottom));
               groupCellRects[index] = laidOut.Fragment.BorderBoxRect;
               groupCellRects[index].Move(rowGroupFragment.BorderBoxRect.X(),
                                          rowGroupFragment.BorderBoxRect.Y() + rowPositions[rowIndex]);
@@ -4443,6 +4843,46 @@ namespace krys::web::layout
         mutableMarker.SetListMarkerLayoutBounds(ListMarkerLayoutBounds(style, text));
       }
 
+      /// @brief How far @p line's content reaches for scrolling, as the render tree has it: its content, and
+      /// past its end by the end padding of a container that clips its overflow (or an editing host's caret).
+      KRYS_NODISCARD LayoutRect LineScrollableOverflow(const ElementBox &container,
+                                                       const auto &line) const noexcept
+      {
+        auto rect = LayoutRect(line.ContentOverflow());
+        const auto &style = container.Style();
+        auto leftToRight = style.IsLeftToRightDirection();
+        auto horizontal = style.GetWritingMode().IsHorizontal();
+        auto logicalWidth = horizontal ? rect.Width() : rect.Height();
+        // Hanging right-to-left content is left out of the overflow on purpose.
+        if (!leftToRight && line.ContentLogicalWidth() > logicalWidth.ToFloat())
+        {
+          return rect;
+        }
+        auto clips = BlockLayoutClipsOverflow(container);
+        const auto &geometry = _layoutState->GeometryForBox(container);
+        auto endPadding = !clips ? 0_lu : leftToRight ? geometry.PaddingEnd() : geometry.PaddingStart();
+        auto *element = _tree.GeneratingElement(container);
+        if (!endPadding && clips && element && element->IsRootEditableElement() && leftToRight)
+        {
+          endPadding = LayoutUnit(CaretWidth());
+        }
+        auto overflow = LayoutUnit(line.ContentLogicalWidth()) + endPadding - logicalWidth;
+        if (overflow > 0)
+        {
+          if (horizontal)
+          {
+            rect.SetX(leftToRight ? rect.X() : rect.X() - overflow);
+            rect.SetWidth(rect.Width() + overflow);
+          }
+          else
+          {
+            rect.SetY(leftToRight ? rect.Y() : rect.Y() - overflow);
+            rect.SetHeight(rect.Height() + overflow);
+          }
+        }
+        return rect;
+      }
+
       /// @brief Lays out @p container's inline content in lines @p width wide (and @p height high, if that's
       /// definite) from @p contentTopLeft, with the inline formatting context, around the floats in
       /// @p placedFloats, adding its lines, the floats in it and its absolutely positioned boxes' static
@@ -4478,6 +4918,7 @@ namespace krys::web::layout
           lineFragment.LineBoxRect = LayoutRect(line.LineBoxRect());
           lineFragment.ContentTop = LayoutUnit(line.EnclosingContentLogicalTop());
           lineFragment.ContentBottom = LayoutUnit(line.EnclosingContentLogicalBottom());
+          lineFragment.ScrollableOverflow = LineScrollableOverflow(container, line);
           fragment.Lines.push_back(krys::move(lineFragment));
           if (line.HasContentfulInFlowBox())
           {
@@ -4850,10 +5291,14 @@ namespace krys::web::layout
           LayoutUnit MarginLeft;
         };
 
+        // Its scrollbars take room from the content width it's given, so an auto width makes room for them.
+        auto scrollbars = ScrollbarSpace(box);
         auto shrinkToFit = [&](LayoutUnit available)
         {
           auto intrinsic = ContentIntrinsicWidths(box);
-          return std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
+          auto horizontalScrollbars = scrollbars.Left + scrollbars.Right;
+          return std::min(std::max(intrinsic.Minimum + horizontalScrollbars, available),
+                          intrinsic.Maximum + horizontalScrollbars);
         };
         auto solveHorizontal = [&](Maybe<LayoutUnit> width) -> Horizontal
         {
@@ -4986,6 +5431,14 @@ namespace krys::web::layout
         auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
         auto laidOut = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, 0_lu, 0_lu,
                                       *unusedFloats, null, horizontal.Width, contentHeight);
+        // Given or taken an auto scrollbar, it's sized again for it, once.
+        if (ScrollbarSpace(box) != scrollbars && !_outOfFlowScrollbarRelayouts.contains(&box))
+        {
+          _outOfFlowScrollbarRelayouts.insert(&box);
+          auto relaidOut = LayoutOutOfFlowBox(box, containingBlockSize, staticPosition);
+          _outOfFlowScrollbarRelayouts.erase(&box);
+          return relaidOut;
+        }
         auto borderBoxHeight = laidOut.Fragment.BorderBoxRect.Height();
         auto borderBoxTop = 0_lu;
         if (top && bottom && height)
@@ -5199,9 +5652,18 @@ namespace krys::web::layout
         {
           return TableIntrinsicWidths(box, BuildTableGrid(_tree, box)).Widths;
         }
-        auto borderAndPadding = ResolveBlockLayoutBoxEdges(style, 0_lu).HorizontalBorderAndPadding();
+        // Its scrollbars add to its content's widths, and take room from a width it's given.
+        auto edges = ResolveBlockLayoutBoxEdges(style, 0_lu);
+        edges.Scrollbar = ScrollbarSpace(box);
+        auto borderAndPadding = edges.HorizontalBorderAndPadding();
+        auto scrollbars = edges.Scrollbar.Left + edges.Scrollbar.Right;
+        auto contentWidthFromStyle = [&](const auto &length)
+        {
+          return BlockLayoutLessScrollbars(BlockLayoutContentSize(length, null, borderAndPadding, style),
+                                           scrollbars, style);
+        };
         auto widths = IntrinsicWidths {};
-        if (auto width = BlockLayoutContentSize(style.Width(), null, borderAndPadding, style))
+        if (auto width = contentWidthFromStyle(style.Width()))
         {
           widths = {*width, *width};
         }
@@ -5209,8 +5671,8 @@ namespace krys::web::layout
         {
           widths = ContentIntrinsicWidths(box);
         }
-        auto minimum = BlockLayoutContentSize(style.MinWidth(), null, borderAndPadding, style);
-        auto maximum = BlockLayoutContentSize(style.MaxWidth(), null, borderAndPadding, style);
+        auto minimum = contentWidthFromStyle(style.MinWidth());
+        auto maximum = contentWidthFromStyle(style.MaxWidth());
         return {BlockLayoutClamp(widths.Minimum, minimum, maximum) + borderAndPadding,
                 BlockLayoutClamp(widths.Maximum, minimum, maximum) + borderAndPadding};
       }
