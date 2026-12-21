@@ -1551,7 +1551,7 @@ namespace krys::web
     return bounds.Size();
   }
 
-  void RenderTheme::PaintPlatformResizer(const RenderLayerModelObject &renderer, GraphicsContext &context,
+  void RenderTheme::PaintPlatformResizer(const css::ComputedStyle &style, GraphicsContext &context,
                                          const LayoutRect &resizerCornerRect) noexcept
   {
     // The platform's resize corner image: two diagonal lines, each a dark line with a light one below it,
@@ -1559,7 +1559,7 @@ namespace krys::web
     // FIXME: The platform image (textAreaResizeCorner), and its 2x version, once the theme has images.
     constexpr float cornerResizerSize = 8;
     auto origin = PointF(resizerCornerRect.MaxXMaxYCorner()) - SizeF(cornerResizerSize, cornerResizerSize);
-    bool flip = css::computed::ShouldPlaceVerticalScrollbarOnLeft(renderer.Style());
+    bool flip = css::computed::ShouldPlaceVerticalScrollbarOnLeft(style);
     if (flip)
     {
       origin =
@@ -1593,7 +1593,7 @@ namespace krys::web
     }
   }
 
-  void RenderTheme::PaintPlatformResizerFrame(const RenderLayerModelObject &, GraphicsContext &context,
+  void RenderTheme::PaintPlatformResizerFrame(const css::ComputedStyle &, GraphicsContext &context,
                                               const LayoutRect &resizerAbsRect) noexcept
   {
     // Clipping will exclude the right and bottom edges of this frame.

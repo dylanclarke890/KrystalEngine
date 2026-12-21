@@ -1978,9 +1978,9 @@ namespace krys::web::layout
       /// @brief The auto scrollbars each scroll container with an `auto` axis was last laid out with.
       HashMap<const Box *, BlockLayoutScrollbarAxes> _autoScrollbars;
 
-      /// @brief The scroll containers being laid out again for a change in their auto scrollbars, which
-      /// aren't laid out again for another.
-      HashSet<const Box *> _scrollbarRelayouts;
+      /// @brief The scroll containers being laid out again for a change in their auto scrollbars, and how
+      /// many times so far.
+      HashMap<const Box *, int32> _scrollbarRelayouts;
 
       /// @brief The absolutely positioned scroll containers being sized again for a change in their auto
       /// scrollbars.
@@ -2412,15 +2412,23 @@ namespace krys::web::layout
                                               contentWidthFromStyle(style.MaxWidth(), containingBlockWidth));
 
         // Auto margins of a block-level box in normal flow take what's left: shared if both are auto.
-        // Over-constrained, the right margin gives way, which doesn't move the box. A float's and an
-        // inline-level box's are 0.
+        // Over-constrained, the end margin gives way: the right one, which doesn't move the box, or in a
+        // right-to-left containing block the left one, which does. A float's and an inline-level box's are 0.
+        // @see https://www.w3.org/TR/CSS2/visudet.html#blockwidth
+        auto solvesMargins =
+          !isFloat && (box.IsBlockLevelBox() || box.IsTableCaption()) && (!insetContentWidth || replacedSize);
+        auto leftIsAuto = style.MarginLeft().IsAuto();
+        auto rightIsAuto = style.MarginRight().IsAuto();
         if (auto remaining =
               containingBlockWidth - margin.Left - horizontalBorderAndPadding - usedWidth - margin.Right;
-            !isFloat && (box.IsBlockLevelBox() || box.IsTableCaption())
-            && (!insetContentWidth || replacedSize) && remaining > 0)
+            solvesMargins && remaining != 0 && !box.IsInitialContainingBlock()
+            && !box.Parent().Style().IsLeftToRightDirection()
+            && (remaining < 0 || !(leftIsAuto || rightIsAuto)))
         {
-          auto leftIsAuto = style.MarginLeft().IsAuto();
-          auto rightIsAuto = style.MarginRight().IsAuto();
+          margin.Left += remaining;
+        }
+        else if (solvesMargins && remaining > 0)
+        {
           if (leftIsAuto && rightIsAuto)
           {
             margin.Left = remaining / 2;
@@ -2758,6 +2766,7 @@ namespace krys::web::layout
                                          height + padding.Top + padding.Bottom));
         }
         fragment.ScrollableOverflow = ScrollableOverflowRect(box, fragment, edges, clientBottom);
+        fragment.ScrollbarSpace = {scrollbar.Top, scrollbar.Right, scrollbar.Bottom, scrollbar.Left};
         if (BlockLayoutIsScrollContainer(box))
         {
           // An auto scrollbar shows if the content overflows: laid out again if that changes its room, once.
@@ -2773,13 +2782,18 @@ namespace krys::web::layout
           if (AutoScrollbars(box) != autoShown)
           {
             _autoScrollbars.insert_or_assign(&box, autoShown);
-            if (!_scrollbarRelayouts.contains(&box))
+            // Up to three times, as a scrollbar's room can make the content overflow the other way.
+            auto relayouts = _scrollbarRelayouts.contains(&box) ? _scrollbarRelayouts.at(&box) : 0;
+            if (relayouts < 3)
             {
-              _scrollbarRelayouts.insert(&box);
+              _scrollbarRelayouts.insert_or_assign(&box, relayouts + 1);
               auto relaidOut = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft,
                                               top, placedFloats, borderBoxWidthBesideFloats,
                                               originalInsetContentWidth, originalInsetContentHeight, borders);
-              _scrollbarRelayouts.erase(&box);
+              if (!relayouts)
+              {
+                _scrollbarRelayouts.erase(&box);
+              }
               return relaidOut;
             }
           }

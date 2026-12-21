@@ -167,6 +167,10 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-overflow-3/#scrollable
     LayoutRect ScrollableOverflow;
 
+    /// @brief For a scroll container, the room its scrollbars (or scrollbar gutters) take on each side,
+    /// inside its borders.
+    RectEdges<LayoutUnit> ScrollbarSpace;
+
     /// @brief For a scroll container, whether it has a vertical and a horizontal scrollbar.
     bool HasVerticalScrollbar {false};
 

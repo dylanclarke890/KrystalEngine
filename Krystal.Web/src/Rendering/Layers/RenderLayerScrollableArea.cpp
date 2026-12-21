@@ -1606,13 +1606,13 @@ namespace krys::web
 
     // FIXME: Invalidating control tints.
 
-    RenderTheme::Singleton().PaintPlatformResizer(renderer, context, resizerAbsRect);
+    RenderTheme::Singleton().PaintPlatformResizer(renderer.Style(), context, resizerAbsRect);
 
     // Draw a frame around the resizer if there are any scrollbars present.
     if (!HasOverlayScrollbars() && (_vBar || _hBar)
         && renderer.Style().ScrollbarWidth() != css::computed::ScrollbarWidth::None)
     {
-      RenderTheme::Singleton().PaintPlatformResizerFrame(renderer, context, resizerAbsRect);
+      RenderTheme::Singleton().PaintPlatformResizerFrame(renderer.Style(), context, resizerAbsRect);
     }
   }
 

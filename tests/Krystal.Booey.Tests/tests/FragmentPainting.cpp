@@ -294,6 +294,38 @@ namespace krys::boo::tests
       u8R"html(<div class=f style="filter: url(#s)"></div>)html");
   }
 
+  TEST_CASE("FragmentPainting: scrollbars match the render tree's", "[FragmentPainting]")
+  {
+    // A scroll container's scrollbars sit inside its borders, over its background, with thumbs for how much
+    // of its content shows; its content is clipped out of them, and they leave a corner between them, which
+    // a resizer takes.
+    CheckFragmentPaintingMatchesRenderTree(
+      "scrollbars",
+      u8R"html(<!DOCTYPE html><style>body { font: 12px "Liberation Sans"; margin: 6px } .s { width: 62px; height: 50px; )html"
+      u8R"html(border: 2px solid teal; margin: 3px; background: lightyellow; display: inline-block; vertical-align: top; )html"
+      u8R"html(line-height: 14px } .w { width: 150px; height: 8px; background: coral }</style>)html"
+      u8R"html(<div class=s style="overflow: scroll">Hi</div>)html"
+      u8R"html(<div class=s style="overflow: auto">One two three four five six seven</div>)html"
+      u8R"html(<div class=s style="overflow: auto"><div class=w></div>x</div>)html"
+      u8R"html(<div class=s style="overflow: auto"><div class=w></div><div style="height: 60px; width: 30px; background: plum"></div></div>)html"
+      u8R"html(<div class=s style="overflow: auto; direction: rtl"><div class=w></div><div style="height: 60px; width: 30px; background: plum"></div></div>)html"
+      u8R"html(<div class=s style="overflow: auto; scrollbar-color: navy pink"><div class=w></div><div style="height: 60px"></div></div>)html"
+      u8R"html(<div class=s style="overflow: scroll; scrollbar-width: thin">Thin bars here</div>)html"
+      u8R"html(<div class=s style="overflow: auto; resize: both">Resize me</div>)html"
+      u8R"html(<div class=s style="overflow: hidden; resize: both">Hidden</div>)html");
+  }
+
+  TEST_CASE("FragmentPainting: scroll containers' stacking contexts match the render tree's",
+            "[FragmentPainting]")
+  {
+    // A scroll container that's a stacking context clips the layers in it out of its scrollbars too.
+    CheckFragmentPaintingMatchesRenderTree(
+      "scrollbars-stacking",
+      u8R"html(<!DOCTYPE html><div style="overflow: scroll; position: relative; z-index: 1; width: 80px; height: 60px; )html"
+      u8R"html(border: 2px solid teal; margin: 10px; background: lightyellow"><div style="position: absolute; )html"
+      u8R"html(right: -15px; bottom: -15px; width: 40px; height: 40px; background: blue"></div></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave

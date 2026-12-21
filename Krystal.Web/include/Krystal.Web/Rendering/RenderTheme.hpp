@@ -425,10 +425,10 @@ namespace krys::web
     KRYS_NODISCARD EnumSet<ControlStyle::State>
       ExtractControlStyleStatesForRenderer(const RenderObject &) const noexcept;
 
-    virtual void PaintPlatformResizer(const RenderLayerModelObject &, GraphicsContext &,
+    virtual void PaintPlatformResizer(const css::ComputedStyle &, GraphicsContext &,
                                       const LayoutRect &resizerCornerRect) noexcept;
 
-    virtual void PaintPlatformResizerFrame(const RenderLayerModelObject &, GraphicsContext &,
+    virtual void PaintPlatformResizerFrame(const css::ComputedStyle &, GraphicsContext &,
                                            const LayoutRect &resizerAbsRect) noexcept;
 
     // NOTE: This is just a legacy hard-coded list of elements that have some appearance value in html.css

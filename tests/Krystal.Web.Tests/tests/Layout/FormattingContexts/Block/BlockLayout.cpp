@@ -1442,7 +1442,9 @@ namespace krys::web::layout::tests
       u8R"html(<section id=s16 style="overflow: auto"><div style="position: relative; top: 70px">xx</div></section>)html"
       u8R"html(<section id=s17 style="overflow: auto"><div style="margin-left: -30px; margin-top: -20px; width: 10px; )html"
       u8R"html(height: 10px"></div></section>)html"
-      u8R"html(<section id=s18 style="overflow: auto">xxxxxxxxxxxxxxxxxxxx</section>)html"));
+      u8R"html(<section id=s18 style="overflow: auto">xxxxxxxxxxxxxxxxxxxx</section>)html"
+      u8R"html(<section id=s19 style="overflow: auto; direction: rtl"><div class=wide></div>xx</section>)html"
+      u8R"html(<section id=s20 style="overflow: auto"><div class=wide></div>xx xx xx xx xx xx xx</section>)html"));
   }
 
   TEST_CASE("BlockLayout: shrink-to-fit scroll containers match the render tree",
@@ -1511,5 +1513,31 @@ namespace krys::web::layout::tests
     CHECK(BlockLayoutRectText(div.BorderBoxRect) == u8"(0,0) 110x40");
     CHECK(BlockLayoutRectText(div.ContentBoxRect) == u8"(26,5) 58x30");
     CHECK(BlockLayoutRectText(div.Lines[0].Items[0].Rect) == u8"(26,5) 20x10");
+  }
+
+  TEST_CASE("BlockLayout: auto scrollbars settle", "[Layout][BlockLayout][css-overflow-3]")
+  {
+    // A horizontal scrollbar's room makes the content overflow vertically, and the vertical one's narrows
+    // the lines: laid out again until its scrollbars stop changing, as other browsers do. The render tree
+    // leaves the lines of an anonymous block beside a block at the width they had without the scrollbars,
+    // running under them.
+    ResolverFixture fixture {
+      AhemDocument(u8"body { margin: 0 } div { overflow: auto; width: 60px; height: 40px }",
+                   u8R"html(<div><p style="width: 150px; height: 8px; margin: 0"></p>xx xx xx</div>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x40\n"
+             u8"    body at (0,0) size 800x40\n"
+             u8"      div at (0,0) size 60x40\n"
+             u8"        p at (0,0) size 150x8\n"
+             u8"        (anonymous) at (0,8) size 39x30\n"
+             u8"          line at (0,0) size 39x10\n"
+             u8"            \"xx\" at (0,0) size 20x10\n"
+             u8"          line at (0,10) size 39x10\n"
+             u8"            \"xx\" at (0,10) size 20x10\n"
+             u8"          line at (0,20) size 39x10\n"
+             u8"            \"xx\" at (0,20) size 20x10\n");
   }
 }

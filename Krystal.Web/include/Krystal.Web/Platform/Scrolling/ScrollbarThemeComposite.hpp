@@ -44,6 +44,11 @@ namespace krys::web
 
     KRYS_NODISCARD int32 ThumbLength(Scrollbar &) noexcept override;
 
+    KRYS_NODISCARD Pair<int32, int32> ThumbPositionAndLength(int32 trackLength, int32 visibleSize,
+                                                             int32 totalSize, float currentPosition,
+                                                             ScrollbarWidth width,
+                                                             bool enabled) noexcept override;
+
     KRYS_NODISCARD int32 TrackPosition(Scrollbar &) noexcept override;
 
     KRYS_NODISCARD int32 TrackLength(Scrollbar &) noexcept override;
@@ -66,6 +71,9 @@ namespace krys::web
                             RectI &thumb, RectI &afterThumbRect) noexcept;
 
     KRYS_NODISCARD virtual int32 MinimumThumbLength(Scrollbar &) noexcept;
+
+    /// @brief The shortest a thumb of a scrollbar of @p width gets, without a scrollbar widget.
+    KRYS_NODISCARD virtual int32 MinimumThumbLength(ScrollbarWidth width) noexcept;
 
     virtual void WillPaintScrollbar(GraphicsContext &, Scrollbar &) noexcept
     {
