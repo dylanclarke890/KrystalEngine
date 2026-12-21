@@ -91,6 +91,11 @@ namespace krys::web::layout
     }
   }
 
+  const css::ComputedStyle &InlineFragment::Style() const noexcept
+  {
+    return IsOnFirstLine ? GeneratingBox->FirstLineStyle() : GeneratingBox->Style();
+  }
+
   utf8_string DumpFragmentTree(const BoxFragment &fragment, const BoxTree &tree) noexcept
   {
     StringBuilder builder;

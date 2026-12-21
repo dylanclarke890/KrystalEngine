@@ -415,6 +415,10 @@ namespace krys::web::layout
     void UpdateStyle(css::ComputedStyle &&newStyle,
                      UniquePtr<css::ComputedStyle> &&newFirstLineStyle) noexcept;
 
+    /// @brief Sets the style its content takes on its block container's first formatted line
+    /// (`::first-line`), or none to take its own there.
+    void SetFirstLineStyle(UniquePtr<css::ComputedStyle> &&firstLineStyle) noexcept;
+
     KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return _style;

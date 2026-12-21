@@ -885,6 +885,24 @@ namespace krys::boo::tests
       u8R"html(text-align-last: justify; background: #eef">Last line justified too</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: first lines match the render tree's", "[FragmentPainting]")
+  {
+    // `::first-line` styles the text and inline boxes on a block's first formatted line, a nested block's
+    // too, with its colour, background, font and decorations.
+    CheckFragmentPaintingMatchesRenderTree(
+      "first lines",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { width: 260px; )html"
+      u8R"html(margin: 0 0 6px } p::first-line { color: crimson; font-weight: bold; background: #ffd; )html"
+      u8R"html(text-decoration: underline } div::first-line { font-size: 18px; color: teal } .t::first-line { color: transparent; background: none }</style><p>The <span )html"
+      u8R"html(style="font-size: 9px; vertical-align: 4px">small</span> )html"
+      u8R"html(first line of this paragraph is <span style="color: navy; background: #ddf; border: 2px solid )html"
+      u8R"html(green">styled with</span> ::first-line, and the lines after it are not.</p><p>Its <span )html"
+      u8R"html(style="border: 4px solid; border-image: linear-gradient(orange, purple) 4">border image runs )html"
+      u8R"html(on and on across the break</span> to the next line.</p><div><p>Nested first line in a paragraph that wraps onto a )html"
+      u8R"html(second line.</p>After</div><p class=t style="background: linear-gradient(90deg, red, blue); text-shadow: 3px 3px green; )html"
+      u8R"html(background-clip: text">Text clipped from its background, its first line bold.</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")
   {
     // Vertical boxes in a horizontal page, laid out in their own writing modes with their text turned, in

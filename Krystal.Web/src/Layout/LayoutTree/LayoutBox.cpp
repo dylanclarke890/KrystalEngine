@@ -106,6 +106,18 @@ namespace krys::web::layout
     }
   }
 
+  void Box::SetFirstLineStyle(UniquePtr<css::ComputedStyle> &&firstLineStyle) noexcept
+  {
+    if (firstLineStyle)
+    {
+      EnsureRareData().FirstLineStyle = krys::move(firstLineStyle);
+    }
+    else if (HasRareData())
+    {
+      RareData().FirstLineStyle = {};
+    }
+  }
+
   bool Box::EstablishesFormattingContext() const noexcept
   {
     return EstablishesInlineFormattingContext() || EstablishesBlockFormattingContext()

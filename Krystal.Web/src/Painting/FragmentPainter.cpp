@@ -124,6 +124,10 @@ namespace krys::web::painting
 
       /// @brief How far the scroll containers that have moved are scrolled.
       const FragmentScrollStates *ScrollStates;
+
+      /// @brief Whether text and its decorations are painted black, without shadows, as a mask for a
+      /// background clipped to text.
+      bool ForceBlackText {false};
     };
 
     /// @brief How far @p box, a scroll container, is scrolled: as a distance its content moves back by.
@@ -611,8 +615,10 @@ namespace krys::web::painting
                                                                : RotationDirection::Clockwise)};
     }
 
-    void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item, const RectF &rect,
-                           float deviceScaleFactor, Maybe<Colour> colourOverride = {}) noexcept;
+    void PaintDecoratedFragmentText(GraphicsContext &context, const BoxFragment &fragment,
+                                    const layout::LineFragment &line, const layout::InlineFragment &item,
+                                    const RectF &rect, const FragmentPaintScope &scope,
+                                    float deviceScaleFactor) noexcept;
 
     /// @brief Whether @p box is @p inlineBox or in it.
     KRYS_NODISCARD bool IsInInlineBox(const layout::Box &box, const layout::Box &inlineBox) noexcept
@@ -628,11 +634,15 @@ namespace krys::web::painting
       return false;
     }
 
-    /// @brief Paints the text under @p fragment, at @p offset, in black, as a mask for a background clipped
-    /// to it: only what's in @p inlineBox, if there is one.
+    /// @brief Paints the text under @p fragment, at @p offset, and its decorations, in black, as a mask for a
+    /// background clipped to it, as the render tree's text clip phase does: only what's in @p inlineBox, if
+    /// there is one.
     void PaintFragmentTextMask(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                               const layout::Box *inlineBox, float deviceScaleFactor) noexcept
+                               const layout::Box *inlineBox, const FragmentPaintScope &scope,
+                               float deviceScaleFactor) noexcept
     {
+      auto maskScope = scope;
+      maskScope.ForceBlackText = true;
       for (const auto &line : fragment.Lines)
       {
         for (const auto &item : line.Items)
@@ -640,10 +650,11 @@ namespace krys::web::painting
           if (Is<layout::InlineTextBox>(*item.GeneratingBox)
               && (!inlineBox || IsInInlineBox(*item.GeneratingBox, *inlineBox)))
           {
-            PaintFragmentText(context, item,
-                              RectF(offset.X().ToFloat() + item.TextLeft, offset.Y().ToFloat() + item.TextTop,
-                                    item.Rect.Width().ToFloat(), item.Rect.Height().ToFloat()),
-                              deviceScaleFactor, Colour(Colour::black));
+            PaintDecoratedFragmentText(context, fragment, line, item,
+                                       RectF(offset.X().ToFloat() + item.TextLeft,
+                                             offset.Y().ToFloat() + item.TextTop, item.Rect.Width().ToFloat(),
+                                             item.Rect.Height().ToFloat()),
+                                       maskScope, deviceScaleFactor);
           }
         }
       }
@@ -653,7 +664,7 @@ namespace krys::web::painting
         {
           auto childOffset = offset;
           childOffset.MoveBy(child.BorderBoxRect.Location());
-          PaintFragmentTextMask(context, child, childOffset, nullptr, deviceScaleFactor);
+          PaintFragmentTextMask(context, child, childOffset, nullptr, scope, deviceScaleFactor);
         }
       }
     }
@@ -810,7 +821,7 @@ namespace krys::web::painting
               if (area.TextFragment)
               {
                 PaintFragmentTextMask(maskContext, *area.TextFragment, area.TextOffset, area.TextInlineBox,
-                                      deviceScaleFactor);
+                                      scope, deviceScaleFactor);
               }
             });
           break;
@@ -1693,45 +1704,12 @@ namespace krys::web::painting
       }
     }
 
-    void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item, const RectF &rect,
-                           float deviceScaleFactor, Maybe<Colour> colourOverride) noexcept
-    {
-      const auto &style = item.GeneratingBox->Style();
-      auto colour = colourOverride.value_or(style.ColorResolvingCurrentColor(css::PropertyId::Color));
-      if (!colour.IsVisible() || item.RenderedText.empty() || !IsFragmentVisible(style))
-      {
-        return;
-      }
-      const auto &textBox = static_cast<const layout::InlineTextBox &>(*item.GeneratingBox);
-      auto run = TextRun {.Text = item.RenderedText,
-                          .Direction = item.Direction,
-                          .XPos = item.TextLogicalLeft,
-                          .Expansion = item.Expansion,
-                          .ExpansionBehavior = item.ExpansionBehavior,
-                          .TabSize = css::UsedTabSize(
-                            style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
-                            style.UsedZoomForLength()),
-                          .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
-      // The baseline is the font's ascent below the top, rounded as the render tree's text painter does.
-      auto ascent = std::round(style.MetricsOfPrimaryFont().Ascent);
-      context.SetFillColor(colour);
-      if (auto writingMode = style.GetWritingMode(); writingMode.IsVertical())
-      {
-        auto turned = TurnFragmentText(writingMode, rect, deviceScaleFactor);
-        GraphicsContextStateSaver stateSaver(context);
-        context.ConcatTransform(turned.Rotation);
-        (void)style.GetFontCascade().DrawText(context, run,
-                                              PointF(turned.PaintRect.X(), turned.PaintRect.Y() + ascent));
-        return;
-      }
-      (void)style.GetFontCascade().DrawText(context, run, PointF(rect.X(), rect.Y() + ascent));
-    }
-
     /// @brief The colours and styles of the decorations of @p requested that apply to @p box: each from the
     /// nearest box, it or an ancestor, that has it, but not past an anchor, which gives those left its own.
     /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
     KRYS_NODISCARD TextDecorationPainter::Styles
-      FragmentDecorationStyles(const layout::Box &box, css::computed::TextDecorationLine requested) noexcept
+      FragmentDecorationStyles(const layout::Box &box, css::computed::TextDecorationLine requested,
+                               bool onFirstLine, bool forceBlack) noexcept
     {
       using Flag = css::computed::TextDecorationLine::Flag;
       auto result = TextDecorationPainter::Styles {};
@@ -1746,7 +1724,7 @@ namespace krys::web::painting
         {
           return;
         }
-        auto colour = TextDecorationPainter::DecorationColor(style);
+        auto colour = forceBlack ? Colour(Colour::black) : TextDecorationPainter::DecorationColor(style);
         auto decorationStyle = style.TextDecorationStyle();
         if (decorations.HasUnderline())
         {
@@ -1764,10 +1742,14 @@ namespace krys::web::painting
           result.Linethrough = {colour, decorationStyle};
         }
       };
+      auto styleOf = [&](const layout::Box &of) -> const css::ComputedStyle &
+      {
+        return onFirstLine ? of.FirstLineStyle() : of.Style();
+      };
       const auto *current = &box;
       do
       {
-        extract(current->Style(), current->Style().TextDecorationLine());
+        extract(styleOf(*current), styleOf(*current).TextDecorationLine());
         if (current->Style().Display() == css::computed::Display::RubyAnnotation)
         {
           return result;
@@ -1780,7 +1762,7 @@ namespace krys::web::painting
       } while (current && !current->IsAnchorBox());
       if (!remaining.IsNone() && current)
       {
-        extract(current->Style(), remaining);
+        extract(styleOf(*current), remaining);
       }
       return result;
     }
@@ -1816,6 +1798,12 @@ namespace krys::web::painting
       paintStyle.FillColor = style.ColorResolvingCurrentColor(css::PropertyId::Color);
       paintStyle.StrokeColor = css::used::StrokeColor(style);
       paintStyle.EmphasisMarkColor = style.ColorResolvingCurrentColor(css::PropertyId::TextEmphasisColor);
+      if (scope.ForceBlackText)
+      {
+        paintStyle.FillColor = Colour::black;
+        paintStyle.StrokeColor = Colour::black;
+        paintStyle.EmphasisMarkColor = Colour::black;
+      }
       return paintStyle;
     }
 
@@ -1854,7 +1842,7 @@ namespace krys::web::painting
                                        const RectF &rect, const FragmentPaintScope &scope,
                                        float deviceScaleFactor) noexcept
     {
-      const auto &style = item.GeneratingBox->Style();
+      const auto &style = item.Style();
       if (item.RenderedText.empty() || !IsFragmentVisible(style))
       {
         return;
@@ -1874,7 +1862,8 @@ namespace krys::web::painting
         .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
       const auto &font = style.GetFontCascade();
       auto paintStyle = FragmentTextPaintStyle(style, scope);
-      const auto &shadow = style.TextShadow();
+      auto noShadow = css::computed::TextShadow {css::keywords::None {}};
+      const auto &shadow = scope.ForceBlackText ? noShadow : style.TextShadow();
 
       // The baseline is the font's ascent below the top, rounded as the render tree's text painter does:
       // along the block axis, or turned, along the line.
@@ -1891,8 +1880,14 @@ namespace krys::web::painting
       // The decorations its decorating boxes give it: the root inline box (its block container's, or the
       // nearest element's above an anonymous one) and the inline boxes it's in.
       const auto &container = *fragment.GeneratingBox;
+      // On the first formatted line, each box decorates it with its first-line style (`::first-line`).
+      auto styleOf = [&](const layout::Box &box) -> const css::ComputedStyle &
+      {
+        return item.IsOnFirstLine ? box.FirstLineStyle() : box.Style();
+      };
       auto decorations = style.TextDecorationLineInEffect();
-      auto ownStyles = FragmentDecorationStyles(textBox, decorations);
+      auto ownStyles =
+        FragmentDecorationStyles(textBox, decorations, item.IsOnFirstLine, scope.ForceBlackText);
       auto snapped =
         SnapRectToDevicePixelsWithWritingDirection(LayoutRect(rect), deviceScaleFactor, run.Ltr());
       TextDecorationPainter decorationPainter {context, font, shadow, false, style.GetWritingMode()};
@@ -1917,10 +1912,10 @@ namespace krys::web::painting
           {
             if (!box->IsAnonymous())
             {
-              return box->Style();
+              return styleOf(*box);
             }
           }
-          return container.Style();
+          return styleOf(container);
         };
         auto isDecorating = [&](const layout::Box &box, const css::ComputedStyle &boxStyle)
         {
@@ -1942,11 +1937,12 @@ namespace krys::web::painting
           for (const auto *box = parent;;)
           {
             auto isRoot = box == &container;
-            const auto &boxStyle = isRoot ? rootStyle() : box->Style();
+            const auto &boxStyle = isRoot ? rootStyle() : styleOf(*box);
             auto isParent = box == parent;
             auto computed = [&]
             {
-              return FragmentDecorationStyles(*box, boxStyle.TextDecorationLineInEffect());
+              return FragmentDecorationStyles(*box, boxStyle.TextDecorationLineInEffect(), item.IsOnFirstLine,
+                                              scope.ForceBlackText);
             };
             // Its parent takes the text's own decorations, if they differ from its.
             if (isDecorating(*box, boxStyle) || (isParent && !(ownStyles == computed())))
@@ -1954,12 +1950,12 @@ namespace krys::web::painting
               auto location = snapped.Location();
               if (isParent)
               {
-                location.Move(0.f, TextBoxEdgeAdjustmentForUnderline(box->Style()));
+                location.Move(0.f, TextBoxEdgeAdjustmentForUnderline(styleOf(*box)));
               }
               else if (auto top = FragmentDecoratingBoxContentTop(*box, container, line, containerWidth);
                        top && parentTop)
               {
-                location.Move(0.f, *top - *parentTop + TextBoxEdgeAdjustmentForUnderline(parent->Style()));
+                location.Move(0.f, *top - *parentTop + TextBoxEdgeAdjustmentForUnderline(styleOf(*parent)));
               }
               decoratingBoxes.push_back({box, &boxStyle, isParent ? ownStyles : computed(), location});
             }
@@ -2006,14 +2002,13 @@ namespace krys::web::painting
               const auto &candidateBox = *candidate.GeneratingBox;
               if ((candidateBox.IsInlineBox() && !Is<layout::InlineTextBox>(candidateBox))
                   || candidateBox.IsOutOfFlowPositioned()
-                  || !candidateBox.Style().TextDecorationLineInEffect().HasUnderline()
+                  || !candidate.Style().TextDecorationLineInEffect().HasUnderline()
                   || (!isRoot && !IsInInlineBox(candidateBox, *decorating.Box)))
               {
                 continue;
               }
               if (Is<layout::InlineTextBox>(candidateBox)
-                  || candidateBox.Style().TextDecorationSkipInk()
-                       == css::computed::TextDecorationSkipInk::None)
+                  || candidate.Style().TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::None)
               {
                 bottom = std::max(bottom, candidate.Rect.MaxY().ToFloat());
               }
@@ -2090,7 +2085,7 @@ namespace krys::web::painting
       }
 
       // The line-through its parent inline box gives it, over it.
-      const auto &parentStyle = parent == &container ? container.Style() : parent->Style();
+      const auto &parentStyle = styleOf(*parent);
       auto foregroundType = parentStyle.TextDecorationLineInEffect();
       foregroundType.AddOrReplaceIfNotNone(TextDecorationPainter::TextDecorationsInEffectForStyle(ownStyles));
       if (!decorations.IsNone() && foregroundType.HasLineThrough())
@@ -2117,7 +2112,7 @@ namespace krys::web::painting
                                     const RectF &rect, const FragmentPaintScope &scope,
                                     float deviceScaleFactor) noexcept
     {
-      auto writingMode = item.GeneratingBox->Style().GetWritingMode();
+      auto writingMode = item.Style().GetWritingMode();
       if (writingMode.IsHorizontal())
       {
         PaintLineOrientedFragmentText(context, fragment, line, item, rect, scope, deviceScaleFactor);
@@ -2308,6 +2303,23 @@ namespace krys::web::painting
       }
       for (const auto &line : fragment.Lines)
       {
+        // The first line's root inline box paints the background its block container's `::first-line`
+        // style gives it, as the render tree's does.
+        if (const auto &container = *fragment.GeneratingBox;
+            !layer && &line == &fragment.Lines.front() && &container.FirstLineStyle() != &container.Style()
+            && IsFragmentVisible(container.Style()) && HasFragmentBackground(container.FirstLineStyle()))
+        {
+          auto rootRect = line.RootInlineBoxRect;
+          rootRect.MoveBy(offset);
+          auto area = FragmentBackgroundArea {};
+          area.LayersStyle = &container.FirstLineStyle();
+          area.BoxStyle = &container.FirstLineStyle();
+          area.Rect = rootRect;
+          area.ImageRect = rootRect;
+          area.TextFragment = &fragment;
+          area.TextOffset = offset;
+          PaintFragmentBackground(context, area, scope, deviceScaleFactor);
+        }
         for (const auto &item : line.Items)
         {
           // An inline box painted as a layer paints what's in it.

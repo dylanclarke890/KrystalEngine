@@ -1434,6 +1434,73 @@ namespace krys::web::layout
 
   BoxTree::~BoxTree() noexcept = default;
 
+  namespace
+  {
+    /// @brief The `::first-line` style of the element that generates @p box, if it has one.
+    KRYS_NODISCARD const css::ComputedStyle *BoxTreeCachedFirstLineStyle(const BoxTree &tree,
+                                                                         const Box &box) noexcept
+    {
+      if (box.IsAnonymous())
+      {
+        return nullptr;
+      }
+      const auto *element = tree.GeneratingElement(box);
+      const auto *style = element ? element->ExistingComputedStyle() : nullptr;
+      return style
+               ? style->GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::FirstLine})
+               : nullptr;
+    }
+
+    /// @brief Gives the boxes in @p parent the styles their content takes on their block containers' first
+    /// formatted lines, as the render tree's integration gives them: an element its `::first-line` style
+    /// text its parent's, and an anonymous block that comes first its
+    /// parent's element's.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-line-pseudo
+    void AssignBoxTreeFirstLineStyles(const BoxTree &tree, ElementBox &parent) noexcept
+    {
+      auto isFirstInFlow = true;
+      for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
+      {
+        auto &box = const_cast<Box &>(*child);
+        auto firstLineStyle = UniquePtr<css::ComputedStyle> {};
+        if (auto *text = DynamicDowncast<InlineTextBox>(box))
+        {
+          if (&parent.FirstLineStyle() != &parent.Style())
+          {
+            firstLineStyle = css::ComputedStyle::ClonePtr(parent.FirstLineStyle());
+            // Its content is measured the simplified way only if its first-line style lets it be too.
+            const auto &style = text->Style();
+            if (text->CanUseSimplifiedContentMeasuring()
+                && !TextUtil::CanUseSimplifiedTextMeasuring(
+                  text->Content(), style.GetFontCascade(),
+                  css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()), firstLineStyle.get()))
+            {
+              auto characteristics = TextContentCharacteristics(text->Content(), style);
+              characteristics.Remove(InlineTextBox::ContentCharacteristic::CanUseSimplifiedContentMeasuring);
+              const_cast<InlineTextBox *>(text)->SetContentCharacteristic(characteristics);
+            }
+          }
+        }
+        else if (const auto *cached = box.IsAnonymous() ? (isFirstInFlow && box.IsBlockContainer()
+                                                             ? BoxTreeCachedFirstLineStyle(tree, parent)
+                                                             : nullptr)
+                                                        : BoxTreeCachedFirstLineStyle(tree, box))
+        {
+          firstLineStyle = css::ComputedStyle::ClonePtr(*cached);
+        }
+        box.SetFirstLineStyle(krys::move(firstLineStyle));
+        if (box.IsInFlow())
+        {
+          isFirstInFlow = false;
+        }
+        if (auto *element = DynamicDowncast<ElementBox>(box))
+        {
+          AssignBoxTreeFirstLineStyles(tree, *element);
+        }
+      }
+    }
+  }
+
   BoxTree BoxTree::Build(Document &document) noexcept
   {
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
@@ -1451,6 +1518,7 @@ namespace krys::web::layout
         tree._root->AppendChild(krys::move(box));
       }
     }
+    AssignBoxTreeFirstLineStyles(tree, *tree._root);
     return tree;
   }
 

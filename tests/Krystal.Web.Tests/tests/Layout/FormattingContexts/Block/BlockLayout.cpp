@@ -693,6 +693,22 @@ namespace krys::web::layout::tests
       u8R"html(style="float: left">xx<wbr style="clear: both">xx<br style="clear: both">xx</div>)html"));
   }
 
+  TEST_CASE("BlockLayout: first lines match the render tree", "[Layout][BlockLayout]")
+  {
+    CAPTURE(1);
+    CheckBlockLayoutMatchesRenderTree(
+      AhemDocument(u8"p { width: 95px } p::first-line { font-size: 20px; letter-spacing: 2px } "
+                   u8".w::first-line { word-spacing: 9px }",
+                   u8R"html(<p>xx xxx xx xxxx x xx</p><p class=w>x <span id=s>xx x</span> xx x xx</p>)html"
+                   u8R"html(<p>xx<br>xx xx</p><p class=w>x <span>xx x</span> xx x xx</p>)html"));
+    CAPTURE(2);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"div::first-line { font-size: 15px; line-height: 30px }",
+      u8R"html(<div>xx <div>yy yy</div> zz</div><div><div><p>nested xx</p></div>after</div>)html"
+      u8R"html(<div style="width: 60px">xx <span style="font-size: 30px">x</span> xx xx</div><ul><li>xx xx</li></ul>)html"
+      u8R"html(<div style="display: inline-block">xx<br>xx</div><div><span style="display: inline-block">ib</span> x</div>)html"));
+  }
+
   TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")
   {
     CheckBlockLayoutMatchesRenderTree(

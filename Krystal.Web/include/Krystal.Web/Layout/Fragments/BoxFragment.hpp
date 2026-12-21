@@ -16,6 +16,11 @@ namespace krys::web
   class StyleImage;
 }
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web::layout
 {
   class Box;
@@ -61,6 +66,14 @@ namespace krys::web::layout
     bool IsFirstForBox {true};
 
     bool IsLastForBox {true};
+
+    /// @brief Whether it's on its block container's first formatted line, where it takes its box's first-line
+    /// style (`::first-line`).
+    bool IsOnFirstLine {false};
+
+    /// @brief The style it's painted with: its box's first-line style on the first formatted line, or else
+    /// its own.
+    KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
   };
 
   /// @brief What an image that hasn't loaded, or failed to, shows in place of it.
