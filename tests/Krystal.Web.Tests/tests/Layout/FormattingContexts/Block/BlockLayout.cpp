@@ -1576,4 +1576,42 @@ namespace krys::web::layout::tests
     check(u8"html { direction: rtl }", u8R"html(<div style="height: 900px">xx</div>)html");
     check(u8"html { direction: rtl }", u8R"html(<div style="width: 1000px; height: 10px"></div>)html");
   }
+
+  TEST_CASE("BlockLayout: flex rows match the render tree", "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // Items sized by their flex basis, or their content, then grown or shrunk by their flex factors within
+    // their min and max widths (an auto min width being their content's minimum), placed by
+    // `justify-content`, auto margins and gaps, and stretched or aligned in the line.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 300px; margin-bottom: 10px } div { height: 10px }",
+      u8R"html(<section><div id=a>xx</div><div id=b>xxxx</div><div id=c style="width: 50px"></div></section>)html"
+      u8R"html(<section><div id=d style="flex: 1"></div><div id=e style="flex: 2 1 30px"></div><div id=f style="flex-grow: 1; max-width: 40px"></div></section>)html"
+      u8R"html(<section><div id=g style="width: 200px"></div><div id=h style="width: 200px; flex-shrink: 3"></div><div id=i style="width: 200px; min-width: 150px"></div></section>)html"
+      u8R"html(<section style="width: 50px"><div id=j>xxx xxx</div><div id=k style="width: 10px; overflow: hidden">xxxx</div></section>)html"
+      u8R"html(<section style="justify-content: center; gap: 7px"><div id=l style="width: 20px"></div><div id=m style="width: 30px"></div></section>)html"
+      u8R"html(<section style="justify-content: space-between"><div id=n style="width: 20px"></div><div id=o style="width: 30px"></div><div id=p style="width: 30px"></div></section>)html"
+      u8R"html(<section style="justify-content: space-around; flex-direction: row-reverse"><div id=q style="width: 20px"></div><div id=r style="width: 30px"></div></section>)html"
+      u8R"html(<section style="justify-content: flex-end; padding: 5px 9px; border: 3px solid"><div id=s style="width: 20px; margin: 0 4px"></div><div id=t style="width: 30px; margin-left: auto"></div></section>)html"
+      u8R"html(<section style="justify-content: space-evenly; direction: rtl"><div id=u style="width: 20px"></div><div id=v style="width: 30px"></div></section>)html"));
+    // Items stretch to the line, or align in it, and auto margins in the cross axis take the room left.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 300px; margin-bottom: 10px } div { width: 40px }",
+      u8R"html(<section><div id=a>x</div><div id=b style="height: 30px"></div><div id=c style="max-height: 15px"></div><div id=d style="padding: 2px; border: 1px solid"></div></section>)html"
+      u8R"html(<section style="align-items: center; height: 50px"><div id=e style="height: 20px"></div><div id=f style="align-self: flex-end">x</div><div id=g style="align-self: flex-start; margin: 3px">x</div><div id=h style="margin-top: auto">x</div><div id=i style="margin: auto 0">x</div></section>)html"
+      u8R"html(<section style="height: 40px"><div id=j><p id=k style="height: 50%; margin: 0"></p></div><div id=l style="height: 50%"></div><div id=m style="order: -1; height: 5px; position: relative; top: 3px"></div></section>)html"
+      u8R"html(<section>xxx <div id=n>x</div> xx xx <span id=o>yy</span><div id=p style="position: absolute; top: 0">x</div></section>)html"));
+    // Wrapping lines, placed by `align-content` (stretched by default) and gaps, or from the bottom up.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; flex-wrap: wrap; width: 100px; margin-bottom: 10px } div { width: 40px; height: 10px }",
+      u8R"html(<section><div id=a></div><div id=b style="height: 20px"></div><div id=c style="flex: 1"></div><div id=d style="height: auto">x</div></section>)html"
+      u8R"html(<section style="height: 80px"><div id=e></div><div id=f></div><div id=g></div><div id=h style="height: auto"></div></section>)html"
+      u8R"html(<section style="height: 80px; align-content: center; gap: 5px 4px"><div id=i></div><div id=j></div><div id=k></div></section>)html"
+      u8R"html(<section style="height: 80px; align-content: space-between"><div id=l></div><div id=m></div><div id=n></div><div id=o></div><div id=p></div></section>)html"
+      u8R"html(<section style="height: 80px; flex-wrap: wrap-reverse"><div id=q></div><div id=r></div><div id=s style="align-self: flex-start"></div><div id=t style="height: auto"></div></section>)html"));
+    // A flex container shrinks to fit as a float, from its items' widths.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; float: left; clear: left; column-gap: 3px }",
+      u8R"html(<section><div id=a>xx xx</div><div id=b style="width: 30px; margin-left: 5px"></div><div id=c>x</div></section>)html"
+      u8R"html(<section style="flex-wrap: wrap; width: 20px"><div id=d>xx xx</div><div id=e>xxx</div></section>)html"));
+  }
 }

@@ -1392,7 +1392,8 @@ namespace krys::web::painting
     KRYS_NODISCARD bool EstablishesStackingContext(const layout::Box &box) noexcept
     {
       const auto &style = box.Style();
-      return box.IsDocumentBox() || (box.IsPositioned() && !style.UsedZIndex().IsAuto())
+      // A flex item's z-index applies though it isn't positioned.
+      return box.IsDocumentBox() || ((box.IsPositioned() || box.IsFlexItem()) && !style.UsedZIndex().IsAuto())
              || !style.Opacity().IsOpaque()
              || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))
              || !style.Filter().IsNone() || !style.BackdropFilter().IsNone() || !style.ClipPath().IsNone()
@@ -1487,18 +1488,20 @@ namespace krys::web::painting
              && !IsNormalFlowLayerFragment(fragment);
     }
 
-    /// @brief Whether @p fragment is an atomic inline-level box's, which paints with its line.
-    KRYS_NODISCARD bool IsAtomicInlineFragment(const BoxFragment &fragment) noexcept
+    /// @brief Whether @p fragment paints whole, as if it established a stacking context, with its
+    /// container's inline content: an atomic inline-level box's, with its line, or a flex item's.
+    /// @see https://drafts.csswg.org/css-flexbox-1/#painting
+    KRYS_NODISCARD bool IsAtomicFragment(const BoxFragment &fragment) noexcept
     {
-      return fragment.GeneratingBox->IsAtomicInlineBox() && !IsLayerFragment(fragment)
-             && !IsNormalFlowLayerFragment(fragment);
+      return (fragment.GeneratingBox->IsAtomicInlineBox() || fragment.GeneratingBox->IsFlexItem())
+             && !IsLayerFragment(fragment) && !IsNormalFlowLayerFragment(fragment);
     }
 
     /// @brief Whether @p fragment is painted on its own, rather than with the block flow it's in: a float, a
     /// positioned box, an atomic inline-level box, or a box that clips its overflow.
     KRYS_NODISCARD bool IsPaintedSeparately(const BoxFragment &fragment) noexcept
     {
-      return IsFloatFragment(fragment) || IsLayerFragment(fragment) || IsAtomicInlineFragment(fragment)
+      return IsFloatFragment(fragment) || IsLayerFragment(fragment) || IsAtomicFragment(fragment)
              || IsNormalFlowLayerFragment(fragment);
     }
 
@@ -2179,6 +2182,21 @@ namespace krys::web::painting
         PaintReplacedContent(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
                              deviceScaleFactor);
       }
+      // A flex container's items, in their order.
+      if (!layer && fragment.GeneratingBox->IsFlexBox())
+      {
+        for (const auto &child : fragment.Children)
+        {
+          if (IsAtomicFragment(child))
+          {
+            auto borderBox = child.BorderBoxRect;
+            borderBox.MoveBy(offset);
+            PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
+            PaintBlockContents(context, child, borderBox.Location(), scope, deviceScaleFactor);
+            PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
+          }
+        }
+      }
       for (const auto &line : fragment.Lines)
       {
         for (const auto &item : line.Items)
@@ -2206,7 +2224,7 @@ namespace krys::web::painting
             // Painted whole, as if it established a stacking context.
             auto it = std::ranges::find_if(fragment.Children, [&](const BoxFragment &child)
                                            { return child.GeneratingBox.get() == item.GeneratingBox.get(); });
-            if (it != fragment.Children.end() && IsAtomicInlineFragment(*it))
+            if (it != fragment.Children.end() && IsAtomicFragment(*it))
             {
               auto borderBox = it->BorderBoxRect;
               borderBox.MoveBy(offset);
@@ -2444,7 +2462,7 @@ namespace krys::web::painting
     {
       for (const auto &child : fragment.Children)
       {
-        if (IsLayerFragment(child) || IsAtomicInlineFragment(child) || IsNormalFlowLayerFragment(child))
+        if (IsLayerFragment(child) || IsAtomicFragment(child) || IsNormalFlowLayerFragment(child))
         {
           continue;
         }

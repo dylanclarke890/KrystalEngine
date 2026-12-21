@@ -752,6 +752,25 @@ namespace krys::boo::tests
       {{u8"", {0, 60}}, {u8"c", {0, 50}}});
   }
 
+  TEST_CASE("FragmentPainting: flex items match the render tree's", "[FragmentPainting]")
+  {
+    // Flex items paint whole, in their order, over the container's block flow; one with a z-index is a
+    // stacking context of its own, painted with the positioned boxes, though it isn't positioned.
+    CheckFragmentPaintingMatchesRenderTree(
+      "flex",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } section { display: flex; )html"
+      u8R"html(width: 260px; margin-bottom: 6px; padding: 4px; background: #eee; gap: 6px } )html"
+      u8R"html(section > div { border: 2px solid navy; padding: 3px }</style>)html"
+      u8R"html(<section style="height: 50px; align-items: center"><div style="flex: 1; background: coral">One</div>)html"
+      u8R"html(<div style="order: -1; background: gold; height: 30px">Two</div><div style="background: lightgreen; )html"
+      u8R"html(margin-left: -30px; align-self: stretch">Three, overlapping</div></section>)html"
+      u8R"html(<section style="flex-wrap: wrap; justify-content: space-between">)html"
+      u8R"html(<div style="width: 100px; background: plum; outline: 2px dashed purple">Wrapped</div>)html"
+      u8R"html(<div style="width: 100px; background: skyblue; z-index: 1; margin-bottom: -25px">Over</div>)html"
+      u8R"html(<div style="width: 180px; background: wheat; overflow: hidden; height: 20px">Clipped text in a box that is short</div>)html"
+      u8R"html(text in an anonymous item</section>)html");
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a

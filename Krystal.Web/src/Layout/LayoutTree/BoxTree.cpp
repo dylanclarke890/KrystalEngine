@@ -284,7 +284,9 @@ namespace krys::web::layout
         auto isRow = display == css::computed::Display::TableRow;
         auto isColumnGroup = display == css::computed::Display::TableColumnGroup;
         auto isColumn = display == css::computed::Display::TableColumn;
-        if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn
+        // FIXME: Inline flex containers.
+        auto isFlex = display == css::computed::Display::Flex;
+        if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn && !isFlex
             && display != css::computed::Display::Inline)
         {
           return nullptr;
@@ -296,6 +298,10 @@ namespace krys::web::layout
         if (isTable)
         {
           AppendTableChildren(*box, *element);
+        }
+        else if (isFlex)
+        {
+          AppendFlexContainerChildren(*box, *element);
         }
         else if (isRowGroup)
         {
@@ -1047,6 +1053,47 @@ namespace krys::web::layout
         AppendBlockContainerBoxes(
           parentBox, WrapTablePartsInAnonymousTables(parentBox, CreateChildBoxes(parent, parentBox),
                                                      css::computed::Display::Table));
+      }
+
+      /// @brief Appends the flex items @p parent's children generate: each in-flow child, its display
+      /// blockified, and each run of text between them in an anonymous block, unless it's all collapsible
+      /// white space. Absolutely positioned children stay children of the container, between the runs.
+      /// @see https://drafts.csswg.org/css-flexbox-1/#flex-items
+      void AppendFlexContainerChildren(ElementBox &parentBox, Element &parent) noexcept
+      {
+        UniquePtr<ElementBox> anonymousBlock;
+        auto anonymousBlockHasContent = false;
+        auto endRun = [&]
+        {
+          if (anonymousBlock && anonymousBlockHasContent)
+          {
+            parentBox.AppendChild(krys::move(anonymousBlock));
+          }
+          anonymousBlock = nullptr;
+          anonymousBlockHasContent = false;
+        };
+        for (auto &box : CreateChildBoxes(parent, parentBox))
+        {
+          if (box->IsBlockLevelBox() || !box->IsInFlow())
+          {
+            endRun();
+            parentBox.AppendChild(krys::move(box));
+            continue;
+          }
+          if (!anonymousBlock)
+          {
+            anonymousBlock = CreateUnique<ElementBox>(
+              Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+              CreateAnonymousStyleWithDisplay(parentBox.Style(), css::computed::Display::Block));
+          }
+          auto *text = DynamicDowncast<InlineTextBox>(*box);
+          if (!text || !IsCollapsibleWhiteSpace(text->Content(), text->Style()))
+          {
+            anonymousBlockHasContent = true;
+          }
+          anonymousBlock->AppendChild(krys::move(box));
+        }
+        endRun();
       }
 
       /// @brief @p children, with each run of table parts outside a table (and the collapsible white space
