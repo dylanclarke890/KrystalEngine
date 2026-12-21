@@ -49,14 +49,16 @@ namespace krys::web::css
 
   /// @brief What placing items in a grid container needs of it: its style, how many tracks its auto
   /// repeat()s give each axis, and if it's a render tree grid, the grid, which a subgrid inherits from.
-  /// Outside the render tree, a subgrid says which axes it's a subgrid in, and gives its parent grid's and
-  /// its area's lines in it.
+  /// Outside the render tree, it says which axis it lays out by masonry, if any, and a subgrid which axes
+  /// it's a subgrid in, and gives its parent grid's and its area's lines in it.
   struct GridPlacementContainer
   {
     const ComputedStyle *Style {nullptr};
     uint32 AutoRepeatRows {0};
     uint32 AutoRepeatColumns {0};
     const RenderGrid *Renderer {nullptr};
+    bool MasonryRows {false};
+    bool MasonryColumns {false};
     const GridPlacementContainer *Parent {nullptr};
     bool SubgridRows {false};
     bool SubgridColumns {false};

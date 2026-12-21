@@ -36,10 +36,12 @@
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include <algorithm>
+#include <map>
 
 namespace krys::web::layout
 {
@@ -78,11 +80,30 @@ namespace krys::web::layout
       LayoutUnit DistributionOffset;
     };
 
-    /// @brief An item spanning tracks, ordered by how many.
+    /// @brief The contributions of items that a masonry container sizes its grid axis's tracks for.
+    struct GridSizerMasonrySizes
+    {
+      LayoutUnit MinContent;
+      LayoutUnit MaxContent;
+      LayoutUnit Minimum;
+    };
+
+    /// @brief How a masonry container sizes its items along its masonry axis: as laid out, or at their
+    /// minimum or maximum content widths for its intrinsic widths, along columns.
+    enum class GridSizerMasonryPhase : uint8
+    {
+      Layout,
+      MinContent,
+      MaxContent,
+    };
+
+    /// @brief An item spanning tracks, ordered by how many; or in a masonry container, the largest
+    /// contributions of the items that may be placed across them.
     struct GridSizerSpanningItem
     {
       const ElementBox *Box;
       GridSpan Span;
+      Maybe<GridSizerMasonrySizes> MasonrySizes {};
 
       KRYS_NODISCARD bool operator<(const GridSizerSpanningItem &other) const noexcept
       {
@@ -379,6 +400,11 @@ namespace krys::web::layout
       HashMap<const ElementBox *, GridSizerNestedItem> _nestedItems;
       // The content width the columns were last sized in for the items of a parent grid's subgrid.
       Maybe<LayoutUnit> _columnsSizedForParentWidth;
+      // Masonry: its axis, if it lays its items out by masonry, how far it reaches along it, and each item's
+      // offset along it.
+      Maybe<GridTrackSizingDirection> _masonryAxis;
+      LayoutUnit _masonryContentSize;
+      HashMap<const ElementBox *, LayoutUnit> _masonryOffsets;
 
     public:
       GridSizerAlgorithm(const ElementBox &container, GridItemMeasurer &measurer,
@@ -388,6 +414,14 @@ namespace krys::web::layout
             _subgridColumns(subgridParent && IsGridSubgrid(container, GridTrackSizingDirection::Columns)),
             _subgridRows(subgridParent && IsGridSubgrid(container, GridTrackSizingDirection::Rows))
       {
+        if (IsGridMasonry(container, GridTrackSizingDirection::Rows))
+        {
+          _masonryAxis = GridTrackSizingDirection::Rows;
+        }
+        else if (IsGridMasonry(container, GridTrackSizingDirection::Columns))
+        {
+          _masonryAxis = GridTrackSizingDirection::Columns;
+        }
       }
 
       /// @brief The intrinsic widths: the columns sized with no definite width.
@@ -401,6 +435,15 @@ namespace krys::web::layout
         _maxHeight = maxHeight;
         PlaceItems(null, height);
         Run(GridTrackSizingDirection::Columns, false, null);
+        if (_masonryAxis == GridTrackSizingDirection::Columns)
+        {
+          // The rows, then the items placed along the columns at their minimum and maximum content widths.
+          Run(GridTrackSizingDirection::Rows, false, null);
+          PlaceMasonryItems(GridSizerMasonryPhase::MinContent);
+          auto minimum = _masonryContentSize;
+          PlaceMasonryItems(GridSizerMasonryPhase::MaxContent);
+          return {minimum, _masonryContentSize};
+        }
         auto gutters =
           GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
         return {_minContentSize + gutters, _maxContentSize + gutters};
@@ -414,8 +457,9 @@ namespace krys::web::layout
         _maxHeight = maxHeight;
         PlaceItems(contentWidth, contentHeight);
         _availableSpaceColumns = contentWidth;
-        // Items aligned by their baselines, laid out in their estimated column areas for their baselines.
-        _alignsBaselines = true;
+        // Items aligned by their baselines, laid out in their estimated column areas for their baselines. A
+        // masonry container aligns none, as the render tree has it.
+        _alignsBaselines = !_masonryAxis;
         for (const auto *item : _items)
         {
           auto alignedInColumns = IsBaselineAligned(*item, GridTrackSizingDirection::Columns);
@@ -451,13 +495,26 @@ namespace krys::web::layout
         {
           Run(GridTrackSizingDirection::Rows, false, null);
         }
+        // Masonry places its items along its masonry axis once its grid axis's tracks are sized.
+        if (_masonryAxis)
+        {
+          PlaceMasonryItems(GridSizerMasonryPhase::Layout);
+          if (_masonryAxis == GridTrackSizingDirection::Columns)
+          {
+            _freeSpaceColumns = contentWidth - _masonryContentSize;
+            _offsetBetweenColumns =
+              ContentPositionAndDistributionOffset(GridTrackSizingDirection::Columns, *_freeSpaceColumns,
+                                                   NonCollapsedTracks(GridTrackSizingDirection::Columns));
+          }
+        }
         auto trackBasedHeight = TrackBasedSize(GridTrackSizingDirection::Rows);
         auto height = contentHeight
                         ? *contentHeight
                         : std::max(minHeight.value_or(0_lu),
                                    std::min(trackBasedHeight, maxHeight.value_or(trackBasedHeight)));
-        // Once its indefinite height is resolved, there's free space for content alignment.
-        if (!contentHeight)
+        // Once its indefinite height is resolved, there's free space for content alignment; and along masonry
+        // rows, what its items leave.
+        if (!contentHeight || _masonryAxis == GridTrackSizingDirection::Rows)
         {
           _freeSpaceRows = height - trackBasedHeight;
         }
@@ -467,7 +524,7 @@ namespace krys::web::layout
 
         // 3. With percentage or flexible rows in an indefinite height, both again, the rows in the height
         // they gave it.
-        if (_hasPercentSizedRowsIndefiniteHeight || _hasFlexibleMaxTrackBreadth)
+        if ((_hasPercentSizedRowsIndefiniteHeight || _hasFlexibleMaxTrackBreadth) && !_masonryAxis)
         {
           Run(GridTrackSizingDirection::Columns, true, contentWidth);
           _offsetBetweenColumns =
@@ -483,6 +540,7 @@ namespace krys::web::layout
         result.Columns = AxisLayout(GridTrackSizingDirection::Columns, contentWidth);
         result.Rows = AxisLayout(GridTrackSizingDirection::Rows, height);
         result.ContentHeight = height;
+        result.MasonryAxis = _masonryAxis;
         for (const auto *child = _container.FirstChild(); child; child = child->NextSibling())
         {
           if (child->IsOutOfFlowPositioned())
@@ -497,9 +555,11 @@ namespace krys::web::layout
         }
         for (const auto *item : _items)
         {
+          auto masonryOffset = _masonryOffsets.find(item);
           result.Items.push_back({item, _grid.Area(*item),
                                   BaselineGroupAscent(*item, GridTrackSizingDirection::Rows),
-                                  BaselineGroupAscent(*item, GridTrackSizingDirection::Columns)});
+                                  BaselineGroupAscent(*item, GridTrackSizingDirection::Columns),
+                                  masonryOffset == _masonryOffsets.end() ? 0_lu : masonryOffset->second});
         }
         return result;
       }
@@ -523,6 +583,8 @@ namespace krys::web::layout
       KRYS_NODISCARD css::GridPlacementContainer PlacementContainer() const noexcept
       {
         auto placement = css::GridPlacementContainer {&_style, _autoRepeatRows, _autoRepeatColumns};
+        placement.MasonryRows = _masonryAxis == GridTrackSizingDirection::Rows;
+        placement.MasonryColumns = _masonryAxis == GridTrackSizingDirection::Columns;
         if (_subgridColumns || _subgridRows)
         {
           const auto &area = _subgridParent->Area;
@@ -1104,7 +1166,9 @@ namespace krys::web::layout
       KRYS_NODISCARD List<uint32> EmptyTracksForAutoRepeat(GridTrackSizingDirection direction) const noexcept
       {
         List<uint32> emptyTracks;
-        if (_style.GridTemplateList(direction).AutoRepeatType != css::computed::AutoRepeatType::Fit)
+        // `auto-fit` is `auto-fill` in a masonry container's grid axis.
+        if (_style.GridTemplateList(direction).AutoRepeatType != css::computed::AutoRepeatType::Fit
+            || _masonryAxis == GridSizerOrthogonal(direction))
         {
           return emptyTracks;
         }
@@ -1472,6 +1536,10 @@ namespace krys::web::layout
 
       KRYS_NODISCARD LayoutUnit TrackBasedSize(GridTrackSizingDirection direction) const noexcept
       {
+        if (_masonryAxis == direction)
+        {
+          return _masonryContentSize;
+        }
         const auto &tracks = Tracks(direction);
         auto size = 0_lu;
         for (const auto &track : tracks)
@@ -1592,6 +1660,10 @@ namespace krys::web::layout
               layout.Positions[i] + offsets.DistributionOffset + layout.Sizes[i] + gap;
           }
           layout.Positions[lastLine] = layout.Positions[nextToLastLine] + layout.Sizes[nextToLastLine];
+          if (_masonryAxis == direction)
+          {
+            layout.Positions[lastLine] = layout.Positions[0] + _masonryContentSize;
+          }
           // Collapsed tracks' gaps coincide, and at the grid's edges are none.
           if (!emptyTracks.empty())
           {
@@ -1676,6 +1748,11 @@ namespace krys::web::layout
       KRYS_NODISCARD Maybe<LayoutUnit> GridAreaBreadth(const ElementBox &item,
                                                        GridTrackSizingDirection direction) const noexcept
       {
+        // Along the masonry axis, the container's content box's, as the render tree has it.
+        if (_masonryAxis == direction)
+        {
+          return AvailableSpace(direction);
+        }
         auto addContentAlignmentOffset =
           direction == GridTrackSizingDirection::Columns && _state == GridSizerState::RowSizingFirstIteration;
         if (direction == GridTrackSizingDirection::Rows
@@ -2085,6 +2162,346 @@ namespace krys::web::layout
 
 #pragma endregion
 
+#pragma region Masonry
+
+      /// @brief Whether @p item is placed in the masonry container's grid axis by its style rather than
+      /// auto-placed.
+      KRYS_NODISCARD bool HasDefiniteGridAxisPosition(const ElementBox &item) const noexcept
+      {
+        auto gridAxis = GridSizerOrthogonal(*_masonryAxis);
+        return !css::GridPositionsResolver::ResolveGridPositionsFromStyle(
+                  _placement, item.Style(), IsGridSubgrid(item, gridAxis), gridAxis)
+                  .IsIndefinite();
+      }
+
+      KRYS_NODISCARD static LayoutUnit MasonrySizeForPhase(GridSizerPhase phase,
+                                                           const GridSizerMasonrySizes &sizes) noexcept
+      {
+        switch (phase)
+        {
+          case GridSizerPhase::ResolveIntrinsicMinimums:    return sizes.Minimum;
+          case GridSizerPhase::ResolveContentBasedMinimums:
+          case GridSizerPhase::ResolveIntrinsicMaximums:    return sizes.MinContent;
+          case GridSizerPhase::ResolveMaxContentMinimums:
+          case GridSizerPhase::ResolveMaxContentMaximums:   return sizes.MaxContent;
+          case GridSizerPhase::MaximizeTracks:              break;
+        }
+        krys_debug_assert(false);
+        return 0_lu;
+      }
+
+      /// @brief Sizes the grid axis's intrinsic tracks of a masonry container, as the render tree does: items
+      /// placed in it by their style size the tracks they span, as in a grid; the auto-placed ones, which may
+      /// go anywhere, each span's largest contributions every run of tracks that long.
+      /// @see https://drafts.csswg.org/css-grid-3/#track-sizing
+      void ResolveIntrinsicTrackSizesMasonry() noexcept
+      {
+        auto &tracks = Tracks(_direction);
+        auto trackCount = static_cast<uint32>(tracks.size());
+        std::map<uint32, GridSizerMasonrySizes> indefiniteSpanSizes;
+        std::map<uint32, List<GridSizerSpanningItem>> definiteItems;
+        List<GridSizerSpanningItem> itemsCrossingFlexibleTracks;
+        if (_grid.HasGridItems())
+        {
+          for (uint32 trackIndex = 0; trackIndex < trackCount; ++trackIndex)
+          {
+            GridSizerIterator iterator(_grid, _direction, trackIndex);
+            while (const auto *item = iterator.NextGridItem())
+            {
+              auto span = _grid.Area(*item).Span(_direction);
+              auto spanLength = span.IntegerSpan();
+              if (HasDefiniteGridAxisPosition(*item))
+              {
+                if (span.StartLine() != trackIndex)
+                {
+                  continue;
+                }
+                auto sizes = GridSizerMasonrySizes {MinContentContribution(*item),
+                                                    MaxContentContribution(*item), MinContribution(*item)};
+                auto crossesFlexibleTracks = SpanningItemCrossesFlexibleSizedTracks(span);
+                if (spanLength == 1 && !crossesFlexibleTracks)
+                {
+                  SizeTrackToFitNonSpanningItem(*item, tracks[trackIndex]);
+                }
+                else if (crossesFlexibleTracks)
+                {
+                  itemsCrossingFlexibleTracks.push_back({item, span, sizes});
+                }
+                else
+                {
+                  definiteItems[spanLength].push_back({item, span, sizes});
+                }
+                continue;
+              }
+              if (trackIndex + spanLength > trackCount)
+              {
+                continue;
+              }
+              auto &sizes = indefiniteSpanSizes[spanLength];
+              sizes.MinContent = std::max(sizes.MinContent, MinContentContribution(*item));
+              sizes.MaxContent = std::max(sizes.MaxContent, MaxContentContribution(*item));
+              sizes.Minimum = std::max(sizes.Minimum, MinContribution(*item));
+            }
+          }
+
+          // Auto-placed items spanning one track size each of the intrinsic tracks that isn't flexible.
+          if (auto single = indefiniteSpanSizes.find(1); single != indefiniteSpanSizes.end())
+          {
+            for (auto trackIndex : _contentSizedTracks)
+            {
+              if (!SpanningItemCrossesFlexibleSizedTracks(
+                    GridSpan::TranslatedDefiniteGridSpan(trackIndex, trackIndex + 1)))
+              {
+                SizeTrackToFitMasonrySizes(single->second, tracks[trackIndex]);
+              }
+            }
+          }
+          // The others every run of tracks they could span.
+          for (const auto &[spanLength, sizes] : indefiniteSpanSizes)
+          {
+            for (uint32 trackIndex = 0; trackIndex + spanLength <= trackCount; ++trackIndex)
+            {
+              auto span = GridSpan::TranslatedDefiniteGridSpan(trackIndex, trackIndex + spanLength);
+              auto crossesFlexibleTracks = SpanningItemCrossesFlexibleSizedTracks(span);
+              if (spanLength != 1 && !crossesFlexibleTracks)
+              {
+                definiteItems[spanLength].push_back({nullptr, span, sizes});
+              }
+              if (crossesFlexibleTracks)
+              {
+                itemsCrossingFlexibleTracks.push_back({nullptr, span, sizes});
+              }
+            }
+          }
+          for (auto &[spanLength, items] : definiteItems)
+          {
+            IncreaseSizesToAccommodateSpanningItems(Span<GridSizerSpanningItem>(items), false);
+          }
+          IncreaseSizesToAccommodateSpanningItems(Span<GridSizerSpanningItem>(itemsCrossingFlexibleTracks),
+                                                  true);
+        }
+        // Infinite growth limits become their base sizes.
+        for (auto trackIndex : _contentSizedTracks)
+        {
+          auto &track = tracks[trackIndex];
+          if (track.GrowthLimit() == infinity)
+          {
+            track.SetGrowthLimit(track.BaseSize());
+          }
+        }
+      }
+
+      /// @brief Sizes @p track to fit auto-placed items with contributions @p sizes spanning only it.
+      void SizeTrackToFitMasonrySizes(const GridSizerMasonrySizes &sizes, GridTrack &track) noexcept
+      {
+        const auto &trackSize = track.CachedTrackSize();
+        if (trackSize.HasMinContentMinTrackBreadth())
+        {
+          track.SetBaseSize(std::max(track.BaseSize(), sizes.MinContent));
+        }
+        else if (trackSize.HasMaxContentMinTrackBreadth())
+        {
+          track.SetBaseSize(std::max(track.BaseSize(), sizes.MaxContent));
+        }
+        else if (trackSize.HasAutoMinTrackBreadth())
+        {
+          track.SetBaseSize(std::max(track.BaseSize(), sizes.Minimum));
+        }
+        if (trackSize.HasMinContentMaxTrackBreadth())
+        {
+          track.SetGrowthLimit(std::max(track.GrowthLimit(), sizes.MinContent));
+        }
+        else if (trackSize.HasMaxContentOrAutoMaxTrackBreadth())
+        {
+          auto growthLimit = sizes.MaxContent;
+          if (trackSize.IsFitContent())
+          {
+            growthLimit = std::min(
+              growthLimit, GridSizerTrackLength(trackSize.FitContentTrackLength(), AvailableSpace(), _style));
+          }
+          track.SetGrowthLimit(std::max(track.GrowthLimit(), growthLimit));
+        }
+      }
+
+      /// @brief The flex fraction a masonry container's items need of its flexible tracks with no definite
+      /// free space: those placed by their style in the tracks they span, the auto-placed ones from each
+      /// flexible track.
+      KRYS_NODISCARD double MasonryFlexFraction() const noexcept
+      {
+        double flexFraction = 0;
+        if (!_grid.HasGridItems())
+        {
+          return flexFraction;
+        }
+        auto trackCount = static_cast<uint32>(Tracks(_direction).size());
+        List<const ElementBox *> indefiniteItems;
+        for (uint32 trackIndex = 0; trackIndex < trackCount; ++trackIndex)
+        {
+          GridSizerIterator iterator(_grid, _direction, trackIndex);
+          while (const auto *item = iterator.NextGridItem())
+          {
+            if (!HasDefiniteGridAxisPosition(*item))
+            {
+              indefiniteItems.push_back(item);
+            }
+          }
+        }
+        HashSet<const ElementBox *> itemsSet;
+        auto contribute = [&](const ElementBox &item, const GridSpan &span)
+        {
+          // Without the gutters, which the fr size leaves out.
+          auto leftOverSpace =
+            MaxContentContribution(item)
+            - GuttersSize(_direction, span.StartLine(), span.IntegerSpan(), AvailableSpace());
+          flexFraction = std::max(flexFraction, FindFrUnitSize(span, leftOverSpace));
+        };
+        for (auto trackIndex : _flexibleSizedTracks)
+        {
+          GridSizerIterator iterator(_grid, _direction, trackIndex);
+          while (const auto *item = iterator.NextGridItem())
+          {
+            if (HasDefiniteGridAxisPosition(*item) && itemsSet.insert(item).second)
+            {
+              contribute(*item, _grid.Area(*item).Span(_direction));
+            }
+          }
+          for (const auto *item : indefiniteItems)
+          {
+            auto spanLength = _grid.Area(*item).Span(_direction).IntegerSpan();
+            if (trackIndex + spanLength <= trackCount)
+            {
+              contribute(*item, GridSpan::TranslatedDefiniteGridSpan(trackIndex, trackIndex + spanLength));
+            }
+          }
+        }
+        return flexFraction;
+      }
+
+      /// @brief How far @p tolerance lets an auto-placed item go past the shortest track: `normal` being the
+      /// container's font size, and percentages of its content box along the masonry axis.
+      /// @see https://drafts.csswg.org/css-grid-3/#placement-tolerance
+      KRYS_NODISCARD LayoutUnit FitToleranceValue() const noexcept
+      {
+        auto contentBoxSize = AvailableSpace(*_masonryAxis).value_or(0_lu);
+        return _style.FitTolerance().SwitchOn(
+          [&](const css::keywords::Normal &) { return LayoutUnit {_style.ComputedFontSize()}; },
+          [&](const css::computed::FitTolerance::Fixed &fixed)
+          { return LayoutUnit {fixed.ResolveZoom(_style.UsedZoomForLength())}; },
+          [&](const css::computed::FitTolerance::Percentage &percentage)
+          { return css::ToUsed<LayoutUnit>(percentage, contentBoxSize); },
+          [&](const css::computed::FitTolerance::Calc &calc)
+          { return css::ToUsed<LayoutUnit>(calc, contentBoxSize, _style.UsedZoomForLength()); },
+          [](const css::keywords::Infinite &) { return LayoutUnit::Max(); });
+      }
+
+      /// @brief Places the items along the masonry axis, in `order`-modified document order, as the render
+      /// tree does: each where its style places it in the grid axis, or else at the first run of tracks from
+      /// the last item's end whose items go no further than the tolerance past the shortest run's (or with
+      /// an infinite tolerance, just there), below the items before it in those tracks with a gap between;
+      /// measured as @p phase asks.
+      /// @see https://drafts.csswg.org/css-grid-3/#masonry-layout-algorithm
+      void PlaceMasonryItems(GridSizerMasonryPhase phase) noexcept
+      {
+        auto masonryAxis = *_masonryAxis;
+        auto gridAxis = GridSizerOrthogonal(masonryAxis);
+        auto trackCount = _grid.NumTracks(gridAxis);
+        _masonryContentSize = 0_lu;
+        _masonryOffsets.clear();
+        if (!trackCount)
+        {
+          return;
+        }
+        auto gap = GridGap(masonryAxis, AvailableSpace(masonryAxis));
+        List<LayoutUnit> runningPositions(trackCount, 0_lu);
+        uint32 cursor = 0;
+        auto tolerance = FitToleranceValue();
+        auto maxRunningPosition = [&](uint32 startLine, uint32 spanLength)
+        {
+          auto position = 0_lu;
+          for (uint32 line = startLine; line < startLine + spanLength; ++line)
+          {
+            position = std::max(position, runningPositions[line]);
+          }
+          return position;
+        };
+        for (const auto *item : _items)
+        {
+          auto span = GridSpan::IndefiniteGridSpan();
+          if (HasDefiniteGridAxisPosition(*item))
+          {
+            span = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
+              _placement, item->Style(), IsGridSubgrid(*item, gridAxis), gridAxis);
+            span.Translate(_grid.ExplicitGridStart(gridAxis));
+          }
+          else
+          {
+            // An item can't span more tracks than the grid axis has.
+            auto spanLength = std::min(SpanSizeForAutoPlacedItem(*item, gridAxis), trackCount);
+            auto startLine = 0u;
+            if (tolerance == LayoutUnit::Max())
+            {
+              startLine = cursor + spanLength > trackCount ? 0 : cursor;
+            }
+            else
+            {
+              auto maxStartingLine = trackCount + 1 - spanLength;
+              auto shortest = LayoutUnit::Max();
+              for (uint32 line = 0; line < maxStartingLine; ++line)
+              {
+                shortest = std::min(shortest, maxRunningPosition(line, spanLength));
+              }
+              auto shift = cursor > maxStartingLine ? 0 : cursor;
+              for (uint32 i = 0; i < maxStartingLine; ++i)
+              {
+                auto line = (shift + i) % maxStartingLine;
+                if (maxRunningPosition(line, spanLength) <= shortest + tolerance)
+                {
+                  startLine = line;
+                  break;
+                }
+              }
+            }
+            span = GridSpan::TranslatedDefiniteGridSpan(startLine, startLine + spanLength);
+          }
+          auto masonrySpan = GridSpan::TranslatedDefiniteGridSpan(0, 1);
+          _grid.SetArea(*item, masonryAxis == GridTrackSizingDirection::Rows ? GridArea {masonrySpan, span}
+                                                                             : GridArea {span, masonrySpan});
+
+          // Its margin box along the masonry axis.
+          auto size = 0_lu;
+          if (masonryAxis == GridTrackSizingDirection::Rows)
+          {
+            auto areaWidth = ComputeGridSpanSize(
+              Tracks(gridAxis), span, null,
+              GuttersSize(gridAxis, span.StartLine(), span.IntegerSpan(), AvailableSpace(gridAxis)));
+            size = LayOut(*item, areaWidth).Height + _measurer.Margins(*item, masonryAxis, areaWidth);
+          }
+          else
+          {
+            const auto &width = item->Style().Width();
+            auto widths = _measurer.PreferredWidths(*item);
+            auto areaWidth = AvailableSpace(masonryAxis).value_or(0_lu);
+            size = phase != GridSizerMasonryPhase::Layout && (width.IsAuto() || width.IsPercentOrCalculated())
+                     ? (phase == GridSizerMasonryPhase::MinContent ? widths.Minimum : widths.Maximum)
+                     : LayOut(*item, areaWidth).Width;
+            size += _measurer.Margins(*item, masonryAxis, areaWidth);
+          }
+
+          span.Clamp(static_cast<int>(trackCount));
+          auto previousRunningPosition = maxRunningPosition(span.StartLine(), span.IntegerSpan());
+          auto newRunningPosition = size + previousRunningPosition + gap;
+          _masonryContentSize = std::max(_masonryContentSize, newRunningPosition - gap);
+          for (auto line : span)
+          {
+            runningPositions[line] = newRunningPosition;
+          }
+          _masonryOffsets.insert_or_assign(item, previousRunningPosition);
+          cursor = span.EndLine() % trackCount;
+        }
+      }
+
+#pragma endregion
+
 #pragma region The algorithm
 
       /// @brief Sizes the tracks in @p direction, in @p availableSpace for a definite size, or else for an
@@ -2092,7 +2509,7 @@ namespace krys::web::layout
       void Run(GridTrackSizingDirection direction, bool isDefinite, Maybe<LayoutUnit> availableSpace) noexcept
       {
         Setup(direction, isDefinite, availableSpace);
-        if (!IsSubgridIn(direction) || !CopyParentTracks())
+        if (_masonryAxis != direction && (!IsSubgridIn(direction) || !CopyParentTracks()))
         {
           RunSteps();
         }
@@ -2274,6 +2691,11 @@ namespace krys::web::layout
 
       void ResolveIntrinsicTrackSizes() noexcept
       {
+        if (_masonryAxis)
+        {
+          ResolveIntrinsicTrackSizesMasonry();
+          return;
+        }
         auto &tracks = Tracks(_direction);
         List<GridSizerSpanningItem> itemsSortedByIncreasingSpan;
         List<GridSizerSpanningItem> itemsCrossingFlexibleTracks;
@@ -2556,7 +2978,9 @@ namespace krys::web::layout
           }
           spanningTracksSize +=
             GuttersSize(_direction, item.Span.StartLine(), item.Span.IntegerSpan(), AvailableSpace());
-          auto extraSpace = std::max(0_lu, ItemSizeForPhase(phase, *item.Box) - spanningTracksSize);
+          auto itemSize = item.MasonrySizes ? MasonrySizeForPhase(phase, *item.MasonrySizes)
+                                            : ItemSizeForPhase(phase, *item.Box);
+          auto extraSpace = std::max(0_lu, itemSize - spanningTracksSize);
           auto &tracksToGrowBeyondGrowthLimits =
             growBeyondGrowthLimitsTracks.empty() ? filteredTracks : growBeyondGrowthLimitsTracks;
           DistributeSpaceToTracks(crossingFlexibleTracks, phase, filteredTracks,
@@ -2794,6 +3218,10 @@ namespace krys::web::layout
         {
           return flexFraction;
         }
+        if (_masonryAxis)
+        {
+          return std::max(flexFraction, MasonryFlexFraction());
+        }
         HashSet<const ElementBox *> itemsSet;
         for (auto trackIndex : _flexibleSizedTracks)
         {
@@ -2936,12 +3364,28 @@ namespace krys::web::layout
     return Positions[span.EndLine() - 1] - Positions[span.StartLine()] + Sizes[span.EndLine() - 1];
   }
 
+  bool IsGridMasonry(const ElementBox &box, GridTrackSizingDirection direction) noexcept
+  {
+    // A subgrid's tracks in its parent's masonry axis are masonry too, as the render tree has it.
+    const auto &style = box.Style();
+    if (style.GridTemplateList(direction).Subgrid && !box.IsInitialContainingBlock()
+        && box.Parent().IsGridFormattingContext())
+    {
+      return IsGridMasonry(box.Parent(), direction);
+    }
+    if (!box.IsGridLanesBox())
+    {
+      return false;
+    }
+    return (direction == GridTrackSizingDirection::Columns) == style.GridAutoFlow().IsColumn();
+  }
+
   bool IsGridSubgrid(const ElementBox &box, GridTrackSizingDirection direction) noexcept
   {
     // One that establishes an independent formatting context isn't one.
     const auto &style = box.Style();
-    if (!style.GridTemplateList(direction).Subgrid || !box.IsGridBox() || box.IsOutOfFlowPositioned()
-        || style.UsedFloat() != css::computed::Float::None
+    if (!style.GridTemplateList(direction).Subgrid || !box.IsGridFormattingContext()
+        || box.IsOutOfFlowPositioned() || style.UsedFloat() != css::computed::Float::None
         || style.ContainerType() != css::computed::ContainerType::Normal)
     {
       return false;
@@ -2952,7 +3396,9 @@ namespace krys::web::layout
     {
       return false;
     }
-    return box.Parent().IsGridBox();
+    // Nor in a masonry container's masonry axis.
+    const auto &parent = box.Parent();
+    return parent.IsGridFormattingContext() && !IsGridMasonry(parent, direction);
   }
 
   css::used::SelfAlignment GridItemSelfAlignment(const ElementBox &container, const ElementBox &item,

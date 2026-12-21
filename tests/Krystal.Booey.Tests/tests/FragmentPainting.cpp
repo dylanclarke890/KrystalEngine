@@ -806,6 +806,16 @@ namespace krys::boo::tests
       u8R"html(<b style="background: skyblue; grid-column: 1 / 3; order: -1">Four, first</b>)html"
       u8R"html(<b style="background: rgb(0 128 0 / 60%); grid-area: 1 / 2 / 3 / 4; margin: 10px; z-index: 1">)html"
       u8R"html(over</b><b style="background: wheat; grid-area: 1 / 1 / 3 / 3; margin: 16px 20px">under</b></div>)html");
+    // A masonry container's items paint whole in their `order`, each below those before it in its track.
+    CheckFragmentPaintingMatchesRenderTree(
+      "masonry",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } b { padding: 2px 4px; )html"
+      u8R"html(border: 1px solid navy; font-weight: normal }</style>)html"
+      u8R"html(<div style="display: grid-lanes; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 300px; )html"
+      u8R"html(background: #eee; padding: 4px"><b style="background: coral; height: 50px">One</b>)html"
+      u8R"html(<b style="background: gold">Two</b><b style="background: plum; grid-column: span 2">Three, wide</b>)html"
+      u8R"html(<b style="background: skyblue; order: -1">Four, first</b><b style="background: wheat; )html"
+      u8R"html(grid-column: 3">Five<br>placed</b></div>)html");
   }
 
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")

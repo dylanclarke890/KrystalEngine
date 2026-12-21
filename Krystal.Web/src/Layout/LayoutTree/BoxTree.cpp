@@ -286,7 +286,9 @@ namespace krys::web::layout
         auto isColumn = display == css::computed::Display::TableColumn;
         auto isFlex = display == css::computed::Display::Flex || display == css::computed::Display::InlineFlex
                       || display == css::computed::Display::Grid
-                      || display == css::computed::Display::InlineGrid;
+                      || display == css::computed::Display::InlineGrid
+                      || display == css::computed::Display::GridLanes
+                      || display == css::computed::Display::InlineGridLanes;
         if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn && !isFlex
             && display != css::computed::Display::Inline)
         {

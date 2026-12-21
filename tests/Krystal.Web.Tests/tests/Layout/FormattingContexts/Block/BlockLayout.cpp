@@ -2257,6 +2257,55 @@ namespace krys::web::layout::tests
       u8R"html(<section style="grid-template-columns: 1fr"><div id=s12 class=r style="grid-row: span 2; grid-template-columns: repeat(auto-fill, 50px)"><div id=h2>x</div><div id=i2>x<br>x<br>x</div><div id=j2>x</div><div id=k2>x</div><div id=l2>x</div><div id=m2>x</div><div id=n2>x</div></div></section>)html"));
   }
 
+  TEST_CASE("BlockLayout: masonry containers match the render tree", "[Layout][BlockLayout][css-grid-3]")
+  {
+    // Items go to the shortest track, within the tolerance, below the items before them, or where their
+    // style places them; the grid axis's tracks are sized by the items that may go in them.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid-lanes; width: 300px; margin-bottom: 10px; border: 1px solid } div { border: "
+      u8"1px solid }",
+      u8R"html(<section style="grid-template-columns: 50px 50px"><div id=a style="height: 60px">x</div><div id=b>x</div><div id=c>x</div><div id=d>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto 1fr; gap: 4px 6px"><div id=e>xx xx</div><div id=f>xxxx</div><div id=g style="grid-column: span 2">x</div><div id=h style="grid-column: 3">x<br>x</div><div id=i>xxx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: repeat(3, 40px); fit-tolerance: infinite"><div id=j style="height: 40px">x</div><div id=k>x</div><div id=l>x</div><div id=m>x</div><div id=n>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: repeat(3, 40px); fit-tolerance: 0"><div id=o style="height: 25px">x</div><div id=p style="height: 15px">x</div><div id=q>x</div><div id=r>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: repeat(auto-fill, 70px); height: 80px; align-content: center"><div id=s>x</div><div id=t>xx</div><div id=u style="order: -1">xxx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: min-content 1fr; float: left; width: auto"><div id=v>xx xx</div><div id=w>xxx</div><div id=x>x</div></section>)html"
+      u8R"html(<section style="grid-auto-flow: column; grid-template-rows: 30px 30px; clear: left"><div id=y style="width: 40px">x</div><div id=z>x</div><div id=a2>x</div></section>)html"));
+    // Intrinsic widths along masonry columns, `auto-fit` as `auto-fill`, subgrids in the
+    // grid axis, baselines, absolutely positioned children, scroll containers and margins.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid-lanes; width: 300px; margin-bottom: 10px; border: 1px solid } div { border: "
+      u8"1px solid }",
+      u8R"html(<section id=s1 style="grid-auto-flow: column; grid-template-rows: 20px 20px; float: left; width: auto"><div id=a>xx</div><div id=b>xxxx</div><div id=c>x</div></section>)html"
+      u8R"html(<div style="width: 20px; clear: left"><section id=s9 style="grid-auto-flow: column; grid-template-rows: 20px 20px; float: left; width: auto"><div id=y>xx</div><div id=z>xxxx</div><div id=a2>x xx</div></section></div>)html"
+      u8R"html(<section id=s3 style="clear: left; grid-template-columns: repeat(auto-fit, 60px); justify-content: center"><div id=f>x</div><div id=g>x</div></section>)html"
+      u8R"html(<section id=s4 style="grid-template-columns: 40px auto 40px"><div id=h>x</div><div id=i style="display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; grid-column: span 2"><div id=j>xxx</div><div id=k>x</div></div><div id=l>x</div></section>)html"
+      u8R"html(<p style="margin: 0 0 10px">a <section id=s5 style="display: inline-grid-lanes; width: 60px; grid-template-columns: 1fr 1fr; vertical-align: baseline"><div id=m>x<br>x</div><div id=n>x</div></section> b</p>)html"
+      u8R"html(<section id=s6 style="grid-template-columns: 50px 50px; position: relative"><div id=o>x</div><div id=p style="position: absolute; grid-column: 2; top: 0">x</div><div id=q>x</div></section>)html"
+      u8R"html(<section id=s7 style="grid-template-columns: 100px 100px; height: 30px; overflow: auto"><div id=r style="height: 50px">x</div><div id=s>x</div><div id=t>x</div></section>)html"
+      u8R"html(<section id=s8 style="grid-template-columns: 80px 80px; row-gap: 7px"><div id=u style="margin: 5px 3px">x</div><div id=v style="margin-top: 10px">x</div><div id=w style="margin: 0 auto">x</div><div id=x style="justify-self: end">x</div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: content alignment along masonry columns", "[Layout][BlockLayout][css-grid-3]")
+  {
+    // `justify-content` aligns the items along masonry columns by what they take of the container. (The
+    // render tree aligns them by the space the columns' gaps leave, as if they took none.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { display: grid-lanes; width: 300px; )html"
+      u8R"html(grid-auto-flow: column; grid-template-rows: 20px; justify-content: center } div { width: 10px; )html"
+      u8R"html(height: 10px }</style><body><section><div></div><div style="width: 20px"></div></section>)html"};
+    (void)fixture.Document->UpdateStyleIfNeeded();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x20\n"
+             u8"    body at (0,0) size 800x20\n"
+             u8"      section at (0,0) size 300x20\n"
+             u8"        div at (135,0) size 10x10\n"
+             u8"        div at (145,0) size 20x10\n");
+  }
+
   TEST_CASE("BlockLayout: grid margin trimming after collapsed tracks",
             "[Layout][BlockLayout][css-box-4:margin-trim]")
   {

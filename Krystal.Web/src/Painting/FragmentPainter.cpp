@@ -1442,8 +1442,8 @@ namespace krys::web::painting
     /// @see https://drafts.csswg.org/css-contain-2/#paint-containment
     KRYS_NODISCARD bool ClipsOverflow(const layout::Box &box) noexcept
     {
-      if ((!box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridBox()) || box.IsDocumentBox()
-          || Is<layout::InitialContainingBlock>(box))
+      if ((!box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext())
+          || box.IsDocumentBox() || Is<layout::InitialContainingBlock>(box))
       {
         return false;
       }
@@ -2187,7 +2187,8 @@ namespace krys::web::painting
                              deviceScaleFactor);
       }
       // A flex or grid container's items, in their order.
-      if (!layer && (fragment.GeneratingBox->IsFlexBox() || fragment.GeneratingBox->IsGridBox()))
+      if (!layer
+          && (fragment.GeneratingBox->IsFlexBox() || fragment.GeneratingBox->IsGridFormattingContext()))
       {
         for (const auto &child : fragment.Children)
         {

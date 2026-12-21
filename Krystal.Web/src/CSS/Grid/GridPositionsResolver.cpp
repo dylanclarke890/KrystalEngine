@@ -469,6 +469,16 @@ namespace krys::web::css
              subgrid = subgrid->Parent)
         {
           const auto &parent = *subgrid->Parent;
+          // auto-placed subgrids inside a masonry grid do not inherit any line names
+          const auto &subgridStyle = *subgrid->Style;
+          if ((parent.MasonryRows
+               && (subgridStyle.GridItemColumnStart().IsAuto()
+                   || subgridStyle.GridItemColumnStart().IsSpan()))
+              || (parent.MasonryColumns
+                  && (subgridStyle.GridItemRowStart().IsAuto() || subgridStyle.GridItemRowStart().IsSpan())))
+          {
+            return;
+          }
           auto parentFlipped = IsFlippedPlacementContainer(parent, direction);
           inheritFrom(parent, *parent.Style, SpanInParentOf(*subgrid, direction),
                       parentFlipped != IsFlippedPlacementContainer(*subgrid, direction), parentFlipped);

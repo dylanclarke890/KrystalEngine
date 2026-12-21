@@ -49,6 +49,11 @@ namespace krys::web::layout
   /// @see https://drafts.csswg.org/css-grid-2/#subgrid-listing
   KRYS_NODISCARD bool IsGridSubgrid(const ElementBox &box, css::GridTrackSizingDirection direction) noexcept;
 
+  /// @brief Whether @p box lays its items out by masonry in @p direction: a `grid-lanes` container's rows,
+  /// or its columns if it flows by columns; or a subgrid's in its parent's masonry axis.
+  /// @see https://drafts.csswg.org/css-grid-3/#grid-lanes-model
+  KRYS_NODISCARD bool IsGridMasonry(const ElementBox &box, css::GridTrackSizingDirection direction) noexcept;
+
   /// @brief @p item's used `justify-self` for the @p alignmentContext columns, or its `align-self` for
   /// rows: a non-replaced item's normal alignment stretches it, a replaced one's puts it at the start, as the
   /// render tree has it.
@@ -174,6 +179,9 @@ namespace krys::web::layout
     Maybe<LayoutUnit> AlignBaselineGroupAscent;
     /// @brief The same in its row, for `justify-self`.
     Maybe<LayoutUnit> JustifyBaselineGroupAscent;
+    /// @brief In a masonry container, how far along the masonry axis from the start of its track it goes,
+    /// below the items before it there.
+    LayoutUnit MasonryOffset;
   };
 
   /// @brief An absolutely positioned child's grid area, from the start of the content box in each axis: none
@@ -221,6 +229,9 @@ namespace krys::web::layout
     List<GridPlacedItem> Items;
     /// @brief Its absolutely positioned children's grid areas, for when it's their containing block.
     List<GridOutOfFlowItem> OutOfFlowItems;
+    /// @brief Its masonry axis, in a masonry container, along which each item has its own extent, at its
+    /// masonry offset from its track's start.
+    Maybe<css::GridTrackSizingDirection> MasonryAxis;
   };
 
   /// @brief Places a grid container's items in its grid and sizes its tracks, as the render tree does.

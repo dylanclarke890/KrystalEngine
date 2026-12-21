@@ -415,8 +415,8 @@ namespace krys::web::layout
     /// containment or overflow that isn't visible, unless it's the body's, which goes to the viewport.
     KRYS_NODISCARD bool BlockLayoutClipsOverflow(const Box &box) noexcept
     {
-      if ((!box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridBox()) || box.IsDocumentBox()
-          || Is<InitialContainingBlock>(box))
+      if ((!box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext())
+          || box.IsDocumentBox() || Is<InitialContainingBlock>(box))
       {
         return false;
       }
@@ -524,7 +524,7 @@ namespace krys::web::layout
     {
       // A flex container is one too from outside: it contains what's in it, its margins don't collapse with
       // its items', and it avoids floats.
-      return box.EstablishesBlockFormattingContext() || box.IsFlexBox() || box.IsGridBox();
+      return box.EstablishesBlockFormattingContext() || box.IsFlexBox() || box.IsGridFormattingContext();
     }
 
     /// @brief How far a flex container's content overflows its start edge on an axis, for
@@ -2822,7 +2822,8 @@ namespace krys::web::layout
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
         auto shrinksToFit =
           (isFloat || box.IsInlineBlockBox() || style.Display() == css::computed::Display::InlineFlex
-           || style.Display() == css::computed::Display::InlineGrid)
+           || style.Display() == css::computed::Display::InlineGrid
+           || style.Display() == css::computed::Display::InlineGridLanes)
           && !box.IsReplacedBox();
         // A replaced box's size comes from its content.
         // A flex item given only its width takes its height from it.
@@ -3031,7 +3032,7 @@ namespace krys::web::layout
         auto establishesBlockFormattingContext = IsBlockFormattingContextRoot(box);
         UniquePtr<PlacedFloats> ownFloats;
         // A flex container's items hold their own floats.
-        if (establishesBlockFormattingContext && !box.IsFlexBox() && !box.IsGridBox())
+        if (establishesBlockFormattingContext && !box.IsFlexBox() && !box.IsGridFormattingContext())
         {
           ownFloats = CreateUnique<PlacedFloats>(box);
         }
@@ -3072,7 +3073,7 @@ namespace krys::web::layout
           firstBaseline = flex.FirstBaseline;
           flexItemsBottom = flex.ItemsBottom;
         }
-        else if (box.IsGridBox())
+        else if (box.IsGridFormattingContext())
         {
           // Its height from its ratio is at least as high as its rows stretch, the content making it taller.
           auto gridMinHeight = minHeight;
@@ -3283,7 +3284,7 @@ namespace krys::web::layout
 
         // `margin-trim: block-end` trims the margins at the end of its content.
         if (style.MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd) && !box.IsFlexBox()
-            && !box.IsGridBox())
+            && !box.IsGridFormattingContext())
         {
           pendingMargins = {};
         }
@@ -3626,7 +3627,7 @@ namespace krys::web::layout
              ancestor = &ancestor->Parent())
         {
           if (ancestor != &table
-              && (ancestor->IsTableCell() || ancestor->IsFlexBox() || ancestor->IsGridBox()))
+              && (ancestor->IsTableCell() || ancestor->IsFlexBox() || ancestor->IsGridFormattingContext()))
           {
             isInTableCell = true;
             break;
@@ -4514,8 +4515,10 @@ namespace krys::web::layout
         auto heightIsDefinite =
           itemStyle.Height().TryFixed() || (itemStyle.Height().IsPercentOrCalculated() && areaHeight);
         auto widthFromRatio = hasRatio && !alignSelfIsStretch && heightIsDefinite;
+        // Along masonry columns, its width fits its content, as the render tree has it.
         auto stretchesWidth =
-          GridItemAlignment(container, item, true).Position() == css::used::SelfPosition::Stretch
+          !IsGridMasonry(container, css::GridTrackSizingDirection::Columns)
+          && GridItemAlignment(container, item, true).Position() == css::used::SelfPosition::Stretch
           && !itemStyle.MarginLeft().IsAuto() && !itemStyle.MarginRight().IsAuto() && !widthFromRatio;
         if (itemStyle.Width().IsAuto() && (!sizesItself || stretchesWidth) && !widthFromRatio)
         {
@@ -4732,8 +4735,14 @@ namespace krys::web::layout
         _alignmentStartOverflows.insert_or_assign(
           &container, LayoutSize(std::max(0_lu, -tracks.Columns.Positions.front()),
                                  std::max(0_lu, -tracks.Rows.Positions.front())));
-        _gridTrackExtents.insert_or_assign(
-          &container, LayoutSize(tracks.Columns.Positions.back(), tracks.Rows.Positions.back()));
+        // A masonry container's or a subgrid's scrollable overflow doesn't take its tracks in, as the render
+        // tree has it.
+        if (!tracks.MasonryAxis && !IsGridSubgrid(container, css::GridTrackSizingDirection::Columns)
+            && !IsGridSubgrid(container, css::GridTrackSizingDirection::Rows))
+        {
+          _gridTrackExtents.insert_or_assign(
+            &container, LayoutSize(tracks.Columns.Positions.back(), tracks.Rows.Positions.back()));
+        }
         for (const auto &outOfFlow : tracks.OutOfFlowItems)
         {
           _gridOutOfFlowAreas.insert_or_assign(
@@ -4756,16 +4765,33 @@ namespace krys::web::layout
         };
 
         List<GridBaselineItem> baselineItems;
-        for (const auto &[item, area, alignGroupAscent, justifyGroupAscent] : tracks.Items)
+        auto masonryRows = tracks.MasonryAxis == css::GridTrackSizingDirection::Rows;
+        auto masonryColumns = tracks.MasonryAxis == css::GridTrackSizingDirection::Columns;
+        for (const auto &[item, area, alignGroupAscent, justifyGroupAscent, masonryOffset] : tracks.Items)
         {
           const auto &itemStyle = item->Style();
-          auto areaWidth = tracks.Columns.AreaBreadth(area.Columns);
+          // Along a masonry axis, an item is laid out in the container's content box and its area is its own
+          // margin box, at its offset from its track's start.
+          auto areaWidth = masonryColumns ? width : tracks.Columns.AreaBreadth(area.Columns);
           auto areaHeight = tracks.Rows.AreaBreadth(area.Rows);
-          auto laidOut = LayOutGridItem(container, *item, areaWidth, areaHeight, floats);
+          auto laidOut = LayOutGridItem(container, *item, areaWidth,
+                                        masonryRows ? null : Maybe<LayoutUnit>(areaHeight), floats);
           auto size = laidOut.Fragment.BorderBoxRect.Size();
           auto margin = GridItemEdges(*item, areaWidth).Margin;
           auto [columnStart, columnEnd] = tracks.Columns.AreaPosition(area.Columns);
           auto [rowStart, rowEnd] = tracks.Rows.AreaPosition(area.Rows);
+          if (masonryRows)
+          {
+            rowStart = tracks.Rows.Positions.front() + masonryOffset;
+            rowEnd = rowStart + margin.Top + size.Height() + margin.Bottom;
+            areaHeight = rowEnd - rowStart;
+          }
+          if (masonryColumns)
+          {
+            columnStart = tracks.Columns.Positions.front() + masonryOffset;
+            columnEnd = columnStart + margin.Left + size.Width() + margin.Right;
+            areaWidth = columnEnd - columnStart;
+          }
 
           // Auto margins take what the area leaves in their axis, shared if both are auto.
           auto &marginStart = leftToRight ? margin.Left : margin.Right;
@@ -6858,6 +6884,7 @@ namespace krys::web::layout
         // grid container's its first row's.
         auto baseline = box.IsInlineTableBox() || box.Style().Display() == css::computed::Display::InlineFlex
                             || box.Style().Display() == css::computed::Display::InlineGrid
+                            || box.Style().Display() == css::computed::Display::InlineGridLanes
                           ? laidOut.FirstBaseline
                         : css::computed::IsOverflowVisible(box.Style()) ? laidOut.Baseline
                                                                         : null;
@@ -7994,7 +8021,7 @@ namespace krys::web::layout
         {
           return FlexIntrinsicWidths(box);
         }
-        if (box.IsGridBox())
+        if (box.IsGridFormattingContext())
         {
           auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
           GridMeasurer measurer(*this, *unusedFloats);
