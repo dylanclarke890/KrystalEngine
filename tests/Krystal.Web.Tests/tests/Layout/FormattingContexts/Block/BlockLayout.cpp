@@ -2573,6 +2573,8 @@ namespace krys::web::layout::tests
   {
     // Orthogonal boxes absolutely positioned (at their static positions or by their insets), as flex and grid
     // items, as table cells and tables, with a percentage height, in each direction across the flow.
+    // Collapsed borders all alike, as the render tree pairs up an orthogonal cell's along its own axes (see
+    // "collapsed borders of orthogonal table cells").
     RegisterAhem();
 
     struct OrthogonalPair
@@ -2628,7 +2630,10 @@ namespace krys::web::layout::tests
         css,
         u8R"html(<table><tr><td class=v id=a>xx xxx</td><td>xx</td></tr></table><div style="block-size: )html"
         u8R"html(60px"><div class=v id=h style="block-size: 50%">xx xx xx</div></div><table class=v id=t><tr>)html"
-        u8R"html(<td>xx xx</td><td>x</td></tr></table>)html"));
+        u8R"html(<td>xx xx</td><td>x</td></tr></table><table style="border-collapse: collapse; border: 4px )html"
+        u8R"html(solid"><tr><td class=v id=cc style="border: 4px solid">xx xxx</td><td style="border: 4px solid">)html"
+        u8R"html(xx</td></tr><tr><td style="border: 4px solid">x</td><td class=v style="border: 4px solid; overflow: auto">x xx</td>)html"
+        u8R"html(</tr></table>)html"));
     }
   }
 
@@ -2701,6 +2706,46 @@ namespace krys::web::layout::tests
              u8"          \"xx \" at (0,560) size 10x30\n"
              u8"          b at (0,550) size 10x10\n"
              u8"          \"x\" at (0,550) size 10x10\n");
+  }
+
+  TEST_CASE("BlockLayout: collapsed borders of orthogonal table cells",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // An orthogonal cell takes its halves of the collapsed borders on its physical sides, so its column is
+    // as wide as its left and right halves need and its row as high as its top and bottom ones; the render
+    // tree pairs them up along the cell's own axes (see KNOWN-ISSUES.md).
+    RegisterAhem();
+    ResolverFixture fixture {AhemDocument(
+      u8".v { writing-mode: vertical-rl; border: 1px solid; border-left-width: 3px; padding: 1px 2px 3px 4px "
+      u8"}",
+      u8R"html(<table style="border-collapse: collapse; border: 6px solid"><tr><td style="border: 1px solid">x</td>)html"
+      u8R"html(<td class=v id=z style="border-left: 8px solid">x xx</td></tr></table>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x56\n"
+             u8"    body at (0,0) size 800x56\n"
+             u8"      table at (0,0) size 48x56\n"
+             u8"        tbody at (3,3) size 42x50\n"
+             u8"          tr at (0,0) size 42x50\n"
+             u8"            td at (0,0) size 19x50\n"
+             u8"              line at (4,20) size 10x10\n"
+             u8"                \"x\" at (4,20) size 10x10\n"
+             u8"            td#z at (19,0) size 23x50\n"
+             u8"              line at (8,4) size 10x40\n"
+             u8"                \"x xx\" at (8,4) size 10x40\n");
+  }
+
+  TEST_CASE("BlockLayout: scroll container table cells match the render tree", "[Layout][BlockLayout]")
+  {
+    // A cell its row stretches keeps its content box where its alignment moves its content, and scrolls
+    // as far as its stretched client box.
+    RegisterAhem();
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { border: 2px solid; padding: 1px 2px 3px 4px }",
+      u8R"html(<table><tr><td>x<br>x<br>x</td><td style="overflow: auto">x</td><td style="overflow: auto; vertical-align: top">x</td></tr><tr><td style="overflow: auto">xxxx</td><td>x</td></tr></table>)html"));
   }
 
   TEST_CASE("BlockLayout: grid containers in vertical writing modes match the render tree",

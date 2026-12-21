@@ -2936,6 +2936,13 @@ namespace krys::web::layout
       KRYS_NODISCARD static LayoutRect ClientBoxRect(const ElementBox &box, const BoxFragment &fragment,
                                                      const BlockLayoutBoxEdges &edges) noexcept
       {
+        return ClientBoxRect(box, fragment.BorderBoxRect.Size(), edges);
+      }
+
+      /// @brief The same for a box whose border box is @p size in its own logical axes.
+      KRYS_NODISCARD static LayoutRect ClientBoxRect(const ElementBox &box, LayoutSize size,
+                                                     const BlockLayoutBoxEdges &edges) noexcept
+      {
         auto writingMode = box.Style().GetWritingMode();
         auto physicalEdges = [&](const BlockLayoutEdges &logical)
         {
@@ -2946,7 +2953,6 @@ namespace krys::web::layout
         auto scrollbar = physicalEdges(edges.Scrollbar);
         auto vertical = std::max(scrollbar.Left(), scrollbar.Right());
         auto onLeft = !box.Style().ScrollbarGutter().IsStableBothEdges() && scrollbar.Left() > 0;
-        auto size = fragment.BorderBoxRect.Size();
         if (writingMode.IsVertical())
         {
           size = size.TransposedSize();
@@ -3177,14 +3183,21 @@ namespace krys::web::layout
       KRYS_NODISCARD LaidOutBlockBox LayoutOrthogonalBlockBox(
         const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
         LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
-        Maybe<LayoutUnit> insetContentWidth = null, Maybe<LayoutUnit> insetContentHeight = null) noexcept
+        Maybe<LayoutUnit> insetContentWidth = null, Maybe<LayoutUnit> insetContentHeight = null,
+        Maybe<BlockLayoutEdges> borders = null) noexcept
       {
         auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+        auto ownWritingMode = box.Style().GetWritingMode();
         auto flowEdges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
         auto availableInlineSize =
           containingBlockHeight ? *containingBlockHeight : ViewportBlockExtent(flowWritingMode);
-        _orthogonalEdges.insert_or_assign(
-          &box, ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, box.Style().GetWritingMode()));
+        // Borders it's given (a cell's collapsed ones) are on its flow's sides.
+        auto ownEdges = ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, ownWritingMode);
+        if (borders)
+        {
+          ownEdges.Border = BlockLayoutEdgesInFlow(*borders, flowWritingMode, ownWritingMode);
+        }
+        _orthogonalEdges.insert_or_assign(&box, ownEdges);
         // The sizes a flex or grid container gives it are along its flow's axes.
         auto laidOut = LayoutBlockBox(box, availableInlineSize, containingBlockWidth, 0_lu, 0_lu,
                                       placedFloats, null, insetContentHeight, insetContentWidth);
@@ -3201,8 +3214,6 @@ namespace krys::web::layout
           LayoutRect(LayoutPoint(contentLeft + margin.Left, top), ownSize.TransposedSize());
         // Its geometry, which the inline formatting context places floats and atomic inline-level boxes by,
         // is on the flow's sides too.
-        auto ownWritingMode = box.Style().GetWritingMode();
-        auto ownEdges = ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, ownWritingMode);
         ownEdges.Scrollbar = ScrollbarSpace(box);
         auto inFlow = [&](const BlockLayoutEdges &edges)
         {
@@ -3246,7 +3257,7 @@ namespace krys::web::layout
         if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
         {
           return LayoutOrthogonalBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
-                                          placedFloats, insetContentWidth, insetContentHeight);
+                                          placedFloats, insetContentWidth, insetContentHeight, borders);
         }
         const auto &style = box.Style();
         auto originalInsetContentWidth = insetContentWidth;
@@ -6948,15 +6959,39 @@ namespace krys::web::layout
                 }
               }
               auto height = laidOut.Fragment.BorderBoxRect.Height();
-              auto offset = TableCellContentOffset(*cell.Box, laidOut, cellEdges[index], cellHeight,
-                                                   rowBaselines[rowIndex]);
-              MoveTableCellContent(laidOut.Fragment, offset);
+              auto cellWidth = laidOut.Fragment.BorderBoxRect.Width();
+              auto isOrthogonal = BlockLayoutIsOrthogonal(*cell.Box);
+              auto offset = 0_lu;
+              auto contentOffset = 0_lu;
+              if (isOrthogonal)
+              {
+                // An orthogonal cell stretches across its columns along its own block axis, which its
+                // content is aligned along, as the render tree has it; it has no baseline in its row.
+                auto spannedWidth = columnPositions[cell.Column + cell.ColumnSpan]
+                                    - columnPositions[cell.Column] - spacing.Width();
+                const auto &verticalAlign = cell.Box->Style().VerticalAlign();
+                contentOffset = verticalAlign.IsMiddle()   ? (spannedWidth - cellWidth) / 2
+                                : verticalAlign.IsBottom() ? spannedWidth - cellWidth
+                                                           : 0_lu;
+              }
+              else
+              {
+                offset = TableCellContentOffset(*cell.Box, laidOut, cellEdges[index], cellHeight,
+                                                rowBaselines[rowIndex]);
+                contentOffset = offset;
+              }
+              MoveTableCellContent(laidOut.Fragment, contentOffset);
+              if (isOrthogonal)
+              {
+                cellWidth = std::max(cellWidth, columnPositions[cell.Column + cell.ColumnSpan]
+                                                  - columnPositions[cell.Column] - spacing.Width());
+              }
               laidOut.Fragment.BorderBoxRect =
                 LayoutRect((style.GetWritingMode().IsBidiLTR()
                               ? columnPositions[cell.Column]
                               : columnPositions.back() - columnPositions[cell.Column + cell.ColumnSpan])
                              + spacing.Width(),
-                           0_lu, laidOut.Fragment.BorderBoxRect.Width(),
+                           0_lu, cellWidth,
                            // A cell in a collapsed row takes what's left of its rows' height, less the
                            // spacing, even below 0, as the render tree's does; it's invisible.
                            row.Style().Visibility() == css::computed::Visibility::Collapse
@@ -7006,11 +7041,25 @@ namespace krys::web::layout
                   cellContentBottom = std::max(cellContentBottom.value_or(contentBottom), contentBottom);
                 }
               }
-              // Its content box stretches with it, above its horizontal scrollbar.
-              laidOut.Fragment.ContentBoxRect.SetHeight(
-                std::max(0_lu, laidOut.Fragment.BorderBoxRect.Height() - laidOut.Fragment.ContentBoxRect.Y()
-                                 - cellEdges[index].Border.Bottom - ScrollbarSpace(*cell.Box).Bottom
-                                 - cellEdges[index].Padding.Bottom));
+              // Its content box moves with its content, and its scrollable overflow takes in its client box
+              // as stretched, as the render tree has them: an orthogonal cell's along its own axes.
+              {
+                auto &cellFragment = laidOut.Fragment;
+                cellFragment.ContentBoxRect.Move(0_lu, contentOffset);
+                cellFragment.ScrollableOverflow.Move(0_lu, contentOffset);
+                // The client box is inside its borders, on its own sides.
+                auto ownEdges = cellEdges[index];
+                if (isOrthogonal)
+                {
+                  ownEdges.Border =
+                    BlockLayoutEdgesInFlow(ownEdges.Border, BlockLayoutFlowWritingMode(*cell.Box),
+                                           cell.Box->Style().GetWritingMode());
+                }
+                ownEdges.Scrollbar = ScrollbarSpace(*cell.Box);
+                auto ownSize = isOrthogonal ? cellFragment.BorderBoxRect.Size().TransposedSize()
+                                            : cellFragment.BorderBoxRect.Size();
+                cellFragment.ScrollableOverflow.Unite(ClientBoxRect(*cell.Box, ownSize, ownEdges));
+              }
               groupCellRects[index] = laidOut.Fragment.BorderBoxRect;
               groupCellRects[index].Move(rowGroupFragment.BorderBoxRect.X(),
                                          rowGroupFragment.BorderBoxRect.Y() + rowPositions[rowIndex]);
