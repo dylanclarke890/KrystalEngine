@@ -2739,6 +2739,22 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-overflow-4/#line-clamp
       Maybe<BlockLayoutState::LineClamp> _lineClamp;
 
+      /// @brief The `text-box-trim` the content being laid out is under: whether its first formatted line is
+      /// still to be trimmed at its start, and the block container whose inline content holds the last
+      /// formatted line to trim at its end.
+      /// @see https://drafts.csswg.org/css-inline-3/#text-box-trim
+      struct BlockLayoutTextBoxTrim
+      {
+        bool TrimsFirstFormattedLine {false};
+        const Box *LastFormattedLineRoot {nullptr};
+      };
+
+      Maybe<BlockLayoutTextBoxTrim> _textBoxTrim;
+
+      /// @brief The block containers with block children being laid out again to trim their last formatted
+      /// line's end, and that line's block container.
+      HashMap<const Box *, const Box *> _textBoxTrimEndRoots;
+
       /// @brief The top margins of such a block, once it has collapsed them with the container's.
       Maybe<AdjoiningMargins> _leadingInlineBlockMargins;
 
@@ -3275,6 +3291,7 @@ namespace krys::web::layout
         const auto &style = box.Style();
         auto originalInsetContentWidth = insetContentWidth;
         auto originalInsetContentHeight = insetContentHeight;
+        auto placedFloatCount = placedFloats.GetList().size();
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
           // A flex or grid item's sizes are its border box's, less its borders and padding.
@@ -3588,11 +3605,13 @@ namespace krys::web::layout
         {
           // Inline content: margins collapse through it only if no line has content.
           auto previousTopAdjoins = std::exchange(_inlineContentTopAdjoins, topAdjoinsChildren);
+          auto textBoxTrim = EnterTextBoxTrim(box, edges.Border.Top + edges.Padding.Top);
           auto lineClamp = EnterLineClamp(box);
           auto inlineContent =
             LayoutInlineContent(box, usedWidth, percentageBasis, LayoutPoint(childContentLeft, contentTop),
                                 childFloats, fragment);
           LeaveLineClamp(lineClamp, inlineContent.LineCount);
+          LeaveTextBoxTrim(textBoxTrim, fragment);
           _inlineContentTopAdjoins = previousTopAdjoins;
           contentHeight = inlineContent.Height;
           atTop = !inlineContent.HasContent;
@@ -3607,6 +3626,7 @@ namespace krys::web::layout
         }
         else
         {
+          auto textBoxTrim = EnterTextBoxTrim(box, edges.Border.Top + edges.Padding.Top);
           auto lineClamp = EnterLineClamp(box);
           for (auto *child = box.FirstChild(); child; child = child->NextSibling())
           {
@@ -3780,6 +3800,7 @@ namespace krys::web::layout
             fragment.Children.push_back(krys::move(laidOut.Fragment));
           }
           LeaveLineClamp(lineClamp, 0);
+          LeaveTextBoxTrim(textBoxTrim, fragment);
         }
 
         // `margin-trim: block-end` trims the margins at the end of its content.
@@ -3907,6 +3928,35 @@ namespace krys::web::layout
           }
           fragment.HasVerticalScrollbar = shown.Vertical;
           fragment.HasHorizontalScrollbar = shown.Horizontal;
+        }
+        // Trimming the end of its last formatted line, in a block inside it, takes laying it out again once
+        // that's found, as the render tree does, its floats placed afresh (and all of it, where the render
+        // tree lays out only the way to that block).
+        if (auto trim = style.TextBoxTrim();
+            (trim == css::computed::TextBoxTrim::TrimEnd || trim == css::computed::TextBoxTrim::TrimBoth)
+            && !_textBoxTrimEndRoots.contains(&box))
+        {
+          const auto *lastRoot = LastFormattedLineRoot(fragment);
+          if (lastRoot && lastRoot->GeneratingBox.get() != &box
+              && lastRoot->BorderBoxRect.Height() == lastRoot->ContentBoxRect.MaxY())
+          {
+            const auto *rootBox = lastRoot->GeneratingBox.get();
+            auto floats = List<const Box *> {};
+            for (auto index = placedFloatCount; index < placedFloats.GetList().size(); ++index)
+            {
+              floats.push_back(placedFloats.GetList()[index].LayoutBox());
+            }
+            for (const auto *floatBox : floats)
+            {
+              (void)placedFloats.Remove(*floatBox);
+            }
+            _textBoxTrimEndRoots.insert_or_assign(&box, rootBox);
+            auto relaidOut = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft,
+                                            top, placedFloats, borderBoxWidthBesideFloats,
+                                            originalInsetContentWidth, originalInsetContentHeight, borders);
+            _textBoxTrimEndRoots.erase(&box);
+            return relaidOut;
+          }
         }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {krys::move(fragment),
@@ -7727,6 +7777,176 @@ namespace krys::web::layout
       /// definite) from @p contentTopLeft, with the inline formatting context, around the floats in
       /// @p placedFloats, adding its lines, the floats in it and its absolutely positioned boxes' static
       /// positions to @p fragment.
+      /// @brief What a block container's content changes of the `text-box-trim` it's under, to be undone
+      /// after.
+      struct BlockLayoutTextBoxTrimScope
+      {
+        Maybe<BlockLayoutTextBoxTrim> Previous;
+        bool Restores {false};
+      };
+
+      /// @brief Whether a block container's first or last formatted line can be past @p fragment's, as the
+      /// render tree has it: a formatting context root, or an anonymous block with nothing on its first line.
+      KRYS_NODISCARD static bool IsPassedForFormattedLines(const BoxFragment &fragment) noexcept
+      {
+        const auto &box = *fragment.GeneratingBox;
+        if (box.EstablishesBlockFormattingContext())
+        {
+          return true;
+        }
+        return box.IsAnonymous()
+               && (fragment.Lines.empty()
+                   || (!HasLeafItem(fragment.Lines.front()) && !fragment.Lines.front().HoldsBlock));
+      }
+
+      /// @brief Whether @p line holds a leaf box: text, an atomic inline-level box or a line break, rather
+      /// than only inline boxes' ends.
+      KRYS_NODISCARD static bool HasLeafItem(const LineFragment &line) noexcept
+      {
+        return std::ranges::any_of(line.Items,
+                                   [](const InlineFragment &item)
+                                   {
+                                     const auto &box = *item.GeneratingBox;
+                                     return Is<InlineTextBox>(box) || box.IsAtomicInlineBox()
+                                            || box.IsLineBreakBox();
+                                   });
+      }
+
+      /// @brief Whether @p fragment, a block container's, has a line with content, or a block on one.
+      KRYS_NODISCARD static bool HasContentfulLine(const BoxFragment &fragment) noexcept
+      {
+        return std::ranges::any_of(fragment.Lines, [](const LineFragment &line)
+                                   { return HasLeafItem(line) || line.HoldsBlock; });
+      }
+
+      /// @brief Whether a block container's formatted lines are looked for in @p fragment, a child of it: a
+      /// block container in its block formatting context, but not a first letter, nor a block inside an
+      /// inline box (which its lines hold).
+      KRYS_NODISCARD static bool HoldsFormattedLines(const BoxFragment &fragment) noexcept
+      {
+        const auto &box = *fragment.GeneratingBox;
+        return box.IsBlockContainer() && !box.IsListMarkerBox() && !box.EstablishesBlockFormattingContext()
+               && !box.Parent().IsInlineBox()
+               && box.Style().GetPseudoElementType() != css::PseudoElementType::FirstLetter;
+      }
+
+      /// @brief The block container under @p fragment whose inline content holds its last formatted line, as
+      /// the render tree finds it: a block on that line's, if the line holds one.
+      KRYS_NODISCARD static const BoxFragment *LastFormattedLineRoot(const BoxFragment &fragment) noexcept
+      {
+        if (HasContentfulLine(fragment))
+        {
+          for (auto line = fragment.Lines.rbegin(); line != fragment.Lines.rend(); ++line)
+          {
+            if (!line->HoldsBlock)
+            {
+              if (!HasLeafItem(*line))
+              {
+                continue;
+              }
+              break;
+            }
+            for (auto child = fragment.Children.rbegin(); child != fragment.Children.rend(); ++child)
+            {
+              const auto &childBox = *child->GeneratingBox;
+              if (childBox.IsBlockLevelBox() && childBox.IsInFlow() && childBox.IsBlockContainer())
+              {
+                if (const auto *root = LastFormattedLineRoot(*child))
+                {
+                  return root;
+                }
+                if (std::ranges::any_of(child->Lines, HasLeafItem))
+                {
+                  return &*child;
+                }
+                break;
+              }
+            }
+            break;
+          }
+        }
+        for (auto child = fragment.Children.rbegin(); child != fragment.Children.rend(); ++child)
+        {
+          if (!HoldsFormattedLines(*child))
+          {
+            continue;
+          }
+          if (HasContentfulLine(*child))
+          {
+            const auto *root = LastFormattedLineRoot(*child);
+            return root ? root : &*child;
+          }
+          if (const auto *root = LastFormattedLineRoot(*child))
+          {
+            return root;
+          }
+          if (!IsPassedForFormattedLines(*child))
+          {
+            return nullptr;
+          }
+        }
+        return nullptr;
+      }
+
+      /// @brief Puts the content of @p box, a block container whose block-start border and padding are
+      /// @p borderAndPaddingBefore, under its `text-box-trim`, as the render tree does: its own trims its
+      /// first formatted line (or keeps the one it's in trimming it) and its last, that of its own inline
+      /// content or the one found for it; with none, a formatting context root trims nothing in it, and
+      /// border or padding before its content stops its first line being trimmed.
+      KRYS_NODISCARD BlockLayoutTextBoxTrimScope EnterTextBoxTrim(const ElementBox &box,
+                                                                  LayoutUnit borderAndPaddingBefore) noexcept
+      {
+        auto trim = box.Style().TextBoxTrim();
+        if (trim == css::computed::TextBoxTrim::None)
+        {
+          if (box.EstablishesBlockFormattingContext())
+          {
+            return {std::exchange(_textBoxTrim, null), true};
+          }
+          if (_textBoxTrim && _textBoxTrim->TrimsFirstFormattedLine && borderAndPaddingBefore)
+          {
+            _textBoxTrim->TrimsFirstFormattedLine = false;
+          }
+          return {};
+        }
+        auto scope = BlockLayoutTextBoxTrimScope {_textBoxTrim, true};
+        auto trimsFirst = trim == css::computed::TextBoxTrim::TrimStart
+                          || trim == css::computed::TextBoxTrim::TrimBoth
+                          || (_textBoxTrim && _textBoxTrim->TrimsFirstFormattedLine);
+        const Box *lastRoot = nullptr;
+        if (trim == css::computed::TextBoxTrim::TrimEnd || trim == css::computed::TextBoxTrim::TrimBoth)
+        {
+          if (auto it = _textBoxTrimEndRoots.find(&box); it != _textBoxTrimEndRoots.end())
+          {
+            lastRoot = it->second;
+          }
+          else if (HasInlineContent(box))
+          {
+            lastRoot = &box;
+          }
+        }
+        if (!lastRoot && _textBoxTrim)
+        {
+          lastRoot = _textBoxTrim->LastFormattedLineRoot;
+        }
+        _textBoxTrim = BlockLayoutTextBoxTrim {trimsFirst, lastRoot};
+        return scope;
+      }
+
+      /// @brief Puts back the `text-box-trim` from before @p scope, once a block container's content, in
+      /// @p fragment, is laid out: its first formatted line, if it had it, isn't to be trimmed again.
+      void LeaveTextBoxTrim(const BlockLayoutTextBoxTrimScope &scope, const BoxFragment &fragment) noexcept
+      {
+        if (scope.Restores)
+        {
+          _textBoxTrim = scope.Previous;
+        }
+        if (_textBoxTrim && _textBoxTrim->TrimsFirstFormattedLine && !IsPassedForFormattedLines(fragment))
+        {
+          _textBoxTrim->TrimsFirstFormattedLine = false;
+        }
+      }
+
       /// @brief What a block container's content changes of the `line-clamp` it's under, to be undone after.
       struct BlockLayoutLineClampScope
       {
@@ -7808,7 +8028,25 @@ namespace krys::web::layout
         auto floatsBefore = placedFloats.GetList().size();
         auto previousInlineContentTopLeft = std::exchange(_inlineContentTopLeft, contentTopLeft);
         auto previousLeadingMargins = std::exchange(_leadingInlineBlockMargins, null);
-        auto parentBlockLayoutState = BlockLayoutState {placedFloats, {}, _lineClamp};
+        // Its first and last formatted lines are trimmed at their start and end (the other way round in
+        // inverted lines), if `text-box-trim` asks for them.
+        auto trimSides = BlockLayoutState::TextBoxTrim {};
+        if (_textBoxTrim)
+        {
+          auto inverted = container.GetWritingMode().IsLineInverted();
+          if (_textBoxTrim->TrimsFirstFormattedLine)
+          {
+            trimSides.Add(inverted ? BlockLayoutState::TextBoxTrimSide::End
+                                   : BlockLayoutState::TextBoxTrimSide::Start);
+          }
+          if (_textBoxTrim->LastFormattedLineRoot == &container)
+          {
+            trimSides.Add(inverted ? BlockLayoutState::TextBoxTrimSide::Start
+                                   : BlockLayoutState::TextBoxTrimSide::End);
+          }
+        }
+        auto parentBlockLayoutState =
+          BlockLayoutState {placedFloats, {}, _lineClamp, trimSides, container.Style().TextBoxEdge()};
         auto inlineFormattingContext =
           InlineFormattingContext {container, *_layoutState, parentBlockLayoutState};
         inlineFormattingContext.GetLayoutState().SetNestedListMarkerOffsets(
@@ -8086,8 +8324,15 @@ namespace krys::web::layout
         auto &blockLayoutState = inlineLayoutState.ParentBlockLayoutState();
         auto &marginState = blockLayoutState.GetMarginState();
         auto edges = ResolveBlockLayoutBoxEdges(block, width);
+        // Past the first line, the first formatted line is behind it.
+        auto textBoxTrim = _textBoxTrim;
+        if (_textBoxTrim && inlineLayoutState.LineCount())
+        {
+          _textBoxTrim->TrimsFirstFormattedLine = false;
+        }
         auto laidOut = LayoutBlockBox(block, width, percentageBasis, _inlineContentTopLeft.X(),
                                       lineTopLeft.Y() + edges.Margin.Top, blockLayoutState.GetPlacedFloats());
+        _textBoxTrim = textBoxTrim;
         auto margins = AdjoiningMargins {marginState.PositiveMargin, -marginState.NegativeMargin};
         margins.Add(laidOut.TopMargins);
         auto marginBefore = margins.Collapsed();

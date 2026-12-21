@@ -865,6 +865,66 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
              u8"            \"xxx\" at (0,10) size 30x10\n");
   }
 
+  TEST_CASE("BlockLayout: text box trimming matches the render tree", "[Layout][BlockLayout][css-inline-3]")
+  {
+    // A block's first and last formatted lines are trimmed to their text's edges, through the blocks they're
+    // in, unless border or padding comes between, but not inside other formatting contexts; trimming the last
+    // line inside a block lays its container out again.
+    CAPTURE(1);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 55px; line-height: 30px; margin: 0 } .s { text-box-trim: trim-start } .e { "
+      u8"text-box-trim: trim-end } .b { text-box: trim-both cap alphabetic }",
+      u8R"html(<p class=s>xx xxx xx</p><p class=e>xx xxx xx</p><p class=b>xx xxx xx</p>)html"
+      u8R"html(<div class=b style="line-height: 30px"><p>xx xxx</p><p>xx xxx</p></div><div class=s style="line-height: 30px; width: 55px">xx <span style="display: inline-block">ib xx</span></div>)html"
+      u8R"html(<p class=b style="text-box-edge: ex">xx</p><p style="text-box: trim-both text">xx</p>)html"));
+    CAPTURE(2);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"div { width: 55px; line-height: 30px } p { margin: 0 } .b { text-box: trim-both cap alphabetic }",
+      u8R"html(<div class=b><p style="padding-top: 3px">xx</p><p style="border-bottom: 2px solid">xx</p></div>)html"
+      u8R"html(<div class=b><p></p><div><p>xx xxx</p></div><p>xx</p><div></div></div>)html"
+      u8R"html(<div class=b>xx <span><div>block</div></span> yy</div>)html"
+      u8R"html(<div class=b><p>xx</p><p>xx <span style="float: left; width: 10px; height: 25px"></span>xx</p></div>)html"
+      u8R"html(<div class=b><p>xx</p><div style="display: flow-root">xx</div></div><div class=b><span style="display: inline-block">ib<br>ib</span></div>)html"
+      u8R"html(<div class=b><div class=b>xx</div><p>yy</p></div><div class=b style="padding-top: 2px">xx</div>)html"
+      u8R"html(<div style="text-box-trim: trim-start"><div style="text-box-trim: trim-end">xx<br>xx</div></div>)html"
+      u8R"html(<div style="text-box-trim: trim-end"><p>xx</p><p style="text-box-trim: trim-start">xx<br>xx</p></div>)html"
+      u8R"html(<div class=b><div style="display: flow-root">xx</div><p>yy</p></div>)html"));
+    CAPTURE(3);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"div { height: 60px; line-height: 30px; text-box: trim-both cap alphabetic } p { margin: 0 }",
+      u8R"html(<div style="writing-mode: vertical-rl">xx xxx</div><div style="writing-mode: vertical-lr">xx xxx</div>)html"
+      u8R"html(<div style="writing-mode: sideways-lr">xx xxx</div><div style="writing-mode: vertical-rl"><p>xx</p><p>yy</p></div>)html"
+      u8R"html(<p style="text-box: trim-both ideographic; line-height: 30px">xx</p><p style="text-box: trim-both cap; line-height: 30px">xx</p>)html"));
+  }
+
+  TEST_CASE("BlockLayout: text box trimming keeps the first line trimmed when a block ends the last",
+            "[Layout][BlockLayout][css-inline-3]")
+  {
+    // The first line's start and the end of the block on the last line are trimmed; the render tree, laying
+    // the block out again for the last line, leaves the first untrimmed (see KNOWN-ISSUES.md).
+    ResolverFixture fixture {
+      AhemDocument(u8"div { width: 55px; line-height: 30px } .b { text-box: trim-both cap alphabetic }",
+                   u8R"html(<div class=b>xx<span><div>block</div></span></div>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x38\n"
+             u8"    body at (0,0) size 800x38\n"
+             u8"      div at (0,0) size 55x38\n"
+             u8"        line at (0,0) size 55x20\n"
+             u8"          \"xx\" at (0,0) size 20x10\n"
+             u8"          span at (20,0) size 0x10\n"
+             u8"        line at (0,20) size 55x18\n"
+             u8"          span at (0,20) size 55x18\n"
+             u8"        line at (0,38) size 55x0\n"
+             u8"          span at (0,38) size 0x0\n"
+             u8"        div at (0,20) size 55x18\n"
+             u8"          line at (0,0) size 55x18\n"
+             u8"            \"block\" at (0,10) size 50x10\n");
+  }
+
   TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")
   {
     CheckBlockLayoutMatchesRenderTree(
