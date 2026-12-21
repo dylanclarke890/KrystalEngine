@@ -2880,9 +2880,8 @@ namespace krys::web::layout
         };
 
         // A left-to-right grid's tracks, with its end padding after them, as the render tree has it.
-        if (auto extents = _gridTrackExtents.find(&box); extents != _gridTrackExtents.end() && limited
-                                                         && writingMode.IsHorizontal()
-                                                         && writingMode.IsInlineLeftToRight())
+        if (auto extents = _gridTrackExtents.find(&box);
+            extents != _gridTrackExtents.end() && limited && writingMode.IsBidiLTR())
         {
           add(LayoutRect(
             LayoutPoint {},

@@ -2448,6 +2448,83 @@ namespace krys::web::layout::tests
              u8"            \"xxxxxx\" at (1,1) size 10x60\n");
   }
 
+  TEST_CASE("BlockLayout: absolutely positioned children of sideways-lr grids",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // A grid's absolutely positioned child's area runs from its column lines, from the bottom in
+    // `sideways-lr`, or else from the padding edges; the render tree places it from the top (see
+    // KNOWN-ISSUES.md).
+    RegisterAhem();
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>html { writing-mode: sideways-lr } body { margin: 0; font: 10px Ahem } )html"
+      u8R"html(.g { display: grid; border: 1px solid; padding: 2px 3px 4px 5px } .g > * { border: 1px solid })html"
+      u8R"html(</style><div id=g class=g style="position: relative; grid-template-columns: 30px 60px; height: 110px">)html"
+      u8R"html(<div id=a>xx</div><div id=b style="position: absolute; grid-column: 1; justify-self: center">x</div>)html"
+      u8R"html(<div id=c style="position: absolute; grid-column: 2; top: 3px">x</div></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 22x600\n"
+             u8"    body at (0,0) size 22x600\n"
+             u8"      div#g at (0,482) size 22x118\n"
+             u8"        div#b at (1,51) size 12x12\n"
+             u8"          line at (1,1) size 10x10\n"
+             u8"            \"x\" at (1,1) size 10x10\n"
+             u8"        div#c at (1,4) size 12x12\n"
+             u8"          line at (1,1) size 10x10\n"
+             u8"            \"x\" at (1,1) size 10x10\n"
+             u8"        div#a at (6,83) size 12x30\n"
+             u8"          line at (1,1) size 10x28\n"
+             u8"            \"xx\" at (1,9) size 10x20\n");
+  }
+
+  TEST_CASE("BlockLayout: grid containers in vertical writing modes match the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Columns run along the inline axis and rows along the block axis, sized by their items, with gaps,
+    // placement, alignment, baselines, subgrids and masonry.
+    for (auto writingMode : {u8"vertical-rl", u8"vertical-lr", u8"sideways-lr"})
+    {
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } .g { display: grid; margin: 3px; border: 1px solid; padding: 2px 3px 4px 5px }"
+            u8" .g > * { border: 1px solid }",
+        u8R"html(<div id=g1 class=g style="grid-template-columns: 40px 1fr auto; grid-template-rows: auto 30px; )html"
+        u8R"html(gap: 3px 5px; height: 160px"><div id=a>xx</div><div id=b style="grid-column: 2 / 4">x xx</div>)html"
+        u8R"html(<div id=c style="justify-self: end">x</div><div id=d style="align-self: center">xx</div>)html"
+        u8R"html(<div id=e style="grid-row: 1 / 3; grid-column: 3">x</div></div><div id=g2 class=g )html"
+        u8R"html(style="grid-template-columns: repeat(auto-fill, 30px); grid-auto-flow: column dense; height: 100px; )html"
+        u8R"html(justify-content: center; align-items: baseline"><div id=f>x</div><div id=h style="font-size: 20px">)html"
+        u8R"html(x</div><div id=i style="grid-column: span 2">xx</div></div><div id=g3 class=g style="grid-template: )html"
+        u8R"html(auto auto / repeat(3, auto); direction: rtl"><div id=j>x</div><div id=k class=g style="grid-column: )html"
+        u8R"html(span 2; grid-template-columns: subgrid"><div id=l>xx</div><div id=m>x</div></div></div>)html"
+        u8R"html(<div id=g4 class=g style="display: grid-lanes; grid-template-columns: repeat(3, 1fr); height: 120px">)html"
+        u8R"html(<div id=n>xx xx</div><div id=o>x</div><div id=p>xxx</div><div id=q>x</div></div>)html"));
+      // Absolutely positioned children in grid areas, which the render tree doesn't flip along the inline
+      // axis in `sideways-lr` (see "absolutely positioned children of sideways-lr grids").
+      auto positioned =
+        utf8_stringview {writingMode} == u8"sideways-lr"
+          ? u8""
+          : u8R"html(<div id=f style="position: absolute; grid-area: s; justify-self: center">x</div>)html"
+            u8R"html(<div id=h style="position: absolute; grid-column: 2; top: 3px">x</div>)html";
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } .g { display: grid; margin: 3px; border: 1px solid; padding: 2px 3px 4px 5px }"
+            u8" .g > * { border: 1px solid }",
+        u8R"html(<div id=g1 class=g style="overflow: auto; height: 60px; width: 40px; grid-template-columns: )html"
+        u8R"html(50px 50px; grid-auto-rows: 30px; padding: 4px"><div id=a>x</div><div id=b>x</div><div id=c>x)html"
+        u8R"html(</div></div><div id=g2 class=g style="position: relative; grid-template-areas: 'h h' 's m'; )html"
+        u8R"html(grid-template-columns: 30px 60px; height: 110px"><div id=d style="grid-area: h">xx</div>)html"
+        u8R"html(<div id=e style="grid-area: m">x</div>)html"
+          + utf8_string {positioned}
+          + u8R"html(</div><div id=g3 class=g style="direction: rtl; grid-template-columns: 20px 40px; )html"
+            u8R"html(justify-items: start; position: relative"><div id=i>x</div><div id=j style="margin: 0 auto">x</div>)html"
+            u8R"html(</div>)html"));
+    }
+  }
+
   TEST_CASE("BlockLayout: boxes in opposed parallel writing modes match the render tree",
             "[Layout][BlockLayout][css-writing-modes-4]")
   {

@@ -836,6 +836,22 @@ namespace krys::boo::tests
       u8R"html(float</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: vertical flex and grid containers match the render tree's",
+            "[FragmentPainting]")
+  {
+    // Flex items and grid items laid out along the vertical axes, painted in their order.
+    CheckFragmentPaintingMatchesRenderTree(
+      "vertical flex and grid",
+      u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-rl } body { font: 13px "Liberation Sans"; )html"
+      u8R"html(margin: 8px } b { padding: 2px 4px; border: 1px solid navy; font-weight: normal }</style>)html"
+      u8R"html(<div style="display: flex; gap: 6px; height: 180px; background: #eee; padding: 4px"><b )html"
+      u8R"html(style="background: coral; flex: 1">One</b><b style="background: gold; order: -1">Two</b><b )html"
+      u8R"html(style="background: plum; align-self: center">Three</b></div><div style="display: grid; )html"
+      u8R"html(grid-template-columns: 60px 1fr; gap: 4px; height: 180px; background: #ddd; margin-top: 6px">)html"
+      u8R"html(<b style="background: skyblue">Four</b><b style="background: wheat; grid-row: span 2">Five</b>)html"
+      u8R"html(<b style="background: coral">Six</b></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: vertical tables match the render tree's", "[FragmentPainting]")
   {
     // Rows stack along the block axis, right to left in `vertical-rl`, below a caption at its block start,
@@ -851,7 +867,6 @@ namespace krys::boo::tests
       u8R"html(Spanning</td></tr></table><table style="direction: rtl; border-collapse: collapse"><tr><td )html"
       u8R"html(style="border-top: 3px double red">Start</td><td>End</td></tr></table>)html");
   }
-
 
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")
   {
