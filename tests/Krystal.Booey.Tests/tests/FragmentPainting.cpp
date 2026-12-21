@@ -792,6 +792,24 @@ namespace krys::boo::tests
       u8R"html( after</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")
+  {
+    // A flex container clips and scrolls its items like a block, and a reversed or end-aligned one starts
+    // scrolled to its start, reaching the items pushed out of it.
+    CheckFragmentPaintingMatchesRenderTree(
+      "flex-scrolled",
+      u8R"html(<!DOCTYPE html><style>body { margin: 6px } section { display: flex; width: 70px; height: 50px; )html"
+      u8R"html(border: 2px solid teal; margin: 3px; background: lightyellow; overflow: auto; float: left } )html"
+      u8R"html(b { flex: none; width: 30px; height: 30px; border: 2px solid navy } )html"
+      u8R"html(b:nth-child(1) { background: coral } b:nth-child(2) { background: gold } b:nth-child(3) { background: plum })html"
+      u8R"html(</style><section id=a><b></b><b></b><b></b></section>)html"
+      u8R"html(<section id=b style="flex-direction: row-reverse"><b></b><b></b><b></b></section>)html"
+      u8R"html(<section id=c style="flex-direction: column-reverse"><b></b><b></b></section>)html"
+      u8R"html(<section id=d style="justify-content: center"><b></b><b></b><b></b></section>)html"
+      u8R"html(<section id=e style="flex-direction: row-reverse"><b></b><b></b><b></b></section>)html",
+      {{u8"a", {20, 0}}, {u8"e", {-20, 0}}});
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a

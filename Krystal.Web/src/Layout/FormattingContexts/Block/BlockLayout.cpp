@@ -354,11 +354,12 @@ namespace krys::web::layout
         OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize));
     }
 
-    /// @brief Whether @p box clips its overflow: a block container, not the root, with paint containment or
-    /// overflow that isn't visible, unless it's the body's, which goes to the viewport.
+    /// @brief Whether @p box clips its overflow: a block or flex container, not the root, with paint
+    /// containment or overflow that isn't visible, unless it's the body's, which goes to the viewport.
     KRYS_NODISCARD bool BlockLayoutClipsOverflow(const Box &box) noexcept
     {
-      if (!box.IsBlockContainer() || box.IsDocumentBox() || Is<InitialContainingBlock>(box))
+      if ((!box.IsBlockContainer() && !box.IsFlexBox()) || box.IsDocumentBox()
+          || Is<InitialContainingBlock>(box))
       {
         return false;
       }
@@ -467,6 +468,35 @@ namespace krys::web::layout
       // A flex container is one too from outside: it contains what's in it, its margins don't collapse with
       // its items', and it avoids floats.
       return box.EstablishesBlockFormattingContext() || box.IsFlexBox();
+    }
+
+    /// @brief How far a flex container's content overflows its start edge on an axis, for
+    /// `justify-content` (or `align-content`, for the lines) @p alignment with free space @p available,
+    /// along an axis that @p reversed runs from the end to the start, as the render tree has it: what an
+    /// unsafe alignment pushes out of the start, which scrolling can reach.
+    /// @see https://drafts.csswg.org/css-align-3/#overflow-scroll-position
+    KRYS_NODISCARD LayoutUnit FlexContentStartOverflow(const css::used::ContentAlignment &alignment,
+                                                       LayoutUnit available, bool reversed) noexcept
+    {
+      if (available >= 0 || alignment.Overflow() == css::used::OverflowAlignment::Safe)
+      {
+        return 0_lu;
+      }
+      auto distribution = alignment.Distribution();
+      if (distribution == css::used::ContentDistribution::SpaceAround
+          || distribution == css::used::ContentDistribution::SpaceEvenly)
+      {
+        return -available / 2;
+      }
+      switch (alignment.Position())
+      {
+        case css::used::ContentPosition::Start:
+        case css::used::ContentPosition::Baseline:
+        case css::used::ContentPosition::LastBaseline: return 0_lu;
+        case css::used::ContentPosition::Center:       return -available / 2;
+        case css::used::ContentPosition::End:          return -available;
+        default:                                       return reversed ? -available : 0_lu;
+      }
     }
 
     /// @brief How far into a flex line's free space @p available the first item goes, for
@@ -2275,6 +2305,10 @@ namespace krys::web::layout
       /// @brief The block boxes whose top margins their containers' `margin-trim` trims, as they're laid out.
       HashSet<const Box *> _trimmedTopMargins;
 
+      /// @brief How far each flex container's content overflows its start edges, along its main axis and
+      /// across its lines, which its scrollable overflow takes in.
+      HashMap<const Box *, LayoutSize> _flexStartOverflows;
+
     public:
       explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
       {
@@ -2437,6 +2471,16 @@ namespace krys::web::layout
         auto client = ClientBoxRect(box, fragment, edges);
         auto overflow = client;
         auto limited = BlockLayoutIsScrollContainer(box) || Is<InitialContainingBlock>(box);
+        // A flex container's reaches past its start edges as far as its content alignment pushes it, as the
+        // render tree has it.
+        auto startOverflow = LayoutSize {};
+        if (auto found = _flexStartOverflows.find(&box); found != _flexStartOverflows.end())
+        {
+          startOverflow = found->second;
+        }
+        auto isColumn = box.IsFlexBox() && css::computed::IsColumnDirection(style.FlexDirection());
+        auto topAllowance = isColumn ? startOverflow.Width() : startOverflow.Height();
+        auto inlineAllowance = isColumn ? startOverflow.Height() : startOverflow.Width();
         // The viewport's writing mode is the root element's.
         const auto *root = Is<InitialContainingBlock>(box) ? box.FirstChild() : nullptr;
         auto writingMode =
@@ -2451,14 +2495,14 @@ namespace krys::web::layout
           {
             if (writingMode.IsHorizontal())
             {
-              rect.ShiftYEdgeTo(std::max(rect.Y(), client.Y()));
+              rect.ShiftYEdgeTo(std::max(rect.Y(), client.Y() - topAllowance));
               if (writingMode.IsInlineLeftToRight())
               {
-                rect.ShiftXEdgeTo(std::max(rect.X(), client.X()));
+                rect.ShiftXEdgeTo(std::max(rect.X(), client.X() - inlineAllowance));
               }
               else
               {
-                rect.ShiftMaxXEdgeTo(std::min(rect.MaxX(), client.MaxX()));
+                rect.ShiftMaxXEdgeTo(std::min(rect.MaxX(), client.MaxX() + inlineAllowance));
               }
             }
             else
@@ -2919,6 +2963,7 @@ namespace krys::web::layout
         // last in-flow child that has one.
         auto baseline = Maybe<LayoutUnit> {};
         auto firstBaseline = Maybe<LayoutUnit> {};
+        auto flexItemsBottom = Maybe<LayoutUnit> {};
         if (box.IsFlexBox())
         {
           auto flex = LayoutFlexItems(box, usedWidth, definiteHeight, minHeight, maxHeight,
@@ -2926,6 +2971,7 @@ namespace krys::web::layout
           contentHeight = flex.Height;
           baseline = flex.LastBaseline;
           firstBaseline = flex.FirstBaseline;
+          flexItemsBottom = flex.ItemsBottom;
         }
         else if (HasInlineContent(box))
         {
@@ -3151,8 +3197,9 @@ namespace krys::web::layout
         }
 
         // Its content reaches its padding below it, for scrolling: the client box's bottom edge, with an
-        // auto height.
-        auto clientBottom = contentTop + contentHeight + padding.Bottom;
+        // auto height; a flex container's, below its items' margin boxes, as the render tree has it.
+        auto clientBottom =
+          flexItemsBottom ? *flexItemsBottom + padding.Bottom : contentTop + contentHeight + padding.Bottom;
         // A table cell given its row's height for its children's percentages is still as high as its
         // content, which its row aligns in it.
         auto height = definiteHeight && !box.IsTableCell()
@@ -4292,6 +4339,8 @@ namespace krys::web::layout
         LayoutUnit Height;
         Maybe<LayoutUnit> FirstBaseline;
         Maybe<LayoutUnit> LastBaseline;
+        /// @brief The bottom of its items' margin boxes, which its padding goes below for scrolling.
+        LayoutUnit ItemsBottom;
       };
 
       /// @brief A flex line: its items, and where it goes along the cross axis and how much of it it takes.
@@ -4868,6 +4917,8 @@ namespace krys::web::layout
           }
         }
 
+        auto mainStartOverflow = 0_lu;
+        auto crossStartOverflow = 0_lu;
         auto justify = css::ToUsed<css::used::ContentAlignment>(
           style.JustifyContent(),
           css::used::ContentAlignment {css::used::ContentPosition::Normal,
@@ -4912,6 +4963,8 @@ namespace krys::web::layout
             freeSpace = 0_lu;
           }
           auto mainOffset = FlexContentStartOffset(justify, freeSpace, count, reversed);
+          mainStartOverflow =
+            std::max(mainStartOverflow, FlexContentStartOverflow(justify, freeSpace, reversed));
           auto spacing = FlexContentSpacing(justify.Distribution(), freeSpace, count);
           for (auto &item : line.Items)
           {
@@ -5033,6 +5086,7 @@ namespace krys::web::layout
           if (alignContent.Position() != css::used::ContentPosition::Start || lineGap
               || alignContent.Overflow() == css::used::OverflowAlignment::Safe || wrapReverse)
           {
+            crossStartOverflow = FlexContentStartOverflow(alignContent, available, wrapReverse);
             auto lineOffset = FlexContentStartOffset(alignContent, available, lineCount, wrapReverse, true);
             for (auto &line : lines)
             {
@@ -5238,9 +5292,12 @@ namespace krys::web::layout
         {
           for (auto &item : line.Items)
           {
+            result.ItemsBottom =
+              std::max(result.ItemsBottom, item.Fragment.BorderBoxRect.MaxY() + item.Edges.Margin.Bottom);
             fragment.Children.push_back(krys::move(item.Fragment));
           }
         }
+        _flexStartOverflows.insert_or_assign(&container, LayoutSize(mainStartOverflow, crossStartOverflow));
         return result;
       }
 

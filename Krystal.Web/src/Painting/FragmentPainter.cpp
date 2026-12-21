@@ -1434,14 +1434,15 @@ namespace krys::web::painting
       return outermost;
     }
 
-    /// @brief Whether @p box clips its content to its padding box: a block container whose overflow isn't
-    /// visible, or that contains its paint, other than the root, whose overflow is the viewport's, and the
-    /// body when its overflow is too.
+    /// @brief Whether @p box clips its content to its padding box: a block or flex container whose overflow
+    /// isn't visible, or that contains its paint, other than the root, whose overflow is the viewport's, and
+    /// the body when its overflow is too.
     /// @see https://drafts.csswg.org/css-overflow-3/#overflow-control
     /// @see https://drafts.csswg.org/css-contain-2/#paint-containment
     KRYS_NODISCARD bool ClipsOverflow(const layout::Box &box) noexcept
     {
-      if (!box.IsBlockContainer() || box.IsDocumentBox() || Is<layout::InitialContainingBlock>(box))
+      if ((!box.IsBlockContainer() && !box.IsFlexBox()) || box.IsDocumentBox()
+          || Is<layout::InitialContainingBlock>(box))
       {
         return false;
       }

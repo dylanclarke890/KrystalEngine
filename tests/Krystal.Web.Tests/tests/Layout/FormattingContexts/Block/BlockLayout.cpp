@@ -1921,4 +1921,36 @@ namespace krys::web::layout::tests
       u8R"html(<section style="height: auto"><table id=f><tr><td style="width: 100%">x</td><td style="width: 50px">xx</td></tr></table>)html"
       u8R"html(<div id=g><table id=h><tr><td style="width: 100%">x</td><td style="width: 50px">xx</td></tr></table></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: flex scroll containers match the render tree",
+            "[Layout][BlockLayout][css-flexbox-1][css-overflow-3]")
+  {
+    // A flex container that scrolls lays its items out inside its scrollbars, and scrolls over them in
+    // either direction, reversed too; an item that scrolls takes its scrollbars into its sizes.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 100px; height: 50px; margin-bottom: 10px } div { width: 40px; "
+      u8"height: 30px; flex-shrink: 0; border: 1px solid }",
+      u8R"html(<section id=a style="overflow: auto"><div id=b></div><div id=c></div><div id=d></div></section>)html"
+      u8R"html(<section id=e style="overflow: auto; flex-direction: row-reverse"><div id=f></div><div id=g></div><div id=h></div></section>)html"
+      u8R"html(<section id=i style="overflow: auto; flex-direction: column"><div id=j></div><div id=k></div></section>)html"
+      u8R"html(<section id=l style="overflow: scroll; flex-direction: column-reverse"><div id=m></div><div id=n></div></section>)html"
+      u8R"html(<section id=o style="overflow: auto; flex-wrap: wrap"><div id=p style="width: 60px"></div><div id=q style="width: 60px"></div></section>)html"
+      u8R"html(<section id=r style="overflow-y: scroll; height: auto"><div id=s style="flex: 1"></div><div id=t style="flex: 1; align-self: flex-end"></div></section>)html"
+      u8R"html(<section id=u style="overflow: auto; direction: rtl"><div id=v></div><div id=w></div><div id=x></div></section>)html"
+      u8R"html(<section><div id=y style="overflow: scroll; width: auto; flex-shrink: 1">xx</div><div id=z style="overflow-x: scroll; height: auto; width: auto">x</div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: auto"><div id=z1 style="overflow-y: scroll; width: auto; height: auto">xx</div></section>)html"));
+    // Content alignment pushing items out of the start lets scrolling reach them; padding goes below the
+    // items' margin boxes.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 100px; height: 50px; margin-bottom: 10px; overflow: auto } div { "
+      u8"width: 40px; height: 30px; flex-shrink: 0 }",
+      u8R"html(<section id=a style="justify-content: center"><div></div><div></div><div></div></section>)html"
+      u8R"html(<section id=b style="justify-content: flex-end; padding: 3px 4px"><div></div><div></div><div></div></section>)html"
+      u8R"html(<section id=c style="justify-content: space-around"><div></div><div></div><div></div></section>)html"
+      u8R"html(<section id=d style="justify-content: safe center"><div></div><div></div><div></div></section>)html"
+      u8R"html(<section id=e style="flex-wrap: wrap; align-content: flex-end"><div style="width: 80px"></div><div style="width: 80px"></div></section>)html"
+      u8R"html(<section id=f style="flex-wrap: wrap; align-content: center; padding-bottom: 5px"><div style="width: 80px; margin-bottom: 4px"></div><div style="width: 80px"></div></section>)html"
+      u8R"html(<section id=g style="flex-direction: column; justify-content: flex-end; padding: 2px"><div></div><div></div></section>)html"
+      u8R"html(<section id=h style="flex-wrap: wrap-reverse"><div style="width: 80px"></div><div style="width: 80px"></div></section>)html"));
+  }
 }
