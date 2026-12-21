@@ -40,6 +40,7 @@
 namespace krys::web::layout
 {
   using css::GridTrackSizingDirection;
+  using namespace css::literals;
 
   namespace
   {
@@ -289,6 +290,12 @@ namespace krys::web::layout
       bool _hasDefiniteHeight {false};
       Maybe<LayoutUnit> _minHeight;
       Maybe<LayoutUnit> _maxHeight;
+      Maybe<LayoutUnit> _minWidth;
+      Maybe<LayoutUnit> _maxWidth;
+      uint32 _autoRepeatRows {0};
+      uint32 _autoRepeatColumns {0};
+      List<uint32> _emptyRows;
+      List<uint32> _emptyColumns;
       GridSizerContentOffsets _offsetBetweenColumns;
       GridSizerContentOffsets _offsetBetweenRows;
 
@@ -299,9 +306,13 @@ namespace krys::web::layout
       }
 
       /// @brief The intrinsic widths: the columns sized with no definite width.
-      KRYS_NODISCARD GridItemWidths IntrinsicWidths() noexcept
+      KRYS_NODISCARD GridItemWidths IntrinsicWidths(Maybe<LayoutUnit> minWidth,
+                                                    Maybe<LayoutUnit> maxWidth) noexcept
       {
-        PlaceItems();
+        _minWidth = minWidth;
+        _maxWidth = maxWidth;
+        // FIXME: The rows' auto repeats in a definite height.
+        PlaceItems(null, null);
         Run(GridTrackSizingDirection::Columns, false, null);
         auto gutters =
           GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
@@ -314,13 +325,14 @@ namespace krys::web::layout
         _hasDefiniteHeight = contentHeight.has_value();
         _minHeight = minHeight;
         _maxHeight = maxHeight;
-        PlaceItems();
+        PlaceItems(contentWidth, contentHeight);
         _availableSpaceColumns = contentWidth;
 
         // 1. The columns, in the definite width.
         Run(GridTrackSizingDirection::Columns, true, contentWidth);
-        _offsetBetweenColumns = ContentPositionAndDistributionOffset(
-          GridTrackSizingDirection::Columns, *_freeSpaceColumns, static_cast<uint32>(_columns.size()));
+        _offsetBetweenColumns =
+          ContentPositionAndDistributionOffset(GridTrackSizingDirection::Columns, *_freeSpaceColumns,
+                                               NonCollapsedTracks(GridTrackSizingDirection::Columns));
 
         // 2. The rows, with the column sizes.
         if (contentHeight)
@@ -341,19 +353,22 @@ namespace krys::web::layout
         {
           _freeSpaceRows = height - trackBasedHeight;
         }
-        _offsetBetweenRows = ContentPositionAndDistributionOffset(
-          GridTrackSizingDirection::Rows, *_freeSpaceRows, static_cast<uint32>(_rows.size()));
+        _offsetBetweenRows =
+          ContentPositionAndDistributionOffset(GridTrackSizingDirection::Rows, *_freeSpaceRows,
+                                               NonCollapsedTracks(GridTrackSizingDirection::Rows));
 
         // 3. With percentage or flexible rows in an indefinite height, both again, the rows in the height
         // they gave it.
         if (_hasPercentSizedRowsIndefiniteHeight || _hasFlexibleMaxTrackBreadth)
         {
           Run(GridTrackSizingDirection::Columns, true, contentWidth);
-          _offsetBetweenColumns = ContentPositionAndDistributionOffset(
-            GridTrackSizingDirection::Columns, *_freeSpaceColumns, static_cast<uint32>(_columns.size()));
+          _offsetBetweenColumns =
+            ContentPositionAndDistributionOffset(GridTrackSizingDirection::Columns, *_freeSpaceColumns,
+                                                 NonCollapsedTracks(GridTrackSizingDirection::Columns));
           Run(GridTrackSizingDirection::Rows, true, height);
-          _offsetBetweenRows = ContentPositionAndDistributionOffset(
-            GridTrackSizingDirection::Rows, *_freeSpaceRows, static_cast<uint32>(_rows.size()));
+          _offsetBetweenRows =
+            ContentPositionAndDistributionOffset(GridTrackSizingDirection::Rows, *_freeSpaceRows,
+                                                 NonCollapsedTracks(GridTrackSizingDirection::Rows));
         }
 
         auto result = GridTrackLayout {};
@@ -373,7 +388,7 @@ namespace krys::web::layout
       KRYS_NODISCARD css::GridPlacementContainer PlacementContainer() const noexcept
       {
         // FIXME: The tracks auto repeat()s give.
-        return {&_style, 0, 0, nullptr};
+        return {&_style, _autoRepeatRows, _autoRepeatColumns, nullptr};
       }
 
       KRYS_NODISCARD GridTrackSizingDirection AutoPlacementMajorAxisDirection() const noexcept
@@ -406,12 +421,18 @@ namespace krys::web::layout
       /// @brief Places the items: those with definite positions, then those locked to a track in the
       /// auto-placement's major axis, then the rest.
       /// @see https://drafts.csswg.org/css-grid-2/#auto-placement-algo
-      void PlaceItems() noexcept
+      void PlaceItems(Maybe<LayoutUnit> availableWidth, Maybe<LayoutUnit> availableHeight) noexcept
       {
         if (!_items.empty() || _grid.NumTracks(GridTrackSizingDirection::Rows))
         {
           return;
         }
+        _autoRepeatColumns = ClampAutoRepeatTracks(
+          GridTrackSizingDirection::Columns,
+          AutoRepeatTracksCount(GridTrackSizingDirection::Columns, availableWidth, _minWidth, _maxWidth));
+        _autoRepeatRows = ClampAutoRepeatTracks(
+          GridTrackSizingDirection::Rows,
+          AutoRepeatTracksCount(GridTrackSizingDirection::Rows, availableHeight, _minHeight, _maxHeight));
         for (const auto *child = _container.FirstChild(); child; child = child->NextSibling())
         {
           if (!child->IsOutOfFlowPositioned())
@@ -499,6 +520,133 @@ namespace krys::web::layout
         }
         PlaceSpecifiedMajorAxisItems(specifiedMajorAxisAutoItems);
         PlaceAutoMajorAxisItems(autoMajorAxisAutoItems);
+        _emptyColumns = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Columns);
+        _emptyRows = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Rows);
+      }
+
+      /// @brief How many tracks `repeat(auto-fill)` or `repeat(auto-fit)` gives the grid in @p direction: as
+      /// many repetitions as fit @p availableSize, or with that indefinite, its max size, or as many as its
+      /// min size needs; one with neither.
+      /// @see https://drafts.csswg.org/css-grid-2/#auto-repeat
+      KRYS_NODISCARD uint32 AutoRepeatTracksCount(GridTrackSizingDirection direction,
+                                                  Maybe<LayoutUnit> availableSize, Maybe<LayoutUnit> minSize,
+                                                  Maybe<LayoutUnit> maxSize) const noexcept
+      {
+        const auto &tracks = _style.GridTemplateList(direction);
+        const auto &autoRepeatTracks = tracks.AutoRepeatSizes;
+        auto autoRepeatTrackListLength = static_cast<uint32>(autoRepeatTracks.size());
+        if (!autoRepeatTrackListLength)
+        {
+          return 0;
+        }
+        auto needsToFulfillMinimumSize = false;
+        if (!availableSize)
+        {
+          // FIXME: A min size from the aspect ratio.
+          if (!maxSize && !minSize)
+          {
+            return autoRepeatTrackListLength;
+          }
+          needsToFulfillMinimumSize = !maxSize;
+          availableSize = std::max(minSize.value_or(0_lu), maxSize.value_or(0_lu));
+          if (maxSize && *maxSize < *availableSize)
+          {
+            availableSize = std::max(minSize.value_or(0_lu), *maxSize);
+          }
+        }
+        auto zoom = _style.UsedZoomForLength();
+        auto autoRepeatTracksSize = 0_lu;
+        for (const auto &autoTrackSize : autoRepeatTracks)
+        {
+          const auto &minBreadth = autoTrackSize.MinTrackBreadth();
+          const auto &maxBreadth = autoTrackSize.MaxTrackBreadth();
+          auto hasDefiniteMax = maxBreadth.IsLength() && !maxBreadth.IsContentSized();
+          auto hasDefiniteMin = minBreadth.IsLength() && !minBreadth.IsContentSized();
+          auto evaluate = [&](const css::computed::GridTrackBreadth &breadth)
+          {
+            return css::ToUsedKeywordsAsZero<LayoutUnit>(breadth.Length(), *availableSize, zoom);
+          };
+          autoRepeatTracksSize += hasDefiniteMax && hasDefiniteMin
+                                    ? std::max(evaluate(minBreadth), evaluate(maxBreadth))
+                                  : hasDefiniteMax ? evaluate(maxBreadth)
+                                                   : evaluate(minBreadth);
+        }
+        // At least 1px, so as not to divide by zero.
+        autoRepeatTracksSize = std::max(1_lu, autoRepeatTracksSize);
+        // There's always at least one repetition.
+        auto tracksSize = autoRepeatTracksSize;
+        for (const auto &track : tracks.Sizes)
+        {
+          auto hasDefiniteMax =
+            track.MaxTrackBreadth().IsLength() && !track.MaxTrackBreadth().IsContentSized();
+          tracksSize += css::ToUsedKeywordsAsZero<LayoutUnit>(
+            hasDefiniteMax ? track.MaxTrackBreadth().Length() : track.MinTrackBreadth().Length(),
+            *availableSize, zoom);
+        }
+        // The gaps as if it repeated once; those between repetitions come with them.
+        auto gapSize = GridGap(direction, availableSize);
+        tracksSize += gapSize * static_cast<int>(tracks.Sizes.size() + autoRepeatTrackListLength - 1);
+        auto freeSpace = *availableSize - tracksSize;
+        if (freeSpace <= 0)
+        {
+          return autoRepeatTrackListLength;
+        }
+        auto autoRepeatSizeWithGap =
+          autoRepeatTracksSize + gapSize * static_cast<int>(autoRepeatTrackListLength);
+        auto repetitions = 1 + (freeSpace / autoRepeatSizeWithGap).ToUnsigned();
+        freeSpace -= autoRepeatSizeWithGap * static_cast<int>(repetitions - 1);
+        // With only a min size, enough repetitions to fill it.
+        if (needsToFulfillMinimumSize && freeSpace)
+        {
+          ++repetitions;
+        }
+        return repetitions * autoRepeatTrackListLength;
+      }
+
+      KRYS_NODISCARD uint32 ClampAutoRepeatTracks(GridTrackSizingDirection direction,
+                                                  uint32 autoRepeatTracks) const noexcept
+      {
+        if (!autoRepeatTracks)
+        {
+          return 0;
+        }
+        auto insertionPoint = _style.GridTemplateList(direction).AutoRepeatInsertionPoint;
+        auto maxTracks = static_cast<uint32>(css::computed::GridPosition::Max());
+        if (!insertionPoint)
+        {
+          return std::min(autoRepeatTracks, maxTracks);
+        }
+        if (insertionPoint >= maxTracks)
+        {
+          return 0;
+        }
+        return std::min(autoRepeatTracks, maxTracks - insertionPoint);
+      }
+
+      KRYS_NODISCARD uint32 AutoRepeatTracks(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _autoRepeatColumns : _autoRepeatRows;
+      }
+
+      /// @brief The `auto-fit` tracks no item is in, which collapse.
+      KRYS_NODISCARD List<uint32> EmptyTracksForAutoRepeat(GridTrackSizingDirection direction) const noexcept
+      {
+        List<uint32> emptyTracks;
+        if (_style.GridTemplateList(direction).AutoRepeatType != css::computed::AutoRepeatType::Fit)
+        {
+          return emptyTracks;
+        }
+        auto first =
+          _style.GridTemplateList(direction).AutoRepeatInsertionPoint + _grid.ExplicitGridStart(direction);
+        for (auto trackIndex = first; trackIndex < first + AutoRepeatTracks(direction); ++trackIndex)
+        {
+          GridSizerIterator iterator(_grid, direction, trackIndex);
+          if (!_grid.HasGridItems() || !iterator.NextGridItem())
+          {
+            emptyTracks.push_back(trackIndex);
+          }
+        }
+        return emptyTracks;
       }
 
       void PlaceSpecifiedMajorAxisItems(const List<const ElementBox *> &items) noexcept
@@ -652,15 +800,87 @@ namespace krys::web::layout
                                                      _style.UsedZoomForLength());
       }
 
-      KRYS_NODISCARD LayoutUnit GuttersSize(GridTrackSizingDirection direction, uint32 /*startLine*/,
-                                            uint32 span, Maybe<LayoutUnit> availableSize) const noexcept
+      KRYS_NODISCARD const List<uint32> &EmptyTracks(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _emptyColumns : _emptyRows;
+      }
+
+      KRYS_NODISCARD bool IsEmptyAutoRepeatTrack(GridTrackSizingDirection direction,
+                                                 uint32 track) const noexcept
+      {
+        return std::ranges::binary_search(EmptyTracks(direction), track);
+      }
+
+      KRYS_NODISCARD uint32 NonCollapsedTracks(GridTrackSizingDirection direction) const noexcept
+      {
+        return static_cast<uint32>(Tracks(direction).size() - EmptyTracks(direction).size());
+      }
+
+      /// @brief The gaps in @p span tracks from @p startLine: none around collapsed tracks but one between
+      /// the tracks either side of them, and none at the grid's edges.
+      KRYS_NODISCARD LayoutUnit GuttersSize(GridTrackSizingDirection direction, uint32 startLine, uint32 span,
+                                            Maybe<LayoutUnit> availableSize) const noexcept
       {
         if (span <= 1)
         {
           return 0_lu;
         }
-        // FIXME: Gutters collapsing around empty auto-fit tracks.
-        return GridGap(direction, availableSize) * static_cast<int>(span - 1);
+        auto gap = GridGap(direction, availableSize);
+        const auto &emptyTracks = EmptyTracks(direction);
+        if (emptyTracks.empty())
+        {
+          return gap * static_cast<int>(span - 1);
+        }
+        auto gapAccumulator = 0_lu;
+        auto endLine = startLine + span;
+        for (auto line = startLine; line < endLine - 1; ++line)
+        {
+          if (!IsEmptyAutoRepeatTrack(direction, line))
+          {
+            gapAccumulator += gap;
+          }
+        }
+        // The loop adds one gap too many for collapsed tracks at the end.
+        if (gapAccumulator && IsEmptyAutoRepeatTrack(direction, endLine - 1))
+        {
+          gapAccumulator -= gap;
+        }
+        // Starting on a collapsed track, the gap before it counts if a track before it isn't collapsed.
+        size_t nonEmptyTracksBeforeStartLine = 0;
+        if (startLine && IsEmptyAutoRepeatTrack(direction, startLine))
+        {
+          nonEmptyTracksBeforeStartLine = startLine;
+          for (auto it = emptyTracks.begin(); *it != startLine; ++it)
+          {
+            --nonEmptyTracksBeforeStartLine;
+          }
+          if (nonEmptyTracksBeforeStartLine)
+          {
+            gapAccumulator += gap;
+          }
+        }
+        // Ending on a collapsed track, the gap after it counts if a track after it isn't collapsed.
+        if (IsEmptyAutoRepeatTrack(direction, endLine - 1))
+        {
+          auto nonEmptyTracksAfterEndLine = _grid.NumTracks(direction) - endLine;
+          auto current = std::ranges::lower_bound(emptyTracks, endLine - 1);
+          for (auto it = current + 1; it != emptyTracks.end(); ++it)
+          {
+            --nonEmptyTracksAfterEndLine;
+          }
+          if (nonEmptyTracksAfterEndLine)
+          {
+            if (!nonEmptyTracksBeforeStartLine)
+            {
+              gapAccumulator += gap;
+            }
+          }
+          else if (nonEmptyTracksBeforeStartLine)
+          {
+            gapAccumulator -= gap;
+          }
+        }
+        return gapAccumulator;
       }
 
       /// @brief The track size for track @p translatedIndex as specified: an explicit track's, or an implicit
@@ -669,8 +889,12 @@ namespace krys::web::layout
         RawGridTrackSize(GridTrackSizingDirection direction, uint32 translatedIndex) const noexcept
       {
         const auto &autoTrackStyles = _style.GridAutoList(direction);
-        const auto &trackStyles = _style.GridTemplateList(direction).Sizes;
-        auto explicitTracksCount = static_cast<uint32>(trackStyles.size());
+        const auto &templateList = _style.GridTemplateList(direction);
+        const auto &trackStyles = templateList.Sizes;
+        const auto &autoRepeatTrackStyles = templateList.AutoRepeatSizes;
+        auto insertionPoint = templateList.AutoRepeatInsertionPoint;
+        auto autoRepeatTracksCount = AutoRepeatTracks(direction);
+        auto explicitTracksCount = static_cast<uint32>(trackStyles.size()) + autoRepeatTracksCount;
         auto untranslatedIndex =
           static_cast<int>(translatedIndex) - static_cast<int>(_grid.ExplicitGridStart(direction));
         auto autoTrackStylesSize = static_cast<int>(autoTrackStyles.size());
@@ -686,7 +910,16 @@ namespace krys::web::layout
           return autoTrackStyles[(static_cast<uint32>(untranslatedIndex) - explicitTracksCount)
                                  % static_cast<uint32>(autoTrackStylesSize)];
         }
-        return trackStyles[static_cast<size_t>(untranslatedIndex)];
+        auto index = static_cast<uint32>(untranslatedIndex);
+        if (!autoRepeatTracksCount || index < insertionPoint)
+        {
+          return trackStyles[index];
+        }
+        if (index < insertionPoint + autoRepeatTracksCount)
+        {
+          return autoRepeatTrackStyles[(index - insertionPoint) % autoRepeatTrackStyles.size()];
+        }
+        return trackStyles[index - autoRepeatTracksCount];
       }
 
       /// @brief The track size the algorithm uses: percentages with no definite space and flexible minimums
@@ -694,6 +927,11 @@ namespace krys::web::layout
       KRYS_NODISCARD css::computed::GridTrackSize
         CalculateGridTrackSize(GridTrackSizingDirection direction, uint32 translatedIndex) const noexcept
       {
+        // An empty auto-fit track collapses.
+        if (IsEmptyAutoRepeatTrack(direction, translatedIndex))
+        {
+          return css::computed::GridTrackSize {0_css_px};
+        }
         const auto &trackSize = RawGridTrackSize(direction, translatedIndex);
         if (trackSize.IsFitContent())
         {
@@ -852,6 +1090,8 @@ namespace krys::web::layout
         layout.Gap = GridGap(
           direction, _style.Gap(direction).IsPercentOrCalculated() ? Maybe<LayoutUnit>(contentSize) : null);
         layout.DistributionOffset = offsets.DistributionOffset;
+        layout.CollapsedTracks = EmptyTracks(direction);
+        const auto &emptyTracks = layout.CollapsedTracks;
         auto numberOfLines = tracks.size() + 1;
         layout.Positions.resize(numberOfLines);
         layout.Positions[0] = offsets.PositionOffset;
@@ -861,14 +1101,42 @@ namespace krys::web::layout
         }
         if (numberOfLines > 1)
         {
+          // With collapsed tracks, the gaps go in after, as only the tracks around them show where they are.
+          auto gap = emptyTracks.empty() ? layout.Gap : 0_lu;
           auto nextToLastLine = numberOfLines - 2;
+          auto lastLine = numberOfLines - 1;
           for (size_t i = 0; i < nextToLastLine; ++i)
           {
             layout.Positions[i + 1] =
-              layout.Positions[i] + offsets.DistributionOffset + layout.Sizes[i] + layout.Gap;
+              layout.Positions[i] + offsets.DistributionOffset + layout.Sizes[i] + gap;
           }
-          layout.Positions[numberOfLines - 1] =
-            layout.Positions[nextToLastLine] + layout.Sizes[nextToLastLine];
+          layout.Positions[lastLine] = layout.Positions[nextToLastLine] + layout.Sizes[nextToLastLine];
+          // Collapsed tracks' gaps coincide, and at the grid's edges are none.
+          if (!emptyTracks.empty())
+          {
+            auto remainingEmptyTracks = emptyTracks.size();
+            auto offsetAccumulator = 0_lu;
+            auto gapAccumulator = 0_lu;
+            for (uint32 i = 1; i < lastLine; ++i)
+            {
+              if (IsEmptyAutoRepeatTrack(direction, i - 1))
+              {
+                --remainingEmptyTracks;
+                offsetAccumulator += offsets.DistributionOffset;
+              }
+              else
+              {
+                // Once for any number of collapsed tracks between two that aren't.
+                auto allRemainingTracksAreEmpty = remainingEmptyTracks == lastLine - i;
+                if (!allRemainingTracksAreEmpty || !IsEmptyAutoRepeatTrack(direction, i))
+                {
+                  gapAccumulator += layout.Gap;
+                }
+              }
+              layout.Positions[i] += gapAccumulator - offsetAccumulator;
+            }
+            layout.Positions[lastLine] += gapAccumulator - offsetAccumulator;
+          }
         }
         return layout;
       }
@@ -1593,6 +1861,8 @@ namespace krys::web::layout
         auto freeSpace = *FreeSpace(_direction);
         DistributeSpaceToTracks(false, GridSizerPhase::MaximizeTracks, tracksForDistribution, nullptr,
                                 freeSpace);
+        // What the tracks take is no longer free.
+        SetFreeSpace(_direction, freeSpace);
         for (auto *track : tracksForDistribution)
         {
           track->SetBaseSize(track->PlannedSize());
@@ -1812,8 +2082,9 @@ namespace krys::web::layout
   {
     auto start = Positions[span.StartLine()];
     auto end = Positions[span.EndLine()];
-    // The positions include the gaps and content distribution's space, but the last track has none after.
-    if (span.EndLine() < Positions.size() - 1)
+    // The positions include the gaps and content distribution's space, but the last track has none after,
+    // nor a collapsed one.
+    if (span.EndLine() < Positions.size() - 1 && !std::ranges::binary_search(CollapsedTracks, span.EndLine()))
     {
       end -= Gap + DistributionOffset;
     }
@@ -1825,11 +2096,12 @@ namespace krys::web::layout
     return Positions[span.EndLine() - 1] - Positions[span.StartLine()] + Sizes[span.EndLine() - 1];
   }
 
-  GridItemWidths GridTrackSizer::IntrinsicWidths(const ElementBox &container,
-                                                 GridItemMeasurer &measurer) noexcept
+  GridItemWidths GridTrackSizer::IntrinsicWidths(const ElementBox &container, GridItemMeasurer &measurer,
+                                                 Maybe<LayoutUnit> minWidth,
+                                                 Maybe<LayoutUnit> maxWidth) noexcept
   {
     GridSizerAlgorithm algorithm(container, measurer);
-    return algorithm.IntrinsicWidths();
+    return algorithm.IntrinsicWidths(minWidth, maxWidth);
   }
 
   GridTrackLayout GridTrackSizer::Layout(const ElementBox &container, GridItemMeasurer &measurer,

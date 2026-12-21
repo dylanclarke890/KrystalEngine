@@ -4418,8 +4418,8 @@ namespace krys::web::layout
       };
 
       /// @brief A grid item's used `justify-self` (along @p inlineAxis) or `align-self`: a non-replaced
-      /// item's
-      /// normal alignment stretches it, a replaced one's puts it at the start, as the render tree has it.
+      /// item's normal alignment stretches it, a replaced one's puts it at the start, as the render tree has
+      /// it.
       /// @see https://drafts.csswg.org/css-align-3/#justify-grid
       KRYS_NODISCARD static css::used::SelfAlignment
         GridItemAlignment(const ElementBox &container, const ElementBox &item, bool inlineAxis) noexcept
@@ -7643,9 +7643,20 @@ namespace krys::web::layout
         }
         if (box.IsGridBox())
         {
-          auto unusedFloats = CreateUnique<PlacedFloats>(box);
+          auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
           GridMeasurer measurer(*this, box, *unusedFloats);
-          auto gridWidths = GridTrackSizer::IntrinsicWidths(box, measurer);
+          const auto &gridStyle = box.Style();
+          auto gridEdges = ResolveBlockLayoutBoxEdges(gridStyle, 0_lu);
+          gridEdges.Scrollbar = ScrollbarSpace(box);
+          auto gridWidthFromStyle = [&](const auto &length)
+          {
+            return BlockLayoutLessScrollbars(
+              BlockLayoutContentSize(length, null, gridEdges.HorizontalBorderAndPadding(), gridStyle),
+              gridEdges.Scrollbar.Left + gridEdges.Scrollbar.Right, gridStyle);
+          };
+          auto gridWidths =
+            GridTrackSizer::IntrinsicWidths(box, measurer, gridWidthFromStyle(gridStyle.MinWidth()),
+                                            gridWidthFromStyle(gridStyle.MaxWidth()));
           return {gridWidths.Minimum, gridWidths.Maximum};
         }
         if (box.IsReplacedBox())

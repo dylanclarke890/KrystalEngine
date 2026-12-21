@@ -2034,4 +2034,29 @@ namespace krys::web::layout::tests
       u8R"html(<section style="justify-content: space-between; align-content: space-around; justify-items: start; align-items: start"><div id=g>x</div><div id=h>x</div><div id=i style="grid-column: span 2">x</div></section>)html"
       u8R"html(<section style="justify-content: space-evenly; align-content: stretch; grid-template-rows: auto auto; direction: rtl"><div id=j>x</div><div id=k>x</div><div id=l style="width: 30px; justify-self: end">x</div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: grid placement by names and intrinsic grid widths match the render tree",
+            "[Layout][BlockLayout][css-grid-2]")
+  {
+    // Shrink-to-fit grid containers take their columns' intrinsic sizes.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 300px; margin-bottom: 10px } .g { display: grid; float: left; clear: left; border: "
+      u8"1px solid; gap: 3px } div div { border: 1px solid }",
+      u8R"html(<section><div id=a class=g style="grid-template-columns: auto 1fr 20px"><div>xx xxx</div><div>xxxx</div><div>x</div></div>)html"
+      u8R"html(<div id=b class=g style="grid-template-columns: minmax(10px, max-content) fit-content(30px)"><div>xx xxx</div><div>xxxxxx xx</div></div>)html"
+      u8R"html(<div id=c class=g><div style="grid-column: span 2">xxxxxxx</div><div>x</div><div>xx</div></div></section>)html"
+      u8R"html(<section style="position: relative; height: 40px"><div id=d style="display: grid; position: absolute; grid-template-columns: 1fr 1fr"><div>xx xx</div><div>x</div></div></section>)html"));
+    // Named lines and areas, and auto repeats.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px; border: 1px solid } div { border: 1px "
+      u8"solid }",
+      u8R"html(<section style="grid-template-columns: [a] 50px [b c] 60px [d] 1fr [e]"><div id=a style="grid-column: b / e">x</div><div id=b style="grid-column: a">x</div><div id=c style="grid-column: c / span d">x</div></section>)html"
+      u8R"html(<section style="grid-template-areas: 'head head' 'side main'; grid-template-columns: 80px 1fr"><div id=d style="grid-area: main">x</div><div id=e style="grid-area: head">x</div><div id=f style="grid-area: side">x</div><div id=g style="grid-column: main-start / main-end">x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: repeat(auto-fill, 70px); gap: 5px"><div id=h>x</div><div id=i>x</div><div id=j>x</div><div id=k>x</div><div id=l>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: repeat(auto-fit, minmax(50px, 1fr))"><div id=m>x</div><div id=n>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 20px [x] repeat(auto-fill, [y] 40px) 30px; gap: 4px"><div id=o style="grid-column: y 2">x</div><div id=p style="grid-column: -2">x</div></section>)html"
+      u8R"html(<section style="grid-template-rows: repeat(auto-fill, 20px); height: 70px; grid-auto-flow: column"><div id=q>x</div><div id=r>x</div><div id=s>x</div><div id=t>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 20px repeat(auto-fit, 40px) 30px; gap: 6px; justify-content: space-between"><div id=u>x</div><div id=v style="grid-column: -2">x</div><div id=w style="grid-column: -3">x</div></section>)html"
+      u8R"html(<section style="grid-template-rows: repeat(auto-fill, 25px); min-height: 60px; grid-auto-flow: column"><div id=x>x</div><div id=y>x</div><div id=z>x</div><div id=z1>x</div></section>)html"));
+  }
 }

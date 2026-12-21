@@ -95,6 +95,8 @@ namespace krys::web::layout
     LayoutUnit Gap;
     /// @brief The space content distribution puts between tracks, besides the gap.
     LayoutUnit DistributionOffset;
+    /// @brief The empty `auto-fit` tracks, in order, which collapse with the gaps around them.
+    List<uint32> CollapsedTracks;
 
     /// @brief Where @p span starts and ends: its first track's start and its last track's end.
     KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit> AreaPosition(const GridSpan &span) const noexcept;
@@ -119,9 +121,13 @@ namespace krys::web::layout
   class GridTrackSizer
   {
   public:
-    /// @brief The grid's intrinsic widths: its columns' and gaps' when sized with no definite width.
+    /// @brief The grid's intrinsic widths: its columns' and gaps' when sized with no definite width, as
+    /// many `auto-fill` or `auto-fit` columns as fit its content min width @p minWidth and max width
+    /// @p maxWidth.
     KRYS_NODISCARD static GridItemWidths IntrinsicWidths(const ElementBox &container,
-                                                         GridItemMeasurer &measurer) noexcept;
+                                                         GridItemMeasurer &measurer,
+                                                         Maybe<LayoutUnit> minWidth,
+                                                         Maybe<LayoutUnit> maxWidth) noexcept;
 
     /// @brief Lays the grid's tracks out in a content box @p contentWidth wide and, if definite,
     /// @p contentHeight high, or else between @p minHeight and @p maxHeight.
