@@ -64,58 +64,68 @@ namespace krys::web
                         AdjustRadiusForMarginBoxShape(radius.Height(), adjacentMargins.Height()));
     }
 
-    KRYS_NODISCARD LayoutRoundedRect::Radii ComputeMarginBoxShapeRadii(const LayoutRoundedRect::Radii &radii,
-                                                                       const RenderBox &renderer) noexcept
+    KRYS_NODISCARD LayoutRoundedRect::Radii
+      ComputeMarginBoxShapeRadii(const LayoutRoundedRect::Radii &radii,
+                                 const RectEdges<LayoutUnit> &margins) noexcept
     {
       return LayoutRoundedRect::Radii(
-        ComputeMarginBoxShapeRadius(radii.TopLeft(), LayoutSize(renderer.MarginLeft(), renderer.MarginTop())),
-        ComputeMarginBoxShapeRadius(radii.TopRight(),
-                                    LayoutSize(renderer.MarginRight(), renderer.MarginTop())),
-        ComputeMarginBoxShapeRadius(radii.BottomLeft(),
-                                    LayoutSize(renderer.MarginLeft(), renderer.MarginBottom())),
-        ComputeMarginBoxShapeRadius(radii.BottomRight(),
-                                    LayoutSize(renderer.MarginRight(), renderer.MarginBottom())));
+        ComputeMarginBoxShapeRadius(radii.TopLeft(), LayoutSize(margins.Left(), margins.Top())),
+        ComputeMarginBoxShapeRadius(radii.TopRight(), LayoutSize(margins.Right(), margins.Top())),
+        ComputeMarginBoxShapeRadius(radii.BottomLeft(), LayoutSize(margins.Left(), margins.Bottom())),
+        ComputeMarginBoxShapeRadius(radii.BottomRight(), LayoutSize(margins.Right(), margins.Bottom())));
     }
   }
 
   LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
                                                   const RenderBox &renderer) noexcept
   {
-    const css::ComputedStyle &style = renderer.Style();
+    auto borderWidths = renderer.BorderWidths();
+    auto padding = renderer.Padding();
+    return ComputeRoundedRectForBoxShape(
+      box, renderer.Style(), renderer.BorderBoxRect(),
+      {renderer.MarginTop(), renderer.MarginRight(), renderer.MarginBottom(), renderer.MarginLeft()},
+      {borderWidths.Top() + padding.Top(), borderWidths.Right() + padding.Right(),
+       borderWidths.Bottom() + padding.Bottom(), borderWidths.Left() + padding.Left()});
+  }
+
+  LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
+                                                  const css::ComputedStyle &style,
+                                                  const LayoutRect &borderBoxRect,
+                                                  const RectEdges<LayoutUnit> &margins,
+                                                  const RectEdges<LayoutUnit> &contentInsets) noexcept
+  {
     switch (box)
     {
       case css::computed::GeometryBox::MarginBox:
       {
+        auto marginBox = borderBoxRect;
+        Expand(marginBox, margins);
         if (!css::computed::HasBorderRadius(style))
         {
-          return LayoutRoundedRect(renderer.MarginBoxRect(), LayoutRoundedRect::Radii());
+          return LayoutRoundedRect(marginBox, LayoutRoundedRect::Radii());
         }
-
-        auto marginBox = renderer.MarginBoxRect();
-        auto borderShape = BorderShape::ShapeForBorderRect(style, renderer.BorderBoxRect());
-        LayoutRoundedRect::Radii radii = ComputeMarginBoxShapeRadii(borderShape.Radii(), renderer);
+        auto borderShape = BorderShape::ShapeForBorderRect(style, borderBoxRect);
+        LayoutRoundedRect::Radii radii = ComputeMarginBoxShapeRadii(borderShape.Radii(), margins);
         radii.Scale(CalcBorderRadiiConstraintScaleFor(marginBox, radii));
         return LayoutRoundedRect(marginBox, radii);
       }
       case css::computed::GeometryBox::PaddingBox:
-        return BorderShape::ShapeForBorderRect(style, renderer.BorderBoxRect()).DeprecatedInnerRoundedRect();
+        return BorderShape::ShapeForBorderRect(style, borderBoxRect).DeprecatedInnerRoundedRect();
       // fill-box compute to content-box for HTML elements.
       case css::computed::GeometryBox::FillBox:
       case css::computed::GeometryBox::ContentBox:
-      {
-        auto borderShape = renderer.BorderShapeForContentClipping(renderer.BorderBoxRect());
-        return borderShape.DeprecatedInnerRoundedRect();
-      }
+        return BorderShape::ShapeForBorderRect(style, borderBoxRect, contentInsets)
+          .DeprecatedInnerRoundedRect();
       // stroke-box, view-box compute to border-box for HTML elements.
       case css::computed::GeometryBox::BorderBox:
       case css::computed::GeometryBox::StrokeBox:
       case css::computed::GeometryBox::ViewBox:
       case css::computed::GeometryBox::BoxMissing:
-        return BorderShape::ShapeForBorderRect(style, renderer.BorderBoxRect()).DeprecatedRoundedRect();
+        return BorderShape::ShapeForBorderRect(style, borderBoxRect).DeprecatedRoundedRect();
     }
 
     krys_debug_assert(false);
-    return BorderShape::ShapeForBorderRect(style, renderer.BorderBoxRect()).DeprecatedRoundedRect();
+    return BorderShape::ShapeForBorderRect(style, borderBoxRect).DeprecatedRoundedRect();
   }
 
   LayoutRect BoxLayoutShape::ShapeMarginLogicalBoundingBox() const noexcept

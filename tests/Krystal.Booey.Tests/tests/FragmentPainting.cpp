@@ -224,6 +224,30 @@ namespace krys::boo::tests
       u8R"html(and <span style="float: right; overflow: hidden; width: 30px; height: 20px; background: gold">floated</span></p>)html");
   }
 
+  TEST_CASE("FragmentPainting: clip paths and clip match the render tree's", "[FragmentPainting]")
+  {
+    // A clip path clips a box and everything in it to a basic shape in its reference box, or to the rounded
+    // rect of a box; `clip` clips an absolutely positioned box and everything in it to a rect. (On an inline
+    // box, a clip path's reference box is its pieces' bounds, where the render tree's is its layer's, which
+    // comes out narrower: https://github.com/w3c/csswg-drafts/issues/6383.)
+    CheckFragmentPaintingMatchesRenderTree(
+      "clip-paths",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } .c { width: 36px; height: 28px; )html"
+      u8R"html(border: 4px solid teal; padding: 4px; margin: 4px; background: orange; display: inline-block; )html"
+      u8R"html(vertical-align: top }</style>)html"
+      u8R"html(<div class=c style="clip-path: circle(40%)">Circle</div>)html"
+      u8R"html(<div class=c style="clip-path: polygon(0 0, 100% 50%, 0 100%) content-box">Tri</div>)html"
+      u8R"html(<div class=c style="clip-path: inset(5px 10px round 8px) padding-box"></div>)html"
+      u8R"html(<div class=c style="clip-path: ellipse(50% 30%) margin-box"></div>)html"
+      u8R"html(<div class=c style="clip-path: padding-box; border-radius: 14px"></div>)html"
+      u8R"html(<div class=c style="clip-path: margin-box; border-radius: 10px"></div>)html"
+      u8R"html(<div class=c style="clip-path: circle(50%); position: relative"><div style="position: absolute; left: 30px; )html"
+      u8R"html(top: 20px; width: 50px; height: 50px; background: purple"></div></div>)html"
+      u8R"html(<div style="position: absolute; left: 190px; top: 125px; width: 80px; height: 60px; background: pink; )html"
+      u8R"html(clip: rect(10px, 60px, 50px, auto)"><div style="position: absolute; left: 30px; top: 30px; width: 60px; )html"
+      u8R"html(height: 40px; background: navy"></div></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")
   {
     // Each side paints in its style, joined at the corners, following the border radii; inline boxes leave

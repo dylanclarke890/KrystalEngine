@@ -39,6 +39,12 @@ namespace krys::web
   class RenderBox;
 
   /// @brief The rounded rect of @p renderer's @p box, for a box shape.
+  /// @brief The rounded rect of @p box of a box with @p style, whose border box is @p borderBoxRect, with
+  /// @p margins, and its content box @p contentInsets in from its border box, for a box without a renderer.
+  KRYS_NODISCARD LayoutRoundedRect ComputeRoundedRectForBoxShape(
+    css::computed::GeometryBox box, const css::ComputedStyle &style, const LayoutRect &borderBoxRect,
+    const RectEdges<LayoutUnit> &margins, const RectEdges<LayoutUnit> &contentInsets) noexcept;
+
   KRYS_NODISCARD LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
                                                                  const RenderBox &renderer) noexcept;
 

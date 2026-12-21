@@ -1936,10 +1936,27 @@ namespace krys::web::layout
           fragment.Children.push_back(krys::move(laidOut.Fragment));
         }
         PlaceOutOfFlowBoxes(root, fragment, LayoutRect(LayoutPoint {}, viewportSize));
+        RecordMargins(fragment);
         return fragment;
       }
 
     private:
+      /// @brief Records the used margins of @p fragment and those under it.
+      void RecordMargins(BoxFragment &fragment) const noexcept
+      {
+        if (!Is<InitialContainingBlock>(*fragment.GeneratingBox)
+            && _layoutState->HasBoxGeometry(*fragment.GeneratingBox))
+        {
+          const auto &geometry = _layoutState->GeometryForBox(*fragment.GeneratingBox);
+          fragment.Margin = {geometry.MarginBefore(), geometry.MarginEnd(), geometry.MarginAfter(),
+                             geometry.MarginStart()};
+        }
+        for (auto &child : fragment.Children)
+        {
+          RecordMargins(child);
+        }
+      }
+
       /// @brief Whether @p box, whose height is auto, passes its containing block's height on to its
       /// children's percentage heights, as in quirks mode most blocks do.
       /// @see https://quirks.spec.whatwg.org/#the-percentage-height-calculation-quirk

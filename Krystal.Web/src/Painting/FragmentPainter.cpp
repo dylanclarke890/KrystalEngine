@@ -10,8 +10,10 @@
 #include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
+#include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
@@ -38,6 +40,7 @@
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
+#include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
@@ -1272,12 +1275,56 @@ namespace krys::web::painting
              || IsNormalFlowLayerFragment(fragment);
     }
 
-    /// @brief A box clipping its overflow, at @p BorderBox.
+    /// @brief A box clipping its overflow, at @p BorderBox, or with @p IsClipProperty, an absolutely
+    /// positioned box clipping itself and its content by its `clip`.
     struct FragmentOverflowClip
     {
       const layout::Box *Box;
       LayoutRect BorderBox;
+      bool IsClipProperty {false};
     };
+
+    /// @brief Whether @p box clips itself and its content by its `clip`: absolutely positioned, with one.
+    /// @see https://drafts.csswg.org/css-masking-1/#clip-property
+    KRYS_NODISCARD bool HasClipProperty(const layout::Box &box) noexcept
+    {
+      return box.IsOutOfFlowPositioned() && !box.Style().Clip().IsAuto();
+    }
+
+    /// @brief The rect @p style's `clip` leaves of the border box @p borderBox: its offsets from the border
+    /// box's top left, an auto one at the border box's edge, as the render tree resolves them.
+    KRYS_NODISCARD LayoutRect FragmentClipPropertyRect(const css::ComputedStyle &style,
+                                                       const LayoutRect &borderBox) noexcept
+    {
+      auto clipRect = borderBox;
+      return style.Clip().SwitchOn(
+        [&](const css::keywords::Auto &) { return clipRect; },
+        [&](const css::computed::ClipRect &rect)
+        {
+          auto zoom = style.UsedZoomForLength();
+          if (auto left = (*rect.Value)->Left().TryLength())
+          {
+            auto offset = LayoutUnit {left->ResolveZoom(zoom)};
+            clipRect.Move(offset, 0_lu);
+            clipRect.Contract(offset, 0_lu);
+          }
+          if (auto right = (*rect.Value)->Right().TryLength())
+          {
+            clipRect.Contract(borderBox.Width() - LayoutUnit {right->ResolveZoom(zoom)}, 0_lu);
+          }
+          if (auto top = (*rect.Value)->Top().TryLength())
+          {
+            auto offset = LayoutUnit {top->ResolveZoom(zoom)};
+            clipRect.Move(0_lu, offset);
+            clipRect.Contract(0_lu, offset);
+          }
+          if (auto bottom = (*rect.Value)->Bottom().TryLength())
+          {
+            clipRect.Contract(0_lu, borderBox.Height() - LayoutUnit {bottom->ResolveZoom(zoom)});
+          }
+          return clipRect;
+        });
+    }
 
     /// @brief Clips @p context to @p clip's padding box, rounded by its inner border radii; along an axis
     /// whose overflow is visible while the other's is `clip`, not at all.
@@ -1285,6 +1332,12 @@ namespace krys::web::painting
                                    float deviceScaleFactor) noexcept
     {
       const auto &style = clip.Box->Style();
+      if (clip.IsClipProperty)
+      {
+        context.Clip(
+          SnapRectToDevicePixels(FragmentClipPropertyRect(style, clip.BorderBox), deviceScaleFactor));
+        return;
+      }
       auto border = FragmentBorderWidths(style);
       auto rect = clip.BorderBox;
       rect.Contract({border.Left() + border.Right(), border.Top() + border.Bottom()});
@@ -1324,8 +1377,14 @@ namespace krys::web::painting
 
     /// @brief Whether the overflow clip of @p clipping, an ancestor of @p box, clips @p box: unless @p box is
     /// absolutely positioned in a box outside it.
-    KRYS_NODISCARD bool OverflowClipApplies(const layout::Box &clipping, const layout::Box &box) noexcept
+    KRYS_NODISCARD bool OverflowClipApplies(const FragmentOverflowClip &clip, const layout::Box &box) noexcept
     {
+      // `clip` clips everything in the box.
+      if (clip.IsClipProperty)
+      {
+        return true;
+      }
+      const auto &clipping = *clip.Box;
       if (!box.IsOutOfFlowPositioned())
       {
         return true;
@@ -2180,7 +2239,7 @@ namespace krys::web::painting
       List<FragmentOverflowClip> applying;
       for (const auto &clip : clips)
       {
-        if (OverflowClipApplies(*clip.Box, box))
+        if (OverflowClipApplies(clip, box))
         {
           applying.push_back(clip);
         }
@@ -2247,10 +2306,17 @@ namespace krys::web::painting
           }
         }
         // What it clips, in it.
-        if (ClipsOverflow(box))
+        if (ClipsOverflow(box) || HasClipProperty(box))
         {
           auto childClips = clips;
-          childClips.push_back({&box, borderBox});
+          if (HasClipProperty(box))
+          {
+            childClips.push_back({&box, borderBox, true});
+          }
+          if (ClipsOverflow(box))
+          {
+            childClips.push_back({&box, borderBox});
+          }
           CollectPositionedFragments(child, borderBox.Location(), positioned, nullptr, childClips);
           continue;
         }
@@ -2261,6 +2327,86 @@ namespace krys::web::painting
     void PaintStackingContext(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                               const FragmentPaintScope &scope, float deviceScaleFactor,
                               const layout::Box *inlineBox = nullptr) noexcept;
+
+    /// @brief Clips @p context to the clip path of @p fragment, whose border box is @p borderBox, or of
+    /// @p inlineBox on its lines, whose pieces are its reference box: a basic shape in its reference box, or
+    /// the rounded rect of a box, as the render tree's layers clip.
+    /// @see https://drafts.csswg.org/css-masking-1/#the-clip-path
+    void ApplyFragmentClipPath(GraphicsContext &context, const BoxFragment &fragment,
+                               const LayoutRect &borderBox, const layout::Box *inlineBox,
+                               float deviceScaleFactor) noexcept
+    {
+      const auto &box = inlineBox ? *inlineBox : *fragment.GeneratingBox;
+      const auto &style = box.Style();
+      const auto &clipPath = style.ClipPath();
+      if (clipPath.IsNone())
+      {
+        return;
+      }
+      // An inline box's pieces' bounds stand for all its reference boxes.
+      // @see https://github.com/w3c/csswg-drafts/issues/6383
+      auto inlineBounds = LayoutRect {};
+      if (inlineBox)
+      {
+        for (const auto &line : fragment.Lines)
+        {
+          for (const auto &item : line.Items)
+          {
+            if (IsInInlineBox(*item.GeneratingBox, *inlineBox))
+            {
+              auto rect = item.Rect;
+              rect.MoveBy(borderBox.Location());
+              inlineBounds.Unite(rect);
+            }
+          }
+        }
+      }
+      auto border = FragmentBorderWidths(style);
+      auto contentInsets = RectEdges<LayoutUnit> {
+        fragment.ContentBoxRect.Y(), fragment.BorderBoxRect.Width() - fragment.ContentBoxRect.MaxX(),
+        fragment.BorderBoxRect.Height() - fragment.ContentBoxRect.MaxY(), fragment.ContentBoxRect.X()};
+      if (auto basicShape = clipPath.TryBasicShape())
+      {
+        auto reference = [&]
+        {
+          if (inlineBox)
+          {
+            return inlineBounds;
+          }
+          auto rect = borderBox;
+          switch (basicShape->ReferenceBox())
+          {
+            case css::computed::GeometryBox::ContentBox:
+            case css::computed::GeometryBox::FillBox:
+              rect.Contract(
+                {contentInsets.Left() + contentInsets.Right(), contentInsets.Top() + contentInsets.Bottom()});
+              rect.Move(contentInsets.Left(), contentInsets.Top());
+              break;
+            case css::computed::GeometryBox::PaddingBox:
+              rect.Contract({border.Left() + border.Right(), border.Top() + border.Bottom()});
+              rect.Move(border.Left(), border.Top());
+              break;
+            case css::computed::GeometryBox::MarginBox: Expand(rect, fragment.Margin); break;
+            default:                                    break;
+          }
+          return rect;
+        }();
+        auto snapped = SnapRectToDevicePixels(reference, deviceScaleFactor);
+        context.ClipPath(css::ComputePath(basicShape->GetShape(), snapped, style.UsedZoomForLength()),
+                         css::ComputeWindRule(basicShape->GetShape()));
+        return;
+      }
+      if (auto clipBox = clipPath.TryBox(); clipBox && !inlineBox)
+      {
+        auto rounded = ComputeRoundedRectForBoxShape(clipBox->ReferenceBox(), style, borderBox,
+                                                     fragment.Margin, contentInsets)
+                         .PixelSnappedRoundedRectForPainting(deviceScaleFactor);
+        Path path;
+        path.AddRoundedRect(rounded);
+        context.ClipPath(path, WindRule::NonZero);
+      }
+      // FIXME: References to SVG clipPath elements, once SVG is painted.
+    }
 
     /// @brief Paints @p positioned, a layer: within its transform, and as a group at its opacity, blended
     /// into what's under it by its blend mode; as a stacking context if it establishes one, or else with the
@@ -2292,6 +2438,11 @@ namespace krys::web::painting
         context.ConcatTransform(css::TransformResolver::ComputeTransform(style, data).ToAffineTransform());
         borderBox.SetLocation({});
       }
+      if (!positioned.InlineBox && HasClipProperty(box))
+      {
+        ApplyFragmentOverflowClip(context, {&box, borderBox, true}, deviceScaleFactor);
+      }
+      ApplyFragmentClipPath(context, fragment, borderBox, positioned.InlineBox, deviceScaleFactor);
       auto blendMode = style.MixBlendMode();
       if (blendMode != css::computed::MixBlendMode::Normal)
       {

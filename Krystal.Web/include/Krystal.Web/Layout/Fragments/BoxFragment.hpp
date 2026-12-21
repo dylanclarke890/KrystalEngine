@@ -135,6 +135,9 @@ namespace krys::web::layout
     /// @brief The content box, relative to the border box.
     LayoutRect ContentBoxRect;
 
+    /// @brief Its used margins, which its margin box takes in.
+    RectEdges<LayoutUnit> Margin;
+
     /// @brief The fragments of block-level children, and of the floats, atomic inline-level boxes and
     /// absolutely positioned boxes in its inline content.
     List<BoxFragment> Children;
