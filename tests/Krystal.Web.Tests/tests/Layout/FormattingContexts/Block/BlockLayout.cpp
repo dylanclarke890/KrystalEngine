@@ -2181,4 +2181,19 @@ namespace krys::web::layout::tests
       u8R"html(<section style="grid-template-columns: 80px 80px 80px"><div id=e style="aspect-ratio: 2"></div><div id=f style="aspect-ratio: 1; justify-self: start">xx</div><div id=g style="aspect-ratio: 4; align-self: start"></div></section>)html"
       u8R"html(<section style="grid-template-columns: 80px auto; grid-template-rows: 30px"><div id=h style="aspect-ratio: 2"></div><div id=i style="aspect-ratio: 1 / 2; height: 20px"></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: grid items with percentage margins and padding match the render tree",
+            "[Layout][BlockLayout][css-grid-2]")
+  {
+    // Percentages of an item's margins and padding are of its grid area's width once its columns are sized,
+    // and count as 0 in its contributions to them. (The render tree's preferred widths resolve percentages
+    // of padding against a grid area from an earlier layout, if there was one.)
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px } div { border: 1px solid }",
+      u8R"html(<section style="grid-template-columns: 100px 200px"><div id=a style="margin: 10%">x</div><div id=b style="padding: 5% 10%">x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto"><div id=c style="margin-left: 10%">xx</div><div id=d style="padding-left: 20%">xxx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 1fr 2fr"><div id=e style="margin: 5%">xx xx</div><div id=f style="padding: 5%">x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: min-content max-content"><div id=g style="margin-right: 50%">xx xx</div><div id=h>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 150px; grid-template-rows: auto"><div id=i style="margin-top: 10%; padding-bottom: 10%">x</div></section>)html"));
+  }
 }

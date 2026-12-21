@@ -1269,8 +1269,10 @@ namespace krys::web::layout
       KRYS_NODISCARD LayoutUnit ItemMargins(const ElementBox &item,
                                             GridTrackSizingDirection direction) const noexcept
       {
-        // FIXME: Percentages of the grid area as the render tree resolves them while sizing.
-        return _measurer.Margins(item, direction, 0_lu);
+        // Percentages are of the column area's width once the columns are sized, as the render tree resolves
+        // them while sizing the rows, and of nothing before.
+        return _measurer.Margins(item, direction,
+                                 direction == GridTrackSizingDirection::Rows ? ColumnAreaWidth(item) : 0_lu);
       }
 
       /// @brief @p item laid out in a column area @p areaWidth wide, kept as its last layout.
