@@ -21,6 +21,9 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
+#include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
+#include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
+#include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 #include <cmath>
 
 namespace krys::web::layout::tests
@@ -73,11 +76,44 @@ namespace krys::web::layout::tests
       return BlockLayoutRectText(BlockLayoutEnclosingRect(rect));
     }
 
+    /// @brief How far the render tree maps @p renderer, and what's in it, from where it is in the view: it
+    /// flips a table row's or cell's location, which is from its section, against the table, so in a table
+    /// whose block axis is flipped, it's off by what's between them (see KNOWN-ISSUES.md).
+    KRYS_NODISCARD SizeF BlockLayoutTableFlipError(const RenderObject &renderer) noexcept
+    {
+      for (const auto *ancestor = &renderer; ancestor; ancestor = ancestor->Parent())
+      {
+        const RenderTableSection *section = nullptr;
+        if (const auto *row = DynamicDowncast<RenderTableRow>(*ancestor))
+        {
+          section = row->Section();
+        }
+        else if (const auto *cell = DynamicDowncast<RenderTableCell>(*ancestor))
+        {
+          section = cell->Section();
+        }
+        if (!section || !section->GetWritingMode().IsBlockFlipped())
+        {
+          continue;
+        }
+        const auto &box = Downcast<RenderBox>(*ancestor);
+        auto location = box.Location();
+        auto flipped = section->GetWritingMode().IsVertical()
+                         ? LayoutPoint(section->Width() - location.X() - box.Width(), location.Y())
+                         : LayoutPoint(location.X(), section->Height() - location.Y() - box.Height());
+        auto sectionOrigin = section->LocalToAbsolute() + BlockLayoutTableFlipError(*section);
+        auto mapped = box.LocalToAbsolute();
+        return SizeF(sectionOrigin.X() + flipped.X().ToFloat() - mapped.X(),
+                     sectionOrigin.Y() + flipped.Y().ToFloat() - mapped.Y());
+      }
+      return {};
+    }
+
     /// @brief @p rect moved from @p renderer's coordinates to the view's, through relative offsets and
     /// containing blocks.
     KRYS_NODISCARD LayoutRect BlockLayoutAbsoluteRect(const RenderObject &renderer, LayoutRect rect) noexcept
     {
-      auto origin = renderer.LocalToAbsolute();
+      auto origin = renderer.LocalToAbsolute() + BlockLayoutTableFlipError(renderer);
       rect.Move(LayoutUnit(origin.X()), LayoutUnit(origin.Y()));
       return rect;
     }
@@ -93,8 +129,9 @@ namespace krys::web::layout::tests
       {
         return BlockLayoutAbsoluteRect(renderer, LayoutRect(rect));
       }
-      auto first = renderer.LocalToAbsolute(rect.MinXMinYCorner());
-      auto second = renderer.LocalToAbsolute(rect.MaxXMaxYCorner());
+      auto error = BlockLayoutTableFlipError(renderer);
+      auto first = renderer.LocalToAbsolute(rect.MinXMinYCorner()) + error;
+      auto second = renderer.LocalToAbsolute(rect.MaxXMaxYCorner()) + error;
       return LayoutRect(RectF(PointF(std::min(first.X(), second.X()), std::min(first.Y(), second.Y())),
                               PointF(std::max(first.X(), second.X()), std::max(first.Y(), second.Y()))));
     }
@@ -143,9 +180,18 @@ namespace krys::web::layout::tests
                                   std::max(it->second.MaxY(), itemRect.MaxY()) - top);
         }
       }
+      // The render tree encloses them unflipped in the block direction.
+      auto writingMode = fragment.GeneratingBox->Style().GetWritingMode();
+      auto flipsHorizontally = writingMode.IsVertical() && writingMode.IsBlockFlipped();
+      auto flip = [&](const LayoutRect &rect)
+      {
+        return LayoutRect(fragment.BorderBoxRect.Width() - rect.MaxX(), rect.Y(), rect.Width(),
+                          rect.Height());
+      };
       for (auto &[box, rect] : boundingBoxes)
       {
-        rect = BlockLayoutEnclosingRect(rect);
+        rect =
+          flipsHorizontally ? flip(BlockLayoutEnclosingRect(flip(rect))) : BlockLayoutEnclosingRect(rect);
         rect.MoveBy(offset);
         // An anonymous atomic inline-level box, such as an anonymous inline table, has no node.
         auto *node = tree.GeneratingNode(*box);
@@ -2374,6 +2420,35 @@ namespace krys::web::layout::tests
              u8"        span#a at (138,74) size 10x10\n"
              u8"          line at (0,0) size 10x10\n"
              u8"            \"x\" at (0,0) size 10x10\n");
+  }
+
+  TEST_CASE("BlockLayout: tables in vertical writing modes match the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Rows stack along the block axis and columns along the inline axis, sized by their cells' content,
+    // with spans, captions, the collapsing border model and a table height shared between the rows.
+    for (auto writingMode : {u8"vertical-rl", u8"vertical-lr", u8"sideways-lr"})
+    {
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } td { border: 1px solid; padding: 1px 2px 3px 4px }",
+        u8R"html(<table id=t style="border-spacing: 2px 5px"><caption id=c style="caption-side: bottom">xx xx</caption><tr id=r1>)html"
+        u8R"html(<td id=a>x</td><td id=b>xx xx xxx</td></tr><tr id=r2><td id=c2 colspan=2>xx</td></tr>)html"
+        u8R"html(<tr><td id=d rowspan=2>x x</td><td id=e style="vertical-align: middle">x</td></tr><tr>)html"
+        u8R"html(<td id=f style="width: 30px">x</td></tr></table>)html"
+        u8R"html(<table id=t2 style="border-collapse: collapse; width: 80px; height: 120px"><tr><td id=g )html"
+        u8R"html(style="border-width: 3px">x</td><td id=h>xx</td></tr><tr><td id=i style="height: 40px">x</td>)html"
+        u8R"html(<td id=j>x</td></tr></table>)html"
+        u8R"html(<table id=t3 style="table-layout: fixed; height: 150px; direction: rtl"><col style="height: 50px">)html"
+        u8R"html(<tr><td id=k>x</td><td id=l>xx</td></tr></table>)html"));
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } td { border: 1px solid } table { margin: 4px; border-collapse: collapse }",
+        u8R"html(<table id=t1 style="border: 3px solid"><tr><td id=a style="border: 4px dashed">xx</td><td id=b>)html"
+        u8R"html(x</td></tr><tr><td id=c colspan=2 style="border-left-width: 5px">xxx</td></tr></table>)html"
+        u8R"html(<table id=t2 style="direction: rtl"><tr><td id=d style="border-top: 3px double">x</td>)html"
+        u8R"html(<td id=e>x</td></tr></table>)html"));
+    }
   }
 
   TEST_CASE("BlockLayout: positioned boxes in vertical writing modes match the render tree",

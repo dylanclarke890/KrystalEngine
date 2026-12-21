@@ -2002,26 +2002,36 @@ namespace krys::web::layout
     KRYS_NODISCARD Maybe<TableCollapsedBorders> ResolveTableCollapsedBorders(const ElementBox &table,
                                                                              const TableGrid &grid) noexcept
     {
-      // FIXME: Vertical tables, once vertical writing modes are laid out.
       const auto &style = table.Style();
       if (style.BorderCollapse() != css::computed::BorderCollapse::Collapse)
       {
         return {};
       }
-      // The conflicts are resolved by the grid's start and end sides, Left and Right below, which in a
-      // right-to-left table are the boxes' right and left sides.
-      auto rightToLeft = !style.GetWritingMode().IsBidiLTR();
+      // The conflicts are resolved by the grid's sides: Top and Bottom below are its block start and end,
+      // Left and Right its inline start and end, which the table's writing mode puts on the boxes' sides.
+      auto writingMode = style.GetWritingMode();
+      auto rightToLeft = !writingMode.IsBidiLTR();
       auto physical = [&](TableBorderSide side)
       {
-        if (rightToLeft && side == TableBorderSide::Left)
+        auto logicalSide = side == TableBorderSide::Top      ? LogicalBoxSide::BlockStart
+                           : side == TableBorderSide::Bottom ? LogicalBoxSide::BlockEnd
+                           : side == TableBorderSide::Left   ? LogicalBoxSide::InlineStart
+                                                             : LogicalBoxSide::InlineEnd;
+        switch (MapSideLogicalToPhysical(writingMode, logicalSide))
         {
-          return TableBorderSide::Right;
+          case BoxSide::Top:    return TableBorderSide::Top;
+          case BoxSide::Right:  return TableBorderSide::Right;
+          case BoxSide::Bottom: return TableBorderSide::Bottom;
+          case BoxSide::Left:   break;
         }
-        if (rightToLeft && side == TableBorderSide::Right)
-        {
-          return TableBorderSide::Left;
-        }
-        return side;
+        return TableBorderSide::Left;
+      };
+      // Whether the half of a border on the box side @p side, a logical side of block layout's, is on its
+      // physical top or left, where a cell rounds it up and the table down.
+      auto onTopOrLeft = [&](LogicalBoxSide side)
+      {
+        auto physicalSide = BlockLayoutPhysicalSide(writingMode, side);
+        return physicalSide == BoxSide::Top || physicalSide == BoxSide::Left;
       };
       auto borderOf = [&](const ElementBox &box, TableBorderSide side, BorderPrecedence precedence)
       {
@@ -2278,13 +2288,16 @@ namespace krys::web::layout
           cellBorders.Right = right(group, cell);
           cellBorders.Bottom = bottom(group, cell);
           cellBorders.Left = left(group, cell);
+          // Its left and right are its line-left and line-right.
           if (rightToLeft)
           {
             std::swap(cellBorders.Left, cellBorders.Right);
           }
-          // A cell takes the larger half of the borders at its top and left.
-          cellBorders.Border = {half(cellBorders.Top, true), half(cellBorders.Right, false),
-                                half(cellBorders.Bottom, false), half(cellBorders.Left, true)};
+          // A cell takes the larger half of the borders at its physical top and left.
+          cellBorders.Border = {half(cellBorders.Top, onTopOrLeft(LogicalBoxSide::BlockStart)),
+                                half(cellBorders.Right, onTopOrLeft(LogicalBoxSide::LogicalRight)),
+                                half(cellBorders.Bottom, onTopOrLeft(LogicalBoxSide::BlockEnd)),
+                                half(cellBorders.Left, onTopOrLeft(LogicalBoxSide::LogicalLeft))};
         }
       }
 
@@ -2394,11 +2407,13 @@ namespace krys::web::layout
         auto tableHalf = LayoutUnit((isTop ? width : width + 1 / deviceScaleFactor) / 2);
         return LayoutUnit(FloorToDevicePixel(std::max(rowGroupHalf, tableHalf), deviceScaleFactor));
       };
-      // The table rounds the half at its right up, whichever side is its start.
+      // The table rounds the half at its physical right or bottom up, whichever side is its start.
       borders.TableBorder = {vertical(TableBorderSide::Top),
-                             horizontal(rightToLeft ? TableBorderSide::Left : TableBorderSide::Right, true),
+                             horizontal(rightToLeft ? TableBorderSide::Left : TableBorderSide::Right,
+                                        !onTopOrLeft(LogicalBoxSide::LogicalRight)),
                              vertical(TableBorderSide::Bottom),
-                             horizontal(rightToLeft ? TableBorderSide::Right : TableBorderSide::Left, false)};
+                             horizontal(rightToLeft ? TableBorderSide::Right : TableBorderSide::Left,
+                                        !onTopOrLeft(LogicalBoxSide::LogicalLeft))};
       return borders;
     }
 
@@ -2434,22 +2449,27 @@ namespace krys::web::layout
 
     /// @brief Adds the lines a table paints for @p borders, the collapsed borders of a cell whose border box
     /// is @p rect in the table, that are @p border (ignoring colour), as the render tree does: centred on
-    /// the grid lines, the larger half outside at the right and bottom.
+    /// the grid lines, the larger half outside at the physical right and bottom, which the table's writing
+    /// mode @p writingMode puts on the cell's logical sides.
     void AddCollapsedBorderLines(List<CollapsedBorderLine> &lines, const TableCellCollapsedBorders &borders,
                                  const LayoutRect &rect, const CollapsedBorder &border,
-                                 float deviceScaleFactor) noexcept
+                                 WritingMode writingMode, float deviceScaleFactor) noexcept
     {
       auto topWidth = borders.Top.Width();
       auto rightWidth = borders.Right.Width();
       auto bottomWidth = borders.Bottom.Width();
       auto leftWidth = borders.Left.Width();
-      auto left =
-        CollapsedBorder::AdjustedCollapsedBorderWidth(leftWidth.ToFloat(), deviceScaleFactor, false);
-      auto top = CollapsedBorder::AdjustedCollapsedBorderWidth(topWidth.ToFloat(), deviceScaleFactor, false);
-      auto right =
-        CollapsedBorder::AdjustedCollapsedBorderWidth(rightWidth.ToFloat(), deviceScaleFactor, true);
-      auto bottom =
-        CollapsedBorder::AdjustedCollapsedBorderWidth(bottomWidth.ToFloat(), deviceScaleFactor, true);
+      auto outside = [&](LayoutUnit width, LogicalBoxSide side)
+      {
+        auto physicalSide = BlockLayoutPhysicalSide(writingMode, side);
+        return CollapsedBorder::AdjustedCollapsedBorderWidth(width.ToFloat(), deviceScaleFactor,
+                                                             physicalSide == BoxSide::Right
+                                                               || physicalSide == BoxSide::Bottom);
+      };
+      auto left = outside(leftWidth, LogicalBoxSide::LogicalLeft);
+      auto top = outside(topWidth, LogicalBoxSide::BlockStart);
+      auto right = outside(rightWidth, LogicalBoxSide::LogicalRight);
+      auto bottom = outside(bottomWidth, LogicalBoxSide::BlockEnd);
       auto borderRect = LayoutRect(rect.X() - left, rect.Y() - top, rect.Width() + left + right,
                                    rect.Height() + top + bottom);
       auto add = [&](const CollapsedBorder &side, LayoutUnit width, const LayoutRect &line, BoxSide boxSide)
@@ -6755,7 +6775,7 @@ namespace krys::web::layout
                     continue;
                   }
                   AddCollapsedBorderLines(fragment.CollapsedBorders, collapsed->Cells[group][*index],
-                                          cellRects[group][*index], distinctBorder,
+                                          cellRects[group][*index], distinctBorder, style.GetWritingMode(),
                                           style.DeviceScaleFactor());
                 }
               }

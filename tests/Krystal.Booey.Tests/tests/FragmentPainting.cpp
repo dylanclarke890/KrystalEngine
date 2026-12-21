@@ -836,6 +836,23 @@ namespace krys::boo::tests
       u8R"html(float</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: vertical tables match the render tree's", "[FragmentPainting]")
+  {
+    // Rows stack along the block axis, right to left in `vertical-rl`, below a caption at its block start,
+    // with their cells' backgrounds and borders, separated or collapsed.
+    CheckFragmentPaintingMatchesRenderTree(
+      "vertical tables",
+      u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-rl } body { font: 13px "Liberation Sans"; )html"
+      u8R"html(margin: 8px } td { background: gold; border: 1px solid navy } table { margin: 4px }</style>)html"
+      u8R"html(<table><caption style="background: plum">Caption</caption><tr><td>One</td><td>Two</td></tr>)html"
+      u8R"html(<tr><td style="background: skyblue">Three</td><td>Four</td></tr></table>)html"
+      u8R"html(<table style="border-collapse: collapse; border: 3px solid coral"><tr><td style="border: 4px )html"
+      u8R"html(dashed green">Wide</td><td>Two</td></tr><tr><td colspan=2 style="border-left-width: 5px">)html"
+      u8R"html(Spanning</td></tr></table><table style="direction: rtl; border-collapse: collapse"><tr><td )html"
+      u8R"html(style="border-top: 3px double red">Start</td><td>End</td></tr></table>)html");
+  }
+
+
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")
   {
     // A flex container clips and scrolls its items like a block, and a reversed or end-aligned one starts
