@@ -22,6 +22,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLMenuElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
@@ -52,6 +53,10 @@ namespace krys::web::layout
         if (Is<HTMLBRElement>(*htmlElement))
         {
           return Box::NodeType::LineBreak;
+        }
+        if (Is<HTMLWBRElement>(*htmlElement))
+        {
+          return Box::NodeType::WordBreakOpportunity;
         }
         if (Is<HTMLAnchorElement>(*htmlElement))
         {
@@ -294,9 +299,16 @@ namespace krys::web::layout
         {
           return nullptr;
         }
-        auto box = CreateUnique<ElementBox>(
-          Box::ElementAttributes {BoxTreeNodeType(Document, *element), Box::AnonymousBox::No},
-          css::ComputedStyle::Clone(*style));
+        auto nodeType = BoxTreeNodeType(Document, *element);
+        auto boxStyle = css::ComputedStyle::Clone(*style);
+        // A line break or word break opportunity in flow is inline, as the render tree has it.
+        if ((nodeType == Box::NodeType::LineBreak || nodeType == Box::NodeType::WordBreakOpportunity)
+            && !css::computed::IsOutOfFlow(boxStyle.Position()))
+        {
+          boxStyle.SetDisplay(css::computed::Display::Inline);
+        }
+        auto box = CreateUnique<ElementBox>(Box::ElementAttributes {nodeType, Box::AnonymousBox::No},
+                                            krys::move(boxStyle));
         StartBox(*box);
         if (isTable)
         {

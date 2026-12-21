@@ -682,6 +682,17 @@ namespace krys::web::layout::tests
       u8R"html(<p style="word-spacing: 3px; text-align: center">x x</p><p style="text-align: match-parent">x</p>)html"));
   }
 
+  TEST_CASE("BlockLayout: line breaks and word break opportunities match the render tree",
+            "[Layout][BlockLayout]")
+  {
+    // `<wbr>` lets a line break inside a word; `<br>` and `<wbr>` in flow stay inline.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 55px }",
+      u8R"html(<p>xxxx<wbr>xxxx<wbr>xx</p><p style="white-space: nowrap">xx<wbr>xx</p><p><span>xxx<wbr></span>xxxxx</p><p>xxxx<br style="display: block; float: left">xx<wbr style="clear: both; display: block">xxxxxx</p>)html"
+      u8R"html(<div style="width: 300px"><div style="float: left; width: 10px; height: 35px"></div>xx<br )html"
+      u8R"html(style="float: left">xx<wbr style="clear: both">xx<br style="clear: both">xx</div>)html"));
+  }
+
   TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")
   {
     CheckBlockLayoutMatchesRenderTree(
