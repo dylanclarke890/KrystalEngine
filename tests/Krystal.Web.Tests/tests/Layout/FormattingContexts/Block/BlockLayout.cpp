@@ -615,6 +615,73 @@ namespace krys::web::layout::tests
       u8R"html(<div>x<span style="font-size: 20px">x</span>x <span style="font-size: 5px">xx</span></div>)html"));
   }
 
+  TEST_CASE("BlockLayout: text spacing and indentation match the render tree", "[Layout][BlockLayout]")
+  {
+    CAPTURE(1);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px }",
+      u8R"html(<p style="text-indent: 15px">xxx xx xxxx x xxxxx</p><p style="text-indent: 20%">xx xx xx xx</p>)html"
+      u8R"html(<p style="text-indent: -10px; padding-left: 10px">xx xxx xxx</p>)html"
+      u8R"html(<p style="text-indent: 10px each-line">xx<br>xx xx xx xx</p>)html"
+      u8R"html(<p style="text-indent: 10px hanging">xx xxx xxx xx</p>)html"
+      u8R"html(<p style="direction: rtl; text-indent: 12px">xx xxx xxx</p>)html"));
+    CAPTURE(2);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px }",
+      u8R"html(<p style="letter-spacing: 3px">xx xxx xxxx</p><p style="word-spacing: 7px">xx xxx xx x</p>)html"
+      u8R"html(<p style="letter-spacing: -1px">xxx xxx xxxx</p><p style="word-spacing: 50%">x xx xxx</p>)html"
+      u8R"html(<p><span style="letter-spacing: 4px">xx</span>xx <span style="word-spacing: 5px">x x</span></p>)html"));
+    CAPTURE(3);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px }",
+      u8R"html(<p style="text-align: justify">xx x xxx xx xxx x xx xxxx</p>)html"
+      u8R"html(<p style="text-align: justify; text-align-last: justify">xx x xxx xx x</p>)html"
+      u8R"html(<p style="text-align: justify; text-justify: inter-character">xx x xxx xx xxx x</p>)html"
+      u8R"html(<p style="text-align: start; text-align-last: end">xx x xxx xx xxx</p>)html"
+      u8R"html(<p style="text-align: justify">xx <span style="padding: 0 3px">x xx</span> xxx xx x</p>)html"));
+    CAPTURE(4);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 55px }",
+      u8R"html(<p style="word-break: break-all">xxxxxxxxxxxx xx</p><p style="overflow-wrap: anywhere">xxxxxxxxx xx</p>)html"
+      u8R"html(<p style="overflow-wrap: break-word">xxxxxxxxx xx</p><p style="word-break: keep-all">xx-xx xx</p>)html"
+      u8R"html(<p style="line-break: anywhere">xxxxxxxx x</p><div style="width: min-content; overflow-wrap: anywhere">)html"
+      u8R"html(xxxxxx</div><div style="width: min-content; word-break: break-all">xx xxx</div>)html"));
+    CAPTURE(5);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 75px }",
+      u8R"html(<p style="hyphens: manual">xxx&shy;xxx&shy;xxx xx</p><p style="hyphens: none">xxx&shy;xxx&shy;xxx</p>)html"
+      u8R"html(<p style="hyphens: manual; hyphenate-character: '=='">xxx&shy;xxxxx&shy;xx</p>)html"));
+    CAPTURE(6);
+    CheckBlockLayoutMatchesRenderTree(
+      AhemDocument(u8"div { white-space: pre }",
+                   u8"<div>x\tx\txx\tx</div><div style=\"tab-size: 3\">x\tx\txx</div><div style=\"tab-size: "
+                   u8"25px\">x\txx\tx</div>"
+                   u8"<div style=\"white-space: pre-wrap; width: 45px\">xx  xx   xx    x</div>"
+                   u8"<div style=\"white-space: pre-line; width: 45px\">xx  xx\nxx    x</div>"
+                   u8"<div style=\"white-space: break-spaces; width: 45px\">xx  xx   xx    x</div>"
+                   u8"<div style=\"white-space: nowrap; width: 25px\">xx xx xx</div>"
+                   u8"<div style=\"white-space-collapse: preserve-breaks\">xx  xx\nxx</div>"));
+    CAPTURE(7);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"",
+      u8R"html(<p>xx <span style="unicode-bidi: bidi-override; direction: rtl">abc de</span> xx</p>)html"
+      u8R"html(<p>xx <span style="unicode-bidi: isolate; direction: rtl">ab c</span> x <bdo dir=rtl>xy z</bdo></p>)html"
+      u8R"html(<p dir=rtl>xx <span style="unicode-bidi: embed; direction: ltr">ab c</span> x</p>)html"
+      u8R"html(<p style="unicode-bidi: plaintext">xx yy</p><p dir=auto>xx</p>)html"
+      u8R"html(<p>ab <span style="unicode-bidi: isolate-override; direction: rtl">cd ef</span></p>)html"));
+    CAPTURE(8);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px }",
+      u8R"html(<p style="text-transform: uppercase; letter-spacing: 2px">xx xx</p>)html"
+      u8R"html(<p style="font-size: 13px; line-height: 1.7">xx xx xx xx xx xx</p>)html"
+      u8R"html(<p style="line-height: 5px">xx <span style="font-size: 20px">x</span> xx</p>)html"
+      u8R"html(<p>x<span style="vertical-align: super">x</span><span style="vertical-align: sub">x</span>)html"
+      u8R"html(<span style="vertical-align: 5px">x</span><span style="vertical-align: text-top; font-size: 5px">x</span>)html"
+      u8R"html(<span style="vertical-align: text-bottom; font-size: 5px">x</span><span style="vertical-align: middle; )html"
+      u8R"html(font-size: 5px">x</span><span style="vertical-align: -30%">x</span></p>)html"
+      u8R"html(<p style="word-spacing: 3px; text-align: center">x x</p><p style="text-align: match-parent">x</p>)html"));
+  }
+
   TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")
   {
     CheckBlockLayoutMatchesRenderTree(

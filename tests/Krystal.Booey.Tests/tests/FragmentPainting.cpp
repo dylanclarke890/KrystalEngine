@@ -870,6 +870,21 @@ namespace krys::boo::tests
       u8R"html(style="border-top: 3px double red">Start</td><td>End</td></tr></table>)html");
   }
 
+  TEST_CASE("FragmentPainting: text spacing and alignment match the render tree's", "[FragmentPainting]")
+  {
+    // Justified text, letter and word spacing, indentation, soft hyphens, tabs and reordered text.
+    CheckFragmentPaintingMatchesRenderTree(
+      "text spacing",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { margin: 0 0 4px; )html"
+      u8R"html(width: 280px }</style><p style="text-align: justify; text-indent: 20px">Justified text spreads )html"
+      u8R"html(its words out to fill each line but the last.</p><p style="letter-spacing: 3px; word-spacing: 6px; )html"
+      u8R"html(text-decoration: underline">Spaced out letters</p><p style="hyphens: manual; width: 50px; float: )html"
+      u8R"html(right">Hyphen&shy;ation long&shy;er</p><p style="white-space: pre; tab-size: 6; width: 200px">)html"
+      u8R"html(a&#9;bb&#9;ccc&#9;d</p><p style="width: 200px">Left <bdo dir=rtl>reversed text</bdo> and <span )html"
+      u8R"html(dir=rtl style="unicode-bidi: isolate">isolated</span> end</p><p style="text-align: justify; )html"
+      u8R"html(text-align-last: justify; background: #eef">Last line justified too</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")
   {
     // Vertical boxes in a horizontal page, laid out in their own writing modes with their text turned, in
