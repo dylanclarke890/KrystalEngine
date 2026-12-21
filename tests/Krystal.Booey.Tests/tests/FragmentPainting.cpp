@@ -6,6 +6,8 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
+#include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
@@ -1031,6 +1033,73 @@ namespace krys::boo::tests
     REQUIRE(lastBlue);
     REQUIRE(firstLime);
     CHECK(*firstLime == *lastBlue + 1u);
+  }
+
+  /// @brief Selects from @p startOffset into the first child of the element with id @p startId to
+  /// @p endOffset into that of @p endId.
+  void SelectForFragmentPainting(web::Document &document, const char8_t *startId, uint32 startOffset,
+                                 const char8_t *endId, uint32 endOffset)
+  {
+    auto *start = document.GetElementById(utf8_string(startId))->FirstChild();
+    auto *end = document.GetElementById(utf8_string(endId))->FirstChild();
+    document.Selection().MoveTo(web::CreateContainerOffsetPosition(ShareRefPtr(start), startOffset),
+                                web::CreateContainerOffsetPosition(ShareRefPtr(end), endOffset),
+                                web::Affinity::Downstream);
+    // The render tree's selection is set when rendering is next updated; painting doesn't update it.
+    document.Selection().UpdateAppearance();
+  }
+
+  TEST_CASE("FragmentPainting: selected text matches the render tree's",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    // In the theme's colours, across text boxes on a line, cut short by an ellipsis.
+    CheckFragmentPaintingMatchesRenderTree(
+      "selected text",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { margin: 0; )html"
+      u8R"html(width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }</style>)html"
+      u8R"html(<p><span id=a>Selected text</span> runs across <b id=b>bold</b> boxes and on past the end</p>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 3, u8"b", 2); });
+
+    // In `::selection`'s colours, shadow and stroke, its background inverted where it's the text's colour.
+    CheckFragmentPaintingMatchesRenderTree(
+      "selection styles",
+      u8R"html(<!DOCTYPE html><style>body { font: 16px "Liberation Sans"; margin: 6px } )html"
+      u8R"html(::selection { background-color: #06d6a0; color: white; text-shadow: 1px 1px navy; )html"
+      u8R"html(text-emphasis-color: orange } s::selection { background-color: transparent; color: transparent } )html"
+      u8R"html(::highlight(mark) { background-color: rgb(255 0 0 / 50%); color: navy } )html"
+      u8R"html(b::selection { color: #06d6a0; stroke-color: red; stroke-width: 1px } )html"
+      u8R"html(i::selection { color: rgb(0 0 255 / 50%); background-color: rgb(0 0 255 / 50%) } )html"
+      u8R"html(u { text-emphasis: dot }</style>)html"
+      u8R"html(<p><span id=a>Selected</span> <b>bold</b>, <i>italic</i> <s>gone</s> <u id=b>here</u></p>)html",
+      {},
+      [](web::Document &document)
+      {
+        // A highlight under the selection, over the same text, takes the selection's colour.
+        auto &text = *document.GetElementById(u8"a")->FirstChild();
+        auto init = web::dom::StaticRangeInit::Create({ShareRef(text), 2}, {ShareRef(text), 6});
+        REQUIRE_FALSE(init.HasException());
+        document.GetHighlightRegistry().Set(
+          u8"mark", web::Highlight::Create(
+                      {Ref<web::dom::AbstractRange>(CreateRef<web::dom::StaticRange>(init.ReleaseValue()))}));
+        document.UpdateHighlightPositions();
+        SelectForFragmentPainting(document, u8"a", 2, u8"b", 3);
+      });
+
+    // Text that can't be selected keeps its colours, and text clipping its background clips it to all its
+    // glyphs, in a focused selection.
+    CheckFragmentPaintingMatchesRenderTree(
+      "unselectable text",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px }</style>)html"
+      u8R"html(<p><span id=a>Selected</span> <span style="user-select: none">not selectable</span> )html"
+      u8R"html(<span style="background: linear-gradient(90deg, navy, teal); background-clip: text; )html"
+      u8R"html(color: transparent">clipped</span> )html"
+      u8R"html(<span id=b>selected</span></p>)html",
+      {},
+      [](web::Document &document)
+      {
+        document.Selection().SetFocused(true);
+        SelectForFragmentPainting(document, u8"a", 0, u8"b", 8);
+      });
   }
 
   TEST_CASE("FragmentPainting: text clipping its background keeps its glyphs under custom highlights",

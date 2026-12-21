@@ -464,6 +464,11 @@ namespace krys::web
     /// @brief Sets the render tree's selection from the selection.
     void UpdateAppearance() noexcept;
 
+    /// @brief Where the selection's painted highlight starts and ends: its start moved to the rightmost and
+    /// its end to the leftmost of their candidates, so a highlight starting at the end of a line doesn't fill
+    /// the gap after it; or nothing if it isn't a range.
+    KRYS_NODISCARD Maybe<Pair<Position, Position>> PaintedRange() const noexcept;
+
     /// @brief Scrolls the selection (its caret, extent or bounds) into view.
     void RevealSelection(const RevealSelectionOptions &revealSelectionOptions = {}) noexcept;
 

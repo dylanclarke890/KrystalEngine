@@ -30,11 +30,13 @@
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
+#include "Krystal.Web/CSS/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Ranges/BoundaryPoint.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextSwitcher.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
@@ -135,6 +137,9 @@ namespace krys::web::painting
 
       /// @brief How far the scroll containers that have moved are scrolled.
       const FragmentScrollStates *ScrollStates;
+
+      /// @brief Where the selection's painted highlight starts and ends, if it's a range.
+      const Maybe<Pair<dom::BoundaryPoint, dom::BoundaryPoint>> *Selection;
 
       /// @brief Whether text and its decorations are painted black, without shadows, as a mask for a
       /// background clipped to text.
@@ -1877,6 +1882,122 @@ namespace krys::web::painting
       return {from, std::max(from, to)};
     }
 
+    /// @brief @p position as a boundary point: its container and its offset in it.
+    KRYS_NODISCARD dom::BoundaryPoint FragmentBoundaryPoint(const Position &position) noexcept
+    {
+      return {ShareRef(*position.GetContainerNode()),
+              static_cast<uint64>(std::max(0, position.ComputeOffsetInContainerNode()))};
+    }
+
+    /// @brief Where @p offset, into the text node of @p item, a text fragment showing @p runLength code units
+    /// of which it paints those from @p visibleStart to @p visibleEnd, falls in what it shows.
+    KRYS_NODISCARD uint32 FragmentTextOffset(const layout::BoxTree &tree, const layout::InlineFragment &item,
+                                             uint64 offset, uint32 runLength, uint32 visibleStart,
+                                             uint32 visibleEnd) noexcept
+    {
+      // Offsets into the node's text, and from there into what the fragment shows.
+      auto boxStart = tree.TextOffset(*item.GeneratingBox);
+      auto inContent = offset > boxStart ? offset - boxStart : 0;
+      auto inItem = std::clamp<uint64>(inContent, item.TextStart, item.TextEnd) - item.TextStart;
+      // Its end takes in a hyphen added after it.
+      if (inItem == item.TextEnd - item.TextStart)
+      {
+        inItem = runLength;
+      }
+      return std::clamp(static_cast<uint32>(inItem), visibleStart, visibleEnd);
+    }
+
+    /// @brief The style of @p element's pseudo-element @p request asks for, or null if none applies to it.
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle>
+      FragmentPseudoElementStyle(Element &element, const css::PseudoElementRequest &request) noexcept
+    {
+      const auto *style = element.ExistingComputedStyle();
+      if (!style || !style->HasPseudoStyle(request.GetType()))
+      {
+        return nullptr;
+      }
+      auto resolution = element.StyleResolver().StyleForPseudoElement(element, request, {style});
+      if (!resolution)
+      {
+        return nullptr;
+      }
+      css::LoadPendingResources(*resolution->Style, element.NodeDocument());
+      return krys::move(resolution->Style);
+    }
+
+    /// @brief The selection over a text fragment: the range of its text it covers, by offsets into what it
+    /// shows, and the colours and `::selection` style it's painted in there.
+    struct FragmentSelection
+    {
+      MarkedText Text;
+      Colour BackgroundColor;
+      Colour ForegroundColor;
+      Colour EmphasisMarkColor;
+      UniquePtr<css::ComputedStyle> PseudoStyle;
+    };
+
+    /// @brief The selection over @p item, a text fragment showing @p runLength code units, of which it paints
+    /// those from @p visibleStart to @p visibleEnd, styled by its parent element's `::selection`, or else
+    /// in the theme's selection colours, as the
+    /// render tree's renderers style it; nothing if it covers none of it.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#selectordef-selection
+    KRYS_NODISCARD Maybe<FragmentSelection> CollectFragmentSelection(const layout::InlineFragment &item,
+                                                                     uint32 runLength, uint32 visibleStart,
+                                                                     uint32 visibleEnd,
+                                                                     const FragmentPaintScope &scope) noexcept
+    {
+      const auto &tree = *scope.Tree;
+      auto *node = tree.GeneratingNode(*item.GeneratingBox);
+      auto *element = node ? node->ParentElementInComposedTree() : nullptr;
+      const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
+      if (!*scope.Selection)
+      {
+        return {};
+      }
+      const auto &[start, end] = **scope.Selection;
+      auto [from, to] = FragmentHighlightRangeInNode(start, end, *node);
+      auto selectionStart = FragmentTextOffset(tree, item, from, runLength, visibleStart, visibleEnd);
+      auto selectionEnd = FragmentTextOffset(tree, item, to, runLength, visibleStart, visibleEnd);
+      if (selectionStart >= selectionEnd)
+      {
+        return {};
+      }
+      FragmentSelection selection {MarkedText(selectionStart, selectionEnd, MarkedText::Type::Selection)};
+      // Unselectable text keeps its colours.
+      if (css::used::UserSelect(*elementStyle) == css::computed::UserSelect::None)
+      {
+        return selection;
+      }
+      // FIXME: Text in a user agent shadow tree without a `::selection` of its own takes its host's, once
+      // form controls are painted.
+      selection.PseudoStyle =
+        FragmentPseudoElementStyle(*element, css::PseudoElementRequest(css::PseudoElementType::Selection));
+      auto &document = tree.GetDocument();
+      auto options = document.StyleColorOptions(elementStyle);
+      const auto &theme = RenderTheme::Singleton();
+      auto focused = document.Selection().IsFocusedAndActive();
+      auto colour = [&](css::PropertyId property)
+      {
+        if (!selection.PseudoStyle)
+        {
+          return focused ? theme.ActiveSelectionForegroundColor(options)
+                         : theme.InactiveSelectionForegroundColor(options);
+        }
+        return selection.PseudoStyle->ColorResolvingCurrentColor(property);
+      };
+      selection.ForegroundColor = colour(css::PropertyId::Color);
+      selection.EmphasisMarkColor = colour(css::PropertyId::TextEmphasisColor);
+      auto background =
+        selection.PseudoStyle
+          ? selection.PseudoStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor)
+          : Colour {};
+      selection.BackgroundColor = background.IsValid()
+                                    ? theme.TransformSelectionBackgroundColor(background, options)
+                                  : focused ? theme.ActiveSelectionBackgroundColor(options)
+                                            : theme.InactiveSelectionBackgroundColor(options);
+      return selection;
+    }
+
     /// @brief The custom highlights over @p item, a text fragment showing @p runLength code units, of which
     /// it paints those from @p visibleStart to @p visibleEnd, as the render tree's marked text collects them.
     /// @see https://drafts.csswg.org/css-highlight-api-1/
@@ -1892,32 +2013,22 @@ namespace krys::web::painting
       // The text's highlight pseudo-elements are its parent element's.
       auto *element = node ? node->ParentElementInComposedTree() : nullptr;
       const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
-      if (!registry || !elementStyle || !elementStyle->HasPseudoStyle(css::PseudoElementType::Highlight))
+      if (!registry || !elementStyle)
       {
         return highlights;
       }
-      // Offsets into the node's text, and from there into what the fragment shows.
-      auto boxStart = tree.TextOffset(*item.GeneratingBox);
       auto clamped = [&](uint64 offset)
       {
-        auto inContent = offset > boxStart ? offset - boxStart : 0;
-        auto inItem = std::clamp<uint64>(inContent, item.TextStart, item.TextEnd) - item.TextStart;
-        // Its end takes in a hyphen added after it.
-        if (inItem == item.TextEnd - item.TextStart)
-        {
-          inItem = runLength;
-        }
-        return std::clamp(static_cast<uint32>(inItem), visibleStart, visibleEnd);
+        return FragmentTextOffset(tree, item, offset, runLength, visibleStart, visibleEnd);
       };
       for (const auto &name : registry->HighlightNames())
       {
-        auto styleResolution = element->StyleResolver().StyleForPseudoElement(
-          *element, css::PseudoElementRequest(css::PseudoElementType::Highlight, name), {elementStyle});
-        if (!styleResolution)
+        auto pseudoStyle = FragmentPseudoElementStyle(
+          *element, css::PseudoElementRequest(css::PseudoElementType::Highlight, name));
+        if (!pseudoStyle)
         {
           continue;
         }
-        css::LoadPendingResources(*styleResolution->Style, document);
         auto *highlight = registry->Get(name);
         auto hasText = false;
         for (const auto &highlightRange : highlight->HighlightRanges())
@@ -1936,12 +2047,8 @@ namespace krys::web::painting
           {
             continue;
           }
-          auto [from, to] = FragmentHighlightRangeInNode(
-            {ShareRef(*startPosition.GetContainerNode()),
-             static_cast<uint64>(std::max(0, startPosition.ComputeOffsetInContainerNode()))},
-            {ShareRef(*endPosition.GetContainerNode()),
-             static_cast<uint64>(std::max(0, endPosition.ComputeOffsetInContainerNode()))},
-            *node);
+          auto [from, to] = FragmentHighlightRangeInNode(FragmentBoundaryPoint(startPosition),
+                                                         FragmentBoundaryPoint(endPosition), *node);
           auto highlightStart = clamped(from);
           auto highlightEnd = clamped(to);
           if (highlightStart < highlightEnd)
@@ -1956,8 +2063,8 @@ namespace krys::web::painting
         }
         if (hasText)
         {
-          highlights.HasDecoration |= !styleResolution->Style->TextDecorationLineInEffect().IsNone();
-          highlights.Styles.emplace_back(StringAtom(name), krys::move(styleResolution->Style));
+          highlights.HasDecoration |= !pseudoStyle->TextDecorationLineInEffect().IsNone();
+          highlights.Styles.emplace_back(StringAtom(name), krys::move(pseudoStyle));
         }
       }
       return highlights;
@@ -2059,6 +2166,11 @@ namespace krys::web::painting
                           ? FragmentHighlights {}
                           : CollectFragmentHighlights(*scope.Tree, item, static_cast<uint32>(run.Length()),
                                                       paintedStart, paintedStart + paintedLength);
+      // The selection, which a text clip leaves out too.
+      auto selection = scope.ForceBlackText
+                         ? Maybe<FragmentSelection> {}
+                         : CollectFragmentSelection(item, static_cast<uint32>(run.Length()), paintedStart,
+                                                    paintedStart + paintedLength, scope);
       auto hasDecoration = !decorations.IsNone() || highlights.HasDecoration;
       const auto &parentBox = textBox.Parent();
       const auto *parent =
@@ -2304,14 +2416,46 @@ namespace krys::web::painting
         {
           StyledMarkedText::ApplyHighlightPseudoElementStyle(resolved, *pseudoStyle, {});
         }
+        if (markedText.MarkedType == MarkedText::Type::Selection)
+        {
+          // As the render tree's selection paint style has it.
+          auto &textStyles = resolved.TextStyles;
+          if (selection->ForegroundColor.IsValid())
+          {
+            textStyles.FillColor = selection->ForegroundColor;
+          }
+          if (selection->EmphasisMarkColor.IsValid())
+          {
+            textStyles.EmphasisMarkColor = selection->EmphasisMarkColor;
+          }
+          if (const auto *pseudoStyle = selection->PseudoStyle.get())
+          {
+            textStyles.HasExplicitlySetFillColor = pseudoStyle->HasExplicitlySetColor();
+            resolved.TextShadow = pseudoStyle->TextShadow();
+            textStyles.StrokeWidth = css::used::StrokeWidth(
+              *pseudoStyle, SizeI(scope.Viewport.Width().ToInt(), scope.Viewport.Height().ToInt()));
+            textStyles.StrokeColor = css::used::StrokeColor(*pseudoStyle);
+          }
+          resolved.BackgroundColor = selection->BackgroundColor;
+          if (textStyles.FillColor == resolved.BackgroundColor)
+          {
+            resolved.BackgroundColor = resolved.BackgroundColor.InvertedColourWithAlpha(1.0);
+          }
+        }
         return resolved;
       };
 
-      // The highlights' backgrounds, across the line's content and out to the line before it.
-      if (!highlights.Texts.empty())
+      // The highlights' and the selection's backgrounds, across the line's content and out to the line
+      // before it.
+      auto backgroundTexts = highlights.Texts;
+      if (selection)
+      {
+        backgroundTexts.push_back(selection->Text);
+      }
+      if (!backgroundTexts.empty())
       {
         auto backgrounds = StyledMarkedText::CoalesceAdjacentWithEqualBackground(
-          StyledMarkedText::SubdivideAndResolve(highlights.Texts, baseStyle, resolve));
+          StyledMarkedText::SubdivideAndResolve(backgroundTexts, baseStyle, resolve));
         for (const auto &background : backgrounds)
         {
           auto backgroundRect =
@@ -2327,6 +2471,10 @@ namespace krys::web::painting
       List<MarkedText> markedTexts {
         MarkedText(paintedStart, paintedStart + paintedLength, MarkedText::Type::Unmarked)};
       markedTexts.insert(markedTexts.end(), highlights.Texts.begin(), highlights.Texts.end());
+      if (selection)
+      {
+        markedTexts.push_back(selection->Text);
+      }
       auto styledMarkedTexts = StyledMarkedText::SubdivideAndResolve(markedTexts, baseStyle, resolve);
       for (const auto &markedText :
            hasDecoration ? StyledMarkedText::CoalesceAdjacentWithEqualDecorations(styledMarkedTexts)
@@ -3667,7 +3815,13 @@ namespace krys::web::painting
                                    });
     }
     const auto &root = stuck ? *stuck : laidOut;
-    auto scope = FragmentPaintScope {CanvasBackgroundBox(root), root.BorderBoxRect, &tree, &scrollStates};
+    Maybe<Pair<dom::BoundaryPoint, dom::BoundaryPoint>> selection;
+    if (auto range = tree.GetDocument().Selection().PaintedRange())
+    {
+      selection.emplace(FragmentBoundaryPoint(range->first), FragmentBoundaryPoint(range->second));
+    }
+    auto scope =
+      FragmentPaintScope {CanvasBackgroundBox(root), root.BorderBoxRect, &tree, &scrollStates, &selection};
     // The canvas paints the root's background, or the body's, over all of it, its images positioned in the
     // root element's box.
     if (scope.CanvasBackgroundBox)

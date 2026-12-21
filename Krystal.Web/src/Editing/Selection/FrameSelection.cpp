@@ -1999,19 +1999,40 @@ namespace krys::web
       GetCaretAnimator().SetVisible(true);
     }
 
-    // Construct a new VisibleSolution, since _selection is not necessarily valid, and the following steps
-    // assume a valid selection.
-    VisibleSelection selection(oldSelection.VisibleStart(), oldSelection.VisibleEnd());
-
     auto *view = document->GetRenderView();
     if (!view)
     {
       return;
     }
+    auto range = PaintedRange();
+    if (!range)
+    {
+      // Its endpoints can map to the same visible position when a selection is deleted, as the frame
+      // selection isn't told of text removal yet; the render tree's selection is left as it was then.
+      if (!VisibleSelection(oldSelection.VisibleStart(), oldSelection.VisibleEnd()).IsRange())
+      {
+        view->Selection().Clear();
+      }
+      return;
+    }
+    const auto &[startPos, endPos] = *range;
+    auto *startRenderer = startPos.DeprecatedNode()->Renderer();
+    int32 startOffset = startPos.DeprecatedEditingOffset();
+    auto *endRenderer = endPos.DeprecatedNode()->Renderer();
+    int32 endOffset = endPos.DeprecatedEditingOffset();
+    krys_debug_assert(startOffset >= 0 && endOffset >= 0);
+    view->Selection().Set(
+      {startRenderer, endRenderer, static_cast<uint32>(startOffset), static_cast<uint32>(endOffset)});
+  }
+
+  Maybe<Pair<Position, Position>> FrameSelection::PaintedRange() const noexcept
+  {
+    // Construct a new VisibleSolution, since _selection is not necessarily valid, and the following steps
+    // assume a valid selection.
+    VisibleSelection selection(Selection().VisibleStart(), Selection().VisibleEnd());
     if (!selection.IsRange())
     {
-      view->Selection().Clear();
-      return;
+      return {};
     }
 
     // Use the rightmost candidate for the start of the selection, and the leftmost candidate for the end of
@@ -2033,16 +2054,11 @@ namespace krys::web
 
     // We can get into a state where the selection endpoints map to the same VisiblePosition when a selection
     // is deleted because we don't yet notify the FrameSelection of text removal.
-    if (startPos.IsNotNull() && endPos.IsNotNull() && selection.VisibleStart() != selection.VisibleEnd())
+    if (startPos.IsNull() || endPos.IsNull() || selection.VisibleStart() == selection.VisibleEnd())
     {
-      auto *startRenderer = startPos.DeprecatedNode()->Renderer();
-      int32 startOffset = startPos.DeprecatedEditingOffset();
-      auto *endRenderer = endPos.DeprecatedNode()->Renderer();
-      int32 endOffset = endPos.DeprecatedEditingOffset();
-      krys_debug_assert(startOffset >= 0 && endOffset >= 0);
-      view->Selection().Set(
-        {startRenderer, endRenderer, static_cast<uint32>(startOffset), static_cast<uint32>(endOffset)});
+      return {};
     }
+    return Pair<Position, Position> {krys::move(startPos), krys::move(endPos)};
   }
 
   bool FrameSelection::ShouldChangeSelection(const VisibleSelection &) noexcept
