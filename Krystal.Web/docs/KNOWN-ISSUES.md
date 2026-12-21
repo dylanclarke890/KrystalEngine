@@ -106,6 +106,8 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - A mask's `color-interpolation: linearRGB` is drawn in sRGB (`LegacyRenderSVGResourceMasker`, FIXME), because image buffers have no colour space conversion.
 - A composited mask's or clip path's edge pixels (and those of a turned masked layer) can differ slightly from the whole-page repaint.
 - `cross-fade()` parses its full syntax but paints only a blend of two images (FIXMEs in `Images/Computed/ImageConversion.cpp`): a lone image is drawn at full opacity whatever its weight, weights adding up to less than 100% are scaled up instead of leaving the rest transparent, a colour draws nothing, and three or more images draw nothing.
+- A custom highlight over the rest of a text node after its `::first-letter` is painted a letter late: `MarkedText::CollectForHighlights` takes the range's offsets into the whole text node as offsets into the rest of its text. The new pipeline counts them from where the rest starts (`FragmentPainting: custom highlights over the rest of a first letter's text start after it`).
+- Text clipping its background (`background-clip: text`) leaves the glyphs a custom highlight covers out of the clip: its text clip phase draws the text in its highlights' styles, so a highlight with no colour of its own draws them transparent. The new pipeline clips to all of its glyphs (`FragmentPainting: text clipping its background keeps its glyphs under custom highlights`).
 
 ### Missing
 

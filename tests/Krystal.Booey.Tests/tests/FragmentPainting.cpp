@@ -1,8 +1,11 @@
 ﻿#include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
+#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
@@ -51,10 +54,11 @@ namespace krys::boo::tests
       }
     }
 
-    /// @brief Paints @p html with the render tree and with the fragment tree, and checks they match, once the
-    /// elements with the ids in @p scrolls are scrolled to their positions.
-    void CheckFragmentPaintingMatchesRenderTree(const std::string &name, utf8_string html,
-                                                const List<Pair<utf8_string, PointI>> &scrolls = {})
+    /// @brief Paints @p html with the fragment tree and with the render tree, once the elements with the ids
+    /// in @p scrolls are scrolled to their positions and @p setup has run on the document.
+    KRYS_NODISCARD Pair<GoldenImage, GoldenImage>
+      PaintFragmentsAndRenderTree(utf8_string html, const List<Pair<utf8_string, PointI>> &scrolls = {},
+                                  const Func<void(web::Document &)> &setup = {})
     {
       static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
       (void)fonts;
@@ -75,6 +79,10 @@ namespace krys::boo::tests
         auto element = view.Document().GetElementById(id);
         REQUIRE(element);
         element->ScrollTo(position.X(), position.Y());
+      }
+      if (setup)
+      {
+        setup(view.Document());
       }
       auto expected = fixture.Repainted(view);
 
@@ -98,8 +106,17 @@ namespace krys::boo::tests
           frameView.GetScrollPosition(),
           viewportScrollbar && viewportScrollbar->IsOverlayScrollbar() ? viewportScrollbar->Opacity() : 1.f});
       web::painting::PaintFragmentTree(tree, fragments, recorder, scrollStates);
-      auto actual = fixture.Replayed(view, *recorder.TakeDisplayList());
+      return {fixture.Replayed(view, *recorder.TakeDisplayList()), krys::move(expected)};
+    }
 
+    /// @brief Paints @p html with the render tree and with the fragment tree, and checks they match, once the
+    /// elements with the ids in @p scrolls are scrolled to their positions and @p setup has run on the
+    /// document.
+    void CheckFragmentPaintingMatchesRenderTree(const std::string &name, utf8_string html,
+                                                const List<Pair<utf8_string, PointI>> &scrolls = {},
+                                                const Func<void(web::Document &)> &setup = {})
+    {
+      auto [actual, expected] = PaintFragmentsAndRenderTree(krys::move(html), scrolls, setup);
       auto comparison = CompareImages(actual, expected, 2u);
       INFO(name << ": largest difference " << comparison.LargestDifference << ", " << comparison.PixelsOver
                 << " pixels over 2");
@@ -969,6 +986,174 @@ namespace krys::boo::tests
       u8R"html(style="margin: 0; color: teal">A second paragraph running on to the clamp and past it.</p>)html"
       u8R"html(</div><div style="max-lines: 2">Max lines alone stops the block after its second line and )html"
       u8R"html(lets the rest overflow it.</div>)html");
+  }
+
+  TEST_CASE("FragmentPainting: custom highlights over the rest of a first letter's text start after it",
+            "[FragmentPainting][css-highlight-api-1:custom-highlight-pseudo]")
+  {
+    // The render tree highlights the rest of the text from the offsets into the whole of it, a letter late
+    // (KNOWN-ISSUES.md); the fragment tree highlights from where the range starts, right after the letter.
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 20px "Liberation Sans"; margin: 0 } p { margin: 0 } )html"
+      u8R"html(p::first-letter { background-color: blue } ::highlight(mark) { background-color: lime }</style>)html"
+      u8R"html(<p id=p>Xmmmm</p>)html",
+      {},
+      [](web::Document &document)
+      {
+        auto &text = *document.GetElementById(u8"p")->FirstChild();
+        auto init = web::dom::StaticRangeInit::Create({ShareRef(text), 1}, {ShareRef(text), 3});
+        REQUIRE_FALSE(init.HasException());
+        document.GetHighlightRegistry().Set(
+          u8"mark", web::Highlight::Create(
+                      {Ref<web::dom::AbstractRange>(CreateRef<web::dom::StaticRange>(init.ReleaseValue()))}));
+        document.UpdateHighlightPositions();
+      });
+    (void)renderTree;
+    // Above the glyphs, the letter's background ends where the highlight's starts.
+    constexpr uint32 row = 5u;
+    auto colourAt = [&](uint32 x)
+    {
+      return painted.Pixels[row * painted.Width + x];
+    };
+    Maybe<uint32> lastBlue;
+    Maybe<uint32> firstLime;
+    for (uint32 x = 0u; x < painted.Width; ++x)
+    {
+      if (colourAt(x) == Array<uint8, 4> {0, 0, 255, 255})
+      {
+        lastBlue = x;
+      }
+      if (!firstLime && colourAt(x) == Array<uint8, 4> {0, 255, 0, 255})
+      {
+        firstLime = x;
+      }
+    }
+    REQUIRE(lastBlue);
+    REQUIRE(firstLime);
+    CHECK(*firstLime == *lastBlue + 1u);
+  }
+
+  TEST_CASE("FragmentPainting: text clipping its background keeps its glyphs under custom highlights",
+            "[FragmentPainting][css-highlight-api-1:custom-highlight-pseudo]")
+  {
+    // The render tree's text clip draws the text in its highlights' styles, leaving highlighted glyphs out
+    // of the clip (KNOWN-ISSUES.md); the fragment tree clips the background to all of them.
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } p { font: 40px "Liberation Sans"; margin: 0; )html"
+      u8R"html(color: transparent; background: blue; background-clip: text } )html"
+      u8R"html(::highlight(mark) { background-color: rgb(255 0 0 / 50%) }</style><p id=p>HHHH</p>)html",
+      {},
+      [](web::Document &document)
+      {
+        auto &text = *document.GetElementById(u8"p")->FirstChild();
+        auto init = web::dom::StaticRangeInit::Create({ShareRef(text), 1}, {ShareRef(text), 3});
+        REQUIRE_FALSE(init.HasException());
+        document.GetHighlightRegistry().Set(
+          u8"mark", web::Highlight::Create(
+                      {Ref<web::dom::AbstractRange>(CreateRef<web::dom::StaticRange>(init.ReleaseValue()))}));
+        document.UpdateHighlightPositions();
+      });
+    (void)renderTree;
+    // Across the middle of the line, the highlight's half-transparent red is over the blue glyphs.
+    constexpr uint32 row = 25u;
+    auto hasHighlightedGlyph = false;
+    for (uint32 x = 0u; x < painted.Width; ++x)
+    {
+      const auto &pixel = painted.Pixels[row * painted.Width + x];
+      hasHighlightedGlyph |= pixel[0] > 100u && pixel[1] < 50u && pixel[2] > 100u;
+    }
+    CHECK(hasHighlightedGlyph);
+  }
+
+  TEST_CASE("FragmentPainting: custom highlights match the render tree's",
+            "[FragmentPainting][css-highlight-api-1:custom-highlight-pseudo]")
+  {
+    // ::highlight() paints each registered highlight's ranges in its style, those of higher priority, or
+    // registered later, over the others, across text boxes and lines.
+    CheckFragmentPaintingMatchesRenderTree(
+      "custom highlights",
+      u8R"html(<!DOCTYPE html><title id=t>Title</title><style>body { font: 13px "Liberation Sans"; margin: 6px } )html"
+      u8R"html(p { width: 280px; )html"
+      u8R"html(margin: 0 0 6px } ::highlight(mark) { background-color: #ffd166; color: #073b4c } )html"
+      u8R"html(::highlight(over) { background-color: rgb(239 71 111 / 50%); text-decoration: underline wavy } )html"
+      u8R"html(::highlight(none) { color: green } ::highlight(bad), ::highlight(late) { background-color: red } )html"
+      u8R"html(#k { font-size: 20px; color: transparent; background: linear-gradient(90deg, navy, teal); )html"
+      u8R"html(background-clip: text }</style><p id=a style="line-height: 24px">Highlighted text, across <b id=b>bold</b> )html"
+      u8R"html(boxes and on to the next line where it ends.</p><p id=c style="text-transform: uppercase">)html"
+      u8R"html(capitals highlighted<span id=x hidden>hidden</span></p><p id=k>Clipped to its text</p>)html"
+      u8R"html(<p id=m>small <span style="font-size: 22px">Big</span> text</p>)html",
+      {},
+      [](web::Document &document)
+      {
+        auto textOf = [&](const char8_t *id) -> web::Node &
+        {
+          return *document.GetElementById(utf8_string(id))->FirstChild();
+        };
+        auto range = [](web::Node &start, uint64 startOffset, web::Node &end, uint64 endOffset)
+        {
+          auto init =
+            web::dom::StaticRangeInit::Create({ShareRef(start), startOffset}, {ShareRef(end), endOffset});
+          REQUIRE_FALSE(init.HasException());
+          return Ref<web::dom::AbstractRange>(CreateRef<web::dom::StaticRange>(init.ReleaseValue()));
+        };
+        auto &registry = document.GetHighlightRegistry();
+        auto &a = textOf(u8"a");
+        registry.Set(u8"mark", web::Highlight::Create({range(a, 6, *a.NextSibling()->NextSibling(), 18),
+                                                       range(textOf(u8"c"), 2, textOf(u8"c"), 12),
+                                                       range(textOf(u8"m"), 0, textOf(u8"m"), 4),
+                                                       range(textOf(u8"k"), 3, textOf(u8"k"), 10)}));
+        registry.Set(u8"over", web::Highlight::Create({range(textOf(u8"b"), 1, textOf(u8"b"), 3)}));
+        // A static range past the end of its node is invalid, and one in hidden text, or text that isn't
+        // rendered, paints nothing.
+        registry.Set(u8"bad", web::Highlight::Create({range(textOf(u8"c"), 0, textOf(u8"c"), 99),
+                                                      range(textOf(u8"x"), 1, textOf(u8"x"), 4),
+                                                      range(textOf(u8"t"), 1, textOf(u8"t"), 4)}));
+        document.UpdateHighlightPositions();
+        // Nor does one whose positions haven't been worked out.
+        registry.Set(u8"late", web::Highlight::Create({range(textOf(u8"c"), 0, textOf(u8"c"), 4)}));
+      });
+
+    // In vertical text, cut short by an ellipsis, over collapsed white space and hyphens, from the start of
+    // an element, and by priority over one registered later.
+    CheckFragmentPaintingMatchesRenderTree(
+      "custom highlights 2",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px; display: flex; gap: 8px; )html"
+      u8R"html(align-items: start } div { width: 110px } ::highlight(low) { background-color: #ffd166 } )html"
+      u8R"html(::highlight(high) { background-color: #06d6a0; color: white; text-decoration: line-through } )html"
+      u8R"html(#v, #l { writing-mode: vertical-rl; height: 120px; width: auto; line-height: 22px } #l { writing-mode: vertical-lr } )html"
+      u8R"html(#e { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }</style>)html"
+      u8R"html(<div id=v>Vertical text highlighted over lines</div><div id=l>Vertical text highlighted over )html"
+      u8R"html(lines</div><div><div id=e>Ellipsis cuts this highlight)html"
+      u8R"html(</div><div id=w>Wide    spaces here</div><div id=h style="hyphens: manual; width: 50px">Extra&shy;ordinarily )html"
+      u8R"html(long</div></div>)html",
+      {},
+      [](web::Document &document)
+      {
+        auto elementOf = [&](const char8_t *id) -> web::Node &
+        {
+          return *document.GetElementById(utf8_string(id));
+        };
+        auto range = [](web::Node &start, uint64 startOffset, web::Node &end, uint64 endOffset)
+        {
+          auto init =
+            web::dom::StaticRangeInit::Create({ShareRef(start), startOffset}, {ShareRef(end), endOffset});
+          REQUIRE_FALSE(init.HasException());
+          return Ref<web::dom::AbstractRange>(CreateRef<web::dom::StaticRange>(init.ReleaseValue()));
+        };
+        auto &registry = document.GetHighlightRegistry();
+        auto &v = *elementOf(u8"v").FirstChild();
+        auto &l = *elementOf(u8"l").FirstChild();
+        auto &e = *elementOf(u8"e").FirstChild();
+        auto &w = *elementOf(u8"w").FirstChild();
+        auto &h = *elementOf(u8"h").FirstChild();
+        auto high = web::Highlight::Create({range(v, 9, v, 25), range(elementOf(u8"w"), 0, w, 6)});
+        high->SetPriority(1);
+        registry.Set(u8"high", high);
+        registry.Set(u8"low",
+                     web::Highlight::Create({range(v, 5, v, 30), range(l, 5, l, 30), range(e, 9, e, 28),
+                                             range(w, 3, w, 12), range(h, 2, h, 9)}));
+        document.UpdateHighlightPositions();
+      });
   }
 
   TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")

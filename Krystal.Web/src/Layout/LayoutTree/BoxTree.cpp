@@ -316,6 +316,7 @@ namespace krys::web::layout
       HashMap<const Box *, utf8_string> &MarkerTexts;
       HashMap<const Box *, MissingImageContent> &MissingImages;
       HashMap<const Box *, const StyleImage *> &GeneratedImages;
+      HashMap<const Box *, size_t> &TextOffsets;
 
       /// @brief The last ordinal value given in each list, by its owner.
       HashMap<const Element *, int32> ListValues {};
@@ -862,6 +863,7 @@ namespace krys::web::layout
         parent.InsertChild(krys::move(letterBox), const_cast<Box *>(text.PreviousSibling()));
         // The rest stays in the text box, transformed after the letter.
         auto rest = utf8_stringview(content).substr(length);
+        TextOffsets.insert_or_assign(&text, length);
         auto transformed = ApplyTextTransform(text.Style(), utf8_string(rest), PreviousCharacter);
         auto characteristics = TextContentCharacteristics(transformed, text.Style());
         text.SetContent(krys::move(transformed), characteristics);
@@ -1728,8 +1730,9 @@ namespace krys::web::layout
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
     if (auto documentElement = document.DocumentElement())
     {
-      auto builder =
-        BoxTreeBuilder {document, tree._nodes, tree._markerTexts, tree._missingImages, tree._generatedImages};
+      auto builder = BoxTreeBuilder {
+        document,         tree._nodes, tree._markerTexts, tree._missingImages, tree._generatedImages,
+        tree._textOffsets};
       if (const auto *style = documentElement->ExistingComputedStyle();
           style && style->Display() != css::computed::Display::None)
       {
@@ -1743,6 +1746,12 @@ namespace krys::web::layout
     }
     AssignBoxTreeFirstLineStyles(tree, *tree._root);
     return tree;
+  }
+
+  size_t BoxTree::TextOffset(const Box &box) const noexcept
+  {
+    auto it = _textOffsets.find(&box);
+    return it != _textOffsets.end() ? it->second : 0;
   }
 
   Document &BoxTree::GetDocument() const noexcept

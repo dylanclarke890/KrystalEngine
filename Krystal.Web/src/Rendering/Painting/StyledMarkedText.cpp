@@ -48,13 +48,20 @@ namespace krys::web
     {
       return;
     }
+    StyledMarkedText::ApplyHighlightPseudoElementStyle(style, *pseudoElementStyle, paintInfo.PaintBehavior);
+  }
 
+  void StyledMarkedText::ApplyHighlightPseudoElementStyle(Style &style,
+                                                          const css::ComputedStyle &pseudoElementStyleRef,
+                                                          EnumSet<PaintBehavior> paintBehavior) noexcept
+  {
+    const auto *pseudoElementStyle = &pseudoElementStyleRef;
     style.BackgroundColor = pseudoElementStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     style.TextStyles.FillColor = css::used::StrokeColor(*pseudoElementStyle);
     style.TextStyles.StrokeColor = css::used::StrokeColor(*pseudoElementStyle);
     style.TextStyles.HasExplicitlySetFillColor = pseudoElementStyle->HasExplicitlySetColor();
 
-    auto color = TextDecorationPainter::DecorationColor(*pseudoElementStyle, paintInfo.PaintBehavior);
+    auto color = TextDecorationPainter::DecorationColor(*pseudoElementStyle, paintBehavior);
     auto decorationStyle = pseudoElementStyle->TextDecorationStyle();
     auto decorations = pseudoElementStyle->TextDecorationLineInEffect();
 
@@ -300,6 +307,21 @@ namespace krys::web
     {
       return {};
     }
+    auto &lineStyle = isFirstLine ? renderer.FirstLineStyle() : renderer.Style();
+    auto baseStyle = ComputeStyleForUnmarkedMarkedText(renderer, lineStyle, isFirstLine, paintInfo);
+    return SubdivideAndResolve(
+      textsToSubdivide, baseStyle, [&](const MarkedText &markedText, const Style &style)
+      { return ResolveStyleForMarkedText(markedText, style, renderer, lineStyle, paintInfo).MarkedStyle; });
+  }
+
+  List<StyledMarkedText>
+    StyledMarkedText::SubdivideAndResolve(const List<MarkedText> &textsToSubdivide, const Style &baseStyle,
+                                          const Func<Style(const MarkedText &, const Style &)> &resolve)
+  {
+    if (textsToSubdivide.empty())
+    {
+      return {};
+    }
 
     // Keep track of original order of highlights.
     ListHashSet<StringAtom> markedTextsNames;
@@ -311,14 +333,14 @@ namespace krys::web
       }
     }
 
-    auto &lineStyle = isFirstLine ? renderer.FirstLineStyle() : renderer.Style();
-    auto baseStyle = ComputeStyleForUnmarkedMarkedText(renderer, lineStyle, isFirstLine, paintInfo);
+    auto resolved = [&](const MarkedText &markedText, const Style &style)
+    {
+      return StyledMarkedText {markedText, resolve(markedText, style)};
+    };
 
     if (textsToSubdivide.size() == 1 && textsToSubdivide[0].MarkedType == MarkedText::Type::Unmarked)
     {
-      StyledMarkedText styledMarkedText = textsToSubdivide[0];
-      styledMarkedText.MarkedStyle = krys::move(baseStyle);
-      return {styledMarkedText};
+      return {StyledMarkedText {textsToSubdivide[0], baseStyle}};
     }
 
     auto markedTexts = MarkedText::Subdivide(textsToSubdivide, OverlapStrategy::None);
@@ -341,8 +363,7 @@ namespace krys::web
       frontmostMarkedTexts.reserve(markedTexts.size());
       for (auto &markedText : markedTexts)
       {
-        frontmostMarkedTexts.push_back(
-          ResolveStyleForMarkedText(markedText, baseStyle, renderer, lineStyle, paintInfo));
+        frontmostMarkedTexts.push_back(resolved(markedText, baseStyle));
       }
 
       return CoalesceAdjacentWithSameRanges(krys::move(frontmostMarkedTexts));
@@ -351,8 +372,7 @@ namespace krys::web
     // Compute frontmost overlapping styled marked texts.
     List<StyledMarkedText> frontmostMarkedTexts;
     frontmostMarkedTexts.reserve(markedTexts.size());
-    frontmostMarkedTexts.push_back(
-      ResolveStyleForMarkedText(markedTexts[0], baseStyle, renderer, lineStyle, paintInfo));
+    frontmostMarkedTexts.push_back(resolved(markedTexts[0], baseStyle));
     for (size_t i = 1; i < markedTexts.size(); ++i)
     {
       auto &text = markedTexts[i];
@@ -361,12 +381,10 @@ namespace krys::web
       if (previousStyledMarkedText.StartOffset == text.StartOffset
           && previousStyledMarkedText.EndOffset == text.EndOffset)
       {
-        previousStyledMarkedText = ResolveStyleForMarkedText(text, previousStyledMarkedText.MarkedStyle,
-                                                             renderer, lineStyle, paintInfo);
+        previousStyledMarkedText = resolved(text, previousStyledMarkedText.MarkedStyle);
         continue;
       }
-      frontmostMarkedTexts.push_back(
-        ResolveStyleForMarkedText(text, baseStyle, renderer, lineStyle, paintInfo));
+      frontmostMarkedTexts.push_back(resolved(text, baseStyle));
     }
 
     return frontmostMarkedTexts;

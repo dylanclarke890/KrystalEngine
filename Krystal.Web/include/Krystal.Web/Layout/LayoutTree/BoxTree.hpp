@@ -40,6 +40,7 @@ namespace krys::web::layout
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
+    HashMap<const Box *, size_t> _textOffsets;
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -79,6 +80,10 @@ namespace krys::web::layout
     /// @brief The image with no natural size, such as a gradient, the image or list marker @p box shows, or
     /// null if it shows none.
     KRYS_NODISCARD const StyleImage *GeneratedImage(const Box &box) const noexcept;
+
+    /// @brief Where the text box @p box's content starts in its text node: after the first letter, for the
+    /// rest of the text a first letter was split off.
+    KRYS_NODISCARD size_t TextOffset(const Box &box) const noexcept;
 
   private:
     BoxTree(Document &document, UniquePtr<InitialContainingBlock> root) noexcept;

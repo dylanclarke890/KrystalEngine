@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
@@ -70,6 +71,18 @@ namespace krys::web
                                                                      const RenderText &renderer,
                                                                      bool isFirstLine,
                                                                      const PaintInfo &paintInfo);
+
+    /// @brief @p textsToSubdivide split so they don't partly overlap, each with the style of the frontmost
+    /// marked text covering it: @p resolve gives a marked text's style over the one under it, which is
+    /// @p baseStyle where nothing else covers it.
+    KRYS_NODISCARD static List<StyledMarkedText>
+      SubdivideAndResolve(const List<MarkedText> &textsToSubdivide, const Style &baseStyle,
+                          const Func<Style(const MarkedText &, const Style &)> &resolve);
+
+    /// @brief Applies @p pseudoElementStyle, a highlight pseudo-element's, to @p style: its background,
+    /// colours and decorations.
+    static void ApplyHighlightPseudoElementStyle(Style &style, const css::ComputedStyle &pseudoElementStyle,
+                                                 EnumSet<PaintBehavior> paintBehavior) noexcept;
 
     KRYS_NODISCARD static List<StyledMarkedText>
       CoalesceAdjacentWithEqualBackground(const List<StyledMarkedText> &markedTexts);
