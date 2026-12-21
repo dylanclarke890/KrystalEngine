@@ -3456,13 +3456,13 @@ namespace krys::web::layout
         }
         widths.ScaledWidth = std::min(LayoutUnit(tableMaximumWidth),
                                       LayoutUnit(std::max(maximumForPercent, maximumForNonPercent)));
-        // A table in a cell isn't scaled: the outer table's columns are.
-        // FIXME: Nor in a flex or grid container, once they're laid out.
+        // A table in a cell isn't scaled: the outer table's columns are; nor in a flex container, as the
+        // render tree has it. FIXME: Nor in a grid container, once it's laid out.
         auto isInTableCell = false;
         for (const auto *ancestor = &table; !ancestor->IsInitialContainingBlock();
              ancestor = &ancestor->Parent())
         {
-          if (ancestor != &table && ancestor->IsTableCell())
+          if (ancestor != &table && (ancestor->IsTableCell() || ancestor->IsFlexBox()))
           {
             isInTableCell = true;
             break;
@@ -5628,11 +5628,23 @@ namespace krys::web::layout
         {
           specifiedHeight = *height;
         }
-        // A height it's given, as a flex item's border box, takes in its captions above and its borders and
-        // padding. FIXME: Captions below it.
+        // A height it's given, as a flex item's border box, takes in its captions, above and below it, and
+        // its borders and padding.
         if (givenHeight)
         {
-          specifiedHeight = std::max(specifiedHeight, *givenHeight - verticalBorderAndPadding - tableBoxTop);
+          auto captionsBelow = 0_lu;
+          for (const auto *caption : grid.Captions)
+          {
+            if (caption->Style().CaptionSide() == css::computed::CaptionSide::Bottom)
+            {
+              auto captionFloats = CreateUnique<PlacedFloats>(*caption);
+              auto laidOut = LayoutBlockBox(*caption, width, null, 0_lu, 0_lu, *captionFloats);
+              captionsBelow +=
+                laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
+            }
+          }
+          specifiedHeight =
+            std::max(specifiedHeight, *givenHeight - verticalBorderAndPadding - tableBoxTop - captionsBelow);
         }
         if (auto maximum =
               TableContentHeight(table, style.MaxHeight(), verticalBorderAndPadding, containingBlockHeight))

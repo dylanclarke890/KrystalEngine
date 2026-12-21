@@ -1908,4 +1908,17 @@ namespace krys::web::layout::tests
     auto tree = BoxTree::Build(*fixture.Document);
     CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
   }
+
+  TEST_CASE("BlockLayout: tables in flex containers match the render tree",
+            "[Layout][BlockLayout][css-flexbox-1][css-tables-3]")
+  {
+    // A stretched table's height takes in its captions below it as well as above; and a table in a flex
+    // container, however deep, doesn't scale its columns to their percentages.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 300px; height: 80px; margin-bottom: 10px } td { padding: 0 }",
+      u8R"html(<section><table id=a><caption id=b style="caption-side: bottom">xx</caption><tr><td>x</td></tr></table>)html"
+      u8R"html(<table id=c><caption id=d>x</caption><caption id=e style="caption-side: bottom; margin: 3px">x</caption><tr><td>x</td></tr></table></section>)html"
+      u8R"html(<section style="height: auto"><table id=f><tr><td style="width: 100%">x</td><td style="width: 50px">xx</td></tr></table>)html"
+      u8R"html(<div id=g><table id=h><tr><td style="width: 100%">x</td><td style="width: 50px">xx</td></tr></table></div></section>)html"));
+  }
 }
