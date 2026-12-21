@@ -1646,4 +1646,26 @@ namespace krys::web::layout::tests
       u8"section { display: flex; flex-direction: column; float: left }",
       u8R"html(<section><div id=a>xx xx</div><div id=b style="width: 30px; margin-left: 5px"></div><div id=c>xxxx</div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: flex baselines match the render tree", "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // Items aligned by their first or last baselines (or their bottom edges, without one) share them, and the
+    // line grows to hold them; a last-baseline group goes as far towards the end as it can.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 300px; margin-bottom: 10px; align-items: baseline } div { width: 50px }",
+      u8R"html(<section><div id=a style="font-size: 20px">x</div><div id=b style="padding-top: 7px">x</div><div id=c style="height: 12px"></div><div id=d style="margin-top: 4px">x<br>x</div></section>)html"
+      u8R"html(<section style="height: 80px"><div id=e style="align-self: last baseline">x<br>x</div><div id=f style="align-self: last baseline; font-size: 20px">x</div><div id=g>x</div><div id=h style="align-self: center">x</div></section>)html"
+      u8R"html(<section style="flex-wrap: wrap-reverse; height: 60px"><div id=i>x</div><div id=j style="font-size: 30px">x</div></section>)html"
+      u8R"html(<section><div id=k style="overflow: hidden; height: 5px">x</div><div id=l style="margin-top: auto">x</div><div id=m style="font-size: 25px">x</div></section>)html"));
+    // An inline flex container sits on its line by its first baseline: its first item aligned by its
+    // baseline, or else its first item's (a reversed row's last); and a flex container in an inline-block
+    // gives it its last.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { margin: 0 0 10px; width: 300px } span { display: inline-flex; vertical-align: baseline }",
+      u8R"html(<p>x<span id=a><b id=b style="padding-top: 9px">x</b><b id=c style="font-size: 25px">x</b></span>x</p>)html"
+      u8R"html(<p>x<span id=d style="align-items: flex-end; height: 40px"><b id=e>x</b><b id=f style="align-self: baseline; font-size: 30px">x</b></span>x</p>)html"
+      u8R"html(<p>x<span id=g style="flex-direction: row-reverse"><b id=h>x<br>x</b><b id=i style="height: 20px"></b></span>x</p>)html"
+      u8R"html(<p>x<span id=j style="flex-direction: column; width: 40px"><b id=k>x</b><b id=l style="font-size: 20px">x</b></span>x</p>)html"
+      u8R"html(<p>x<span id=m style="width: 20px; height: 20px"></span>x<i id=n style="display: inline-block"><div id=o style="display: flex"><b id=q>x<br>x</b></div></i>x</p>)html"));
+  }
 }

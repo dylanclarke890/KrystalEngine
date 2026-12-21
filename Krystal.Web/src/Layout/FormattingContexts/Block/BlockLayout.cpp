@@ -822,8 +822,9 @@ namespace krys::web::layout
     /// one.
     KRYS_NODISCARD const ElementBox &BlockFormattingContextRootOf(const ElementBox &box) noexcept
     {
+      // A flex container holds no floats: its items are roots of their own.
       const auto *root = &box;
-      while (!IsBlockFormattingContextRoot(*root))
+      while (!root->EstablishesBlockFormattingContext())
       {
         root = &root->Parent();
       }
@@ -2490,7 +2491,9 @@ namespace krys::web::layout
         // Floats and inline-blocks shrink to fit, and their auto margins are 0.
         // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
-        auto shrinksToFit = (isFloat || box.IsInlineBlockBox()) && !box.IsReplacedBox();
+        auto shrinksToFit =
+          (isFloat || box.IsInlineBlockBox() || style.Display() == css::computed::Display::InlineFlex)
+          && !box.IsReplacedBox();
         // A replaced box's size comes from its content.
         auto replacedSize = box.IsReplacedBox() && !insetContentWidth
                               ? Maybe<LayoutSize>(ReplacedContentSize(
@@ -2652,8 +2655,11 @@ namespace krys::web::layout
         auto firstBaseline = Maybe<LayoutUnit> {};
         if (box.IsFlexBox())
         {
-          contentHeight = LayoutFlexItems(box, usedWidth, definiteHeight, minHeight, maxHeight,
-                                          LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
+          auto flex = LayoutFlexItems(box, usedWidth, definiteHeight, minHeight, maxHeight,
+                                      LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
+          contentHeight = flex.Height;
+          baseline = flex.LastBaseline;
+          firstBaseline = flex.FirstBaseline;
         }
         else if (HasInlineContent(box))
         {
@@ -3925,8 +3931,22 @@ namespace krys::web::layout
         /// box (or from its end, if the axis runs from there).
         LayoutUnit MainOffset;
 
+        /// @brief Where its border box's top went in the container's border box, before relative positioning.
+        LayoutUnit Top;
+
         /// @brief Whether it's in a column, whose main axis is vertical.
         bool InColumn {false};
+
+        /// @brief Its first and last line boxes' baselines, from its border box's top, as it's laid out.
+        Maybe<LayoutUnit> FirstBaseline;
+        Maybe<LayoutUnit> LastBaseline;
+
+        /// @brief Its margin box's ascent, if it's aligned by its baseline in its line.
+        Maybe<LayoutUnit> Ascent;
+
+        /// @brief How thick it makes its line, along the cross axis: its margin box's size, or the largest
+        /// ascent and descent so far, if it's aligned by its baseline.
+        LayoutUnit LineContribution;
 
         /// @brief In a column, its inner width, and its height laid out at that width.
         LayoutUnit CrossSize;
@@ -3948,6 +3968,15 @@ namespace krys::web::layout
         {
           return std::max(MinSize, MaxSize ? std::min(size, *MaxSize) : size);
         }
+      };
+
+      /// @brief What a flex container's items came to: the height they ask for, and the container's first and
+      /// last baselines, from its border box's top.
+      struct FlexContentLayout
+      {
+        LayoutUnit Height;
+        Maybe<LayoutUnit> FirstBaseline;
+        Maybe<LayoutUnit> LastBaseline;
       };
 
       /// @brief A flex line: its items, and where it goes along the cross axis and how much of it it takes.
@@ -4131,14 +4160,15 @@ namespace krys::web::layout
       /// @brief Lays out the items of @p container, a flex container whose content box is @p width wide, and
       /// @p definiteHeight high if that's definite (with @p minHeight and @p maxHeight limiting an auto one),
       /// at @p contentOrigin in its border box, as the render tree does, adding their fragments to
-      /// @p fragment in their order; and returns the height its content asks for.
-      /// @note FIXME: Baseline alignment, the static positions of absolutely positioned children (they're at
-      /// the content box's start), and replaced and table items.
+      /// @p fragment in their order; and returns the height its content asks for and its baselines.
+      /// @note FIXME: The static positions of absolutely positioned children (they're at the content box's
+      /// start), and replaced and table items.
       /// @see https://drafts.csswg.org/css-flexbox-1/#layout-algorithm
-      KRYS_NODISCARD LayoutUnit LayoutFlexItems(const ElementBox &container, LayoutUnit width,
-                                                Maybe<LayoutUnit> definiteHeight, Maybe<LayoutUnit> minHeight,
-                                                Maybe<LayoutUnit> maxHeight, LayoutPoint contentOrigin,
-                                                PlacedFloats &floats, BoxFragment &fragment) noexcept
+      KRYS_NODISCARD FlexContentLayout LayoutFlexItems(const ElementBox &container, LayoutUnit width,
+                                                       Maybe<LayoutUnit> definiteHeight,
+                                                       Maybe<LayoutUnit> minHeight,
+                                                       Maybe<LayoutUnit> maxHeight, LayoutPoint contentOrigin,
+                                                       PlacedFloats &floats, BoxFragment &fragment) noexcept
       {
         const auto &style = container.Style();
         auto direction = style.FlexDirection();
@@ -4401,6 +4431,8 @@ namespace krys::web::layout
             }
             auto itemMainSize =
               isColumn ? laidOut.Fragment.BorderBoxRect.Height() : laidOut.Fragment.BorderBoxRect.Width();
+            item.FirstBaseline = laidOut.FirstBaseline;
+            item.LastBaseline = laidOut.Baseline;
             mainOffset += startMargin;
             item.MainOffset = mainOffset;
             mainOffset += itemMainSize + endMargin;
@@ -4409,12 +4441,48 @@ namespace krys::web::layout
             item.Fragment = krys::move(laidOut.Fragment);
           }
 
-          // The line is as thick as its thickest item's margin box.
+          // The line is as thick as its thickest item's margin box, or as the largest ascent and descent of
+          // the items aligned by their baselines (each kind of baseline its own ascent). An item's ascent is
+          // its first or last line's baseline, or else its border box's bottom (within it, for a scroll
+          // container), and in a column its cross start margin.
           // @see https://drafts.csswg.org/css-flexbox-1/#algo-cross-line
           auto lineSize = 0_lu;
-          for (const auto &item : line.Items)
+          auto maxAscent = 0_lu;
+          auto maxLastAscent = 0_lu;
+          auto maxDescent = LayoutUnit::Min();
+          for (auto &item : line.Items)
           {
-            lineSize = std::max(lineSize, item.CrossMarginBoxSize());
+            const auto &itemStyle = item.Box->Style();
+            auto position = item.Alignment.Position();
+            auto isBaseline = position == css::used::SelfPosition::Baseline;
+            auto hasAutoCrossMargins =
+              isColumn ? itemStyle.MarginLeft().IsAuto() || itemStyle.MarginRight().IsAuto()
+                       : itemStyle.MarginTop().IsAuto() || itemStyle.MarginBottom().IsAuto();
+            if ((!isBaseline && position != css::used::SelfPosition::LastBaseline) || hasAutoCrossMargins)
+            {
+              item.LineContribution = item.CrossMarginBoxSize();
+              lineSize = std::max(lineSize, item.LineContribution);
+              continue;
+            }
+            const auto &margin = item.Edges.Margin;
+            auto ascent = isColumn ? (crossFlipped ? margin.Right : margin.Left) : margin.Top;
+            if (!isColumn)
+            {
+              auto height = item.Fragment.BorderBoxRect.Height();
+              auto own = (isBaseline ? item.FirstBaseline : item.LastBaseline).value_or(height);
+              auto overflowY = itemStyle.OverflowY();
+              if (overflowY != css::computed::Overflow::Visible && overflowY != css::computed::Overflow::Clip)
+              {
+                own = std::max(0_lu, std::min(own, height));
+              }
+              ascent += own;
+            }
+            item.Ascent = ascent;
+            maxDescent = std::max(maxDescent, item.CrossMarginBoxSize() - ascent);
+            auto &kindAscent = isBaseline ? maxAscent : maxLastAscent;
+            kindAscent = std::max(kindAscent, ascent);
+            item.LineContribution = kindAscent + maxDescent;
+            lineSize = std::max(lineSize, item.LineContribution);
           }
           line.CrossOffset = crossOffset;
           line.CrossSize = lineSize;
@@ -4466,13 +4534,53 @@ namespace krys::web::layout
           }
         }
 
-        // Each item is aligned in its line: by its auto margins, or as `align-self` says, a stretched one
-        // laid out again as thick as the line. FIXME: Baseline alignment (it's start alignment for now).
+        // Each item is aligned in its line: by its auto margins, or by its baseline, its ascent meeting the
+        // largest of those sharing its kind of baseline, or as `align-self` says, a stretched one laid out
+        // again as thick as the line. The items sharing a baseline then move together towards their fallback
+        // alignment's side, which for last baselines (or first ones, with `wrap-reverse`) is the cross end,
+        // as far as the closest to it can.
         // @see https://drafts.csswg.org/css-flexbox-1/#algo-stretch
+        // @see https://drafts.csswg.org/css-align-3/#align-by-baseline
         for (auto &line : lines)
         {
+          for (auto position : {css::used::SelfPosition::Baseline, css::used::SelfPosition::LastBaseline})
+          {
+            auto groupAscent = 0_lu;
+            for (const auto &item : line.Items)
+            {
+              if (item.Ascent && item.Alignment.Position() == position)
+              {
+                groupAscent = std::max(groupAscent, *item.Ascent);
+              }
+            }
+            auto towardsEnd = (position == css::used::SelfPosition::Baseline) == wrapReverse;
+            auto roomAfter = LayoutUnit::Max();
+            for (auto &item : line.Items)
+            {
+              if (item.Ascent && item.Alignment.Position() == position)
+              {
+                item.CrossOffset = groupAscent - *item.Ascent;
+                roomAfter =
+                  std::min(roomAfter, line.CrossSize - item.CrossMarginBoxSize() - item.CrossOffset);
+              }
+            }
+            if (towardsEnd && roomAfter != LayoutUnit::Max() && roomAfter)
+            {
+              for (auto &item : line.Items)
+              {
+                if (item.Ascent && item.Alignment.Position() == position)
+                {
+                  item.CrossOffset += roomAfter;
+                }
+              }
+            }
+          }
           for (auto &item : line.Items)
           {
+            if (item.Ascent)
+            {
+              continue;
+            }
             const auto &itemStyle = item.Box->Style();
             auto &margin = item.Edges.Margin;
             const auto &crossStartStyle =
@@ -4506,10 +4614,12 @@ namespace krys::web::layout
               auto stretched = BlockLayoutClamp(
                 std::max(verticalBorderAndPadding, line.CrossSize - crossMargins),
                 heightFromStyle(itemStyle.MinHeight()), heightFromStyle(itemStyle.MaxHeight()));
-              item.Fragment =
+              auto relaidOut =
                 LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null, item.FlexedSize,
-                               stretched - verticalBorderAndPadding + verticalScrollbars)
-                  .Fragment;
+                               stretched - verticalBorderAndPadding + verticalScrollbars);
+              item.FirstBaseline = relaidOut.FirstBaseline;
+              item.LastBaseline = relaidOut.Baseline;
+              item.Fragment = krys::move(relaidOut.Fragment);
             }
             else if (position == css::used::SelfPosition::Stretch && isColumn && itemStyle.Width().IsAuto())
             {
@@ -4528,9 +4638,11 @@ namespace krys::web::layout
               if (stretched != item.Fragment.BorderBoxRect.Width())
               {
                 item.CrossSize = stretched - horizontalBorderAndPadding + horizontalScrollbars;
-                item.Fragment = LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null,
-                                               item.CrossSize, item.FlexedSize)
-                                  .Fragment;
+                auto relaidOut = LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null,
+                                                item.CrossSize, item.FlexedSize);
+                item.FirstBaseline = relaidOut.FirstBaseline;
+                item.LastBaseline = relaidOut.Baseline;
+                item.Fragment = krys::move(relaidOut.Fragment);
               }
             }
             available = line.CrossSize - item.CrossMarginBoxSize();
@@ -4564,13 +4676,59 @@ namespace krys::web::layout
             auto location = isColumn ? LayoutPoint(contentOrigin.X() + cross, contentOrigin.Y() + main)
                                      : LayoutPoint(contentOrigin.X() + main, contentOrigin.Y() + cross);
             _layoutState->EnsureGeometryForBox(*item.Box).SetTopLeft(location);
+            item.Top = location.Y();
             // Relative positioning moves the item where it's painted.
             location.Move(RelativePositionOffset(item.Box->Style(), width, definiteHeight));
             rect = LayoutRect(location, rect.Size());
+          }
+        }
+
+        // The container's first baseline is that of the first item aligned by its baseline in its first line,
+        // or else of its first item; its last that of the last such item in its last line, or else its last
+        // item; each the item's line's baseline, or else its border box's bottom. Reversed directions and
+        // `wrap-reverse` swap the first and last items and lines, as the render tree has it.
+        // @see https://drafts.csswg.org/css-flexbox-1/#flex-baselines
+        auto result = FlexContentLayout {contentHeight};
+        if (!lines.empty() && !container.IsLayoutContainmentBox())
+        {
+          auto qualifies = [&](const FlexItemLayout &item)
+          {
+            const auto &itemStyle = item.Box->Style();
+            auto position = item.Alignment.Position();
+            return !isColumn
+                   && (position == css::used::SelfPosition::Baseline
+                       || position == css::used::SelfPosition::LastBaseline)
+                   && !itemStyle.MarginTop().IsAuto() && !itemStyle.MarginBottom().IsAuto();
+          };
+          auto firstOf = [&](const FlexLineLayout &line) -> const FlexItemLayout &
+          {
+            auto it = std::ranges::find_if(line.Items, qualifies);
+            return it == line.Items.end() ? line.Items.front() : *it;
+          };
+          auto lastOf = [&](const FlexLineLayout &line) -> const FlexItemLayout &
+          {
+            auto it = std::ranges::find_if(line.Items | std::views::reverse, qualifies);
+            return it == (line.Items | std::views::reverse).end() ? line.Items.back() : *it;
+          };
+          const auto &firstLine = wrapReverse ? lines.back() : lines.front();
+          const auto &lastLine = wrapReverse ? lines.front() : lines.back();
+          const auto &firstItem = reversed ? lastOf(firstLine) : firstOf(firstLine);
+          const auto &lastItem = reversed ? firstOf(lastLine) : lastOf(lastLine);
+          auto baselineOf = [](const FlexItemLayout &item, const Maybe<LayoutUnit> &own)
+          {
+            return LayoutUnit(item.Top.ToInt()) + own.value_or(item.Fragment.BorderBoxRect.Height());
+          };
+          result.FirstBaseline = baselineOf(firstItem, firstItem.FirstBaseline);
+          result.LastBaseline = baselineOf(lastItem, lastItem.LastBaseline);
+        }
+        for (auto &line : lines)
+        {
+          for (auto &item : line.Items)
+          {
             fragment.Children.push_back(krys::move(item.Fragment));
           }
         }
-        return contentHeight;
+        return result;
       }
 
       /// @brief Lays out a table, as the render tree does in the separated borders model: its columns sized
@@ -5499,8 +5657,9 @@ namespace krys::web::layout
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
-        // An inline table's is its first row's.
-        auto baseline = box.IsInlineTableBox()                          ? laidOut.FirstBaseline
+        // An inline table's is its first row's, and an inline flex container's its first line's.
+        auto baseline = box.IsInlineTableBox() || box.Style().Display() == css::computed::Display::InlineFlex
+                          ? laidOut.FirstBaseline
                         : css::computed::IsOverflowVisible(box.Style()) ? laidOut.Baseline
                                                                         : null;
         if (!box.IsFloatingPositioned() && baseline)

@@ -284,8 +284,8 @@ namespace krys::web::layout
         auto isRow = display == css::computed::Display::TableRow;
         auto isColumnGroup = display == css::computed::Display::TableColumnGroup;
         auto isColumn = display == css::computed::Display::TableColumn;
-        // FIXME: Inline flex containers.
-        auto isFlex = display == css::computed::Display::Flex;
+        auto isFlex =
+          display == css::computed::Display::Flex || display == css::computed::Display::InlineFlex;
         if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn && !isFlex
             && display != css::computed::Display::Inline)
         {

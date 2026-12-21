@@ -771,6 +771,27 @@ namespace krys::boo::tests
       u8R"html(text in an anonymous item</section>)html");
   }
 
+  TEST_CASE("FragmentPainting: flex columns and baselines match the render tree's", "[FragmentPainting]")
+  {
+    // A column's items, reversed and stretched across it; items aligned by their baselines; and inline flex
+    // containers sitting on their lines by their first baselines.
+    CheckFragmentPaintingMatchesRenderTree(
+      "flex-columns",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } b { padding: 2px 4px; )html"
+      u8R"html(border: 1px solid navy; font-weight: normal }</style>)html"
+      u8R"html(<div style="display: flex; flex-direction: column-reverse; height: 70px; width: 120px; )html"
+      u8R"html(justify-content: space-between; background: #eee; float: left; margin-right: 8px">)html"
+      u8R"html(<b style="background: coral">First</b><b style="background: gold; align-self: center">Second</b>)html"
+      u8R"html(<b style="background: plum; flex: 1">Third</b></div>)html"
+      u8R"html(<div style="display: flex; align-items: baseline; width: 150px; background: #def; overflow: hidden">)html"
+      u8R"html(<b style="background: lightgreen; font-size: 22px">Big</b><b style="background: wheat; padding-top: 12px">)html"
+      u8R"html(small</b><b style="background: skyblue; align-self: last baseline">two<br>lines</b></div>)html"
+      u8R"html(<p style="clear: left">Text <span style="display: inline-flex; gap: 4px; background: #fdd">)html"
+      u8R"html(<b style="background: white; font-size: 18px">in</b><b style="background: white">flex</b></span> text )html"
+      u8R"html(<span style="display: inline-flex; flex-direction: column; background: #dfd"><b>one</b><b>two</b></span>)html"
+      u8R"html( after</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: positioned boxes match the render tree's", "[FragmentPainting]")
   {
     // Positioned boxes paint over the block flow in tree order, unless their z-indices say otherwise: a
