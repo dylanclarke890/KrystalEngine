@@ -799,6 +799,15 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       u8R"html(<p style="line-height: 25px; text-box-edge: cap alphabetic">xx xxx</p>)html"));
   }
 
+  TEST_CASE("BlockLayout: text overflow matches the render tree", "[Layout][BlockLayout]")
+  {
+    // Text cut off where it overflows its line, for an ellipsis or a string of its own.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 55px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }",
+      u8R"html(<p>xx xxx xx xxxx</p><p>xx <span id=s style="padding: 2px">xxx xx</span> xxxx</p><p dir=rtl>xx xxx xx xxxx</p>)html"
+      u8R"html(<p style="text-overflow: '--'">xx xxx xx xxxx</p><p>xxx</p>)html"));
+  }
+
   TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")
   {
     CheckBlockLayoutMatchesRenderTree(

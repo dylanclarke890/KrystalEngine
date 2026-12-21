@@ -1860,6 +1860,11 @@ namespace krys::web::painting
           css::UsedTabSize(style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
                            style.UsedZoomForLength()),
         .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
+      // Cut short by `text-overflow`, only its start shows, or its end if it runs the other way from its
+      // line.
+      auto paintedLength =
+        static_cast<uint32>(std::min<size_t>(run.Length(), item.VisibleTextLength.value_or(run.Length())));
+      auto paintedStart = item.VisibleTextIsAtEnd ? static_cast<uint32>(run.Length()) - paintedLength : 0u;
       const auto &font = style.GetFontCascade();
       auto paintStyle = FragmentTextPaintStyle(style, scope);
       auto noShadow = css::computed::TextShadow {css::keywords::None {}};
@@ -1888,8 +1893,13 @@ namespace krys::web::painting
       auto decorations = style.TextDecorationLineInEffect();
       auto ownStyles =
         FragmentDecorationStyles(textBox, decorations, item.IsOnFirstLine, scope.ForceBlackText);
-      auto snapped =
-        SnapRectToDevicePixelsWithWritingDirection(LayoutRect(rect), deviceScaleFactor, run.Ltr());
+      // Decorations span what's painted of it.
+      auto decoratedRect = LayoutRect(rect);
+      if (paintedStart || paintedLength != run.Length())
+      {
+        font.AdjustSelectionRectForText(run, decoratedRect, paintedStart, paintedStart + paintedLength);
+      }
+      auto snapped = SnapRectToDevicePixelsWithWritingDirection(decoratedRect, deviceScaleFactor, run.Ltr());
       TextDecorationPainter decorationPainter {context, font, shadow, false, style.GetWritingMode()};
       const auto &parentBox = textBox.Parent();
       const auto *parent =
@@ -2072,7 +2082,7 @@ namespace krys::web::painting
           UpdateGraphicsContext(context, paintStyle);
           auto origin = CombinedTextOrigin(combined, rect);
           origin.SetX(RoundToDevicePixel(LayoutUnit(origin.X()), deviceScaleFactor));
-          textPainter.PaintRange(run, rect, origin, 0, static_cast<uint32>(run.Length()));
+          textPainter.PaintRange(run, rect, origin, paintedStart, paintedStart + paintedLength);
         }
         else
         {
@@ -2080,7 +2090,7 @@ namespace krys::web::painting
                                    emphasisMarkOffset};
           GraphicsContextStateSaver stateSaver(context, paintStyle.StrokeWidth > 0);
           UpdateGraphicsContext(context, paintStyle);
-          textPainter.PaintRange(run, rect, textOriginFor(rect), 0, static_cast<uint32>(run.Length()));
+          textPainter.PaintRange(run, rect, textOriginFor(rect), paintedStart, paintedStart + paintedLength);
         }
       }
 
@@ -2267,6 +2277,45 @@ namespace krys::web::painting
     void PaintBoxOutline(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
                          float deviceScaleFactor) noexcept;
 
+    /// @brief Paints the ellipsis `text-overflow` put at the end of @p line, of @p fragment (which is at
+    /// @p offset), in the line's style, with its first text shadow, as the render tree's ellipsis painter
+    /// does.
+    void PaintFragmentEllipsis(GraphicsContext &context, const BoxFragment &fragment,
+                               const layout::LineFragment &line, LayoutPoint offset,
+                               float deviceScaleFactor) noexcept
+    {
+      const auto &container = *fragment.GeneratingBox;
+      const auto &style = &line == &fragment.Lines.front() ? container.FirstLineStyle() : container.Style();
+      GraphicsContextStateSaver stateSaver(context);
+      context.SetFillColor(style.ColorResolvingCurrentColor(css::PropertyId::Color));
+      if (const auto &shadows = style.TextShadow(); !shadows.IsNone())
+      {
+        const auto &zoom = style.UsedZoomForLength();
+        const auto &shadow = shadows[0];
+        auto blur = shadow.Blur.ResolveZoom(zoom);
+        context.SetDropShadow(
+          {.Offset = SizeF(LayoutSize(LayoutUnit(shadow.Location->x().ResolveZoom(zoom)),
+                                      LayoutUnit(shadow.Location->y().ResolveZoom(zoom)))),
+           .BlurRadius = {blur, blur},
+           .Colour = style.ColorResolvingCurrentColor(shadow.Color).ToColourTypeLossy<SRGBA<uint8>>()});
+      }
+      auto rect = *line.EllipsisRect;
+      rect.MoveBy(offset);
+      // From a whole ascent, its baseline snapped along the block axis.
+      auto origin = PointF(rect.Location());
+      origin.Move(0.f, LayoutUnit(style.MetricsOfPrimaryFont().RoundedAscent()).ToFloat());
+      if (style.GetWritingMode().IsHorizontal())
+      {
+        origin.SetY(RoundToDevicePixel(LayoutUnit(origin.Y()), deviceScaleFactor));
+      }
+      else
+      {
+        origin.SetX(RoundToDevicePixel(LayoutUnit(origin.X()), deviceScaleFactor));
+      }
+      context.DrawBidiText(style.GetFontCascade(), TextRun {.Text = utf8_stringview(line.EllipsisText)},
+                           origin);
+    }
+
     /// @brief Paints the inline content of @p fragment, which is at @p offset, and of each block box under
     /// it, in tree order: a replaced box's image, and on each line, its inline boxes' backgrounds and borders
     /// and its text, in order.
@@ -2322,6 +2371,11 @@ namespace krys::web::painting
         }
         for (const auto &item : line.Items)
         {
+          // What `text-overflow` truncated away isn't painted.
+          if (item.IsFullyTruncated)
+          {
+            continue;
+          }
           // An inline box painted as a layer paints what's in it.
           if ((layer && !IsInInlineBox(*item.GeneratingBox, *layer))
               || OutermostLayerInlineBox(*item.GeneratingBox, *fragment.GeneratingBox, layer))
@@ -2393,6 +2447,10 @@ namespace krys::web::painting
           }
           PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, item.IsFirstForBox || clones,
                                item.IsLastForBox || clones);
+        }
+        if (!layer && line.EllipsisRect && IsFragmentVisible(fragment.GeneratingBox->Style()))
+        {
+          PaintFragmentEllipsis(context, fragment, line, offset, deviceScaleFactor);
         }
       }
       for (const auto &child : fragment.Children)

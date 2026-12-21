@@ -940,6 +940,22 @@ namespace krys::boo::tests
       u8R"html(#efe">Balanced lines share the width out</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: text overflow matches the render tree's", "[FragmentPainting]")
+  {
+    // Text cut off where it overflows its line, ending in an ellipsis or a string of its own.
+    CheckFragmentPaintingMatchesRenderTree(
+      "text overflow",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { width: 150px; )html"
+      u8R"html(margin: 0 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: )html"
+      u8R"html(#eef } .fl::first-line { color: navy; font-size: 15px }</style><p>Text that runs on past the end of its line</p><p style="color: crimson; )html"
+      u8R"html(text-shadow: 1px 1px teal">Coloured text that runs on past the end</p><p dir=rtl>Right to )html"
+      u8R"html(left text that runs on past the end</p><p style="text-overflow: ' [more]'">A string of its )html"
+      u8R"html(own at the end</p><p class=fl>First line styled and running on past the end</p><p><span style="display: inline-block; width: 141px"></span><span style="background: lime">gone</span></p><p style="text-decoration: underline">Cut <span style="background: #fdd; border: 1px )html"
+      u8R"html(solid">off in a box</span> and gone <span style="background: #dfd">here</span></p><p )html"
+      u8R"html(style="writing-mode: vertical-rl; height: 100px; width: )html"
+      u8R"html(auto">Vertical text that runs on</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")
   {
     // Vertical boxes in a horizontal page, laid out in their own writing modes with their text turned, in

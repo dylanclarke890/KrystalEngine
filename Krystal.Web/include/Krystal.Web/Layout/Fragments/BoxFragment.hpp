@@ -54,6 +54,15 @@ namespace krys::web::layout
     /// from.
     float TextLogicalLeft {0};
 
+    /// @brief For text that `text-overflow` cut short, how much of @p RenderedText shows: from its logical
+    /// start, or its end if it runs the other way from its line.
+    Maybe<size_t> VisibleTextLength;
+
+    bool VisibleTextIsAtEnd {false};
+
+    /// @brief Whether `text-overflow` truncated it away entirely, so it isn't painted.
+    bool IsFullyTruncated {false};
+
     /// @brief For text, the space justification adds to it, and where.
     float Expansion {0};
 
@@ -109,6 +118,11 @@ namespace krys::web::layout
 
     /// @brief How far its content reaches for scrolling, relative to the block container's border box.
     LayoutRect ScrollableOverflow;
+
+    /// @brief Where its ellipsis goes, if `text-overflow` truncated it, and the ellipsis's text.
+    Maybe<LayoutRect> EllipsisRect;
+
+    utf8_string EllipsisText;
 
     List<InlineFragment> Items;
   };

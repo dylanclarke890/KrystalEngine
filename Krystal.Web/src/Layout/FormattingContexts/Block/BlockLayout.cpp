@@ -277,6 +277,10 @@ namespace krys::web::layout
         line.LineBoxRect = physical(line.LineBoxRect);
         line.RootInlineBoxRect = physical(line.RootInlineBoxRect);
         line.ScrollableOverflow = physical(line.ScrollableOverflow);
+        if (line.EllipsisRect)
+        {
+          line.EllipsisRect = physical(*line.EllipsisRect);
+        }
         for (auto &item : line.Items)
         {
           auto textOrigin = physical(LayoutRect(LayoutUnit(item.TextLeft), LayoutUnit(item.TextTop),
@@ -7770,6 +7774,11 @@ namespace krys::web::layout
           lineFragment.ContentTop = LayoutUnit(line.EnclosingContentLogicalTop());
           lineFragment.ContentBottom = LayoutUnit(line.EnclosingContentLogicalBottom());
           lineFragment.ScrollableOverflow = logicalRect(LineScrollableOverflow(container, line));
+          if (auto ellipsis = line.GetEllipsis())
+          {
+            lineFragment.EllipsisRect = logicalRect(ellipsis->VisualRect);
+            lineFragment.EllipsisText = utf8_string(ellipsis->Text.View());
+          }
           const auto &addedLine = fragment.Lines.emplace_back(krys::move(lineFragment));
           if (line.HasContentfulInFlowBox())
           {
@@ -7832,6 +7841,7 @@ namespace krys::web::layout
           item.TextTop = visualRect.Y() + itemOffset.Height().ToFloat();
           item.IsFirstForBox = displayBox.IsFirstForLayoutBox();
           item.IsLastForBox = displayBox.IsLastForLayoutBox();
+          item.IsFullyTruncated = displayBox.IsFullyTruncated();
           if (displayBox.IsText())
           {
             const auto &line = displayContent.LineList[displayBox.LineIndex()];
@@ -7840,6 +7850,9 @@ namespace krys::web::layout
             item.TextStart = text.Start();
             item.TextEnd = text.End();
             item.RenderedText = utf8_string(text.RenderedContent());
+            item.VisibleTextLength = text.PartiallyVisibleContentLength();
+            item.VisibleTextIsAtEnd =
+              container.Style().GetWritingMode().IsBidiLTR() == (displayBox.BidiLevel() % 2 == 1);
             item.TextLogicalLeft =
               visualRect.X()
               - ((vertical ? line.LineBoxTop() : line.LineBoxLeft()) + line.ContentLogicalLeft());
