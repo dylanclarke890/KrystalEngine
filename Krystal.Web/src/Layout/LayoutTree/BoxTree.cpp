@@ -1,5 +1,8 @@
 ﻿#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 
+#include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/CSS/Content/Computed/Content.hpp"
@@ -212,6 +215,100 @@ namespace krys::web::layout
       return {nullptr, fallback};
     }
 
+    /// @brief Whether @p c is punctuation that goes with a first letter, before or after it: open, close,
+    /// initial, final or other punctuation.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-letter-pattern
+    KRYS_NODISCARD bool IsBoxTreeFirstLetterPunctuation(char32 c) noexcept
+    {
+      return text::IsInGeneralCategory(c, text::GeneralCategorySet {text::GeneralCategory::OpenPunctuation,
+                                                                    text::GeneralCategory::ClosePunctuation,
+                                                                    text::GeneralCategory::InitialPunctuation,
+                                                                    text::GeneralCategory::FinalPunctuation,
+                                                                    text::GeneralCategory::OtherPunctuation});
+    }
+
+    /// @brief How many code units of @p text its first letter takes, with the spaces and punctuation before
+    /// it and the punctuation after it (and the spaces between), as the render tree takes them: none if it's
+    /// empty.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-letter-pattern
+    KRYS_NODISCARD size_t BoxTreeFirstLetterLength(utf8_stringview text) noexcept
+    {
+      auto codePointAt = [&](size_t offset)
+      {
+        return *text::CodePointIterator(text.substr(offset));
+      };
+      auto graphemeEnd = [&](size_t offset)
+      {
+        return offset + text::NumCodeUnitsInGraphemeClusters(text.substr(offset), 1);
+      };
+      auto goesAround = [](char32 c)
+      {
+        return c == ' ' || c == '\n' || c == '\t' || c == '\r' || c == '\f' || c == text::NoBreakSpace
+               || IsBoxTreeFirstLetterPunctuation(c);
+      };
+      auto length = size_t {0};
+      while (length < text.size() && goesAround(codePointAt(length)))
+      {
+        length = graphemeEnd(length);
+      }
+      if (length < text.size())
+      {
+        length = graphemeEnd(length);
+      }
+      // Punctuation after it joins it, past spaces, but spaces alone don't.
+      for (auto offset = length; offset < text.size();)
+      {
+        auto c = codePointAt(offset);
+        if (!goesAround(c))
+        {
+          break;
+        }
+        offset = graphemeEnd(offset);
+        if (IsBoxTreeFirstLetterPunctuation(c))
+        {
+          length = offset;
+        }
+      }
+      return length;
+    }
+
+    /// @brief The style of the box holding a first letter, from its `::first-letter` style @p pseudoStyle in
+    /// the block container with @p blockStyle: inline, or a block if it floats (as an initial letter that
+    /// drops does, to the start of the line), never positioned, and as an initial letter, in the font size
+    /// whose cap height spans its lines.
+    /// @see https://drafts.csswg.org/css-inline-3/#sizing-initial-letter
+    KRYS_NODISCARD css::ComputedStyle BoxTreeFirstLetterStyle(const css::ComputedStyle &pseudoStyle,
+                                                              const css::ComputedStyle &blockStyle) noexcept
+    {
+      auto style = css::ComputedStyle::Clone(pseudoStyle);
+      auto initialLetter = style.InitialLetter();
+      if (initialLetter.Drop() >= 1 && style.UsedFloat() == css::computed::Float::None)
+      {
+        style.SetFloating(style.GetWritingMode().IsBidiLTR() ? css::computed::Float::Left
+                                                             : css::computed::Float::Right);
+      }
+      if (initialLetter.Height() >= 1 && style.MetricsOfPrimaryFont().CapHeight
+          && blockStyle.MetricsOfPrimaryFont().CapHeight)
+      {
+        // Its cap height spans the lines above its last and the block's cap height on that one: the size that
+        // scales its cap height there.
+        style.SetLineBoxSizing(LineBoxSizing::InitialLetter);
+        auto linesAbove = (initialLetter.Height() - 1)
+                          * static_cast<float>(static_cast<int32>(blockStyle.ComputedLineHeight()));
+        auto blockCapHeight = blockStyle.MetricsOfPrimaryFont().RoundedCapHeight();
+        auto capHeightPerSize = *style.MetricsOfPrimaryFont().CapHeight / style.ComputedFontSize();
+        auto description = style.GetFontDescription();
+        auto size = (linesAbove + static_cast<float>(blockCapHeight)) / capHeightPerSize;
+        description.SpecifiedSize = size;
+        description.SetComputedSize(size);
+        style.SetFontDescription(krys::move(description));
+      }
+      style.SetDisplay(style.UsedFloat() != css::computed::Float::None ? css::computed::Display::Block
+                                                                       : css::computed::Display::Inline);
+      style.SetPosition(css::computed::PositionType::Static);
+      return style;
+    }
+
     struct BoxTreeBuilder
     {
       Document &Document;
@@ -241,6 +338,9 @@ namespace krys::web::layout
 
       /// @brief The last element given a counters set, in tree order.
       const Element *LastCounterElement {nullptr};
+
+      /// @brief The text each text box was made from, before `text-transform`, where that changed it.
+      HashMap<const Box *, utf8_string> UntransformedTexts {};
 
       /// @brief How deeply quotes are nested at this point in tree order.
       /// @see https://drafts.csswg.org/css-content-3/#quote-values
@@ -643,7 +743,128 @@ namespace krys::web::layout
         // @see https://drafts.csswg.org/css-writing-modes-4/#text-combine-upright
         auto isCombined = style.TextCombine() != css::computed::TextCombineUpright::None
                           && style.GetWritingMode().IsVerticalTypographic() && !transformed.empty();
-        return CreateUnique<InlineTextBox>(transformed, isCombined, characteristics, krys::move(style));
+        auto changed = utf8_stringview(transformed) != content;
+        auto box = CreateUnique<InlineTextBox>(transformed, isCombined, characteristics, krys::move(style));
+        if (changed)
+        {
+          UntransformedTexts.insert_or_assign(box.get(), utf8_string(content));
+        }
+        return box;
+      }
+
+      /// @brief The text box that starts the first line of @p container, a block container with a
+      /// `::first-letter`, through the inline boxes and blocks it starts with, as the render tree finds it:
+      /// none if a block container with a `::first-letter` of its own comes first (which takes it), or a box
+      /// with nothing in it.
+      KRYS_NODISCARD InlineTextBox *FirstLetterText(const ElementBox &container) noexcept
+      {
+        const auto *current = container.FirstChild();
+        while (current)
+        {
+          if (const auto *text = DynamicDowncast<InlineTextBox>(*current))
+          {
+            // White space at the start of a block makes no box in the render tree.
+            if (current->Parent().IsInlineBox() || !IsCollapsibleWhiteSpace(text->Content(), text->Style()))
+            {
+              return const_cast<InlineTextBox *>(text);
+            }
+            current = current->NextSibling();
+            continue;
+          }
+          if (current->IsListMarkerBox() || current->IsFloatingOrOutOfFlowPositioned())
+          {
+            current = current->NextSibling();
+            continue;
+          }
+          const auto &style = current->Style();
+          if (style.HasPseudoStyle(css::PseudoElementType::FirstLetter) && current->IsBlockContainer())
+          {
+            return nullptr;
+          }
+          const auto *element = DynamicDowncast<ElementBox>(*current);
+          current = element ? element->FirstChild() : nullptr;
+        }
+        return nullptr;
+      }
+
+      /// @brief Gives the block containers in @p box, and it, their first letters, innermost first: each is
+      /// split off its text into an inline box, or a block box if it floats, before the rest.
+      /// @see https://drafts.csswg.org/css-pseudo-4/#first-letter-pseudo
+      void SplitFirstLetters(ElementBox &box) noexcept
+      {
+        for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+        {
+          if (const auto *element = DynamicDowncast<ElementBox>(*child))
+          {
+            SplitFirstLetters(const_cast<ElementBox &>(*element));
+          }
+        }
+        if (box.IsAnonymous() || !box.IsBlockContainer() || box.IsReplacedBox()
+            || !box.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter))
+        {
+          return;
+        }
+        if (auto *text = FirstLetterText(box))
+        {
+          SplitFirstLetter(*text);
+        }
+      }
+
+      /// @brief Splits @p text's first letter off it into a box of its own, styled by the `::first-letter`
+      /// style its parent's element has for it.
+      void SplitFirstLetter(InlineTextBox &text) noexcept
+      {
+        auto &parent = const_cast<ElementBox &>(text.Parent());
+        const Box *styleBox = &parent;
+        while (styleBox->IsAnonymous() && !Is<InitialContainingBlock>(*styleBox))
+        {
+          styleBox = &styleBox->Parent();
+        }
+        auto nodeIt = Nodes.find(styleBox);
+        const auto *element =
+          nodeIt != Nodes.end() ? DynamicDowncast<Element>(nodeIt->second.get()) : nullptr;
+        const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
+        const auto *pseudoStyle = elementStyle
+                                    ? elementStyle->GetCachedPseudoStyle(
+                                        css::PseudoElementIdentifier {css::PseudoElementType::FirstLetter})
+                                    : nullptr;
+        if (!pseudoStyle)
+        {
+          return;
+        }
+        auto untransformed = UntransformedTexts.find(&text);
+        auto content =
+          untransformed != UntransformedTexts.end() ? untransformed->second : utf8_string(text.Content());
+        auto length = BoxTreeFirstLetterLength(content);
+        if (!length)
+        {
+          return;
+        }
+        const Box *block = &parent;
+        while (!block->IsBlockContainer() && !Is<InitialContainingBlock>(*block))
+        {
+          block = &block->Parent();
+        }
+        auto letterBox = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+          BoxTreeFirstLetterStyle(*pseudoStyle, block->Style()));
+        PreviousCharacter = u8" ";
+        if (auto letter = CreateTextBox(utf8_stringview(content).substr(0, length), letterBox->Style()))
+        {
+          letterBox->AppendChild(krys::move(letter));
+        }
+        // The text's node is the letter box's too, which stands for its first letter.
+        auto textNode = Nodes.find(&text);
+        if (textNode != Nodes.end())
+        {
+          Nodes.insert_or_assign(letterBox.get(), textNode->second);
+        }
+        parent.InsertChild(krys::move(letterBox), const_cast<Box *>(text.PreviousSibling()));
+        // The rest stays in the text box, transformed after the letter.
+        auto rest = utf8_stringview(content).substr(length);
+        auto transformed = ApplyTextTransform(text.Style(), utf8_string(rest), PreviousCharacter);
+        auto characteristics = TextContentCharacteristics(transformed, text.Style());
+        text.SetContent(krys::move(transformed), characteristics);
       }
 
       /// @brief The style @p element generates its box with: a `::before` or `::after` pseudo-element's is
@@ -1482,6 +1703,7 @@ namespace krys::web::layout
           }
         }
         else if (const auto *cached = box.IsAnonymous() ? (isFirstInFlow && box.IsBlockContainer()
+                                                               && !box.Style().GetPseudoElementType()
                                                              ? BoxTreeCachedFirstLineStyle(tree, parent)
                                                              : nullptr)
                                                         : BoxTreeCachedFirstLineStyle(tree, box))
@@ -1517,6 +1739,7 @@ namespace krys::web::layout
       {
         tree._root->AppendChild(krys::move(box));
       }
+      builder.SplitFirstLetters(*tree._root);
     }
     AssignBoxTreeFirstLineStyles(tree, *tree._root);
     return tree;

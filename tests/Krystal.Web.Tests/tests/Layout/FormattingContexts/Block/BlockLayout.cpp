@@ -21,6 +21,7 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
+#include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
@@ -200,6 +201,19 @@ namespace krys::web::layout::tests
           continue;
         }
         auto *renderer = node->Renderer();
+        // A first letter's box has its text's node; the render tree's text fragment knows its box.
+        if (!Is<InlineTextBox>(*box) && Is<web::Text>(*node))
+        {
+          INFO("first letter of " << Catch::Detail::stringify(Downcast<web::Text>(*node).Data()));
+          auto *textFragment = DynamicDowncast<RenderTextFragment>(renderer);
+          auto *firstLetter =
+            textFragment ? DynamicDowncast<RenderInline>(textFragment->FirstLetter()) : nullptr;
+          REQUIRE(firstLetter);
+          CHECK(BlockLayoutEnclosingRectText(rect)
+                == BlockLayoutEnclosingRectText(
+                  BlockLayoutAbsoluteLinesRect(*firstLetter, firstLetter->LinesBoundingBox())));
+          continue;
+        }
         if (auto *text = DynamicDowncast<RenderText>(renderer))
         {
           INFO("text " << Catch::Detail::stringify(Downcast<web::Text>(*node).Data()));
@@ -233,6 +247,18 @@ namespace krys::web::layout::tests
       {
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
+        // A floating first letter's box has its text's node; the render tree's text fragment knows its box.
+        if (const auto *text = DynamicDowncast<web::Text>(tree.GeneratingNode(*child.GeneratingBox)))
+        {
+          INFO("first letter of " << Catch::Detail::stringify(text->Data()));
+          auto *textFragment = DynamicDowncast<RenderTextFragment>(text->Renderer());
+          auto *firstLetter =
+            textFragment ? DynamicDowncast<RenderBox>(textFragment->FirstLetter()) : nullptr;
+          REQUIRE(firstLetter);
+          CHECK(BlockLayoutRectText(borderBox)
+                == BlockLayoutRectText(BlockLayoutAbsoluteRect(
+                  *firstLetter, LayoutRect(LayoutPoint {}, firstLetter->FrameRect().Size()))));
+        }
         if (const auto *element = tree.GeneratingElement(*child.GeneratingBox))
         {
           INFO("element #" << Catch::Detail::stringify(element->Id())
@@ -707,6 +733,40 @@ namespace krys::web::layout::tests
       u8R"html(<div>xx <div>yy yy</div> zz</div><div><div><p>nested xx</p></div>after</div>)html"
       u8R"html(<div style="width: 60px">xx <span style="font-size: 30px">x</span> xx xx</div><ul><li>xx xx</li></ul>)html"
       u8R"html(<div style="display: inline-block">xx<br>xx</div><div><span style="display: inline-block">ib</span> x</div>)html"));
+  }
+
+  TEST_CASE("BlockLayout: first letters match the render tree", "[Layout][BlockLayout]")
+  {
+    CAPTURE(1);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px } p::first-letter { font-size: 20px; padding: 2px; margin-right: 3px } .u { "
+      u8"text-transform: uppercase } .u::first-letter { text-transform: none } .r::first-letter { position: "
+      u8"relative; left: 9px }",
+      u8R"html(<p>xx xxx xx xxxx</p><p>"(x)" xx xx</p><p><span id=s>xx</span> xx</p><p>x</p>)html"
+      u8R"html(<p> <em>xxx</em></p><div><p>nested xx</p></div><p><img style="width: 5px; height: 5px">xx</p>)html"
+      u8R"html(<p class=u>ab cd</p><p class=r>xx xx</p><p><span style="display: inline-block">ib</span> xx</p>)html"));
+    CAPTURE(2);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px } p::first-letter { float: left; font-size: 30px; line-height: 1 }"
+      u8" .t::first-letter { text-transform: uppercase } .c { text-transform: capitalize }"
+      u8" li::first-letter { color: red; font-size: 15px } .g::first-line { font-size: 15px }",
+      u8R"html(<p>xx xxx xx xxxx xx xxx</p><p class=t>ab cd</p><p class="c">ab cd</p><ul><li>xx xx</li><li style="list-style-position: inside">xx</li></ul><p dir=rtl>xx xxx xx</p><p class=g>xx xxx xx xxxx</p>)html"));
+    CAPTURE(4);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"p { width: 95px; line-height: 12px } .a::first-letter { initial-letter: 2 } .b::first-letter { "
+      u8"initial-letter: 3 2 } .c::first-letter { initial-letter: 2 1 }",
+      u8R"html(<p class=a>xx xxx xx xxxx xx xxx</p><p class=b>xx xxx xx xxxx xx xxx xx</p>)html"
+      u8R"html(<p class=c>xx xxx xx xxxx xx</p><p class=a dir=rtl>xx xxx xx xxxx</p>)html"));
+    CAPTURE(3);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"div::first-letter { font-size: 25px; padding-left: 3px } div::before { content: 'yy ' }",
+      u8R"html(<div>xx xx</div><div style="display: inline-block">ib xx</div>)html"
+      u8R"html(<div style="display: flex">flex</div><table><tr><td><div>cell</div></td></tr></table>)html"
+      u8R"html(<div><div style="display: flex">x</div>after</div>)html"));
+    // A block with a first letter of its own takes it, rather than its container.
+    CAPTURE(5);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"div::first-letter { font-size: 25px; padding-left: 3px }", u8"<div><div>inner</div>outer</div>"));
   }
 
   TEST_CASE("BlockLayout: inline boxes match the render tree", "[Layout][BlockLayout]")

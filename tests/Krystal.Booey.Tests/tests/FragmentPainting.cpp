@@ -903,6 +903,25 @@ namespace krys::boo::tests
       u8R"html(background-clip: text">Text clipped from its background, its first line bold.</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: first letters match the render tree's", "[FragmentPainting]")
+  {
+    // `::first-letter` styles a block's first letter, with the punctuation around it, in a box of its own:
+    // inline, floated or as an initial letter, on a first line styled by `::first-line` too.
+    CheckFragmentPaintingMatchesRenderTree(
+      "first letters",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { width: 280px; )html"
+      u8R"html(margin: 0 0 4px } .i::first-letter { color: crimson; font-size: 22px; background: #fdd; )html"
+      u8R"html(border: 1px solid; padding: 0 2px } .f::first-letter { float: left; font-size: 34px; color: )html"
+      u8R"html(navy; margin-right: 4px; text-decoration: underline } .n::first-letter { initial-letter: 3; )html"
+      u8R"html(color: teal; font-weight: bold } .l::first-line { color: purple; text-transform: uppercase } )html"
+      u8R"html(.l::first-letter { font-size: 20px; background: #dfd } .u { text-transform: uppercase } )html"
+      u8R"html(.u::first-letter { text-transform: none; color: crimson }</style><p class=i>"Quoted," its )html"
+      u8R"html(letter takes its punctuation.</p><p class=f>Floated first letters sit beside the lines they )html"
+      u8R"html(start, which wrap around.</p><p class=n>Initial letters sink three lines deep into the )html"
+      u8R"html(paragraph, its lines wrapping beside and below.</p><p class=l>A first letter on a first )html"
+      u8R"html(line.</p><p class=u>all but the first letter</p>)html");
+  }
+
   TEST_CASE("FragmentPainting: orthogonal flows match the render tree's", "[FragmentPainting]")
   {
     // Vertical boxes in a horizontal page, laid out in their own writing modes with their text turned, in
