@@ -2323,6 +2323,55 @@ namespace krys::web::layout::tests
              u8"        div at (145,0) size 20x10\n");
   }
 
+  TEST_CASE("BlockLayout: float avoiders with a block size in vertical writing modes",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // A block formatting context root with an auto inline size narrows beside a float, as horizontally,
+    // whatever its block size; the render tree checks its physical width instead, so with `width` set it
+    // takes the whole line and goes past the float (see KNOWN-ISSUES.md).
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-rl } )html"
+      u8R"html(body { margin: 0; font: 10px Ahem; height: 100px } )html"
+      u8R"html(.f { float: left; width: 10px; height: 30px }</style>)html"
+      u8R"html(<div id=f class=f></div><div id=a style="display: flow-root; width: 20px"></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (780,0) size 20x600\n"
+             u8"    body at (0,0) size 20x100\n"
+             u8"      div#f at (10,0) size 10x30\n"
+             u8"      div#a at (0,30) size 20x70\n");
+  }
+
+  TEST_CASE("BlockLayout: floats in vertical writing modes match the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Floats go to the line-left or line-right (the top or bottom, or in `sideways-lr` the bottom or top),
+    // lines and blocks that establish formatting contexts avoid them, and `clear` moves boxes past them.
+    for (auto writingMode : {u8"horizontal-tb", u8"vertical-rl", u8"vertical-lr", u8"sideways-lr"})
+    {
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } body { height: 200px } .l { float: left; width: 20px; height: 30px; margin: 2px 3px 4px "
+            u8"5px }"
+            u8" .r { float: right; width: 25px; height: 40px }",
+        u8R"html(<div id=a><div id=f1 class=l></div><div id=f2 class=r></div>xx xx xx xx xx xx xx xx</div>)html"
+        u8R"html(<div id=b style="overflow: hidden">x</div><div id=c style="clear: both">x</div>)html"
+        u8R"html(<div id=d><span id=e class=l>x</span>xx xx xx</div>)html"));
+      // Right to left, logical floats, shrink-to-fit floats and floats that clear others.
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } body { height: 200px } div { margin: 3px } .s { float: inline-start; border: 1px solid }"
+            u8" .e { float: inline-end; padding: 2px }",
+        u8R"html(<div id=a style="direction: rtl"><span id=f1 class=s>xx xx</span><span id=f2 class=e>x</span>)html"
+        u8R"html(xx xx xx xx xx xx</div><div id=b><span id=f3 class=s>x</span><span id=f4 class=s )html"
+        u8R"html(style="clear: inline-start">xxx</span><span id=f5 style="float: left; width: 30%">x</span>)html"
+        u8R"html(xx xx xx</div><div id=c style="display: flow-root"><div id=f6 class=e>x</div></div>)html"));
+    }
+  }
+
   TEST_CASE("BlockLayout: vertical block flow matches the render tree",
             "[Layout][BlockLayout][css-writing-modes-4]")
   {

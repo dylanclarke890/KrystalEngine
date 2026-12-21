@@ -820,8 +820,8 @@ namespace krys::boo::tests
 
   TEST_CASE("FragmentPainting: vertical writing modes match the render tree's", "[FragmentPainting]")
   {
-    // Blocks stack along the block axis, right to left in `vertical-rl`, their text running down in lines,
-    // and borders, backgrounds and decorations follow them.
+    // Blocks stack along the block axis, right to left in `vertical-rl`, their text running down in lines
+    // around floats, and borders, backgrounds and decorations follow them.
     CheckFragmentPaintingMatchesRenderTree(
       "vertical block flow",
       u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-rl } body { font: 13px "Liberation Sans"; )html"
@@ -831,7 +831,9 @@ namespace krys::boo::tests
       u8R"html(<p style="writing-mode: vertical-lr; text-decoration: underline">Left to right</p>)html"
       u8R"html(<p style="writing-mode: sideways-lr; background: skyblue">Sideways up</p>)html"
       u8R"html(<p style="background: linear-gradient(red, blue); background-clip: text; color: transparent; )html"
-      u8R"html(font-size: 20px">Clipped</p><p><a href="#" style="outline: 2px solid green">A link</a></p>)html");
+      u8R"html(font-size: 20px">Clipped</p><p><a href="#" style="outline: 2px solid green">A link</a></p>)html"
+      u8R"html(<p><span style="float: left; width: 20px; height: 30px; background: coral"></span>Text by a )html"
+      u8R"html(float</p>)html");
   }
 
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")

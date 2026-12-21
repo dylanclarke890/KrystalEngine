@@ -104,6 +104,11 @@ namespace krys::web::layout
 
     KRYS_NODISCARD bool IsStartPositioned(const Box &floatBox) const noexcept;
 
+    /// @brief The margin box of a float this context placed, whose geometry @p boxGeometry is in its block
+    /// formatting context root's inline direction, in this context's root's: flipped where they're opposed,
+    /// as its constraints are.
+    KRYS_NODISCARD Rect MarginBoxRectInRootDirection(const BoxGeometry &boxGeometry) const noexcept;
+
   private:
     KRYS_NODISCARD bool
       IsFloatingCandidateStartPositionedInBlockFormattingContext(const Box &floatBox) const noexcept;

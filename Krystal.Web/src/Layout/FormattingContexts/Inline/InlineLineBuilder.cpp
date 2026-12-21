@@ -1876,7 +1876,8 @@ namespace krys::web::layout
     auto willFloatBoxShrinkLine = [&]
     {
       // Float boxes don't get positioned higher than the line.
-      auto floatBoxMarginBox = BoxGeometry::MarginBoxRect(boxGeometry);
+      // In the root's inline direction, which the inherited floats' block formatting context root may oppose.
+      auto floatBoxMarginBox = floatingContext.MarginBoxRectInRootDirection(boxGeometry);
       if (floatBoxMarginBox.IsEmpty())
       {
         return false;
@@ -1905,7 +1906,7 @@ namespace krys::web::layout
       // When floats with clear are placed under existing floats, we may find ourselves in an over-constrained
       // state and can't place this float here.
       auto contentLogicalWidth = _line.ContentLogicalWidth() - _line.TrimmableTrailingWidth();
-      return HaveEnoughSpaceForFloatWithClear(BoxGeometry::MarginBoxRect(boxGeometry),
+      return HaveEnoughSpaceForFloatWithClear(floatingContext.MarginBoxRectInRootDirection(boxGeometry),
                                               floatingContext.IsStartPositioned(floatBox), _lineLogicalRect,
                                               contentLogicalWidth);
     };

@@ -807,6 +807,18 @@ namespace krys::web::layout
     return mappedPosition;
   }
 
+  Rect FloatingContext::MarginBoxRectInRootDirection(const BoxGeometry &boxGeometry) const noexcept
+  {
+    auto rect = BoxGeometry::MarginBoxRect(boxGeometry);
+    if (GetPlacedFloats().BlockFormattingContextRoot().Style().GetWritingMode().IsInlineOpposing(
+          Root().GetWritingMode()))
+    {
+      auto borderBoxWidth = ContainingBlockGeometries().GeometryForBox(Root()).BorderBoxWidth();
+      rect.SetLeft(borderBoxWidth - rect.Right());
+    }
+    return rect;
+  }
+
   bool FloatingContext::IsStartPositioned(const Box &floatBox) const noexcept
   {
     krys_debug_assert(floatBox.IsFloatingPositioned());
