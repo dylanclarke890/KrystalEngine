@@ -101,6 +101,9 @@ namespace krys::web::layout
 
       /// @brief The same for its first line box.
       Maybe<LayoutUnit> FirstBaseline;
+
+      /// @brief How high its content is, from the top of its content box, before its own height applies.
+      LayoutUnit ContentHeight;
     };
 
     /// @brief What a block container's inline content came to.
@@ -2922,9 +2925,14 @@ namespace krys::web::layout
           fragment.HasHorizontalScrollbar = shown.Horizontal;
         }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
-        return LaidOutBlockBox {
-          krys::move(fragment),     margin, topMargins, bottomMargins, collapsesThrough, krys::move(baseline),
-          krys::move(firstBaseline)};
+        return LaidOutBlockBox {krys::move(fragment),
+                                margin,
+                                topMargins,
+                                bottomMargins,
+                                collapsesThrough,
+                                krys::move(baseline),
+                                krys::move(firstBaseline),
+                                contentHeight};
       }
 
       /// @brief A table's column widths and its own, as an automatic table layout measures them, as the
@@ -3913,9 +3921,27 @@ namespace krys::web::layout
         /// @brief Where it goes in its line, its border box's from the line's start, along the cross axis.
         LayoutUnit CrossOffset;
 
+        /// @brief Where its border box goes along the main axis, from the start of the container's content
+        /// box (or from its end, if the axis runs from there).
+        LayoutUnit MainOffset;
+
+        /// @brief Whether it's in a column, whose main axis is vertical.
+        bool InColumn {false};
+
+        /// @brief In a column, its inner width, and its height laid out at that width.
+        LayoutUnit CrossSize;
+        LayoutUnit IntrinsicMainSize;
+
         KRYS_NODISCARD LayoutUnit MainMargins() const noexcept
         {
-          return Edges.Margin.Left + Edges.Margin.Right;
+          return InColumn ? Edges.Margin.Top + Edges.Margin.Bottom : Edges.Margin.Left + Edges.Margin.Right;
+        }
+
+        /// @brief Its margin box's size along the cross axis, as it's laid out.
+        KRYS_NODISCARD LayoutUnit CrossMarginBoxSize() const noexcept
+        {
+          return InColumn ? Fragment.BorderBoxRect.Width() + Edges.Margin.Left + Edges.Margin.Right
+                          : Fragment.BorderBoxRect.Height() + Edges.Margin.Top + Edges.Margin.Bottom;
         }
 
         KRYS_NODISCARD LayoutUnit ConstrainedSize(LayoutUnit size) const noexcept
@@ -4106,8 +4132,8 @@ namespace krys::web::layout
       /// @p definiteHeight high if that's definite (with @p minHeight and @p maxHeight limiting an auto one),
       /// at @p contentOrigin in its border box, as the render tree does, adding their fragments to
       /// @p fragment in their order; and returns the height its content asks for.
-      /// @note Rows only: FIXME: columns, baseline alignment, the static positions of absolutely positioned
-      /// children (they're at the content box's start), and replaced and table items.
+      /// @note FIXME: Baseline alignment, the static positions of absolutely positioned children (they're at
+      /// the content box's start), and replaced and table items.
       /// @see https://drafts.csswg.org/css-flexbox-1/#layout-algorithm
       KRYS_NODISCARD LayoutUnit LayoutFlexItems(const ElementBox &container, LayoutUnit width,
                                                 Maybe<LayoutUnit> definiteHeight, Maybe<LayoutUnit> minHeight,
@@ -4115,13 +4141,22 @@ namespace krys::web::layout
                                                 PlacedFloats &floats, BoxFragment &fragment) noexcept
       {
         const auto &style = container.Style();
-        auto reversed = style.FlexDirection() == css::computed::FlexDirection::RowReverse;
-        // The main axis runs right to left in a right-to-left row, or a left-to-right reversed one.
-        auto flipped = style.IsLeftToRightDirection() == reversed;
+        auto direction = style.FlexDirection();
+        auto isColumn = css::computed::IsColumnDirection(direction);
+        auto reversed = direction == css::computed::FlexDirection::RowReverse
+                        || direction == css::computed::FlexDirection::ColumnReverse;
+        // The main axis runs from the end: up in a reversed column; leftwards in a right-to-left row, or a
+        // left-to-right reversed one.
+        auto flipped = isColumn ? reversed : style.IsLeftToRightDirection() == reversed;
+        // A right-to-left column's cross axis runs leftwards.
+        auto crossFlipped = isColumn && !style.IsLeftToRightDirection();
         auto wraps = style.FlexWrap() != css::computed::FlexWrap::NoWrap;
         auto wrapReverse = style.FlexWrap() == css::computed::FlexWrap::Reverse;
-        auto itemGap = FlexGap(style.ColumnGap(), width, style);
-        auto lineGap = FlexGap(style.RowGap(), definiteHeight.value_or(0_lu), style);
+        // Column gaps are between items in a row, and between lines in a column.
+        auto columnGap = FlexGap(style.ColumnGap(), width, style);
+        auto rowGap = FlexGap(style.RowGap(), definiteHeight.value_or(0_lu), style);
+        auto itemGap = isColumn ? rowGap : columnGap;
+        auto lineGap = isColumn ? columnGap : rowGap;
 
         // The items in their order; absolutely positioned children aren't items.
         List<const ElementBox *> children;
@@ -4141,9 +4176,10 @@ namespace krys::web::layout
         std::ranges::stable_sort(children, {},
                                  [](const ElementBox *child) { return child->Style().Order().Value; });
 
-        // Each item's flex base size and hypothetical main size: its flex basis, or its width, if definite,
-        // and else its maximum content width; limited by its min and max widths, an auto min width being its
-        // minimum content width (or its specified width, if less), unless it's a scroll container.
+        // Each item's flex base size and hypothetical main size: its flex basis, or its main size, if
+        // definite, and else its content's (its maximum content width in a row, its height laid out at its
+        // cross size in a column); limited by its min and max sizes, an auto min size being its content's
+        // minimum (or its specified size, if less), unless it's a scroll container.
         // @see https://drafts.csswg.org/css-flexbox-1/#algo-main-item
         // @see https://drafts.csswg.org/css-flexbox-1/#min-size-auto
         List<FlexItemLayout> items;
@@ -4151,18 +4187,76 @@ namespace krys::web::layout
         {
           const auto &itemStyle = child->Style();
           auto item = FlexItemLayout {child, ResolveBlockLayoutBoxEdges(itemStyle, width)};
+          item.InColumn = isColumn;
           item.Edges.Scrollbar = ScrollbarSpace(*child);
-          auto withScrollbars = item.Edges.HorizontalBorderAndPadding();
-          auto scrollbars = item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right;
-          item.MainBorderAndPadding = withScrollbars - scrollbars;
-          auto innerFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
+          auto horizontalWithScrollbars = item.Edges.HorizontalBorderAndPadding();
+          auto horizontalScrollbars = item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right;
+          auto verticalWithScrollbars = item.Edges.VerticalBorderAndPadding();
+          auto verticalScrollbars = item.Edges.Scrollbar.Top + item.Edges.Scrollbar.Bottom;
+          auto innerWidthFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
           {
             auto content = BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(size, width, withScrollbars, itemStyle), scrollbars, itemStyle);
-            return content ? Maybe<LayoutUnit>(*content + scrollbars) : null;
+              BlockLayoutContentSize(size, width, horizontalWithScrollbars, itemStyle), horizontalScrollbars,
+              itemStyle);
+            return content ? Maybe<LayoutUnit>(*content + horizontalScrollbars) : null;
           };
+          auto innerHeightFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
+          {
+            auto content = BlockLayoutLessScrollbars(
+              BlockLayoutContentSize(size, definiteHeight, verticalWithScrollbars, itemStyle),
+              verticalScrollbars, itemStyle);
+            return content ? Maybe<LayoutUnit>(*content + verticalScrollbars) : null;
+          };
+          auto innerFromStyle = [&](const auto &size)
+          {
+            return isColumn ? innerHeightFromStyle(size) : innerWidthFromStyle(size);
+          };
+          const auto &mainSizeStyle = isColumn ? itemStyle.Height() : itemStyle.Width();
+          const auto &minSizeStyle = isColumn ? itemStyle.MinHeight() : itemStyle.MinWidth();
+          auto mainOverflow = isColumn ? itemStyle.OverflowY() : itemStyle.OverflowX();
+          item.MainBorderAndPadding = isColumn ? verticalWithScrollbars - verticalScrollbars
+                                               : horizontalWithScrollbars - horizontalScrollbars;
+          item.Alignment = css::ToUsed<css::used::SelfAlignment>(
+            itemStyle.AlignSelf(), style.AlignItems(),
+            css::used::SelfAlignment {css::used::SelfPosition::Stretch},
+            css::used::SelfAlignmentContext {isColumn ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
+                                             style.GetWritingMode(), itemStyle.GetWritingMode(),
+                                             wrapReverse});
+
+          // In a column, an item is as wide as its width says, or else, stretched in a single line, as its
+          // container, or else as its content: within its min and max widths.
+          auto contentSize = Maybe<LayoutUnit> {};
+          if (isColumn)
+          {
+            auto crossWidth = innerWidthFromStyle(itemStyle.Width());
+            auto horizontalBorderAndPadding = horizontalWithScrollbars - horizontalScrollbars;
+            if (!crossWidth)
+            {
+              auto available = width - item.Edges.Margin.Left - item.Edges.Margin.Right;
+              auto stretches = !wraps && item.Alignment.Position() == css::used::SelfPosition::Stretch
+                               && !itemStyle.MarginLeft().IsAuto() && !itemStyle.MarginRight().IsAuto();
+              if (stretches)
+              {
+                crossWidth = std::max(0_lu, available - horizontalBorderAndPadding);
+              }
+              else
+              {
+                auto intrinsic = BorderBoxIntrinsicWidths(*child);
+                crossWidth = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum)
+                             - horizontalBorderAndPadding;
+              }
+            }
+            item.CrossSize = BlockLayoutClamp(*crossWidth, innerWidthFromStyle(itemStyle.MinWidth()),
+                                              innerWidthFromStyle(itemStyle.MaxWidth()));
+            // Its content's height, with percentages in it unresolved.
+            auto laidOut =
+              LayoutBlockBox(*child, width, null, 0_lu, 0_lu, floats, null, item.CrossSize, null);
+            contentSize = laidOut.ContentHeight + verticalScrollbars;
+            item.IntrinsicMainSize = laidOut.Fragment.BorderBoxRect.Height() - item.MainBorderAndPadding;
+          }
+
           const auto &basis = itemStyle.FlexBasis();
-          auto base = basis.IsAuto() ? innerFromStyle(itemStyle.Width()) : null;
+          auto base = basis.IsAuto() ? innerFromStyle(mainSizeStyle) : null;
           if (!basis.IsAuto())
           {
             if (auto preferred = basis.TryPreferredSize())
@@ -4172,41 +4266,41 @@ namespace krys::web::layout
           }
           if (!base)
           {
-            base = BorderBoxIntrinsicWidths(*child).Maximum - item.MainBorderAndPadding;
+            base = isColumn ? item.IntrinsicMainSize
+                            : BorderBoxIntrinsicWidths(*child).Maximum - item.MainBorderAndPadding;
           }
           item.BaseSize = std::max(0_lu, *base);
-          item.MaxSize = innerFromStyle(itemStyle.MaxWidth());
-          if (auto minimum = innerFromStyle(itemStyle.MinWidth()))
+          item.MaxSize = innerFromStyle(isColumn ? itemStyle.MaxHeight() : itemStyle.MaxWidth());
+          if (auto minimum = innerFromStyle(minSizeStyle))
           {
             item.MinSize = *minimum;
           }
-          else if (itemStyle.MinWidth().IsAuto()
-                   && (itemStyle.OverflowX() == css::computed::Overflow::Visible
-                       || itemStyle.OverflowX() == css::computed::Overflow::Clip))
+          else if (minSizeStyle.IsAuto()
+                   && (mainOverflow == css::computed::Overflow::Visible
+                       || mainOverflow == css::computed::Overflow::Clip))
           {
-            auto content = ContentIntrinsicWidths(*child).Minimum + scrollbars;
+            auto content =
+              isColumn ? *contentSize : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
             if (item.MaxSize)
             {
               content = std::min(content, *item.MaxSize);
             }
-            if (auto specified = innerFromStyle(itemStyle.Width()))
+            if (auto specified = innerFromStyle(mainSizeStyle))
             {
               content = std::min(content, item.MaxSize ? std::min(*specified, *item.MaxSize) : *specified);
             }
             item.MinSize = content;
           }
           item.HypotheticalSize = item.ConstrainedSize(item.BaseSize);
-          item.Alignment = css::ToUsed<css::used::SelfAlignment>(
-            itemStyle.AlignSelf(), style.AlignItems(),
-            css::used::SelfAlignment {css::used::SelfPosition::Stretch},
-            css::used::SelfAlignmentContext {LogicalBoxAxis::Block, style.GetWritingMode(),
-                                             itemStyle.GetWritingMode(), wrapReverse});
           items.push_back(krys::move(item));
         }
 
-        // The items go into lines, as many as fit in each if it wraps, and each line's flexible lengths are
-        // resolved.
+        // The items go into lines, as many as fit in each if it wraps (in a column, in its height or max
+        // height), and each line's flexible lengths are resolved in the container's main size: in a column
+        // with an auto height, what the line asks for, within its min and max heights.
         // @see https://drafts.csswg.org/css-flexbox-1/#algo-line-break
+        auto lineBreakLength =
+          isColumn ? (definiteHeight ? definiteHeight : maxHeight) : Maybe<LayoutUnit>(width);
         List<FlexLineLayout> lines;
         for (auto &item : items)
         {
@@ -4215,7 +4309,7 @@ namespace krys::web::layout
           {
             lines.emplace_back();
           }
-          else if (wraps)
+          else if (wraps && lineBreakLength)
           {
             // Each item counts the gap after it, as the render tree has it.
             auto used = 0_lu;
@@ -4223,7 +4317,7 @@ namespace krys::web::layout
             {
               used += placed.HypotheticalSize + placed.MainBorderAndPadding + placed.MainMargins() + itemGap;
             }
-            if (used + outer > width)
+            if (used + outer > *lineBreakLength)
             {
               lines.emplace_back();
             }
@@ -4235,21 +4329,38 @@ namespace krys::web::layout
           style.JustifyContent(),
           css::used::ContentAlignment {css::used::ContentPosition::Normal,
                                        css::used::ContentDistribution::Stretch},
-          css::used::ContentAlignmentContext {LogicalBoxAxis::Inline, style.GetWritingMode(), reversed});
+          css::used::ContentAlignmentContext {isColumn ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
+                                              style.GetWritingMode(), reversed});
         auto crossOffset = 0_lu;
+        // How far the column's longest line reaches.
+        auto mainExtent = 0_lu;
         for (auto &line : lines)
         {
-          ResolveFlexibleLengths(line, width, itemGap);
+          auto count = static_cast<uint32>(line.Items.size());
+          auto gaps = itemGap * static_cast<int32>(count - 1);
+          auto mainSize = width;
+          if (isColumn)
+          {
+            auto hypothetical = gaps;
+            for (const auto &item : line.Items)
+            {
+              hypothetical += item.HypotheticalSize + item.MainBorderAndPadding + item.MainMargins();
+            }
+            mainSize =
+              definiteHeight ? *definiteHeight : BlockLayoutClamp(hypothetical, minHeight, maxHeight);
+          }
+          ResolveFlexibleLengths(line, mainSize, itemGap);
 
           // Each item is laid out at its flexed size, and placed along the main axis: what's left of the line
           // goes to its auto margins, or else as `justify-content` says.
-          auto count = static_cast<uint32>(line.Items.size());
-          auto freeSpace = width - itemGap * static_cast<int32>(count - 1);
+          auto freeSpace = mainSize - gaps;
           auto autoMargins = 0;
           for (const auto &item : line.Items)
           {
+            const auto &itemStyle = item.Box->Style();
             freeSpace -= item.FlexedSize + item.MainBorderAndPadding + item.MainMargins();
-            autoMargins += item.Box->Style().MarginLeft().IsAuto() + item.Box->Style().MarginRight().IsAuto();
+            autoMargins += isColumn ? itemStyle.MarginTop().IsAuto() + itemStyle.MarginBottom().IsAuto()
+                                    : itemStyle.MarginLeft().IsAuto() + itemStyle.MarginRight().IsAuto();
           }
           auto autoMargin = 0_lu;
           if (freeSpace > 0 && autoMargins)
@@ -4262,48 +4373,67 @@ namespace krys::web::layout
           for (auto &item : line.Items)
           {
             const auto &itemStyle = item.Box->Style();
-            auto laidOut = LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null,
-                                          item.FlexedSize, null);
+            auto laidOut = isColumn ? LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats,
+                                                     null, item.CrossSize, item.FlexedSize)
+                                    : LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats,
+                                                     null, item.FlexedSize, null);
             auto &margin = item.Edges.Margin;
-            if (itemStyle.MarginLeft().IsAuto())
+            auto setAutoMargin = [&](const auto &marginStyle, LayoutUnit &used)
             {
-              margin.Left = autoMargin;
-            }
-            if (itemStyle.MarginRight().IsAuto())
+              if (marginStyle.IsAuto())
+              {
+                used = autoMargin;
+              }
+            };
+            auto &startMargin =
+              isColumn ? (flipped ? margin.Bottom : margin.Top) : (flipped ? margin.Right : margin.Left);
+            auto &endMargin =
+              isColumn ? (flipped ? margin.Top : margin.Bottom) : (flipped ? margin.Left : margin.Right);
+            if (isColumn)
             {
-              margin.Right = autoMargin;
+              setAutoMargin(itemStyle.MarginTop(), margin.Top);
+              setAutoMargin(itemStyle.MarginBottom(), margin.Bottom);
             }
-            auto mainSize = laidOut.Fragment.BorderBoxRect.Width();
-            mainOffset += flipped ? margin.Right : margin.Left;
-            auto left = flipped ? width - mainOffset - mainSize : mainOffset;
-            mainOffset += mainSize + (flipped ? margin.Left : margin.Right) + spacing + itemGap;
-            laidOut.Fragment.BorderBoxRect.SetX(contentOrigin.X() + left);
+            else
+            {
+              setAutoMargin(itemStyle.MarginLeft(), margin.Left);
+              setAutoMargin(itemStyle.MarginRight(), margin.Right);
+            }
+            auto itemMainSize =
+              isColumn ? laidOut.Fragment.BorderBoxRect.Height() : laidOut.Fragment.BorderBoxRect.Width();
+            mainOffset += startMargin;
+            item.MainOffset = mainOffset;
+            mainOffset += itemMainSize + endMargin;
+            mainExtent = std::max(mainExtent, mainOffset);
+            mainOffset += spacing + itemGap;
             item.Fragment = krys::move(laidOut.Fragment);
           }
 
-          // The line is as high as its highest item's margin box.
+          // The line is as thick as its thickest item's margin box.
           // @see https://drafts.csswg.org/css-flexbox-1/#algo-cross-line
           auto lineSize = 0_lu;
           for (const auto &item : line.Items)
           {
-            lineSize = std::max(lineSize, item.Fragment.BorderBoxRect.Height() + item.Edges.Margin.Top
-                                            + item.Edges.Margin.Bottom);
+            lineSize = std::max(lineSize, item.CrossMarginBoxSize());
           }
           line.CrossOffset = crossOffset;
           line.CrossSize = lineSize;
           crossOffset += lineSize;
         }
 
-        // The container's auto height takes in its lines; a single line is as high as the container's content
-        // box, and `align-content` places several in it.
+        // The container's auto height takes in its lines in a row, or its longest line in a column; a single
+        // line is as thick as the container's content box, and `align-content` places several in it.
         // @see https://drafts.csswg.org/css-flexbox-1/#algo-cross-container
         auto contentHeight =
-          crossOffset + lineGap * static_cast<int32>(std::max<size_t>(lines.size(), 1) - 1);
+          isColumn ? mainExtent
+                   : crossOffset + lineGap * static_cast<int32>(std::max<size_t>(lines.size(), 1) - 1);
         auto height =
           definiteHeight ? *definiteHeight : BlockLayoutClamp(contentHeight, minHeight, maxHeight);
+        auto crossContainerSize = isColumn ? width : height;
+        auto mainContainerSize = isColumn ? height : width;
         if (!wraps && !lines.empty())
         {
-          lines.front().CrossSize = height;
+          lines.front().CrossSize = crossContainerSize;
         }
         else if (!lines.empty())
         {
@@ -4311,9 +4441,10 @@ namespace krys::web::layout
             style.AlignContent(),
             css::used::ContentAlignment {css::used::ContentPosition::Normal,
                                          css::used::ContentDistribution::Stretch},
-            css::used::ContentAlignmentContext {LogicalBoxAxis::Block, style.GetWritingMode(), wrapReverse});
+            css::used::ContentAlignmentContext {isColumn ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
+                                                style.GetWritingMode(), wrapReverse});
           auto lineCount = static_cast<uint32>(lines.size());
-          auto available = height - lineGap * static_cast<int32>(lineCount - 1);
+          auto available = crossContainerSize - lineGap * static_cast<int32>(lineCount - 1);
           for (const auto &line : lines)
           {
             available -= line.CrossSize;
@@ -4336,7 +4467,7 @@ namespace krys::web::layout
         }
 
         // Each item is aligned in its line: by its auto margins, or as `align-self` says, a stretched one
-        // laid out again as high as the line. FIXME: Baseline alignment (it's start alignment for now).
+        // laid out again as thick as the line. FIXME: Baseline alignment (it's start alignment for now).
         // @see https://drafts.csswg.org/css-flexbox-1/#algo-stretch
         for (auto &line : lines)
         {
@@ -4344,18 +4475,24 @@ namespace krys::web::layout
           {
             const auto &itemStyle = item.Box->Style();
             auto &margin = item.Edges.Margin;
-            auto crossMargins = margin.Top + margin.Bottom;
-            auto available = line.CrossSize - item.Fragment.BorderBoxRect.Height() - crossMargins;
-            auto topIsAuto = itemStyle.MarginTop().IsAuto();
-            auto bottomIsAuto = itemStyle.MarginBottom().IsAuto();
+            const auto &crossStartStyle =
+              isColumn ? (crossFlipped ? itemStyle.MarginRight() : itemStyle.MarginLeft())
+                       : itemStyle.MarginTop();
+            const auto &crossEndStyle = isColumn
+                                          ? (crossFlipped ? itemStyle.MarginLeft() : itemStyle.MarginRight())
+                                          : itemStyle.MarginBottom();
+            auto available = line.CrossSize - item.CrossMarginBoxSize();
             auto position = item.Alignment.Position();
-            if (topIsAuto || bottomIsAuto)
+            if (crossStartStyle.IsAuto() || crossEndStyle.IsAuto())
             {
               auto space = std::max(0_lu, available);
-              item.CrossOffset = topIsAuto && bottomIsAuto ? space / 2 : topIsAuto ? space : 0_lu;
+              item.CrossOffset = crossStartStyle.IsAuto() && crossEndStyle.IsAuto() ? space / 2
+                                 : crossStartStyle.IsAuto()                         ? space
+                                                                                    : 0_lu;
               continue;
             }
-            if (position == css::used::SelfPosition::Stretch && itemStyle.Height().IsAuto())
+            auto crossMargins = isColumn ? margin.Left + margin.Right : margin.Top + margin.Bottom;
+            if (position == css::used::SelfPosition::Stretch && !isColumn && itemStyle.Height().IsAuto())
             {
               auto verticalBorderAndPadding = item.Edges.VerticalBorderAndPadding();
               auto verticalScrollbars = item.Edges.Scrollbar.Top + item.Edges.Scrollbar.Bottom;
@@ -4369,14 +4506,34 @@ namespace krys::web::layout
               auto stretched = BlockLayoutClamp(
                 std::max(verticalBorderAndPadding, line.CrossSize - crossMargins),
                 heightFromStyle(itemStyle.MinHeight()), heightFromStyle(itemStyle.MaxHeight()));
-              auto left = item.Fragment.BorderBoxRect.X();
-              auto relaidOut =
+              item.Fragment =
                 LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null, item.FlexedSize,
-                               stretched - verticalBorderAndPadding + verticalScrollbars);
-              relaidOut.Fragment.BorderBoxRect.SetX(left);
-              item.Fragment = krys::move(relaidOut.Fragment);
-              available = line.CrossSize - item.Fragment.BorderBoxRect.Height() - crossMargins;
+                               stretched - verticalBorderAndPadding + verticalScrollbars)
+                  .Fragment;
             }
+            else if (position == css::used::SelfPosition::Stretch && isColumn && itemStyle.Width().IsAuto())
+            {
+              auto horizontalBorderAndPadding = item.Edges.HorizontalBorderAndPadding();
+              auto horizontalScrollbars = item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right;
+              auto widthFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
+              {
+                auto content = BlockLayoutLessScrollbars(
+                  BlockLayoutContentSize(size, width, horizontalBorderAndPadding, itemStyle),
+                  horizontalScrollbars, itemStyle);
+                return content ? Maybe<LayoutUnit>(*content + horizontalBorderAndPadding) : null;
+              };
+              auto stretched =
+                BlockLayoutClamp(std::max(0_lu, line.CrossSize - crossMargins),
+                                 widthFromStyle(itemStyle.MinWidth()), widthFromStyle(itemStyle.MaxWidth()));
+              if (stretched != item.Fragment.BorderBoxRect.Width())
+              {
+                item.CrossSize = stretched - horizontalBorderAndPadding + horizontalScrollbars;
+                item.Fragment = LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null,
+                                               item.CrossSize, item.FlexedSize)
+                                  .Fragment;
+              }
+            }
+            available = line.CrossSize - item.CrossMarginBoxSize();
             if (available < 0 && item.Alignment.Overflow() == css::used::OverflowAlignment::Safe)
             {
               position = css::used::SelfPosition::Start;
@@ -4385,19 +4542,31 @@ namespace krys::web::layout
           }
         }
 
-        // `wrap-reverse` stacks the lines from the bottom up.
+        // Each item goes where its line and its offsets along each axis say, measured from the end of an axis
+        // that runs from it; `wrap-reverse` stacks the lines from the cross end.
         for (auto &line : lines)
         {
-          auto lineOffset = wrapReverse ? height - line.CrossOffset - line.CrossSize : line.CrossOffset;
+          auto lineOffset =
+            wrapReverse ? crossContainerSize - line.CrossOffset - line.CrossSize : line.CrossOffset;
           for (auto &item : line.Items)
           {
+            const auto &margin = item.Edges.Margin;
             auto &rect = item.Fragment.BorderBoxRect;
-            auto top = contentOrigin.Y() + lineOffset + item.Edges.Margin.Top + item.CrossOffset;
-            _layoutState->EnsureGeometryForBox(*item.Box).SetTopLeft({rect.X(), top});
-            auto position = LayoutPoint(rect.X(), top);
+            auto mainSize = isColumn ? rect.Height() : rect.Width();
+            auto crossSize = isColumn ? rect.Width() : rect.Height();
+            auto main = flipped ? mainContainerSize - item.MainOffset - mainSize : item.MainOffset;
+            auto crossStartMargin = isColumn ? (crossFlipped ? margin.Right : margin.Left) : margin.Top;
+            auto cross = lineOffset + crossStartMargin + item.CrossOffset;
+            if (crossFlipped)
+            {
+              cross = crossContainerSize - cross - crossSize;
+            }
+            auto location = isColumn ? LayoutPoint(contentOrigin.X() + cross, contentOrigin.Y() + main)
+                                     : LayoutPoint(contentOrigin.X() + main, contentOrigin.Y() + cross);
+            _layoutState->EnsureGeometryForBox(*item.Box).SetTopLeft(location);
             // Relative positioning moves the item where it's painted.
-            position.Move(RelativePositionOffset(item.Box->Style(), width, definiteHeight));
-            rect = LayoutRect(position, rect.Size());
+            location.Move(RelativePositionOffset(item.Box->Style(), width, definiteHeight));
+            rect = LayoutRect(location, rect.Size());
             fragment.Children.push_back(krys::move(item.Fragment));
           }
         }

@@ -1614,4 +1614,36 @@ namespace krys::web::layout::tests
       u8R"html(<section><div id=a>xx xx</div><div id=b style="width: 30px; margin-left: 5px"></div><div id=c>x</div></section>)html"
       u8R"html(<section style="flex-wrap: wrap; width: 20px"><div id=d>xx xx</div><div id=e>xxx</div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: flex columns match the render tree", "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // Items as high as their content, or their flex basis or height, grown or shrunk in a column whose
+    // height is definite (or in one with an auto height, only as far as its min and max heights take it),
+    // and as wide as the column when they stretch, or else as their content.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; flex-direction: column; width: 200px; margin-bottom: 10px } div { width: 40px }",
+      u8R"html(<section><div id=a>xx xx</div><div id=b style="width: auto">xx xx xx</div><div id=c style="height: 15px; margin: 3px 5px"></div></section>)html"
+      u8R"html(<section style="height: 100px"><div id=d style="flex: 1"></div><div id=e style="flex: 2 1 10px"></div><div id=f style="flex-grow: 1; max-height: 15px"></div></section>)html"
+      u8R"html(<section style="height: 50px"><div id=g style="height: 40px"></div><div id=h style="height: 40px; flex-shrink: 3"></div><div id=i>xx xx xx</div></section>)html"
+      u8R"html(<section style="min-height: 80px; justify-content: center; gap: 4px"><div id=j style="height: 10px"></div><div id=k style="flex: 1"></div></section>)html"
+      u8R"html(<section style="height: 60px; justify-content: space-between; flex-direction: column-reverse"><div id=l style="height: 10px; margin-bottom: 3px"></div><div id=m style="height: 10px"></div><div id=n style="height: 10px"></div></section>)html"
+      u8R"html(<section style="height: 60px"><div id=o style="height: 10px; margin-top: auto"></div><div id=p style="height: 10px; overflow: hidden">xx xx xx</div></section>)html"));
+    // Items stretch across the column, or align in it, auto margins taking the room left; in a
+    // right-to-left column from the right.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; flex-direction: column; width: 200px; margin-bottom: 10px } div { height: 10px }",
+      u8R"html(<section style="align-items: center"><div id=a>xx</div><div id=b style="align-self: flex-end; padding: 0 3px">x</div><div id=c style="align-self: stretch; max-width: 50px"></div><div id=d style="margin-left: auto">x</div><div id=e style="margin: 0 auto">x</div></section>)html"
+      u8R"html(<section style="direction: rtl; padding: 0 5px 0 9px"><div id=f></div><div id=g style="width: 30px"></div><div id=h style="align-self: flex-start">xx</div><div id=i style="margin-right: 7px; width: 20px"></div></section>)html"
+      u8R"html(<section>xx <div id=j>x</div> xxx<span id=k>yy</span></section>)html"));
+    // Columns wrap in their height, or max height, into lines placed across by `align-content`.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; flex-direction: column; flex-wrap: wrap; width: 200px; margin-bottom: 10px } div { width: 40px; height: 20px }",
+      u8R"html(<section style="height: 50px"><div id=a></div><div id=b style="width: 60px"></div><div id=c></div><div id=d style="width: auto">x</div></section>)html"
+      u8R"html(<section style="max-height: 45px; align-content: center; column-gap: 10px"><div id=e></div><div id=f></div><div id=g></div></section>)html"
+      u8R"html(<section style="height: 45px; flex-wrap: wrap-reverse; direction: rtl"><div id=h></div><div id=i></div><div id=j style="width: auto">x</div></section>)html"));
+    // A column floated shrinks to fit its widest item.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; flex-direction: column; float: left }",
+      u8R"html(<section><div id=a>xx xx</div><div id=b style="width: 30px; margin-left: 5px"></div><div id=c>xxxx</div></section>)html"));
+  }
 }
