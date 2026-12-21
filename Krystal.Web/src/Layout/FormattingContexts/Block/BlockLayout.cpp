@@ -2371,9 +2371,14 @@ namespace krys::web::layout
       /// @brief The block boxes whose top margins their containers' `margin-trim` trims, as they're laid out.
       HashSet<const Box *> _trimmedTopMargins;
 
-      /// @brief How far each flex container's content overflows its start edges, along its main axis and
-      /// across its lines, which its scrollable overflow takes in.
-      HashMap<const Box *, LayoutSize> _flexStartOverflows;
+      /// @brief How far each flex or grid container's content alignment pushes its content past its start
+      /// edges: a flex container's along its main axis and across its lines, a grid's along its rows and
+      /// down its columns, which its scrollable overflow takes in.
+      HashMap<const Box *, LayoutSize> _alignmentStartOverflows;
+
+      /// @brief Where each grid container's last column and row end, from its content box's top left, which
+      /// with its end padding its scrollable overflow takes in.
+      HashMap<const Box *, LayoutSize> _gridTrackExtents;
 
       /// @brief Each grid container's absolutely positioned children's grid areas, for placing them when it's
       /// their containing block.
@@ -2545,10 +2550,10 @@ namespace krys::web::layout
         auto client = ClientBoxRect(box, fragment, edges);
         auto overflow = client;
         auto limited = BlockLayoutIsScrollContainer(box) || Is<InitialContainingBlock>(box);
-        // A flex container's reaches past its start edges as far as its content alignment pushes it, as the
-        // render tree has it.
+        // A flex or grid container's reaches past its start edges as far as its content alignment pushes it,
+        // as the render tree has it.
         auto startOverflow = LayoutSize {};
-        if (auto found = _flexStartOverflows.find(&box); found != _flexStartOverflows.end())
+        if (auto found = _alignmentStartOverflows.find(&box); found != _alignmentStartOverflows.end())
         {
           startOverflow = found->second;
         }
@@ -2598,6 +2603,17 @@ namespace krys::web::layout
           }
           overflow.Unite(rect);
         };
+
+        // A left-to-right grid's tracks, with its end padding after them, as the render tree has it.
+        if (auto extents = _gridTrackExtents.find(&box); extents != _gridTrackExtents.end() && limited
+                                                         && writingMode.IsHorizontal()
+                                                         && writingMode.IsInlineLeftToRight())
+        {
+          add(LayoutRect(
+            LayoutPoint {},
+            LayoutSize(fragment.ContentBoxRect.X() + extents->second.Width() + edges.Padding.Right,
+                       fragment.ContentBoxRect.Y() + extents->second.Height() + edges.Padding.Bottom)));
+        }
 
         // In-flow children, and atomic inline-level boxes on its lines.
         auto containsFloats = IsBlockFormattingContextRoot(box);
@@ -4632,6 +4648,11 @@ namespace krys::web::layout
         GridMeasurer measurer(*this, container, floats);
         auto tracks =
           GridTrackSizer::Layout(container, measurer, width, definiteHeight, minHeight, maxHeight);
+        _alignmentStartOverflows.insert_or_assign(
+          &container, LayoutSize(std::max(0_lu, -tracks.Columns.Positions.front()),
+                                 std::max(0_lu, -tracks.Rows.Positions.front())));
+        _gridTrackExtents.insert_or_assign(
+          &container, LayoutSize(tracks.Columns.Positions.back(), tracks.Rows.Positions.back()));
         for (const auto &outOfFlow : tracks.OutOfFlowItems)
         {
           _gridOutOfFlowAreas.insert_or_assign(
@@ -5789,7 +5810,8 @@ namespace krys::web::layout
             fragment.Children.push_back(krys::move(item.Fragment));
           }
         }
-        _flexStartOverflows.insert_or_assign(&container, LayoutSize(mainStartOverflow, crossStartOverflow));
+        _alignmentStartOverflows.insert_or_assign(&container,
+                                                  LayoutSize(mainStartOverflow, crossStartOverflow));
         return result;
       }
 

@@ -2196,4 +2196,18 @@ namespace krys::web::layout::tests
       u8R"html(<section style="grid-template-columns: min-content max-content"><div id=g style="margin-right: 50%">xx xx</div><div id=h>x</div></section>)html"
       u8R"html(<section style="grid-template-columns: 150px; grid-template-rows: auto"><div id=i style="margin-top: 10%; padding-bottom: 10%">x</div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: grid scroll containers match the render tree", "[Layout][BlockLayout][css-grid-2]")
+  {
+    // A grid that clips its overflow scrolls over its tracks and items, its end padding below them, and as
+    // far past its start edges as its content alignment pushes them.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 200px; height: 60px; padding: 4px 6px; margin-bottom: 10px; "
+      u8"overflow: auto } div { border: 1px solid }",
+      u8R"html(<section id=s1 style="grid-template-columns: 150px 150px; grid-template-rows: 50px 50px"><div id=a>x</div><div id=b>x</div><div id=c>x</div></section>)html"
+      u8R"html(<section id=s2 style="grid-template-columns: 250px; grid-auto-rows: 40px; justify-content: end; align-content: end"><div id=d>x</div><div id=e>x</div></section>)html"
+      u8R"html(<section id=s3 style="grid-template-columns: 300px; justify-content: center; overflow: hidden"><div id=f style="margin-left: 20px">x</div></section>)html"
+      u8R"html(<section id=s4 style="grid-template-columns: 100px 100px; direction: rtl; overflow-x: scroll"><div id=g style="width: 150px">x</div><div id=h>x</div></section>)html"
+      u8R"html(<section id=s5 style="grid-template-columns: 100px; overflow: auto"><div id=i style="height: 100px; margin-bottom: 15px">x</div></section>)html"));
+  }
 }
