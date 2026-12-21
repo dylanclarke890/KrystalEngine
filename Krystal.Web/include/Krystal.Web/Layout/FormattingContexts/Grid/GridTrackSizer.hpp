@@ -30,6 +30,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
 #include "Krystal.Web/CSS/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
@@ -42,6 +43,11 @@ namespace krys::web::css::used
 namespace krys::web::layout
 {
   class ElementBox;
+
+  /// @brief Whether @p box is a subgrid in @p direction: a grid with `subgrid` tracks there, in a grid
+  /// container, that doesn't establish an independent formatting context.
+  /// @see https://drafts.csswg.org/css-grid-2/#subgrid-listing
+  KRYS_NODISCARD bool IsGridSubgrid(const ElementBox &box, css::GridTrackSizingDirection direction) noexcept;
 
   /// @brief @p item's used `justify-self` for the @p alignmentContext columns, or its `align-self` for
   /// rows: a non-replaced item's normal alignment stretches it, a replaced one's puts it at the start, as the
@@ -77,6 +83,22 @@ namespace krys::web::layout
     bool Left {false};
   };
 
+  /// @brief What a subgrid takes from its parent grid, which keeps it current as it sizes its tracks.
+  /// @see https://drafts.csswg.org/css-grid-2/#subgrids
+  struct GridSubgridParent
+  {
+    /// @brief The parent grid's placement, whose lines the subgrid's line names inherit.
+    css::GridPlacementContainer Placement;
+    /// @brief The subgrid's grid area in the parent, between translated lines.
+    GridArea Area;
+    /// @brief The sizes of the parent's tracks so far in each axis, none before they're sized.
+    List<LayoutUnit> ColumnSizes;
+    List<LayoutUnit> RowSizes;
+    /// @brief The parent's gaps.
+    LayoutUnit ColumnGap;
+    LayoutUnit RowGap;
+  };
+
   /// @brief What grid track sizing asks of the layout that lays a grid container's items out: their sizes,
   /// as the render tree measures them for its grids.
   class GridItemMeasurer
@@ -104,6 +126,16 @@ namespace krys::web::layout
     KRYS_NODISCARD virtual LayoutUnit StartMargin(const ElementBox &item,
                                                   css::GridTrackSizingDirection direction,
                                                   LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief @p item's margin, border and padding on each side in @p direction, left and right or top and
+    /// bottom, with percentages of @p areaWidth.
+    KRYS_NODISCARD virtual Pair<LayoutUnit, LayoutUnit>
+      MarginBorderAndPadding(const ElementBox &item, css::GridTrackSizingDirection direction,
+                             LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief What @p subgrid, an item of the grid being sized, takes from it: kept for as long as the
+    /// layout, for when it lays the subgrid out.
+    KRYS_NODISCARD virtual GridSubgridParent &SubgridParent(const ElementBox &subgrid) noexcept = 0;
 
     /// @brief @p item's borders and padding in @p direction, with percentages of @p areaWidth.
     KRYS_NODISCARD virtual LayoutUnit BorderAndPadding(const ElementBox &item,
@@ -183,15 +215,18 @@ namespace krys::web::layout
     /// @brief The grid's intrinsic widths: its columns' and gaps' when sized with no definite width, as
     /// many `auto-fill` or `auto-fit` columns as fit its content min width @p minWidth and max width
     /// @p maxWidth, and rows as fit its content height @p height if it's definite, or else @p minHeight and
-    /// @p maxHeight.
+    /// @p maxHeight. A subgrid gets @p subgridParent from its parent grid.
     KRYS_NODISCARD static GridItemWidths
-      IntrinsicWidths(const ElementBox &container, GridItemMeasurer &measurer, Maybe<LayoutUnit> minWidth,
+      IntrinsicWidths(const ElementBox &container, GridItemMeasurer &measurer,
+                      const GridSubgridParent *subgridParent, Maybe<LayoutUnit> minWidth,
                       Maybe<LayoutUnit> maxWidth, Maybe<LayoutUnit> height, Maybe<LayoutUnit> minHeight,
                       Maybe<LayoutUnit> maxHeight) noexcept;
 
     /// @brief Lays the grid's tracks out in a content box @p contentWidth wide and, if definite,
-    /// @p contentHeight high, or else between @p minHeight and @p maxHeight.
+    /// @p contentHeight high, or else between @p minHeight and @p maxHeight. A subgrid gets @p subgridParent
+    /// from its parent grid, whose tracks it takes in the axes it's a subgrid in.
     KRYS_NODISCARD static GridTrackLayout Layout(const ElementBox &container, GridItemMeasurer &measurer,
+                                                 const GridSubgridParent *subgridParent,
                                                  LayoutUnit contentWidth, Maybe<LayoutUnit> contentHeight,
                                                  Maybe<LayoutUnit> minHeight,
                                                  Maybe<LayoutUnit> maxHeight) noexcept;

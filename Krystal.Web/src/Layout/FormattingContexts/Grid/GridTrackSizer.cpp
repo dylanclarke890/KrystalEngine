@@ -33,8 +33,10 @@
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include <algorithm>
@@ -88,6 +90,43 @@ namespace krys::web::layout
       }
     };
 
+    /// @brief An item of a subgrid, or of a subgrid in that, as its ancestor grid sizes its tracks.
+    struct GridSizerNestedItem
+    {
+      /// @brief The ancestor grid's item, a subgrid, it's in.
+      const ElementBox *Subgrid {nullptr};
+      /// @brief Its grid area between the ancestor's lines: in an axis not every subgrid between them is a
+      /// subgrid in, the area of the outermost that isn't.
+      GridArea Area;
+      /// @brief Whether every subgrid between them is a subgrid in each axis, so its tracks are the
+      /// ancestor's.
+      bool InColumns {false};
+      bool InRows {false};
+      /// @brief What the subgrids between take of its area in each axis, as extra margins: their margins,
+      /// borders and padding where it's at their edges, and half the difference of their gaps from their
+      /// parents' elsewhere.
+      LayoutUnit ExtraColumns;
+      LayoutUnit ExtraRows;
+      /// @brief The half gaps' differences alone, which a subgrid adds to its own edge tracks.
+      LayoutUnit GutterColumns;
+      LayoutUnit GutterRows;
+
+      KRYS_NODISCARD bool In(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? InColumns : InRows;
+      }
+
+      KRYS_NODISCARD LayoutUnit Extra(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? ExtraColumns : ExtraRows;
+      }
+
+      KRYS_NODISCARD LayoutUnit Gutter(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? GutterColumns : GutterRows;
+      }
+    };
+
     KRYS_NODISCARD GridTrackSizingDirection GridSizerOrthogonal(GridTrackSizingDirection direction) noexcept
     {
       return direction == GridTrackSizingDirection::Columns ? GridTrackSizingDirection::Rows
@@ -118,6 +157,22 @@ namespace krys::web::layout
     public:
       uint32 ExplicitRowStart {0};
       uint32 ExplicitColumnStart {0};
+      /// @brief In a subgrid's subgridded axes, how many tracks its areas are clamped to, or else 0.
+      uint32 MaxRows {0};
+      uint32 MaxColumns {0};
+
+      /// @brief @p area clamped to the subgridded axes' tracks.
+      void Clamp(GridArea &area) const noexcept
+      {
+        if (MaxRows && !area.Rows.IsIndefinite())
+        {
+          area.Rows.Clamp(static_cast<int>(MaxRows));
+        }
+        if (MaxColumns && !area.Columns.IsIndefinite())
+        {
+          area.Columns.Clamp(static_cast<int>(MaxColumns));
+        }
+      }
 
       KRYS_NODISCARD uint32 NumTracks(GridTrackSizingDirection direction) const noexcept
       {
@@ -153,8 +208,9 @@ namespace krys::web::layout
         return _cells[row][column];
       }
 
-      GridArea Insert(const ElementBox &item, const GridArea &area) noexcept
+      GridArea Insert(const ElementBox &item, GridArea area) noexcept
       {
+        Clamp(area);
         EnsureGridSize(area.Rows.EndLine(), area.Columns.EndLine());
         for (auto row : area.Rows)
         {
@@ -309,10 +365,34 @@ namespace krys::web::layout
       List<uint32> _emptyColumns;
       GridSizerContentOffsets _offsetBetweenColumns;
       GridSizerContentOffsets _offsetBetweenRows;
+      // Subgrids: what this one takes from its parent and the axes it's a subgrid in, its placement, which
+      // its own subgrids inherit from, and its items that are subgrids, each placed by its own sizer, with
+      // the items in them, which size its tracks in the axes they're subgrids in.
+      const GridSubgridParent *_subgridParent {nullptr};
+      bool _subgridColumns {false};
+      bool _subgridRows {false};
+      css::GridPlacementContainer _placement;
+
+      struct Subgrid
+      {
+        GridSubgridParent *Parent;
+        UniquePtr<GridSizerAlgorithm> Sizer;
+        bool Columns;
+        bool Rows;
+      };
+
+      HashMap<const ElementBox *, Subgrid> _subgrids;
+      HashMap<const ElementBox *, GridSizerNestedItem> _nestedItems;
+      // The content width the columns were last sized in for the items of a parent grid's subgrid.
+      Maybe<LayoutUnit> _columnsSizedForParentWidth;
 
     public:
-      GridSizerAlgorithm(const ElementBox &container, GridItemMeasurer &measurer) noexcept
-          : _container(container), _style(container.Style()), _measurer(measurer)
+      GridSizerAlgorithm(const ElementBox &container, GridItemMeasurer &measurer,
+                         const GridSubgridParent *subgridParent) noexcept
+          : _container(container), _style(container.Style()), _measurer(measurer),
+            _subgridParent(subgridParent),
+            _subgridColumns(subgridParent && IsGridSubgrid(container, GridTrackSizingDirection::Columns)),
+            _subgridRows(subgridParent && IsGridSubgrid(container, GridTrackSizingDirection::Rows))
       {
       }
 
@@ -432,9 +512,44 @@ namespace krys::web::layout
     private:
 #pragma region Placement
 
+      KRYS_NODISCARD bool IsSubgridIn(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _subgridColumns : _subgridRows;
+      }
+
+      /// @brief Whether a subgrid's columns run the other way from its parent's.
+      KRYS_NODISCARD bool IsReversedIn(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns && _subgridParent
+               && _style.IsLeftToRightDirection()
+                    != _subgridParent->Placement.Style->IsLeftToRightDirection();
+      }
+
       KRYS_NODISCARD css::GridPlacementContainer PlacementContainer() const noexcept
       {
-        return {&_style, _autoRepeatRows, _autoRepeatColumns, nullptr};
+        auto placement = css::GridPlacementContainer {&_style, _autoRepeatRows, _autoRepeatColumns};
+        if (_subgridColumns || _subgridRows)
+        {
+          const auto &area = _subgridParent->Area;
+          placement.Parent = &_subgridParent->Placement;
+          placement.SubgridRows = _subgridRows;
+          placement.SubgridColumns = _subgridColumns;
+          placement.RowStartInParent = area.Rows.StartLine();
+          placement.RowEndInParent = area.Rows.EndLine();
+          placement.ColumnStartInParent = area.Columns.StartLine();
+          placement.ColumnEndInParent = area.Columns.EndLine();
+        }
+        return placement;
+      }
+
+      /// @brief @p item's grid area: a nested item's between this grid's lines.
+      KRYS_NODISCARD GridArea AreaOf(const ElementBox &item) const noexcept
+      {
+        if (auto nested = _nestedItems.find(&item); nested != _nestedItems.end())
+        {
+          return nested->second.Area;
+        }
+        return _grid.Area(item);
       }
 
       KRYS_NODISCARD GridTrackSizingDirection AutoPlacementMajorAxisDirection() const noexcept
@@ -446,7 +561,8 @@ namespace krys::web::layout
       KRYS_NODISCARD uint32 SpanSizeForAutoPlacedItem(const ElementBox &item,
                                                       GridTrackSizingDirection direction) const noexcept
       {
-        return css::GridPositionsResolver::SpanSizeForAutoPlacedItem(item.Style(), nullptr, direction);
+        return css::GridPositionsResolver::SpanSizeForAutoPlacedItem(
+          item.Style(), IsGridSubgrid(item, direction), direction);
       }
 
       /// @brief An area for @p item past the end of the grid in the axis other than @p specifiedDirection,
@@ -489,8 +605,9 @@ namespace krys::web::layout
         std::ranges::stable_sort(_items, {},
                                  [](const ElementBox *item) { return item->Style().Order().Value; });
 
-        // The explicit grid, grown for items placed outside it.
-        auto container = PlacementContainer();
+        // The explicit grid, grown for items placed outside it, except in a subgrid's subgridded axes.
+        _placement = PlacementContainer();
+        const auto &container = _placement;
         uint32 explicitRowStart = 0;
         uint32 explicitColumnStart = 0;
         auto maximumRowIndex =
@@ -500,29 +617,31 @@ namespace krys::web::layout
         for (const auto *item : _items)
         {
           auto rowPositions = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
-            container, item->Style(), nullptr, GridTrackSizingDirection::Rows);
-          if (!rowPositions.IsIndefinite())
+            container, item->Style(), IsGridSubgrid(*item, GridTrackSizingDirection::Rows),
+            GridTrackSizingDirection::Rows);
+          if (!_subgridRows && !rowPositions.IsIndefinite())
           {
             explicitRowStart = static_cast<uint32>(
               std::max(static_cast<int>(explicitRowStart), -rowPositions.UntranslatedStartLine()));
             maximumRowIndex = static_cast<uint32>(
               std::max(static_cast<int>(maximumRowIndex), rowPositions.UntranslatedEndLine()));
           }
-          else
+          else if (!_subgridRows)
           {
             maximumRowIndex =
               std::max(maximumRowIndex, SpanSizeForAutoPlacedItem(*item, GridTrackSizingDirection::Rows));
           }
           auto columnPositions = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
-            container, item->Style(), nullptr, GridTrackSizingDirection::Columns);
-          if (!columnPositions.IsIndefinite())
+            container, item->Style(), IsGridSubgrid(*item, GridTrackSizingDirection::Columns),
+            GridTrackSizingDirection::Columns);
+          if (!_subgridColumns && !columnPositions.IsIndefinite())
           {
             explicitColumnStart = static_cast<uint32>(
               std::max(static_cast<int>(explicitColumnStart), -columnPositions.UntranslatedStartLine()));
             maximumColumnIndex = static_cast<uint32>(
               std::max(static_cast<int>(maximumColumnIndex), columnPositions.UntranslatedEndLine()));
           }
-          else
+          else if (!_subgridColumns)
           {
             maximumColumnIndex = std::max(
               maximumColumnIndex, SpanSizeForAutoPlacedItem(*item, GridTrackSizingDirection::Columns));
@@ -532,6 +651,8 @@ namespace krys::web::layout
         _grid.ExplicitRowStart = explicitRowStart;
         _grid.ExplicitColumnStart = explicitColumnStart;
         _grid.EnsureGridSize(maximumRowIndex + explicitRowStart, maximumColumnIndex + explicitColumnStart);
+        _grid.MaxRows = _subgridRows ? maximumRowIndex : 0;
+        _grid.MaxColumns = _subgridColumns ? maximumColumnIndex : 0;
 
         // Items with definite positions in both axes go in; the rest wait.
         List<const ElementBox *> autoMajorAxisAutoItems;
@@ -540,6 +661,7 @@ namespace krys::web::layout
         for (const auto *item : _items)
         {
           auto area = _grid.Area(*item);
+          _grid.Clamp(area);
           if (!area.Rows.IsIndefinite())
           {
             area.Rows.Translate(explicitRowStart);
@@ -569,6 +691,199 @@ namespace krys::web::layout
         _emptyColumns = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Columns);
         _emptyRows = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Rows);
         TrimMargins();
+        PlaceSubgrids();
+      }
+
+      /// @brief @p subgrid's margin, border and padding at the start and end of its own tracks in
+      /// @p direction: its own start being its left in a left-to-right subgrid.
+      KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit> OwnEdges(GridTrackSizingDirection direction) const noexcept
+      {
+        auto [first, second] = _measurer.MarginBorderAndPadding(_container, direction, 0_lu);
+        if (direction == GridTrackSizingDirection::Columns && !_style.IsLeftToRightDirection())
+        {
+          return {second, first};
+        }
+        return {first, second};
+      }
+
+      /// @brief Half how much wider this subgrid's gaps in @p direction are than its parent's.
+      KRYS_NODISCARD LayoutUnit HalfGapDifference(GridTrackSizingDirection direction) const noexcept
+      {
+        auto parentGap =
+          direction == GridTrackSizingDirection::Columns ? _subgridParent->ColumnGap : _subgridParent->RowGap;
+        return (GridGap(direction, AvailableSpace(direction)) - parentGap) / 2;
+      }
+
+      /// @brief What this subgrid takes of an item's area @p span of its tracks, as extra margins: its
+      /// margin, border and padding at its edges, and half its gaps' difference from its parent's elsewhere,
+      /// as the render tree has it; and the latter alone.
+      /// @see https://drafts.csswg.org/css-grid-2/#subgrid-item-contribution
+      KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
+        ExtraMargin(const GridSpan &span, GridTrackSizingDirection direction) const noexcept
+      {
+        auto edges = OwnEdges(direction);
+        auto halfGap = HalfGapDifference(direction);
+        auto atStart = !span.StartLine();
+        auto atEnd = span.EndLine() == _grid.NumTracks(direction);
+        return {(atStart ? edges.first : halfGap) + (atEnd ? edges.second : halfGap),
+                (atStart ? 0_lu : halfGap) + (atEnd ? 0_lu : halfGap)};
+      }
+
+      /// @brief Places the items that are subgrids, each with its own sizer, and keeps the items in them,
+      /// with their areas between this grid's lines.
+      void PlaceSubgrids() noexcept
+      {
+        for (const auto *item : _items)
+        {
+          auto columns = IsGridSubgrid(*item, GridTrackSizingDirection::Columns);
+          auto rows = IsGridSubgrid(*item, GridTrackSizingDirection::Rows);
+          if (!columns && !rows)
+          {
+            continue;
+          }
+          auto &parent = _measurer.SubgridParent(*item);
+          parent.Placement = _placement;
+          parent.Area = _grid.Area(*item);
+          parent.ColumnSizes.clear();
+          parent.RowSizes.clear();
+          parent.ColumnGap =
+            GridGap(GridTrackSizingDirection::Columns, AvailableSpace(GridTrackSizingDirection::Columns));
+          parent.RowGap =
+            GridGap(GridTrackSizingDirection::Rows, AvailableSpace(GridTrackSizingDirection::Rows));
+          auto sizer = CreateUnique<GridSizerAlgorithm>(*item, _measurer, &parent);
+          sizer->PlaceItems(null, null);
+
+          // Its items and theirs, between this grid's lines.
+          auto addNested =
+            [&](const ElementBox &nested, const GridArea &areaInSubgrid, const GridSizerNestedItem *inner)
+          {
+            auto entry = GridSizerNestedItem {item, parent.Area};
+            for (auto direction : {GridTrackSizingDirection::Columns, GridTrackSizingDirection::Rows})
+            {
+              auto subgridded = direction == GridTrackSizingDirection::Columns ? columns : rows;
+              if (!subgridded)
+              {
+                continue;
+              }
+              auto span = areaInSubgrid.Span(direction);
+              auto translated = span;
+              translated.TranslateTo(parent.Area.Span(direction), sizer->IsReversedIn(direction));
+              (direction == GridTrackSizingDirection::Columns ? entry.Area.Columns : entry.Area.Rows) =
+                translated;
+              if (inner && !inner->In(direction))
+              {
+                continue;
+              }
+              auto [extra, gutter] = sizer->ExtraMargin(span, direction);
+              if (direction == GridTrackSizingDirection::Columns)
+              {
+                entry.InColumns = true;
+                entry.ExtraColumns = extra + (inner ? inner->ExtraColumns : 0_lu);
+                entry.GutterColumns = gutter + (inner ? inner->GutterColumns : 0_lu);
+              }
+              else
+              {
+                entry.InRows = true;
+                entry.ExtraRows = extra + (inner ? inner->ExtraRows : 0_lu);
+                entry.GutterRows = gutter + (inner ? inner->GutterRows : 0_lu);
+              }
+            }
+            _nestedItems.insert_or_assign(&nested, entry);
+          };
+          for (const auto *nested : sizer->_items)
+          {
+            addNested(*nested, sizer->_grid.Area(*nested), nullptr);
+          }
+          for (const auto &[nested, inner] : sizer->_nestedItems)
+          {
+            addNested(*nested, inner.Area, &inner);
+          }
+          _subgrids.insert_or_assign(item, Subgrid {&parent, krys::move(sizer), columns, rows});
+        }
+      }
+
+      /// @brief Gives the subgrids the tracks sized in @p direction.
+      void PublishTracksToSubgrids(GridTrackSizingDirection direction) noexcept
+      {
+        for (auto &[item, subgrid] : _subgrids)
+        {
+          auto &sizes = direction == GridTrackSizingDirection::Columns ? subgrid.Parent->ColumnSizes
+                                                                       : subgrid.Parent->RowSizes;
+          sizes.clear();
+          for (const auto &track : Tracks(direction))
+          {
+            sizes.push_back(track.UnclampedBaseSize());
+          }
+          (direction == GridTrackSizingDirection::Columns ? subgrid.Parent->ColumnGap
+                                                          : subgrid.Parent->RowGap) =
+            GridGap(direction, AvailableSpace(direction));
+        }
+      }
+
+      /// @brief In a subgridded axis, its parent's tracks over its area, the other way round if it runs the
+      /// other way, less its margin, border and padding at its edges and half its gaps' difference from its
+      /// parent's at the others, as the render tree has it; false if the parent's aren't sized yet.
+      /// @see https://drafts.csswg.org/css-grid-2/#subgrid-sizing
+      bool CopyParentTracks() noexcept
+      {
+        const auto &parentSizes = _direction == GridTrackSizingDirection::Columns
+                                    ? _subgridParent->ColumnSizes
+                                    : _subgridParent->RowSizes;
+        if (parentSizes.empty())
+        {
+          return false;
+        }
+        auto span = _subgridParent->Area.Span(_direction);
+        auto &tracks = Tracks(_direction);
+        auto numTracks = static_cast<int>(tracks.size());
+        List<LayoutUnit> sizes;
+        for (int i = 0; i < numTracks; ++i)
+        {
+          sizes.push_back(parentSizes[span.StartLine() + static_cast<uint32>(i)]);
+        }
+        if (IsReversedIn(_direction))
+        {
+          std::ranges::reverse(sizes);
+        }
+        auto removeEdge = [&](LayoutUnit edge, bool forwards)
+        {
+          for (int i = forwards ? 0 : numTracks - 1; edge > 0 && i >= 0 && i < numTracks;
+               forwards ? ++i : --i)
+          {
+            auto &size = sizes[static_cast<size_t>(i)];
+            if (size > edge)
+            {
+              size -= edge;
+              edge = 0_lu;
+            }
+            else
+            {
+              edge -= size;
+              size = 0_lu;
+            }
+          }
+        };
+        auto [startEdge, endEdge] = OwnEdges(_direction);
+        removeEdge(startEdge, true);
+        removeEdge(endEdge, false);
+        auto halfGap = HalfGapDifference(_direction);
+        for (int i = 0; i < numTracks; ++i)
+        {
+          auto size = sizes[static_cast<size_t>(i)];
+          if (i)
+          {
+            size -= halfGap;
+          }
+          if (i != numTracks - 1)
+          {
+            size -= halfGap;
+          }
+          auto &track = tracks[static_cast<size_t>(i)];
+          track.SetCachedTrackSize(CalculateGridTrackSize(_direction, static_cast<uint32>(i)));
+          track.SetBaseSize(size);
+          track.SetGrowthLimit(size);
+        }
+        return true;
       }
 
       /// @brief Tells the measurer which margins `margin-trim` trims: those of the items in the first and
@@ -626,7 +941,7 @@ namespace krys::web::layout
         const auto &tracks = _style.GridTemplateList(direction);
         const auto &autoRepeatTracks = tracks.AutoRepeatSizes;
         auto autoRepeatTrackListLength = static_cast<uint32>(autoRepeatTracks.size());
-        if (!autoRepeatTrackListLength)
+        if (!autoRepeatTrackListLength || IsSubgridIn(direction))
         {
           return 0;
         }
@@ -885,6 +1200,11 @@ namespace krys::web::layout
         const auto &gap = _style.Gap(direction);
         if (gap.IsNormal())
         {
+          if (IsSubgridIn(direction))
+          {
+            return direction == GridTrackSizingDirection::Columns ? _subgridParent->ColumnGap
+                                                                  : _subgridParent->RowGap;
+          }
           return 0_lu;
         }
         return css::ToUsedKeywordsAsZero<LayoutUnit>(gap, availableSize.value_or(0_lu),
@@ -1119,6 +1439,10 @@ namespace krys::web::layout
         GridTrackSizingDirection direction, LayoutUnit availableFreeSpace,
         uint32 numberOfGridTracks) const noexcept
       {
+        if (IsSubgridIn(direction))
+        {
+          return {};
+        }
         auto alignment = ContentAlignment(direction);
         auto distribution = alignment.Distribution();
         if (distribution != css::used::ContentDistribution::Default && availableFreeSpace > 0)
@@ -1253,7 +1577,7 @@ namespace krys::web::layout
       KRYS_NODISCARD Maybe<LayoutUnit>
         EstimatedGridAreaBreadth(const ElementBox &item, GridTrackSizingDirection direction) const noexcept
       {
-        const auto &span = _grid.Area(item).Span(direction);
+        auto span = AreaOf(item).Span(direction);
         auto gridAreaSize = 0_lu;
         auto gridAreaIsIndefinite = false;
         auto availableSize = AvailableSpace(direction);
@@ -1299,7 +1623,7 @@ namespace krys::web::layout
           }
           addContentAlignmentOffset = true;
         }
-        const auto &span = _grid.Area(item).Span(direction);
+        auto span = AreaOf(item).Span(direction);
         const auto &offsets =
           direction == GridTrackSizingDirection::Columns ? _offsetBetweenColumns : _offsetBetweenRows;
         return ComputeGridSpanSize(
@@ -1308,18 +1632,52 @@ namespace krys::web::layout
           GuttersSize(direction, span.StartLine(), span.IntegerSpan(), AvailableSpace(direction)));
       }
 
+      /// @brief @p item's column area's width: a nested item's less what the subgrids between take of it; or
+      /// if its columns aren't this grid's, as the subgrid it's in sizes its own in its column area here.
       KRYS_NODISCARD LayoutUnit ColumnAreaWidth(const ElementBox &item) const noexcept
       {
-        return GridAreaBreadth(item, GridTrackSizingDirection::Columns).value_or(0_lu);
+        auto nested = _nestedItems.find(&item);
+        if (nested == _nestedItems.end() || nested->second.InColumns)
+        {
+          auto width = GridAreaBreadth(item, GridTrackSizingDirection::Columns).value_or(0_lu);
+          return nested == _nestedItems.end() ? width : width - nested->second.ExtraColumns;
+        }
+        const auto &subgridBox = *nested->second.Subgrid;
+        auto &subgrid = *_subgrids.find(&subgridBox)->second.Sizer;
+        auto areaWidth = ColumnAreaWidth(subgridBox);
+        auto contentWidth =
+          _measurer.LaidOut(subgridBox, areaWidth).Width
+          - _measurer.BorderAndPadding(subgridBox, GridTrackSizingDirection::Columns, areaWidth);
+        subgrid.SizeColumnsForParent(contentWidth);
+        return subgrid.ColumnAreaWidth(item);
+      }
+
+      /// @brief Sizes the columns in @p contentWidth, for the items of this subgrid of a parent grid sizing
+      /// its rows, unless they're sized for it already.
+      void SizeColumnsForParent(LayoutUnit contentWidth) noexcept
+      {
+        if (_columnsSizedForParentWidth == contentWidth)
+        {
+          return;
+        }
+        _columnsSizedForParentWidth = contentWidth;
+        _state = GridSizerState::ColumnSizingFirstIteration;
+        Run(GridTrackSizingDirection::Columns, true, contentWidth);
       }
 
       KRYS_NODISCARD LayoutUnit ItemMargins(const ElementBox &item,
                                             GridTrackSizingDirection direction) const noexcept
       {
         // Percentages are of the column area's width once the columns are sized, as the render tree resolves
-        // them while sizing the rows, and of nothing before.
-        return _measurer.Margins(item, direction,
-                                 direction == GridTrackSizingDirection::Rows ? ColumnAreaWidth(item) : 0_lu);
+        // them while sizing the rows, and of nothing before. A nested item's include what the subgrids
+        // between take of its area.
+        auto margins = _measurer.Margins(
+          item, direction, direction == GridTrackSizingDirection::Rows ? ColumnAreaWidth(item) : 0_lu);
+        if (auto nested = _nestedItems.find(&item); nested != _nestedItems.end())
+        {
+          margins += nested->second.Extra(direction);
+        }
+        return margins;
       }
 
       /// @brief @p item laid out in a column area @p areaWidth wide, kept as its last layout.
@@ -1390,7 +1748,7 @@ namespace krys::web::layout
             return 0_lu;
           }
           auto minSize = MinContentContribution(item);
-          const auto &span = _grid.Area(item).Span(_direction);
+          auto span = AreaOf(item).Span(_direction);
           auto maxBreadth = 0_lu;
           auto allFixed = true;
           for (auto trackPosition : span)
@@ -1440,7 +1798,7 @@ namespace krys::web::layout
                           Maybe<LayoutUnit> &end) const noexcept
       {
         auto span = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
-          PlacementContainer(), child.Style(), nullptr, direction);
+          _placement, child.Style(), false, direction);
         if (span.IsIndefinite())
         {
           return;
@@ -1481,6 +1839,11 @@ namespace krys::web::layout
       KRYS_NODISCARD bool IsBaselineAligned(const ElementBox &item,
                                             GridTrackSizingDirection alignmentContext) const noexcept
       {
+        // A subgrid's items aren't aligned in its subgridded axes, as the render tree has it.
+        if (IsSubgridIn(alignmentContext))
+        {
+          return false;
+        }
         auto position = GridItemSelfAlignment(_container, item, alignmentContext).Position();
         if (position != css::used::SelfPosition::Baseline
             && position != css::used::SelfPosition::LastBaseline)
@@ -1661,7 +2024,11 @@ namespace krys::web::layout
       void Run(GridTrackSizingDirection direction, bool isDefinite, Maybe<LayoutUnit> availableSpace) noexcept
       {
         Setup(direction, isDefinite, availableSpace);
-        RunSteps();
+        if (!IsSubgridIn(direction) || !CopyParentTracks())
+        {
+          RunSteps();
+        }
+        PublishTracksToSubgrids(direction);
         // The next pass.
         switch (_state)
         {
@@ -1847,27 +2214,9 @@ namespace krys::web::layout
         {
           for (auto trackIndex : _contentSizedTracks)
           {
-            GridSizerIterator iterator(_grid, _direction, trackIndex);
-            while (const auto *item = iterator.NextGridItem())
-            {
-              if (!itemsSet.insert(item).second)
-              {
-                continue;
-              }
-              auto span = _grid.Area(*item).Span(_direction);
-              if (SpanningItemCrossesFlexibleSizedTracks(span))
-              {
-                itemsCrossingFlexibleTracks.push_back({item, span});
-              }
-              else if (span.IntegerSpan() == 1)
-              {
-                SizeTrackToFitNonSpanningItem(*item, tracks[trackIndex]);
-              }
-              else
-              {
-                itemsSortedByIncreasingSpan.push_back({item, span});
-              }
-            }
+            AccumulateIntrinsicSizesForTrack(tracks[trackIndex], trackIndex, *this, trackIndex, 0_lu,
+                                             itemsSortedByIncreasingSpan, itemsCrossingFlexibleTracks,
+                                             itemsSet);
           }
           std::stable_sort(itemsSortedByIncreasingSpan.begin(), itemsSortedByIncreasingSpan.end());
         }
@@ -1888,6 +2237,115 @@ namespace krys::web::layout
           if (track.GrowthLimit() == infinity)
           {
             track.SetGrowthLimit(track.BaseSize());
+          }
+        }
+      }
+
+      /// @brief The subgrid @p item of @p grid, if it's one in the axis being sized.
+      KRYS_NODISCARD const GridSizerAlgorithm *SubgridIn(const GridSizerAlgorithm &grid,
+                                                         const ElementBox &item) const noexcept
+      {
+        auto subgrid = grid._subgrids.find(&item);
+        if (subgrid == grid._subgrids.end()
+            || !(_direction == GridTrackSizingDirection::Columns ? subgrid->second.Columns
+                                                                 : subgrid->second.Rows))
+        {
+          return nullptr;
+        }
+        return subgrid->second.Sizer.get();
+      }
+
+      /// @brief The track of the subgrid @p subgrid, an item of @p grid, that's track @p indexInGrid of it.
+      KRYS_NODISCARD uint32 TrackInSubgrid(const GridSizerAlgorithm &grid, const GridSizerAlgorithm &subgrid,
+                                           uint32 indexInGrid) const noexcept
+      {
+        auto index = indexInGrid - grid._grid.Area(subgrid._container).Span(_direction).StartLine();
+        return subgrid.IsReversedIn(_direction) ? subgrid._grid.NumTracks(_direction) - index - 1 : index;
+      }
+
+      /// @brief Gathers the items in track @p trackIndex, which is @p indexInGrid of @p grid, this grid or a
+      /// subgrid in it, sizing it to fit those spanning only it: the items of the subgrids in it too, which
+      /// add their margins, borders and padding, with @p accumulatedEdges of those they're in, to the
+      /// tracks at their edges with intrinsic min sizes, as the render tree has it.
+      /// @see https://drafts.csswg.org/css-grid-2/#subgrid-edge-placeholders
+      void AccumulateIntrinsicSizesForTrack(GridTrack &track, uint32 trackIndex,
+                                            const GridSizerAlgorithm &grid, uint32 indexInGrid,
+                                            LayoutUnit accumulatedEdges,
+                                            List<GridSizerSpanningItem> &itemsSortedByIncreasingSpan,
+                                            List<GridSizerSpanningItem> &itemsCrossingFlexibleTracks,
+                                            HashSet<const ElementBox *> &itemsSet) noexcept
+      {
+        GridSizerIterator iterator(grid._grid, _direction, indexInGrid);
+        while (const auto *item = iterator.NextGridItem())
+        {
+          auto span = AreaOf(*item).Span(_direction);
+          if (const auto *subgrid = SubgridIn(grid, *item))
+          {
+            auto edges = accumulatedEdges;
+            if (track.CachedTrackSize().HasIntrinsicMinTrackBreadth())
+            {
+              // Its edge on this grid's start side and on its end side.
+              auto [first, second] = _measurer.MarginBorderAndPadding(*item, _direction, 0_lu);
+              auto startIsFirst =
+                _direction == GridTrackSizingDirection::Rows || _style.IsLeftToRightDirection();
+              if (trackIndex == span.StartLine())
+              {
+                edges += startIsFirst ? first : second;
+              }
+              if (trackIndex == span.EndLine() - 1)
+              {
+                edges += startIsFirst ? second : first;
+              }
+            }
+            auto gutters = 0_lu;
+            if (trackIndex == span.StartLine() || trackIndex == span.EndLine() - 1)
+            {
+              if (auto nested = _nestedItems.find(item); nested != _nestedItems.end())
+              {
+                gutters = nested->second.Gutter(_direction);
+              }
+            }
+            track.SetBaseSize(std::max(track.BaseSize(), edges + gutters));
+            AccumulateIntrinsicSizesForTrack(
+              track, trackIndex, *subgrid, TrackInSubgrid(grid, *subgrid, indexInGrid), edges,
+              itemsSortedByIncreasingSpan, itemsCrossingFlexibleTracks, itemsSet);
+            continue;
+          }
+          if (!itemsSet.insert(item).second)
+          {
+            continue;
+          }
+          if (SpanningItemCrossesFlexibleSizedTracks(span))
+          {
+            itemsCrossingFlexibleTracks.push_back({item, span});
+          }
+          else if (span.IntegerSpan() == 1)
+          {
+            SizeTrackToFitNonSpanningItem(*item, track);
+          }
+          else
+          {
+            itemsSortedByIncreasingSpan.push_back({item, span});
+          }
+        }
+      }
+
+      /// @brief The items in track @p indexInGrid of @p grid, this grid or a subgrid in it, and in the
+      /// subgrids in it, that aren't in @p itemsSet already.
+      void CollectTrackItems(const GridSizerAlgorithm &grid, uint32 indexInGrid,
+                             HashSet<const ElementBox *> &itemsSet,
+                             List<const ElementBox *> &items) const noexcept
+      {
+        GridSizerIterator iterator(grid._grid, _direction, indexInGrid);
+        while (const auto *item = iterator.NextGridItem())
+        {
+          if (const auto *subgrid = SubgridIn(grid, *item))
+          {
+            CollectTrackItems(*subgrid, TrackInSubgrid(grid, *subgrid, indexInGrid), itemsSet, items);
+          }
+          else if (itemsSet.insert(item).second)
+          {
+            items.push_back(item);
           }
         }
       }
@@ -2270,15 +2728,12 @@ namespace krys::web::layout
         HashSet<const ElementBox *> itemsSet;
         for (auto trackIndex : _flexibleSizedTracks)
         {
-          GridSizerIterator iterator(_grid, _direction, trackIndex);
-          while (const auto *item = iterator.NextGridItem())
+          List<const ElementBox *> items;
+          CollectTrackItems(*this, trackIndex, itemsSet, items);
+          for (const auto *item : items)
           {
-            if (!itemsSet.insert(item).second)
-            {
-              continue;
-            }
             // Without the gutters, which the fr size leaves out.
-            auto span = _grid.Area(*item).Span(_direction);
+            auto span = AreaOf(*item).Span(_direction);
             auto leftOverSpace =
               MaxContentContribution(*item)
               - GuttersSize(_direction, span.StartLine(), span.IntegerSpan(), AvailableSpace());
@@ -2412,9 +2867,33 @@ namespace krys::web::layout
     return Positions[span.EndLine() - 1] - Positions[span.StartLine()] + Sizes[span.EndLine() - 1];
   }
 
+  bool IsGridSubgrid(const ElementBox &box, GridTrackSizingDirection direction) noexcept
+  {
+    // One that establishes an independent formatting context isn't one.
+    const auto &style = box.Style();
+    if (!style.GridTemplateList(direction).Subgrid || !box.IsGridBox() || box.IsOutOfFlowPositioned()
+        || style.UsedFloat() != css::computed::Float::None
+        || style.ContainerType() != css::computed::ContainerType::Normal)
+    {
+      return false;
+    }
+    auto contain = css::used::Contain(style);
+    if (contain.Contains(css::computed::ContainValue::Layout)
+        || contain.Contains(css::computed::ContainValue::Paint))
+    {
+      return false;
+    }
+    return box.Parent().IsGridBox();
+  }
+
   css::used::SelfAlignment GridItemSelfAlignment(const ElementBox &container, const ElementBox &item,
                                                  GridTrackSizingDirection alignmentContext) noexcept
   {
+    // A subgrid stretches in the axes it's a subgrid in.
+    if (IsGridSubgrid(item, alignmentContext))
+    {
+      return css::used::SelfAlignment {css::used::SelfPosition::Stretch};
+    }
     const auto &style = container.Style();
     const auto &itemStyle = item.Style();
     auto normal = css::used::SelfAlignment {item.IsReplacedBox() ? css::used::SelfPosition::Start
@@ -2433,19 +2912,21 @@ namespace krys::web::layout
   }
 
   GridItemWidths GridTrackSizer::IntrinsicWidths(const ElementBox &container, GridItemMeasurer &measurer,
+                                                 const GridSubgridParent *subgridParent,
                                                  Maybe<LayoutUnit> minWidth, Maybe<LayoutUnit> maxWidth,
                                                  Maybe<LayoutUnit> height, Maybe<LayoutUnit> minHeight,
                                                  Maybe<LayoutUnit> maxHeight) noexcept
   {
-    GridSizerAlgorithm algorithm(container, measurer);
+    GridSizerAlgorithm algorithm(container, measurer, subgridParent);
     return algorithm.IntrinsicWidths(minWidth, maxWidth, height, minHeight, maxHeight);
   }
 
   GridTrackLayout GridTrackSizer::Layout(const ElementBox &container, GridItemMeasurer &measurer,
-                                         LayoutUnit contentWidth, Maybe<LayoutUnit> contentHeight,
-                                         Maybe<LayoutUnit> minHeight, Maybe<LayoutUnit> maxHeight) noexcept
+                                         const GridSubgridParent *subgridParent, LayoutUnit contentWidth,
+                                         Maybe<LayoutUnit> contentHeight, Maybe<LayoutUnit> minHeight,
+                                         Maybe<LayoutUnit> maxHeight) noexcept
   {
-    GridSizerAlgorithm algorithm(container, measurer);
+    GridSizerAlgorithm algorithm(container, measurer, subgridParent);
     return algorithm.Layout(contentWidth, contentHeight, minHeight, maxHeight);
   }
 }

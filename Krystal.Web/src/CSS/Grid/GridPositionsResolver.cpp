@@ -49,7 +49,28 @@ namespace krys::web::css
     KRYS_NODISCARD bool IsSubgridContainer(const GridPlacementContainer &container,
                                            GridTrackSizingDirection direction) noexcept
     {
-      return container.Renderer && container.Renderer->IsSubgrid(direction);
+      if (container.Renderer)
+      {
+        return container.Renderer->IsSubgrid(direction);
+      }
+      return direction == GridTrackSizingDirection::Columns ? container.SubgridColumns
+                                                            : container.SubgridRows;
+    }
+
+    /// @brief The lines of the area in its parent grid of @p subgrid, outside the render tree.
+    KRYS_NODISCARD GridSpan SpanInParentOf(const GridPlacementContainer &subgrid,
+                                           GridTrackSizingDirection direction) noexcept
+    {
+      return direction == GridTrackSizingDirection::Columns
+               ? GridSpan::TranslatedDefiniteGridSpan(subgrid.ColumnStartInParent, subgrid.ColumnEndInParent)
+               : GridSpan::TranslatedDefiniteGridSpan(subgrid.RowStartInParent, subgrid.RowEndInParent);
+    }
+
+    /// @brief Whether a grid's tracks in @p direction run from its end: its columns if it's right-to-left.
+    KRYS_NODISCARD bool IsFlippedPlacementContainer(const GridPlacementContainer &container,
+                                                    GridTrackSizingDirection direction) noexcept
+    {
+      return direction == GridTrackSizingDirection::Columns && !container.Style->IsLeftToRightDirection();
     }
 
     KRYS_NODISCARD uint32 AutoRepeatCount(const GridPlacementContainer &container,
@@ -57,6 +78,13 @@ namespace krys::web::css
     {
       return direction == GridTrackSizingDirection::Columns ? container.AutoRepeatColumns
                                                             : container.AutoRepeatRows;
+    }
+
+    KRYS_NODISCARD bool IsRenderSubgrid(const RenderBox &gridItem,
+                                        GridTrackSizingDirection direction) noexcept
+    {
+      auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
+      return renderGrid && renderGrid->IsSubgrid(direction);
     }
 
     KRYS_NODISCARD GridPlacementContainer PlacementContainerOf(const RenderGrid &grid) noexcept
@@ -369,41 +397,22 @@ namespace krys::web::css
       {
         return;
       }
-      bool initialFlipped = grid_layout_functions::IsFlippedDirection(*initialGrid.Renderer, direction);
-      for (auto &currentAncestorSubgrid : AncestorSubgridIterator(initialGrid.Renderer, direction))
+      auto initialFlipped = false;
+      // Inherits the lines named so from the parent grid @p parentContainer of a subgrid that's an ancestor
+      // (or the initial grid), whose area in it is @p span in @p direction, the other way round if
+      // @p reversed.
+      auto inheritFrom = [&](const GridPlacementContainer &parentContainer, const ComputedStyle &parentStyle,
+                             const GridSpan &span, bool reversed, bool parentFlipped)
       {
-        auto *currentAncestorSubgridParent = Downcast<RenderGrid>(currentAncestorSubgrid.Parent());
-        auto &currentAncestorStyle = currentAncestorSubgrid.Style();
-
-        // auto-placed subgrids inside a masonry grid do not inherit any line names
-        if ((currentAncestorSubgridParent->AreMasonryRows()
-             && (currentAncestorStyle.GridItemColumnStart().IsAuto()
-                 || currentAncestorStyle.GridItemColumnStart().IsSpan()))
-            || (currentAncestorSubgridParent->AreMasonryColumns()
-                && (currentAncestorStyle.GridItemRowStart().IsAuto()
-                    || currentAncestorStyle.GridItemRowStart().IsSpan())))
-        {
-          return;
-        }
         // Translate our explicit grid set of lines into the coordinate space of the
         // parent grid, adjusting direction/side as needed.
-        if (currentAncestorSubgrid.IsHorizontalWritingMode()
-            != currentAncestorSubgridParent->IsHorizontalWritingMode())
-        {
-          currentSide = TransposedSide(currentSide);
-        }
-        direction = DirectionFromSide(currentSide);
-
-        auto span = currentAncestorSubgridParent->GridSpanForGridItem(currentAncestorSubgrid, direction);
-        search.TranslateTo(span, grid_layout_functions::IsSubgridReversedDirection(
-                                   *currentAncestorSubgridParent, direction, currentAncestorSubgrid));
+        search.TranslateTo(span, reversed);
 
         auto convertToInitialSpace = [&](uint32 i)
         {
           krys_debug_assert(i >= search.StartLine());
           i -= search.StartLine();
-          if (grid_layout_functions::IsFlippedDirection(*currentAncestorSubgridParent, direction)
-              != initialFlipped)
+          if (parentFlipped != initialFlipped)
           {
             krys_debug_assert(_lastLine >= i);
             i = _lastLine - i;
@@ -415,8 +424,7 @@ namespace krys::web::css
         // are present. If we find any, add them to a locally stored line name list (with numbering
         // relative to our grid).
         bool appended = false;
-        NamedLineCollectionBase parentCollection(PlacementContainerOf(*currentAncestorSubgridParent), name,
-                                                 currentSide, nameIsAreaName);
+        NamedLineCollectionBase parentCollection(parentContainer, name, currentSide, nameIsAreaName);
         if (parentCollection.HasNamedLines())
         {
           for (uint32 i = search.StartLine(); i <= search.EndLine(); i++)
@@ -435,9 +443,9 @@ namespace krys::web::css
           // We now need to look at the grid areas for the parent (not the implicit
           // lines for the parent!), and insert the ones that intersect as implicit
           // lines (but in our single combined list).
-          auto implicitLine = ClampedImplicitLineForArea(
-            currentAncestorSubgridParent->Style(), name, static_cast<int>(search.StartLine()),
-            static_cast<int>(search.EndLine()), direction, IsStartSide(side));
+          auto implicitLine =
+            ClampedImplicitLineForArea(parentStyle, name, static_cast<int>(search.StartLine()),
+                                       static_cast<int>(search.EndLine()), direction, IsStartSide(side));
           if (implicitLine)
           {
             EnsureInheritedNamedIndices();
@@ -451,6 +459,52 @@ namespace krys::web::css
           // Re-sort m_inheritedNamedLinesIndices
           std::ranges::sort(_inheritedNamedLinesIndices);
         }
+      };
+
+      if (!initialGrid.Renderer)
+      {
+        // Outside the render tree, each subgrid gives its parent grid and its area in it.
+        initialFlipped = IsFlippedPlacementContainer(initialGrid, direction);
+        for (const auto *subgrid = &initialGrid; subgrid->Parent && IsSubgridContainer(*subgrid, direction);
+             subgrid = subgrid->Parent)
+        {
+          const auto &parent = *subgrid->Parent;
+          auto parentFlipped = IsFlippedPlacementContainer(parent, direction);
+          inheritFrom(parent, *parent.Style, SpanInParentOf(*subgrid, direction),
+                      parentFlipped != IsFlippedPlacementContainer(*subgrid, direction), parentFlipped);
+        }
+        return;
+      }
+
+      initialFlipped = grid_layout_functions::IsFlippedDirection(*initialGrid.Renderer, direction);
+      for (auto &currentAncestorSubgrid : AncestorSubgridIterator(initialGrid.Renderer, direction))
+      {
+        auto *currentAncestorSubgridParent = Downcast<RenderGrid>(currentAncestorSubgrid.Parent());
+        auto &currentAncestorStyle = currentAncestorSubgrid.Style();
+
+        // auto-placed subgrids inside a masonry grid do not inherit any line names
+        if ((currentAncestorSubgridParent->AreMasonryRows()
+             && (currentAncestorStyle.GridItemColumnStart().IsAuto()
+                 || currentAncestorStyle.GridItemColumnStart().IsSpan()))
+            || (currentAncestorSubgridParent->AreMasonryColumns()
+                && (currentAncestorStyle.GridItemRowStart().IsAuto()
+                    || currentAncestorStyle.GridItemRowStart().IsSpan())))
+        {
+          return;
+        }
+        if (currentAncestorSubgrid.IsHorizontalWritingMode()
+            != currentAncestorSubgridParent->IsHorizontalWritingMode())
+        {
+          currentSide = TransposedSide(currentSide);
+        }
+        direction = DirectionFromSide(currentSide);
+
+        auto span = currentAncestorSubgridParent->GridSpanForGridItem(currentAncestorSubgrid, direction);
+        inheritFrom(PlacementContainerOf(*currentAncestorSubgridParent),
+                    currentAncestorSubgridParent->Style(), span,
+                    grid_layout_functions::IsSubgridReversedDirection(*currentAncestorSubgridParent,
+                                                                      direction, currentAncestorSubgrid),
+                    grid_layout_functions::IsFlippedDirection(*currentAncestorSubgridParent, direction));
       }
     }
 
@@ -546,7 +600,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD Pair<computed::GridPosition, computed::GridPosition>
-      AdjustGridPositionsFromStyle(const ComputedStyle &gridItemStyle, const RenderBox *gridItem,
+      AdjustGridPositionsFromStyle(const ComputedStyle &gridItemStyle, bool gridItemIsSubgrid,
                                    GridTrackSizingDirection direction) noexcept
     {
       auto initialPosition = gridItemStyle.GridItemStart(direction);
@@ -572,8 +626,7 @@ namespace krys::web::css
 
       if (IsIndefiniteSpan(initialPosition, finalPosition))
       {
-        auto *renderGrid = gridItem ? DynamicDowncast<RenderGrid>(*gridItem) : nullptr;
-        if (renderGrid && renderGrid->IsSubgrid(direction))
+        if (gridItemIsSubgrid)
         {
           // Indefinite span for an item that is subgridded in this axis.
           int lineCount =
@@ -822,6 +875,10 @@ namespace krys::web::css
   uint32 GridPositionsResolver::ExplicitGridCount(const GridPlacementContainer &gridContainer,
                                                   GridTrackSizingDirection direction) noexcept
   {
+    if (IsSubgridContainer(gridContainer, direction) && !gridContainer.Renderer)
+    {
+      return SpanInParentOf(gridContainer, direction).IntegerSpan();
+    }
     if (IsSubgridContainer(gridContainer, direction))
     {
       const auto &subgrid = *gridContainer.Renderer;
@@ -852,14 +909,15 @@ namespace krys::web::css
   uint32 GridPositionsResolver::SpanSizeForAutoPlacedItem(const RenderBox &gridItem,
                                                           GridTrackSizingDirection direction) noexcept
   {
-    return SpanSizeForAutoPlacedItem(gridItem.Style(), &gridItem, direction);
+    return SpanSizeForAutoPlacedItem(gridItem.Style(), IsRenderSubgrid(gridItem, direction), direction);
   }
 
   uint32 GridPositionsResolver::SpanSizeForAutoPlacedItem(const ComputedStyle &gridItemStyle,
-                                                          const RenderBox *gridItem,
+                                                          bool gridItemIsSubgrid,
                                                           GridTrackSizingDirection direction) noexcept
   {
-    auto [initialPosition, finalPosition] = AdjustGridPositionsFromStyle(gridItemStyle, gridItem, direction);
+    auto [initialPosition, finalPosition] =
+      AdjustGridPositionsFromStyle(gridItemStyle, gridItemIsSubgrid, direction);
 
     // This method will only be used when both positions need to be resolved against the opposite one.
     krys_debug_assert(initialPosition.ShouldBeResolvedAgainstOppositePosition()
@@ -881,16 +939,17 @@ namespace krys::web::css
                                                                 const RenderBox &gridItem,
                                                                 GridTrackSizingDirection direction) noexcept
   {
-    return ResolveGridPositionsFromStyle(PlacementContainerOf(gridContainer), gridItem.Style(), &gridItem,
-                                         direction);
+    return ResolveGridPositionsFromStyle(PlacementContainerOf(gridContainer), gridItem.Style(),
+                                         IsRenderSubgrid(gridItem, direction), direction);
   }
 
   GridSpan GridPositionsResolver::ResolveGridPositionsFromStyle(const GridPlacementContainer &gridContainer,
                                                                 const ComputedStyle &gridItemStyle,
-                                                                const RenderBox *gridItem,
+                                                                bool gridItemIsSubgrid,
                                                                 GridTrackSizingDirection direction) noexcept
   {
-    auto [initialPosition, finalPosition] = AdjustGridPositionsFromStyle(gridItemStyle, gridItem, direction);
+    auto [initialPosition, finalPosition] =
+      AdjustGridPositionsFromStyle(gridItemStyle, gridItemIsSubgrid, direction);
 
     auto initialSide = InitialPositionSide(direction);
     auto finalSide = FinalPositionSide(direction);

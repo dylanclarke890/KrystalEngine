@@ -2387,6 +2387,9 @@ namespace krys::web::layout
       /// their containing block.
       HashMap<const ElementBox *, GridOutOfFlowArea> _gridOutOfFlowAreas;
 
+      /// @brief What each subgrid takes from its parent grid, which keeps it current as it sizes its tracks.
+      NodeHashMap<const ElementBox *, GridSubgridParent> _gridSubgridParents;
+
       /// @brief The flex items given heights their children's percentage heights don't resolve against: those
       /// flexed from an indefinite basis in a column with no definite height.
       HashSet<const Box *> _indefiniteFlexedHeights;
@@ -4550,17 +4553,23 @@ namespace krys::web::layout
         return LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, insetHeight);
       }
 
-      /// @brief The sizes grid track sizing asks of a grid container's items, from their layout here.
+      /// @brief What @p container takes from its parent grid if it's a subgrid.
+      KRYS_NODISCARD const GridSubgridParent *SubgridParentOf(const ElementBox &container) const noexcept
+      {
+        auto parent = _gridSubgridParents.find(&container);
+        return parent == _gridSubgridParents.end() ? nullptr : &parent->second;
+      }
+
+      /// @brief The sizes grid track sizing asks of a grid container's items, and the items of the subgrids
+      /// in it, from their layout here.
       class GridMeasurer final : public GridItemMeasurer
       {
       private:
         BlockLayout &_layout;
-        const ElementBox &_container;
         PlacedFloats &_floats;
 
       public:
-        GridMeasurer(BlockLayout &layout, const ElementBox &container, PlacedFloats &floats) noexcept
-            : _layout(layout), _container(container), _floats(floats)
+        GridMeasurer(BlockLayout &layout, PlacedFloats &floats) noexcept : _layout(layout), _floats(floats)
         {
         }
 
@@ -4577,7 +4586,7 @@ namespace krys::web::layout
 
         KRYS_NODISCARD GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept override
         {
-          auto laidOut = _layout.LayOutGridItem(_container, item, areaWidth, null, _floats);
+          auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, null, _floats);
           auto size = laidOut.Fragment.BorderBoxRect.Size();
           return {size.Width(), size.Height(), laidOut.FirstBaseline, laidOut.Baseline};
         }
@@ -4590,7 +4599,26 @@ namespace krys::web::layout
           {
             return margin.Top;
           }
-          return _container.Style().IsLeftToRightDirection() ? margin.Left : margin.Right;
+          return item.Parent().Style().IsLeftToRightDirection() ? margin.Left : margin.Right;
+        }
+
+        KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
+          MarginBorderAndPadding(const ElementBox &item, css::GridTrackSizingDirection direction,
+                                 LayoutUnit areaWidth) noexcept override
+        {
+          auto edges = _layout.GridItemEdges(item, areaWidth);
+          if (direction == css::GridTrackSizingDirection::Columns)
+          {
+            return {edges.Margin.Left + edges.Border.Left + edges.Padding.Left,
+                    edges.Margin.Right + edges.Border.Right + edges.Padding.Right};
+          }
+          return {edges.Margin.Top + edges.Border.Top + edges.Padding.Top,
+                  edges.Margin.Bottom + edges.Border.Bottom + edges.Padding.Bottom};
+        }
+
+        KRYS_NODISCARD GridSubgridParent &SubgridParent(const ElementBox &subgrid) noexcept override
+        {
+          return _layout._gridSubgridParents[&subgrid];
         }
 
         KRYS_NODISCARD LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
@@ -4669,9 +4697,9 @@ namespace krys::web::layout
             fragment.Children.push_back(krys::move(placeholder));
           }
         }
-        GridMeasurer measurer(*this, container, floats);
-        auto tracks =
-          GridTrackSizer::Layout(container, measurer, width, definiteHeight, minHeight, maxHeight);
+        GridMeasurer measurer(*this, floats);
+        auto tracks = GridTrackSizer::Layout(container, measurer, SubgridParentOf(container), width,
+                                             definiteHeight, minHeight, maxHeight);
         _alignmentStartOverflows.insert_or_assign(
           &container, LayoutSize(std::max(0_lu, -tracks.Columns.Positions.front()),
                                  std::max(0_lu, -tracks.Rows.Positions.front())));
@@ -7940,7 +7968,7 @@ namespace krys::web::layout
         if (box.IsGridBox())
         {
           auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
-          GridMeasurer measurer(*this, box, *unusedFloats);
+          GridMeasurer measurer(*this, *unusedFloats);
           const auto &gridStyle = box.Style();
           auto gridEdges = ResolveBlockLayoutBoxEdges(gridStyle, 0_lu);
           gridEdges.Scrollbar = ScrollbarSpace(box);
@@ -7958,9 +7986,9 @@ namespace krys::web::layout
               gridEdges.Scrollbar.Top + gridEdges.Scrollbar.Bottom, gridStyle);
           };
           auto gridWidths = GridTrackSizer::IntrinsicWidths(
-            box, measurer, gridWidthFromStyle(gridStyle.MinWidth()), gridWidthFromStyle(gridStyle.MaxWidth()),
-            gridHeightFromStyle(gridStyle.Height()), gridHeightFromStyle(gridStyle.MinHeight()),
-            gridHeightFromStyle(gridStyle.MaxHeight()));
+            box, measurer, SubgridParentOf(box), gridWidthFromStyle(gridStyle.MinWidth()),
+            gridWidthFromStyle(gridStyle.MaxWidth()), gridHeightFromStyle(gridStyle.Height()),
+            gridHeightFromStyle(gridStyle.MinHeight()), gridHeightFromStyle(gridStyle.MaxHeight()));
           return {gridWidths.Minimum, gridWidths.Maximum};
         }
         if (box.IsReplacedBox())

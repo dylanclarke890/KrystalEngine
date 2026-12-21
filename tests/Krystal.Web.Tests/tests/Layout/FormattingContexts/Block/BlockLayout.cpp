@@ -2226,6 +2226,32 @@ namespace krys::web::layout::tests
       u8R"html(<section style="margin-trim: block; float: left; width: auto"><div id=p>xx xx</div><div id=q style="grid-row: 2">x</div></section>)html"));
   }
 
+  TEST_CASE("BlockLayout: subgrids match the render tree", "[Layout][BlockLayout][css-grid-2]")
+  {
+    // A subgrid's tracks are its parent's over its area, less its margins, borders and padding at its edges,
+    // and its items size them.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px; border: 1px solid } div { border: 1px "
+      u8"solid } .s { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1 }",
+      u8R"html(<section style="grid-template-columns: auto auto auto"><div id=a>x</div><div id=b>xx</div><div id=c>x</div><div id=s1 class=s><div id=d>xxxx</div><div id=e>x</div><div id=f>xxx</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: 50px 1fr 2fr; gap: 10px"><div id=s2 class=s style="padding: 0 5px; margin-left: 3px"><div id=g>x</div><div id=h>x</div><div id=i>x</div><div id=j>x</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: min-content 1fr; column-gap: 8px"><div id=s3 class=s style="column-gap: 2px; border-left-width: 20px"><div id=k>xx xx</div><div id=l>x</div></div><div id=m>x</div></section>)html"));
+    // Rows, both axes, subgrids in subgrids, inherited line names, and right-to-left grids.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px; border: 1px solid } div { border: 1px "
+      u8"solid } .r { display: grid; grid-template-rows: subgrid; grid-row: span 3 } .b { display: grid; "
+      u8"grid-template: subgrid / subgrid } .s { display: grid; grid-template-columns: subgrid; grid-column: "
+      u8"1 / -1 }",
+      u8R"html(<section style="grid-template-columns: 1fr 1fr; grid-auto-rows: auto"><div id=s1 class=r><div id=a>x</div><div id=b>xx<br>xx</div><div id=c>x</div></div><div id=s2 class=r style="padding-top: 6px"><div id=d>x<br>x<br>x</div><div id=e>x</div><div id=f>x</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto 50px auto; grid-template-rows: auto auto; gap: 4px"><div id=s3 class=b style="grid-column: 1 / 4; grid-row: 1 / 3; padding: 3px"><div id=g>xxx</div><div id=h class=b style="grid-column: 2 / 4"><div id=i>x</div><div id=j>xxxxx</div></div><div id=k style="grid-row: 2">xx<br>xx</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: [a] 40px [b] auto [c] auto [d]"><div id=s4 class=s style="grid-column: b / d; grid-template-columns: subgrid [x] [y]"><div id=l style="grid-column: b">x</div><div id=m style="grid-column: x">xx</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: 30px auto 60px; direction: rtl"><div id=s5 class=s style="padding-right: 4px"><div id=n>xxx</div><div id=o>x</div><div id=p style="direction: ltr">xx</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: 30px auto 60px"><div id=s6 class=s style="direction: rtl; margin-left: 5px"><div id=q>xxx</div><div id=r>x</div><div id=s>xx</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: 50px 1fr; width: 200px"><div id=s7 class=r style="grid-template-columns: 1fr 1fr; padding: 0 4px"><div id=t>xx xx</div><div id=u>x</div><div id=v style="grid-row: 2">xx xx xx</div></div><div id=w>xxx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto auto; justify-content: start"><div id=s8 class=s style="padding: 0 10px; border-right-width: 6px"><div id=x style="grid-column: 2">x</div></div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto 60px; justify-content: start"><div id=s9 class=s style="direction: rtl"><div id=y>xxx</div><div id=z>x</div><div id=z2>xx</div></div></section>)html"));
+  }
+
   TEST_CASE("BlockLayout: grid margin trimming after collapsed tracks",
             "[Layout][BlockLayout][css-box-4:margin-trim]")
   {
