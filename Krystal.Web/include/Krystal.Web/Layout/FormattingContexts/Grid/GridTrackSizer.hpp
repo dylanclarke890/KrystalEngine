@@ -73,6 +73,17 @@ namespace krys::web::layout
     LayoutUnit Maximum;
   };
 
+  /// @brief A grid container's content box sizes from its style, where they're definite.
+  struct GridContentSizes
+  {
+    Maybe<LayoutUnit> Width;
+    Maybe<LayoutUnit> MinWidth;
+    Maybe<LayoutUnit> MaxWidth;
+    Maybe<LayoutUnit> Height;
+    Maybe<LayoutUnit> MinHeight;
+    Maybe<LayoutUnit> MaxHeight;
+  };
+
   /// @brief Which of a grid item's margins its container's `margin-trim` trims, by physical side.
   /// @see https://drafts.csswg.org/css-box-4/#margin-trim-grid
   struct GridItemTrimmedMargins
@@ -132,6 +143,11 @@ namespace krys::web::layout
     KRYS_NODISCARD virtual Pair<LayoutUnit, LayoutUnit>
       MarginBorderAndPadding(const ElementBox &item, css::GridTrackSizingDirection direction,
                              LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief @p grid's content box sizes from its style, with percentages of its width of @p areaWidth if
+    /// that's known, and of its height unresolved.
+    KRYS_NODISCARD virtual GridContentSizes ContentSizes(const ElementBox &grid,
+                                                         Maybe<LayoutUnit> areaWidth) noexcept = 0;
 
     /// @brief What @p subgrid, an item of the grid being sized, takes from it: kept for as long as the
     /// layout, for when it lays the subgrid out.

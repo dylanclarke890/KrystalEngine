@@ -2251,7 +2251,8 @@ namespace krys::web::layout::tests
       u8R"html(<section style="grid-template-columns: auto auto auto; justify-content: start"><div id=s8 class=s style="padding: 0 10px; border-right-width: 6px"><div id=x style="grid-column: 2">x</div></div></section>)html"
       u8R"html(<section style="grid-template-columns: auto auto 60px; justify-content: start"><div id=s9 class=s style="direction: rtl"><div id=y>xxx</div><div id=z>x</div><div id=z2>xx</div></div></section>)html"
       u8R"html(<section style="grid-template-columns: 100px auto 100px"><div id=s10 class=s style="padding: 0 5% 0 10%; margin-right: 4%"><div id=a2>x</div><div id=b2>xx</div><div id=c2>x</div></div></section>)html"
-      u8R"html(<section style="grid-template-columns: 1fr 1fr; grid-auto-rows: auto"><div id=s11 class=r style="padding-top: 10%; margin-bottom: 5%"><div id=d2>x</div><div id=e2>x</div><div id=f2>x</div></div><div id=g2>xx<br>xx</div></section>)html"));
+      u8R"html(<section style="grid-template-columns: 1fr 1fr; grid-auto-rows: auto"><div id=s11 class=r style="padding-top: 10%; margin-bottom: 5%"><div id=d2>x</div><div id=e2>x</div><div id=f2>x</div></div><div id=g2>xx<br>xx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 1fr"><div id=s12 class=r style="grid-row: span 2; grid-template-columns: repeat(auto-fill, 50px)"><div id=h2>x</div><div id=i2>x<br>x<br>x</div><div id=j2>x</div><div id=k2>x</div><div id=l2>x</div><div id=m2>x</div><div id=n2>x</div></div></section>)html"));
   }
 
   TEST_CASE("BlockLayout: grid margin trimming after collapsed tracks",

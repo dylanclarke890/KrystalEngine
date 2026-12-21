@@ -4616,6 +4616,28 @@ namespace krys::web::layout
                   edges.Margin.Bottom + edges.Border.Bottom + edges.Padding.Bottom};
         }
 
+        KRYS_NODISCARD GridContentSizes ContentSizes(const ElementBox &grid,
+                                                     Maybe<LayoutUnit> areaWidth) noexcept override
+        {
+          const auto &style = grid.Style();
+          auto edges = ResolveBlockLayoutBoxEdges(style, areaWidth.value_or(0_lu));
+          edges.Scrollbar = _layout.ScrollbarSpace(grid);
+          auto width = [&](const auto &length)
+          {
+            return BlockLayoutLessScrollbars(
+              BlockLayoutContentSize(length, areaWidth, edges.HorizontalBorderAndPadding(), style),
+              edges.Scrollbar.Left + edges.Scrollbar.Right, style);
+          };
+          auto height = [&](const auto &length)
+          {
+            return BlockLayoutLessScrollbars(
+              BlockLayoutContentSize(length, null, edges.VerticalBorderAndPadding(), style),
+              edges.Scrollbar.Top + edges.Scrollbar.Bottom, style);
+          };
+          return {width(style.Width()),   width(style.MinWidth()),   width(style.MaxWidth()),
+                  height(style.Height()), height(style.MinHeight()), height(style.MaxHeight())};
+        }
+
         KRYS_NODISCARD GridSubgridParent &SubgridParent(const ElementBox &subgrid) noexcept override
         {
           return _layout._gridSubgridParents[&subgrid];

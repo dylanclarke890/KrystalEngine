@@ -441,7 +441,8 @@ namespace krys::web::layout
           ContentPositionAndDistributionOffset(GridTrackSizingDirection::Columns, *_freeSpaceColumns,
                                                NonCollapsedTracks(GridTrackSizingDirection::Columns));
 
-        // 2. The rows, with the column sizes.
+        // 2. The rows, with the column sizes, and the subgrids placed in their widths.
+        PlaceSubgridsInTheirWidths();
         if (contentHeight)
         {
           Run(GridTrackSizingDirection::Rows, true, contentHeight);
@@ -763,66 +764,109 @@ namespace krys::web::layout
       }
 
       /// @brief Places the items that are subgrids, each with its own sizer, and keeps the items in them,
-      /// with their areas between this grid's lines.
+      /// with their areas between this grid's lines; each in its content box's sizes from its style.
       void PlaceSubgrids() noexcept
       {
         for (const auto *item : _items)
         {
-          auto columns = IsGridSubgrid(*item, GridTrackSizingDirection::Columns);
-          auto rows = IsGridSubgrid(*item, GridTrackSizingDirection::Rows);
-          if (!columns && !rows)
+          if (IsGridSubgrid(*item, GridTrackSizingDirection::Columns)
+              || IsGridSubgrid(*item, GridTrackSizingDirection::Rows))
           {
-            continue;
+            PlaceSubgrid(*item, null);
           }
-          auto &parent = _measurer.SubgridParent(*item);
-          parent.Placement = _placement;
-          parent.Area = _grid.Area(*item);
-          parent.ColumnSizes.clear();
-          parent.RowSizes.clear();
-          parent.ColumnGap =
-            GridGap(GridTrackSizingDirection::Columns, AvailableSpace(GridTrackSizingDirection::Columns));
-          parent.RowGap =
-            GridGap(GridTrackSizingDirection::Rows, AvailableSpace(GridTrackSizingDirection::Rows));
-          auto sizer = CreateUnique<GridSizerAlgorithm>(*item, _measurer, &parent);
-          sizer->PlaceItems(null, null);
-
-          // Its items and theirs, between this grid's lines.
-          auto addNested =
-            [&](const ElementBox &nested, const GridArea &areaInSubgrid, const GridSizerNestedItem *inner)
-          {
-            auto entry = GridSizerNestedItem {item, parent.Area};
-            for (auto direction : {GridTrackSizingDirection::Columns, GridTrackSizingDirection::Rows})
-            {
-              auto subgridded = direction == GridTrackSizingDirection::Columns ? columns : rows;
-              if (!subgridded)
-              {
-                continue;
-              }
-              auto span = areaInSubgrid.Span(direction);
-              auto translated = span;
-              translated.TranslateTo(parent.Area.Span(direction), sizer->IsReversedIn(direction));
-              (direction == GridTrackSizingDirection::Columns ? entry.Area.Columns : entry.Area.Rows) =
-                translated;
-              (direction == GridTrackSizingDirection::Columns ? entry.InColumns : entry.InRows) =
-                !inner || inner->In(direction);
-            }
-            if (inner)
-            {
-              entry.Subgrids = inner->Subgrids;
-            }
-            entry.Subgrids.push_back({sizer.get(), areaInSubgrid});
-            _nestedItems.insert_or_assign(&nested, entry);
-          };
-          for (const auto *nested : sizer->_items)
-          {
-            addNested(*nested, sizer->_grid.Area(*nested), nullptr);
-          }
-          for (const auto &[nested, inner] : sizer->_nestedItems)
-          {
-            addNested(*nested, inner.Area, &inner);
-          }
-          _subgrids.insert_or_assign(item, Subgrid {&parent, krys::move(sizer), columns, rows});
         }
+      }
+
+      /// @brief Places the subgrids that aren't subgrids in their columns, and have `auto-fill` or `auto-fit`
+      /// columns, again in the width their column areas give them, once the columns are sized.
+      void PlaceSubgridsInTheirWidths() noexcept
+      {
+        for (const auto *item : _items)
+        {
+          if (IsGridSubgrid(*item, GridTrackSizingDirection::Rows)
+              && !IsGridSubgrid(*item, GridTrackSizingDirection::Columns)
+              && !item->Style().GridTemplateColumns().AutoRepeatSizes.empty())
+          {
+            auto areaWidth = ColumnAreaWidth(*item);
+            PlaceSubgrid(*item,
+                         _measurer.LaidOut(*item, areaWidth).Width
+                           - _measurer.BorderAndPadding(*item, GridTrackSizingDirection::Columns, areaWidth));
+          }
+        }
+      }
+
+      /// @brief Places the subgrid @p item with its own sizer, @p width wide if that's known, or else as
+      /// wide as its style says, and keeps the items in it.
+      void PlaceSubgrid(const ElementBox &item, Maybe<LayoutUnit> width) noexcept
+      {
+        auto columns = IsGridSubgrid(item, GridTrackSizingDirection::Columns);
+        auto rows = IsGridSubgrid(item, GridTrackSizingDirection::Rows);
+        // Those it kept before go.
+        List<const ElementBox *> placedBefore;
+        for (const auto &[nested, entry] : _nestedItems)
+        {
+          if (entry.Subgrid == &item)
+          {
+            placedBefore.push_back(nested);
+          }
+        }
+        for (const auto *nested : placedBefore)
+        {
+          _nestedItems.erase(nested);
+        }
+        auto &parent = _measurer.SubgridParent(item);
+        parent.Placement = _placement;
+        parent.Area = _grid.Area(item);
+        parent.ColumnSizes.clear();
+        parent.RowSizes.clear();
+        parent.ColumnGap =
+          GridGap(GridTrackSizingDirection::Columns, AvailableSpace(GridTrackSizingDirection::Columns));
+        parent.RowGap =
+          GridGap(GridTrackSizingDirection::Rows, AvailableSpace(GridTrackSizingDirection::Rows));
+        auto sizer = CreateUnique<GridSizerAlgorithm>(item, _measurer, &parent);
+        auto sizes = _measurer.ContentSizes(item, width ? Maybe<LayoutUnit>(ColumnAreaWidth(item)) : null);
+        sizer->_minWidth = sizes.MinWidth;
+        sizer->_maxWidth = sizes.MaxWidth;
+        sizer->_minHeight = sizes.MinHeight;
+        sizer->_maxHeight = sizes.MaxHeight;
+        sizer->PlaceItems(width ? width : sizes.Width, sizes.Height);
+
+        // Its items and theirs, between this grid's lines.
+        auto addNested =
+          [&](const ElementBox &nested, const GridArea &areaInSubgrid, const GridSizerNestedItem *inner)
+        {
+          auto entry = GridSizerNestedItem {&item, parent.Area};
+          for (auto direction : {GridTrackSizingDirection::Columns, GridTrackSizingDirection::Rows})
+          {
+            auto subgridded = direction == GridTrackSizingDirection::Columns ? columns : rows;
+            if (!subgridded)
+            {
+              continue;
+            }
+            auto span = areaInSubgrid.Span(direction);
+            auto translated = span;
+            translated.TranslateTo(parent.Area.Span(direction), sizer->IsReversedIn(direction));
+            (direction == GridTrackSizingDirection::Columns ? entry.Area.Columns : entry.Area.Rows) =
+              translated;
+            (direction == GridTrackSizingDirection::Columns ? entry.InColumns : entry.InRows) =
+              !inner || inner->In(direction);
+          }
+          if (inner)
+          {
+            entry.Subgrids = inner->Subgrids;
+          }
+          entry.Subgrids.push_back({sizer.get(), areaInSubgrid});
+          _nestedItems.insert_or_assign(&nested, entry);
+        };
+        for (const auto *nested : sizer->_items)
+        {
+          addNested(*nested, sizer->_grid.Area(*nested), nullptr);
+        }
+        for (const auto &[nested, inner] : sizer->_nestedItems)
+        {
+          addNested(*nested, inner.Area, &inner);
+        }
+        _subgrids.insert_or_assign(&item, Subgrid {&parent, krys::move(sizer), columns, rows});
       }
 
       /// @brief Gives the subgrids the tracks sized in @p direction.
