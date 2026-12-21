@@ -2380,6 +2380,9 @@ namespace krys::web::layout
       /// with its end padding its scrollable overflow takes in.
       HashMap<const Box *, LayoutSize> _gridTrackExtents;
 
+      /// @brief The grid items whose margins their containers' `margin-trim` trims, and which.
+      HashMap<const Box *, GridItemTrimmedMargins> _trimmedGridItemMargins;
+
       /// @brief Each grid container's absolutely positioned children's grid areas, for placing them when it's
       /// their containing block.
       HashMap<const ElementBox *, GridOutOfFlowArea> _gridOutOfFlowAreas;
@@ -4457,6 +4460,22 @@ namespace krys::web::layout
                                                 : css::GridTrackSizingDirection::Rows);
       }
 
+      /// @brief @p item's edges with percentages of @p areaWidth, less the margins `margin-trim` trims.
+      KRYS_NODISCARD BlockLayoutBoxEdges GridItemEdges(const ElementBox &item,
+                                                       LayoutUnit areaWidth) const noexcept
+      {
+        auto edges = ResolveBlockLayoutBoxEdges(item.Style(), areaWidth);
+        if (auto trimmed = _trimmedGridItemMargins.find(&item); trimmed != _trimmedGridItemMargins.end())
+        {
+          auto &margin = edges.Margin;
+          margin.Top = trimmed->second.Top ? 0_lu : margin.Top;
+          margin.Right = trimmed->second.Right ? 0_lu : margin.Right;
+          margin.Bottom = trimmed->second.Bottom ? 0_lu : margin.Bottom;
+          margin.Left = trimmed->second.Left ? 0_lu : margin.Left;
+        }
+        return edges;
+      }
+
       /// @brief Lays @p item out in a grid area @p areaWidth wide and, once the rows are sized, @p areaHeight
       /// high: an auto width or height stretched across the area if its alignment stretches it and its
       /// margins in that axis aren't auto, or else the width shrunk to fit, within its min and max sizes, as
@@ -4467,7 +4486,7 @@ namespace krys::web::layout
                                                     PlacedFloats &floats) noexcept
       {
         const auto &itemStyle = item.Style();
-        auto edges = ResolveBlockLayoutBoxEdges(itemStyle, areaWidth);
+        auto edges = GridItemEdges(item, areaWidth);
         edges.Scrollbar = ScrollbarSpace(item);
         const auto &margin = edges.Margin;
         auto horizontalScrollbars = edges.Scrollbar.Left + edges.Scrollbar.Right;
@@ -4551,6 +4570,11 @@ namespace krys::web::layout
           return {widths.Minimum, widths.Maximum};
         }
 
+        void TrimMargins(const ElementBox &item, GridItemTrimmedMargins trimmed) noexcept override
+        {
+          _layout._trimmedGridItemMargins.insert_or_assign(&item, trimmed);
+        }
+
         KRYS_NODISCARD GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept override
         {
           auto laidOut = _layout.LayOutGridItem(_container, item, areaWidth, null, _floats);
@@ -4561,7 +4585,7 @@ namespace krys::web::layout
         KRYS_NODISCARD LayoutUnit StartMargin(const ElementBox &item, css::GridTrackSizingDirection direction,
                                               LayoutUnit areaWidth) noexcept override
         {
-          auto margin = ResolveBlockLayoutBoxEdges(item.Style(), areaWidth).Margin;
+          auto margin = _layout.GridItemEdges(item, areaWidth).Margin;
           if (direction == css::GridTrackSizingDirection::Rows)
           {
             return margin.Top;
@@ -4572,7 +4596,7 @@ namespace krys::web::layout
         KRYS_NODISCARD LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
                                           LayoutUnit areaWidth) noexcept override
         {
-          auto margin = ResolveBlockLayoutBoxEdges(item.Style(), areaWidth).Margin;
+          auto margin = _layout.GridItemEdges(item, areaWidth).Margin;
           return direction == css::GridTrackSizingDirection::Columns ? margin.Left + margin.Right
                                                                      : margin.Top + margin.Bottom;
         }
@@ -4682,7 +4706,7 @@ namespace krys::web::layout
           auto areaHeight = tracks.Rows.AreaBreadth(area.Rows);
           auto laidOut = LayOutGridItem(container, *item, areaWidth, areaHeight, floats);
           auto size = laidOut.Fragment.BorderBoxRect.Size();
-          auto margin = ResolveBlockLayoutBoxEdges(itemStyle, areaWidth).Margin;
+          auto margin = GridItemEdges(*item, areaWidth).Margin;
           auto [columnStart, columnEnd] = tracks.Columns.AreaPosition(area.Columns);
           auto [rowStart, rowEnd] = tracks.Rows.AreaPosition(area.Rows);
 

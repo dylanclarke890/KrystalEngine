@@ -75,6 +75,9 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 ### Bugs
 
 - A transformed box doesn't add its transformed rect to its container's scrollable overflow (FIXME in `RenderBox::LayoutOverflowRectForPropagation`). Porting upstream's transform makes the overflow stretch balanced columns, which Chrome doesn't: the last column set grows to the flow's layout overflow, so `RenderMultiColumnSet::CalculateBalancedHeight` sees more columns than specified and stretches them (the `multicol` golden's rotated box). Fixing it needs balancing to ignore overflow from transforms.
+- `Grid::GridItemSpanIgnoringCollapsedTracks` builds its span with the span's length as its end line, so `margin-trim: inline-start` on a grid whose item follows collapsed `auto-fit` tracks fails `GridSpan`'s assertion in `RenderGrid::IsChildEligibleForMarginTrim`. The new pipeline handles it (`BlockLayout: grid margin trimming after collapsed tracks`).
+- `RenderGrid::GridAreaRangeForOutOfFlow` gives logical column ranges that positioned layout places from the left, so a right-to-left grid's absolutely positioned children's areas aren't mirrored. The new pipeline mirrors them (`BlockLayout: absolutely positioned children of right-to-left grids`).
+- `RenderTable` takes a stretched or flexed height as its border box less only its bottom border and padding, so a stretched table is its top border and padding too tall. The new pipeline subtracts both.
 
 ### Missing
 

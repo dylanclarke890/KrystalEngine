@@ -2210,4 +2210,38 @@ namespace krys::web::layout::tests
       u8R"html(<section id=s4 style="grid-template-columns: 100px 100px; direction: rtl; overflow-x: scroll"><div id=g style="width: 150px">x</div><div id=h>x</div></section>)html"
       u8R"html(<section id=s5 style="grid-template-columns: 100px; overflow: auto"><div id=i style="height: 100px; margin-bottom: 15px">x</div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: grid margin trimming matches the render tree",
+            "[Layout][BlockLayout][css-box-4:margin-trim]")
+  {
+    // A grid container trims its items' margins on its edges: those in its first and last rows and columns.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px; border: 1px solid; "
+      u8"grid-template-columns: auto 1fr auto } div { margin: 5px 7px; border: 1px solid }",
+      u8R"html(<section style="margin-trim: block"><div id=a>x</div><div id=b>x</div><div id=c>x</div><div id=d>x</div><div id=e style="grid-column: span 2">x</div></section>)html"
+      u8R"html(<section style="margin-trim: inline"><div id=f>xx</div><div id=g>x</div><div id=h>xxx</div><div id=i>x</div></section>)html"
+      u8R"html(<section style="margin-trim: inline-start block-end; direction: rtl"><div id=j>x</div><div id=k>x</div><div id=l>x</div><div id=m>x</div></section>)html"
+      u8R"html(<section style="margin-trim: block; float: left; width: auto"><div id=p>xx xx</div><div id=q style="grid-row: 2">x</div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: grid margin trimming after collapsed tracks",
+            "[Layout][BlockLayout][css-box-4:margin-trim]")
+  {
+    // Collapsed `auto-fit` tracks before an item don't keep it off the grid's edge. (The render tree fails an
+    // assertion measuring this, so only styles are resolved.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { display: grid; width: 300px; margin-trim: inline-start; )html"
+      u8R"html(grid-template-columns: repeat(auto-fit, 60px) } div { margin: 0 7px; height: 10px }</style>)html"
+      u8R"html(<body><section><div style="grid-column: 3"></div><div style="grid-column: 4"></div></section>)html"};
+    (void)fixture.Document->UpdateStyleIfNeeded();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x10\n"
+             u8"    body at (0,0) size 800x10\n"
+             u8"      section at (0,0) size 300x10\n"
+             u8"        div at (0,0) size 53x10\n"
+             u8"        div at (67,0) size 46x10\n");
+  }
 }

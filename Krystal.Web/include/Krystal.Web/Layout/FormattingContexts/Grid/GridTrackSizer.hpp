@@ -67,6 +67,16 @@ namespace krys::web::layout
     LayoutUnit Maximum;
   };
 
+  /// @brief Which of a grid item's margins its container's `margin-trim` trims, by physical side.
+  /// @see https://drafts.csswg.org/css-box-4/#margin-trim-grid
+  struct GridItemTrimmedMargins
+  {
+    bool Top {false};
+    bool Right {false};
+    bool Bottom {false};
+    bool Left {false};
+  };
+
   /// @brief What grid track sizing asks of the layout that lays a grid container's items out: their sizes,
   /// as the render tree measures them for its grids.
   class GridItemMeasurer
@@ -77,6 +87,10 @@ namespace krys::web::layout
     /// @brief @p item's minimum and maximum content widths, with its width, min width and max width
     /// applied, as the render tree's preferred widths.
     KRYS_NODISCARD virtual GridItemWidths PreferredWidths(const ElementBox &item) noexcept = 0;
+
+    /// @brief Tells the layout which of @p item's margins `margin-trim` trims, once it's placed, before
+    /// anything is measured.
+    virtual void TrimMargins(const ElementBox &item, GridItemTrimmedMargins trimmed) noexcept = 0;
 
     /// @brief @p item laid out in a grid area @p areaWidth wide, with percentage heights in it unresolved.
     KRYS_NODISCARD virtual GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept = 0;

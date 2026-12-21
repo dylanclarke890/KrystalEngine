@@ -566,6 +566,51 @@ namespace krys::web::layout
         PlaceAutoMajorAxisItems(autoMajorAxisAutoItems);
         _emptyColumns = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Columns);
         _emptyRows = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Rows);
+        TrimMargins();
+      }
+
+      /// @brief Tells the measurer which margins `margin-trim` trims: those of the items in the first and
+      /// last rows and columns, on the grid's edges, collapsed tracks before them not counting, as the render
+      /// tree has it.
+      /// @see https://drafts.csswg.org/css-box-4/#margin-trim-grid
+      void TrimMargins() noexcept
+      {
+        const auto &marginTrim = _style.MarginTrim();
+        if (marginTrim.IsNone())
+        {
+          return;
+        }
+        auto startsGrid = [&](const GridSpan &span, GridTrackSizingDirection direction)
+        {
+          for (uint32 track = 0; track < span.StartLine(); ++track)
+          {
+            if (!IsEmptyAutoRepeatTrack(direction, track))
+            {
+              return false;
+            }
+          }
+          return true;
+        };
+        auto leftToRight = _style.IsLeftToRightDirection();
+        for (const auto *item : _items)
+        {
+          const auto &area = _grid.Area(*item);
+          auto trimmed = GridItemTrimmedMargins {};
+          trimmed.Top = marginTrim.Contains(css::computed::MarginTrimSide::BlockStart)
+                        && startsGrid(area.Rows, GridTrackSizingDirection::Rows);
+          trimmed.Bottom = marginTrim.Contains(css::computed::MarginTrimSide::BlockEnd)
+                           && area.Rows.EndLine() == _grid.NumTracks(GridTrackSizingDirection::Rows);
+          auto inlineStart = marginTrim.Contains(css::computed::MarginTrimSide::InlineStart)
+                             && startsGrid(area.Columns, GridTrackSizingDirection::Columns);
+          auto inlineEnd = marginTrim.Contains(css::computed::MarginTrimSide::InlineEnd)
+                           && area.Columns.EndLine() == _grid.NumTracks(GridTrackSizingDirection::Columns);
+          trimmed.Left = leftToRight ? inlineStart : inlineEnd;
+          trimmed.Right = leftToRight ? inlineEnd : inlineStart;
+          if (trimmed.Top || trimmed.Right || trimmed.Bottom || trimmed.Left)
+          {
+            _measurer.TrimMargins(*item, trimmed);
+          }
+        }
       }
 
       /// @brief How many tracks `repeat(auto-fill)` or `repeat(auto-fit)` gives the grid in @p direction: as
