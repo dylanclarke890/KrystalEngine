@@ -83,7 +83,8 @@ namespace krys::web::layout
     /// @brief The line box, relative to the block container's border box.
     LayoutRect LineBoxRect;
 
-    /// @brief The top and bottom of the content on it, the inline boxes' content areas.
+    /// @brief Where the content on it, the inline boxes' content areas, starts and ends along the block axis:
+    /// its top and bottom, or in vertical writing modes its left and right.
     LayoutUnit ContentTop;
     LayoutUnit ContentBottom;
 

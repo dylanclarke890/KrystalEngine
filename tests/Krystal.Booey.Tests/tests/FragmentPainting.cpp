@@ -818,6 +818,22 @@ namespace krys::boo::tests
       u8R"html(grid-column: 3">Five<br>placed</b></div>)html");
   }
 
+  TEST_CASE("FragmentPainting: vertical writing modes match the render tree's", "[FragmentPainting]")
+  {
+    // Blocks stack along the block axis, right to left in `vertical-rl`, their text running down in lines,
+    // and borders, backgrounds and decorations follow them.
+    CheckFragmentPaintingMatchesRenderTree(
+      "vertical block flow",
+      u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-rl } body { font: 13px "Liberation Sans"; )html"
+      u8R"html(margin: 8px } p { margin: 6px; padding: 4px 2px; border: 2px solid navy; height: 140px }</style>)html"
+      u8R"html(<p style="background: gold">Some text that wraps across lines</p><p style="text-align: center; )html"
+      u8R"html(background: plum">Centred <span style="background: coral; border: 1px solid">inline</span> box</p>)html"
+      u8R"html(<p style="writing-mode: vertical-lr; text-decoration: underline">Left to right</p>)html"
+      u8R"html(<p style="writing-mode: sideways-lr; background: skyblue">Sideways up</p>)html"
+      u8R"html(<p style="background: linear-gradient(red, blue); background-clip: text; color: transparent; )html"
+      u8R"html(font-size: 20px">Clipped</p><p><a href="#" style="outline: 2px solid green">A link</a></p>)html");
+  }
+
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")
   {
     // A flex container clips and scrolls its items like a block, and a reversed or end-aligned one starts

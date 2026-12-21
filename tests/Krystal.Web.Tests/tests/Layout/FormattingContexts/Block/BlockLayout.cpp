@@ -82,6 +82,23 @@ namespace krys::web::layout::tests
       return rect;
     }
 
+    /// @brief The lines' bounding box @p lines of @p renderer in the view: the render tree keeps lines
+    /// unflipped in the block direction, and maps points in `vertical-rl` from the right, so both corners are
+    /// mapped.
+    KRYS_NODISCARD LayoutRect BlockLayoutAbsoluteLinesRect(const RenderObject &renderer,
+                                                           const auto &lines) noexcept
+    {
+      auto rect = RectF(lines);
+      if (!renderer.GetWritingMode().IsBlockFlipped())
+      {
+        return BlockLayoutAbsoluteRect(renderer, LayoutRect(rect));
+      }
+      auto first = renderer.LocalToAbsolute(rect.MinXMinYCorner());
+      auto second = renderer.LocalToAbsolute(rect.MaxXMaxYCorner());
+      return LayoutRect(RectF(PointF(std::min(first.X(), second.X()), std::min(first.Y(), second.Y())),
+                              PointF(std::max(first.X(), second.X()), std::max(first.Y(), second.Y()))));
+    }
+
     /// @brief Whether the inline box @p box holds a block-level box.
     KRYS_NODISCARD bool ContainsBlockInInlineBox(const Box &box) noexcept
     {
@@ -140,9 +157,9 @@ namespace krys::web::layout::tests
         if (auto *text = DynamicDowncast<RenderText>(renderer))
         {
           INFO("text " << Catch::Detail::stringify(Downcast<web::Text>(*node).Data()));
-          CHECK(BlockLayoutEnclosingRectText(rect)
-                == BlockLayoutEnclosingRectText(
-                  BlockLayoutAbsoluteRect(*text, LayoutRect(text->LinesBoundingBox()))));
+          CHECK(
+            BlockLayoutEnclosingRectText(rect)
+            == BlockLayoutEnclosingRectText(BlockLayoutAbsoluteLinesRect(*text, text->LinesBoundingBox())));
         }
         else if (auto *inlineRenderer = DynamicDowncast<RenderInline>(renderer))
         {
@@ -155,7 +172,7 @@ namespace krys::web::layout::tests
           INFO("inline box #" << Catch::Detail::stringify(Downcast<Element>(*node).Id()));
           CHECK(BlockLayoutEnclosingRectText(rect)
                 == BlockLayoutEnclosingRectText(
-                  BlockLayoutAbsoluteRect(*inlineRenderer, LayoutRect(inlineRenderer->LinesBoundingBox()))));
+                  BlockLayoutAbsoluteLinesRect(*inlineRenderer, inlineRenderer->LinesBoundingBox())));
         }
       }
     }
@@ -2304,6 +2321,33 @@ namespace krys::web::layout::tests
              u8"      section at (0,0) size 300x20\n"
              u8"        div at (135,0) size 10x10\n"
              u8"        div at (145,0) size 20x10\n");
+  }
+
+  TEST_CASE("BlockLayout: vertical block flow matches the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Blocks stack along the block axis, from the right in `vertical-rl` and from the left in
+    // `vertical-lr`, as tall as the inline axis allows, their margins collapsing along the block axis.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"html { writing-mode: vertical-rl } div { border: 1px solid; margin: 5px 3px 7px 2px }",
+      u8R"html(<div id=a style="width: 30px; height: 100px">x</div><div id=b style="padding: 4px 6px">xx</div><div id=c style="height: 50%; margin-left: 20px">x</div>)html"));
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"html { writing-mode: vertical-lr } div { border: 1px solid; margin: 5px 3px 7px 2px }",
+      u8R"html(<div id=a style="width: 30px; height: 100px">x</div><div id=b style="padding: 4px 6px">xx</div><div id=c style="height: 50%; margin-right: 20px">x</div>)html"));
+    // Text wraps into lines stacked along the block axis, aligned along the inline axis; inline boxes take
+    // their padding and borders along it.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"html { writing-mode: vertical-rl } p { margin: 4px; height: 60px; border: 1px solid }",
+      u8R"html(<p id=a>xx xx xx xxx</p><p id=b style="text-align: center">x xx</p><p id=c style="direction: rtl">xx x</p>)html"
+      u8R"html(<p id=d>x <span id=e style="padding: 2px 3px; border: 1px solid">yy y</span> z</p>)html"
+      u8R"html(<p id=f style="line-height: 20px">xx xx</p><p id=g style="text-align: end; width: 50px">x</p>)html"));
+    for (auto writingMode : {u8"sideways-rl", u8"sideways-lr"})
+    {
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } p { margin: 4px; height: 60px; border: 1px solid }",
+        u8R"html(<p id=a>xx xx xx</p><p id=b style="text-align: left">x xx</p><p id=c style="padding-top: 7px">xx</p>)html"));
+    }
   }
 
   TEST_CASE("BlockLayout: grid margin trimming after collapsed tracks",

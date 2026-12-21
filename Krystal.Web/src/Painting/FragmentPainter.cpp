@@ -586,8 +586,32 @@ namespace krys::web::painting
       return tiling;
     }
 
+    /// @brief Where vertical text at @p rect, in writing mode @p writingMode, is painted in a space turned a
+    /// quarter (clockwise unless its line's over side is the left), and the transform turning it there, as
+    /// the render tree's text box painter does.
+    struct FragmentTurnedText
+    {
+      RectF PaintRect;
+      AffineTransform Rotation;
+    };
+
+    KRYS_NODISCARD FragmentTurnedText TurnFragmentText(WritingMode writingMode, const RectF &rect,
+                                                       float deviceScaleFactor) noexcept
+    {
+      auto origin = PointF(rect.X(), rect.Y() - rect.Width());
+      if (writingMode.IsLineOverLeft())
+      {
+        origin.Move(rect.Width(), rect.Height());
+      }
+      origin.SetX(RoundToDevicePixel(LayoutUnit(origin.X()), deviceScaleFactor));
+      auto paintRect = RectF(origin, SizeF(rect.Height(), rect.Width()));
+      return {paintRect,
+              Rotation(paintRect, writingMode.IsLineOverLeft() ? RotationDirection::Counterclockwise
+                                                               : RotationDirection::Clockwise)};
+    }
+
     void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item, const RectF &rect,
-                           Maybe<Colour> colourOverride = {}) noexcept;
+                           float deviceScaleFactor, Maybe<Colour> colourOverride = {}) noexcept;
 
     /// @brief Whether @p box is @p inlineBox or in it.
     KRYS_NODISCARD bool IsInInlineBox(const layout::Box &box, const layout::Box &inlineBox) noexcept
@@ -606,7 +630,7 @@ namespace krys::web::painting
     /// @brief Paints the text under @p fragment, at @p offset, in black, as a mask for a background clipped
     /// to it: only what's in @p inlineBox, if there is one.
     void PaintFragmentTextMask(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
-                               const layout::Box *inlineBox) noexcept
+                               const layout::Box *inlineBox, float deviceScaleFactor) noexcept
     {
       for (const auto &line : fragment.Lines)
       {
@@ -618,7 +642,7 @@ namespace krys::web::painting
             PaintFragmentText(context, item,
                               RectF(offset.X().ToFloat() + item.TextLeft, offset.Y().ToFloat() + item.TextTop,
                                     item.Rect.Width().ToFloat(), item.Rect.Height().ToFloat()),
-                              Colour(Colour::black));
+                              deviceScaleFactor, Colour(Colour::black));
           }
         }
       }
@@ -628,7 +652,7 @@ namespace krys::web::painting
         {
           auto childOffset = offset;
           childOffset.MoveBy(child.BorderBoxRect.Location());
-          PaintFragmentTextMask(context, child, childOffset, nullptr);
+          PaintFragmentTextMask(context, child, childOffset, nullptr, deviceScaleFactor);
         }
       }
     }
@@ -784,7 +808,8 @@ namespace krys::web::painting
               }
               if (area.TextFragment)
               {
-                PaintFragmentTextMask(maskContext, *area.TextFragment, area.TextOffset, area.TextInlineBox);
+                PaintFragmentTextMask(maskContext, *area.TextFragment, area.TextOffset, area.TextInlineBox,
+                                      deviceScaleFactor);
               }
             });
           break;
@@ -1668,7 +1693,7 @@ namespace krys::web::painting
     }
 
     void PaintFragmentText(GraphicsContext &context, const layout::InlineFragment &item, const RectF &rect,
-                           Maybe<Colour> colourOverride) noexcept
+                           float deviceScaleFactor, Maybe<Colour> colourOverride) noexcept
     {
       const auto &style = item.GeneratingBox->Style();
       auto colour = colourOverride.value_or(style.ColorResolvingCurrentColor(css::PropertyId::Color));
@@ -1687,9 +1712,18 @@ namespace krys::web::painting
                             style.UsedZoomForLength()),
                           .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
       // The baseline is the font's ascent below the top, rounded as the render tree's text painter does.
-      auto origin = PointF(rect.X(), rect.Y() + std::round(style.MetricsOfPrimaryFont().Ascent));
+      auto ascent = std::round(style.MetricsOfPrimaryFont().Ascent);
       context.SetFillColor(colour);
-      (void)style.GetFontCascade().DrawText(context, run, origin);
+      if (auto writingMode = style.GetWritingMode(); writingMode.IsVertical())
+      {
+        auto turned = TurnFragmentText(writingMode, rect, deviceScaleFactor);
+        GraphicsContextStateSaver stateSaver(context);
+        context.ConcatTransform(turned.Rotation);
+        (void)style.GetFontCascade().DrawText(context, run,
+                                              PointF(turned.PaintRect.X(), turned.PaintRect.Y() + ascent));
+        return;
+      }
+      (void)style.GetFontCascade().DrawText(context, run, PointF(rect.X(), rect.Y() + ascent));
     }
 
     /// @brief The colours and styles of the decorations of @p requested that apply to @p box: each from the
@@ -1809,14 +1843,15 @@ namespace krys::web::painting
         .ToFloat();
     }
 
-    /// @brief Paints @p item, a text fragment on @p line of @p fragment (which is at @p offset), at @p rect:
-    /// its text with its shadows, strokes and emphasis marks, the underlines and overlines of its decorating
-    /// boxes under it and its line-through over it, as the render tree's text box painter does.
+    /// @brief Paints @p item, a text fragment on @p line of @p fragment, at @p rect, in a space where its
+    /// line runs from left to right: its text with its shadows, strokes and emphasis marks, the underlines
+    /// and overlines of its decorating boxes under it and its line-through over it, as the render tree's text
+    /// box painter does.
     /// @see https://drafts.csswg.org/css-text-decor-4/
-    void PaintDecoratedFragmentText(GraphicsContext &context, const BoxFragment &fragment,
-                                    const layout::LineFragment &line, const layout::InlineFragment &item,
-                                    const RectF &rect, const FragmentPaintScope &scope,
-                                    float deviceScaleFactor) noexcept
+    void PaintLineOrientedFragmentText(GraphicsContext &context, const BoxFragment &fragment,
+                                       const layout::LineFragment &line, const layout::InlineFragment &item,
+                                       const RectF &rect, const FragmentPaintScope &scope,
+                                       float deviceScaleFactor) noexcept
     {
       const auto &style = item.GeneratingBox->Style();
       if (item.RenderedText.empty() || !IsFragmentVisible(style))
@@ -1837,12 +1872,16 @@ namespace krys::web::painting
       auto paintStyle = FragmentTextPaintStyle(style, scope);
       const auto &shadow = style.TextShadow();
 
-      // The baseline is the font's ascent below the top, rounded as the render tree's text painter does.
+      // The baseline is the font's ascent below the top, rounded as the render tree's text painter does:
+      // along the block axis, or turned, along the line.
       auto textOriginFor = [&](const RectF &box)
       {
-        return PointF(
-          box.X(), RoundToDevicePixel(LayoutUnit(box.Y() + std::round(style.MetricsOfPrimaryFont().Ascent)),
-                                      deviceScaleFactor));
+        auto ascent = std::round(style.MetricsOfPrimaryFont().Ascent);
+        if (style.GetWritingMode().IsVertical())
+        {
+          return PointF(RoundToDevicePixel(LayoutUnit(box.X()), deviceScaleFactor), box.Y() + ascent);
+        }
+        return PointF(box.X(), RoundToDevicePixel(LayoutUnit(box.Y() + ascent), deviceScaleFactor));
       };
 
       // The decorations its decorating boxes give it: the root inline box (its block container's, or the
@@ -2042,6 +2081,46 @@ namespace krys::web::painting
            GetWavyStrokeParameters(parentStyle.ComputedFontSize())},
           ownStyles);
       }
+    }
+
+    /// @brief Paints @p item, a text fragment on @p line of @p fragment (which is at @p offset), at @p rect:
+    /// its text with its shadows, strokes and emphasis marks, the underlines and overlines of its decorating
+    /// boxes under it and its line-through over it, as the render tree's text box painter does.
+    /// @see https://drafts.csswg.org/css-text-decor-4/
+    void PaintDecoratedFragmentText(GraphicsContext &context, const BoxFragment &fragment,
+                                    const layout::LineFragment &line, const layout::InlineFragment &item,
+                                    const RectF &rect, const FragmentPaintScope &scope,
+                                    float deviceScaleFactor) noexcept
+    {
+      auto writingMode = item.GeneratingBox->Style().GetWritingMode();
+      if (writingMode.IsHorizontal())
+      {
+        PaintLineOrientedFragmentText(context, fragment, line, item, rect, scope, deviceScaleFactor);
+        return;
+      }
+      // Vertical text is painted turned a quarter, its line mapped back into the turned space to run across.
+      auto [paintRect, rotation] = TurnFragmentText(writingMode, rect, deviceScaleFactor);
+      auto inverse = rotation.Inverse();
+      if (!inverse)
+      {
+        return;
+      }
+      auto offset = SizeF(rect.X() - item.TextLeft, rect.Y() - item.TextTop);
+      auto turned = [&](const LayoutRect &fragmentRect)
+      {
+        auto physical = RectF(fragmentRect);
+        physical.Move(offset);
+        return LayoutRect(inverse->MapRect(physical));
+      };
+      auto turnedLine = line;
+      turnedLine.RootInlineBoxRect = turned(line.RootInlineBoxRect);
+      for (auto &turnedItem : turnedLine.Items)
+      {
+        turnedItem.Rect = turned(turnedItem.Rect);
+      }
+      GraphicsContextStateSaver stateSaver(context);
+      context.ConcatTransform(rotation);
+      PaintLineOrientedFragmentText(context, fragment, turnedLine, item, paintRect, scope, deviceScaleFactor);
     }
 
     /// @brief Paints @p image (a border image or mask border) of @p item, a piece of a split inline box on
@@ -2296,6 +2375,22 @@ namespace krys::web::painting
 
     /// @brief Paints what's under @p fragment, which is at @p offset: the in-flow block boxes' backgrounds
     /// and borders, then the floats, then the inline content.
+    /// @brief The part of @p rect, on @p line of @p fragment, within the line's content along the block axis.
+    KRYS_NODISCARD LayoutRect FragmentLineContentPart(const BoxFragment &fragment,
+                                                      const layout::LineFragment &line,
+                                                      const LayoutRect &rect) noexcept
+    {
+      if (fragment.GeneratingBox->Style().GetWritingMode().IsVertical())
+      {
+        auto left = std::max(line.ContentTop, rect.X());
+        auto right = std::min(line.ContentBottom, rect.MaxX());
+        return LayoutRect(left, rect.Y(), right - left, rect.Height());
+      }
+      auto top = std::max(line.ContentTop, rect.Y());
+      auto bottom = std::min(line.ContentBottom, rect.MaxY());
+      return LayoutRect(rect.X(), top, rect.Width(), bottom - top);
+    }
+
     /// @brief Collects the rectangles a focus ring goes around for @p fragment at @p offset: its border box,
     /// its lines' root inline boxes and its children's, unless it clips its overflow.
     void CollectFragmentFocusRingRects(const BoxFragment &fragment, LayoutPoint offset,
@@ -2315,10 +2410,8 @@ namespace krys::web::painting
         {
           continue;
         }
-        const auto &root = line.RootInlineBoxRect;
-        auto top = std::max(line.ContentTop, root.Y());
-        auto bottom = std::min(line.ContentBottom, root.MaxY());
-        auto rect = LayoutRect(offset.X() + root.X(), offset.Y() + top, root.Width(), bottom - top);
+        auto rect = FragmentLineContentPart(fragment, line, line.RootInlineBoxRect);
+        rect.MoveBy(offset);
         if (!rect.IsEmpty())
         {
           rects.push_back(rect);
@@ -2421,9 +2514,9 @@ namespace krys::web::painting
             {
               continue;
             }
-            auto top = std::max(line.ContentTop, item.Rect.Y());
-            auto bottom = std::min(line.ContentBottom, item.Rect.MaxY());
-            rects.emplace_back(offset.X() + item.Rect.X(), offset.Y() + top, item.Rect.Width(), bottom - top);
+            auto rect = FragmentLineContentPart(fragment, line, item.Rect);
+            rect.MoveBy(offset);
+            rects.push_back(rect);
           }
         }
         paint();
