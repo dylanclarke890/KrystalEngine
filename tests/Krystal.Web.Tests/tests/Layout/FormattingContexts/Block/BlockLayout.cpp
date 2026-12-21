@@ -2422,6 +2422,109 @@ namespace krys::web::layout::tests
              u8"            \"x\" at (0,0) size 10x10\n");
   }
 
+  TEST_CASE("BlockLayout: content alignment in vertical flex scroll containers",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // A flex scroll container's items are aligned along the main axis within its content box, less its
+    // scrollbars, as horizontally; in vertical writing modes the render tree leaves out the horizontal
+    // scrollbar, which is on the inline axis there, so it aligns them further (see KNOWN-ISSUES.md).
+    RegisterAhem();
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>html { writing-mode: vertical-lr } )html"
+      u8R"html(body { margin: 0; font: 10px Ahem } .f { display: flex; overflow: auto; )html"
+      u8R"html(border: 1px solid; justify-content: flex-end; height: 50px; width: 30px } )html"
+      u8R"html(.f > * { border: 1px solid; flex: none }</style>)html"
+      u8R"html(<div id=f class=f><div id=k>xxxxxx</div></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 32x600\n"
+             u8"    body at (0,0) size 32x600\n"
+             u8"      div#f at (0,0) size 32x52\n"
+             u8"        div#k at (1,-32) size 9x62\n"
+             u8"          line at (1,1) size 10x60\n"
+             u8"            \"xxxxxx\" at (1,1) size 10x60\n");
+  }
+
+  TEST_CASE("BlockLayout: boxes in opposed parallel writing modes match the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // A box whose writing mode runs its block or inline axis the other way from its container's lays out
+    // its content in its own coordinates; its overflow, and the positioned boxes in it, reach its
+    // container's.
+    for (auto [outer, inner] :
+         {std::pair {u8"vertical-rl", u8"vertical-lr"}, std::pair {u8"vertical-lr", u8"vertical-rl"},
+          std::pair {u8"vertical-rl", u8"sideways-lr"}, std::pair {u8"sideways-lr", u8"vertical-rl"}})
+    {
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + outer + u8" } #m { writing-mode: " + inner
+          + u8"; margin: 4px 5px 6px 7px; border: 1px solid; padding: 2px; height: 100px }"
+            u8" #s { overflow: auto; height: 80px; width: 60px; border: 1px solid; position: relative }",
+        u8R"html(<div id=a>xx</div><div id=m><div id=b style="margin-left: 3px">xx xx</div><div id=c )html"
+        u8R"html(style="width: 30px; height: 140px">x</div><div id=d style="float: left; width: 10px">x</div>)html"
+        u8R"html(xx</div><div id=s><div id=e style="writing-mode: )html"
+          + utf8_string {inner}
+          + u8R"html(; width: 90px; height: 20px">x</div><div id=f style="position: absolute; top: 5px; )html"
+            u8R"html(left: 70px">x</div></div>)html"));
+      // Positioned boxes in the other writing mode, whose insets are on their containing block's sides.
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + outer + u8" } .o { writing-mode: " + inner
+          + u8"; border: 1px solid } #cb { position: relative; height: 150px; width: 120px }",
+        u8R"html(<div id=cb><div id=a>xx</div><div id=r class=o style="position: relative; top: 5px; )html"
+        u8R"html(left: 3px; margin: 1px 2px 3px 4px">xx</div><div id=p class=o style="position: absolute; )html"
+        u8R"html(right: 6px; bottom: 7px; margin: 2px 3px 4px 5px">x xx</div><div id=q class=o )html"
+        u8R"html(style="position: absolute; top: 10%">xx</div></div>)html"));
+    }
+  }
+
+  TEST_CASE("BlockLayout: flex containers in vertical writing modes match the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Rows run along the inline axis and columns along the block axis, with wrapping, alignment, gaps,
+    // auto margins, flexing and baselines, and the items' percentages against the container.
+    for (auto writingMode : {u8"vertical-rl", u8"vertical-lr", u8"sideways-lr"})
+    {
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } .f { display: flex; margin: 3px; border: 1px solid; padding: 2px 3px 4px 5px }"
+            u8" .f > * { border: 1px solid }",
+        u8R"html(<div id=f1 class=f style="height: 150px; gap: 3px 5px"><div id=a style="flex: 1">xx</div>)html"
+        u8R"html(<div id=b style="height: 30px; margin-left: auto">x</div><div id=c style="align-self: center">)html"
+        u8R"html(xx xx</div></div><div id=f2 class=f style="flex-wrap: wrap; height: 60px; width: 50px; )html"
+        u8R"html(align-content: space-between; justify-content: flex-end"><div id=d>xx xx</div><div id=e>xxx</div>)html"
+        u8R"html(<div id=g>x</div></div><div id=f3 class=f style="flex-direction: column; height: 120px; )html"
+        u8R"html(width: 80px"><div id=h style="flex: 1 0 20px">x</div><div id=i style="width: 50%">xx</div>)html"
+        u8R"html(<div id=j style="align-self: flex-end">x</div></div><div id=f4 class=f style="align-items: baseline">)html"
+        u8R"html(<div id=k style="padding-right: 7px">x</div><div id=l style="font-size: 20px">x</div></div>)html"
+        u8R"html(<div id=f5 class=f style="flex-direction: row-reverse; direction: rtl; height: 100px">)html"
+        u8R"html(<div id=m>x</div><div id=n style="order: -1">xx</div></div>)html"));
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(
+        utf8_string {u8"html { writing-mode: "} + writingMode
+          + u8" } .f { display: flex; margin: 3px; border: 1px solid } .f > * { border: 1px solid }",
+        u8R"html(<div id=f1 class=f style="flex-direction: column-reverse; flex-wrap: wrap-reverse; )html"
+        u8R"html(height: 70px; width: 40px; align-items: flex-start"><div id=a>xx xx</div><div id=b>x</div>)html"
+        u8R"html(<div id=c>xxxx</div></div><div id=f2 class=f style="height: 40px"><div id=d>xxxxxx</div>)html"
+        u8R"html(<div id=e style="min-height: 0; flex: 1 1 0">xxxx</div></div>x <span id=f3 class=f )html"
+        u8R"html(style="display: inline-flex; align-items: baseline"><span id=g>x</span><span id=h )html"
+        u8R"html(style="font-size: 20px">x</span></span> x<div id=f4 class=f style="position: relative; )html"
+        u8R"html(height: 90px; justify-content: center; align-items: flex-end"><div id=i style="position: )html"
+        u8R"html(absolute">xx</div><div id=j style="aspect-ratio: 2; height: 20px"></div></div>)html"));
+      // A scroll container, whose items the render tree aligns as if its horizontal scrollbar took no room
+      // where it's at their start (in `sideways-lr`; see "content alignment in vertical flex scroll
+      // containers").
+      if (utf8_stringview {writingMode} != u8"sideways-lr")
+      {
+        CheckBlockLayoutMatchesRenderTree(AhemDocument(
+          utf8_string {u8"html { writing-mode: "} + writingMode
+            + u8" } .f { display: flex; margin: 3px; border: 1px solid } .f > * { border: 1px solid }",
+          u8R"html(<div id=f5 class=f style="overflow: auto; height: 50px; width: 30px"><div id=k )html"
+          u8R"html(style="flex: none">xxxxxx</div></div>)html"));
+      }
+    }
+  }
+
   TEST_CASE("BlockLayout: tables in vertical writing modes match the render tree",
             "[Layout][BlockLayout][css-writing-modes-4]")
   {

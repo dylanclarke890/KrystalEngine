@@ -168,6 +168,15 @@ namespace krys::web::layout
       return true;
     }
 
+    // A block container whose writing mode differs from its parent's establishes one.
+    // @see https://drafts.csswg.org/css-writing-modes-4/#block-flow
+    if (IsBlockContainer() && !Is<InitialContainingBlock>(Parent())
+        && _style.GetWritingMode().ComputedWritingMode()
+             != Parent().Style().GetWritingMode().ComputedWritingMode())
+    {
+      return true;
+    }
+
     return false;
   }
 
