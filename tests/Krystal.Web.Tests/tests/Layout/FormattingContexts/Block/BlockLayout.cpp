@@ -2075,4 +2075,21 @@ namespace krys::web::layout::tests
       u8R"html(<div id=f style="font-size: 30px">x</div><div id=g style="display: grid; align-self: last baseline"><div>x</div><div style="padding-bottom: 9px">x</div></div>)html"
       u8R"html(<div id=h style="display: grid; align-self: last baseline; grid-template-columns: 20px 20px"><div>x</div><div style="grid-row: 1 / 3">x<br>x<br>x</div><div style="padding-top: 2px">x</div></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: grid items aligned by their baselines match the render tree",
+            "[Layout][BlockLayout][css-grid-2]")
+  {
+    // Items aligned by their first or last baselines in a row share them, which sizes auto rows; in a
+    // column, by their margin boxes' starts or ends.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: grid; width: 300px; margin-bottom: 10px; border: 1px solid } div { border: 1px "
+      u8"solid }",
+      u8R"html(<section style="grid-template-columns: 60px 60px 60px; align-items: baseline"><div id=a style="padding-top: 10px">x</div><div id=b style="font-size: 30px">x</div><div id=c style="margin-top: 7px">x<br>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 60px 60px 60px; grid-template-rows: 80px; align-items: last baseline"><div id=d style="padding-bottom: 10px">x</div><div id=e>x<br>x</div><div id=f style="font-size: 25px">x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto 1fr"><div id=g style="align-self: baseline">x</div><div id=h style="align-self: baseline; font-size: 24px; padding-top: 4px">x</div><div id=i style="align-self: last baseline">x</div><div id=j style="align-self: baseline; grid-row: span 2">xx<br>xx</div><div id=k style="align-self: baseline; padding-top: 15px">x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 100px; justify-items: baseline"><div id=l style="margin-left: 12px">x</div><div id=m>x</div><div id=n style="justify-self: last baseline; margin-right: 9px">x</div><div id=o style="justify-self: last baseline">xx</div></section>)html"
+      u8R"html(<section style="grid-template-columns: auto auto; justify-items: baseline"><div id=p style="margin-left: 20px">x</div><div id=q>xxx</div><div id=r>x</div><div id=s style="direction: rtl; margin-right: 6px">x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 60px 60px; align-items: baseline"><div id=t></div><div id=u style="height: 30px"></div><div id=v style="height: 50%">x</div><div id=w>x</div></section>)html"
+      u8R"html(<section style="grid-template-columns: 60px 60px 60px; align-items: baseline; height: 100px"><div id=x style="height: 30%; padding-top: 6px"></div><div id=y style="padding-top: 20px">x</div><div id=z style="font-size: 26px">x</div></section>)html"));
+  }
 }

@@ -30,6 +30,8 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
+
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
@@ -292,6 +294,15 @@ namespace krys::web::layout
       Maybe<LayoutUnit> _maxHeight;
       Maybe<LayoutUnit> _minWidth;
       Maybe<LayoutUnit> _maxWidth;
+      // Baseline alignment, which the render tree only does while laying out, not for intrinsic sizes: each
+      // item's last layout, which its ascent comes from, and per direction, each item aligned by its baseline
+      // whether it takes part, and each baseline-sharing group's largest ascent and size.
+      bool _alignsBaselines {false};
+      mutable HashMap<const ElementBox *, GridLaidOutItem> _lastLayouts;
+      HashMap<const ElementBox *, bool> _baselineItemsColumns;
+      HashMap<const ElementBox *, bool> _baselineItemsRows;
+      HashMap<uint64, Pair<LayoutUnit, uint32>> _baselineGroupsColumns;
+      HashMap<uint64, Pair<LayoutUnit, uint32>> _baselineGroupsRows;
       uint32 _autoRepeatRows {0};
       uint32 _autoRepeatColumns {0};
       List<uint32> _emptyRows;
@@ -327,6 +338,26 @@ namespace krys::web::layout
         _maxHeight = maxHeight;
         PlaceItems(contentWidth, contentHeight);
         _availableSpaceColumns = contentWidth;
+        // Items aligned by their baselines, laid out in their estimated column areas for their baselines.
+        _alignsBaselines = true;
+        for (const auto *item : _items)
+        {
+          auto alignedInColumns = IsBaselineAligned(*item, GridTrackSizingDirection::Columns);
+          auto alignedInRows = IsBaselineAligned(*item, GridTrackSizingDirection::Rows);
+          if (alignedInColumns)
+          {
+            _baselineItemsColumns.insert_or_assign(item, true);
+          }
+          if (alignedInRows)
+          {
+            _baselineItemsRows.insert_or_assign(item, true);
+          }
+          if (alignedInColumns || alignedInRows)
+          {
+            (void)LayOut(*item,
+                         EstimatedGridAreaBreadth(*item, GridTrackSizingDirection::Columns).value_or(0_lu));
+          }
+        }
 
         // 1. The columns, in the definite width.
         Run(GridTrackSizingDirection::Columns, true, contentWidth);
@@ -377,7 +408,9 @@ namespace krys::web::layout
         result.ContentHeight = height;
         for (const auto *item : _items)
         {
-          result.Items.push_back({item, _grid.Area(*item)});
+          result.Items.push_back({item, _grid.Area(*item),
+                                  BaselineGroupAscent(*item, GridTrackSizingDirection::Rows),
+                                  BaselineGroupAscent(*item, GridTrackSizingDirection::Columns)});
         }
         return result;
       }
@@ -1229,11 +1262,18 @@ namespace krys::web::layout
         return _measurer.Margins(item, direction, 0_lu);
       }
 
-      /// @brief @p item's height with its margins, laid out in its column area.
+      /// @brief @p item laid out in a column area @p areaWidth wide, kept as its last layout.
+      const GridLaidOutItem &LayOut(const ElementBox &item, LayoutUnit areaWidth) const noexcept
+      {
+        _lastLayouts.insert_or_assign(&item, _measurer.LaidOut(item, areaWidth));
+        return _lastLayouts.find(&item)->second;
+      }
+
+      /// @brief @p item's height with its margins and baseline shim, laid out in its column area.
       KRYS_NODISCARD LayoutUnit LogicalHeightForItem(const ElementBox &item) const noexcept
       {
-        return _measurer.LaidOutHeight(item, ColumnAreaWidth(item))
-               + ItemMargins(item, GridTrackSizingDirection::Rows);
+        return LayOut(item, ColumnAreaWidth(item)).Height + ItemMargins(item, GridTrackSizingDirection::Rows)
+               + BaselineShim(item, _direction);
       }
 
       KRYS_NODISCARD LayoutUnit MinContentContribution(const ElementBox &item) const noexcept
@@ -1253,7 +1293,7 @@ namespace krys::web::layout
             minLogicalWidth = widths.Maximum;
           }
           return std::max(widths.Minimum, minLogicalWidth)
-                 + ItemMargins(item, GridTrackSizingDirection::Columns);
+                 + ItemMargins(item, GridTrackSizingDirection::Columns) + BaselineShim(item, _direction);
         }
         return LogicalHeightForItem(item);
       }
@@ -1263,7 +1303,7 @@ namespace krys::web::layout
         if (_direction == GridTrackSizingDirection::Columns)
         {
           return _measurer.PreferredWidths(item).Maximum
-                 + ItemMargins(item, GridTrackSizingDirection::Columns);
+                 + ItemMargins(item, GridTrackSizingDirection::Columns) + BaselineShim(item, _direction);
         }
         return LogicalHeightForItem(item);
       }
@@ -1281,6 +1321,7 @@ namespace krys::web::layout
           return MinContentContribution(item);
         }
         const auto &itemMinSize = isRowAxis ? itemStyle.MinWidth() : itemStyle.MinHeight();
+        auto baselineShim = BaselineShim(item, _direction);
         if (itemMinSize.IsAuto())
         {
           auto overflow = isRowAxis ? itemStyle.OverflowX() : itemStyle.OverflowY();
@@ -1317,12 +1358,178 @@ namespace krys::web::layout
           {
             auto areaWidth = isRowAxis ? 0_lu : ColumnAreaWidth(item);
             minSize = std::max(maxBreadth, ItemMargins(item, _direction)
-                                             + _measurer.BorderAndPadding(item, _direction, areaWidth));
+                                             + _measurer.BorderAndPadding(item, _direction, areaWidth)
+                                             + baselineShim);
           }
           return minSize;
         }
         auto areaWidth = GridAreaBreadth(item, GridTrackSizingDirection::Columns).value_or(0_lu);
-        return _measurer.MinSize(item, _direction, areaWidth) + ItemMargins(item, _direction);
+        return _measurer.MinSize(item, _direction, areaWidth) + ItemMargins(item, _direction) + baselineShim;
+      }
+
+#pragma endregion
+
+#pragma region Baseline alignment
+
+      /// @brief Whether @p item is aligned by its first or last baseline in the @p alignmentContext tracks,
+      /// its margins in their axis not auto.
+      KRYS_NODISCARD bool IsBaselineAligned(const ElementBox &item,
+                                            GridTrackSizingDirection alignmentContext) const noexcept
+      {
+        auto position = GridItemSelfAlignment(_container, item, alignmentContext).Position();
+        if (position != css::used::SelfPosition::Baseline
+            && position != css::used::SelfPosition::LastBaseline)
+        {
+          return false;
+        }
+        const auto &style = item.Style();
+        return alignmentContext == GridTrackSizingDirection::Rows
+                 ? !style.MarginTop().IsAuto() && !style.MarginBottom().IsAuto()
+                 : !style.MarginLeft().IsAuto() && !style.MarginRight().IsAuto();
+      }
+
+      KRYS_NODISCARD css::used::SelfPosition
+        BaselinePreference(const ElementBox &item, GridTrackSizingDirection alignmentContext) const noexcept
+      {
+        return GridItemSelfAlignment(_container, item, alignmentContext).Position();
+      }
+
+      /// @brief The baseline-sharing group @p item is in: its area's first track for `baseline`, its last for
+      /// `last baseline`, as the render tree has it.
+      KRYS_NODISCARD uint64 BaselineGroupKey(const ElementBox &item,
+                                             GridTrackSizingDirection alignmentContext) const noexcept
+      {
+        const auto &span = _grid.Area(item).Span(alignmentContext);
+        auto first = BaselinePreference(item, alignmentContext) == css::used::SelfPosition::Baseline;
+        return (static_cast<uint64>(first ? span.StartLine() : span.EndLine() - 1) << 1) | (first ? 0u : 1u);
+      }
+
+      /// @brief @p item's ascent in the @p alignmentContext tracks from its last layout: from its margin
+      /// box's start to its baseline, or its border box's end without one; or for `last baseline`, its
+      /// descent. Columns have no baselines in it but the margin box's start.
+      KRYS_NODISCARD LayoutUnit BaselineAscent(const ElementBox &item,
+                                               GridTrackSizingDirection alignmentContext) const noexcept
+      {
+        auto lastLayout = _lastLayouts.find(&item);
+        auto laidOut = lastLayout == _lastLayouts.end() ? GridLaidOutItem {} : lastLayout->second;
+        auto preference = BaselinePreference(item, alignmentContext);
+        auto margin = _measurer.StartMargin(item, alignmentContext, 0_lu);
+        auto ascent = margin;
+        auto size = laidOut.Width;
+        if (alignmentContext == GridTrackSizingDirection::Rows)
+        {
+          size = laidOut.Height;
+          auto baseline =
+            preference == css::used::SelfPosition::Baseline ? laidOut.FirstBaseline : laidOut.LastBaseline;
+          ascent += baseline.value_or(size);
+        }
+        if (preference == css::used::SelfPosition::LastBaseline)
+        {
+          return _measurer.Margins(item, alignmentContext, 0_lu) + size - ascent;
+        }
+        return ascent;
+      }
+
+      /// @brief Whether @p item's area spans tracks whose size depends on it in @p direction.
+      KRYS_NODISCARD bool IsIntrinsicSizedGridArea(const ElementBox &item,
+                                                   GridTrackSizingDirection direction) const noexcept
+      {
+        for (auto trackPosition : _grid.Area(item).Span(direction))
+        {
+          const auto &trackSize = RawGridTrackSize(direction, trackPosition);
+          if (trackSize.IsContentSized() || trackSize.IsFitContent() || trackSize.MinTrackBreadth().IsFlex()
+              || (trackSize.MaxTrackBreadth().IsFlex() && !AvailableSpace(direction)))
+          {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      /// @brief Whether @p item can take part in baseline alignment without a cyclic dependency: one on its
+      /// own baseline in its rows, or one synthesized in tracks that don't depend on it or with no relative
+      /// size.
+      KRYS_NODISCARD bool
+        CanParticipateInBaselineAlignment(const ElementBox &item,
+                                          GridTrackSizingDirection alignmentContext) const noexcept
+      {
+        if (alignmentContext == GridTrackSizingDirection::Rows)
+        {
+          auto lastLayout = _lastLayouts.find(&item);
+          if (lastLayout != _lastLayouts.end() && lastLayout->second.FirstBaseline)
+          {
+            return true;
+          }
+        }
+        if (!IsIntrinsicSizedGridArea(item, alignmentContext))
+        {
+          return true;
+        }
+        const auto &style = item.Style();
+        return alignmentContext == GridTrackSizingDirection::Rows
+                 ? !style.Height().IsPercentOrCalculated() && !style.MinHeight().IsPercentOrCalculated()
+                     && !style.MaxHeight().IsPercentOrCalculated()
+                 : !style.Width().IsPercentOrCalculated() && !style.MinWidth().IsPercentOrCalculated()
+                     && !style.MaxWidth().IsPercentOrCalculated();
+      }
+
+      /// @brief Groups the items aligned by their baselines in the tracks being sized, from their last
+      /// layouts.
+      void ComputeBaselineAlignmentContext() noexcept
+      {
+        auto alignmentContext = _direction;
+        auto &items =
+          alignmentContext == GridTrackSizingDirection::Rows ? _baselineItemsRows : _baselineItemsColumns;
+        auto &groups =
+          alignmentContext == GridTrackSizingDirection::Rows ? _baselineGroupsRows : _baselineGroupsColumns;
+        groups.clear();
+        for (auto &[item, participates] : items)
+        {
+          participates = CanParticipateInBaselineAlignment(*item, alignmentContext);
+          if (!participates)
+          {
+            continue;
+          }
+          auto ascent = BaselineAscent(*item, alignmentContext);
+          auto [group, inserted] = groups.try_emplace(BaselineGroupKey(*item, alignmentContext), ascent, 0u);
+          group->second.first = std::max(group->second.first, ascent);
+          ++group->second.second;
+        }
+      }
+
+      /// @brief The largest ascent in @p item's baseline-sharing group in the @p alignmentContext tracks, if
+      /// it takes part in one with other items.
+      KRYS_NODISCARD Maybe<LayoutUnit>
+        BaselineGroupAscent(const ElementBox &item, GridTrackSizingDirection alignmentContext) const noexcept
+      {
+        if (!_alignsBaselines || Tracks(alignmentContext).empty())
+        {
+          return null;
+        }
+        const auto &items =
+          alignmentContext == GridTrackSizingDirection::Rows ? _baselineItemsRows : _baselineItemsColumns;
+        auto entry = items.find(&item);
+        if (entry == items.end() || !entry->second)
+        {
+          return null;
+        }
+        const auto &groups =
+          alignmentContext == GridTrackSizingDirection::Rows ? _baselineGroupsRows : _baselineGroupsColumns;
+        auto group = groups.find(BaselineGroupKey(item, alignmentContext));
+        if (group == groups.end() || group->second.second <= 1)
+        {
+          return null;
+        }
+        return group->second.first;
+      }
+
+      /// @brief How far @p item's baseline alignment moves it in the @p alignmentContext tracks: its group's
+      /// largest ascent less its own, from its last layout.
+      KRYS_NODISCARD LayoutUnit BaselineShim(const ElementBox &item,
+                                             GridTrackSizingDirection alignmentContext) const noexcept
+      {
+        auto groupAscent = BaselineGroupAscent(item, alignmentContext);
+        return groupAscent ? *groupAscent - BaselineAscent(item, alignmentContext) : 0_lu;
       }
 
       KRYS_NODISCARD LayoutUnit ItemSizeForPhase(GridSizerPhase phase, const ElementBox &item) const noexcept
@@ -1394,6 +1601,10 @@ namespace krys::web::layout
         tracks.resize(numTracks);
         _hasPercentSizedRowsIndefiniteHeight = false;
         _hasFlexibleMaxTrackBreadth = false;
+        if (_alignsBaselines)
+        {
+          ComputeBaselineAlignmentContext();
+        }
       }
 
       void RunSteps() noexcept
@@ -2094,6 +2305,26 @@ namespace krys::web::layout
   LayoutUnit GridAxisLayout::AreaBreadth(const GridSpan &span) const noexcept
   {
     return Positions[span.EndLine() - 1] - Positions[span.StartLine()] + Sizes[span.EndLine() - 1];
+  }
+
+  css::used::SelfAlignment GridItemSelfAlignment(const ElementBox &container, const ElementBox &item,
+                                                 GridTrackSizingDirection alignmentContext) noexcept
+  {
+    const auto &style = container.Style();
+    const auto &itemStyle = item.Style();
+    auto normal = css::used::SelfAlignment {item.IsReplacedBox() ? css::used::SelfPosition::Start
+                                                                 : css::used::SelfPosition::Stretch};
+    if (alignmentContext == GridTrackSizingDirection::Columns)
+    {
+      return css::ToUsed<css::used::SelfAlignment>(
+        itemStyle.JustifySelf(), style.JustifyItems(), normal,
+        css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, style.GetWritingMode(),
+                                         itemStyle.GetWritingMode()});
+    }
+    return css::ToUsed<css::used::SelfAlignment>(
+      itemStyle.AlignSelf(), style.AlignItems(), normal,
+      css::used::SelfAlignmentContext {LogicalBoxAxis::Block, style.GetWritingMode(),
+                                       itemStyle.GetWritingMode()});
   }
 
   GridItemWidths GridTrackSizer::IntrinsicWidths(const ElementBox &container, GridItemMeasurer &measurer,

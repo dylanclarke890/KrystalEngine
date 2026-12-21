@@ -4419,28 +4419,12 @@ namespace krys::web::layout
         LayoutUnit ItemsBottom;
       };
 
-      /// @brief A grid item's used `justify-self` (along @p inlineAxis) or `align-self`: a non-replaced
-      /// item's normal alignment stretches it, a replaced one's puts it at the start, as the render tree has
-      /// it.
-      /// @see https://drafts.csswg.org/css-align-3/#justify-grid
       KRYS_NODISCARD static css::used::SelfAlignment
         GridItemAlignment(const ElementBox &container, const ElementBox &item, bool inlineAxis) noexcept
       {
-        const auto &style = container.Style();
-        const auto &itemStyle = item.Style();
-        auto normal = css::used::SelfAlignment {item.IsReplacedBox() ? css::used::SelfPosition::Start
-                                                                     : css::used::SelfPosition::Stretch};
-        if (inlineAxis)
-        {
-          return css::ToUsed<css::used::SelfAlignment>(
-            itemStyle.JustifySelf(), style.JustifyItems(), normal,
-            css::used::SelfAlignmentContext {LogicalBoxAxis::Inline, style.GetWritingMode(),
-                                             itemStyle.GetWritingMode()});
-        }
-        return css::ToUsed<css::used::SelfAlignment>(
-          itemStyle.AlignSelf(), style.AlignItems(), normal,
-          css::used::SelfAlignmentContext {LogicalBoxAxis::Block, style.GetWritingMode(),
-                                           itemStyle.GetWritingMode()});
+        return GridItemSelfAlignment(container, item,
+                                     inlineAxis ? css::GridTrackSizingDirection::Columns
+                                                : css::GridTrackSizingDirection::Rows);
       }
 
       /// @brief Lays @p item out in a grid area @p areaWidth wide and, once the rows are sized, @p areaHeight
@@ -4524,11 +4508,22 @@ namespace krys::web::layout
           return {widths.Minimum, widths.Maximum};
         }
 
-        KRYS_NODISCARD LayoutUnit LaidOutHeight(const ElementBox &item,
-                                                LayoutUnit areaWidth) noexcept override
+        KRYS_NODISCARD GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept override
         {
-          return _layout.LayOutGridItem(_container, item, areaWidth, null, _floats)
-            .Fragment.BorderBoxRect.Height();
+          auto laidOut = _layout.LayOutGridItem(_container, item, areaWidth, null, _floats);
+          auto size = laidOut.Fragment.BorderBoxRect.Size();
+          return {size.Width(), size.Height(), laidOut.FirstBaseline, laidOut.Baseline};
+        }
+
+        KRYS_NODISCARD LayoutUnit StartMargin(const ElementBox &item, css::GridTrackSizingDirection direction,
+                                              LayoutUnit areaWidth) noexcept override
+        {
+          auto margin = ResolveBlockLayoutBoxEdges(item.Style(), areaWidth).Margin;
+          if (direction == css::GridTrackSizingDirection::Rows)
+          {
+            return margin.Top;
+          }
+          return _container.Style().IsLeftToRightDirection() ? margin.Left : margin.Right;
         }
 
         KRYS_NODISCARD LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
@@ -4584,8 +4579,9 @@ namespace krys::web::layout
       /// @brief Lays a grid container's items out in its content box, @p width wide and @p definiteHeight
       /// high if that's definite, or else between @p minHeight and @p maxHeight, at @p contentOrigin in its
       /// border box, as the render tree does: its tracks sized, each item in its grid area, aligned by its
-      /// self alignment or its auto margins, and its baselines from them. FIXME: Absolutely positioned
-      /// children's static positions, and items aligned by their baselines.
+      /// self alignment, baseline alignment included, or its auto margins, and its baselines from them.
+      /// FIXME:
+      /// Absolutely positioned children's static positions.
       /// @see https://drafts.csswg.org/css-grid-2/#layout-algorithm
       KRYS_NODISCARD FlexContentLayout LayoutGridItems(const ElementBox &container, LayoutUnit width,
                                                        Maybe<LayoutUnit> definiteHeight,
@@ -4625,7 +4621,7 @@ namespace krys::web::layout
         };
 
         List<GridBaselineItem> baselineItems;
-        for (const auto &[item, area] : tracks.Items)
+        for (const auto &[item, area, alignGroupAscent, justifyGroupAscent] : tracks.Items)
         {
           const auto &itemStyle = item->Style();
           auto areaWidth = tracks.Columns.AreaBreadth(area.Columns);
@@ -4669,29 +4665,56 @@ namespace krys::web::layout
           resolveAutoMargins(areaHeight - size.Height() - margin.Top - margin.Bottom, topIsAuto, bottomIsAuto,
                              margin.Top, margin.Bottom);
 
-          // Along each axis from the area's start, by its self alignment unless it has auto margins there.
+          // Along each axis from the area's start, by its self alignment unless it has auto margins there. An
+          // item aligned by its baseline goes to the start, or the end for `last baseline` (the other way
+          // round in the row axis if its direction isn't the grid's), moved by its baseline shim: how much
+          // further its group's largest ascent goes than its own, as laid out.
+          // @see https://drafts.csswg.org/css-align-3/#baseline-align-self
           auto axisOffset = [](const css::used::SelfAlignment &alignment, bool hasAutoMargins,
-                               LayoutUnit start, LayoutUnit areaSize, LayoutUnit outerSize)
+                               LayoutUnit start, LayoutUnit areaSize, LayoutUnit outerSize,
+                               bool sameDirection, Maybe<LayoutUnit> groupAscent, LayoutUnit ascent)
           {
             if (hasAutoMargins)
             {
               return start;
             }
             auto offset = GridOverflowAlignmentOffset(alignment.Overflow(), areaSize, outerSize);
+            auto shim = groupAscent ? *groupAscent - ascent : 0_lu;
             switch (alignment.Position())
             {
               case css::used::SelfPosition::Center:
               case css::used::SelfPosition::AnchorCenter: return start + offset / 2;
               case css::used::SelfPosition::End:          return start + offset;
-              default:                                    return start;
+              case css::used::SelfPosition::Baseline:
+                return sameDirection ? start + shim : start + offset - shim;
+              case css::used::SelfPosition::LastBaseline:
+                return sameDirection ? start + offset - shim : start + shim;
+              default: return start;
             }
           };
-          auto rowAxisOffset = axisOffset(GridItemAlignment(container, *item, true), startIsAuto || endIsAuto,
-                                          columnStart + marginStart, columnEnd - columnStart,
-                                          size.Width() + marginStart + marginEnd);
+          auto justify = GridItemAlignment(container, *item, true);
+          auto align = GridItemAlignment(container, *item, false);
+          // Its ascents as laid out: in the row axis its margin box's start, in the column axis its baseline;
+          // or for `last baseline`, its descent.
+          auto rowAxisAscent = justify.Position() == css::used::SelfPosition::LastBaseline
+                                 ? marginEnd + size.Width()
+                                 : marginStart;
+          auto columnAxisAscent =
+            margin.Top
+            + (align.Position() == css::used::SelfPosition::LastBaseline ? laidOut.Baseline
+                                                                         : laidOut.FirstBaseline)
+                .value_or(size.Height());
+          if (align.Position() == css::used::SelfPosition::LastBaseline)
+          {
+            columnAxisAscent = margin.Top + margin.Bottom + size.Height() - columnAxisAscent;
+          }
+          auto rowAxisOffset =
+            axisOffset(justify, startIsAuto || endIsAuto, columnStart + marginStart, columnEnd - columnStart,
+                       size.Width() + marginStart + marginEnd,
+                       itemStyle.IsLeftToRightDirection() == leftToRight, justifyGroupAscent, rowAxisAscent);
           auto columnAxisOffset =
-            axisOffset(GridItemAlignment(container, *item, false), topIsAuto || bottomIsAuto,
-                       rowStart + margin.Top, rowEnd - rowStart, size.Height() + margin.Top + margin.Bottom);
+            axisOffset(align, topIsAuto || bottomIsAuto, rowStart + margin.Top, rowEnd - rowStart,
+                       size.Height() + margin.Top + margin.Bottom, true, alignGroupAscent, columnAxisAscent);
           // Columns run from the right in a right-to-left container.
           auto location = LayoutPoint(leftToRight ? contentOrigin.X() + rowAxisOffset
                                                   : contentOrigin.X() + width - rowAxisOffset - size.Width(),

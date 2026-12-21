@@ -34,9 +34,31 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
 
+namespace krys::web::css::used
+{
+  class SelfAlignment;
+}
+
 namespace krys::web::layout
 {
   class ElementBox;
+
+  /// @brief @p item's used `justify-self` for the @p alignmentContext columns, or its `align-self` for
+  /// rows: a non-replaced item's normal alignment stretches it, a replaced one's puts it at the start, as the
+  /// render tree has it.
+  /// @see https://drafts.csswg.org/css-align-3/#justify-grid
+  KRYS_NODISCARD css::used::SelfAlignment
+    GridItemSelfAlignment(const ElementBox &container, const ElementBox &item,
+                          css::GridTrackSizingDirection alignmentContext) noexcept;
+
+  /// @brief A grid item as laid out in a grid area: its border box's size and its baselines from its top.
+  struct GridLaidOutItem
+  {
+    LayoutUnit Width;
+    LayoutUnit Height;
+    Maybe<LayoutUnit> FirstBaseline;
+    Maybe<LayoutUnit> LastBaseline;
+  };
 
   /// @brief A grid item's minimum and maximum content widths, of its border box.
   struct GridItemWidths
@@ -56,14 +78,18 @@ namespace krys::web::layout
     /// applied, as the render tree's preferred widths.
     KRYS_NODISCARD virtual GridItemWidths PreferredWidths(const ElementBox &item) noexcept = 0;
 
-    /// @brief The height of @p item's border box when it's laid out in a grid area @p areaWidth wide, with
-    /// percentage heights in it unresolved.
-    KRYS_NODISCARD virtual LayoutUnit LaidOutHeight(const ElementBox &item,
-                                                    LayoutUnit areaWidth) noexcept = 0;
+    /// @brief @p item laid out in a grid area @p areaWidth wide, with percentage heights in it unresolved.
+    KRYS_NODISCARD virtual GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept = 0;
 
     /// @brief @p item's margins in @p direction that aren't auto, with percentages of @p areaWidth.
     KRYS_NODISCARD virtual LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
                                               LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief @p item's margin at the start of @p direction, the grid's inline start for columns, with
+    /// percentages of @p areaWidth, or 0 if it's auto.
+    KRYS_NODISCARD virtual LayoutUnit StartMargin(const ElementBox &item,
+                                                  css::GridTrackSizingDirection direction,
+                                                  LayoutUnit areaWidth) noexcept = 0;
 
     /// @brief @p item's borders and padding in @p direction, with percentages of @p areaWidth.
     KRYS_NODISCARD virtual LayoutUnit BorderAndPadding(const ElementBox &item,
@@ -81,6 +107,11 @@ namespace krys::web::layout
   {
     const ElementBox *Box;
     GridArea Area;
+    /// @brief If it's aligned by its baseline in its column with others, the largest ascent among them as
+    /// track sizing measured them, or descent for `last baseline`.
+    Maybe<LayoutUnit> AlignBaselineGroupAscent;
+    /// @brief The same in its row, for `justify-self`.
+    Maybe<LayoutUnit> JustifyBaselineGroupAscent;
   };
 
   /// @brief A grid container's tracks as laid out along one axis.
