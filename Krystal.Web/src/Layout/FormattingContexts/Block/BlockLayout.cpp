@@ -365,6 +365,10 @@ namespace krys::web::layout
       }
       if (distribution == css::used::ContentDistribution::SpaceEvenly)
       {
+        if (!count && !forLines)
+        {
+          return available / 2;
+        }
         if (available > 0)
         {
           return available / (count + 1);
@@ -4161,8 +4165,7 @@ namespace krys::web::layout
       /// @p definiteHeight high if that's definite (with @p minHeight and @p maxHeight limiting an auto one),
       /// at @p contentOrigin in its border box, as the render tree does, adding their fragments to
       /// @p fragment in their order; and returns the height its content asks for and its baselines.
-      /// @note FIXME: The static positions of absolutely positioned children (they're at the content box's
-      /// start), and replaced and table items.
+      /// @note FIXME: Replaced and table items.
       /// @see https://drafts.csswg.org/css-flexbox-1/#layout-algorithm
       KRYS_NODISCARD FlexContentLayout LayoutFlexItems(const ElementBox &container, LayoutUnit width,
                                                        Maybe<LayoutUnit> definiteHeight,
@@ -6229,13 +6232,81 @@ namespace krys::web::layout
           {
             auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - paddingBox.X(),
                                               parentOffset.Y() + child.BorderBoxRect.Y() - paddingBox.Y());
-            child = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition);
+            auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition);
+            // A flex container's child's static position depends on its size: it's laid out again there.
+            if (childBox.Parent().IsFlexBox())
+            {
+              auto margin = ResolveBlockLayoutBoxEdges(childBox.Style(), paddingBox.Width()).Margin;
+              auto marginBox = laidOut.BorderBoxRect.Size();
+              marginBox.Expand(margin.Left + margin.Right, margin.Top + margin.Bottom);
+              auto flexStaticPosition =
+                FlexStaticPosition(childBox.Parent(), parent, childBox.Style(), marginBox);
+              flexStaticPosition.Move(parentOffset.X() - paddingBox.X(), parentOffset.Y() - paddingBox.Y());
+              if (flexStaticPosition != staticPosition)
+              {
+                laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), flexStaticPosition);
+              }
+            }
+            child = krys::move(laidOut);
             child.BorderBoxRect.Move(paddingBox.X() - parentOffset.X(), paddingBox.Y() - parentOffset.Y());
           }
           auto childOffset = parentOffset;
           childOffset.MoveBy(child.BorderBoxRect.Location());
           PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
         }
+      }
+
+      /// @brief The static position of an absolutely positioned child of @p container, whose fragment is
+      /// @p containerFragment, with a margin box of @p marginBoxSize, in its border box: where it would go if
+      /// it were the container's only item, placed along the main axis by `justify-content` and across it by
+      /// its `align-self`, as the render tree places it.
+      /// @see https://drafts.csswg.org/css-flexbox-1/#abspos-items
+      KRYS_NODISCARD static LayoutPoint FlexStaticPosition(const ElementBox &container,
+                                                           const BoxFragment &containerFragment,
+                                                           const css::ComputedStyle &childStyle,
+                                                           LayoutSize marginBoxSize) noexcept
+      {
+        const auto &style = container.Style();
+        auto direction = style.FlexDirection();
+        auto isColumn = css::computed::IsColumnDirection(direction);
+        auto reversed = direction == css::computed::FlexDirection::RowReverse
+                        || direction == css::computed::FlexDirection::ColumnReverse;
+        auto wrapReverse = style.FlexWrap() == css::computed::FlexWrap::Reverse;
+        auto rightToLeft = !style.IsLeftToRightDirection();
+        const auto &content = containerFragment.ContentBoxRect;
+        auto mainAvailable =
+          isColumn ? content.Height() - marginBoxSize.Height() : content.Width() - marginBoxSize.Width();
+        auto crossAvailable =
+          isColumn ? content.Width() - marginBoxSize.Width() : content.Height() - marginBoxSize.Height();
+        auto justify = css::ToUsed<css::used::ContentAlignment>(
+          style.JustifyContent(),
+          css::used::ContentAlignment {css::used::ContentPosition::Normal,
+                                       css::used::ContentDistribution::Stretch},
+          css::used::ContentAlignmentContext {isColumn ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
+                                              style.GetWritingMode(), reversed});
+        auto main = FlexContentStartOffset(justify, mainAvailable, 0, reversed);
+        if (reversed)
+        {
+          main = mainAvailable - main;
+        }
+        auto alignment = css::ToUsed<css::used::SelfAlignment>(
+          childStyle.AlignSelf(), style.AlignItems(),
+          css::used::SelfAlignment {css::used::SelfPosition::Stretch},
+          css::used::SelfAlignmentContext {isColumn ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
+                                           style.GetWritingMode(), childStyle.GetWritingMode(), wrapReverse});
+        auto position = alignment.Position();
+        if (crossAvailable < 0 && alignment.Overflow() == css::used::OverflowAlignment::Safe)
+        {
+          position = css::used::SelfPosition::Start;
+        }
+        auto cross = FlexItemAlignmentOffset(crossAvailable, position, wrapReverse);
+        // Along the inline axis, the offset is from the start: the right, right to left.
+        if (rightToLeft)
+        {
+          (isColumn ? cross : main) = (isColumn ? crossAvailable : mainAvailable) - (isColumn ? cross : main);
+        }
+        return isColumn ? LayoutPoint(content.X() + cross, content.Y() + main)
+                        : LayoutPoint(content.X() + main, content.Y() + cross);
       }
 
       /// @brief Lays out an absolutely positioned box in a containing block of @p containingBlockSize, from
