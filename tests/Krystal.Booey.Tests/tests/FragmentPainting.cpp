@@ -35,7 +35,7 @@ namespace krys::boo::tests
       // The view shows its base background behind the canvas.
       recorder.FillRect(RectF(0, 0, static_cast<float>(width), static_cast<float>(height)),
                         view.Document().View()->BaseBackgroundColor());
-      web::painting::PaintFragmentTree(fragments, recorder);
+      web::painting::PaintFragmentTree(tree, fragments, recorder);
       auto actual = fixture.Replayed(view, *recorder.TakeDisplayList());
 
       auto comparison = CompareImages(actual, expected, 2u);
@@ -270,6 +270,28 @@ namespace krys::boo::tests
       u8R"html(<div class=m style="mask-border: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 3 / 8px round"></div>)html"
       u8R"html(<p style="width: 150px; margin: 4px 0">Some <span style="mask: linear-gradient(90deg, black, transparent); )html"
       u8R"html(background: gold">masked inline text that wraps</span> on.</p>)html");
+  }
+
+  TEST_CASE("FragmentPainting: filters match the render tree's", "[FragmentPainting]")
+  {
+    // A filter applies to a box and everything in it, drawn into its bounds and as far past them as the
+    // filter draws: colour functions, blurs and drop shadows, in order, and SVG filters it references. (An
+    // inline box's bounds are its pieces' and what's in them; the render tree's come out narrower and cut
+    // its content short.)
+    CheckFragmentPaintingMatchesRenderTree(
+      "css-filters",
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 10px } .f { width: 44px; height: 30px; )html"
+      u8R"html(border: 3px solid teal; margin: 6px; background: orange; display: inline-block; vertical-align: top }</style>)html"
+      u8R"html(<svg width=0 height=0 style="position: absolute"><filter id=s><feColorMatrix type=hueRotate values=90 />)html"
+      u8R"html(</filter></svg>)html"
+      u8R"html(<div class=f style="filter: grayscale(1)">Grey</div>)html"
+      u8R"html(<div class=f style="filter: blur(2px)"></div>)html"
+      u8R"html(<div class=f style="filter: drop-shadow(3px 3px 2px navy)"></div>)html"
+      u8R"html(<div class=f style="filter: sepia(1) brightness(0.8) contrast(1.5)"></div>)html"
+      u8R"html(<div class=f style="filter: invert(1) opacity(0.5)"></div>)html"
+      u8R"html(<div class=f style="filter: hue-rotate(120deg) saturate(3)"><div style="width: 20px; height: 20px; )html"
+      u8R"html(background: blue; position: relative; left: 30px"></div></div>)html"
+      u8R"html(<div class=f style="filter: url(#s)"></div>)html");
   }
 
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")

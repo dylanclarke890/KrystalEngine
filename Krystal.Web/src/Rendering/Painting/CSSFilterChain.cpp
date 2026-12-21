@@ -82,23 +82,33 @@ namespace krys::web
     }
   }
 
-  namespace
-  {
-    /// @brief The SVG filter @p reference names; null when there's none (yet).
-    KRYS_NODISCARD RefPtr<SVGFilterElement>
-      ReferencedFilterElement(RenderElement &renderer,
-                              const css::computed::FilterReference &reference) noexcept
-    {
-      return ReferencedSVGResources::ReferencedFilterElement(renderer.TreeScopeForSVGReferences(), reference);
-    }
-  }
-
   Maybe<FilterChain> BuildFilterChain(RenderElement &renderer, const css::computed::Filter &filter,
                                       const FilterGeometry &geometry,
                                       const GraphicsContext &destinationContext) noexcept
   {
+    return BuildFilterChain(renderer.Style(), renderer.TreeScopeForSVGReferences(),
+                            DynamicDowncast<SVGElement>(renderer.GetElement()), filter, geometry,
+                            destinationContext);
+  }
+
+  IntOutsets FilterOutsets(RenderElement &renderer, const css::computed::Filter &filter,
+                           const RectF &targetBoundingBox) noexcept
+  {
+    return FilterOutsets(renderer.Style(), renderer.TreeScopeForSVGReferences(), filter, targetBoundingBox);
+  }
+
+  bool IsIdentityFilter(RenderElement &renderer, const css::computed::Filter &filter) noexcept
+  {
+    return IsIdentityFilter(renderer.TreeScopeForSVGReferences(), filter);
+  }
+
+  Maybe<FilterChain> BuildFilterChain(const css::ComputedStyle &style, DocumentOrShadowRoot &treeScope,
+                                      const SVGElement *contextElement, const css::computed::Filter &filter,
+                                      const FilterGeometry &geometry,
+                                      const GraphicsContext &destinationContext) noexcept
+  {
     FilterChain chain {.Geometry = geometry, .CopiesSource = true};
-    auto zoom = renderer.Style().UsedZoomForLength().Value;
+    auto zoom = style.UsedZoomForLength().Value;
     for (const auto &value : filter)
     {
       if (const auto *function = value.Function())
@@ -111,19 +121,19 @@ namespace krys::web
         chain.Steps.push_back(FilterPrimitive {
           .Value = FunctionPrimitive(css::ZoomedFilterFunction(
             krys::FilterFunction::DropShadow(shadow->Location, shadow->StdDeviation,
-                                             renderer.Style().ColorResolvingCurrentColor(shadow->Colour)),
+                                             style.ColorResolvingCurrentColor(shadow->Colour)),
             zoom))});
       }
       else if (const auto *reference = value.Reference())
       {
         // A missing or invalid filter is skipped.
-        auto filterElement = ReferencedFilterElement(renderer, *reference);
+        auto filterElement = ReferencedSVGResources::ReferencedFilterElement(treeScope, *reference);
         if (!filterElement)
         {
           continue;
         }
-        auto graph = BuildFilterPrimitiveGraph(DynamicDowncast<SVGElement>(renderer.GetElement()),
-                                               *filterElement, geometry.ReferenceBox, destinationContext);
+        auto graph = BuildFilterPrimitiveGraph(contextElement, *filterElement, geometry.ReferenceBox,
+                                               destinationContext);
         if (graph && !graph->FilterRegion.IsEmpty())
         {
           chain.Steps.push_back(krys::move(*graph));
@@ -137,26 +147,26 @@ namespace krys::web
     return chain;
   }
 
-  IntOutsets FilterOutsets(RenderElement &renderer, const css::computed::Filter &filter,
-                           const RectF &targetBoundingBox) noexcept
+  IntOutsets FilterOutsets(const css::ComputedStyle &style, DocumentOrShadowRoot &treeScope,
+                           const css::computed::Filter &filter, const RectF &targetBoundingBox) noexcept
   {
     IntOutsets outsets;
     for (const auto &value : filter)
     {
       if (const auto *reference = value.Reference())
       {
-        if (auto filterElement = ReferencedFilterElement(renderer, *reference))
+        if (auto filterElement = ReferencedSVGResources::ReferencedFilterElement(treeScope, *reference))
         {
           outsets += FilterOutsets(*filterElement, targetBoundingBox);
         }
         continue;
       }
-      outsets += value.Outsets(renderer.Style().UsedZoomForLength().Value);
+      outsets += value.Outsets(style.UsedZoomForLength().Value);
     }
     return outsets;
   }
 
-  bool IsIdentityFilter(RenderElement &renderer, const css::computed::Filter &filter) noexcept
+  bool IsIdentityFilter(DocumentOrShadowRoot &treeScope, const css::computed::Filter &filter) noexcept
   {
     if (filter.HasFilterThatShouldBeRestrictedBySecurityOrigin())
     {
@@ -170,7 +180,8 @@ namespace krys::web
                                  {
                                    return value.IsIdentity();
                                  }
-                                 auto filterElement = ReferencedFilterElement(renderer, *reference);
+                                 auto filterElement =
+                                   ReferencedSVGResources::ReferencedFilterElement(treeScope, *reference);
                                  return filterElement && IsIdentityFilter(*filterElement);
                                });
   }
