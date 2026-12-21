@@ -1973,4 +1973,41 @@ namespace krys::web::layout::tests
       u8R"html(<section style="flex-direction: column"><div id=a1 style="flex: 0 0 40px"><div id=a2 style="height: 50%"></div></div><div id=a3 style="height: 30px"><div id=a4 style="height: 50%"></div></div>)html"
       u8R"html(<div id=a5 style="height: 30px; flex-grow: 1; min-height: 40px"><div id=a6 style="height: 50%"></div></div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: flex edge cases match the render tree", "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // Order, percentage margins and padding (of the container's width), floated and `display: contents`
+    // children, auto cross margins in too little room, baselines in a column, nested containers,
+    // percentage gaps, and relatively positioned items.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; width: 200px; margin-bottom: 10px; border: 1px solid } div { border: 1px "
+      u8"solid }",
+      u8R"html(<section><div id=a style="order: 2">a</div><div id=b style="order: -1">bb</div><div id=c>c</div></section>)html"
+      u8R"html(<section style="height: 40px"><div id=d style="margin: 5% 10%; padding: 2% 1%">x</div><div id=e style="float: left; width: 30px">x</div></section>)html"
+      u8R"html(<section><span id=f style="display: contents"><div id=g>x</div><div id=h>xx</div></span>text</section>)html"
+      u8R"html(<section style="height: 20px; align-items: flex-start"><div id=i style="margin: auto 0; height: 40px"></div><div id=j style="margin-top: auto; height: 50px"></div></section>)html"
+      u8R"html(<section style="flex-direction: column; align-items: baseline"><div id=k style="font-size: 20px">x</div><div id=l>x</div></section>)html"
+      u8R"html(<section><div id=m style="display: flex; flex: 1; flex-direction: column"><div id=n style="flex: 1">x</div></div><div id=o style="display: flex; width: 50px; flex-wrap: wrap"><div id=p style="width: 30px">x</div><div id=q style="width: 30px">x</div></div></section>)html"
+      u8R"html(<section style="gap: 5% 10%; flex-wrap: wrap; height: 100px"><div id=r style="width: 90px">x</div><div id=s style="width: 90px">x</div><div id=t style="width: 90px">x</div></section>)html"
+      u8R"html(<section><div id=u style="position: relative; left: 10px; top: 5px">x</div><div id=v style="flex: 1; min-width: 0; overflow: hidden">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div></section>)html"
+      u8R"html(<section style="flex-direction: column; height: 60px; flex-wrap: wrap; align-content: space-between; width: 100px"><div id=w style="height: 40px; width: 20px"></div><div id=x style="height: 40px; width: 30px"></div></section>)html"
+      u8R"html(<section style="align-items: last baseline; flex-wrap: wrap-reverse"><div id=y style="font-size: 30px">x<br>x</div><div id=z>x</div></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: flex containers' intrinsic widths match the render tree",
+            "[Layout][BlockLayout][css-flexbox-1]")
+  {
+    // Shrink-to-fit flex containers: rows and columns, wrapping, with gaps, items' limits and margins.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 300px; margin-bottom: 10px } .f { display: flex; float: left; clear: left; border: "
+      u8"1px solid } div div { border: 1px solid }",
+      u8R"html(<section><div id=a class=f style="flex-direction: column"><div>xx xxx</div><div>x</div></div>)html"
+      u8R"html(<div id=b class=f style="flex-wrap: wrap"><div>xx xxx</div><div>xxxx</div></div>)html"
+      u8R"html(<div id=c class=f style="gap: 7px"><div>xx</div><div style="margin: 0 4px">x</div><div>xxx</div></div>)html"
+      u8R"html(<div id=d class=f><div style="max-width: 20px">xx xxx</div><div style="min-width: 60px">x</div><div style="width: 30px; flex-basis: 50px">x</div></div>)html"
+      u8R"html(<div id=e class=f style="flex-direction: column; flex-wrap: wrap; height: 40px"><div style="height: 30px">xx</div><div style="height: 30px">xxx</div></div></section>)html"
+      u8R"html(<section style="position: relative; height: 60px"><div id=f style="display: flex; position: absolute; gap: 3px"><div>xx xx</div><div>x x x</div></div>)html"
+      u8R"html(<div id=g style="display: flex; position: absolute; top: 30px; right: 0; flex-direction: column"><div>xx xx</div><div>x</div></div></section>)html"
+      u8R"html(<section style="width: 30px"><div id=h class=f><div>xx xxx</div><div>xxxx xx</div></div></section>)html"));
+  }
 }
