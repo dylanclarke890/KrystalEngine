@@ -208,7 +208,16 @@ namespace krys::web::layout::tests
       ResolverFixture fixture {krys::move(markup)};
       (void)fixture.Document->UpdateLayout();
       auto tree = BoxTree::Build(*fixture.Document);
-      CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+      auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      // The viewport's scrollbars take room from the initial containing block, as the frame view's do.
+      const auto &view = *fixture.Document->View();
+      CHECK(BlockLayoutRectText(LayoutRect(LayoutPoint {}, fragments.BorderBoxRect.Size()))
+            == BlockLayoutRectText(
+              LayoutRect(0_lu, 0_lu, LayoutUnit(view.VisibleWidth()), LayoutUnit(view.VisibleHeight()))));
+      CHECK(fragments.HasVerticalScrollbar == static_cast<bool>(view.VerticalScrollbar()));
+      CHECK(fragments.HasHorizontalScrollbar == static_cast<bool>(view.HorizontalScrollbar()));
+      CHECK(SnappedRectI(fragments.ScrollableOverflow).Size() == view.ContentsSize());
+      CheckFragmentsMatchRenderTree(fragments, LayoutPoint {}, tree);
     }
   }
 
@@ -1539,5 +1548,31 @@ namespace krys::web::layout::tests
              u8"            \"xx\" at (0,10) size 20x10\n"
              u8"          line at (0,20) size 39x10\n"
              u8"            \"xx\" at (0,20) size 20x10\n");
+  }
+
+  TEST_CASE("BlockLayout: viewport scrollbars match the render tree", "[Layout][BlockLayout][css-overflow-3]")
+  {
+    // The viewport has scrollbars for the overflow propagated to it, from the root or else the body, which
+    // take room from the initial containing block.
+    auto check = [](const char8_t *style, const char8_t *body)
+    {
+      INFO(Catch::Detail::stringify(utf8_string(style))
+           << " " << Catch::Detail::stringify(utf8_string(body)));
+      CheckBlockLayoutMatchesRenderTree(AhemDocument(style, body));
+    };
+    check(u8"", u8R"html(<div style="height: 900px">xx xx</div>)html");
+    check(u8"", u8R"html(<div style="width: 1000px; height: 10px"></div>xx)html");
+    check(u8"", u8R"html(<div style="width: 1000px; height: 900px"></div>)html");
+    check(u8"", u8R"html(<div style="width: 790px; height: 590px"></div>)html");
+    check(u8"html { overflow: scroll }", u8R"html(<p>xx</p>)html");
+    check(u8"body { overflow: hidden }", u8R"html(<div style="height: 900px">xx</div>)html");
+    check(u8"html { overflow-y: hidden }", u8R"html(<div style="width: 1000px; height: 900px"></div>)html");
+    check(u8"html { scrollbar-width: thin }", u8R"html(<div style="height: 900px">xx</div>)html");
+    check(
+      u8"",
+      u8R"html(<div style="position: absolute; top: 700px; left: 900px; width: 10px; height: 10px"></div>)html");
+    check(u8"", u8R"html(<div style="position: fixed; top: 700px; width: 10px; height: 10px"></div>)html");
+    check(u8"html { direction: rtl }", u8R"html(<div style="height: 900px">xx</div>)html");
+    check(u8"html { direction: rtl }", u8R"html(<div style="width: 1000px; height: 10px"></div>)html");
   }
 }

@@ -66,6 +66,12 @@ namespace krys::boo::tests
       WaitForLoad(view);
       for (const auto &[id, position] : scrolls)
       {
+        // No id is the viewport's.
+        if (id.empty())
+        {
+          view.Document().View()->SetScrollPosition(position);
+          continue;
+        }
         auto element = view.Document().GetElementById(id);
         REQUIRE(element);
         element->ScrollTo(position.X(), position.Y());
@@ -82,6 +88,15 @@ namespace krys::boo::tests
                         view.Document().View()->BaseBackgroundColor());
       web::painting::FragmentScrollStates scrollStates;
       CollectFragmentScrollStates(fragments, tree, scrollStates);
+      // The viewport's, the frame view's.
+      const auto &frameView = *view.Document().View();
+      const auto *viewportScrollbar =
+        frameView.VerticalScrollbar() ? frameView.VerticalScrollbar() : frameView.HorizontalScrollbar();
+      scrollStates.insert_or_assign(
+        fragments.GeneratingBox.get(),
+        web::painting::FragmentScrollState {
+          frameView.GetScrollPosition(),
+          viewportScrollbar && viewportScrollbar->IsOverlayScrollbar() ? viewportScrollbar->Opacity() : 1.f});
       web::painting::PaintFragmentTree(tree, fragments, recorder, scrollStates);
       auto actual = fixture.Replayed(view, *recorder.TakeDisplayList());
 
@@ -428,6 +443,22 @@ namespace krys::boo::tests
       u8R"html(<div class=s style="overflow: auto; position: relative; z-index: 2">a b c d e f g h i j k l</div>)html"
       u8R"html(<div style="position: relative; z-index: 3; margin-top: -40px; height: 30px; background: plum"></div>)html",
       {{u8"v", {0, 14}}});
+  }
+
+  TEST_CASE("FragmentPainting: viewport scrollbars match the render tree's", "[FragmentPainting]")
+  {
+    // A document overflowing the viewport gets the view's scrollbars, which take room from the initial
+    // containing block and show the root's background under them; scrolled, everything but what's fixed to
+    // the viewport moves.
+    auto html =
+      u8R"html(<!DOCTYPE html><style>html { background: linear-gradient(lightblue, white) } body { margin: 6px; )html"
+      u8R"html(font: 12px "Liberation Sans" }</style>)html"
+      u8R"html(<div style="width: 360px; height: 260px; background: repeating-linear-gradient(45deg, coral 0 10px, )html"
+      u8R"html(gold 10px 20px)">Some text</div>)html"
+      u8R"html(<div style="position: fixed; right: 10px; bottom: 10px; width: 40px; height: 30px; background: navy"></div>)html"
+      u8R"html(<div style="position: absolute; left: 100px; top: 120px; width: 40px; height: 30px; background: green"></div>)html";
+    CheckFragmentPaintingMatchesRenderTree("viewport-scrollbars", html);
+    CheckFragmentPaintingMatchesRenderTree("viewport-scrolled", html, {{u8"", {30, 45}}});
   }
 
   TEST_CASE("FragmentPainting: border styles match the render tree's", "[FragmentPainting]")

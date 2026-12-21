@@ -1571,7 +1571,9 @@ namespace krys::web::painting
         return;
       }
       auto border = FragmentBorderWidths(style);
-      const auto &scrollbars = clip.ScrollbarSpace;
+      // The viewport's scrollbars are beside the initial containing block, not in it.
+      auto scrollbars =
+        Is<layout::InitialContainingBlock>(*clip.Box) ? RectEdges<LayoutUnit> {} : clip.ScrollbarSpace;
       auto rect = clip.BorderBox;
       rect.Contract({border.Left() + scrollbars.Left() + scrollbars.Right() + border.Right(),
                      border.Top() + scrollbars.Top() + scrollbars.Bottom() + border.Bottom()});
@@ -2498,7 +2500,9 @@ namespace krys::web::painting
                         const LayoutRect &borderBox, const FragmentPaintScope &scope,
                         float deviceScaleFactor) noexcept
     {
-      auto clips = ClipsOverflow(*fragment.GeneratingBox);
+      // The viewport clips and scrolls the document too.
+      auto clips =
+        ClipsOverflow(*fragment.GeneratingBox) || Is<layout::InitialContainingBlock>(*fragment.GeneratingBox);
       auto clip =
         FragmentOverflowClip {fragment.GeneratingBox.get(), borderBox, false, fragment.ScrollbarSpace};
       auto contentOffset = clips ? offset - FragmentScrollOffset(*fragment.GeneratingBox, scope) : offset;
@@ -2564,6 +2568,19 @@ namespace krys::web::painting
       return offset;
     }
 
+    /// @brief How far @p box moves back from where it was collected for being fixed to the viewport, which
+    /// clips it without moving it: by how far the document's scrolled.
+    KRYS_NODISCARD LayoutSize ViewportUnscrolledOffsetFor(const layout::Box &box,
+                                                          const FragmentPaintScope &scope) noexcept
+    {
+      if (!box.IsFixedPositioned()
+          || !Is<layout::InitialContainingBlock>(PaintedOutOfFlowContainingBlock(box)))
+      {
+        return {};
+      }
+      return FragmentScrollOffset(scope.Tree->Root(), scope);
+    }
+
     KRYS_NODISCARD int32 LayerZIndex(const layout::Box &box) noexcept
     {
       auto zIndex = box.Style().UsedZIndex().TryValue();
@@ -2620,7 +2637,7 @@ namespace krys::web::painting
         if (IsLayerFragment(child))
         {
           auto layerBorderBox = borderBox;
-          layerBorderBox.Move(UnscrolledOffsetFor(clips, box));
+          layerBorderBox.Move(UnscrolledOffsetFor(clips, box) + ViewportUnscrolledOffsetFor(box, scope));
           positioned.push_back(
             {&child, layerBorderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box)});
           if (EstablishesStackingContext(box))
@@ -2994,7 +3011,9 @@ namespace krys::web::painting
       List<PositionedFragment> positioned;
       auto rootClips = List<FragmentOverflowClip> {};
       auto contentOffset = offset;
-      if (!inlineBox && ClipsOverflow(*fragment.GeneratingBox))
+      if (!inlineBox
+          && (ClipsOverflow(*fragment.GeneratingBox)
+              || Is<layout::InitialContainingBlock>(*fragment.GeneratingBox)))
       {
         auto scrolled = FragmentScrollOffset(*fragment.GeneratingBox, scope);
         rootClips.push_back({fragment.GeneratingBox.get(), LayoutRect(offset, fragment.BorderBoxRect.Size()),
@@ -3046,7 +3065,7 @@ namespace krys::web::painting
         const auto &box = *child.GeneratingBox;
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
-        borderBox.Move(UnscrolledOffsetFor(clips, box));
+        borderBox.Move(UnscrolledOffsetFor(clips, box) + ViewportUnscrolledOffsetFor(box, scope));
         if (IsScrollContainerBox(box) && IsFragmentVisible(box.Style()))
         {
           GraphicsContextStateSaver stateSaver(context);
@@ -3073,6 +3092,97 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief The view @p root, the initial containing block's fragment, is laid out in: it, and the
+    /// viewport's scrollbars beside it.
+    KRYS_NODISCARD LayoutRect ViewRect(const BoxFragment &root) noexcept
+    {
+      const auto &space = root.ScrollbarSpace;
+      auto rect = root.BorderBoxRect;
+      return LayoutRect(rect.X() - space.Left(), rect.Y() - space.Top(),
+                        rect.Width() + space.Left() + space.Right(),
+                        rect.Height() + space.Top() + space.Bottom());
+    }
+
+    /// @brief Paints the viewport's scrollbars, over everything else, as the render tree's frame view paints
+    /// them: along the bottom and the end of the view, with the corner between them, styled by the root
+    /// element, with thumbs for how much of the document shows and how far it's scrolled.
+    void PaintViewportScrollbars(GraphicsContext &context, const BoxFragment &root,
+                                 const FragmentPaintScope &scope) noexcept
+    {
+      auto vertical = root.HasVerticalScrollbar;
+      auto horizontal = root.HasHorizontalScrollbar;
+      if (!vertical && !horizontal)
+      {
+        return;
+      }
+      auto &theme = ScrollbarTheme::Theme();
+      auto overlay = theme.UsesOverlayScrollbars();
+      const auto *rootElement = root.Children.empty() ? nullptr : root.Children.front().GeneratingBox.get();
+      const auto *rootStyle = rootElement && rootElement->IsDocumentBox() ? &rootElement->Style() : nullptr;
+      auto widthStyle = rootStyle
+                          ? css::ToPlatform<css::computed::ScrollbarWidth> {}(rootStyle->ScrollbarWidth())
+                          : ScrollbarWidth::Auto;
+      auto thickness = theme.ScrollbarThickness(widthStyle);
+      auto occupied = overlay ? 0 : thickness;
+      auto view = SnappedRectI(ViewRect(root));
+      auto onLeft = rootStyle && css::computed::ShouldPlaceVerticalScrollbarOnLeft(*rootStyle);
+      auto colours = rootStyle ? css::used::ScrollbarColor(*rootStyle) : Maybe<ScrollbarColor> {};
+      auto &document = scope.Tree->GetDocument();
+      auto dark = rootStyle && rootStyle->HasExplicitlySetColorScheme()
+                    ? document.UseDarkAppearance(rootStyle)
+                    : document.UseDarkAppearance(nullptr);
+      auto state = scope.ScrollStates->find(root.GeneratingBox.get());
+      auto opacity = state == scope.ScrollStates->end() ? 1.f : state->second.OverlayScrollbarOpacity;
+      auto scrolled = FragmentScrollOffset(*root.GeneratingBox, scope);
+      auto documentRect = SnappedRectI(root.ScrollableOverflow);
+      auto visible = SnappedRectI(root.BorderBoxRect).Size();
+      auto paintScrollbar = [&](const RectI &rect, ScrollbarOrientation orientation, int32 visibleSize,
+                                int32 totalSize, float position)
+      {
+        auto enabled = totalSize > visibleSize;
+        auto trackLength = orientation == ScrollbarOrientation::Horizontal ? rect.Width() : rect.Height();
+        auto [thumbPosition, thumbLength] =
+          theme.ThumbPositionAndLength(trackLength, visibleSize, totalSize, position, widthStyle, enabled);
+        theme.PaintScrollbar(context,
+                             {.Rect = rect,
+                              .Orientation = orientation,
+                              .WidthStyle = widthStyle,
+                              .Enabled = enabled,
+                              .Opacity = opacity,
+                              .ThumbPosition = thumbPosition,
+                              .ThumbLength = thumbLength,
+                              .OnLeft = onLeft,
+                              .DarkAppearance = dark,
+                              .Colours = colours},
+                             rect);
+      };
+      if (horizontal)
+      {
+        auto x = onLeft && vertical ? occupied : 0;
+        paintScrollbar(
+          RectI(view.X() + x, view.MaxY() - thickness, view.Width() - (vertical ? occupied : 0), thickness),
+          ScrollbarOrientation::Horizontal, visible.Width(), documentRect.Width(),
+          (scrolled.Width() - root.ScrollableOverflow.X() + root.BorderBoxRect.X()).ToFloat());
+      }
+      if (vertical)
+      {
+        paintScrollbar(RectI(onLeft ? view.X() : view.MaxX() - thickness, view.Y(), thickness,
+                             view.Height() - (horizontal ? occupied : 0)),
+                       ScrollbarOrientation::Vertical, visible.Height(), documentRect.Height(),
+                       (scrolled.Height() - root.ScrollableOverflow.Y() + root.BorderBoxRect.Y()).ToFloat());
+      }
+      if (!overlay && vertical && horizontal)
+      {
+        theme.PaintScrollCornerRect(
+          context,
+          RectI(onLeft ? view.X() : view.MaxX() - thickness, view.MaxY() - thickness, thickness, thickness),
+          colours);
+      }
+    }
+  }
+
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
                          float deviceScaleFactor) noexcept
@@ -3089,8 +3199,12 @@ namespace krys::web::painting
       auto area = FragmentBackgroundArea {};
       area.LayersStyle = &scope.CanvasBackgroundBox->Style();
       area.BoxStyle = &rootStyle;
-      area.Rect = root.BorderBoxRect;
-      area.ImageRect = root.BorderBoxRect;
+      // Over the whole view, under its scrollbars too, as if the document reached under them; and
+      // scrolled with the document.
+      auto scrolled = FragmentScrollOffset(*root.GeneratingBox, scope);
+      rootBox.Move(-scrolled);
+      area.Rect = ViewRect(root);
+      area.ImageRect = area.Rect;
       area.Border = FragmentBorderWidths(rootStyle);
       area.Padding = FragmentPadding(rootElement, rootBox.Size(), area.Border);
       area.RootBox = rootBox;
@@ -3099,9 +3213,13 @@ namespace krys::web::painting
       PaintFragmentBackground(context, area, scope, deviceScaleFactor);
     }
     PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
+    auto viewportScroll = FragmentScrollOffset(*root.GeneratingBox, scope);
     if (ScrollbarTheme::Theme().UsesOverlayScrollbars())
     {
-      PaintOverlayScrollbars(context, root, {}, scope, {}, deviceScaleFactor);
+      PaintOverlayScrollbars(context, root, root.BorderBoxRect.Location() - viewportScroll, scope,
+                             {{root.GeneratingBox.get(), root.BorderBoxRect, false, {}, viewportScroll}},
+                             deviceScaleFactor);
     }
+    PaintViewportScrollbars(context, root, scope);
   }
 }
