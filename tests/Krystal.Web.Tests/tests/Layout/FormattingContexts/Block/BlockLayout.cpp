@@ -2059,4 +2059,20 @@ namespace krys::web::layout::tests
       u8R"html(<section style="grid-template-columns: 20px repeat(auto-fit, 40px) 30px; gap: 6px; justify-content: space-between"><div id=u>x</div><div id=v style="grid-column: -2">x</div><div id=w style="grid-column: -3">x</div></section>)html"
       u8R"html(<section style="grid-template-rows: repeat(auto-fill, 25px); min-height: 60px; grid-auto-flow: column"><div id=x>x</div><div id=y>x</div><div id=z>x</div><div id=z1>x</div></section>)html"));
   }
+
+  TEST_CASE("BlockLayout: grid baselines match the render tree", "[Layout][BlockLayout][css-grid-2]")
+  {
+    // An inline grid sits on the line by its first row's first item, or one aligned by its baseline there;
+    // a grid aligned by its baseline in a flex line by the same, and by its last row's for `last baseline`.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 400px; margin-bottom: 10px } .g { display: inline-grid; grid-template-columns: "
+      u8"40px 40px; border: 1px solid; vertical-align: baseline } .g > span { border: 1px solid }",
+      u8R"html(<section>xx <span id=a class=g><span style="padding-top: 8px">x</span><span>xx<br>xx</span><span>x</span></span> xx)html"
+      u8R"html( <span id=b class=g style="align-items: start"><span style="padding-top: 3px">x</span><span style="align-self: baseline; padding-top: 12px">x</span></span>)html"
+      u8R"html( <span id=c class=g><span style="grid-column: 2; grid-row: 1">x</span><span style="grid-column: 1; grid-row: 1 / 3"></span></span>)html"
+      u8R"html( <span id=d class=g style="grid-template-rows: 30px"><span style="overflow: hidden">x</span></span> xx</section>)html"
+      u8R"html(<section style="display: flex; align-items: baseline"><div id=e style="display: grid; grid-template-columns: 30px 30px; margin-top: 5px"><div>x</div><div style="font-size: 20px">x</div><div>x</div></div>)html"
+      u8R"html(<div id=f style="font-size: 30px">x</div><div id=g style="display: grid; align-self: last baseline"><div>x</div><div style="padding-bottom: 9px">x</div></div>)html"
+      u8R"html(<div id=h style="display: grid; align-self: last baseline; grid-template-columns: 20px 20px"><div>x</div><div style="grid-row: 1 / 3">x<br>x<br>x</div><div style="padding-top: 2px">x</div></div></section>)html"));
+  }
 }

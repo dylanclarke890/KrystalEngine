@@ -3041,6 +3041,8 @@ namespace krys::web::layout
           auto grid = LayoutGridItems(box, usedWidth, definiteHeight, minHeight, maxHeight,
                                       LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
           contentHeight = grid.Height;
+          baseline = grid.LastBaseline;
+          firstBaseline = grid.FirstBaseline;
           flexItemsBottom = grid.ItemsBottom;
         }
         else if (HasInlineContent(box))
@@ -4582,8 +4584,8 @@ namespace krys::web::layout
       /// @brief Lays a grid container's items out in its content box, @p width wide and @p definiteHeight
       /// high if that's definite, or else between @p minHeight and @p maxHeight, at @p contentOrigin in its
       /// border box, as the render tree does: its tracks sized, each item in its grid area, aligned by its
-      /// self alignment or its auto margins. FIXME: Baselines, and absolutely positioned children's static
-      /// positions.
+      /// self alignment or its auto margins, and its baselines from them. FIXME: Absolutely positioned
+      /// children's static positions, and items aligned by their baselines.
       /// @see https://drafts.csswg.org/css-grid-2/#layout-algorithm
       KRYS_NODISCARD FlexContentLayout LayoutGridItems(const ElementBox &container, LayoutUnit width,
                                                        Maybe<LayoutUnit> definiteHeight,
@@ -4609,6 +4611,20 @@ namespace krys::web::layout
           GridTrackSizer::Layout(container, measurer, width, definiteHeight, minHeight, maxHeight);
         auto leftToRight = style.IsLeftToRightDirection();
         auto result = FlexContentLayout {tracks.ContentHeight};
+
+        // What the container's baselines come from.
+        struct GridBaselineItem
+        {
+          GridArea Area;
+          bool AlignsByBaseline {false};
+          css::used::SelfPosition Alignment;
+          LayoutUnit Top;
+          LayoutUnit Height;
+          Maybe<LayoutUnit> FirstBaseline;
+          Maybe<LayoutUnit> LastBaseline;
+        };
+
+        List<GridBaselineItem> baselineItems;
         for (const auto &[item, area] : tracks.Items)
         {
           const auto &itemStyle = item->Style();
@@ -4682,10 +4698,74 @@ namespace krys::web::layout
                                       contentOrigin.Y() + columnAxisOffset);
           _layoutState->EnsureGeometryForBox(*item).SetTopLeft(location);
           result.ItemsBottom = std::max(result.ItemsBottom, location.Y() + size.Height() + margin.Bottom);
+          auto columnAxisAlignment = GridItemAlignment(container, *item, false).Position();
+          baselineItems.push_back({area,
+                                   (columnAxisAlignment == css::used::SelfPosition::Baseline
+                                    || columnAxisAlignment == css::used::SelfPosition::LastBaseline)
+                                     && !topIsAuto && !bottomIsAuto,
+                                   columnAxisAlignment, location.Y(), size.Height(), laidOut.FirstBaseline,
+                                   laidOut.Baseline});
           // Relative positioning moves the item where it's painted.
           location.Move(RelativePositionOffset(itemStyle, areaWidth, areaHeight));
           laidOut.Fragment.BorderBoxRect = LayoutRect(location, size);
           fragment.Children.push_back(krys::move(laidOut.Fragment));
+        }
+
+        // The container's first baseline is that of the first item in its first row, by columns, that's
+        // aligned by its first baseline there, or else of the first item in that row; its last baseline the
+        // same in its last row, from the last column; each the item's own baseline, or else its border box's
+        // bottom, as the render tree has it.
+        // @see https://drafts.csswg.org/css-grid-2/#grid-baselines
+        auto rowCount = static_cast<uint32>(tracks.Rows.Sizes.size());
+        auto columnCount = static_cast<uint32>(tracks.Columns.Sizes.size());
+        if (!baselineItems.empty() && !container.IsLayoutContainmentBox())
+        {
+          auto baselineItemOf = [&](bool first) -> const GridBaselineItem *
+          {
+            auto row = first ? 0u : rowCount - 1;
+            const GridBaselineItem *fallback = nullptr;
+            for (uint32 index = 0; index < columnCount; ++index)
+            {
+              auto column = first ? index : columnCount - index - 1;
+              for (const auto &candidate : baselineItems)
+              {
+                const auto &rows = candidate.Area.Rows;
+                const auto &columns = candidate.Area.Columns;
+                if (row < rows.StartLine() || row >= rows.EndLine() || column < columns.StartLine()
+                    || column >= columns.EndLine())
+                {
+                  continue;
+                }
+                // Its alignment context is its first row for `baseline`, its last for `last baseline`.
+                if (candidate.AlignsByBaseline
+                    && row
+                         == (candidate.Alignment == css::used::SelfPosition::Baseline
+                               ? candidate.Area.Rows.StartLine()
+                               : candidate.Area.Rows.EndLine() - 1))
+                {
+                  return &candidate;
+                }
+                if (!fallback)
+                {
+                  fallback = &candidate;
+                }
+              }
+            }
+            return fallback;
+          };
+          auto baselineOf = [](const GridBaselineItem *item,
+                               const Maybe<LayoutUnit> &own) -> Maybe<LayoutUnit>
+          {
+            if (!item)
+            {
+              return null;
+            }
+            return LayoutUnit(item->Top.ToInt()) + own.value_or(item->Height);
+          };
+          const auto *firstItem = baselineItemOf(true);
+          const auto *lastItem = baselineItemOf(false);
+          result.FirstBaseline = baselineOf(firstItem, firstItem ? firstItem->FirstBaseline : null);
+          result.LastBaseline = baselineOf(lastItem, lastItem ? lastItem->LastBaseline : null);
         }
         return result;
       }
@@ -6615,8 +6695,8 @@ namespace krys::web::layout
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
-        // An inline table's is its first row's, and an inline flex container's its first line's. FIXME: An
-        // inline grid container's.
+        // An inline table's is its first row's, an inline flex container's its first line's, and an inline
+        // grid container's its first row's.
         auto baseline = box.IsInlineTableBox() || box.Style().Display() == css::computed::Display::InlineFlex
                             || box.Style().Display() == css::computed::Display::InlineGrid
                           ? laidOut.FirstBaseline
