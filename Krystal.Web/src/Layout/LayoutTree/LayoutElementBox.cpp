@@ -211,6 +211,13 @@ namespace krys::web::layout
     }
   }
 
+  void ElementBox::SetReplacedContent(UniquePtr<ElementBox> content) noexcept
+  {
+    krys_debug_assert(IsReplacedBox());
+    content->_parent = ShareCheckedPtr(this);
+    _replacedData->Content = krys::move(content);
+  }
+
   bool ElementBox::HasIntrinsicWidth() const noexcept
   {
     return (_replacedData && _replacedData->IntrinsicSize) || Style().LogicalWidth().IsIntrinsic();

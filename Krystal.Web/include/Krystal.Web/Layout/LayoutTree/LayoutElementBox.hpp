@@ -88,6 +88,7 @@ namespace krys::web::layout
       bool HasNaturalWidth {true};
       bool HasNaturalHeight {true};
       RefPtr<web::Image> Image;
+      UniquePtr<ElementBox> Content;
     };
 
     UniquePtr<Box> _firstChild;
@@ -205,6 +206,15 @@ namespace krys::web::layout
     {
       return _replacedData ? _replacedData->Image.get() : nullptr;
     }
+
+    /// @brief The box that holds those of an `<svg>`'s content. It isn't a child, as nothing around a
+    /// replaced box is laid out by what's in it.
+    KRYS_NODISCARD const ElementBox *ReplacedContent() const noexcept
+    {
+      return _replacedData ? _replacedData->Content.get() : nullptr;
+    }
+
+    void SetReplacedContent(UniquePtr<ElementBox> content) noexcept;
 
     void SetListMarkerAttributes(EnumSet<ListMarkerAttribute> listMarkerAttributes) noexcept
     {

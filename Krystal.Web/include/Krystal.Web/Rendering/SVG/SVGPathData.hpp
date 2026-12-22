@@ -21,6 +21,16 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
+namespace krys::web::svg
+{
+  class LengthContext;
+}
+
 namespace krys::web
 {
   class Path;
@@ -29,4 +39,9 @@ namespace krys::web
   /// @brief The path of a shape element (`<circle>`, `<ellipse>`, `<line>`, `<path>`, `<polygon>`,
   /// `<polyline>` or `<rect>`), empty for other elements.
   KRYS_NODISCARD Path PathFromGraphicsElement(const SVGElement &) noexcept;
+
+  /// @brief The path of the shape element @p element with @p style, its lengths resolved with
+  /// @p lengthContext. Without a style, only the shapes whose geometry isn't given by properties have one.
+  KRYS_NODISCARD Path PathFromShape(const SVGElement &element, const css::ComputedStyle *style,
+                                    const svg::LengthContext &lengthContext) noexcept;
 }

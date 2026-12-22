@@ -69,6 +69,7 @@
 #include "Krystal.Web/MathML/Elements/MathMLMencloseElement.hpp"
 #include "Krystal.Web/Painting/ListBoxPainter.hpp"
 #include "Krystal.Web/Painting/MathPainter.hpp"
+#include "Krystal.Web/Painting/SVGPainter.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
@@ -1265,9 +1266,9 @@ namespace krys::web::painting
       return rect;
     }
 
-    /// @brief Paints the image a replaced box's @p fragment shows, whose border box is @p borderBox, where
-    /// its `object-fit` and `object-position` put it, clipped to its content box, in its `image-orientation`
-    /// and with the interpolation its `image-rendering` asks for.
+    /// @brief Paints the SVG or image a replaced box's @p fragment shows, whose border box is @p borderBox.
+    /// An image is where its `object-fit` and `object-position` put it, clipped to its content box, in its
+    /// `image-orientation` and with the interpolation its `image-rendering` asks for.
     void PaintReplacedContent(GraphicsContext &context, const BoxFragment &fragment,
                               const LayoutRect &borderBox, const FragmentPaintScope &scope,
                               float deviceScaleFactor) noexcept
@@ -1284,6 +1285,24 @@ namespace krys::web::painting
       contentBox.MoveBy(borderBox.Location());
       const auto &box = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
       const auto &style = box.Style();
+      auto isRounded = css::computed::HasBorderRadius(style);
+      GraphicsContextStateSaver roundedStateSaver(context, isRounded);
+      if (isRounded)
+      {
+        // Rounded as its content box is, inside its borders and padding.
+        auto border = FragmentBorderWidths(style);
+        auto insets = border + FragmentPadding(fragment, borderBox.Size(), border);
+        BorderShape::ShapeForBorderRect(style, borderBox, insets)
+          .ClipToInnerShape(context, deviceScaleFactor);
+      }
+      if (fragment.SVG)
+      {
+        if (IsFragmentVisible(style))
+        {
+          PaintSVG(context, *fragment.SVG, borderBox, contentBox, deviceScaleFactor);
+        }
+        return;
+      }
       // A generated image has no natural size, and fills its content box.
       auto naturalSize = fragment.GeneratedImage || !box.HasIntrinsicWidth() || !box.HasIntrinsicHeight()
                            ? LayoutSize {}
@@ -5042,7 +5061,7 @@ namespace krys::web::painting
     }
 
     /// @brief The bounds of what @p fragment, at @p offset, and everything under it paint, or of the pieces
-    /// of @p inlineBox on its lines and what's in it: their border boxes and lines' content.
+    /// of @p inlineBox on its lines and what's in it: their border boxes, and lines' and SVG content.
     KRYS_NODISCARD LayoutRect FragmentLayerBounds(const BoxFragment &fragment, LayoutPoint offset,
                                                   const layout::Box *inlineBox) noexcept
     {
@@ -5069,6 +5088,13 @@ namespace krys::web::painting
         auto childOffset = offset;
         childOffset.MoveBy(child.BorderBoxRect.Location());
         bounds.Unite(FragmentLayerBounds(child, childOffset, nullptr));
+      }
+      if (fragment.SVG)
+      {
+        auto contentBox = fragment.ContentBoxRect;
+        contentBox.MoveBy(offset);
+        bounds.Unite(
+          SVGPaintedBounds(*fragment.SVG, LayoutRect(offset, fragment.BorderBoxRect.Size()), contentBox));
       }
       return bounds;
     }

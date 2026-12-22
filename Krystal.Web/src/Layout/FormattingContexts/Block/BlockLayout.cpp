@@ -100,6 +100,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/SVG/SVGLayout.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp"
 #include "Krystal.Web/Layout/LayoutState.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
@@ -12033,6 +12034,7 @@ namespace krys::web::layout
         break;
       }
     }
+    LayOutSVGContents(fragment, tree);
     return fragment;
   }
 

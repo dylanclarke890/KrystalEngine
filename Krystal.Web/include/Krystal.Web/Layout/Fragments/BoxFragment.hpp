@@ -10,6 +10,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Layout/Fragments/MathFragment.hpp"
+#include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web
@@ -261,6 +262,9 @@ namespace krys::web::layout
 
     /// @brief What a MathML element's box draws besides its children, if anything.
     RefPtr<const MathFragment> Math;
+
+    /// @brief For an outermost `<svg>`, its content.
+    RefPtr<const SVGRootFragment> SVG;
 
     /// @brief The boxes whose backgrounds a table cell paints under its own: its column group's, column's,
     /// row group's and row's.

@@ -132,22 +132,25 @@ namespace krys::web
     {
       return _supplementalTransform ? *_supplementalTransform : AffineTransform {};
     }
-    const auto &style = renderer->Style();
-    auto referenceBox = renderer->TransformReferenceBoxRect();
+    return AnimatedLocalTransform(renderer->Style(),
+                                  TransformOperationData(renderer->TransformReferenceBoxRect(), renderer));
+  }
 
+  AffineTransform
+    SVGGraphicsElement::AnimatedLocalTransform(const css::ComputedStyle &style,
+                                               const TransformOperationData &data) const noexcept
+  {
     // The transform properties, if any is set; the transform attribute counts only if `transform` isn't.
     AffineTransform transform;
     bool hasTransformProperty = css::computed::HasTransform(style);
     if (hasTransformProperty || !style.Translate().IsNone() || !style.Scale().IsNone()
         || !style.Rotate().IsNone())
     {
-      transform =
-        css::TransformResolver::ComputeTransform(style, TransformOperationData(referenceBox, renderer))
-          .ToAffineTransform();
+      transform = css::TransformResolver::ComputeTransform(style, data).ToAffineTransform();
     }
     if (!hasTransformProperty && !Transform().IsEmpty())
     {
-      auto origin = css::TransformResolver::ComputeTransformOrigin(style, referenceBox).XY();
+      auto origin = css::TransformResolver::ComputeTransformOrigin(style, data.BoundingBox).XY();
       transform.Translate(origin);
       transform *= Transform().Concatenate();
       transform.Translate(-origin.X(), -origin.Y());

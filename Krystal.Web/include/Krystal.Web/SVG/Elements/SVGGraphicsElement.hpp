@@ -86,6 +86,10 @@ namespace krys::web
     /// transform origin, then any from `<animateMotion>`.
     KRYS_NODISCARD virtual AffineTransform AnimatedLocalTransform() const noexcept;
 
+    /// @brief The same, with @p style and in the reference box of @p data.
+    KRYS_NODISCARD AffineTransform AnimatedLocalTransform(const css::ComputedStyle &style,
+                                                          const TransformOperationData &data) const noexcept;
+
     KRYS_NODISCARD AffineTransform *EnsureSupplementalTransform() noexcept override;
 
     KRYS_NODISCARD AffineTransform *SupplementalTransform() const noexcept override

@@ -54,8 +54,7 @@ namespace krys::web::svg
   }
 
   LengthContext::LengthContext(const SVGElement *element, Maybe<SizeF> viewportSize) noexcept
-      : _element(CreateWeakPtr(const_cast<SVGElement *>(element))),
-        _viewportSize(element ? null : viewportSize)
+      : _element(CreateWeakPtr(const_cast<SVGElement *>(element))), _viewportSize(viewportSize)
   {
   }
 
@@ -68,7 +67,7 @@ namespace krys::web::svg
     krys_debug_assert(units != SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN);
     if (units == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)
     {
-      LengthContext context(element, viewport.Size());
+      LengthContext context(element, element ? null : Maybe<SizeF>(viewport.Size()));
       return {x.Value(context), y.Value(context), width.Value(context), height.Value(context)};
     }
     auto size = viewport.Size();

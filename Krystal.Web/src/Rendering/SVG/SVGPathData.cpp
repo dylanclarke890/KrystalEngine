@@ -37,17 +37,9 @@ namespace krys::web
 {
   namespace
   {
-    Path PathFromCircleElement(const SVGCircleElement &element) noexcept
+    Path CirclePath(const css::ComputedStyle &style, const svg::LengthContext &lengthContext) noexcept
     {
-      RenderElement *renderer = element.Renderer();
-      if (!renderer)
-      {
-        return {};
-      }
-
       Path path;
-      const auto &style = renderer->Style();
-      svg::LengthContext lengthContext(&element);
       float r = lengthContext.ValueForLength(style.R(), style.UsedZoomForLength());
       if (r > 0)
       {
@@ -60,26 +52,18 @@ namespace krys::web
       return path;
     }
 
-    Path PathFromEllipseElement(const SVGEllipseElement &element) noexcept
+    Path EllipsePath(const css::ComputedStyle &style, const svg::LengthContext &lengthContext) noexcept
     {
-      RenderElement *renderer = element.Renderer();
-      if (!renderer)
-      {
-        return {};
-      }
-
-      const auto &style = renderer->Style();
-      svg::LengthContext lengthContext(&element);
-      float rx =
-        lengthContext.ValueForLength(style.Rx(), style.UsedZoomForLength(), svg::LengthDirection::Horizontal);
-      if (rx <= 0)
-      {
-        return {};
-      }
-
-      float ry =
-        lengthContext.ValueForLength(style.Ry(), style.UsedZoomForLength(), svg::LengthDirection::Vertical);
-      if (ry <= 0)
+      // A radius that's `auto` is as long as the other.
+      const auto &rxValue = style.Rx().IsAuto() ? style.Ry() : style.Rx();
+      const auto &ryValue = style.Ry().IsAuto() ? style.Rx() : style.Ry();
+      auto rx = lengthContext.ValueForLength(rxValue, style.UsedZoomForLength(),
+                                             style.Rx().IsAuto() ? svg::LengthDirection::Vertical
+                                                                 : svg::LengthDirection::Horizontal);
+      auto ry = lengthContext.ValueForLength(ryValue, style.UsedZoomForLength(),
+                                             style.Ry().IsAuto() ? svg::LengthDirection::Horizontal
+                                                                 : svg::LengthDirection::Vertical);
+      if (rx <= 0 || ry <= 0)
       {
         return {};
       }
@@ -93,18 +77,12 @@ namespace krys::web
       return path;
     }
 
-    Path PathFromLineElement(const SVGLineElement &element) noexcept
+    Path PathFromLineElement(const SVGLineElement &element, const svg::LengthContext &lengthContext) noexcept
     {
       Path path;
-      svg::LengthContext lengthContext(&element);
       path.MoveTo(PointF(element.X1().Value(lengthContext), element.Y1().Value(lengthContext)));
       path.AddLineTo(PointF(element.X2().Value(lengthContext), element.Y2().Value(lengthContext)));
       return path;
-    }
-
-    Path PathFromPathElement(const SVGPathElement &element) noexcept
-    {
-      return element.GetPath();
     }
 
     Path PathFromPolygonElement(const SVGPolygonElement &element) noexcept
@@ -147,17 +125,9 @@ namespace krys::web
       return path;
     }
 
-    Path PathFromRectElement(const SVGRectElement &element) noexcept
+    Path RectPath(const css::ComputedStyle &style, const svg::LengthContext &lengthContext) noexcept
     {
-      RenderElement *renderer = element.Renderer();
-      if (!renderer)
-      {
-        return {};
-      }
-
-      const auto &style = renderer->Style();
       auto usedZoom = style.UsedZoomForLength();
-      svg::LengthContext lengthContext(&element);
       auto size =
         SizeF {lengthContext.ValueForLength(style.Width(), usedZoom, svg::LengthDirection::Horizontal),
                lengthContext.ValueForLength(style.Height(), usedZoom, svg::LengthDirection::Vertical)};
@@ -231,21 +201,40 @@ namespace krys::web
 
   Path PathFromGraphicsElement(const SVGElement &element) noexcept
   {
-    if (auto *circle = DynamicDowncast<SVGCircleElement>(element))
+    if (auto *use = DynamicDowncast<SVGUseElement>(element))
     {
-      return PathFromCircleElement(*circle);
-    }
-    if (auto *ellipse = DynamicDowncast<SVGEllipseElement>(element))
-    {
-      return PathFromEllipseElement(*ellipse);
-    }
-    if (auto *line = DynamicDowncast<SVGLineElement>(element))
-    {
-      return PathFromLineElement(*line);
+      return PathFromUseElement(*use);
     }
     if (auto *path = DynamicDowncast<SVGPathElement>(element))
     {
-      return PathFromPathElement(*path);
+      return path->GetPath();
+    }
+    auto *renderer = element.Renderer();
+    return PathFromShape(element, renderer ? &renderer->Style() : nullptr, svg::LengthContext(&element));
+  }
+
+  Path PathFromShape(const SVGElement &element, const css::ComputedStyle *style,
+                     const svg::LengthContext &lengthContext) noexcept
+  {
+    if (style && Is<SVGCircleElement>(element))
+    {
+      return CirclePath(*style, lengthContext);
+    }
+    if (style && Is<SVGEllipseElement>(element))
+    {
+      return EllipsePath(*style, lengthContext);
+    }
+    if (style && Is<SVGRectElement>(element))
+    {
+      return RectPath(*style, lengthContext);
+    }
+    if (style && Is<SVGPathElement>(element))
+    {
+      return SVGPathElement::GetPath(*style);
+    }
+    if (auto *line = DynamicDowncast<SVGLineElement>(element))
+    {
+      return PathFromLineElement(*line, lengthContext);
     }
     if (auto *polygon = DynamicDowncast<SVGPolygonElement>(element))
     {
@@ -255,15 +244,6 @@ namespace krys::web
     {
       return PathFromPolylineElement(*polyline);
     }
-    if (auto *rect = DynamicDowncast<SVGRectElement>(element))
-    {
-      return PathFromRectElement(*rect);
-    }
-    if (auto *use = DynamicDowncast<SVGUseElement>(element))
-    {
-      return PathFromUseElement(*use);
-    }
-
     return {};
   }
 }

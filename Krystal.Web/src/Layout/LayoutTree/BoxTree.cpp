@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -41,6 +42,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/SVG/SVGLayout.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
@@ -425,6 +427,9 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-content-3/#quote-values
       int32 QuoteDepth {0};
 
+      /// @brief Whether the boxes being created are an outermost `<svg>`'s content.
+      bool IsInSVG {false};
+
       /// @brief Notes that @p box starts, for the next text's previous character.
       void StartBox(const Box &box) noexcept
       {
@@ -456,6 +461,10 @@ namespace krys::web::layout
         // SVG is laid out in its outermost `<svg>`'s box, and is left out anywhere else.
         if (auto *svgElement = DynamicDowncast<SVGElement>(*element))
         {
+          if (IsInSVG)
+          {
+            return CreateSVGContentBox(*svgElement, *style);
+          }
           auto *svg = DynamicDowncast<SVGSvgElement>(*svgElement);
           return svg && svgElement->IsValid() && svg->IsOutermostSVGSVGElement() ? CreateSvgBox(*svg, *style)
                                                                                  : nullptr;
@@ -661,10 +670,10 @@ namespace krys::web::layout
         auto boxStyle = css::ComputedStyle::Clone(style);
         if (display != css::computed::Display::InlineBlock)
         {
-          boxStyle.SetDisplay(css::computed::IsInlineType(display)
-                                  || css::computed::IsInternalTableBox(display)
-                                ? css::computed::Display::Inline
-                                : css::computed::Display::Block);
+          boxStyle.SetEffectiveDisplay(css::computed::IsInlineType(display)
+                                           || css::computed::IsInternalTableBox(display)
+                                         ? css::computed::Display::Inline
+                                         : css::computed::Display::Block);
         }
         return boxStyle;
       }
@@ -736,7 +745,39 @@ namespace krys::web::layout
           krys::move(attributes), krys::move(*boxStyle));
         StartBox(*box);
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(svg)));
+        auto content = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+          CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
+        AppendSVGContentBoxes(*content, svg);
+        box->SetReplacedContent(krys::move(content));
         return box;
+      }
+
+      /// @brief The box @p element, which is in an outermost `<svg>`, generates for its layout, with those of
+      /// what's in it, or null if it isn't rendered.
+      KRYS_NODISCARD UniquePtr<Box> CreateSVGContentBox(SVGElement &element,
+                                                        const css::ComputedStyle &style) noexcept
+      {
+        if (!static_cast<Element &>(element).RendererIsNeeded(style)
+            || !SVGFragmentTypeOf(element, style.Display()))
+        {
+          return nullptr;
+        }
+        auto box = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
+          css::ComputedStyle::Clone(style));
+        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(element)));
+        AppendSVGContentBoxes(*box, element);
+        return box;
+      }
+
+      void AppendSVGContentBoxes(ElementBox &box, SVGElement &element) noexcept
+      {
+        auto inSVG = SetForScope(IsInSVG, true);
+        for (auto &child : CreateChildBoxes(element, box))
+        {
+          box.AppendChild(krys::move(child));
+        }
       }
 
       /// @brief A replaced box showing @p image's image, sized by it once it has loaded.
@@ -1204,8 +1245,9 @@ namespace krys::web::layout
                                   const css::ComputedStyle &parentStyle,
                                   List<UniquePtr<Box>> &children) noexcept
       {
-        // Of MathML, only tokens have generated content, as only they have text.
-        if (const auto *math = DynamicDowncast<MathMLElement>(host); math && !math->IsMathMLToken())
+        // Of MathML, only tokens have generated content, as only they have text, and SVG elements have none.
+        if (const auto *math = DynamicDowncast<MathMLElement>(host);
+            (math && !math->IsMathMLToken()) || Is<SVGElement>(host))
         {
           return;
         }
@@ -1792,8 +1834,10 @@ namespace krys::web::layout
         for (auto &childNode : dom::ComposedTreeChildren(parent))
         {
           auto *child = &childNode;
-          // Only tokens show text, and only MathML is laid out in the others.
-          if (Is<MathMLElement>(parent) && !parent.ChildShouldCreateRenderer(*child))
+          // Of MathML, only tokens show text, and only MathML is laid out in the others. SVG elements hold
+          // only the SVG that may be in them.
+          if ((Is<MathMLElement>(parent) || Is<SVGElement>(parent))
+              && !parent.ChildShouldCreateRenderer(*child))
           {
             continue;
           }

@@ -83,9 +83,14 @@ namespace krys::web
     {
       return _pathData->CurrentValue().ToPath();
     }
-    if (const auto &pathFunction = renderer->Style().D().TryPath())
+    return GetPath(renderer->Style());
+  }
+
+  Path SVGPathElement::GetPath(const css::ComputedStyle &style) noexcept
+  {
+    if (const auto &pathFunction = style.D().TryPath())
     {
-      return css::ComputePath(pathFunction->Parameters, RectF {}, renderer->Style().UsedZoomForLength());
+      return css::ComputePath(pathFunction->Parameters, RectF {}, style.UsedZoomForLength());
     }
     return {};
   }

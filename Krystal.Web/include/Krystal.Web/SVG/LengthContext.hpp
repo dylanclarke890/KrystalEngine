@@ -32,7 +32,8 @@ namespace krys::web::svg
 
   public:
     /// @param element The element whose style and SVG viewport lengths resolve against.
-    /// @param viewportSize The SVG viewport size without an element; without either, percentages are of 100.
+    /// @param viewportSize The SVG viewport size, in place of the one the element is in; without either,
+    /// percentages are of 100.
     explicit LengthContext(const SVGElement *element, Maybe<SizeF> viewportSize = null) noexcept;
 
     ~LengthContext() noexcept;

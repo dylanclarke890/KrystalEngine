@@ -2664,4 +2664,237 @@ namespace krys::boo::tests
       u8R"html(/mi></menclose><menclose notation="left bottom" style="padding: 4px"><mi>x</mi)html"
       u8R"html(></menclose></math>)html");
   }
+
+  TEST_CASE("FragmentPainting: SVG shapes match the render tree's", "[FragmentPainting][SVG]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg shapes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100><rect x=10 y=10 wid)html"
+      u8R"html(th=50 height=30 fill=red /><circle cx=100 cy=40 r=25 fill=blue stroke=lime str)html"
+      u8R"html(oke-width=5 /><path d="M130 10L180 60L140 90z" fill=orange stroke=black stroke)html"
+      u8R"html(-width=3 /></svg><br><svg width=200 height=100 fill=none stroke=teal stroke-wi)html"
+      u8R"html(dth=8><line x1=10 y1=10 x2=80 y2=80 stroke-linecap=round /><polyline points="1)html"
+      u8R"html(00,10 130,80 160,10" stroke-linejoin=round /><polygon points="170,10 190,80 17)html"
+      u8R"html(5,80" stroke-linejoin=bevel /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg strokes and opacity",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 stroke=purple strok)html"
+      u8R"html(e-width=6><rect x=10 y=10 width=60 height=40 fill=gold stroke-dasharray="10 5")html"
+      u8R"html( /><circle cx=120 cy=40 r=30 fill=pink stroke-dasharray="3 6" stroke-dashoffse)html"
+      u8R"html(t=4 stroke-linecap=round /></svg><br><svg width=200 height=100 fill="rgb(255 0)html"
+      u8R"html( 0 / 50%)" stroke="rgb(0 0 255 / 50%)" stroke-width=10><rect x=10 y=10 width=6)html"
+      u8R"html(0 height=40 fill-opacity=.5 stroke-opacity=.5 /><rect x=100 y=10 width=60 heig)html"
+      u8R"html(ht=40 opacity=.5 /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg groups",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100><g opacity=.5><rect)html"
+      u8R"html( x=10 y=10 width=60 height=40 fill=red /><rect x=40 y=30 width=60 height=40 fi)html"
+      u8R"html(ll=blue /></g><g transform="translate(100 0) rotate(20)" opacity=.3><rect x=10)html"
+      u8R"html( y=10 width=60 height=40 fill=red stroke=black stroke-width=6 /></g></svg><br>)html"
+      u8R"html(<svg width=200 height=100 style="background:yellow"><rect x=10 y=10 width=60 h)html"
+      u8R"html(eight=40 fill=red style="mix-blend-mode:multiply" /><rect x=40 y=30 width=60 h)html"
+      u8R"html(eight=40 fill=cyan style="mix-blend-mode:multiply" /><g style="isolation:isola)html"
+      u8R"html(te"><rect x=120 y=30 width=60 height=40 fill=cyan style="mix-blend-mode:multip)html"
+      u8R"html(ly" /></g></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg fill rules and edges",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100><path fill-rule=eve)html"
+      u8R"html(nodd d="M10 10h80v80h-80z M30 30h40v40h-40z" /><path fill-rule=nonzero d="M110)html"
+      u8R"html( 10h80v80h-80z M130 30h40v40h-40z" /></svg><br><svg width=200 height=100 shape)html"
+      u8R"html(-rendering=crispEdges><circle cx=50 cy=50 r=40 fill=red /><line x1=100.5 y1=10)html"
+      u8R"html(.3 x2=190 y2=90 stroke=black /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg paint order and view boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 stroke-width=10 str)html"
+      u8R"html(oke=blue fill=red><rect x=10 y=10 width=40 height=40 paint-order=stroke /><rec)html"
+      u8R"html(t x=70 y=10 width=40 height=40 paint-order="stroke fill" /><rect x=130 y=10 wi)html"
+      u8R"html(dth=40 height=40 paint-order=markers /></svg><br><svg width=200 height=100 vie)html"
+      u8R"html(wBox="0 0 100 100"><rect width=100 height=100 fill=red /><circle cx=50 cy=50 r)html"
+      u8R"html(=50 fill=blue /></svg><svg width=80 height=100 viewBox="0 0 100 100" preserveA)html"
+      u8R"html(spectRatio=none><circle cx=50 cy=50 r=50 fill=blue /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg boxes and rounded corners",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=80 height=60 style="border:3px sol)html"
+      u8R"html(id;padding:5px 10px;background:#eee"><rect x=-20 y=-20 width=200 height=200 fi)html"
+      u8R"html(ll=orange opacity=.6 /></svg><svg width=60 height=60 style="overflow:visible;b)html"
+      u8R"html(order:3px solid;padding:5px 10px"><circle cx=60 cy=60 r=40 fill=green opacity=)html"
+      u8R"html(.6 /></svg><br><svg width=100 height=80 style="border-radius:20px"><rect width)html"
+      u8R"html(=100 height=80 fill=red /></svg><svg width=80 height=60 style="border-radius:2)html"
+      u8R"html(0px;border:5px solid blue;padding:5px"><rect width=100 height=80 fill=red /></)html"
+      u8R"html(svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg zoom and viewports",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><div style="zoom:2"><svg width=100 height=60>)html"
+      u8R"html(<rect x=5.5 y=5 width=30 height=20 fill=red stroke=blue stroke-width=2 /><circ)html"
+      u8R"html(le cx=70 cy=30 r=20 /></svg></div><br><svg width=200 height=100><svg x=10 y=10)html"
+      u8R"html( width=50 height=50><circle r=40 fill=red /></svg><svg x=80 y=10 width=50 heig)html"
+      u8R"html(ht=50 overflow=visible><circle r=40 fill=blue opacity=.5 /></svg><svg x=140 y=)html"
+      u8R"html(10 width=50 height=50 viewBox="0 0 10 10"><rect width=5 height=20 fill=green /)html"
+      u8R"html(></svg></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg uses and symbols",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100><defs><rect id=r wi)html"
+      u8R"html(dth=30 height=30 stroke=black /></defs><use href=#r x=10 y=10 fill=red /><use )html"
+      u8R"html(href=#r x=60 y=10 fill=blue opacity=.5 /><use href=#r x=100 y=10 fill=green tr)html"
+      u8R"html(ansform="rotate(10)" /></svg><br><svg width=200 height=100><symbol id=s viewBo)html"
+      u8R"html(x="0 0 10 10"><circle cx=5 cy=5 r=7 /></symbol><use href=#s width=50 height=50)html"
+      u8R"html( fill=red /><use href=#s x=60 width=50 height=50 fill=blue style="overflow:vis)html"
+      u8R"html(ible" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg colours and visibility",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 color=teal><g fill=)html"
+      u8R"html(currentColor><rect width=30 height=30 /></g><rect x=40 width=30 height=30 fill)html"
+      u8R"html(=none stroke=currentColor /><rect x=80 width=30 height=30 fill="url(#missing) )html"
+      u8R"html(red" /><rect x=120 width=30 height=30 fill="url(#missing)" stroke=blue /><rect)html"
+      u8R"html( x=160 width=30 height=30 fill="url(#missing) none" stroke=blue /></svg><br><s)html"
+      u8R"html(vg width=200 height=100><g visibility=hidden><rect width=30 height=30 /><rect )html"
+      u8R"html(x=40 width=30 height=30 visibility=visible /></g><rect x=80 width=30 height=30)html"
+      u8R"html( display=none /><g display=none><rect x=120 width=30 height=30 /></g></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg hidden roots and dots",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 style="visibility:h)html"
+      u8R"html(idden"><rect width=30 height=30 /><rect x=40 width=30 height=30 visibility=vis)html"
+      u8R"html(ible /></svg><svg width=50 height=50 style="visibility:hidden;border:4px solid)html"
+      u8R"html("><rect width=30 height=30 /></svg><br><svg width=200 height=100 stroke=red st)html"
+      u8R"html(roke-width=20><path d="M20 20h0" stroke-linecap=round /><path d="M60 20h0" str)html"
+      u8R"html(oke-linecap=square /><path d="M100 20h0" /><path d="M20 60z M60 60h0 M100 60h3)html"
+      u8R"html(0" stroke-linecap=round opacity=.5 /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg non-scaling strokes and outlines",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100><rect x=5 y=5 width)html"
+      u8R"html(=20 height=20 transform="scale(3 1)" stroke=red stroke-width=6 vector-effect=n)html"
+      u8R"html(on-scaling-stroke /><circle cx=30 cy=20 r=10 transform="translate(60 20) scale)html"
+      u8R"html((2)" stroke=blue stroke-width=6 stroke-dasharray=4 fill=none vector-effect=non)html"
+      u8R"html(-scaling-stroke /></svg><br><svg width=200 height=100><rect x=20 y=20 width=40)html"
+      u8R"html( height=40 fill=red style="outline:4px solid blue" /><g style="outline:4px das)html"
+      u8R"html(hed green;outline-offset:3px"><circle cx=100 cy=40 r=20 stroke=black stroke-wi)html"
+      u8R"html(dth=6 /><rect x=130 y=60 width=20 height=20 /></g></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg outlines in transforms",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100><rect x=20 y=20 wid)html"
+      u8R"html(th=40 height=40 fill=red style="outline:auto" /><g transform="rotate(10)"><rec)html"
+      u8R"html(t x=100 y=20 width=40 height=40 fill=red style="outline:4px solid blue" transf)html"
+      u8R"html(orm="rotate(10)" /></g></svg><br><svg width=200 height=100><style>rect { trans)html"
+      u8R"html(form-box: fill-box; transform-origin: center; rotate: 30deg }</style><rect x=2)html"
+      u8R"html(0 y=20 width=40 height=40 fill=red /><rect x=80 y=20 width=60 height=20 fill=b)html"
+      u8R"html(lue style="scale:1.5" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg root effects",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 style="opacity:.5">)html"
+      u8R"html(<rect x=10 y=10 width=60 height=40 fill=red /><rect x=40 y=30 width=60 height=)html"
+      u8R"html(40 fill=blue /></svg><svg width=60 height=60 style="mix-blend-mode:multiply;ma)html"
+      u8R"html(rgin-left:-40px"><rect width=60 height=60 fill=yellow /></svg><br><svg width=2)html"
+      u8R"html(00 height=100 style="transform:rotate(10deg) scale(.8)"><rect x=10 y=10 width=)html"
+      u8R"html(60 height=40 fill=red /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg root outlines and lines",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 style="outline:3px )html"
+      u8R"html(solid red"><rect x=10 y=10 width=60 height=40 /></svg><svg width=20 height=20 )html"
+      u8R"html(style="box-shadow:3px 3px 5px"><rect x=5 y=5 width=10 height=10 /></svg><br><p)html"
+      u8R"html( style="margin:0">a<svg width=20 height=20><rect width=20 height=20 fill=red /)html"
+      u8R"html(></svg>b<span style="position:relative;top:5px"><svg width=20 height=20><rect )html"
+      u8R"html(width=20 height=20 fill=blue /></svg></span>c<svg width=20 height=20 style="po)html"
+      u8R"html(sition:absolute"><rect width=20 height=20 fill=green /></svg></p>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg fractional and empty boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=100.5 height=80.3 style="margin-le)html"
+      u8R"html(ft:0.4px"><rect width=100% height=100% fill=red /></svg><svg width=33.3 height)html"
+      u8R"html(=20.7 style="padding:0.3px"><rect width=100% height=100% fill=blue /></svg><br)html"
+      u8R"html(><svg width=200 height=100 viewBox="0 0 0 10"><rect width=100 height=100 /></s)html"
+      u8R"html(vg><svg width=100 height=0 style="overflow:visible"><rect width=100 height=100)html"
+      u8R"html( fill=red /></svg><br><svg width=0 height=50 style="overflow:visible"><rect wi)html"
+      u8R"html(dth=100 height=100 fill=red /></svg><svg width=50 height=0 style="border:5px s)html"
+      u8R"html(olid"><rect width=100 height=100 fill=red /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg overflowing layers and curves",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 style="overflow:vis)html"
+      u8R"html(ible;opacity:.5"><rect x=150 y=50 width=90 height=90 fill=orange /><rect x=120)html"
+      u8R"html( y=20 width=90 height=90 fill=blue /></svg><br><svg width=200 height=100><path)html"
+      u8R"html( d="M10 80 C 40 10, 65 10, 95 80 S 150 150, 180 80" stroke=black fill=transpar)html"
+      u8R"html(ent stroke-width=5 /><path d="M10 10 A 30 50 -45 0 1 162.55 62.45" stroke=red )html"
+      u8R"html(fill=none /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg joins and rounded rectangles",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=200 height=100 stroke=black stroke)html"
+      u8R"html(-width=10 fill=none><path d="M10 90L50 10L60 90" stroke-miterlimit=2 /><path d)html"
+      u8R"html(="M110 90L150 10L160 90" stroke-miterlimit=20 /></svg><br><svg width=200 heigh)html"
+      u8R"html(t=100><g transform="skewX(30) scale(1 .5)"><rect x=10 y=10 width=50 height=50 )html"
+      u8R"html(fill=red stroke=blue stroke-width=8 /></g></svg><br><svg width=100 height=50><)html"
+      u8R"html(rect width=50 height=50 rx=10 fill=red /><rect x=52 width=48 height=50 rx=30 r)html"
+      u8R"html(y=10 stroke=blue stroke-width=4 /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg containment and filters",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=100 height=60 style="overflow:visi)html"
+      u8R"html(ble;contain:paint"><rect x=-20 y=-20 width=200 height=200 fill=orange opacity=)html"
+      u8R"html(.6 /></svg><svg width=50 height=0 style="overflow:visible;border:5px solid"><r)html"
+      u8R"html(ect width=60 height=60 fill=red /></svg><br><svg width=100 height=60 style="fi)html"
+      u8R"html(lter:grayscale(1)"><rect x=-20 y=-20 width=200 height=200 fill=orange /></svg>)html"
+      u8R"html(<br><svg width=100 height=60 style="filter:drop-shadow(5px 5px 2px blue)"><cir)html"
+      u8R"html(cle cx=50 cy=30 r=20 fill=orange /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg overflowing filters",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=100 height=60 style="overflow:visi)html"
+      u8R"html(ble;margin:20px;filter:grayscale(1)"><rect x=-10 y=-10 width=180 height=100 fi)html"
+      u8R"html(ll=orange /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg overflowing filtered boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><div style="filter:grayscale(1)"><svg width=1)html"
+      u8R"html(00 height=60 style="overflow:visible;margin:20px"><rect x=-10 y=-10 width=180 )html"
+      u8R"html(height=100 fill=orange /></svg></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg positioned boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=60 height=40 style="position:absol)html"
+      u8R"html(ute;left:20px;top:30px"><circle cx=30 cy=20 r=18 fill=orange /></svg><svg widt)html"
+      u8R"html(h=60 height=40 style="float:right"><circle cx=30 cy=20 r=18 fill=blue /></svg>)html"
+      u8R"html(<div style="display:flex"><svg width=60 height=40><circle cx=30 cy=20 r=18 fil)html"
+      u8R"html(l=green /></svg></div>)html");
+  }
+
+  TEST_CASE("FragmentPainting: replaced boxes clip their content to their rounded corners",
+            "[FragmentPainting]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "rounded images",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><img style="border-radius:20px" width=80 heig)html"
+      u8R"html(ht=60 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncA)html"
+      u8R"html(AAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==">)html"
+      u8R"html(<img style="border-radius:20px;border:5px solid blue;padding:5px;object-fit:co)html"
+      u8R"html(ntain" width=80 height=60 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA)html"
+      u8R"html(AgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswA)html"
+      u8R"html(AAAABJRU5ErkJggg==">)html");
+  }
+
+  TEST_CASE("FragmentPainting: an svg clips each axis by its own overflow", "[FragmentPainting][SVG]")
+  {
+    // The render tree clips both when it clips one (KNOWN-ISSUES.md).
+    auto image = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
+      u8R"html(g { vertical-align: top }</style><svg width=100 height=100 style="overflow-x:c)html"
+      u8R"html(lip;overflow-y:visible"><rect width=200 height=200 fill=red /></svg>)html");
+    CHECK(image.first.Pixels[50u * image.first.Width + 50u] == Array<uint8, 4> {255, 0, 0, 255});
+    CHECK(image.first.Pixels[150u * image.first.Width + 50u] == Array<uint8, 4> {255, 0, 0, 255});
+    CHECK(image.first.Pixels[50u * image.first.Width + 150u] == Array<uint8, 4> {255, 255, 255, 255});
+  }
 }

@@ -79,6 +79,7 @@ namespace krys::web::svg::tests
       u8R"html(<!DOCTYPE html><body><svg width=200 height=100><rect id=rect x=10 y=10 width=30 height=40 />)html"
       u8R"html(<circle id=circle cx=50 cy=50 r=10 /><line id=line x1=0 y1=0 x2=30 y2=40 stroke=black />)html"
       u8R"html(<polyline id=polyline points="0,0 10,0 10,10" fill=none stroke=black stroke-width=2 />)html"
+      u8R"html(<ellipse id=ellipse cx=50 cy=50 rx=10 />)html"
       u8R"html(</svg><svg style="display: none"><rect id=unrendered width=10 height=10 /></svg></body>)html"};
 
     // The perimeter of the shape's path.
@@ -87,6 +88,10 @@ namespace krys::web::svg::tests
           == Approx(20 * std::numbers::pi_v<float>).epsilon(0.01));
     auto &line = ById<SVGLineElement>(*fixture.Document, u8"line");
     CHECK(line.GetTotalLength().Value() == Approx(50));
+
+    // An ellipse's auto radius is its other one.
+    auto &ellipse = ById<SVGEllipseElement>(*fixture.Document, u8"ellipse");
+    CHECK(ellipse.GetTotalLength().Value() == Approx(20 * std::numbers::pi_v<float>).epsilon(0.01));
 
     // Points along it, clamped to its length.
     auto point = line.GetPointAtLength(25);
