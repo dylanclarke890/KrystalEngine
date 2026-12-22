@@ -3573,6 +3573,33 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     }
   }
 
+  TEST_CASE("BlockLayout: floats and size containment in columns match the render tree",
+            "[Layout][BlockLayout][css-multicol-1][css-contain-2]")
+  {
+    // Floats across column boundaries and first in the flow; a box with size containment pushed past a
+    // boundary, which then makes the columns taller to fit it where it was.
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 3 } .b { height: 30px } p { margin: 6px 0 }</style>)html";
+    SECTION("floats")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=f style="float: left; width: 30px; height: 45px"></div><p id=p>Text beside the float, over a few lines of it to wrap.</p><div id=g style="float: right; width: 30px; height: 25px"></div><div id=b class=b></div></div>)html");
+    }
+    SECTION("contain")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=c style="contain: size; height: 45px"></div><div id=b class=b></div><div id=d style="contain: size; height: 15px"></div></div>)html");
+    }
+    SECTION("first child float")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=f style="float: left; width: 30px; height: 80px"></div><div id=a class=b></div><div id=b class=b></div></div>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: lines in multi-column containers' flows match the render tree",
             "[Layout][BlockLayout][css-multicol-1][css-break-3]")
   {

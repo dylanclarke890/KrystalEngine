@@ -2778,6 +2778,10 @@ namespace krys::web::layout
         /// @brief The least a column needed to be taller to fit what broke across its end.
         LayoutUnit MinSpaceShortage {MaxHeight()};
 
+        /// @brief The least a column needed to be taller to fit a box with size containment where it was,
+        /// which balancing adds even when the content fits, as the render tree's does.
+        LayoutUnit SizeContainmentShortage;
+
         bool RequiresBalancing {true};
 
         /// @brief Whether this layout of the flow has reached it.
@@ -2855,12 +2859,20 @@ namespace krys::web::layout
             auto startOffset = index > 0 ? Runs[index - 1].BreakOffset : FlowTop;
             return std::max(Runs[index].ColumnHeight(startOffset), MinimumColumnHeight);
           }
-          if (UsedColumnCount() <= computedCount || Runs.size() >= computedCount
-              || ColumnHeight >= MaxColumnHeight || MinSpaceShortage == MaxHeight())
+          auto containment = std::max(0_lu, SizeContainmentShortage);
+          if (UsedColumnCount() <= computedCount || Runs.size() >= computedCount)
+          {
+            return ColumnHeight + containment;
+          }
+          if (ColumnHeight >= MaxColumnHeight)
           {
             return ColumnHeight;
           }
-          return ColumnHeight + MinSpaceShortage;
+          if (MinSpaceShortage == MaxHeight())
+          {
+            return ColumnHeight + containment;
+          }
+          return ColumnHeight + std::max(containment, MinSpaceShortage);
         }
       };
 
@@ -2994,6 +3006,7 @@ namespace krys::web::layout
           }
           set.Runs.clear();
           set.MinimumColumnHeight = 0_lu;
+          set.SizeContainmentShortage = 0_lu;
           set.FlowTop = 0_lu;
           set.FlowBottom = MaxHeight();
           set.Flowed = !index && !set.Spanner;
@@ -4787,6 +4800,18 @@ namespace krys::web::layout
         {
           columns.AddForcedBreak(flowTop + result);
           result += columns.Remaining(flowTop + result, true);
+        }
+        // One with size containment that doesn't fit where it is makes the columns taller.
+        if (const auto *element = _tree.GeneratingElement(child);
+            element && css::used::ShouldApplySizeContainment(child.Style(), *element))
+        {
+          auto extent = std::max(height, laidOut.Fragment.ScrollableOverflow.MaxY());
+          if (auto shortage = extent - columns.Remaining(flowTop + result, false); shortage > 0)
+          {
+            auto &set = columns.SetAt(flowTop + result);
+            set.SizeContainmentShortage =
+              set.SizeContainmentShortage <= 0 ? shortage : std::min(shortage, set.SizeContainmentShortage);
+          }
         }
         // One that can't break goes to the next column if it doesn't fit in this one but would in a column.
         auto unbreakableDelta = 0_lu;
