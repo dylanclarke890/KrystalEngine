@@ -122,6 +122,9 @@ namespace krys::web::layout
     /// @brief Whether it's a line of its own for a block inside an inline box.
     bool HoldsBlock {false};
 
+    /// @brief Whether it's the first line after a column break in a multi-column container's flow.
+    bool IsFirstAfterColumnBreak {false};
+
     /// @brief How far its content reaches for scrolling, relative to the block container's border box.
     LayoutRect ScrollableOverflow;
 

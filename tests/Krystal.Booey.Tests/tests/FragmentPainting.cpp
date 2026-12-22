@@ -1123,6 +1123,14 @@ namespace krys::boo::tests
       u8R"html(<div><p>A whole paragraph inside a div.</p></div><p id=b>It ends here in the last one.</p>)html",
       {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 14, u8"b", 6); });
 
+    // Not in columns or spanners, whose lines start their highlight at their tops after a column break.
+    CheckFragmentPaintingMatchesRenderTree(
+      "selection gaps in columns",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } p { margin: 6px 4px } .m { width: 300px; columns: 3; column-rule: 2px solid #284 }</style>)html"
+      u8R"html(<div class=m><p id=a>The selection starts on this line and wraps over to the next ones in the columns.</p>)html"
+      u8R"html(<div><p>A whole paragraph inside a div.</p></div><h4 style="column-span: all; margin: 4px 0">Spanning</h4><p id=b>It ends here in the last one, after the spanner.</p><p>Not this.</p></div>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 14, u8"b", 6); });
+
     // Not over floats or positioned boxes, short of the floats beside lines, and past relatively offset
     // blocks; inline-blocks fill their own.
     CheckFragmentPaintingMatchesRenderTree(
@@ -1219,6 +1227,30 @@ namespace krys::boo::tests
       }
     }
     CHECK(filledOnce);
+  }
+
+  TEST_CASE("FragmentPainting: a multi-column container's selection gaps stay out of the blocks after it",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection][css-multicol-1]")
+  {
+    // The render tree fills the gaps after a multi-column container from as far down as its flow thread
+    // reaches, in one column, over the blocks after it (KNOWN-ISSUES.md); the fragment tree leaves it whole,
+    // filling the gaps around it.
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } p { margin: 6px 4px } )html"
+      u8R"html(.m { width: 300px; columns: 3; padding: 6px; border: 2px solid }</style><p id=a>The selection starts )html"
+      u8R"html(before the columns.</p><div class=m><p>Text in the columns, all of it selected over a few lines.</p>)html"
+      u8R"html(</div><p id=b>And ends after them.</p>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 14, u8"b", 6); });
+    (void)renderTree;
+    auto pixelAt = [&](uint32 x, uint32 y)
+    {
+      return painted.Pixels[y * painted.Width + x];
+    };
+    // Between it and the paragraph after it, the body's gap is filled; below that paragraph, nothing is.
+    auto selection = pixelAt(200u, 84u);
+    REQUIRE(selection != Array<uint8, 4> {255, 255, 255, 255});
+    CHECK(pixelAt(12u, 115u) == Array<uint8, 4> {255, 255, 255, 255});
+    CHECK(pixelAt(250u, 115u) == Array<uint8, 4> {255, 255, 255, 255});
   }
 
   TEST_CASE("FragmentPainting: a selection in the text after a first letter fills its lines' gaps",

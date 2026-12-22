@@ -8975,6 +8975,7 @@ namespace krys::web::layout
         {
           LineFragment lineFragment;
           lineFragment.LineBoxRect = logicalRect(line.LineBoxRect());
+          lineFragment.IsFirstAfterColumnBreak = line.IsFirstAfterPageBreak();
           lineFragment.ContentTop = LayoutUnit(line.EnclosingContentLogicalTop());
           lineFragment.ContentBottom = LayoutUnit(line.EnclosingContentLogicalBottom());
           lineFragment.ScrollableOverflow = logicalRect(LineScrollableOverflow(container, line));
@@ -9281,6 +9282,7 @@ namespace krys::web::layout
         };
 
         List<LayoutUnit> adjustments(lineCount);
+        List<bool> firstAfterBreak(lineCount);
         auto previousBreak = Maybe<size_t> {};
         auto restarted = false;
         auto accumulated = 0_lu;
@@ -9311,6 +9313,7 @@ namespace krys::web::layout
           }
           accumulated += adjustment.Strut;
           adjustments[index] = accumulated;
+          firstAfterBreak[index] = adjustment.IsFirstAfterBreak;
           ++index;
         }
         if (!previousBreak)
@@ -9320,6 +9323,10 @@ namespace krys::web::layout
         for (size_t index = 0; index < lineCount; ++index)
         {
           content.LineList[index].MoveInBlockDirection(adjustments[index].ToFloat());
+          if (firstAfterBreak[index])
+          {
+            content.LineList[index].SetIsFirstAfterPageBreak();
+          }
         }
         for (auto &box : content.BoxList)
         {

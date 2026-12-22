@@ -2176,7 +2176,8 @@ namespace krys::web::painting
 
     /// @brief How far along the block axis a highlight's background reaches on @p line, one of
     /// @p fragment's: from its content's top to its bottom, its line-over edge out to the line next to it on
-    /// that side, as the render tree's line selection has it.
+    /// that side, as the render tree's line selection has it; but not across a column break, which the
+    /// render tree's columns leave out, painting only the lines in each.
     KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
       FragmentLineHighlightExtent(const BoxFragment &fragment, const layout::LineFragment &line) noexcept
     {
@@ -2186,11 +2187,13 @@ namespace krys::web::painting
       const layout::LineFragment *neighbour = nullptr;
       if (fragment.GeneratingBox->Style().GetWritingMode().IsLineInverted())
       {
-        neighbour = index + 1 < fragment.Lines.size() ? &fragment.Lines[index + 1] : nullptr;
+        neighbour = index + 1 < fragment.Lines.size() && !fragment.Lines[index + 1].IsFirstAfterColumnBreak
+                      ? &fragment.Lines[index + 1]
+                      : nullptr;
       }
       else
       {
-        neighbour = index ? &fragment.Lines[index - 1] : nullptr;
+        neighbour = index && !line.IsFirstAfterColumnBreak ? &fragment.Lines[index - 1] : nullptr;
       }
       if (neighbour && neighbour->ContentTop < line.ContentTop)
       {
@@ -3457,8 +3460,10 @@ namespace krys::web::painting
           return;
         }
         auto height = LogicalSize(fragment).Height();
+        // Nor in transformed boxes, spanners or multi-column containers, which the render tree leaves
+        // whole (its flow threads are selection roots that fill none).
         if (css::computed::HasTransform(box.Style())
-            || box.Style().ColumnSpan() == css::computed::ColumnSpan::All)
+            || box.Style().ColumnSpan() == css::computed::ColumnSpan::All || !fragment.ColumnSets.empty())
         {
           _lastTop = block.OffsetFromRoot.Height() + height;
           _lastLeft = LeftOffset(block, height);
