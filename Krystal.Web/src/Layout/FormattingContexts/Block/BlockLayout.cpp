@@ -2891,6 +2891,9 @@ namespace krys::web::layout
       /// @brief The set the flow's layout has last reached.
       size_t Current {0};
 
+      /// @brief Whether the container's auto scrollbars changed, which takes laying it out afresh.
+      bool ScrollbarsChanged {false};
+
       /// @brief The set showing @p offset in the flow, as the render tree finds it: from the last set
       /// reached, back past those starting after it, or on past those ending before it that this layout
       /// reached.
@@ -3937,14 +3940,26 @@ namespace krys::web::layout
         auto inColumnPass = _columns && _columns->Container == &box;
         if (!inColumnPass && IsBlockLayoutMulticol(box))
         {
-          return LayoutMulticolBox(box, usedWidth, definiteHeight, maxHeight, edges,
-                                   [&]
-                                   {
-                                     return LayoutBlockBox(
-                                       box, containingBlockWidth, containingBlockHeight, contentLeft, top,
-                                       placedFloats, borderBoxWidthBesideFloats, originalInsetContentWidth,
-                                       originalInsetContentHeight, borders);
-                                   });
+          auto relayout = [&]
+          {
+            return LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
+                                  placedFloats, borderBoxWidthBesideFloats, originalInsetContentWidth,
+                                  originalInsetContentHeight, borders);
+          };
+          auto relayouts = _scrollbarRelayouts.contains(&box) ? _scrollbarRelayouts.at(&box) : 0;
+          auto scrollbarsChanged = false;
+          auto laidOut =
+            LayoutMulticolBox(box, usedWidth, definiteHeight, maxHeight, edges, relayout, scrollbarsChanged);
+          // Its auto scrollbars changed its room: it's laid out afresh with them.
+          if (scrollbarsChanged)
+          {
+            laidOut = relayout();
+            if (!relayouts)
+            {
+              _scrollbarRelayouts.erase(&box);
+            }
+          }
+          return laidOut;
         }
         // The boxes in its flow are laid out in one column.
         auto flowWidth = inColumnPass ? _columns->ColumnWidth : usedWidth;
@@ -3985,7 +4000,13 @@ namespace krys::web::layout
         {
           fragment.MissingImage = *missingImage;
         }
-        auto childContentLeft = border.Left + scrollbar.Left + padding.Left;
+        auto contentBoxLeft = border.Left + scrollbar.Left + padding.Left;
+        // A multi-column container's flow is laid out in its first column, at its inline start.
+        auto childContentLeft = contentBoxLeft;
+        if (inColumnPass && !style.GetWritingMode().IsLogicalLeftInlineStart())
+        {
+          childContentLeft += usedWidth - flowWidth;
+        }
         auto contentTop = border.Top + scrollbar.Top + padding.Top;
         // The bottom of the last child that margins don't collapse through, from the content box's top, and
         // the margins after it that haven't been placed yet.
@@ -4164,6 +4185,10 @@ namespace krys::web::layout
             auto finalTop = clearance          ? *clearance
                             : collapsesWithTop ? contentTop
                                                : contentTop + contentHeight + childTopMargins.Collapsed();
+            if (paginatingColumns && !clearance && !collapsesWithTop)
+            {
+              finalTop = TruncateColumnMargins(*paginatingColumns, box, contentTop + contentHeight, finalTop);
+            }
             if (finalTop != childTop && (!childFloats.IsEmpty() || paginatingColumns))
             {
               // Margins collapsing through the child moved it, and floats (or column boundaries) may sit
@@ -4312,7 +4337,7 @@ namespace krys::web::layout
         // A multi-column container is as high as its columns, whatever its flow's height.
         if (inColumnPass)
         {
-          contentHeight = LayoutColumnSets(box, usedWidth, percentageBasis, childContentLeft, contentTop,
+          contentHeight = LayoutColumnSets(box, usedWidth, percentageBasis, contentBoxLeft, contentTop,
                                            contentHeight, fragment);
         }
 
@@ -4368,7 +4393,7 @@ namespace krys::web::layout
         fragment.BorderBoxRect =
           LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,
                      height + verticalBorderAndPadding);
-        fragment.ContentBoxRect = LayoutRect(childContentLeft, contentTop, usedWidth, height);
+        fragment.ContentBoxRect = LayoutRect(contentBoxLeft, contentTop, usedWidth, height);
         // The absolutely positioned boxes it contains are placed in its padding box, now that it's sized.
         if (box.IsContainingBlockForOutOfFlowPosition())
         {
@@ -4399,6 +4424,12 @@ namespace krys::web::layout
             if (relayouts < 3)
             {
               _scrollbarRelayouts.insert_or_assign(&box, relayouts + 1);
+              // A multi-column container's columns are laid out afresh.
+              if (inColumnPass)
+              {
+                _columns->ScrollbarsChanged = true;
+                return LaidOutBlockBox {krys::move(fragment)};
+              }
               auto relaidOut = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft,
                                               top, placedFloats, borderBoxWidthBesideFloats,
                                               originalInsetContentWidth, originalInsetContentHeight, borders);
@@ -4519,14 +4550,16 @@ namespace krys::web::layout
 
       /// @brief Lays out the multi-column container @p box, its content box @p usedWidth wide, with @p
       /// layout, once per column height its balancing tries, as the render tree's does: its columns as many
-      /// and as wide as fit, and its flow paginated into them.
+      /// and as wide as fit, and its flow paginated into them. Stops if its auto scrollbars change, which
+      /// @p scrollbarsChanged tells, for it to be laid out afresh with them.
       /// @see https://drafts.csswg.org/css-multicol-1/#pseudo-algorithm
       template <typename TLayout>
       KRYS_NODISCARD LaidOutBlockBox LayoutMulticolBox(const ElementBox &box, LayoutUnit usedWidth,
                                                        Maybe<LayoutUnit> definiteHeight,
                                                        Maybe<LayoutUnit> maxHeight,
                                                        const BlockLayoutBoxEdges &edges,
-                                                       const TLayout &layout) noexcept
+                                                       const TLayout &layout,
+                                                       bool &scrollbarsChanged) noexcept
       {
         const auto &style = box.Style();
         BlockLayoutColumns columns;
@@ -4584,6 +4617,11 @@ namespace krys::web::layout
         {
           columns.Prepare(initial);
           laidOut = layout();
+          if (columns.ScrollbarsChanged)
+          {
+            scrollbarsChanged = true;
+            break;
+          }
           if (passes > count + 4 || !columns.Recalculate(initial))
           {
             break;
@@ -4701,6 +4739,27 @@ namespace krys::web::layout
         return offset - _columns->ContentTop;
       }
 
+      /// @brief Where a block child of @p parent goes in @p columns' flow, at @p top after margins below
+      /// @p before: no further than the next column's top, as the render tree truncates margins that would
+      /// reach past a column boundary.
+      /// @see https://drafts.csswg.org/css-break-3/#break-margins
+      KRYS_NODISCARD LayoutUnit TruncateColumnMargins(BlockLayoutColumns &columns, const ElementBox &parent,
+                                                      LayoutUnit before, LayoutUnit top) const noexcept
+      {
+        if (top <= before)
+        {
+          return top;
+        }
+        auto flowBefore = FlowTopOf(parent) + before;
+        auto columnHeight = columns.ColumnHeightAt(flowBefore);
+        if (!columnHeight)
+        {
+          return top;
+        }
+        auto remaining = columns.Remaining(flowBefore, true);
+        return std::min(top, before + (remaining ? remaining : columnHeight));
+      }
+
       /// @brief Where a block child goes in a column flow, and how far it pushes its parent down instead.
       struct BlockLayoutPagination
       {
@@ -4748,10 +4807,14 @@ namespace krys::web::layout
         auto parentStrut = 0_lu;
         if (strut)
         {
-          if (atParentTop && top == result && &parent != columns.Container && !parent.IsOutOfFlowPositioned()
-              && !parent.IsTableCell())
+          // At its parent's top, its parent moves instead; at the flow's start, nothing does, as nothing
+          // comes before a column's first content.
+          if (atParentTop && top == result && !parent.IsOutOfFlowPositioned() && !parent.IsTableCell())
           {
-            parentStrut = result + strut;
+            if (&parent != columns.Container)
+            {
+              parentStrut = result + strut;
+            }
           }
           else
           {
@@ -9391,6 +9454,12 @@ namespace krys::web::layout
         // tree lays it out.
         if (columns)
         {
+          if (marginBefore > 0)
+          {
+            marginBefore =
+              TruncateColumnMargins(*columns, *container, lineTopLeft.Y(), lineTopLeft.Y() + marginBefore)
+              - lineTopLeft.Y();
+          }
           auto top = lineTopLeft.Y() + marginBefore;
           auto paginated = PaginateBlockChild(*columns, *container, block, top, laidOut, atTop);
           if (paginated.Top != top)
@@ -10207,8 +10276,44 @@ namespace krys::web::layout
         return result;
       }
 
-      /// @brief @p box's minimum and maximum content widths, along its flow's inline axis.
+      /// @brief @p box's minimum and maximum content widths, along its flow's inline axis: for a block
+      /// container with columns, those its columns need, as the render tree takes them (one column, if their
+      /// count is auto, rather than as many as layout would make).
+      /// @see https://drafts.csswg.org/css-multicol-1/#cc
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
+      {
+        auto widths = FlowContentIntrinsicWidths(box);
+        const auto &style = box.Style();
+        if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext() || box.IsReplacedBox()
+            || box.IsTableBox() || !css::computed::SpecifiesColumns(style)
+            || (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box)))
+        {
+          return widths;
+        }
+        const auto &gap = style.ColumnGap();
+        auto columnGap = gap.IsNormal()
+                           ? LayoutUnit(style.GetFontDescription().ComputedSize)
+                           : css::ToUsedKeywordsAsZero<LayoutUnit>(gap, 0_lu, style.UsedZoomForLength());
+        auto countValue = style.ColumnCount().TryValue();
+        auto count = countValue ? static_cast<int32>(countValue->Value) : 1;
+        auto gaps = columnGap * (count - 1);
+        auto columnWidth = 0_lu;
+        if (auto length = style.ColumnWidth().TryLength())
+        {
+          columnWidth = css::ToUsed<LayoutUnit>(*length, style.UsedZoomForLength());
+          widths.Minimum = std::min(widths.Minimum, columnWidth);
+        }
+        else
+        {
+          widths.Minimum = widths.Minimum * count + gaps;
+        }
+        widths.Maximum = std::max(widths.Maximum, columnWidth) * count + gaps;
+        return widths;
+      }
+
+      /// @brief @p box's minimum and maximum content widths, along its flow's inline axis, laid out in one
+      /// column.
+      KRYS_NODISCARD IntrinsicWidths FlowContentIntrinsicWidths(const ElementBox &box) noexcept
       {
         // A box in an orthogonal flow's is its content height, less its borders and padding in its flow.
         if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))

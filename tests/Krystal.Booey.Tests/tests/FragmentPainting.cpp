@@ -1653,5 +1653,12 @@ namespace krys::boo::tests
           u8R"html(<div style="column-span: all; width: 10px; background: #36c"></div><div class=b style="width: 40px; height: auto"></div>Text after it in the columns.</div>)html"
           u8R"html(<div class="m two" style="writing-mode: vertical-lr; width: auto; height: 120px"><div class=b style="width: 30px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
           u8R"html(<div class=b style="width: 20px; height: auto"></div></div>)html");
+    // Right to left, scrolling, and shrinking to fit.
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol directions and scrolling",
+      utf8_string(style)
+        + u8R"html(<div class=m style="direction: rtl"><div class=b></div><div class="b alt" style="width: 40px"></div><div class=t></div><div class=b></div></div>)html"
+          u8R"html(<div class=m style="height: 40px; overflow: auto; column-fill: auto"><div class=t></div><div class="t alt"></div><div class=t></div><div class="t alt"></div><div class=t></div></div>)html"
+          u8R"html(<div class=m style="width: auto; float: left; columns: 2"><p style="margin: 0">Some words</p><div class="b alt" style="width: 50px"></div></div>)html");
   }
 }

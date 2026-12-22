@@ -3547,6 +3547,32 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     }
   }
 
+  TEST_CASE("BlockLayout: multi-column containers' sizes and overflow match the render tree",
+            "[Layout][BlockLayout][css-multicol-1]")
+  {
+    // Shrinking to fit, their columns' content widths make theirs; scrolling, their auto scrollbars lay
+    // them out afresh; right to left, their flow starts at the right; and margins at column boundaries are
+    // truncated (#c).
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .b { height: 30px } p { margin: 6px 0 }</style>)html";
+    SECTION("shrink to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m style="float: left; columns: 3; column-gap: 10px"><p id=p>Some words to size by</p><div id=a style="width: 50px" class=b></div></div>)html"
+          u8R"html(<div id=n style="display: inline-block; columns: 80px 2"><p id=q>Some words to size by</p></div>)html"
+          u8R"html(<div id=o style="position: absolute; top: 200px; columns: 2"><p id=r>Words</p><div id=c style="width: 120px" class=b></div></div>)html");
+    }
+    SECTION("overflow")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m style="width: 300px; columns: 3; height: 50px; overflow: auto; column-fill: auto"><div id=a class=b></div><div id=b class=b></div><div id=c class=b></div><div id=d class=b></div><div id=e class=b></div><div id=f class=b></div><div id=g class=b></div></div>)html"
+          u8R"html(<div id=n style="width: 300px; columns: 2; overflow: hidden; max-height: 40px"><div id=h class=b></div><div id=i class=b></div><div id=j class=b></div><div id=k class=b></div></div>)html"
+          u8R"html(<div id=o style="width: 300px; columns: 2; direction: rtl"><div id=l class=b></div><div id=q class=b style="width: 50px"></div><div id=r class=b></div></div>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: lines in multi-column containers' flows match the render tree",
             "[Layout][BlockLayout][css-multicol-1][css-break-3]")
   {
