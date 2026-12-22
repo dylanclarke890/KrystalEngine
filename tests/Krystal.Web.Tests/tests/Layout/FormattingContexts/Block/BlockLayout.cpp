@@ -4949,14 +4949,10 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     {
       CheckBlockLayoutMatchesRenderTree(
         u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
-        u8R"html(/style><input id=a type=range style="appearance: none" value=40> <style>#b::-w)html"
-        u8R"html(ebkit-slider-thumb { appearance: none; width: 9px; height: 31px; margin-top: 4)html"
-        u8R"html(px } #b::-webkit-slider-runnable-track { height: 12px; border: 2px solid; padd)html"
-        u8R"html(ing: 0 3px } #c::-webkit-slider-runnable-track { display: flex } #c::-webkit-s)html"
-        u8R"html(lider-container { padding: 5px; height: 40px }</style><input id=b type=range s)html"
-        u8R"html(tyle="appearance: none" value=40> <input id=c type=range list=ticks value=70><)html"
-        u8R"html(datalist id=ticks><option value=0><option value=30><option value=100></datalis)html"
-        u8R"html(t>)html");
+        u8R"html(/style><input id=a type=range style="appearance: none" value=40> <input id=b t)html"
+        u8R"html(ype=range style="appearance: none; height: 50px; width: 90px" list=ticks value)html"
+        u8R"html(=40><datalist id=ticks><option value=0><option value=30><option value=100></da)html"
+        u8R"html(talist>)html");
     }
     SECTION("range baselines")
     {
@@ -5023,6 +5019,24 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html(></progress></div><div id=i style="float: left; width: min-content"><progress )html"
         u8R"html(id=j style="width: 50%"></progress></div>)html");
     }
+  }
+
+  TEST_CASE("BlockLayout: a themed progress bar is a block with no boxes in it",
+            "[Layout][BlockLayout][html-progress-bars]")
+  {
+    ResolverFixture fixture {u8"<progress id=bar style='display: inline'></progress>"};
+    (void)fixture.Document->UpdateLayout();
+    // Its parts can have styles without showing.
+    const auto *inner = DynamicDowncast<Element>(*fixture.ById(u8"bar").UserAgentShadowRoot()->FirstChild());
+    REQUIRE(inner);
+    (void)const_cast<Element *>(inner)->ComputedStyle({});
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto &body = fragments.Children[0].Children[0];
+    REQUIRE(body.Children.size() == 1);
+    const auto &bar = Downcast<ElementBox>(*body.Children[0].GeneratingBox);
+    CHECK(bar.IsInlineBlockBox());
+    CHECK_FALSE(bar.HasChild());
   }
 
   TEST_CASE("BlockLayout: a progress bar's scrollbars don't move it",

@@ -474,8 +474,7 @@ namespace krys::web
       krys_debug_assert(input.IsRangeControl());
 
       SizeI thumbSize;
-      if (const auto *thumbStyle = input.SliderThumbElement()->ExistingComputedStyle();
-          thumbStyle && thumbStyle->Display() != css::computed::Display::None)
+      if (const auto *thumbStyle = input.SliderThumbElement()->ExistingComputedStyle())
       {
         auto fixedWidth = thumbStyle->Width().TryFixed();
         auto fixedHeight = thumbStyle->Height().TryFixed();
@@ -895,6 +894,8 @@ namespace krys::web
       case css::computed::Appearance::Listbox:
       case css::computed::Appearance::TextArea:
       case css::computed::Appearance::MenulistButton:
+      // No theme draws meters.
+      case css::computed::Appearance::Meter:
       case css::computed::Appearance::SearchField:    return true;
       default:                                        break;
     }

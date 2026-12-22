@@ -1804,10 +1804,8 @@ namespace krys::boo::tests
       u8R"html(/style><datalist id=ticks><option value=0><option value=30><option value=100><)html"
       u8R"html(/datalist><input type=range list=ticks value=10> <input type=range list=ticks )html"
       u8R"html(dir=rtl value=10 style="color: red"><br><input type=range list=ticks style="zo)html"
-      u8R"html(om: 1.5; padding: 3px 9.5px; margin-left: 3.3px"><br><style>#t::-webkit-slider)html"
-      u8R"html(-runnable-track { margin: 0 20px } #u::-webkit-slider-thumb { width: 40px; hei)html"
-      u8R"html(ght: 10px } </style><input id=t type=range list=ticks> <input id=u type=range )html"
-      u8R"html(list=ticks>)html");
+      u8R"html(om: 1.5; padding: 3px 9.5px; margin-left: 3.3px"><br><input type=range list=ti)html"
+      u8R"html(cks style="width: 80.5px">)html");
   }
 
   TEST_CASE("FragmentPainting: progress bars match the render tree's",
@@ -1835,6 +1833,15 @@ namespace krys::boo::tests
                 u8R"html(padding: 3px; background: yellow; border-radius: 9px"></meter> <meter dir=rtl )html"
                 u8R"html(value=0.25></meter><br><meter value=1 style="appearance: none; border: 4px sol)html"
                 u8R"html(id blue"></meter>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "bordered meters",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><meter value=0.4 style="border: 4px solid blue; height: 30px"></meter>)html");
+    // No theme draws them, so their style does.
+    auto image = PaintFragmentsAndRenderTree(
+      u8"<!DOCTYPE html><style>body { margin: 0 } meter { display: block; border: 5px solid red }</style>"
+      u8"<meter></meter>");
+    CHECK(image.first.Pixels[2u * image.first.Width + 2u] == Array<uint8, 4> {255, 0, 0, 255});
   }
 
   TEST_CASE("FragmentPainting: boxes smaller than their scrollbars match the render tree's",

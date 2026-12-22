@@ -4117,8 +4117,7 @@ namespace krys::web::layout
           auto ticksHeight = flexHeight ? null : SliderContainerTicksHeight(box);
           if (ticksHeight)
           {
-            flexHeight =
-              BlockLayoutClamp(std::max(0_lu, *ticksHeight - verticalBorderAndPadding), minHeight, maxHeight);
+            flexHeight = BlockLayoutClamp(*ticksHeight, minHeight, maxHeight);
           }
           auto flex = LayoutFlexItems(box, usedWidth, flexHeight, minHeight, maxHeight,
                                       LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
@@ -4566,9 +4565,8 @@ namespace krys::web::layout
           if (height < 0)
           {
             // Scrollbars that don't fit in it take what room there is.
-            auto shortfall = std::min(-height, verticalScrollbars);
-            verticalBorderAndPadding -= shortfall;
-            verticalScrollbars -= shortfall;
+            verticalBorderAndPadding += height;
+            verticalScrollbars += height;
             height = 0_lu;
           }
         }
@@ -4784,15 +4782,15 @@ namespace krys::web::layout
         return nullptr;
       }
 
-      /// @brief The slider whose container part generated @p box, if one did.
+      /// @brief The slider whose container part generated the flex container @p box, if one did: its other
+      /// parts are blocks.
       KRYS_NODISCARD const HTMLInputElement *SliderOfContainer(const ElementBox &box) const noexcept
       {
         const auto *element = _tree.GeneratingElement(box);
-        const auto *slider = element ? SliderOf(dom::TreeTraversal::ShadowHost(*element)) : nullptr;
-        return slider && slider->SliderTrackElement()->ParentNode() == element ? slider : nullptr;
+        return element ? SliderOf(dom::TreeTraversal::ShadowHost(*element)) : nullptr;
       }
 
-      /// @brief The border box height the ticks of the slider whose container @p box is need, if it's one
+      /// @brief The height the ticks of the slider whose container @p box is need, if it's one
       /// with ticks.
       KRYS_NODISCARD Maybe<LayoutUnit> SliderContainerTicksHeight(const ElementBox &box) const noexcept
       {

@@ -41,7 +41,7 @@ namespace krys::web::layout
   {
     const html::StepRange stepRange(slider.CreateStepRange(html::AnyStepHandling::Reject));
     const Decimal value = html::ParseToDecimalForNumberType(slider.Value(), stepRange.DefaultValue());
-    return stepRange.ProportionFromValue(stepRange.ClampValue(value)).ToDouble();
+    return stepRange.ProportionFromValue(value).ToDouble();
   }
 
   const HTMLProgressElement *ThemedProgressBarOf(const Element *element,

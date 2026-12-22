@@ -163,4 +163,14 @@ layer at (0,0) size 800x66
     RenderTheme::Singleton().UpdateControlPart(*part, *renderer.GetElement(), {});
     CHECK(Downcast<SliderTrackPart>(*part).TickRatios() == List<double> {0.25, 0.1});
   }
+
+  TEST_CASE("RenderSlider: a vertical line is as wide as a slider on it", "[Rendering][RenderSlider]")
+  {
+    // The slider is as high as its track is long, which isn't its height on the line.
+    ResolverFixture fixture {
+      AhemDocument(u8"input { margin: 0 } div { writing-mode: vertical-rl; height: 300px }",
+                   u8"<div id=line>x<input type=range></div>")};
+    (void)fixture.Document->UpdateLayout();
+    CHECK(fixture.ById(u8"line").GetRenderBox()->Width() == 25_lu);
+  }
 }
