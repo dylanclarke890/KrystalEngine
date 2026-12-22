@@ -3450,6 +3450,13 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
         u8R"html(<div id=n class=m><div id=d class=b></div><div id=e class=b style="break-before: column"></div><div id=t class=s></div><div id=f class=b></div></div>)html"
         u8R"html(<div id=o class=m style="height: 200px; column-fill: auto"><div id=g class=b></div><div id=u class=s></div><div id=h class=b style="height: 200px"></div></div>)html"
         u8R"html(<div id=p class=m><div id=i class=b></div><div id=v class=s></div><div id=j class=b style="height: 20px"></div><div id=k class=b style="height: 80px; break-before: column"></div></div>)html");
+    // Inside inline boxes, with blocks around it there paginated as blocks.
+    CheckBlockLayoutMatchesRenderTree(
+      utf8_string(style)
+      + u8R"html(<div id=m class=m><span id=a>Text before <div id=b class=b></div>more text<div id=s class=s></div>and after it</span></div>)html"
+        u8R"html(<div id=n class=m><span id=c>Text <div id=d class=b style="height: 45px"></div><div id=e class=b style="height: 45px"></div>after<div id=f class=b style="height: 45px"></div></span></div>)html"
+        u8R"html(<div id=o class=m><span id=g><div id=h class=b style="height: 45px"><div id=i style="height: 20px"></div><div id=j style="height: 20px"></div></div><div id=k class=b style="height: 45px; break-inside: avoid"></div></span>)html"
+        u8R"html(<div id=l class=b style="height: 45px"></div></div>)html");
   }
 
   TEST_CASE("BlockLayout: a column-span: all box in a block formatting context in the flow doesn't span",

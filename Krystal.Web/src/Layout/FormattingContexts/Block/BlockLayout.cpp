@@ -3141,6 +3141,10 @@ namespace krys::web::layout
       /// @brief The top margins of such a block, once it has collapsed them with the container's.
       Maybe<AdjoiningMargins> _leadingInlineBlockMargins;
 
+      /// @brief How far pagination pushes the block container whose inline content is being laid out, from a
+      /// block inside an inline box at its top.
+      LayoutUnit _inlineBlockPaginationStrut;
+
       /// @brief The replaced boxes whose percentage heights are of a table cell's, which include their
       /// borders and padding.
       HashSet<const Box *> _replacedHeightsInCells;
@@ -4476,6 +4480,11 @@ namespace krys::web::layout
           {
             return current;
           }
+          // Inline boxes between hold it as a block inside them.
+          if (current->IsInlineBox())
+          {
+            continue;
+          }
           if (!current->IsBlockContainer() || current->IsInlineLevelBox()
               || IsBlockFormattingContextRoot(*current) || current->IsFloatingOrOutOfFlowPositioned()
               || current->IsFlexItem() || current->IsGridItem() || current->IsTableCell()
@@ -4659,6 +4668,11 @@ namespace krys::web::layout
         }
         for (const auto *current = &box; current != _columns->Container; current = &current->Parent())
         {
+          // A block inside an inline box is laid out as a block child of its container.
+          if (current->IsInlineBox())
+          {
+            continue;
+          }
           if (Is<InitialContainingBlock>(*current) || !current->IsBlockContainer()
               || current->IsFloatingOrOutOfFlowPositioned() || current->IsFlexItem() || current->IsGridItem()
               || current->IsTableCell() || current->IsTableCaption() || current->IsInlineLevelBox()
@@ -4678,7 +4692,11 @@ namespace krys::web::layout
         auto offset = 0_lu;
         for (const auto *current = &box; current != _columns->Container; current = &current->Parent())
         {
-          offset += BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*current)).Y();
+          // A block inside an inline box is placed from its container while it's laid out.
+          if (!current->IsInlineBox())
+          {
+            offset += BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*current)).Y();
+          }
         }
         return offset - _columns->ContentTop;
       }
@@ -8817,6 +8835,7 @@ namespace krys::web::layout
         auto floatsBefore = placedFloats.GetList().size();
         auto previousInlineContentTopLeft = std::exchange(_inlineContentTopLeft, contentTopLeft);
         auto previousLeadingMargins = std::exchange(_leadingInlineBlockMargins, null);
+        auto previousInlineBlockStrut = std::exchange(_inlineBlockPaginationStrut, 0_lu);
         // Its first and last formatted lines are trimmed at their start and end (the other way round in
         // inverted lines), if `text-box-trim` asks for them.
         auto trimSides = BlockLayoutState::TextBoxTrim {};
@@ -8857,11 +8876,14 @@ namespace krys::web::layout
         auto result = inlineFormattingContext.Layout(constraints);
         // In a multi-column container's flow, its lines are pushed past column boundaries, as the render tree
         // paginates them.
-        auto paginationStrut = 0_lu;
+        auto paginationStrut = std::exchange(_inlineBlockPaginationStrut, previousInlineBlockStrut);
         if (auto *columns = PaginatingColumns(container);
             columns && container.Style().GetWritingMode().IsHorizontal())
         {
-          paginationStrut = PaginateLines(*columns, container, result.DisplayContent);
+          if (auto lineStrut = PaginateLines(*columns, container, result.DisplayContent))
+          {
+            paginationStrut = lineStrut;
+          }
         }
         const auto &displayContent = result.DisplayContent;
 
@@ -9104,13 +9126,14 @@ namespace krys::web::layout
         auto paginateLine = [&](size_t index, LayoutUnit delta) -> BlockLayoutLinePagination
         {
           const auto &line = content.LineList[index];
-          // A block inside an inline box has been paginated as a block.
+          // A block inside an inline box (the line's leftmost leaf) has been paginated as a block.
           for (const auto &box : content.BoxList)
           {
-            if (box.LineIndex() == index && !box.IsRootInlineBox())
+            if (box.LineIndex() == index && !box.IsRootInlineBox() && !box.IsNonRootInlineBox())
             {
               if (box.IsBlockLevelBox())
               {
+                widowBreakLine = null;
                 return {};
               }
               break;
@@ -9316,6 +9339,13 @@ namespace krys::web::layout
         }
         auto &blockLayoutState = inlineLayoutState.ParentBlockLayoutState();
         auto &marginState = blockLayoutState.GetMarginState();
+        auto *columns = PaginatingColumns(*container);
+        if (columns && block.Style().ColumnSpan() == css::computed::ColumnSpan::All
+            && SpannedMulticol(block) == columns->Container)
+        {
+          LayoutColumnSpannerPlaceholder(block, *container, width, lineTopLeft, blockLayoutState, *columns);
+          return;
+        }
         auto edges = ResolveBlockLayoutBoxEdges(block, width);
         // Past the first line, the first formatted line is behind it.
         auto textBoxTrim = _textBoxTrim;
@@ -9336,10 +9366,32 @@ namespace krys::web::layout
           marginBefore = 0_lu;
         }
         // First in the container, its top margin collapses with the container's, if they adjoin.
-        if (marginState.AtBeforeSideOfBlock && _inlineContentTopAdjoins && !laidOut.CollapsesThrough)
+        auto atTop = marginState.AtBeforeSideOfBlock;
+        if (atTop && _inlineContentTopAdjoins && !laidOut.CollapsesThrough)
         {
           _leadingInlineBlockMargins = margins;
           marginBefore = 0_lu;
+        }
+        // In a multi-column container's flow, it's paginated as a block child of its container, as the render
+        // tree lays it out.
+        if (columns)
+        {
+          auto top = lineTopLeft.Y() + marginBefore;
+          auto paginated = PaginateBlockChild(*columns, *container, block, top, laidOut, atTop);
+          if (paginated.Top != top)
+          {
+            auto margin = laidOut.Margin;
+            auto topMargins = laidOut.TopMargins;
+            laidOut = LayoutBlockBox(block, width, percentageBasis, _inlineContentTopLeft.X(), paginated.Top,
+                                     blockLayoutState.GetPlacedFloats());
+            laidOut.Margin = margin;
+            laidOut.TopMargins = topMargins;
+            marginBefore = paginated.Top - lineTopLeft.Y();
+          }
+          if (paginated.Strut && !_inlineBlockPaginationStrut)
+          {
+            _inlineBlockPaginationStrut = paginated.Strut;
+          }
         }
         marginState.ResetMarginValues();
         if (marginState.AtBeforeSideOfBlock)
@@ -9355,6 +9407,47 @@ namespace krys::web::layout
         laidOut.Fragment.BorderBoxRect.SetLocation(
           {_inlineContentTopLeft.X() + laidOut.Margin.Left, lineTopLeft.Y() + marginBefore});
         _inlineContentLayouts.insert_or_assign(&block, krys::move(laidOut));
+      }
+
+      /// @brief Lays out the placeholder a spanner, @p spanner, inside an inline box leaves in its container
+      /// @p container's flow in @p columns, on a line of its own whose top left is @p lineTopLeft, as the
+      /// render tree's placeholder is laid out as a block there: an empty block clearing all floats, that
+      /// margins don't collapse through, ending the column set before it and starting the one after it.
+      void LayoutColumnSpannerPlaceholder(const ElementBox &spanner, const ElementBox &container,
+                                          LayoutUnit width, LayoutPoint lineTopLeft,
+                                          BlockLayoutState &blockLayoutState,
+                                          BlockLayoutColumns &columns) noexcept
+      {
+        auto &marginState = blockLayoutState.GetMarginState();
+        auto margins = AdjoiningMargins {marginState.PositiveMargin, -marginState.NegativeMargin};
+        auto marginBefore = margins.Collapsed();
+        if (marginState.AtBeforeSideOfBlock && _inlineContentTopAdjoins)
+        {
+          _leadingInlineBlockMargins = margins;
+          marginBefore = 0_lu;
+        }
+        auto top = lineTopLeft.Y() + marginBefore;
+        auto &floats = blockLayoutState.GetPlacedFloats();
+        if (auto lowest = floats.LowestPositionOnBlockAxis(css::computed::Clear::Both))
+        {
+          top = std::max(top, *lowest - OffsetInBlockFormattingContext(container, floats).Y());
+        }
+        marginBefore = top - lineTopLeft.Y();
+        marginState.ResetMarginValues();
+        if (marginState.AtBeforeSideOfBlock)
+        {
+          marginState.ResetBeforeSideOfBlock();
+        }
+        marginState.PositiveMargin = 0_lu;
+        marginState.NegativeMargin = 0_lu;
+        // The line holds an empty block in its place; the spanner's laid out with the column sets.
+        auto &geometry = _layoutState->EnsureGeometryForBox(spanner);
+        SetBlockLayoutGeometryEdges(geometry, {});
+        geometry.SetContentBoxWidth(width);
+        geometry.SetContentBoxHeight(0_lu);
+        geometry.SetTopLeft({0_lu, marginBefore});
+        geometry.SetVerticalMargin({marginBefore, 0_lu});
+        columns.BeginSetAfter(spanner, FlowTopOf(container) + top);
       }
 
       /// @brief Adds the fragments of the blocks inside @p container's inline boxes, which their lines laid

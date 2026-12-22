@@ -604,6 +604,11 @@ namespace krys::boo::tests
       u8R"html(background: yellow; padding: 0 4px } div { background: lightblue; border: 1px solid; margin: 3px 0 } p { margin: 0 })html"
       u8R"html(</style><p>Before <span>start <em style="color: green">em <div>Block one</div> after</em> more)html"
       u8R"html(<div>Block two</div></span> end</p><p><span><div>Alone</div></span></p>)html");
+    // Not on the lines of the blocks, whose own backgrounds show.
+    CheckFragmentPaintingMatchesRenderTree(
+      "blocks-in-inline-box-background",
+      u8R"html(<!DOCTYPE html><style>body { font: 12px/16px "Liberation Sans"; margin: 8px } .b { height: 20px; background: #3a6 }</style>)html"
+      u8R"html(<div style="width: 200px"><span style="background: #fc8">Text <div class=b></div>more <div style="height: 12px"></div>after</span></div>)html");
   }
 
   TEST_CASE("FragmentPainting: list markers match the render tree's", "[FragmentPainting]")
@@ -1627,5 +1632,11 @@ namespace krys::boo::tests
         + u8R"html(<div class=m><div class=b></div><div class="b alt"></div><h3 style="column-span: all; margin: 4px 0; background: #fd6; outline: 2px solid #a40">Spanning</h3><div class=t></div><div class=b></div></div>)html"
           u8R"html(<div class="m two"><div class=b></div><div style="column-span: all; height: 16px; position: relative; left: 6px; background: #d26; opacity: 0.8"></div><div class="b alt"></div><div class=b></div>)html"
           u8R"html(<div style="column-span: all; height: 14px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html");
+    // Blocks and spanners inside inline boxes.
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol blocks in inline boxes",
+      utf8_string(style)
+        + u8R"html(<div class=m><span style="background: #fc8">Text <div class=b></div>more <div style="column-span: all; height: 12px; background: #d26"></div>after</span></div>)html"
+          u8R"html(<div class="m two"><span style="outline: 1px solid #a40">x<div class=t></div><div class="t alt"></div>y</span></div>)html");
   }
 }

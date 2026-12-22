@@ -3830,6 +3830,11 @@ namespace krys::web::painting
             }
             continue;
           }
+          // An inline box isn't painted on the line of a block inside it, as the render tree's isn't.
+          if (line.HoldsBlock)
+          {
+            continue;
+          }
           const auto &style = item.GeneratingBox->Style();
           if (!IsFragmentVisible(style))
           {
