@@ -4072,7 +4072,7 @@ namespace krys::web::painting
       auto paintMath = [&]
       {
         const auto &mathStyle = fragment.GeneratingBox->Style();
-        if (layer || !fragment.Math || !IsFragmentVisible(mathStyle))
+        if (!fragment.Math || !IsFragmentVisible(mathStyle))
         {
           return;
         }

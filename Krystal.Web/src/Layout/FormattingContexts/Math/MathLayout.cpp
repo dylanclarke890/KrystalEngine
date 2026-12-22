@@ -182,9 +182,9 @@ namespace krys::web::layout
       auto fallback = MathRuleThicknessFallback(style);
       auto display = IsMathDisplayStyle(style);
       auto axis = MathAxisHeight(style);
-      auto thickness = std::max(
-        0_lu, ToUserUnits(element.LineThickness(), style,
-                          constant ? constant(MathConstant::FractionRuleThickness) : fallback));
+      auto thickness =
+        std::max(0_lu, ToUserUnits(element.LineThickness(), style,
+                                   constant ? constant(MathConstant::FractionRuleThickness) : fallback));
       // How far above and below the baseline the numerator's and denominator's baselines are.
       auto shiftUp = 0_lu;
       auto shiftDown = 0_lu;
@@ -237,8 +237,8 @@ namespace krys::web::layout
         content.Drawing.Rule = MathRule {LayoutPoint(0_lu, ascent - axis), content.Width, thickness, true};
       }
       content.Baseline = RoundedMathBaseline(ascent);
-      numerator.Position = LayoutPoint(
-        (content.Width - numerator.OuterWidth()) / 2 + numerator.MarginLeft, numerator.MarginTop);
+      numerator.Position =
+        LayoutPoint((content.Width - numerator.OuterWidth()) / 2 + numerator.MarginLeft, numerator.MarginTop);
       denominator.Position =
         LayoutPoint((content.Width - denominator.OuterWidth()) / 2 + denominator.MarginLeft,
                     ascent + shiftDown - denominator.Baseline);
@@ -328,10 +328,8 @@ namespace krys::web::layout
       {
         auto &base = items[0];
         auto &index = items[1];
-        base.Position =
-          LayoutPoint(mirrored(baseLeft, baseWidth) + base.MarginLeft, ascent - base.Baseline);
-        index.Position =
-          LayoutPoint(mirrored(kernBefore, index.OuterWidth()) + index.MarginLeft, indexTop);
+        base.Position = LayoutPoint(mirrored(baseLeft, baseWidth) + base.MarginLeft, ascent - base.Baseline);
+        index.Position = LayoutPoint(mirrored(kernBefore, index.OuterWidth()) + index.MarginLeft, indexTop);
       }
       else
       {
@@ -446,8 +444,8 @@ namespace krys::web::layout
         auto up = 0_lu;
         if (const auto *subscript = pair.Subscript)
         {
-          down = std::max({subscriptShiftDown, base.Descent() + subscriptDrop,
-                           subscript->Ascent() - subscriptTop});
+          down = std::max(
+            {subscriptShiftDown, base.Descent() + subscriptDrop, subscript->Ascent() - subscriptTop});
           scriptDescent = std::max(scriptDescent, subscript->Descent());
         }
         if (const auto *superscript = pair.Superscript)
@@ -486,12 +484,21 @@ namespace krys::web::layout
       {
         content.Width += std::max(outerWidth(pair.Subscript), outerWidth(pair.Superscript)) + space;
       }
+      // Each pair after the base takes its whole width, though its subscript starts under a slanted base.
+      auto advance = [&](const MathScripts::Pair &pair)
+      {
+        return std::max(outerWidth(pair.Subscript), outerWidth(pair.Superscript)) + space;
+      };
+      auto end = content.Width;
       for (const auto &pair : scripts.After)
       {
-        // The space after a lone subscript may be tucked under the base too.
-        auto subscriptWidth = outerWidth(pair.Subscript) - italicCorrection;
-        content.Width += pair.Superscript ? std::max(subscriptWidth, outerWidth(pair.Superscript)) + space
-                                          : std::max(0_lu, subscriptWidth + space);
+        auto scriptsWidth = outerWidth(pair.Subscript) - italicCorrection;
+        if (pair.Superscript)
+        {
+          scriptsWidth = std::max(scriptsWidth, pair.Superscript->OuterWidth());
+        }
+        content.Width = std::max(content.Width, end + scriptsWidth + space);
+        end += advance(pair);
       }
       auto ascent = std::max(base.Ascent(), scriptAscent + shiftUp);
       auto descent = std::max(base.Descent(), scriptDescent + shiftDown);
@@ -518,8 +525,7 @@ namespace krys::web::layout
       {
         place(pair.Subscript, offset - italicCorrection, ascent + shiftDown);
         place(pair.Superscript, offset, ascent - shiftUp);
-        offset += space
-                  + std::max(outerWidth(pair.Subscript) - italicCorrection, outerWidth(pair.Superscript));
+        offset += advance(pair);
       }
       return content;
     }
@@ -645,8 +651,8 @@ namespace krys::web::layout
       auto right = 0_lu;
       auto top = 0_lu;
       auto bottom = 0_lu;
-      auto reserve = [&](bool applies, LayoutUnit inlineStart, LayoutUnit inlineEnd, LayoutUnit above,
-                         LayoutUnit below)
+      auto reserve =
+        [&](bool applies, LayoutUnit inlineStart, LayoutUnit inlineEnd, LayoutUnit above, LayoutUnit below)
       {
         if (applies)
         {
@@ -732,7 +738,7 @@ namespace krys::web::layout
     if (const auto *root = DynamicDowncast<MathMLRootElement>(*math))
     {
       return root->GetRootType() == mathml::RootType::SquareRoot ? MathLayoutType::SquareRoot
-                                                                : MathLayoutType::RootWithIndex;
+                                                                 : MathLayoutType::RootWithIndex;
     }
     if (Is<MathMLUnderOverElement>(*math))
     {
@@ -793,11 +799,12 @@ namespace krys::web::layout
     auto isVertical = element.GetOperatorChar().IsVertical;
     auto result = MathOperatorLayout {};
     // FIXME: Negative spaces, and spaces around the whole of an embellished operator.
-    result.LeadingSpace = std::max(
-      0_lu, ToUserUnits(element.LeadingSpace(), style, ToUserUnits(element.DefaultLeadingSpace(), style, 0_lu)));
-    result.TrailingSpace = std::max(
-      0_lu,
-      ToUserUnits(element.TrailingSpace(), style, ToUserUnits(element.DefaultTrailingSpace(), style, 0_lu)));
+    result.LeadingSpace =
+      std::max(0_lu, ToUserUnits(element.LeadingSpace(), style,
+                                 ToUserUnits(element.DefaultLeadingSpace(), style, 0_lu)));
+    result.TrailingSpace =
+      std::max(0_lu, ToUserUnits(element.TrailingSpace(), style,
+                                 ToUserUnits(element.DefaultTrailingSpace(), style, 0_lu)));
 
     auto isStretchy = element.HasProperty(OperatorDictionary::Stretchy);
     auto isLarge = character && !isStretchy && element.HasProperty(OperatorDictionary::LargeOp)
@@ -969,7 +976,8 @@ namespace krys::web::layout
       auto width = std::max(0_lu, ToUserUnits(space.Width(), style, 0_lu));
       auto height = ToUserUnits(space.Height(), style, 0_lu);
       auto depth = ToUserUnits(space.Depth(), style, 0_lu);
-      return height + depth < 0 ? MathContent {width, 0_lu, 0_lu} : MathContent {width, height + depth, height};
+      return height + depth < 0 ? MathContent {width, 0_lu, 0_lu}
+                                : MathContent {width, height + depth, height};
     }
 
     auto children = List<const ElementBox *> {};
@@ -1006,8 +1014,8 @@ namespace krys::web::layout
               LayOutMathOperator(MathOperatorElementOf(tree, *core), core->Style(), coreStretch);
             italicCorrection = operatorLayout.Glyphs ? operatorLayout.Glyphs->ItalicCorrection() : 0_lu;
           }
-          return LayOutMathScripts(tree, Downcast<MathMLScriptsElement>(element).GetScriptType(), style, items,
-                                   italicCorrection, leftToRight);
+          return LayOutMathScripts(tree, Downcast<MathMLScriptsElement>(element).GetScriptType(), style,
+                                   items, italicCorrection, leftToRight);
         }
         default: break;
       }

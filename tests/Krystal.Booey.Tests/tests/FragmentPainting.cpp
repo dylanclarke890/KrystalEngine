@@ -2649,6 +2649,11 @@ namespace krys::boo::tests
       u8R"html(ve; padding: 0 3px 3px"><mi>x</mi></msqrt><mo style="position: relative">−</mo)html"
       u8R"html(></math></div>)html");
     CheckFragmentPaintingMatchesRenderTree(
+      "math fractions with widths",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(math { font-size: 24px }</style><math><mfrac style="width: 100px"><mi>x</mi><m)html"
+      u8R"html(n>12</mn></mfrac><mi>y</mi></math>)html");
+    CheckFragmentPaintingMatchesRenderTree(
       "math enclosures",
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
       u8R"html(math { font-size: 24px }</style><math><menclose notation="box"><mi>x</mi></men)html"

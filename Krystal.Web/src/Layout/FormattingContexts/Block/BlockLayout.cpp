@@ -5071,7 +5071,6 @@ namespace krys::web::layout
           auto &laidOut = laidOutChildren[next];
           auto position = origin + items[next].Position;
           ++next;
-          _layoutState->EnsureGeometryForBox(*child).SetTopLeft(position);
           position.Move(RelativePositionOffset(Downcast<ElementBox>(*child), usedWidth, definiteHeight));
           laidOut.Fragment.BorderBoxRect = LayoutRect(position, laidOut.Fragment.BorderBoxRect.Size());
           fragment.Children.push_back(krys::move(laidOut.Fragment));
