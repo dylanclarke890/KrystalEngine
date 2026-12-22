@@ -4802,6 +4802,15 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html( class=s style="aspect-ratio: 1; width: 90px; max-height: 8px">x</div><div id=)html"
         u8R"html(g class=s style="aspect-ratio: 1; height: 9px; min-width: 12px">x</div>)html");
     }
+    SECTION("limits")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><div)html"
+        u8R"html( id=a class=s style="aspect-ratio: 1; max-height: 8px">x</div><div id=b class=)html"
+        u8R"html(s style="width: 60px; min-height: 12px; max-height: 5px">x</div><div id=c clas)html"
+        u8R"html(s=s style="aspect-ratio: 4; width: 40px; padding: 10px">x</div>)html");
+    }
     SECTION("shrunk to fit")
     {
       CheckBlockLayoutMatchesRenderTree(

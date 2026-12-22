@@ -3977,7 +3977,6 @@ namespace krys::web::layout
           verticalScrollbars += *heightLimit;
         }
         definiteHeight = BlockLayoutNonNegative(definiteHeight);
-        minHeight = BlockLayoutNonNegative(minHeight);
         maxHeight = BlockLayoutNonNegative(maxHeight);
         // The height its children's percentage heights resolve against: its own if definite, or in quirks
         // mode, past an auto height, its containing block's, less the body's and the root's margins, borders
@@ -4557,9 +4556,7 @@ namespace krys::web::layout
           if (height < 0)
           {
             // Scrollbars that don't fit in it take what room there is.
-            auto shortfall = std::min(-height, verticalScrollbars);
-            verticalBorderAndPadding -= shortfall;
-            verticalScrollbars -= shortfall;
+            verticalBorderAndPadding -= std::min(-height, verticalScrollbars);
             height = 0_lu;
           }
         }
