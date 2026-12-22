@@ -3638,6 +3638,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Floats/PlacedFloats.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp
+  include/Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp
@@ -3734,6 +3735,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/Block/BlockLayout.cpp
+  src/Layout/FormattingContexts/Block/FileInputLayout.cpp
   src/Layout/FormattingContexts/Block/ListBoxLayout.cpp
   src/Layout/FormattingContexts/Block/MenuListLayout.cpp
   src/Layout/FormattingContexts/Block/SliderLayout.cpp

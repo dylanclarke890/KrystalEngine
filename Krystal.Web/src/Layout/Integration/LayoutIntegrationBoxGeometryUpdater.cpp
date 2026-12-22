@@ -360,9 +360,10 @@ namespace krys::web::layout_integration
       {
         if (auto *inlineLayout = fileUpload->InlineLayout())
         {
-          return std::min(marginBoxBottom, inlineLayout->LastLineBaseline().value_or(0_lu));
+          return inlineLayout->LastLineBaseline();
         }
-        return null;
+        // Its button is a block or a float, or has no box.
+        return LastInflowBoxBaseline(*fileUpload);
       }
 
       if (Is<RenderSlider>(renderBox))

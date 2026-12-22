@@ -53,6 +53,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
@@ -1986,6 +1987,78 @@ namespace krys::web::painting
         BorderShape::ShapeForBorderRect(style, borderBox).ClipToInnerShape(context, deviceScaleFactor);
       }
       context.Clip(SnapRectToDevicePixels(clipRect, deviceScaleFactor));
+    }
+
+    /// @brief The baseline of the first text in @p fragment, which is at @p top, if there's any.
+    KRYS_NODISCARD Maybe<LayoutUnit> FirstFragmentTextBaseline(const BoxFragment &fragment,
+                                                               LayoutUnit top) noexcept
+    {
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          if (item.TextEnd > item.TextStart)
+          {
+            return top + item.Rect.Y() + item.Style().MetricsOfPrimaryFont().RoundedAscent();
+          }
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        if (auto baseline = FirstFragmentTextBaseline(child, top + child.BorderBoxRect.Y()))
+        {
+          return baseline;
+        }
+      }
+      return null;
+    }
+
+    /// @brief Paints the text after the button of @p fragment, at @p offset, if it's a file input: on the
+    /// baseline of the button's text, clipped to its padding box.
+    void PaintFileInputText(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                            const FragmentPaintScope &scope) noexcept
+    {
+      const auto *input = layout::FileInputOf(scope.Tree->GeneratingElement(*fragment.GeneratingBox));
+      if (!input)
+      {
+        return;
+      }
+      const auto &style = fragment.GeneratingBox->Style();
+      auto contentBox = fragment.ContentBoxRect;
+      auto baseline = contentBox.Y() + layout::FileInputLineBaseline(style);
+      auto buttonWidth = 0_lu;
+      for (const auto &child : fragment.Children)
+      {
+        if (scope.Tree->GeneratingElement(*child.GeneratingBox) == layout::FileInputButton(*input))
+        {
+          buttonWidth = child.BorderBoxRect.Width() + child.Margin.Left() + child.Margin.Right();
+          baseline = FirstFragmentTextBaseline(child, child.BorderBoxRect.Y()).value_or(baseline);
+        }
+      }
+      auto textStart = layout::FileInputTextStart(buttonWidth);
+      auto text = layout::FileInputText(*input, style, contentBox.Width() - textStart);
+      if (text.empty())
+      {
+        return;
+      }
+      textStart +=
+        css::ToUsed<LayoutUnit>(style.TextIndent().Length, contentBox.Width(), style.UsedZoomForLength());
+      const auto &font = style.GetFontCascade();
+      auto run = TextRun {.Text = text,
+                          .Direction = style.GetWritingMode().BidiDirection(),
+                          .DirectionalOverride = IsOverride(style.UnicodeBidi()),
+                          .ExpansionBehavior = ExpansionBehavior::AllowRightOnly()};
+      auto left = style.GetWritingMode().IsBidiLTR()
+                    ? contentBox.X() + textStart
+                    : contentBox.MaxX() - textStart - LayoutUnit(font.Width(run));
+      GraphicsContextStateSaver stateSaver(context);
+      auto border = FragmentBorderWidths(style);
+      auto clipRect = LayoutRect(offset, fragment.BorderBoxRect.Size());
+      clipRect.Contract({border.Left() + border.Right(), border.Top() + border.Bottom()});
+      clipRect.Move(border.Left(), border.Top());
+      context.Clip(EnclosingRectI(clipRect));
+      context.SetFillColor(style.ColorResolvingCurrentColor(css::PropertyId::Color));
+      context.DrawBidiText(font, run, PointF(RoundedPointI(offset + LayoutSize(left, baseline))));
     }
 
     void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
@@ -3955,6 +4028,7 @@ namespace krys::web::painting
                              painter.PaintText();
                              PaintFragmentScrollbars(context, fragment, borderBox, scope, true);
                            });
+        PaintFileInputText(context, fragment, offset, scope);
       }
       // A replaced box's content, and a list marker, paint with the inline content.
       // Selected, they're tinted in the selection's colour, as the render tree's are.

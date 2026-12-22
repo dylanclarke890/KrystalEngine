@@ -28,6 +28,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
@@ -39,13 +40,11 @@ namespace krys::web
 {
   namespace
   {
-    constexpr int32 AfterButtonSpacing = 4;
-    constexpr int32 ButtonShadowHeight = 2;
-    constexpr int32 DefaultWidthNumChars = 34;
-
-    KRYS_NODISCARD int32 NodeLogicalWidth(Node *node) noexcept
+    /// @brief How wide @p button is with its margins, once laid out.
+    KRYS_NODISCARD LayoutUnit UploadButtonWidth(const HTMLInputElement *button) noexcept
     {
-      return (node && node->GetRenderBox()) ? RoundToInt(node->GetRenderBox()->LogicalSize().Width()) : 0;
+      const auto *box = button ? button->GetRenderBox() : nullptr;
+      return box ? box->LogicalWidth() + box->MarginLogicalWidth() : 0_lu;
     }
   }
 
@@ -88,20 +87,11 @@ namespace krys::web
     }
   }
 
-  int32 RenderFileUploadControl::MaxFilenameLogicalWidth() const noexcept
-  {
-    return std::max(0, RoundToInt(ContentBoxLogicalWidth()) - NodeLogicalWidth(UploadButton())
-                         - AfterButtonSpacing);
-  }
-
   void RenderFileUploadControl::PaintObject(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept
   {
-    if (css::used::Visibility(Style()) != css::computed::Visibility::Visible)
-    {
-      return;
-    }
-
-    if (!paintInfo.Context().PaintingDisabled())
+    // Its button can be visible when it isn't.
+    if (css::used::Visibility(Style()) == css::computed::Visibility::Visible
+        && !paintInfo.Context().PaintingDisabled())
     {
       PaintControl(paintInfo, paintOffset);
     }
@@ -116,9 +106,9 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(paintInfo.Context(), false);
     if (paintInfo.Phase == PaintPhase::Foreground || paintInfo.Phase == PaintPhase::ChildBlockBackgrounds)
     {
-      auto clipRect = EnclosingRectI(LayoutRect(
-        paintOffset.X() + BorderLeft(), paintOffset.Y() + BorderTop(), Width() - BorderLeft() - BorderRight(),
-        Height() - BorderBottom() - BorderTop() + ButtonShadowHeight));
+      auto clipRect = EnclosingRectI(LayoutRect(paintOffset.X() + BorderLeft(), paintOffset.Y() + BorderTop(),
+                                                Width() - BorderLeft() - BorderRight(),
+                                                Height() - BorderBottom() - BorderTop()));
       if (clipRect.IsEmpty())
       {
         return;
@@ -158,8 +148,7 @@ namespace krys::web
       return;
     }
 
-    LayoutUnit buttonLogicalWidth(NodeLogicalWidth(button));
-    LayoutUnit buttonAndSpacingLogicalWidth = buttonLogicalWidth + AfterButtonSpacing;
+    auto buttonAndSpacingLogicalWidth = layout::FileInputTextStart(UploadButtonWidth(button));
     LayoutUnit textLogicalLeft;
     if (writingMode.IsLogicalLeftInlineStart())
     {
@@ -208,7 +197,8 @@ namespace krys::web
         }
       }
       // File upload button is display: none (see ::file-selector-button).
-      return static_cast<float>(RoundToInt(MarginBoxLogicalHeight(ContainingBlock()->GetWritingMode())));
+      return (logicalPaintOffset.Y() + BorderAndPaddingBefore() + layout::FileInputLineBaseline(Style()))
+        .ToFloat();
     }();
 
     paintInfo.Context().SetFillColor(Style().ColorResolvingCurrentColor(css::PropertyId::Color));
@@ -256,25 +246,21 @@ namespace krys::web
       }
       return;
     }
-    // Figure out how big the filename space needs to be for a given number of characters (using "0" as the
-    // nominal character).
-    auto &font = Style().GetFontCascade();
-    float minDefaultLabelWidth =
-      DefaultWidthNumChars
-      * font.Width(ConstructTextRun(u8"0", Style(), ExpansionBehavior::AllowRightOnly()));
-
-    auto label = RenderTheme::Singleton().FileListDefaultLabel(InputElement().Multiple());
-    float defaultLabelWidth =
-      font.Width(ConstructTextRun(label, Style(), ExpansionBehavior::AllowRightOnly()));
-    if (auto *button = UploadButton())
+    auto buttonWidth = 0_lu;
+    const auto *button = UploadButton();
+    if (const auto *box = button ? button->GetRenderBox() : nullptr)
     {
-      if (auto *buttonRenderer = DynamicDowncast<RenderBox>(button->Renderer()))
+      buttonWidth = box->MaxPreferredLogicalWidth();
+      for (const auto &margin :
+           {box->Style().MarginStart(GetWritingMode()), box->Style().MarginEnd(GetWritingMode())})
       {
-        defaultLabelWidth += buttonRenderer->MaxPreferredLogicalWidth() + AfterButtonSpacing;
+        if (auto fixed = margin.TryFixed())
+        {
+          buttonWidth += LayoutUnit {fixed->ResolveZoom(box->Style().UsedZoomForLength())};
+        }
       }
     }
-    maxLogicalWidth =
-      LayoutUnit(static_cast<int32>(std::ceil(std::max(minDefaultLabelWidth, defaultLabelWidth))));
+    maxLogicalWidth = layout::FileInputContentWidth(InputElement(), Style(), buttonWidth);
 
     auto &logicalWidth = Style().LogicalWidth();
     if (logicalWidth.IsCalculated())
@@ -339,23 +325,8 @@ namespace krys::web
 
   utf8_string RenderFileUploadControl::FileTextValue() const noexcept
   {
-    auto &input = InputElement();
-    auto *files = input.Files();
-    if (!files)
-    {
-      return {};
-    }
-    auto maxWidth = static_cast<float>(MaxFilenameLogicalWidth());
-    if (files->Length() && !input.DisplayString().empty())
-    {
-      if (files->Length() == 1)
-      {
-        return StringTruncator::CenterTruncate(input.DisplayString(), maxWidth, Style().GetFontCascade());
-      }
-
-      return StringTruncator::RightTruncate(input.DisplayString(), maxWidth, Style().GetFontCascade());
-    }
-    return RenderTheme::Singleton().FileListNameForWidth(files, Style().GetFontCascade(),
-                                                         MaxFilenameLogicalWidth(), input.Multiple());
+    return layout::FileInputText(InputElement(), Style(),
+                                 ContentBoxLogicalWidth()
+                                   - layout::FileInputTextStart(UploadButtonWidth(UploadButton())));
   }
 }

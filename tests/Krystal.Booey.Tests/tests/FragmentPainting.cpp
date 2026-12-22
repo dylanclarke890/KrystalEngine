@@ -9,6 +9,7 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 
+#include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -1847,6 +1848,58 @@ namespace krys::boo::tests
       u8R"html( solid red } } meter { display: block; animation: a 1s paused }</style><meter>)html"
       u8R"html(</meter>)html");
     CHECK(image.first.Pixels[2u * image.first.Width + 2u] == Array<uint8, 4> {255, 0, 0, 255});
+  }
+
+  TEST_CASE("FragmentPainting: file inputs match the render tree's", "[FragmentPainting][html-file-inputs]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "file inputs",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style>text <input type=file><br><input type=file multiple style="color: green)html"
+      u8R"html(; width: 250px; border: 2px solid; padding: 3px 7.5px"><br><input type=file di)html"
+      u8R"html(r=rtl disabled><br><input type=file style="visibility: hidden">)html");
+    auto choose = [](web::Document &document)
+    {
+      for (auto [id, paths] : std::initializer_list<Pair<utf8_stringview, List<utf8_string>>> {
+             {u8"a", {u8"C:/drops/notes.txt"}},
+             {u8"b", {u8"C:/drops/a-very-long-file-name-indeed.txt"}},
+             {u8"c", {u8"C:/drops/a.txt", u8"C:/drops/b.txt"}},
+             {u8"d", {u8"C:/drops/notes.txt"}},
+             {u8"e", {u8"C:/drops/notes.txt"}}})
+      {
+        List<Ref<web::File>> files;
+        for (const auto &path : paths)
+        {
+          files.push_back(web::File::Create(path));
+        }
+        Downcast<web::HTMLInputElement>(*document.GetElementById(id))
+          .SetFiles(web::FileList::Create(krys::move(files)));
+      }
+    };
+    CheckFragmentPaintingMatchesRenderTree(
+      "file names",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><input id=a type=file><br><input id=b type=file style="width: 200px"><b)html"
+      u8R"html(r><input id=c type=file multiple dir=rtl style="text-indent: 9px"><br><input i)html"
+      u8R"html(d=d type=file style="width: 90px"><br><input id=e type=file style="unicode-bid)html"
+      u8R"html(i: bidi-override; direction: rtl">)html",
+      {}, choose);
+    CheckFragmentPaintingMatchesRenderTree(
+      "file input buttons",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(#a::file-selector-button { margin: 3px 20px 5px 7px } #b::file-selector-button)html"
+      u8R"html( { display: none } #c::file-selector-button { font-size: 25px; padding: 9.4px;)html"
+      u8R"html( margin-left: 1.3px; box-shadow: 0 4px blue } #d::file-selector-button { displ)html"
+      u8R"html(ay: block; height: 41px; width: 90px }</style><input id=a type=file><br><input)html"
+      u8R"html( id=b type=file style="padding: 3px"><br><input id=c type=file><br><input id=d)html"
+      u8R"html( type=file style="border-radius: 9px; border: 3px solid; overflow: hidden">)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "clipped file inputs",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(#b::file-selector-button { visibility: visible }</style><input type=file style)html"
+      u8R"html(="height: 14px; border: 2px solid; margin-bottom: 20px"><br><input id=b type=f)html"
+      u8R"html(ile style="visibility: hidden"><br><input type=file style="height: 15.5px; pad)html"
+      u8R"html(ding: 1px; margin-top: 0.3px">)html");
   }
 
   TEST_CASE("FragmentPainting: boxes smaller than their scrollbars match the render tree's",

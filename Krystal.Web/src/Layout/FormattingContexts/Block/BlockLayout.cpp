@@ -90,6 +90,7 @@
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
@@ -4706,7 +4707,7 @@ namespace krys::web::layout
         // @see https://drafts.csswg.org/css-contain-2/#containment-layout
         if (box.IsLayoutContainmentBox())
         {
-          firstBaseline = lastBaseline = null;
+          baseline = firstBaseline = lastBaseline = null;
         }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {krys::move(fragment),
@@ -4845,13 +4846,13 @@ namespace krys::web::layout
       }
 
       /// @brief Whether @p box is a line high even with nothing in it, as the render tree has it: an editing
-      /// host, a table cell in one, an `input` button, or what holds a text control's text.
+      /// host, a table cell in one, an `input` button, a file input, or what holds a text control's text.
       KRYS_NODISCARD bool HasLineIfEmpty(const ElementBox &box) const noexcept
       {
         const auto *element = _tree.GeneratingElement(box);
         return element
                && (element->IsRootEditableElement() || (box.IsTableCell() && element->HasEditableStyle())
-                   || IsTextControlInnerText(box) || IsInputButton(box));
+                   || IsTextControlInnerText(box) || IsInputButton(box) || FileInputOf(element));
       }
 
       /// @brief The baseline of the line @p box would have if it weren't empty, from its border box's top,
@@ -9002,7 +9003,8 @@ namespace krys::web::layout
         }
         const auto *control = TextControlOf(_tree.GeneratingElement(box));
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
-        // visible, when it's the bottom margin edge (which the line takes when the box gives none).
+        // visible (a file input's doesn't count, as in Chrome), when it's the bottom margin edge (which the
+        // line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
         // An inline table's is its first row's, an inline flex container's its first line's, and an inline
         // grid container's its first row's.
@@ -9011,6 +9013,7 @@ namespace krys::web::layout
                             || box.Style().Display() == css::computed::Display::InlineGridLanes
                           ? laidOut.FirstBaseline
                         : (control && IsSingleLineTextControl(*control)) || box.IsImplicitFlexBox()
+                            || FileInputOf(_tree.GeneratingElement(box))
                             || (!control && css::computed::IsOverflowVisible(box.Style()))
                           ? laidOut.Baseline
                           : null;
@@ -11020,6 +11023,17 @@ namespace krys::web::layout
           auto length = SliderTrackLength(style);
           return contained ? IntrinsicWidths {}
                            : IntrinsicWidths {MinimumFromControlWidth(style, length), length};
+        }
+        if (const auto *input = FileInputOf(_tree.GeneratingElement(box)))
+        {
+          if (contained)
+          {
+            return {};
+          }
+          const auto *button = BoxOfPart(box, FileInputButton(*input));
+          auto maximum = FileInputContentWidth(*input, style,
+                                               button ? FlexItemOuterIntrinsicWidths(*button).Maximum : 0_lu);
+          return {MinimumFromControlWidth(style, maximum), maximum};
         }
         if (const auto *control = box.IsReplacedBox() ? nullptr : TextControlOf(_tree.GeneratingElement(box));
             control && style.FieldSizing() != css::computed::FieldSizing::Content)

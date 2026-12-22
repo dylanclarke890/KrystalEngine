@@ -32,6 +32,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
@@ -417,14 +418,15 @@ namespace krys::web::layout
           return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
         }
 
-        // A float's or an absolutely positioned box's display is blockified. A text control, button, menu or
-        // list box is laid out by its own rules, whatever its inner display type.
+        // A float's or an absolutely positioned box's display is blockified. A text control, button, menu,
+        // list box or file input is laid out by its own rules, whatever its inner display type.
         auto display = style->Display();
         auto isButton = HasButtonLayout(*element, display);
         const auto *menuList = MenuListOf(element);
         auto isListBox = ListBoxOf(element) != nullptr;
         auto isProgressBar = ThemedProgressBarOf(element, *style) != nullptr;
-        if (isButton || menuList || isListBox || isProgressBar || TextControlOf(element))
+        if (isButton || menuList || isListBox || isProgressBar || TextControlOf(element)
+            || FileInputOf(element))
         {
           display = css::computed::IsInlineType(display) ? css::computed::Display::InlineBlock
                                                          : css::computed::Display::Block;

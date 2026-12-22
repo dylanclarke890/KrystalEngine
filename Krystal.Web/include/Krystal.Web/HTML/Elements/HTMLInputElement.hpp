@@ -141,7 +141,7 @@ namespace krys::web
 
     /// @brief A file input's files, or null for other types.
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-files
-    KRYS_NODISCARD FileList *Files() noexcept;
+    KRYS_NODISCARD FileList *Files() const noexcept;
 
     /// @brief Replaces a file input's files (other types ignore it); unless set by script, fires `input` and
     /// `change` if their paths changed, or else `cancel`.

@@ -229,7 +229,7 @@ namespace krys::web
     html::Reflect<bool>(*this, u8"disabled", krys::move(value));
   }
 
-  FileList *HTMLInputElement::Files() noexcept
+  FileList *HTMLInputElement::Files() const noexcept
   {
     if (_inputType->IsFileUpload())
     {

@@ -5087,6 +5087,81 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     }
   }
 
+  TEST_CASE("BlockLayout: inline-blocks with layout containment have no baseline",
+            "[Layout][BlockLayout][css-contain-2]")
+  {
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(span { display: inline-block; margin: 3px }</style>x <span id=a style="contain)html"
+      u8R"html(: layout">in<br>side</span> x <span id=b><div style="contain: layout">in</div>)html"
+      u8R"html(</span> x <span id=c><div>one</div><div style="contain: layout">two</div></spa)html"
+      u8R"html(n> x<br>x <input id=d style="contain: layout"> x <textarea id=e style="contain)html"
+      u8R"html(: layout"></textarea> x <span id=f style="contain: layout"><input type=button )html"
+      u8R"html(value=B></span> x)html");
+  }
+
+  TEST_CASE("BlockLayout: file inputs match the render tree", "[Layout][BlockLayout][html-file-inputs]")
+  {
+    SECTION("file inputs")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <input id=a type=file> text<br><input id=b type=file multiple styl)html"
+        u8R"html(e="width: 200px; border: 2px solid; padding: 3px 7.5px"> <input id=c type=file)html"
+        u8R"html( dir=rtl disabled>)html");
+    }
+    SECTION("file input buttons")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(#a::file-selector-button { margin: 3px 20px 5px 7px } #b::file-selector-button)html"
+        u8R"html( { display: none } #c::file-selector-button { width: 330.4px; margin-right: 10)html"
+        u8R"html(% } #d::file-selector-button { display: block; height: 40px } #e::file-selecto)html"
+        u8R"html(r-button { float: right } #f::file-selector-button { font-size: 30px; padding:)html"
+        u8R"html( 9px }</style>x <input id=a type=file> x<br>x <input id=b type=file> x<br>x <i)html"
+        u8R"html(nput id=c type=file> x<br>x <input id=d type=file> x<br>x <input id=e type=fil)html"
+        u8R"html(e> x<br>x <input id=f type=file> x)html");
+    }
+    SECTION("file input displays")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><input id=a type=file style="display: block"><input id=b type=file styl)html"
+        u8R"html(e="display: flex"><input id=c type=file style="display: grid; height: 40px"><i)html"
+        u8R"html(nput id=d type=file style="display: inline"><input id=e type=file style="float)html"
+        u8R"html(: left"><input id=f type=file style="position: absolute; top: 200px">)html");
+    }
+    SECTION("file input sizes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><div style="width: 100px"><input id=a type=file style="width: 50%"></di)html"
+        u8R"html(v><div style="float: left"><input id=b type=file style="width: 50%"></div><div)html"
+        u8R"html( style="float: left"><input id=c type=file style="width: calc(50% + 40px)"></d)html"
+        u8R"html(iv><input id=d type=file style="min-width: 400px; max-height: 10px"><input id=)html"
+        u8R"html(e type=file style="contain: size"> x <input id=f type=file style="contain: inl)html"
+        u8R"html(ine-size"><input id=g type=file style="overflow: hidden; text-indent: 30px; zo)html"
+        u8R"html(om: 1.5; font-size: 30px">)html");
+    }
+    SECTION("file input baselines")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(input { padding: 5px }</style>x <input id=a type=file style="overflow: hidden")html"
+        u8R"html(> x<br>x <input id=b type=file style="height: 6px"> x<br>x <input id=c type=fi)html"
+        u8R"html(le style="contain: layout"> x)html");
+    }
+    SECTION("file input items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><div style="display: flex; width: 200px; height: 50px"><input id=a type)html"
+        u8R"html(=file><input id=b type=file style="align-self: center"></div><div style="displ)html"
+        u8R"html(ay: grid; grid-template-columns: auto auto"><input id=c type=file><input id=d )html"
+        u8R"html(type=file style="width: 100%"></div>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: a slider is centred on a vertical line", "[Layout][BlockLayout][html-ranges]")
   {
     // Vertical lines align the centres of their boxes; the render tree stands a slider on its bottom edge
