@@ -49,8 +49,8 @@ namespace krys::web::layout
     Menclose,
   };
 
-  /// @brief How @p element, if there is one, lays out its content with @p display: as math, unless its display
-  /// asks for another layout, such as a flex container's.
+  /// @brief How @p element, if there is one, lays out its content with @p display: as math, unless its
+  /// display asks for another layout, such as a flex container's.
   KRYS_NODISCARD MathLayoutType MathLayoutTypeOf(const Element *element,
                                                  css::computed::Display display) noexcept;
 
@@ -98,9 +98,7 @@ namespace krys::web::layout
 
     LayoutUnit TrailingSpace;
 
-    /// @brief How wide its text is if it's invisible (such as U+2062 INVISIBLE TIMES), which it doesn't take.
-    LayoutUnit InvisibleWidth;
-
+    /// @brief Whether its text is an invisible character, such as U+2062 INVISIBLE TIMES.
     bool IsInvisible {false};
   };
 

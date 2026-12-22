@@ -812,13 +812,8 @@ namespace krys::web::layout
     if (!isStretchy && !isLarge && character != MathMinusSign)
     {
       // U+2061 FUNCTION APPLICATION, U+2062 INVISIBLE TIMES, U+2063 INVISIBLE SEPARATOR and U+2064 INVISIBLE
-      // PLUS, which some fonts give a width.
+      // PLUS, which text layout gives no width.
       result.IsInvisible = character >= 0x2061 && character <= 0x2064;
-      if (result.IsInvisible)
-      {
-        auto glyph = style.GetFontCascade().GlyphDataForCharacter(character, false);
-        result.InvisibleWidth = LayoutUnit(glyph.Font ? glyph.Font->WidthForGlyph(glyph.Glyph) : 0);
-      }
       return result;
     }
 

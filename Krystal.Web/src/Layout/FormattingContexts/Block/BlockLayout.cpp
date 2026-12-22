@@ -4887,9 +4887,8 @@ namespace krys::web::layout
         if (MathTypeOf(box) == MathLayoutType::Operator)
         {
           auto mathOperator = MathOperatorOf(box);
-          width = mathOperator.Glyphs
-                    ? mathOperator.Glyphs->MaxPreferredWidth()
-                    : std::max(0_lu, BlockContentIntrinsicWidths(box).Maximum - mathOperator.InvisibleWidth);
+          width = mathOperator.Glyphs ? mathOperator.Glyphs->MaxPreferredWidth()
+                                      : BlockContentIntrinsicWidths(box).Maximum;
           width += mathOperator.LeadingSpace + mathOperator.TrailingSpace;
         }
         else
