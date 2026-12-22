@@ -1836,11 +1836,14 @@ namespace krys::boo::tests
     CheckFragmentPaintingMatchesRenderTree(
       "bordered meters",
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
-      u8R"html(/style><meter value=0.4 style="border: 4px solid blue; height: 30px"></meter>)html");
-    // No theme draws them, so their style does.
-    auto image = PaintFragmentsAndRenderTree(
-      u8"<!DOCTYPE html><style>body { margin: 0 } meter { display: block; border: 5px solid red }</style>"
-      u8"<meter></meter>");
+      u8R"html(/style><meter value=0.4 style="border: 4px solid blue; height: 30px"></meter> )html"
+      u8R"html(<meter value=0.4 style="appearance: auto; border: 4px solid blue; height: 30px)html"
+      u8R"html("></meter><br><progress value=0.4 style="appearance: auto; border: 4px solid b)html"
+      u8R"html(lue; padding: 3px; margin: 5px"></progress>)html");
+    // No theme draws them, so their style does, though they keep their native appearance.
+    auto image = PaintFragmentsAndRenderTree(u8"<!DOCTYPE html><style>body { margin: 0 } meter { appearance: "
+                                             u8"auto; display: block; border: 5px solid red }</style>"
+                                             u8"<meter></meter>");
     CHECK(image.first.Pixels[2u * image.first.Width + 2u] == Array<uint8, 4> {255, 0, 0, 255});
   }
 

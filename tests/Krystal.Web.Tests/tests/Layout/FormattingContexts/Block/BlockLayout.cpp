@@ -5007,6 +5007,17 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html("></progress><progress id=d dir=rtl value=0.3 style="appearance: none"></progr)html"
         u8R"html(ess>)html");
     }
+    SECTION("bordered progress bars")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <progress id=a style="appearance: auto; border: 5px solid; padding)html"
+        u8R"html(: 3px; margin: 4px"></progress> <progress id=b style="appearance: auto; border)html"
+        u8R"html(: 1px solid; width: 60px"></progress> <progress id=c style="appearance: auto; )html"
+        u8R"html(border: 1px solid; box-sizing: content-box"></progress><div style="display: fl)html"
+        u8R"html(ex; height: 40px"><progress id=d style="appearance: auto; border: 4px solid"><)html"
+        u8R"html(/progress></div>)html");
+    }
     SECTION("progress bar items")
     {
       CheckBlockLayoutMatchesRenderTree(
