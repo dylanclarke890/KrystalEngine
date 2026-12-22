@@ -953,7 +953,6 @@ namespace krys::web::layout
         if (&element == control->PlaceholderElement())
         {
           style.SetWidth(css::keywords::Auto {});
-          style.SetLogicalWidth(css::keywords::Auto {});
           return;
         }
         auto *input = DynamicDowncast<HTMLInputElement>(*control);

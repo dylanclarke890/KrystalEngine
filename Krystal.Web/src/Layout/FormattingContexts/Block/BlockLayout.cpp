@@ -4634,13 +4634,13 @@ namespace krys::web::layout
       }
 
       /// @brief Whether an auto width shrinks @p box to fit its content, as a form control's or a `legend`'s
-      /// does, unless it's a grid item, which its alignment decides.
+      /// does (unless what it's in decides its width, as a grid or a stretching flex container does).
       /// @see https://html.spec.whatwg.org/multipage/rendering.html#form-controls
       KRYS_NODISCARD bool ShrinksToFitAsControl(const ElementBox &box) const noexcept
       {
         const auto *element = _tree.GeneratingElement(box);
         const auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
-        return htmlElement && box.Style().LogicalWidth().IsAuto() && !box.IsGridItem()
+        return htmlElement && box.Style().LogicalWidth().IsAuto()
                && (Is<HTMLInputElement>(*htmlElement) || Is<HTMLSelectElement>(*htmlElement)
                    || Is<HTMLButtonElement>(*htmlElement) || Is<HTMLTextAreaElement>(*htmlElement)
                    || Is<HTMLLegendElement>(*htmlElement));

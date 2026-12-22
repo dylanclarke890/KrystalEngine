@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -3986,12 +3988,48 @@ c</textarea><input id=c placeholder="holds a place" style="field-sizing: content
         utf8_string(style)
         + u8R"html(<style>.t::placeholder { font-size: 30px; line-height: 50px }</style><input id=a class=t placeholder="tall"><input id=b class=t type=search placeholder="tall"><textarea id=c class=t placeholder="tall" rows=1 cols=9></textarea>)html");
     }
+    SECTION("empty editable cells")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<table contenteditable style="border-spacing: 0"><tr><td id=a></td><td id=b></td></tr></table><table><tr><td id=c></td></tr></table>)html");
+    }
+    SECTION("text fields in shrink-to-fit boxes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="float: left; width: min-content; border: 1px solid"><input id=b style="width: 50%"></div><div id=c style="float: left; width: min-content; border: 1px solid"><input id=d style="width: calc(30px + 10%)"></div><div id=e style="float: left; border: 1px solid"><textarea id=f style="width: 50%"></textarea></div><div id=g style="float: left; width: min-content; border: 1px solid"><input id=h size=4></div>)html");
+    }
     SECTION("vertical text fields")
     {
       CheckBlockLayoutMatchesRenderTree(
         utf8_string(style)
         + u8R"html(<div id=a style="writing-mode: vertical-rl"><input id=b value="abc"><textarea id=c rows=3 cols=8>one two</textarea></div>)html");
     }
+  }
+
+  TEST_CASE("BlockLayout: a text field's parts don't keep the sizes the render tree gave them",
+            "[Layout][BlockLayout][html-text-fields]")
+  {
+    // The render tree's layout sets them in the style they share, which would hide a wrong size here.
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><input id=a type=search placeholder="hold" style="height: 8px">)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto &input =
+      Downcast<HTMLInputElement>(static_cast<Element &>(*fixture.Document->GetElementById(u8"a")));
+    REQUIRE_FALSE(input.ContainerElement()->ExistingComputedStyle()->LogicalHeight().IsAuto());
+    auto styleOf = [&](const Element &element) -> const css::ComputedStyle &
+    {
+      const auto *part = FindBlockLayoutFragment(fragments, tree, element);
+      REQUIRE(part);
+      return part->GeneratingBox->Style();
+    };
+    CHECK(styleOf(*input.ContainerElement()).LogicalHeight().IsAuto());
+    CHECK(styleOf(*input.InnerBlockElement()).LogicalHeight().IsAuto());
+    CHECK(styleOf(*input.InnerTextElement()).LogicalHeight().IsAuto());
+    CHECK(styleOf(*input.PlaceholderElement()).LogicalWidth().IsAuto());
   }
 
   TEST_CASE("BlockLayout: a field sized by its content fits its placeholder inside its padding",

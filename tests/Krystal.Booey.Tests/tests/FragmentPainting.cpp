@@ -10,6 +10,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
@@ -1734,6 +1735,30 @@ namespace krys::boo::tests
           u8R"html(div dir=rtl><input type=search value="right"></div><input style="position: rel)html"
           u8R"html(ative; left: 9px" placeholder="Moved"><input value="dark" style="color-scheme:)html"
           u8R"html( dark; display: block">)html");
+    // A low field's text shows over its borders as far as the container of its text and buttons reaches.
+    CheckFragmentPaintingMatchesRenderTree(
+      "low text fields",
+      utf8_string(style)
+        + u8R"html(<style>input { display: block; box-sizing: content-box; margin: 8px 0; padding)html"
+          u8R"html(: 0; height: 8px; border: 7px solid #9cf; font-size: 16px }</style><input type)html"
+          u8R"html(=number value="1234567890"><input type=search value="gj|gj|()"><input value="g)html"
+          u8R"html(j|gj|()"><input type=search value="gj|()" style="border-radius: 8px">)html");
+    // The theme draws their focus rings.
+    CheckFragmentPaintingMatchesRenderTree(
+      "focused text fields",
+      utf8_string(style)
+        + u8R"html(<input id=focused value="Focused" style="caret-color: transparent"><br><br><in)html"
+          u8R"html(put value="Ringed" style="outline: auto"><br><br><textarea rows=2 cols=9 style)html"
+          u8R"html(="outline: auto">Area</textarea> <input type=search value="x" size=6 style="ou)html"
+          u8R"html(tline: auto; appearance: none">)html",
+      {},
+      [](web::Document &document)
+      {
+        Downcast<web::HTMLElement>(static_cast<web::Element &>(*document.GetElementById(u8"focused")))
+          .Focus();
+        // Focusing it selects its text, which the render tree shows once rendering is updated.
+        document.Selection().UpdateAppearance();
+      });
   }
 
   TEST_CASE("FragmentPainting: a text field clips its decorations by its own overflow",
