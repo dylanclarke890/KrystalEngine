@@ -1757,6 +1757,36 @@ namespace krys::boo::tests
       u8R"html(otate(20deg)"></span>)html");
   }
 
+  TEST_CASE("FragmentPainting: drop-down menus match the render tree's",
+            "[FragmentPainting][html-menu-lists]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 13px/18px "Liberation Sans" }<)html"
+      u8R"html(/style>)html";
+    CheckFragmentPaintingMatchesRenderTree(
+      "menus",
+      utf8_string(style)
+        + u8R"html(<select><option>One<option selected>Second option<option>3</select> <select di)html"
+          u8R"html(sabled><option>One<option selected>Second option<option>3</select> <select dir)html"
+          u8R"html(=rtl><option>One<option selected>Second option<option>3</select><br><br><selec)html"
+          u8R"html(t style="width: 60px"><option>One<option selected>Second option<option>3</sele)html"
+          u8R"html(ct> <select style="height: 40px"><option>One<option selected>Second option<opt)html"
+          u8R"html(ion>3</select> <select style="outline: auto"><option>Ring</select> <select><op)html"
+          u8R"html(tion style="color: red">Option</select>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "styled menus",
+      utf8_string(style)
+        + u8R"html(<select style="border: 3px solid #238; background: #dde4ff; border-radius: 9px)html"
+          u8R"html("><option>One<option selected>Second option<option>3</select> <select style="a)html"
+          u8R"html(ppearance: none"><option>One<option selected>Second option<option>3</select><b)html"
+          u8R"html(r><br><select style="height: 12px; border: 2px solid #c35"><option>One<option )html"
+          u8R"html(selected>Second option<option>3</select> <select style="box-shadow: 3px 3px #8)html"
+          u8R"html(88; color: #c35"><option>One<option selected>Second option<option>3</select> <)html"
+          u8R"html(select style="background: linear-gradient(#fff, #9cf); width: 90px"><option>On)html"
+          u8R"html(e<option selected>Second option<option>3</select><br><br><select style="appear)html"
+          u8R"html(ance: base-select"><option>One<option selected>Second option<option>3</select>)html");
+  }
+
   TEST_CASE("FragmentPainting: buttons match the render tree's", "[FragmentPainting][html-buttons]")
   {
     constexpr auto style =

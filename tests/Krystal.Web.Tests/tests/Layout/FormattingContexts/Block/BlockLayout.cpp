@@ -4333,6 +4333,175 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     CHECK(checkbox->BorderBoxRect.Y().ToFloat() == text->BorderBoxRect.Y().ToFloat());
   }
 
+  TEST_CASE("BlockLayout: drop-down menus match the render tree", "[Layout][BlockLayout][html-menu-lists]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("menus")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a><option>One<option selected>Second option<option>3</select> )html"
+          u8R"html(<select id=b><option>x</select> <select id=c></select> <select id=d><option></)html"
+          u8R"html(select> <select id=e><optgroup label=Group><option>In a group</optgroup></sele)html"
+          u8R"html(ct> <select id=f disabled><option>  spaces  </select>)html");
+    }
+    SECTION("sized")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a style="width: 60px"><option>One<option selected>Second optio)html"
+          u8R"html(n<option>3</select> <select id=b style="height: 50px"><option>One<option selec)html"
+          u8R"html(ted>Second option<option>3</select> <select id=c style="height: 10px"><option>)html"
+          u8R"html(One<option selected>Second option<option>3</select> <select id=d style="paddin)html"
+          u8R"html(g: 5px 9px; border-width: 4px"><option>One<option selected>Second option<optio)html"
+          u8R"html(n>3</select> <select id=e style="font-size: 24px"><option>One<option selected>)html"
+          u8R"html(Second option<option>3</select> <select id=f style="zoom: 2"><option>z</select)html"
+          u8R"html(> <select id=g style="min-width: 150px; max-height: 15px"><option>m</select>)html");
+    }
+    SECTION("option text")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<select id=a style="text-transform: uppercase"><option>One<option selected>Sec)html"
+          u8R"html(ond option<option>3</select> <select id=b><option label="A longer label">x</se)html"
+          u8R"html(lect> <select id=c><option>wide wide wide wide wide wide wide wide wide wide w)html"
+          u8R"html(ide wide </select> <select id=d style="field-sizing: content"><option>long lon)html"
+          u8R"html(g long<option selected>s</select> <select id=e style="field-sizing: content"><)html"
+          u8R"html(/select> <select id=f style="letter-spacing: 3px"><option>One<option selected>)html"
+          u8R"html(Second option<option>3</select>)html");
+    }
+    SECTION("without an appearance")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a style="appearance: none"><option>One<option selected>Second )html"
+          u8R"html(option<option>3</select> <select id=b style="appearance: none; border: 0"></se)html"
+          u8R"html(lect> <select id=c style="background: #cde"><option>One<option selected>Second)html"
+          u8R"html( option<option>3</select> <select id=d style="align-items: start; height: 50px)html"
+          u8R"html("><option>One<option selected>Second option<option>3</select> <select id=e sty)html"
+          u8R"html(le="align-items: end; height: 50px"><option>One<option selected>Second option<)html"
+          u8R"html(option>3</select> <select id=f style="appearance: none; display: inline"><opti)html"
+          u8R"html(on>One<option selected>Second option<option>3</select>)html");
+    }
+    SECTION("directions")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<select id=a dir=rtl><option>One<option selected>Second option<option>3</selec)html"
+          u8R"html(t> <select id=b style="width: 200px"><option dir=rtl>One (1)</select> <select )html"
+          u8R"html(id=c dir=rtl style="width: 200px"><option dir=ltr>One (1)</select> <select id=)html"
+          u8R"html(d style="width: 200px"><option style="unicode-bidi: bidi-override; direction: )html"
+          u8R"html(rtl">abc</select>)html");
+    }
+    SECTION("in blocks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<select id=a style="display: block"><option>One<option selected>Second option<)html"
+          u8R"html(option>3</select><select id=b style="float: right"><option>One<option selected)html"
+          u8R"html(>Second option<option>3</select><div id=c><select id=d style="display: block; )html"
+          u8R"html(width: 50%"><option>One<option selected>Second option<option>3</select></div><)html"
+          u8R"html(span id=e style="display: inline-block"><select id=f style="display: block"><o)html"
+          u8R"html(ption>One<option selected>Second option<option>3</select></span> text <select )html"
+          u8R"html(id=g style="position: absolute; right: 0"><option>One<option selected>Second o)html"
+          u8R"html(ption<option>3</select>)html");
+    }
+    SECTION("items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; height: 50px"><select id=b><option>One<option )html"
+          u8R"html(selected>Second option<option>3</select><select id=c style="flex: 1"><option>O)html"
+          u8R"html(ne<option selected>Second option<option>3</select></div><div id=x0 style="disp)html"
+          u8R"html(lay: flex; align-items: baseline; font-size: 30px">x<select id=y0><option>One<)html"
+          u8R"html(option selected>Second option<option>3</select><select id=z0></select></div><d)html"
+          u8R"html(iv id=x1 style="display: flex; align-items: last baseline; font-size: 30px">x<)html"
+          u8R"html(select id=y1><option>One<option selected>Second option<option>3</select><selec)html"
+          u8R"html(t id=z1></select></div><div id=g style="display: grid; grid-template-columns: )html"
+          u8R"html(90px 1fr"><select id=h><option>One<option selected>Second option<option>3</sel)html"
+          u8R"html(ect><select id=i><option>One<option selected>Second option<option>3</select></)html"
+          u8R"html(div>)html");
+    }
+    SECTION("shrink to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=x0 style="float: left; width: auto; border: 1px solid"><select id=y0 s)html"
+          u8R"html(tyle="width: auto"><option>One<option selected>Second option<option>3</select>)html"
+          u8R"html(</div><div id=x1 style="float: left; width: min-content; border: 1px solid"><s)html"
+          u8R"html(elect id=y1 style="width: auto"><option>One<option selected>Second option<opti)html"
+          u8R"html(on>3</select></div><div id=x2 style="float: left; width: min-content; border: )html"
+          u8R"html(1px solid"><select id=y2 style="width: 50%"><option>One<option selected>Second)html"
+          u8R"html( option<option>3</select></div><div id=x3 style="float: left; width: min-conte)html"
+          u8R"html(nt; border: 1px solid"><select id=y3 style="width: calc(20px + 10%)"><option>O)html"
+          u8R"html(ne<option selected>Second option<option>3</select></div><div id=x4 style="floa)html"
+          u8R"html(t: left; width: auto; border: 1px solid"><select id=y4 style="width: 50%"><opt)html"
+          u8R"html(ion>One<option selected>Second option<option>3</select></div>)html");
+    }
+    SECTION("containment")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a style="contain: size"><option>One<option selected>Second opt)html"
+          u8R"html(ion<option>3</select> <select id=b style="contain: inline-size"><option>One<op)html"
+          u8R"html(tion selected>Second option<option>3</select> <select id=c style="contain: siz)html"
+          u8R"html(e; contain-intrinsic-size: 90px 40px"><option>One<option selected>Second optio)html"
+          u8R"html(n<option>3</select> <select id=d style="contain: layout"><option>One<option se)html"
+          u8R"html(lected>Second option<option>3</select>)html");
+    }
+    SECTION("first lines and letters")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<style>.l::first-letter { font-size: 30px } .f::first-line { font-size: 24px })html"
+          u8R"html( .g::before { content: "x" }</style><select id=a class="l f g"><option>One<opt)html"
+          u8R"html(ion selected>Second option<option>3</select> <div id=b class=l><select id=c><o)html"
+          u8R"html(ption>One<option selected>Second option<option>3</select> after</div><div id=d)html"
+          u8R"html( class=f><select id=e><option>One<option selected>Second option<option>3</sele)html"
+          u8R"html(ct> after</div>)html");
+    }
+    SECTION("vertical text")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="writing-mode: vertical-rl; height: 200px">text <select id=b><)html"
+          u8R"html(option>One<option selected>Second option<option>3</select></div>)html");
+    }
+    SECTION("base appearance")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a style="appearance: base-select"><option>One<option selected>)html"
+          u8R"html(Second option<option>3</select> <select id=b style="appearance: base-select; w)html"
+          u8R"html(idth: 200px"><button><b id=c>Own</b> content</button><option>One<option select)html"
+          u8R"html(ed>Second option<option>3</select>)html");
+    }
+    SECTION("picker icons")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<style>select { appearance: base-select } #b::picker-icon { content: "a" "b"; )html"
+          u8R"html(font-size: 30px } #c::picker-icon { content: none } #d::picker-icon { display:)html"
+          u8R"html( none } #e::after { content: "z" } #f::picker-icon { content: "i"; border: 2px)html"
+          u8R"html( solid; padding: 3px }</style><select id=b><option>One<option selected>Second )html"
+          u8R"html(option<option>3</select> <select id=c><option>One<option selected>Second optio)html"
+          u8R"html(n<option>3</select> <select id=d><option>One<option selected>Second option<opt)html"
+          u8R"html(ion>3</select> <select id=e><option>One<option selected>Second option<option>3)html"
+          u8R"html(</select> <select id=f style="display: block"><option>One<option selected>Seco)html"
+          u8R"html(nd option<option>3</select>)html");
+    }
+    SECTION("checkmarks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<style>select, select::picker(select) { appearance: base-select } select::pick)html"
+          u8R"html(er(select) { display: block; position: static }</style><select id=a><option>On)html"
+          u8R"html(e<option selected>Second option<option>3<optgroup label=G><option id=o>4</optg)html"
+          u8R"html(roup></select>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: a sideways line fits a button's borders and padding",
             "[Layout][BlockLayout][css-writing-modes-4][html-buttons]")
   {

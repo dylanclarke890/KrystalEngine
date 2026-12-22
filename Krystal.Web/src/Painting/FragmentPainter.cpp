@@ -53,6 +53,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
@@ -1845,7 +1846,7 @@ namespace krys::web::painting
 
     /// @brief Clips @p context, once @p stateSaver saves it, to what a control clips its flow to if
     /// @p fragment, at @p offset, is one: the padding box of a text field, reaching as far as the container
-    /// of its text and decorations, or of an `input` button.
+    /// of its text and decorations, or of an `input` button, or where a menu's text goes.
     void ClipToFragmentControl(GraphicsContext &context, GraphicsContextStateSaver &stateSaver,
                                const BoxFragment &fragment, LayoutPoint offset,
                                const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
@@ -1854,6 +1855,24 @@ namespace krys::web::painting
       const auto *element = box.IsReplacedBox() ? nullptr : scope.Tree->GeneratingElement(box);
       const auto *control =
         box.IsImplicitFlexBox() ? DynamicDowncast<HTMLElement>(*element) : layout::TextControlOf(element);
+      if (layout::MenuListOf(element))
+      {
+        // What of its content is in the content box of the block that holds it, clear of the theme's arrow.
+        const auto &content = fragment.Children.front();
+        auto clipRect = fragment.ContentBoxRect;
+        auto contentRect = content.ContentBoxRect;
+        contentRect.MoveBy(content.BorderBoxRect.Location());
+        clipRect.Intersect(contentRect);
+        clipRect.MoveBy(offset);
+        stateSaver.Save();
+        if (css::computed::HasBorderRadius(box.Style()))
+        {
+          BorderShape::ShapeForBorderRect(box.Style(), LayoutRect(offset, fragment.BorderBoxRect.Size()))
+            .ClipToInnerShape(context, deviceScaleFactor);
+        }
+        context.Clip(SnapRectToDevicePixels(clipRect, deviceScaleFactor));
+        return;
+      }
       const auto *input = control ? DynamicDowncast<HTMLInputElement>(*control) : nullptr;
       if (!input || fragment.Children.empty())
       {

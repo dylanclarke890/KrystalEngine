@@ -27,9 +27,12 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLMenuElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOListElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -412,11 +415,12 @@ namespace krys::web::layout
           return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
         }
 
-        // A float's or an absolutely positioned box's display is blockified. A text control or a button is
-        // laid out by its own rules, whatever its inner display type.
+        // A float's or an absolutely positioned box's display is blockified. A text control, button or menu
+        // is laid out by its own rules, whatever its inner display type.
         auto display = style->Display();
         auto isButton = HasButtonLayout(*element, display);
-        if (isButton || TextControlOf(element))
+        const auto *menuList = MenuListOf(element);
+        if (isButton || menuList || TextControlOf(element))
         {
           display = css::computed::IsInlineType(display) ? css::computed::Display::InlineBlock
                                                          : css::computed::Display::Block;
@@ -447,7 +451,8 @@ namespace krys::web::layout
         {
           return nullptr;
         }
-        auto nodeType = isButton ? Box::NodeType::ImplicitFlexBox : BoxTreeNodeType(Document, *element);
+        auto nodeType =
+          isButton || menuList ? Box::NodeType::ImplicitFlexBox : BoxTreeNodeType(Document, *element);
         auto boxStyle = css::ComputedStyle::Clone(*style);
         if (display != boxStyle.Display())
         {
@@ -470,6 +475,10 @@ namespace krys::web::layout
         else if (isButton)
         {
           AppendButtonChildren(*box, *element);
+        }
+        else if (menuList)
+        {
+          AppendMenuListChildren(*box, *menuList);
         }
         else if (isFlex)
         {
@@ -896,9 +905,9 @@ namespace krys::web::layout
             SplitFirstLetters(const_cast<ElementBox &>(*element));
           }
         }
-        // An `input` generates no pseudo-elements.
+        // An `input` or a menu generates no pseudo-elements.
         auto node = box.IsImplicitFlexBox() ? Nodes.find(&box) : Nodes.end();
-        if (node != Nodes.end() && Is<HTMLInputElement>(Downcast<HTMLElement>(*node->second)))
+        if (node != Nodes.end() && !Is<HTMLButtonElement>(Downcast<HTMLElement>(*node->second)))
         {
           return;
         }
@@ -1499,6 +1508,19 @@ namespace krys::web::layout
         button.AppendChild(krys::move(content));
       }
 
+      /// @brief Appends the block that holds the text @p select, a drop-down menu, shows, to @p menu, its
+      /// box.
+      void AppendMenuListChildren(ElementBox &menu, const HTMLSelectElement &select) noexcept
+      {
+        auto text = MenuListText(select);
+        auto style = CreateAnonymousStyleWithDisplay(menu.Style(), css::computed::Display::Block);
+        AdjustMenuListContentStyle(select, menu.Style(), text, style);
+        auto content = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes}, krys::move(style));
+        content->AppendChild(CreateTextBox(utf8_stringview(text), content->Style()));
+        menu.AppendChild(krys::move(content));
+      }
+
       /// @brief @p children, with each run of table parts outside a table (and the collapsible white space
       /// between them) wrapped in an anonymous table, or an inline table in an inline box.
       /// @see https://www.w3.org/TR/CSS2/tables.html#anonymous-boxes
@@ -1567,6 +1589,11 @@ namespace krys::web::layout
           AppendGeneratedContentBoxes(parent, parentStyle, children);
           return;
         }
+        if (auto *option = DynamicDowncast<HTMLOptionElement>(parent))
+        {
+          AppendSelectPartBox(parent, option->OwnerSelectElement(), css::PseudoElementType::Checkmark,
+                              children);
+        }
         AppendPseudoElementBox(parent, css::PseudoElementType::Before, parentStyle, children);
         // Its children in the composed tree: a shadow host's shadow tree's, with the nodes assigned to its
         // slots in their place.
@@ -1609,6 +1636,35 @@ namespace krys::web::layout
           children.push_back(krys::move(box));
         }
         AppendPseudoElementBox(parent, css::PseudoElementType::After, parentStyle, children);
+        if (auto *select = DynamicDowncast<HTMLSelectElement>(parent))
+        {
+          AppendSelectPartBox(parent, select, css::PseudoElementType::PickerIcon, children);
+        }
+      }
+
+      /// @brief Appends the block @p host's `::picker-icon` or `::checkmark` (@p type) generates for its
+      /// content to @p children, if @p select, which it's of or in, has contents with a base appearance.
+      /// @see https://drafts.csswg.org/css-forms-1/#picker-icon
+      void AppendSelectPartBox(const Element &host, const HTMLSelectElement *select,
+                               css::PseudoElementType type, List<UniquePtr<Box>> &children) noexcept
+      {
+        const auto *hostStyle =
+          select && select->ContentsUseBaseAppearance() ? host.ExistingComputedStyle() : nullptr;
+        const auto *style =
+          hostStyle ? hostStyle->GetCachedPseudoStyle(css::PseudoElementIdentifier {type}) : nullptr;
+        if (!style || style->Display() == css::computed::Display::None || !style->Content().IsData())
+        {
+          return;
+        }
+        auto box = CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::GenericElement},
+                                            css::ComputedStyle::Clone(*style));
+        List<UniquePtr<Box>> content;
+        AppendGeneratedContentBoxes(host, box->Style(), content);
+        for (auto &child : content)
+        {
+          box->AppendChild(krys::move(child));
+        }
+        children.push_back(krys::move(box));
       }
 
       /// @brief Appends a table's children to @p table: its row groups, captions, column groups and columns,

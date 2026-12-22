@@ -90,6 +90,7 @@
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp"
@@ -4427,11 +4428,13 @@ namespace krys::web::layout
         }
 
         // With size containment, its content's height is its explicit intrinsic height, or none, whatever
-        // it holds, as the render tree overrides it (a grid sizing its tracks for it).
+        // it holds, as the render tree overrides it (a grid sizing its tracks for it). A menu without one
+        // stays a line high.
         if (auto [sizeContained, inlineSizeContained] = SizeContainment(box);
             sizeContained && !box.IsGridFormattingContext() && !box.IsReplacedBox() && !box.IsTableBox())
         {
-          contentHeight = ExplicitIntrinsicInnerSize(box, false).value_or(0_lu);
+          contentHeight = ExplicitIntrinsicInnerSize(box, false)
+                            .value_or(MenuListOf(_tree.GeneratingElement(box)) ? contentHeight : 0_lu);
         }
 
         auto placeholder = Maybe<LaidOutBlockBox> {};
@@ -4740,13 +4743,14 @@ namespace krys::web::layout
       }
 
       /// @brief Whether @p box is a line high even with nothing in it, as the render tree has it: an editing
-      /// host, a table cell in one, an `input` button, or what holds a text control's text.
+      /// host, a table cell in one, an `input` button or a menu, or what holds a
+      /// text control's text.
       KRYS_NODISCARD bool HasLineIfEmpty(const ElementBox &box) const noexcept
       {
         const auto *element = _tree.GeneratingElement(box);
         return element
                && (element->IsRootEditableElement() || (box.IsTableCell() && element->HasEditableStyle())
-                   || IsTextControlInnerText(box) || IsInputButton(box));
+                   || IsTextControlInnerText(box) || IsInputButton(box) || MenuListOf(element));
       }
 
       /// @brief The baseline of the line @p box would have if it weren't empty, from its border box's top,
@@ -8897,7 +8901,8 @@ namespace krys::web::layout
           const_cast<ElementBox &>(box).SetBaselineForIntegration(
             laidOut.Margin.Top + LayoutUnit(laidOut.Fragment.BorderBoxRect.Height().ToInt()));
         }
-        else if (!box.IsFloatingPositioned() && box.IsImplicitFlexBox())
+        else if (!box.IsFloatingPositioned() && box.IsImplicitFlexBox()
+                 && !MenuListOf(_tree.GeneratingElement(box)))
         {
           // A button with no baseline has its content's bottom edge as one, rounded to a whole pixel, as the
           // render tree gives it.
@@ -8908,7 +8913,7 @@ namespace krys::web::layout
             laidOut.Margin.Top + LayoutUnit(std::round(contentBottom.ToFloat())));
         }
         else if (!box.IsFloatingPositioned()
-                 && (control
+                 && (control || MenuListOf(_tree.GeneratingElement(box))
                      || (box.IsReplacedBox() && box.Style().Display() == css::computed::Display::Inline)))
         {
           // An inline replaced box's or a `textarea`'s baseline is its bottom margin edge, rounded to a whole
@@ -10838,12 +10843,20 @@ namespace krys::web::layout
         auto scrollbars = ScrollbarSpace(box);
         auto maximum = std::max(0_lu, TextControlContentWidth(control, style, caretWidth) - scrollbars.Left
                                         - scrollbars.Right);
+        return {MinimumFromControlWidth(style, maximum), maximum};
+      }
+
+      /// @brief The minimum content width of a control @p maximum wide by itself: as little as nothing with a
+      /// percentage width in @p style, or what a calculation gives.
+      /// @see https://drafts.csswg.org/css-sizing-3/#min-content-zero
+      KRYS_NODISCARD static LayoutUnit MinimumFromControlWidth(const css::ComputedStyle &style,
+                                                               LayoutUnit maximum) noexcept
+      {
         const auto &width = style.LogicalWidth();
-        auto minimum = width.IsCalculated()
-                         ? std::max(0_lu, css::ToUsed<LayoutUnit>(width, 0_lu, style.UsedZoomForLength()))
-                       : width.IsPercent() ? 0_lu
-                                           : maximum;
-        return {minimum, maximum};
+        return width.IsCalculated()
+                 ? std::max(0_lu, css::ToUsed<LayoutUnit>(width, 0_lu, style.UsedZoomForLength()))
+               : width.IsPercent() ? 0_lu
+                                   : maximum;
       }
 
       /// @brief @p box's minimum and maximum content widths, along its flow's inline axis: for a block
@@ -10868,6 +10881,13 @@ namespace krys::web::layout
             control && style.FieldSizing() != css::computed::FieldSizing::Content)
         {
           return contained ? IntrinsicWidths {} : TextControlIntrinsicWidths(box, *control);
+        }
+        if (const auto *select = box.IsImplicitFlexBox() ? MenuListOf(_tree.GeneratingElement(box)) : nullptr;
+            select && style.FieldSizing() != css::computed::FieldSizing::Content)
+        {
+          auto padding = ResolveBlockLayoutBoxEdges(Downcast<ElementBox>(*box.FirstChild()), 0_lu).Padding;
+          auto maximum = MenuListOptionsWidth(*select, style, sizeContained) + padding.Left + padding.Right;
+          return {MinimumFromControlWidth(style, maximum), maximum};
         }
         auto widths = contained ? IntrinsicWidths {} : FlowContentIntrinsicWidths(box);
         if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext() || box.IsReplacedBox()
