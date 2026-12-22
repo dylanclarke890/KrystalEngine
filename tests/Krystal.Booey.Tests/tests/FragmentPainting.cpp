@@ -1785,6 +1785,16 @@ namespace krys::boo::tests
           u8R"html(select style="background: linear-gradient(#fff, #9cf); width: 90px"><option>On)html"
           u8R"html(e<option selected>Second option<option>3</select><br><br><select style="appear)html"
           u8R"html(ance: base-select"><option>One<option selected>Second option<option>3</select>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "rounded menus",
+      utf8_string(style)
+        + u8R"html(<select style="appearance: none; border-radius: 30px; height: 40px; font-size:)html"
+          u8R"html( 24px"><option>One<option selected>Second option<option>3</select> <select sty)html"
+          u8R"html(le="appearance: none; border-radius: 50%; border-width: 4px"><option>One<optio)html"
+          u8R"html(n selected>Second option<option>3</select> <select style="appearance: none; bo)html"
+          u8R"html(rder-radius: 12px; padding: 6px"><option>One<option selected>Second option<opt)html"
+          u8R"html(ion>3</select><br><select><option>y&#x301;&#x323;g<option selected>&Aring;g&#x)html"
+          u8R"html(323;</select>)html");
   }
 
   TEST_CASE("FragmentPainting: buttons match the render tree's", "[FragmentPainting][html-buttons]")

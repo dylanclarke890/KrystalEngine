@@ -1,10 +1,12 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Page/Clients/WebClient.hpp"
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
@@ -411,15 +413,14 @@ namespace krys::web::layout::tests
     }
 
     /// @brief Lays @p markup out with both engines and compares them.
-    void CheckBlockLayoutMatchesRenderTree(utf8_string markup) noexcept
+    void CheckDocumentLayoutMatchesRenderTree(Document &document) noexcept
     {
-      ResolverFixture fixture {krys::move(markup)};
-      (void)fixture.Document->UpdateLayout();
-      auto tree = BoxTree::Build(*fixture.Document);
+      (void)document.UpdateLayout();
+      auto tree = BoxTree::Build(document);
       auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
       ApplyStickyPositions(fragments);
       // The viewport's scrollbars take room from the initial containing block, as the frame view's do.
-      const auto &view = *fixture.Document->View();
+      const auto &view = *document.View();
       CHECK(BlockLayoutRectText(LayoutRect(LayoutPoint {}, fragments.BorderBoxRect.Size()))
             == BlockLayoutRectText(
               LayoutRect(0_lu, 0_lu, LayoutUnit(view.VisibleWidth()), LayoutUnit(view.VisibleHeight()))));
@@ -428,6 +429,36 @@ namespace krys::web::layout::tests
       CHECK(SnappedRectI(fragments.ScrollableOverflow).Size() == view.ContentsSize());
       CheckFragmentsMatchRenderTree(fragments, LayoutPoint {}, tree);
     }
+
+    void CheckBlockLayoutMatchesRenderTree(utf8_string markup) noexcept
+    {
+      ResolverFixture fixture {krys::move(markup)};
+      CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
+    }
+
+    /// @brief A client whose menus show their options in their text's own direction, or as they're styled.
+    struct BlockLayoutMenuClient final : WebClient
+    {
+      bool IsNatural {false};
+
+      explicit BlockLayoutMenuClient(bool isNatural) noexcept : IsNatural(isNatural)
+      {
+      }
+
+      void AttachRootGraphicsLayer(web::Frame &, GraphicsLayer *) noexcept final
+      {
+      }
+
+      KRYS_NODISCARD bool SelectItemWritingDirectionIsNatural() const noexcept final
+      {
+        return IsNatural;
+      }
+
+      KRYS_NODISCARD bool SelectItemAlignmentFollowsMenuWritingDirection() const noexcept final
+      {
+        return false;
+      }
+    };
   }
 
   TEST_CASE("BlockLayout: the fragment tree", "[Layout][BlockLayout]")
@@ -4499,6 +4530,23 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
           u8R"html(er(select) { display: block; position: static }</style><select id=a><option>On)html"
           u8R"html(e<option selected>Second option<option>3<optgroup label=G><option id=o>4</optg)html"
           u8R"html(roup></select>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: the client says how menus align their options",
+            "[Layout][BlockLayout][html-menu-lists]")
+  {
+    for (auto isNatural : {false, true})
+    {
+      krys::web::tests::EditorFixture fixture(
+        u8R"html(<style>select { width: 200px; font: 16px/20px "Liberation Sans" }</style><sele)html"
+        u8R"html(ct><option>abc (1)</select> <select><option dir=rtl>abc (1)</select> <select><)html"
+        u8R"html(option>&#x5d0;&#x5d1;&#x5d2; (1)</select> <select dir=rtl><option>abc (1)</sel)html"
+        u8R"html(ect> <select dir=rtl><option dir=rtl>abc (1)</select> <select dir=rtl><option>)html"
+        u8R"html(&#x5d0;&#x5d1;&#x5d2; (1)</select> )html",
+        CreateUnique<BlockLayoutMenuClient>(isNatural));
+      fixture.Document->View()->Resize({800, 600});
+      CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
     }
   }
 
