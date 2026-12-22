@@ -202,6 +202,14 @@ namespace krys::web::painting
       return !fragment.ColumnSets.empty() && scope.ColumnFlow != &fragment;
     }
 
+    /// @brief Whether @p child, under @p fragment, isn't painted with it now: a multi-column container's flow
+    /// paints in its columns, and its spanners outside them.
+    KRYS_NODISCARD bool SkipsColumnChild(const BoxFragment &fragment, const BoxFragment &child,
+                                         const FragmentPaintScope &scope) noexcept
+    {
+      return !fragment.ColumnSets.empty() && (scope.ColumnFlow == &fragment) == child.IsColumnSpanner;
+    }
+
     /// @brief How far @p box, a scroll container, is scrolled: as a distance its content moves back by.
     KRYS_NODISCARD LayoutSize FragmentScrollOffset(const layout::Box &box,
                                                    const FragmentPaintScope &scope) noexcept
@@ -1785,13 +1793,9 @@ namespace krys::web::painting
     void PaintBlockDecorations(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                                const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
-      if (IsColumnFlowElsewhere(fragment, scope))
-      {
-        return;
-      }
       for (const auto &child : fragment.Children)
       {
-        if (IsPaintedSeparately(child))
+        if (IsPaintedSeparately(child) || SkipsColumnChild(fragment, child, scope))
         {
           continue;
         }
@@ -3716,8 +3720,17 @@ namespace krys::web::painting
                             const FragmentPaintScope &scope, float deviceScaleFactor,
                             const layout::Box *layer = nullptr) noexcept
     {
+      // A multi-column container's spanners paint here, and its flow in its columns.
       if (IsColumnFlowElsewhere(fragment, scope))
       {
+        for (const auto &child : fragment.Children)
+        {
+          if (!layer && child.IsColumnSpanner && !IsPaintedSeparately(child))
+          {
+            PaintInlineContent(context, child, offset + ToLayoutSize(child.BorderBoxRect.Location()), scope,
+                               deviceScaleFactor);
+          }
+        }
         return;
       }
       // A replaced box's content, and a list marker, paint with the inline content.
@@ -3863,7 +3876,7 @@ namespace krys::web::painting
       }
       for (const auto &child : fragment.Children)
       {
-        if (layer || IsPaintedSeparately(child))
+        if (layer || IsPaintedSeparately(child) || SkipsColumnChild(fragment, child, scope))
         {
           continue;
         }
@@ -4037,14 +4050,13 @@ namespace krys::web::painting
     void PaintFlowOutlines(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
-      if (IsColumnFlowElsewhere(fragment, scope))
+      if (!IsColumnFlowElsewhere(fragment, scope))
       {
-        return;
+        PaintInlineOutlines(context, fragment, offset, deviceScaleFactor);
       }
-      PaintInlineOutlines(context, fragment, offset, deviceScaleFactor);
       for (const auto &child : fragment.Children)
       {
-        if (IsPaintedSeparately(child))
+        if (IsPaintedSeparately(child) || SkipsColumnChild(fragment, child, scope))
         {
           continue;
         }
@@ -4070,13 +4082,10 @@ namespace krys::web::painting
     void PaintFloats(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                      const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
-      if (IsColumnFlowElsewhere(fragment, scope))
-      {
-        return;
-      }
       for (const auto &child : fragment.Children)
       {
-        if (IsLayerFragment(child) || IsAtomicFragment(child) || IsNormalFlowLayerFragment(child))
+        if (IsLayerFragment(child) || IsAtomicFragment(child) || IsNormalFlowLayerFragment(child)
+            || SkipsColumnChild(fragment, child, scope))
         {
           continue;
         }
@@ -4227,11 +4236,10 @@ namespace krys::web::painting
       if (IsColumnFlowElsewhere(fragment, scope))
       {
         PaintColumnFlow(context, fragment, offset, scope, deviceScaleFactor);
-        return;
       }
       for (const auto &child : fragment.Children)
       {
-        if (IsLayerFragment(child))
+        if (IsLayerFragment(child) || SkipsColumnChild(fragment, child, scope))
         {
           continue;
         }
@@ -4364,8 +4372,14 @@ namespace krys::web::painting
     {
       // The inline boxes on its lines painted as layers, and those that keep what's in them.
       List<const layout::Box *> stackingInlineBoxes;
+      // A multi-column container's lines are in its flow, collected for each column.
+      auto flowElsewhere = IsColumnFlowElsewhere(fragment, scope);
       for (const auto &line : fragment.Lines)
       {
+        if (flowElsewhere)
+        {
+          break;
+        }
         for (const auto &item : line.Items)
         {
           if (within && !IsInInlineBox(*item.GeneratingBox, *within))
@@ -4393,7 +4407,7 @@ namespace krys::web::painting
       for (const auto &child : fragment.Children)
       {
         const auto &box = *child.GeneratingBox;
-        if ((within && !IsInInlineBox(box, *within))
+        if (SkipsColumnChild(fragment, child, scope) || (within && !IsInInlineBox(box, *within))
             || std::ranges::any_of(stackingInlineBoxes, [&](const layout::Box *inlineBox)
                                    { return IsInInlineBox(box, *inlineBox); }))
         {
@@ -4450,7 +4464,9 @@ namespace krys::web::painting
       // A multi-column container's layers paint in each column showing them, moved there and clipped to it,
       // as the render tree's flow thread's do, the clips in it moving with them.
       List<PositionedFragment> inFlow;
-      CollectPositionedFragments(fragment, offset, inFlow, scope);
+      auto columnScope = scope;
+      columnScope.ColumnFlow = &fragment;
+      CollectPositionedFragments(fragment, offset, inFlow, columnScope);
       auto columns = FragmentColumns(fragment, offset);
       for (const auto &entry : inFlow)
       {
@@ -4479,6 +4495,8 @@ namespace krys::web::painting
           positioned.push_back(krys::move(copy));
         }
       }
+      // Its spanners' layers, after its flow's, are where they are.
+      CollectPositionedFragments(fragment, offset, positioned, scope, nullptr, clips);
     }
 
     /// @brief Clips @p context to the clip path of @p fragment, whose border box is @p borderBox, or of

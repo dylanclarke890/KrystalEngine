@@ -1620,5 +1620,12 @@ namespace krys::boo::tests
           u8R"html(<div class="b alt"></div><div style="transform: rotate(10deg); height: 20px; background: #36c"></div></div>)html"
           u8R"html(<div class=m><div class=b></div><div style="position: relative; height: 60px; background: #d26; opacity: 0.7; z-index: 1"></div><div class=b></div></div>)html"
           u8R"html(<div class=m><div class=b></div><div style="height: 50px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html");
+    // Spanners between column sets, painted outside the columns, as layers too.
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol spanners",
+      utf8_string(style)
+        + u8R"html(<div class=m><div class=b></div><div class="b alt"></div><h3 style="column-span: all; margin: 4px 0; background: #fd6; outline: 2px solid #a40">Spanning</h3><div class=t></div><div class=b></div></div>)html"
+          u8R"html(<div class="m two"><div class=b></div><div style="column-span: all; height: 16px; position: relative; left: 6px; background: #d26; opacity: 0.8"></div><div class="b alt"></div><div class=b></div>)html"
+          u8R"html(<div style="column-span: all; height: 14px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html");
   }
 }

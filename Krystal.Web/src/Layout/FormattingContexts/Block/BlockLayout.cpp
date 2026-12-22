@@ -2747,6 +2747,123 @@ namespace krys::web::layout
         }
       };
 
+      /// @brief A column set: the part of the flow between two spanners (or the flow's start or end), shown
+      /// in columns of one height.
+      struct Set
+      {
+        /// @brief The spanner before it, if any.
+        const ElementBox *Spanner {nullptr};
+
+        /// @brief Where its columns' top is in the container's border box: where the last layout put it,
+        /// and before laying out again, where it's guessed to be.
+        LayoutUnit Top;
+
+        /// @brief Where it's guessed to be next: below the spanner before it, by its bottom margin, as the
+        /// render tree guesses.
+        LayoutUnit NextTop;
+
+        /// @brief The part of the flow it shows.
+        LayoutUnit FlowTop;
+
+        LayoutUnit FlowBottom {MaxHeight()};
+
+        /// @brief The column height, or 0 while balancing hasn't found one.
+        LayoutUnit ColumnHeight;
+
+        LayoutUnit MaxColumnHeight {MaxHeight()};
+
+        /// @brief The tallest content that can't break, which a column is at least as high as.
+        LayoutUnit MinimumColumnHeight;
+
+        /// @brief The least a column needed to be taller to fit what broke across its end.
+        LayoutUnit MinSpaceShortage {MaxHeight()};
+
+        bool RequiresBalancing {true};
+
+        /// @brief Whether this layout of the flow has reached it.
+        bool Flowed {false};
+
+        List<Run> Runs;
+
+        /// @brief How much of the column at @p offset in the flow is left below it: with @p includeBoundary,
+        /// an offset at a column's top ends the column before.
+        KRYS_NODISCARD LayoutUnit Remaining(LayoutUnit offset, bool includeBoundary) const noexcept
+        {
+          if (!ColumnHeight)
+          {
+            return 0_lu;
+          }
+          auto fromTop = offset - FlowTop;
+          auto index = fromTop > 0 ? static_cast<uint32>(fromTop.ToFloat() / ColumnHeight.ToFloat()) : 0u;
+          auto remaining = FlowTop + ColumnHeight * static_cast<int32>(index) + ColumnHeight - offset;
+          if (includeBoundary)
+          {
+            return IntMod(remaining, ColumnHeight);
+          }
+          return remaining ? remaining : ColumnHeight;
+        }
+
+        void RecordSpaceShortage(LayoutUnit shortage) noexcept
+        {
+          if (shortage > 0 && shortage < MinSpaceShortage)
+          {
+            MinSpaceShortage = shortage;
+          }
+        }
+
+        /// @brief How many columns its part of the flow takes at its column height.
+        KRYS_NODISCARD uint32 UsedColumnCount() const noexcept
+        {
+          auto height = FlowBottom - FlowTop;
+          if (ColumnHeight <= 0 || height <= 0)
+          {
+            return 1;
+          }
+          auto count = static_cast<uint32>((height / ColumnHeight).Floor());
+          if (ColumnHeight * static_cast<int32>(count) < height)
+          {
+            ++count;
+          }
+          return std::max(count, 1u);
+        }
+
+        KRYS_NODISCARD size_t TallestRun() const noexcept
+        {
+          auto tallest = size_t {0};
+          auto tallestHeight = 0_lu;
+          auto previousOffset = FlowTop;
+          for (size_t index = 0; index < Runs.size(); ++index)
+          {
+            auto height = Runs[index].ColumnHeight(previousOffset);
+            if (tallestHeight < height)
+            {
+              tallestHeight = height;
+              tallest = index;
+            }
+            previousOffset = Runs[index].BreakOffset;
+          }
+          return tallest;
+        }
+
+        /// @brief The column height balancing tries next: at first the tallest run's split into the columns
+        /// left over, and then taller by the least that didn't fit.
+        KRYS_NODISCARD LayoutUnit BalancedHeight(bool initial, uint32 computedCount) const noexcept
+        {
+          if (initial)
+          {
+            auto index = TallestRun();
+            auto startOffset = index > 0 ? Runs[index - 1].BreakOffset : FlowTop;
+            return std::max(Runs[index].ColumnHeight(startOffset), MinimumColumnHeight);
+          }
+          if (UsedColumnCount() <= computedCount || Runs.size() >= computedCount
+              || ColumnHeight >= MaxColumnHeight || MinSpaceShortage == MaxHeight())
+          {
+            return ColumnHeight;
+          }
+          return ColumnHeight + MinSpaceShortage;
+        }
+      };
+
       const ElementBox *Container {nullptr};
 
       /// @brief Where the flow starts: the container's content box's top, from its border box's.
@@ -2759,168 +2876,183 @@ namespace krys::web::layout
       /// @brief The used column count, which balancing fills.
       uint32 ComputedCount {1};
 
-      /// @brief The column height, or 0 while balancing hasn't found one.
-      LayoutUnit ColumnHeight;
-
       /// @brief The container's definite content height, or 0.
       LayoutUnit AvailableHeight;
 
       /// @brief How high its `max-height` lets it be, if not as high as it likes.
       Maybe<LayoutUnit> MaxContentHeight;
 
-      LayoutUnit MaxColumnHeight {MaxHeight()};
+      /// @brief Whether its `column-fill` balances its columns.
+      bool FillsBalanced {true};
 
-      /// @brief The tallest content that can't break, which a column is at least as high as.
-      LayoutUnit MinimumColumnHeight;
+      /// @brief Its column sets, in order, each after a spanner but the first if content comes before any.
+      List<Set> Sets;
 
-      /// @brief The least a column needed to be taller to fit what broke across its end.
-      LayoutUnit MinSpaceShortage {MaxHeight()};
+      /// @brief The set the flow's layout has last reached.
+      size_t Current {0};
 
-      LayoutUnit FlowBottom {MaxHeight()};
-
-      bool RequiresBalancing {true};
-
-      List<Run> Runs;
-
-      /// @brief How much of the column at @p offset in the flow is left below it: with @p includeBoundary,
-      /// an offset at a column's top ends the column before.
-      KRYS_NODISCARD LayoutUnit Remaining(LayoutUnit offset, bool includeBoundary) const noexcept
+      /// @brief The set showing @p offset in the flow, as the render tree finds it: from the last set
+      /// reached, back past those starting after it, or on past those ending before it that this layout
+      /// reached.
+      KRYS_NODISCARD Set &SetAt(LayoutUnit offset) noexcept
       {
-        if (!ColumnHeight)
+        auto index = Current;
+        while (index > 0 && offset < Sets[index].FlowTop)
         {
-          return 0_lu;
+          --index;
         }
-        auto index = offset > 0 ? static_cast<uint32>(offset.ToFloat() / ColumnHeight.ToFloat()) : 0u;
-        auto remaining = ColumnHeight * static_cast<int32>(index) + ColumnHeight - offset;
-        if (includeBoundary)
+        while (index + 1 < Sets.size() && offset >= Sets[index].FlowBottom && Sets[index + 1].Flowed)
         {
-          return IntMod(remaining, ColumnHeight);
+          ++index;
         }
-        return remaining ? remaining : ColumnHeight;
+        return Sets[index];
       }
 
-      void RecordSpaceShortage(LayoutUnit shortage) noexcept
+      KRYS_NODISCARD LayoutUnit Remaining(LayoutUnit offset, bool includeBoundary) noexcept
       {
-        if (shortage > 0 && shortage < MinSpaceShortage)
+        return SetAt(offset).Remaining(offset, includeBoundary);
+      }
+
+      KRYS_NODISCARD LayoutUnit ColumnHeightAt(LayoutUnit offset) noexcept
+      {
+        return SetAt(offset).ColumnHeight;
+      }
+
+      void RecordSpaceShortage(LayoutUnit offset, LayoutUnit shortage) noexcept
+      {
+        SetAt(offset).RecordSpaceShortage(shortage);
+      }
+
+      void UpdateMinimumColumnHeight(LayoutUnit offset, LayoutUnit height) noexcept
+      {
+        auto &set = SetAt(offset);
+        set.MinimumColumnHeight = std::max(set.MinimumColumnHeight, height);
+      }
+
+      void AddForcedBreak(Set &set, LayoutUnit offset) const noexcept
+      {
+        if (!set.RequiresBalancing || (!set.Runs.empty() && offset <= set.Runs.back().BreakOffset))
         {
-          MinSpaceShortage = shortage;
+          return;
+        }
+        if (set.Runs.size() < ComputedCount)
+        {
+          set.Runs.push_back({offset});
         }
       }
 
       void AddForcedBreak(LayoutUnit offset) noexcept
       {
-        if (!RequiresBalancing || (!Runs.empty() && offset <= Runs.back().BreakOffset))
-        {
-          return;
-        }
-        if (Runs.size() < ComputedCount)
-        {
-          Runs.push_back({offset});
-        }
+        AddForcedBreak(SetAt(offset), offset);
       }
 
-      /// @brief How many columns its flow takes at its column height.
-      KRYS_NODISCARD uint32 UsedColumnCount() const noexcept
+      /// @brief @p height less how far below the container's content box's top @p set is, as the render
+      /// tree's sets take it, at least 1.
+      KRYS_NODISCARD LayoutUnit HeightAdjustedForSetOffset(const Set &set, LayoutUnit height) const noexcept
       {
-        if (ColumnHeight <= 0 || FlowBottom <= 0)
-        {
-          return 1;
-        }
-        auto count = static_cast<uint32>((FlowBottom / ColumnHeight).Floor());
-        if (ColumnHeight * static_cast<int32>(count) < FlowBottom)
-        {
-          ++count;
-        }
-        return std::max(count, 1u);
+        return std::max(height - (set.Top - ContentTop), 1_lu);
       }
 
-      KRYS_NODISCARD size_t TallestRun() const noexcept
+      /// @brief The most @p set's columns may be: the container's height, or its `max-height`, below it.
+      KRYS_NODISCARD LayoutUnit MaxColumnHeightFor(const Set &set) const noexcept
       {
-        auto tallest = size_t {0};
-        auto tallestHeight = 0_lu;
-        auto previousOffset = 0_lu;
-        for (size_t index = 0; index < Runs.size(); ++index)
+        auto height = AvailableHeight ? AvailableHeight : MaxHeight();
+        if (MaxContentHeight)
         {
-          auto height = Runs[index].ColumnHeight(previousOffset);
-          if (tallestHeight < height)
-          {
-            tallestHeight = height;
-            tallest = index;
-          }
-          previousOffset = Runs[index].BreakOffset;
+          height = std::min(height, *MaxContentHeight);
         }
-        return tallest;
+        return HeightAdjustedForSetOffset(set, height);
       }
 
-      /// @brief Gets ready for a layout of the flow: the first one finds the most a column may be, and with
-      /// balancing starts with no height; otherwise the columns fill the container's height.
+      /// @brief Gets ready for a layout of the flow: each set guesses where it is, the first layout finds
+      /// the most a column may be, and with balancing starts with no height; otherwise the columns fill the
+      /// container's height below it.
       void Prepare(bool initial) noexcept
       {
-        if (initial)
+        Current = 0;
+        for (size_t index = 0; index < Sets.size(); ++index)
         {
-          MaxColumnHeight = AvailableHeight ? AvailableHeight : MaxHeight();
-          if (MaxContentHeight)
-          {
-            MaxColumnHeight = std::min(MaxColumnHeight, *MaxContentHeight);
-          }
-          MaxColumnHeight = std::max(MaxColumnHeight, 1_lu);
-        }
-        if (!RequiresBalancing)
-        {
-          ColumnHeight = std::min(std::max(AvailableHeight, 1_lu), MaxColumnHeight);
-        }
-        else if (initial)
-        {
-          ColumnHeight = 0_lu;
-        }
-        Runs.clear();
-        MinimumColumnHeight = 0_lu;
-        FlowBottom = MaxHeight();
-      }
-
-      /// @brief The column height balancing tries next: at first the tallest run's split into the columns
-      /// left over, and then taller by the least that didn't fit.
-      KRYS_NODISCARD LayoutUnit BalancedHeight(bool initial) const noexcept
-      {
-        if (initial)
-        {
-          auto index = TallestRun();
-          auto startOffset = index > 0 ? Runs[index - 1].BreakOffset : 0_lu;
-          return std::max(Runs[index].ColumnHeight(startOffset), MinimumColumnHeight);
-        }
-        if (UsedColumnCount() <= ComputedCount || Runs.size() >= ComputedCount
-            || ColumnHeight >= MaxColumnHeight || MinSpaceShortage == MaxHeight())
-        {
-          return ColumnHeight;
-        }
-        return ColumnHeight + MinSpaceShortage;
-      }
-
-      /// @brief Works out the column height from the layout just done, and whether to lay out again.
-      KRYS_NODISCARD bool Recalculate(bool initial) noexcept
-      {
-        auto oldHeight = ColumnHeight;
-        if (RequiresBalancing)
-        {
+          auto &set = Sets[index];
+          set.Top = set.Spanner ? set.NextTop : ContentTop;
           if (initial)
           {
-            // A last run takes in the rest of the flow, and the runs with the tallest columns take the
-            // breaks left to reach the column count.
-            AddForcedBreak(FlowBottom);
-            for (auto breaks = Runs.size(); breaks < ComputedCount && !Runs.empty(); ++breaks)
-            {
-              ++Runs[TallestRun()].ImplicitBreaks;
-            }
+            set.MaxColumnHeight = MaxColumnHeightFor(set);
           }
-          ColumnHeight =
-            initial && Runs.empty() ? ColumnHeight : std::min(BalancedHeight(initial), MaxColumnHeight);
+          // A set followed by a spanner balances its columns.
+          set.RequiresBalancing = FillsBalanced || !AvailableHeight || index + 1 < Sets.size();
+          if (!set.RequiresBalancing)
+          {
+            set.ColumnHeight =
+              std::min(HeightAdjustedForSetOffset(set, AvailableHeight), set.MaxColumnHeight);
+          }
+          else if (initial)
+          {
+            set.ColumnHeight = 0_lu;
+          }
+          set.Runs.clear();
+          set.MinimumColumnHeight = 0_lu;
+          set.FlowTop = 0_lu;
+          set.FlowBottom = MaxHeight();
+          set.Flowed = !index && !set.Spanner;
         }
-        if (ColumnHeight == oldHeight)
+      }
+
+      /// @brief Ends the set before @p spanner's placeholder at @p offset in the flow, and starts the one
+      /// after it there, as the render tree's flow does on laying the placeholder out.
+      void BeginSetAfter(const ElementBox &spanner, LayoutUnit offset) noexcept
+      {
+        for (size_t index = 0; index < Sets.size(); ++index)
         {
-          return false;
+          if (Sets[index].Spanner != &spanner)
+          {
+            continue;
+          }
+          if (index)
+          {
+            Sets[index - 1].FlowBottom = offset;
+          }
+          Sets[index].FlowTop = offset;
+          Sets[index].Flowed = true;
+          Current = index;
+          return;
         }
-        MinSpaceShortage = MaxHeight();
-        return true;
+      }
+
+      /// @brief Works out each set's column height from the layout just done, and whether to lay out again.
+      KRYS_NODISCARD bool Recalculate(bool initial) noexcept
+      {
+        auto changed = false;
+        for (auto &set : Sets)
+        {
+          auto oldHeight = set.ColumnHeight;
+          if (set.RequiresBalancing)
+          {
+            if (initial)
+            {
+              // A last run takes in the rest of its part of the flow, and the runs with the tallest columns
+              // take the breaks left to reach the column count.
+              AddForcedBreak(set, set.FlowBottom);
+              for (auto breaks = set.Runs.size(); breaks < ComputedCount && !set.Runs.empty(); ++breaks)
+              {
+                ++set.Runs[set.TallestRun()].ImplicitBreaks;
+              }
+            }
+            set.ColumnHeight = initial && set.Runs.empty()
+                                 ? set.ColumnHeight
+                                 : std::min(set.BalancedHeight(initial, ComputedCount), set.MaxColumnHeight);
+          }
+          else
+          {
+            // Where it is now may leave its columns less room.
+            set.ColumnHeight = std::min(set.ColumnHeight, set.MaxColumnHeight);
+          }
+          if (set.ColumnHeight != oldHeight)
+          {
+            set.MinSpaceShortage = MaxHeight();
+            changed = true;
+          }
+        }
+        return changed;
       }
     };
 
@@ -3329,7 +3461,7 @@ namespace krys::web::layout
         {
           const auto &childBox = *child.GeneratingBox;
           if (childBox.IsOutOfFlowPositioned() || (childBox.IsFloatingPositioned() && !containsFloats)
-              || !fragment.ColumnSets.empty())
+              || (!fragment.ColumnSets.empty() && !child.IsColumnSpanner))
           {
             continue;
           }
@@ -3936,6 +4068,30 @@ namespace krys::web::layout
               fragment.Children.push_back(krys::move(placeholder));
               continue;
             }
+            if (paginatingColumns && childBox.Style().ColumnSpan() == css::computed::ColumnSpan::All
+                && SpannedMulticol(childBox) == paginatingColumns->Container)
+            {
+              // A spanner leaves a placeholder in the flow, as the render tree's does: an empty block
+              // clearing all floats, that margins don't collapse through, ending the column set before it and
+              // starting the one after it. The spanner is laid out with the column sets.
+              auto collapsesWithTop = atTop && topAdjoinsChildren;
+              auto placeholderTop =
+                contentTop + (collapsesWithTop ? 0_lu : contentHeight + pendingMargins.Collapsed());
+              if (collapsesWithTop)
+              {
+                topMargins.Add(pendingMargins);
+              }
+              if (auto lowest = childFloats.LowestPositionOnBlockAxis(css::computed::Clear::Both))
+              {
+                placeholderTop =
+                  std::max(placeholderTop, *lowest - OffsetInBlockFormattingContext(box, childFloats).Y());
+              }
+              contentHeight = placeholderTop - contentTop;
+              pendingMargins = {};
+              atTop = false;
+              paginatingColumns->BeginSetAfter(childBox, FlowTopOf(box) + placeholderTop);
+              continue;
+            }
             if (childBox.IsFloatingPositioned())
             {
               // A float's static position is where the content so far ends.
@@ -4152,12 +4308,8 @@ namespace krys::web::layout
         // A multi-column container is as high as its columns, whatever its flow's height.
         if (inColumnPass)
         {
-          _columns->FlowBottom = contentHeight;
-          contentHeight = _columns->ColumnHeight;
-          fragment.ColumnWidth = _columns->ColumnWidth;
-          fragment.ColumnGap = _columns->ColumnGap;
-          fragment.ColumnSets = {ColumnSetFragment {contentTop, 0_lu, _columns->FlowBottom,
-                                                    _columns->ColumnHeight, _columns->UsedColumnCount()}};
+          contentHeight = LayoutColumnSets(box, usedWidth, percentageBasis, childContentLeft, contentTop,
+                                           contentHeight, fragment);
         }
 
         // Its content reaches its padding below it, for scrolling: the client box's bottom edge, with an
@@ -4307,6 +4459,55 @@ namespace krys::web::layout
                && css::computed::SpecifiesColumns(box.Style());
       }
 
+      /// @brief The multi-column container whose columns @p box spans, if it's a spanner: a block-level box
+      /// in normal flow with `column-span: all`, in the container's block formatting context.
+      /// @see https://drafts.csswg.org/css-multicol-1/#column-span
+      KRYS_NODISCARD const ElementBox *SpannedMulticol(const ElementBox &box) const noexcept
+      {
+        if (box.Style().ColumnSpan() != css::computed::ColumnSpan::All
+            || box.IsFloatingOrOutOfFlowPositioned() || !box.IsBlockLevelBox() || box.IsInlineLevelBox())
+        {
+          return nullptr;
+        }
+        for (const auto *current = &box.Parent(); !Is<InitialContainingBlock>(*current);
+             current = &current->Parent())
+        {
+          if (IsBlockLayoutMulticol(*current))
+          {
+            return current;
+          }
+          if (!current->IsBlockContainer() || current->IsInlineLevelBox()
+              || IsBlockFormattingContextRoot(*current) || current->IsFloatingOrOutOfFlowPositioned()
+              || current->IsFlexItem() || current->IsGridItem() || current->IsTableCell()
+              || current->IsTableCaption()
+              || IsBlockLayoutUnbreakable(*current, _tree.GeneratingElement(*current)))
+          {
+            return nullptr;
+          }
+        }
+        return nullptr;
+      }
+
+      /// @brief Collects the spanners of the multi-column container @p multicol under @p box, in tree order.
+      void CollectColumnSpanners(const ElementBox &multicol, const ElementBox &box,
+                                 List<const ElementBox *> &spanners) const noexcept
+      {
+        for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+        {
+          const auto *element = DynamicDowncast<ElementBox>(*child);
+          if (!element)
+          {
+            continue;
+          }
+          if (SpannedMulticol(*element) == &multicol)
+          {
+            spanners.push_back(element);
+            continue;
+          }
+          CollectColumnSpanners(multicol, *element, spanners);
+        }
+      }
+
       /// @brief Lays out the multi-column container @p box, its content box @p usedWidth wide, with @p
       /// layout, once per column height its balancing tries, as the render tree's does: its columns as many
       /// and as wide as fit, and its flow paginated into them.
@@ -4354,8 +4555,18 @@ namespace krys::web::layout
         columns.ColumnWidth = width;
         columns.AvailableHeight = definiteHeight.value_or(0_lu);
         columns.MaxContentHeight = maxHeight;
-        columns.RequiresBalancing =
-          style.ColumnFill() == css::computed::ColumnFill::Balance || !columns.AvailableHeight;
+        columns.FillsBalanced = style.ColumnFill() == css::computed::ColumnFill::Balance;
+        // A column set for the content before its first spanner, if any comes before it, and one after each.
+        List<const ElementBox *> spanners;
+        CollectColumnSpanners(box, box, spanners);
+        if (spanners.empty() || box.FirstChild() != spanners.front())
+        {
+          columns.Sets.push_back({});
+        }
+        for (const auto *spanner : spanners)
+        {
+          columns.Sets.push_back({spanner});
+        }
         auto *previous = std::exchange(_columns, &columns);
         auto laidOut = LaidOutBlockBox {};
         // Balancing shouldn't take more layouts than columns, short of a bug.
@@ -4374,6 +4585,70 @@ namespace krys::web::layout
         return laidOut;
       }
 
+      /// @brief Lays out the column sets and spanners of the multi-column container @p box, whose flow is
+      /// @p flowHeight high, in @p fragment, as the render tree lays them out as its children: one after the
+      /// other in its content box (@p usedWidth wide, at @p contentLeft and @p contentTop), each set as high
+      /// as its columns. Returns how high they are, with the last margins.
+      KRYS_NODISCARD LayoutUnit LayoutColumnSets(const ElementBox &box, LayoutUnit usedWidth,
+                                                 Maybe<LayoutUnit> percentageBasis, LayoutUnit contentLeft,
+                                                 LayoutUnit contentTop, LayoutUnit flowHeight,
+                                                 BoxFragment &fragment) noexcept
+      {
+        auto &columns = *_columns;
+        columns.Sets.back().FlowBottom = flowHeight;
+        fragment.ColumnWidth = columns.ColumnWidth;
+        fragment.ColumnGap = columns.ColumnGap;
+        fragment.ColumnSets.clear();
+        // A spanner is laid out where the multi-column container's floats aren't, in its own block formatting
+        // context.
+        PlacedFloats spannerFloats(box);
+        auto height = 0_lu;
+        auto pendingMargins = AdjoiningMargins {};
+        for (auto &set : columns.Sets)
+        {
+          if (const auto *spanner = set.Spanner)
+          {
+            auto estimated = pendingMargins;
+            estimated.Add(ResolveBlockLayoutBoxEdges(*spanner, usedWidth).Margin.Top);
+            auto laidOut = LayoutBlockBox(*spanner, usedWidth, percentageBasis, contentLeft,
+                                          contentTop + height + estimated.Collapsed(), spannerFloats);
+            auto margins = pendingMargins;
+            margins.Add(laidOut.TopMargins);
+            auto spannerTop = contentTop + height + margins.Collapsed();
+            const auto &rect = laidOut.Fragment.BorderBoxRect;
+            if (laidOut.CollapsesThrough)
+            {
+              pendingMargins = margins;
+              pendingMargins.Add(laidOut.BottomMargins);
+            }
+            else
+            {
+              height = spannerTop - contentTop + rect.Height();
+              pendingMargins = laidOut.BottomMargins;
+            }
+            set.NextTop = spannerTop + rect.Height() + laidOut.Margin.Bottom;
+            auto spannerLeft = contentLeft + laidOut.Margin.Left;
+            _layoutState->EnsureGeometryForBox(*spanner).SetTopLeft({spannerLeft, spannerTop});
+            auto position = LayoutPoint(spannerLeft, spannerTop);
+            position.Move(RelativePositionOffset(*spanner, usedWidth, null));
+            laidOut.Fragment.BorderBoxRect = LayoutRect(position, rect.Size());
+            laidOut.Fragment.IsColumnSpanner = true;
+            fragment.Children.push_back(krys::move(laidOut.Fragment));
+          }
+          // A set with no height has margins collapse through it.
+          set.Top = contentTop + height + pendingMargins.Collapsed();
+          if (set.ColumnHeight)
+          {
+            height = set.Top - contentTop + set.ColumnHeight;
+            pendingMargins = {};
+          }
+          set.MaxColumnHeight = columns.MaxColumnHeightFor(set);
+          fragment.ColumnSets.push_back(
+            {set.Top, set.FlowTop, set.FlowBottom, set.ColumnHeight, set.UsedColumnCount()});
+        }
+        return height + pendingMargins.Collapsed();
+      }
+
       /// @brief The column set the block children of @p box are paginated in: that of the multi-column
       /// container whose flow it's in, if it's in it through block containers in normal flow that break.
       KRYS_NODISCARD BlockLayoutColumns *PaginatingColumns(const ElementBox &box) const noexcept
@@ -4387,7 +4662,9 @@ namespace krys::web::layout
           if (Is<InitialContainingBlock>(*current) || !current->IsBlockContainer()
               || current->IsFloatingOrOutOfFlowPositioned() || current->IsFlexItem() || current->IsGridItem()
               || current->IsTableCell() || current->IsTableCaption() || current->IsInlineLevelBox()
-              || IsBlockLayoutUnbreakable(*current, _tree.GeneratingElement(*current)))
+              || IsBlockLayoutUnbreakable(*current, _tree.GeneratingElement(*current))
+              || (current->Style().ColumnSpan() == css::computed::ColumnSpan::All
+                  && SpannedMulticol(*current) == _columns->Container))
           {
             return nullptr;
           }
@@ -4438,13 +4715,14 @@ namespace krys::web::layout
         auto unbreakableDelta = 0_lu;
         if (IsBlockLayoutUnbreakable(child, _tree.GeneratingElement(child)))
         {
-          columns.MinimumColumnHeight = std::max(columns.MinimumColumnHeight, height);
-          if (columns.ColumnHeight && height <= columns.ColumnHeight)
+          columns.UpdateMinimumColumnHeight(flowTop + result, height);
+          auto columnHeight = columns.ColumnHeightAt(flowTop + result);
+          if (columnHeight && height <= columnHeight)
           {
             if (auto remaining = columns.Remaining(flowTop + result, false); remaining < height)
             {
               unbreakableDelta = remaining;
-              columns.RecordSpaceShortage(height - remaining);
+              columns.RecordSpaceShortage(flowTop + result, height - remaining);
             }
           }
         }
@@ -4464,17 +4742,17 @@ namespace krys::web::layout
         }
         // What crosses a column boundary, or starts a column after the first, is what balancing stretches the
         // columns by.
-        if (!unbreakableDelta && columns.ColumnHeight)
+        if (auto columnHeight = columns.ColumnHeightAt(flowTop + result); !unbreakableDelta && columnHeight)
         {
           auto remaining = columns.Remaining(flowTop + result, false);
           if (auto shortage = height - remaining; shortage > 0)
           {
-            auto inLastColumn = IntMod(shortage, columns.ColumnHeight);
-            columns.RecordSpaceShortage(inLastColumn ? inLastColumn : shortage);
+            auto inLastColumn = IntMod(shortage, columnHeight);
+            columns.RecordSpaceShortage(flowTop + result, inLastColumn ? inLastColumn : shortage);
           }
-          else if (remaining == columns.ColumnHeight && flowTop + result)
+          else if (remaining == columnHeight && flowTop + result)
           {
-            columns.RecordSpaceShortage(height);
+            columns.RecordSpaceShortage(flowTop + result, height);
           }
         }
         return {result, parentStrut};
@@ -8783,7 +9061,7 @@ namespace krys::web::layout
         auto widowsValue = style.Widows().TryValue();
         auto orphansValue = style.Orphans().TryValue();
         auto widows = static_cast<size_t>(widowsValue ? widowsValue->Value : 0);
-        auto orphans = static_cast<size_t>(orphansValue ? orphansValue->Value : 2);
+        auto orphans = static_cast<size_t>(orphansValue ? orphansValue->Value : 0);
         auto flowTop = FlowTopOf(container);
         auto lineCount = content.LineList.size();
         auto canMoveBlock = !container.IsOutOfFlowPositioned() && !container.IsTableCell();
@@ -8853,9 +9131,9 @@ namespace krys::web::layout
             keptTop =
               std::min(LayoutUnit(content.LineList[first].LineBoxRect().Y()), inkExtents[first].first);
           }
-          columns.MinimumColumnHeight = std::max(columns.MinimumColumnHeight, bottom - keptTop);
+          columns.UpdateMinimumColumnHeight(flowTop + offset, bottom - keptTop);
           offset += delta;
-          auto columnHeight = columns.ColumnHeight;
+          auto columnHeight = columns.ColumnHeightAt(flowTop + offset);
           if (!columnHeight)
           {
             widowBreakLine = null;
@@ -8885,7 +9163,7 @@ namespace krys::web::layout
             {
               remaining -= std::min(lineHeight - columnHeight, std::max(0_lu, inkTop - lineTop));
             }
-            columns.RecordSpaceShortage(lineHeight - remaining);
+            columns.RecordSpaceShortage(flowTop + offset, lineHeight - remaining);
             auto avoidsFirstLineBreak = !index && lineHeight + std::max(0_lu, offset) < columnHeight;
             if ((avoidsFirstLineBreak || orphans >= lineNumber) && canMoveBlock)
             {
@@ -8901,7 +9179,7 @@ namespace krys::web::layout
             // At a column's top.
             if (index || flowTop)
             {
-              columns.RecordSpaceShortage(lineHeight);
+              columns.RecordSpaceShortage(flowTop + offset, lineHeight);
             }
             return {0_lu, index > 0};
           }

@@ -283,10 +283,10 @@ namespace krys::web::layout::tests
       for (const auto &columnSet : fragment.ColumnSets)
       {
         REQUIRE(set);
-        CHECK(columnSet.Top == set->LogicalTop());
-        CHECK(columnSet.FlowTop == set->LogicalTopInFragmentedFlow());
-        CHECK(columnSet.FlowBottom == set->LogicalBottomInFragmentedFlow());
-        CHECK(columnSet.ColumnHeight == set->ComputedColumnHeight());
+        CHECK(columnSet.Top.ToFloat() == set->LogicalTop().ToFloat());
+        CHECK(columnSet.FlowTop.ToFloat() == set->LogicalTopInFragmentedFlow().ToFloat());
+        CHECK(columnSet.FlowBottom.ToFloat() == set->LogicalBottomInFragmentedFlow().ToFloat());
+        CHECK(columnSet.ColumnHeight.ToFloat() == set->ComputedColumnHeight().ToFloat());
         CHECK(columnSet.ColumnCount == set->ColumnCount());
         set = set->NextSiblingMultiColumnSet();
       }
@@ -3423,6 +3423,54 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     CheckBlockLayoutMatchesRenderTree(
       u8R"html(<!DOCTYPE html><style>.m { width: 200px; columns: 2 } .b { height: 25px }</style>)html"
       u8R"html(<div id=m class=m><div id=a class=b></div><div id=w><div id=x style="height: 40px; overflow: auto"></div><div id=y class=b></div></div><div id=z class=b></div></div>)html");
+  }
+
+  TEST_CASE("BlockLayout: spanners in multi-column containers match the render tree",
+            "[Layout][BlockLayout][css-multicol-1:column-span]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 3 } )html"
+      u8R"html(.b { height: 30px } .s { column-span: all; height: 25px; margin: 10px 0 } p { margin: 6px 0 }</style>)html";
+    // Between blocks, its margins kept, and with blocks and text around it.
+    CheckBlockLayoutMatchesRenderTree(
+      utf8_string(style)
+      + u8R"html(<div id=m class=m><div id=a class=b></div><div id=b class=b></div><div id=s class=s></div><div id=c class=b></div><div id=d class=b style="height: 80px"></div></div>)html"
+        u8R"html(<div id=n class=m><p id=e>Text before the spanner, long enough to fill some lines in each column.</p><h2 id=t class=s style="height: auto">Spanning heading</h2><p id=f>And text after it, over a few lines in the columns.</p></div>)html");
+    // First, last, one after another, and in a block in the flow.
+    CheckBlockLayoutMatchesRenderTree(
+      utf8_string(style)
+      + u8R"html(<div id=m class=m><div id=s class=s></div><div id=a class=b></div><div id=b class=b></div></div>)html"
+        u8R"html(<div id=n class=m><div id=c class=b></div><div id=d class=b></div><div id=t class=s></div></div>)html"
+        u8R"html(<div id=o class=m><div id=e class=b></div><div id=u class=s></div><div id=v class=s style="margin-top: 20px"></div><div id=f class=b></div></div>)html"
+        u8R"html(<div id=p class=m><div id=w style="margin: 8px 0"><div id=g class=b></div><div id=x class=s></div><div id=h class=b></div></div></div>)html");
+    // Below floats in the flow, with forced breaks, and filling the height given.
+    CheckBlockLayoutMatchesRenderTree(
+      utf8_string(style)
+      + u8R"html(<div id=m class=m><div id=a class=b style="float: left; width: 40px; height: 70px"></div><div id=b class=b></div><div id=s class=s></div><div id=c class=b></div></div>)html"
+        u8R"html(<div id=n class=m><div id=d class=b></div><div id=e class=b style="break-before: column"></div><div id=t class=s></div><div id=f class=b></div></div>)html"
+        u8R"html(<div id=o class=m style="height: 200px; column-fill: auto"><div id=g class=b></div><div id=u class=s></div><div id=h class=b style="height: 200px"></div></div>)html"
+        u8R"html(<div id=p class=m><div id=i class=b></div><div id=v class=s></div><div id=j class=b style="height: 20px"></div><div id=k class=b style="height: 80px; break-before: column"></div></div>)html");
+  }
+
+  TEST_CASE("BlockLayout: a column-span: all box in a block formatting context in the flow doesn't span",
+            "[Layout][BlockLayout][css-multicol-1:column-span]")
+  {
+    // Only a box in the multi-column container's own block formatting context spans its columns, as in
+    // Chrome. (The render tree takes one in a `flow-root` block for a spanner too.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } .m { width: 300px; columns: 3; column-gap: 12px }</style>)html"
+      u8R"html(<div class=m><div style="height: 30px"></div><div style="display: flow-root"><div id=s style="column-span: all; height: 10px"></div></div><div style="height: 30px"></div></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x24\n"
+             u8"    body at (0,0) size 800x24\n"
+             u8"      div at (0,0) size 300x24\n"
+             u8"        div at (0,0) size 92x30\n"
+             u8"        div at (0,30) size 92x10\n"
+             u8"          div#s at (0,0) size 92x10\n"
+             u8"        div at (0,40) size 92x30\n");
   }
 
   TEST_CASE("BlockLayout: lines in multi-column containers' flows match the render tree",

@@ -197,6 +197,10 @@ namespace krys::web::layout
 
     List<ColumnSetFragment> ColumnSets;
 
+    /// @brief Whether it's a spanner, which a multi-column container's fragment holds with its flow's
+    /// fragments, from its border box, and paints outside its columns.
+    bool IsColumnSpanner {false};
+
     /// @brief The content box, relative to the border box.
     LayoutRect ContentBoxRect;
 
