@@ -486,6 +486,9 @@ namespace krys::web
       auto strokeStyleApplier = [this](GraphicsContext &context)
       {
         SVGRenderSupport::ApplyStrokeStyleToContext(context, Style(), *this);
+        // As if it had no dashes.
+        // https://svgwg.org/svg2-draft/coords.html#TermStrokeBoundingBox
+        context.SetLineDash({}, 0);
       };
 
       if (HasNonScalingStroke())

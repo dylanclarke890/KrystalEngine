@@ -28,7 +28,6 @@
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
-#include "Krystal.Web/SVG/SVGNames.hpp"
 
 namespace krys::web
 {
@@ -134,8 +133,8 @@ namespace krys::web
   void LegacyRenderSVGResourceMarker::Draw(PaintInfo &paintInfo, const AffineTransform &transform) noexcept
   {
     auto &markerElement = MarkerElement();
-    // An empty viewBox disables rendering.
-    if (markerElement.HasAttribute(SVGNames::ViewBoxAttr().LocalName()) && markerElement.HasEmptyViewBox())
+    // An empty viewBox or viewport disables rendering.
+    if (_viewport.IsEmpty() || markerElement.HasEmptyViewBox())
     {
       return;
     }
