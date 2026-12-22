@@ -1601,10 +1601,9 @@ namespace krys::web::layout
           AppendGeneratedContentBoxes(parent, parentStyle, children);
           return;
         }
-        if (auto *option = DynamicDowncast<HTMLOptionElement>(parent))
+        if (Is<HTMLOptionElement>(parent))
         {
-          AppendSelectPartBox(parent, option->OwnerSelectElement(), css::PseudoElementType::Checkmark,
-                              children);
+          AppendSelectPartBox(parent, css::PseudoElementType::Checkmark, children);
         }
         AppendPseudoElementBox(parent, css::PseudoElementType::Before, parentStyle, children);
         // Its children in the composed tree: a shadow host's shadow tree's, with the nodes assigned to its
@@ -1648,20 +1647,19 @@ namespace krys::web::layout
           children.push_back(krys::move(box));
         }
         AppendPseudoElementBox(parent, css::PseudoElementType::After, parentStyle, children);
-        if (auto *select = DynamicDowncast<HTMLSelectElement>(parent))
+        if (Is<HTMLSelectElement>(parent))
         {
-          AppendSelectPartBox(parent, select, css::PseudoElementType::PickerIcon, children);
+          AppendSelectPartBox(parent, css::PseudoElementType::PickerIcon, children);
         }
       }
 
       /// @brief Appends the block @p host's `::picker-icon` or `::checkmark` (@p type) generates for its
-      /// content to @p children, if @p select, which it's of or in, has contents with a base appearance.
+      /// content to @p children. Only a select with a base appearance, and the options in it, get here.
       /// @see https://drafts.csswg.org/css-forms-1/#picker-icon
-      void AppendSelectPartBox(const Element &host, const HTMLSelectElement *select,
-                               css::PseudoElementType type, List<UniquePtr<Box>> &children) noexcept
+      void AppendSelectPartBox(const Element &host, css::PseudoElementType type,
+                               List<UniquePtr<Box>> &children) noexcept
       {
-        const auto *hostStyle =
-          select && select->ContentsUseBaseAppearance() ? host.ExistingComputedStyle() : nullptr;
+        const auto *hostStyle = host.ExistingComputedStyle();
         const auto *style =
           hostStyle ? hostStyle->GetCachedPseudoStyle(css::PseudoElementIdentifier {type}) : nullptr;
         if (!style || style->Display() == css::computed::Display::None || !style->Content().IsData())

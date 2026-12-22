@@ -1839,10 +1839,36 @@ namespace krys::boo::tests
         {
           auto element = document.GetElementById(id);
           REQUIRE(element);
+          document.Selection().SetFocused(true);
           Downcast<web::HTMLElement>(*element).Focus();
+          REQUIRE(document.Selection().IsFocusedAndActive());
         });
     }
 
+    CheckFragmentPaintingMatchesRenderTree(
+      "list box row directions",
+      utf8_string(style)
+        + u8R"html(<select size=4><option dir=rtl>abc (1)<option style="unicode-bidi: bidi-overri)html"
+          u8R"html(de" dir=rtl>abc (1)<option selected style="background: red; color: lime">Sel<o)html"
+          u8R"html(ptgroup label=Grp style="background: #cfc"></select>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "list boxes scrolled into padding",
+      utf8_string(style)
+        + u8R"html(<select id=a size=3 style="padding: 9px 0; background: white"><option style="b)html"
+          u8R"html(ackground: #fc8">Row 0<option style="background: #cf8">Row 1<option style="bac)html"
+          u8R"html(kground: #8fc">Row 2<option style="background: #8cf">Row 3<option style="backg)html"
+          u8R"html(round: #c8f">Row 4<option style="background: #f8c">Row 5</select> <select id=b)html"
+          u8R"html( size=3 style="overflow: auto"><option style="background: #fc8">Row 0<option s)html"
+          u8R"html(tyle="background: #cf8">Row 1<option style="background: #8fc">Row 2<option sty)html"
+          u8R"html(le="background: #8cf">Row 3<option style="background: #c8f">Row 4<option style)html"
+          u8R"html(="background: #f8c">Row 5</select>)html",
+      {{u8"a", {0, 20}}, {u8"b", {0, 20}}});
+    CheckFragmentPaintingMatchesRenderTree(
+      "list boxes of their own visibility",
+      utf8_string(style)
+        + u8R"html(<select size=3 style="visibility: hidden"><option style="visibility: visible; )html"
+          u8R"html(background: red">Shown<option>Not</select> <select size=3 style="resize: both")html"
+          u8R"html(><option>One</select>)html");
     // Overlay scrollbars go over the rows.
     web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
     auto classic = MakeScopeExit([] { web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });
@@ -1905,6 +1931,13 @@ namespace krys::boo::tests
           u8R"html(percase"><option>upper</select> <select style="align-items: start; height: 40p)html"
           u8R"html(x"><option>top</select> <select style="align-items: end; height: 40px"><option)html"
           u8R"html(>bottom</select>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "low menus",
+      utf8_string(style)
+        + u8R"html(<select style="appearance: none; height: 14px; font-size: 24px"><option>One<op)html"
+          u8R"html(tion selected>Second option<option>3</select><br><br><select style="appearance)html"
+          u8R"html(: none; height: 22px; padding: 6px; font-size: 24px"><option>One<option select)html"
+          u8R"html(ed>Second option<option>3</select>)html");
   }
 
   TEST_CASE("FragmentPainting: buttons match the render tree's", "[FragmentPainting][html-buttons]")

@@ -19,6 +19,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -386,6 +387,30 @@ namespace krys::web::layout::tests
           CHECK(BlockLayoutRectText(borderBox)
                 == BlockLayoutRectText(BlockLayoutAbsoluteRect(
                   *renderer, LayoutRect(LayoutPoint {}, renderer->FrameRect().Size()))));
+          // A menu's text has no node to compare it by.
+          if (auto *menu = DynamicDowncast<RenderMenuList>(const_cast<RenderBox *>(renderer)))
+          {
+            auto textRect = LayoutRect {};
+            REQUIRE(child.Children.size() == 1);
+            for (const auto &line : child.Children.front().Lines)
+            {
+              for (const auto &item : line.Items)
+              {
+                textRect.Unite(item.Rect);
+              }
+            }
+            const auto *text = DynamicDowncast<RenderText>(menu->InnerRenderer()->FirstChild());
+            REQUIRE(text);
+            if (!textRect.IsEmpty())
+            {
+              textRect = BlockLayoutEnclosingRect(textRect);
+              textRect.MoveBy(child.Children.front().BorderBoxRect.Location());
+              textRect.MoveBy(borderBox.Location());
+              CHECK(BlockLayoutEnclosingRectText(textRect)
+                    == BlockLayoutEnclosingRectText(
+                      BlockLayoutAbsoluteLinesRect(*text, text->LinesBoundingBox())));
+            }
+          }
           // A scroll container's scrollbars take room from its content, and it scrolls as far as its
           // content reaches.
           const auto *layer = renderer->HasLayer() ? renderer->Layer() : nullptr;
@@ -4498,6 +4523,13 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         utf8_string(style)
         + u8R"html(<div id=a style="writing-mode: vertical-rl; height: 200px">text <select id=b><)html"
           u8R"html(option>One<option selected>Second option<option>3</select></div>)html");
+    }
+    SECTION("options outside a menu")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a>x<option>One</option><optgroup label=G><option>Two</option></optgrou)html"
+          u8R"html(p>y</div>)html");
     }
     SECTION("base appearance")
     {

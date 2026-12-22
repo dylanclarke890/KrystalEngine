@@ -4760,14 +4760,13 @@ namespace krys::web::layout
       }
 
       /// @brief Whether @p box is a line high even with nothing in it, as the render tree has it: an editing
-      /// host, a table cell in one, an `input` button or a menu, or what holds a
-      /// text control's text.
+      /// host, a table cell in one, an `input` button, or what holds a text control's text.
       KRYS_NODISCARD bool HasLineIfEmpty(const ElementBox &box) const noexcept
       {
         const auto *element = _tree.GeneratingElement(box);
         return element
                && (element->IsRootEditableElement() || (box.IsTableCell() && element->HasEditableStyle())
-                   || IsTextControlInnerText(box) || IsInputButton(box) || MenuListOf(element));
+                   || IsTextControlInnerText(box) || IsInputButton(box));
       }
 
       /// @brief The baseline of the line @p box would have if it weren't empty, from its border box's top,

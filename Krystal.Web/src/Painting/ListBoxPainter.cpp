@@ -66,9 +66,7 @@ namespace krys::web::painting
                         ? itemStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor)
                       : IsActive() ? theme.ActiveListBoxSelectionBackgroundColor(options)
                                    : theme.InactiveListBoxSelectionBackgroundColor(options);
-        auto rect = RowRect(index);
-        rect.Intersect(_paddingBox);
-        _context.FillRect(RectF(SnappedRectI(rect)), colour);
+        _context.FillRect(RectF(SnappedRectI(RowRect(index))), colour);
       });
   }
 
