@@ -1840,10 +1840,12 @@ namespace krys::boo::tests
       u8R"html(<meter value=0.4 style="appearance: auto; border: 4px solid blue; height: 30px)html"
       u8R"html("></meter><br><progress value=0.4 style="appearance: auto; border: 4px solid b)html"
       u8R"html(lue; padding: 3px; margin: 5px"></progress>)html");
-    // No theme draws them, so their style does, though they keep their native appearance.
-    auto image = PaintFragmentsAndRenderTree(u8"<!DOCTYPE html><style>body { margin: 0 } meter { appearance: "
-                                             u8"auto; display: block; border: 5px solid red }</style>"
-                                             u8"<meter></meter>");
+    // Declaring a border turns the native appearance off, but animating one doesn't. No theme draws meters,
+    // so their style does.
+    auto image = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } @keyframes a { from, to { border: 5px)html"
+      u8R"html( solid red } } meter { display: block; animation: a 1s paused }</style><meter>)html"
+      u8R"html(</meter>)html");
     CHECK(image.first.Pixels[2u * image.first.Width + 2u] == Array<uint8, 4> {255, 0, 0, 255});
   }
 
