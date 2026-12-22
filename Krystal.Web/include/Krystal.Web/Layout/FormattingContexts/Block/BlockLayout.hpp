@@ -22,4 +22,10 @@ namespace krys::web::layout
   /// @see https://drafts.csswg.org/css-position-3/#stickypos-insets
   void ApplyStickyPositions(BoxFragment &root,
                             const Func<LayoutSize(const Box &)> &scrollOffset = {}) noexcept;
+
+  /// @brief How far `position: relative` moves @p box from where it's laid out, in a containing block
+  /// @p containingBlockWidth wide and @p containingBlockHeight high if that's definite.
+  /// @see https://drafts.csswg.org/css-position-3/#relpos-insets
+  KRYS_NODISCARD LayoutSize BoxRelativePositionOffset(const Box &box, LayoutUnit containingBlockWidth,
+                                                      Maybe<LayoutUnit> containingBlockHeight) noexcept;
 }

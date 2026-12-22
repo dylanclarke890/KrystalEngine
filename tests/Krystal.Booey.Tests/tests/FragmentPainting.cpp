@@ -1038,10 +1038,15 @@ namespace krys::boo::tests
   /// @brief Selects from @p startOffset into the first child of the element with id @p startId to
   /// @p endOffset into that of @p endId.
   void SelectForFragmentPainting(web::Document &document, const char8_t *startId, uint32 startOffset,
-                                 const char8_t *endId, uint32 endOffset)
+                                 const char8_t *endId, uint32 endOffset, bool inElements = false)
   {
-    auto *start = document.GetElementById(utf8_string(startId))->FirstChild();
-    auto *end = document.GetElementById(utf8_string(endId))->FirstChild();
+    web::Node *start = document.GetElementById(utf8_string(startId)).get();
+    web::Node *end = document.GetElementById(utf8_string(endId)).get();
+    if (!inElements)
+    {
+      start = start->FirstChild();
+      end = end->FirstChild();
+    }
     document.Selection().MoveTo(web::CreateContainerOffsetPosition(ShareRefPtr(start), startOffset),
                                 web::CreateContainerOffsetPosition(ShareRefPtr(end), endOffset),
                                 web::Affinity::Downstream);
@@ -1100,6 +1105,299 @@ namespace krys::boo::tests
         document.Selection().SetFocused(true);
         SelectForFragmentPainting(document, u8"a", 0, u8"b", 8);
       });
+  }
+
+  TEST_CASE("FragmentPainting: selection gaps match the render tree's",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    // At the ends of its lines, between its blocks and down their sides, out to the body's content box.
+    CheckFragmentPaintingMatchesRenderTree(
+      "selection gaps",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } p { margin: 10px 20px }</style>)html"
+      u8R"html(<p id=a>The selection starts on this line and wraps over to the next one.</p>)html"
+      u8R"html(<div><p>A whole paragraph inside a div.</p></div><p id=b>It ends here in the last one.</p>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 14, u8"b", 6); });
+
+    // Not over floats or positioned boxes, short of the floats beside lines, and past relatively offset
+    // blocks; inline-blocks fill their own.
+    CheckFragmentPaintingMatchesRenderTree(
+      "selection gaps 2",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px; position: relative } )html"
+      u8R"html(p { margin: 6px 0 } .f { float: left; width: 40px; height: 50px; background: #fd8 } )html"
+      u8R"html(.r { float: right; width: 30px; height: 30px; background: #8df } )html"
+      u8R"html(.a { position: absolute; left: 150px; top: 90px; width: 40px; height: 20px; background: #f8a }</style>)html"
+      u8R"html(<p id=a><span class=f></span><span class=r></span>Text beside the floats, selected over )html"
+      u8R"html(several lines of it so the gaps meet them.</p><div class=a></div>)html"
+      u8R"html(<p style="position: relative; left: 20px">Moved over.</p>)html"
+      u8R"html(<p>An <span style="display: inline-block; width: 60px">inline block with lines</span> in it.</p>)html"
+      u8R"html(<p dir=rtl id=b>Right to left text ends it.</p>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 10, u8"b", 8); });
+
+    // Over list items and their markers, images, flex items, table cells, clipped and transformed blocks,
+    // line breaks, hidden text and text reordered by bidi.
+    CheckFragmentPaintingMatchesRenderTree(
+      "selection gaps 3",
+      u8R"html(<!DOCTYPE html><style>body { font: 11px "Liberation Sans"; margin: 4px } p, ul { margin: 3px 0 }</style>)html"
+      u8R"html(<ul><li id=a>First item</li><li>Second item</li></ul>)html"
+      u8R"html(<img width=40 height=16 style="display: block; margin-left: 30px; background: #ccc">)html"
+      u8R"html(<div style="display: flex; gap: 10px"><span>Flex</span><span>items</span></div>)html"
+      u8R"html(<table><tr><td>A cell</td><td>another</td></tr></table>)html"
+      u8R"html(<div style="overflow: hidden; height: 14px; width: 120px">Clipped block with more text</div>)html"
+      u8R"html(<p>A line<br>break and <span style="visibility: hidden">hidden</span> text</p>)html"
+      u8R"html(<p style="transform: translateX(6px)">Transformed</p>)html"
+      u8R"html(<p id=b>End <bdo dir=rtl>bidi text</bdo> here</p>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 3, u8"b", 9); });
+
+    // In vertical writing modes, from the right and from the left, beside a float.
+    for (const auto *writingMode : {"vertical-rl", "vertical-lr"})
+    {
+      CheckFragmentPaintingMatchesRenderTree(
+        std::string("selection gaps ") + writingMode,
+        u8R"html(<!DOCTYPE html><style>html { writing-mode: )html"
+          + utf8_string(reinterpret_cast<const char8_t *>(writingMode))
+          + u8R"html( } body { font: 13px "Liberation Sans"; margin: 8px; height: 180px } p { margin: 10px 6px } )html"
+            u8R"html(.f { float: left; width: 30px; height: 40px; background: #fd8 }</style>)html"
+            u8R"html(<p id=a><span class=f></span>The selection starts on this line and wraps over to the next.</p>)html"
+            u8R"html(<div><p>A whole paragraph.</p></div><p id=b>It ends here.</p>)html",
+        {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 14, u8"b", 6); });
+    }
+  }
+
+  TEST_CASE("FragmentPainting: a selected first letter and the rest of its text are selected",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    // The render tree's first letter and the rest of its text can't be selection leaves unless they're
+    // editable, so it fills a gap over them, tinting their glyphs (KNOWN-ISSUES.md); the fragment tree
+    // selects them, in their own colour.
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 12px "Liberation Sans"; margin: 0 } p { margin: 0 } )html"
+      u8R"html(.l::first-letter { font-size: 24px }</style><p id=a>Start</p><p class=l>First letter</p>)html"
+      u8R"html(<p id=b>End</p>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 2, u8"b", 2); });
+    (void)renderTree;
+    // The second paragraph's glyphs are black.
+    auto black = false;
+    for (uint32 y = 18u; y < 38u; ++y)
+    {
+      for (uint32 x = 0u; x < painted.Width; ++x)
+      {
+        black |= painted.Pixels[y * painted.Width + x] == Array<uint8, 4> {0, 0, 0, 255};
+      }
+    }
+    CHECK(black);
+  }
+
+  TEST_CASE("FragmentPainting: a vertical selection root in a horizontal block fills its gaps once",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    // The render tree fills parts of such a block's selection twice (KNOWN-ISSUES.md); the fragment tree
+    // fills them once, as it fills a vertical document's.
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 12px "Liberation Sans"; margin: 0 } div { margin: 0 }</style>)html"
+      u8R"html(<div id=a>Start</div><div style="writing-mode: vertical-rl; height: 40px">Vertical</div>)html"
+      u8R"html(<div id=b>End</div>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 2, u8"b", 2); });
+    (void)renderTree;
+    auto pixelAt = [&](uint32 x, uint32 y)
+    {
+      return painted.Pixels[y * painted.Width + x];
+    };
+    // Beside it, the body's gap is filled once; so are the block's rows between its glyphs.
+    auto selection = pixelAt(200u, 30u);
+    REQUIRE(selection != Array<uint8, 4> {255, 255, 255, 255});
+    auto filledOnce = true;
+    for (auto y : {37u, 53u})
+    {
+      for (uint32 x = 0u; x < 14u; ++x)
+      {
+        filledOnce &= pixelAt(x, y) == selection;
+      }
+    }
+    CHECK(filledOnce);
+  }
+
+  TEST_CASE("FragmentPainting: a selection in the text after a first letter fills its lines' gaps",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    // The render tree paints the selection there a letter late (KNOWN-ISSUES.md), so the fragment tree's
+    // is checked on its own: the gap after its first line, which it starts on, is filled.
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 12px "Liberation Sans"; margin: 6px } p { margin: 0 } )html"
+      u8R"html(#a::first-letter { color: green }</style>)html"
+      u8R"html(<p id=a style="width: 120px">Long text over three lines with a first letter before it.</p>)html",
+      {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 10, u8"a", 40); });
+    (void)renderTree;
+    CHECK(painted.Pixels[12u * painted.Width + 135u] == Array<uint8, 4> {194, 218, 247, 255});
+  }
+
+  TEST_CASE("FragmentPainting: selection gaps in particular cases match the render tree's",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    struct GapScene
+    {
+      const char *Name;
+      const char8_t *Body;
+      const char8_t *Start;
+      uint32 StartOffset;
+      const char8_t *End;
+      uint32 EndOffset;
+      bool InElements;
+    };
+
+    // Each scene's body, after a common style, and its selection.
+    const GapScene scenes[] =
+      {
+        // Within one text node over three lines, whose middle one it covers.
+        {"selection in one text",
+         u8R"html(<p id=a style="width: 120px">One text node selected from its first line to its third, past the second.</p>)html",
+         u8"a", 4, u8"a", 60, false},
+        // From before an image to after another, the end in an element at a child offset.
+        {"selection around images",
+         u8R"html(<p id=a><img width=30 height=12 style="background: #ccc"> text <img width=30 height=12 style="background: #ccc"></p><p id=b>one <b>two</b> three</p>)html",
+         u8"a", 0, u8"b", 2, true},
+        // Starting before a line break.
+        {"selection line breaks", u8R"html(<p id=a>Line<br><wbr>breaks</p><p id=b>End</p>)html", u8"a", 1,
+         u8"b", 2, true},
+        // Over an ellipsis, past where its text is cut short, and up to it but not past it.
+        {"selection ellipsis",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a class=e style="line-height: 30px">Selected past where it's cut short</p><p id=b class=e>Selected up to where it's cut</p><p id=c>End</p>)html",
+         u8"a", 2, u8"b", 4, false},
+        {"selection ellipsis colours",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><style>.e::selection { background: rgb(0 128 0 / 50%) } .e { color: rgb(0 128 0 / 50%) }</style><p id=a class=e>Selected past where it's cut short</p><p id=c>End</p>)html",
+         u8"a", 2, u8"c", 2, false},
+        // Starting past where its text is cut short, and over a line running from the right whose rightmost
+        // leaf
+        // isn't cut short.
+        {"selection ellipsis start",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a class=e>Selected past where it's cut short</p><p id=c>End</p>)html",
+         u8"a", 25, u8"c", 2, false},
+        {"selection ellipsis right to left",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a dir=rtl class=e>first <span>second third fourth</span></p><p id=c>End</p>)html",
+         u8"a", 0, u8"c", 2, false},
+        // Within a line running from the right, whose rightmost leaf isn't cut short, and over text running
+        // the
+        // other way, cut short at its start.
+        {"selection ellipsis inside right to left",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p dir=rtl class=e><span id=a>first</span> <span id=b>second third fourth</span></p><p>End</p>)html",
+         u8"a", 1, u8"b", 19, false},
+        {"selection ellipsis reversed text",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a dir=rtl class=e>second third fourth fifth sixth</p><p id=b dir=rtl class=e>second third fourth fifth sixth</p><p>End</p>)html",
+         u8"a", 2, u8"b", 26, false},
+        {"selection ellipsis reversed text end",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a dir=rtl class=e>second third fourth fifth sixth</p><p>End</p>)html",
+         u8"a", 2, u8"a", 6, false},
+        // Over right-to-left text ending a line, cut short at its start, its rightmost leaf not its last.
+        {"selection ellipsis hebrew",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a class=e>abc אבג דהו <b>זחט טיכ למנ</b></p><p id=b>End</p>)html",
+         u8"a", 6, u8"b", 2, false},
+        {"selection ellipsis hebrew whole",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a class=e>אבג דהו זחט טיכ למנ סעפ צקר שת אבג דהו זחט טיכ למנ סעפ צקר שת</p><p id=b class=e>אבג דהו זחט טיכ למנ סעפ צקר שת</p><p id=c>End</p>)html",
+         u8"a", 0, u8"c", 2, false},
+        // On a second line, from the line before it, ending past where it's cut short.
+        {"selection ellipsis second line",
+         u8R"html(<style>.e { width: 100px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }</style><p id=a class=e style="line-height: 30px">First line<br><span id=b>Second line cut short here</span></p><p>After</p>)html",
+         u8"a", 2, u8"b", 22, false},
+        // Mixed directions, ending and starting out of visual order.
+        {"selection mixed bidi",
+         u8R"html(<p id=a>abc <span dir=rtl>ABC DEF</span> def</p><p dir=rtl id=b>ghi <span dir=ltr>GHI JKL</span> jkl</p>)html",
+         u8"a", 2, u8"b", 6, false},
+        // Unselectable and styled blocks, a generated block and boxes apart on a line.
+        {"selection styled blocks",
+         u8R"html(<style>.s::selection { background-color: #fd8 } .g::before { content: "Generated"; display: block } )html"
+         u8R"html(.m { margin-left: 12px }</style><p id=a>Start <span class=m>apart</span> <span class=m style="visibility: hidden">hidden</span> <span class=m>end</span></p>)html"
+         u8R"html(<div style="user-select: none"><p>Unselectable</p></div><div class=s><p>Styled</p>text</div><div class=g><p id=b>After generated</p></div>)html",
+         u8"a", 2, u8"b", 5, false},
+        // Selection roots: a float, a masked block, a block spanning columns, a flex and a grid container's
+        // items (one clipping), and hidden blocks, one a selection root.
+        {"selection roots",
+         u8R"html(<style>div { margin: 2px 0 }</style><div id=a>Start</div><div style="float: left; width: 50px">A float with text</div>)html"
+         u8R"html(<div style="mask-image: linear-gradient(transparent, black); padding: 4px 20px">Masked</div>)html"
+         u8R"html(<div style="column-span: all">Spanning</div><div style="display: flex"><span style="overflow: hidden; padding: 0 10px; width: 80px; height: 30px">Flex</span><span>item</span></div>)html"
+         u8R"html(<div style="display: grid; grid-template-columns: 1fr 1fr"><span>Grid</span><span>item</span></div>)html"
+         u8R"html(<div style="visibility: hidden">Hidden <span style="visibility: visible">shown</span></div><div style="visibility: hidden; overflow: hidden; padding: 0 20px">Hidden root <span style="visibility: visible">shown</span></div><div id=b>End</div>)html",
+         u8"a", 2, u8"b", 2, false},
+        // Starting in an editable block, which is a selection root, and in a block that paints its own gaps.
+        {"selection editable",
+         u8R"html(<div contenteditable id=a style="padding: 6px 20px; width: 100px">Editable text over a few lines here</div><p>Between</p><div style="overflow: hidden; height: 30px"><p id=b>Clipped start</p><p>more</p></div><p id=c>End</p>)html",
+         u8"a", 3, u8"c", 2, false},
+        {"selection clipped start",
+         u8R"html(<p>Before</p><div style="overflow: hidden; height: 30px; margin: 0 20px"><p id=a>Clipped start</p><p>more</p></div><p id=b>End</p>)html",
+         u8"a", 3, u8"b", 2, false},
+        {"selection clipped end",
+         u8R"html(<p id=a>Start</p><div style="overflow: hidden; height: 30px; margin: 0 20px"><p>Clipped</p><p id=b>end</p></div><p>After</p>)html",
+         u8"a", 2, u8"b", 2, false},
+        // Beside a float with a margin inside a clipped block.
+        {"selection clipped float",
+         u8R"html(<p id=a>Start</p><div style="overflow: hidden; margin-left: 10px"><span style="float: left; width: 30px; height: 30px; margin-right: 10px; background: #8df"></span>)html"
+         u8R"html(<p style="width: 160px">Text beside a float in a clipped block, over lines.</p></div><p id=b>End</p>)html",
+         u8"a", 2, u8"b", 2, false},
+        // List markers, outside and inside, and a block holding only a word break opportunity.
+        {"selection list markers",
+         u8R"html(<p id=a>Before</p><ul><li>One<li style="list-style-position: inside">Two</ul><ol style="list-style-position: inside"><li>Three</ol>)html"
+         u8R"html(<div style="padding: 4px 0; background: #eee"><wbr></div><p id=b>After</p>)html",
+         u8"a", 2, u8"b", 2, false},
+        // Outside list markers in a clipped list's padding, which its gaps stop short of.
+        {"selection clipped list",
+         u8R"html(<p id=a>Before</p><ul style="overflow: hidden"><li>One<li>Two</ul><p id=b>After</p>)html",
+         u8"a", 2, u8"b", 2, false},
+        // Starting at the end of a line before a word break opportunity.
+        {"selection word break",
+         u8R"html(<p id=a style="width: 70px">aaaaaaaa<wbr>bbbbbbbb</p><p id=b>End</p>)html", u8"a", 8, u8"b",
+         2, false},
+        // Starting after an image ending a block, and ending before one starting a block.
+        {"selection beside images",
+         u8R"html(<p><img id=a width=30 height=12 style="background: #ccc"></p><p>Between</p><p><img id=b width=30 height=12 style="background: #ccc"></p>)html",
+         u8"a", 1, u8"b", 0, true},
+        // Ending in a table between its rows.
+        {"selection table end",
+         u8R"html(<p id=a>Start</p><table id=b><tr><td style="width: 80px">x</td></tr><tr><td style="width: 80px">y</td></tr></table><p>After</p>)html",
+         u8"a", 2, u8"b", 1, true},
+        // Ending in an element at a child offset past its first child, on a centred line.
+        {"selection child offset",
+         u8R"html(<p id=a>Start</p><p id=b style="text-align: center">one <b>two</b> three <i>four</i></p>)html",
+         u8"a", 2, u8"b", 3, true},
+        // Generated text on the line the selection starts on and inside it.
+        {"selection generated text",
+         u8R"html(<style>.g::after { content: " gen" }</style><p id=a style="text-align: center">Start<span class=g></span></p>)html"
+         u8R"html(<p style="width: 150px">Middle line <span class=g></span> more text here to wrap over lines</p><p id=b>End</p>)html",
+         u8"a", 2, u8"b", 2, false},
+        // Ending before where it starts in visual order, on one line.
+        {"selection end before start",
+         u8R"html(<p dir=rtl style="text-align: left"><span id=a>one two</span> <span id=b>three four</span></p>)html",
+         u8"a", 4, u8"b", 5, false},
+        // A generated image inside it, and a generated block clipping one, which isn't a selection root.
+        {"selection generated image",
+         u8R"html(<style>#g::before { content: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==) }</style>)html"
+         u8R"html(<p><span id=a>Start</span> <span id=g></span> <span id=b>End</span></p>)html",
+         u8"a", 2, u8"b", 1, false},
+        {"selection generated root",
+         u8R"html(<style>#g::before { content: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAABJRU5ErkJggg==); display: block; overflow: hidden; padding: 0 20px }</style>)html"
+         u8R"html(<p id=a>Start</p><div id=g>After</div><p id=b>End</p>)html",
+         u8"a", 2, u8"b", 2, false},
+        // Starting after an image and ending before one, a hidden one between.
+        {"selection image ends",
+         u8R"html(<p><img id=a width=30 height=12 style="background: #ccc"> text <img width=30 height=12 style="visibility: hidden; background: #ccc">)html"
+         u8R"html( more <img id=b width=30 height=12 style="background: #ccc"></p>)html",
+         u8"a", 1, u8"b", 0, true},
+        // Beside a right float with a margin, short of its margin.
+        {"selection right float",
+         u8R"html(<p id=a><span style="float: right; width: 30px; height: 40px; margin-left: 20px; background: #8df"></span>)html"
+         u8R"html(Text beside a right float, selected over lines so the gaps reach it.</p><p id=b>End</p>)html",
+         u8"a", 0, u8"b", 2, true},
+      };
+    for (const auto &scene : scenes)
+    {
+      CheckFragmentPaintingMatchesRenderTree(
+        scene.Name,
+        u8R"html(<!DOCTYPE html><style>body { font: 12px "Liberation Sans"; margin: 6px } p { margin: 4px 0 }</style>)html"
+          + utf8_string(scene.Body),
+        {},
+        [&](web::Document &document)
+        {
+          SelectForFragmentPainting(document, scene.Start, scene.StartOffset, scene.End, scene.EndOffset,
+                                    scene.InElements);
+        });
+    }
   }
 
   TEST_CASE("FragmentPainting: text clipping its background keeps its glyphs under custom highlights",

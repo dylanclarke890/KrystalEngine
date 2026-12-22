@@ -33,8 +33,11 @@
 #include "Krystal.Web/CSS/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Ranges/BoundaryPoint.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -46,6 +49,7 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
@@ -123,6 +127,42 @@ namespace krys::web::painting
       return rootElement.GeneratingBox.get();
     }
 
+    /// @brief How far the selection covers a box, as the render tree's renderers keep it.
+    enum class FragmentSelectionState : uint8
+    {
+      None,
+      Start,
+      Inside,
+      End,
+      Both,
+    };
+
+    /// @brief The selection's state for each box it covers, as the render tree's selection sets them: its
+    /// start and end boxes', the leaves between them inside it, and each block containing one taking on its
+    /// state.
+    struct FragmentSelectionStates
+    {
+      HashMap<const layout::Box *, FragmentSelectionState> States;
+      /// @brief Where it starts and ends, as offsets into its start and end boxes' nodes.
+      uint64 StartOffset {0};
+      uint64 EndOffset {0};
+      /// @brief The root editable element of the node it starts in, which is a selection root.
+      const Element *StartEditableRoot {nullptr};
+
+      /// @brief Where each box's fragment's border box is, from the initial containing block's, unscrolled.
+      HashMap<const layout::Box *, LayoutPoint> Offsets;
+
+      /// @brief The floats in each block formatting context, by the box establishing it: their margin boxes,
+      /// from the initial containing block's border box, unscrolled, and whether they float left.
+      HashMap<const layout::Box *, List<Pair<LayoutRect, bool>>> Floats;
+
+      KRYS_NODISCARD FragmentSelectionState Of(const layout::Box &box) const noexcept
+      {
+        auto it = States.find(&box);
+        return it != States.end() ? it->second : FragmentSelectionState::None;
+      }
+    };
+
     /// @brief What painting a fragment tree needs throughout.
     struct FragmentPaintScope
     {
@@ -140,6 +180,9 @@ namespace krys::web::painting
 
       /// @brief Where the selection's painted highlight starts and ends, if it's a range.
       const Maybe<Pair<dom::BoundaryPoint, dom::BoundaryPoint>> *Selection;
+
+      /// @brief The boxes the selection covers, if it's a range.
+      const FragmentSelectionStates *SelectionStates;
 
       /// @brief Whether text and its decorations are painted black, without shadows, as a mask for a
       /// background clipped to text.
@@ -972,15 +1015,23 @@ namespace krys::web::painting
 
     /// @brief Paints a list marker's @p fragment, whose border box is @p borderBox: a bullet as a filled
     /// circle, a circle's outline or a filled square a third of the ascent across, or else its text, as the
-    /// render tree's markers paint.
+    /// render tree's markers paint; and if it's selected, its border box in @p selectionColour, under its
+    /// text or bullet or over its image.
     void PaintListMarker(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
-                         float deviceScaleFactor) noexcept
+                         float deviceScaleFactor, const Maybe<Colour> &selectionColour) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       if (!IsFragmentVisible(style))
       {
         return;
       }
+      auto paintSelection = [&]
+      {
+        if (selectionColour)
+        {
+          context.FillRect(RectF(SnappedRectI(borderBox)), *selectionColour);
+        }
+      };
       if (const auto &marker = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
           marker.IsListMarkerImage())
       {
@@ -989,8 +1040,10 @@ namespace krys::web::painting
         {
           (void)context.DrawImage(*image, RectF(borderBox));
         }
+        paintSelection();
         return;
       }
+      paintSelection();
       auto colour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
       const auto &metrics = style.MetricsOfPrimaryFont();
       const auto &listStyleType = style.ListStyleType();
@@ -1882,6 +1935,18 @@ namespace krys::web::painting
       return {from, std::max(from, to)};
     }
 
+    /// @brief The text node @p box, a text box, shows text of: its own, or a first letter's, its letter
+    /// box's.
+    KRYS_NODISCARD Node *FragmentTextNode(const layout::BoxTree &tree, const layout::Box &box) noexcept
+    {
+      if (auto *node = tree.GeneratingNode(box))
+      {
+        return node;
+      }
+      auto *node = tree.GeneratingNode(box.Parent());
+      return Is<Text>(node) ? node : nullptr;
+    }
+
     /// @brief @p position as a boundary point: its container and its offset in it.
     KRYS_NODISCARD dom::BoundaryPoint FragmentBoundaryPoint(const Position &position) noexcept
     {
@@ -1947,10 +2012,15 @@ namespace krys::web::painting
                                                                      const FragmentPaintScope &scope) noexcept
     {
       const auto &tree = *scope.Tree;
-      auto *node = tree.GeneratingNode(*item.GeneratingBox);
+      if (!*scope.Selection)
+      {
+        return {};
+      }
+      // Generated text isn't selected.
+      auto *node = FragmentTextNode(tree, *item.GeneratingBox);
       auto *element = node ? node->ParentElementInComposedTree() : nullptr;
       const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
-      if (!*scope.Selection)
+      if (!elementStyle)
       {
         return {};
       }
@@ -2009,7 +2079,7 @@ namespace krys::web::painting
       FragmentHighlights highlights;
       auto &document = tree.GetDocument();
       auto *registry = document.HighlightRegistryIfExists();
-      auto *node = tree.GeneratingNode(*item.GeneratingBox);
+      auto *node = FragmentTextNode(tree, *item.GeneratingBox);
       // The text's highlight pseudo-elements are its parent element's.
       auto *element = node ? node->ParentElementInComposedTree() : nullptr;
       const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
@@ -2659,17 +2729,422 @@ namespace krys::web::painting
     void PaintBoxOutline(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
                          float deviceScaleFactor) noexcept;
 
+    /// @brief Whether the render tree's renderer for @p box can be a leaf of the selection: text, a line
+    /// break or a replaced box (list markers among them). (A word break opportunity is one too, but it's
+    /// always beside text, which leaves the selection the same.)
+    KRYS_NODISCARD bool CanBeFragmentSelectionLeaf(const layout::Box &box) noexcept
+    {
+      return Is<layout::InlineTextBox>(box) || box.IsLineBreakBox() || box.IsReplacedBox();
+    }
+
+    /// @brief The box after @p box in tree order past its descendants, or null.
+    KRYS_NODISCARD const layout::Box *FragmentSelectionBoxAfterChildren(const layout::Box &box) noexcept
+    {
+      for (const auto *current = &box; !Is<layout::InitialContainingBlock>(*current);
+           current = &current->Parent())
+      {
+        if (const auto *next = current->NextSibling())
+        {
+          return next;
+        }
+      }
+      return nullptr;
+    }
+
+    /// @brief The box after @p box in tree order, or null.
+    KRYS_NODISCARD const layout::Box *NextFragmentSelectionBox(const layout::Box &box) noexcept
+    {
+      if (const auto *element = DynamicDowncast<layout::ElementBox>(box); element && element->FirstChild())
+      {
+        return element->FirstChild();
+      }
+      return FragmentSelectionBoxAfterChildren(box);
+    }
+
+    /// @brief Whether @p box is a table (or inline table), which its captions and cells are in.
+    KRYS_NODISCARD bool IsFragmentTable(const layout::Box &box) noexcept
+    {
+      auto display = box.Style().Display();
+      return display == css::computed::Display::Table || display == css::computed::Display::InlineTable;
+    }
+
+    /// @brief Gives @p box @p state, and its containing blocks with it, as the render tree's renderers set
+    /// their selection states: a box that isn't text keeps its state over being inside the selection, and
+    /// becomes both its start and its end if it's both.
+    void SetFragmentSelectionState(FragmentSelectionStates &states, const layout::Box &box,
+                                   FragmentSelectionState state) noexcept
+    {
+      using enum FragmentSelectionState;
+      auto &current = states.States[&box];
+      if (Is<layout::InlineTextBox>(box))
+      {
+        current = state;
+      }
+      else
+      {
+        if (state == Inside && current != None)
+        {
+          return;
+        }
+        current = (state == Start && current == End) || (state == End && current == Start) ? Both : state;
+      }
+      // The render tree's table contains the cells and captions in it.
+      const auto *containingBlock = &layout::FormattingContext::ContainingBlock(box);
+      for (const auto *ancestor = &box.Parent(); ancestor != containingBlock; ancestor = &ancestor->Parent())
+      {
+        if (IsFragmentTable(*ancestor))
+        {
+          containingBlock = ancestor;
+          break;
+        }
+      }
+      if (!Is<layout::InitialContainingBlock>(*containingBlock))
+      {
+        SetFragmentSelectionState(states, *containingBlock, state);
+      }
+    }
+
+    /// @brief The boxes the selection from @p start to @p end covers in @p tree, as the render tree's
+    /// selection works them out from the renderers of its start and end nodes.
+    KRYS_NODISCARD FragmentSelectionStates CollectFragmentSelectionStates(const layout::BoxTree &tree,
+                                                                          const Position &start,
+                                                                          const Position &end) noexcept
+    {
+      using enum FragmentSelectionState;
+      FragmentSelectionStates states;
+      // Each node's box; a text node's last, the rest of its text past a first letter.
+      HashMap<const Node *, const layout::Box *> boxes;
+      for (const layout::Box *box = &tree.Root(); box; box = NextFragmentSelectionBox(*box))
+      {
+        if (const auto *node = tree.GeneratingNode(*box))
+        {
+          if (auto [it, inserted] = boxes.try_emplace(node, box);
+              !inserted && Is<layout::InlineTextBox>(*box))
+          {
+            it->second = box;
+          }
+        }
+      }
+      auto boxOf = [&](const Position &position) -> const layout::Box *
+      {
+        auto it = boxes.find(position.DeprecatedNode());
+        return it != boxes.end() ? it->second : nullptr;
+      };
+      const auto *startBox = boxOf(start);
+      const auto *endBox = boxOf(end);
+      if (!startBox || !endBox)
+      {
+        return states;
+      }
+      states.StartOffset = static_cast<uint64>(std::max(0, start.DeprecatedEditingOffset()));
+      states.EndOffset = static_cast<uint64>(std::max(0, end.DeprecatedEditingOffset()));
+      states.StartEditableRoot = start.DeprecatedNode()->RootEditableElement();
+      if (startBox == endBox)
+      {
+        SetFragmentSelectionState(states, *startBox, Both);
+      }
+      else
+      {
+        SetFragmentSelectionState(states, *startBox, Start);
+        SetFragmentSelectionState(states, *endBox, End);
+      }
+      // The leaves between them, up to the end box's child at its offset or past it.
+      const layout::Box *stop = nullptr;
+      if (const auto *element = DynamicDowncast<layout::ElementBox>(*endBox))
+      {
+        stop = element->FirstChild();
+        for (auto index = states.EndOffset; stop && index; --index)
+        {
+          stop = stop->NextSibling();
+        }
+      }
+      if (!stop)
+      {
+        stop = FragmentSelectionBoxAfterChildren(*endBox);
+      }
+      for (const auto *box = startBox; box && box != stop; box = NextFragmentSelectionBox(*box))
+      {
+        // Generated text can't be selected.
+        if (box != startBox && box != endBox && CanBeFragmentSelectionLeaf(*box)
+            && (!Is<layout::InlineTextBox>(*box) || FragmentTextNode(tree, *box)))
+        {
+          SetFragmentSelectionState(states, *box, Inside);
+        }
+      }
+      return states;
+    }
+
+    /// @brief The box establishing the block formatting context @p box is in.
+    KRYS_NODISCARD const layout::Box &FragmentFormattingContextRoot(const layout::Box &box) noexcept
+    {
+      const auto *ancestor = &box.Parent();
+      while (!Is<layout::InitialContainingBlock>(*ancestor) && !ancestor->EstablishesBlockFormattingContext())
+      {
+        ancestor = &ancestor->Parent();
+      }
+      return *ancestor;
+    }
+
+    /// @brief Records where the fragments under @p fragment, which is at @p offset, are, and the floats in
+    /// each block formatting context, for filling the selection's gaps beside them.
+    void CollectFragmentSelectionGeometry(FragmentSelectionStates &states, const BoxFragment &fragment,
+                                          LayoutPoint offset) noexcept
+    {
+      states.Offsets.insert_or_assign(fragment.GeneratingBox.get(), offset);
+      for (const auto &child : fragment.Children)
+      {
+        auto childOffset = offset;
+        childOffset.MoveBy(child.BorderBoxRect.Location());
+        const auto &box = *child.GeneratingBox;
+        if (box.IsFloatingPositioned())
+        {
+          auto marginBox = LayoutRect(childOffset, child.BorderBoxRect.Size());
+          Expand(marginBox, child.Margin);
+          states.Floats[&FragmentFormattingContextRoot(box)].emplace_back(
+            marginBox, box.Style().Floating() == css::computed::Float::Left);
+        }
+        CollectFragmentSelectionGeometry(states, child, childOffset);
+      }
+    }
+
+    /// @brief The selection's state for @p item, a leaf on a line: its box's, or for text how far the
+    /// selection covers the part of its box's text it shows.
+    KRYS_NODISCARD FragmentSelectionState FragmentItemSelectionState(const layout::InlineFragment &item,
+                                                                     const FragmentPaintScope &scope) noexcept
+    {
+      using enum FragmentSelectionState;
+      const auto &states = *scope.SelectionStates;
+      const auto &box = *item.GeneratingBox;
+      auto state = states.Of(box);
+      if (!Is<layout::InlineTextBox>(box) || state == None || state == Inside)
+      {
+        return state;
+      }
+      auto start = item.TextStart + scope.Tree->TextOffset(box);
+      auto end = item.TextEnd + scope.Tree->TextOffset(box);
+      auto containsStart = state != End && states.StartOffset >= start && states.StartOffset < end;
+      auto containsEnd = state != Start && states.EndOffset > start && states.EndOffset <= end;
+      if (containsStart && containsEnd)
+      {
+        return Both;
+      }
+      if (containsStart)
+      {
+        return Start;
+      }
+      if (containsEnd)
+      {
+        return End;
+      }
+      if ((state == End || states.StartOffset < start) && (state == Start || states.EndOffset > end))
+      {
+        return Inside;
+      }
+      return None;
+    }
+
+    /// @brief Whether @p item is a leaf on its line: text, a line break or an atomic inline-level box.
+    KRYS_NODISCARD bool IsFragmentLineLeaf(const layout::InlineFragment &item) noexcept
+    {
+      const auto &box = *item.GeneratingBox;
+      return CanBeFragmentSelectionLeaf(box) || box.IsAtomicInlineBox();
+    }
+
+    /// @brief The selection's state for @p line of @p fragment, from its leaves', as the render tree's line
+    /// selection works it out.
+    KRYS_NODISCARD FragmentSelectionState FragmentLineSelectionState(const BoxFragment &fragment,
+                                                                     const layout::LineFragment &line,
+                                                                     const FragmentPaintScope &scope) noexcept
+    {
+      using enum FragmentSelectionState;
+      if (scope.SelectionStates->Of(*fragment.GeneratingBox) == None)
+      {
+        return None;
+      }
+      auto lineState = None;
+      for (const auto &item : line.Items)
+      {
+        if (!IsFragmentLineLeaf(item))
+        {
+          continue;
+        }
+        auto itemState = FragmentItemSelectionState(item, scope);
+        if (lineState == None)
+        {
+          lineState = itemState;
+        }
+        else if (lineState == Start)
+        {
+          if (itemState == End || itemState == None)
+          {
+            lineState = Both;
+          }
+        }
+        else if (lineState == Inside)
+        {
+          if (itemState == Start || itemState == End)
+          {
+            lineState = itemState;
+          }
+          else if (itemState == None)
+          {
+            lineState = End;
+          }
+        }
+        if (lineState == Both)
+        {
+          break;
+        }
+      }
+      return lineState;
+    }
+
+    /// @brief The selection's background colour for @p box, as the render tree's renderers give it: none if
+    /// it can't be selected, else that of `::selection` on it (or the element it's in, if it's anonymous),
+    /// or the theme's.
+    KRYS_NODISCARD Colour FragmentSelectionBackgroundColour(const layout::Box &box,
+                                                            const FragmentPaintScope &scope) noexcept
+    {
+      if (css::used::UserSelect(box.Style()) == css::computed::UserSelect::None)
+      {
+        return {};
+      }
+      auto &document = scope.Tree->GetDocument();
+      auto options = document.StyleColorOptions(&box.Style());
+      const auto &theme = RenderTheme::Singleton();
+      Element *element = nullptr;
+      for (const auto *current = &box; !element && !Is<layout::InitialContainingBlock>(*current);
+           current = &current->Parent())
+      {
+        element = scope.Tree->GeneratingElement(*current);
+      }
+      if (auto pseudoStyle =
+            element ? FragmentPseudoElementStyle(*element,
+                                                 css::PseudoElementRequest(css::PseudoElementType::Selection))
+                    : nullptr)
+      {
+        if (auto background = pseudoStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+            background.IsValid())
+        {
+          return theme.TransformSelectionBackgroundColor(background, options);
+        }
+      }
+      return document.Selection().IsFocusedAndActive() ? theme.ActiveSelectionBackgroundColor(options)
+                                                       : theme.InactiveSelectionBackgroundColor(options);
+    }
+
+    /// @brief Whether a replaced box in @p state is selected, as the render tree's replaced renderers have
+    /// it: inside the selection, or where it starts before it or ends after it. (A selection ending in one
+    /// always ends after it: one ending before it ends in what's before it instead.)
+    KRYS_NODISCARD bool IsFragmentReplacedSelected(FragmentSelectionState state,
+                                                   const FragmentPaintScope &scope) noexcept
+    {
+      using enum FragmentSelectionState;
+      if (state == None || state == Inside || state == End)
+      {
+        return state != None;
+      }
+      return !scope.SelectionStates->StartOffset;
+    }
+
+    KRYS_NODISCARD bool HasFragmentMask(const css::ComputedStyle &style) noexcept;
+
+    /// @brief Whether the selection covers the ellipsis on @p line: whether its rightmost leaf
+    /// is selected text cut short where the selection covers, as the render tree's line box has it.
+    KRYS_NODISCARD bool IsFragmentEllipsisSelected(const layout::LineFragment &line,
+                                                   const FragmentPaintScope &scope) noexcept
+    {
+      if (!scope.SelectionStates)
+      {
+        return false;
+      }
+      // The items are in visual order.
+      const layout::InlineFragment *rightmost = nullptr;
+      for (const auto &item : line.Items)
+      {
+        if (IsFragmentLineLeaf(item))
+        {
+          rightmost = &item;
+        }
+      }
+      if (!rightmost || !Is<layout::InlineTextBox>(*rightmost->GeneratingBox) || !rightmost->VisibleTextLength
+          || FragmentItemSelectionState(*rightmost, scope) == FragmentSelectionState::None)
+      {
+        return false;
+      }
+      // Where the selection starts and ends in its text, against where it was cut short.
+      const auto &item = *rightmost;
+      auto boxStart = scope.Tree->TextOffset(*item.GeneratingBox);
+      auto inItem = [&](uint64 offset)
+      {
+        auto inContent = offset > boxStart ? offset - boxStart : 0;
+        return std::clamp<uint64>(inContent, item.TextStart, item.TextEnd) - item.TextStart;
+      };
+      // Each clamped to what shows, as the render tree clamps them to a truncated text box.
+      auto length = item.TextEnd - item.TextStart;
+      auto truncation = *item.VisibleTextLength;
+      auto clamp = [&](uint64 offset) -> uint64
+      {
+        if (!truncation)
+        {
+          return offset;
+        }
+        return item.VisibleTextIsAtEnd ? std::max<uint64>(offset, length - truncation)
+                                       : std::min<uint64>(offset, truncation);
+      };
+      const auto &states = *scope.SelectionStates;
+      auto state = states.Of(*item.GeneratingBox);
+      auto selectionStart =
+        clamp(state == FragmentSelectionState::Start || state == FragmentSelectionState::Both
+                ? inItem(states.StartOffset)
+                : 0);
+      auto selectionEnd = clamp(state == FragmentSelectionState::End || state == FragmentSelectionState::Both
+                                  ? inItem(states.EndOffset)
+                                  : length);
+      return selectionStart <= truncation && selectionEnd >= truncation;
+    }
+
     /// @brief Paints the ellipsis `text-overflow` put at the end of @p line, of @p fragment (which is at
-    /// @p offset), in the line's style, with its first text shadow, as the render tree's ellipsis painter
-    /// does.
+    /// @p offset), in the line's style, with its first text shadow, over the selection's background where the
+    /// selection covers it, as the render tree's ellipsis painter does.
     void PaintFragmentEllipsis(GraphicsContext &context, const BoxFragment &fragment,
                                const layout::LineFragment &line, LayoutPoint offset,
-                               float deviceScaleFactor) noexcept
+                               const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &container = *fragment.GeneratingBox;
       const auto &style = &line == &fragment.Lines.front() ? container.FirstLineStyle() : container.Style();
+      auto textColour = style.ColorResolvingCurrentColor(css::PropertyId::Color);
+      auto run = TextRun {.Text = utf8_stringview(line.EllipsisText)};
+      // The selection's background, across the line's highlight band, in its formatting context root's
+      // selection colour (inverted where it's the text's).
+      if (IsFragmentEllipsisSelected(line, scope))
+      {
+        if (auto background = FragmentSelectionBackgroundColour(container, scope); background.IsVisible())
+        {
+          if (background == textColour)
+          {
+            background = background.InvertedColourWithAlpha(1.0);
+          }
+          auto [top, bottom] = FragmentLineHighlightExtent(fragment, line);
+          auto selectionRect = *line.EllipsisRect;
+          if (style.GetWritingMode().IsHorizontal())
+          {
+            selectionRect.SetY(top);
+            selectionRect.SetHeight(bottom - top);
+          }
+          else
+          {
+            selectionRect.SetX(top);
+            selectionRect.SetWidth(bottom - top);
+          }
+          selectionRect.MoveBy(offset);
+          context.FillRect(
+            SnapRectToDevicePixelsWithWritingDirection(selectionRect, deviceScaleFactor, run.Ltr()),
+            background);
+        }
+      }
       GraphicsContextStateSaver stateSaver(context);
-      context.SetFillColor(style.ColorResolvingCurrentColor(css::PropertyId::Color));
+      context.SetFillColor(textColour);
       if (const auto &shadows = style.TextShadow(); !shadows.IsNone())
       {
         const auto &zoom = style.UsedZoomForLength();
@@ -2694,8 +3169,514 @@ namespace krys::web::painting
       {
         origin.SetX(RoundToDevicePixel(LayoutUnit(origin.X()), deviceScaleFactor));
       }
-      context.DrawBidiText(style.GetFontCascade(), TextRun {.Text = utf8_stringview(line.EllipsisText)},
-                           origin);
+      context.DrawBidiText(style.GetFontCascade(), run, origin);
+    }
+
+    /// @brief Whether @p box is a selection root, which fills the gaps in the selection inside it, as the
+    /// render tree's blocks are: the root element and the body, and the boxes that clip, are positioned,
+    /// float, are table cells, inline-blocks, transformed or masked, change the writing mode or span
+    /// columns, or are the root editable element the selection starts in; never a pseudo-element's or a
+    /// table. (The render tree's flex and grid items are too, but fill no gaps.)
+    KRYS_NODISCARD bool IsFragmentSelectionRoot(const layout::Box &box,
+                                                const FragmentPaintScope &scope) noexcept
+    {
+      const auto *element = scope.Tree->GeneratingElement(box);
+      if (Is<PseudoElement>(element) || IsFragmentTable(box))
+      {
+        return false;
+      }
+      const auto &style = box.Style();
+      return box.IsDocumentBox() || box.IsBodyBox() || ClipsOverflow(box) || box.IsPositioned()
+             || box.IsFloatingPositioned() || box.IsTableCell()
+             || (box.IsAtomicInlineBox() && !box.IsReplacedBox()) || css::computed::HasTransform(style)
+             || HasFragmentMask(style)
+             || box.Parent().Style().ComputedWritingMode() != style.ComputedWritingMode()
+             || style.ColumnSpan() == css::computed::ColumnSpan::All
+             || (element && element == scope.SelectionStates->StartEditableRoot);
+    }
+
+    /// @brief Whether @p box fills the gaps in the selection inside it: a visible selection root the
+    /// selection is in.
+    KRYS_NODISCARD bool PaintsFragmentSelectionGaps(const layout::Box &box,
+                                                    const FragmentPaintScope &scope) noexcept
+    {
+      return scope.SelectionStates->Of(box) != FragmentSelectionState::None && IsFragmentVisible(box.Style())
+             && IsFragmentSelectionRoot(box, scope);
+    }
+
+    /// @brief A block whose part of the selection's gaps is being filled: a selection root, or a block in it
+    /// that isn't one, with the block containing it.
+    struct FragmentSelectionGapBlock
+    {
+      const BoxFragment *Fragment;
+      /// @brief Where its border box is, from the selection root's, in the root's logical coordinates.
+      LayoutSize OffsetFromRoot;
+      const FragmentSelectionGapBlock *Parent;
+    };
+
+    /// @brief Fills the gaps in the selection inside a selection root, as the render tree's blocks fill
+    /// them: between its lines and blocks, and on either side of them, out to the root's content box or the
+    /// floats in the way, and between selected boxes on a line; all but over the floats and positioned boxes
+    /// in its blocks. It works in the root's logical coordinates, as the render tree does: x along its lines
+    /// from their physical left (or top), y along its blocks from their start.
+    class FragmentSelectionGapPainter
+    {
+    private:
+      using State = FragmentSelectionState;
+
+      GraphicsContext &_context;
+      LayoutPoint _rootOffset;
+      const FragmentPaintScope &_scope;
+      float _deviceScaleFactor;
+      WritingMode _writingMode;
+      LayoutSize _rootSize;
+      /// @brief The floats in the root's block formatting context: their margin boxes, from the root's border
+      /// box, logically, and whether they float to the line-left.
+      List<Pair<LayoutRect, bool>> _floats;
+      LayoutUnit _lastTop;
+      LayoutUnit _lastLeft;
+      LayoutUnit _lastRight;
+
+    public:
+      FragmentSelectionGapPainter(GraphicsContext &context, LayoutPoint rootOffset,
+                                  const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+          : _context(context), _rootOffset(rootOffset), _scope(scope), _deviceScaleFactor(deviceScaleFactor)
+      {
+      }
+
+      void Paint(const BoxFragment &root) noexcept
+      {
+        _writingMode = root.GeneratingBox->Style().GetWritingMode();
+        _rootSize = root.BorderBoxRect.Size();
+        CollectFloats(root);
+        auto block = FragmentSelectionGapBlock {&root, {}, nullptr};
+        _lastTop = 0_lu;
+        _lastLeft = LeftOffset(block, 0_lu);
+        _lastRight = RightOffset(block, 0_lu);
+        GraphicsContextStateSaver stateSaver(_context);
+        Gaps(block);
+      }
+
+    private:
+      /// @brief @p rect, physical in a box @p size large, in the box's logical coordinates.
+      KRYS_NODISCARD LayoutRect ToLogical(const LayoutRect &rect, LayoutSize size) const noexcept
+      {
+        if (_writingMode.IsHorizontal())
+        {
+          return rect;
+        }
+        return {rect.Y(), _writingMode.IsBlockFlipped() ? size.Width() - rect.MaxX() : rect.X(),
+                rect.Height(), rect.Width()};
+      }
+
+      /// @brief @p rect, in the root's logical coordinates, in its physical ones.
+      KRYS_NODISCARD LayoutRect ToPhysical(const LayoutRect &rect) const noexcept
+      {
+        if (_writingMode.IsHorizontal())
+        {
+          return rect;
+        }
+        return {_writingMode.IsBlockFlipped() ? _rootSize.Width() - rect.MaxY() : rect.Y(), rect.X(),
+                rect.Height(), rect.Width()};
+      }
+
+      /// @brief @p block's border box size, logically.
+      KRYS_NODISCARD LayoutSize LogicalSize(const BoxFragment &fragment) const noexcept
+      {
+        auto size = fragment.BorderBoxRect.Size();
+        return _writingMode.IsHorizontal() ? size : size.TransposedSize();
+      }
+
+      /// @brief @p child's border box, from @p parent's, logically.
+      KRYS_NODISCARD LayoutRect LogicalRect(const BoxFragment &parent, const LayoutRect &child) const noexcept
+      {
+        return ToLogical(child, parent.BorderBoxRect.Size());
+      }
+
+      KRYS_NODISCARD LayoutRect LogicalContentBox(const BoxFragment &fragment) const noexcept
+      {
+        return LogicalRect(fragment, fragment.ContentBoxRect);
+      }
+
+      /// @brief Where @p line of @p fragment starts and ends its selection along the block axis, logically.
+      KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit> LineExtent(const BoxFragment &fragment,
+                                                             const layout::LineFragment &line) const noexcept
+      {
+        auto [top, bottom] = FragmentLineHighlightExtent(fragment, line);
+        if (!_writingMode.IsHorizontal() && _writingMode.IsBlockFlipped())
+        {
+          auto width = fragment.BorderBoxRect.Width();
+          return {width - bottom, width - top};
+        }
+        return {top, bottom};
+      }
+
+      /// @brief Gathers the floats in the root's block formatting context, from the root's border box.
+      void CollectFloats(const BoxFragment &root) noexcept
+      {
+        const auto &states = *_scope.SelectionStates;
+        const auto &box = *root.GeneratingBox;
+        auto it = states.Floats.find(
+          box.EstablishesBlockFormattingContext() ? &box : &FragmentFormattingContextRoot(box));
+        auto offset = states.Offsets.find(&box);
+        if (it == states.Floats.end() || offset == states.Offsets.end())
+        {
+          return;
+        }
+        for (const auto &[marginBox, floatsLeft] : it->second)
+        {
+          auto rect = marginBox;
+          rect.MoveBy(-offset->second);
+          _floats.emplace_back(ToLogical(rect, _rootSize), floatsLeft);
+        }
+      }
+
+      /// @brief The line-left end of @p block's lines at @p position, from its border box: its content box's,
+      /// or the line-right edge of the floats in the way.
+      KRYS_NODISCARD LayoutUnit LineLeft(const FragmentSelectionGapBlock &block,
+                                         LayoutUnit position) const noexcept
+      {
+        auto left = LogicalContentBox(*block.Fragment).X();
+        auto rootPosition = position + block.OffsetFromRoot.Height();
+        for (const auto &[marginBox, floatsLeft] : _floats)
+        {
+          if (floatsLeft && marginBox.Y() <= rootPosition && rootPosition < marginBox.MaxY())
+          {
+            left = std::max(left, marginBox.MaxX() - block.OffsetFromRoot.Width());
+          }
+        }
+        return left;
+      }
+
+      KRYS_NODISCARD LayoutUnit LineRight(const FragmentSelectionGapBlock &block,
+                                          LayoutUnit position) const noexcept
+      {
+        auto right = LogicalContentBox(*block.Fragment).MaxX();
+        auto rootPosition = position + block.OffsetFromRoot.Height();
+        for (const auto &[marginBox, floatsLeft] : _floats)
+        {
+          if (!floatsLeft && marginBox.Y() <= rootPosition && rootPosition < marginBox.MaxY())
+          {
+            right = std::min(right, marginBox.X() - block.OffsetFromRoot.Width());
+          }
+        }
+        return right;
+      }
+
+      /// @brief How far left the selection reaches at @p position in @p block, from the root's border box:
+      /// past its content box out to the root's, unless a float is in the way.
+      KRYS_NODISCARD LayoutUnit LeftOffset(const FragmentSelectionGapBlock &block,
+                                           LayoutUnit position) const noexcept
+      {
+        auto left = LineLeft(block, position);
+        if (left == LogicalContentBox(*block.Fragment).X() && block.Parent)
+        {
+          return LeftOffset(*block.Parent,
+                            position + block.OffsetFromRoot.Height() - block.Parent->OffsetFromRoot.Height());
+        }
+        return left + block.OffsetFromRoot.Width();
+      }
+
+      KRYS_NODISCARD LayoutUnit RightOffset(const FragmentSelectionGapBlock &block,
+                                            LayoutUnit position) const noexcept
+      {
+        auto right = LineRight(block, position);
+        if (right == LogicalContentBox(*block.Fragment).MaxX() && block.Parent)
+        {
+          return RightOffset(*block.Parent, position + block.OffsetFromRoot.Height()
+                                              - block.Parent->OffsetFromRoot.Height());
+        }
+        return right + block.OffsetFromRoot.Width();
+      }
+
+      void Fill(const LayoutRect &rect, const Colour &colour, bool snap = true) noexcept
+      {
+        auto physical = ToPhysical(rect);
+        physical.MoveBy(_rootOffset);
+        _context.FillRect(snap ? SnapRectToDevicePixels(physical, _deviceScaleFactor) : RectF(physical),
+                          colour);
+      }
+
+      KRYS_NODISCARD Colour ColourOf(const layout::Box &box) const noexcept
+      {
+        return FragmentSelectionBackgroundColour(box, _scope);
+      }
+
+      void Gaps(const FragmentSelectionGapBlock &block) noexcept
+      {
+        const auto &fragment = *block.Fragment;
+        const auto &box = *fragment.GeneratingBox;
+        // The floats and positioned boxes in it aren't painted over.
+        for (const auto &child : fragment.Children)
+        {
+          if (child.GeneratingBox->IsFloatingOrOutOfFlowPositioned())
+          {
+            auto logical = LogicalRect(fragment, child.BorderBoxRect);
+            logical.Move(block.OffsetFromRoot);
+            auto rect = ToPhysical(logical);
+            rect.MoveBy(_rootOffset);
+            _context.ClipOut(RectF(SnappedRectI(rect)));
+          }
+        }
+        if (!box.IsBlockContainer() || box.IsFlexItem() || box.IsGridItem())
+        {
+          return;
+        }
+        auto height = LogicalSize(fragment).Height();
+        if (css::computed::HasTransform(box.Style())
+            || box.Style().ColumnSpan() == css::computed::ColumnSpan::All)
+        {
+          _lastTop = block.OffsetFromRoot.Height() + height;
+          _lastLeft = LeftOffset(block, height);
+          _lastRight = RightOffset(block, height);
+          return;
+        }
+        // A block with no block-level children has inline content, if none.
+        auto hasBlocks = std::ranges::any_of(fragment.Children, [](const BoxFragment &child)
+                                             { return child.GeneratingBox->IsBlockLevelBox(); });
+        if (!fragment.Lines.empty() || !hasBlocks)
+        {
+          InlineGaps(block);
+        }
+        else
+        {
+          BlockGaps(block);
+        }
+        // Down to its bottom, if the selection goes on past it.
+        auto state = _scope.SelectionStates->Of(box);
+        if (!block.Parent && state != State::Both && state != State::End)
+        {
+          BlockGap(block, height);
+        }
+      }
+
+      void BlockGap(const FragmentSelectionGapBlock &block, LayoutUnit bottom) noexcept
+      {
+        auto top = _lastTop;
+        auto height = block.OffsetFromRoot.Height() + bottom - top;
+        if (height <= 0)
+        {
+          return;
+        }
+        auto left = std::max(_lastLeft, LeftOffset(block, bottom));
+        auto right = std::min(_lastRight, RightOffset(block, bottom));
+        if (right - left <= 0)
+        {
+          return;
+        }
+        Fill(LayoutRect(left, top, right - left, height), ColourOf(*block.Fragment->GeneratingBox));
+      }
+
+      void LeftGap(const FragmentSelectionGapBlock &block, const layout::Box &selected,
+                   LayoutUnit logicalLeft, LayoutUnit top, LayoutUnit height) noexcept
+      {
+        auto left = std::max(LeftOffset(block, top), LeftOffset(block, top + height));
+        auto right = std::min(block.OffsetFromRoot.Width() + logicalLeft,
+                              std::min(RightOffset(block, top), RightOffset(block, top + height)));
+        if (right - left <= 0)
+        {
+          return;
+        }
+        Fill(LayoutRect(left, block.OffsetFromRoot.Height() + top, right - left, height), ColourOf(selected));
+      }
+
+      void RightGap(const FragmentSelectionGapBlock &block, const layout::Box &selected,
+                    LayoutUnit logicalRight, LayoutUnit top, LayoutUnit height) noexcept
+      {
+        auto left = std::max(block.OffsetFromRoot.Width() + logicalRight,
+                             std::max(LeftOffset(block, top), LeftOffset(block, top + height)));
+        auto right = std::min(RightOffset(block, top), RightOffset(block, top + height));
+        if (right - left <= 0)
+        {
+          return;
+        }
+        Fill(LayoutRect(left, block.OffsetFromRoot.Height() + top, right - left, height), ColourOf(selected));
+      }
+
+      /// @brief Which sides of something in @p state in @p block the selection fills: its left and its right.
+      KRYS_NODISCARD Pair<bool, bool> GapSides(const FragmentSelectionGapBlock &block,
+                                               State state) const noexcept
+      {
+        auto ltr = block.Fragment->GeneratingBox->Style().GetWritingMode().IsLogicalLeftInlineStart();
+        return {state == State::Inside || (state == State::End && ltr) || (state == State::Start && !ltr),
+                state == State::Inside || (state == State::Start && ltr) || (state == State::End && !ltr)};
+      }
+
+      void InlineGaps(const FragmentSelectionGapBlock &block) noexcept
+      {
+        const auto &fragment = *block.Fragment;
+        auto state = _scope.SelectionStates->Of(*fragment.GeneratingBox);
+        auto containsStart = state == State::Start || state == State::Both;
+        // With no lines, the selection goes on from its bottom.
+        if (fragment.Lines.empty())
+        {
+          if (containsStart)
+          {
+            auto height = LogicalSize(fragment).Height();
+            _lastTop = block.OffsetFromRoot.Height() + height;
+            _lastLeft = LeftOffset(block, height);
+            _lastRight = RightOffset(block, height);
+          }
+          return;
+        }
+        const layout::LineFragment *lastSelectedLine = nullptr;
+        auto line = fragment.Lines.begin();
+        for (; line != fragment.Lines.end()
+               && FragmentLineSelectionState(fragment, *line, _scope) == State::None;
+             ++line)
+        {
+        }
+        for (; line != fragment.Lines.end(); ++line)
+        {
+          auto lineState = FragmentLineSelectionState(fragment, *line, _scope);
+          if (lineState == State::None)
+          {
+            break;
+          }
+          auto [top, bottom] = LineExtent(fragment, *line);
+          auto height = std::max(0_lu, bottom - top);
+          if (!containsStart && !lastSelectedLine && state != State::Start && state != State::Both)
+          {
+            BlockGap(block, top);
+          }
+          LineGaps(block, *line, lineState, top, height);
+          lastSelectedLine = &*line;
+        }
+        if (containsStart && !lastSelectedLine)
+        {
+          lastSelectedLine = &fragment.Lines.back();
+        }
+        if (lastSelectedLine && state != State::End && state != State::Both)
+        {
+          auto bottom = LineExtent(fragment, *lastSelectedLine).second;
+          _lastTop = block.OffsetFromRoot.Height() + bottom;
+          _lastLeft = LeftOffset(block, bottom);
+          _lastRight = RightOffset(block, bottom);
+        }
+      }
+
+      void LineGaps(const FragmentSelectionGapBlock &block, const layout::LineFragment &line, State lineState,
+                    LayoutUnit top, LayoutUnit height) noexcept
+      {
+        const layout::InlineFragment *first = nullptr;
+        const layout::InlineFragment *last = nullptr;
+        for (const auto &item : line.Items)
+        {
+          if (IsFragmentLineLeaf(item) && FragmentItemSelectionState(item, _scope) != State::None)
+          {
+            first = first ? first : &item;
+            last = &item;
+          }
+        }
+        auto [leftGap, rightGap] = GapSides(block, lineState);
+        if (leftGap && first)
+        {
+          LeftGap(block, first->GeneratingBox->Parent(), LayoutUnit(first->LineLeft), top, height);
+        }
+        if (rightGap && last)
+        {
+          RightGap(block, last->GeneratingBox->Parent(), LayoutUnit(last->LineRight), top, height);
+        }
+        // Between the selected boxes on it, which bidi reordering can leave apart.
+        if (!first || first == last)
+        {
+          return;
+        }
+        auto lastLeft = LayoutUnit(first->LineRight);
+        auto previousSelected = true;
+        for (const auto *item = first; item != last + 1; ++item)
+        {
+          if (!IsFragmentLineLeaf(*item))
+          {
+            continue;
+          }
+          auto selected = FragmentItemSelectionState(*item, _scope) != State::None;
+          if (selected)
+          {
+            auto gap = LayoutRect(lastLeft, top, LayoutUnit(item->LineLeft - lastLeft.ToFloat()), height);
+            gap.Move(block.OffsetFromRoot);
+            const auto &parent = item->GeneratingBox->Parent();
+            if (previousSelected && gap.Width() > 0 && gap.Height() > 0 && IsFragmentVisible(parent.Style()))
+            {
+              Fill(gap, ColourOf(parent), false);
+            }
+            lastLeft = LayoutUnit(item->LineRight);
+          }
+          previousSelected = selected;
+        }
+      }
+
+      void BlockGaps(const FragmentSelectionGapBlock &block) noexcept
+      {
+        const auto &fragment = *block.Fragment;
+        auto child = fragment.Children.begin();
+        for (; child != fragment.Children.end()
+               && _scope.SelectionStates->Of(*child->GeneratingBox) == State::None;
+             ++child)
+        {
+        }
+        for (auto sawEnd = false; child != fragment.Children.end() && !sawEnd; ++child)
+        {
+          const auto &box = *child->GeneratingBox;
+          auto childState = _scope.SelectionStates->Of(box);
+          sawEnd = childState == State::Both || childState == State::End;
+          if (box.IsFloatingOrOutOfFlowPositioned())
+          {
+            continue;
+          }
+          // One moved by relative positioning is passed over, as if it were positioned out of flow.
+          if (layout::BoxRelativePositionOffset(box, fragment.ContentBoxRect.Width(),
+                                                fragment.ContentBoxRect.Height())
+              != LayoutSize {})
+          {
+            continue;
+          }
+          auto propagates = IsFragmentTable(box) || box.IsFlexBox() || box.IsGridFormattingContext();
+          auto paintsOwn = PaintsFragmentSelectionGaps(box, _scope) || propagates;
+          auto rect = LogicalRect(fragment, child->BorderBoxRect);
+          if (paintsOwn || (CanBeFragmentSelectionLeaf(box) && childState != State::None))
+          {
+            if (childState == State::End || childState == State::Inside)
+            {
+              BlockGap(block, rect.Y());
+            }
+            // Only past one that paints its own if the selection goes on past it.
+            if (paintsOwn && (childState == State::Start || sawEnd))
+            {
+              childState = State::None;
+            }
+            auto [leftGap, rightGap] = GapSides(block, childState);
+            if (leftGap)
+            {
+              LeftGap(block, *fragment.GeneratingBox, rect.X(), rect.Y(), rect.Height());
+            }
+            if (rightGap)
+            {
+              RightGap(block, *fragment.GeneratingBox, rect.MaxX(), rect.Y(), rect.Height());
+            }
+            _lastTop = block.OffsetFromRoot.Height() + rect.MaxY();
+            _lastLeft = LeftOffset(block, rect.MaxY());
+            _lastRight = RightOffset(block, rect.MaxY());
+          }
+          else if (childState != State::None && box.IsBlockContainer())
+          {
+            Gaps({&*child, block.OffsetFromRoot + ToLayoutSize(rect.Location()), &block});
+          }
+        }
+      }
+    };
+
+    /// @brief Fills the gaps in the selection inside @p fragment, at @p offset, if it's a selection root the
+    /// selection is in.
+    void PaintFragmentSelectionGaps(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                                    const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      if (!scope.SelectionStates || scope.ForceBlackText
+          || !PaintsFragmentSelectionGaps(*fragment.GeneratingBox, scope))
+      {
+        return;
+      }
+      FragmentSelectionGapPainter(context, offset, scope, deviceScaleFactor).Paint(fragment);
     }
 
     /// @brief Paints the inline content of @p fragment, which is at @p offset, and of each block box under
@@ -2706,15 +3687,26 @@ namespace krys::web::painting
                             const layout::Box *layer = nullptr) noexcept
     {
       // A replaced box's content, and a list marker, paint with the inline content.
-      if (!layer && fragment.GeneratingBox->IsListMarkerBox())
+      // Selected, they're tinted in the selection's colour, as the render tree's are.
+      const auto &box = *fragment.GeneratingBox;
+      auto selectionState = scope.SelectionStates && !scope.ForceBlackText ? scope.SelectionStates->Of(box)
+                                                                           : FragmentSelectionState::None;
+      if (!layer && box.IsListMarkerBox())
       {
         PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
-                        deviceScaleFactor);
+                        deviceScaleFactor,
+                        selectionState != FragmentSelectionState::None
+                          ? Maybe<Colour>(FragmentSelectionBackgroundColour(box.Parent(), scope))
+                          : Maybe<Colour> {});
       }
-      else if (!layer && fragment.GeneratingBox->IsReplacedBox())
+      else if (!layer && box.IsReplacedBox())
       {
-        PaintReplacedContent(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
-                             deviceScaleFactor);
+        auto borderBox = LayoutRect(offset, fragment.BorderBoxRect.Size());
+        PaintReplacedContent(context, fragment, borderBox, deviceScaleFactor);
+        if (IsFragmentReplacedSelected(selectionState, scope) && IsFragmentVisible(box.Style()))
+        {
+          context.FillRect(RectF(SnappedRectI(borderBox)), FragmentSelectionBackgroundColour(box, scope));
+        }
       }
       // A flex or grid container's items, in their order.
       if (!layer
@@ -2832,7 +3824,7 @@ namespace krys::web::painting
         }
         if (!layer && line.EllipsisRect && IsFragmentVisible(fragment.GeneratingBox->Style()))
         {
-          PaintFragmentEllipsis(context, fragment, line, offset, deviceScaleFactor);
+          PaintFragmentEllipsis(context, fragment, line, offset, scope, deviceScaleFactor);
         }
       }
       for (const auto &child : fragment.Children)
@@ -2844,6 +3836,11 @@ namespace krys::web::painting
         auto childOffset = offset;
         childOffset.MoveBy(child.BorderBoxRect.Location());
         PaintInlineContent(context, child, childOffset, scope, deviceScaleFactor);
+      }
+      // A selection root fills the gaps in the selection over its content.
+      if (!layer)
+      {
+        PaintFragmentSelectionGaps(context, fragment, offset, scope, deviceScaleFactor);
       }
     }
 
@@ -3816,12 +4813,19 @@ namespace krys::web::painting
     }
     const auto &root = stuck ? *stuck : laidOut;
     Maybe<Pair<dom::BoundaryPoint, dom::BoundaryPoint>> selection;
+    Maybe<FragmentSelectionStates> selectionStates;
     if (auto range = tree.GetDocument().Selection().PaintedRange())
     {
       selection.emplace(FragmentBoundaryPoint(range->first), FragmentBoundaryPoint(range->second));
+      selectionStates = CollectFragmentSelectionStates(tree, range->first, range->second);
+      CollectFragmentSelectionGeometry(*selectionStates, root, {});
     }
-    auto scope =
-      FragmentPaintScope {CanvasBackgroundBox(root), root.BorderBoxRect, &tree, &scrollStates, &selection};
+    auto scope = FragmentPaintScope {CanvasBackgroundBox(root),
+                                     root.BorderBoxRect,
+                                     &tree,
+                                     &scrollStates,
+                                     &selection,
+                                     selectionStates ? &*selectionStates : nullptr};
     // The canvas paints the root's background, or the body's, over all of it, its images positioned in the
     // root element's box.
     if (scope.CanvasBackgroundBox)

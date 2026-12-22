@@ -287,6 +287,14 @@ namespace krys::web::layout
           auto textOrigin = physical(LayoutRect(LayoutUnit(item.TextLeft), LayoutUnit(item.TextTop),
                                                 item.Rect.Width(), item.Rect.Height()));
           item.Rect = physical(item.Rect);
+          // Along the line from its physical left or top.
+          if (writingMode.IsInlineFlipped() && writingMode.IsVertical())
+          {
+            auto lineSize = size.Height().ToFloat();
+            auto left = item.LineLeft;
+            item.LineLeft = lineSize - item.LineRight;
+            item.LineRight = lineSize - left;
+          }
           if (writingMode.IsVertical() || writingMode.IsBlockFlipped())
           {
             item.TextLeft = textOrigin.X().ToFloat();
@@ -1287,6 +1295,10 @@ namespace krys::web::layout
               item.Rect.Move(offset);
               item.TextLeft += offset.Width().ToFloat();
               item.TextTop += offset.Height().ToFloat();
+              auto alongLine = fragment.GeneratingBox->Style().GetWritingMode().IsVertical() ? offset.Height()
+                                                                                             : offset.Width();
+              item.LineLeft += alongLine.ToFloat();
+              item.LineRight += alongLine.ToFloat();
             }
           }
         }
@@ -8162,6 +8174,8 @@ namespace krys::web::layout
           item.Rect.Move(itemOffset);
           item.TextLeft = visualRect.X() + itemOffset.Width().ToFloat();
           item.TextTop = visualRect.Y() + itemOffset.Height().ToFloat();
+          item.LineLeft = item.TextLeft;
+          item.LineRight = item.TextLeft + visualRect.Width();
           item.IsFirstForBox = displayBox.IsFirstForLayoutBox();
           item.IsLastForBox = displayBox.IsLastForLayoutBox();
           item.IsFullyTruncated = displayBox.IsFullyTruncated();
@@ -9497,5 +9511,11 @@ namespace krys::web::layout
   {
     List<StickyAncestor> ancestors;
     ApplyStickyOffsets(root, root.BorderBoxRect, ancestors, root.BorderBoxRect.Size(), scrollOffset);
+  }
+
+  LayoutSize BoxRelativePositionOffset(const Box &box, LayoutUnit containingBlockWidth,
+                                       Maybe<LayoutUnit> containingBlockHeight) noexcept
+  {
+    return RelativePositionOffset(box, containingBlockWidth, containingBlockHeight);
   }
 }

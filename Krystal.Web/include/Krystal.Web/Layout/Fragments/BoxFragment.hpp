@@ -42,6 +42,12 @@ namespace krys::web::layout
 
     float TextTop {0.f};
 
+    /// @brief Where it starts and ends along its line, from its block container's border box's physical left
+    /// (or in vertical writing modes its top), before layout units round them.
+    float LineLeft {0.f};
+
+    float LineRight {0.f};
+
     /// @brief For text, the range of the text box's content it shows.
     size_t TextStart {0};
 
