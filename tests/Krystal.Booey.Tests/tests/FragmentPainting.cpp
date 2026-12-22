@@ -2148,12 +2148,11 @@ namespace krys::boo::tests
     CheckFragmentPaintingMatchesRenderTree(
       "fieldset legends past its columns",
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
-      u8R"html(fieldset { background: gold; margin: 4px } fieldset { columns: 2; margin-botto)html"
-      u8R"html(m: 30px }</style><fieldset><legend style="position: relative; top: 25px; backg)html"
-      u8R"html(round: aqua">Legend</legend>one two three four five six seven eight nine ten</)html"
-      u8R"html(fieldset><fieldset><legend>a <b style="position: relative; top: 35px; backgrou)html"
-      u8R"html(nd: aqua">Legend</b></legend>one two three four five six seven eight nine ten<)html"
-      u8R"html(/fieldset>)html");
+      u8R"html(fieldset { background: gold; margin: 4px; columns: 2; margin-bottom: 30px }</s)html"
+      u8R"html(tyle><fieldset><legend style="position: relative; top: 62px; background: aqua")html"
+      u8R"html(>Legend</legend>one two three four five six seven eight nine ten</fieldset><fi)html"
+      u8R"html(eldset><legend>a <b style="position: relative; top: 62px; background: aqua">Le)html"
+      u8R"html(gend</b></legend>one two three four five six seven eight nine ten</fieldset>)html");
     CheckFragmentPaintingMatchesRenderTree(
       "columns clipped by fieldsets",
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
