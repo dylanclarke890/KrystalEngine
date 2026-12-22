@@ -368,6 +368,12 @@ namespace krys::web
     return (!parent || Is<SVGElement>(*parent)) && StyledElement::RendererIsNeeded(style);
   }
 
+  bool SVGElement::HasSVGParent() const noexcept
+  {
+    auto *parent = dom::TreeTraversal::ParentOrShadowHostElement(*this);
+    return parent && Is<SVGElement>(*parent);
+  }
+
   bool SVGElement::ChildShouldCreateRenderer(const Node &child) const noexcept
   {
     auto *svgChild = DynamicDowncast<SVGElement>(child);

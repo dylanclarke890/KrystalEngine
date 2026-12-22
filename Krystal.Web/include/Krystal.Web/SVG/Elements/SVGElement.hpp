@@ -558,6 +558,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &style) noexcept override;
 
+    /// @brief Whether its parent is an SVG element, as those of the elements rendered inside SVG are.
+    /// @see https://svgwg.org/svg2-draft/extend.html#PrivateElementsAndAttribute
+    KRYS_NODISCARD bool HasSVGParent() const noexcept;
+
     KRYS_NODISCARD virtual bool NeedsPendingResourceHandling() const noexcept
     {
       return true;

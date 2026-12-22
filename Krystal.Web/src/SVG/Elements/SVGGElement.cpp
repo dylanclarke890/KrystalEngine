@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
-#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGHiddenContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGTransformableContainer.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -30,7 +29,6 @@ namespace krys::web
   {
     // Unlike SVGElement::rendererIsNeeded(), we still create renderers, even if
     // display is set to 'none' - which is special to SVG <g> container elements.
-    auto *parent = dom::TreeTraversal::ParentOrShadowHostElement(*this);
-    return parent && Is<SVGElement>(*parent);
+    return HasSVGParent();
   }
 }

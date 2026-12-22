@@ -98,6 +98,12 @@ namespace krys::web
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
 
   private:
+    // It can be referred to whatever its `display`, which doesn't apply to it.
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final
+    {
+      return HasSVGParent();
+    }
+
     // A gradient whose template doesn't exist yet is drawn without it.
     KRYS_NODISCARD bool NeedsPendingResourceHandling() const noexcept override
     {

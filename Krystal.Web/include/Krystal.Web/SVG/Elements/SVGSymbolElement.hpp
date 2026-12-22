@@ -26,6 +26,12 @@ namespace krys::web
 
     KRYS_NODISCARD bool SelfHasRelativeLengths() const noexcept final;
 
+    // It can be referred to whatever its `display`, which doesn't apply to it.
+    KRYS_NODISCARD bool RendererIsNeeded(const css::ComputedStyle &) noexcept final
+    {
+      return HasSVGParent();
+    }
+
     KRYS_NODISCARD RenderPtr<RenderElement> CreateElementRenderer(css::ComputedStyle &&style) noexcept final;
   };
 }
