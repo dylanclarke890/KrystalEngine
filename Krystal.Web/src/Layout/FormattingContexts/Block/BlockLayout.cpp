@@ -274,6 +274,11 @@ namespace krys::web::layout
       {
         fragment.DecorationRect = physical(*fragment.DecorationRect);
       }
+      if (fragment.LegendGap)
+      {
+        fragment.LegendGap = physical(*fragment.LegendGap);
+      }
+      fragment.LegendSpace = BlockLayoutPhysicalEdges(fragment.LegendSpace, writingMode);
       fragment.ScrollbarSpace = BlockLayoutPhysicalEdges(fragment.ScrollbarSpace, writingMode);
       for (auto &line : fragment.CollapsedBorders)
       {
@@ -3788,6 +3793,7 @@ namespace krys::web::layout
         }
         auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
         auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
+        auto legendSpace = 0_lu;
         auto contentWidthFromStyle = [&](const auto &length, Maybe<LayoutUnit> basis)
         {
           return BlockLayoutSizeLessScrollbars(length, basis, horizontalBorderAndPadding,
@@ -3795,8 +3801,13 @@ namespace krys::web::layout
         };
         auto contentHeightFromStyle = [&](const auto &length, Maybe<LayoutUnit> basis)
         {
-          return BlockLayoutSizeLessScrollbars(length, basis, verticalBorderAndPadding, verticalScrollbars,
-                                               style);
+          // What a rendered legend adds to the border takes room from the content, and doesn't add to a
+          // height that leaves the border out.
+          auto height =
+            BlockLayoutSizeLessScrollbars(length, basis, verticalBorderAndPadding, verticalScrollbars, style);
+          return height && style.BoxSizing() == css::computed::BoxSizing::ContentBox
+                   ? Maybe<LayoutUnit>(*height - legendSpace)
+                   : height;
         };
         auto isFloat = box.IsFloatingPositioned();
         // Floats, inline-blocks, ruby annotations and boxes in orthogonal flows shrink to fit, and their auto
@@ -3937,6 +3948,37 @@ namespace krys::web::layout
                                         horizontalBorderAndPadding + usedWidth);
         }
 
+        // A box whose content is skipped (`content-visibility: hidden`, or `auto` while it's not relevant to
+        // the user) lays out none of it, its size containment sizing it.
+        // @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
+        const auto *skippingElement = _tree.GeneratingElement(box);
+        auto skipsContent = skippingElement && css::used::IsSkippedContentRoot(style, *skippingElement);
+
+        // A fieldset's rendered legend is laid out before its content, which starts after it: what's left of
+        // it past the border is added to that.
+        auto legend = Maybe<RenderedLegendLayout> {};
+        if (const auto *legendBox = skipsContent ? nullptr : RenderedLegendOf(box))
+        {
+          auto legendBasis = insetContentHeight
+                               ? insetContentHeight
+                               : contentHeightFromStyle(style.LogicalHeight(), containingBlockHeight);
+          if (legendBasis && !insetContentHeight)
+          {
+            legendBasis = BlockLayoutClamp(
+              *legendBasis, contentHeightFromStyle(style.LogicalMinHeight(), containingBlockHeight),
+              contentHeightFromStyle(style.LogicalMaxHeight(), containingBlockHeight));
+          }
+          legend = LayoutRenderedLegend(box, *legendBox, edges, usedWidth,
+                                        BlockLayoutNonNegative(legendBasis), placedFloats);
+          legendSpace = legend->Space;
+          border.Top += legendSpace;
+          verticalBorderAndPadding += legendSpace;
+          if (insetContentHeight)
+          {
+            *insetContentHeight -= legendSpace;
+          }
+        }
+
         // Height: the specified one if it resolves, which children's percentages resolve against too; or
         // else the children's.
         auto minHeight = contentHeightFromStyle(style.LogicalMinHeight(), containingBlockHeight);
@@ -3966,7 +4008,7 @@ namespace krys::web::layout
             && (style.LogicalHeight().TryPercentage() || style.LogicalHeight().IsCalculated())
             && style.BoxSizing() == css::computed::BoxSizing::ContentBox)
         {
-          definiteHeight = std::max(0_lu, *definiteHeight - verticalBorderAndPadding);
+          definiteHeight = std::max(0_lu, *definiteHeight - (verticalBorderAndPadding - legendSpace));
         }
         // As with its width, scrollbars that don't fit in its height take what room there is.
         auto heightLimit = definiteHeight ? definiteHeight
@@ -3977,7 +4019,7 @@ namespace krys::web::layout
         if (heightLimit && *heightLimit < 0)
         {
           verticalBorderAndPadding += *heightLimit;
-          verticalScrollbars += *heightLimit;
+          verticalScrollbars = std::max(0_lu, verticalScrollbars + *heightLimit);
         }
         definiteHeight = BlockLayoutNonNegative(definiteHeight);
         maxHeight = BlockLayoutNonNegative(maxHeight);
@@ -4096,11 +4138,6 @@ namespace krys::web::layout
         auto firstBaseline = Maybe<LayoutUnit> {};
         auto lastBaseline = Maybe<LayoutUnit> {};
         auto flexItemsBottom = Maybe<LayoutUnit> {};
-        // A box whose content is skipped (`content-visibility: hidden`, or `auto` while it's not relevant to
-        // the user) lays out none of it, its size containment sizing it.
-        // @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
-        const auto *skippingElement = _tree.GeneratingElement(box);
-        auto skipsContent = skippingElement && css::used::IsSkippedContentRoot(style, *skippingElement);
         if (skipsContent)
         {
         }
@@ -4111,8 +4148,9 @@ namespace krys::web::layout
           auto flexHeight = definiteHeight;
           if (!flexHeight && SizeContainment(box).first)
           {
-            flexHeight =
-              BlockLayoutClamp(ExplicitIntrinsicInnerSize(box, false).value_or(0_lu), minHeight, maxHeight);
+            flexHeight = std::max(
+              0_lu, BlockLayoutClamp(ExplicitIntrinsicInnerSize(box, false).value_or(0_lu) - legendSpace,
+                                     minHeight, maxHeight));
           }
           // A slider's container has room for its ticks, whatever it holds.
           auto ticksHeight = flexHeight ? null : SliderContainerTicksHeight(box);
@@ -4179,6 +4217,11 @@ namespace krys::web::layout
             if (&childBox == placeholderBox)
             {
               placeholderIndex = fragment.Children.size();
+              continue;
+            }
+            if (childBox.IsRenderedLegend())
+            {
+              legend->Index = fragment.Children.size();
               continue;
             }
             if (childBox.IsOutOfFlowPositioned())
@@ -4383,7 +4426,7 @@ namespace krys::web::layout
               {
                 // A `textarea` gives no baseline.
               }
-              else if (!childControl
+              else if (!childControl && !childBox.IsFieldset()
                        && BlockLayoutBlockOverflow(childBox.Style()) != css::computed::Overflow::Visible)
               {
                 baseline = finalTop + rect.Height() + laidOut.Margin.Bottom;
@@ -4485,7 +4528,8 @@ namespace krys::web::layout
         {
           contentHeight =
             ExplicitIntrinsicInnerSize(box, false)
-              .value_or(listBox || MenuListOf(_tree.GeneratingElement(box)) ? contentHeight : 0_lu);
+              .value_or(listBox || MenuListOf(_tree.GeneratingElement(box)) ? contentHeight : 0_lu)
+            - legendSpace;
         }
 
         auto placeholder = Maybe<LaidOutBlockBox> {};
@@ -4563,13 +4607,13 @@ namespace krys::web::layout
             *heightFromRatio, isAutomatic, false, minHeight.has_value(), maxHeight.has_value());
           height =
             std::max(std::min(*heightFromRatio, limits.Maximum), limits.Minimum) - verticalBorderAndPadding;
-          if (height < 0)
-          {
-            // Scrollbars that don't fit in it take what room there is.
-            verticalBorderAndPadding += height;
-            verticalScrollbars += height;
-            height = 0_lu;
-          }
+        }
+        if (height < 0)
+        {
+          // Scrollbars that don't fit in it take what room there is, and a rendered legend overflows it.
+          verticalBorderAndPadding += height;
+          verticalScrollbars = std::max(0_lu, verticalScrollbars + height);
+          height = 0_lu;
         }
         if (ThemedProgressBarOf(_tree.GeneratingElement(box), style))
         {
@@ -4616,6 +4660,10 @@ namespace krys::web::layout
           LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,
                      height + verticalBorderAndPadding);
         fragment.ContentBoxRect = LayoutRect(contentBoxLeft, contentTop, usedWidth, height);
+        if (legend)
+        {
+          PlaceRenderedLegend(krys::move(*legend), definiteHeight, fragment);
+        }
         // The absolutely positioned boxes it contains are placed in its padding box, now that it's sized.
         if (box.IsContainingBlockForOutOfFlowPosition())
         {
@@ -4733,6 +4781,118 @@ namespace krys::web::layout
                && (Is<HTMLInputElement>(*htmlElement) || Is<HTMLSelectElement>(*htmlElement)
                    || Is<HTMLButtonElement>(*htmlElement) || Is<HTMLTextAreaElement>(*htmlElement)
                    || Is<HTMLLegendElement>(*htmlElement));
+      }
+
+      /// @brief A fieldset's rendered legend, laid out.
+      struct RenderedLegendLayout
+      {
+        LaidOutBlockBox LaidOut;
+
+        /// @brief Its top left in the fieldset's border box, before relative positioning.
+        LayoutPoint Position;
+
+        /// @brief The width of the fieldset's content box, its containing block.
+        LayoutUnit ContainingBlockWidth;
+
+        /// @brief The fieldset's border at its block-start side.
+        LayoutUnit Border;
+
+        /// @brief How far the legend, with its bottom margin, reaches past that, which the fieldset's content
+        /// starts after.
+        LayoutUnit Space;
+
+        /// @brief Where its fragment goes among the fieldset's children.
+        size_t Index {0};
+      };
+
+      /// @brief The rendered legend of @p box, if it's a fieldset with one.
+      KRYS_NODISCARD static const ElementBox *RenderedLegendOf(const ElementBox &box) noexcept
+      {
+        for (auto *child = box.IsFieldset() ? box.FirstChild() : nullptr; child; child = child->NextSibling())
+        {
+          if (child->IsRenderedLegend())
+          {
+            return &Downcast<ElementBox>(*child);
+          }
+        }
+        return nullptr;
+      }
+
+      /// @brief Lays out @p legend, the rendered legend of @p fieldset, whose content box is @p contentWidth
+      /// wide (and @p contentHeight high, if that's definite) inside @p edges: across the fieldset as a block
+      /// would be, or as its `text-align` says, which its `align` attribute maps to; and in the middle of the
+      /// border, or from its top if it's taller. Its top margin is ignored, as in Chrome.
+      /// @see https://html.spec.whatwg.org/multipage/rendering.html#rendered-legend
+      KRYS_NODISCARD RenderedLegendLayout LayoutRenderedLegend(
+        const ElementBox &fieldset, const ElementBox &legend, const BlockLayoutBoxEdges &edges,
+        LayoutUnit contentWidth, Maybe<LayoutUnit> contentHeight, PlacedFloats &placedFloats) noexcept
+      {
+        auto contentLeft = edges.Border.Left + edges.Scrollbar.Left + edges.Padding.Left;
+        // It isn't in the flow of a fieldset with columns.
+        auto *columns = std::exchange(_columns, nullptr);
+        auto laidOut = LayoutBlockBox(legend, contentWidth, contentHeight, contentLeft, 0_lu, placedFloats);
+        _columns = columns;
+
+        auto size = laidOut.Fragment.BorderBoxRect.Size();
+        auto left = contentLeft + laidOut.Margin.Left;
+        auto fieldsetWidth = contentWidth + edges.HorizontalBorderAndPadding();
+        auto leftToRight = fieldset.Style().GetWritingMode().IsBidiLTR();
+        switch (legend.Style().TextAlign())
+        {
+          case css::computed::TextAlign::Center:
+          {
+            // An odd pixel goes to the end side.
+            auto room = fieldsetWidth - size.Width();
+            left = leftToRight ? room / 2 : room - room / 2;
+            break;
+          }
+          case css::computed::TextAlign::Left:
+            if (!leftToRight)
+            {
+              left = edges.Border.Left + edges.Padding.Left;
+            }
+            break;
+          case css::computed::TextAlign::Right:
+            if (leftToRight)
+            {
+              left = fieldsetWidth - edges.Border.Right - edges.Padding.Right - size.Width();
+            }
+            break;
+          default: break;
+        }
+        auto top = std::max(0_lu, (edges.Border.Top - size.Height()) / 2);
+        // The content's floats look at the geometry of what's before them.
+        _layoutState->EnsureGeometryForBox(legend).SetTopLeft({left, top});
+        auto space = std::max(0_lu, top + size.Height() + laidOut.Margin.Bottom - edges.Border.Top);
+        return {krys::move(laidOut), {left, top}, contentWidth, edges.Border.Top, space};
+      }
+
+      /// @brief Adds @p legend to @p fragment, its fieldset's, whose content box is @p contentHeight high if
+      /// that's definite: the fieldset's border goes through the middle of it, if it's taller, with a gap
+      /// for it.
+      void PlaceRenderedLegend(RenderedLegendLayout legend, Maybe<LayoutUnit> contentHeight,
+                               BoxFragment &fragment) noexcept
+      {
+        auto &legendFragment = legend.LaidOut.Fragment;
+        const auto &legendBox = Downcast<ElementBox>(*legendFragment.GeneratingBox);
+        auto size = legendFragment.BorderBoxRect.Size();
+        auto borderTop = legend.Space > 0 ? std::max(0_lu, (size.Height() - legend.Border) / 2) : 0_lu;
+        if (borderTop > 0)
+        {
+          const auto &fieldset = fragment.BorderBoxRect;
+          fragment.DecorationRect =
+            LayoutRect(0_lu, borderTop, fieldset.Width(), fieldset.Height() - borderTop);
+        }
+        fragment.LegendGap = LayoutRect(legend.Position.X(), borderTop, size.Width(), legend.Border);
+        fragment.LegendSpace.SetTop(legend.Space);
+
+        auto position = legend.Position;
+        position.Move(RelativePositionOffset(legendBox, legend.ContainingBlockWidth, contentHeight));
+        legendFragment.BorderBoxRect = LayoutRect(position, size);
+        // It isn't in the columns of a fieldset with them.
+        legendFragment.IsColumnSpanner = !fragment.ColumnSets.empty();
+        fragment.Children.insert(fragment.Children.begin() + static_cast<ptrdiff_t>(legend.Index),
+                                 krys::move(legendFragment));
       }
 
       /// @brief A fragment under another, and where its border box is from the other's.
@@ -5013,7 +5173,8 @@ namespace krys::web::layout
       KRYS_NODISCARD const ElementBox *SpannedMulticol(const ElementBox &box) const noexcept
       {
         if (box.Style().ColumnSpan() != css::computed::ColumnSpan::All
-            || box.IsFloatingOrOutOfFlowPositioned() || !box.IsBlockLevelBox() || box.IsInlineLevelBox())
+            || box.IsFloatingOrOutOfFlowPositioned() || !box.IsBlockLevelBox() || box.IsInlineLevelBox()
+            || box.IsRenderedLegend())
         {
           return nullptr;
         }
@@ -7091,7 +7252,7 @@ namespace krys::web::layout
         const ElementBox *last = nullptr;
         for (auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
-          if (!Downcast<ElementBox>(*child).IsOutOfFlowPositioned())
+          if (child->IsFlexItem())
           {
             first = first ? first : &Downcast<ElementBox>(*child);
             last = &Downcast<ElementBox>(*child);
@@ -7101,7 +7262,7 @@ namespace krys::web::layout
         for (auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
           const auto &item = Downcast<ElementBox>(*child);
-          if (item.IsOutOfFlowPositioned())
+          if (!item.IsFlexItem())
           {
             continue;
           }
@@ -7183,6 +7344,10 @@ namespace krys::web::layout
             placeholder.GeneratingBox = ShareCheckedPtr<const Box>(&childBox);
             placeholder.BorderBoxRect = LayoutRect(contentOrigin, LayoutSize {});
             fragment.Children.push_back(krys::move(placeholder));
+            continue;
+          }
+          if (childBox.IsRenderedLegend())
+          {
             continue;
           }
           children.push_back(&childBox);
@@ -8856,7 +9021,8 @@ namespace krys::web::layout
           auto left = withAutoMargins(
             std::max(contentLeft + margin.Left, leftIsAuto ? lineLeft + margin.Left : lineLeft), lineLeft,
             lineRight);
-          if (widthBesideFloats <= lineWidth)
+          // An auto width that narrowed as far as its content or min width lets it may still not fit.
+          if (std::max(widthBesideFloats, borderBoxWidth.value_or(0_lu)) <= std::max(0_lu, lineWidth))
           {
             return {candidateTop, left, widthIsAuto ? Maybe<LayoutUnit>(widthBesideFloats) : null};
           }
@@ -9003,8 +9169,8 @@ namespace krys::web::layout
         }
         const auto *control = TextControlOf(_tree.GeneratingElement(box));
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
-        // visible (a file input's doesn't count, as in Chrome), when it's the bottom margin edge (which the
-        // line takes when the box gives none).
+        // visible (a file input's or fieldset's doesn't count, as in Chrome), when it's the bottom margin
+        // edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
         // An inline table's is its first row's, an inline flex container's its first line's, and an inline
         // grid container's its first row's.
@@ -9013,7 +9179,7 @@ namespace krys::web::layout
                             || box.Style().Display() == css::computed::Display::InlineGridLanes
                           ? laidOut.FirstBaseline
                         : (control && IsSingleLineTextControl(*control)) || box.IsImplicitFlexBox()
-                            || FileInputOf(_tree.GeneratingElement(box))
+                            || FileInputOf(_tree.GeneratingElement(box)) || box.IsFieldset()
                             || (!control && css::computed::IsOverflowVisible(box.Style()))
                           ? laidOut.Baseline
                           : null;
@@ -10991,6 +11157,26 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-multicol-1/#cc
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
       {
+        auto widths = InFlowContentIntrinsicWidths(box);
+        const auto *legend = RenderedLegendOf(box);
+        auto [sizeContained, inlineSizeContained] = SizeContainment(box);
+        if (!legend || sizeContained || inlineSizeContained
+            || (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box)))
+        {
+          return widths;
+        }
+        // A rendered legend is as wide as a fieldset at least, beside the room its scrollbars take.
+        auto legendWidths = BorderBoxIntrinsicWidths(*legend);
+        auto margin = ResolveBlockLayoutBoxEdges(*legend, 0_lu).Margin;
+        auto scrollbars = ScrollbarSpace(box);
+        auto outside = margin.Left + margin.Right - scrollbars.Left - scrollbars.Right;
+        return {std::max(widths.Minimum, legendWidths.Minimum + outside),
+                std::max(widths.Maximum, legendWidths.Maximum + outside)};
+      }
+
+      /// @brief The same, for its content but a fieldset's rendered legend.
+      KRYS_NODISCARD IntrinsicWidths InFlowContentIntrinsicWidths(const ElementBox &box) noexcept
+      {
         // With size or inline-size containment, its content doesn't count, as the render tree's block flows
         // and flex containers have it: only its explicit intrinsic width, or none, which multiple columns
         // still widen. (A grid sizes its tracks for it.)
@@ -11162,13 +11348,13 @@ namespace krys::web::layout
           // measured in the container before it's sized, so it has no width yet.
           SetInlineBoxGeometries(box, 0_lu);
           _layoutState->EnsureGeometryForBox(box).SetContentBoxWidth(0_lu);
-          const auto &blockFormattingContextRoot = BlockFormattingContextRootOf(box);
           // The atomic inline-level boxes and floats are as wide as their minimum widths for the minimum,
-          // and their maximum widths for the maximum. Each measurement places the floats afresh.
+          // and their maximum widths for the maximum. Each measurement places the floats afresh, from the
+          // box, as the boxes it's in aren't placed yet.
           auto measure = [&](LayoutUnit IntrinsicWidths::*width, auto measurement)
           {
             SetAtomicInlineBoxIntrinsicWidths(box, width);
-            auto placedFloats = CreateUnique<PlacedFloats>(blockFormattingContextRoot);
+            auto placedFloats = CreateUnique<PlacedFloats>(box);
             auto parentBlockLayoutState = BlockLayoutState {*placedFloats, {}};
             auto inlineFormattingContext =
               InlineFormattingContext {box, *_layoutState, parentBlockLayoutState};
@@ -11185,7 +11371,7 @@ namespace krys::web::layout
         for (auto *child = box.FirstChild(); child; child = child->NextSibling())
         {
           const auto &childBox = Downcast<ElementBox>(*child);
-          if (childBox.IsOutOfFlowPositioned())
+          if (childBox.IsOutOfFlowPositioned() || childBox.IsRenderedLegend())
           {
             continue;
           }

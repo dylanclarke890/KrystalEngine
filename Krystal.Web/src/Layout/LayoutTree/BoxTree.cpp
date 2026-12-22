@@ -23,8 +23,10 @@
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLButtonElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLFieldSetElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLLegendElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLMenuElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
@@ -352,6 +354,35 @@ namespace krys::web::layout
       return style;
     }
 
+    KRYS_NODISCARD bool IsFieldsetElement(const Element &element) noexcept
+    {
+      const auto *htmlElement = DynamicDowncast<HTMLElement>(element);
+      return htmlElement && Is<HTMLFieldSetElement>(*htmlElement);
+    }
+
+    /// @brief The display of a `fieldset`'s box with display @p display: a block container's in place of an
+    /// inline box's, a list item's, a table's or one of its parts', as it's always a block, flex or grid
+    /// container.
+    KRYS_NODISCARD css::computed::Display FieldsetDisplay(css::computed::Display display) noexcept
+    {
+      switch (display)
+      {
+        case css::computed::Display::Inline:
+        case css::computed::Display::InlineTable:      return css::computed::Display::InlineBlock;
+        case css::computed::Display::ListItem:
+        case css::computed::Display::Table:
+        case css::computed::Display::TableRowGroup:
+        case css::computed::Display::TableHeaderGroup:
+        case css::computed::Display::TableFooterGroup:
+        case css::computed::Display::TableRow:
+        case css::computed::Display::TableColumnGroup:
+        case css::computed::Display::TableColumn:
+        case css::computed::Display::TableCell:
+        case css::computed::Display::TableCaption:     return css::computed::Display::Block;
+        default:                                       return display;
+      }
+    }
+
     struct BoxTreeBuilder
     {
       Document &Document;
@@ -435,6 +466,11 @@ namespace krys::web::layout
         {
           display = css::computed::IsInlineType(display) ? css::computed::Display::InlineFlex
                                                          : css::computed::Display::Flex;
+        }
+        auto isFieldset = IsFieldsetElement(*element);
+        if (isFieldset)
+        {
+          display = FieldsetDisplay(display);
         }
         auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
@@ -552,8 +588,31 @@ namespace krys::web::layout
         {
           PreviousCharacter = u8" ";
         }
+        if (isFieldset)
+        {
+          box->SetIsFieldset();
+          MarkRenderedLegend(*box);
+        }
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(*element)));
         return box;
+      }
+
+      /// @brief Marks the rendered legend of @p fieldset, if it has one: the first of its children in normal
+      /// flow that's a `legend`'s.
+      /// @see https://html.spec.whatwg.org/multipage/rendering.html#rendered-legend
+      void MarkRenderedLegend(ElementBox &fieldset) const noexcept
+      {
+        for (auto *child = fieldset.FirstChild(); child; child = child->NextSibling())
+        {
+          auto node = Nodes.find(child);
+          const auto *element =
+            node == Nodes.end() ? nullptr : DynamicDowncast<HTMLElement>(node->second.get());
+          if (element && Is<HTMLLegendElement>(*element) && child->IsInFlow())
+          {
+            child->SetIsRenderedLegend();
+            return;
+          }
+        }
       }
 
       /// @brief A replaced box showing @p image's image, sized by it once it has loaded.

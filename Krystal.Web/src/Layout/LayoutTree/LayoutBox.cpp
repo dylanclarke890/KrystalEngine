@@ -176,7 +176,10 @@ namespace krys::web::layout
       return true;
     }
 
-    if (IsBlockBox() && !IsOverflowVisible())
+    // `overflow: clip` doesn't.
+    // @see https://drafts.csswg.org/css-overflow-3/#valdef-overflow-clip
+    if (IsBlockBox() && !IsOverflowVisible() && _style.OverflowX() != css::computed::Overflow::Clip
+        && _style.OverflowY() != css::computed::Overflow::Clip)
     {
       return true;
     }
@@ -250,7 +253,8 @@ namespace krys::web::layout
 
   bool Box::EstablishesIndependentFormattingContext() const noexcept
   {
-    return IsLayoutContainmentBox() || IsAbsolutelyPositioned() || IsFlexItem() || IsGridItem();
+    return IsLayoutContainmentBox() || IsAbsolutelyPositioned() || IsFlexItem() || IsGridItem()
+           || IsFieldset() || IsRenderedLegend();
   }
 
   bool Box::IsRelativelyPositioned() const noexcept
@@ -358,12 +362,12 @@ namespace krys::web::layout
   {
     // Each in-flow child of a flex container becomes a flex item
     // (https://www.w3.org/TR/css-flexbox-1/#flex-items).
-    return IsInFlow() && Parent().IsFlexBox();
+    return IsInFlow() && Parent().IsFlexBox() && !IsRenderedLegend();
   }
 
   bool Box::IsGridItem() const noexcept
   {
-    return IsInFlow() && Parent().IsGridFormattingContext();
+    return IsInFlow() && Parent().IsGridFormattingContext() && !IsRenderedLegend();
   }
 
   bool Box::IsBlockContainer() const noexcept

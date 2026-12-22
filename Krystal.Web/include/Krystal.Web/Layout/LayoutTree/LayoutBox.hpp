@@ -127,6 +127,8 @@ namespace krys::web::layout
     bool _isInlineIntegrationRoot : 1 {false};
     // Either first anonymous block box child or simple anonymous block container (e.g flex item).
     bool _isAnonymousTextIndentCandidateForIntegration : 1 {false};
+    bool _isFieldset : 1 {false};
+    bool _isRenderedLegend : 1 {false};
 
     css::ComputedStyle _style;
 
@@ -208,6 +210,30 @@ namespace krys::web::layout
     KRYS_NODISCARD bool IsAnonymous() const noexcept
     {
       return _isAnonymous;
+    }
+
+    /// @brief Whether it's a `fieldset`'s, which establishes a formatting context of its own.
+    KRYS_NODISCARD bool IsFieldset() const noexcept
+    {
+      return _isFieldset;
+    }
+
+    void SetIsFieldset() noexcept
+    {
+      _isFieldset = true;
+    }
+
+    /// @brief Whether it's the rendered legend of the fieldset it's a child of: placed in its border, and not
+    /// part of its content.
+    /// @see https://html.spec.whatwg.org/multipage/rendering.html#rendered-legend
+    KRYS_NODISCARD bool IsRenderedLegend() const noexcept
+    {
+      return _isRenderedLegend;
+    }
+
+    void SetIsRenderedLegend() noexcept
+    {
+      _isRenderedLegend = true;
     }
 
     // Block level elements generate block level boxes.

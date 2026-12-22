@@ -2655,7 +2655,7 @@ namespace krys::web
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
   {
     // We don't stretch multiline flexboxes because they need to apply line spacing (align-content) first.
-    if (Is<RenderFlexibleBox>(*Parent()) && Parent()->Style().FlexWrap() == css::computed::FlexWrap::NoWrap
+    if (IsFlexItem() && Parent()->Style().FlexWrap() == css::computed::FlexWrap::NoWrap
         && css::computed::IsColumnDirection(Parent()->Style().FlexDirection())
         && ColumnFlexItemHasStretchAlignment())
     {

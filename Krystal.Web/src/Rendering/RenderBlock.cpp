@@ -924,9 +924,9 @@ namespace krys::web
     }
     return IsNonReplacedAtomicInlineLevelBox() || css::computed::IsFlexOrGridContainer(style.Display())
            || IsInFlowFlexChild() || IsRenderTable() || IsRenderTableCell() || IsRenderTableCaption()
-           || IsFieldset() || IsDocumentElementRenderer() || IsRenderFragmentedFlow()
-           || IsLegacyRenderSVGForeignObject() || css::computed::SpecifiesColumns(style)
-           || style.ColumnSpan() == css::computed::ColumnSpan::All
+           || IsFieldset() || IsExcludedAndPlacedInBorder() || IsDocumentElementRenderer()
+           || IsRenderFragmentedFlow() || IsLegacyRenderSVGForeignObject()
+           || css::computed::SpecifiesColumns(style) || style.ColumnSpan() == css::computed::ColumnSpan::All
            || style.Display() == css::computed::Display::FlowRoot
            || EstablishesIndependentFormattingContext();
   }
@@ -1868,7 +1868,7 @@ namespace krys::web
     {
       switch (textAlign)
       {
-        case css::computed::TextAlign::Left: logicalLeft = BorderAndPaddingStart(); break;
+        case css::computed::TextAlign::Left: logicalLeft = BorderAndPaddingEnd(); break;
         case css::computed::TextAlign::Center:
         {
           // The extra pixel goes to the end side in right to left too.
@@ -1881,6 +1881,11 @@ namespace krys::web
                         - LogicalWidthForChild(legend);
           break;
       }
+    }
+    // Lines start from the bottom in left to right sideways-lr, and from the top in right to left.
+    if (GetWritingMode().IsBidiLTR() != GetWritingMode().IsLogicalLeftInlineStart())
+    {
+      logicalLeft = LogicalWidth() - LogicalWidthForChild(legend) - logicalLeft;
     }
     SetLogicalLeftForChild(legend, logicalLeft);
 

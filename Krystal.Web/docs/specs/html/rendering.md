@@ -140,7 +140,7 @@ Status: reviewed (2026-11-02)
 #### [15.3.12 The fieldset and legend elements](https://html.spec.whatwg.org/multipage/rendering.html#the-fieldset-and-legend-elements)
 
 Status: reviewed (2026-11-02)
-> `RenderBlock`'s fieldset support; legends aren't placed in the border and `legend`'s `align` isn't applied (see `KNOWN-ISSUES.md`).
+> `RenderBlock`'s fieldset support, and the new pipeline's `LayoutRenderedLegend` and `PlaceRenderedLegend` (`BlockLayout.cpp`).
 
 - [x] [rendered legend](https://html.spec.whatwg.org/multipage/rendering.html#rendered-legend) — If the element's box has a child box that matches the conditions in the list below, then the first such child box is the 'fieldset' element's rendered legend:
 

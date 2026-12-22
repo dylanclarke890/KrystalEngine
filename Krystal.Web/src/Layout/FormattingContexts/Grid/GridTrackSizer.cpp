@@ -666,7 +666,7 @@ namespace krys::web::layout
           AutoRepeatTracksCount(GridTrackSizingDirection::Rows, availableHeight, _minHeight, _maxHeight));
         for (const auto *child = _container.FirstChild(); child; child = child->NextSibling())
         {
-          if (!child->IsOutOfFlowPositioned())
+          if (child->IsGridItem())
           {
             _items.push_back(&Downcast<ElementBox>(*child));
           }

@@ -1949,6 +1949,195 @@ namespace krys::boo::tests
       u8R"html(tion>3</select></div>)html");
   }
 
+  TEST_CASE("FragmentPainting: fieldsets match the render tree's", "[FragmentPainting][html-fieldsets]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldsets",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><fieldset><legend>Legend</legend>text</fieldset><fieldset style="border)html"
+      u8R"html(: 3px solid red; border-radius: 12px; background: lime"><legend style="backgro)html"
+      u8R"html(und: aqua; color: blue">Leg</legend>text</fieldset><fieldset style="border: 14)html"
+      u8R"html(px solid rgba(0, 0, 255, .5); padding: 2px"><legend style="line-height: 8px; f)html"
+      u8R"html(ont-size: 8px">short</legend>x</fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset decorations",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } legend { padding: 0; height: 24px; )html"
+      u8R"html(background: rgba(255, 0, 0, .4) }</style><fieldset style="border: 8px dashed; )html"
+      u8R"html(background: linear-gradient(red, blue) padding-box"><legend>Legend</legend></f)html"
+      u8R"html(ieldset><fieldset style="box-shadow: 3px 3px 2px, inset 0 0 6px red; outline: )html"
+      u8R"html(2px solid green"><legend>Legend</legend>x</fieldset><fieldset style="border: 6)html"
+      u8R"html(px double; background: linear-gradient(red, blue) content-box; padding: 4px"><)html"
+      u8R"html(legend>Legend</legend>x</fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset border images",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px }</style><fieldset style="border: 10p)html"
+      u8R"html(x solid; border-image: linear-gradient(red, blue) 10"><legend>Legend</legend>x)html"
+      u8R"html(</fieldset><fieldset style="border: 10px solid rgba(0, 0, 0, .3); border-radiu)html"
+      u8R"html(s: 15px; background: url(data:,) lime"><legend>Legend</legend>x</fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset legends across",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } fieldset { width: 90px; float: left)html"
+      u8R"html( }</style><fieldset><legend style="text-align: center">Leg</legend>x</fieldset)html"
+      u8R"html(><fieldset><legend style="text-align: right">Leg</legend>x</fieldset><fieldset)html"
+      u8R"html( dir=rtl><legend style="">Leg</legend>x</fieldset><fieldset><legend style="pos)html"
+      u8R"html(ition: relative; left: 9px; top: 6px; background: aqua">Leg</legend>x</fieldse)html"
+      u8R"html(t><fieldset><legend style="overflow: hidden; height: 9px; background: aqua">Le)html"
+      u8R"html(g</legend>x</fieldset><fieldset><legend style="opacity: .5; background: aqua">)html"
+      u8R"html(Leg</legend>x</fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "hidden fieldsets",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px }</style><fieldset style="visibility:)html"
+      u8R"html( hidden"><legend style="visibility: visible">Leg</legend>text</fieldset><field)html"
+      u8R"html(set><legend style="visibility: hidden">Leg</legend>text</fieldset><fieldset st)html"
+      u8R"html(yle="content-visibility: hidden"><legend>Legend</legend>text</fieldset><fields)html"
+      u8R"html(et style="opacity: .5"><legend>Legend</legend>text</fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset legend contents",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px }</style><fieldset style="height: 40p)html"
+      u8R"html(x"><legend style="outline: 2px solid red">a<i style="float: left; width: 9px; )html"
+      u8R"html(height: 9px; background: blue"></i><b style="position: relative; top: 5px; bac)html"
+      u8R"html(kground: aqua">b</b><span style="display: inline-block; overflow: hidden; heig)html"
+      u8R"html(ht: 9px; background: lime">cc</span></legend><p style="margin: -14px 0; backgr)html"
+      u8R"html(ound: pink">over</p></fieldset><fieldset style="display: flex"><legend>flex</l)html"
+      u8R"html(egend><i style="background: pink; margin-top: -9px">item</i></fieldset><fields)html"
+      u8R"html(et style="display: grid"><legend>grid</legend><i style="background: pink">item)html"
+      u8R"html(</i></fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "vertical fieldsets",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } fieldset { height: 70px; float: lef)html"
+      u8R"html(t; border: 6px solid rgba(255, 0, 0, .5) }</style><fieldset style="writing-mod)html"
+      u8R"html(e: vertical-rl"><legend style="background: aqua">Leg</legend><i style="display)html"
+      u8R"html(: block; width: 15px; height: 20px; background: blue"></i></fieldset><fieldset)html"
+      u8R"html( style="writing-mode: vertical-lr"><legend style="background: aqua">Leg</legen)html"
+      u8R"html(d><i style="display: block; width: 15px; height: 20px; background: blue"></i><)html"
+      u8R"html(/fieldset><fieldset style="writing-mode: sideways-lr"><legend style="backgroun)html"
+      u8R"html(d: aqua">Leg</legend><i style="display: block; width: 15px; height: 20px; back)html"
+      u8R"html(ground: blue"></i></fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "clipping fieldsets",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } fieldset { height: 30px; width: 90p)html"
+      u8R"html(x; float: left; border: 4px solid rgba(255, 0, 0, .5); padding: 3px }</style><)html"
+      u8R"html(fieldset style="overflow: hidden"><legend style="">Legend</legend><p style="ma)html"
+      u8R"html(rgin: 0; background: pink">one two three four five</p></fieldset><fieldset sty)html"
+      u8R"html(le="overflow: hidden; border-radius: 12px"><legend style="">Legend</legend><p )html"
+      u8R"html(style="margin: 0; background: pink">one two three four five</p></fieldset><fie)html"
+      u8R"html(ldset style="overflow: scroll; height: 48px"><legend style="">Legend</legend><)html"
+      u8R"html(p style="margin: 0; background: pink">one two three four five</p></fieldset><f)html"
+      u8R"html(ieldset style="overflow: hidden; height: 48px"><legend style="overflow: hidden)html"
+      u8R"html(; background: aqua">Legend</legend><p style="margin: 0; background: pink">one )html"
+      u8R"html(two three four five</p></fieldset><fieldset style="overflow: clip"><legend sty)html"
+      u8R"html(le="position: relative; background: aqua">Legend</legend><p style="margin: 0; )html"
+      u8R"html(background: pink">one two three four five</p></fieldset><fieldset style="overf)html"
+      u8R"html(low: hidden; position: relative; z-index: 0"><legend style="width: 80px; backg)html"
+      u8R"html(round: aqua">Legend</legend><p style="margin: 0; background: pink">one two thr)html"
+      u8R"html(ee four five</p></fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset columns",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } fieldset { columns: 3; column-rule:)html"
+      u8R"html( 2px solid red; width: 220px }</style><fieldset><legend>Legend</legend>one two)html"
+      u8R"html( three four five six seven eight nine ten eleven</fieldset><fieldset style="ov)html"
+      u8R"html(erflow: hidden; height: 40px"><legend style="overflow: hidden; background: aqu)html"
+      u8R"html(a">Legend</legend>one two three four five six seven eight nine ten eleven</fie)html"
+      u8R"html(ldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "scrolled fieldsets",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } fieldset { height: 40px; width: 90p)html"
+      u8R"html(x; float: left; overflow: auto }</style><fieldset id=a><legend style="backgrou)html"
+      u8R"html(nd: aqua; ">Leg</legend><p style="margin: 0; background: pink">one two three f)html"
+      u8R"html(our five six seven</p></fieldset><fieldset id=b><legend style="background: aqu)html"
+      u8R"html(a; overflow: hidden">Leg</legend><p style="margin: 0; background: pink">one tw)html"
+      u8R"html(o three four five six seven</p></fieldset><fieldset id=c><legend style="backgr)html"
+      u8R"html(ound: aqua; position: relative">Leg</legend><p style="margin: 0; background: p)html"
+      u8R"html(ink">one two three four five six seven</p></fieldset><fieldset id=d><legend st)html"
+      u8R"html(yle="background: aqua; opacity: .5">Leg</legend><p style="margin: 0; backgroun)html"
+      u8R"html(d: pink">one two three four five six seven</p></fieldset>)html",
+      {{u8"a", {0, 17}}, {u8"b", {0, 17}}, {u8"c", {0, 17}}, {u8"d", {0, 17}}});
+  }
+
+  TEST_CASE("FragmentPainting: a scrollable box is painted in its flow under what follows it",
+            "[FragmentPainting][css-overflow-3]")
+  {
+    // The render tree paints it after its flow, over what follows it (KNOWN-ISSUES.md).
+    auto image = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 }</style><div style="overflow: auto; he)html"
+      u8R"html(ight: 30px; background: lime"><p style="height: 90px; margin: 0"></p></div><di)html"
+      u8R"html(v style="margin-top: -10px; height: 20px; background: blue"></div>)html");
+    CHECK(image.first.Pixels[25u * image.first.Width + 10u] == Array<uint8, 4> {0, 0, 255, 255});
+    CHECK(image.first.Pixels[10u * image.first.Width + 10u] == Array<uint8, 4> {0, 255, 0, 255});
+  }
+
+  TEST_CASE("FragmentPainting: boxes clipping their overflow paint with their flow, as the render tree's",
+            "[FragmentPainting][css-overflow-3]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "clipping boxes under what follows",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(.o { margin: -10px 0 4px; background: pink } .c { height: 25px; width: 90px; b)html"
+      u8R"html(ackground: lime; border: 2px solid }</style><div class=c style="overflow: hidd)html"
+      u8R"html(en">one two <i>three</i> four five<u style="float: right; background: red">f</)html"
+      u8R"html(u></div><div class=o>over</div><div class=c style="overflow: hidden; border-ra)html"
+      u8R"html(dius: 9px">one two <i>three</i> four five<u style="float: right; background: r)html"
+      u8R"html(ed">f</u></div><div class=o>over</div><div class=c style="float: left; overflo)html"
+      u8R"html(w: hidden">one two <i>three</i> four five<u style="float: right; background: r)html"
+      u8R"html(ed">f</u></div><div class=o>over</div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "boxes with clipped overflow",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(.o { margin: -10px 0 4px; background: pink } .c { height: 25px; width: 90px; b)html"
+      u8R"html(ackground: lime; border: 2px solid }</style><div class=c style="overflow: clip)html"
+      u8R"html(">one two <i>three</i> four five<u style="float: right; background: red">f</u>)html"
+      u8R"html(</div><div class=o>over</div><div class=c style="overflow: clip; border-radius)html"
+      u8R"html(: 9px">one two <i>three</i> four five<u style="float: right; background: red">)html"
+      u8R"html(f</u></div><div class=o>over</div><div style="overflow: clip; border: 2px soli)html"
+      u8R"html(d">x<u style="float: left; height: 35px; background: red">f</u></div>beside<di)html"
+      u8R"html(v style="overflow: hidden">avoids</div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "clipping boxes on lines",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(.o { margin: -10px 0 4px; background: pink }</style><div>a <span style="displa)html"
+      u8R"html(y: inline-block; overflow: hidden; height: 15px; background: lime">clipped<br>)html"
+      u8R"html(b</span> <input value=text style="overflow: hidden; border-radius: 8px"></div>)html"
+      u8R"html(<div class=o>over</div><div style="display: flex"><b style="overflow: hidden; )html"
+      u8R"html(height: 12px; background: lime; outline: 2px solid red">item</b></div><div cla)html"
+      u8R"html(ss=o>over</div><table style="border-collapse: collapse"><tr><td style="overflo)html"
+      u8R"html(w: hidden; border: 3px solid; background: lime">cell</table><div class=o>over<)html"
+      u8R"html(/div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "scrolled clipping boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(.o { margin: -10px 0 4px; background: pink } .c { height: 25px; width: 90px; b)html"
+      u8R"html(ackground: lime; overflow: hidden }</style><div id=a class=c>one two three fou)html"
+      u8R"html(r five<p style="overflow: hidden; background: aqua; height: 20px">in</p></div>)html"
+      u8R"html(<div class=o>over</div><div id=b class=c>one <span style="position: relative; )html"
+      u8R"html(background: aqua">two</span> three four<div style="overflow: auto; height: 20p)html"
+      u8R"html(x">x<br>y</div></div><div class=o>over</div><div id=c class=c style="columns: )html"
+      u8R"html(2; column-rule: 1px solid">one two three four five six</div><div class=o>over<)html"
+      u8R"html(/div>)html",
+      {{u8"a", {0, 15}}, {u8"b", {0, 15}}, {u8"c", {0, 9}}});
+  }
+
+  TEST_CASE("FragmentPainting: a clipping fieldset leaves the layers in its legend whole",
+            "[FragmentPainting][html-fieldsets]")
+  {
+    // The render tree clips them with the fieldset's content (KNOWN-ISSUES.md).
+    auto image = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body, fieldset, legend { margin: 0; padding: 0 } b { dis)html"
+      u8R"html(play: block; position: relative; width: 40px; height: 30px; background: blue })html"
+      u8R"html(</style><fieldset style="overflow: hidden; border: 10px solid; height: 60px"><)html"
+      u8R"html(legend><b></b></legend></fieldset>)html");
+    CHECK(image.first.Pixels[5u * image.first.Width + 25u] == Array<uint8, 4> {0, 0, 255, 255});
+    CHECK(image.first.Pixels[25u * image.first.Width + 25u] == Array<uint8, 4> {0, 0, 255, 255});
+  }
+
   TEST_CASE("FragmentPainting: list boxes match the render tree's", "[FragmentPainting][html-list-boxes]")
   {
     constexpr auto style =

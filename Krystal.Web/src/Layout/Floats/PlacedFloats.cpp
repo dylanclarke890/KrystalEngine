@@ -59,7 +59,9 @@ namespace krys::web::layout
       : _blockFormattingContextRoot(ShareCheckedRef(blockFormattingContextRoot)),
         _writingMode(blockFormattingContextRoot.GetWritingMode())
   {
-    krys_debug_assert(blockFormattingContextRoot.EstablishesBlockFormattingContext());
+    // Or a box whose inline content is measured by itself.
+    krys_debug_assert(blockFormattingContextRoot.EstablishesBlockFormattingContext()
+                      || blockFormattingContextRoot.EstablishesInlineFormattingContext());
   }
 
   void PlacedFloats::Add(Item newFloatItem) noexcept

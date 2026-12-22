@@ -246,8 +246,17 @@ namespace krys::web::layout
     bool HasHorizontalScrollbar {false};
 
     /// @brief Where its background and borders are painted, relative to its border box, if not there: a
-    /// table's leave out its captions.
+    /// table's leave out its captions, and a fieldset's start in the middle of a legend taller than its
+    /// border.
     Maybe<LayoutRect> DecorationRect;
+
+    /// @brief For a fieldset with a rendered legend, the part of its border behind that, which isn't painted,
+    /// relative to its border box.
+    Maybe<LayoutRect> LegendGap;
+
+    /// @brief For a fieldset, how much further in than its border its padding box starts, on each side, for
+    /// its rendered legend: what's left of that past the border, at its block-start side.
+    RectEdges<LayoutUnit> LegendSpace;
 
     /// @brief The boxes whose backgrounds a table cell paints under its own: its column group's, column's,
     /// row group's and row's.

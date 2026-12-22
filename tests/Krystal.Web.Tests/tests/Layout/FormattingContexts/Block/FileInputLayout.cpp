@@ -2,6 +2,7 @@
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/FileApi/File.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 
@@ -38,5 +39,13 @@ namespace krys::web::layout::tests
 
     CHECK(FileInputLineBaseline(style) == 8_lu);
     CHECK(FileInputLineBaseline(*many->ExistingComputedStyle()) == 15_lu);
+
+    // A chosen file's name, if there's any room for it.
+    List<Ref<File>> files;
+    files.push_back(File::Create(u8"C:/drops/a.txt"));
+    Downcast<HTMLInputElement>(fixture.ById(u8"one")).SetFiles(FileList::Create(krys::move(files)));
+    CHECK(FileInputText(*one, style, 160_lu) == u8"a.txt");
+    CHECK(FileInputText(*one, style, 0_lu).empty());
+    CHECK(FileInputText(*one, style, -20_lu).empty());
   }
 }

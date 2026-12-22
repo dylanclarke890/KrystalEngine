@@ -246,7 +246,8 @@ namespace krys::web::layout_integration
       auto *lastInFlowChild = blockContainer.LastInFlowChildBox();
       for (auto *inflowBox = lastInFlowChild; inflowBox; inflowBox = inflowBox->PreviousInFlowSiblingBox())
       {
-        if (inflowBox->IsWritingModeRoot())
+        // A fieldset's legend isn't part of its content.
+        if (inflowBox->IsWritingModeRoot() || inflowBox->IsExcludedAndPlacedInBorder())
         {
           continue;
         }
