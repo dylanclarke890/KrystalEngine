@@ -907,6 +907,24 @@ namespace krys::boo::tests
       u8R"html(a&#9;bb&#9;ccc&#9;d</p><p style="width: 200px">Left <bdo dir=rtl>reversed text</bdo> and <span )html"
       u8R"html(dir=rtl style="unicode-bidi: isolate">isolated</span> end</p><p style="text-align: justify; )html"
       u8R"html(text-align-last: justify; background: #eef">Last line justified too</p>)html");
+    // Inline boxes split over lines, closed on their start sides on their first pieces and their end sides on
+    // their last, in bidi content and vertical lines.
+    CheckFragmentPaintingMatchesRenderTree(
+      "bidi inline boxes",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px/20px "Liberation Sans"; margin: 6px } p { margin: 0 0 6px; )html"
+      u8R"html(width: 160px } span { border: 2px solid #238; padding: 0 4px; background: #dde4ff }</style>)html"
+      u8R"html(<p dir=rtl>Right <span>to left text in a box that runs over lines</span> end</p>)html"
+      u8R"html(<p>Left <span dir=rtl style="unicode-bidi: isolate">isolated box over two lines</span> end</p>)html"
+      u8R"html(<p>Left <bdo dir=rtl><span>reversed box</span></bdo> end</p>)html"
+      u8R"html(<p>Left <span style="box-decoration-break: clone">a cloned box over lines</span> end</p>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "vertical inline boxes",
+      u8R"html(<!DOCTYPE html><style>body { font: 13px/20px "Liberation Sans"; margin: 6px } p { margin: 0 6px 0 0; )html"
+      u8R"html(height: 120px; float: left } span { border: 2px solid #238; padding: 0 4px; background: #dde4ff })html"
+      u8R"html(</style><p style="writing-mode: vertical-rl">Down <span>a box over lines</span> end</p>)html"
+      u8R"html(<p style="writing-mode: vertical-lr" dir=rtl>Up <span>a box over lines</span> end</p>)html"
+      u8R"html(<p style="writing-mode: vertical-rl">Down <span style="box-decoration-break: clone">a cloned box )html"
+      u8R"html(</span> end</p>)html");
   }
 
   TEST_CASE("FragmentPainting: first lines match the render tree's", "[FragmentPainting]")
@@ -1624,6 +1642,51 @@ namespace krys::boo::tests
       u8R"html(<div class=a style="left: 4px; top: 100px; width: 200px; background: teal; z-index: -1"></div>)html"
       u8R"html(<div style="position: fixed; right: 0; bottom: 0; width: auto; height: auto; padding: 4px; )html"
       u8R"html(background: yellow; border: 1px solid">Fixed</div>)html");
+  }
+
+  TEST_CASE("FragmentPainting: ruby matches the render tree's", "[FragmentPainting][css-ruby-1]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/22px "Liberation Sans" } )html"
+      u8R"html(div { margin-bottom: 10px } rt { color: #c35 }</style>)html";
+    CheckFragmentPaintingMatchesRenderTree(
+      "ruby",
+      utf8_string(style)
+        + u8R"html(<div>Before <ruby>base<rt>annotation</rt></ruby> after <ruby>wide base text<rt>ann</rt></ruby> and )html"
+          u8R"html(<ruby><rb>one</rb><rb>two</rb><rt>1</rt><rt>2</rt></ruby> end.</div>)html"
+          u8R"html(<div><ruby style="background: #dde4ff; border: 1px solid #238">styled<rt style="background: #fc8; )html"
+          u8R"html(padding: 0 3px">over</rt></ruby> <ruby style="ruby-position: under; text-decoration: underline">)html"
+          u8R"html(under<rt style="background: #9c6">below</rt></ruby> <ruby style="ruby-align: start">aligned<rt>start</rt>)html"
+          u8R"html(</ruby> <ruby style="ruby-position: inter-character">ab<rt>cd</rt></ruby></div>)html"
+          u8R"html(<div style="width: 140px; background: #eee">Text that <ruby>wraps<rt>w</rt> over<rt>o</rt> )html"
+          u8R"html(lines<rt>l</rt></ruby> in a narrow box with <ruby>more<rt>m</rt></ruby> words.</div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "ruby blocks and bidi",
+      utf8_string(style)
+        + u8R"html(<div>Block <ruby style="float: right; background: #eef">ruby<rt>floated</rt></ruby> and )html"
+          u8R"html(<span dir=rtl>abc <ruby>x!?<rt>a</rt></ruby> def</span></div>)html"
+          u8R"html(<div dir=rtl>abc <ruby>!?x<rt>b</rt></ruby> def <ruby>12 ab<rt>c</rt></ruby></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "ruby vertical",
+      utf8_string(style)
+        + u8R"html(<div style="writing-mode: vertical-rl; height: 160px; float: left; margin-right: 10px">Text <ruby )html"
+          u8R"html(style="background: #dde4ff">base<rt style="background: #fc8">over</rt></ruby> and <ruby )html"
+          u8R"html(style="ruby-position: under">more<rt>under</rt></ruby></div>)html"
+          u8R"html(<div style="writing-mode: vertical-lr; height: 160px; float: left">Text <ruby )html"
+          u8R"html(style="background: #dde4ff">base<rt style="background: #fc8">over</rt></ruby> and <span )html"
+          u8R"html(style="background: #9c6">a span</span></div>)html");
+    // Text between layout units, along and across vertical lines, both ways.
+    CheckFragmentPaintingMatchesRenderTree(
+      "ruby vertical fractions",
+      utf8_string(style)
+        + u8R"html(<div style="writing-mode: vertical-rl; height: 160px; float: left; line-height: 21.3px" dir=rtl>)html"
+          u8R"html(Text <ruby style="background: #dde4ff">base<rt style="background: #fc8">over</rt></ruby> and )html"
+          u8R"html(<ruby style="ruby-position: under">more<rt>under</rt></ruby></div>)html"
+          u8R"html(<div style="writing-mode: vertical-lr; height: 160px; float: left; line-height: 21.3px">Text )html"
+          u8R"html(<ruby>base<rt>over</rt></ruby> and <ruby style="ruby-position: under">more<rt>under</rt></ruby>)html"
+          u8R"html(</div><div style="writing-mode: sideways-lr; height: 160px; float: left; line-height: 21.3px">)html"
+          u8R"html(Text <ruby style="background: #dde4ff">base<rt>over</rt></ruby> and <ruby>more<rt>under</rt></ruby>)html"
+          u8R"html(</div>)html");
   }
 
   TEST_CASE("FragmentPainting: multi-column containers match the render tree's",

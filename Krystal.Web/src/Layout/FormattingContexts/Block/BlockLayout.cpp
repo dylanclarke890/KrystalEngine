@@ -286,8 +286,10 @@ namespace krys::web::layout
         }
         for (auto &item : line.Items)
         {
-          auto textOrigin = physical(LayoutRect(LayoutUnit(item.TextLeft), LayoutUnit(item.TextTop),
-                                                item.Rect.Width(), item.Rect.Height()));
+          // Text is painted from where it is between layout units, as the render tree paints it from its
+          // display boxes, so its origin is mapped as a rect is, in floats.
+          auto textWidth = item.Rect.Width().ToFloat();
+          auto textHeight = item.Rect.Height().ToFloat();
           item.Rect = physical(item.Rect);
           // Along the line from its physical left or top.
           if (writingMode.IsInlineFlipped() && writingMode.IsVertical())
@@ -297,10 +299,13 @@ namespace krys::web::layout
             item.LineLeft = lineSize - item.LineRight;
             item.LineRight = lineSize - left;
           }
-          if (writingMode.IsVertical() || writingMode.IsBlockFlipped())
+          if (writingMode.IsVertical())
           {
-            item.TextLeft = textOrigin.X().ToFloat();
-            item.TextTop = textOrigin.Y().ToFloat();
+            auto left = item.TextLeft;
+            auto top = item.TextTop;
+            item.TextLeft = writingMode.IsBlockFlipped() ? size.Width().ToFloat() - (top + textHeight) : top;
+            item.TextTop =
+              writingMode.IsLogicalLeftLineLeft() ? left : size.Height().ToFloat() - (left + textWidth);
           }
         }
       }
@@ -3200,8 +3205,8 @@ namespace krys::web::layout
       {
         _layoutState = CreateUnique<LayoutState>(
           tree.GetDocument(), tree.Root(), LayoutState::Type::Primary,
-          [this](const ElementBox &box, Maybe<LayoutUnit>, Maybe<LayoutUnit>, LayoutState &)
-          { LayoutBoxInInlineContent(box); },
+          [this](const ElementBox &box, Maybe<LayoutUnit> widthConstraint, Maybe<LayoutUnit>, LayoutState &)
+          { LayoutBoxInInlineContent(box, widthConstraint); },
           [this](const ElementBox &box, layout_integration::LogicalWidthType type)
           {
             auto widths = BorderBoxIntrinsicWidths(box);
@@ -3755,12 +3760,14 @@ namespace krys::web::layout
             style);
         };
         auto isFloat = box.IsFloatingPositioned();
-        // Floats, inline-blocks and boxes in orthogonal flows shrink to fit, and their auto margins are 0.
+        // Floats, inline-blocks, ruby annotations and boxes in orthogonal flows shrink to fit, and their auto
+        // margins are 0.
         // @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
         // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
         auto shrinksToFit =
-          (isFloat || box.IsInlineBlockBox() || style.Display() == css::computed::Display::InlineFlex
+          (isFloat || box.IsInlineBlockBox() || box.IsRubyAnnotationBox()
+           || style.Display() == css::computed::Display::InlineFlex
            || style.Display() == css::computed::Display::InlineGrid
            || style.Display() == css::computed::Display::InlineGridLanes || _orthogonalEdges.contains(&box))
           && !box.IsReplacedBox();
@@ -8360,7 +8367,9 @@ namespace krys::web::layout
 
       /// @brief Lays out a float or an atomic inline-level box the inline formatting context met, for it to
       /// place, giving an inline-block's baseline to the line it's on.
-      void LayoutBoxInInlineContent(const ElementBox &box) noexcept
+      /// @brief Lays out the atomic inline-level box @p box for the inline formatting context, its border box
+      /// @p borderBoxWidth wide if that's given (a ruby annotation stretched over its base).
+      void LayoutBoxInInlineContent(const ElementBox &box, Maybe<LayoutUnit> borderBoxWidth = null) noexcept
       {
         // A list marker's geometry is set with the inline boxes'.
         if (box.IsListMarkerBox())
@@ -8423,7 +8432,14 @@ namespace krys::web::layout
         // It establishes its own block formatting context, or is replaced, so these floats are never placed
         // in.
         auto unusedFloats = CreateUnique<PlacedFloats>(BlockFormattingContextRootOf(box));
-        auto laidOut = LayoutBlockBox(box, width, containingBlockHeight, 0_lu, 0_lu, *unusedFloats);
+        auto insetContentWidth = Maybe<LayoutUnit> {};
+        if (borderBoxWidth)
+        {
+          insetContentWidth = std::max(
+            0_lu, *borderBoxWidth - ResolveBlockLayoutBoxEdges(box, width).HorizontalBorderAndPadding());
+        }
+        auto laidOut = LayoutBlockBox(box, width, containingBlockHeight, 0_lu, 0_lu, *unusedFloats, null,
+                                      insetContentWidth);
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
@@ -9021,8 +9037,23 @@ namespace krys::web::layout
           }
           return offset;
         };
-        for (const auto &displayBox : displayContent.BoxList)
+        // Each box's first and last display boxes, which the inline formatting context leaves unmarked on
+        // lines with bidi content, as the render tree's integration marks them.
+        HashMap<const Box *, std::pair<size_t, size_t>> firstAndLastDisplayBoxes;
+        for (size_t index = 0; index < displayContent.BoxList.size(); ++index)
         {
+          const auto &displayBox = displayContent.BoxList[index];
+          if (displayBox.IsRootInlineBox())
+          {
+            continue;
+          }
+          auto [entry, isNew] =
+            firstAndLastDisplayBoxes.try_emplace(&displayBox.LayoutBox(), std::pair {index, index});
+          entry->second.second = index;
+        }
+        for (size_t index = 0; index < displayContent.BoxList.size(); ++index)
+        {
+          const auto &displayBox = displayContent.BoxList[index];
           auto &lineFragment = fragment.Lines[firstLine + displayBox.LineIndex()];
           if (displayBox.IsRootInlineBox())
           {
@@ -9050,8 +9081,10 @@ namespace krys::web::layout
           item.TextTop = visualRect.Y() + itemOffset.Height().ToFloat();
           item.LineLeft = item.TextLeft;
           item.LineRight = item.TextLeft + visualRect.Width();
-          item.IsFirstForBox = displayBox.IsFirstForLayoutBox();
-          item.IsLastForBox = displayBox.IsLastForLayoutBox();
+          const auto &[firstDisplayBox, lastDisplayBox] =
+            firstAndLastDisplayBoxes.at(&displayBox.LayoutBox());
+          item.IsFirstForBox = index == firstDisplayBox;
+          item.IsLastForBox = index == lastDisplayBox;
           item.IsFullyTruncated = displayBox.IsFullyTruncated();
           if (displayBox.IsText())
           {

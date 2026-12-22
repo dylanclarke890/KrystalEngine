@@ -1015,12 +1015,28 @@ namespace krys::web::painting
     /// in its style, joined at the corners and following the border radii, with the left and right sides left
     /// out of an inline box fragment that doesn't start or end the box.
     void PaintFragmentBorders(GraphicsContext &context, const css::ComputedStyle &style,
-                              const LayoutRect &rect, float deviceScaleFactor, bool includeLeft = true,
-                              bool includeRight = true, BleedAvoidance bleed = BleedAvoidance::None) noexcept
+                              const LayoutRect &rect, float deviceScaleFactor,
+                              RectEdges<bool> closedEdges = RectEdges<bool> {true},
+                              BleedAvoidance bleed = BleedAvoidance::None) noexcept
     {
-      BorderPainter(context, deviceScaleFactor)
-        .PaintBorder(rect, style, bleed,
-                     RectEdges<bool> {true, bool {includeRight}, true, bool {includeLeft}});
+      BorderPainter(context, deviceScaleFactor).PaintBorder(rect, style, bleed, closedEdges);
+    }
+
+    /// @brief The sides of @p item, a piece of an inline box, that it has: all of them if it's in one piece
+    /// or its decorations are cloned, or else its box's start side on its first piece and its end side on its
+    /// last, in the box's writing mode, as the render tree's inline boxes have them.
+    /// @see https://drafts.csswg.org/css-break-3/#break-decoration
+    KRYS_NODISCARD RectEdges<bool> InlineFragmentClosedEdges(const layout::InlineFragment &item) noexcept
+    {
+      const auto &style = item.GeneratingBox->Style();
+      auto closedEdges = RectEdges<bool> {true};
+      if (style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
+      {
+        return closedEdges;
+      }
+      closedEdges.SetStart(item.IsFirstForBox, style.GetWritingMode());
+      closedEdges.SetEnd(item.IsLastForBox, style.GetWritingMode());
+      return closedEdges;
     }
 
     /// @brief The image @p fragment shows: its generated image drawn into @p rect, or else its box's.
@@ -1473,7 +1489,8 @@ namespace krys::web::painting
       auto bordersFirst = bleed == BleedAvoidance::BackgroundOverBorder;
       if (fragment.PaintsOwnBorders && bordersFirst)
       {
-        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, true, true, bleed);
+        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, RectEdges<bool> {true},
+                             bleed);
       }
       if (fragment.PaintsOwnBackground && fragment.GeneratingBox.get() != scope.CanvasBackgroundBox
           && HasFragmentBackground(style))
@@ -1486,7 +1503,8 @@ namespace krys::web::painting
                                         css::computed::ShadowStyle::Inset);
       if (fragment.PaintsOwnBorders && !bordersFirst)
       {
-        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, true, true, bleed);
+        PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, RectEdges<bool> {true},
+                             bleed);
       }
       if (bleed == BleedAvoidance::UseTransparencyLayer)
       {
@@ -2671,12 +2689,13 @@ namespace krys::web::painting
       auto clipRect = itemRect;
       clipRect.SetY(itemRect.Y() - outsets.Top());
       clipRect.SetHeight(itemRect.Height() + outsets.Top() + outsets.Bottom());
-      if (item.IsFirstForBox)
+      auto closedEdges = InlineFragmentClosedEdges(item);
+      if (closedEdges.Left())
       {
         clipRect.SetX(itemRect.X() - outsets.Left());
         clipRect.SetWidth(itemRect.Width() + outsets.Left());
       }
-      if (item.IsLastForBox)
+      if (closedEdges.Right())
       {
         clipRect.SetWidth(clipRect.Width() + outsets.Right());
       }
@@ -2716,10 +2735,7 @@ namespace krys::web::painting
                       css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingRight(), basis, zoom),
                       css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingBottom(), basis, zoom),
                       css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingLeft(), basis, zoom)};
-      // Cloned, each fragment has all its sides.
-      auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
-      area.ClosedEdges = {true, bool {item.IsLastForBox || clones}, true,
-                          bool {item.IsFirstForBox || clones}};
+      area.ClosedEdges = InlineFragmentClosedEdges(item);
       area.TextFragment = &fragment;
       area.TextOffset = offset;
       area.TextInlineBox = item.GeneratingBox.get();
@@ -3848,9 +3864,7 @@ namespace krys::web::painting
           // Its outer shadow, background and inset shadow, with the sides it doesn't have left out.
           auto clonesShadow = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
           auto inOnePiece = (item.IsFirstForBox && item.IsLastForBox) || clonesShadow;
-          auto shadowEdges =
-            inOnePiece ? RectEdges<bool> {true}
-                       : RectEdges<bool> {true, bool {item.IsLastForBox}, true, bool {item.IsFirstForBox}};
+          auto shadowEdges = inOnePiece ? RectEdges<bool> {true} : InlineFragmentClosedEdges(item);
           auto carriesShadow =
             HasFragmentBackground(style)
             && FragmentShadowGoesWithBackground(style, BleedAvoidance::None, false, !inOnePiece);
@@ -3876,8 +3890,7 @@ namespace krys::web::painting
                                       deviceScaleFactor, true);
             continue;
           }
-          PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, item.IsFirstForBox || clones,
-                               item.IsLastForBox || clones);
+          PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, InlineFragmentClosedEdges(item));
         }
         if (!layer && line.EllipsisRect && IsFragmentVisible(fragment.GeneratingBox->Style()))
         {

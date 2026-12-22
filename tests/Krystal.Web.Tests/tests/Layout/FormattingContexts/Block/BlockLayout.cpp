@@ -29,6 +29,7 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 #include <cmath>
+#include <fstream>
 
 namespace krys::web::layout::tests
 {
@@ -169,8 +170,26 @@ namespace krys::web::layout::tests
       {
         for (const auto &item : line.Items)
         {
-          // Bounding boxes are taken in the container first, as the render tree takes them.
+          // Bounding boxes are taken in the container first, as the render tree takes them, and text's from
+          // where it is between layout units.
           auto itemRect = item.Rect;
+          if (Is<InlineTextBox>(*item.GeneratingBox))
+          {
+            auto vertical = fragment.GeneratingBox->Style().GetWritingMode().IsVertical();
+            auto start = vertical ? item.TextTop : item.TextLeft;
+            auto first = LayoutUnit::FromFloatFloor(start);
+            auto last = LayoutUnit::FromFloatCeil(start + (item.LineRight - item.LineLeft));
+            if (vertical)
+            {
+              itemRect.SetY(first);
+              itemRect.SetHeight(last - first);
+            }
+            else
+            {
+              itemRect.SetX(first);
+              itemRect.SetWidth(last - first);
+            }
+          }
           auto it = std::ranges::find(boundingBoxes, item.GeneratingBox.get(),
                                       &std::pair<const Box *, LayoutRect>::first);
           if (it == boundingBoxes.end())
@@ -194,8 +213,14 @@ namespace krys::web::layout::tests
       };
       for (auto &[box, rect] : boundingBoxes)
       {
+        // One with no width (an empty inline box) keeps none.
+        auto isEmpty = !rect.Width();
         rect =
           flipsHorizontally ? flip(BlockLayoutEnclosingRect(flip(rect))) : BlockLayoutEnclosingRect(rect);
+        if (isEmpty)
+        {
+          rect.SetWidth(0_lu);
+        }
         rect.MoveBy(offset);
         // An anonymous atomic inline-level box, such as an anonymous inline table, has no node.
         auto *node = tree.GeneratingNode(*box);
@@ -227,8 +252,11 @@ namespace krys::web::layout::tests
         else if (auto *inlineRenderer = DynamicDowncast<RenderInline>(renderer))
         {
           // Around the blocks inside it, the render tree's bounding box takes in the lines around them in
-          // its own way; the painting tests compare what's drawn there.
-          if (ContainsBlockInInlineBox(*box))
+          // its own way; the painting tests compare what's drawn there. In `vertical-lr`, it's mirrored in
+          // its line (KNOWN-ISSUES.md).
+          if (ContainsBlockInInlineBox(*box)
+              || fragment.GeneratingBox->Style().GetWritingMode().ComputedWritingMode()
+                   == StyleWritingMode::VerticalLr)
           {
             continue;
           }
@@ -3739,6 +3767,274 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       CheckBlockLayoutMatchesRenderTree(
         utf8_string(style)
         + u8R"html(<div id=m class=m style="height: 60px; column-fill: auto; widows: 2"><span id=g>one<br>two<br><div id=h style="height: 15px"></div>three<br>four</span></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: an inline box in vertical-lr is where its text is in its line",
+            "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // Its line's over side is its block end, so its block offset in the line is mirrored, as its text's is.
+    // (The render tree's bounding box isn't; KNOWN-ISSUES.md.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" })html"
+      u8R"html(</style><div style="writing-mode: vertical-lr"><span>前</span></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x15.015625\n"
+             u8"    body at (0,0) size 800x15.015625\n"
+             u8"      div at (0,0) size 20x15.015625\n"
+             u8"        line at (0,0) size 20x15.015625\n"
+             u8"          span at (2,0) size 17x15.015625\n"
+             u8"          \"前\" at (2,0) size 17x15.015625\n");
+  }
+
+  TEST_CASE("BlockLayout: a block-level ruby container keeps its content in order",
+            "[Layout][BlockLayout][css-ruby-1]")
+  {
+    // A ruby inside it is a child of its own, and each run of content around one is in an anonymous ruby
+    // container, in order. (The render tree puts what comes after it in the first one; KNOWN-ISSUES.md.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" }</style>)html"
+      u8R"html(<ruby style="float: left">aaa<rt>x</rt><ruby>bbb<rt>y</rt></ruby>ccc<rt>z</rt></ruby>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x28\n"
+             u8"    body at (0,0) size 800x0\n"
+             u8"      ruby at (0,0) size 77.390625x28\n"
+             u8"        line at (0,0) size 77.390625x28\n"
+             u8"          (anonymous) at (0,9) size 26.6875x17\n"
+             u8"          (anonymous) at (0,9) size 26.6875x17\n"
+             u8"          rt at (0,0) size 26.6875x9\n"
+             u8"          \"aaa\" at (0,9) size 26.6875x17\n"
+             u8"          ruby at (26.6875,9) size 26.6875x17\n"
+             u8"          (anonymous) at (26.6875,9) size 26.6875x17\n"
+             u8"          rt at (26.6875,0) size 26.6875x9\n"
+             u8"          \"bbb\" at (26.6875,9) size 26.6875x17\n"
+             u8"          (anonymous) at (53.390625,9) size 24x17\n"
+             u8"          (anonymous) at (53.390625,9) size 24x17\n"
+             u8"          rt at (53.390625,0) size 24x9\n"
+             u8"          \"ccc\" at (53.390625,9) size 24x17\n"
+             u8"        rt at (0,0) size 26.6875x9\n"
+             u8"          line at (0,0) size 26.6875x9\n"
+             u8"            \"x\" at (11.34375,0) size 4x9\n"
+             u8"        rt at (26.6875,0) size 26.6875x9\n"
+             u8"          line at (0,0) size 26.6875x9\n"
+             u8"            \"y\" at (11.34375,0) size 4x9\n"
+             u8"        rt at (53.390625,0) size 24x9\n"
+             u8"          line at (0,0) size 24x9\n"
+             u8"            \"z\" at (10,0) size 4x9\n");
+  }
+
+  TEST_CASE("BlockLayout: ruby matches the render tree", "[Layout][BlockLayout][css-ruby-1]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("simple")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r>漢<rt id=t>kan</rt>字<rt id=u>ji</rt></ruby> after</div>)html");
+    }
+    SECTION("rb")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d>before <ruby id=r><rb id=b>base</rb><rt id=t>annotation text</rt></ruby> after</div>)html");
+    }
+    SECTION("no base")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style) + u8R"html(<div id=d>x<ruby id=r><rt id=t>top</rt></ruby>y</div>)html");
+    }
+    SECTION("wide annotation")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="width: 120px">Some text <ruby id=r>a<rt id=t>a very long annotation</rt></ruby> and more text to wrap over lines</div>)html");
+    }
+    SECTION("block ruby")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r style="float: left; background: #eef">base<rt id=t>ann</rt></ruby>after</div>)html");
+    }
+    SECTION("align")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r style="ruby-align: start">ab<rt>a long one</rt></ruby> <ruby style="ruby-align: center">ab<rt>a long one</rt></ruby> <ruby style="ruby-align: space-between">wide base text<rt>a b</rt></ruby> <ruby style="ruby-align: space-around">wide base text<rt>a b</rt></ruby></div>)html");
+    }
+    SECTION("overhang")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d>漢字<ruby id=r>字<rt>longer annotation</rt></ruby>漢字 <ruby style="ruby-overhang: none">字<rt>longer annotation</rt></ruby>字</div>)html");
+    }
+    SECTION("inter-character")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r style="ruby-position: inter-character">漢<rt>かん</rt>字<rt>じ</rt></ruby> text</div>)html");
+    }
+    SECTION("vertical")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="writing-mode: vertical-rl; height: 200px"><ruby id=r>漢<rt>かん</rt>字<rt>じ</rt></ruby>テキスト<ruby style="ruby-position: under">下<rt>した</rt></ruby></div>)html");
+    }
+    SECTION("vertical-lr spans")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="writing-mode: vertical-lr; height: 200px"><span id=p>前</span><ruby id=r>漢<rt>かん</rt></ruby><span id=q>後</span></div>)html");
+    }
+    SECTION("vertical-lr under")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="writing-mode: vertical-lr; height: 200px"><span id=p>前</span><ruby id=r style="ruby-position: under">漢<rt>かん</rt></ruby><span id=q>後</span></div>)html");
+    }
+    SECTION("shrink to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="float: left">a <ruby id=r>b<rt id=t>a long annotation</rt></ruby> c</div><div id=e style="display: inline-block; border: 1px solid">x<ruby>wide base<rt>y</rt></ruby></div><div id=f style="width: min-content">a <ruby>b<rt>annotation words</rt></ruby> c</div><div id=g style="width: max-content">a <ruby>b<rt>annotation words</rt></ruby> c</div>)html");
+    }
+    SECTION("bidi isolation")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d>abc עב<ruby id=r>רית<rt>x</rt></ruby> def</div><div id=e dir=rtl>abc <ruby id=s>de<rt>y</rt></ruby>f ghi</div><div id=f>a <ruby id=u>עב<rt>x</rt>רית<rt>y</rt>12<rt>z</rt></ruby> b</div>)html");
+    }
+    SECTION("vertical latin annotations")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="writing-mode: vertical-rl; height: 160px; line-height: 22px">Text <ruby id=r>base<rt id=t>over</rt></ruby> and <ruby id=s style="ruby-position: under">more<rt id=u>under</rt></ruby></div>)html");
+    }
+    SECTION("vertical-lr plain")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="writing-mode: vertical-lr; height: 200px"><span id=p>前</span>漢<span id=q>後</span></div>)html");
+    }
+    SECTION("vertical-lr")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="writing-mode: vertical-lr; height: 200px"><ruby id=r>漢<rt>かん</rt>字<rt>じ</rt></ruby>テキスト</div>)html");
+    }
+    SECTION("nested")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r><ruby id=s>漢<rt>kan</rt></ruby><rt>outer</rt></ruby> x</div>)html");
+    }
+    SECTION("wrapping")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="width: 60px">a <ruby id=r>one<rt>1</rt>two<rt>2</rt>three<rt>3</rt>four<rt>4</rt></ruby> b <ruby>longbasetext<rt>x</rt></ruby> c</div>)html");
+    }
+    SECTION("styled annotation")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r>base<rt id=t style="padding: 2px 4px; border: 1px solid; background: yellow; margin: 0 3px">ann</rt></ruby> after</div>)html");
+    }
+    SECTION("styled base")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r style="padding: 0 5px; border: 2px solid; background: #ccc"><rb id=b style="padding: 0 3px; background: pink">base</rb><rt>ann</rt></ruby> after</div>)html");
+    }
+    SECTION("multiple bases")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r><rb>漢</rb><rb>字</rb><rt>かん</rt><rt>じ</rt></ruby> x</div>)html");
+    }
+    SECTION("white space")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r> 漢 <rt> kan </rt> 字 <rt>ji</rt> </ruby> after</div>)html");
+    }
+    SECTION("rp")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r>漢<rp>(</rp><rt>kan</rt><rp>)</rp></ruby></div>)html");
+    }
+    SECTION("line height")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="line-height: 1"><ruby id=r>base<rt style="font-size: 20px">big ann</rt></ruby> text<br>second line <ruby>b<rt>a</rt></ruby></div>)html");
+    }
+    SECTION("rtl")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d dir=rtl>עברית <ruby id=r>漢<rt>kan</rt>字<rt>ji</rt></ruby> more</div>)html");
+    }
+    SECTION("justify")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="width: 150px; text-align: justify">some words <ruby id=r>base<rt>ann</rt></ruby> and some more words to wrap a line</div>)html");
+    }
+    SECTION("inline-block in base")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r><span id=i style="display: inline-block; width: 30px; height: 25px; background: teal"></span><rt>ann</rt></ruby> after</div>)html");
+    }
+    SECTION("not a ruby container")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d>x<ruby id=r style="display: block">a<rt id=t>b</rt></ruby>y <ruby id=s style="display: contents">c<rt id=u>d</rt></ruby>z</div>)html");
+    }
+    SECTION("contents")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r><span style="display: contents">漢<rt>kan</rt></span>字</ruby></div>)html");
+    }
+    SECTION("empty")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d>a<ruby id=r></ruby>b<ruby><rt></rt></ruby>c<ruby>x<rt></rt></ruby>d</div>)html");
+    }
+    SECTION("block ruby elements")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r style="float: left"><rb id=b>漢</rb><rt>kan</rt><ruby id=s>字<rt>ji</rt></ruby></ruby><ruby style="position: absolute; left: 200px">abs<rt>x</rt></ruby>after</div>)html");
+    }
+    SECTION("float in base")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r>base<span id=f style="float: left; width: 20px; height: 20px; background: red"></span><rt>ann</rt></ruby> text</div>)html");
+    }
+    SECTION("annotation font")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d style="font-size: 30px"><ruby id=r>大<rt>おお</rt></ruby>きい<ruby style="font-size: 12px">小<rt style="font-size: 20px">ちい</rt></ruby></div>)html");
+    }
+    SECTION("over under")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=d><ruby id=r style="ruby-position: under">base<rt id=t>under</rt></ruby> <ruby id=s>top<rt>over</rt></ruby></div>)html");
     }
   }
 

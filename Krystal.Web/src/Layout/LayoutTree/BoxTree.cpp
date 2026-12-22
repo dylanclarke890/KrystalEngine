@@ -309,6 +309,20 @@ namespace krys::web::layout
       return style;
     }
 
+    /// @brief The style of an anonymous ruby container or ruby base box in a box styled @p parentStyle: a
+    /// base's text doesn't wrap, as the render tree's doesn't. (Its ruby container is already isolated for
+    /// bidi.)
+    KRYS_NODISCARD css::ComputedStyle BoxTreeAnonymousRubyStyle(const css::ComputedStyle &parentStyle,
+                                                                css::computed::Display display) noexcept
+    {
+      auto style = CreateAnonymousStyleWithDisplay(parentStyle, display);
+      if (display == css::computed::Display::RubyBase)
+      {
+        style.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
+      }
+      return style;
+    }
+
     struct BoxTreeBuilder
     {
       Document &Document;
@@ -381,7 +395,9 @@ namespace krys::web::layout
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
                        || display == css::computed::Display::InlineBlock || isListItem
                        || display == css::computed::Display::TableCell
-                       || display == css::computed::Display::TableCaption;
+                       || display == css::computed::Display::TableCaption
+                       || display == css::computed::Display::RubyAnnotation
+                       || display == css::computed::Display::RubyBlock;
         auto isTable =
           display == css::computed::Display::Table || display == css::computed::Display::InlineTable;
         auto isRowGroup = display == css::computed::Display::TableRowGroup
@@ -395,7 +411,8 @@ namespace krys::web::layout
                       || display == css::computed::Display::InlineGrid
                       || display == css::computed::Display::GridLanes
                       || display == css::computed::Display::InlineGridLanes;
-        if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn && !isFlex
+        auto isRuby = display == css::computed::Display::Ruby || display == css::computed::Display::RubyBase;
+        if (!isBlock && !isTable && !isRowGroup && !isRow && !isColumnGroup && !isColumn && !isFlex && !isRuby
             && display != css::computed::Display::Inline)
         {
           return nullptr;
@@ -440,6 +457,10 @@ namespace krys::web::layout
         }
         else if (isColumn)
         {
+        }
+        else if (display == css::computed::Display::RubyBlock)
+        {
+          AppendRubyBlockChildren(*box, *element);
         }
         else if (isBlock)
         {
@@ -1637,10 +1658,82 @@ namespace krys::web::layout
       /// line of their own in the inline content.
       void AppendInlineBoxChildren(ElementBox &parentBox, Element &parent) noexcept
       {
-        for (auto &box : WrapTablePartsInAnonymousTables(parentBox, CreateChildBoxes(parent, parentBox),
-                                                         css::computed::Display::InlineTable))
+        auto children = WrapTablePartsInAnonymousTables(parentBox, CreateChildBoxes(parent, parentBox),
+                                                        css::computed::Display::InlineTable);
+        if (parentBox.Style().Display() == css::computed::Display::Ruby)
+        {
+          AppendRubyContainerChildren(parentBox, krys::move(children));
+          return;
+        }
+        for (auto &box : children)
         {
           parentBox.AppendChild(krys::move(box));
+        }
+      }
+
+      /// @brief Appends @p children to the ruby container @p ruby: its ruby bases and annotations, with what
+      /// else is in it in the base before it, or in an anonymous base, and an empty anonymous base before an
+      /// annotation that has none, as the render tree builds them.
+      /// @see https://drafts.csswg.org/css-ruby-1/#anon-gen-anon-ruby
+      void AppendRubyContainerChildren(ElementBox &ruby, List<UniquePtr<Box>> children) noexcept
+      {
+        for (auto &box : children)
+        {
+          auto display = box->Style().Display();
+          auto *last = ruby.LastChild();
+          auto lastIsBase = last && last->Style().Display() == css::computed::Display::RubyBase;
+          if (Is<ElementBox>(*box)
+              && (display == css::computed::Display::RubyBase
+                  || display == css::computed::Display::RubyAnnotation))
+          {
+            if (display == css::computed::Display::RubyAnnotation && !lastIsBase)
+            {
+              ruby.AppendChild(CreateUnique<ElementBox>(
+                Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+                BoxTreeAnonymousRubyStyle(ruby.Style(), css::computed::Display::RubyBase)));
+            }
+            ruby.AppendChild(krys::move(box));
+            continue;
+          }
+          if (!lastIsBase)
+          {
+            auto base = CreateUnique<ElementBox>(
+              Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+              BoxTreeAnonymousRubyStyle(ruby.Style(), css::computed::Display::RubyBase));
+            base->AppendChild(krys::move(box));
+            ruby.AppendChild(krys::move(base));
+            continue;
+          }
+          // The base is the ruby's last child, which the ruby only gives out as const.
+          const_cast<ElementBox &>(Downcast<ElementBox>(*last)).AppendChild(krys::move(box));
+        }
+      }
+
+      /// @brief Appends the boxes @p parent's children generate to the block-level ruby container @p block:
+      /// ruby containers as they are, and each run of what else is in it in an anonymous ruby container, as
+      /// the render tree builds them (but in order; KNOWN-ISSUES.md).
+      void AppendRubyBlockChildren(ElementBox &block, Element &parent) noexcept
+      {
+        ElementBox *ruby = nullptr;
+        for (auto &box : CreateChildBoxes(parent, block))
+        {
+          if (Is<ElementBox>(*box) && box->Style().Display() == css::computed::Display::Ruby)
+          {
+            block.AppendChild(krys::move(box));
+            ruby = nullptr;
+            continue;
+          }
+          if (!ruby)
+          {
+            auto anonymousRuby = CreateUnique<ElementBox>(
+              Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+              BoxTreeAnonymousRubyStyle(block.Style(), css::computed::Display::Ruby));
+            ruby = anonymousRuby.get();
+            block.AppendChild(krys::move(anonymousRuby));
+          }
+          List<UniquePtr<Box>> one;
+          one.push_back(krys::move(box));
+          AppendRubyContainerChildren(*ruby, krys::move(one));
         }
       }
     };

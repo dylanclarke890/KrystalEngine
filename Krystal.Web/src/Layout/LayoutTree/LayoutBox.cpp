@@ -316,7 +316,7 @@ namespace krys::web::layout
     return display == css::computed::Display::Block || display == css::computed::Display::ListItem
            || display == css::computed::Display::Table || display == css::computed::Display::Flex
            || display == css::computed::Display::Grid || display == css::computed::Display::GridLanes
-           || display == css::computed::Display::FlowRoot;
+           || display == css::computed::Display::FlowRoot || display == css::computed::Display::RubyBlock;
   }
 
   bool Box::IsBlockBox() const noexcept
@@ -371,7 +371,8 @@ namespace krys::web::layout
     auto display = _style.Display();
     return display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
            || display == css::computed::Display::ListItem || display == css::computed::Display::RubyBlock
-           || IsInlineBlockBox() || IsTableCell() || IsTableCaption(); // FIXME: And not a replaced element.
+           || display == css::computed::Display::RubyAnnotation || IsInlineBlockBox() || IsTableCell()
+           || IsTableCaption(); // FIXME: And not a replaced element.
   }
 
   bool Box::IsLayoutContainmentBox() const noexcept
