@@ -4861,8 +4861,6 @@ namespace krys::web::layout
           default: break;
         }
         auto top = std::max(0_lu, (edges.Border.Top - size.Height()) / 2);
-        // The content's floats look at the geometry of what's before them.
-        _layoutState->EnsureGeometryForBox(legend).SetTopLeft({left, top});
         auto space = std::max(0_lu, top + size.Height() + laidOut.Margin.Bottom - edges.Border.Top);
         return {krys::move(laidOut), {left, top}, contentWidth, edges.Border.Top, space};
       }

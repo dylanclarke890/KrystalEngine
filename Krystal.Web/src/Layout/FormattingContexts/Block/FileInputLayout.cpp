@@ -49,7 +49,7 @@ namespace krys::web::layout
                             LayoutUnit width) noexcept
   {
     const auto *files = input.Files();
-    if (!files || width <= 0)
+    if (!files)
     {
       return {};
     }

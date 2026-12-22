@@ -2125,6 +2125,44 @@ namespace krys::boo::tests
       {{u8"a", {0, 15}}, {u8"b", {0, 15}}, {u8"c", {0, 9}}});
   }
 
+  TEST_CASE("FragmentPainting: fieldsets with uncommon legends match the render tree's",
+            "[FragmentPainting][html-fieldsets]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset legends after content",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } p { margin: 0; background: pink }</)html"
+      u8R"html(style><fieldset style="border-width: 6px"><p style="position: relative; top: -)html"
+      u8R"html(14px; left: 9px">before</p><legend style="position: relative; background: aqua)html"
+      u8R"html(">Legend</legend>text</fieldset><fieldset style="border-width: 6px"><legend st)html"
+      u8R"html(yle="margin-bottom: -20px; background: aqua">Up</legend>text</fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset columns with positioned legends",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } p { margin: 0; background: pink } f)html"
+      u8R"html(ieldset { columns: 2 }</style><fieldset><legend style="position: relative; bac)html"
+      u8R"html(kground: aqua">Legend</legend>one two three four five six seven eight nine ten)html"
+      u8R"html(</fieldset><fieldset><legend>a <b style="position: relative; top: 4px; backgro)html"
+      u8R"html(und: aqua">Legend</b></legend>one two three four five six seven eight nine ten)html"
+      u8R"html(</fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "fieldset legends with columns",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } p { margin: 0; background: pink } f)html"
+      u8R"html(ieldset { height: 60px; width: 110px; float: left; padding: 3px }</style><fiel)html"
+      u8R"html(dset id=a style="overflow: hidden"><legend style="columns: 2; width: 90px; bac)html"
+      u8R"html(kground: aqua">a b c d e f g h i</legend><p>one two three four five six seven )html"
+      u8R"html(eight nine</p></fieldset><fieldset id=b style="overflow: hidden; position: rel)html"
+      u8R"html(ative"><legend style="columns: 2; width: 90px; background: aqua">a b c d e f g)html"
+      u8R"html( h i</legend><p>one two three four five six seven eight nine</p></fieldset><fi)html"
+      u8R"html(eldset id=c style="overflow: clip"><legend style="columns: 2; width: 90px; bac)html"
+      u8R"html(kground: aqua">a b c d e f g h i</legend><p>one two three four five six seven )html"
+      u8R"html(eight nine</p></fieldset><fieldset id=d style=""><legend style="columns: 2; wi)html"
+      u8R"html(dth: 90px; background: aqua">a b c d e f g h i</legend><p>one two three four f)html"
+      u8R"html(ive six seven eight nine</p></fieldset>)html",
+      {{u8"a", {0, 11}}, {u8"b", {0, 11}}});
+  }
+
   TEST_CASE("FragmentPainting: a clipping fieldset leaves the layers in its legend whole",
             "[FragmentPainting][html-fieldsets]")
   {

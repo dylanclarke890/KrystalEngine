@@ -102,6 +102,8 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - `RenderBox::ShrinkToAvoidFloats` checks the physical `width` for auto rather than the inline size, so in a vertical writing mode a block formatting context root with a `width` (its block size) doesn't narrow beside floats and goes past them, while one with a `height` (its inline size) does narrow. The new pipeline narrows by the inline size (`BlockLayout: float avoiders with a block size in vertical writing modes`).
 - A fieldset sized by a content-box `aspect-ratio`, or by a percentage height in a table cell, counts what its legend adds to its border twice in the render tree. The new pipeline counts it once (`BlockLayout: what a legend adds to its fieldset's border counts once`).
 - A floated `overflow: scroll` fieldset whose legend leaves less room than its scrollbar takes makes the block formatting context around it higher than its margin box in the render tree. The new pipeline contains it at its height (`BlockLayout: a floated fieldset too short for its scrollbar is contained at its height`).
+- `RenderFlexibleBox` doesn't flex a column's items in the height size containment gives the container (`contain-intrinsic-size`), so they keep the height of their content. The new pipeline flexes them (`BlockLayout: items flex in the height a size contained fieldset has past its legend`).
+- `ShouldUseMarginBoxAsBaseline` (`LayoutIntegrationBoxGeometryUpdater.cpp`) gives up on the baseline of a fieldset with a vertical scrollbar, so an inline-block around it sits on its bottom edge. The new pipeline takes the fieldset's own baseline (`BlockLayout: an inline-block takes its baseline from a scrolling fieldset in it`).
 
 ### Missing
 

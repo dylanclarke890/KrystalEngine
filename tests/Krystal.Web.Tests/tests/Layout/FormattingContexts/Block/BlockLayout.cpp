@@ -6213,4 +6213,65 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
     CHECK(fragments.Children.front().BorderBoxRect.Height() == 60_lu);
   }
+
+  TEST_CASE("BlockLayout: fieldsets with uncommon legends match the render tree",
+            "[Layout][BlockLayout][html:the-fieldset-and-legend-elements][html-fieldsets]")
+  {
+    SECTION("baselines from clipping fieldsets")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <div style="display: inline-block"><fieldset style="overflow: hidd)html"
+        u8R"html(en"><legend>Legend</legend>one<br>two</fieldset></div>)html");
+    }
+    SECTION("legends taller than columns")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><fieldset style="columns: 2; height: 30px"><legend>one<br>two<br>three<)html"
+        u8R"html(p style="break-before: column">four</p></legend>one two three four</fieldset><)html"
+        u8R"html(fieldset style="columns: 2"><legend><p style="column-span: all">s</p>x</legend)html"
+        u8R"html(>one two</fieldset>)html");
+    }
+    SECTION("legends pulled up by their margin")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><fieldset style="border-width: 6px"><legend style="margin-bottom: -20px)html"
+        u8R"html(">Legend</legend>text</fieldset><fieldset style="border-width: 6px"><legend st)html"
+        u8R"html(yle="margin-bottom: -4px">Legend</legend>text</fieldset>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: items flex in the height a size contained fieldset has past its legend",
+            "[Layout][BlockLayout][html:the-fieldset-and-legend-elements][html-fieldsets]")
+  {
+    // The render tree doesn't flex them in a contained height (KNOWN-ISSUES.md).
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } fi)html"
+      u8R"html(eldset, legend { margin: 0; padding: 0; border: 0 }</style><fieldset style="di)html"
+      u8R"html(splay: flex; flex-direction: column; contain: size; contain-intrinsic-size: 10)html"
+      u8R"html(0px 90px"><legend style="height: 20px"></legend><p style="flex: 1; margin: 0">)html"
+      u8R"html(</p></fieldset>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto dump = DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
+    INFO(reinterpret_cast<const char *>(dump.c_str()));
+    CHECK(dump.find(u8"p at (0,20) size 800x70") != utf8_string::npos);
+  }
+
+  TEST_CASE("BlockLayout: an inline-block takes its baseline from a scrolling fieldset in it",
+            "[Layout][BlockLayout][html:the-fieldset-and-legend-elements][html-fieldsets]")
+  {
+    // The render tree doesn't, if the fieldset has a vertical scrollbar (KNOWN-ISSUES.md).
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } fi)html"
+      u8R"html(eldset, legend { margin: 0; padding: 0; border: 0 }</style>x<div style="displa)html"
+      u8R"html(y: inline-block"><fieldset style="overflow: scroll">y</fieldset></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto dump = DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
+    INFO(reinterpret_cast<const char *>(dump.c_str()));
+    CHECK(dump.find(u8"\"x\" at (0,1) size") != utf8_string::npos);
+  }
 }

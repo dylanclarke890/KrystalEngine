@@ -176,10 +176,9 @@ namespace krys::web::layout
       return true;
     }
 
-    // `overflow: clip` doesn't.
+    // `overflow: clip` doesn't, and an axis is only clipped if the other is too, or is visible.
     // @see https://drafts.csswg.org/css-overflow-3/#valdef-overflow-clip
-    if (IsBlockBox() && !IsOverflowVisible() && _style.OverflowX() != css::computed::Overflow::Clip
-        && _style.OverflowY() != css::computed::Overflow::Clip)
+    if (IsBlockBox() && !IsOverflowVisible() && _style.OverflowX() != css::computed::Overflow::Clip)
     {
       return true;
     }

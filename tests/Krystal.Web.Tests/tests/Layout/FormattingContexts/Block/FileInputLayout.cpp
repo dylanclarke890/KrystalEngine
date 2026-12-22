@@ -34,6 +34,7 @@ namespace krys::web::layout::tests
     CHECK(FileInputContentWidth(*many, style, 177_lu) == 351_lu);
 
     CHECK(FileInputText(*one, style, 0_lu).empty());
+    CHECK(FileInputText(*one, style, -20_lu).empty());
     CHECK(FileInputText(*one, style, 160_lu) == u8"no file selected");
     CHECK(FileInputText(*many, style, 170_lu) == u8"no files selected");
 
