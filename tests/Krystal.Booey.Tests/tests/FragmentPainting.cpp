@@ -1588,4 +1588,37 @@ namespace krys::boo::tests
       u8R"html(<div style="position: fixed; right: 0; bottom: 0; width: auto; height: auto; padding: 4px; )html"
       u8R"html(background: yellow; border: 1px solid">Fixed</div>)html");
   }
+
+  TEST_CASE("FragmentPainting: multi-column containers match the render tree's",
+            "[FragmentPainting][css-multicol-1]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 12px/16px "Liberation Sans" } )html"
+      u8R"html(.m { width: 200px; margin: 0 8px 12px 0; padding: 4px; float: left; border: 2px solid #238; )html"
+      u8R"html(background: #dde4ff; columns: 3; column-gap: 12px; column-rule: 4px solid #c35 } )html"
+      u8R"html(.two { columns: 2; column-rule: 6px dashed #284 } .b { height: 20px; background: #3a6 } )html"
+      u8R"html(.alt { background: #e83 } .t { height: 70px; background: #64a } )html"
+      u8R"html(.avoid { break-inside: avoid; height: 30px; background: #29b } .break { break-before: column } )html"
+      u8R"html(.clip { overflow: hidden; height: 50px } .fixed { height: 60px; column-fill: auto }</style>)html";
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol blocks",
+      utf8_string(style)
+        + u8R"html(<div class=m><div class=b></div><div class="b alt"></div><div class=t></div><div class=b></div><div class="b alt"></div></div>)html"
+          u8R"html(<div class="m two"><div class=b></div><div class=avoid></div><div class="b alt break"></div></div>)html"
+          u8R"html(<div class="m clip"><div class=t></div><div class="t alt"></div><div class=t></div><div class="t alt"></div></div>)html"
+          u8R"html(<div class="m fixed"><div class=t></div><div class="b alt"></div><div class=t></div></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol text",
+      utf8_string(style)
+        + u8R"html(<div class=m><p style="margin: 0">Text across the columns, as many lines as it takes to fill them with words, <b>bold</b> and <u>underlined</u>.</p></div>)html"
+          u8R"html(<div class="m two" style="column-rule-style: double; column-rule-width: 7px">Text right in the container, <span style="background: #fc8; outline: 1px solid">over lines</span> that break across columns.</div>)html");
+    // Boxes painted as layers, in the columns showing them.
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol layers",
+      utf8_string(style)
+        + u8R"html(<div class="m two"><div style="position: relative; left: 4px; top: 4px; height: 20px; background: #d26"></div><div class=b></div>)html"
+          u8R"html(<div class="b alt"></div><div style="transform: rotate(10deg); height: 20px; background: #36c"></div></div>)html"
+          u8R"html(<div class=m><div class=b></div><div style="position: relative; height: 60px; background: #d26; opacity: 0.7; z-index: 1"></div><div class=b></div></div>)html"
+          u8R"html(<div class=m><div class=b></div><div style="height: 50px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html");
+  }
 }
