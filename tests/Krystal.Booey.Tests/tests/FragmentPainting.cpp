@@ -12,11 +12,14 @@
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
 
@@ -1821,8 +1824,9 @@ namespace krys::boo::tests
           u8R"html(group label="A group of options"><option>In it<option disabled>Off</optgroup><)html"
           u8R"html(option>Six</select>)html",
       {{u8"a", {0, 32}}, {u8"b", {0, 21}}, {u8"c", {0, 1'000}}});
-    // Focused, the selected rows are active, and a multiple one's focus ring is around its active row.
-    for (auto id : {u8"a", u8"b", u8"c", u8"d"})
+    // Focused, the selected rows are active, and the ring is around it all until Ctrl and an arrow key move
+    // along its rows, and then around the active one, or its first enabled option if none is.
+    for (auto id : {u8"a", u8"b", u8"c"})
     {
       CheckFragmentPaintingMatchesRenderTree(
         "focused list boxes",
@@ -1832,8 +1836,7 @@ namespace krys::boo::tests
             u8R"html(ption>In it<option disabled>Off</optgroup><option>Six</select> <select id=b mu)html"
             u8R"html(ltiple><option disabled>Off<option>First<option>Next</select> <select id=c siz)html"
             u8R"html(e=3><option>One<option selected>Second option<option>3<optgroup label="A group)html"
-            u8R"html( of options"><option>In it<option disabled>Off</optgroup><option>Six</select><)html"
-            u8R"html(select id=d multiple><option disabled>Off</select>)html",
+            u8R"html( of options"><option>In it<option disabled>Off</optgroup><option>Six</select>)html",
         {},
         [&](web::Document &document)
         {
@@ -1842,6 +1845,16 @@ namespace krys::boo::tests
           document.Selection().SetFocused(true);
           Downcast<web::HTMLElement>(*element).Focus();
           REQUIRE(document.Selection().IsFocusedAndActive());
+          auto &select = Downcast<web::HTMLSelectElement>(Downcast<web::HTMLElement>(*element));
+          (void)document.Frame()->GetEventHandler().KeyEvent(web::PlatformKeyboardEvent(
+            web::PlatformEvent::Type::RawKeyDown, u8"", u8"", u8"ArrowDown", u8"ArrowDown", 0x28, false,
+            false, false, {web::PlatformEvent::Modifier::ControlKey}, {}));
+          REQUIRE(select.AllowsNonContiguousSelection() == select.Multiple());
+          if (utf8_stringview(id) == u8"b")
+          {
+            select.SetActiveSelectionEndIndex(-1);
+            REQUIRE(select.ActiveSelectionEndListIndex() == -1);
+          }
         });
     }
 
@@ -1868,7 +1881,8 @@ namespace krys::boo::tests
       utf8_string(style)
         + u8R"html(<select size=3 style="visibility: hidden"><option style="visibility: visible; )html"
           u8R"html(background: red">Shown<option>Not</select> <select size=3 style="resize: both")html"
-          u8R"html(><option>One</select>)html");
+          u8R"html(><option>One<option selected>Second option<option>3<optgroup label="A group of)html"
+          u8R"html( options"><option>In it<option disabled>Off</optgroup><option>Six</select>)html");
     // Overlay scrollbars go over the rows.
     web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
     auto classic = MakeScopeExit([] { web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });

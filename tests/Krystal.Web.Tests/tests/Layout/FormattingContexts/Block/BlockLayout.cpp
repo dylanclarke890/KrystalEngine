@@ -401,6 +401,12 @@ namespace krys::web::layout::tests
             }
             const auto *text = DynamicDowncast<RenderText>(menu->InnerRenderer()->FirstChild());
             REQUIRE(text);
+            // Its text's order doesn't show in where it is.
+            const auto &contentStyle = child.Children.front().GeneratingBox->Style();
+            const auto &expectedStyle = menu->InnerRenderer()->Style();
+            CHECK(contentStyle.GetWritingMode() == expectedStyle.GetWritingMode());
+            CHECK(contentStyle.UnicodeBidi() == expectedStyle.UnicodeBidi());
+            CHECK(contentStyle.TextAlign() == expectedStyle.TextAlign());
             if (!textRect.IsEmpty())
             {
               textRect = BlockLayoutEnclosingRect(textRect);
@@ -4504,7 +4510,8 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
           u8R"html(tion selected>Second option<option>3</select> <select id=c style="contain: siz)html"
           u8R"html(e; contain-intrinsic-size: 90px 40px"><option>One<option selected>Second optio)html"
           u8R"html(n<option>3</select> <select id=d style="contain: layout"><option>One<option se)html"
-          u8R"html(lected>Second option<option>3</select>)html");
+          u8R"html(lected>Second option<option>3</select>)html"
+          u8R"html( <select id=e style="contain: layout; height: 30.6px"><option>1</select>)html");
     }
     SECTION("first lines and letters")
     {

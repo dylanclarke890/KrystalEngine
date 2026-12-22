@@ -57,10 +57,9 @@ namespace krys::web::layout
     contentStyle.SetLogicalMinWidth(css::computed::MinimumSize::Fixed {0});
     if (style.AlignItems().IsCenter())
     {
-      // Centred, or at the top if it's higher.
+      // Centred, or at the top if it's higher, as auto margins leave it.
       contentStyle.SetMarginBefore(css::keywords::Auto {});
       contentStyle.SetMarginAfter(css::keywords::Auto {});
-      contentStyle.SetAlignSelf(css::keywords::FlowStart {});
     }
     contentStyle.SetPaddingBox(RenderTheme::Singleton().PopupInternalPaddingBox(style));
 
