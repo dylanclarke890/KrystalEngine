@@ -2146,6 +2146,24 @@ namespace krys::boo::tests
       u8R"html(und: aqua">Legend</b></legend>one two three four five six seven eight nine ten)html"
       u8R"html(</fieldset>)html");
     CheckFragmentPaintingMatchesRenderTree(
+      "fieldset legends past its columns",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } fieldset { columns: 2; margin-botto)html"
+      u8R"html(m: 30px }</style><fieldset><legend style="position: relative; top: 25px; backg)html"
+      u8R"html(round: aqua">Legend</legend>one two three four five six seven eight nine ten</)html"
+      u8R"html(fieldset><fieldset><legend>a <b style="position: relative; top: 35px; backgrou)html"
+      u8R"html(nd: aqua">Legend</b></legend>one two three four five six seven eight nine ten<)html"
+      u8R"html(/fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "columns clipped by fieldsets",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(fieldset { background: gold; margin: 4px } fieldset { height: 30px; width: 110)html"
+      u8R"html(px; float: left } div { columns: 2; background: pink }</style><fieldset style=)html"
+      u8R"html("overflow: hidden"><legend>Legend</legend><div>a b c d e f g h i j k l m n o p)html"
+      u8R"html( q r s t u v w x y z</div></fieldset><fieldset style="overflow: hidden; positi)html"
+      u8R"html(on: relative"><legend>Legend</legend><div>a b c d e f g h i j k l m n o p q r )html"
+      u8R"html(s t u v w x y z</div></fieldset>)html");
+    CheckFragmentPaintingMatchesRenderTree(
       "fieldset legends with columns",
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
       u8R"html(fieldset { background: gold; margin: 4px } p { margin: 0; background: pink } f)html"
