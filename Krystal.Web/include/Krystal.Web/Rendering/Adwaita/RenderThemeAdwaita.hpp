@@ -37,11 +37,11 @@ namespace krys::web
   public:
     ~RenderThemeAdwaita() noexcept override;
 
-    KRYS_NODISCARD bool CanCreateControlPartForRenderer(const RenderElement &) const noexcept final;
+    KRYS_NODISCARD bool CanCreateControlPartForBackground(css::computed::Appearance) const noexcept final;
 
-    KRYS_NODISCARD bool CanCreateControlPartForBorderOnly(const RenderElement &) const noexcept final;
+    KRYS_NODISCARD bool CanCreateControlPartForBorderOnly(css::computed::Appearance) const noexcept final;
 
-    KRYS_NODISCARD bool CanCreateControlPartForDecorations(const RenderElement &) const noexcept final;
+    KRYS_NODISCARD bool CanCreateControlPartForDecorations(css::computed::Appearance) const noexcept final;
 
     KRYS_NODISCARD bool IsControlStyled(const css::ComputedStyle &) const noexcept final;
 
@@ -55,8 +55,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD bool SupportsFocusRing(const RenderElement &,
-                                          const css::ComputedStyle &) const noexcept final;
+    KRYS_NODISCARD bool SupportsFocusRing(const css::ComputedStyle &) const noexcept final;
 
     KRYS_NODISCARD bool SupportsSelectionForegroundColors(css::ColorOptions) const noexcept final
     {

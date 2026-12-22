@@ -3638,6 +3638,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Floats/PlacedFloats.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp
+  include/Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp
@@ -3730,6 +3731,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/Block/BlockLayout.cpp
+  src/Layout/FormattingContexts/Block/TextControlLayout.cpp
   src/Layout/Fragments/BoxFragment.cpp
   src/Layout/LayoutTree/BoxTree.cpp
   src/Layout/Floats/FloatAvoider.cpp

@@ -6377,7 +6377,7 @@ namespace krys::web
     // a new renderer (e.g Menulist <-> MenulistButton).
     if (!rareData.Control || type != rareData.Control->GetType())
     {
-      rareData.Control = RenderTheme::Singleton().CreateControlPart(*this);
+      rareData.Control = RenderTheme::Singleton().CreateControlPart(type);
     }
 
     return rareData.Control.get();
@@ -6385,17 +6385,23 @@ namespace krys::web
 
   ControlPart *RenderBox::EnsureControlPartForRenderer() noexcept
   {
-    return RenderTheme::Singleton().CanCreateControlPartForRenderer(*this) ? EnsureControlPart() : nullptr;
+    return RenderTheme::Singleton().CanCreateControlPartForBackground(Style().UsedAppearance())
+             ? EnsureControlPart()
+             : nullptr;
   }
 
   ControlPart *RenderBox::EnsureControlPartForBorderOnly() noexcept
   {
-    return RenderTheme::Singleton().CanCreateControlPartForBorderOnly(*this) ? EnsureControlPart() : nullptr;
+    return RenderTheme::Singleton().CanCreateControlPartForBorderOnly(Style().UsedAppearance())
+             ? EnsureControlPart()
+             : nullptr;
   }
 
   ControlPart *RenderBox::EnsureControlPartForDecorations() noexcept
   {
-    return RenderTheme::Singleton().CanCreateControlPartForDecorations(*this) ? EnsureControlPart() : nullptr;
+    return RenderTheme::Singleton().CanCreateControlPartForDecorations(Style().UsedAppearance())
+             ? EnsureControlPart()
+             : nullptr;
   }
 
   void RenderBox::PaintBoxDecorations(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept

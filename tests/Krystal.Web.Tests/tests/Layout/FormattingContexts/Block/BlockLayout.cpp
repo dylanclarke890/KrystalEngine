@@ -329,6 +329,25 @@ namespace krys::web::layout::tests
       CheckColumnFlowMatchesRenderTree(fragment, LayoutPoint {}, multicol, tree);
     }
 
+    /// @brief The fragment under @p fragment of the box @p element generated in @p tree, or null.
+    KRYS_NODISCARD const BoxFragment *FindBlockLayoutFragment(const BoxFragment &fragment,
+                                                              const BoxTree &tree,
+                                                              const Element &element) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        if (tree.GeneratingElement(*child.GeneratingBox) == &element)
+        {
+          return &child;
+        }
+        if (const auto *found = FindBlockLayoutFragment(child, tree, element))
+        {
+          return found;
+        }
+      }
+      return nullptr;
+    }
+
     /// @brief Checks that each fragment's border box under @p fragment, which is at @p offset, is where the
     /// render tree put its element's box in the view, and that their lines match.
     void CheckFragmentsMatchRenderTree(const BoxFragment &fragment, LayoutPoint offset,
@@ -3858,6 +3877,163 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
              u8"        div at (3,3) size 794x40\n"
              u8"          line at (0,0) size 794x20\n"
              u8"            \"a\" at (0,1) size 8.890625x17\n");
+  }
+
+  TEST_CASE("BlockLayout: text fields match the render tree", "[Layout][BlockLayout][html-text-fields]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("inputs")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a value="Some text"><input id=b size=5 value="Longer than its size"><input id=c><input id=d type=password value="secret">)html");
+    }
+    SECTION("sized inputs")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a value="x" style="height: 60px; width: 120px"><input id=b value="x" style="height: 8px"><input id=c value="x" style="display: block; padding: 5px 9px; border: 3px solid"><input id=d value="x" style="width: 50%; box-sizing: border-box"><input id=e value="x" style="font-size: 24px; line-height: 40px">)html");
+    }
+    SECTION("placeholders")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a placeholder="A placeholder"><input id=b placeholder="Tall" style="height: 50px"><textarea id=c placeholder="Area placeholder"></textarea>)html");
+    }
+    SECTION("containers")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a type=search value="query"><input id=b type=number value="12"><input id=c type=number value="12" style="height: 50px"><input id=d type=search value="q" style="height: 10px">)html");
+    }
+    SECTION("text areas")
+    {
+      CheckBlockLayoutMatchesRenderTree(utf8_string(style) + u8R"html(<textarea id=a>one
+two</textarea><textarea id=b rows=4 cols=10>one two three four five six</textarea><textarea id=c style="width: 90px; height: 50px">a b c d e f g h i j k l m n o p q r s t u v w x y z</textarea><textarea id=d style="overflow: scroll">x</textarea><textarea id=e style="overflow: hidden" wrap=off>one long line of text in it</textarea>)html");
+    }
+    SECTION("field sizing")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a value="fits" style="field-sizing: content"><textarea id=b style="field-sizing: content">a
+b
+c</textarea><input id=c placeholder="holds a place" style="field-sizing: content">)html");
+    }
+    SECTION("text fields in context")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex"><input id=b value="x"><input id=c value="y" style="flex: 1"></div><div id=d style="float: left"><input id=e size=8></div><div id=f>text <input id=g value="base" style="font-size: 24px"> after <textarea id=h rows=2 cols=6>t</textarea></div>)html");
+    }
+    SECTION("block-level text fields")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a value="x" style="display: block; margin: 0 auto"><textarea id=b style="display: block; margin-left: auto">y</textarea><input id=c value="z" style="display: flex"><input id=d value="w" style="display: inline-grid"><input id=e value="v" style="display: inline"><div style="display: inline-block"><textarea id=f style="display: block; height: 30px">u</textarea></div> after <div style="display: inline-block"><input id=g value="t" style="display: block; height: 40px"></div>)html");
+    }
+    SECTION("items and positioned text fields")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div style="display: flex; flex-direction: column"><input id=a value="x"><input id=b value="y" style="align-self: center"></div><div style="display: grid; grid-template-columns: 200px 300px"><input id=c value="z"><textarea id=d>w</textarea><input id=e value="v" style="justify-self: end"></div><div style="position: relative; height: 90px"><input id=f value="u" style="position: absolute; left: 10px; right: 10px"><textarea id=g style="position: absolute; top: 30px; right: 5px">t</textarea></div><table><tr><td><input id=h value="s" style="width: 100%"></td><td>cell text</td></tr></table>)html");
+    }
+    SECTION("text field attributes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a disabled value="off"><input id=b readonly value="read"><input id=c type=number min=1 max=1000 step=0.5 value="5"><input id=d type=number step=any value="6"><input id=e type=search size=12 value="find"><input id=f type=email value="a@b.c"><input id=g type=password value="p&eacute;ss"><input id=h type=search placeholder="Search for">)html");
+    }
+    SECTION("text field limits")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a value="x" style="min-width: 300px"><input id=b value="x" style="max-width: 50px"><input id=c value="x" style="min-height: 70px"><textarea id=d style="max-height: 20px; width: calc(100px + 10%)">x</textarea><input id=e value="x" style="contain: size"><textarea id=f style="contain: inline-size; contain-intrinsic-width: 70px">x</textarea><input id=g value="x" style="padding: 5%; width: 50%">)html");
+    }
+    SECTION("right to left text fields")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div dir=rtl><input id=a value="abc"><input id=b placeholder="hold" type=search><textarea id=c rows=2 cols=9>one two three four five six seven</textarea><textarea id=d placeholder="area"></textarea></div>)html");
+    }
+    SECTION("editing hosts")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a contenteditable></div><div id=b contenteditable style="display: inline-block; width: 30px; padding: 4px; background: #eee"></div> text <div id=c contenteditable style="display: flex; padding: 3px"></div><div id=d contenteditable style="display: grid"></div><div id=e contenteditable> </div><table contenteditable><tr><td id=f></td><td>x</td></tr></table><div id=g contenteditable style="margin: 20px 0">filled</div>)html");
+    }
+    SECTION("overflowing text fields")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="overflow: auto; width: 200px; height: 30px"><input id=b type=number value=1 style="height: 4px; border: 0; padding: 0; margin-top: 24px"></div><div id=e style="overflow: auto; width: 60px; height: 50px"><input id=f placeholder="A long placeholder" style="width: 40px; border: 0; padding: 0"></div>)html");
+    }
+    SECTION("statically positioned text fields")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div>text <input id=a value="x" style="position: absolute"> after</div><div style="height: 40px">text <input id=b value="x" style="position: absolute; display: inline-flex"> after</div><div style="height: 40px">text <textarea id=c style="position: absolute; display: grid">y</textarea> after</div>)html");
+    }
+    SECTION("vertical placeholders")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div style="writing-mode: vertical-rl"><input id=a placeholder="hold"><textarea id=b placeholder="area" rows=2 cols=9></textarea><input id=c type=search placeholder="find"></div>)html");
+    }
+    SECTION("tall placeholders")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<style>.t::placeholder { font-size: 30px; line-height: 50px }</style><input id=a class=t placeholder="tall"><input id=b class=t type=search placeholder="tall"><textarea id=c class=t placeholder="tall" rows=1 cols=9></textarea>)html");
+    }
+    SECTION("vertical text fields")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="writing-mode: vertical-rl"><input id=b value="abc"><textarea id=c rows=3 cols=8>one two</textarea></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: a field sized by its content fits its placeholder inside its padding",
+            "[Layout][BlockLayout][html-text-fields]")
+  {
+    // The render tree makes it only as high as the placeholder, with its own borders and padding in that
+    // (KNOWN-ISSUES.md).
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(::placeholder { font-size: 30px; line-height: 50px } #a, #b { field-sizing: content; )html"
+      u8R"html(padding: 7px; border: 1px solid }</style><textarea id=a placeholder="tall"></textarea>)html"
+      u8R"html(<input id=b placeholder="tall">)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    // The user agent style sheet gives an `input`'s placeholder a normal line height, 34px.
+    for (auto [id, height] : {Pair {u8"a", 66.f}, Pair {u8"b", 50.f}})
+    {
+      const auto *field = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(id));
+      REQUIRE(field);
+      INFO("#" << Catch::Detail::stringify(utf8_string(id)));
+      CHECK(field->BorderBoxRect.Height().ToFloat() == height);
+      CHECK_FALSE(field->HasVerticalScrollbar);
+    }
+  }
+
+  TEST_CASE("BlockLayout: a block-level text field's text adds no scrollable overflow",
+            "[Layout][BlockLayout][html-text-fields]")
+  {
+    // A text field clips its text. The render tree clears its overflow only on a line, and as a block keeps
+    // what it was before its text was centred (KNOWN-ISSUES.md).
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" }</style>)html"
+      u8R"html(<div id=a style="overflow: auto; height: 26px"><input value="x" style="display: block; )html"
+      u8R"html(height: 3px; margin-top: 18px; padding: 1px; border: 1px solid"></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto *scroller = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(u8"a"));
+    REQUIRE(scroller);
+    CHECK_FALSE(scroller->HasVerticalScrollbar);
+    CHECK(scroller->ScrollableOverflow.Height() == LayoutUnit(26));
   }
 
   TEST_CASE("BlockLayout: a skipped box takes its last remembered size",

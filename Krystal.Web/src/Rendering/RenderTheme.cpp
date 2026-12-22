@@ -529,10 +529,8 @@ namespace krys::web
     }
   }
 
-  RefPtr<ControlPart> RenderTheme::CreateControlPart(const RenderElement &renderer) noexcept
+  RefPtr<ControlPart> RenderTheme::CreateControlPart(css::computed::Appearance appearance) noexcept
   {
-    auto appearance = renderer.Style().UsedAppearance();
-
     switch (appearance)
     {
       case css::computed::Appearance::None:
@@ -616,46 +614,47 @@ namespace krys::web
   }
 
   EnumSet<ControlStyle::State>
-    RenderTheme::ExtractControlStyleStatesForRendererInternal(const RenderElement &renderer) const noexcept
+    RenderTheme::ExtractControlStyleStates(const web::Element &element,
+                                           const css::ComputedStyle &style) const noexcept
   {
     EnumSet<ControlStyle::State> states;
-    if (IsHovered(renderer))
+    if (IsHovered(element))
     {
       states.Add(ControlStyle::State::Hovered);
-      if (IsSpinUpButtonPartHovered(renderer))
+      if (IsSpinUpButtonPartHovered(element))
       {
         states.Add(ControlStyle::State::SpinUp);
       }
     }
-    if (IsPressed(renderer))
+    if (IsPressed(element))
     {
       states.Add(ControlStyle::State::Pressed);
-      if (IsSpinUpButtonPartPressed(renderer))
+      if (IsSpinUpButtonPartPressed(element))
       {
         states.Add(ControlStyle::State::SpinUp);
       }
     }
-    if (IsFocused(renderer) && renderer.Style().OutlineStyle() == css::computed::OutlineStyle::Auto)
+    if (IsFocused(element) && style.OutlineStyle() == css::computed::OutlineStyle::Auto)
     {
       states.Add(ControlStyle::State::Focused);
     }
-    if (IsEnabled(renderer))
+    if (IsEnabled(element))
     {
       states.Add(ControlStyle::State::Enabled);
     }
-    if (IsChecked(renderer))
+    if (IsChecked(element))
     {
       states.Add(ControlStyle::State::Checked);
     }
-    if (IsWindowActive(renderer))
+    if (IsWindowActive(element))
     {
       states.Add(ControlStyle::State::WindowActive);
     }
-    if (IsIndeterminate(renderer))
+    if (IsIndeterminate(element))
     {
       states.Add(ControlStyle::State::Indeterminate);
     }
-    if (IsPresenting(renderer))
+    if (IsPresenting(element))
     {
       states.Add(ControlStyle::State::Presenting);
     }
@@ -663,11 +662,11 @@ namespace krys::web
     {
       states.Add(ControlStyle::State::FormSemanticContext);
     }
-    if (renderer.UseDarkAppearance())
+    if (element.NodeDocument().UseDarkAppearance(&style))
     {
       states.Add(ControlStyle::State::DarkAppearance);
     }
-    if (renderer.GetWritingMode().IsInlineFlipped())
+    if (style.GetWritingMode().IsInlineFlipped())
     {
       states.Add(ControlStyle::State::InlineFlippedWritingMode);
     }
@@ -675,19 +674,19 @@ namespace krys::web
     {
       states.Add(ControlStyle::State::LargeControls);
     }
-    if (IsReadOnlyControl(renderer))
+    if (IsReadOnlyControl(element))
     {
       states.Add(ControlStyle::State::ReadOnly);
     }
-    if (HasListButton(renderer))
+    if (HasListButton(element))
     {
       states.Add(ControlStyle::State::ListButton);
-      if (HasListButtonPressed(renderer))
+      if (HasListButtonPressed(element))
       {
         states.Add(ControlStyle::State::ListButtonPressed);
       }
     }
-    if (!renderer.GetWritingMode().IsHorizontal())
+    if (!style.GetWritingMode().IsHorizontal())
     {
       states.Add(ControlStyle::State::VerticalWritingMode);
     }
@@ -696,59 +695,79 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD const RenderElement *
-      EffectiveRendererForAppearance(const RenderObject &renderObject) noexcept
+    /// @brief The element whose states and style the control @p element shows has: its own, or for a search
+    /// field's cancel button, the field's.
+    KRYS_NODISCARD const web::Element &ControlStyleElement(const web::Element &element,
+                                                           const css::ComputedStyle &style) noexcept
     {
-      auto *renderer = DynamicDowncast<RenderElement>(renderObject);
-      if (!renderer)
+      if (style.UsedAppearance() == css::computed::Appearance::SearchFieldCancelButton)
       {
-        krys_debug_assert(false);
-        return {};
-      }
-
-      auto type = renderer->Style().UsedAppearance();
-      if (type == css::computed::Appearance::SearchFieldCancelButton)
-      {
-        auto *element = renderer->GetElement();
-        Node *input = dom::TreeTraversal::ShadowHost(*element);
-        if (!input)
+        if (const auto *host = dom::TreeTraversal::ShadowHost(element))
         {
-          input = element;
+          return *host;
         }
-
-        return DynamicDowncast<RenderBox>(input->Renderer());
       }
-      return renderer;
+      return element;
     }
   }
 
   EnumSet<ControlStyle::State>
     RenderTheme::ExtractControlStyleStatesForRenderer(const RenderObject &renderObject) const noexcept
   {
-    if (const auto *renderer = EffectiveRendererForAppearance(renderObject))
-    {
-      return ExtractControlStyleStatesForRendererInternal(*renderer);
-    }
-    return {};
-  }
-
-  ControlStyle RenderTheme::ExtractControlStyleForRenderer(const RenderElement &renderObject) const noexcept
-  {
-    const auto *renderer = EffectiveRendererForAppearance(renderObject);
-    if (!renderer)
+    const auto *renderer = DynamicDowncast<RenderElement>(renderObject);
+    if (!renderer || !renderer->GetElement())
     {
       return {};
     }
+    return ExtractControlStyle(*renderer->GetElement(), renderer->Style()).States;
+  }
 
-    const auto &style = renderer->Style();
+  ControlStyle RenderTheme::ExtractControlStyle(const web::Element &element,
+                                                const css::ComputedStyle &style) const noexcept
+  {
+    const auto &styleElement = ControlStyleElement(element, style);
+    const auto *usedStyle = &styleElement == &element ? &style : styleElement.ExistingComputedStyle();
+    if (!usedStyle)
+    {
+      return {};
+    }
     return {
-      ExtractControlStyleStatesForRendererInternal(*renderer),
-      style.ComputedFontSize(),
-      style.UsedZoom(),
-      css::used::AccentColor(style, renderObject.StyleColorOptions()),
-      style.ColorResolvingCurrentColor(css::PropertyId::Color),
-      css::ToUsed<FloatBoxExtent>(style.BorderWidth(), style.UsedZoomForLength()),
+      ExtractControlStyleStates(styleElement, *usedStyle),
+      usedStyle->ComputedFontSize(),
+      usedStyle->UsedZoom(),
+      css::used::AccentColor(*usedStyle, element.NodeDocument().StyleColorOptions(&style)),
+      usedStyle->ColorResolvingCurrentColor(css::PropertyId::Color),
+      css::ToUsed<FloatBoxExtent>(usedStyle->BorderWidth(), usedStyle->UsedZoomForLength()),
     };
+  }
+
+  void RenderTheme::DrawControlPart(GraphicsContext &context, ControlPart &part, const web::Element &element,
+                                    const css::ComputedStyle &style, const LayoutRect &rect) const noexcept
+  {
+    auto deviceScaleFactor = element.NodeDocument().DeviceScaleFactor();
+    auto snappedRect = SnapRectToDevicePixels(rect, deviceScaleFactor);
+    auto borderShape = BorderShape::ShapeForBorderRect(style, LayoutRect(snappedRect));
+    context.DrawControlPart(part, borderShape.DeprecatedPixelSnappedRoundedRect(deviceScaleFactor),
+                            deviceScaleFactor, ExtractControlStyle(element, style));
+  }
+
+  bool RenderTheme::PaintControl(GraphicsContext &context, const web::Element &element,
+                                 const css::ComputedStyle &style, const LayoutRect &rect,
+                                 ControlPaintPhase phase) const noexcept
+  {
+    auto appearance = style.UsedAppearance();
+    auto drawsPart = phase == ControlPaintPhase::Background ? CanCreateControlPartForBackground(appearance)
+                     : phase == ControlPaintPhase::Border   ? CanCreateControlPartForBorderOnly(appearance)
+                                                            : CanCreateControlPartForDecorations(appearance);
+    if (!drawsPart)
+    {
+      return phase != ControlPaintPhase::Border || PaintsStyledBorder(appearance);
+    }
+    if (auto part = CreateControlPart(appearance))
+    {
+      DrawControlPart(context, *part, element, style, rect);
+    }
+    return false;
   }
 
   bool RenderTheme::Paint(const RenderBox &box, ControlPart &part, const PaintInfo &paintInfo,
@@ -773,14 +792,10 @@ namespace krys::web
 
     UpdateControlPartForRenderer(part, box);
 
-    float deviceScaleFactor = box.GetDocument().DeviceScaleFactor();
-    auto zoomedRect = SnapRectToDevicePixels(rect, deviceScaleFactor);
-    auto borderShape = BorderShape::ShapeForBorderRect(box.Style(), LayoutRect(zoomedRect));
-    auto controlStyle = ExtractControlStyleForRenderer(box);
-    auto &context = paintInfo.Context();
-
-    context.DrawControlPart(part, borderShape.DeprecatedPixelSnappedRoundedRect(deviceScaleFactor),
-                            deviceScaleFactor, controlStyle);
+    if (const auto *element = box.GetElement())
+    {
+      DrawControlPart(paintInfo.Context(), part, *element, box.Style(), rect);
+    }
     return false;
   }
 
@@ -865,8 +880,12 @@ namespace krys::web
       return false;
     }
 
-    // Call the appropriate paint method based off the appearance value.
-    switch (box.Style().UsedAppearance())
+    return PaintsStyledBorder(box.Style().UsedAppearance());
+  }
+
+  bool RenderTheme::PaintsStyledBorder(css::computed::Appearance appearance) noexcept
+  {
+    switch (appearance)
     {
       case css::computed::Appearance::TextField:
       case css::computed::Appearance::Listbox:
@@ -875,7 +894,6 @@ namespace krys::web
       case css::computed::Appearance::SearchField:    return true;
       default:                                        break;
     }
-
     return false;
   }
 
@@ -1139,7 +1157,7 @@ namespace krys::web
     }
   }
 
-  bool RenderTheme::SupportsFocusRing(const RenderElement &, const css::ComputedStyle &style) const noexcept
+  bool RenderTheme::SupportsFocusRing(const css::ComputedStyle &style) const noexcept
   {
     return css::computed::IsNativeAppearance(style.UsedAppearance())
            && style.UsedAppearance() != css::computed::Appearance::TextField
@@ -1148,41 +1166,34 @@ namespace krys::web
            && style.UsedAppearance() != css::computed::Appearance::Listbox;
   }
 
-  bool RenderTheme::IsWindowActive(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsWindowActive(const web::Element &element) noexcept
   {
-    return renderer.GetDocument().IsFocusedAndActive();
+    return element.NodeDocument().IsFocusedAndActive();
   }
 
-  bool RenderTheme::IsChecked(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsChecked(const web::Element &element) noexcept
   {
-    auto *element = DynamicDowncast<web::HTMLInputElement>(renderer.GetElement());
-    return element && element->MatchesCheckedPseudoClass();
+    auto *input = DynamicDowncast<web::HTMLInputElement>(element);
+    return input && input->MatchesCheckedPseudoClass();
   }
 
-  bool RenderTheme::IsIndeterminate(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsIndeterminate(const web::Element &element) noexcept
   {
     // This does not currently support multiple elements and therefore radio buttons are excluded.
     // FIXME: However, what about <progress>?
-    auto *input = DynamicDowncast<web::HTMLInputElement>(renderer.GetElement());
+    auto *input = DynamicDowncast<web::HTMLInputElement>(element);
     return input && input->IsCheckbox() && css::MatchesIndeterminatePseudoClass(*input);
   }
 
-  bool RenderTheme::IsEnabled(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsEnabled(const web::Element &element) noexcept
   {
-    auto *element = renderer.GetElement();
-    return element && !element->IsDisabledFormControl();
+    return !element.IsDisabledFormControl();
   }
 
-  bool RenderTheme::IsFocused(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsFocused(const web::Element &element) noexcept
   {
-    auto *element = renderer.GetElement();
-    if (!element)
-    {
-      return false;
-    }
-
-    // FIXME: This should be part of RenderTheme::extractControlStyleForRenderer().
-    web::Element *delegate = element;
+    // A slider's thumb is focused with the slider.
+    const web::Element *delegate = &element;
     if (auto *sliderThumb = DynamicDowncast<html::SliderThumbElement>(element))
     {
       delegate = sliderThumb->HostInput();
@@ -1192,68 +1203,59 @@ namespace krys::web
     return delegate == document.FocusedElement() && document.Selection().IsFocusedAndActive();
   }
 
-  bool RenderTheme::IsPressed(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsPressed(const web::Element &element) noexcept
   {
-    auto *element = renderer.GetElement();
-    return element && element->Active();
+    return element.Active();
   }
 
-  bool RenderTheme::IsSpinUpButtonPartPressed(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsSpinUpButtonPartPressed(const web::Element &element) noexcept
   {
-    if (auto *spinButton = DynamicDowncast<html::SpinButtonElement>(renderer.GetElement()))
+    if (auto *spinButton = DynamicDowncast<html::SpinButtonElement>(element))
     {
       return spinButton->Active() && spinButton->GetUpDownState() == html::SpinButtonElement::UpDownState::Up;
     }
     return false;
   }
 
-  bool RenderTheme::IsReadOnlyControl(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsReadOnlyControl(const web::Element &element) noexcept
   {
-    if (auto *element = renderer.GetElement())
-    {
-      return Is<HTMLFormControlElement>(*element) && !css::MatchesReadWritePseudoClass(*element);
-    }
-    return false;
+    return Is<HTMLFormControlElement>(element) && !css::MatchesReadWritePseudoClass(element);
   }
 
-  bool RenderTheme::IsHovered(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsHovered(const web::Element &element) noexcept
   {
-    if (auto *spinButton = DynamicDowncast<html::SpinButtonElement>(renderer.GetElement()))
+    if (auto *spinButton = DynamicDowncast<html::SpinButtonElement>(element))
     {
       return spinButton->Hovered()
              && spinButton->GetUpDownState() != html::SpinButtonElement::UpDownState::Indeterminate;
     }
-    if (auto *element = renderer.GetElement())
-    {
-      return element->Hovered();
-    }
-    return false;
+    return element.Hovered();
   }
 
-  bool RenderTheme::IsSpinUpButtonPartHovered(const RenderElement &renderer) noexcept
+  bool RenderTheme::IsSpinUpButtonPartHovered(const web::Element &element) noexcept
   {
-    if (auto *spinButton = DynamicDowncast<html::SpinButtonElement>(renderer.GetElement()))
+    if (auto *spinButton = DynamicDowncast<html::SpinButtonElement>(element))
     {
       return spinButton->GetUpDownState() == html::SpinButtonElement::UpDownState::Up;
     }
     return false;
   }
 
-  bool RenderTheme::IsPresenting(const RenderElement &) noexcept
+  bool RenderTheme::IsPresenting(const web::Element &) noexcept
   {
     // FIXME: Inputs presenting a picker (isPresentingAttachedView), with the pickers (G14d4).
     return false;
   }
 
-  bool RenderTheme::HasListButton(const RenderElement &renderer) noexcept
+  bool RenderTheme::HasListButton(const web::Element &element) noexcept
   {
-    auto *input = DynamicDowncast<web::HTMLInputElement>(renderer.GeneratingElement());
+    auto *input = DynamicDowncast<web::HTMLInputElement>(element);
     return input && input->List();
   }
 
-  bool RenderTheme::HasListButtonPressed(const RenderElement &renderer) noexcept
+  bool RenderTheme::HasListButtonPressed(const web::Element &element) noexcept
   {
-    auto *input = DynamicDowncast<web::HTMLInputElement>(renderer.GeneratingElement());
+    auto *input = DynamicDowncast<web::HTMLInputElement>(element);
     if (!input)
     {
       return false;

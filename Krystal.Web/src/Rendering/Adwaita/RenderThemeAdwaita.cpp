@@ -53,9 +53,10 @@ namespace krys::web
 
   RenderThemeAdwaita::~RenderThemeAdwaita() noexcept = default;
 
-  bool RenderThemeAdwaita::CanCreateControlPartForRenderer(const RenderElement &renderer) const noexcept
+  bool
+    RenderThemeAdwaita::CanCreateControlPartForBackground(css::computed::Appearance appearance) const noexcept
   {
-    switch (renderer.Style().UsedAppearance())
+    switch (appearance)
     {
       case css::computed::Appearance::Button:
       case css::computed::Appearance::Checkbox:
@@ -74,9 +75,10 @@ namespace krys::web
     return false;
   }
 
-  bool RenderThemeAdwaita::CanCreateControlPartForBorderOnly(const RenderElement &renderer) const noexcept
+  bool
+    RenderThemeAdwaita::CanCreateControlPartForBorderOnly(css::computed::Appearance appearance) const noexcept
   {
-    switch (renderer.Style().UsedAppearance())
+    switch (appearance)
     {
       case css::computed::Appearance::Listbox:
       case css::computed::Appearance::TextArea:
@@ -86,13 +88,13 @@ namespace krys::web
     return false;
   }
 
-  bool RenderThemeAdwaita::CanCreateControlPartForDecorations(const RenderElement &renderer) const noexcept
+  bool RenderThemeAdwaita::CanCreateControlPartForDecorations(
+    css::computed::Appearance appearance) const noexcept
   {
-    return renderer.Style().UsedAppearance() == css::computed::Appearance::MenulistButton;
+    return appearance == css::computed::Appearance::MenulistButton;
   }
 
-  bool RenderThemeAdwaita::SupportsFocusRing(const RenderElement &,
-                                             const css::ComputedStyle &style) const noexcept
+  bool RenderThemeAdwaita::SupportsFocusRing(const css::ComputedStyle &style) const noexcept
   {
     switch (style.UsedAppearance())
     {

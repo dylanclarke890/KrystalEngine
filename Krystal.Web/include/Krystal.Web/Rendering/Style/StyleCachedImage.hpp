@@ -109,6 +109,10 @@ namespace krys::web
     KRYS_NODISCARD RefPtr<Image> GetImage(const RenderElement *, const SizeF &, const GraphicsContext &,
                                           bool isForFirstLine) const noexcept final;
 
+    KRYS_NODISCARD RefPtr<Image>
+      ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
+                    const GraphicsContext &destinationContext) const noexcept final;
+
     KRYS_NODISCARD bool KnownToBeOpaque(const RenderElement &) const noexcept final;
 
   private:

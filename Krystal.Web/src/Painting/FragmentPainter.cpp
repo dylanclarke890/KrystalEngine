@@ -49,7 +49,11 @@
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
@@ -78,6 +82,8 @@
 #include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -268,7 +274,7 @@ namespace krys::web::painting
       auto opaqueTopLayer = layers.UsedFirst().GetClip() == css::computed::FillBox::BorderBox
                             && layers.UsedLength() == 1 && !layers.UsedFirst().HasImage()
                             && FragmentBackgroundColour(style).IsOpaque();
-      if (opaqueTopLayer
+      if (opaqueTopLayer && !css::computed::IsNativeAppearance(style.UsedAppearance())
           && std::ranges::all_of(AllBoxSides,
                                  [&](BoxSide side) { return edges.At(side).ObscuresBackground(); }))
       {
@@ -1041,13 +1047,30 @@ namespace krys::web::painting
 
     /// @brief The image @p fragment shows: its generated image drawn into @p rect, or else its box's.
     KRYS_NODISCARD RefPtr<Image> FragmentImage(const GraphicsContext &context, const BoxFragment &fragment,
-                                               const RectF &rect) noexcept
+                                               const RectF &rect, const FragmentPaintScope &scope) noexcept
     {
       if (fragment.GeneratedImage)
       {
         return fragment.GeneratedImage->ImageForStyle(fragment.GeneratingBox->Style(), rect.Size(), context);
       }
-      return ShareRefPtr(Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage());
+      auto image = ShareRefPtr(Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage());
+      auto *svgImage = image ? DynamicDowncast<SVGImage>(*image) : nullptr;
+      auto size = SizeF(SizeI(rect.Size()));
+      if (!svgImage || size.IsEmpty())
+      {
+        return image;
+      }
+      // An SVG image is laid out at the size it's drawn at, showing the view its URL's fragment names.
+      auto url = net::Url {};
+      if (const auto *element = scope.Tree->GeneratingElement(*fragment.GeneratingBox))
+      {
+        if (const auto *imageElement = DynamicDowncast<HTMLImageElement>(*element))
+        {
+          url = imageElement->CurrentUrl();
+        }
+      }
+      auto zoom = fragment.GeneratingBox->Style().UsedZoom();
+      return SVGImageForContainer::Create(svgImage, size.Scaled(1.f / zoom), zoom, url);
     }
 
     /// @brief Paints a list marker's @p fragment, whose border box is @p borderBox: a bullet as a filled
@@ -1055,7 +1078,8 @@ namespace krys::web::painting
     /// render tree's markers paint; and if it's selected, its border box in @p selectionColour, under its
     /// text or bullet or over its image.
     void PaintListMarker(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
-                         float deviceScaleFactor, const Maybe<Colour> &selectionColour) noexcept
+                         const FragmentPaintScope &scope, float deviceScaleFactor,
+                         const Maybe<Colour> &selectionColour) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       if (!IsFragmentVisible(style))
@@ -1072,7 +1096,7 @@ namespace krys::web::painting
       if (const auto &marker = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
           marker.IsListMarkerImage())
       {
-        if (auto image = FragmentImage(context, fragment, RectF(borderBox));
+        if (auto image = FragmentImage(context, fragment, RectF(borderBox), scope);
             image && !image->IsNull() && !borderBox.IsEmpty())
         {
           (void)context.DrawImage(*image, RectF(borderBox));
@@ -1225,7 +1249,8 @@ namespace krys::web::painting
     /// its `object-fit` and `object-position` put it, clipped to its content box, in its `image-orientation`
     /// and with the interpolation its `image-rendering` asks for.
     void PaintReplacedContent(GraphicsContext &context, const BoxFragment &fragment,
-                              const LayoutRect &borderBox, float deviceScaleFactor) noexcept
+                              const LayoutRect &borderBox, const FragmentPaintScope &scope,
+                              float deviceScaleFactor) noexcept
     {
       if (fragment.MissingImage)
       {
@@ -1245,7 +1270,7 @@ namespace krys::web::painting
                            : LayoutSize(box.IntrinsicWidth(), box.IntrinsicHeight());
       auto imageRect = ObjectFitRect(style, contentBox, naturalSize);
       auto rect = SnapRectToDevicePixels(imageRect, deviceScaleFactor);
-      auto image = FragmentImage(context, fragment, rect);
+      auto image = FragmentImage(context, fragment, RectF(imageRect), scope);
       if (!image || image->IsNull() || !IsFragmentVisible(style) || contentBox.IsEmpty() || rect.Width() <= 0
           || rect.Height() <= 0)
       {
@@ -1471,7 +1496,13 @@ namespace krys::web::painting
                      ? BleedAvoidance::None
                      : FragmentBleedAvoidance(style, deviceScaleFactor);
       // The outer box shadow goes under it all.
-      area.CarriesShadow = fragment.PaintsOwnBackground
+      // The theme paints a control with a native appearance, before what of its style it leaves to it.
+      const auto *control = css::computed::IsNativeAppearance(style.UsedAppearance())
+                              ? scope.Tree->GeneratingElement(box)
+                              : nullptr;
+      const auto &theme = RenderTheme::Singleton();
+      using ControlPaintPhase = RenderTheme::ControlPaintPhase;
+      area.CarriesShadow = fragment.PaintsOwnBackground && !control
                            && FragmentShadowGoesWithBackground(style, bleed, box.IsTableCell(), false);
       if (!area.CarriesShadow)
       {
@@ -1487,21 +1518,30 @@ namespace krys::web::painting
       }
       // A background painted over its borders comes after them.
       auto bordersFirst = bleed == BleedAvoidance::BackgroundOverBorder;
-      if (fragment.PaintsOwnBorders && bordersFirst)
+      auto paintsStyle =
+        !control
+        || theme.PaintControl(context, *control, style, decorationRect, ControlPaintPhase::Background);
+      if (paintsStyle && fragment.PaintsOwnBorders && bordersFirst)
       {
         PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, RectEdges<bool> {true},
                              bleed);
       }
-      if (fragment.PaintsOwnBackground && fragment.GeneratingBox.get() != scope.CanvasBackgroundBox
-          && HasFragmentBackground(style))
+      if (paintsStyle && fragment.PaintsOwnBackground
+          && fragment.GeneratingBox.get() != scope.CanvasBackgroundBox && HasFragmentBackground(style))
       {
         area.LayersStyle = &style;
         area.Bleed = bleed;
         PaintFragmentBackground(context, area, scope, deviceScaleFactor);
       }
+      if (control && paintsStyle)
+      {
+        theme.PaintControl(context, *control, style, decorationRect, ControlPaintPhase::Decorations);
+      }
       BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, decorationRect, style,
                                         css::computed::ShadowStyle::Inset);
-      if (fragment.PaintsOwnBorders && !bordersFirst)
+      if (paintsStyle && fragment.PaintsOwnBorders && !bordersFirst
+          && (!control
+              || theme.PaintControl(context, *control, style, decorationRect, ControlPaintPhase::Border)))
       {
         PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, RectEdges<bool> {true},
                              bleed);
@@ -1803,6 +1843,45 @@ namespace krys::web::painting
       return false;
     }
 
+    /// @brief Clips @p context, once @p stateSaver saves it, to what a control clips its flow to if
+    /// @p fragment, at @p offset, is one: a text field's padding box, reaching as far as the container of its
+    /// text and decorations.
+    void ClipToFragmentControl(GraphicsContext &context, GraphicsContextStateSaver &stateSaver,
+                               const BoxFragment &fragment, LayoutPoint offset,
+                               const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      const auto &box = *fragment.GeneratingBox;
+      const auto *control =
+        box.IsReplacedBox() ? nullptr : layout::TextControlOf(scope.Tree->GeneratingElement(box));
+      const auto *input = control ? DynamicDowncast<HTMLInputElement>(*control) : nullptr;
+      if (!input || fragment.Children.empty())
+      {
+        return;
+      }
+      const auto &style = box.Style();
+      auto border = FragmentBorderWidths(style);
+      auto borderBox = LayoutRect(offset, fragment.BorderBoxRect.Size());
+      auto clipRect = borderBox;
+      clipRect.Contract({border.Left() + border.Right(), border.Top() + border.Bottom()});
+      clipRect.Move(border.Left(), border.Top());
+      const auto *container = input->ContainerElement();
+      for (const auto &child : fragment.Children)
+      {
+        if (container && scope.Tree->GeneratingElement(*child.GeneratingBox) == container)
+        {
+          auto containerRect = child.BorderBoxRect;
+          containerRect.MoveBy(offset);
+          clipRect.Unite(containerRect);
+        }
+      }
+      stateSaver.Save();
+      if (css::computed::HasBorderRadius(style))
+      {
+        BorderShape::ShapeForBorderRect(style, borderBox).ClipToInnerShape(context, deviceScaleFactor);
+      }
+      context.Clip(SnapRectToDevicePixels(clipRect, deviceScaleFactor));
+    }
+
     void PaintBlockContents(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                             const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
@@ -1811,6 +1890,8 @@ namespace krys::web::painting
     void PaintBlockDecorations(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                                const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
+      GraphicsContextStateSaver controlClipSaver(context, false);
+      ClipToFragmentControl(context, controlClipSaver, fragment, offset, scope, deviceScaleFactor);
       for (const auto &child : fragment.Children)
       {
         if (IsPaintedSeparately(child) || SkipsColumnChild(fragment, child, scope))
@@ -3741,6 +3822,8 @@ namespace krys::web::painting
                             const FragmentPaintScope &scope, float deviceScaleFactor,
                             const layout::Box *layer = nullptr) noexcept
     {
+      GraphicsContextStateSaver controlClipSaver(context, false);
+      ClipToFragmentControl(context, controlClipSaver, fragment, offset, scope, deviceScaleFactor);
       // A multi-column container's spanners paint here, and its flow in its columns.
       if (IsColumnFlowElsewhere(fragment, scope))
       {
@@ -3761,7 +3844,7 @@ namespace krys::web::painting
                                                                            : FragmentSelectionState::None;
       if (!layer && box.IsListMarkerBox())
       {
-        PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
+        PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()), scope,
                         deviceScaleFactor,
                         selectionState != FragmentSelectionState::None
                           ? Maybe<Colour>(FragmentSelectionBackgroundColour(box.Parent(), scope))
@@ -3770,7 +3853,7 @@ namespace krys::web::painting
       else if (!layer && box.IsReplacedBox())
       {
         auto borderBox = LayoutRect(offset, fragment.BorderBoxRect.Size());
-        PaintReplacedContent(context, fragment, borderBox, deviceScaleFactor);
+        PaintReplacedContent(context, fragment, borderBox, scope, deviceScaleFactor);
         if (IsFragmentReplacedSelected(selectionState, scope) && IsFragmentVisible(box.Style()))
         {
           context.FillRect(RectF(SnappedRectI(borderBox)), FragmentSelectionBackgroundColour(box, scope));
@@ -3984,7 +4067,9 @@ namespace krys::web::painting
       {
         return;
       }
-      if (style.OutlineStyle() == css::computed::OutlineStyle::Auto)
+      // A theme that draws a control's focus ring draws it with the control.
+      if (style.OutlineStyle() == css::computed::OutlineStyle::Auto
+          && !RenderTheme::Singleton().SupportsFocusRing(style))
       {
         List<LayoutRect> rects;
         CollectFragmentFocusRingRects(fragment, borderBox.Location(), rects);
@@ -4073,6 +4158,8 @@ namespace krys::web::painting
     void PaintFlowOutlines(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
+      GraphicsContextStateSaver controlClipSaver(context, false);
+      ClipToFragmentControl(context, controlClipSaver, fragment, offset, scope, deviceScaleFactor);
       if (!IsColumnFlowElsewhere(fragment, scope))
       {
         PaintInlineOutlines(context, fragment, offset, deviceScaleFactor);
@@ -4105,6 +4192,8 @@ namespace krys::web::painting
     void PaintFloats(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                      const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
+      GraphicsContextStateSaver controlClipSaver(context, false);
+      ClipToFragmentControl(context, controlClipSaver, fragment, offset, scope, deviceScaleFactor);
       for (const auto &child : fragment.Children)
       {
         if (IsLayerFragment(child) || IsAtomicFragment(child) || IsNormalFlowLayerFragment(child)
@@ -4297,6 +4386,8 @@ namespace krys::web::painting
     void PaintNormalFlowLayers(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                                const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
+      GraphicsContextStateSaver controlClipSaver(context, false);
+      ClipToFragmentControl(context, controlClipSaver, fragment, offset, scope, deviceScaleFactor);
       if (IsColumnFlowElsewhere(fragment, scope))
       {
         PaintColumnFlow(context, fragment, offset, scope, deviceScaleFactor);

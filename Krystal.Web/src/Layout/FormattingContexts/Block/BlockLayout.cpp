@@ -73,16 +73,24 @@
 #include "Krystal.Web/CSS/Tables/Computed/TablesQueries.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLButtonElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLLegendElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableColElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
+#include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -3161,6 +3169,10 @@ namespace krys::web::layout
 
       /// @brief The auto scrollbars each scroll container with an `auto` axis was last laid out with.
       HashMap<const Box *, BlockLayoutScrollbarAxes> _autoScrollbars;
+      // The content heights a text field gives the parts of its shadow tree while it fits them in it, and the
+      // baseline of each text control's text.
+      HashMap<const Box *, LayoutUnit> _textControlPartHeights;
+      HashMap<const Box *, Maybe<LayoutUnit>> _innerTextBaselines;
 
       /// @brief The scroll containers being laid out again for a change in their auto scrollbars, and how
       /// many times so far.
@@ -3764,16 +3776,16 @@ namespace krys::web::layout
         };
         auto isFloat = box.IsFloatingPositioned();
         // Floats, inline-blocks, ruby annotations and boxes in orthogonal flows shrink to fit, and their auto
-        // margins are 0.
+        // margins are 0. A form control does too, a block-level one with its auto margins solved.
         // @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
         // @see https://www.w3.org/TR/CSS2/visudet.html#float-width
         // @see https://www.w3.org/TR/CSS2/visudet.html#inlineblock-width
-        auto shrinksToFit =
-          (isFloat || box.IsInlineBlockBox() || box.IsRubyAnnotationBox()
-           || style.Display() == css::computed::Display::InlineFlex
-           || style.Display() == css::computed::Display::InlineGrid
-           || style.Display() == css::computed::Display::InlineGridLanes || _orthogonalEdges.contains(&box))
-          && !box.IsReplacedBox();
+        auto shrinksToFit = (isFloat || box.IsInlineBlockBox() || box.IsRubyAnnotationBox()
+                             || style.Display() == css::computed::Display::InlineFlex
+                             || style.Display() == css::computed::Display::InlineGrid
+                             || style.Display() == css::computed::Display::InlineGridLanes
+                             || _orthogonalEdges.contains(&box) || ShrinksToFitAsControl(box))
+                            && !box.IsReplacedBox();
         // A replaced box's size comes from its content.
         // A flex item given only its width takes its height from it.
         auto replacedSize =
@@ -3903,6 +3915,10 @@ namespace krys::web::layout
           // A cell's height is its content's: its row sizes it, from its specified height too.
           minHeight = maxHeight = definiteHeight = null;
         }
+        if (auto partHeight = _textControlPartHeights.find(&box); partHeight != _textControlPartHeights.end())
+        {
+          insetContentHeight = partHeight->second;
+        }
         if (insetContentHeight)
         {
           definiteHeight = insetContentHeight;
@@ -4022,6 +4038,11 @@ namespace krys::web::layout
         auto contentHeight = 0_lu;
         auto pendingMargins = AdjoiningMargins {};
         auto atTop = true;
+        // A text control's placeholder is laid out over its text, once that is.
+        const auto *textControl = box.IsReplacedBox() ? nullptr : TextControlOf(_tree.GeneratingElement(box));
+        const auto *placeholderBox =
+          textControl ? BoxOfPart(box, textControl->PlaceholderElement()) : nullptr;
+        auto placeholderIndex = size_t {0};
         // How far a column boundary in its flow pushes it down, from what's at its top.
         auto paginationStrut = 0_lu;
         // The baseline of the last line box in normal flow: the last line with content's, or else that of the
@@ -4033,7 +4054,8 @@ namespace krys::web::layout
         // the user) lays out none of it, its size containment sizing it.
         // @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
         const auto *skippingElement = _tree.GeneratingElement(box);
-        if (skippingElement && css::used::IsSkippedContentRoot(style, *skippingElement))
+        auto skipsContent = skippingElement && css::used::IsSkippedContentRoot(style, *skippingElement);
+        if (skipsContent)
         {
         }
         else if (box.IsFlexBox())
@@ -4101,6 +4123,11 @@ namespace krys::web::layout
           for (auto *child = box.FirstChild(); child; child = child->NextSibling())
           {
             const auto &childBox = Downcast<ElementBox>(*child);
+            if (&childBox == placeholderBox)
+            {
+              placeholderIndex = fragment.Children.size();
+              continue;
+            }
             if (childBox.IsOutOfFlowPositioned())
             {
               // An absolutely positioned box's static position is where its top margin edge would be in flow,
@@ -4298,7 +4325,13 @@ namespace krys::web::layout
             // overflow isn't visible has its bottom margin edge as its baseline.
             if (!HoldsLines(childBox) || laidOut.Baseline)
             {
-              if (BlockLayoutBlockOverflow(childBox.Style()) != css::computed::Overflow::Visible)
+              const auto *childControl = TextControlOf(_tree.GeneratingElement(childBox));
+              if (childControl && !IsSingleLineTextControl(*childControl))
+              {
+                // A `textarea` gives no baseline.
+              }
+              else if (!childControl
+                       && BlockLayoutBlockOverflow(childBox.Style()) != css::computed::Overflow::Visible)
               {
                 baseline = finalTop + rect.Height() + laidOut.Margin.Bottom;
               }
@@ -4325,6 +4358,22 @@ namespace krys::web::layout
           }
           LeaveLineClamp(lineClamp, 0);
           LeaveTextBoxTrim(textBoxTrim, fragment);
+        }
+
+        // What can be edited is at least a line high, for its caret.
+        if (!skipsContent && HasLineIfEmpty(box))
+        {
+          auto lineHeight = LayoutUnit::FromFloatCeil(box.FirstLineStyle().ComputedLineHeight());
+          if (box.IsFlexBox() || box.IsGridFormattingContext())
+          {
+            contentHeight = std::max(contentHeight, lineHeight);
+          }
+          else if (atTop && HoldsLines(box))
+          {
+            contentHeight = lineHeight;
+            atTop = false;
+            baseline = firstBaseline = EmptyLineBaseline(box, border.Top + padding.Top);
+          }
         }
 
         // `margin-trim: block-end` trims the margins at the end of its content.
@@ -4373,10 +4422,54 @@ namespace krys::web::layout
           contentHeight = ExplicitIntrinsicInnerSize(box, false).value_or(0_lu);
         }
 
+        auto placeholder = Maybe<LaidOutBlockBox> {};
+        // A text control's text reaches as far for scrolling as it's high, whatever the control's height.
+        auto scrolledContentHeight = Maybe<LayoutUnit> {};
+        if (textControl)
+        {
+          const auto *innerText = BoxOfPart(box, textControl->InnerTextElement().get());
+          if (placeholderBox)
+          {
+            // As wide as the text it stands in for.
+            auto placeholderWidth = usedWidth;
+            if (auto text = innerText ? FragmentUnder(fragment, *innerText) : null;
+                text && IsSingleLineTextControl(*textControl))
+            {
+              placeholderWidth = text->Fragment->BorderBoxRect.Width();
+            }
+            auto placeholderEdges = ResolveBlockLayoutBoxEdges(*placeholderBox, placeholderWidth);
+            placeholder = LayoutBlockBox(
+              *placeholderBox, placeholderWidth, percentageBasis, childContentLeft, contentTop, childFloats,
+              null, std::max(0_lu, placeholderWidth - placeholderEdges.HorizontalBorderAndPadding()));
+          }
+          if (style.FieldSizing() == css::computed::FieldSizing::Content)
+          {
+            if (placeholder)
+            {
+              contentHeight = std::max(contentHeight, placeholder->Fragment.BorderBoxRect.Height());
+            }
+          }
+          else if (innerText)
+          {
+            // As high as its lines, with room for a horizontal scrollbar only if it always has one.
+            auto innerEdges = ResolveBlockLayoutBoxEdges(*innerText, usedWidth);
+            scrolledContentHeight = contentHeight;
+            contentHeight = LayoutUnit::FromFloatCeil(innerText->FirstLineStyle().ComputedLineHeight())
+                              * TextControlLineCount(*textControl)
+                            + innerEdges.VerticalBorderAndPadding() + innerEdges.Margin.Top
+                            + innerEdges.Margin.Bottom;
+            if (AutoScrollbars(box).Horizontal && style.GetWritingMode().IsHorizontal())
+            {
+              contentHeight = std::max(0_lu, contentHeight - verticalScrollbars);
+            }
+          }
+        }
+
         // Its content reaches its padding below it, for scrolling: the client box's bottom edge, with an
         // auto height; a flex container's, below its items' margin boxes, as the render tree has it.
-        auto clientBottom =
-          flexItemsBottom ? *flexItemsBottom + padding.Bottom : contentTop + contentHeight + padding.Bottom;
+        auto clientBottom = flexItemsBottom
+                              ? *flexItemsBottom + padding.Bottom
+                              : contentTop + scrolledContentHeight.value_or(contentHeight) + padding.Bottom;
         // A table cell given its row's height for its children's percentages is still as high as its
         // content, which its row aligns in it.
         auto height = definiteHeight && !box.IsTableCell()
@@ -4420,6 +4513,22 @@ namespace krys::web::layout
           }
           height = std::max(height, stretched - verticalBorderAndPadding);
         }
+        if (textControl)
+        {
+          auto contentBox = LayoutRect(childContentLeft, contentTop, usedWidth, height);
+          if (IsSingleLineTextControl(*textControl))
+          {
+            PlaceTextFieldContent(box, Downcast<HTMLInputElement>(*textControl), contentBox,
+                                  height + verticalBorderAndPadding, percentageBasis, childFloats, fragment,
+                                  baseline, firstBaseline);
+          }
+          if (placeholder)
+          {
+            PlacePlaceholder(box, *textControl, contentBox, *placeholder, fragment);
+            fragment.Children.insert(fragment.Children.begin() + static_cast<ptrdiff_t>(placeholderIndex),
+                                     krys::move(placeholder->Fragment));
+          }
+        }
         geometry.SetContentBoxWidth(usedWidth);
         geometry.SetContentBoxHeight(height);
         fragment.BorderBoxRect =
@@ -4434,7 +4543,11 @@ namespace krys::web::layout
                                          usedWidth + padding.Left + padding.Right,
                                          height + padding.Top + padding.Bottom));
         }
-        fragment.ScrollableOverflow = ScrollableOverflowRect(box, fragment, edges, clientBottom);
+        // A text field clips what's in it as a control, so nothing around it scrolls to that.
+        fragment.ScrollableOverflow =
+          textControl && IsSingleLineTextControl(*textControl) && !BlockLayoutClipsOverflow(box)
+            ? LayoutRect(LayoutPoint {}, fragment.BorderBoxRect.Size())
+            : ScrollableOverflowRect(box, fragment, edges, clientBottom);
         fragment.ScrollbarSpace = {scrollbar.Top, scrollbar.Right, scrollbar.Bottom, scrollbar.Left};
         if (BlockLayoutIsScrollContainer(box))
         {
@@ -4504,6 +4617,10 @@ namespace krys::web::layout
             return relaidOut;
           }
         }
+        if (IsTextControlInnerText(box))
+        {
+          _innerTextBaselines.insert_or_assign(&box, baseline);
+        }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {krys::move(fragment),
                                 margin,
@@ -4514,6 +4631,220 @@ namespace krys::web::layout
                                 krys::move(firstBaseline),
                                 contentHeight,
                                 paginationStrut};
+      }
+
+      /// @brief Whether an auto width shrinks @p box to fit its content, as a form control's or a `legend`'s
+      /// does, unless it's a grid item, which its alignment decides.
+      /// @see https://html.spec.whatwg.org/multipage/rendering.html#form-controls
+      KRYS_NODISCARD bool ShrinksToFitAsControl(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        const auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
+        return htmlElement && box.Style().LogicalWidth().IsAuto() && !box.IsGridItem()
+               && (Is<HTMLInputElement>(*htmlElement) || Is<HTMLSelectElement>(*htmlElement)
+                   || Is<HTMLButtonElement>(*htmlElement) || Is<HTMLTextAreaElement>(*htmlElement)
+                   || Is<HTMLLegendElement>(*htmlElement));
+      }
+
+      /// @brief A fragment under another, and where its border box is from the other's.
+      struct DescendantFragment
+      {
+        BoxFragment *Fragment;
+        LayoutPoint Offset;
+      };
+
+      /// @brief The fragment @p box generated under @p fragment, if any.
+      KRYS_NODISCARD static Maybe<DescendantFragment> FragmentUnder(BoxFragment &fragment,
+                                                                    const ElementBox &box) noexcept
+      {
+        for (auto &child : fragment.Children)
+        {
+          if (child.GeneratingBox.get() == &box)
+          {
+            return DescendantFragment {&child, child.BorderBoxRect.Location()};
+          }
+          if (auto found = FragmentUnder(child, box))
+          {
+            found->Offset.MoveBy(child.BorderBoxRect.Location());
+            return found;
+          }
+        }
+        return null;
+      }
+
+      /// @brief The box @p element, in the shadow tree of @p box's element, generates, if any.
+      KRYS_NODISCARD const ElementBox *BoxOfPart(const ElementBox &box, const Element *element) const noexcept
+      {
+        for (auto *child = element ? box.FirstChild() : nullptr; child; child = child->NextSibling())
+        {
+          const auto *childBox = DynamicDowncast<ElementBox>(*child);
+          if (!childBox)
+          {
+            continue;
+          }
+          if (_tree.GeneratingElement(*childBox) == element)
+          {
+            return childBox;
+          }
+          if (const auto *found = BoxOfPart(*childBox, element))
+          {
+            return found;
+          }
+        }
+        return nullptr;
+      }
+
+      /// @brief Whether @p box holds a text control's text.
+      KRYS_NODISCARD bool IsTextControlInnerText(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        const auto *control = element ? TextControlOf(dom::TreeTraversal::ShadowHost(*element)) : nullptr;
+        return control && control->InnerTextElement().get() == element;
+      }
+
+      /// @brief Whether @p box is a line high even with nothing in it, as the render tree has it: an editing
+      /// host, a table cell in one, or what holds a text control's text.
+      KRYS_NODISCARD bool HasLineIfEmpty(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        return element
+               && (element->IsRootEditableElement() || (box.IsTableCell() && element->HasEditableStyle())
+                   || IsTextControlInnerText(box));
+      }
+
+      /// @brief The baseline of the line @p box would have if it weren't empty, from its border box's top,
+      /// with
+      /// @p contentTop above its content.
+      KRYS_NODISCARD static LayoutUnit EmptyLineBaseline(const ElementBox &box,
+                                                         LayoutUnit contentTop) noexcept
+      {
+        const auto &metrics = box.Style().MetricsOfPrimaryFont();
+        auto ascent = InlineFormattingUtils::SnapToInt(metrics.Ascent, box);
+        auto descent = InlineFormattingUtils::SnapToInt(metrics.Descent, box);
+        auto baseline = ascent + (box.FirstLineStyle().ComputedLineHeight() - (ascent + descent)) / 2;
+        return LayoutUnit(InlineFormattingUtils::SnapToInt(contentTop.ToFloat() + baseline, box,
+                                                           InlineFormattingUtils::SnapDirection::Floor));
+      }
+
+      /// @brief How high @p fragment's first line is, or its content if that's higher; or the fragment if it
+      /// has no lines.
+      KRYS_NODISCARD static LayoutUnit FirstLineHeight(const BoxFragment &fragment) noexcept
+      {
+        if (fragment.Lines.empty())
+        {
+          return fragment.BorderBoxRect.Height();
+        }
+        const auto &line = fragment.Lines.front();
+        return std::max(line.LineBoxRect.Height(), line.ContentBottom - line.ContentTop);
+      }
+
+      /// @brief Centres @p input's text, or the container of its text and decorations, in its content box
+      /// @p contentBox, in its fragment @p fragment. The container fills the content box if it's lower, and
+      /// is no higher than the border box, @p borderBoxHeight high; text higher than that is cut to the
+      /// content box. @p baseline becomes its text's, and @p firstBaseline moves with it.
+      /// @see https://html.spec.whatwg.org/multipage/rendering.html#the-input-element-as-a-text-entry-widget
+      void PlaceTextFieldContent(const ElementBox &box, const HTMLInputElement &input,
+                                 const LayoutRect &contentBox, LayoutUnit borderBoxHeight,
+                                 Maybe<LayoutUnit> percentageBasis, PlacedFloats &placedFloats,
+                                 BoxFragment &fragment, Maybe<LayoutUnit> &baseline,
+                                 Maybe<LayoutUnit> &firstBaseline) noexcept
+      {
+        const auto *innerText = BoxOfPart(box, input.InnerTextElement().get());
+        const auto *container = BoxOfPart(box, input.ContainerElement());
+        const auto *content = container ? container : innerText;
+        auto contentFragment = content ? FragmentUnder(fragment, *content) : null;
+        if (!contentFragment)
+        {
+          baseline = null;
+          return;
+        }
+        auto &laidOutContent = *contentFragment->Fragment;
+        auto location = laidOutContent.BorderBoxRect.Location();
+        auto layOutContainer = [&]
+        {
+          auto laidOut = LayoutBlockBox(*container, contentBox.Width(), percentageBasis, contentBox.X(),
+                                        location.Y(), placedFloats);
+          firstBaseline =
+            laidOut.FirstBaseline ? Maybe<LayoutUnit>(location.Y() + *laidOut.FirstBaseline) : null;
+          laidOutContent = krys::move(laidOut.Fragment);
+        };
+        auto contentHeight = laidOutContent.BorderBoxRect.Height();
+        if (container)
+        {
+          auto text = innerText ? FragmentUnder(laidOutContent, *innerText) : null;
+          if (text && text->Fragment->BorderBoxRect.Height() > borderBoxHeight)
+          {
+            _textControlPartHeights.insert_or_assign(innerText, contentBox.Height());
+            if (const auto *innerBlock = BoxOfPart(box, input.InnerBlockElement()))
+            {
+              _textControlPartHeights.insert_or_assign(innerBlock, contentBox.Height());
+            }
+            layOutContainer();
+            contentHeight = laidOutContent.BorderBoxRect.Height();
+          }
+          auto usedHeight =
+            contentHeight > borderBoxHeight ? borderBoxHeight : std::max(contentHeight, contentBox.Height());
+          if (usedHeight != contentHeight)
+          {
+            _textControlPartHeights.insert_or_assign(container, usedHeight);
+            layOutContainer();
+            contentHeight = usedHeight;
+          }
+          _textControlPartHeights.clear();
+        }
+        else
+        {
+          contentHeight = FirstLineHeight(laidOutContent);
+        }
+        if (contentHeight != contentBox.Height())
+        {
+          auto offset = contentBox.Height() / 2 - contentHeight / 2;
+          laidOutContent.BorderBoxRect.Move(0_lu, offset);
+          if (firstBaseline)
+          {
+            *firstBaseline += offset;
+          }
+        }
+
+        // Its text's baseline, rounded down in each box it's in, as the render tree rounds it.
+        baseline = null;
+        if (!innerText)
+        {
+          return;
+        }
+        auto textBaseline = _innerTextBaselines.at(innerText).value_or(0_lu);
+        if (auto text = FragmentUnder(fragment, *innerText))
+        {
+          textBaseline = std::min(textBaseline, text->Fragment->BorderBoxRect.Height());
+        }
+        for (const auto *current = innerText; current != &box; current = &current->Parent())
+        {
+          auto currentFragment = FragmentUnder(fragment, *current);
+          textBaseline = LayoutUnit(InlineFormattingUtils::SnapToInt(
+            (currentFragment->Fragment->BorderBoxRect.Y() + textBaseline).ToFloat(), box,
+            InlineFormattingUtils::SnapDirection::Floor));
+        }
+        baseline = textBaseline;
+      }
+
+      /// @brief Places @p placeholder over the text it stands in for in @p control, whose fragment is
+      /// @p fragment: at a `textarea`'s content box @p contentBox's top left, or in a text field, at the
+      /// start of its text and centred on it.
+      void PlacePlaceholder(const ElementBox &box, const HTMLTextFormControlElement &control,
+                            const LayoutRect &contentBox, LaidOutBlockBox &placeholder,
+                            BoxFragment &fragment) noexcept
+      {
+        auto &rect = placeholder.Fragment.BorderBoxRect;
+        rect.SetLocation(contentBox.Location());
+        const auto *innerText = BoxOfPart(box, control.InnerTextElement().get());
+        auto text = innerText ? FragmentUnder(fragment, *innerText) : null;
+        if (!text || !IsSingleLineTextControl(control))
+        {
+          return;
+        }
+        rect.SetLocation(text->Offset);
+        rect.Move(0_lu,
+                  text->Fragment->BorderBoxRect.Height() / 2 - FirstLineHeight(placeholder.Fragment) / 2);
       }
 
       /// @brief Whether @p box is a multi-column container: a block container with a column count or width,
@@ -8477,6 +8808,7 @@ namespace krys::web::layout
         }
         auto laidOut = LayoutBlockBox(box, width, containingBlockHeight, 0_lu, 0_lu, *unusedFloats, null,
                                       insetContentWidth);
+        const auto *control = TextControlOf(_tree.GeneratingElement(box));
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
@@ -8486,17 +8818,20 @@ namespace krys::web::layout
                             || box.Style().Display() == css::computed::Display::InlineGrid
                             || box.Style().Display() == css::computed::Display::InlineGridLanes
                           ? laidOut.FirstBaseline
-                        : css::computed::IsOverflowVisible(box.Style()) ? laidOut.Baseline
-                                                                        : null;
+                        : (control && IsSingleLineTextControl(*control))
+                            || (!control && css::computed::IsOverflowVisible(box.Style()))
+                          ? laidOut.Baseline
+                          : null;
         if (!box.IsFloatingPositioned() && baseline)
         {
           const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *baseline);
         }
-        else if (!box.IsFloatingPositioned() && box.IsReplacedBox()
-                 && box.Style().Display() == css::computed::Display::Inline)
+        else if (!box.IsFloatingPositioned()
+                 && (control
+                     || (box.IsReplacedBox() && box.Style().Display() == css::computed::Display::Inline)))
         {
-          // An inline replaced box's baseline is its bottom margin edge, rounded to a whole pixel, as the
-          // render tree gives it.
+          // An inline replaced box's or a `textarea`'s baseline is its bottom margin edge, rounded to a whole
+          // pixel, as the render tree gives it.
           auto marginBoxHeight =
             laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
           const_cast<ElementBox &>(box).SetBaselineForIntegration(
@@ -10355,10 +10690,6 @@ namespace krys::web::layout
         return result;
       }
 
-      /// @brief @p box's minimum and maximum content widths, along its flow's inline axis: for a block
-      /// container with columns, those its columns need, as the render tree takes them (one column, if their
-      /// count is auto, rather than as many as layout would make).
-      /// @see https://drafts.csswg.org/css-multicol-1/#cc
       /// @brief Whether @p box has size containment, and whether it has inline-size containment.
       /// @see https://drafts.csswg.org/css-contain-2/#size-containment
       KRYS_NODISCARD std::pair<bool, bool> SizeContainment(const ElementBox &box) const noexcept
@@ -10403,11 +10734,42 @@ namespace krys::web::layout
         return null;
       }
 
+      /// @brief The content widths of @p box, @p control's, with `field-sizing: fixed`: its attributes', and
+      /// as little as nothing with a percentage width, or what a calculation gives.
+      KRYS_NODISCARD IntrinsicWidths TextControlIntrinsicWidths(
+        const ElementBox &box, const HTMLTextFormControlElement &control) const noexcept
+      {
+        const auto &style = box.Style();
+        // The caret goes past the end of text that can be edited.
+        auto caretWidth = 0_lu;
+        if (const auto *innerText = BoxOfPart(box, control.InnerTextElement().get());
+            innerText && _tree.GeneratingElement(*innerText)->IsRootEditableElement()
+            && innerText->Style().GetWritingMode().IsBidiLTR()
+            && !ResolveBlockLayoutBoxEdges(*innerText, 0_lu).Padding.Right)
+        {
+          caretWidth = LayoutUnit(CaretWidth());
+        }
+        // A scrollbar that shows takes its room from the width.
+        auto scrollbars = ScrollbarSpace(box);
+        auto maximum = std::max(0_lu, TextControlContentWidth(control, style, caretWidth) - scrollbars.Left
+                                        - scrollbars.Right);
+        const auto &width = style.LogicalWidth();
+        auto minimum = width.IsCalculated()
+                         ? std::max(0_lu, css::ToUsed<LayoutUnit>(width, 0_lu, style.UsedZoomForLength()))
+                       : width.IsPercent() ? 0_lu
+                                           : maximum;
+        return {minimum, maximum};
+      }
+
+      /// @brief @p box's minimum and maximum content widths, along its flow's inline axis: for a block
+      /// container with columns, those its columns need, as the render tree takes them (one column, if their
+      /// count is auto, rather than as many as layout would make).
+      /// @see https://drafts.csswg.org/css-multicol-1/#cc
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
       {
         // With size or inline-size containment, its content doesn't count, as the render tree's block flows
-        // and flex containers have it: only its explicit intrinsic width, or none, which multiple columns still
-        // widen. (A grid sizes its tracks for it.)
+        // and flex containers have it: only its explicit intrinsic width, or none, which multiple columns
+        // still widen. (A grid sizes its tracks for it.)
         auto [sizeContained, inlineSizeContained] = SizeContainment(box);
         auto contained = (sizeContained || inlineSizeContained) && !box.IsReplacedBox() && !box.IsTableBox()
                          && !box.IsGridFormattingContext();
@@ -10416,8 +10778,13 @@ namespace krys::web::layout
         {
           return {*explicitWidth, *explicitWidth};
         }
-        auto widths = contained ? IntrinsicWidths {} : FlowContentIntrinsicWidths(box);
         const auto &style = box.Style();
+        if (const auto *control = box.IsReplacedBox() ? nullptr : TextControlOf(_tree.GeneratingElement(box));
+            control && style.FieldSizing() != css::computed::FieldSizing::Content)
+        {
+          return contained ? IntrinsicWidths {} : TextControlIntrinsicWidths(box, *control);
+        }
+        auto widths = contained ? IntrinsicWidths {} : FlowContentIntrinsicWidths(box);
         if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext() || box.IsReplacedBox()
             || box.IsTableBox() || !css::computed::SpecifiesColumns(style)
             || (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box)))

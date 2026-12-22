@@ -91,7 +91,7 @@ namespace krys::web
 
     const auto &styleToUse = renderer.Style();
     auto &theme = RenderTheme::Singleton();
-    auto hasThemedFocusRing = theme.SupportsFocusRing(renderer, styleToUse);
+    auto hasThemedFocusRing = theme.SupportsFocusRing(styleToUse);
 
     // Only paint the focus ring by hand if the theme isn't able to draw it.
     if (styleToUse.OutlineStyle() == css::computed::OutlineStyle::Auto && !hasThemedFocusRing)

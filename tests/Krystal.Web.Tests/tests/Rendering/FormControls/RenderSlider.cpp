@@ -158,7 +158,7 @@ layer at (0,0) size 800x66
                                       u8"<datalist id=d><option value=50><option value=20><option value=x>"
                                       u8"<option disabled value=70></datalist>");
     auto &renderer = *fixture.ById(u8"range").Renderer();
-    auto part = RenderTheme::Singleton().CreateControlPart(renderer);
+    auto part = RenderTheme::Singleton().CreateControlPart(renderer.Style().UsedAppearance());
     REQUIRE(part);
     RenderTheme::Singleton().UpdateControlPartForRenderer(*part, renderer);
     CHECK(Downcast<SliderTrackPart>(*part).TickRatios() == List<double> {0.25, 0.1});

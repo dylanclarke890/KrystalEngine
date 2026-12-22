@@ -1661,6 +1661,101 @@ namespace krys::boo::tests
       u8R"html(contained text</div>)html");
   }
 
+  TEST_CASE("FragmentPainting: SVG images match the render tree's",
+            "[FragmentPainting][css-images-3][css-backgrounds-3]")
+  {
+    // Each is laid out at the size it's drawn at, whatever sizes others show the same image at.
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg images",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 13px/18px "Liberation Sans" }</style>)html"
+      u8R"html(<style>i { display: inline-block; width: 40px; height: 40px; margin-right: 6px)html"
+      u8R"html(; border: 1px solid }</style><i style="background: url(&quot;data:image/svg+xm)html"
+      u8R"html(l,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d)html"
+      u8R"html(='M0 0h16v16z' fill='%23238'/%3E%3Ccircle cx='5' cy='11' r='4' fill='%23c35'/%)html"
+      u8R"html(3E%3C/svg%3E&quot;)"></i><i style="background: url(&quot;data:image/svg+xml,%3)html"
+      u8R"html(Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0)html"
+      u8R"html( 0h16v16z' fill='%23238'/%3E%3Ccircle cx='5' cy='11' r='4' fill='%23c35'/%3E%3)html"
+      u8R"html(C/svg%3E&quot;) 0 0/10px 10px"></i><i style="background: url(&quot;data:image/)html"
+      u8R"html(svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cell)html"
+      u8R"html(ipse cx='10' cy='5' rx='9' ry='4' fill='%23283'/%3E%3C/svg%3E&quot;) no-repeat)html"
+      u8R"html("></i><i style="background: #c35; mask: url(&quot;data:image/svg+xml,%3Csvg xm)html"
+      u8R"html(lns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 0h16v1)html"
+      u8R"html(6z' fill='%23238'/%3E%3Ccircle cx='5' cy='11' r='4' fill='%23c35'/%3E%3C/svg%3)html"
+      u8R"html(E&quot;) 0 0/13px 13px"></i><i style="border: 8px solid; border-image: url(&qu)html"
+      u8R"html(ot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' hei)html"
+      u8R"html(ght='16'%3E%3Cpath d='M0 0h16v16z' fill='%23238'/%3E%3Ccircle cx='5' cy='11' r)html"
+      u8R"html(='4' fill='%23c35'/%3E%3C/svg%3E&quot;) 5"></i><br><img src="data:image/svg+xm)html"
+      u8R"html(l,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d)html"
+      u8R"html(='M0 0h16v16z' fill='%23238'/%3E%3Ccircle cx='5' cy='11' r='4' fill='%23c35'/%)html"
+      u8R"html(3E%3C/svg%3E"> <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20)html"
+      u8R"html(00/svg' width='16' height='16'%3E%3Cpath d='M0 0h16v16z' fill='%23238'/%3E%3Cc)html"
+      u8R"html(ircle cx='5' cy='11' r='4' fill='%23c35'/%3E%3C/svg%3E" width=37 height=29> <i)html"
+      u8R"html(mg src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=')html"
+      u8R"html(0 0 20 10'%3E%3Cellipse cx='10' cy='5' rx='9' ry='4' fill='%23283'/%3E%3C/svg%)html"
+      u8R"html(3E" width=50> <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200)html"
+      u8R"html(0/svg' viewBox='0 0 20 10'%3E%3Cellipse cx='10' cy='5' rx='9' ry='4' fill='%23)html"
+      u8R"html(283'/%3E%3C/svg%3E" style="object-fit: contain; width: 40px; height: 40px"> <i)html"
+      u8R"html(mg src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16)html"
+      u8R"html(' height='16'%3E%3Cpath d='M0 0h16v16z' fill='%23238'/%3E%3Ccircle cx='5' cy=')html"
+      u8R"html(11' r='4' fill='%23c35'/%3E%3C/svg%3E" style="zoom: 1.5">)html");
+  }
+
+  TEST_CASE("FragmentPainting: text fields match the render tree's", "[FragmentPainting][html-text-fields]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 13px/18px "Liberation Sans" }<)html"
+      u8R"html(/style>)html";
+    CheckFragmentPaintingMatchesRenderTree(
+      "text fields",
+      utf8_string(style)
+        + u8R"html(<input value="Typed text"> <input placeholder="Placeholder"><br><input type=se)html"
+          u8R"html(arch value="find" size=10> <input type=number value=42 style="width: 80px"><br)html"
+          u8R"html(><input type=password value="secret" size=8> <input disabled value="Disabled" )html"
+          u8R"html(size=10><br><textarea rows=3 cols=16>Several lines of text in an area that wra)html"
+          u8R"html(ps</textarea> <textarea rows=2 cols=9 placeholder="Hold"></textarea>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "styled text fields",
+      utf8_string(style)
+        + u8R"html(<input value="Styled" style="border: 3px solid #238; background: #dde4ff; bord)html"
+          u8R"html(er-radius: 9px; padding: 4px"> <input value="Clipped" style="height: 9px; bord)html"
+          u8R"html(er: 2px solid #c35; padding: 0"><br><input type=search value="Low" style="heig)html"
+          u8R"html(ht: 8px; border: 2px solid #283; padding: 0"> <input type=number value=7 style)html"
+          u8R"html(="height: 10px; border-radius: 6px; border: 2px solid"><br><input value="Shado)html"
+          u8R"html(w" style="appearance: none; box-shadow: 3px 3px 2px #888; background: #fff"> <)html"
+          u8R"html(textarea rows=2 cols=8 style="box-shadow: 3px 3px #888; outline: 2px solid #c3)html"
+          u8R"html(5">x</textarea>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "text fields in blocks",
+      utf8_string(style)
+        + u8R"html(<input value="Block" style="display: block"><textarea rows=2 cols=10 style="fl)html"
+          u8R"html(oat: right">Float</textarea><div style="display: flex; gap: 4px"><input value=)html"
+          u8R"html("item" size=6><input type=search value="item" size=6></div><input type=number )html"
+          u8R"html(value=3 style="display: block; height: 12px; width: 90px; border: 1px solid"><)html"
+          u8R"html(div dir=rtl><input type=search value="right"></div><input style="position: rel)html"
+          u8R"html(ative; left: 9px" placeholder="Moved"><input value="dark" style="color-scheme:)html"
+          u8R"html( dark; display: block">)html");
+  }
+
+  TEST_CASE("FragmentPainting: a text field clips its decorations by its own overflow",
+            "[FragmentPainting][html-text-fields]")
+  {
+    // The render tree clips it to its control clip instead, which reaches over its borders as far as the
+    // container of its text and spin button does (KNOWN-ISSUES.md).
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } input { display: block; width: 80px; height: 10px; )html"
+      u8R"html(margin: 0; padding: 0; border: 4px solid #00f; overflow: hidden }</style><input type=number value=7>)html");
+    (void)renderTree;
+    auto bordersAreWhole = true;
+    for (uint32 x = 0u; x < 88u; ++x)
+    {
+      for (auto y : {1u, 2u, 15u, 16u})
+      {
+        bordersAreWhole &= painted.Pixels[y * painted.Width + x] == Array<uint8, 4> {0, 0, 255, 255};
+      }
+    }
+    CHECK(bordersAreWhole);
+  }
+
   TEST_CASE("FragmentPainting: ruby matches the render tree's", "[FragmentPainting][css-ruby-1]")
   {
     constexpr auto style =

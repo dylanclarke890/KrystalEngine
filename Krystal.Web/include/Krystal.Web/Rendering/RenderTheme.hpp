@@ -135,22 +135,22 @@ namespace krys::web
     void AdjustStyle(css::ComputedStyle &, const css::ComputedStyle &parentStyle,
                      const web::Element *) noexcept;
 
-    KRYS_NODISCARD virtual bool CanCreateControlPartForRenderer(const RenderElement &) const noexcept
+    KRYS_NODISCARD virtual bool CanCreateControlPartForBackground(css::computed::Appearance) const noexcept
     {
       return false;
     }
 
-    KRYS_NODISCARD virtual bool CanCreateControlPartForBorderOnly(const RenderElement &) const noexcept
+    KRYS_NODISCARD virtual bool CanCreateControlPartForBorderOnly(css::computed::Appearance) const noexcept
     {
       return false;
     }
 
-    KRYS_NODISCARD virtual bool CanCreateControlPartForDecorations(const RenderElement &) const noexcept
+    KRYS_NODISCARD virtual bool CanCreateControlPartForDecorations(css::computed::Appearance) const noexcept
     {
       return false;
     }
 
-    KRYS_NODISCARD static RefPtr<ControlPart> CreateControlPart(const RenderElement &) noexcept;
+    KRYS_NODISCARD static RefPtr<ControlPart> CreateControlPart(css::computed::Appearance) noexcept;
 
     static void UpdateControlPartForRenderer(ControlPart &, const RenderElement &) noexcept;
 
@@ -160,6 +160,21 @@ namespace krys::web
     bool Paint(const RenderBox &, ControlPart &, const PaintInfo &, const LayoutRect &) noexcept;
 
     bool Paint(const RenderBox &, const PaintInfo &, const LayoutRect &) noexcept;
+
+    /// @brief The part of a control's painting that its theme may do instead of its style.
+    enum class ControlPaintPhase : uint8
+    {
+      Background,
+      Decorations,
+      Border,
+    };
+
+    /// @brief Paints @p phase of the control @p element shows with @p style, whose appearance is native, with
+    /// its border box at @p rect. A meter's, progress bar's or slider's value isn't drawn yet.
+    /// @return Whether its CSS background and borders (or in the border phase, its borders) are painted too.
+    // FIXME: The values of the parts UpdateControlPartForRenderer sets from renderers.
+    bool PaintControl(GraphicsContext &context, const web::Element &element, const css::ComputedStyle &style,
+                      const LayoutRect &rect, ControlPaintPhase phase) const noexcept;
 
     static bool PaintBorderOnly(const RenderBox &, const PaintInfo &) noexcept;
 
@@ -215,8 +230,7 @@ namespace krys::web
     }
 
     // A method asking if the theme is able to draw the focus ring.
-    KRYS_NODISCARD virtual bool SupportsFocusRing(const RenderElement &,
-                                                  const css::ComputedStyle &) const noexcept;
+    KRYS_NODISCARD virtual bool SupportsFocusRing(const css::ComputedStyle &) const noexcept;
 
     // A method asking if the theme's controls actually care about redrawing when hovered.
     KRYS_NODISCARD virtual bool SupportsHover() const noexcept
@@ -462,34 +476,36 @@ namespace krys::web
       return maximumLogicalWidth;
     }
 
-    KRYS_NODISCARD static bool IsWindowActive(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsWindowActive(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsChecked(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsChecked(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsIndeterminate(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsIndeterminate(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsEnabled(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsEnabled(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsFocused(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsFocused(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsPressed(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsPressed(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsSpinUpButtonPartPressed(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsSpinUpButtonPartPressed(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsHovered(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsHovered(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsSpinUpButtonPartHovered(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsSpinUpButtonPartHovered(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsPresenting(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsPresenting(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool IsReadOnlyControl(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool IsReadOnlyControl(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool HasListButton(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool HasListButton(const web::Element &) noexcept;
 
-    KRYS_NODISCARD static bool HasListButtonPressed(const RenderElement &) noexcept;
+    KRYS_NODISCARD static bool HasListButtonPressed(const web::Element &) noexcept;
 
   protected:
-    KRYS_NODISCARD ControlStyle ExtractControlStyleForRenderer(const RenderElement &) const noexcept;
+    /// @brief What the control @p element shows with @p style is drawn with.
+    KRYS_NODISCARD ControlStyle ExtractControlStyle(const web::Element &element,
+                                                    const css::ComputedStyle &style) const noexcept;
 
     KRYS_NODISCARD virtual bool CanPaint(const PaintInfo &, const Settings &,
                                          css::computed::Appearance) const noexcept
@@ -787,7 +803,14 @@ namespace krys::web
 
   private:
     KRYS_NODISCARD EnumSet<ControlStyle::State>
-      ExtractControlStyleStatesForRendererInternal(const RenderElement &) const noexcept;
+      ExtractControlStyleStates(const web::Element &, const css::ComputedStyle &) const noexcept;
+
+    /// @brief Draws @p part for the control @p element shows with @p style, with its border box at @p rect.
+    void DrawControlPart(GraphicsContext &, ControlPart &part, const web::Element &element,
+                         const css::ComputedStyle &style, const LayoutRect &rect) const noexcept;
+
+    /// @brief Whether a control with a native @p appearance has its CSS borders painted.
+    KRYS_NODISCARD static bool PaintsStyledBorder(css::computed::Appearance appearance) noexcept;
 
     void AdjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(css::ComputedStyle &,
                                                                         const web::Element *) const noexcept;

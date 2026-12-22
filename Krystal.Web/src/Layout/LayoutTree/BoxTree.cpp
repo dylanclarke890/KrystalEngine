@@ -23,10 +23,13 @@
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLMenuElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
+#include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
@@ -390,8 +393,14 @@ namespace krys::web::layout
           return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
         }
 
-        // A float's or an absolutely positioned box's display is blockified.
+        // A float's or an absolutely positioned box's display is blockified. A text control is laid out by
+        // its own rules, whatever its inner display type.
         auto display = style->Display();
+        if (TextControlOf(element))
+        {
+          display = css::computed::IsInlineType(display) ? css::computed::Display::InlineBlock
+                                                         : css::computed::Display::Block;
+        }
         auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
                        || display == css::computed::Display::InlineBlock || isListItem
@@ -420,6 +429,11 @@ namespace krys::web::layout
         }
         auto nodeType = BoxTreeNodeType(Document, *element);
         auto boxStyle = css::ComputedStyle::Clone(*style);
+        if (display != boxStyle.Display())
+        {
+          boxStyle.SetEffectiveDisplay(display);
+        }
+        ResetTextControlPartSizes(*element, boxStyle);
         // A line break or word break opportunity in flow is inline, as the render tree has it.
         if ((nodeType == Box::NodeType::LineBreak || nodeType == Box::NodeType::WordBreakOpportunity)
             && !css::computed::IsOutOfFlow(boxStyle.Position()))
@@ -785,6 +799,17 @@ namespace krys::web::layout
           }
           PreviousCharacter = transformed.substr(start);
         }
+        // A password's characters are each shown as a bullet.
+        // @see https://html.spec.whatwg.org/multipage/input.html#password-state-(type=password)
+        if (style.TextSecurity() == css::computed::TextSecurity::Disc)
+        {
+          StringBuilder masked;
+          for (text::CodePointIterator it(utf8_stringview {transformed}); !it.AtEnd(); ++it)
+          {
+            masked.Append(text::Bullet);
+          }
+          transformed = krys::move(masked).ToString();
+        }
         auto characteristics = TextContentCharacteristics(transformed, style);
         // `text-combine-upright` sets it one em wide across the line, in vertical typographic modes only, as
         // the render tree's combined text is.
@@ -914,6 +939,29 @@ namespace krys::web::layout
         auto transformed = ApplyTextTransform(text.Style(), utf8_string(rest), PreviousCharacter);
         auto characteristics = TextContentCharacteristics(transformed, text.Style());
         text.SetContent(krys::move(transformed), characteristics);
+      }
+
+      /// @brief Makes the sizes of the parts of a text control's shadow tree that layout decides auto in
+      /// @p style, @p element's: the render tree's layout sets them in the style they share.
+      static void ResetTextControlPartSizes(const Element &element, css::ComputedStyle &style) noexcept
+      {
+        const auto *control = TextControlOf(dom::TreeTraversal::ShadowHost(element));
+        if (!control)
+        {
+          return;
+        }
+        if (&element == control->PlaceholderElement())
+        {
+          style.SetWidth(css::keywords::Auto {});
+          style.SetLogicalWidth(css::keywords::Auto {});
+          return;
+        }
+        auto *input = DynamicDowncast<HTMLInputElement>(*control);
+        if (&element == control->InnerTextElement().get()
+            || (input && (&element == input->ContainerElement() || &element == input->InnerBlockElement())))
+        {
+          style.SetLogicalHeight(css::keywords::Auto {});
+        }
       }
 
       /// @brief The style @p element generates its box with: a `::before` or `::after` pseudo-element's is

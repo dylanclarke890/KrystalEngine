@@ -7,6 +7,7 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGResourceImage.hpp"
 #include "Krystal.Web/SVG/UrlReferences.hpp"
 
@@ -225,6 +226,24 @@ namespace krys::web
       return SVGResourceImage::Create(*resource, _url);
     }
     return _resource ? ShareRefPtr(_resource->ImageForRenderer(renderer)) : nullptr;
+  }
+
+  RefPtr<Image> StyleCachedImage::ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
+                                                const GraphicsContext &destinationContext) const noexcept
+  {
+    auto image = GetImage(nullptr, size, destinationContext, false);
+    auto *svgImage = image ? DynamicDowncast<SVGImage>(*image) : nullptr;
+    if (!svgImage)
+    {
+      return image;
+    }
+    if (FlooredSizeI(LayoutSize(size)).IsEmpty())
+    {
+      return nullptr;
+    }
+    // An SVG image is laid out at the size it's drawn at.
+    auto zoom = style.UsedZoom();
+    return SVGImageForContainer::Create(svgImage, size.Scaled(1.f / zoom), zoom, _url.Resolved);
   }
 
   bool StyleCachedImage::KnownToBeOpaque(const RenderElement &renderer) const noexcept
