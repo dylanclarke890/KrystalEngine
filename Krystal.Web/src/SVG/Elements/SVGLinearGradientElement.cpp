@@ -24,14 +24,9 @@ namespace krys::web
     }
   }
 
-  bool SVGLinearGradientElement::CollectGradientAttributes(svg::LinearGradientAttributes &attributes) noexcept
+  void SVGLinearGradientElement::CollectGradientAttributes(svg::LinearGradientAttributes &attributes) noexcept
   {
-    auto chain = TemplateChain();
-    if (!chain)
-    {
-      return false;
-    }
-    for (auto &gradient : *chain)
+    for (auto &gradient : TemplateChain())
     {
       gradient->CollectCommonAttributes(attributes);
       auto *linear = DynamicDowncast<SVGLinearGradientElement>(static_cast<SVGElement &>(*gradient));
@@ -56,7 +51,6 @@ namespace krys::web
         attributes.SetY2(linear->Y2());
       }
     }
-    return true;
   }
 
   void SVGLinearGradientElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

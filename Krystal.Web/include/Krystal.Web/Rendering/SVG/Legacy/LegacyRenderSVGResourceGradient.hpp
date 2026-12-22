@@ -131,7 +131,7 @@ namespace krys::web
 
     KRYS_NODISCARD virtual AffineTransform GradientTransform() const noexcept = 0;
 
-    virtual bool CollectGradientAttributes() noexcept = 0;
+    virtual void CollectGradientAttributes() noexcept = 0;
 
     KRYS_NODISCARD virtual Ref<Gradient> BuildGradient() const noexcept = 0;
   };

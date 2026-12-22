@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
@@ -192,6 +193,111 @@ namespace krys::web::layout::tests
       }
       return dump;
     }
+
+    /// @brief A document laid out, whose SVG fragments are found by their elements' ids.
+    class SVGFixture
+    {
+    private:
+      css::tests::ResolverFixture _fixture;
+      BoxTree _tree;
+      BoxFragment _root;
+
+    public:
+      explicit SVGFixture(utf8_stringview body) noexcept
+          : _fixture(AhemDocument(u8"", body)), _tree(BuildTree(*_fixture.Document)),
+            _root(LayoutBoxTree(_tree, LayoutSize(800_lu, 600_lu)))
+      {
+      }
+
+      /// @brief The first fragment of an element with @p id.
+      KRYS_NODISCARD const SVGFragment &operator[](utf8_stringview id) const noexcept
+      {
+        const auto *found = Find(_root, id);
+        REQUIRE(found);
+        return *found;
+      }
+
+      /// @brief What the element with @p id refers to, by id.
+      KRYS_NODISCARD std::string ReferencesOf(utf8_stringview id) const noexcept
+      {
+        const auto &fragment = (*this)[id];
+        std::string dump;
+        auto append = [&](const char *name, const SVGFragment *reference)
+        {
+          if (reference)
+          {
+            dump += std::format("{}{}={}", dump.empty() ? "" : " ", name, IdOf(*reference));
+          }
+        };
+        if (const auto *references = fragment.References.get())
+        {
+          append("fill", references->Fill);
+          append("stroke", references->Stroke);
+          append("start", references->MarkerStart);
+          append("mid", references->MarkerMid);
+          append("end", references->MarkerEnd);
+        }
+        if (fragment.Resource && HoldsAlternative<SVGPattern>(fragment.Resource->Value))
+        {
+          append("content", std::get<SVGPattern>(fragment.Resource->Value).Content);
+        }
+        return dump;
+      }
+
+      /// @brief The markers on the shape with @p id, and what places each.
+      KRYS_NODISCARD std::string MarkersOf(utf8_stringview id) const noexcept
+      {
+        std::string dump;
+        auto round = [](double value)
+        {
+          // Without a -0.
+          return std::round(value * 100) / 100 + 0.0;
+        };
+        for (const auto &[marker, transform] : SVGMarkersOf((*this)[id]))
+        {
+          dump += std::format("{} [{:.2f} {:.2f} {:.2f} {:.2f} {:.2f} {:.2f}]\n", IdOf(*marker),
+                              round(transform.A()), round(transform.B()), round(transform.C()),
+                              round(transform.D()), round(transform.E()), round(transform.F()));
+        }
+        return dump;
+      }
+
+    private:
+      KRYS_NODISCARD static BoxTree BuildTree(Document &document) noexcept
+      {
+        (void)document.UpdateLayout();
+        return BoxTree::Build(document);
+      }
+
+      KRYS_NODISCARD std::string IdOf(const SVGFragment &fragment) const noexcept
+      {
+        return css::tests::ToNarrow(_tree.GeneratingElement(*fragment.GeneratingBox)->IdForStyleResolution());
+      }
+
+      KRYS_NODISCARD const SVGFragment *Find(const BoxFragment &fragment, utf8_stringview id) const noexcept
+      {
+        const auto *found = fragment.SVG ? Find(fragment.SVG->Content, id) : nullptr;
+        for (const auto &child : fragment.Children)
+        {
+          found = found ? found : Find(child, id);
+        }
+        return found;
+      }
+
+      KRYS_NODISCARD const SVGFragment *Find(const SVGFragment &fragment, utf8_stringview id) const noexcept
+      {
+        if (IdOf(fragment) == css::tests::ToNarrow(id))
+        {
+          return &fragment;
+        }
+        const SVGFragment *found = nullptr;
+        for (const auto &child : fragment.Children)
+        {
+          found = found ? found : Find(child, id);
+        }
+        return found;
+      }
+    };
   }
 
   TEST_CASE("SVGLayout: outermost svg boxes match the render tree",
@@ -534,6 +640,27 @@ namespace krys::web::layout::tests
         u8R"html(><rect width=100 height=100 /></g><defs><rect width=100 height=100 /></defs><g)html"
         u8R"html(><g /></g><svg x=50 y=50 width=20 height=20><rect x=-10 width=5 height=5 /></s)html"
         u8R"html(vg></g></svg>)html");
+      CheckSVGContentMatchesRenderTree(
+        u8R"html(<svg width=100 height=80><marker id=m markerWidth=5 markerHeight=5><rect width)html"
+        u8R"html(=5 height=5 /></marker><marker id=n viewBox="0 0 10 10" orient=auto refX=5><re)html"
+        u8R"html(ct width=5 height=5 /></marker><mask id=k x=0 y=0 width=1 height=1 maskUnits=u)html"
+        u8R"html(serSpaceOnUse><rect width=50% height=5 /></mask><clipPath id=c clipPathUnits=o)html"
+        u8R"html(bjectBoundingBox transform="scale(2)"><rect width=.5 height=.5 transform="tran)html"
+        u8R"html(slate(1)" /></clipPath></svg>)html");
+      CheckSVGContentMatchesRenderTree(
+        u8R"html(<svg width=300 height=200><linearGradient id=g><stop offset=0 stop-color=red /)html"
+        u8R"html(><stop offset=1 stop-color=blue /></linearGradient><pattern id=in width=4 heig)html"
+        u8R"html(ht=4 patternUnits=userSpaceOnUse><rect width=2 height=2 fill=black /></pattern)html"
+        u8R"html(><pattern id=a width=40 height=40 patternUnits=userSpaceOnUse><rect width=30 h)html"
+        u8R"html(eight=30 fill=url(#g) /><circle cx=15 cy=15 r=10 fill=url(#in) /></pattern><re)html"
+        u8R"html(ct x=10 y=10 width=280 height=180 fill=url(#a) /></svg>)html");
+      CheckSVGContentMatchesRenderTree(
+        u8R"html(<svg width=300 height=200><symbol id=s viewBox="0 0 50 50"><linearGradient id=)html"
+        u8R"html(a><stop offset=0 stop-color=currentColor /><stop offset=1 stop-color=blue /></)html"
+        u8R"html(linearGradient><rect width=50 height=50 fill=url(#a) /></symbol><g id=g><patte)html"
+        u8R"html(rn id=p width=10 height=10 patternUnits=userSpaceOnUse><rect width=5 height=5 )html"
+        u8R"html(fill=green /></pattern><rect width=40 height=40 fill=url(#p) /></g><use href=#)html"
+        u8R"html(s x=60 width=50 height=80 style="color:red" /><use href=#g x=150 y=20 /></svg>)html");
     }
 
     SECTION("shapes")
@@ -645,6 +772,12 @@ namespace krys::web::layout::tests
       CheckSVGContentMatchesRenderTree(
         u8R"html(<svg width=100 height=80><rect x=5 y=5 width=1e9 height=20 stroke=red /><g tra)html"
         u8R"html(nsform="scale(1e-9)"><rect x=5 y=5 width=1e9 height=20 stroke=red /></g></svg>)html");
+      // Their boxes are as if they had no dashes.
+      CheckSVGContentMatchesRenderTree(
+        u8R"html(<svg width=100 height=80><path d="M10 10h60v40" stroke=red stroke-width=4 stro)html"
+        u8R"html(ke-dasharray="3 100" /><line x1=20 y1=60 x2=80 y2=60 stroke=red stroke-width=6)html"
+        u8R"html( stroke-dasharray="1 200" vector-effect=non-scaling-stroke transform="scale(.5)html"
+        u8R"html()" /></svg>)html");
     }
 
     SECTION("transforms")
@@ -800,6 +933,239 @@ namespace krys::web::layout::tests
         == R"(svg [1.000 0.000 0.000 1.000 0.000 0.000] (20.000,10.000 40.000x20.000) (16.000,6.000 48.000x28.000)
   path [2.000 0.000 0.000 1.000 0.000 0.000] (10.000,10.000 20.000x20.000) (8.000,6.000 24.000x28.000)
 )");
+    }
+
+    SECTION("markers aren't part of a stroke's bounds")
+    {
+      // @see https://svgwg.org/svg2-draft/coords.html#TermStrokeBoundingBox
+      CHECK(
+        SVGContentDump(
+          u8R"html(<svg width=100 height=80><marker id=m markerWidth=10 markerHeight=10 refX=5 re)html"
+          u8R"html(fY=5><rect width=10 height=10 /></marker><path d="M20 20h40v40" fill=none stro)html"
+          u8R"html(ke=red stroke-width=2 marker-start=url(#m) marker-end=url(#m) /></svg>)html")
+        == R"(svg [1.000 0.000 0.000 1.000 0.000 0.000] (20.000,20.000 40.000x40.000) (20.000,19.000 41.000x41.000)
+  marker#m [1.000 0.000 0.000 1.000 0.000 0.000] (0.000,0.000 0.000x0.000) (0.000,0.000 0.000x0.000)
+    rect [1.000 0.000 0.000 1.000 0.000 0.000] (0.000,0.000 10.000x10.000) (0.000,0.000 10.000x10.000)
+  path [1.000 0.000 0.000 1.000 0.000 0.000] (20.000,20.000 40.000x40.000) (20.000,19.000 41.000x41.000)
+)");
+    }
+  }
+
+  TEST_CASE("SVGLayout: references", "[Layout][SVGLayout][svg:processingURL]")
+  {
+    SECTION("to gradients, patterns and markers")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><linearGradient id=linear /><radialGradient id=radial /><pattern id=p /><)html"
+        u8R"html(marker id=m /><marker id=n /><path id=all d="M0 0h10v10" fill=url(#linear) str)html"
+        u8R"html(oke=url(#radial) marker-start=url(#m) marker-mid=url(#n) marker-end=url(#m) />)html"
+        u8R"html(<rect id=pattern width=5 height=5 fill="url(#p) red" stroke=url(#p) /><g fill=)html"
+        u8R"html(url(#linear)><rect id=inherited width=5 height=5 /></g><path id=wrong d="M0 0h)html"
+        u8R"html(10v10" fill=url(#m) stroke=url(#all) marker-start=url(#linear) marker-end=url()html"
+        u8R"html(#p) /><circle id=circle r=5 marker-start=url(#m) marker-mid=url(#m) marker-end)html"
+        u8R"html(=url(#m) /><rect id=missing width=5 height=5 fill=url(#none) stroke=red /></sv)html"
+        u8R"html(g>)html");
+      CHECK(svg.ReferencesOf(u8"all") == "fill=linear stroke=radial start=m mid=n end=m");
+      CHECK(svg.ReferencesOf(u8"pattern") == "fill=p stroke=p");
+      CHECK(svg.ReferencesOf(u8"inherited") == "fill=linear");
+      // Only to what they can use, on what can have them.
+      CHECK(svg.ReferencesOf(u8"wrong") == "");
+      CHECK(svg.ReferencesOf(u8"circle") == "");
+      CHECK(svg.ReferencesOf(u8"missing") == "");
+    }
+
+    SECTION("in other svgs, and in what uses show")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><rect id=earlier width=5 height=5 fill=url(#later) /></svg><div><svg><lin)html"
+        u8R"html(earGradient id=later /></svg></div><svg><symbol id=s><linearGradient id=local )html"
+        u8R"html(/><rect id=used width=5 height=5 fill=url(#local) /></symbol><use id=use href=)html"
+        u8R"html(#s /></svg>)html");
+      CHECK(svg.ReferencesOf(u8"earlier") == "fill=later");
+      // What a use shows, which has no gradients in it, refers to what the original does.
+      const auto &used = svg[u8"use"].Children[0].Children[0];
+      REQUIRE(used.References);
+      CHECK(used.References->Fill == svg[u8"used"].References->Fill);
+      CHECK(used.References->Fill == &svg[u8"local"]);
+    }
+
+    SECTION("to elements that aren't displayed")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><defs style="display:none"><linearGradient id=inDefs /></defs><g display=)html"
+        u8R"html(none><pattern id=inGroup /></g><marker id=marker style="display:none" /><linea)html"
+        u8R"html(rGradient id=gradient display=none /><symbol display=none><pattern id=pattern )html"
+        u8R"html(display=none /></symbol><path id=x d="M0 0h10" fill=url(#inDefs) stroke=url(#i)html"
+        u8R"html(nGroup) marker-start=url(#marker) /><rect id=y width=5 height=5 fill=url(#grad)html"
+        u8R"html(ient) stroke=url(#pattern) /><rect id=z width=5 height=5 fill=url(#inSvg) stro)html"
+        u8R"html(ke=url(#inA) /><a display=none><pattern id=inA /></a></svg><svg style="display)html"
+        u8R"html(:none"><linearGradient id=inSvg /></svg>)html");
+      CHECK(svg.ReferencesOf(u8"x") == "fill=inDefs stroke=inGroup start=marker");
+      CHECK(svg.ReferencesOf(u8"y") == "fill=gradient stroke=pattern");
+      // What isn't displayed has no boxes in it, other than groups.
+      CHECK(svg.ReferencesOf(u8"z") == "");
+    }
+
+    SECTION("patterns' content")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><pattern id=own><rect width=5 height=5 /></pattern><pattern id=described )html"
+        u8R"html(href=#own><title>x</title></pattern><pattern id=indirect href=#described /><pa)html"
+        u8R"html(ttern id=replaced href=#own><g /></pattern><pattern id=none /><pattern id=loop)html"
+        u8R"html( href=#pool /><pattern id=pool href=#loop /></svg>)html");
+      CHECK(svg.ReferencesOf(u8"own") == "content=own");
+      CHECK(svg.ReferencesOf(u8"described") == "content=own");
+      CHECK(svg.ReferencesOf(u8"indirect") == "content=own");
+      CHECK(svg.ReferencesOf(u8"replaced") == "content=replaced");
+      CHECK(svg.ReferencesOf(u8"none") == "");
+      CHECK(svg.ReferencesOf(u8"loop") == "");
+    }
+
+    SECTION("that lead back to themselves")
+    {
+      // @see https://svgwg.org/svg2-draft/linking.html#TermInvalidReference
+      auto svg = SVGFixture(
+        u8R"html(<svg><pattern id=ok><rect width=5 height=5 /></pattern><pattern id=a><rect id=)html"
+        u8R"html(inA width=5 height=5 fill=url(#a) /></pattern><rect id=toA width=5 height=5 fi)html"
+        u8R"html(ll=url(#a) /><pattern id=b><rect id=inB width=5 height=5 fill=url(#c) stroke=u)html"
+        u8R"html(rl(#ok) /></pattern><pattern id=c><g><rect id=inC width=5 height=5 stroke=url()html"
+        u8R"html(#b) /></g></pattern><pattern id=d><rect id=inD width=5 height=5 fill=url(#b) /)html"
+        u8R"html(></pattern><pattern id=e href=#f /><pattern id=f><rect id=inE width=5 height=5)html"
+        u8R"html( fill=url(#e) /></pattern><marker id=m><path id=inM d="M0 0h5v5" stroke=url(#o)html"
+        u8R"html(k) marker-start=url(#m) marker-mid=url(#n) marker-end=url(#o) /></marker><mark)html"
+        u8R"html(er id=n><path id=inN d="M0 0h5v5" marker-end=url(#n) /></marker><marker id=o><)html"
+        u8R"html(rect id=inO width=5 height=5 fill=url(#q) /></marker><pattern id=q><path id=in)html"
+        u8R"html(Q d="M0 0h5" marker-end=url(#m) /></pattern><pattern id=h><defs><rect id=inDef)html"
+        u8R"html(s width=5 height=5 fill=url(#h) /></defs><rect id=inH width=5 height=5 fill=ur)html"
+        u8R"html(l(#ok) /></pattern><pattern id=g><pattern id=k><rect id=inK width=5 height=5 f)html"
+        u8R"html(ill=url(#g) /></pattern><rect id=inG width=5 height=5 fill=url(#k) /></pattern)html"
+        u8R"html(></svg>)html");
+      CHECK(svg.ReferencesOf(u8"inA") == "");
+      CHECK(svg.ReferencesOf(u8"toA") == "fill=a");
+      // Two patterns that draw each other, and one that draws one of them.
+      CHECK(svg.ReferencesOf(u8"inB") == "stroke=ok");
+      CHECK(svg.ReferencesOf(u8"inC") == "");
+      CHECK(svg.ReferencesOf(u8"inD") == "fill=b");
+      // By way of a template's content.
+      CHECK(svg.ReferencesOf(u8"inE") == "");
+      // By way of a marker.
+      CHECK(svg.ReferencesOf(u8"inM") == "stroke=ok mid=n");
+      CHECK(svg.ReferencesOf(u8"inN") == "");
+      CHECK(svg.ReferencesOf(u8"inQ") == "");
+      // What's in it but isn't drawn there doesn't count.
+      CHECK(svg.ReferencesOf(u8"inDefs") == "fill=h");
+      CHECK(svg.ReferencesOf(u8"inH") == "fill=ok");
+      CHECK(svg.ReferencesOf(u8"inG") == "");
+    }
+  }
+
+  TEST_CASE("SVGLayout: markers", "[Layout][SVGLayout][svg:RenderingMarkers]")
+  {
+    SECTION("face along the path")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><marker id=s orient=auto-start-reverse refX=1 refY=2 /><marker id=m orien)html"
+        u8R"html(t=auto refX=1 refY=2 /><marker id=e orient=auto-start-reverse refX=1 refY=2 />)html"
+        u8R"html(<path id=x d="M10 20h30v40" marker-start=url(#s) marker-mid=url(#m) marker-end)html"
+        u8R"html(=url(#e) /></svg>)html");
+      // Each is on its vertex by its reference point: the one in the middle halfway between the directions.
+      CHECK(svg.MarkersOf(u8"x") == R"(s [-1.00 0.00 0.00 -1.00 11.00 22.00]
+m [0.71 0.71 -0.71 0.71 40.71 17.88]
+e [0.00 1.00 -1.00 0.00 42.00 59.00]
+)");
+    }
+
+    SECTION("scale with the stroke")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><marker id=s refX=1 refY=2 /><marker id=m orient=90 markerUnits=userSpace)html"
+        u8R"html(OnUse refX=1 refY=2 /><path id=x d="M10 20h30v40" stroke-width=3 stroke=red ma)html"
+        u8R"html(rker-start=url(#s) marker-mid=url(#m) /><path id=y d="M10 20h30v40" stroke-wid)html"
+        u8R"html(th=3 marker-start=url(#s) /></svg>)html");
+      CHECK(svg.MarkersOf(u8"x") == R"(s [3.00 0.00 0.00 3.00 7.00 14.00]
+m [0.00 1.00 -1.00 0.00 42.00 19.00]
+)");
+      // Even one that isn't painted.
+      CHECK(svg.MarkersOf(u8"y") == R"(s [3.00 0.00 0.00 3.00 7.00 14.00]
+)");
+    }
+
+    SECTION("have reference points in their view boxes")
+    {
+      // Which are half as large as their viewports.
+      auto svg = SVGFixture(
+        u8R"html(<svg><marker id=a markerWidth=20 markerHeight=20 viewBox="0 0 10 10" refX=1 re)html"
+        u8R"html(fY=2 /><marker id=b markerWidth=20 markerHeight=20 viewBox="0 0 10 10" refX=50)html"
+        u8R"html(% refY=100% /><marker id=c markerWidth=20 markerHeight=20 refX=50% refY=50% />)html"
+        u8R"html(<path id=x d="M10 20h30v40" marker-start=url(#a) marker-mid=url(#b) marker-end)html"
+        u8R"html(=url(#c) /></svg>)html");
+      CHECK(svg.MarkersOf(u8"x") == R"(a [1.00 0.00 0.00 1.00 8.00 16.00]
+b [1.00 0.00 0.00 1.00 30.00 0.00]
+c [1.00 0.00 0.00 1.00 30.00 50.00]
+)");
+    }
+
+    SECTION("with no viewport or view box aren't drawn")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><marker id=a markerWidth=0><rect width=5 height=5 /></marker><marker id=b)html"
+        u8R"html( markerHeight=0><rect width=5 height=5 /></marker><marker id=c viewBox="0 0 0 )html"
+        u8R"html(5"><rect width=5 height=5 /></marker><path id=x d="M10 20h30v40" marker-start=)html"
+        u8R"html(url(#a) marker-mid=url(#b) marker-end=url(#c) /></svg>)html");
+      CHECK(svg.MarkersOf(u8"x") == "");
+    }
+  }
+
+  TEST_CASE("SVGLayout: ink bounds", "[Layout][SVGLayout]")
+  {
+    auto svg =
+      SVGFixture(u8R"html(<svg><rect id=rect x=10 y=10 width=20 height=10 stroke=red stroke-width=4 /><r)html"
+                 u8R"html(ect id=unstroked x=10 y=10 width=20 height=10 stroke-width=4 /><path id=miter )html"
+                 u8R"html(d="M10 10h20v10" stroke=red stroke-width=4 /><path id=round d="M10 10h20v10" s)html"
+                 u8R"html(troke=red stroke-width=4 stroke-linejoin=round /><path id=nothing /><marker id)html"
+                 u8R"html(=m markerWidth=10 markerHeight=10 refX=5 refY=5><rect width=20 height=10 /></m)html"
+                 u8R"html(arker><marker id=n markerWidth=10 markerHeight=10 refX=5 refY=5 overflow=visib)html"
+                 u8R"html(le><rect width=20 height=10 /></marker><marker id=o markerWidth=10 markerHeigh)html"
+                 u8R"html(t=10 refX=5 refY=5 style="outline:3px solid"><rect width=20 height=10 /></mark)html"
+                 u8R"html(er><path id=marked d="M10 10h20" marker-start=url(#m) marker-end=url(#m) /><pa)html"
+                 u8R"html(th id=overflowing d="M10 10h20" marker-start=url(#m) marker-end=url(#n) /><pat)html"
+                 u8R"html(h id=outlinedMarker d="M10 10h20" marker-start=url(#o) marker-end=url(#o) /><g)html"
+                 u8R"html( id=shapes><g transform="scale(2)"><rect width=10 height=5 style="outline:3px )html"
+                 u8R"html(solid" /></g></g><g id=groups><g id=outlined transform="scale(2)" style="outli)html"
+                 u8R"html(ne:3px solid"><rect width=10 height=5 /></g></g></svg>)html");
+    auto bounds = [&](utf8_stringview id, SVGInnerOutlines outlines = SVGInnerOutlines::Include)
+    {
+      return SVGInkBounds(svg[id], outlines);
+    };
+
+    SECTION("strokes")
+    {
+      CHECK(bounds(u8"rect") == RectF(8, 8, 24, 14));
+      CHECK(bounds(u8"unstroked") == RectF(10, 10, 20, 10));
+      // As far as miters could reach.
+      CHECK(bounds(u8"miter") == RectF(2, 2, 36, 26));
+      CHECK(bounds(u8"round") == RectF(8, 8, 24, 14));
+      CHECK(bounds(u8"nothing") == RectF());
+    }
+
+    SECTION("markers")
+    {
+      CHECK(bounds(u8"marked") == RectF(5, 5, 30, 10));
+      CHECK(bounds(u8"overflowing") == RectF(5, 5, 40, 10));
+      // One's outline is past its viewport.
+      CHECK(bounds(u8"outlinedMarker") == RectF(2, 2, 46, 16));
+      CHECK(bounds(u8"outlinedMarker", SVGInnerOutlines::Exclude) == RectF(5, 5, 30, 10));
+    }
+
+    SECTION("outlines")
+    {
+      // A shape's is in its own user space, and a group's in its parent's.
+      CHECK(bounds(u8"shapes") == RectF(-6, -6, 32, 22));
+      CHECK(bounds(u8"shapes", SVGInnerOutlines::Exclude) == RectF(0, 0, 20, 10));
+      CHECK(bounds(u8"groups") == RectF(-3, -3, 26, 16));
+      CHECK(bounds(u8"groups", SVGInnerOutlines::Exclude) == RectF(0, 0, 20, 10));
+      // Its own isn't.
+      CHECK(bounds(u8"outlined") == RectF(0, 0, 10, 5));
     }
   }
 }

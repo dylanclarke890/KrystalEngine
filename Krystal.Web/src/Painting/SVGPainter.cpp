@@ -5,8 +5,12 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
+#include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
+#include "Krystal.Web/Graphics/Images/NativeImage.hpp"
+#include "Krystal.Web/Graphics/Pattern.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/SVG/SVGLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
+#include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
@@ -20,32 +24,145 @@ namespace krys::web::painting
     using layout::SVGFragmentType;
     using layout::SVGShapeType;
 
+    /// @brief A gradient, and what takes its space to the one it's painted in.
+    struct SVGGradientBrush
+    {
+      Ref<web::Gradient> Gradient;
+      AffineTransform Transform;
+    };
+
+    /// @brief What a shape is filled or stroked with.
+    using SVGBrush = Variant<Colour, SVGGradientBrush, Ref<Pattern>>;
+
     KRYS_NODISCARD bool IsSVGFragmentVisible(const SVGFragment &fragment) noexcept
     {
       return css::used::Visibility(fragment.GeneratingBox->Style()) == css::computed::Visibility::Visible;
     }
 
-    /// @brief The colour @p paint, a `fill` or `stroke` of @p style, paints with, or null if it's none.
-    KRYS_NODISCARD Maybe<Colour> SVGPaintColour(const auto &paint, const css::ComputedStyle &style) noexcept
+    void PaintSVGChildren(GraphicsContext &context, const SVGFragment &fragment,
+                          float deviceScaleFactor) noexcept;
+
+    /// @brief @p gradient over what has @p box as its object bounding box, painted in the space @p space
+    /// takes its user space to, or null if it has no effect there.
+    /// @see https://svgwg.org/svg2-draft/coords.html#ObjectBoundingBoxUnits
+    KRYS_NODISCARD Maybe<SVGBrush> CreateSVGBrush(const layout::SVGGradient &gradient, const RectF &box,
+                                                  AffineTransform space) noexcept
     {
-      // FIXME: Paint servers.
+      if ((gradient.IsRelativeToBox && box.IsEmpty()) || !gradient.Transform.IsInvertible())
+      {
+        return null;
+      }
+      if (gradient.IsRelativeToBox)
+      {
+        space.Translate(ToSizeF(box.Location()));
+        space.Scale(box.Size());
+      }
+      return SVGGradientBrush {gradient.Gradient, space * gradient.Transform};
+    }
+
+    /// @brief @p pattern over what has @p box as its object bounding box, painted in the space @p space takes
+    /// its user space to, or null if it has no effect there. Its tile is drawn as finely as @p context is.
+    /// @see https://svgwg.org/svg2-draft/pservers.html#PatternNotes
+    KRYS_NODISCARD Maybe<SVGBrush> CreateSVGBrush(GraphicsContext &context, const layout::SVGPattern &pattern,
+                                                  const RectF &box, AffineTransform space,
+                                                  float deviceScaleFactor) noexcept
+    {
+      auto usesBox = pattern.IsTileRelativeToBox || (!pattern.ViewBox && pattern.IsContentRelativeToBox);
+      if (!pattern.Content || (usesBox && box.IsEmpty()) || (pattern.ViewBox && pattern.ViewBox->IsEmpty())
+          || !pattern.Transform.IsInvertible())
+      {
+        return null;
+      }
+      auto tile = pattern.Tile;
+      if (pattern.IsTileRelativeToBox)
+      {
+        tile.Scale(box.Width(), box.Height());
+        tile.MoveBy(box.Location());
+      }
+      if (tile.IsEmpty())
+      {
+        return null;
+      }
+      auto contentTransform = AffineTransform {};
+      if (pattern.ViewBox)
+      {
+        contentTransform = pattern.PreserveAspectRatio.ViewBoxTransform(*pattern.ViewBox, tile.Size());
+      }
+      else if (pattern.IsContentRelativeToBox)
+      {
+        contentTransform.Scale(box.Size());
+      }
+      // It's a whole number of pixels large, the nearest to its size.
+      auto contextScale = context.ScaleFactor();
+      auto scale = contextScale
+                   * SizeF(static_cast<float>(pattern.Transform.XScale()),
+                           static_cast<float>(pattern.Transform.YScale()));
+      auto pixels = tile.Size() * scale;
+      if (pixels.IsEmpty())
+      {
+        return null;
+      }
+      auto size = tile.Size()
+                  - SizeF(ExpandedSizeI(pixels) - RoundedSizeI(pixels))
+                      * (pixels - SizeF(FlooredSizeI(pixels))) / scale;
+      auto image = context.CreateScaledImageBuffer(size, scale.ExpandedTo(contextScale));
+      if (!image)
+      {
+        return null;
+      }
+      image->Context().ConcatTransform(contentTransform);
+      PaintSVGChildren(image->Context(), *pattern.Content, deviceScaleFactor);
+      space *= pattern.Transform;
+      space.Translate(ToSizeF(tile.Location()));
+      space.Scale(tile.Size() / image->LogicalSize());
+      return Pattern::Create(SourceImage {ShareRef(*image)}, {true, true, space});
+    }
+
+    /// @brief What @p paint, the `fill` or `stroke` of the shape @p fragment, paints it with in the space @p
+    /// space takes its user space to, or null if it paints nothing. @p server is the gradient or pattern it
+    /// refers to, if any: where that has no effect, its colour is painted instead.
+    /// @see https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
+    KRYS_NODISCARD Maybe<SVGBrush> SVGBrushOf(GraphicsContext &context, const SVGFragment &fragment,
+                                              const auto &paint, const SVGFragment *server,
+                                              const AffineTransform &space, float deviceScaleFactor) noexcept
+    {
+      if (server)
+      {
+        const auto &box = *fragment.ObjectBoundingBox;
+        const auto &resource = server->Resource->Value;
+        const auto *gradient = std::get_if<layout::SVGGradient>(&resource);
+        auto brush = gradient ? CreateSVGBrush(*gradient, box, space)
+                              : CreateSVGBrush(context, std::get<layout::SVGPattern>(resource), box, space,
+                                               deviceScaleFactor);
+        if (brush)
+        {
+          return brush;
+        }
+      }
       if (auto colour = paint.TryAnyColor())
       {
-        return style.ColorResolvingCurrentColor(*colour);
+        return fragment.GeneratingBox->Style().ColorResolvingCurrentColor(*colour);
       }
       return null;
     }
 
-    void FillSVGShape(GraphicsContext &context, const SVGFragment &fragment) noexcept
+    void FillSVGShape(GraphicsContext &context, const SVGFragment &fragment, float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
-      auto colour = SVGPaintColour(style.Fill(), style);
-      if (!colour)
+      auto brush =
+        SVGBrushOf(context, fragment, style.Fill(), fragment.References ? fragment.References->Fill : nullptr,
+                   {}, deviceScaleFactor);
+      if (!brush)
       {
         return;
       }
+      GraphicsContextStateSaver stateSaver(context);
       context.SetAlpha(style.FillOpacity().Value.Value);
-      context.SetFillColor(*colour);
+      SwitchOn(
+        *brush, [&](const Colour &colour) { context.SetFillColor(colour); },
+        [&](const SVGGradientBrush &gradient)
+        { context.SetFillGradient(gradient.Gradient, gradient.Transform); },
+        [&](const Ref<Pattern> &pattern) { context.SetFillPattern(pattern); });
       context.SetFillRule(css::ConvertToPlatform(style.FillRule()));
       switch (fragment.Shape.Type)
       {
@@ -74,12 +191,19 @@ namespace krys::web::painting
       }
     }
 
-    void StrokeSVGShape(GraphicsContext &context, const SVGFragment &fragment) noexcept
+    void StrokeSVGShape(GraphicsContext &context, const SVGFragment &fragment,
+                        float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       const auto &shape = fragment.Shape;
-      auto colour = SVGPaintColour(style.Stroke(), style);
-      if (!colour || shape.Stroke.Width <= 0)
+      if (shape.Stroke.Width <= 0)
+      {
+        return;
+      }
+      auto brush = SVGBrushOf(
+        context, fragment, style.Stroke(), fragment.References ? fragment.References->Stroke : nullptr,
+        shape.Stroke.NonScalingTransform.value_or(AffineTransform {}), deviceScaleFactor);
+      if (!brush)
       {
         return;
       }
@@ -94,7 +218,11 @@ namespace krys::web::painting
         context.ConcatTransform(*inverse);
       }
       context.SetAlpha(style.StrokeOpacity().Value.Value);
-      context.SetStrokeColor(*colour);
+      SwitchOn(
+        *brush, [&](const Colour &colour) { context.SetStrokeColor(colour); },
+        [&](const SVGGradientBrush &gradient)
+        { context.SetStrokeGradient(gradient.Gradient, gradient.Transform); },
+        [&](const Ref<Pattern> &pattern) { context.SetStrokePattern(pattern); });
       layout::ApplySVGStroke(context, shape.Stroke, style);
       if (shape.Stroke.NonScalingTransform)
       {
@@ -132,7 +260,11 @@ namespace krys::web::painting
       }
     }
 
-    void PaintSVGShape(GraphicsContext &context, const SVGFragment &fragment) noexcept
+    void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
+                          float deviceScaleFactor) noexcept;
+
+    void PaintSVGShape(GraphicsContext &context, const SVGFragment &fragment,
+                       float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       if (style.ShapeRendering() == css::computed::ShapeRendering::CrispEdges)
@@ -143,10 +275,18 @@ namespace krys::web::painting
       {
         switch (type)
         {
-          case css::computed::PaintType::Fill:    FillSVGShape(context, fragment); break;
-          case css::computed::PaintType::Stroke:  StrokeSVGShape(context, fragment); break;
-          // FIXME: Markers.
-          case css::computed::PaintType::Markers: break;
+          case css::computed::PaintType::Fill:   FillSVGShape(context, fragment, deviceScaleFactor); break;
+          case css::computed::PaintType::Stroke: StrokeSVGShape(context, fragment, deviceScaleFactor); break;
+          case css::computed::PaintType::Markers:
+          {
+            for (const auto &[marker, transform] : layout::SVGMarkersOf(fragment))
+            {
+              GraphicsContextStateSaver stateSaver(context);
+              context.ConcatTransform(transform);
+              PaintSVGFragment(context, *marker, deviceScaleFactor);
+            }
+            break;
+          }
         }
       }
     }
@@ -156,7 +296,7 @@ namespace krys::web::painting
                          float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
-      if (!css::computed::HasOutline(style) || !IsSVGFragmentVisible(fragment))
+      if (!IsSVGFragmentVisible(fragment))
       {
         return;
       }
@@ -182,23 +322,25 @@ namespace krys::web::painting
              || style.Isolation() != css::computed::Isolation::Auto;
     }
 
-    void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
-                          float deviceScaleFactor) noexcept;
-
     void PaintSVGChildren(GraphicsContext &context, const SVGFragment &fragment,
                           float deviceScaleFactor) noexcept
     {
       for (const auto &child : fragment.Children)
       {
-        PaintSVGFragment(context, child, deviceScaleFactor);
+        if (child.Type != SVGFragmentType::Hidden)
+        {
+          PaintSVGFragment(context, child, deviceScaleFactor);
+        }
       }
     }
 
+    /// @brief Paints @p fragment, and what's in it. It's only a hidden one if that's a marker, to paint on
+    /// one of a shape's vertices.
     void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
                           float deviceScaleFactor) noexcept
     {
       auto isShape = fragment.Type == SVGFragmentType::Shape;
-      if (fragment.Type == SVGFragmentType::Hidden || fragment.HasEmptyViewBox
+      if (fragment.HasEmptyViewBox
           || (fragment.Type == SVGFragmentType::Viewport && fragment.Viewport.IsEmpty())
           || (isShape ? fragment.Shape.Type == SVGShapeType::None || !IsSVGFragmentVisible(fragment)
                       : fragment.Children.empty()))
@@ -206,10 +348,9 @@ namespace krys::web::painting
         return;
       }
       const auto &style = fragment.GeneratingBox->Style();
-      auto bounds = SVGInkBounds(fragment);
       {
         GraphicsContextStateSaver stateSaver(context);
-        if (fragment.Type == SVGFragmentType::Viewport
+        if ((fragment.Type == SVGFragmentType::Viewport || fragment.Type == SVGFragmentType::Hidden)
             && css::computed::IsNonVisibleOverflow(style.OverflowX()))
         {
           context.Clip(fragment.Viewport);
@@ -218,7 +359,7 @@ namespace krys::web::painting
         auto isGroup = IsSVGGroup(style);
         if (isGroup)
         {
-          context.Clip(bounds);
+          context.Clip(SVGInkBounds(fragment));
           context.SetCompositeOperation(context.CompositeOperation(),
                                         css::ConvertToPlatform(style.MixBlendMode()));
           context.BeginTransparencyLayer(style.Opacity().Value.Value);
@@ -226,7 +367,7 @@ namespace krys::web::painting
         }
         if (isShape)
         {
-          PaintSVGShape(context, fragment);
+          PaintSVGShape(context, fragment, deviceScaleFactor);
         }
         else
         {
@@ -239,6 +380,11 @@ namespace krys::web::painting
       }
       // Its outline is around what it paints, past its clips: a shape's in its own user space, and a group's
       // in its parent's.
+      if (!css::computed::HasOutline(style))
+      {
+        return;
+      }
+      auto bounds = SVGInkBounds(fragment, layout::SVGInnerOutlines::Exclude);
       GraphicsContextStateSaver stateSaver(context);
       if (isShape)
       {

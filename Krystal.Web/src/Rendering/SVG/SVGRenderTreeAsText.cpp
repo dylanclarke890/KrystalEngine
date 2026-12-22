@@ -532,7 +532,7 @@ namespace krys::web
       // gradientUnits(), as it may link to other gradients using xlink:href, we need to build the full
       // inheritance chain, aka. collectGradientProperties()
       svg::LinearGradientAttributes attributes;
-      (void)linearGradient->LinearGradientElement().CollectGradientAttributes(attributes);
+      linearGradient->LinearGradientElement().CollectGradientAttributes(attributes);
       WriteCommonGradientProperties(ts, attributes.SpreadMethod(), attributes.GradientTransform(),
                                     attributes.GradientUnits());
 
@@ -545,7 +545,7 @@ namespace krys::web
       // gradientUnits(), as it may link to other gradients using xlink:href, we need to build the full
       // inheritance chain, aka. collectGradientProperties()
       svg::RadialGradientAttributes attributes;
-      (void)radialGradient->RadialGradientElement().CollectGradientAttributes(attributes);
+      radialGradient->RadialGradientElement().CollectGradientAttributes(attributes);
       WriteCommonGradientProperties(ts, attributes.SpreadMethod(), attributes.GradientTransform(),
                                     attributes.GradientUnits());
 

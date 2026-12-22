@@ -119,6 +119,15 @@ namespace krys::web
       return _height->CurrentValue();
     }
 
+    /// @brief This pattern, then the patterns its `href` references as templates in turn, up to one that
+    /// references no pattern, one already listed or, as in Chrome, one that isn't rendered.
+    /// @see https://svgwg.org/svg2-draft/pservers.html#PaintServerTemplates
+    KRYS_NODISCARD List<Ref<const SVGPatternElement>> TemplateChain() const noexcept;
+
+    /// @brief Whether the pattern has content of its own, rather than its template's: child elements other
+    /// than descriptive ones (`desc`, `title` and `metadata`).
+    KRYS_NODISCARD bool HasContent() const noexcept;
+
     /// @brief Sets the attributes that @p attributes doesn't have yet from this pattern, and makes it the
     /// content element if it has content and none was found yet.
     void CollectPatternAttributes(svg::PatternAttributes &attributes) const noexcept;

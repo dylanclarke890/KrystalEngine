@@ -49,17 +49,13 @@ namespace krys::web
     return stops;
   }
 
-  Maybe<List<Ref<SVGGradientElement>>> SVGGradientElement::TemplateChain() noexcept
+  List<Ref<SVGGradientElement>> SVGGradientElement::TemplateChain() noexcept
   {
     List<Ref<SVGGradientElement>> chain;
     HashSet<const SVGGradientElement *> seen;
     RefPtr<SVGGradientElement> current = ShareRefPtr(this);
-    while (current && seen.insert(current.get()).second)
+    while (current && current->ExistingComputedStyle() && seen.insert(current.get()).second)
     {
-      if (!current->Renderer())
-      {
-        return null;
-      }
       chain.push_back(ShareRef(*current));
       auto target = svg::TargetElement(current->Href(), TreeScopeForSVGReferences());
       auto *targetElement = DynamicDowncast<SVGElement>(target.Element.get());

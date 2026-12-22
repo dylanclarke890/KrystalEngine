@@ -86,11 +86,7 @@ namespace krys::web
     if (_shouldCollectGradientAttributes)
     {
       GradientElement().SynchronizeAllAttributes();
-      if (!CollectGradientAttributes())
-      {
-        return nullptr;
-      }
-
+      CollectGradientAttributes();
       _shouldCollectGradientAttributes = false;
     }
 

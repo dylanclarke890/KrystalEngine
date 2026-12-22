@@ -87,10 +87,10 @@ namespace krys::web
                        svg::ElementInterface interface) noexcept;
 
     /// @brief This gradient, then the gradients its `href` references as templates in turn, up to one that
-    /// references no gradient or one already listed; null if one isn't rendered, as its stops' colours come
-    /// from their renderers.
+    /// references no gradient, one already listed or, as in Chrome, one that isn't rendered: there's no style
+    /// to give its stops their colours.
     /// @see https://svgwg.org/svg2-draft/pservers.html#PaintServerTemplates
-    KRYS_NODISCARD Maybe<List<Ref<SVGGradientElement>>> TemplateChain() noexcept;
+    KRYS_NODISCARD List<Ref<SVGGradientElement>> TemplateChain() noexcept;
 
     void AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,
                           Maybe<DOMStringView> value) noexcept override;

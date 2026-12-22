@@ -3634,6 +3634,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Fragments/BoxFragment.hpp
   include/Krystal.Web/Layout/Fragments/MathFragment.hpp
   include/Krystal.Web/Layout/Fragments/SVGFragment.hpp
+  include/Krystal.Web/Layout/Fragments/SVGResource.hpp
   include/Krystal.Web/Layout/LayoutTree/BoxTree.hpp
   include/Krystal.Web/Layout/Floats/FloatAvoider.hpp
   include/Krystal.Web/Layout/Floats/FloatingContext.hpp

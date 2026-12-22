@@ -1,39 +1,13 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGPatternElement.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourcePattern.hpp"
 #include "Krystal.Web/SVG/PatternAttributes.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web
 {
-  namespace
-  {
-    // Whether the pattern has child elements other than descriptive ones (desc, title and metadata): its own
-    // content, rather than its template's.
-    KRYS_NODISCARD bool PatternHasContent(const SVGPatternElement &pattern) noexcept
-    {
-      for (auto *child = pattern.FirstChild(); child; child = child->NextSibling())
-      {
-        if (!Is<Element>(*child))
-        {
-          continue;
-        }
-        // Elements in other namespaces are content too.
-        auto *svgChild = DynamicDowncast<SVGElement>(*child);
-        if (!svgChild)
-        {
-          return true;
-        }
-        const auto &localName = svgChild->LocalName();
-        if (localName != u8"desc" && localName != u8"title" && localName != u8"metadata")
-        {
-          return true;
-        }
-      }
-      return false;
-    }
-  }
-
   SVGPatternElement::SVGPatternElement(Document &document) noexcept
       : SVGElement(document, CreateUnique<PropertyRegistry>(*this), svg::ElementInterface::Pattern),
         SVGFitToViewBox(this), SVGTests(this), SVGURIReference(this),
@@ -61,6 +35,44 @@ namespace krys::web
       PropertyRegistry::RegisterProperty<&SVGPatternElement::_width>(SVGNames::WidthAttr());
       PropertyRegistry::RegisterProperty<&SVGPatternElement::_height>(SVGNames::HeightAttr());
     }
+  }
+
+  List<Ref<const SVGPatternElement>> SVGPatternElement::TemplateChain() const noexcept
+  {
+    List<Ref<const SVGPatternElement>> chain;
+    HashSet<const SVGPatternElement *> seen;
+    RefPtr<const SVGPatternElement> current = ShareRefPtr(this);
+    while (current && current->ExistingComputedStyle() && seen.insert(current.get()).second)
+    {
+      chain.push_back(ShareRef(*current));
+      auto target = svg::TargetElement(current->Href(), TreeScopeForSVGReferences());
+      auto *targetElement = DynamicDowncast<SVGElement>(target.Element.get());
+      current = ShareRefPtr(targetElement ? DynamicDowncast<SVGPatternElement>(*targetElement) : nullptr);
+    }
+    return chain;
+  }
+
+  bool SVGPatternElement::HasContent() const noexcept
+  {
+    for (auto *child = FirstChild(); child; child = child->NextSibling())
+    {
+      if (!Is<Element>(*child))
+      {
+        continue;
+      }
+      // Elements in other namespaces are content too.
+      auto *svgChild = DynamicDowncast<SVGElement>(*child);
+      if (!svgChild)
+      {
+        return true;
+      }
+      const auto &localName = svgChild->LocalName();
+      if (localName != u8"desc" && localName != u8"title" && localName != u8"metadata")
+      {
+        return true;
+      }
+    }
+    return false;
   }
 
   void SVGPatternElement::CollectPatternAttributes(svg::PatternAttributes &attributes) const noexcept
@@ -101,7 +113,7 @@ namespace krys::web
     {
       attributes.SetPatternTransform(PatternTransform().Concatenate());
     }
-    if (!attributes.HasPatternContentElement() && PatternHasContent(*this))
+    if (!attributes.HasPatternContentElement() && HasContent())
     {
       attributes.SetPatternContentElement(*this);
     }

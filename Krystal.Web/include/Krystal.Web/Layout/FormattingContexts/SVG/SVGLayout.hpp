@@ -23,8 +23,8 @@ namespace krys::web::layout
   KRYS_NODISCARD Maybe<SVGFragmentType> SVGFragmentTypeOf(const SVGElement &element,
                                                           css::computed::Display display) noexcept;
 
-  /// @brief Lays out the content of the outermost `<svg>`s in @p fragment, of @p tree, in the boxes they were
-  /// given: nothing around them depends on it.
+  /// @brief Lays out the content of the outermost `<svg>`s in @p fragment, the root of @p tree's document, in
+  /// the boxes they were given, and finds what it refers to: nothing around them depends on it.
   void LayOutSVGContents(BoxFragment &fragment, const BoxTree &tree) noexcept;
 
   /// @brief Sets @p context up to stroke with @p stroke, and the caps and joins of @p style.

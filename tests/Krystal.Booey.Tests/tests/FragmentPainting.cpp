@@ -2897,4 +2897,391 @@ namespace krys::boo::tests
     CHECK(image.first.Pixels[150u * image.first.Width + 50u] == Array<uint8, 4> {255, 0, 0, 255});
     CHECK(image.first.Pixels[50u * image.first.Width + 150u] == Array<uint8, 4> {255, 255, 255, 255});
   }
+
+  TEST_CASE("FragmentPainting: SVG gradients, patterns and markers match the render tree's",
+            "[FragmentPainting][SVG]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradients in bounding boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=a><stop offset=0 stop-color=red /><)html"
+      u8R"html(stop offset=1 stop-color=blue /></linearGradient><rect x=10 y=10 width=120 hei)html"
+      u8R"html(ght=60 fill=url(#a) /><circle cx=200 cy=50 r=40 fill=url(#a) /><path d="M10 10)html"
+      u8R"html(0h100v60z" fill=url(#a) /><rect x=140 y=110 width=120 height=60 fill=none stro)html"
+      u8R"html(ke=url(#a) stroke-width=12 /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradients in user space",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=a gradientUnits=userSpaceOnUse x1=2)html"
+      u8R"html(0 y1=20 x2=50% y2=50%><stop offset=.2 stop-color=lime /><stop offset=.8 stop-c)html"
+      u8R"html(olor=navy /></linearGradient><rect x=10 y=10 width=120 height=60 fill=url(#a) )html"
+      u8R"html(/><rect x=150 y=10 width=120 height=60 fill=url(#a) /><rect x=10 y=100 width=2)html"
+      u8R"html(60 height=80 fill=url(#a) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradient spreads",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=a x1=.3 x2=.6 spreadMethod=reflect>)html"
+      u8R"html(<stop offset=0 stop-color=red /><stop offset=1 stop-color=blue /></linearGradi)html"
+      u8R"html(ent><linearGradient id=b x1=.3 x2=.6 spreadMethod=repeat><stop offset=0 stop-c)html"
+      u8R"html(olor=red /><stop offset=1 stop-color=blue /></linearGradient><linearGradient i)html"
+      u8R"html(d=c x1=.3 x2=.6><stop offset=0 stop-color=red /><stop offset=1 stop-color=blue)html"
+      u8R"html( /></linearGradient><rect x=10 y=10 width=280 height=50 fill=url(#a) /><rect x)html"
+      u8R"html(=10 y=70 width=280 height=50 fill=url(#b) /><rect x=10 y=130 width=280 height=)html"
+      u8R"html(50 fill=url(#c) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg radial gradients",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><radialGradient id=a><stop offset=0 stop-color=white /)html"
+      u8R"html(><stop offset=1 stop-color=green /></radialGradient><radialGradient id=b fx=.3)html"
+      u8R"html( fy=.3 fr=.1 r=.4><stop offset=0 stop-color=yellow /><stop offset=1 stop-color)html"
+      u8R"html(=purple /></radialGradient><rect x=10 y=10 width=130 height=80 fill=url(#a) />)html"
+      u8R"html(<circle cx=220 cy=60 r=50 fill=url(#b) /><ellipse cx=100 cy=150 rx=90 ry=40 fi)html"
+      u8R"html(ll=url(#b) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg transformed gradients",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><radialGradient id=a gradientUnits=userSpaceOnUse cx=1)html"
+      u8R"html(00 cy=80 r=40 spreadMethod=repeat gradientTransform="rotate(20) scale(1.5 1)">)html"
+      u8R"html(<stop offset=0 stop-color=white /><stop offset=1 stop-color=green /></radialGr)html"
+      u8R"html(adient><rect x=10 y=10 width=280 height=180 fill=url(#a) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradient templates",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=base gradientTransform="rotate(45 .)html"
+      u8R"html(5 .5)" spreadMethod=reflect><stop offset=0 stop-color=red stop-opacity=.5 /><s)html"
+      u8R"html(top offset=.5 stop-color=yellow /><stop offset=1 stop-color=blue /></linearGra)html"
+      u8R"html(dient><linearGradient id=a href=#base x2=.5 /><radialGradient id=b href=#a r=.)html"
+      u8R"html(3 /><rect x=10 y=10 width=120 height=80 fill=url(#a) /><rect x=150 y=10 width=)html"
+      u8R"html(120 height=80 fill=url(#b) /><rect x=10 y=110 width=120 height=80 fill=url(#ba)html"
+      u8R"html(se) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradients on lines, and fallbacks",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=a><stop offset=0 stop-color=red /><)html"
+      u8R"html(stop offset=1 stop-color=blue /></linearGradient><line x1=10 y1=20 x2=200 y2=2)html"
+      u8R"html(0 stroke=url(#a) stroke-width=10 /><line x1=10 y1=50 x2=200 y2=50 stroke="url()html"
+      u8R"html(#a) green" stroke-width=10 /><path d="M10 80L200 100" stroke=url(#a) stroke-wi)html"
+      u8R"html(dth=10 /><rect x=10 y=120 width=50 height=50 fill="url(#none) orange" /><rect )html"
+      u8R"html(x=80 y=120 width=50 height=50 fill="url(#none) none" /><rect x=150 y=120 width)html"
+      u8R"html(=50 height=50 fill=url(#none) stroke=black /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradients with few stops or no length",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=none /><linearGradient id=one><stop)html"
+      u8R"html( offset=.5 stop-color=teal /></linearGradient><linearGradient id=flat gradient)html"
+      u8R"html(Transform=scale(0)><stop offset=0 stop-color=red /><stop offset=1 stop-color=b)html"
+      u8R"html(lue /></linearGradient><linearGradient id=same x1=.5 x2=.5><stop offset=0 stop)html"
+      u8R"html(-color=red /><stop offset=1 stop-color=blue /></linearGradient><radialGradient)html"
+      u8R"html( id=r0 r=0><stop offset=0 stop-color=red /><stop offset=1 stop-color=blue /></)html"
+      u8R"html(radialGradient><rect x=10 y=10 width=50 height=50 fill="url(#none) gold" strok)html"
+      u8R"html(e=black /><rect x=70 y=10 width=50 height=50 fill=url(#one) /><rect x=130 y=10)html"
+      u8R"html( width=50 height=50 fill="url(#flat) gold" /><rect x=190 y=10 width=50 height=)html"
+      u8R"html(50 fill=url(#same) /><rect x=10 y=80 width=50 height=50 fill=url(#r0) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradient opacities and dots",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=a><stop offset=0 stop-color=red /><)html"
+      u8R"html(stop offset=1 stop-color=blue /></linearGradient><g opacity=.5><rect x=10 y=10)html"
+      u8R"html( width=120 height=60 fill=url(#a) fill-opacity=.5 stroke=url(#a) stroke-width=)html"
+      u8R"html(10 stroke-opacity=.7 /></g><path d="M20 100h60v60h-60zM40 120h20v20h-20z" fill)html"
+      u8R"html(=url(#a) fill-rule=evenodd /><path d="M150 120h0M200 120h0" stroke=url(#a) str)html"
+      u8R"html(oke-width=30 stroke-linecap=round /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradients on non-scaling strokes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200 viewBox="0 0 30 20"><linearGradient id=a><stop offset=)html"
+      u8R"html(0 stop-color=red /><stop offset=1 stop-color=blue /></linearGradient><rect x=2)html"
+      u8R"html( y=2 width=10 height=6 fill=none stroke=url(#a) stroke-width=8 vector-effect=n)html"
+      u8R"html(on-scaling-stroke /><ellipse cx=20 cy=10 rx=6 ry=8 fill=url(#a) stroke=url(#a))html"
+      u8R"html( stroke-width=10 vector-effect=non-scaling-stroke transform="rotate(20 20 10)")html"
+      u8R"html( /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg patterns",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=a width=20 height=20 patternUnits=userSpac)html"
+      u8R"html(eOnUse><rect width=10 height=10 fill=red /><circle cx=15 cy=15 r=5 fill=blue /)html"
+      u8R"html(></pattern><rect x=10 y=10 width=120 height=80 fill=url(#a) /><circle cx=220 c)html"
+      u8R"html(y=60 r=50 fill=url(#a) /><rect x=20 y=120 width=200 height=60 fill=none stroke)html"
+      u8R"html(=url(#a) stroke-width=20 /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg patterns in bounding boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=a width=.25 height=.5><rect width=10 heigh)html"
+      u8R"html(t=10 fill=red /><circle cx=15 cy=15 r=5 fill=blue /></pattern><rect x=10 y=10 )html"
+      u8R"html(width=120 height=80 fill=url(#a) /><circle cx=220 cy=60 r=50 fill=url(#a) /></)html"
+      u8R"html(svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg pattern contents in bounding boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=a width=.25 height=.25 patternContentUnits)html"
+      u8R"html(=objectBoundingBox><rect width=.1 height=.1 fill=red /><circle cx=.15 cy=.15 r)html"
+      u8R"html(=.05 fill=blue /></pattern><rect x=10 y=10 width=120 height=80 fill=url(#a) />)html"
+      u8R"html(<circle cx=220 cy=60 r=50 fill=url(#a) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg pattern view boxes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=a width=30 height=20 patternUnits=userSpac)html"
+      u8R"html(eOnUse viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10" stroke=green /></pat)html"
+      u8R"html(tern><pattern id=b width=30 height=20 patternUnits=userSpaceOnUse viewBox="0 0)html"
+      u8R"html( 10 10" preserveAspectRatio=none><path d="M0 0L10 10M10 0L0 10" stroke=green /)html"
+      u8R"html(></pattern><rect x=10 y=10 width=120 height=80 fill=url(#a) /><rect x=150 y=10)html"
+      u8R"html( width=120 height=80 fill=url(#b) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg transformed patterns",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=a x=5 y=5 width=20 height=20 patternUnits=)html"
+      u8R"html(userSpaceOnUse patternTransform="rotate(30) scale(1.5)"><rect width=10 height=)html"
+      u8R"html(10 fill=red /></pattern><rect x=10 y=10 width=280 height=180 fill=url(#a) /></)html"
+      u8R"html(svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg pattern templates",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=base width=20 height=20 patternUnits=userS)html"
+      u8R"html(paceOnUse><rect width=10 height=10 fill=red /></pattern><pattern id=a href=#ba)html"
+      u8R"html(se width=30 /><pattern id=b href=#a patternTransform=skewX(20)><title>t</title)html"
+      u8R"html(></pattern><pattern id=c href=#base><circle cx=10 cy=10 r=8 fill=orange /></pa)html"
+      u8R"html(ttern><rect x=10 y=10 width=80 height=80 fill=url(#a) /><rect x=100 y=10 width)html"
+      u8R"html(=80 height=80 fill=url(#b) /><rect x=190 y=10 width=80 height=80 fill=url(#c) )html"
+      u8R"html(/></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg gradients and patterns in patterns",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><linearGradient id=g><stop offset=0 stop-color=red /><)html"
+      u8R"html(stop offset=1 stop-color=blue /></linearGradient><pattern id=in width=4 height)html"
+      u8R"html(=4 patternUnits=userSpaceOnUse><rect width=2 height=2 fill=black /></pattern><)html"
+      u8R"html(pattern id=a width=40 height=40 patternUnits=userSpaceOnUse><rect width=30 hei)html"
+      u8R"html(ght=30 fill=url(#g) /><circle cx=15 cy=15 r=10 fill=url(#in) /></pattern><rect)html"
+      u8R"html( x=10 y=10 width=280 height=180 fill=url(#a) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg patterns without effect",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=none width=10 height=10 /><pattern id=zero)html"
+      u8R"html( width=0 height=10 patternUnits=userSpaceOnUse><rect width=10 height=10 /></pa)html"
+      u8R"html(ttern><pattern id=empty width=10 height=10 patternUnits=userSpaceOnUse viewBox)html"
+      u8R"html(="0 0 0 10"><rect width=10 height=10 /></pattern><pattern id=flat width=10 hei)html"
+      u8R"html(ght=10 patternUnits=userSpaceOnUse patternTransform=scale(0)><rect width=10 he)html"
+      u8R"html(ight=10 /></pattern><rect x=10 y=10 width=50 height=50 fill="url(#none) gold" )html"
+      u8R"html(/><rect x=70 y=10 width=50 height=50 fill="url(#zero) gold" /><rect x=130 y=10)html"
+      u8R"html( width=50 height=50 fill="url(#empty) gold" /><rect x=190 y=10 width=50 height)html"
+      u8R"html(=50 fill="url(#flat) gold" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg pattern units",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=a width=20 height=20 patternUnits=userSpac)html"
+      u8R"html(eOnUse viewBox="0 0 20 20" patternContentUnits=objectBoundingBox><rect width=1)html"
+      u8R"html(0 height=10 fill=red /></pattern><pattern id=b width=20 height=20 patternUnits)html"
+      u8R"html(=userSpaceOnUse patternContentUnits=objectBoundingBox><rect width=.1 height=.1)html"
+      u8R"html( fill=red /></pattern><rect x=10 y=10 width=100 height=80 fill=url(#a) /><rect)html"
+      u8R"html( x=130 y=10 width=100 height=80 fill=url(#b) /><line x1=10 y1=120 x2=200 y2=12)html"
+      u8R"html(0 stroke="url(#b) lime" stroke-width=10 /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg patterns on non-scaling strokes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200 viewBox="0 0 60 40"><pattern id=a width=5 height=5 pat)html"
+      u8R"html(ternUnits=userSpaceOnUse><rect width=3 height=3 fill=red opacity=.5 /></patter)html"
+      u8R"html(n><g transform="rotate(10)"><rect x=5 y=5 width=40 height=20 fill=url(#a) stro)html"
+      u8R"html(ke=url(#a) stroke-width=20 vector-effect=non-scaling-stroke fill-opacity=.8 />)html"
+      u8R"html(</g></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg markers",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=m viewBox="0 0 10 10" refX=5 refY=5 markerW)html"
+      u8R"html(idth=6 markerHeight=6 orient=auto><path d="M0 0L10 5L0 10z" fill=red /></marke)html"
+      u8R"html(r><path d="M20 20L80 20L80 80L20 80" fill=none stroke=black stroke-width=3 mar)html"
+      u8R"html(ker-start=url(#m) marker-mid=url(#m) marker-end=url(#m) /><polyline points="12)html"
+      u8R"html(0,20 180,40 150,90" fill=none stroke=black marker-mid=url(#m) marker-end=url(#)html"
+      u8R"html(m) /><line x1=200 y1=20 x2=280 y2=80 stroke=blue stroke-width=4 marker-end=url)html"
+      u8R"html((#m) /><polygon points="40,110 100,120 60,170" fill=none stroke=black marker-s)html"
+      u8R"html(tart=url(#m) marker-mid=url(#m) marker-end=url(#m) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg marker directions",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=m refX=5 refY=5 markerWidth=10 markerHeight)html"
+      u8R"html(=10 orient=auto-start-reverse markerUnits=userSpaceOnUse><path d="M0 0L10 5L0 )html"
+      u8R"html(10z" fill=green /></marker><marker id=n markerWidth=10 markerHeight=10 orient=)html"
+      u8R"html(45 markerUnits=userSpaceOnUse><rect width=20 height=6 fill=blue /></marker><ma)html"
+      u8R"html(rker id=o style="overflow:visible" markerWidth=10 markerHeight=10 orient=1rad>)html"
+      u8R"html(<rect width=20 height=6 fill=orange opacity=.5 /></marker><path d="M20 20h80v6)html"
+      u8R"html(0" fill=none stroke=black stroke-width=5 style="marker:url(#m)" /><path d="M15)html"
+      u8R"html(0 20h80v60" fill=none stroke=black style="marker:url(#n)" /><path d="M20 120h8)html"
+      u8R"html(0v60" fill=none stroke=black style="marker:url(#o)" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg marker reference points",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=m viewBox="0 0 20 10" refX=center refY=bott)html"
+      u8R"html(om markerWidth=30 markerHeight=10 markerUnits=userSpaceOnUse preserveAspectRat)html"
+      u8R"html(io="xMinYMid slice"><rect width=20 height=10 fill=red /><circle cx=10 cy=5 r=5)html"
+      u8R"html( fill=blue /></marker><marker id=p refX=50% refY=100% markerWidth=20 markerHei)html"
+      u8R"html(ght=10 markerUnits=userSpaceOnUse opacity=.5><rect width=30 height=10 fill=red)html"
+      u8R"html( /><circle cx=10 cy=5 r=5 fill=blue /></marker><path d="M50 50h80v60" fill=non)html"
+      u8R"html(e stroke=black style="marker:url(#m)" /><path d="M180 50h80v60" fill=none stro)html"
+      u8R"html(ke=black style="marker:url(#p)" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg markers in markers",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=in markerWidth=4 markerHeight=4 refX=2 refY)html"
+      u8R"html(=2 markerUnits=userSpaceOnUse><circle cx=2 cy=2 r=2 fill=lime /></marker><mark)html"
+      u8R"html(er id=m markerWidth=20 markerHeight=20 refX=10 refY=10 markerUnits=userSpaceOn)html"
+      u8R"html(Use><path d="M4 4h12v12" fill=none stroke=red style="marker:url(#in)" /></mark)html"
+      u8R"html(er><path d="M50 50h80v60" fill=none stroke=black style="marker:url(#m)" /></sv)html"
+      u8R"html(g>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg markers on curves and closed paths",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=m markerWidth=10 markerHeight=10 refX=5 ref)html"
+      u8R"html(Y=5><circle cx=5 cy=5 r=4 fill=red /></marker><path d="M20 20h40v40z M100 20h4)html"
+      u8R"html(0v40z" fill=none stroke=black style="marker:url(#m)" /><path d="M20 100h40v40M)html"
+      u8R"html(100 100c20 20 40 20 60 0q20 40 40 0" fill=none stroke=black style="marker:url()html"
+      u8R"html(#m)" /><path d="M240 40h0h20h0v30" fill=none stroke=black stroke-width=2 style)html"
+      u8R"html(="marker:url(#m)" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg marker painting orders",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=m markerWidth=10 markerHeight=10 refX=5 ref)html"
+      u8R"html(Y=5><circle cx=5 cy=5 r=4 fill=red /></marker><path d="M20 20h40v40" fill=none)html"
+      u8R"html( stroke-width=2 style="marker:url(#m)" /><path d="M100 20h40v40" fill=none str)html"
+      u8R"html(oke=black stroke-width=6 paint-order=markers style="marker:url(#m)" /><path d=)html"
+      u8R"html("M180 20h40v40" fill=teal stroke=black stroke-width=6 style="paint-order:strok)html"
+      u8R"html(e markers;marker:url(#m)" fill-opacity=.5 /><path d="M20 100h40v40" fill=none )html"
+      u8R"html(stroke=black visibility=hidden style="marker:url(#m)" /><rect x=100 y=100 widt)html"
+      u8R"html(h=40 height=40 style="marker:url(#m)" /><path d="M180 100h40v40" fill=none str)html"
+      u8R"html(oke=black opacity=.5 stroke-width=3 style="marker:url(#m)" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg markers without a viewport or view box",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=z markerWidth=0 markerHeight=10 style=overf)html"
+      u8R"html(low:visible><rect width=10 height=10 /></marker><marker id=e viewBox="0 0 0 10)html"
+      u8R"html(" style=overflow:visible><rect width=10 height=10 /></marker><path d="M20 20h4)html"
+      u8R"html(0v40" fill=none stroke=black style="marker:url(#z)" /><path d="M100 20h40v40" )html"
+      u8R"html(fill=none stroke=black style="marker:url(#e)" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg marker outlines",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><marker id=m markerWidth=10 markerHeight=10 refX=5 ref)html"
+      u8R"html(Y=5 style="outline:2px solid blue"><circle cx=5 cy=5 r=4 fill=red /></marker><)html"
+      u8R"html(path d="M40 40h80v40" fill=none stroke=black style="outline:1px solid green;ma)html"
+      u8R"html(rker:url(#m)" /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg resources in another svg",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=60><rect x=10 y=10 width=100 height=40 fill=url(#later) />)html"
+      u8R"html(<path d="M150 30h80" stroke=black marker-end=url(#m) /></svg><br><svg width=30)html"
+      u8R"html(0 height=60><linearGradient id=later><stop offset=0 stop-color=red /><stop off)html"
+      u8R"html(set=1 stop-color=blue /></linearGradient><marker id=m markerWidth=20 markerHei)html"
+      u8R"html(ght=20 refX=10 refY=10><circle cx=10 cy=10 r=8 fill=orange /></marker></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg resources that are not displayed",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><defs style="display:none"><linearGradient id=a style=)html"
+      u8R"html("display:none"><stop offset=0 stop-color=red /><stop offset=1 stop-color=blue )html"
+      u8R"html(style="display:none" /></linearGradient></defs><g display=none><pattern id=p w)html"
+      u8R"html(idth=10 height=10 patternUnits=userSpaceOnUse><rect width=5 height=5 fill=gree)html"
+      u8R"html(n /></pattern><marker id=m style="display:none" markerWidth=10 markerHeight=10)html"
+      u8R"html(><rect width=8 height=8 fill=orange /></marker></g><rect x=10 y=10 width=100 h)html"
+      u8R"html(eight=60 fill=url(#a) /><rect x=130 y=10 width=100 height=60 fill=url(#p) /><p)html"
+      u8R"html(ath d="M20 120h80" stroke=black marker-end=url(#m) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg resources in uses",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><symbol id=s viewBox="0 0 50 50"><linearGradient id=a>)html"
+      u8R"html(<stop offset=0 stop-color=currentColor /><stop offset=1 stop-color=blue /></li)html"
+      u8R"html(nearGradient><rect width=50 height=50 fill=url(#a) /></symbol><g id=g><pattern)html"
+      u8R"html( id=p width=10 height=10 patternUnits=userSpaceOnUse><rect width=5 height=5 fi)html"
+      u8R"html(ll=green /></pattern><rect width=40 height=40 fill=url(#p) /></g><use href=#s )html"
+      u8R"html(x=60 width=50 height=80 style="color:red" /><use href=#g x=150 y=20 /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg resources and currentcolor",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200 style="color:purple"><pattern id=p width=20 height=20 )html"
+      u8R"html(patternUnits=userSpaceOnUse><rect width=10 height=10 fill=currentColor /></pat)html"
+      u8R"html(tern><linearGradient id=a color=orange><stop offset=0 stop-color=currentColor )html"
+      u8R"html(/><stop offset=1 stop-color=currentColor stop-opacity=0 /></linearGradient><re)html"
+      u8R"html(ct x=10 y=10 width=100 height=60 fill=url(#p) color=red /><rect x=130 y=10 wid)html"
+      u8R"html(th=100 height=60 fill=url(#a) color=red /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg circular resources",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=p width=20 height=20 patternUnits=userSpac)html"
+      u8R"html(eOnUse><rect width=20 height=20 fill="url(#p) gold" /><rect width=10 height=10)html"
+      u8R"html( fill=red /></pattern><marker id=m markerWidth=20 markerHeight=20 refX=10 refY)html"
+      u8R"html(=10><path d="M2 10h14v6" stroke=green fill=none style="marker:url(#m)" /></mar)html"
+      u8R"html(ker><rect x=10 y=10 width=100 height=60 fill=url(#p) /><path d="M150 50h80" st)html"
+      u8R"html(roke=black marker-end=url(#m) /></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg pattern percentages",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><pattern id=p width=10% height=10% patternUnits=userSp)html"
+      u8R"html(aceOnUse><rect width=5% height=5% fill=red /></pattern><rect x=10 y=10 width=2)html"
+      u8R"html(80 height=100 fill=url(#p) /><svg x=20 y=120 width=200 height=60 viewBox="0 0 )html"
+      u8R"html(100 30"><pattern id=q width=10% height=10% patternUnits=userSpaceOnUse><rect w)html"
+      u8R"html(idth=5% height=5% fill=blue /></pattern><rect width=100 height=30 fill=url(#q))html"
+      u8R"html( /></svg></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg patterns and gradients in a scaled box",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><d)html"
+      u8R"html(iv style="width:200px;height:150px;overflow:hidden;transform:scale(1.5);transf)html"
+      u8R"html(orm-origin:0 0"><svg width=200 height=133><pattern id=p width=7 height=7 patte)html"
+      u8R"html(rnUnits=userSpaceOnUse><circle cx=3.5 cy=3.5 r=3 fill=red /></pattern><linearG)html"
+      u8R"html(radient id=a><stop offset=0 stop-color=red /><stop offset=1 stop-color=blue />)html"
+      u8R"html(</linearGradient><rect x=10 y=10 width=80 height=100 fill=url(#p) /><rect x=10)html"
+      u8R"html(0 y=10 width=80 height=100 fill=url(#a) /></svg></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "svg outlines of groups with outlines in them",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=200><svg x=20 y=20 width=100 height=80 style="outline:2px )html"
+      u8R"html(solid green"><rect x=40 y=40 width=100 height=100 fill=gold style="outline:3px)html"
+      u8R"html( solid blue" /></svg><svg x=150 y=20 width=100 height=80 style="outline:2px so)html"
+      u8R"html(lid green;overflow:visible"><rect x=40 y=40 width=100 height=100 fill=gold sty)html"
+      u8R"html(le="outline:3px solid blue" /></svg></svg>)html");
+  }
+
+  TEST_CASE("FragmentPainting: SVG groups' layers show the outlines in them", "[FragmentPainting][SVG]")
+  {
+    // The render tree clips them (KNOWN-ISSUES.md).
+    auto image = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=300 height=100><g opacity=.5><rect x=20 y=20 width=40 height=40 fill=)html"
+      u8R"html(gold style="outline:3px solid blue;outline-offset:6px" /></g><rect x=120 y=20 )html"
+      u8R"html(width=40 height=40 fill=gold style="outline:3px solid blue;outline-offset:6px;)html"
+      u8R"html(opacity:.5" /><marker id=m markerWidth=8 markerHeight=8 refX=4 refY=4 markerUn)html"
+      u8R"html(its=userSpaceOnUse style="outline:3px solid blue;outline-offset:1px"><rect wid)html"
+      u8R"html(th=8 height=8 fill=red /></marker><path d="M210 40h40" stroke=black marker-sta)html"
+      u8R"html(rt=url(#m) opacity=.5 /></svg>)html");
+    auto pixel = [&](size_t x, size_t y)
+    {
+      return image.first.Pixels[y * image.first.Width + x];
+    };
+    // A translucent group's shape has its outline 6 pixels out, as translucent as the group.
+    CHECK(pixel(12, 40) == Array<uint8, 4> {127, 127, 255, 255});
+    // A translucent shape's own isn't part of what's translucent.
+    CHECK(pixel(112, 40) == Array<uint8, 4> {0, 0, 255, 255});
+    // A translucent path's marker has its outline past its viewport.
+    CHECK(pixel(203, 40) == Array<uint8, 4> {127, 127, 255, 255});
+    CHECK(pixel(216, 40) == Array<uint8, 4> {127, 127, 255, 255});
+  }
+
+  TEST_CASE("FragmentPainting: SVG patterns' content units", "[FragmentPainting][SVG]")
+  {
+    // Fractions of the bounding box, unless it has a view box, even one that changes nothing.
+    // @see https://svgwg.org/svg2-draft/pservers.html#PatternElementPatternContentUnitsAttribute
+    auto [painted, renderTree] = PaintFragmentsAndRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
+      u8R"html(vg width=200 height=100><pattern id=a width=20 height=20 patternUnits=userSpac)html"
+      u8R"html(eOnUse patternContentUnits=objectBoundingBox viewBox="0 0 20 20"><rect width=1)html"
+      u8R"html(0 height=10 fill=red /></pattern><pattern id=b width=20 height=20 patternUnits)html"
+      u8R"html(=userSpaceOnUse patternContentUnits=objectBoundingBox><rect width=10 height=10)html"
+      u8R"html( fill=blue /></pattern><rect width=100 height=40 fill=url(#a) /><rect y=50 wid)html"
+      u8R"html(th=100 height=40 fill=url(#b) /></svg>)html");
+    for (const auto &image : {painted, renderTree})
+    {
+      auto pixel = [&](size_t x, size_t y)
+      {
+        return image.Pixels[y * image.Width + x];
+      };
+      CHECK(pixel(5, 5) == Array<uint8, 4> {255, 0, 0, 255});
+      CHECK(pixel(15, 5) == Array<uint8, 4> {255, 255, 255, 255});
+      CHECK(pixel(5, 55) == Array<uint8, 4> {0, 0, 255, 255});
+      CHECK(pixel(15, 55) == Array<uint8, 4> {0, 0, 255, 255});
+    }
+  }
 }
