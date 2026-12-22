@@ -1844,15 +1844,16 @@ namespace krys::web::painting
     }
 
     /// @brief Clips @p context, once @p stateSaver saves it, to what a control clips its flow to if
-    /// @p fragment, at @p offset, is one: a text field's padding box, reaching as far as the container of its
-    /// text and decorations.
+    /// @p fragment, at @p offset, is one: the padding box of a text field, reaching as far as the container
+    /// of its text and decorations, or of an `input` button.
     void ClipToFragmentControl(GraphicsContext &context, GraphicsContextStateSaver &stateSaver,
                                const BoxFragment &fragment, LayoutPoint offset,
                                const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &box = *fragment.GeneratingBox;
+      const auto *element = box.IsReplacedBox() ? nullptr : scope.Tree->GeneratingElement(box);
       const auto *control =
-        box.IsReplacedBox() ? nullptr : layout::TextControlOf(scope.Tree->GeneratingElement(box));
+        box.IsImplicitFlexBox() ? DynamicDowncast<HTMLElement>(*element) : layout::TextControlOf(element);
       const auto *input = control ? DynamicDowncast<HTMLInputElement>(*control) : nullptr;
       if (!input || fragment.Children.empty())
       {

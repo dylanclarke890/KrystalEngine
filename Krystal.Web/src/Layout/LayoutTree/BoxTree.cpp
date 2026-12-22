@@ -22,6 +22,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLMenuElement.hpp"
@@ -75,6 +76,24 @@ namespace krys::web::layout
         }
       }
       return Box::NodeType::GenericElement;
+    }
+
+    /// @brief Whether @p element, whose display is @p display, is laid out as a button: its content in a
+    /// block of its own, centred in it. A `button` that's a flex or grid container lays its content out as
+    /// one.
+    /// @see https://html.spec.whatwg.org/multipage/rendering.html#button-layout
+    KRYS_NODISCARD bool HasButtonLayout(const Element &element, css::computed::Display display) noexcept
+    {
+      const auto *htmlElement = DynamicDowncast<HTMLElement>(element);
+      if (!htmlElement)
+      {
+        return false;
+      }
+      if (const auto *input = DynamicDowncast<HTMLInputElement>(*htmlElement))
+      {
+        return input->IsTextButton();
+      }
+      return Is<HTMLButtonElement>(*htmlElement) && !css::computed::IsFlexOrGridContainer(display);
     }
 
     /// @brief Whether @p text is all white space that @p style collapses away next to block-level boxes.
@@ -393,10 +412,11 @@ namespace krys::web::layout
           return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
         }
 
-        // A float's or an absolutely positioned box's display is blockified. A text control is laid out by
-        // its own rules, whatever its inner display type.
+        // A float's or an absolutely positioned box's display is blockified. A text control or a button is
+        // laid out by its own rules, whatever its inner display type.
         auto display = style->Display();
-        if (TextControlOf(element))
+        auto isButton = HasButtonLayout(*element, display);
+        if (isButton || TextControlOf(element))
         {
           display = css::computed::IsInlineType(display) ? css::computed::Display::InlineBlock
                                                          : css::computed::Display::Block;
@@ -427,7 +447,7 @@ namespace krys::web::layout
         {
           return nullptr;
         }
-        auto nodeType = BoxTreeNodeType(Document, *element);
+        auto nodeType = isButton ? Box::NodeType::ImplicitFlexBox : BoxTreeNodeType(Document, *element);
         auto boxStyle = css::ComputedStyle::Clone(*style);
         if (display != boxStyle.Display())
         {
@@ -446,6 +466,10 @@ namespace krys::web::layout
         if (isTable)
         {
           AppendTableChildren(*box, *element);
+        }
+        else if (isButton)
+        {
+          AppendButtonChildren(*box, *element);
         }
         else if (isFlex)
         {
@@ -850,7 +874,8 @@ namespace krys::web::layout
             continue;
           }
           const auto &style = current->Style();
-          if (style.HasPseudoStyle(css::PseudoElementType::FirstLetter) && current->IsBlockContainer())
+          if (current->IsImplicitFlexBox()
+              || (style.HasPseudoStyle(css::PseudoElementType::FirstLetter) && current->IsBlockContainer()))
           {
             return nullptr;
           }
@@ -871,6 +896,12 @@ namespace krys::web::layout
           {
             SplitFirstLetters(const_cast<ElementBox &>(*element));
           }
+        }
+        // An `input` generates no pseudo-elements.
+        auto node = box.IsImplicitFlexBox() ? Nodes.find(&box) : Nodes.end();
+        if (node != Nodes.end() && Is<HTMLInputElement>(Downcast<HTMLElement>(*node->second)))
+        {
+          return;
         }
         if (box.IsAnonymous() || !box.IsBlockContainer() || box.IsReplacedBox()
             || !box.Style().HasPseudoStyle(css::PseudoElementType::FirstLetter))
@@ -1432,6 +1463,50 @@ namespace krys::web::layout
           anonymousBlock->AppendChild(krys::move(box));
         }
         endRun();
+      }
+
+      /// @brief Appends the block that holds @p button's content, if it has any: an `input`'s text, or
+      /// @p element's children. It fills the button's width and is centred in its height, or starts at its
+      /// top if it's higher.
+      /// @see https://html.spec.whatwg.org/multipage/rendering.html#button-layout
+      void AppendButtonChildren(ElementBox &button, Element &element) noexcept
+      {
+        List<UniquePtr<Box>> children;
+        if (const auto *input = DynamicDowncast<HTMLInputElement>(Downcast<HTMLElement>(element)))
+        {
+          if (auto text = CreateTextBox(utf8_stringview(input->ValueWithDefault()), button.Style()))
+          {
+            children.push_back(krys::move(text));
+          }
+        }
+        else
+        {
+          children = CreateChildBoxes(element, button);
+        }
+        if (children.empty())
+        {
+          return;
+        }
+        auto style = CreateAnonymousStyleWithDisplay(button.Style(), css::computed::Display::Block);
+        style.SetFlexGrow(css::computed::FlexGrow {1.f});
+        if (style.GetWritingMode().IsHorizontal())
+        {
+          style.SetMinWidth(css::computed::MinimumSize::Fixed {0});
+          style.SetMarginTop(css::keywords::Auto {});
+          style.SetMarginBottom(css::keywords::Auto {});
+        }
+        else
+        {
+          style.SetMinHeight(css::computed::MinimumSize::Fixed {0});
+          style.SetMarginLeft(css::keywords::Auto {});
+          style.SetMarginRight(css::keywords::Auto {});
+        }
+        style.SetTextBoxTrim(button.Style().TextBoxTrim());
+        auto content = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes}, krys::move(style));
+        AppendBlockContainerBoxes(*content, WrapTablePartsInAnonymousTables(*content, krys::move(children),
+                                                                            css::computed::Display::Table));
+        button.AppendChild(krys::move(content));
       }
 
       /// @brief @p children, with each run of table parts outside a table (and the collapsible white space

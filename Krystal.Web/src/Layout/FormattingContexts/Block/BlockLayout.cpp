@@ -522,6 +522,10 @@ namespace krys::web::layout
       /// @brief How far down the column flow it's in needs it moved, from its border box's top, to push
       /// what's at its top past a column boundary, as the render tree's pagination strut does.
       LayoutUnit PaginationStrut;
+
+      /// @brief The baseline it aligns with as a flex or grid item or a button's content, from its border
+      /// box's top: its last line box's as Baseline is, or its last table row's.
+      Maybe<LayoutUnit> LastBaseline;
     };
 
     /// @brief What a block container's inline content came to.
@@ -3600,13 +3604,15 @@ namespace krys::web::layout
       }
 
       /// @brief Whether @p box, whose height is auto, passes its containing block's height on to its
-      /// children's percentage heights, as in quirks mode most blocks do.
+      /// children's percentage heights, as an anonymous block does, and in quirks mode most blocks.
+      /// @see https://www.w3.org/TR/CSS2/visuren.html#anonymous-block-level
       /// @see https://quirks.spec.whatwg.org/#the-percentage-height-calculation-quirk
       KRYS_NODISCARD bool PassesPercentageBasisThrough(const ElementBox &box) const noexcept
       {
-        return _tree.GetDocument().InQuirksMode() && box.Style().LogicalHeight().IsAuto()
-               && !box.IsTableCell() && !box.IsOutOfFlowPositioned() && !box.IsInitialContainingBlock()
-               && !box.Parent().IsTableCell();
+        auto isAnonymousBlock = box.IsAnonymous() && box.Style().Display() == css::computed::Display::Block;
+        return (isAnonymousBlock || _tree.GetDocument().InQuirksMode())
+               && box.Style().LogicalHeight().IsAuto() && !box.IsTableCell() && !box.IsOutOfFlowPositioned()
+               && !box.IsInitialContainingBlock() && !box.Parent().IsTableCell();
       }
 
       /// @brief Whether @p box, the root or the body, fills the viewport, as in quirks mode they do with auto
@@ -3693,6 +3699,7 @@ namespace krys::web::layout
         laidOut.CollapsesThrough = false;
         laidOut.Baseline = null;
         laidOut.FirstBaseline = null;
+        laidOut.LastBaseline = null;
         laidOut.ContentHeight = laidOut.Fragment.ContentBoxRect.Width();
         return laidOut;
       }
@@ -4049,6 +4056,7 @@ namespace krys::web::layout
         // last in-flow child that has one.
         auto baseline = Maybe<LayoutUnit> {};
         auto firstBaseline = Maybe<LayoutUnit> {};
+        auto lastBaseline = Maybe<LayoutUnit> {};
         auto flexItemsBottom = Maybe<LayoutUnit> {};
         // A box whose content is skipped (`content-visibility: hidden`, or `auto` while it's not relevant to
         // the user) lays out none of it, its size containment sizing it.
@@ -4071,7 +4079,7 @@ namespace krys::web::layout
           auto flex = LayoutFlexItems(box, usedWidth, flexHeight, minHeight, maxHeight,
                                       LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
           contentHeight = flex.Height;
-          baseline = flex.LastBaseline;
+          baseline = lastBaseline = flex.LastBaseline;
           firstBaseline = flex.FirstBaseline;
           flexItemsBottom = flex.ItemsBottom;
         }
@@ -4087,7 +4095,7 @@ namespace krys::web::layout
           auto grid = LayoutGridItems(box, usedWidth, definiteHeight, gridMinHeight, maxHeight,
                                       LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
           contentHeight = grid.Height;
-          baseline = grid.LastBaseline;
+          baseline = lastBaseline = grid.LastBaseline;
           firstBaseline = grid.FirstBaseline;
           flexItemsBottom = grid.ItemsBottom;
         }
@@ -4112,7 +4120,7 @@ namespace krys::web::layout
             topMargins.Add(*inlineContent.LeadingMargins);
           }
           pendingMargins = inlineContent.TrailingMargins;
-          baseline = inlineContent.Baseline;
+          baseline = lastBaseline = inlineContent.Baseline;
           firstBaseline = inlineContent.FirstBaseline;
         }
         else
@@ -4344,7 +4352,11 @@ namespace krys::web::layout
             }
             if (!firstBaseline && laidOut.FirstBaseline)
             {
-              firstBaseline = finalTop + *laidOut.FirstBaseline;
+              firstBaseline = LayoutUnit(finalTop.ToInt()) + *laidOut.FirstBaseline;
+            }
+            if (laidOut.LastBaseline)
+            {
+              lastBaseline = LayoutUnit(finalTop.ToInt()) + *laidOut.LastBaseline;
             }
             fragment.Children.push_back(krys::move(laidOut.Fragment));
             // A break after it starts the next column, the margins below it left behind.
@@ -4372,7 +4384,7 @@ namespace krys::web::layout
           {
             contentHeight = lineHeight;
             atTop = false;
-            baseline = firstBaseline = EmptyLineBaseline(box, border.Top + padding.Top);
+            baseline = firstBaseline = lastBaseline = EmptyLineBaseline(box, border.Top + padding.Top);
           }
         }
 
@@ -4521,6 +4533,7 @@ namespace krys::web::layout
             PlaceTextFieldContent(box, Downcast<HTMLInputElement>(*textControl), contentBox,
                                   height + verticalBorderAndPadding, percentageBasis, childFloats, fragment,
                                   baseline, firstBaseline);
+            lastBaseline = baseline;
           }
           if (placeholder)
           {
@@ -4621,6 +4634,12 @@ namespace krys::web::layout
         {
           _innerTextBaselines.insert_or_assign(&box, baseline);
         }
+        // With layout containment, it has no baselines to align with.
+        // @see https://drafts.csswg.org/css-contain-2/#containment-layout
+        if (box.IsLayoutContainmentBox())
+        {
+          firstBaseline = lastBaseline = null;
+        }
         auto collapsesThrough = atTop && topAdjoinsChildren && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {krys::move(fragment),
                                 margin,
@@ -4630,7 +4649,8 @@ namespace krys::web::layout
                                 krys::move(baseline),
                                 krys::move(firstBaseline),
                                 contentHeight,
-                                paginationStrut};
+                                paginationStrut,
+                                krys::move(lastBaseline)};
       }
 
       /// @brief Whether an auto width shrinks @p box to fit its content, as a form control's or a `legend`'s
@@ -4702,14 +4722,21 @@ namespace krys::web::layout
         return control && control->InnerTextElement().get() == element;
       }
 
+      /// @brief Whether @p box is an `input`'s showing a button.
+      KRYS_NODISCARD bool IsInputButton(const ElementBox &box) const noexcept
+      {
+        const auto *element = box.IsImplicitFlexBox() ? _tree.GeneratingElement(box) : nullptr;
+        return element && Is<HTMLInputElement>(Downcast<HTMLElement>(*element));
+      }
+
       /// @brief Whether @p box is a line high even with nothing in it, as the render tree has it: an editing
-      /// host, a table cell in one, or what holds a text control's text.
+      /// host, a table cell in one, an `input` button, or what holds a text control's text.
       KRYS_NODISCARD bool HasLineIfEmpty(const ElementBox &box) const noexcept
       {
         const auto *element = _tree.GeneratingElement(box);
         return element
                && (element->IsRootEditableElement() || (box.IsTableCell() && element->HasEditableStyle())
-                   || IsTextControlInnerText(box));
+                   || IsTextControlInnerText(box) || IsInputButton(box));
       }
 
       /// @brief The baseline of the line @p box would have if it weren't empty, from its border box's top,
@@ -6425,7 +6452,7 @@ namespace krys::web::layout
         {
           auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, null, _floats);
           auto size = laidOut.Fragment.BorderBoxRect.Size();
-          return {size.Width(), size.Height(), laidOut.FirstBaseline, laidOut.Baseline};
+          return {size.Width(), size.Height(), laidOut.FirstBaseline, laidOut.LastBaseline};
         }
 
         KRYS_NODISCARD LayoutUnit StartMargin(const ElementBox &item, css::GridTrackSizingDirection direction,
@@ -6700,7 +6727,7 @@ namespace krys::web::layout
                                  : marginStart;
           auto columnAxisAscent =
             margin.Top
-            + (align.Position() == css::used::SelfPosition::LastBaseline ? laidOut.Baseline
+            + (align.Position() == css::used::SelfPosition::LastBaseline ? laidOut.LastBaseline
                                                                          : laidOut.FirstBaseline)
                 .value_or(size.Height());
           if (align.Position() == css::used::SelfPosition::LastBaseline)
@@ -6726,7 +6753,7 @@ namespace krys::web::layout
                                     || columnAxisAlignment == css::used::SelfPosition::LastBaseline)
                                      && !topIsAuto && !bottomIsAuto,
                                    columnAxisAlignment, location.Y(), size.Height(), laidOut.FirstBaseline,
-                                   laidOut.Baseline});
+                                   laidOut.LastBaseline});
           // Relative positioning moves the item where it's painted.
           location.Move(RelativePositionOffset(*item, areaWidth, areaHeight));
           laidOut.Fragment.BorderBoxRect = LayoutRect(location, size);
@@ -7479,7 +7506,7 @@ namespace krys::web::layout
             auto itemMainSize =
               isColumn ? laidOut.Fragment.BorderBoxRect.Height() : laidOut.Fragment.BorderBoxRect.Width();
             item.FirstBaseline = laidOut.FirstBaseline;
-            item.LastBaseline = laidOut.Baseline;
+            item.LastBaseline = laidOut.LastBaseline;
             mainOffset += startMargin;
             item.MainOffset = mainOffset;
             mainOffset += itemMainSize + endMargin;
@@ -7671,7 +7698,7 @@ namespace krys::web::layout
                 LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null, item.FlexedSize,
                                stretched - verticalBorderAndPadding + verticalScrollbars);
               item.FirstBaseline = relaidOut.FirstBaseline;
-              item.LastBaseline = relaidOut.Baseline;
+              item.LastBaseline = relaidOut.LastBaseline;
               item.Fragment = krys::move(relaidOut.Fragment);
             }
             else if (position == css::used::SelfPosition::Stretch && isColumn
@@ -7695,7 +7722,7 @@ namespace krys::web::layout
                 auto relaidOut = LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null,
                                                 item.CrossSize, item.FlexedSize);
                 item.FirstBaseline = relaidOut.FirstBaseline;
-                item.LastBaseline = relaidOut.Baseline;
+                item.LastBaseline = relaidOut.LastBaseline;
                 item.Fragment = krys::move(relaidOut.Fragment);
               }
             }
@@ -7920,6 +7947,8 @@ namespace krys::web::layout
         auto contentTop = tableBoxTop + border.Top + padding.Top;
         // The baseline: the first row's, or the bottom of its cells' content, or its top if it has no cells.
         auto tableBaseline = Maybe<LayoutUnit> {};
+        // The same for its last row.
+        auto lastTableBaseline = Maybe<LayoutUnit> {};
         auto hasBaselineRow = false;
         auto rowGroupTop = contentTop;
         // Each cell's border box in the table, for its collapsed borders.
@@ -8224,6 +8253,7 @@ namespace krys::web::layout
           rowGroupFragment.PaintsOwnBorders = false;
           rowGroupFragment.PaintsOwnBackground = false;
           auto cellContentBottom = Maybe<LayoutUnit> {};
+          auto lastCellContentBottom = Maybe<LayoutUnit> {};
           auto &groupCellRects = cellRects.emplace_back(rowGroup.Cells.size());
           rowGroupFragment.BorderBoxRect =
             LayoutRect(border.Left + padding.Left, rowGroupTop, contentWidth, rowPositions.back());
@@ -8347,13 +8377,18 @@ namespace krys::web::layout
                                        LayoutRect(ends - cellRect.X(), 0_lu, contentWidth - ends - ends,
                                                   rowFragment.BorderBoxRect.Height())});
               }
-              if (rowIndex == 0 && !hasBaselineRow && !rowBaselines[0])
+              if (auto contentHeight = laidOut.Fragment.ContentBoxRect.Height())
               {
-                if (auto contentHeight = laidOut.Fragment.ContentBoxRect.Height())
+                auto contentBottom = rowPositions[rowIndex] + offset + cellEdges[index].Border.Top
+                                     + cellEdges[index].Padding.Top + contentHeight;
+                if (rowIndex == 0)
                 {
-                  auto contentBottom = rowPositions[0] + offset + cellEdges[index].Border.Top
-                                       + cellEdges[index].Padding.Top + contentHeight;
                   cellContentBottom = std::max(cellContentBottom.value_or(contentBottom), contentBottom);
+                }
+                if (rowIndex + rowGroup.Cells[index].RowSpan >= rowCount)
+                {
+                  lastCellContentBottom =
+                    std::max(lastCellContentBottom.value_or(contentBottom), contentBottom);
                 }
               }
               // Its content box moves with its content, and its scrollable overflow takes in its client box
@@ -8399,6 +8434,14 @@ namespace krys::web::layout
             {
               tableBaseline = rowGroupOffset;
             }
+          }
+          if (rowCount)
+          {
+            auto lastRowBaseline = rowBaselines.back()
+                                     ? Maybe<LayoutUnit>(rowPositions[rowCount - 1] + rowBaselines.back())
+                                     : lastCellContentBottom;
+            lastTableBaseline =
+              lastRowBaseline ? Maybe<LayoutUnit>(LayoutUnit(rowGroupTop.ToInt()) + *lastRowBaseline) : null;
           }
           rowGroupTop += rowPositions.back();
           fragment.Children.push_back(krys::move(rowGroupFragment));
@@ -8472,9 +8515,14 @@ namespace krys::web::layout
         topMargins.Add(margin.Top);
         auto bottomMargins = AdjoiningMargins {};
         bottomMargins.Add(margin.Bottom);
-        // A table gives its parent no last baseline, as the render tree's doesn't.
-        return LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, false, null,
-                                tableBaseline};
+        // An inline-block it's in takes no baseline from it, as the render tree has it.
+        auto laidOut = LaidOutBlockBox {krys::move(fragment), margin, topMargins, bottomMargins, false, null};
+        if (!table.IsLayoutContainmentBox())
+        {
+          laidOut.FirstBaseline = tableBaseline;
+          laidOut.LastBaseline = lastTableBaseline;
+        }
+        return laidOut;
       }
 
       /// @brief Gives the inline formatting context and float placement the geometry of a row group or row,
@@ -8818,13 +8866,23 @@ namespace krys::web::layout
                             || box.Style().Display() == css::computed::Display::InlineGrid
                             || box.Style().Display() == css::computed::Display::InlineGridLanes
                           ? laidOut.FirstBaseline
-                        : (control && IsSingleLineTextControl(*control))
+                        : (control && IsSingleLineTextControl(*control)) || box.IsImplicitFlexBox()
                             || (!control && css::computed::IsOverflowVisible(box.Style()))
                           ? laidOut.Baseline
                           : null;
         if (!box.IsFloatingPositioned() && baseline)
         {
           const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *baseline);
+        }
+        else if (!box.IsFloatingPositioned() && box.IsImplicitFlexBox())
+        {
+          // A button with no baseline has its content's bottom edge as one, rounded to a whole pixel, as the
+          // render tree gives it.
+          auto edges = ResolveBlockLayoutBoxEdges(box, width);
+          auto contentBottom =
+            laidOut.Fragment.BorderBoxRect.Height() - edges.Border.Bottom - edges.Padding.Bottom;
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(
+            laidOut.Margin.Top + LayoutUnit(std::round(contentBottom.ToFloat())));
         }
         else if (!box.IsFloatingPositioned()
                  && (control
@@ -10632,7 +10690,11 @@ namespace krys::web::layout
             continue;
           }
           auto &geometry = _layoutState->EnsureGeometryForBox(*childBox);
-          auto borderAndPadding = ResolveBlockLayoutBoxEdges(*childBox, 0_lu).HorizontalBorderAndPadding();
+          auto childEdges = ResolveBlockLayoutBoxEdges(*childBox, 0_lu);
+          auto childBorder = BlockLayoutEdgesOnFlowSides(*childBox, childEdges.Border);
+          auto childPadding = BlockLayoutEdgesOnFlowSides(*childBox, childEdges.Padding);
+          auto borderAndPadding =
+            childBorder.Left + childBorder.Right + childPadding.Left + childPadding.Right;
           if (childBox->IsInlineTableBox())
           {
             // A table's borders and padding can be collapsed ones.

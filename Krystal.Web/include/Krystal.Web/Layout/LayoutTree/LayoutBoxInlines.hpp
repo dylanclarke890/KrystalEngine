@@ -89,8 +89,12 @@ namespace krys::web::layout
   inline bool Box::IsFlexBox() const noexcept
   {
     return Style().Display() == css::computed::Display::Flex
-           || Style().Display() == css::computed::Display::InlineFlex
-           || _nodeType == NodeType::ImplicitFlexBox;
+           || Style().Display() == css::computed::Display::InlineFlex || IsImplicitFlexBox();
+  }
+
+  inline bool Box::IsImplicitFlexBox() const noexcept
+  {
+    return _nodeType == NodeType::ImplicitFlexBox;
   }
 
   inline bool Box::IsGridFormattingContext() const noexcept

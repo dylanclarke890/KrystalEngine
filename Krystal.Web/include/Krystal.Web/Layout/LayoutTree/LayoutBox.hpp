@@ -339,6 +339,10 @@ namespace krys::web::layout
 
     KRYS_NODISCARD inline bool IsFlexBox() const noexcept;
 
+    /// @brief Whether the box lays its content out as a flex container whatever its display, as a button
+    /// does.
+    KRYS_NODISCARD inline bool IsImplicitFlexBox() const noexcept;
+
     KRYS_NODISCARD bool IsFlexItem() const noexcept;
 
     KRYS_NODISCARD inline bool IsGridFormattingContext() const noexcept;

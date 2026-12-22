@@ -4032,6 +4032,219 @@ c</textarea><input id=c placeholder="holds a place" style="field-sizing: content
     CHECK(styleOf(*input.PlaceholderElement()).LogicalWidth().IsAuto());
   }
 
+  TEST_CASE("BlockLayout: buttons match the render tree", "[Layout][BlockLayout][html-buttons]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("inputs")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a type=button value="Press me"> <input id=b type=submit> <input id=c type=reset> <input id=d type=button> <input id=e type=button value="two  spaces" style="text-transform: uppercase">)html");
+    }
+    SECTION("buttons")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<button id=a>Text</button> <button id=b><b id=c>Bold</b> and <i id=d>more</i></button> <button id=e></button> <button id=f> </button> <button id=g>one<br>two</button>)html");
+    }
+    SECTION("sized")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <button id=a style="height: 60px; width: 120px">Mid</button> <button id=b style="height: 8px">Low</button> <button id=c style="width: 40px">several words wrap</button> <input id=d type=button value="Narrow button" style="width: 40px"> <button id=e style="min-height: 50px">Min</button> <button id=f style="height: 50px"></button>)html");
+    }
+    SECTION("block content")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <button id=a><div id=b>One</div><div id=c style="margin: 5px">Two</div></button> <button id=d><div id=e style="width: 50%; height: 50%">Half</div></button> <button id=f style="height: 80px; width: 90px"><div id=g style="height: 50%; background: red">Half</div></button> <button id=h>a<div id=i>b</div>c</button>)html");
+    }
+    SECTION("floats and positioned boxes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<button id=a style="width: 120px"><span id=b style="float: left; width: 20px; height: 30px"></span>By it</button> <button id=c style="position: relative; width: 90px; height: 50px">In<span id=d style="position: absolute">st</span><span id=e style="position: absolute; right: 0; bottom: 0">ab</span></button>)html");
+    }
+    SECTION("in blocks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<button id=a style="display: block">Block</button><input id=b type=button value=Block style="display: block; margin: 0 auto"><button id=c style="float: left">Float</button><button id=d style="display: block; width: 50%">Half</button><div id=e><button id=f style="display: block">In</button></div><button id=g style="position: absolute; left: 200px">Abs</button>)html");
+    }
+    SECTION("displays")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(x <button id=a style="display: inline">inline</button> <button id=b style="display: inline-flex">a<span id=c>b</span></button> <button id=d style="display: inline-grid">a<span id=e>b</span></button> <button id=f style="display: table">table</button> <button id=g style="display: list-item">item</button> <input id=h type=button value=flex style="display: flex"> <input id=i type=button value=grid style="display: inline-grid">)html");
+    }
+    SECTION("items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; height: 60px"><button id=b>Item</button><button id=c style="flex: 1">Grown</button><input id=d type=button value="Aligned" style="align-self: center"></div><div id=e style="display: grid; grid-template-columns: 100px 100px; grid-auto-rows: 50px"><button id=f>Item</button><input id=g type=button value="Item"></div><div id=h style="display: inline-flex; align-items: baseline; font-size: 30px">x<button id=i>Base</button></div>)html");
+    }
+    SECTION("vertical")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="writing-mode: vertical-rl; height: 200px">text <button id=b>Upright</button> <button id=c style="width: 60px; height: 90px">Mid</button> <input id=d type=button value=in></div><p>text <button id=e style="writing-mode: vertical-lr">orth</button> <button id=f style="writing-mode: horizontal-tb; direction: rtl; width: 90px">rtl</button>)html");
+    }
+    SECTION("containment and overflow")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <button id=a style="contain: layout">Lay</button> <button id=b style="contain: size; width: 50px">Size</button> <button id=c style="overflow: hidden; height: 12px">Hid</button> <button id=d style="overflow: scroll; width: 60px; height: 60px">Scroll and more words</button> <input id=e type=button value="Hidden" style="overflow: hidden; width: 30px"> <button id=f style="content-visibility: hidden">None</button>)html");
+    }
+    SECTION("line heights and trimming")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <button id=a style="line-height: 50px">Tall</button> <button id=b style="text-box: trim-both cap alphabetic; line-height: 40px">Trim</button> <button id=c style="vertical-align: middle; font-size: 24px">Middle</button> <button id=d style="vertical-align: top">Top</button> <button id=e style="padding: 11.5px 3.25px; margin: 2.5px"></button>)html");
+    }
+    SECTION("shrink to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="float: left; border: 1px solid"><button id=b>Some words</button></div><div id=c style="float: left; width: min-content; border: 1px solid"><button id=d>Some words</button><input id=e type=button value="Some words"></div><table id=f><tr><td id=g><button id=h style="width: 100%">Cell</button></td></tr></table>)html");
+    }
+    SECTION("nested controls")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<button id=a><input id=b size=4 value=in></button> <button id=c><span id=d style="display: inline-block; height: 30px; width: 10px"></span></button> <button id=e><table id=f><tr><td id=g>1</td></tr></table></button>)html");
+    }
+    SECTION("first letters and lines")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<style>.l::first-letter { font-size: 30px } .f::first-line { font-size: 24px } .n::before { content: "[" } .n::after { content: "]" }</style><button id=a class=l>Letter</button> <input id=b class=l type=button value=Letter> <button id=c class=f style="width: 60px">first line and more</button> <div id=d class=l><button id=e>Not</button> this</div> <button id=f class=n>gen</button> <input id=g class=n type=button value=gen> <div id=h class=f><button id=i>In</button> line</div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: the baselines of items match the render tree",
+            "[Layout][BlockLayout][css-align-3][html-buttons]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("last baselines of tables")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><div id=c><table i)html"
+          u8R"html(d=b><tr><td>1<br>2</td></tr><tr><td style="">3</td><td>4<br>5</td></tr></table)html"
+          u8R"html(></div><div id=z style="font-size: 40px; line-height: 90px">x</div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><div id=c><table i)html"
+          u8R"html(d=b><tr><td>1<br>2</td></tr><tr><td style="vertical-align: baseline">3</td><td)html"
+          u8R"html(>4<br>5</td></tr></table></div><div id=z style="font-size: 40px; line-height: )html"
+          u8R"html(90px">x</div></div>)html");
+    }
+    SECTION("last baselines of tables in grids")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: grid; grid-auto-flow: column; align-items: last base)html"
+          u8R"html(line"><div id=c><table id=b><tr><td>1<br>2</td></tr><tr><td style="">3</td><td)html"
+          u8R"html(>4<br>5</td></tr></table></div><div id=z style="font-size: 40px; line-height: )html"
+          u8R"html(90px">x</div></div>)html");
+    }
+    SECTION("last baselines of row groups")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><table id=b><tfoot)html"
+          u8R"html(><tr><td>f</td></tr></tfoot><tr><td rowspan=2>1</td><td>a</td></tr><tr><td>b</)html"
+          u8R"html(td></tr></table><div id=z style="font-size: 40px; line-height: 90px">x</div></)html"
+          u8R"html(div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><table id=c><tr><t)html"
+          u8R"html(d rowspan=2 style="vertical-align: bottom; padding-bottom: 0">1</td><td>a</td>)html"
+          u8R"html(</tr><tr><td style="padding-bottom: 9px">b</td></tr></table><div id=z style="f)html"
+          u8R"html(ont-size: 40px; line-height: 90px">x</div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><table id=d><tr><t)html"
+          u8R"html(d>1</td></tr><tr><td></td></tr></table><div id=z style="font-size: 40px; line-)html"
+          u8R"html(height: 90px">x</div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><table id=e><tr><t)html"
+          u8R"html(d>1</td></tr><tbody></tbody></table><div id=z style="font-size: 40px; line-hei)html"
+          u8R"html(ght: 90px">x</div></div>)html");
+    }
+    SECTION("baselines with layout containment")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: baseline"><div id=b style="contai)html"
+          u8R"html(n: layout">a<br>b</div><div id=z style="font-size: 40px; line-height: 90px">x<)html"
+          u8R"html(/div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><div id=c style="c)html"
+          u8R"html(ontain: layout">a<br>b</div><div id=z style="font-size: 40px; line-height: 90p)html"
+          u8R"html(x">x</div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><div id=d><div sty)html"
+          u8R"html(le="contain: layout">a<br>b</div></div><div id=z style="font-size: 40px; line-)html"
+          u8R"html(height: 90px">x</div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: baseline"><table id=e style="cont)html"
+          u8R"html(ain: layout"><tr><td>1</td></tr></table><div id=z style="font-size: 40px; line)html"
+          u8R"html(-height: 90px">x</div></div>)html");
+    }
+    SECTION("baselines at fractional positions")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: baseline"><div id=b><div style="m)html"
+          u8R"html(argin-top: 5.7px">a<br>b</div></div><div id=z style="font-size: 40px; line-hei)html"
+          u8R"html(ght: 90px">x</div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><div id=c><div sty)html"
+          u8R"html(le="padding-top: .1px"><div style="margin-top: 5.7px">a<br>b</div></div></div>)html"
+          u8R"html(<div id=z style="font-size: 40px; line-height: 90px">x</div></div>)html");
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<table id=d><tr><td style="vertical-align: baseline"><div style="padding-top: )html"
+          u8R"html(3.6px"><div>a</div></div></td><td style="vertical-align: baseline; font-size: )html"
+          u8R"html(30px">b</td></tr></table>)html");
+    }
+    SECTION("last baselines of controls")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><textarea id=b row)html"
+          u8R"html(s=3>a
+b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
+          u8R"html(><table><tr><td>1</td></tr></table></button><div id=z style="font-size: 40px; )html"
+          u8R"html(line-height: 90px">x</div></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: a sideways line fits a button's borders and padding",
+            "[Layout][BlockLayout][css-writing-modes-4][html-buttons]")
+  {
+    // The render tree makes the vertical box as wide along its line as the button's borders and padding.
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><span id=a style="writing-mode: vertical-rl"><button id=b>V</button></span>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto *line = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(u8"a"));
+    const auto *button = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(u8"b"));
+    REQUIRE(line);
+    REQUIRE(button);
+    CHECK(button->BorderBoxRect.Height() > 9_lu);
+    CHECK(line->BorderBoxRect.Height() == button->BorderBoxRect.Height());
+  }
+
   TEST_CASE("BlockLayout: a field sized by its content fits its placeholder inside its padding",
             "[Layout][BlockLayout][html-text-fields]")
   {

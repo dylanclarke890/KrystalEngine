@@ -1701,6 +1701,44 @@ namespace krys::boo::tests
       u8R"html(11' r='4' fill='%23c35'/%3E%3C/svg%3E" style="zoom: 1.5">)html");
   }
 
+  TEST_CASE("FragmentPainting: buttons match the render tree's", "[FragmentPainting][html-buttons]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 13px/18px "Liberation Sans" }<)html"
+      u8R"html(/style>)html";
+    CheckFragmentPaintingMatchesRenderTree(
+      "buttons",
+      utf8_string(style)
+        + u8R"html(<button>Button</button> <input type=button value="Input"> <input type=submit> )html"
+          u8R"html(<input type=reset><br><button disabled>Disabled</button> <input type=button di)html"
+          u8R"html(sabled value="Disabled"> <button style="width: 90px; height: 50px">Mid</button)html"
+          u8R"html(><br><button><b>Rich</b> <i>content</i></button> <button style="appearance: no)html"
+          u8R"html(ne">Plain</button> <button></button> <button style="outline: auto">Ring</butto)html"
+          u8R"html(n>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "styled buttons",
+      utf8_string(style)
+        + u8R"html(<button style="border: 3px solid #238; background: #dde4ff; border-radius: 9px)html"
+          u8R"html(">Styled</button> <button style="height: 12px; border: 2px solid #c35; padding)html"
+          u8R"html(: 0">Low<br>text</button> <input type=button value="Clipped text" style="width)html"
+          u8R"html(: 50px; height: 14px; border: 6px solid #9cf; padding: 0"> <input type=button )html"
+          u8R"html(value="Rounded clip" style="width: 60px; border: 2px solid; border-radius: 12p)html"
+          u8R"html(x; padding: 0"><br><br><button style="box-shadow: 3px 3px 2px #888; background)html"
+          u8R"html(: #fff">Shadow</button> <button style="overflow: hidden; width: 50px; white-sp)html"
+          u8R"html(ace: nowrap">Hidden words</button> <button style="background: linear-gradient()html"
+          u8R"html(#fff, #9cf)">Gradient</button>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "buttons in blocks",
+      utf8_string(style)
+        + u8R"html(<button style="display: block; width: 100%">Block</button><button style="float)html"
+          u8R"html(: right">Float</button><div style="display: flex; gap: 4px; height: 40px"><but)html"
+          u8R"html(ton>Item</button><input type=button value=Item></div><button><div style="backg)html"
+          u8R"html(round: #fc9">Block in</div><div style="background: #9fc; margin: 4px">Block</d)html"
+          u8R"html(iv></button> <button style="position: relative; width: 90px; height: 40px">Rel)html"
+          u8R"html(<span style="position: absolute; right: 0; top: 0; background: #f9c">abs</span)html"
+          u8R"html(></button> <input type=button value="Rtl" dir=rtl style="width: 70px">)html");
+  }
+
   TEST_CASE("FragmentPainting: text fields match the render tree's", "[FragmentPainting][html-text-fields]")
   {
     constexpr auto style =
