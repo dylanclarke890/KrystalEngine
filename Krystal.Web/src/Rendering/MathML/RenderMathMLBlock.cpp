@@ -250,7 +250,7 @@ namespace krys::web
 
     UpdateLogicalHeight();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
 
     repainter.RepaintAfterLayout();
   }
@@ -301,6 +301,12 @@ namespace krys::web
         child.LayoutIfNeeded();
       }
     }
+  }
+
+  void RenderMathMLBlock::LayoutOutOfFlowBoxesAndOverflow(RelayoutChildren relayoutChildren) noexcept
+  {
+    LayoutOutOfFlowBoxes(relayoutChildren);
+    ComputeOverflow(ClientLogicalBottom());
   }
 
   void RenderMathMLBlock::ShiftInFlowChildren(LayoutUnit left, LayoutUnit top) noexcept

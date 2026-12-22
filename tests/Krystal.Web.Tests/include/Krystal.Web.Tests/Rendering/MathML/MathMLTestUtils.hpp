@@ -57,7 +57,7 @@ namespace krys::web::tests
     style += reinterpret_cast<const char8 *>(font);
     style += u8" } mspace { font-size: 10px }";
     css::tests::ResolverFixture fixture {layout::tests::AhemDocument(style, body)};
-    (void)fixture.Document->UpdateLayout();
+    layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
     return fixture;
   }
 
@@ -67,14 +67,14 @@ namespace krys::web::tests
   {
     css::tests::ResolverFixture fixture {
       layout::tests::AhemDocument(u8"math { font-family: Ahem } mspace { font-size: 10px }", body)};
-    (void)fixture.Document->UpdateLayout();
+    layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
     return fixture;
   }
 
   /// @brief The border box of the element @p id in @p fixture, relative to the viewport.
   KRYS_NODISCARD inline RectF MathMLBoxOf(css::tests::ResolverFixture &fixture, DOMStringView id) noexcept
   {
-    (void)fixture.Document->UpdateLayout();
+    layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
     return fixture.ById(id).BoundingClientRect();
   }
 
@@ -82,7 +82,7 @@ namespace krys::web::tests
   template <typename TItem>
   KRYS_NODISCARD List<TItem> PaintedItems(css::tests::ResolverFixture &fixture) noexcept
   {
-    (void)fixture.Document->UpdateLayout();
+    layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
     DisplayListRecorder recorder(SizeF(800, 600));
     fixture.Frame->View()->Paint(recorder, RectI(0, 0, 800, 600));
     List<TItem> items;

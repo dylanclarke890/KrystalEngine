@@ -186,6 +186,7 @@ How each area of Krystal.Web is put together, by area. `DIFFERENCES.md` and `KNO
 ## MathML
 
 - MathML Core is the target, as in Chrome. `<math>` is an atomic inline box on its first line's baseline in the layout integration.
+- In the new pipeline a MathML element's box lays out as math (`Box::IsMathBox`) in the way `MathLayoutTypeOf` gives for its element, unless its `display` asks for another layout. `BlockLayout` sizes the box as any block container and lays out its children, those holding stretchy operators last (or, if every one across a script does, twice), and `LayOutMathContent` (`Layout/FormattingContexts/Math/MathLayout.cpp`), which only sees the children's sizes, baselines and margins, places them. What a box draws besides its children (an operator's or radical's glyphs, a bar, a `<menclose>`'s notations) is its fragment's `MathFragment`, painted by `Painting/MathPainter.cpp`, whose notations the render tree paints with too. Tokens are block containers; an operator's text is laid out but not painted where its glyphs take its place.
 - STIX Two Math is bundled and is the `math` generic family (see Text and fonts). The MATH table is read through `OpenTypeMathData` over `hb_ot_math_*`.
 - Tests follow WPT's math fonts, copied under `tests/Krystal.Web.Tests/data/fonts/math/`.
 

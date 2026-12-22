@@ -56,9 +56,7 @@ namespace krys::web
       return null;
     }
 
-    return LayoutUnit(std::round(
-      (baselineChild->MarginBefore() + baselineChild->LogicalTop() + AscentForChild(*baselineChild))
-        .ToFloat()));
+    return LayoutUnit(std::round((baselineChild->LogicalTop() + AscentForChild(*baselineChild)).ToFloat()));
   }
 
   namespace
@@ -202,6 +200,6 @@ namespace krys::web
 
     AdjustLayoutForBorderAndPadding();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 }

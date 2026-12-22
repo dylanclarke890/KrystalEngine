@@ -306,6 +306,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 - `<menclose>` is kept, though MathML Core doesn't have it.
 - MathML elements take no `href`, so there are no MathML links.
+- `display: math` isn't supported. MathML elements displayed as blocks or inline are laid out as math instead, and their children are blockified and don't float, as `display: math` would have it.
 
 ### From Chrome
 

@@ -134,7 +134,7 @@ namespace krys::web
 
     AdjustLayoutForBorderAndPadding();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 
   Maybe<LayoutUnit> RenderMathMLPadded::FirstLineBaseline() const noexcept
@@ -147,7 +147,7 @@ namespace krys::web
     }
     else
     {
-      ascent = MpaddedHeight(0);
+      ascent = BorderAndPaddingBefore() + MpaddedHeight(0);
     }
     return ascent;
   }

@@ -17,7 +17,7 @@ namespace krys::web::tests
       body += attributes;
       body += u8"><mspace id=c width=20px height=10px depth=5px></mspace></mpadded></math>";
       ResolverFixture fixture {layout::tests::AhemDocument(u8"", body)};
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       return fixture;
     }
 
@@ -81,7 +81,7 @@ namespace krys::web::tests
     {
       ResolverFixture fixture {
         layout::tests::AhemDocument(u8"", u8"<math><mpadded id=p height=7px></mpadded></math>")};
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       CHECK(PaddedBoxById(fixture, u8"p").FirstLineBaseline() == 7_lu);
     }
 
@@ -89,7 +89,7 @@ namespace krys::web::tests
     {
       auto fixture = PaddedFixture(u8"width=40px");
       fixture.ById(u8"p").SetAttribute(u8"width", u8"60px");
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       CHECK(PaddedBoxById(fixture, u8"p").Size() == LayoutSize(60, 15));
     }
   }

@@ -614,7 +614,7 @@ namespace krys::web
 
     AdjustLayoutForBorderAndPadding();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 
   Maybe<LayoutUnit> RenderMathMLScripts::FirstLineBaseline() const noexcept
@@ -626,6 +626,6 @@ namespace krys::web
     }
 
     auto &base = *possibleReference->Base;
-    return LayoutUnit(std::round((base.MarginBefore() + base.LogicalTop() + AscentForChild(base)).ToFloat()));
+    return LayoutUnit(std::round((base.LogicalTop() + AscentForChild(base)).ToFloat()));
   }
 }

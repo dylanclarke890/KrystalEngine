@@ -129,6 +129,7 @@ namespace krys::web::layout
     bool _isAnonymousTextIndentCandidateForIntegration : 1 {false};
     bool _isFieldset : 1 {false};
     bool _isRenderedLegend : 1 {false};
+    bool _isMathBox : 1 {false};
 
     css::ComputedStyle _style;
 
@@ -234,6 +235,19 @@ namespace krys::web::layout
     void SetIsRenderedLegend() noexcept
     {
       _isRenderedLegend = true;
+    }
+
+    /// @brief Whether it's a MathML element's laid out as math, which establishes a formatting context of its
+    /// own.
+    /// @see https://w3c.github.io/mathml-core/#layout-algorithms
+    KRYS_NODISCARD bool IsMathBox() const noexcept
+    {
+      return _isMathBox;
+    }
+
+    void SetIsMathBox() noexcept
+    {
+      _isMathBox = true;
     }
 
     // Block level elements generate block level boxes.

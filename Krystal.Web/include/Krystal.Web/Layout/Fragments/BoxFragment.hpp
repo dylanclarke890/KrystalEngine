@@ -9,6 +9,7 @@
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Layout/Fragments/MathFragment.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web
@@ -257,6 +258,9 @@ namespace krys::web::layout
     /// @brief For a fieldset, how much further in than its border its padding box starts, on each side, for
     /// its rendered legend: what's left of that past the border, at its block-start side.
     RectEdges<LayoutUnit> LegendSpace;
+
+    /// @brief What a MathML element's box draws besides its children, if anything.
+    RefPtr<const MathFragment> Math;
 
     /// @brief The boxes whose backgrounds a table cell paints under its own: its column group's, column's,
     /// row group's and row's.

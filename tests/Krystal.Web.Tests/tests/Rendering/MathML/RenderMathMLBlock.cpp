@@ -21,7 +21,7 @@ namespace krys::web::tests
     KRYS_NODISCARD ResolverFixture LaidOut(utf8_stringview body, utf8_stringview style = u8"") noexcept
     {
       ResolverFixture fixture {layout::tests::AhemDocument(style, body)};
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       return fixture;
     }
   }
@@ -127,10 +127,9 @@ layer at (0,0) size 800x13
     REQUIRE(baseline);
     CHECK(*baseline == LayoutUnit((table.LogicalHeight() / 2 + axisHeight).ToInt()));
 
-    // An inline table is wrapped in an anonymous block, whose baseline is the table's.
-    auto *wrapper = table.Parent();
-    REQUIRE(wrapper);
-    CHECK(wrapper->IsAnonymous());
-    CHECK(Downcast<RenderBox>(*wrapper).FirstLineBaseline() == baseline);
+    // It's blockified, so it's the formula's child itself.
+    CHECK(table.Style().Display() == css::computed::Display::Table);
+    REQUIRE(table.Parent());
+    CHECK(table.Parent()->IsRenderMathMLMath());
   }
 }

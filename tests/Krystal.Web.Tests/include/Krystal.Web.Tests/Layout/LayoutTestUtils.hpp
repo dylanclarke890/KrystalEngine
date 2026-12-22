@@ -22,6 +22,10 @@ namespace krys::web::layout::tests
   /// @brief The render tree dump of the document in @p fixture, with element ids and classes.
   KRYS_NODISCARD utf8_string DumpWithIds(css::tests::ResolverFixture &fixture) noexcept;
 
+  /// @brief Lays @p document out with the render tree and with the new pipeline, in an 800x600 viewport, and
+  /// checks that they match.
+  void CheckDocumentLayoutMatchesRenderTree(Document &document) noexcept;
+
   /// @brief Releases the line layout a block container got from layout, which tears down its layout boxes.
   void DetachLineLayout(RenderBlock &renderer) noexcept;
 

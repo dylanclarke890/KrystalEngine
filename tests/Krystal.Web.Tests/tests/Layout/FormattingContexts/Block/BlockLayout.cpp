@@ -430,8 +430,18 @@ namespace krys::web::layout::tests
                                LayoutSize(renderer->ContentBoxWidth(), renderer->ContentBoxHeight()))));
             CHECK(child.HasVerticalScrollbar == scrollableArea->HasVerticalScrollbar());
             CHECK(child.HasHorizontalScrollbar == scrollableArea->HasHorizontalScrollbar());
-            CHECK(RoundToInt(child.ScrollableOverflow.Width()) == scrollableArea->ScrollWidth());
-            CHECK(RoundToInt(child.ScrollableOverflow.Height()) == scrollableArea->ScrollHeight());
+            if (renderer->HasPotentiallyScrollableOverflow())
+            {
+              CHECK(RoundToInt(child.ScrollableOverflow.Width()) == scrollableArea->ScrollWidth());
+              CHECK(RoundToInt(child.ScrollableOverflow.Height()) == scrollableArea->ScrollHeight());
+            }
+            else
+            {
+              auto overflow = renderer->LayoutOverflowRect();
+              renderer->FlipForWritingMode(overflow);
+              CHECK(BlockLayoutEnclosingRectText(child.ScrollableOverflow)
+                    == BlockLayoutEnclosingRectText(overflow));
+            }
           }
           // A multi-column container's flow is compared before it's split into columns.
           if (!child.ColumnSets.empty())
@@ -440,28 +450,36 @@ namespace krys::web::layout::tests
             continue;
           }
         }
+        // An operator's glyphs take its text's place, so where that is doesn't show.
+        if (child.Math && child.Math->Drawing.HidesContent)
+        {
+          continue;
+        }
         CheckFragmentsMatchRenderTree(child, borderBox.Location(), tree);
       }
     }
+  }
 
+  void CheckDocumentLayoutMatchesRenderTree(Document &document) noexcept
+  {
+    (void)document.UpdateLayout();
+    auto tree = BoxTree::Build(document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    ApplyStickyPositions(fragments);
+    // The viewport's scrollbars take room from the initial containing block, as the frame view's do.
+    const auto &view = *document.View();
+    CHECK(BlockLayoutRectText(LayoutRect(LayoutPoint {}, fragments.BorderBoxRect.Size()))
+          == BlockLayoutRectText(
+            LayoutRect(0_lu, 0_lu, LayoutUnit(view.VisibleWidth()), LayoutUnit(view.VisibleHeight()))));
+    CHECK(fragments.HasVerticalScrollbar == static_cast<bool>(view.VerticalScrollbar()));
+    CHECK(fragments.HasHorizontalScrollbar == static_cast<bool>(view.HorizontalScrollbar()));
+    CHECK(SnappedRectI(fragments.ScrollableOverflow).Size() == view.ContentsSize());
+    CheckFragmentsMatchRenderTree(fragments, LayoutPoint {}, tree);
+  }
+
+  namespace
+  {
     /// @brief Lays @p markup out with both engines and compares them.
-    void CheckDocumentLayoutMatchesRenderTree(Document &document) noexcept
-    {
-      (void)document.UpdateLayout();
-      auto tree = BoxTree::Build(document);
-      auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
-      ApplyStickyPositions(fragments);
-      // The viewport's scrollbars take room from the initial containing block, as the frame view's do.
-      const auto &view = *document.View();
-      CHECK(BlockLayoutRectText(LayoutRect(LayoutPoint {}, fragments.BorderBoxRect.Size()))
-            == BlockLayoutRectText(
-              LayoutRect(0_lu, 0_lu, LayoutUnit(view.VisibleWidth()), LayoutUnit(view.VisibleHeight()))));
-      CHECK(fragments.HasVerticalScrollbar == static_cast<bool>(view.VerticalScrollbar()));
-      CHECK(fragments.HasHorizontalScrollbar == static_cast<bool>(view.HorizontalScrollbar()));
-      CHECK(SnappedRectI(fragments.ScrollableOverflow).Size() == view.ContentsSize());
-      CheckFragmentsMatchRenderTree(fragments, LayoutPoint {}, tree);
-    }
-
     void CheckBlockLayoutMatchesRenderTree(utf8_string markup) noexcept
     {
       ResolverFixture fixture {krys::move(markup)};
@@ -6273,5 +6291,20 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     auto dump = DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
     INFO(reinterpret_cast<const char *>(dump.c_str()));
     CHECK(dump.find(u8"\"x\" at (0,1) size") != utf8_string::npos);
+  }
+
+  TEST_CASE("BlockLayout: a line below a float starts at its exact bottom",
+            "[Layout][BlockLayout][css2:floats]")
+  {
+    ResolverFixture fixture {AhemDocument(
+      u8"",
+      u8"<div style=\"float: left; width: 20px; height: 20.5px\"></div><div style=\"width: 10px\">xx</div>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    // The render tree drops the half pixel.
+    const auto &body = fragments.Children.front().Children.front();
+    REQUIRE_FALSE(body.Children.back().Lines.empty());
+    CHECK(body.Children.back().Lines.back().LineBoxRect.Y() == LayoutUnit(20.5f));
   }
 }

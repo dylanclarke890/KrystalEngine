@@ -2613,4 +2613,50 @@ namespace krys::boo::tests
           u8R"html(<div class=m style="height: 40px; overflow: auto; column-fill: auto"><div class=t></div><div class="t alt"></div><div class=t></div><div class="t alt"></div><div class=t></div></div>)html"
           u8R"html(<div class=m style="width: auto; float: left; columns: 2"><p style="margin: 0">Some words</p><div class="b alt" style="width: 50px"></div></div>)html");
   }
+
+  TEST_CASE("FragmentPainting: formulas match the render tree's", "[FragmentPainting][MathML]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "math operators",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(math { font-size: 24px }</style><math><mo style="color: red">(</mo><mfrac><mi>)html"
+      u8R"html(x</mi><mfrac><mi>x</mi><mi>y</mi></mfrac></mfrac><mo>)</mo><mo>−</mo><mo minsi)html"
+      u8R"html(ze="90px">{</mo><mi>a</mi><mo>&#x2062;</mo><mover><mi>xyzxyz</mi><mo>⏞</mo></m)html"
+      u8R"html(over></math>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "math large operators",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(math { font-size: 24px }</style><math display=block><munderover><mo style="bac)html"
+      u8R"html(kground: gold">∑</mo><mi>i</mi><mn>10</mn></munderover><msubsup><mo>∫</mo><mn>)html"
+      u8R"html(0</mn><mn>1</mn></msubsup><mi>x</mi></math>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "math fractions and roots",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(math { font-size: 24px }</style><math style="background: #eee"><mfrac style="c)html"
+      u8R"html(olor: red; padding: 3px; border: 1px solid blue"><mi>x</mi><mn>12</mn></mfrac>)html"
+      u8R"html(<mfrac linethickness="4px"><mi>x</mi><mn>12</mn></mfrac><mfrac linethickness=0)html"
+      u8R"html(><mi>x</mi><mn>12</mn></mfrac><msqrt><mi>x</mi></msqrt><mroot style="color: gr)html"
+      u8R"html(een"><mfrac><mi>x</mi><mi>y</mi></mfrac><mn>3</mn></mroot></math><br><math dir)html"
+      u8R"html(=rtl><mroot><mi>x</mi><mn>3</mn></mroot></math>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "math visibility",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(math { font-size: 24px }</style><math><msqrt style="visibility: hidden"><mi st)html"
+      u8R"html(yle="visibility: visible">x</mi></msqrt><mphantom><mfrac><mi>x</mi><mi>y</mi><)html"
+      u8R"html(/mfrac></mphantom><mo style="visibility: hidden">−</mo><menclose notation="box)html"
+      u8R"html(" style="visibility: hidden"><mi style="visibility: visible">x</mi></menclose>)html"
+      u8R"html(<mi>z</mi></math><div style="opacity: .5"><math><msqrt style="position: relati)html"
+      u8R"html(ve; padding: 0 3px 3px"><mi>x</mi></msqrt><mo style="position: relative">−</mo)html"
+      u8R"html(></math></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "math enclosures",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(math { font-size: 24px }</style><math><menclose notation="box"><mi>x</mi></men)html"
+      u8R"html(close><menclose notation="roundedbox"><mi>x</mi></menclose><menclose notation=)html"
+      u8R"html("circle"><mi>x</mi></menclose><menclose><mi>x</mi></menclose></math><br><math>)html"
+      u8R"html(<menclose notation="updiagonalstrike downdiagonalstrike" style="color: red"><m)html"
+      u8R"html(i>x</mi></menclose><menclose notation="horizontalstrike verticalstrike"><mi>x<)html"
+      u8R"html(/mi></menclose><menclose notation="left bottom" style="padding: 4px"><mi>x</mi)html"
+      u8R"html(></menclose></math>)html");
+  }
 }

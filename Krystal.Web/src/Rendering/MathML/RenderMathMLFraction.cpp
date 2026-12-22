@@ -322,7 +322,7 @@ namespace krys::web
 
     AdjustLayoutForBorderAndPadding();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 
   void RenderMathMLFraction::Paint(PaintInfo &info, const LayoutPoint &paintOffset) noexcept

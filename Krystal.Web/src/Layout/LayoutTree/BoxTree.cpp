@@ -40,10 +40,12 @@
 #include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -472,6 +474,11 @@ namespace krys::web::layout
         {
           display = FieldsetDisplay(display);
         }
+        auto mathType = MathLayoutTypeOf(element, display);
+        if (mathType != MathLayoutType::None && display == css::computed::Display::Inline)
+        {
+          display = css::computed::Display::InlineBlock;
+        }
         auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
                        || display == css::computed::Display::InlineBlock || isListItem
@@ -542,6 +549,16 @@ namespace krys::web::layout
         {
           AppendFlexOrGridContainerChildren(*box, *element);
         }
+        else if (mathType == MathLayoutType::Space)
+        {
+        }
+        else if (mathType != MathLayoutType::None)
+        {
+          // A math container's children are blockified, and a token's text is in anonymous blocks.
+          AppendBoxesWrappingInlineRuns(
+            *box, WrapTablePartsInAnonymousTables(*box, CreateChildBoxes(*element, *box),
+                                                  css::computed::Display::Table));
+        }
         else if (isRowGroup)
         {
           AppendTableRowGroupChildren(*box, CreateChildBoxes(*element, *box));
@@ -587,6 +604,10 @@ namespace krys::web::layout
         if (box->IsBlockLevelBox() && box->IsInFlow())
         {
           PreviousCharacter = u8" ";
+        }
+        if (mathType != MathLayoutType::None)
+        {
+          box->SetIsMathBox();
         }
         if (isFieldset)
         {
@@ -1105,6 +1126,11 @@ namespace krys::web::layout
                                   const css::ComputedStyle &parentStyle,
                                   List<UniquePtr<Box>> &children) noexcept
       {
+        // Of MathML, only tokens have generated content, as only they have text.
+        if (const auto *math = DynamicDowncast<MathMLElement>(host); math && !math->IsMathMLToken())
+        {
+          return;
+        }
         auto *hostStyle = host.ExistingComputedStyle();
         auto *style =
           hostStyle ? hostStyle->GetCachedPseudoStyle(css::PseudoElementIdentifier {type}) : nullptr;
@@ -1519,6 +1545,13 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-grid-2/#grid-items
       void AppendFlexOrGridContainerChildren(ElementBox &parentBox, Element &parent) noexcept
       {
+        AppendBoxesWrappingInlineRuns(parentBox, CreateChildBoxes(parent, parentBox));
+      }
+
+      /// @brief Appends @p boxes to @p parentBox, each run of inline-level ones in an anonymous block, unless
+      /// it's all collapsible white space.
+      void AppendBoxesWrappingInlineRuns(ElementBox &parentBox, List<UniquePtr<Box>> boxes) noexcept
+      {
         UniquePtr<ElementBox> anonymousBlock;
         auto anonymousBlockHasContent = false;
         auto endRun = [&]
@@ -1530,7 +1563,7 @@ namespace krys::web::layout
           anonymousBlock = nullptr;
           anonymousBlockHasContent = false;
         };
-        for (auto &box : CreateChildBoxes(parent, parentBox))
+        for (auto &box : boxes)
         {
           if (box->IsBlockLevelBox() || !box->IsInFlow())
           {
@@ -1681,6 +1714,11 @@ namespace krys::web::layout
         for (auto &childNode : dom::ComposedTreeChildren(parent))
         {
           auto *child = &childNode;
+          // Only tokens show text, and only MathML is laid out in the others.
+          if (Is<MathMLElement>(parent) && !parent.ChildShouldCreateRenderer(*child))
+          {
+            continue;
+          }
           if (auto *element = DynamicDowncast<Element>(*child))
           {
             const auto *style = element->ExistingComputedStyle();

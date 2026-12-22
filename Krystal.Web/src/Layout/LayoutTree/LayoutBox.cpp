@@ -128,7 +128,7 @@ namespace krys::web::layout
 
   bool Box::EstablishesBlockFormattingContext() const noexcept
   {
-    if (IsInlineIntegrationRoot())
+    if (IsInlineIntegrationRoot() || IsMathBox())
     {
       return true;
     }

@@ -100,6 +100,9 @@ namespace krys::web
 
     void LayoutFloatingChildren() noexcept;
 
+    /// @brief Finishes a layout once the in-flow children are placed.
+    void LayoutOutOfFlowBoxesAndOverflow(RelayoutChildren relayoutChildren) noexcept;
+
     void ShiftInFlowChildren(LayoutUnit left, LayoutUnit top) noexcept;
 
     void AdjustPreferredLogicalWidthsForBorderAndPadding() noexcept;

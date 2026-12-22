@@ -27,13 +27,13 @@ namespace krys::web::tests
     {
       RegisterMathFont("stretchy");
       ResolverFixture fixture {layout::tests::AhemDocument(u8"math { font-family: stretchy }", body)};
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       return fixture;
     }
 
     KRYS_NODISCARD RenderMathMLOperator &OperatorById(ResolverFixture &fixture, DOMStringView id) noexcept
     {
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       auto *renderer = fixture.ById(id).Renderer();
       REQUIRE(renderer);
       return Downcast<RenderMathMLOperator>(*renderer);
@@ -48,7 +48,7 @@ namespace krys::web::tests
     /// @brief The glyph runs @p fixture's view paints, as "glyphs@x,y", in order.
     KRYS_NODISCARD std::string PaintedRuns(ResolverFixture &fixture) noexcept
     {
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       DisplayListRecorder recorder(SizeF(800, 600));
       fixture.Frame->View()->Paint(recorder, RectI(0, 0, 800, 600));
       std::string runs;

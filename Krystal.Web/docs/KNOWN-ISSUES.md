@@ -102,6 +102,8 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - `RenderBox::ShrinkToAvoidFloats` checks the physical `width` for auto rather than the inline size, so in a vertical writing mode a block formatting context root with a `width` (its block size) doesn't narrow beside floats and goes past them, while one with a `height` (its inline size) does narrow. The new pipeline narrows by the inline size (`BlockLayout: float avoiders with a block size in vertical writing modes`).
 - A fieldset sized by a content-box `aspect-ratio`, or by a percentage height in a table cell, counts what its legend adds to its border twice in the render tree. The new pipeline counts it once (`BlockLayout: what a legend adds to its fieldset's border counts once`).
 - A floated `overflow: scroll` fieldset whose legend leaves less room than its scrollbar takes makes the block formatting context around it higher than its margin box in the render tree. The new pipeline contains it at its height (`BlockLayout: a floated fieldset too short for its scrollbar is contained at its height`).
+- A line that starts below a float whose bottom is between pixels starts at the whole pixel above it in the render tree, over the end of the float. The new pipeline starts it at the float's exact bottom (`BlockLayout: a line below a float starts at its exact bottom`).
+- The render tree sizes formulas in ways the new pipeline doesn't (`MathLayout: where the render tree is wrong`): inline math ignores `min-width` and `max-width`; `width` and `height` on math elements ignore `box-sizing`; an operator drawn with its own glyphs ignores them altogether; `contain: layout` doesn't hide a formula's baseline; an `inline-block` whose last content is a block formula sits on its bottom edge rather than the formula's baseline; and a formula in vertical text adds nothing to its container's height.
 - `RenderFlexibleBox` doesn't flex a column's items in the height size containment gives the container (`contain-intrinsic-size`), so they keep the height of their content. The new pipeline flexes them (`BlockLayout: items flex in the height a size contained fieldset has past its legend`).
 - `ShouldUseMarginBoxAsBaseline` (`LayoutIntegrationBoxGeometryUpdater.cpp`) gives up on the baseline of a fieldset with a vertical scrollbar, so an inline-block around it sits on its bottom edge. The new pipeline takes the fieldset's own baseline (`BlockLayout: an inline-block takes its baseline from a scrolling fieldset in it`).
 
@@ -180,7 +182,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 ### Missing
 
 - Negative leading and trailing operator spaces, negative `lspace` on `<mpadded>` and negative `<mspace>` widths are not implemented (FIXMEs). Operator spacing is not applied to the whole embellished operator, and the dictionary does not accept multi-character operators.
-- Percentages in some MathML lengths are not resolved (FIXMEs in `RenderMathMLBlock.cpp`). Floats are neither positioned nor cleared because `display: math` is unimplemented.
+- Percentages in some MathML lengths are not resolved (FIXMEs in `RenderMathMLBlock.cpp`).
 - An operator whose assembly font is missing returns without painting.
 
 ## Canvas

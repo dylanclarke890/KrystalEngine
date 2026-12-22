@@ -3632,6 +3632,7 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
 set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp
   include/Krystal.Web/Layout/Fragments/BoxFragment.hpp
+  include/Krystal.Web/Layout/Fragments/MathFragment.hpp
   include/Krystal.Web/Layout/LayoutTree/BoxTree.hpp
   include/Krystal.Web/Layout/Floats/FloatAvoider.hpp
   include/Krystal.Web/Layout/Floats/FloatingContext.hpp
@@ -3643,6 +3644,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp
+  include/Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp
@@ -3740,6 +3742,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/Block/MenuListLayout.cpp
   src/Layout/FormattingContexts/Block/SliderLayout.cpp
   src/Layout/FormattingContexts/Block/TextControlLayout.cpp
+  src/Layout/FormattingContexts/Math/MathLayout.cpp
   src/Layout/Fragments/BoxFragment.cpp
   src/Layout/LayoutTree/BoxTree.cpp
   src/Layout/Floats/FloatAvoider.cpp
@@ -3942,11 +3945,13 @@ set(KRYSTAL_WEB_PAGE_SOURCES
 set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/FragmentPainter.hpp
   include/Krystal.Web/Painting/ListBoxPainter.hpp
+  include/Krystal.Web/Painting/MathPainter.hpp
 )
 
 set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/FragmentPainter.cpp
   src/Painting/ListBoxPainter.cpp
+  src/Painting/MathPainter.cpp
 )
 
 set(KRYSTAL_WEB_PLATFORM_HEADERS

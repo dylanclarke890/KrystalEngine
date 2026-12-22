@@ -267,7 +267,7 @@ namespace krys::web
                       + BorderAndPaddingLogicalWidth());
       SetLogicalHeight(_mathOperator.Ascent() + _mathOperator.Descent() + BorderAndPaddingLogicalHeight());
 
-      LayoutOutOfFlowBoxes(relayoutChildren);
+      LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
     }
     else
     {
@@ -367,7 +367,7 @@ namespace krys::web
   void RenderMathMLOperator::Paint(PaintInfo &info, const LayoutPoint &paintOffset) noexcept
   {
     RenderMathMLToken::Paint(info, paintOffset);
-    if (!UseMathOperator())
+    if (!UseMathOperator() || info.Phase != PaintPhase::Foreground)
     {
       return;
     }
@@ -377,7 +377,8 @@ namespace krys::web
                            + PaddingLeft(),
                          BorderAndPaddingBefore());
 
-    _mathOperator.Paint(Style(), info, operatorTopLeft, GetDocument().DeviceScaleFactor());
+    _mathOperator.Paint(Style(), info.Context(), info.Rect, operatorTopLeft,
+                        GetDocument().DeviceScaleFactor());
   }
 
   void RenderMathMLOperator::PaintChildren(PaintInfo &forSelf, const LayoutPoint &paintOffset,

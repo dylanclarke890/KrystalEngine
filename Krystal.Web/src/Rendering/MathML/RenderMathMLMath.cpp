@@ -39,7 +39,7 @@ namespace krys::web
 
   void RenderMathMLMath::CenterChildren(LayoutUnit contentWidth) noexcept
   {
-    auto centerBlockOffset = (LogicalWidth() - contentWidth) / 2;
+    auto centerBlockOffset = (ContentBoxLogicalWidth() - contentWidth) / 2;
     if (!centerBlockOffset)
     {
       return;
@@ -88,24 +88,26 @@ namespace krys::web
     LayoutUnit width, ascent, descent;
     StretchVerticalOperatorsAndLayoutChildren();
     GetContentBoundingBox(width, ascent, descent);
-    LayoutRowItems(LogicalWidth(), ascent);
+    auto contentBoxWidth = ContentBoxLogicalWidth();
+    LayoutRowItems(std::max(width, contentBoxWidth), ascent);
 
     // Display formulas must be centered horizontally if there is extra space left.
     // Otherwise, logical width must be updated to the content width to avoid truncation.
-    if (width < LogicalWidth())
+    if (width < contentBoxWidth)
     {
       CenterChildren(width);
     }
     else
     {
-      SetLogicalWidth(width);
+      SetLogicalWidth(width + BorderAndPaddingLogicalWidth());
     }
-    ShiftInFlowChildren(0_lu, BorderAndPaddingBefore());
+    ShiftInFlowChildren(Style().IsLeftToRightDirection() ? BorderAndPaddingStart() : BorderAndPaddingEnd(),
+                        BorderAndPaddingBefore());
 
     SetLogicalHeight(ascent + descent + BorderAndPaddingLogicalHeight()
                      + LayoutUnit(HorizontalScrollbarHeight()));
     UpdateLogicalHeight();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 }

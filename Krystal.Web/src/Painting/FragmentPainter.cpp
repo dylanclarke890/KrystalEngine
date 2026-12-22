@@ -66,7 +66,9 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/MathML/Elements/MathMLMencloseElement.hpp"
 #include "Krystal.Web/Painting/ListBoxPainter.hpp"
+#include "Krystal.Web/Painting/MathPainter.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
@@ -4067,6 +4069,30 @@ namespace krys::web::painting
       {
         EnterFragmentFlow(context, clipSaver, fragment, offset, scope, deviceScaleFactor);
       }
+      auto paintMath = [&]
+      {
+        const auto &mathStyle = fragment.GeneratingBox->Style();
+        if (layer || !fragment.Math || !IsFragmentVisible(mathStyle))
+        {
+          return;
+        }
+        PaintMathDrawing(context, mathStyle, fragment.Math->Drawing, offset, deviceScaleFactor);
+        if (fragment.Math->Drawing.EnclosedRect)
+        {
+          auto enclosed = *fragment.Math->Drawing.EnclosedRect;
+          enclosed.MoveBy(offset);
+          PaintMencloseNotations(context,
+                                 const_cast<MathMLMencloseElement &>(Downcast<MathMLMencloseElement>(
+                                   *scope.Tree->GeneratingElement(*fragment.GeneratingBox))),
+                                 mathStyle, enclosed);
+        }
+      };
+      // An operator's own glyphs take its text's place.
+      if (fragment.Math && fragment.Math->Drawing.HidesContent)
+      {
+        paintMath();
+        return;
+      }
       // A multi-column container's spanners paint here, and its flow in its columns.
       if (IsColumnFlowElsewhere(fragment, scope))
       {
@@ -4247,6 +4273,7 @@ namespace krys::web::painting
         childOffset.MoveBy(child.BorderBoxRect.Location());
         PaintInlineContent(context, child, childOffset, scope, deviceScaleFactor);
       }
+      paintMath();
       // A selection root fills the gaps in the selection over its content.
       if (!layer)
       {

@@ -17,6 +17,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
@@ -36,6 +37,9 @@ namespace krys::web::css
       bool IsDocumentElement {false};
       bool IsInTopLayer {false};
       bool IsFlexOrGridItem {false};
+
+      /// @brief Whether math layout places the box: one in an `<mrow>`, say.
+      bool IsMathItem {false};
     };
 
     KRYS_NODISCARD bool IsHtml(const Element *element, TagName tagName) noexcept
@@ -47,6 +51,18 @@ namespace krys::web::css
     KRYS_NODISCARD const ComputedStyle &ParentBoxStyle(const AdjustComputedStyleContext &context) noexcept
     {
       return context.ParentBoxStyle ? *context.ParentBoxStyle : context.ParentStyle;
+    }
+
+    /// @brief Whether @p element's box is laid out by its parent's math layout.
+    KRYS_NODISCARD bool IsMathItem(const Element *element, const AdjustComputedStyleContext &context) noexcept
+    {
+      const auto *parent = element ? element->ParentElement() : nullptr;
+      while (parent && context.ParentBoxStyle && parent->ExistingComputedStyle()
+             && parent->ExistingComputedStyle()->Display() == Display::Contents)
+      {
+        parent = parent->ParentElement();
+      }
+      return layout::IsMathContainer(parent, ParentBoxStyle(context).Display());
     }
 
     // MARK: - Computed values
@@ -88,7 +104,8 @@ namespace krys::web::css
       }
 
       auto display = SupportedRubyDisplay(style.Display(), context.Element);
-      if (placement.IsFlexOrGridItem || computed::IsBlockified(style, placement.IsDocumentElement)
+      if (placement.IsFlexOrGridItem || placement.IsMathItem
+          || computed::IsBlockified(style, placement.IsDocumentElement)
           || IsHtml(context.Element, TagName::legend))
       {
         display = computed::Blockify(display);
@@ -287,7 +304,8 @@ namespace krys::web::css
     {
       const auto &parentStyle = context.ParentStyle;
 
-      style.SetIgnoresFloat(placement.IsFlexOrGridItem && style.Floating() != computed::Float::None);
+      style.SetIgnoresFloat((placement.IsFlexOrGridItem || placement.IsMathItem)
+                            && style.Floating() != computed::Float::None);
       style.SetUsedZIndex(
         used::ZIndex(style, placement.IsFlexOrGridItem,
                      isStackingContext || placement.IsDocumentElement || placement.IsInTopLayer));
@@ -314,6 +332,7 @@ namespace krys::web::css
         .IsDocumentElement = element && element->NodeDocument().DocumentElement().get() == element,
         .IsInTopLayer = dom::IsInTopLayerOrBackdrop(style, element),
         .IsFlexOrGridItem = computed::IsFlexOrGridContainer(ParentBoxStyle(context).Display()),
+        .IsMathItem = IsMathItem(element, context),
       };
 
       ComputeBox(style, context, placement);

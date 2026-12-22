@@ -41,7 +41,7 @@ namespace krys::web::css
 
 namespace krys::web
 {
-  struct PaintInfo;
+  class GraphicsContext;
 
   /// @brief The glyphs of an operator character: its base glyph, a larger size variant, or a glyph assembly
   /// stretched to a size, measured and painted.
@@ -142,8 +142,10 @@ namespace krys::web
 
     void StretchTo(const css::ComputedStyle &style, LayoutUnit targetSize) noexcept;
 
-    void Paint(const css::ComputedStyle &style, PaintInfo &info, const LayoutPoint &paintOffset,
-               float deviceScaleFactor) noexcept;
+    /// @brief Paints the glyphs with their top left at @p paintOffset. @p paintRect is what's being painted:
+    /// the parts of an assembly are clipped to it, less the edges they join at.
+    void Paint(const css::ComputedStyle &style, GraphicsContext &context, const LayoutRect &paintRect,
+               const LayoutPoint &paintOffset, float deviceScaleFactor) noexcept;
 
   private:
     KRYS_NODISCARD LayoutUnit StretchSize() const noexcept;
@@ -173,19 +175,21 @@ namespace krys::web
       CalculateGlyphAssemblyFallback(const List<OpenTypeMathData::AssemblyPart> &assemblyParts,
                                      GlyphAssemblyData &assemblyData) noexcept;
 
-    static LayoutRect PaintGlyph(PaintInfo &info, const GlyphData &data, const LayoutPoint &origin,
-                                 GlyphPaintTrimming trim) noexcept;
+    static LayoutRect PaintGlyph(GraphicsContext &context, const LayoutRect &paintRect, const GlyphData &data,
+                                 const LayoutPoint &origin, GlyphPaintTrimming trim) noexcept;
 
-    void FillWithVerticalExtensionGlyph(const css::ComputedStyle &style, PaintInfo &info,
-                                        const LayoutPoint &from, const LayoutPoint &to) noexcept;
+    void FillWithVerticalExtensionGlyph(const css::ComputedStyle &style, GraphicsContext &context,
+                                        const LayoutRect &paintRect, const LayoutPoint &from,
+                                        const LayoutPoint &to) noexcept;
 
-    void FillWithHorizontalExtensionGlyph(const css::ComputedStyle &style, PaintInfo &info,
-                                          const LayoutPoint &from, const LayoutPoint &to) noexcept;
+    void FillWithHorizontalExtensionGlyph(const css::ComputedStyle &style, GraphicsContext &context,
+                                          const LayoutRect &paintRect, const LayoutPoint &from,
+                                          const LayoutPoint &to) noexcept;
 
-    void PaintVerticalGlyphAssembly(const css::ComputedStyle &style, PaintInfo &info,
-                                    const LayoutPoint &paintOffset) noexcept;
+    void PaintVerticalGlyphAssembly(const css::ComputedStyle &style, GraphicsContext &context,
+                                    const LayoutRect &paintRect, const LayoutPoint &paintOffset) noexcept;
 
-    void PaintHorizontalGlyphAssembly(const css::ComputedStyle &style, PaintInfo &info,
-                                      const LayoutPoint &paintOffset) noexcept;
+    void PaintHorizontalGlyphAssembly(const css::ComputedStyle &style, GraphicsContext &context,
+                                      const LayoutRect &paintRect, const LayoutPoint &paintOffset) noexcept;
   };
 }

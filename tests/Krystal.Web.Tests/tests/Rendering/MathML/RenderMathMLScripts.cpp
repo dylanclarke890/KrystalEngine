@@ -125,7 +125,7 @@ namespace krys::web::tests
     SECTION("Scripts embellish an operator base")
     {
       auto fixture = AhemMathDocument(u8"<math><msub id=s><mo id=o>+</mo><mn>2</mn></msub></math>");
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       auto *scripts = fixture.ById(u8"s").Renderer();
       REQUIRE(scripts);
       const RenderObject *op = Downcast<RenderMathMLBlock>(*scripts).UnembellishedOperator();
@@ -140,7 +140,7 @@ namespace krys::web::tests
         u8"</mspace></mmultiscripts>"
         u8"<msubsup><mspace id=d width=1em height=1em></mspace><mprescripts></mprescripts>"
         u8"<mspace width=1em height=1em></mspace></msubsup></math>");
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       CHECK(MathMLBoxOf(fixture, u8"b").Y() == MathMLBoxOf(fixture, u8"a").Y());
       CHECK(MathMLBoxOf(fixture, u8"c").Y() == MathMLBoxOf(fixture, u8"b").Y());
       CHECK(MathMLBoxOf(fixture, u8"c").X() == MathMLBoxOf(fixture, u8"b").MaxX());
