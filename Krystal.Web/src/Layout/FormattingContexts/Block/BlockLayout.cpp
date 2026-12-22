@@ -8877,8 +8877,7 @@ namespace krys::web::layout
         // In a multi-column container's flow, its lines are pushed past column boundaries, as the render tree
         // paginates them.
         auto paginationStrut = std::exchange(_inlineBlockPaginationStrut, previousInlineBlockStrut);
-        if (auto *columns = PaginatingColumns(container);
-            columns && container.Style().GetWritingMode().IsHorizontal())
+        if (auto *columns = PaginatingColumns(container))
         {
           if (auto lineStrut = PaginateLines(*columns, container, result.DisplayContent))
           {
@@ -9088,6 +9087,16 @@ namespace krys::web::layout
         auto lineCount = content.LineList.size();
         auto canMoveBlock = !container.IsOutOfFlowPositioned() && !container.IsTableCell();
         auto blockStrut = 0_lu;
+        // In vertical writing modes the block axis is the inline formatting context's x, unflipped.
+        auto vertical = style.GetWritingMode().IsVertical();
+        auto blockStart = [&](const auto &rect)
+        {
+          return LayoutUnit(vertical ? rect.X() : rect.Y());
+        };
+        auto blockEnd = [&](const auto &rect)
+        {
+          return LayoutUnit(vertical ? rect.MaxX() : rect.MaxY());
+        };
         // The line before which a break leaves enough lines after it, by `widows`.
         auto widowBreakLine = Maybe<size_t> {};
         // Each line's ink overflow along the block axis, as the render tree's inline content builder gathers
@@ -9097,7 +9106,7 @@ namespace krys::web::layout
         for (const auto &line : content.LineList)
         {
           const auto &overflow = line.ContentOverflow();
-          inkExtents.emplace_back(LayoutUnit(overflow.Y()), LayoutUnit(overflow.MaxY()));
+          inkExtents.emplace_back(blockStart(overflow), blockEnd(overflow));
         }
         for (const auto &box : content.BoxList)
         {
@@ -9106,8 +9115,8 @@ namespace krys::web::layout
             continue;
           }
           auto &[inkTop, inkBottom] = inkExtents[box.LineIndex()];
-          inkTop = std::min(inkTop, LayoutUnit(box.InkOverflow().Y()));
-          inkBottom = std::max(inkBottom, LayoutUnit(box.InkOverflow().MaxY()));
+          inkTop = std::min(inkTop, blockStart(box.InkOverflow()));
+          inkBottom = std::max(inkBottom, blockEnd(box.InkOverflow()));
         }
         auto leafExtent = [&](size_t index)
         {
@@ -9117,8 +9126,8 @@ namespace krys::web::layout
           {
             if (box.LineIndex() == index && (box.IsText() || box.IsAtomicInlineBox() || box.IsLineBreak()))
             {
-              top = std::min(top, LayoutUnit(box.Top()));
-              bottom = std::max(bottom, LayoutUnit(box.Bottom()));
+              top = std::min(top, LayoutUnit(vertical ? box.Left() : box.Top()));
+              bottom = std::max(bottom, LayoutUnit(vertical ? box.Right() : box.Bottom()));
             }
           }
           return Pair {top, bottom};
@@ -9139,10 +9148,10 @@ namespace krys::web::layout
               break;
             }
           }
-          auto lineTop = LayoutUnit(line.LineBoxRect().Y());
+          auto lineTop = blockStart(line.LineBoxRect());
           auto [inkTop, inkBottom] = inkExtents[index];
           auto offset = std::min(lineTop, inkTop);
-          auto bottom = std::max(LayoutUnit(line.LineBoxRect().MaxY()), inkBottom);
+          auto bottom = std::max(blockEnd(line.LineBoxRect()), inkBottom);
           auto lineHeight = bottom - offset;
           // A column must be high enough for the lines `orphans` and `widows` keep together.
           auto keptTogether =
@@ -9151,8 +9160,7 @@ namespace krys::web::layout
           if (keptTogether > 1)
           {
             auto first = index - std::min(index, keptTogether - 1);
-            keptTop =
-              std::min(LayoutUnit(content.LineList[first].LineBoxRect().Y()), inkExtents[first].first);
+            keptTop = std::min(blockStart(content.LineList[first].LineBoxRect()), inkExtents[first].first);
           }
           columns.UpdateMinimumColumnHeight(flowTop + offset, bottom - keptTop);
           offset += delta;
@@ -9252,7 +9260,14 @@ namespace krys::web::layout
         }
         for (auto &box : content.BoxList)
         {
-          box.MoveVertically(adjustments[box.LineIndex()].ToFloat());
+          if (vertical)
+          {
+            box.MoveHorizontally(adjustments[box.LineIndex()].ToFloat());
+          }
+          else
+          {
+            box.MoveVertically(adjustments[box.LineIndex()].ToFloat());
+          }
         }
         return blockStrut;
       }

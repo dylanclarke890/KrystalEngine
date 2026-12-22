@@ -1645,5 +1645,13 @@ namespace krys::boo::tests
         + u8R"html(<div class=m style="position: relative"><div class=b></div><div style="float: left; width: 30px; height: 40px; background: #36c"></div><div class="b alt"></div>)html"
           u8R"html(<div style="position: absolute; top: 10px; left: 30px; width: 20px; height: 20px; background: #d26"></div><div class=b></div><p style="margin: 0">Text beside the float, over a few lines.</p></div>)html"
           u8R"html(<div class=m><div class=b></div><div style="columns: 2; column-gap: 4px; column-rule: 2px solid #284"><div class="b alt"></div><div class=b></div><div class="b alt"></div></div><div class=b></div></div>)html");
+    // In vertical writing modes, the columns progress down, and the flow across.
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol vertical",
+      utf8_string(style)
+        + u8R"html(<div class=m style="writing-mode: vertical-rl; width: auto; height: 150px"><div class=b style="width: 20px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
+          u8R"html(<div style="column-span: all; width: 10px; background: #36c"></div><div class=b style="width: 40px; height: auto"></div>Text after it in the columns.</div>)html"
+          u8R"html(<div class="m two" style="writing-mode: vertical-lr; width: auto; height: 120px"><div class=b style="width: 30px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
+          u8R"html(<div class=b style="width: 20px; height: auto"></div></div>)html");
   }
 }

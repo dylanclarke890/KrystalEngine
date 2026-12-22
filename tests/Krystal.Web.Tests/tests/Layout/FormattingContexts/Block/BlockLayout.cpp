@@ -264,7 +264,13 @@ namespace krys::web::layout::tests
               location.MoveBy(currentBox->Location());
             }
           }
-          CHECK(BlockLayoutRectText(borderBox)
+          // Where the block axis is flipped, the flow thread's boxes are placed from its start, unflipped.
+          auto rect = borderBox;
+          if (multicol.Style().GetWritingMode().IsBlockFlipped())
+          {
+            rect.SetX(multicol.FrameRect().Width() - borderBox.MaxX());
+          }
+          CHECK(BlockLayoutRectText(rect)
                 == BlockLayoutRectText(LayoutRect(location, renderer->FrameRect().Size())));
         }
         CheckColumnFlowMatchesRenderTree(child, borderBox.Location(), multicol, tree);
@@ -3505,6 +3511,39 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       CheckBlockLayoutMatchesRenderTree(
         utf8_string(style)
         + u8R"html(<div id=m class=m><div id=a class=b></div><div id=n style="columns: 2; column-gap: 4px"><div id=b class=b></div><div id=c class=b></div><div id=d class=b></div></div><div id=e class=b></div></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: multi-column containers in vertical writing modes match the render tree",
+            "[Layout][BlockLayout][css-multicol-1][css-writing-modes-4]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { height: 300px; columns: 3 } )html"
+      u8R"html(.b { width: 30px } p { margin: 6px 0 }</style>)html";
+    SECTION("vertical-rl")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="writing-mode: vertical-rl"><div id=a class=b></div><div id=b class=b></div><div id=c class=b></div><div id=d class=b style="width: 50px"></div></div>)html");
+    }
+    SECTION("vertical-lr")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="writing-mode: vertical-lr"><div id=a class=b></div><div id=b class=b></div><div id=c class=b></div><div id=d class=b style="width: 50px"></div></div>)html");
+    }
+    SECTION("text")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="writing-mode: vertical-rl"><p id=p>Text in vertical columns, long enough to break into a few of them.</p></div>)html"
+          u8R"html(<div id=n class=m style="writing-mode: vertical-lr"><p id=q>Text in vertical columns, long enough to break into a few of them.</p></div>)html");
+    }
+    SECTION("spanners")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="writing-mode: vertical-rl"><div id=a class=b></div><div id=b class=b></div><div id=s style="column-span: all; width: 20px; margin: 0 6px"></div><div id=c class=b></div><p id=p>Text after the spanner.</p></div>)html");
     }
   }
 

@@ -4126,8 +4126,14 @@ namespace krys::web::painting
                                                         LayoutPoint offset) noexcept
     {
       List<FragmentColumn> columns;
-      auto ltr = fragment.GeneratingBox->Style().GetWritingMode().IsLogicalLeftInlineStart();
-      auto flowTop = offset.Y() + fragment.ContentBoxRect.Y();
+      auto writingMode = fragment.GeneratingBox->Style().GetWritingMode();
+      auto ltr = writingMode.IsLogicalLeftInlineStart();
+      auto vertical = writingMode.IsVertical();
+      auto flipped = writingMode.IsBlockFlipped();
+      // The column sets are placed along the block axis from the border box's block-start edge.
+      auto contentStart = !vertical ? fragment.ContentBoxRect.Y()
+                          : flipped ? fragment.BorderBoxRect.Width() - fragment.ContentBoxRect.MaxX()
+                                    : fragment.ContentBoxRect.X();
       for (size_t setIndex = 0; setIndex < fragment.ColumnSets.size(); ++setIndex)
       {
         const auto &set = fragment.ColumnSets[setIndex];
@@ -4135,18 +4141,38 @@ namespace krys::web::painting
         {
           auto portionTop = set.FlowTop + set.ColumnHeight * static_cast<int32>(index);
           auto inlineOffset = (fragment.ColumnWidth + fragment.ColumnGap) * static_cast<int32>(index);
-          auto translation = LayoutSize(ltr ? inlineOffset : -inlineOffset,
-                                        set.Top - fragment.ContentBoxRect.Y() - portionTop);
-          auto clip = LayoutRect(LayoutUnit::NearlyMin() / 32, LayoutUnit::NearlyMin() / 32,
-                                 LayoutUnit::NearlyMax() / 16, LayoutUnit::NearlyMax() / 16);
+          if (!ltr)
+          {
+            inlineOffset = -inlineOffset;
+          }
+          auto blockOffset = set.Top - contentStart - portionTop;
+          if (flipped)
+          {
+            blockOffset = -blockOffset;
+          }
+          auto translation =
+            vertical ? LayoutSize(blockOffset, inlineOffset) : LayoutSize(inlineOffset, blockOffset);
+          // Along the block axis, from the part of the flow it shows (but not above the first column or below
+          // the last).
+          auto blockStart = LayoutUnit::NearlyMin() / 32;
+          auto blockEnd = blockStart + LayoutUnit::NearlyMax() / 16;
           if (index || setIndex)
           {
-            clip.ShiftYEdgeTo(flowTop + portionTop);
+            blockStart = contentStart + portionTop;
           }
           if (index + 1 < set.ColumnCount || setIndex + 1 < fragment.ColumnSets.size())
           {
-            clip.ShiftMaxYEdgeTo(flowTop + portionTop + set.ColumnHeight);
+            blockEnd = contentStart + portionTop + set.ColumnHeight;
           }
+          if (flipped)
+          {
+            std::tie(blockStart, blockEnd) =
+              Pair {fragment.BorderBoxRect.Width() - blockEnd, fragment.BorderBoxRect.Width() - blockStart};
+          }
+          auto clip = vertical ? LayoutRect(offset.X() + blockStart, LayoutUnit::NearlyMin() / 32,
+                                            blockEnd - blockStart, LayoutUnit::NearlyMax() / 16)
+                               : LayoutRect(LayoutUnit::NearlyMin() / 32, offset.Y() + blockStart,
+                                            LayoutUnit::NearlyMax() / 16, blockEnd - blockStart);
           clip.Move(translation);
           columns.push_back({translation, clip});
         }
@@ -4203,9 +4229,11 @@ namespace krys::web::painting
         offset -= FragmentScrollOffset(box, scope);
       }
       auto antialias = BorderPainter::ShouldAntialiasLines(context);
-      auto ltr = style.GetWritingMode().IsLogicalLeftInlineStart();
-      auto side = ltr ? BoxSide::Left : BoxSide::Right;
-      auto contentWidth = fragment.ContentBoxRect.Width();
+      auto writingMode = style.GetWritingMode();
+      auto ltr = writingMode.IsLogicalLeftInlineStart();
+      auto vertical = writingMode.IsVertical();
+      auto side = vertical ? (ltr ? BoxSide::Top : BoxSide::Bottom) : (ltr ? BoxSide::Left : BoxSide::Right);
+      auto contentWidth = vertical ? fragment.ContentBoxRect.Height() : fragment.ContentBoxRect.Width();
       for (const auto &set : fragment.ColumnSets)
       {
         auto ruleLogicalLeft = ltr ? 0_lu : contentWidth;
@@ -4222,10 +4250,23 @@ namespace krys::web::painting
             ruleLogicalLeft -= fragment.ColumnWidth + fragment.ColumnGap / 2;
             columnLogicalLeft -= fragment.ColumnWidth + fragment.ColumnGap;
           }
-          auto left = offset.X() + fragment.ContentBoxRect.X() + ruleLogicalLeft - thickness / 2;
-          auto top = offset.Y() + set.Top;
-          BorderPainter::DrawLineForBoxSide(context, deviceScaleFactor,
-                                            RectF(SnappedRectI(left, top, thickness, set.ColumnHeight)), side,
+          // Across the set's block extent, which starts at its block-start edge.
+          auto rule = LayoutRect {};
+          if (!vertical)
+          {
+            rule = LayoutRect(offset.X() + fragment.ContentBoxRect.X() + ruleLogicalLeft - thickness / 2,
+                              offset.Y() + set.Top, thickness, set.ColumnHeight);
+          }
+          else
+          {
+            auto blockStart = writingMode.IsBlockFlipped()
+                                ? fragment.BorderBoxRect.Width() - set.Top - set.ColumnHeight
+                                : set.Top;
+            rule = LayoutRect(offset.X() + blockStart,
+                              offset.Y() + fragment.ContentBoxRect.Y() + ruleLogicalLeft - thickness / 2,
+                              set.ColumnHeight, thickness);
+          }
+          BorderPainter::DrawLineForBoxSide(context, deviceScaleFactor, RectF(SnappedRectI(rule)), side,
                                             colour, ruleStyle, 0.f, 0.f, antialias);
           ruleLogicalLeft = columnLogicalLeft;
         }
@@ -4480,9 +4521,11 @@ namespace krys::web::painting
         {
           auto shown = column.Clip;
           shown.Move(-column.Translation);
-          auto top = entry.BorderBox.Y();
-          auto bottom = std::max(entry.BorderBox.MaxY(), top + 1_lu);
-          if (bottom <= shown.Y() || top >= shown.MaxY())
+          // An empty box shows in the column its position is in.
+          auto rect = entry.BorderBox;
+          rect.SetWidth(std::max(rect.Width(), 1_lu));
+          rect.SetHeight(std::max(rect.Height(), 1_lu));
+          if (!shown.Intersects(rect))
           {
             continue;
           }
