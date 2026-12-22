@@ -4,6 +4,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -3767,6 +3768,182 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       CheckBlockLayoutMatchesRenderTree(
         utf8_string(style)
         + u8R"html(<div id=m class=m style="height: 60px; column-fill: auto; widows: 2"><span id=g>one<br>two<br><div id=h style="height: 15px"></div>three<br>four</span></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: size containment matches the render tree", "[Layout][BlockLayout][css-contain-2]")
+  {
+    // A size-contained box is sized as if it were empty, or as its contain-intrinsic-size says, its
+    // content still laid out in it.
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("blocks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="contain: size; border: 1px solid">text<div style="height: 40px"></div></div><div id=b style="contain: size; contain-intrinsic-size: 100px 30px; padding: 4px">text</div><div id=c style="contain: size; min-height: 10px; height: 25px">x</div>after)html");
+    }
+    SECTION("shrink to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="float: left; contain: size; border: 1px solid">wide text here</div><div id=b style="float: left; contain: size; contain-intrinsic-size: 60px 20px">wide text here</div><div id=c style="float: left; contain: inline-size; border: 1px solid">wide text here</div><div id=d style="float: left; contain: inline-size; contain-intrinsic-width: 50px">wide text here</div><span id=e style="display: inline-block; contain: size">ib</span><div id=f style="width: max-content; contain: size; contain-intrinsic-size: 70px 10px">t</div>)html");
+    }
+    SECTION("columns")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="float: left; contain: size; columns: 3; column-width: 40px">text</div><div id=b style="float: left; contain: size; columns: 2; contain-intrinsic-size: 90px 30px">text</div>)html");
+    }
+    SECTION("flex")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; contain: size; border: 1px solid"><div style="height: 30px">item</div></div><div id=b style="display: inline-flex; contain: size; contain-intrinsic-size: 80px 25px"><div>item</div></div><div id=c style="display: flex"><div id=d style="contain: size">contained item</div><div>other</div></div>)html");
+    }
+    SECTION("grid")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: grid; contain: size; border: 1px solid"><div style="height: 30px">item</div></div><div id=b style="display: inline-grid; contain: size; contain-intrinsic-size: 80px 25px"><div>item</div></div><div id=c style="display: grid; contain: size; grid-template-rows: 20px auto"><div>a</div><div>b</div></div>)html");
+    }
+    SECTION("grid tracks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: inline-grid; contain: size; grid-template-columns: repeat(auto-fit, 30px); contain-intrinsic-size: 100px 40px"><div>a</div></div><div id=b style="display: grid; contain: size; grid-template-rows: 1fr 2fr; contain-intrinsic-size: auto 60px"><div>a</div><div>b</div></div><div id=c style="display: inline-grid; contain: inline-size; grid-template-columns: auto 1fr"><div>wide item text</div><div>b</div></div><div id=d style="float: left; display: grid; contain: size; grid-template-columns: repeat(auto-fill, minmax(20px, 1fr))"><div>x</div></div>)html");
+    }
+    SECTION("empty grids")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: inline-grid; contain: size; grid-template-columns: repeat(auto-fit, 30px)"><div>a</div></div><div id=b style="display: grid; contain: size; grid-template-rows: repeat(auto-fit, 20px)"><div>a</div></div><div id=c style="display: inline-grid; contain: size; grid-template-columns: 1fr 2fr"><div>first item</div><div>second</div></div><div id=d style="display: inline-grid; contain: size; contain-intrinsic-size: 100px 20px; grid-template-columns: 30px 30px; column-gap: 15px"><div>a</div><div>b</div></div>)html");
+    }
+    SECTION("replaced without a ratio")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<img id=a style="contain: size; width: 100px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOw1hAL8BAJ0BAAAAAElFTkSuQmCC"><img id=c style="contain: size; contain-intrinsic-size: 40px 20px; width: 100px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOw1hAL8BAJ0BAAAAAElFTkSuQmCC"><img id=b style="contain: inline-size; height: 40px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOw1hAL8BAJ0BAAAAAElFTkSuQmCC">)html");
+    }
+    SECTION("replaced and tables")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<img id=a style="contain: size" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOw1hAL8BAJ0BAAAAAElFTkSuQmCC"><img id=b style="contain: size; contain-intrinsic-size: 30px 20px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOw1hAL8BAJ0BAAAAAElFTkSuQmCC"><table id=c style="contain: size; border: 1px solid"><tr><td>cell</td></tr></table>)html");
+    }
+    SECTION("vertical")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="writing-mode: vertical-rl; contain: size; contain-intrinsic-size: 30px 60px; float: left">vertical</div><div id=b style="writing-mode: vertical-rl; contain: inline-size; float: left">vertical text</div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: a size-contained grid sizes its rows in its content height",
+            "[Layout][BlockLayout][css-contain-2]")
+  {
+    // Its rows are sized again in the height its containment gives its content, 40px. (The render tree
+    // sizes them in that height with its border and padding added, 46px; KNOWN-ISSUES.md.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" }</style>)html"
+      u8R"html(<div style="display: grid; contain: size; contain-intrinsic-size: auto 40px; padding: 3px">)html"
+      u8R"html(<div>a</div></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x46\n"
+             u8"    body at (0,0) size 800x46\n"
+             u8"      div at (0,0) size 800x46\n"
+             u8"        div at (3,3) size 794x40\n"
+             u8"          line at (0,0) size 794x20\n"
+             u8"            \"a\" at (0,1) size 8.890625x17\n");
+  }
+
+  TEST_CASE("BlockLayout: a skipped box takes its last remembered size",
+            "[Layout][BlockLayout][css-contain-2]")
+  {
+    // While its content is skipped, `contain-intrinsic-size: auto` sizes it as it was last laid out, as
+    // the render tree does.
+    web::tests::NavigationFixture fixture(
+      u8R"html(<style>body { margin: 0 }</style><div id=box )html"
+      u8R"html(style="contain-intrinsic-size: auto 300px"><div style="height: 120px">)html"
+      u8R"html(</div></div>)html");
+    auto &box = fixture.ById(u8"box");
+    fixture.Frame->UpdateRendering();
+    REQUIRE(box.LastRememberedLogicalHeight() == LayoutUnit(120));
+    REQUIRE_FALSE(
+      box.SetAttribute(u8"style", u8"contain-intrinsic-size: auto 300px; content-visibility: hidden")
+        .HasException());
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x120\n"
+             u8"    body at (0,0) size 800x120\n"
+             u8"      div#box at (0,0) size 800x120\n");
+  }
+
+  TEST_CASE("BlockLayout: content visibility matches the render tree", "[Layout][BlockLayout][css-contain-2]")
+  {
+    // A box whose content is skipped lays out none of it, sized as its size containment sizes it.
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("hidden")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="content-visibility: hidden; border: 2px solid; padding: 3px">Skipped <b>content</b><div style="height: 50px"></div></div><div id=b style="content-visibility: hidden; contain-intrinsic-size: 120px 40px; width: max-content">x</div><div id=c style="content-visibility: hidden; float: left; contain-intrinsic-size: 30px 20px"><p>float</p></div><span id=d style="display: inline-block; content-visibility: hidden; contain-intrinsic-size: 25px 15px; border: 1px solid">i</span> after)html");
+    }
+    SECTION("hidden positioned")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="content-visibility: hidden; height: 60px; border: 1px solid"><div style="position: absolute; top: 0; width: 20px; height: 20px"></div><div style="position: relative; height: 10px"></div></div><div id=b style="position: relative; content-visibility: hidden; height: 30px"><span style="position: absolute; top: 5px">abs</span></div>)html");
+    }
+    SECTION("hidden flex and grid")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; content-visibility: hidden; contain-intrinsic-size: auto 30px"><div>item</div></div><div id=b style="display: grid; content-visibility: hidden"><div>item</div></div><table id=c style="content-visibility: hidden"><tr><td>cell</td></tr></table>)html");
+    }
+    SECTION("visible and auto")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="content-visibility: visible">shown</div><div id=b style="content-visibility: auto; contain-intrinsic-size: auto 30px">near the top, so shown</div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: shadow trees match the render tree", "[Layout][BlockLayout][css-scoping-1]")
+  {
+    // A shadow host's boxes are its shadow tree's, with the nodes assigned to its slots in their place, as
+    // the render tree builds them from the composed tree.
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("shadow tree")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=h><template shadowrootmode=open><style>p { margin: 4px; border: 1px solid } .n { display: block; color: red }</style><p id=x>shadow <slot></slot> end</p><slot name=b class=n></slot><div>after</div></template>light <span id=s>text</span> <span id=n slot=b>named</span></div>)html");
+    }
+    SECTION("unslotted and fallback")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=h><template shadowrootmode=open><slot name=none>fallback <b>bold</b></slot> | <span>no slot for the light content</span></template><p>hidden light</p></div><div id=e><template shadowrootmode=open></template>never shown</div>)html");
+    }
+    SECTION("nested shadow trees")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=h><template shadowrootmode=open><div id=i style="border: 2px solid"><template shadowrootmode=open>[<slot></slot>]</template><slot></slot></div></template>deep</div>)html");
+    }
+    SECTION("details")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<details id=d><summary id=s>Summary</summary><p>Hidden</p></details><details open id=e><summary>Open</summary><p>Shown content</p></details><details id=f open><p>No summary</p></details>)html");
     }
   }
 

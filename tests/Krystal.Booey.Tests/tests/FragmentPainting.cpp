@@ -1644,6 +1644,23 @@ namespace krys::boo::tests
       u8R"html(background: yellow; border: 1px solid">Fixed</div>)html");
   }
 
+  TEST_CASE("FragmentPainting: shadow trees and skipped content match the render tree's",
+            "[FragmentPainting][css-scoping-1][css-contain-2]")
+  {
+    // A shadow host paints its shadow tree, with the nodes assigned to its slots in their place; a closed
+    // `details` element and other boxes whose content is skipped paint none of it.
+    CheckFragmentPaintingMatchesRenderTree(
+      "shadow trees",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 13px/18px "Liberation Sans" } div { margin-bottom: 6px })html"
+      u8R"html(</style><div><template shadowrootmode=open><style>p { margin: 0; border: 2px solid #238; )html"
+      u8R"html(background: #dde4ff } ::slotted(b) { color: #c35 }</style><p>Shadow <slot></slot> end</p></template>)html"
+      u8R"html(light <b>slotted</b></div><details><summary>Closed</summary>Hidden content</details>)html"
+      u8R"html(<details open><summary>Open</summary>Shown content</details><div style="content-visibility: )html"
+      u8R"html(hidden; border: 2px solid #c35; background: #fc8; contain-intrinsic-size: 120px 20px; width: )html"
+      u8R"html(max-content">Skipped</div><div style="contain: size; border: 1px solid; height: 10px">Overflowing )html"
+      u8R"html(contained text</div>)html");
+  }
+
   TEST_CASE("FragmentPainting: ruby matches the render tree's", "[FragmentPainting][css-ruby-1]")
   {
     constexpr auto style =

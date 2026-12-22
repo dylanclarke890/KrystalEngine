@@ -405,6 +405,8 @@ namespace krys::web::layout
       Maybe<GridTrackSizingDirection> _masonryAxis;
       LayoutUnit _masonryContentSize;
       HashMap<const ElementBox *, LayoutUnit> _masonryOffsets;
+      // Its size containment, which sizes its tracks as if it had no items, as the render tree does.
+      GridSizeContainment _containment;
 
     public:
       GridSizerAlgorithm(const ElementBox &container, GridItemMeasurer &measurer,
@@ -412,7 +414,8 @@ namespace krys::web::layout
           : _container(container), _style(container.Style()), _measurer(measurer),
             _subgridParent(subgridParent),
             _subgridColumns(subgridParent && IsGridSubgrid(container, GridTrackSizingDirection::Columns)),
-            _subgridRows(subgridParent && IsGridSubgrid(container, GridTrackSizingDirection::Rows))
+            _subgridRows(subgridParent && IsGridSubgrid(container, GridTrackSizingDirection::Rows)),
+            _containment(measurer.SizeContainment(container))
       {
         if (IsGridMasonry(container, GridTrackSizingDirection::Rows))
         {
@@ -445,7 +448,9 @@ namespace krys::web::layout
           return {minimum, _masonryContentSize};
         }
         auto gutters =
-          GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
+          ExplicitIntrinsicSize(GridTrackSizingDirection::Columns)
+            ? 0_lu
+            : GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
         return {_minContentSize + gutters, _maxContentSize + gutters};
       }
 
@@ -507,7 +512,14 @@ namespace krys::web::layout
                                                    NonCollapsedTracks(GridTrackSizingDirection::Columns));
           }
         }
-        auto trackBasedHeight = TrackBasedSize(GridTrackSizingDirection::Rows);
+        auto trackBasedHeight = ExplicitIntrinsicSize(GridTrackSizingDirection::Rows)
+                                  .value_or(TrackBasedSize(GridTrackSizingDirection::Rows, true));
+        // With size containment and an indefinite height, its rows are sized again in the height that
+        // gives it.
+        if (!contentHeight && _containment.Size && !_masonryAxis)
+        {
+          Run(GridTrackSizingDirection::Rows, true, trackBasedHeight);
+        }
         auto height = contentHeight
                         ? *contentHeight
                         : std::max(minHeight.value_or(0_lu),
@@ -1534,7 +1546,42 @@ namespace krys::web::layout
         return LayoutUnit(infinity);
       }
 
-      KRYS_NODISCARD LayoutUnit TrackBasedSize(GridTrackSizingDirection direction) const noexcept
+      /// @brief Whether its size containment sizes its content along @p direction: columns with size or
+      /// inline-size containment, rows with size containment.
+      KRYS_NODISCARD bool ChecksExplicitIntrinsicSize(GridTrackSizingDirection direction) const noexcept
+      {
+        return direction == GridTrackSizingDirection::Columns ? _containment.Size || _containment.InlineSize
+                                                              : _containment.Size;
+      }
+
+      /// @brief The size its size containment gives its content along @p direction, if any.
+      KRYS_NODISCARD Maybe<LayoutUnit>
+        ExplicitIntrinsicSize(GridTrackSizingDirection direction) const noexcept
+      {
+        if (!ChecksExplicitIntrinsicSize(direction))
+        {
+          return null;
+        }
+        return direction == GridTrackSizingDirection::Columns ? _containment.Width : _containment.Height;
+      }
+
+      /// @brief Whether track @p trackIndex along @p direction is an `auto-fit` one that size containment
+      /// leaves out of its sizes.
+      KRYS_NODISCARD bool IsContainedAutoFitTrack(GridTrackSizingDirection direction,
+                                                  size_t trackIndex) const noexcept
+      {
+        if (!ChecksExplicitIntrinsicSize(direction)
+            || _style.GridTemplateList(direction).AutoRepeatType != css::computed::AutoRepeatType::Fit)
+        {
+          return false;
+        }
+        auto first =
+          _style.GridTemplateList(direction).AutoRepeatInsertionPoint + _grid.ExplicitGridStart(direction);
+        return trackIndex >= first && trackIndex < first + AutoRepeatTracks(direction);
+      }
+
+      KRYS_NODISCARD LayoutUnit TrackBasedSize(GridTrackSizingDirection direction,
+                                               bool leavesOutContainedAutoFit = false) const noexcept
       {
         if (_masonryAxis == direction)
         {
@@ -1542,9 +1589,13 @@ namespace krys::web::layout
         }
         const auto &tracks = Tracks(direction);
         auto size = 0_lu;
-        for (const auto &track : tracks)
+        for (size_t index = 0; index < tracks.size(); ++index)
         {
-          size += track.BaseSize();
+          if (leavesOutContainedAutoFit && IsContainedAutoFitTrack(direction, index))
+          {
+            continue;
+          }
+          size += tracks[index].BaseSize();
         }
         return size
                + GuttersSize(direction, 0, static_cast<uint32>(tracks.size()), AvailableSpace(direction));
@@ -1839,8 +1890,26 @@ namespace krys::web::layout
                + BaselineShim(item, _direction);
       }
 
+      /// @brief Whether @p item contributes nothing along the axis being sized: its inline axis, while the
+      /// grid's inline-size containment sizes it as if empty in an indefinite size, as the render tree's
+      /// indefinite size strategy has it.
+      KRYS_NODISCARD bool ContributesNothing(const ElementBox &item) const noexcept
+      {
+        if (!_containment.InlineSize || _isDefinite)
+        {
+          return false;
+        }
+        auto orthogonal =
+          item.Style().GetWritingMode().IsHorizontal() != _style.GetWritingMode().IsHorizontal();
+        return (_direction == GridTrackSizingDirection::Columns) != orthogonal;
+      }
+
       KRYS_NODISCARD LayoutUnit MinContentContribution(const ElementBox &item) const noexcept
       {
+        if (ContributesNothing(item))
+        {
+          return 0_lu;
+        }
         // An item in an orthogonal flow contributes to the rows along its own inline axis.
         if (_direction == GridTrackSizingDirection::Rows)
         {
@@ -1882,6 +1951,10 @@ namespace krys::web::layout
 
       KRYS_NODISCARD LayoutUnit MaxContentContribution(const ElementBox &item) const noexcept
       {
+        if (ContributesNothing(item))
+        {
+          return 0_lu;
+        }
         if (_direction == GridTrackSizingDirection::Rows)
         {
           if (auto widths = _measurer.OrthogonalPreferredWidths(item))
@@ -1909,6 +1982,10 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-grid-2/#min-size-auto
       KRYS_NODISCARD LayoutUnit MinContribution(const ElementBox &item) const noexcept
       {
+        if (ContributesNothing(item))
+        {
+          return 0_lu;
+        }
         auto isRowAxis = _direction == GridTrackSizingDirection::Columns;
         const auto &itemStyle = item.Style();
         const auto &itemSize = isRowAxis ? itemStyle.Width() : itemStyle.Height();
@@ -2724,6 +2801,19 @@ namespace krys::web::layout
 
       void ResolveIntrinsicTrackSizes() noexcept
       {
+        // With size containment, its tracks are sized as if it had no items in an indefinite size, as the
+        // render tree's indefinite size strategy sizes them; in a definite one, its items count.
+        if (_containment.Size && !_isDefinite)
+        {
+          for (auto &track : Tracks(_direction))
+          {
+            if (track.GrowthLimit() == infinity)
+            {
+              track.SetGrowthLimit(track.BaseSize());
+            }
+          }
+          return;
+        }
         if (_masonryAxis)
         {
           ResolveIntrinsicTrackSizesMasonry();
@@ -3131,9 +3221,24 @@ namespace krys::web::layout
 
       void ComputeGridContainerIntrinsicSizes() noexcept
       {
-        _minContentSize = _maxContentSize = 0_lu;
-        for (auto &track : Tracks(_direction))
+        auto contained = !_isDefinite && ChecksExplicitIntrinsicSize(_direction);
+        if (_direction == GridTrackSizingDirection::Columns && contained)
         {
+          if (auto size = ExplicitIntrinsicSize(_direction))
+          {
+            _minContentSize = _maxContentSize = *size;
+            return;
+          }
+        }
+        _minContentSize = _maxContentSize = 0_lu;
+        auto &tracks = Tracks(_direction);
+        for (size_t index = 0; index < tracks.size(); ++index)
+        {
+          auto &track = tracks[index];
+          if (contained && IsContainedAutoFitTrack(_direction, index))
+          {
+            continue;
+          }
           _minContentSize += track.BaseSize();
           _maxContentSize += track.GrowthLimitIsInfinite() ? track.BaseSize() : track.GrowthLimit();
           // The caps go, for sorting by growth potential when the tracks are maximized.
@@ -3247,7 +3352,9 @@ namespace krys::web::layout
           flexFraction =
             std::max(flexFraction, track.BaseSize().ToDouble() / std::max<double>(1, flexFactor));
         }
-        if (!_grid.HasGridItems())
+        // Sized as if empty, its items don't count.
+        if (!_grid.HasGridItems()
+            || (ChecksExplicitIntrinsicSize(_direction) && !ExplicitIntrinsicSize(_direction)))
         {
           return flexFraction;
         }

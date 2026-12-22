@@ -1393,9 +1393,12 @@ namespace krys::web::layout
       // and height, its natural size still holds, as the render tree has it, the ratio only carrying its
       // limits.
       // @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio
-      auto ratio = missingImage && missingImage->Ratio    ? *missingImage->Ratio
-                   : naturalSize > 0 && naturalHeight > 0 ? naturalSize.ToFloat() / naturalHeight.ToFloat()
-                                                          : 0.f;
+      // A box with size containment has none (a natural ratio of zero).
+      auto hasNaturalRatio = !(box.HasIntrinsicWidth() && box.HasIntrinsicHeight() && !box.IntrinsicRatio());
+      auto ratio = missingImage && missingImage->Ratio ? *missingImage->Ratio
+                   : naturalSize > 0 && naturalHeight > 0 && hasNaturalRatio
+                     ? naturalSize.ToFloat() / naturalHeight.ToFloat()
+                     : 0.f;
       const auto &aspectRatio = style.AspectRatio();
       auto styleRatio = aspectRatio.IsRatio() || (aspectRatio.IsAutoAndRatio() && ratio <= 0);
       if (styleRatio)
@@ -4026,9 +4029,24 @@ namespace krys::web::layout
         auto baseline = Maybe<LayoutUnit> {};
         auto firstBaseline = Maybe<LayoutUnit> {};
         auto flexItemsBottom = Maybe<LayoutUnit> {};
-        if (box.IsFlexBox())
+        // A box whose content is skipped (`content-visibility: hidden`, or `auto` while it's not relevant to
+        // the user) lays out none of it, its size containment sizing it.
+        // @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
+        const auto *skippingElement = _tree.GeneratingElement(box);
+        if (skippingElement && css::used::IsSkippedContentRoot(style, *skippingElement))
         {
-          auto flex = LayoutFlexItems(box, usedWidth, definiteHeight, minHeight, maxHeight,
+        }
+        else if (box.IsFlexBox())
+        {
+          // With size containment, its items are laid out in its contained height, which the render tree
+          // gives it before it aligns them.
+          auto flexHeight = definiteHeight;
+          if (!flexHeight && SizeContainment(box).first)
+          {
+            flexHeight =
+              BlockLayoutClamp(ExplicitIntrinsicInnerSize(box, false).value_or(0_lu), minHeight, maxHeight);
+          }
+          auto flex = LayoutFlexItems(box, usedWidth, flexHeight, minHeight, maxHeight,
                                       LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
           contentHeight = flex.Height;
           baseline = flex.LastBaseline;
@@ -4345,6 +4363,14 @@ namespace krys::web::layout
         {
           contentHeight = LayoutColumnSets(box, usedWidth, percentageBasis, contentBoxLeft, contentTop,
                                            contentHeight, fragment);
+        }
+
+        // With size containment, its content's height is its explicit intrinsic height, or none, whatever
+        // it holds, as the render tree overrides it (a grid sizing its tracks for it).
+        if (auto [sizeContained, inlineSizeContained] = SizeContainment(box);
+            sizeContained && !box.IsGridFormattingContext() && !box.IsReplacedBox() && !box.IsTableBox())
+        {
+          contentHeight = ExplicitIntrinsicInnerSize(box, false).value_or(0_lu);
         }
 
         // Its content reaches its padding below it, for scrolling: the client box's bottom edge, with an
@@ -6017,6 +6043,17 @@ namespace krys::web::layout
       public:
         GridMeasurer(BlockLayout &layout, PlacedFloats &floats) noexcept : _layout(layout), _floats(floats)
         {
+        }
+
+        KRYS_NODISCARD GridSizeContainment SizeContainment(const ElementBox &grid) noexcept override
+        {
+          auto [size, inlineSize] = _layout.SizeContainment(grid);
+          if (!size && !inlineSize)
+          {
+            return {};
+          }
+          return {size, inlineSize, _layout.ExplicitIntrinsicInnerSize(grid, true),
+                  _layout.ExplicitIntrinsicInnerSize(grid, false)};
         }
 
         KRYS_NODISCARD GridItemWidths PreferredWidths(const ElementBox &item) noexcept override
@@ -10322,9 +10359,64 @@ namespace krys::web::layout
       /// container with columns, those its columns need, as the render tree takes them (one column, if their
       /// count is auto, rather than as many as layout would make).
       /// @see https://drafts.csswg.org/css-multicol-1/#cc
+      /// @brief Whether @p box has size containment, and whether it has inline-size containment.
+      /// @see https://drafts.csswg.org/css-contain-2/#size-containment
+      KRYS_NODISCARD std::pair<bool, bool> SizeContainment(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        if (!element)
+        {
+          return {false, false};
+        }
+        return {css::used::ShouldApplySizeContainment(box.Style(), *element),
+                css::used::ShouldApplyInlineSizeContainment(box.Style(), *element)};
+      }
+
+      /// @brief The size @p box's size containment gives its content along its inline axis (@p inlineAxis)
+      /// or block axis: its `contain-intrinsic-size`, or its last remembered size where that's `auto` and its
+      /// content is skipped, as the render tree's explicit intrinsic inner size is.
+      /// @see https://drafts.csswg.org/css-sizing-4/#intrinsic-size-override
+      KRYS_NODISCARD Maybe<LayoutUnit> ExplicitIntrinsicInnerSize(const ElementBox &box,
+                                                                  bool inlineAxis) const noexcept
+      {
+        const auto &style = box.Style();
+        const auto &size = inlineAxis == style.GetWritingMode().IsHorizontal()
+                             ? style.ContainIntrinsicWidth()
+                             : style.ContainIntrinsicHeight();
+        if (size.IsNone())
+        {
+          return null;
+        }
+        const auto *element = _tree.GeneratingElement(box);
+        if (size.HasAuto() && element && css::used::IsSkippedContentRoot(style, *element))
+        {
+          if (auto remembered =
+                inlineAxis ? element->LastRememberedLogicalWidth() : element->LastRememberedLogicalHeight())
+          {
+            return remembered;
+          }
+        }
+        if (auto length = size.TryLength())
+        {
+          return LayoutUnit {length->ResolveZoom(style.UsedZoomForLength())};
+        }
+        return null;
+      }
+
       KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept
       {
-        auto widths = FlowContentIntrinsicWidths(box);
+        // With size or inline-size containment, its content doesn't count, as the render tree's block flows
+        // and flex containers have it: only its explicit intrinsic width, or none, which multiple columns still
+        // widen. (A grid sizes its tracks for it.)
+        auto [sizeContained, inlineSizeContained] = SizeContainment(box);
+        auto contained = (sizeContained || inlineSizeContained) && !box.IsReplacedBox() && !box.IsTableBox()
+                         && !box.IsGridFormattingContext();
+        auto explicitWidth = contained ? ExplicitIntrinsicInnerSize(box, true) : null;
+        if (explicitWidth)
+        {
+          return {*explicitWidth, *explicitWidth};
+        }
+        auto widths = contained ? IntrinsicWidths {} : FlowContentIntrinsicWidths(box);
         const auto &style = box.Style();
         if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext() || box.IsReplacedBox()
             || box.IsTableBox() || !css::computed::SpecifiesColumns(style)

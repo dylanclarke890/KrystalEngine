@@ -117,6 +117,17 @@ namespace krys::web::layout
 
   /// @brief What grid track sizing asks of the layout that lays a grid container's items out: their sizes,
   /// as the render tree measures them for its grids.
+  /// @brief A grid container's size containment, and the explicit intrinsic sizes it gives its content along
+  /// its inline and block axes.
+  /// @see https://drafts.csswg.org/css-contain-2/#size-containment
+  struct GridSizeContainment
+  {
+    bool Size {false};
+    bool InlineSize {false};
+    Maybe<LayoutUnit> Width;
+    Maybe<LayoutUnit> Height;
+  };
+
   class GridItemMeasurer
   {
   public:
@@ -174,6 +185,9 @@ namespace krys::web::layout
     KRYS_NODISCARD virtual LayoutUnit BorderAndPadding(const ElementBox &item,
                                                        css::GridTrackSizingDirection direction,
                                                        LayoutUnit areaWidth) noexcept = 0;
+
+    /// @brief @p grid's size containment.
+    KRYS_NODISCARD virtual GridSizeContainment SizeContainment(const ElementBox &grid) noexcept = 0;
 
     /// @brief @p item's min width, as a border box, with percentages of @p areaWidth; or its min height after
     /// it's laid out in a grid area @p areaWidth wide, with percentages unresolved.

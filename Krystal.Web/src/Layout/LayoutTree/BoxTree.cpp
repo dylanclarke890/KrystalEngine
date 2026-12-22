@@ -12,6 +12,7 @@
 #include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
@@ -531,6 +532,31 @@ namespace krys::web::layout
             cachedImage->ImageSizeForRenderer(nullptr, style.UsedZoom(), CachedImage::IntrinsicSize);
           attributes.IntrinsicSize.Scale(image.ImageDevicePixelRatio());
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
+        }
+        // With size containment, its natural size is its `contain-intrinsic-size`, or none, and it has no
+        // natural ratio, as the render tree's replaced boxes have it.
+        // @see https://drafts.csswg.org/css-contain-2/#containment-size
+        auto horizontal = style.GetWritingMode().IsHorizontal();
+        auto sizeContained = css::used::ShouldApplySizeContainment(style, image);
+        auto anySizeContained = sizeContained || css::used::ShouldApplyInlineSizeContainment(style, image);
+        auto containedSize = [&](const auto &size)
+        {
+          auto length = size.TryLength();
+          return LayoutUnit(
+            (length ? LayoutUnit {length->ResolveZoom(style.UsedZoomForLength())} : 0_lu).ToFloat()
+            * style.UsedZoom());
+        };
+        if (horizontal ? anySizeContained : sizeContained)
+        {
+          attributes.IntrinsicSize.SetWidth(containedSize(style.ContainIntrinsicWidth()));
+        }
+        if (horizontal ? sizeContained : anySizeContained)
+        {
+          attributes.IntrinsicSize.SetHeight(containedSize(style.ContainIntrinsicHeight()));
+        }
+        if (anySizeContained)
+        {
+          attributes.IntrinsicRatio = 0_lu;
         }
         auto box =
           CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::Image, Box::AnonymousBox::No},
@@ -1430,8 +1456,12 @@ namespace krys::web::layout
           return;
         }
         AppendPseudoElementBox(parent, css::PseudoElementType::Before, parentStyle, children);
-        for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
+        // Its children in the composed tree: a shadow host's shadow tree's, with the nodes assigned to its
+        // slots in their place.
+        // @see https://drafts.csswg.org/css-scoping-1/#flattening
+        for (auto &childNode : dom::ComposedTreeChildren(parent))
         {
+          auto *child = &childNode;
           if (auto *element = DynamicDowncast<Element>(*child))
           {
             const auto *style = element->ExistingComputedStyle();
