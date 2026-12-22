@@ -4730,6 +4730,137 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     }
   }
 
+  TEST_CASE("BlockLayout: boxes smaller than their scrollbars match the render tree",
+            "[Layout][BlockLayout][css-overflow-3]")
+  {
+    SECTION("blocks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><div style="overflow: scroll; width: 6px; height: 30px; border: 1px sol)html"
+        u8R"html(id; box-sizing: border-box; padding: 0">x</div><div style="overflow: scroll; w)html"
+        u8R"html(idth: 30px; height: 7px; border: 1px solid; box-sizing: border-box; padding: 0)html"
+        u8R"html(">x</div><div style="overflow: scroll; width: 9px; height: 9px; border: 1px so)html"
+        u8R"html(lid; box-sizing: content-box; padding: 0">x</div><div style="overflow: scroll;)html"
+        u8R"html( float: left; width: 6px; height: 6px; border: 1px solid; box-sizing: border-b)html"
+        u8R"html(ox; padding: 1px">x</div><div style="overflow: scroll; display: inline-block; )html"
+        u8R"html(width: 0; height: 0; border: 1px solid; box-sizing: border-box; padding: 2px">)html"
+        u8R"html(x</div><div style="overflow: scroll; position: absolute; right: 0; width: 8px;)html"
+        u8R"html( height: 8px; border: 1px solid; box-sizing: border-box; padding: 0">x</div><d)html"
+        u8R"html(iv style="overflow: scroll; max-width: 8px; max-height: 5px; width: auto; heig)html"
+        u8R"html(ht: auto; border: 1px solid; box-sizing: border-box; padding: 0">x</div><div s)html"
+        u8R"html(tyle="overflow: scroll; max-width: 8px; max-height: 5px; width: auto; height: )html"
+        u8R"html(auto; border: 1px solid; box-sizing: content-box; padding: 0">x</div><div styl)html"
+        u8R"html(e="display: flex; width: 30px"><div style="overflow: scroll; width: 5px; heigh)html"
+        u8R"html(t: 5px; box-sizing: border-box">x</div><div style="overflow: scroll; flex: 1">)html"
+        u8R"html(y</div></div><div style="display: grid; grid: 9px / 7px 60px"><div style="over)html"
+        u8R"html(flow: scroll; min-width: 0">x</div></div>)html");
+    }
+    SECTION("filling and beside floats")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><div)html"
+        u8R"html( id=a style="width: 9px"><div id=b class=s>x</div></div><div id=c style="width)html"
+        u8R"html(: 60px"><div style="float: left; width: 50px; height: 20px"></div><div id=d cl)html"
+        u8R"html(ass=s style="overflow-y: scroll">x</div></div><div id=e style="position: relat)html"
+        u8R"html(ive; height: 60px"><div id=f class=s style="position: absolute; left: 0; right)html"
+        u8R"html(: 0; width: auto; max-width: 7px; top: 0; height: 50%; max-height: 6px">x</div)html"
+        u8R"html(></div>)html");
+    }
+    SECTION("flex items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><div)html"
+        u8R"html( id=a style="display: flex; height: 9px; width: 100px"><div id=b class=s style)html"
+        u8R"html(="flex: 0 0 8px">x</div><div id=c class=s style="flex: 0 1 200px; min-width: 0)html"
+        u8R"html(">y</div></div><div id=d style="display: flex; flex-direction: column; width: )html"
+        u8R"html(9px"><div id=e class=s>x</div></div><div id=f style="display: flex; height: 9p)html"
+        u8R"html(x"><div id=g class=s style="width: 8px; max-height: 5px">x</div><div id=h clas)html"
+        u8R"html(s=s style="min-height: 12px; width: 5px">x</div></div>)html");
+    }
+    SECTION("grid containers and items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><div)html"
+        u8R"html( id=a class=s style="display: grid; width: 9px; height: 8px"><div id=b>x</div>)html"
+        u8R"html(</div><div id=c style="display: grid; grid: 9px 8px / 7px 60px"><div id=d clas)html"
+        u8R"html(s=s style="min-width: 0">x</div><div id=e class=s style="min-width: 0; min-hei)html"
+        u8R"html(ght: 0">x</div><div id=f class=s style="width: 5px; height: 4px">y</div></div>)html");
+    }
+    SECTION("ratios and percentages")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><div)html"
+        u8R"html( id=a class=s style="aspect-ratio: 1; width: 9px">x</div><div id=b class=s sty)html"
+        u8R"html(le="aspect-ratio: 2; height: 6px">x</div><div id=c class=s style="width: 9px; )html"
+        u8R"html(height: 9px"><div id=d style="width: 50%; height: 50%">z</div></div><div id=e )html"
+        u8R"html(class=s style="aspect-ratio: 1; width: 9px; min-height: 11px">x</div><div id=f)html"
+        u8R"html( class=s style="aspect-ratio: 1; width: 90px; max-height: 8px">x</div><div id=)html"
+        u8R"html(g class=s style="aspect-ratio: 1; height: 9px; min-width: 12px">x</div>)html");
+    }
+    SECTION("shrunk to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><div)html"
+        u8R"html( id=a style="float: left; width: min-content; border: 1px solid"><div id=b cla)html"
+        u8R"html(ss=s style="width: 50%">x</div></div><div id=c style="float: left; border: 1px)html"
+        u8R"html( solid"><div id=d class=s style="width: 6px">x</div></div><div id=e style="flo)html"
+        u8R"html(at: left; width: min-content"><select id=f multiple style="width: 50%"><option)html"
+        u8R"html(>One<option selected>Second option<option>3</select></div><div id=g style="flo)html"
+        u8R"html(at: left; width: min-content"><select id=h multiple style="width: calc(20px + )html"
+        u8R"html(10%)"><option>One<option selected>Second option<option>3</select></div>)html");
+    }
+    SECTION("table cells")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><tab)html"
+        u8R"html(le id=a style="table-layout: fixed; width: 30px; border-spacing: 0"><tr><td id)html"
+        u8R"html(=b class=s style="padding: 0; width: 8px">x<td id=c>y</table>)html");
+    }
+    SECTION("right-to-left")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid }</style><div)html"
+        u8R"html( id=b class=s dir=rtl style="width: 8px; height: 30px">x</div><div id=c class=)html"
+        u8R"html(s dir=rtl style="width: 8px; height: 6px">x</div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: scrollbars don't grow the boxes they don't fit in",
+            "[Layout][BlockLayout][css-overflow-3]")
+  {
+    // The render tree makes a column's items at least as high as their scrollbars, though not a row's as
+    // wide, starts a vertical box's content outside it, by what its scrollbar doesn't fit by, and gives
+    // `both-edges` no room at the start.
+    ResolverFixture fixture {AhemDocument(
+      u8"body { margin: 0 } .s { overflow: scroll; box-sizing: border-box; border: 1px solid }",
+      u8R"html(<div style="display: flex; flex-direction: column; width: 9px; height: 40px"><)html"
+      u8R"html(div class=s style="flex: 0 0 7px"></div><div class=s style="flex: 1 0 0; min-h)html"
+      u8R"html(eight: 0"></div></div><div class=s style="writing-mode: vertical-rl; width: 8p)html"
+      u8R"html(x; height: 7px"></div><div class=s style="scrollbar-gutter: stable both-edges;)html"
+      u8R"html( overflow: hidden; width: 20px">x</div>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto &body = fragments.Children[0].Children[0];
+    const auto &column = body.Children[0];
+    CHECK(BlockLayoutRectText(column.Children[0].BorderBoxRect) == u8"(0,0) 9x7");
+    CHECK(BlockLayoutRectText(column.Children[1].BorderBoxRect) == u8"(0,7) 9x33");
+    const auto &vertical = body.Children[1];
+    CHECK(BlockLayoutRectText(vertical.BorderBoxRect) == u8"(0,40) 8x7");
+    CHECK(BlockLayoutRectText(vertical.ContentBoxRect) == u8"(7,1) 0x0");
+    const auto &bothEdges = body.Children[2];
+    CHECK(BlockLayoutRectText(bothEdges.BorderBoxRect) == u8"(0,47) 20x12");
+    CHECK(BlockLayoutRectText(bothEdges.ContentBoxRect) == u8"(22,1) 0x10");
+  }
+
   TEST_CASE("BlockLayout: a sideways line fits a button's borders and padding",
             "[Layout][BlockLayout][css-writing-modes-4][html-buttons]")
   {

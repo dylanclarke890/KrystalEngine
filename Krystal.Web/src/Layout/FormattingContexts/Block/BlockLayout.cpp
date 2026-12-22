@@ -622,17 +622,23 @@ namespace krys::web::layout
       }
     };
 
-    /// @brief @p size, a box's content width or height from its style, less @p scrollbars, the room its
-    /// scrollbars take across that axis, when its sizes are its content box's: scrollbars take room from its
-    /// content and never add to its border box, as the render tree has it.
-    KRYS_NODISCARD Maybe<LayoutUnit> BlockLayoutLessScrollbars(Maybe<LayoutUnit> size, LayoutUnit scrollbars,
-                                                               const css::ComputedStyle &style) noexcept
+    /// @brief The content-box size @p size gives, less @p scrollbars, the room the box's scrollbars take
+    /// across that axis, which is part of @p borderAndPadding: scrollbars take room from its content and
+    /// never add to its border box, as the render tree has it. It's negative for a box too small for its
+    /// scrollbars, by as much as they don't fit.
+    template <typename TSize>
+    KRYS_NODISCARD Maybe<LayoutUnit>
+      BlockLayoutSizeLessScrollbars(const TSize &size, Maybe<LayoutUnit> basis, LayoutUnit borderAndPadding,
+                                    LayoutUnit scrollbars, const css::ComputedStyle &style) noexcept
     {
-      if (!size || style.BoxSizing() != css::computed::BoxSizing::ContentBox)
-      {
-        return size;
-      }
-      return std::max(0_lu, *size - scrollbars);
+      auto content = BlockLayoutContentSize(size, basis, borderAndPadding - scrollbars, style);
+      return content ? Maybe<LayoutUnit>(*content - scrollbars) : null;
+    }
+
+    /// @brief @p size, or 0 if it's negative.
+    KRYS_NODISCARD Maybe<LayoutUnit> BlockLayoutNonNegative(Maybe<LayoutUnit> size) noexcept
+    {
+      return size ? Maybe<LayoutUnit>(std::max(0_lu, *size)) : null;
     }
 
     /// @brief A box's preferred aspect ratio, from its `aspect-ratio`, and its borders and padding, which a
@@ -3771,25 +3777,23 @@ namespace krys::web::layout
         auto verticalScrollbars = scrollbar.Top + scrollbar.Bottom;
         if (insetContentWidth)
         {
-          insetContentWidth = std::max(0_lu, *insetContentWidth - horizontalScrollbars);
+          insetContentWidth = std::max(0_lu, *insetContentWidth) - horizontalScrollbars;
         }
         if (insetContentHeight)
         {
-          insetContentHeight = std::max(0_lu, *insetContentHeight - verticalScrollbars);
+          insetContentHeight = std::max(0_lu, *insetContentHeight) - verticalScrollbars;
         }
         auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
         auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
         auto contentWidthFromStyle = [&](const auto &length, Maybe<LayoutUnit> basis)
         {
-          return BlockLayoutLessScrollbars(
-            BlockLayoutContentSize(length, basis, horizontalBorderAndPadding, style), horizontalScrollbars,
-            style);
+          return BlockLayoutSizeLessScrollbars(length, basis, horizontalBorderAndPadding,
+                                               horizontalScrollbars, style);
         };
         auto contentHeightFromStyle = [&](const auto &length, Maybe<LayoutUnit> basis)
         {
-          return BlockLayoutLessScrollbars(
-            BlockLayoutContentSize(length, basis, verticalBorderAndPadding, style), verticalScrollbars,
-            style);
+          return BlockLayoutSizeLessScrollbars(length, basis, verticalBorderAndPadding, verticalScrollbars,
+                                               style);
         };
         auto isFloat = box.IsFloatingPositioned();
         // Floats, inline-blocks, ruby annotations and boxes in orthogonal flows shrink to fit, and their auto
@@ -3824,8 +3828,8 @@ namespace krys::web::layout
 
         // Width: the specified one, or else what's left of the containing block (or for a float, as much as
         // its content needs of that), then clamped by min and max.
-        auto available =
-          std::max(0_lu, containingBlockWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
+        auto available = std::max(-horizontalScrollbars, containingBlockWidth - margin.Left - margin.Right
+                                                           - horizontalBorderAndPadding);
         auto width = insetContentWidth ? insetContentWidth
                                        : contentWidthFromStyle(style.LogicalWidth(), containingBlockWidth);
         auto keywordWidth = [&](const auto &size)
@@ -3854,8 +3858,8 @@ namespace krys::web::layout
                 *height, contentHeightFromStyle(style.LogicalMinHeight(), containingBlockHeight),
                 contentHeightFromStyle(style.LogicalMaxHeight(), containingBlockHeight));
             }
-            width = std::max(0_lu, aspectRatio->WidthFor(*height + verticalBorderAndPadding)
-                                     - horizontalBorderAndPadding);
+            width = std::max(-horizontalScrollbars, aspectRatio->WidthFor(*height + verticalBorderAndPadding)
+                                                      - horizontalBorderAndPadding);
             widthFromRatio = true;
           }
         }
@@ -3867,7 +3871,7 @@ namespace krys::web::layout
         if (!width && borderBoxWidthBesideFloats)
         {
           // A float avoider narrowed to fit beside floats.
-          width = std::max(0_lu, *borderBoxWidthBesideFloats - horizontalBorderAndPadding);
+          width = std::max(-horizontalScrollbars, *borderBoxWidthBesideFloats - horizontalBorderAndPadding);
         }
         auto minWidth = contentWidthFromStyle(style.LogicalMinWidth(), containingBlockWidth);
         auto maxWidth = contentWidthFromStyle(style.LogicalMaxWidth(), containingBlockWidth);
@@ -3901,13 +3905,21 @@ namespace krys::web::layout
               verticalBorderAndPadding, true),
             width.value_or(available) + horizontalBorderAndPadding, isAutomatic, widthIsSpecified,
             minWidth.has_value(), maxWidth.has_value());
-          minWidth = std::max(0_lu, limits.Minimum - horizontalBorderAndPadding);
+          minWidth = std::max(-horizontalScrollbars, limits.Minimum - horizontalBorderAndPadding);
           maxWidth = limits.Maximum == LayoutUnit::Max()
                        ? null
-                       : Maybe<LayoutUnit>(std::max(0_lu, limits.Maximum - horizontalBorderAndPadding));
+                       : Maybe<LayoutUnit>(
+                           std::max(-horizontalScrollbars, limits.Maximum - horizontalBorderAndPadding));
         }
         auto usedWidth = insetContentWidth ? *insetContentWidth
                                            : BlockLayoutClamp(width.value_or(available), minWidth, maxWidth);
+        if (usedWidth < 0)
+        {
+          // Its scrollbars don't fit in it: they take what room there is, and its content none.
+          horizontalBorderAndPadding += usedWidth;
+          horizontalScrollbars += usedWidth;
+          usedWidth = 0_lu;
+        }
 
         // Auto margins of a block-level box in normal flow take what's left: shared if both are auto.
         // Over-constrained, the end margin gives way: the right one, which doesn't move the box, or in a
@@ -3953,6 +3965,20 @@ namespace krys::web::layout
         {
           definiteHeight = std::max(0_lu, *definiteHeight - verticalBorderAndPadding);
         }
+        // As with its width, scrollbars that don't fit in its height take what room there is.
+        auto heightLimit = definiteHeight ? definiteHeight
+                           : maxHeight    ? Maybe<LayoutUnit>(BlockLayoutClamp(*maxHeight, minHeight, null))
+                                          : null;
+        auto minBorderBoxHeight = minHeight ? *minHeight + verticalBorderAndPadding : 0_lu;
+        auto maxBorderBoxHeight = maxHeight ? *maxHeight + verticalBorderAndPadding : LayoutUnit::Max();
+        if (heightLimit && *heightLimit < 0)
+        {
+          verticalBorderAndPadding += *heightLimit;
+          verticalScrollbars += *heightLimit;
+        }
+        definiteHeight = BlockLayoutNonNegative(definiteHeight);
+        minHeight = BlockLayoutNonNegative(minHeight);
+        maxHeight = BlockLayoutNonNegative(maxHeight);
         // The height its children's percentage heights resolve against: its own if definite, or in quirks
         // mode, past an auto height, its containing block's, less the body's and the root's margins, borders
         // and padding; but not past a table cell, an absolutely positioned box or the initial containing
@@ -4512,9 +4538,7 @@ namespace krys::web::layout
           // width's.
           auto isAutomatic = style.LogicalMinHeight().IsAuto()
                              && BlockLayoutBlockOverflow(style) == css::computed::Overflow::Visible;
-          auto limits =
-            BlockLayoutSizeLimits {minHeight ? *minHeight + verticalBorderAndPadding : 0_lu,
-                                   maxHeight ? *maxHeight + verticalBorderAndPadding : LayoutUnit::Max()};
+          auto limits = BlockLayoutSizeLimits {minBorderBoxHeight, maxBorderBoxHeight};
           if (isAutomatic)
           {
             limits.Minimum = box.FirstChild()
@@ -4528,8 +4552,16 @@ namespace krys::web::layout
                                          contentWidthFromStyle(style.LogicalMaxWidth(), containingBlockWidth),
                                          horizontalBorderAndPadding, false),
             *heightFromRatio, isAutomatic, false, minHeight.has_value(), maxHeight.has_value());
-          height = std::max(0_lu, std::max(std::min(*heightFromRatio, limits.Maximum), limits.Minimum)
-                                    - verticalBorderAndPadding);
+          height =
+            std::max(std::min(*heightFromRatio, limits.Maximum), limits.Minimum) - verticalBorderAndPadding;
+          if (height < 0)
+          {
+            // Scrollbars that don't fit in it take what room there is.
+            auto shortfall = std::min(-height, verticalScrollbars);
+            verticalBorderAndPadding -= shortfall;
+            verticalScrollbars -= shortfall;
+            height = 0_lu;
+          }
         }
         // In quirks mode, the root and the body fill the viewport, less their margins, and the body's less
         // the root's margins, borders and padding.
@@ -6378,8 +6410,8 @@ namespace krys::web::layout
           && !BlockLayoutMargin(item, LogicalBoxSide::LogicalRight).IsAuto() && !widthFromRatio;
         if (BlockLayoutFlowWidth(item).IsAuto() && (!sizesItself || stretchesWidth) && !widthFromRatio)
         {
-          auto available =
-            std::max(0_lu, areaWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
+          auto available = std::max(-horizontalScrollbars,
+                                    areaWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
           auto width = available;
           if (!stretchesWidth)
           {
@@ -6388,9 +6420,8 @@ namespace krys::web::layout
           }
           auto contentWidthFromStyle = [&](const auto &length)
           {
-            return BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(length, areaWidth, horizontalBorderAndPadding, itemStyle),
-              horizontalScrollbars, itemStyle);
+            return BlockLayoutSizeLessScrollbars(length, areaWidth, horizontalBorderAndPadding,
+                                                 horizontalScrollbars, itemStyle);
           };
           insetWidth = BlockLayoutClamp(width, contentWidthFromStyle(BlockLayoutFlowMinWidth(item)),
                                         contentWidthFromStyle(BlockLayoutFlowMaxWidth(item)))
@@ -6408,11 +6439,11 @@ namespace krys::web::layout
         {
           auto contentHeightFromStyle = [&](const auto &length)
           {
-            return BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(length, areaHeight, verticalBorderAndPadding, itemStyle),
-              verticalScrollbars, itemStyle);
+            return BlockLayoutSizeLessScrollbars(length, areaHeight, verticalBorderAndPadding,
+                                                 verticalScrollbars, itemStyle);
           };
-          auto height = std::max(0_lu, *areaHeight - margin.Top - margin.Bottom - verticalBorderAndPadding);
+          auto height = std::max(-verticalScrollbars,
+                                 *areaHeight - margin.Top - margin.Bottom - verticalBorderAndPadding);
           insetHeight = BlockLayoutClamp(height, contentHeightFromStyle(BlockLayoutFlowMinHeight(item)),
                                          contentHeightFromStyle(BlockLayoutFlowMaxHeight(item)))
                         + verticalScrollbars;
@@ -6525,15 +6556,15 @@ namespace krys::web::layout
           edges.Scrollbar = _layout.ScrollbarSpace(grid);
           auto width = [&](const auto &length)
           {
-            return BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(length, areaWidth, edges.HorizontalBorderAndPadding(), style),
-              edges.Scrollbar.Left + edges.Scrollbar.Right, style);
+            return BlockLayoutNonNegative(
+              BlockLayoutSizeLessScrollbars(length, areaWidth, edges.HorizontalBorderAndPadding(),
+                                            edges.Scrollbar.Left + edges.Scrollbar.Right, style));
           };
           auto height = [&](const auto &length)
           {
-            return BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(length, null, edges.VerticalBorderAndPadding(), style),
-              edges.Scrollbar.Top + edges.Scrollbar.Bottom, style);
+            return BlockLayoutNonNegative(
+              BlockLayoutSizeLessScrollbars(length, null, edges.VerticalBorderAndPadding(),
+                                            edges.Scrollbar.Top + edges.Scrollbar.Bottom, style));
           };
           return {width(style.LogicalWidth()),      width(style.LogicalMinWidth()),
                   width(style.LogicalMaxWidth()),   height(style.LogicalHeight()),
@@ -7129,9 +7160,8 @@ namespace krys::web::layout
           auto verticalScrollbars = item.Edges.Scrollbar.Top + item.Edges.Scrollbar.Bottom;
           auto innerWidthFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
           {
-            auto content = BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(size, width, horizontalWithScrollbars, itemStyle), horizontalScrollbars,
-              itemStyle);
+            auto content = BlockLayoutSizeLessScrollbars(size, width, horizontalWithScrollbars,
+                                                         horizontalScrollbars, itemStyle);
             if (!content && !child->IsReplacedBox() && itemStyle.Display() != css::computed::Display::Table)
             {
               // An intrinsic sizing keyword's, with the container's width less the item's margins available.
@@ -7143,9 +7173,8 @@ namespace krys::web::layout
           };
           auto innerHeightFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
           {
-            auto content = BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(size, definiteHeight, verticalWithScrollbars, itemStyle),
-              verticalScrollbars, itemStyle);
+            auto content = BlockLayoutSizeLessScrollbars(size, definiteHeight, verticalWithScrollbars,
+                                                         verticalScrollbars, itemStyle);
             return content ? Maybe<LayoutUnit>(*content + verticalScrollbars) : null;
           };
           auto innerFromStyle = [&](const auto &size)
@@ -7722,15 +7751,14 @@ namespace krys::web::layout
               auto verticalScrollbars = item.Edges.Scrollbar.Top + item.Edges.Scrollbar.Bottom;
               auto heightFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
               {
-                auto content = BlockLayoutLessScrollbars(
-                  BlockLayoutContentSize(size, definiteHeight, verticalBorderAndPadding, itemStyle),
-                  verticalScrollbars, itemStyle);
+                auto content = BlockLayoutSizeLessScrollbars(size, definiteHeight, verticalBorderAndPadding,
+                                                             verticalScrollbars, itemStyle);
                 return content ? Maybe<LayoutUnit>(*content + verticalBorderAndPadding) : null;
               };
-              auto stretched =
-                BlockLayoutClamp(std::max(verticalBorderAndPadding, line.CrossSize - crossMargins),
-                                 heightFromStyle(BlockLayoutFlowMinHeight(*item.Box)),
-                                 heightFromStyle(BlockLayoutFlowMaxHeight(*item.Box)));
+              auto stretched = BlockLayoutClamp(
+                std::max(verticalBorderAndPadding - verticalScrollbars, line.CrossSize - crossMargins),
+                heightFromStyle(BlockLayoutFlowMinHeight(*item.Box)),
+                heightFromStyle(BlockLayoutFlowMaxHeight(*item.Box)));
               auto relaidOut =
                 LayoutBlockBox(*item.Box, width, definiteHeight, 0_lu, 0_lu, floats, null, item.FlexedSize,
                                stretched - verticalBorderAndPadding + verticalScrollbars);
@@ -7745,14 +7773,14 @@ namespace krys::web::layout
               auto horizontalScrollbars = item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right;
               auto widthFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
               {
-                auto content = BlockLayoutLessScrollbars(
-                  BlockLayoutContentSize(size, width, horizontalBorderAndPadding, itemStyle),
-                  horizontalScrollbars, itemStyle);
+                auto content = BlockLayoutSizeLessScrollbars(size, width, horizontalBorderAndPadding,
+                                                             horizontalScrollbars, itemStyle);
                 return content ? Maybe<LayoutUnit>(*content + horizontalBorderAndPadding) : null;
               };
-              auto stretched = BlockLayoutClamp(std::max(0_lu, line.CrossSize - crossMargins),
-                                                widthFromStyle(BlockLayoutFlowMinWidth(*item.Box)),
-                                                widthFromStyle(BlockLayoutFlowMaxWidth(*item.Box)));
+              auto stretched = BlockLayoutClamp(
+                std::max(horizontalBorderAndPadding - horizontalScrollbars, line.CrossSize - crossMargins),
+                widthFromStyle(BlockLayoutFlowMinWidth(*item.Box)),
+                widthFromStyle(BlockLayoutFlowMaxWidth(*item.Box)));
               if (stretched != item.Fragment.BorderBoxRect.Width())
               {
                 item.CrossSize = stretched - horizontalBorderAndPadding + horizontalScrollbars;
@@ -10993,16 +11021,16 @@ namespace krys::web::layout
           gridEdges.Scrollbar = ScrollbarSpace(box);
           auto gridWidthFromStyle = [&](const auto &length)
           {
-            return BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(length, null, gridEdges.HorizontalBorderAndPadding(), gridStyle),
-              gridEdges.Scrollbar.Left + gridEdges.Scrollbar.Right, gridStyle);
+            return BlockLayoutNonNegative(
+              BlockLayoutSizeLessScrollbars(length, null, gridEdges.HorizontalBorderAndPadding(),
+                                            gridEdges.Scrollbar.Left + gridEdges.Scrollbar.Right, gridStyle));
           };
           // Rows repeat to fit a fixed height, or else its min and max heights.
           auto gridHeightFromStyle = [&](const auto &length)
           {
-            return BlockLayoutLessScrollbars(
-              BlockLayoutContentSize(length, null, gridEdges.VerticalBorderAndPadding(), gridStyle),
-              gridEdges.Scrollbar.Top + gridEdges.Scrollbar.Bottom, gridStyle);
+            return BlockLayoutNonNegative(
+              BlockLayoutSizeLessScrollbars(length, null, gridEdges.VerticalBorderAndPadding(),
+                                            gridEdges.Scrollbar.Top + gridEdges.Scrollbar.Bottom, gridStyle));
           };
           // An automatic min width comes from the min height through the ratio.
           auto gridMinWidth = gridWidthFromStyle(gridStyle.LogicalMinWidth());
@@ -11155,17 +11183,15 @@ namespace krys::web::layout
         auto scrollbars = edges.Scrollbar.Left + edges.Scrollbar.Right;
         auto contentWidthFromStyle = [&](const auto &length)
         {
-          return BlockLayoutLessScrollbars(BlockLayoutContentSize(length, null, borderAndPadding, style),
-                                           scrollbars, style);
+          return BlockLayoutSizeLessScrollbars(length, null, borderAndPadding, scrollbars, style);
         };
         auto widths = IntrinsicWidths {};
         auto aspectRatio = BlockLayoutAspectRatioOf(box, edges);
         auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
         auto contentHeightFromStyle = [&](const auto &length)
         {
-          return BlockLayoutLessScrollbars(
-            BlockLayoutContentSize(length, null, verticalBorderAndPadding, style),
-            edges.Scrollbar.Top + edges.Scrollbar.Bottom, style);
+          return BlockLayoutSizeLessScrollbars(length, null, verticalBorderAndPadding,
+                                               edges.Scrollbar.Top + edges.Scrollbar.Bottom, style);
         };
         auto minHeight = contentHeightFromStyle(style.LogicalMinHeight());
         auto maxHeight = contentHeightFromStyle(style.LogicalMaxHeight());

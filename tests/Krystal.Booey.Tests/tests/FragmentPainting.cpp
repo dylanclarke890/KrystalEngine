@@ -1767,6 +1767,21 @@ namespace krys::boo::tests
       u8R"html(otate(20deg)"></span>)html");
   }
 
+  TEST_CASE("FragmentPainting: boxes smaller than their scrollbars match the render tree's",
+            "[FragmentPainting][css-overflow-3]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "boxes smaller than their scrollbars",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid; background: )html"
+      u8R"html(lime; margin-bottom: 4px }</style><div class=s style="width: 6px; height: 40px)html"
+      u8R"html(">x</div><div class=s style="width: 60px; height: 9px">x</div><div class=s sty)html"
+      u8R"html(le="width: 12px; height: 12px">x</div><div class=s dir=rtl style="width: 12px;)html"
+      u8R"html( height: 40px">x</div><div style="float: left; width: min-content; border: 1px)html"
+      u8R"html( solid"><select multiple style="width: 50%"><option>One<option selected>Two<op)html"
+      u8R"html(tion>3</select></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: list boxes match the render tree's", "[FragmentPainting][html-list-boxes]")
   {
     constexpr auto style =

@@ -798,6 +798,7 @@ set(KRYSTAL_WEB_TESTS_PAGE_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_PLATFORM_SOURCES
+  tests/Painting/ListBoxPainter.cpp
   tests/Platform/Pasteboard/DragImage.cpp
   tests/Platform/Scrolling/ScrollAlignment.cpp
   tests/Platform/Scrolling/ScrollAnimator.cpp
