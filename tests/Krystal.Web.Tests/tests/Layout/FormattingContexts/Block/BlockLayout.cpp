@@ -4060,6 +4060,25 @@ c</textarea><input id=c placeholder="holds a place" style="field-sizing: content
         utf8_string(style)
         + u8R"html(text <button id=a><div id=b>One</div><div id=c style="margin: 5px">Two</div></button> <button id=d><div id=e style="width: 50%; height: 50%">Half</div></button> <button id=f style="height: 80px; width: 90px"><div id=g style="height: 50%; background: red">Half</div></button> <button id=h>a<div id=i>b</div>c</button>)html");
     }
+    SECTION("displays without an appearance")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<style>button, input { appearance: none }</style>x <button id=a0 style="displa)html"
+          u8R"html(y: inline">inline</button><input id=b0 type=button value="inline" style="displ)html"
+          u8R"html(ay: inline"> <button id=a1 style="display: inline-table">inline-table</button>)html"
+          u8R"html(<input id=b1 type=button value="inline-table" style="display: inline-table"> <)html"
+          u8R"html(button id=a2 style="display: table">table</button><input id=b2 type=button val)html"
+          u8R"html(ue="table" style="display: table"> <button id=a3 style="display: list-item">li)html"
+          u8R"html(st-item</button><input id=b3 type=button value="list-item" style="display: lis)html"
+          u8R"html(t-item"> <button id=a4 style="display: table-cell">table-cell</button><input i)html"
+          u8R"html(d=b4 type=button value="table-cell" style="display: table-cell"> <button id=a5)html"
+          u8R"html( style="display: flex">flex</button><input id=b5 type=button value="flex" styl)html"
+          u8R"html(e="display: flex"> <button id=a6 style="display: inline-grid">inline-grid</but)html"
+          u8R"html(ton><input id=b6 type=button value="inline-grid" style="display: inline-grid">)html"
+          u8R"html( <button id=a7 style="display: flow-root">flow-root</button><input id=b7 type=)html"
+          u8R"html(button value="flow-root" style="display: flow-root">)html");
+    }
     SECTION("floats and positioned boxes")
     {
       CheckBlockLayoutMatchesRenderTree(
@@ -4216,6 +4235,14 @@ c</textarea><input id=c placeholder="holds a place" style="field-sizing: content
           u8R"html(3.6px"><div>a</div></div></td><td style="vertical-align: baseline; font-size: )html"
           u8R"html(30px">b</td></tr></table>)html");
     }
+    SECTION("last baselines of tall text fields")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; align-items: last baseline"><input id=b value=)html"
+          u8R"html(x style="height: 60px"><input id=c type=search value=x style="height: 50px"><d)html"
+          u8R"html(iv style="font-size: 40px; line-height: 90px">x</div></div>)html");
+    }
     SECTION("last baselines of controls")
     {
       CheckBlockLayoutMatchesRenderTree(
@@ -4226,6 +4253,84 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
           u8R"html(><table><tr><td>1</td></tr></table></button><div id=z style="font-size: 40px; )html"
           u8R"html(line-height: 90px">x</div></div>)html");
     }
+  }
+
+  TEST_CASE("BlockLayout: checkboxes and radio buttons match the render tree",
+            "[Layout][BlockLayout][html-checkables]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("inline")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <input id=a type=checkbox> <input id=b type=radio checked> more)html");
+    }
+    SECTION("sized")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <input id=a type=checkbox style="width: 30px; height: 40px"> <input id=b )html"
+          u8R"html(type=radio style="width: 20.5px; height: 20.7px; margin: 1.3px 5px"> <input id)html"
+          u8R"html(=c type=checkbox style="padding: 5px; border: 3px solid"> <input id=d type=rad)html"
+          u8R"html(io style="zoom: 2"> <input id=e type=checkbox style="min-height: 25px">)html");
+    }
+    SECTION("aligned")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <input id=a type=checkbox style="vertical-align: middle"> <input id=b typ)html"
+          u8R"html(e=radio style="vertical-align: top"> <input id=c type=checkbox style="vertical)html"
+          u8R"html(-align: 5px; margin: 0"> <span id=d style="display: inline-block"><input id=e )html"
+          u8R"html(type=checkbox style="display: block"></span>)html");
+    }
+    SECTION("without an appearance")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <input id=a type=checkbox style="appearance: none"> <input id=b type=radi)html"
+          u8R"html(o style="appearance: none; width: 20px; height: 20px; border: 1px solid"> <inp)html"
+          u8R"html(ut id=c type=checkbox style="appearance: none; display: inline-flex; width: 15)html"
+          u8R"html(px; height: 15px">)html");
+    }
+    SECTION("in context")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<input id=a type=checkbox style="display: block"><input id=b type=radio style=)html"
+          u8R"html("float: left">by <div id=c style="display: flex"><input id=d type=checkbox><la)html"
+          u8R"html(bel id=e>Label</label></div><div id=f style="display: flex; align-items: basel)html"
+          u8R"html(ine"><input id=g type=radio>text</div><div id=h style="display: grid"><input i)html"
+          u8R"html(d=i type=checkbox></div><input id=j type=checkbox style="position: absolute; l)html"
+          u8R"html(eft: 90px">)html");
+    }
+    SECTION("in vertical text")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="writing-mode: vertical-rl; height: 90px">text <input id=b typ)html"
+          u8R"html(e=checkbox> <input id=c type=radio style="width: 20px"></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: a checkbox without an appearance sits on its text's baseline",
+            "[Layout][BlockLayout][html-checkables]")
+  {
+    // The render tree puts its bottom margin edge there.
+    ResolverFixture fixture {u8R"html(<!DOCTYPE html><style>
+      input { appearance: none; margin: 0 0 9px; font: inherit }
+      input::before { content: "text" }
+      span { display: inline-block }
+      </style><div id=a><input id=b type=checkbox><span id=c>text</span></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto *checkbox = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(u8"b"));
+    REQUIRE(checkbox);
+    REQUIRE(checkbox->Lines.size() == 1u);
+    const auto *text = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(u8"c"));
+    REQUIRE(text);
+    CHECK(checkbox->BorderBoxRect.Y().ToFloat() == text->BorderBoxRect.Y().ToFloat());
   }
 
   TEST_CASE("BlockLayout: a sideways line fits a button's borders and padding",

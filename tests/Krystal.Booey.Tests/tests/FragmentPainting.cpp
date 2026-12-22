@@ -11,6 +11,7 @@
 
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
@@ -1699,6 +1700,61 @@ namespace krys::boo::tests
       u8R"html(mg src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16)html"
       u8R"html(' height='16'%3E%3Cpath d='M0 0h16v16z' fill='%23238'/%3E%3Ccircle cx='5' cy=')html"
       u8R"html(11' r='4' fill='%23c35'/%3E%3C/svg%3E" style="zoom: 1.5">)html");
+  }
+
+  TEST_CASE("FragmentPainting: checkboxes and radio buttons match the render tree's",
+            "[FragmentPainting][html-checkables]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 13px/18px "Liberation Sans" }<)html"
+      u8R"html(/style>)html";
+    CheckFragmentPaintingMatchesRenderTree(
+      "checkboxes and radio buttons",
+      utf8_string(style)
+        + u8R"html(<input type=checkbox> <input type=checkbox checked> <input type=checkbox id=mi)html"
+          u8R"html(xed checked> <input type=radio> <input type=radio checked> <br><input type=che)html"
+          u8R"html(ckbox disabled> <input type=checkbox checked disabled> <input type=radio disab)html"
+          u8R"html(led checked> text <br><input type=checkbox checked style="width: 30px; height:)html"
+          u8R"html( 30px"> <input type=radio checked style="width: 30px; height: 30px"> <input ty)html"
+          u8R"html(pe=checkbox checked style="accent-color: #c35"> <input type=radio checked styl)html"
+          u8R"html(e="accent-color: #283"> <input type=checkbox style="outline: auto"> <span styl)html"
+          u8R"html(e="color-scheme: dark"><input type=checkbox checked> <input type=radio></span>)html",
+      {},
+      [](web::Document &document)
+      {
+        Downcast<web::HTMLInputElement>(
+          Downcast<web::HTMLElement>(static_cast<web::Element &>(*document.GetElementById(u8"mixed"))))
+          .SetIndeterminate(true);
+      });
+    CheckFragmentPaintingMatchesRenderTree(
+      "styled checkboxes",
+      utf8_string(style)
+        + u8R"html(<style>.p { appearance: none; width: 20px; height: 20px; border: 2px solid #23)html"
+          u8R"html(8; border-radius: 5px } .p:checked { background: #9cf } .r { border-radius: 50)html"
+          u8R"html(% }</style><input class=p type=checkbox> <input class=p type=checkbox checked>)html"
+          u8R"html( <input class="p r" type=radio checked> <input type=checkbox checked style="bo)html"
+          u8R"html(rder: 3px solid red; background: lime; box-shadow: 2px 2px black"> <input type)html"
+          u8R"html(=radio style="opacity: .5"> <input type=checkbox checked style="transform: rot)html"
+          u8R"html(ate(20deg); zoom: 2"> <span style="float: right"><input type=checkbox checked )html"
+          u8R"html(style="display: block"></span>)html");
+  }
+
+  TEST_CASE("FragmentPainting: transformed boxes at fractional positions match the render tree's",
+            "[FragmentPainting][css-transforms-1]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "transforms at fractional positions",
+      u8R"html(<!DOCTYPE html><style>div { position: absolute; width: 24.5px; height: 24px; b)html"
+      u8R"html(ackground: #38e } div div { background: #fc6; width: 9px; height: 9px; left: 3)html"
+      u8R"html(.4px; top: 2.6px }</style><div style="left: 30.4px; top: 20px; transform: rota)html"
+      u8R"html(te(20deg)"></div><div style="left: 80.6px; top: 20.7px; transform: scale(1.5)")html"
+      u8R"html(></div><div style="left: 130.4px; top: 20.4px; transform: rotate(10deg)"><div>)html"
+      u8R"html(</div></div><div style="left: 180.6px; top: 20.3px; transform: rotate(10deg)">)html"
+      u8R"html(<div style="transform: rotate(30deg)"></div></div><div style="left: 230.3px; t)html"
+      u8R"html(op: 20.6px; padding: 3.3px; transform: rotate(45deg); transform-box: content-b)html"
+      u8R"html(ox; transform-origin: 0 0"></div><p style="margin-top: 80px">a <span style="di)html"
+      u8R"html(splay: inline-block; width: 24px; height: 24px; background: #38e; transform: r)html"
+      u8R"html(otate(20deg)"></span>)html");
   }
 
   TEST_CASE("FragmentPainting: buttons match the render tree's", "[FragmentPainting][html-buttons]")

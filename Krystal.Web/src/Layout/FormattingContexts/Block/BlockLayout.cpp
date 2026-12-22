@@ -4532,8 +4532,7 @@ namespace krys::web::layout
           {
             PlaceTextFieldContent(box, Downcast<HTMLInputElement>(*textControl), contentBox,
                                   height + verticalBorderAndPadding, percentageBasis, childFloats, fragment,
-                                  baseline, firstBaseline);
-            lastBaseline = baseline;
+                                  baseline, firstBaseline, lastBaseline);
           }
           if (placeholder)
           {
@@ -4722,6 +4721,17 @@ namespace krys::web::layout
         return control && control->InnerTextElement().get() == element;
       }
 
+      /// @brief Whether @p box is a control's the theme draws as a checkbox or a radio button.
+      KRYS_NODISCARD bool IsThemedCheckable(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        const auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
+        auto appearance = box.Style().UsedAppearance();
+        return htmlElement && Is<HTMLInputElement>(*htmlElement)
+               && (appearance == css::computed::Appearance::Checkbox
+                   || appearance == css::computed::Appearance::Radio);
+      }
+
       /// @brief Whether @p box is an `input`'s showing a button.
       KRYS_NODISCARD bool IsInputButton(const ElementBox &box) const noexcept
       {
@@ -4768,13 +4778,14 @@ namespace krys::web::layout
       /// @brief Centres @p input's text, or the container of its text and decorations, in its content box
       /// @p contentBox, in its fragment @p fragment. The container fills the content box if it's lower, and
       /// is no higher than the border box, @p borderBoxHeight high; text higher than that is cut to the
-      /// content box. @p baseline becomes its text's, and @p firstBaseline moves with it.
+      /// content box. @p baseline becomes its text's, and @p firstBaseline
+      /// and @p lastBaseline move with it.
       /// @see https://html.spec.whatwg.org/multipage/rendering.html#the-input-element-as-a-text-entry-widget
       void PlaceTextFieldContent(const ElementBox &box, const HTMLInputElement &input,
                                  const LayoutRect &contentBox, LayoutUnit borderBoxHeight,
                                  Maybe<LayoutUnit> percentageBasis, PlacedFloats &placedFloats,
                                  BoxFragment &fragment, Maybe<LayoutUnit> &baseline,
-                                 Maybe<LayoutUnit> &firstBaseline) noexcept
+                                 Maybe<LayoutUnit> &firstBaseline, Maybe<LayoutUnit> &lastBaseline) noexcept
       {
         const auto *innerText = BoxOfPart(box, input.InnerTextElement().get());
         const auto *container = BoxOfPart(box, input.ContainerElement());
@@ -4793,6 +4804,8 @@ namespace krys::web::layout
                                         location.Y(), placedFloats);
           firstBaseline =
             laidOut.FirstBaseline ? Maybe<LayoutUnit>(location.Y() + *laidOut.FirstBaseline) : null;
+          lastBaseline =
+            laidOut.LastBaseline ? Maybe<LayoutUnit>(location.Y() + *laidOut.LastBaseline) : null;
           laidOutContent = krys::move(laidOut.Fragment);
         };
         auto contentHeight = laidOutContent.BorderBoxRect.Height();
@@ -4830,6 +4843,10 @@ namespace krys::web::layout
           if (firstBaseline)
           {
             *firstBaseline += offset;
+          }
+          if (lastBaseline)
+          {
+            *lastBaseline += offset;
           }
         }
 
@@ -8873,6 +8890,12 @@ namespace krys::web::layout
         if (!box.IsFloatingPositioned() && baseline)
         {
           const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *baseline);
+        }
+        else if (!box.IsFloatingPositioned() && IsThemedCheckable(box))
+        {
+          // A checkbox or radio button the theme draws stands on the line, its bottom margin below it.
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(
+            laidOut.Margin.Top + LayoutUnit(laidOut.Fragment.BorderBoxRect.Height().ToInt()));
         }
         else if (!box.IsFloatingPositioned() && box.IsImplicitFlexBox())
         {

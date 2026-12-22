@@ -874,8 +874,7 @@ namespace krys::web::layout
             continue;
           }
           const auto &style = current->Style();
-          if (current->IsImplicitFlexBox()
-              || (style.HasPseudoStyle(css::PseudoElementType::FirstLetter) && current->IsBlockContainer()))
+          if (style.HasPseudoStyle(css::PseudoElementType::FirstLetter) && current->IsBlockContainer())
           {
             return nullptr;
           }
@@ -1489,18 +1488,9 @@ namespace krys::web::layout
         }
         auto style = CreateAnonymousStyleWithDisplay(button.Style(), css::computed::Display::Block);
         style.SetFlexGrow(css::computed::FlexGrow {1.f});
-        if (style.GetWritingMode().IsHorizontal())
-        {
-          style.SetMinWidth(css::computed::MinimumSize::Fixed {0});
-          style.SetMarginTop(css::keywords::Auto {});
-          style.SetMarginBottom(css::keywords::Auto {});
-        }
-        else
-        {
-          style.SetMinHeight(css::computed::MinimumSize::Fixed {0});
-          style.SetMarginLeft(css::keywords::Auto {});
-          style.SetMarginRight(css::keywords::Auto {});
-        }
+        style.SetLogicalMinWidth(css::computed::MinimumSize::Fixed {0});
+        style.SetMarginBefore(css::keywords::Auto {});
+        style.SetMarginAfter(css::keywords::Auto {});
         style.SetTextBoxTrim(button.Style().TextBoxTrim());
         auto content = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes}, krys::move(style));

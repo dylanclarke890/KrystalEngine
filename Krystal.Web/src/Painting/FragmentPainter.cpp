@@ -4909,11 +4909,14 @@ namespace krys::web::painting
         auto reference = style.TransformBox() == css::computed::TransformBox::ContentBox
                            ? fragment.ContentBoxRect
                            : LayoutRect(LayoutPoint {}, borderBox.Size());
-        auto data = TransformOperationData(RectF(reference));
+        auto data = TransformOperationData(SnapRectToDevicePixels(reference, deviceScaleFactor));
         data.Zoom = style.UsedZoomForLength();
-        context.Translate(borderBox.X().ToFloat(), borderBox.Y().ToFloat());
+        // It's moved to a whole device pixel, what's left of its position staying in its content's.
+        auto snappedLocation = RoundPointToDevicePixels(borderBox.Location(), deviceScaleFactor);
+        context.Translate(snappedLocation.X(), snappedLocation.Y());
         context.ConcatTransform(css::TransformResolver::ComputeTransform(style, data).ToAffineTransform());
-        borderBox.SetLocation({});
+        borderBox.SetLocation(LayoutPoint(borderBox.X() - LayoutUnit(snappedLocation.X()),
+                                          borderBox.Y() - LayoutUnit(snappedLocation.Y())));
       }
       if (!positioned.InlineBox && HasClipProperty(box))
       {
