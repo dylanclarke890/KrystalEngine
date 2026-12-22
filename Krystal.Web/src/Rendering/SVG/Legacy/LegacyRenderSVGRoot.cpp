@@ -79,7 +79,8 @@ namespace krys::web
 
   bool LegacyRenderSVGRoot::HasIntrinsicAspectRatio() const noexcept
   {
-    return ComputeIntrinsicAspectRatio();
+    // Without one, it's NaN.
+    return ComputeIntrinsicAspectRatio() > 0;
   }
 
   SizeF LegacyRenderSVGRoot::ComputeIntrinsicSize() const noexcept

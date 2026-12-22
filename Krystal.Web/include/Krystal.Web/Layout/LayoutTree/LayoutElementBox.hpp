@@ -63,8 +63,18 @@ namespace krys::web::layout
       LayoutSize IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
 
+      /// @brief Its natural width over its height, where it isn't its natural size's: an `<svg>`'s view
+      /// box's.
+      Maybe<double> NaturalRatio {};
+
+      /// @brief Whether its natural width is its own, rather than the default of 300px.
+      bool HasNaturalWidth {true};
+
+      /// @brief The same, for its height and the default of 150px.
+      bool HasNaturalHeight {true};
+
       /// @brief The image it shows, if it has one.
-      RefPtr<web::Image> Image;
+      RefPtr<web::Image> Image {};
     };
 
   private:
@@ -74,6 +84,9 @@ namespace krys::web::layout
       Pair<int32, int32> LayoutBounds;
       Maybe<LayoutSize> IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
+      Maybe<double> NaturalRatio;
+      bool HasNaturalWidth {true};
+      bool HasNaturalHeight {true};
       RefPtr<web::Image> Image;
     };
 
@@ -170,6 +183,22 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit IntrinsicRatio() const noexcept;
 
     KRYS_NODISCARD bool HasAspectRatio() const noexcept;
+
+    /// @brief Whether a replaced box's intrinsic width is its content's, rather than the default of 300px.
+    KRYS_NODISCARD bool HasNaturalWidth() const noexcept
+    {
+      return !_replacedData || _replacedData->HasNaturalWidth;
+    }
+
+    /// @brief The same, for its height and the default of 150px.
+    KRYS_NODISCARD bool HasNaturalHeight() const noexcept
+    {
+      return !_replacedData || _replacedData->HasNaturalHeight;
+    }
+
+    /// @brief A replaced box's natural width over its height; null if it has no natural ratio.
+    /// @see https://drafts.csswg.org/css-images-3/#natural-aspect-ratio
+    KRYS_NODISCARD Maybe<double> NaturalRatio() const noexcept;
 
     /// @brief The image a replaced box shows, if it has one.
     KRYS_NODISCARD web::Image *GetImage() const noexcept

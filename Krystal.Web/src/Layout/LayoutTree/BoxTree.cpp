@@ -50,6 +50,8 @@
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include <algorithm>
 
 namespace krys::web::layout
@@ -451,6 +453,14 @@ namespace krys::web::layout
           return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
         }
 
+        // SVG is laid out in its outermost `<svg>`'s box, and is left out anywhere else.
+        if (auto *svgElement = DynamicDowncast<SVGElement>(*element))
+        {
+          auto *svg = DynamicDowncast<SVGSvgElement>(*svgElement);
+          return svg && svgElement->IsValid() && svg->IsOutermostSVGSVGElement() ? CreateSvgBox(*svg, *style)
+                                                                                 : nullptr;
+        }
+
         // A float's or an absolutely positioned box's display is blockified. A text control, button, menu,
         // list box or file input is laid out by its own rules, whatever its inner display type.
         auto display = style->Display();
@@ -636,13 +646,105 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief The style a replaced element styled @p style generates its box with: it's inline or block as
+      /// its outer display type is, whatever its inner one, and a table part is inline. Null if it generates
+      /// none.
+      /// @see https://drafts.csswg.org/css-display-3/#layout-specific-display
+      KRYS_NODISCARD static Maybe<css::ComputedStyle>
+        ReplacedBoxStyle(const css::ComputedStyle &style) noexcept
+      {
+        auto display = style.Display();
+        if (display == css::computed::Display::None || display == css::computed::Display::Contents)
+        {
+          return null;
+        }
+        auto boxStyle = css::ComputedStyle::Clone(style);
+        if (display != css::computed::Display::InlineBlock)
+        {
+          boxStyle.SetDisplay(css::computed::IsInlineType(display)
+                                  || css::computed::IsInternalTableBox(display)
+                                ? css::computed::Display::Inline
+                                : css::computed::Display::Block);
+        }
+        return boxStyle;
+      }
+
+      /// @brief Gives a replaced @p element's box, styled @p style, the natural size its size containment
+      /// leaves it.
+      static void ApplyReplacedSizeContainment(ElementBox::ReplacedAttributes &attributes,
+                                               const Element &element,
+                                               const css::ComputedStyle &style) noexcept
+      {
+        // With size containment, its natural size is its `contain-intrinsic-size`, or none, and it has no
+        // natural ratio, as the render tree's replaced boxes have it.
+        // @see https://drafts.csswg.org/css-contain-2/#containment-size
+        auto horizontal = style.GetWritingMode().IsHorizontal();
+        auto sizeContained = css::used::ShouldApplySizeContainment(style, element);
+        auto anySizeContained = sizeContained || css::used::ShouldApplyInlineSizeContainment(style, element);
+        auto containedSize = [&](const auto &size)
+        {
+          auto length = size.TryLength();
+          return LayoutUnit(
+            (length ? LayoutUnit {length->ResolveZoom(style.UsedZoomForLength())} : 0_lu).ToFloat()
+            * style.UsedZoom());
+        };
+        if (horizontal ? anySizeContained : sizeContained)
+        {
+          attributes.IntrinsicSize.SetWidth(containedSize(style.ContainIntrinsicWidth()));
+          attributes.HasNaturalWidth = true;
+        }
+        if (horizontal ? sizeContained : anySizeContained)
+        {
+          attributes.IntrinsicSize.SetHeight(containedSize(style.ContainIntrinsicHeight()));
+          attributes.HasNaturalHeight = true;
+        }
+        if (anySizeContained)
+        {
+          attributes.IntrinsicRatio = 0_lu;
+          attributes.NaturalRatio = null;
+        }
+      }
+
+      /// @brief The outermost @p svg's box, whose natural size its `width` and `height` attributes give, or
+      /// the defaults, and whose natural ratio is that size's or else its view box's.
+      /// @see https://svgwg.org/svg2-draft/coords.html#SizingSVGInCSS
+      KRYS_NODISCARD UniquePtr<Box> CreateSvgBox(SVGSvgElement &svg, const css::ComputedStyle &style) noexcept
+      {
+        auto boxStyle = ReplacedBoxStyle(style);
+        if (!boxStyle)
+        {
+          return nullptr;
+        }
+        auto zoom = style.UsedZoom();
+        auto width = svg.IntrinsicWidth() * zoom;
+        auto height = svg.IntrinsicHeight() * zoom;
+        auto attributes = ElementBox::ReplacedAttributes {};
+        attributes.HasNaturalWidth = width > 0;
+        attributes.HasNaturalHeight = height > 0;
+        attributes.IntrinsicSize = LayoutSize(LayoutUnit(width > 0 ? width : 300 * zoom),
+                                              LayoutUnit(height > 0 ? height : 150 * zoom));
+        if (width <= 0 || height <= 0)
+        {
+          if (auto viewBox = svg.CurrentViewBoxRect(); !viewBox.IsEmpty())
+          {
+            attributes.NaturalRatio = static_cast<double>(viewBox.Width()) / viewBox.Height();
+          }
+        }
+        ApplyReplacedSizeContainment(attributes, svg, style);
+        auto box = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::ReplacedElement, Box::AnonymousBox::No},
+          krys::move(attributes), krys::move(*boxStyle));
+        StartBox(*box);
+        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(svg)));
+        return box;
+      }
+
       /// @brief A replaced box showing @p image's image, sized by it once it has loaded.
       KRYS_NODISCARD UniquePtr<Box> CreateImageBox(HTMLImageElement &image,
                                                    const css::ComputedStyle &style) noexcept
       {
-        auto display = style.Display();
-        if (display != css::computed::Display::Inline && display != css::computed::Display::Block
-            && display != css::computed::Display::InlineBlock)
+        auto boxStyle = ReplacedBoxStyle(style);
+        if (!boxStyle)
         {
           return nullptr;
         }
@@ -682,34 +784,10 @@ namespace krys::web::layout
           attributes.IntrinsicSize.Scale(image.ImageDevicePixelRatio());
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
         }
-        // With size containment, its natural size is its `contain-intrinsic-size`, or none, and it has no
-        // natural ratio, as the render tree's replaced boxes have it.
-        // @see https://drafts.csswg.org/css-contain-2/#containment-size
-        auto horizontal = style.GetWritingMode().IsHorizontal();
-        auto sizeContained = css::used::ShouldApplySizeContainment(style, image);
-        auto anySizeContained = sizeContained || css::used::ShouldApplyInlineSizeContainment(style, image);
-        auto containedSize = [&](const auto &size)
-        {
-          auto length = size.TryLength();
-          return LayoutUnit(
-            (length ? LayoutUnit {length->ResolveZoom(style.UsedZoomForLength())} : 0_lu).ToFloat()
-            * style.UsedZoom());
-        };
-        if (horizontal ? anySizeContained : sizeContained)
-        {
-          attributes.IntrinsicSize.SetWidth(containedSize(style.ContainIntrinsicWidth()));
-        }
-        if (horizontal ? sizeContained : anySizeContained)
-        {
-          attributes.IntrinsicSize.SetHeight(containedSize(style.ContainIntrinsicHeight()));
-        }
-        if (anySizeContained)
-        {
-          attributes.IntrinsicRatio = 0_lu;
-        }
+        ApplyReplacedSizeContainment(attributes, image, style);
         auto box =
           CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::Image, Box::AnonymousBox::No},
-                                   krys::move(attributes), css::ComputedStyle::Clone(style));
+                                   krys::move(attributes), krys::move(*boxStyle));
         StartBox(*box);
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(image)));
         if (missingImage)

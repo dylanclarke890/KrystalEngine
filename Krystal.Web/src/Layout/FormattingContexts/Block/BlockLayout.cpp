@@ -1387,12 +1387,30 @@ namespace krys::web::layout
       ancestors.pop_back();
     }
 
+    /// @brief A replaced box's natural size on the axes of @p writingMode, or its default size where it has
+    /// none.
+    KRYS_NODISCARD LayoutSize ReplacedNaturalSize(const ElementBox &box, WritingMode writingMode) noexcept
+    {
+      auto size = LayoutSize(box.HasIntrinsicWidth() ? box.IntrinsicWidth() : 0_lu,
+                             box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu);
+      return writingMode.IsVertical() ? size.TransposedSize() : size;
+    }
+
+    /// @brief A replaced box's natural inline size over its block size on the axes of @p writingMode; null if
+    /// it has no natural ratio.
+    KRYS_NODISCARD Maybe<double> ReplacedNaturalRatio(const ElementBox &box, WritingMode writingMode) noexcept
+    {
+      auto ratio = box.NaturalRatio();
+      return ratio && writingMode.IsVertical() ? Maybe<double>(1 / *ratio) : ratio;
+    }
+
     /// @brief A replaced box's content size in a containing block @p containingBlockWidth wide, if that's
     /// known, for percentages of it (and
     /// @p containingBlockHeight high if that's definite): its specified width and height, with an auto one
     /// from the other by its natural aspect ratio, or else its natural size, each then clamped by its min and
     /// max. With both auto, its natural width and height are first clamped by the min and max sizes the
-    /// other axis transfers through the ratio, each axis on its own, so the ratio may not survive.
+    /// other axis transfers through the ratio, each axis on its own, so the ratio may not survive. One with
+    /// a natural ratio but no natural width or height is as wide as its containing block lets it be.
     /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-width
     /// @see https://www.w3.org/TR/CSS2/visudet.html#inline-replaced-height
     /// @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio-size-transfers
@@ -1416,19 +1434,21 @@ namespace krys::web::layout
       {
         height = std::max(0_lu, *height - verticalBorderAndPadding);
       }
-      auto naturalSize = box.HasIntrinsicWidth() ? box.IntrinsicWidth() : 0_lu;
-      auto naturalHeight = box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu;
+      auto naturalSizes = ReplacedNaturalSize(box, style.GetWritingMode());
+      auto naturalSize = naturalSizes.Width();
+      auto naturalHeight = naturalSizes.Height();
+      auto isVertical = style.GetWritingMode().IsVertical();
+      auto hasNaturalWidth = isVertical ? box.HasNaturalHeight() : box.HasNaturalWidth();
+      auto hasNaturalHeight = isVertical ? box.HasNaturalWidth() : box.HasNaturalHeight();
       // Its ratio is its natural size's, unless it's a missing image with one of its own; `aspect-ratio`
       // gives it one, in place of its natural one, or with `auto`, only if it has none. With an auto width
       // and height, its natural size still holds, as the render tree has it, the ratio only carrying its
       // limits.
       // @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio
       // A box with size containment has none (a natural ratio of zero).
-      auto hasNaturalRatio = !(box.HasIntrinsicWidth() && box.HasIntrinsicHeight() && !box.IntrinsicRatio());
-      auto ratio = missingImage && missingImage->Ratio ? *missingImage->Ratio
-                   : naturalSize > 0 && naturalHeight > 0 && hasNaturalRatio
-                     ? naturalSize.ToFloat() / naturalHeight.ToFloat()
-                     : 0.f;
+      auto ratio = missingImage && missingImage->Ratio
+                     ? *missingImage->Ratio
+                     : static_cast<float>(ReplacedNaturalRatio(box, style.GetWritingMode()).value_or(0));
       const auto &aspectRatio = style.AspectRatio();
       auto styleRatio = aspectRatio.IsRatio() || (aspectRatio.IsAutoAndRatio() && ratio <= 0);
       if (styleRatio)
@@ -1471,6 +1491,27 @@ namespace krys::web::layout
         };
         auto [widthMin, widthMax] = transfer(minHeight, maxHeight, ratio);
         auto [heightMin, heightMax] = transfer(minWidth, maxWidth, 1.f / ratio);
+        if (hasRatio && (!hasNaturalWidth || !hasNaturalHeight))
+        {
+          auto usedWidth = naturalSize;
+          if (!hasNaturalWidth && hasNaturalHeight)
+          {
+            usedWidth = widthForHeight(BlockLayoutClamp(naturalHeight, minHeight, maxHeight));
+          }
+          else if (!hasNaturalWidth && containingBlockWidth)
+          {
+            usedWidth = std::max(0_lu, *containingBlockWidth - edges.Margin.Left - edges.Margin.Right
+                                         - horizontalBorderAndPadding);
+          }
+          else if (!hasNaturalWidth && !style.LogicalWidth().IsPercentOrCalculated())
+          {
+            usedWidth = 0_lu;
+          }
+          usedWidth = BlockLayoutClamp(std::clamp(usedWidth, widthMin, widthMax), minWidth, maxWidth);
+          auto usedHeight =
+            hasNaturalHeight ? std::clamp(naturalHeight, heightMin, heightMax) : heightForWidth(usedWidth);
+          return {usedWidth, BlockLayoutClamp(usedHeight, minHeight, maxHeight)};
+        }
         return {BlockLayoutClamp(std::clamp(naturalSize, widthMin, widthMax), minWidth, maxWidth),
                 BlockLayoutClamp(std::clamp(naturalHeight, heightMin, heightMax), minHeight, maxHeight)};
       }
@@ -7800,15 +7841,14 @@ namespace krys::web::layout
           auto ratio = Maybe<double> {};
           auto explicitCross = Maybe<LayoutUnit> {};
           auto transferredCross = Maybe<LayoutUnit> {};
-          auto isReplacedRatio = child->IsReplacedBox() && child->HasIntrinsicWidth()
-                                 && child->HasIntrinsicHeight() && child->IntrinsicWidth() > 0
-                                 && child->IntrinsicHeight() > 0;
+          auto replacedRatio =
+            child->IsReplacedBox() ? ReplacedNaturalRatio(*child, style.GetWritingMode()) : null;
+          auto isReplacedRatio = replacedRatio.has_value();
           auto isStyleRatio = !child->IsReplacedBox() && itemStyle.AspectRatio().HasRatio()
                               && itemStyle.Display() != css::computed::Display::Table;
           if (isReplacedRatio)
           {
-            ratio = isColumn ? child->IntrinsicHeight().ToDouble() / child->IntrinsicWidth().ToDouble()
-                             : child->IntrinsicWidth().ToDouble() / child->IntrinsicHeight().ToDouble();
+            ratio = isColumn ? 1 / *replacedRatio : *replacedRatio;
           }
           else if (isStyleRatio)
           {
@@ -7878,6 +7918,12 @@ namespace krys::web::layout
           {
             base = crossLimited(throughRatio(*transferredCross));
           }
+          if (!base && !isColumn && isReplacedRatio && !BlockLayoutIsOrthogonal(*child)
+              && !child->HasNaturalWidth() && !child->HasNaturalHeight())
+          {
+            // One with a ratio alone is as wide as the container lets it be.
+            base = ReplacedContentSize(*child, width, null, item.Edges, nullptr).Width();
+          }
           if (!base)
           {
             base = isColumn ? item.IntrinsicMainSize
@@ -7900,14 +7946,16 @@ namespace krys::web::layout
             auto isTable = itemStyle.Display() == css::computed::Display::Table;
             // An orthogonal item's main axis in a column is its own inline axis, so its minimum content
             // width there.
-            auto content = isReplacedRatio && explicitCross ? throughRatio(*explicitCross)
-                           : isColumn && BlockLayoutIsOrthogonal(*child)
-                             ? InOwnAxes(*child, [&] { return ContentIntrinsicWidths(*child); }).Minimum
-                                 + verticalScrollbars
-                           : isColumn ? (child->IsReplacedBox() ? child->IntrinsicHeight() : *contentSize)
-                           : isTable || isStyleRatio
-                             ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
-                             : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
+            auto content =
+              isReplacedRatio && explicitCross ? throughRatio(*explicitCross)
+              : isColumn && BlockLayoutIsOrthogonal(*child)
+                ? InOwnAxes(*child, [&] { return ContentIntrinsicWidths(*child); }).Minimum
+                    + verticalScrollbars
+              : isColumn
+                ? (child->IsReplacedBox() ? ReplacedNaturalSize(*child, style.GetWritingMode()).Height()
+                                          : *contentSize)
+              : isTable || isStyleRatio ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
+                                        : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
             if (ratio)
             {
               content = crossLimited(content);
@@ -9453,7 +9501,7 @@ namespace krys::web::layout
           }
           else
           {
-            auto natural = box.HasIntrinsicHeight() ? box.IntrinsicHeight() : 0_lu;
+            auto natural = ReplacedNaturalSize(box, box.Style().GetWritingMode()).Height();
             containingBlockHeight = std::max(containingBlockHeight.value_or(0_lu), natural);
           }
           _replacedHeightsInCells.insert(&box);
@@ -9613,8 +9661,9 @@ namespace krys::web::layout
         if (isImage)
         {
           // An image is as large as it is, 7px from the line.
-          width = marker.IntrinsicWidth();
-          height = marker.IntrinsicHeight();
+          auto naturalSize = ReplacedNaturalSize(marker, marker.Style().GetWritingMode());
+          width = naturalSize.Width();
+          height = naturalSize.Height();
           marginStart = marker.IsListMarkerOutside() ? -width - markerGap : 0_lu;
           marginEnd = LayoutUnit(markerGap);
         }

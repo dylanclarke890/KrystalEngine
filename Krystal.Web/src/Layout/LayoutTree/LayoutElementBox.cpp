@@ -54,6 +54,9 @@ namespace krys::web::layout
   {
     _replacedData->IntrinsicSize = replacedAttributes.IntrinsicSize;
     _replacedData->IntrinsicRatio = replacedAttributes.IntrinsicRatio;
+    _replacedData->NaturalRatio = replacedAttributes.NaturalRatio;
+    _replacedData->HasNaturalWidth = replacedAttributes.HasNaturalWidth;
+    _replacedData->HasNaturalHeight = replacedAttributes.HasNaturalHeight;
     _replacedData->Image = krys::move(replacedAttributes.Image);
   }
 
@@ -264,6 +267,25 @@ namespace krys::web::layout
       }
     }
     return 1;
+  }
+
+  Maybe<double> ElementBox::NaturalRatio() const noexcept
+  {
+    if (!_replacedData || (_replacedData->IntrinsicRatio && !*_replacedData->IntrinsicRatio))
+    {
+      return null;
+    }
+    if (_replacedData->NaturalRatio)
+    {
+      return _replacedData->NaturalRatio;
+    }
+    const auto &size = _replacedData->IntrinsicSize;
+    if (!size || !_replacedData->HasNaturalWidth || !_replacedData->HasNaturalHeight || size->Width() <= 0
+        || size->Height() <= 0)
+    {
+      return null;
+    }
+    return size->Width().ToDouble() / size->Height().ToDouble();
   }
 
   bool ElementBox::HasAspectRatio() const noexcept
