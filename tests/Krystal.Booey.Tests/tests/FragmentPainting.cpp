@@ -1638,5 +1638,12 @@ namespace krys::boo::tests
       utf8_string(style)
         + u8R"html(<div class=m><span style="background: #fc8">Text <div class=b></div>more <div style="column-span: all; height: 12px; background: #d26"></div>after</span></div>)html"
           u8R"html(<div class="m two"><span style="outline: 1px solid #a40">x<div class=t></div><div class="t alt"></div>y</span></div>)html");
+    // Floats, absolutely positioned boxes and multi-column containers in the flow.
+    CheckFragmentPaintingMatchesRenderTree(
+      "multicol floats and nesting",
+      utf8_string(style)
+        + u8R"html(<div class=m style="position: relative"><div class=b></div><div style="float: left; width: 30px; height: 40px; background: #36c"></div><div class="b alt"></div>)html"
+          u8R"html(<div style="position: absolute; top: 10px; left: 30px; width: 20px; height: 20px; background: #d26"></div><div class=b></div><p style="margin: 0">Text beside the float, over a few lines.</p></div>)html"
+          u8R"html(<div class=m><div class=b></div><div style="columns: 2; column-gap: 4px; column-rule: 2px solid #284"><div class="b alt"></div><div class=b></div><div class="b alt"></div></div><div class=b></div></div>)html");
   }
 }

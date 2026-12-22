@@ -3480,6 +3480,34 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
              u8"        div at (0,40) size 92x30\n");
   }
 
+  TEST_CASE(
+    "BlockLayout: floats, positioned boxes and multi-column containers in columns match the render tree",
+    "[Layout][BlockLayout][css-multicol-1]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 3 } )html"
+      u8R"html(.b { height: 30px } p { margin: 6px 0 }</style>)html";
+    SECTION("floats")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=f style="float: left; width: 30px; height: 40px"></div><div id=b class=b></div><div id=c class=b></div><p id=p>Text beside the float, over a few lines.</p></div>)html");
+    }
+    SECTION("abspos")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="position: relative"><div id=a class=b></div><div id=b class=b></div><div id=x style="position: absolute; top: 10px; left: 10px; width: 20px; height: 20px"></div><div id=c class=b></div>)html"
+          u8R"html(<div id=r class=b style="position: relative"><div id=y style="position: absolute; top: 5px; left: 5px; width: 10px; height: 10px"></div></div><div id=d class=b></div></div>)html");
+    }
+    SECTION("nested")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=n style="columns: 2; column-gap: 4px"><div id=b class=b></div><div id=c class=b></div><div id=d class=b></div></div><div id=e class=b></div></div>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: lines in multi-column containers' flows match the render tree",
             "[Layout][BlockLayout][css-multicol-1][css-break-3]")
   {
