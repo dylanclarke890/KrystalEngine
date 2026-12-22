@@ -267,6 +267,8 @@ namespace krys::web
       SetNeedsLayoutAndPreferredWidthsUpdate();
     }
 
+    KRYS_NODISCARD ScrollbarWidth ScrollbarWidthStyle() const noexcept final;
+
     KRYS_NODISCARD Maybe<ScrollbarColor> ScrollbarColorStyle() const noexcept final
     {
       return css::used::ScrollbarColor(Style());

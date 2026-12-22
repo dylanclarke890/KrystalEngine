@@ -32,6 +32,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
@@ -415,12 +416,13 @@ namespace krys::web::layout
           return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
         }
 
-        // A float's or an absolutely positioned box's display is blockified. A text control, button or menu
-        // is laid out by its own rules, whatever its inner display type.
+        // A float's or an absolutely positioned box's display is blockified. A text control, button, menu or
+        // list box is laid out by its own rules, whatever its inner display type.
         auto display = style->Display();
         auto isButton = HasButtonLayout(*element, display);
         const auto *menuList = MenuListOf(element);
-        if (isButton || menuList || TextControlOf(element))
+        auto isListBox = ListBoxOf(element) != nullptr;
+        if (isButton || menuList || isListBox || TextControlOf(element))
         {
           display = css::computed::IsInlineType(display) ? css::computed::Display::InlineBlock
                                                          : css::computed::Display::Block;
@@ -459,6 +461,12 @@ namespace krys::web::layout
           boxStyle.SetEffectiveDisplay(display);
         }
         ResetTextControlPartSizes(*element, boxStyle);
+        if (isListBox)
+        {
+          // It scrolls its rows itself, whatever its overflow.
+          boxStyle.SetOverflowX(css::computed::Overflow::Visible);
+          boxStyle.SetOverflowY(css::computed::Overflow::Visible);
+        }
         // A line break or word break opportunity in flow is inline, as the render tree has it.
         if ((nodeType == Box::NodeType::LineBreak || nodeType == Box::NodeType::WordBreakOpportunity)
             && !css::computed::IsOutOfFlow(boxStyle.Position()))
@@ -479,6 +487,10 @@ namespace krys::web::layout
         else if (menuList)
         {
           AppendMenuListChildren(*box, *menuList);
+        }
+        else if (isListBox)
+        {
+          // Its options and groups are rows it lays out and paints itself.
         }
         else if (isFlex)
         {

@@ -20,6 +20,7 @@
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
 
+#include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -42,7 +43,13 @@ namespace krys::boo::tests
         const auto *element = tree.GeneratingElement(*child.GeneratingBox);
         const auto *renderer = element ? DynamicDowncast<web::RenderBox>(element->Renderer()) : nullptr;
         const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
-        if (const auto *area = layer ? layer->GetScrollableArea() : nullptr)
+        // A list box scrolls itself.
+        const web::ScrollableArea *area = layer ? layer->GetScrollableArea() : nullptr;
+        if (const auto *listBox = renderer ? DynamicDowncast<web::RenderListBox>(*renderer) : nullptr)
+        {
+          area = listBox;
+        }
+        if (area)
         {
           // Overlay scrollbars fade together.
           const auto *scrollbar =
@@ -1757,6 +1764,99 @@ namespace krys::boo::tests
       u8R"html(otate(20deg)"></span>)html");
   }
 
+  TEST_CASE("FragmentPainting: list boxes match the render tree's", "[FragmentPainting][html-list-boxes]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 13px/18px "Liberation Sans" }<)html"
+      u8R"html(/style>)html";
+    CheckFragmentPaintingMatchesRenderTree(
+      "list boxes",
+      utf8_string(style)
+        + u8R"html(<select multiple><option>One<option selected>Second option<option>3<optgroup l)html"
+          u8R"html(abel="A group of options"><option>In it<option disabled>Off</optgroup><option>)html"
+          u8R"html(Six</select> <select size=2 disabled><option>One<option selected>Second option)html"
+          u8R"html(<option>3<optgroup label="A group of options"><option>In it<option disabled>Of)html"
+          u8R"html(f</optgroup><option>Six</select> <select size=8><option>One<option selected>Se)html"
+          u8R"html(cond option<option>3<optgroup label="A group of options"><option>In it<option )html"
+          u8R"html(disabled>Off</optgroup><option>Six</select>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "styled list boxes",
+      utf8_string(style)
+        + u8R"html(<select multiple style="border: 5px solid #238; background: #dde4ff; border-ra)html"
+          u8R"html(dius: 20px; padding: 3px 0 9px"><option>One<option selected>Second option<opti)html"
+          u8R"html(on>3<optgroup label="A group of options"><option>In it<option disabled>Off</op)html"
+          u8R"html(tgroup><option>Six</select> <select multiple dir=rtl style="appearance: none">)html"
+          u8R"html(<option>One<option selected>Second option<option>3<optgroup label="A group of )html"
+          u8R"html(options"><option>In it<option disabled>Off</optgroup><option>Six</select><br><)html"
+          u8R"html(select id=s size=3 style="padding: 7px; color: #c35; text-transform: uppercase)html"
+          u8R"html("><option>One<option selected>Second option<option>3<optgroup label="A group o)html"
+          u8R"html(f options"><option>In it<option disabled>Off</optgroup><option>Six</select> <s)html"
+          u8R"html(elect multiple style="visibility: hidden"><option>One<option selected>Second o)html"
+          u8R"html(ption<option>3<optgroup label="A group of options"><option>In it<option disabl)html"
+          u8R"html(ed>Off</optgroup><option>Six</select><select size=3 style="overflow: hidden"><)html"
+          u8R"html(option>One<option selected>Second option<option>3<optgroup label="A group of o)html"
+          u8R"html(ptions"><option>In it<option disabled>Off</optgroup><option>Six</select>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "list box rows",
+      utf8_string(style)
+        + u8R"html(<select size=9 style="width: 190px"><option style="text-align: left">left<opti)html"
+          u8R"html(on style="text-align: right">right<option style="text-align: center">center<op)html"
+          u8R"html(tion style="text-align: end">end<option style="text-align: end" dir=rtl>end<op)html"
+          u8R"html(tion style="text-align: justify" dir=rtl>justify<option style="text-align: sta)html"
+          u8R"html(rt">start<option style="background: #fc8; color: #a00">Styled<option style="vi)html"
+          u8R"html(sibility: hidden; background: red">Hidden</select> <select size=4><option sele)html"
+          u8R"html(cted style="background: red; color: lime">Sel<option disabled>Off<optgroup lab)html"
+          u8R"html(el=Grp style="background: #cfc"><option style="unicode-bidi: bidi-override" di)html"
+          u8R"html(r=rtl>abc(1)</optgroup></select>)html");
+    // Scrolled, by whole rows and part of one.
+    CheckFragmentPaintingMatchesRenderTree(
+      "scrolled list boxes",
+      utf8_string(style)
+        + u8R"html(<select id=a size=3><option>One<option selected>Second option<option>3<optgrou)html"
+          u8R"html(p label="A group of options"><option>In it<option disabled>Off</optgroup><opti)html"
+          u8R"html(on>Six</select> <select id=b size=3 dir=rtl style="padding: 6px"><option>One<o)html"
+          u8R"html(ption selected>Second option<option>3<optgroup label="A group of options"><opt)html"
+          u8R"html(ion>In it<option disabled>Off</optgroup><option>Six</select> <select id=c size)html"
+          u8R"html(=2 style="height: 45px"><option>One<option selected>Second option<option>3<opt)html"
+          u8R"html(group label="A group of options"><option>In it<option disabled>Off</optgroup><)html"
+          u8R"html(option>Six</select>)html",
+      {{u8"a", {0, 32}}, {u8"b", {0, 21}}, {u8"c", {0, 1'000}}});
+    // Focused, the selected rows are active, and a multiple one's focus ring is around its active row.
+    for (auto id : {u8"a", u8"b", u8"c", u8"d"})
+    {
+      CheckFragmentPaintingMatchesRenderTree(
+        "focused list boxes",
+        utf8_string(style)
+          + u8R"html(<style>select:focus { outline: auto }</style><select id=a multiple><option>One)html"
+            u8R"html(<option selected>Second option<option>3<optgroup label="A group of options"><o)html"
+            u8R"html(ption>In it<option disabled>Off</optgroup><option>Six</select> <select id=b mu)html"
+            u8R"html(ltiple><option disabled>Off<option>First<option>Next</select> <select id=c siz)html"
+            u8R"html(e=3><option>One<option selected>Second option<option>3<optgroup label="A group)html"
+            u8R"html( of options"><option>In it<option disabled>Off</optgroup><option>Six</select><)html"
+            u8R"html(select id=d multiple><option disabled>Off</select>)html",
+        {},
+        [&](web::Document &document)
+        {
+          auto element = document.GetElementById(id);
+          REQUIRE(element);
+          Downcast<web::HTMLElement>(*element).Focus();
+        });
+    }
+
+    // Overlay scrollbars go over the rows.
+    web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
+    auto classic = MakeScopeExit([] { web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });
+    CheckFragmentPaintingMatchesRenderTree(
+      "list boxes with overlay scrollbars",
+      utf8_string(style)
+        + u8R"html(<select id=a size=3><option>One<option selected>Second option<option>3<optgrou)html"
+          u8R"html(p label="A group of options"><option>In it<option disabled>Off</optgroup><opti)html"
+          u8R"html(on>Six</select> <select size=3 dir=rtl><option>One<option selected>Second opti)html"
+          u8R"html(on<option>3<optgroup label="A group of options"><option>In it<option disabled>)html"
+          u8R"html(Off</optgroup><option>Six</select>)html",
+      {{u8"a", {0, 32}}});
+  }
+
   TEST_CASE("FragmentPainting: drop-down menus match the render tree's",
             "[FragmentPainting][html-menu-lists]")
   {
@@ -1795,6 +1895,16 @@ namespace krys::boo::tests
           u8R"html(rder-radius: 12px; padding: 6px"><option>One<option selected>Second option<opt)html"
           u8R"html(ion>3</select><br><select><option>y&#x301;&#x323;g<option selected>&Aring;g&#x)html"
           u8R"html(323;</select>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "grouped menus",
+      utf8_string(style)
+        + u8R"html(<select><optgroup label=Group><option>In a group</optgroup></select> <select><)html"
+          u8R"html(option>Short<optgroup label=G><option selected>Grouped option</optgroup></sele)html"
+          u8R"html(ct><br><select><option style="direction: rtl; unicode-bidi: bidi-override" sel)html"
+          u8R"html(ected>abc (1)<option>A wider option</select> <select style="text-transform: up)html"
+          u8R"html(percase"><option>upper</select> <select style="align-items: start; height: 40p)html"
+          u8R"html(x"><option>top</select> <select style="align-items: end; height: 40px"><option)html"
+          u8R"html(>bottom</select>)html");
   }
 
   TEST_CASE("FragmentPainting: buttons match the render tree's", "[FragmentPainting][html-buttons]")

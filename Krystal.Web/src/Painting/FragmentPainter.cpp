@@ -53,6 +53,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
@@ -63,6 +64,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Painting/ListBoxPainter.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
@@ -1306,14 +1308,16 @@ namespace krys::web::painting
                                  bool overlayPass = false) noexcept
     {
       const auto &box = *fragment.GeneratingBox;
-      if (!IsScrollContainerBox(box))
+      const auto *listBox = layout::ListBoxOf(scope.Tree->GeneratingElement(box));
+      if (!listBox && !IsScrollContainerBox(box))
       {
         return;
       }
       const auto &style = box.Style();
       auto &theme = ScrollbarTheme::Theme();
       auto overlay = theme.UsesOverlayScrollbars();
-      auto hasResizer = style.Resize() != css::computed::Resize::None && !style.GetPseudoElementType();
+      auto hasResizer =
+        !listBox && style.Resize() != css::computed::Resize::None && !style.GetPseudoElementType();
       auto vertical = fragment.HasVerticalScrollbar;
       auto horizontal = fragment.HasHorizontalScrollbar;
       // Overlay scrollbars, and the resizer with them, are painted over everything else, in a pass of their
@@ -1416,6 +1420,15 @@ namespace krys::web::painting
         {
           rect.Contract(0, corner.Height());
         }
+        if (listBox)
+        {
+          // It scrolls its rows through its content box.
+          auto rowsHeight = layout::ListBoxContentHeight(*listBox, style);
+          auto maximum = std::max(0, (rowsHeight - fragment.ContentBoxRect.Height()).Ceil());
+          paintScrollbar(rect, ScrollbarOrientation::Vertical, rowsHeight.ToInt() - maximum,
+                         rowsHeight.ToInt(), scrolled.Height().ToFloat());
+          return;
+        }
         paintScrollbar(rect, ScrollbarOrientation::Vertical, RoundToInt(clientHeight),
                        RoundToInt(overflow.Height()),
                        (border.Top() - overflow.Y() + scrolled.Height()).ToFloat());
@@ -1443,6 +1456,41 @@ namespace krys::web::painting
     /// the canvas's to paint.
     void PaintColumnRules(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
                           const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
+
+    /// @brief Calls @p function with a painter of the rows of @p fragment, at @p offset, and its padding box,
+    /// if it's a list box.
+    template <typename TFunc>
+    void WithListBoxPainter(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                            const FragmentPaintScope &scope, TFunc &&function) noexcept
+    {
+      const auto &box = *fragment.GeneratingBox;
+      const auto *select = layout::ListBoxOf(scope.Tree->GeneratingElement(box));
+      if (!select)
+      {
+        return;
+      }
+      auto border = FragmentBorderWidths(box.Style());
+      auto paddingBox = LayoutRect(offset, fragment.BorderBoxRect.Size());
+      paddingBox.Contract({border.Left() + border.Right(), border.Top() + border.Bottom()});
+      paddingBox.Move(border.Left(), border.Top());
+      auto contentBox = fragment.ContentBoxRect;
+      contentBox.MoveBy(offset);
+      function(ListBoxPainter(context, *select, box.Style(), contentBox, paddingBox,
+                              FragmentScrollOffset(box, scope).Height()),
+               paddingBox);
+    }
+
+    /// @brief Clips @p context to @p paddingBox, that of a control with @p style at @p borderBox.
+    void ClipToControlPaddingBox(GraphicsContext &context, const css::ComputedStyle &style,
+                                 const LayoutRect &borderBox, const LayoutRect &paddingBox,
+                                 float deviceScaleFactor) noexcept
+    {
+      if (css::computed::HasBorderRadius(style))
+      {
+        BorderShape::ShapeForBorderRect(style, borderBox).ClipToInnerShape(context, deviceScaleFactor);
+      }
+      context.Clip(SnapRectToDevicePixels(paddingBox, deviceScaleFactor));
+    }
 
     void PaintBoxDecorations(GraphicsContext &context, const BoxFragment &fragment,
                              const LayoutRect &borderBox, const FragmentPaintScope &scope,
@@ -1553,6 +1601,13 @@ namespace krys::web::painting
       }
       PaintColumnRules(context, fragment, borderBox, scope, deviceScaleFactor);
       PaintFragmentScrollbars(context, fragment, borderBox, scope);
+      WithListBoxPainter(context, fragment, borderBox.Location(), scope,
+                         [&](const ListBoxPainter &painter, const LayoutRect &paddingBox)
+                         {
+                           GraphicsContextStateSaver stateSaver(context);
+                           ClipToControlPaddingBox(context, style, borderBox, paddingBox, deviceScaleFactor);
+                           painter.PaintBackgrounds();
+                         });
     }
 
     /// @brief Paints the collapsed borders of the table whose fragment is @p fragment, at @p offset.
@@ -2881,7 +2936,7 @@ namespace krys::web::painting
     }
 
     void PaintBoxOutline(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
-                         float deviceScaleFactor) noexcept;
+                         const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
     /// @brief Whether the render tree's renderer for @p box can be a leaf of the selection: text, a line
     /// break or a replaced box (list markers among them). (A word break opportunity is one too, but it's
@@ -3857,6 +3912,19 @@ namespace krys::web::painting
         }
         return;
       }
+      if (!layer && IsFragmentVisible(fragment.GeneratingBox->Style()))
+      {
+        WithListBoxPainter(context, fragment, offset, scope,
+                           [&](const ListBoxPainter &painter, const LayoutRect &paddingBox)
+                           {
+                             auto borderBox = LayoutRect(offset, fragment.BorderBoxRect.Size());
+                             GraphicsContextStateSaver stateSaver(context);
+                             ClipToControlPaddingBox(context, fragment.GeneratingBox->Style(), borderBox,
+                                                     paddingBox, deviceScaleFactor);
+                             painter.PaintText();
+                             PaintFragmentScrollbars(context, fragment, borderBox, scope, true);
+                           });
+      }
       // A replaced box's content, and a list marker, paint with the inline content.
       // Selected, they're tinted in the selection's colour, as the render tree's are.
       const auto &box = *fragment.GeneratingBox;
@@ -3891,7 +3959,7 @@ namespace krys::web::painting
             borderBox.MoveBy(offset);
             PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
             PaintBlockContents(context, child, borderBox.Location(), scope, deviceScaleFactor);
-            PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
+            PaintBoxOutline(context, child, borderBox, scope, deviceScaleFactor);
           }
         }
       }
@@ -3950,7 +4018,7 @@ namespace krys::web::painting
               borderBox.MoveBy(offset);
               PaintBoxDecorations(context, *it, borderBox, scope, deviceScaleFactor);
               PaintBlockContents(context, *it, borderBox.Location(), scope, deviceScaleFactor);
-              PaintBoxOutline(context, *it, borderBox, deviceScaleFactor);
+              PaintBoxOutline(context, *it, borderBox, scope, deviceScaleFactor);
             }
             continue;
           }
@@ -4039,10 +4107,21 @@ namespace krys::web::painting
     }
 
     /// @brief Collects the rectangles a focus ring goes around for @p fragment at @p offset: its border box,
-    /// its lines' root inline boxes and its children's, unless it clips its overflow.
-    void CollectFragmentFocusRingRects(const BoxFragment &fragment, LayoutPoint offset,
+    /// its lines' root inline boxes and its children's, unless it clips its overflow; or a row of a
+    /// list box.
+    void CollectFragmentFocusRingRects(GraphicsContext &context, const BoxFragment &fragment,
+                                       LayoutPoint offset, const FragmentPaintScope &scope,
                                        List<LayoutRect> &rects) noexcept
     {
+      auto focusedRow = Maybe<LayoutRect> {};
+      WithListBoxPainter(context, fragment, offset, scope,
+                         [&](const ListBoxPainter &painter, const LayoutRect &)
+                         { focusedRow = painter.FocusedRow(); });
+      if (focusedRow)
+      {
+        rects.push_back(*focusedRow);
+        return;
+      }
       if (!fragment.BorderBoxRect.IsEmpty())
       {
         rects.emplace_back(offset, fragment.BorderBoxRect.Size());
@@ -4072,7 +4151,7 @@ namespace krys::web::painting
         }
         auto childOffset = offset;
         childOffset.MoveBy(child.BorderBoxRect.Location());
-        CollectFragmentFocusRingRects(child, childOffset, rects);
+        CollectFragmentFocusRingRects(context, child, childOffset, scope, rects);
       }
     }
 
@@ -4080,7 +4159,7 @@ namespace krys::web::painting
     /// one: a focus ring around it and its content for `outline-style: auto`.
     /// @see https://drafts.csswg.org/css-ui-4/#outline-props
     void PaintBoxOutline(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
-                         float deviceScaleFactor) noexcept
+                         const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       if (!css::computed::HasOutline(style) || !IsFragmentVisible(style))
@@ -4092,7 +4171,7 @@ namespace krys::web::painting
           && !RenderTheme::Singleton().SupportsFocusRing(style))
       {
         List<LayoutRect> rects;
-        CollectFragmentFocusRingRects(fragment, borderBox.Location(), rects);
+        CollectFragmentFocusRingRects(context, fragment, borderBox.Location(), scope, rects);
         OutlinePainter::PaintFocusRing(context, deviceScaleFactor, style, rects);
         return;
       }
@@ -4193,7 +4272,7 @@ namespace krys::web::painting
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
         PaintFlowOutlines(context, child, borderBox.Location(), scope, deviceScaleFactor);
-        PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
+        PaintBoxOutline(context, child, borderBox, scope, deviceScaleFactor);
       }
     }
 
@@ -4230,7 +4309,7 @@ namespace krys::web::painting
         }
         PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
         PaintBlockContents(context, child, borderBox.Location(), scope, deviceScaleFactor);
-        PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
+        PaintBoxOutline(context, child, borderBox, scope, deviceScaleFactor);
       }
     }
 
@@ -4433,7 +4512,7 @@ namespace krys::web::painting
           ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
           PaintBlockContents(context, child, contentOffset, scope, deviceScaleFactor);
         }
-        PaintBoxOutline(context, child, borderBox, deviceScaleFactor);
+        PaintBoxOutline(context, child, borderBox, scope, deviceScaleFactor);
         GraphicsContextStateSaver clipStateSaver(context);
         ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
         PaintNormalFlowLayers(context, child, contentOffset, scope, deviceScaleFactor);
@@ -4460,7 +4539,7 @@ namespace krys::web::painting
         }
         PaintBlockContents(context, fragment, contentOffset, scope, deviceScaleFactor);
       }
-      PaintBoxOutline(context, fragment, borderBox, deviceScaleFactor);
+      PaintBoxOutline(context, fragment, borderBox, scope, deviceScaleFactor);
       GraphicsContextStateSaver clipStateSaver(context, clips);
       if (clips)
       {

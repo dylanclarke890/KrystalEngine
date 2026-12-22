@@ -3638,6 +3638,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Floats/PlacedFloats.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp
+  include/Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp
@@ -3732,6 +3733,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/Block/BlockLayout.cpp
+  src/Layout/FormattingContexts/Block/ListBoxLayout.cpp
   src/Layout/FormattingContexts/Block/MenuListLayout.cpp
   src/Layout/FormattingContexts/Block/TextControlLayout.cpp
   src/Layout/Fragments/BoxFragment.cpp
@@ -3935,10 +3937,12 @@ set(KRYSTAL_WEB_PAGE_SOURCES
 
 set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/FragmentPainter.hpp
+  include/Krystal.Web/Painting/ListBoxPainter.hpp
 )
 
 set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/FragmentPainter.cpp
+  src/Painting/ListBoxPainter.cpp
 )
 
 set(KRYSTAL_WEB_PLATFORM_HEADERS

@@ -33,6 +33,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -84,7 +85,12 @@ namespace krys::web
     {
       auto actualAlignment = itemStyle->TextAlign();
       // FIXME: Firefox doesn't respect TextAlign::Justify. Should we?
-      // FIXME: Handle TextAlign::End here
+      if (actualAlignment == css::computed::TextAlign::End)
+      {
+        actualAlignment = itemStyle->GetWritingMode().IsLogicalLeftInlineStart()
+                            ? css::computed::TextAlign::Right
+                            : css::computed::TextAlign::Left;
+      }
       if (actualAlignment == css::computed::TextAlign::Start
           || actualAlignment == css::computed::TextAlign::Justify)
       {
@@ -271,6 +277,16 @@ namespace krys::web
         SetHasScrollbar(ScrollbarOrientationForWritingMode());
       }
     }
+    if (oldStyle && _scrollbar && oldStyle->ScrollbarWidth() != Style().ScrollbarWidth())
+    {
+      ScrollbarWidthChanged();
+      SetNeedsLayoutAndPreferredWidthsUpdate();
+    }
+  }
+
+  ScrollbarWidth RenderListBox::ScrollbarWidthStyle() const noexcept
+  {
+    return css::ToPlatform<css::computed::ScrollbarWidth> {}(Style().ScrollbarWidth());
   }
 
   void RenderListBox::ScrollToRevealSelection() noexcept
@@ -1344,6 +1360,6 @@ namespace krys::web
 
     DestroyScrollbar();
     _scrollbar = CreateScrollbar(orientation);
-    _scrollbar->StyleChanged();
+    ScrollbarWidthChanged();
   }
 }

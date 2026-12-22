@@ -4550,6 +4550,147 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     }
   }
 
+  TEST_CASE("BlockLayout: list boxes match the render tree", "[Layout][BlockLayout][html-list-boxes]")
+  {
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }</style>)html";
+    SECTION("list boxes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a multiple><option>One<option selected>Second option<option>3<)html"
+          u8R"html(optgroup label="A group of options"><option>In it<option disabled>Off</optgrou)html"
+          u8R"html(p><option>Six</select> <select id=b size=2><option>One<option selected>Second )html"
+          u8R"html(option<option>3<optgroup label="A group of options"><option>In it<option disab)html"
+          u8R"html(led>Off</optgroup><option>Six</select> <select id=c size=8><option>One<option )html"
+          u8R"html(selected>Second option<option>3<optgroup label="A group of options"><option>In)html"
+          u8R"html( it<option disabled>Off</optgroup><option>Six</select> <select id=d multiple><)html"
+          u8R"html(/select> <select id=e multiple size=1><option>One<option selected>Second optio)html"
+          u8R"html(n<option>3</select> after)html");
+    }
+    SECTION("list box sizes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a multiple style="width: 60px"><option>One<option selected>Sec)html"
+          u8R"html(ond option<option>3<optgroup label="A group of options"><option>In it<option d)html"
+          u8R"html(isabled>Off</optgroup><option>Six</select> <select id=b multiple style="height)html"
+          u8R"html(: 50.5px"><option>One<option selected>Second option<option>3<optgroup label="A)html"
+          u8R"html( group of options"><option>In it<option disabled>Off</optgroup><option>Six</se)html"
+          u8R"html(lect> <select id=c multiple style="padding: 5px 9px 7px; border-width: 4px; ma)html"
+          u8R"html(rgin: 3px 0 4.5px"><option>One<option selected>Second option<option>3<optgroup)html"
+          u8R"html( label="A group of options"><option>In it<option disabled>Off</optgroup><optio)html"
+          u8R"html(n>Six</select> <select id=d multiple style="font-size: 24px"><option>One<optio)html"
+          u8R"html(n selected>Second option<option>3</select> <select id=e multiple style="zoom: )html"
+          u8R"html(2"><option>z</select> <select id=f multiple style="box-sizing: content-box; wi)html"
+          u8R"html(dth: 50px; height: 40px"></select> <select id=g multiple style="min-width: 150)html"
+          u8R"html(px; max-height: 25px"><option>m</select>)html");
+    }
+    SECTION("list box text")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<select id=a multiple style="text-transform: uppercase"><option>One<option sel)html"
+          u8R"html(ected>Second option<option>3<optgroup label="A group of options"><option>In it)html"
+          u8R"html(<option disabled>Off</optgroup><option>Six</select> <select id=b multiple><opt)html"
+          u8R"html(ion label="A longer label">x</select> <select id=c multiple style="field-sizin)html"
+          u8R"html(g: content"><option>One<option selected>Second option<option>3<optgroup label=)html"
+          u8R"html("A group of options"><option>In it<option disabled>Off</optgroup><option>Six</)html"
+          u8R"html(select> <select id=d multiple style="field-sizing: content; width: 30%"><optio)html"
+          u8R"html(n>One<option selected>Second option<option>3</select> <select id=e multiple st)html"
+          u8R"html(yle="letter-spacing: 3px"><option>One<option selected>Second option<option>3</)html"
+          u8R"html(select> <select id=f multiple dir=rtl><option>One<option selected>Second optio)html"
+          u8R"html(n<option>3<optgroup label="A group of options"><option>In it<option disabled>O)html"
+          u8R"html(ff</optgroup><option>Six</select>)html");
+    }
+    SECTION("list box styles")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a multiple style="appearance: none"><option>One<option selecte)html"
+          u8R"html(d>Second option<option>3<optgroup label="A group of options"><option>In it<opt)html"
+          u8R"html(ion disabled>Off</optgroup><option>Six</select> <select id=b multiple style="d)html"
+          u8R"html(isplay: inline"><option>One<option selected>Second option<option>3</select> <s)html"
+          u8R"html(elect id=c multiple style="scrollbar-width: thin"><option>One<option selected>)html"
+          u8R"html(Second option<option>3</select> <select id=d multiple style="scrollbar-width: )html"
+          u8R"html(none"><option>One<option selected>Second option<option>3</select> <select id=e)html"
+          u8R"html( multiple style="display: inline-flex"><option>One<option selected>Second opti)html"
+          u8R"html(on<option>3</select>)html");
+    }
+    SECTION("list boxes in blocks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<select id=a multiple style="display: block"><option>One<option selected>Secon)html"
+          u8R"html(d option<option>3</select><select id=b multiple style="float: right"><option>O)html"
+          u8R"html(ne<option selected>Second option<option>3</select><div id=c><select id=d multi)html"
+          u8R"html(ple style="display: block; width: 50%"><option>One<option selected>Second opti)html"
+          u8R"html(on<option>3</select></div><span id=e style="display: inline-block"><select id=)html"
+          u8R"html(f multiple style="display: block"><option>One<option selected>Second option<op)html"
+          u8R"html(tion>3</select></span> text <select id=g multiple style="position: absolute; r)html"
+          u8R"html(ight: 0"><option>One<option selected>Second option<option>3</select>)html");
+    }
+    SECTION("list box items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="display: flex; height: 50px"><select id=b multiple><option>On)html"
+          u8R"html(e<option selected>Second option<option>3</select><select id=c multiple style=")html"
+          u8R"html(flex: 1"><option>One<option selected>Second option<option>3</select></div><div)html"
+          u8R"html( id=x0 style="display: flex; align-items: baseline; font-size: 30px">x<select )html"
+          u8R"html(id=y0 multiple><option>One<option selected>Second option<option>3</select></di)html"
+          u8R"html(v><div id=x1 style="display: flex; align-items: last baseline; font-size: 30px)html"
+          u8R"html(">x<select id=y1 multiple><option>One<option selected>Second option<option>3</)html"
+          u8R"html(select></div><div id=x2 style="display: flex; align-items: center; font-size: )html"
+          u8R"html(30px">x<select id=y2 multiple><option>One<option selected>Second option<option)html"
+          u8R"html(>3</select></div><div id=g style="display: grid; grid-template-columns: 90px 1)html"
+          u8R"html(fr"><select id=h multiple><option>One<option selected>Second option<option>3</)html"
+          u8R"html(select><select id=i multiple><option>One<option selected>Second option<option>)html"
+          u8R"html(3</select></div>)html");
+    }
+    SECTION("list boxes shrunk to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=x0 style="float: left; width: auto; border: 1px solid"><select id=y0 m)html"
+          u8R"html(ultiple style="width: auto"><option>One<option selected>Second option<option>3)html"
+          u8R"html(</select></div><div id=x1 style="float: left; width: min-content; border: 1px )html"
+          u8R"html(solid"><select id=y1 multiple style="width: auto"><option>One<option selected>)html"
+          u8R"html(Second option<option>3</select></div><div id=x2 style="float: left; width: min)html"
+          u8R"html(-content; border: 1px solid"><select id=y2 multiple style="width: calc(60px + )html"
+          u8R"html(10%)"><option>One<option selected>Second option<option>3</select></div><div id)html"
+          u8R"html(=x3 style="float: left; width: auto; border: 1px solid"><select id=y3 multiple)html"
+          u8R"html( style="width: 50%"><option>One<option selected>Second option<option>3</select)html"
+          u8R"html(></div>)html");
+    }
+    SECTION("contained list boxes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(text <select id=a multiple style="contain: size"><option>One<option selected>S)html"
+          u8R"html(econd option<option>3</select> <select id=b multiple style="contain: inline-si)html"
+          u8R"html(ze"><option>One<option selected>Second option<option>3</select> <select id=c m)html"
+          u8R"html(ultiple style="contain: size; contain-intrinsic-size: 90px 40px"><option>One<o)html"
+          u8R"html(ption selected>Second option<option>3</select> <select id=d multiple style="co)html"
+          u8R"html(ntain: layout"><option>One<option selected>Second option<option>3</select>)html");
+    }
+    SECTION("overflow around list boxes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=a style="overflow: auto; width: 200px; height: 90px"><select id=b size)html"
+          u8R"html(=2><option>One<option selected>Second option<option>3<optgroup label="A group )html"
+          u8R"html(of options"><option>In it<option disabled>Off</optgroup><option>Six<option>One)html"
+          u8R"html(<option selected>Second option<option>3<optgroup label="A group of options"><o)html"
+          u8R"html(ption>In it<option disabled>Off</optgroup><option>Six<option>One<option select)html"
+          u8R"html(ed>Second option<option>3<optgroup label="A group of options"><option>In it<op)html"
+          u8R"html(tion disabled>Off</optgroup><option>Six</select></div><div id=c style="overflo)html"
+          u8R"html(w: auto; width: 60px; height: 40px"><select id=d size=5><option>One<option sel)html"
+          u8R"html(ected>Second option<option>3<optgroup label="A group of options"><option>In it)html"
+          u8R"html(<option disabled>Off</optgroup><option>Six</select></div>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: a sideways line fits a button's borders and padding",
             "[Layout][BlockLayout][css-writing-modes-4][html-buttons]")
   {

@@ -90,6 +90,7 @@
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
@@ -3294,11 +3295,19 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-overflow-3/#scrollbar-gutter-property
       KRYS_NODISCARD BlockLayoutEdges ScrollbarSpace(const ElementBox &box) const noexcept
       {
+        const auto &style = box.Style();
+        if (ListBoxOf(_tree.GeneratingElement(box)))
+        {
+          // Always there, at the end of its rows.
+          auto space = BlockLayoutEdges {};
+          (css::computed::ShouldPlaceVerticalScrollbarOnLeft(style) ? space.Left : space.Right) =
+            BlockLayoutScrollbarThickness(style);
+          return space;
+        }
         if (!BlockLayoutIsScrollContainer(box))
         {
           return {};
         }
-        const auto &style = box.Style();
         auto thickness = BlockLayoutScrollbarThickness(style);
         auto autoShown = AutoScrollbars(box);
         auto horizontalWritingMode = style.GetWritingMode().IsHorizontal();
@@ -4427,14 +4436,21 @@ namespace krys::web::layout
                                            contentHeight, fragment);
         }
 
+        const auto *listBox = ListBoxOf(_tree.GeneratingElement(box));
+        if (listBox)
+        {
+          contentHeight = ListBoxVisibleHeight(*listBox, style);
+        }
+
         // With size containment, its content's height is its explicit intrinsic height, or none, whatever
         // it holds, as the render tree overrides it (a grid sizing its tracks for it). A menu without one
-        // stays a line high.
+        // stays a line high, and a list box as many rows as it shows.
         if (auto [sizeContained, inlineSizeContained] = SizeContainment(box);
             sizeContained && !box.IsGridFormattingContext() && !box.IsReplacedBox() && !box.IsTableBox())
         {
-          contentHeight = ExplicitIntrinsicInnerSize(box, false)
-                            .value_or(MenuListOf(_tree.GeneratingElement(box)) ? contentHeight : 0_lu);
+          contentHeight =
+            ExplicitIntrinsicInnerSize(box, false)
+              .value_or(listBox || MenuListOf(_tree.GeneratingElement(box)) ? contentHeight : 0_lu);
         }
 
         auto placeholder = Maybe<LaidOutBlockBox> {};
@@ -4558,12 +4574,13 @@ namespace krys::web::layout
                                          usedWidth + padding.Left + padding.Right,
                                          height + padding.Top + padding.Bottom));
         }
-        // A text field clips what's in it as a control, so nothing around it scrolls to that.
+        // A text field or list box clips what's in it as a control, so nothing around it scrolls to that.
         fragment.ScrollableOverflow =
-          textControl && IsSingleLineTextControl(*textControl) && !BlockLayoutClipsOverflow(box)
+          listBox || (textControl && IsSingleLineTextControl(*textControl) && !BlockLayoutClipsOverflow(box))
             ? LayoutRect(LayoutPoint {}, fragment.BorderBoxRect.Size())
             : ScrollableOverflowRect(box, fragment, edges, clientBottom);
         fragment.ScrollbarSpace = {scrollbar.Top, scrollbar.Right, scrollbar.Bottom, scrollbar.Left};
+        fragment.HasVerticalScrollbar = listBox;
         if (BlockLayoutIsScrollContainer(box))
         {
           // An auto scrollbar shows if the content overflows: laid out again if that changes its room, once.
@@ -8877,6 +8894,18 @@ namespace krys::web::layout
         }
         auto laidOut = LayoutBlockBox(box, width, containingBlockHeight, 0_lu, 0_lu, *unusedFloats, null,
                                       insetContentWidth);
+        if (ListBoxOf(_tree.GeneratingElement(box)))
+        {
+          // A list box's is a little above its bottom margin edge, as the render tree gives it, or at it with
+          // layout containment, which leaves it none.
+          auto aboveBottom = box.IsLayoutContainmentBox() ? 0_lu : 7_lu;
+          auto marginBoxHeight =
+            laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(
+            LayoutUnit(std::round(marginBoxHeight.ToFloat())) - aboveBottom);
+          _inlineContentLayouts.insert_or_assign(&box, krys::move(laidOut));
+          return;
+        }
         const auto *control = TextControlOf(_tree.GeneratingElement(box));
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
@@ -10877,6 +10906,21 @@ namespace krys::web::layout
           return {*explicitWidth, *explicitWidth};
         }
         const auto &style = box.Style();
+        if (const auto *listBox = box.IsReplacedBox() ? nullptr : ListBoxOf(_tree.GeneratingElement(box)))
+        {
+          // Overlay scrollbars take no room from its rows, but make it wider.
+          auto scrollbars = ScrollbarSpace(box);
+          auto maximum = ListBoxRowsWidth(*listBox, style, contained)
+                         + LayoutUnit(ScrollbarTheme::Theme().ScrollbarThickness(
+                           css::ToPlatform<css::computed::ScrollbarWidth> {}(style.ScrollbarWidth())))
+                         - scrollbars.Left - scrollbars.Right;
+          // The room its scrollbar takes, which is added to these, is part of a percentage's or
+          // calculation's.
+          auto minimum = style.LogicalWidth().IsCalculated() || style.LogicalWidth().IsPercent()
+                           ? MinimumFromControlWidth(style, maximum) - scrollbars.Left - scrollbars.Right
+                           : maximum;
+          return {minimum, maximum};
+        }
         if (const auto *control = box.IsReplacedBox() ? nullptr : TextControlOf(_tree.GeneratingElement(box));
             control && style.FieldSizing() != css::computed::FieldSizing::Content)
         {
