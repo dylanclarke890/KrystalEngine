@@ -5162,6 +5162,63 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     }
   }
 
+  TEST_CASE("BlockLayout: colour inputs match the render tree", "[Layout][BlockLayout][html-colour-inputs]")
+  {
+    SECTION("colour inputs")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <input id=a type=color> text <input id=b type=color value="#ff8000)html"
+        u8R"html(" style="width: 80.5px; height: 40px; padding: 3px; border: 3px solid"> text <)html"
+        u8R"html(input id=c type=color style="appearance: none"> text <input id=d type=color di)html"
+        u8R"html(r=rtl disabled>)html");
+    }
+    SECTION("colour input displays")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><input id=a type=color style="display: block"><input id=b type=color st)html"
+        u8R"html(yle="display: flex"><input id=c type=color style="display: grid"><input id=d t)html"
+        u8R"html(ype=color style="display: inline"><input id=e type=color style="float: left; w)html"
+        u8R"html(idth: auto; height: auto"><div style="display: flex; height: 60px"><input id=f)html"
+        u8R"html( type=color style="height: auto"></div><input id=g type=color style="contain: )html"
+        u8R"html(layout; margin-bottom: 7px">x<input id=h type=color style="overflow: hidden">)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: date and time inputs match the render tree",
+            "[Layout][BlockLayout][html-date-inputs]")
+  {
+    SECTION("date and time inputs")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>x <input id=a type=date> x <input id=b type=date value=2026-12-22> x <i)html"
+        u8R"html(nput id=c type=time value=13:45:06.789 step=0.001> x<br>x <input id=d type=dat)html"
+        u8R"html(etime-local value=2026-12-22T09:30> x<br>x <input id=e type=month value=2026-1)html"
+        u8R"html(2> x <input id=f type=week value=2026-W52> x)html");
+    }
+    SECTION("date input styles")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>x <input id=a type=date style="width: 200.5px; height: 50px; padding: 3)html"
+        u8R"html(px; border: 4px solid"> x <input id=b type=date dir=rtl disabled> x<br><input )html"
+        u8R"html(id=c type=time style="width: 40px"> x <input id=d type=date style="appearance:)html"
+        u8R"html( none; font-size: 30px"> x <input id=e type=date style="contain: layout"> x)html");
+    }
+    SECTION("date input displays")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><input id=a type=date style="display: block"><input id=b type=date styl)html"
+        u8R"html(e="display: flex"><input id=c type=date style="display: grid"><input id=d type)html"
+        u8R"html(=date style="display: inline"><input id=e type=date style="float: left"><div s)html"
+        u8R"html(tyle="display: flex; height: 60px"><input id=f type=date></div><div style="wid)html"
+        u8R"html(th: 100px"><input id=g type=date style="width: 50%"></div>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: a slider is centred on a vertical line", "[Layout][BlockLayout][html-ranges]")
   {
     // Vertical lines align the centres of their boxes; the render tree stands a slider on its bottom edge

@@ -1902,6 +1902,38 @@ namespace krys::boo::tests
       u8R"html(ding: 1px; margin-top: 0.3px">)html");
   }
 
+  TEST_CASE("FragmentPainting: colour inputs match the render tree's",
+            "[FragmentPainting][html-colour-inputs]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "colour inputs",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><input type=color> <input type=color value="#ff8000" style="width: 80.5)html"
+      u8R"html(px; height: 40px"> <input type=color value="#00aa00" disabled><br><input type=)html"
+      u8R"html(color value="#0000ff" style="border: 3px solid red; padding: 3px; border-radiu)html"
+      u8R"html(s: 9px"> <input type=color value="#ff00ff" style="appearance: none"> <input ty)html"
+      u8R"html(pe=color value="#ffff00" style="zoom: 1.5">)html");
+  }
+
+  TEST_CASE("FragmentPainting: date and time inputs match the render tree's",
+            "[FragmentPainting][html-date-inputs]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "date and time inputs",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><input type=date> <input type=date value=2026-12-22 style="color: green)html"
+      u8R"html("><br><input type=time value=13:45 disabled> <input type=month value=2026-12><)html"
+      u8R"html(br><input type=datetime-local value=2026-12-22T09:30><br><input type=week valu)html"
+      u8R"html(e=2026-W52 style="border: 3px solid red; padding: 3px; border-radius: 9px; wid)html"
+      u8R"html(th: 90px">)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "focused date input",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><input id=a type=date value=2026-12-22>)html",
+      {},
+      [](web::Document &document) { Downcast<web::HTMLElement>(*document.GetElementById(u8"a")).Focus(); });
+  }
+
   TEST_CASE("FragmentPainting: boxes smaller than their scrollbars match the render tree's",
             "[FragmentPainting][css-overflow-3]")
   {

@@ -418,44 +418,6 @@ namespace krys::web::layout_integration
         {
           return LayoutUnit(theme.BaselinePosition(renderBox));
         }
-
-        // Non-RenderTextControlSingleLine input type like input type color.
-        if (auto *container = DynamicDowncast<RenderBox>(renderBox.FirstInFlowChild()))
-        {
-          if (auto baseline = container->FirstLineBaseline())
-          {
-            return container->LogicalTop() + *baseline;
-          }
-        }
-        // e.g. leaf theme objects with no appearance (none) and empty content (e.g. before pseudo and
-        // content:
-        // "").
-        return null;
-      }
-
-      if (auto *element = renderBox.GetElement())
-      {
-        if (Is<HTMLFormControlElement>(dom::TreeTraversal::ShadowHost(*element)))
-        {
-          // Inside RenderTextControl's shadow DOM (e.g. strong-password text)
-          auto lastBaseline = Maybe<LayoutUnit> {};
-          if (auto *blockFlow = DynamicDowncast<RenderBlockFlow>(renderBox))
-          {
-            if (auto *inlineLayout = blockFlow->InlineLayout())
-            {
-              lastBaseline = inlineLayout->LastLineBaseline().value_or(0_lu);
-            }
-          }
-          if (!lastBaseline)
-          {
-            lastBaseline =
-              SnapToInt(FontMetricsBasedBaseline(renderBox)
-                          + (writingMode.IsHorizontal() ? renderBox.BorderTop() + renderBox.PaddingTop()
-                                                        : renderBox.BorderRight() + renderBox.PaddingRight()),
-                        SnapDirection::Floor);
-          }
-          return std::min(marginBoxBottom, *lastBaseline);
-        }
       }
 
       if (auto *listMarker = DynamicDowncast<RenderListMarker>(renderBox))
