@@ -18,6 +18,9 @@
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
+#include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
+#include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSet.hpp"
+#include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -237,6 +240,60 @@ namespace krys::web::layout::tests
       }
     }
 
+    /// @brief Checks that each fragment under @p fragment, which is at @p offset in the multi-column
+    /// container
+    /// @p multicol's border box, is where the render tree put its element's box in the container's flow
+    /// thread: in the flow before it's split into columns.
+    void CheckColumnFlowMatchesRenderTree(const BoxFragment &fragment, LayoutPoint offset,
+                                          const RenderBox &multicol, const BoxTree &tree) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        const auto *element = tree.GeneratingElement(*child.GeneratingBox);
+        if (const auto *renderer = element ? DynamicDowncast<RenderBox>(element->Renderer()) : nullptr)
+        {
+          INFO("element #" << Catch::Detail::stringify(element->Id()) << " in a column flow");
+          auto location = LayoutPoint {};
+          for (const RenderObject *current = renderer; current && current != &multicol;
+               current = current->Parent())
+          {
+            if (const auto *currentBox = DynamicDowncast<RenderBox>(*current))
+            {
+              location.MoveBy(currentBox->Location());
+            }
+          }
+          CHECK(BlockLayoutRectText(borderBox)
+                == BlockLayoutRectText(LayoutRect(location, renderer->FrameRect().Size())));
+        }
+        CheckColumnFlowMatchesRenderTree(child, borderBox.Location(), multicol, tree);
+      }
+    }
+
+    /// @brief Checks that the multi-column container @p fragment has the render tree's @p multicol's columns,
+    /// and its flow is laid out as the render tree's flow thread.
+    void CheckMulticolMatchesRenderTree(const BoxFragment &fragment, const RenderBox &multicol,
+                                        const BoxTree &tree) noexcept
+    {
+      const auto *flow = Downcast<RenderBlockFlow>(multicol).MultiColumnFlow();
+      REQUIRE(flow);
+      CHECK(fragment.ColumnWidth == flow->ColumnWidth());
+      const auto *set = flow->FirstMultiColumnSet();
+      for (const auto &columnSet : fragment.ColumnSets)
+      {
+        REQUIRE(set);
+        CHECK(columnSet.Top == set->LogicalTop());
+        CHECK(columnSet.FlowTop == set->LogicalTopInFragmentedFlow());
+        CHECK(columnSet.FlowBottom == set->LogicalBottomInFragmentedFlow());
+        CHECK(columnSet.ColumnHeight == set->ComputedColumnHeight());
+        CHECK(columnSet.ColumnCount == set->ColumnCount());
+        set = set->NextSiblingMultiColumnSet();
+      }
+      CHECK(!set);
+      CheckColumnFlowMatchesRenderTree(fragment, LayoutPoint {}, multicol, tree);
+    }
+
     /// @brief Checks that each fragment's border box under @p fragment, which is at @p offset, is where the
     /// render tree put its element's box in the view, and that their lines match.
     void CheckFragmentsMatchRenderTree(const BoxFragment &fragment, LayoutPoint offset,
@@ -285,6 +342,12 @@ namespace krys::web::layout::tests
             CHECK(child.HasHorizontalScrollbar == scrollableArea->HasHorizontalScrollbar());
             CHECK(RoundToInt(child.ScrollableOverflow.Width()) == scrollableArea->ScrollWidth());
             CHECK(RoundToInt(child.ScrollableOverflow.Height()) == scrollableArea->ScrollHeight());
+          }
+          // A multi-column container's flow is compared before it's split into columns.
+          if (!child.ColumnSets.empty())
+          {
+            CheckMulticolMatchesRenderTree(child, *renderer, tree);
+            continue;
           }
         }
         CheckFragmentsMatchRenderTree(child, borderBox.Location(), tree);
@@ -3336,5 +3399,48 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
              u8"      section at (0,0) size 300x10\n"
              u8"        div at (0,0) size 53x10\n"
              u8"        div at (67,0) size 46x10\n");
+  }
+
+  TEST_CASE("BlockLayout: multi-column containers' flows match the render tree",
+            "[Layout][BlockLayout][css-multicol-1]")
+  {
+    // Blocks balanced into columns, one taller than the rest breaking across them.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px } .m { width: 200px; columns: 3; column-gap: 12px; padding: 4px; border: 2px solid } .b { height: 20px } .t { height: 70px }</style>)html"
+      u8R"html(<div id=m class=m><div id=a class=b></div><div id=b class=b></div><div id=c class=t></div><div id=d class=b></div><div id=e class=b></div></div>)html");
+    // Forced breaks, and blocks that don't break, pushed to the next column.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>.m { width: 200px; columns: 2 } .b { height: 20px }</style>)html"
+      u8R"html(<div id=m class=m><div id=a class=b></div><div id=b style="break-inside: avoid; height: 30px"></div><div id=c class=b style="break-before: column"></div></div>)html"
+      u8R"html(<div id=n class=m><div id=d class=b style="break-after: column; margin-bottom: 10px"></div><div id=e class=b></div><div id=f class=b></div><div id=g class=b></div></div>)html");
+    // Columns filled to a height, sized by their width, and limited by a maximum height.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>.b { height: 30px }</style>)html"
+      u8R"html(<div id=m style="width: 300px; height: 60px; columns: 3; column-fill: auto"><div id=a class=b></div><div id=b class=b></div><div id=c class=b></div></div>)html"
+      u8R"html(<div id=n style="width: 300px; column-width: 80px; column-gap: normal"><div id=d class=b></div><div id=e class=b></div><div id=f class=b></div></div>)html"
+      u8R"html(<div id=o style="width: 300px; columns: 4 100px; max-height: 40px"><div id=g class=b></div><div id=h class=b></div><div id=i class=b></div></div>)html");
+    // Unbreakable boxes at the top of the blocks they're in take them along to the next column.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>.m { width: 200px; columns: 2 } .b { height: 25px }</style>)html"
+      u8R"html(<div id=m class=m><div id=a class=b></div><div id=w><div id=x style="height: 40px; overflow: auto"></div><div id=y class=b></div></div><div id=z class=b></div></div>)html");
+  }
+
+  TEST_CASE("BlockLayout: lines in multi-column containers' flows match the render tree",
+            "[Layout][BlockLayout][css-multicol-1][css-break-3]")
+  {
+    // Text balanced into columns, its lines pushed past their boundaries.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 3 }</style>)html"
+      u8R"html(<div id=m class=m><p id=a>Text across columns, as many lines as it takes to fill three of them with words.</p><p id=b>And a second paragraph after it.</p></div>)html");
+    // Orphans and widows keeping lines together, and taller lines.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 2 } p { margin: 0 }</style>)html"
+      u8R"html(<div id=m class=m><div id=a style="height: 30px"></div><p id=b style="orphans: 3; widows: 3">One two three four five six seven eight nine ten eleven twelve thirteen fourteen.</p></div>)html"
+      u8R"html(<div id=n class=m><p id=c style="orphans: 1; widows: 1">One two three four five six seven <span style="font-size: 30px">big</span> eight nine ten eleven twelve.</p></div>)html");
+    // Text right in the container, and in blocks with borders.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 2; column-gap: 20px }</style>)html"
+      u8R"html(<div id=m class=m>Text right in the container, over enough lines to split into columns.</div>)html"
+      u8R"html(<div id=n class=m><div id=a style="border: 3px solid; padding: 2px">Text in a bordered block, over enough lines to split into columns.</div></div>)html");
   }
 }

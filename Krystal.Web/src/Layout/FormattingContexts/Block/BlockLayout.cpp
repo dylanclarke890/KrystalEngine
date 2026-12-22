@@ -66,11 +66,13 @@
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesQueries.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -503,11 +505,19 @@ namespace krys::web::layout
 
       /// @brief How high its content is, from the top of its content box, before its own height applies.
       LayoutUnit ContentHeight;
+
+      /// @brief How far down the column flow it's in needs it moved, from its border box's top, to push
+      /// what's at its top past a column boundary, as the render tree's pagination strut does.
+      LayoutUnit PaginationStrut;
     };
 
     /// @brief What a block container's inline content came to.
     struct InlineContentLayout
     {
+      /// @brief How far down its block must move for a line near its top to start the next column, as the
+      /// render tree's pagination strut has it, rather than the line alone.
+      LayoutUnit PaginationStrut;
+
       /// @brief The bottom of the last line with content, from the content box's top.
       LayoutUnit Height;
 
@@ -2713,6 +2723,235 @@ namespace krys::web::layout
 
     /// @brief Lays out block boxes in normal flow, and the floats among them, recording each box's geometry
     /// in a `LayoutState` as the inline formatting context and the float placement read it.
+    /// @brief A multi-column container's column set being laid out, as the render tree's column set lays
+    /// out its part of its container's flow: paginated into columns of its column height, once known, which
+    /// balancing settles over as many layouts as it takes.
+    /// @see https://drafts.csswg.org/css-multicol-1/#cf
+    struct BlockLayoutColumns
+    {
+      /// @brief How high a column with no known height may grow, as the render tree's flow has it.
+      KRYS_NODISCARD static LayoutUnit MaxHeight() noexcept
+      {
+        return LayoutUnit::Max() / 2;
+      }
+
+      /// @brief A run of the flow ending at a forced break, and how many breaks balancing has assumed in it.
+      struct Run
+      {
+        LayoutUnit BreakOffset;
+        uint32 ImplicitBreaks {0};
+
+        KRYS_NODISCARD LayoutUnit ColumnHeight(LayoutUnit startOffset) const noexcept
+        {
+          return LayoutUnit(std::ceil((BreakOffset - startOffset).ToFloat() / float(ImplicitBreaks + 1)));
+        }
+      };
+
+      const ElementBox *Container {nullptr};
+
+      /// @brief Where the flow starts: the container's content box's top, from its border box's.
+      LayoutUnit ContentTop;
+
+      LayoutUnit ColumnWidth;
+
+      LayoutUnit ColumnGap;
+
+      /// @brief The used column count, which balancing fills.
+      uint32 ComputedCount {1};
+
+      /// @brief The column height, or 0 while balancing hasn't found one.
+      LayoutUnit ColumnHeight;
+
+      /// @brief The container's definite content height, or 0.
+      LayoutUnit AvailableHeight;
+
+      /// @brief How high its `max-height` lets it be, if not as high as it likes.
+      Maybe<LayoutUnit> MaxContentHeight;
+
+      LayoutUnit MaxColumnHeight {MaxHeight()};
+
+      /// @brief The tallest content that can't break, which a column is at least as high as.
+      LayoutUnit MinimumColumnHeight;
+
+      /// @brief The least a column needed to be taller to fit what broke across its end.
+      LayoutUnit MinSpaceShortage {MaxHeight()};
+
+      LayoutUnit FlowBottom {MaxHeight()};
+
+      bool RequiresBalancing {true};
+
+      List<Run> Runs;
+
+      /// @brief How much of the column at @p offset in the flow is left below it: with @p includeBoundary,
+      /// an offset at a column's top ends the column before.
+      KRYS_NODISCARD LayoutUnit Remaining(LayoutUnit offset, bool includeBoundary) const noexcept
+      {
+        if (!ColumnHeight)
+        {
+          return 0_lu;
+        }
+        auto index = offset > 0 ? static_cast<uint32>(offset.ToFloat() / ColumnHeight.ToFloat()) : 0u;
+        auto remaining = ColumnHeight * static_cast<int32>(index) + ColumnHeight - offset;
+        if (includeBoundary)
+        {
+          return IntMod(remaining, ColumnHeight);
+        }
+        return remaining ? remaining : ColumnHeight;
+      }
+
+      void RecordSpaceShortage(LayoutUnit shortage) noexcept
+      {
+        if (shortage > 0 && shortage < MinSpaceShortage)
+        {
+          MinSpaceShortage = shortage;
+        }
+      }
+
+      void AddForcedBreak(LayoutUnit offset) noexcept
+      {
+        if (!RequiresBalancing || (!Runs.empty() && offset <= Runs.back().BreakOffset))
+        {
+          return;
+        }
+        if (Runs.size() < ComputedCount)
+        {
+          Runs.push_back({offset});
+        }
+      }
+
+      /// @brief How many columns its flow takes at its column height.
+      KRYS_NODISCARD uint32 UsedColumnCount() const noexcept
+      {
+        if (ColumnHeight <= 0 || FlowBottom <= 0)
+        {
+          return 1;
+        }
+        auto count = static_cast<uint32>((FlowBottom / ColumnHeight).Floor());
+        if (ColumnHeight * static_cast<int32>(count) < FlowBottom)
+        {
+          ++count;
+        }
+        return std::max(count, 1u);
+      }
+
+      KRYS_NODISCARD size_t TallestRun() const noexcept
+      {
+        auto tallest = size_t {0};
+        auto tallestHeight = 0_lu;
+        auto previousOffset = 0_lu;
+        for (size_t index = 0; index < Runs.size(); ++index)
+        {
+          auto height = Runs[index].ColumnHeight(previousOffset);
+          if (tallestHeight < height)
+          {
+            tallestHeight = height;
+            tallest = index;
+          }
+          previousOffset = Runs[index].BreakOffset;
+        }
+        return tallest;
+      }
+
+      /// @brief Gets ready for a layout of the flow: the first one finds the most a column may be, and with
+      /// balancing starts with no height; otherwise the columns fill the container's height.
+      void Prepare(bool initial) noexcept
+      {
+        if (initial)
+        {
+          MaxColumnHeight = AvailableHeight ? AvailableHeight : MaxHeight();
+          if (MaxContentHeight)
+          {
+            MaxColumnHeight = std::min(MaxColumnHeight, *MaxContentHeight);
+          }
+          MaxColumnHeight = std::max(MaxColumnHeight, 1_lu);
+        }
+        if (!RequiresBalancing)
+        {
+          ColumnHeight = std::min(std::max(AvailableHeight, 1_lu), MaxColumnHeight);
+        }
+        else if (initial)
+        {
+          ColumnHeight = 0_lu;
+        }
+        Runs.clear();
+        MinimumColumnHeight = 0_lu;
+        FlowBottom = MaxHeight();
+      }
+
+      /// @brief The column height balancing tries next: at first the tallest run's split into the columns
+      /// left over, and then taller by the least that didn't fit.
+      KRYS_NODISCARD LayoutUnit BalancedHeight(bool initial) const noexcept
+      {
+        if (initial)
+        {
+          auto index = TallestRun();
+          auto startOffset = index > 0 ? Runs[index - 1].BreakOffset : 0_lu;
+          return std::max(Runs[index].ColumnHeight(startOffset), MinimumColumnHeight);
+        }
+        if (UsedColumnCount() <= ComputedCount || Runs.size() >= ComputedCount
+            || ColumnHeight >= MaxColumnHeight || MinSpaceShortage == MaxHeight())
+        {
+          return ColumnHeight;
+        }
+        return ColumnHeight + MinSpaceShortage;
+      }
+
+      /// @brief Works out the column height from the layout just done, and whether to lay out again.
+      KRYS_NODISCARD bool Recalculate(bool initial) noexcept
+      {
+        auto oldHeight = ColumnHeight;
+        if (RequiresBalancing)
+        {
+          if (initial)
+          {
+            // A last run takes in the rest of the flow, and the runs with the tallest columns take the
+            // breaks left to reach the column count.
+            AddForcedBreak(FlowBottom);
+            for (auto breaks = Runs.size(); breaks < ComputedCount && !Runs.empty(); ++breaks)
+            {
+              ++Runs[TallestRun()].ImplicitBreaks;
+            }
+          }
+          ColumnHeight =
+            initial && Runs.empty() ? ColumnHeight : std::min(BalancedHeight(initial), MaxColumnHeight);
+        }
+        if (ColumnHeight == oldHeight)
+        {
+          return false;
+        }
+        MinSpaceShortage = MaxHeight();
+        return true;
+      }
+    };
+
+    /// @brief Whether @p child is a box the render tree won't break across columns: a replaced or atomic
+    /// inline-level box, one scrolling its overflow along the block axis with a height it doesn't take from
+    /// its content, one in another writing mode, one with size containment, or one asking not to be.
+    /// @see https://drafts.csswg.org/css-break-3/#unbreakable-boxes
+    KRYS_NODISCARD bool IsBlockLayoutUnbreakable(const ElementBox &child, const Element *element) noexcept
+    {
+      const auto &style = child.Style();
+      auto breakInside = style.BreakInside();
+      if (breakInside == css::computed::BreakInside::Avoid
+          || breakInside == css::computed::BreakInside::AvoidColumn || child.IsReplacedBox()
+          || child.IsAtomicInlineBox() || (element && css::used::ShouldApplySizeContainment(style, *element)))
+      {
+        return true;
+      }
+      if (style.GetWritingMode().ComputedWritingMode()
+          != child.Parent().Style().GetWritingMode().ComputedWritingMode())
+      {
+        return true;
+      }
+      auto overflow = BlockLayoutBlockOverflow(style);
+      if (overflow != css::computed::Overflow::Scroll && overflow != css::computed::Overflow::Auto)
+      {
+        return false;
+      }
+      return style.LogicalHeight().IsSpecified() || style.LogicalMaxHeight().IsSpecified()
+             || (style.LogicalMinHeight().IsSpecified() && style.LogicalMinHeight().IsPossiblyPositive());
+    }
+
     class BlockLayout
     {
       KRYS_NON_COPY_MOVABLE(BlockLayout);
@@ -2814,6 +3053,9 @@ namespace krys::web::layout
       /// @brief The flex items given heights their children's percentage heights don't resolve against: those
       /// flexed from an indefinite basis in a column with no definite height.
       HashSet<const Box *> _indefiniteFlexedHeights;
+
+      /// @brief The multi-column container whose flow is being laid out, and its column set.
+      BlockLayoutColumns *_columns {nullptr};
 
     public:
       explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
@@ -3070,12 +3312,24 @@ namespace krys::web::layout
                        fragment.ContentBoxRect.Y() + extents->second.Height() + edges.Padding.Bottom)));
         }
 
+        // A multi-column container's flow reaches as far as each column set's last column, as the render
+        // tree has it.
+        for (const auto &set : fragment.ColumnSets)
+        {
+          auto step = (fragment.ColumnWidth + fragment.ColumnGap) * static_cast<int32>(set.ColumnCount - 1);
+          auto left = style.GetWritingMode().IsLogicalLeftInlineStart()
+                        ? step
+                        : fragment.ContentBoxRect.Width() - fragment.ColumnWidth - step;
+          add(
+            LayoutRect(fragment.ContentBoxRect.X() + left, set.Top, fragment.ColumnWidth, set.ColumnHeight));
+        }
         // In-flow children, and atomic inline-level boxes on its lines.
         auto containsFloats = IsBlockFormattingContextRoot(box);
         for (const auto &child : fragment.Children)
         {
           const auto &childBox = *child.GeneratingBox;
-          if (childBox.IsOutOfFlowPositioned() || (childBox.IsFloatingPositioned() && !containsFloats))
+          if (childBox.IsOutOfFlowPositioned() || (childBox.IsFloatingPositioned() && !containsFloats)
+              || !fragment.ColumnSets.empty())
           {
             continue;
           }
@@ -3084,13 +3338,16 @@ namespace krys::web::layout
           add(rect);
         }
         // The floats in the blocks in it that don't contain their own.
-        if (containsFloats)
+        if (containsFloats && fragment.ColumnSets.empty())
         {
           AddFloatsOverflow(fragment, LayoutPoint {}, add, true);
         }
         for (const auto &line : fragment.Lines)
         {
-          add(line.ScrollableOverflow);
+          if (fragment.ColumnSets.empty())
+          {
+            add(line.ScrollableOverflow);
+          }
         }
         AddOutOfFlowOverflow(box, fragment, LayoutPoint {}, add);
         if (BlockLayoutClipsOverflow(box))
@@ -3540,12 +3797,28 @@ namespace krys::web::layout
           }
         }
 
+        // A multi-column container lays its flow out in columns: once per column height balancing tries.
+        auto inColumnPass = _columns && _columns->Container == &box;
+        if (!inColumnPass && IsBlockLayoutMulticol(box))
+        {
+          return LayoutMulticolBox(box, usedWidth, definiteHeight, maxHeight, edges,
+                                   [&]
+                                   {
+                                     return LayoutBlockBox(
+                                       box, containingBlockWidth, containingBlockHeight, contentLeft, top,
+                                       placedFloats, borderBoxWidthBesideFloats, originalInsetContentWidth,
+                                       originalInsetContentHeight, borders);
+                                   });
+        }
+        // The boxes in its flow are laid out in one column.
+        auto flowWidth = inColumnPass ? _columns->ColumnWidth : usedWidth;
+
         // The float placement and the inline formatting context read the geometry of the boxes containing
         // what they lay out, from the top left of each in its containing block up.
         auto &geometry = _layoutState->EnsureGeometryForBox(box);
         SetBlockLayoutGeometryEdges(geometry, edges);
         geometry.SetSpaceForScrollbar(LayoutSize(horizontalScrollbars, verticalScrollbars));
-        geometry.SetContentBoxWidth(usedWidth);
+        geometry.SetContentBoxWidth(flowWidth);
         geometry.SetContentBoxHeight(definiteHeight.value_or(0_lu));
         geometry.SetTopLeft({contentLeft + margin.Left, top});
         _definiteContentHeights.insert_or_assign(&box, percentageBasis);
@@ -3583,6 +3856,8 @@ namespace krys::web::layout
         auto contentHeight = 0_lu;
         auto pendingMargins = AdjoiningMargins {};
         auto atTop = true;
+        // How far a column boundary in its flow pushes it down, from what's at its top.
+        auto paginationStrut = 0_lu;
         // The baseline of the last line box in normal flow: the last line with content's, or else that of the
         // last in-flow child that has one.
         auto baseline = Maybe<LayoutUnit> {};
@@ -3620,12 +3895,13 @@ namespace krys::web::layout
           auto textBoxTrim = EnterTextBoxTrim(box, edges.Border.Top + edges.Padding.Top);
           auto lineClamp = EnterLineClamp(box);
           auto inlineContent =
-            LayoutInlineContent(box, usedWidth, percentageBasis, LayoutPoint(childContentLeft, contentTop),
+            LayoutInlineContent(box, flowWidth, percentageBasis, LayoutPoint(childContentLeft, contentTop),
                                 childFloats, fragment);
           LeaveLineClamp(lineClamp, inlineContent.LineCount);
           LeaveTextBoxTrim(textBoxTrim, fragment);
           _inlineContentTopAdjoins = previousTopAdjoins;
           contentHeight = inlineContent.Height;
+          paginationStrut = inlineContent.PaginationStrut;
           atTop = !inlineContent.HasContent;
           // A block inside an inline box on the first or last line has margins that collapse as a child's.
           if (inlineContent.LeadingMargins)
@@ -3640,6 +3916,7 @@ namespace krys::web::layout
         {
           auto textBoxTrim = EnterTextBoxTrim(box, edges.Border.Top + edges.Padding.Top);
           auto lineClamp = EnterLineClamp(box);
+          auto *paginatingColumns = PaginatingColumns(box);
           for (auto *child = box.FirstChild(); child; child = child->NextSibling())
           {
             const auto &childBox = Downcast<ElementBox>(*child);
@@ -3655,14 +3932,14 @@ namespace krys::web::layout
                 childContentLeft,
                 contentTop
                   + (atTop && topAdjoinsChildren ? 0_lu : contentHeight + pendingMargins.Collapsed()),
-                usedWidth, 0_lu);
+                flowWidth, 0_lu);
               fragment.Children.push_back(krys::move(placeholder));
               continue;
             }
             if (childBox.IsFloatingPositioned())
             {
               // A float's static position is where the content so far ends.
-              PlaceFloat(childBox, box, usedWidth, percentageBasis, childContentLeft,
+              PlaceFloat(childBox, box, flowWidth, percentageBasis, childContentLeft,
                          contentTop + contentHeight
                            + (atTop && topAdjoinsChildren ? 0_lu : pendingMargins.Collapsed()),
                          childFloats, fragment);
@@ -3688,7 +3965,7 @@ namespace krys::web::layout
               _trimmedTopMargins.erase(&childBox);
             }
             auto childTopMargin =
-              trimsTop ? 0_lu : ResolveBlockLayoutBoxEdges(childBox, usedWidth).Margin.Top;
+              trimsTop ? 0_lu : ResolveBlockLayoutBoxEdges(childBox, flowWidth).Margin.Top;
             auto estimatedMargins = pendingMargins;
             estimatedMargins.Add(childTopMargin);
             auto collapsesWithTop = atTop && topAdjoinsChildren;
@@ -3717,33 +3994,33 @@ namespace krys::web::layout
             if (avoidsFloats)
             {
               besideFloats =
-                AvoidFloats(box, childBox, null, usedWidth, childContentLeft, childTop, 0_lu, childFloats);
+                AvoidFloats(box, childBox, null, flowWidth, childContentLeft, childTop, 0_lu, childFloats);
             }
             auto floatsBefore = childFloats.GetList().size();
-            auto laidOut = LayoutBlockBox(childBox, usedWidth, percentageBasis, childContentLeft, childTop,
+            auto laidOut = LayoutBlockBox(childBox, flowWidth, percentageBasis, childContentLeft, childTop,
                                           childFloats, besideFloats ? besideFloats->BorderBoxWidth : null);
             auto childTopMargins = pendingMargins;
             childTopMargins.Add(laidOut.TopMargins);
             auto finalTop = clearance          ? *clearance
                             : collapsesWithTop ? contentTop
                                                : contentTop + contentHeight + childTopMargins.Collapsed();
-            if (finalTop != childTop && !childFloats.IsEmpty())
+            if (finalTop != childTop && (!childFloats.IsEmpty() || paginatingColumns))
             {
-              // Margins collapsing through the child moved it, and floats may sit differently there: lay it
-              // out again where it is.
+              // Margins collapsing through the child moved it, and floats (or column boundaries) may sit
+              // differently there: lay it out again where it is.
               RemoveFloatsAfter(childFloats, floatsBefore);
               laidOut =
-                LayoutBlockBox(childBox, usedWidth, percentageBasis, childContentLeft, finalTop, childFloats);
+                LayoutBlockBox(childBox, flowWidth, percentageBasis, childContentLeft, finalTop, childFloats);
             }
             auto childLeft = besideFloats ? besideFloats->Left : childContentLeft + laidOut.Margin.Left;
             if (avoidsFloats)
             {
               auto placement =
-                AvoidFloats(box, childBox, laidOut.Fragment.BorderBoxRect.Width(), usedWidth,
+                AvoidFloats(box, childBox, laidOut.Fragment.BorderBoxRect.Width(), flowWidth,
                             childContentLeft, finalTop, laidOut.Fragment.BorderBoxRect.Height(), childFloats);
               if (placement.Top != finalTop || placement.BorderBoxWidth != besideFloats->BorderBoxWidth)
               {
-                laidOut = LayoutBlockBox(childBox, usedWidth, percentageBasis, childContentLeft,
+                laidOut = LayoutBlockBox(childBox, flowWidth, percentageBasis, childContentLeft,
                                          placement.Top, childFloats, placement.BorderBoxWidth);
               }
               if (placement.Top != finalTop)
@@ -3753,6 +4030,24 @@ namespace krys::web::layout
                 finalTop = placement.Top;
               }
               childLeft = placement.Left;
+            }
+            // In a multi-column container's flow, it's pushed past column boundaries as the render tree
+            // paginates it.
+            if (paginatingColumns)
+            {
+              auto paginated =
+                PaginateBlockChild(*paginatingColumns, box, childBox, finalTop, laidOut, atTop && !clearance);
+              if (paginated.Top != finalTop)
+              {
+                RemoveFloatsAfter(childFloats, floatsBefore);
+                laidOut = LayoutBlockBox(childBox, flowWidth, percentageBasis, childContentLeft,
+                                         paginated.Top, childFloats);
+                finalTop = paginated.Top;
+              }
+              if (paginated.Strut && !paginationStrut)
+              {
+                paginationStrut = paginated.Strut;
+              }
             }
             const auto &rect = laidOut.Fragment.BorderBoxRect;
             if (clearance)
@@ -3788,7 +4083,7 @@ namespace krys::web::layout
             _layoutState->EnsureGeometryForBox(childBox).SetTopLeft({childLeft, finalTop});
             // Relative positioning moves the box where it's painted, and not the boxes around it.
             auto childPosition = LayoutPoint(childLeft, finalTop);
-            childPosition.Move(RelativePositionOffset(childBox, usedWidth, definiteHeight));
+            childPosition.Move(RelativePositionOffset(childBox, flowWidth, definiteHeight));
             laidOut.Fragment.BorderBoxRect = LayoutRect(childPosition, rect.Size());
             // A child that holds lines but has none with content gives no baseline; otherwise one whose
             // overflow isn't visible has its bottom margin edge as its baseline.
@@ -3810,6 +4105,14 @@ namespace krys::web::layout
               firstBaseline = finalTop + *laidOut.FirstBaseline;
             }
             fragment.Children.push_back(krys::move(laidOut.Fragment));
+            // A break after it starts the next column, the margins below it left behind.
+            if (paginatingColumns && childBox.Style().BreakAfter() == css::computed::BreakBetween::Column)
+            {
+              pendingMargins = {};
+              auto flowBottom = FlowTopOf(box) + contentTop + contentHeight;
+              paginatingColumns->AddForcedBreak(flowBottom);
+              contentHeight += paginatingColumns->Remaining(flowBottom, true);
+            }
           }
           LeaveLineClamp(lineClamp, 0);
           LeaveTextBoxTrim(textBoxTrim, fragment);
@@ -3844,6 +4147,17 @@ namespace krys::web::layout
           {
             contentHeight = std::max(contentHeight, *lowest - contentTop);
           }
+        }
+
+        // A multi-column container is as high as its columns, whatever its flow's height.
+        if (inColumnPass)
+        {
+          _columns->FlowBottom = contentHeight;
+          contentHeight = _columns->ColumnHeight;
+          fragment.ColumnWidth = _columns->ColumnWidth;
+          fragment.ColumnGap = _columns->ColumnGap;
+          fragment.ColumnSets = {ColumnSetFragment {contentTop, 0_lu, _columns->FlowBottom,
+                                                    _columns->ColumnHeight, _columns->UsedColumnCount()}};
         }
 
         // Its content reaches its padding below it, for scrolling: the client box's bottom edge, with an
@@ -3893,6 +4207,7 @@ namespace krys::web::layout
           }
           height = std::max(height, stretched - verticalBorderAndPadding);
         }
+        geometry.SetContentBoxWidth(usedWidth);
         geometry.SetContentBoxHeight(height);
         fragment.BorderBoxRect =
           LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,
@@ -3978,7 +4293,191 @@ namespace krys::web::layout
                                 collapsesThrough,
                                 krys::move(baseline),
                                 krys::move(firstBaseline),
-                                contentHeight};
+                                contentHeight,
+                                paginationStrut};
+      }
+
+      /// @brief Whether @p box is a multi-column container: a block container with a column count or width,
+      /// as the render tree makes columns for (not for one with no children, or a pseudo-element's).
+      /// @see https://drafts.csswg.org/css-multicol-1/#multi-column-container
+      KRYS_NODISCARD bool IsBlockLayoutMulticol(const ElementBox &box) const noexcept
+      {
+        return box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext()
+               && !box.IsTableBox() && box.FirstChild() && !Is<PseudoElement>(_tree.GeneratingElement(box))
+               && css::computed::SpecifiesColumns(box.Style());
+      }
+
+      /// @brief Lays out the multi-column container @p box, its content box @p usedWidth wide, with @p
+      /// layout, once per column height its balancing tries, as the render tree's does: its columns as many
+      /// and as wide as fit, and its flow paginated into them.
+      /// @see https://drafts.csswg.org/css-multicol-1/#pseudo-algorithm
+      template <typename TLayout>
+      KRYS_NODISCARD LaidOutBlockBox LayoutMulticolBox(const ElementBox &box, LayoutUnit usedWidth,
+                                                       Maybe<LayoutUnit> definiteHeight,
+                                                       Maybe<LayoutUnit> maxHeight,
+                                                       const BlockLayoutBoxEdges &edges,
+                                                       const TLayout &layout) noexcept
+      {
+        const auto &style = box.Style();
+        BlockLayoutColumns columns;
+        columns.Container = &box;
+        columns.ContentTop = edges.Border.Top + edges.Scrollbar.Top + edges.Padding.Top;
+        // A normal gap is 1em.
+        const auto &gap = style.ColumnGap();
+        columns.ColumnGap =
+          gap.IsNormal() ? LayoutUnit(style.GetFontDescription().ComputedSize)
+                         : css::ToUsedKeywordsAsZero<LayoutUnit>(gap, usedWidth, style.UsedZoomForLength());
+        const auto &columnCount = style.ColumnCount();
+        const auto &columnWidth = style.ColumnWidth();
+        auto columnWidthLength = columnWidth.TryLength();
+        auto specifiedWidth = std::max(
+          1_lu,
+          columnWidthLength ? css::ToUsed<LayoutUnit>(*columnWidthLength, style.UsedZoomForLength()) : 0_lu);
+        auto columnCountValue = columnCount.TryValue();
+        auto specifiedCount =
+          std::max<uint32>(1, columnCountValue ? static_cast<uint32>(columnCountValue->Value) : 1);
+        auto count = specifiedCount;
+        auto width = usedWidth;
+        auto columnGap = columns.ColumnGap;
+        if (columnWidth.IsAuto())
+        {
+          width = std::max(0_lu, (usedWidth - ((count - 1) * columnGap)) / count);
+        }
+        else
+        {
+          auto fitting = ((usedWidth + columnGap) / (specifiedWidth + columnGap)).ToUnsigned();
+          count = columnCount.IsAuto() ? std::max<uint32>(1, fitting)
+                                       : std::max<uint32>(std::min(specifiedCount, fitting), 1);
+          width = ((usedWidth + columnGap) / count) - columnGap;
+        }
+        columns.ComputedCount = count;
+        columns.ColumnWidth = width;
+        columns.AvailableHeight = definiteHeight.value_or(0_lu);
+        columns.MaxContentHeight = maxHeight;
+        columns.RequiresBalancing =
+          style.ColumnFill() == css::computed::ColumnFill::Balance || !columns.AvailableHeight;
+        auto *previous = std::exchange(_columns, &columns);
+        auto laidOut = LaidOutBlockBox {};
+        // Balancing shouldn't take more layouts than columns, short of a bug.
+        auto initial = true;
+        for (auto passes = 0u;; ++passes)
+        {
+          columns.Prepare(initial);
+          laidOut = layout();
+          if (passes > count + 4 || !columns.Recalculate(initial))
+          {
+            break;
+          }
+          initial = false;
+        }
+        _columns = previous;
+        return laidOut;
+      }
+
+      /// @brief The column set the block children of @p box are paginated in: that of the multi-column
+      /// container whose flow it's in, if it's in it through block containers in normal flow that break.
+      KRYS_NODISCARD BlockLayoutColumns *PaginatingColumns(const ElementBox &box) const noexcept
+      {
+        if (!_columns)
+        {
+          return nullptr;
+        }
+        for (const auto *current = &box; current != _columns->Container; current = &current->Parent())
+        {
+          if (Is<InitialContainingBlock>(*current) || !current->IsBlockContainer()
+              || current->IsFloatingOrOutOfFlowPositioned() || current->IsFlexItem() || current->IsGridItem()
+              || current->IsTableCell() || current->IsTableCaption() || current->IsInlineLevelBox()
+              || IsBlockLayoutUnbreakable(*current, _tree.GeneratingElement(*current)))
+          {
+            return nullptr;
+          }
+        }
+        return _columns;
+      }
+
+      /// @brief Where @p box's border box's top is in the column flow it's in, from the flow's start.
+      KRYS_NODISCARD LayoutUnit FlowTopOf(const ElementBox &box) const noexcept
+      {
+        auto offset = 0_lu;
+        for (const auto *current = &box; current != _columns->Container; current = &current->Parent())
+        {
+          offset += BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*current)).Y();
+        }
+        return offset - _columns->ContentTop;
+      }
+
+      /// @brief Where a block child goes in a column flow, and how far it pushes its parent down instead.
+      struct BlockLayoutPagination
+      {
+        LayoutUnit Top;
+        LayoutUnit Strut;
+      };
+
+      /// @brief Where @p child, laid out at @p top in @p parent as @p laidOut, goes in @p columns' flow, as
+      /// the render tree's block flow paginates it: after a forced break, past a column boundary it can't
+      /// break across, or as far as what's at its top is pushed; at its parent's top (@p atParentTop), taking
+      /// its parent with it instead. What doesn't fit in a column tells balancing how much taller columns
+      /// need to be.
+      /// @see https://drafts.csswg.org/css-break-3/#breaking-rules
+      KRYS_NODISCARD BlockLayoutPagination PaginateBlockChild(BlockLayoutColumns &columns,
+                                                              const ElementBox &parent,
+                                                              const ElementBox &child, LayoutUnit top,
+                                                              const LaidOutBlockBox &laidOut,
+                                                              bool atParentTop) noexcept
+      {
+        auto flowTop = FlowTopOf(parent);
+        auto height = laidOut.Fragment.BorderBoxRect.Height();
+        auto result = top;
+        // A break before it starts the next column.
+        if (child.Style().BreakBefore() == css::computed::BreakBetween::Column)
+        {
+          columns.AddForcedBreak(flowTop + result);
+          result += columns.Remaining(flowTop + result, true);
+        }
+        // One that can't break goes to the next column if it doesn't fit in this one but would in a column.
+        auto unbreakableDelta = 0_lu;
+        if (IsBlockLayoutUnbreakable(child, _tree.GeneratingElement(child)))
+        {
+          columns.MinimumColumnHeight = std::max(columns.MinimumColumnHeight, height);
+          if (columns.ColumnHeight && height <= columns.ColumnHeight)
+          {
+            if (auto remaining = columns.Remaining(flowTop + result, false); remaining < height)
+            {
+              unbreakableDelta = remaining;
+              columns.RecordSpaceShortage(height - remaining);
+            }
+          }
+        }
+        auto strut = unbreakableDelta ? unbreakableDelta : laidOut.PaginationStrut;
+        auto parentStrut = 0_lu;
+        if (strut)
+        {
+          if (atParentTop && top == result && &parent != columns.Container && !parent.IsOutOfFlowPositioned()
+              && !parent.IsTableCell())
+          {
+            parentStrut = result + strut;
+          }
+          else
+          {
+            result += strut;
+          }
+        }
+        // What crosses a column boundary, or starts a column after the first, is what balancing stretches the
+        // columns by.
+        if (!unbreakableDelta && columns.ColumnHeight)
+        {
+          auto remaining = columns.Remaining(flowTop + result, false);
+          if (auto shortage = height - remaining; shortage > 0)
+          {
+            auto inLastColumn = IntMod(shortage, columns.ColumnHeight);
+            columns.RecordSpaceShortage(inLastColumn ? inLastColumn : shortage);
+          }
+          else if (remaining == columns.ColumnHeight && flowTop + result)
+          {
+            columns.RecordSpaceShortage(height);
+          }
+        }
+        return {result, parentStrut};
       }
 
       /// @brief A table's column widths and its own, as an automatic table layout measures them, as the
@@ -8078,6 +8577,14 @@ namespace krys::web::layout
           ConstraintsForInFlowContent {HorizontalConstraints {contentTopLeft.X(), width}, contentTopLeft.Y()},
           contentTopLeft.X(), rootBorderBoxSize};
         auto result = inlineFormattingContext.Layout(constraints);
+        // In a multi-column container's flow, its lines are pushed past column boundaries, as the render tree
+        // paginates them.
+        auto paginationStrut = 0_lu;
+        if (auto *columns = PaginatingColumns(container);
+            columns && container.Style().GetWritingMode().IsHorizontal())
+        {
+          paginationStrut = PaginateLines(*columns, container, result.DisplayContent);
+        }
         const auto &displayContent = result.DisplayContent;
 
         // The inline formatting context's rects are visual but for the block direction: in vertical writing
@@ -8098,6 +8605,7 @@ namespace krys::web::layout
         };
 
         auto laidOut = InlineContentLayout {};
+        laidOut.PaginationStrut = paginationStrut;
         const auto &marginState = parentBlockLayoutState.GetMarginState();
         laidOut.LeadingMargins = std::exchange(_leadingInlineBlockMargins, previousLeadingMargins);
         laidOut.TrailingMargins = AdjoiningMargins {marginState.PositiveMargin, -marginState.NegativeMargin};
@@ -8253,6 +8761,199 @@ namespace krys::web::layout
         AddOutOfFlowPlaceholders(container, fragment, width, height, contentTopLeft.X() + width);
         PlaceOutOfFlowBoxesInInlineBoxes(container, fragment);
         return laidOut;
+      }
+
+      /// @brief What pagination does to a line: how far it pushes it down, and whether it starts a column.
+      struct BlockLayoutLinePagination
+      {
+        LayoutUnit Strut;
+        bool IsFirstAfterBreak {false};
+      };
+
+      /// @brief Pushes the lines of @p container's inline content, @p content, past the boundaries of
+      /// @p columns, as the render tree's line layout paginates them: each line that doesn't fit what's left
+      /// of a column starts the next one, with what follows it; a break before a line near the block's top,
+      /// by `orphans`, moves the block instead (which it returns how far to move); and a break leaving fewer
+      /// than `widows` lines after it comes earlier if the lines before it allow.
+      /// @see https://drafts.csswg.org/css-break-3/#widows-orphans
+      KRYS_NODISCARD LayoutUnit PaginateLines(BlockLayoutColumns &columns, const ElementBox &container,
+                                              inline_display::Content &content) noexcept
+      {
+        const auto &style = container.Style();
+        auto widowsValue = style.Widows().TryValue();
+        auto orphansValue = style.Orphans().TryValue();
+        auto widows = static_cast<size_t>(widowsValue ? widowsValue->Value : 0);
+        auto orphans = static_cast<size_t>(orphansValue ? orphansValue->Value : 2);
+        auto flowTop = FlowTopOf(container);
+        auto lineCount = content.LineList.size();
+        auto canMoveBlock = !container.IsOutOfFlowPositioned() && !container.IsTableCell();
+        auto blockStrut = 0_lu;
+        // The line before which a break leaves enough lines after it, by `widows`.
+        auto widowBreakLine = Maybe<size_t> {};
+        // Each line's ink overflow along the block axis, as the render tree's inline content builder gathers
+        // it: its content's overflow, and its boxes' ink overflow.
+        List<Pair<LayoutUnit, LayoutUnit>> inkExtents;
+        inkExtents.reserve(lineCount);
+        for (const auto &line : content.LineList)
+        {
+          const auto &overflow = line.ContentOverflow();
+          inkExtents.emplace_back(LayoutUnit(overflow.Y()), LayoutUnit(overflow.MaxY()));
+        }
+        for (const auto &box : content.BoxList)
+        {
+          if (box.IsRootInlineBox() || box.IsEllipsis() || box.IsLineBreak() || box.IsBlockLevelBox())
+          {
+            continue;
+          }
+          auto &[inkTop, inkBottom] = inkExtents[box.LineIndex()];
+          inkTop = std::min(inkTop, LayoutUnit(box.InkOverflow().Y()));
+          inkBottom = std::max(inkBottom, LayoutUnit(box.InkOverflow().MaxY()));
+        }
+        auto leafExtent = [&](size_t index)
+        {
+          auto top = LayoutUnit::Max();
+          auto bottom = LayoutUnit::Min();
+          for (const auto &box : content.BoxList)
+          {
+            if (box.LineIndex() == index && (box.IsText() || box.IsAtomicInlineBox() || box.IsLineBreak()))
+            {
+              top = std::min(top, LayoutUnit(box.Top()));
+              bottom = std::max(bottom, LayoutUnit(box.Bottom()));
+            }
+          }
+          return Pair {top, bottom};
+        };
+        auto paginateLine = [&](size_t index, LayoutUnit delta) -> BlockLayoutLinePagination
+        {
+          const auto &line = content.LineList[index];
+          // A block inside an inline box has been paginated as a block.
+          for (const auto &box : content.BoxList)
+          {
+            if (box.LineIndex() == index && !box.IsRootInlineBox())
+            {
+              if (box.IsBlockLevelBox())
+              {
+                return {};
+              }
+              break;
+            }
+          }
+          auto lineTop = LayoutUnit(line.LineBoxRect().Y());
+          auto [inkTop, inkBottom] = inkExtents[index];
+          auto offset = std::min(lineTop, inkTop);
+          auto bottom = std::max(LayoutUnit(line.LineBoxRect().MaxY()), inkBottom);
+          auto lineHeight = bottom - offset;
+          // A column must be high enough for the lines `orphans` and `widows` keep together.
+          auto keptTogether =
+            std::max<size_t>(orphansValue ? orphansValue->Value : 1, widowsValue ? widowsValue->Value : 1);
+          auto keptTop = offset;
+          if (keptTogether > 1)
+          {
+            auto first = index - std::min(index, keptTogether - 1);
+            keptTop =
+              std::min(LayoutUnit(content.LineList[first].LineBoxRect().Y()), inkExtents[first].first);
+          }
+          columns.MinimumColumnHeight = std::max(columns.MinimumColumnHeight, bottom - keptTop);
+          offset += delta;
+          auto columnHeight = columns.ColumnHeight;
+          if (!columnHeight)
+          {
+            widowBreakLine = null;
+            return {};
+          }
+          if (inkBottom - inkTop > columnHeight)
+          {
+            // Too tall for a column, it's given one of its own if it fits without the space around its
+            // content (as the render tree has it, from where the content is before any line above moved).
+            std::tie(offset, bottom) = leafExtent(index);
+            lineHeight = bottom - offset;
+            if (offset == LayoutUnit::Max() || lineHeight > columnHeight)
+            {
+              widowBreakLine = null;
+              return {};
+            }
+          }
+          auto remaining = columns.Remaining(flowTop + offset, false);
+          auto lineNumber = index + 1;
+          if (remaining < lineHeight || widowBreakLine == lineNumber)
+          {
+            if (widowBreakLine == lineNumber)
+            {
+              widowBreakLine = null;
+            }
+            if (lineHeight > columnHeight)
+            {
+              remaining -= std::min(lineHeight - columnHeight, std::max(0_lu, inkTop - lineTop));
+            }
+            columns.RecordSpaceShortage(lineHeight - remaining);
+            auto avoidsFirstLineBreak = !index && lineHeight + std::max(0_lu, offset) < columnHeight;
+            if ((avoidsFirstLineBreak || orphans >= lineNumber) && canMoveBlock)
+            {
+              // Its block moves instead, as far as takes the line to the next column.
+              auto firstInkTop = inkExtents.front().first;
+              blockStrut = remaining + offset + std::max(-firstInkTop, 0_lu);
+              return {};
+            }
+            return {remaining, true};
+          }
+          if (remaining == columnHeight)
+          {
+            // At a column's top.
+            if (index || flowTop)
+            {
+              columns.RecordSpaceShortage(lineHeight);
+            }
+            return {0_lu, index > 0};
+          }
+          return {};
+        };
+
+        List<LayoutUnit> adjustments(lineCount);
+        auto previousBreak = Maybe<size_t> {};
+        auto restarted = false;
+        auto accumulated = 0_lu;
+        for (size_t index = 0; index < lineCount;)
+        {
+          auto adjustment = paginateLine(index, accumulated);
+          if (adjustment.IsFirstAfterBreak)
+          {
+            // Too few lines after the break for `widows` take some before it along, if `orphans` allows.
+            auto remainingLines = lineCount - index;
+            if (content.LineList.back().LineBoxRect().IsEmpty())
+            {
+              --remainingLines;
+            }
+            if (remainingLines < widows && !restarted)
+            {
+              auto previousCount = index - previousBreak.value_or(0);
+              auto available = previousCount > orphans ? previousCount - orphans : 0;
+              if (auto moved = std::min(widows - remainingLines, available))
+              {
+                index -= moved;
+                widowBreakLine = index + 1;
+                restarted = true;
+                continue;
+              }
+            }
+            previousBreak = index;
+          }
+          accumulated += adjustment.Strut;
+          adjustments[index] = accumulated;
+          ++index;
+        }
+        if (!previousBreak)
+        {
+          return blockStrut;
+        }
+        for (size_t index = 0; index < lineCount; ++index)
+        {
+          content.LineList[index].MoveInBlockDirection(adjustments[index].ToFloat());
+        }
+        for (auto &box : content.BoxList)
+        {
+          box.MoveVertically(adjustments[box.LineIndex()].ToFloat());
+        }
+        return blockStrut;
       }
 
       /// @brief Places the absolutely positioned boxes that the positioned inline boxes in @p container's

@@ -161,6 +161,25 @@ namespace krys::web::layout
 
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
   /// @see https://drafts.csswg.org/css-break-4/#box-fragment
+  /// @brief A run of a multi-column container's columns, all as high, which show a part of its flow one
+  /// column-height at a time.
+  /// @see https://drafts.csswg.org/css-multicol-1/#the-multi-column-model
+  struct ColumnSetFragment
+  {
+    /// @brief Where its columns start, from the container's border box's top.
+    LayoutUnit Top;
+
+    /// @brief The part of the container's flow it shows, from the flow's start.
+    LayoutUnit FlowTop;
+
+    LayoutUnit FlowBottom;
+
+    LayoutUnit ColumnHeight;
+
+    /// @brief How many columns it takes to show that part.
+    uint32 ColumnCount {1};
+  };
+
   struct BoxFragment
   {
     /// @brief The box this fragment is a fragment of.
@@ -168,6 +187,15 @@ namespace krys::web::layout
 
     /// @brief The border box, relative to the parent fragment's border box.
     LayoutRect BorderBoxRect;
+
+    /// @brief For a multi-column container, its columns' width and the gap between them, and its column
+    /// sets. The fragments in its flow are laid out in one column as high as the flow, from its content box's
+    /// top left, and painted a column-height at a time in its columns.
+    LayoutUnit ColumnWidth;
+
+    LayoutUnit ColumnGap;
+
+    List<ColumnSetFragment> ColumnSets;
 
     /// @brief The content box, relative to the border box.
     LayoutRect ContentBoxRect;

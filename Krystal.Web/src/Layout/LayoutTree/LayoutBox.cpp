@@ -27,6 +27,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
+#include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -176,6 +177,14 @@ namespace krys::web::layout
     }
 
     if (IsBlockBox() && !IsOverflowVisible())
+    {
+      return true;
+    }
+
+    // A multi-column container, and a box spanning a multi-column container's columns, establish one.
+    // @see https://drafts.csswg.org/css-multicol-1/#the-multi-column-model
+    if (IsBlockContainer()
+        && (css::computed::SpecifiesColumns(_style) || _style.ColumnSpan() == css::computed::ColumnSpan::All))
     {
       return true;
     }
