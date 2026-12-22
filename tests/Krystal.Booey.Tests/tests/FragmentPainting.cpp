@@ -1656,7 +1656,10 @@ namespace krys::boo::tests
         + u8R"html(<div class="m two"><div style="position: relative; left: 4px; top: 4px; height: 20px; background: #d26"></div><div class=b></div>)html"
           u8R"html(<div class="b alt"></div><div style="transform: rotate(10deg); height: 20px; background: #36c"></div></div>)html"
           u8R"html(<div class=m><div class=b></div><div style="position: relative; height: 60px; background: #d26; opacity: 0.7; z-index: 1"></div><div class=b></div></div>)html"
-          u8R"html(<div class=m><div class=b></div><div style="height: 50px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html");
+          u8R"html(<div class=m>Text right in the columns, over lines and lines of them, long enough to reach the last column with )html"
+          u8R"html(<span style="position: relative; top: 2px; background: #fc8">a positioned inline box</span> at its end.</div>)html"
+          u8R"html(<div class=m><div class=b></div><div style="height: 50px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html"
+          u8R"html(<div class=m><div class=t></div><div class="b alt"></div><div style="position: relative; height: 0; outline: 3px solid #d26"><div class=b style="background: #36c"></div></div><div class=t></div></div>)html");
     // Spanners between column sets, painted outside the columns, as layers too.
     CheckFragmentPaintingMatchesRenderTree(
       "multicol spanners",

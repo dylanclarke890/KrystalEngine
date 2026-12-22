@@ -4423,14 +4423,8 @@ namespace krys::web::painting
     {
       // The inline boxes on its lines painted as layers, and those that keep what's in them.
       List<const layout::Box *> stackingInlineBoxes;
-      // A multi-column container's lines are in its flow, collected for each column.
-      auto flowElsewhere = IsColumnFlowElsewhere(fragment, scope);
       for (const auto &line : fragment.Lines)
       {
-        if (flowElsewhere)
-        {
-          break;
-        }
         for (const auto &item : line.Items)
         {
           if (within && !IsInInlineBox(*item.GeneratingBox, *within))
@@ -4526,11 +4520,7 @@ namespace krys::web::painting
         {
           auto shown = column.Clip;
           shown.Move(-column.Translation);
-          // An empty box shows in the column its position is in.
-          auto rect = entry.BorderBox;
-          rect.SetWidth(std::max(rect.Width(), 1_lu));
-          rect.SetHeight(std::max(rect.Height(), 1_lu));
-          if (!shown.Intersects(rect))
+          if (!shown.Intersects(entry.BorderBox))
           {
             continue;
           }

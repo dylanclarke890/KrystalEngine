@@ -3600,6 +3600,148 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     }
   }
 
+  TEST_CASE("BlockLayout: a column set after a spanner balances its runs from its own start",
+            "[Layout][BlockLayout][css-multicol-1:column-span]")
+  {
+    // The second set's runs, 30px to the forced break and 100px after it, give it 50px columns. (The render
+    // tree takes its first run from the flow's start, 130px, and makes its columns 100px high;
+    // KNOWN-ISSUES.md.)
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } .m { width: 300px; columns: 3; column-gap: 12px } )html"
+      u8R"html(div div { height: 30px } .s { column-span: all; height: 25px }</style>)html"
+      u8R"html(<div class=m><div style="height: 100px"></div><div class=s></div><div></div><div style="height: 100px; break-before: column"></div></div>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+          == u8"(initial containing block) at (0,0) size 800x600\n"
+             u8"  html at (0,0) size 800x109\n"
+             u8"    body at (0,0) size 800x109\n"
+             u8"      div at (0,0) size 300x109\n"
+             u8"        div at (0,0) size 92x100\n"
+             u8"        div at (0,100) size 92x30\n"
+             u8"        div at (0,150) size 92x100\n"
+             u8"        div at (0,34) size 300x25\n");
+  }
+
+  TEST_CASE("BlockLayout: column sets and spanners in particular cases match the render tree",
+            "[Layout][BlockLayout][css-multicol-1]")
+  {
+    // Blocks holding spanners laid out again, margins at placeholders and through empty spanners, spanners
+    // overflowing, blocks paginated inside inline boxes, size containment over overflow and twice, lines
+    // taller than a vertical column, content widths of columns, and widows.
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 3 } )html"
+      u8R"html(.b { height: 30px } .s { column-span: all; height: 25px; margin: 10px 0 } p { margin: 6px 0 }</style>)html";
+    SECTION("relayout")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=w><p id=p style="margin-top: 20px">Text that wraps over several lines in the first column set, before the spanner in its block.</p><div id=s class=s></div></div><div id=c class=b></div></div>)html");
+    }
+    SECTION("minimum")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a style="height: 60px; break-inside: avoid"></div><p id=p>Text after it, over a few lines in the columns.</p></div>)html");
+    }
+    SECTION("placeholder margins")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b style="margin-bottom: 15px"></div><div id=s class=s style="margin: 0"></div><div id=c class=b style="margin-top: 5px"></div></div>)html");
+    }
+    SECTION("empty spanner")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=s style="column-span: all; margin: 10px 0 20px"></div><div id=c class=b></div></div>)html");
+    }
+    SECTION("overflowing spanner")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="overflow: auto; height: 120px"><div id=a class=b></div><div id=s class=s style="width: 400px"></div><div id=c class=b></div></div>)html");
+    }
+    SECTION("nested in inline")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><span id=g>Text before the block <div id=h><div id=i style="height: 25px; break-inside: avoid"></div><div id=j style="height: 25px; break-inside: avoid"></div><div id=k style="height: 25px; break-inside: avoid"></div></div> and after</span></div>)html");
+    }
+    SECTION("inline margins")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="height: 50px; column-fill: auto"><span id=g>Text<br>more<div id=h class=b style="margin-top: 15px"></div>after</span></div>)html");
+    }
+    SECTION("contained overflow")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=c style="contain: size; height: 20px"><div id=d style="height: 50px"></div></div><div id=b class=b></div></div>)html");
+    }
+    SECTION("contained twice")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b style="height: 20px"></div><div id=c style="contain: size; height: 45px"></div><div id=b class=b style="height: 25px"></div><div id=d style="contain: size; height: 35px"></div><div id=e class=b></div></div>)html");
+    }
+    SECTION("contained text")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="height: 60px"><p id=p>Text over a good few lines in the columns, more than fit in them all.</p><div id=c style="contain: size; height: 50px"></div><p id=q>More text after the contained box, over lines.</p></div>)html");
+    }
+    SECTION("vertical tall line")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="writing-mode: vertical-rl; width: 30px; height: 300px; column-fill: auto; line-height: 40px">Tall lines here</div>)html");
+    }
+    SECTION("min-content width")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m style="width: min-content; column-width: 50px">Supercalifragilistic</div><div id=n style="width: min-content; columns: 2; column-gap: 7px">Supercalifragilistic</div><div id=o style="width: max-content; column-width: 200px">Short</div>)html");
+    }
+    SECTION("pushed in an inline box")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b style="height: 20px"></div><div id=w><span id=g><div id=h style="height: 40px; break-inside: avoid"></div></span></div><div id=c class=b></div></div>)html");
+    }
+    SECTION("vertical tall line box")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="writing-mode: vertical-rl; width: 40px; height: 300px; column-fill: auto; font-size: 20px; line-height: 60px">Tall line boxes here</div>)html");
+    }
+    SECTION("contained shortages")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a class=b style="height: 25px"></div><div id=c style="contain: size; height: 40px"></div><div id=b class=b style="height: 15px"></div><div id=d style="contain: size; height: 40px"></div><div id=e class=b style="height: 35px"></div><div id=f style="contain: size; height: 40px"></div></div>)html");
+    }
+    SECTION("contained shortages in one pass")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><div id=a style="height: 10px"></div><div id=c style="contain: size; height: 35px"></div><div id=b style="height: 15px"></div><div id=d style="contain: size; height: 40px"></div><div id=e style="height: 10px"></div></div>)html");
+    }
+    SECTION("contained and lines")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m><p id=p>Text over a good few lines in the columns, more than fit in them all, and more.</p><div id=c style="contain: size; height: 45px"></div><p id=q>More text after the contained box, over lines and lines of the columns.</p><div id=d style="contain: size; height: 45px"></div></div>)html");
+    }
+    SECTION("widows")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        utf8_string(style)
+        + u8R"html(<div id=m class=m style="height: 60px; column-fill: auto; widows: 2"><span id=g>one<br>two<br><div id=h style="height: 15px"></div>three<br>four</span></div>)html");
+    }
+  }
+
   TEST_CASE("BlockLayout: lines in multi-column containers' flows match the render tree",
             "[Layout][BlockLayout][css-multicol-1][css-break-3]")
   {

@@ -2754,13 +2754,9 @@ namespace krys::web::layout
         /// @brief The spanner before it, if any.
         const ElementBox *Spanner {nullptr};
 
-        /// @brief Where its columns' top is in the container's border box: where the last layout put it,
-        /// and before laying out again, where it's guessed to be.
+        /// @brief Where its columns' top is in the container's border box, as the last layout put it (the
+        /// content box's top before the first).
         LayoutUnit Top;
-
-        /// @brief Where it's guessed to be next: below the spanner before it, by its bottom margin, as the
-        /// render tree guesses.
-        LayoutUnit NextTop;
 
         /// @brief The part of the flow it shows.
         LayoutUnit FlowTop;
@@ -2783,9 +2779,6 @@ namespace krys::web::layout
         LayoutUnit SizeContainmentShortage;
 
         bool RequiresBalancing {true};
-
-        /// @brief Whether this layout of the flow has reached it.
-        bool Flowed {false};
 
         List<Run> Runs;
 
@@ -2906,19 +2899,15 @@ namespace krys::web::layout
       /// @brief Whether the container's auto scrollbars changed, which takes laying it out afresh.
       bool ScrollbarsChanged {false};
 
-      /// @brief The set showing @p offset in the flow, as the render tree finds it: from the last set
-      /// reached, back past those starting after it, or on past those ending before it that this layout
-      /// reached.
+      /// @brief The set showing @p offset in the flow, as the render tree finds it: the last set the flow's
+      /// layout reached, or one before it that starts above the offset (when a block holding a spanner is
+      /// laid out again).
       KRYS_NODISCARD Set &SetAt(LayoutUnit offset) noexcept
       {
         auto index = Current;
         while (index > 0 && offset < Sets[index].FlowTop)
         {
           --index;
-        }
-        while (index + 1 < Sets.size() && offset >= Sets[index].FlowBottom && Sets[index + 1].Flowed)
-        {
-          ++index;
         }
         return Sets[index];
       }
@@ -2979,18 +2968,17 @@ namespace krys::web::layout
         return HeightAdjustedForSetOffset(set, height);
       }
 
-      /// @brief Gets ready for a layout of the flow: each set guesses where it is, the first layout finds
-      /// the most a column may be, and with balancing starts with no height; otherwise the columns fill the
-      /// container's height below it.
+      /// @brief Gets ready for a layout of the flow: the first layout finds the most a column may be, and
+      /// with balancing starts with no height; otherwise the columns fill the container's height below it.
       void Prepare(bool initial) noexcept
       {
         Current = 0;
         for (size_t index = 0; index < Sets.size(); ++index)
         {
           auto &set = Sets[index];
-          set.Top = set.Spanner ? set.NextTop : ContentTop;
           if (initial)
           {
+            set.Top = ContentTop;
             set.MaxColumnHeight = MaxColumnHeightFor(set);
           }
           // A set followed by a spanner balances its columns.
@@ -3009,7 +2997,6 @@ namespace krys::web::layout
           set.SizeContainmentShortage = 0_lu;
           set.FlowTop = 0_lu;
           set.FlowBottom = MaxHeight();
-          set.Flowed = !index && !set.Spanner;
         }
       }
 
@@ -3028,7 +3015,6 @@ namespace krys::web::layout
             Sets[index - 1].FlowBottom = offset;
           }
           Sets[index].FlowTop = offset;
-          Sets[index].Flowed = true;
           Current = index;
           return;
         }
@@ -4676,17 +4662,9 @@ namespace krys::web::layout
             margins.Add(laidOut.TopMargins);
             auto spannerTop = contentTop + height + margins.Collapsed();
             const auto &rect = laidOut.Fragment.BorderBoxRect;
-            if (laidOut.CollapsesThrough)
-            {
-              pendingMargins = margins;
-              pendingMargins.Add(laidOut.BottomMargins);
-            }
-            else
-            {
-              height = spannerTop - contentTop + rect.Height();
-              pendingMargins = laidOut.BottomMargins;
-            }
-            set.NextTop = spannerTop + rect.Height() + laidOut.Margin.Bottom;
+            // A spanner establishes a formatting context, so margins don't collapse through it.
+            height = spannerTop - contentTop + rect.Height();
+            pendingMargins = laidOut.BottomMargins;
             auto spannerLeft = contentLeft + laidOut.Margin.Left;
             _layoutState->EnsureGeometryForBox(*spanner).SetTopLeft({spannerLeft, spannerTop});
             auto position = LayoutPoint(spannerLeft, spannerTop);
@@ -9231,7 +9209,6 @@ namespace krys::web::layout
             {
               if (box.IsBlockLevelBox())
               {
-                widowBreakLine = null;
                 return {};
               }
               break;
