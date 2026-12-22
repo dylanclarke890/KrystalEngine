@@ -55,6 +55,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
@@ -1492,6 +1493,35 @@ namespace krys::web::painting
       context.Clip(SnapRectToDevicePixels(paddingBox, deviceScaleFactor));
     }
 
+    /// @brief The rect of the track of the slider @p fragment, whose border box is at @p borderBox, shows,
+    /// relative to it; empty if it shows none.
+    KRYS_NODISCARD RectI SliderTrackRect(const BoxFragment &fragment, const LayoutRect &borderBox,
+                                         const FragmentPaintScope &scope) noexcept
+    {
+      const auto *slider = layout::SliderOf(scope.Tree->GeneratingElement(*fragment.GeneratingBox));
+      if (!slider)
+      {
+        return {};
+      }
+      // It's in the slider's container.
+      for (const auto &container : fragment.Children)
+      {
+        for (const auto &track : container.Children)
+        {
+          if (scope.Tree->GeneratingElement(*track.GeneratingBox) == slider->SliderTrackElement())
+          {
+            auto rect = track.BorderBoxRect;
+            rect.MoveBy(container.BorderBoxRect.Location());
+            rect.MoveBy(borderBox.Location());
+            auto snapped = SnappedRectI(rect);
+            snapped.MoveBy(-SnappedRectI(borderBox).Location());
+            return snapped;
+          }
+        }
+      }
+      return {};
+    }
+
     void PaintBoxDecorations(GraphicsContext &context, const BoxFragment &fragment,
                              const LayoutRect &borderBox, const FragmentPaintScope &scope,
                              float deviceScaleFactor) noexcept
@@ -1569,7 +1599,8 @@ namespace krys::web::painting
       auto bordersFirst = bleed == BleedAvoidance::BackgroundOverBorder;
       auto paintsStyle =
         !control
-        || theme.PaintControl(context, *control, style, decorationRect, ControlPaintPhase::Background);
+        || theme.PaintControl(context, *control, style, decorationRect, ControlPaintPhase::Background,
+                              SliderTrackRect(fragment, decorationRect, scope));
       if (paintsStyle && fragment.PaintsOwnBorders && bordersFirst)
       {
         PaintFragmentBorders(context, style, decorationRect, deviceScaleFactor, RectEdges<bool> {true},

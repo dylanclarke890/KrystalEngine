@@ -18,6 +18,7 @@
 #include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"

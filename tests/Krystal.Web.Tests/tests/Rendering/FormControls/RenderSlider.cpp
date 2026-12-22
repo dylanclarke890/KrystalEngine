@@ -160,7 +160,7 @@ layer at (0,0) size 800x66
     auto &renderer = *fixture.ById(u8"range").Renderer();
     auto part = RenderTheme::Singleton().CreateControlPart(renderer.Style().UsedAppearance());
     REQUIRE(part);
-    RenderTheme::Singleton().UpdateControlPartForRenderer(*part, renderer);
+    RenderTheme::Singleton().UpdateControlPart(*part, *renderer.GetElement(), {});
     CHECK(Downcast<SliderTrackPart>(*part).TickRatios() == List<double> {0.25, 0.1});
   }
 }

@@ -22,6 +22,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web
@@ -38,16 +39,7 @@ namespace krys::web
 
   Maybe<LayoutUnit> RenderSlider::TickedTrackHeight() const noexcept
   {
-    auto &input = InputElement();
-    if (Style().UsedAppearance() != css::computed::Appearance::SliderHorizontal || !input.List())
-    {
-      return {};
-    }
-    auto &theme = RenderTheme::Singleton();
-    int32 offsetFromCenter = theme.SliderTickOffsetFromTrackCenter();
-    LayoutUnit trackHeight(offsetFromCenter < 0 ? -2 * offsetFromCenter
-                                                : 2 * (offsetFromCenter + theme.SliderTickSize().Height()));
-    return LayoutUnit(trackHeight.ToFloat() * Style().UsedZoom());
+    return layout::SliderTicksHeight(InputElement(), Style());
   }
 
   RenderBox::LogicalExtentComputedValues
@@ -80,7 +72,7 @@ namespace krys::web
       return;
     }
 
-    maxLogicalWidth = LayoutUnit(DefaultTrackLength * Style().UsedZoom());
+    maxLogicalWidth = layout::SliderTrackLength(Style());
     auto &logicalWidth = Style().LogicalWidth();
     if (logicalWidth.IsCalculated())
     {

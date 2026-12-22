@@ -1767,6 +1767,76 @@ namespace krys::boo::tests
       u8R"html(otate(20deg)"></span>)html");
   }
 
+  TEST_CASE("FragmentPainting: ranges match the render tree's", "[FragmentPainting][html-ranges]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "ranges", u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+                u8R"html(/style><input type=range value=20> <input type=range value=70 disabled><input )html"
+                u8R"html(type=range value=30 dir=rtl> <input type=range value=30 style="accent-color: r)html"
+                u8R"html(ed; width: 80px"><br><input type=range value=60 style="background: yellow; bor)html"
+                u8R"html(der: 3px solid blue; padding: 4px; box-shadow: 2px 2px 3px"> <input type=range)html"
+                u8R"html( value=50 style="appearance: none; background: lime"><br><input type=range val)html"
+                u8R"html(ue=40 style="color-scheme: dark"> <input type=range min=5 max=5>)html");
+
+    CheckFragmentPaintingMatchesRenderTree(
+      "focused range",
+      u8R"html(<!DOCTYPE html><style>input:focus { outline: auto } #b:focus { outline: 2px so)html"
+      u8R"html(lid red }</style><input id=a type=range value=20>)html",
+      {},
+      [](web::Document &document)
+      {
+        document.Selection().SetFocused(true);
+        Downcast<web::HTMLElement>(*document.GetElementById(u8"a")).Focus();
+      });
+
+    CheckFragmentPaintingMatchesRenderTree(
+      "vertical ranges",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><input type=range value=20 style="writing-mode: vertical-lr"> <input ty)html"
+      u8R"html(pe=range value=20 style="writing-mode: vertical-rl; direction: rtl"> <input ty)html"
+      u8R"html(pe=range value=20 style="writing-mode: sideways-lr; accent-color: green"><data)html"
+      u8R"html(list id=ticks><option value=0><option value=30><option value=100></datalist> <)html"
+      u8R"html(input type=range value=70 list=ticks style="writing-mode: vertical-lr">)html");
+
+    CheckFragmentPaintingMatchesRenderTree(
+      "range ticks",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><datalist id=ticks><option value=0><option value=30><option value=100><)html"
+      u8R"html(/datalist><input type=range list=ticks value=10> <input type=range list=ticks )html"
+      u8R"html(dir=rtl value=10 style="color: red"><br><input type=range list=ticks style="zo)html"
+      u8R"html(om: 1.5; padding: 3px 9.5px; margin-left: 3.3px"><br><style>#t::-webkit-slider)html"
+      u8R"html(-runnable-track { margin: 0 20px } #u::-webkit-slider-thumb { width: 40px; hei)html"
+      u8R"html(ght: 10px } </style><input id=t type=range list=ticks> <input id=u type=range )html"
+      u8R"html(list=ticks>)html");
+  }
+
+  TEST_CASE("FragmentPainting: progress bars match the render tree's",
+            "[FragmentPainting][html-progress-bars]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "progress bars",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><progress value=1 max=4></progress><br><progress value=0></progress> <p)html"
+      u8R"html(rogress value=1 style="width: 70.5px; accent-color: red"></progress><br><progr)html"
+      u8R"html(ess value=0.3 style="margin: 6px; border: 2px solid red; padding: 3px; backgro)html"
+      u8R"html(und: yellow; height: 40px"></progress><br><progress value=0.3 dir=rtl style="m)html"
+      u8R"html(argin-left: 20.4px"></progress><br><progress value=0.3 style="appearance: none)html"
+      u8R"html(; height: 21px"></progress> <progress value=0.3 style="color-scheme: dark"></p)html"
+      u8R"html(rogress>)html");
+  }
+
+  TEST_CASE("FragmentPainting: meters match the render tree's", "[FragmentPainting][html-meters]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "meters", u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+                u8R"html(/style><meter value=0.6></meter> <meter min=1 max=5 value=2 low=3 high=4 optim)html"
+                u8R"html(um=5></meter> <meter min=1 max=5 value=3.5 low=3 high=4 optimum=5></meter><br>)html"
+                u8R"html(<meter value=0.7 style="width: 170.5px; height: 31px; border: 2px dashed red; )html"
+                u8R"html(padding: 3px; background: yellow; border-radius: 9px"></meter> <meter dir=rtl )html"
+                u8R"html(value=0.25></meter><br><meter value=1 style="appearance: none; border: 4px sol)html"
+                u8R"html(id blue"></meter>)html");
+  }
+
   TEST_CASE("FragmentPainting: boxes smaller than their scrollbars match the render tree's",
             "[FragmentPainting][css-overflow-3]")
   {

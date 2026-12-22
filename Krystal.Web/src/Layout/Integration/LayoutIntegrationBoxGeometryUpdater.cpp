@@ -305,7 +305,7 @@ namespace krys::web::layout_integration
         return null;
       }
 
-      auto borderBoxBottom = renderBox.Height();
+      auto borderBoxBottom = renderBox.LogicalHeight();
       auto marginBoxBottom = renderBox.MarginBoxLogicalHeight(writingMode)
                              - (writingMode.IsHorizontal() ? renderBox.MarginTop() : renderBox.MarginRight());
 

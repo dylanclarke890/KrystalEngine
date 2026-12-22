@@ -24,6 +24,7 @@ namespace krys::web
   private:
     WeakPtr<html::ProgressValueElement> _valueElement;
     bool _isDeterminate {false};
+    MonotonicTime::duration _animationStartTime {MonotonicTime::Now()};
 
   public:
     explicit HTMLProgressElement(Document &document) noexcept;
@@ -65,6 +66,12 @@ namespace krys::web
     KRYS_NODISCARD bool IsDeterminate() const noexcept
     {
       return _isDeterminate;
+    }
+
+    /// @brief When the bar last became indeterminate, which its animation starts from.
+    KRYS_NODISCARD MonotonicTime::duration AnimationStartTime() const noexcept
+    {
+      return _animationStartTime;
     }
 
   protected:

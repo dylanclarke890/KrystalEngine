@@ -70,6 +70,7 @@
 #include "Krystal.Web/Platform/LocalizedStrings.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMeter.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
+#include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -440,9 +441,8 @@ namespace krys::web
 
   namespace
   {
-    void UpdateMeterPartForRenderer(MeterPart &meterPart, const RenderMeter &renderMeter) noexcept
+    void UpdateMeterPart(MeterPart &meterPart, const HTMLMeterElement &element) noexcept
     {
-      auto &element = *renderMeter.MeterElement();
       MeterPart::GaugeRegion gaugeRegion {};
 
       switch (element.GetGaugeRegion())
@@ -462,44 +462,29 @@ namespace krys::web
       meterPart.SetMaximum(element.Max());
     }
 
-    void UpdateProgressBarPartForRenderer(ProgressBarPart &progressBarPart,
-                                          const RenderProgress &renderProgress) noexcept
+    void UpdateProgressBarPart(ProgressBarPart &progressBarPart, const HTMLProgressElement &element) noexcept
     {
-      progressBarPart.SetPosition(renderProgress.Position());
-      progressBarPart.SetAnimationStartTime(renderProgress.AnimationStartTime());
+      progressBarPart.SetPosition(element.Position());
+      progressBarPart.SetAnimationStartTime(element.AnimationStartTime());
     }
 
-    void UpdateSliderTrackPartForRenderer(SliderTrackPart &sliderTrackPart,
-                                          const RenderElement &renderer) noexcept
+    void UpdateSliderTrackPart(SliderTrackPart &sliderTrackPart, const web::HTMLInputElement &input,
+                               const RectI &trackRect) noexcept
     {
-      auto &input = Downcast<web::HTMLInputElement>(*renderer.GetElement());
       krys_debug_assert(input.IsRangeControl());
 
       SizeI thumbSize;
-      if (auto *thumbRenderer = input.SliderThumbElement()->Renderer())
+      if (const auto *thumbStyle = input.SliderThumbElement()->ExistingComputedStyle();
+          thumbStyle && thumbStyle->Display() != css::computed::Display::None)
       {
-        const auto &thumbStyle = thumbRenderer->Style();
-
-        auto fixedWidth = thumbStyle.Width().TryFixed();
-        auto fixedHeight = thumbStyle.Height().TryFixed();
+        auto fixedWidth = thumbStyle->Width().TryFixed();
+        auto fixedHeight = thumbStyle->Height().TryFixed();
         auto thumbWidth =
-          fixedWidth ? static_cast<int32>(fixedWidth->ResolveZoom(thumbStyle.UsedZoomForLength())) : 0;
+          fixedWidth ? static_cast<int32>(fixedWidth->ResolveZoom(thumbStyle->UsedZoomForLength())) : 0;
         auto thumbHeight =
-          fixedHeight ? static_cast<int32>(fixedHeight->ResolveZoom(thumbStyle.UsedZoomForLength())) : 0;
+          fixedHeight ? static_cast<int32>(fixedHeight->ResolveZoom(thumbStyle->UsedZoomForLength())) : 0;
 
         thumbSize = {thumbWidth, thumbHeight};
-      }
-
-      RectI trackBounds;
-      if (auto *trackRenderer = input.SliderTrackElement()->Renderer())
-      {
-        trackBounds = trackRenderer->AbsoluteBoundingBoxRectIgnoringTransforms();
-
-        // We can ignoring transforms because transform is handled by the graphics context.
-        auto sliderBounds = renderer.AbsoluteBoundingBoxRectIgnoringTransforms();
-
-        // Make position relative to the transformed ancestor element.
-        trackBounds.MoveBy(-sliderBounds.Location());
       }
 
       double minimum = input.Minimum();
@@ -523,7 +508,7 @@ namespace krys::web
       }
 
       sliderTrackPart.SetThumbSize(thumbSize);
-      sliderTrackPart.SetTrackBounds(trackBounds);
+      sliderTrackPart.SetTrackBounds(trackRect);
       sliderTrackPart.SetThumbPosition(thumbPosition);
       sliderTrackPart.SetTickRatios(krys::move(tickRatios));
     }
@@ -592,24 +577,43 @@ namespace krys::web
     return nullptr;
   }
 
-  void RenderTheme::UpdateControlPartForRenderer(ControlPart &part, const RenderElement &renderer) noexcept
+  void RenderTheme::UpdateControlPart(ControlPart &part, const web::Element &element,
+                                      const RectI &sliderTrackRect) noexcept
   {
     if (auto *meterPart = DynamicDowncast<MeterPart>(part))
     {
-      UpdateMeterPartForRenderer(*meterPart, Downcast<RenderMeter>(renderer));
-      return;
+      UpdateMeterPart(*meterPart, Downcast<HTMLMeterElement>(Downcast<web::HTMLElement>(element)));
     }
-
-    if (auto *progressBarPart = DynamicDowncast<ProgressBarPart>(part))
+    else if (auto *progressBarPart = DynamicDowncast<ProgressBarPart>(part))
     {
-      UpdateProgressBarPartForRenderer(*progressBarPart, Downcast<RenderProgress>(renderer));
-      return;
+      UpdateProgressBarPart(*progressBarPart,
+                            Downcast<HTMLProgressElement>(Downcast<web::HTMLElement>(element)));
     }
-
-    if (auto *sliderTrackPart = DynamicDowncast<SliderTrackPart>(part))
+    else if (auto *sliderTrackPart = DynamicDowncast<SliderTrackPart>(part))
     {
-      UpdateSliderTrackPartForRenderer(*sliderTrackPart, renderer);
-      return;
+      UpdateSliderTrackPart(*sliderTrackPart,
+                            Downcast<web::HTMLInputElement>(Downcast<web::HTMLElement>(element)),
+                            sliderTrackRect);
+    }
+  }
+
+  namespace
+  {
+    /// @brief The rect of the track of the slider @p renderer shows, relative to its border box; empty if it
+    /// shows none.
+    KRYS_NODISCARD RectI SliderTrackRectOf(const RenderBox &renderer) noexcept
+    {
+      const auto *slider = DynamicDowncast<RenderSlider>(renderer);
+      const auto *track = slider ? slider->InputElement().SliderTrackElement() : nullptr;
+      const auto *trackRenderer = track ? track->Renderer() : nullptr;
+      if (!trackRenderer)
+      {
+        return {};
+      }
+      // Transforms are the graphics context's.
+      auto rect = trackRenderer->AbsoluteBoundingBoxRectIgnoringTransforms();
+      rect.MoveBy(-renderer.AbsoluteBoundingBoxRectIgnoringTransforms().Location());
+      return rect;
     }
   }
 
@@ -753,7 +757,7 @@ namespace krys::web
 
   bool RenderTheme::PaintControl(GraphicsContext &context, const web::Element &element,
                                  const css::ComputedStyle &style, const LayoutRect &rect,
-                                 ControlPaintPhase phase) const noexcept
+                                 ControlPaintPhase phase, const RectI &sliderTrackRect) const noexcept
   {
     auto appearance = style.UsedAppearance();
     auto drawsPart = phase == ControlPaintPhase::Background ? CanCreateControlPartForBackground(appearance)
@@ -765,6 +769,7 @@ namespace krys::web
     }
     if (auto part = CreateControlPart(appearance))
     {
+      UpdateControlPart(*part, element, sliderTrackRect);
       DrawControlPart(context, *part, element, style, rect);
     }
     return false;
@@ -790,10 +795,9 @@ namespace krys::web
       return false;
     }
 
-    UpdateControlPartForRenderer(part, box);
-
     if (const auto *element = box.GetElement())
     {
+      UpdateControlPart(part, *element, SliderTrackRectOf(box));
       DrawControlPart(paintInfo.Context(), part, *element, box.Style(), rect);
     }
     return false;

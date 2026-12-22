@@ -92,6 +92,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp"
@@ -105,6 +106,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
+#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include <algorithm>
@@ -4111,9 +4113,17 @@ namespace krys::web::layout
             flexHeight =
               BlockLayoutClamp(ExplicitIntrinsicInnerSize(box, false).value_or(0_lu), minHeight, maxHeight);
           }
+          // A slider's container has room for its ticks, whatever it holds.
+          auto ticksHeight = flexHeight ? null : SliderContainerTicksHeight(box);
+          if (ticksHeight)
+          {
+            flexHeight =
+              BlockLayoutClamp(std::max(0_lu, *ticksHeight - verticalBorderAndPadding), minHeight, maxHeight);
+          }
           auto flex = LayoutFlexItems(box, usedWidth, flexHeight, minHeight, maxHeight,
                                       LayoutPoint(childContentLeft, contentTop), childFloats, fragment);
-          contentHeight = flex.Height;
+          contentHeight = ticksHeight ? *flexHeight : flex.Height;
+          MoveSliderThumb(box, fragment);
           baseline = lastBaseline = flex.LastBaseline;
           firstBaseline = flex.FirstBaseline;
           flexItemsBottom = flex.ItemsBottom;
@@ -4556,9 +4566,20 @@ namespace krys::web::layout
           if (height < 0)
           {
             // Scrollbars that don't fit in it take what room there is.
-            verticalBorderAndPadding -= std::min(-height, verticalScrollbars);
+            auto shortfall = std::min(-height, verticalScrollbars);
+            verticalBorderAndPadding -= shortfall;
+            verticalScrollbars -= shortfall;
             height = 0_lu;
           }
+        }
+        if (ThemedProgressBarOf(_tree.GeneratingElement(box), style))
+        {
+          // As high as the bar the theme draws, whatever its style says.
+          LayoutUnit barHeight(RenderTheme::Singleton().ProgressBarRectForBounds({}).Height());
+          verticalScrollbars =
+            std::clamp(barHeight - (verticalBorderAndPadding - verticalScrollbars), 0_lu, verticalScrollbars);
+          verticalBorderAndPadding = std::min(verticalBorderAndPadding, barHeight);
+          height = barHeight - verticalBorderAndPadding;
         }
         // In quirks mode, the root and the body fill the viewport, less their margins, and the body's less
         // the root's margins, borders and padding.
@@ -4589,6 +4610,7 @@ namespace krys::web::layout
                                      krys::move(placeholder->Fragment));
           }
         }
+        geometry.SetSpaceForScrollbar(LayoutSize(horizontalScrollbars, verticalScrollbars));
         geometry.SetContentBoxWidth(usedWidth);
         geometry.SetContentBoxHeight(height);
         fragment.BorderBoxRect =
@@ -4760,6 +4782,42 @@ namespace krys::web::layout
           }
         }
         return nullptr;
+      }
+
+      /// @brief The slider whose container part generated @p box, if one did.
+      KRYS_NODISCARD const HTMLInputElement *SliderOfContainer(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        const auto *slider = element ? SliderOf(dom::TreeTraversal::ShadowHost(*element)) : nullptr;
+        return slider && slider->SliderTrackElement()->ParentNode() == element ? slider : nullptr;
+      }
+
+      /// @brief The border box height the ticks of the slider whose container @p box is need, if it's one
+      /// with ticks.
+      KRYS_NODISCARD Maybe<LayoutUnit> SliderContainerTicksHeight(const ElementBox &box) const noexcept
+      {
+        const auto *slider = SliderOfContainer(box);
+        const auto *style = slider ? slider->ExistingComputedStyle() : nullptr;
+        return style ? SliderTicksHeight(*slider, *style) : null;
+      }
+
+      /// @brief If @p box is a slider's container, laid out in @p fragment, moves the thumb from the start of
+      /// its track to where its value is along it.
+      void MoveSliderThumb(const ElementBox &box, BoxFragment &fragment) const noexcept
+      {
+        const auto *slider = SliderOfContainer(box);
+        const auto *trackBox = slider ? BoxOfPart(box, slider->SliderTrackElement()) : nullptr;
+        const auto *thumbBox = trackBox ? BoxOfPart(*trackBox, slider->SliderThumbElement()) : nullptr;
+        auto track = thumbBox ? FragmentUnder(fragment, *trackBox) : null;
+        auto thumb = track ? FragmentUnder(*track->Fragment, *thumbBox) : null;
+        if (!thumb)
+        {
+          return;
+        }
+        auto &thumbRect = thumb->Fragment->BorderBoxRect;
+        LayoutUnit offset {SliderThumbFraction(*slider)
+                           * (track->Fragment->ContentBoxRect.Width() - thumbRect.Width())};
+        thumbRect.Move(box.Style().IsLeftToRightDirection() ? offset : -offset, 0_lu);
       }
 
       /// @brief Whether @p box holds a text control's text.
@@ -8930,6 +8988,20 @@ namespace krys::web::layout
           _inlineContentLayouts.insert_or_assign(&box, krys::move(laidOut));
           return;
         }
+        if (SliderOf(_tree.GeneratingElement(box)))
+        {
+          // A slider stands on the line, its bottom margin below it, unless its writing mode isn't the line's
+          // or layout containment leaves it no baseline.
+          if (!box.IsLayoutContainmentBox()
+              && box.Style().GetWritingMode().ComputedWritingMode()
+                   == box.Parent().Style().GetWritingMode().ComputedWritingMode())
+          {
+            const_cast<ElementBox &>(box).SetBaselineForIntegration(
+              laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height());
+          }
+          _inlineContentLayouts.insert_or_assign(&box, krys::move(laidOut));
+          return;
+        }
         const auto *control = TextControlOf(_tree.GeneratingElement(box));
         // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
         // visible, when it's the bottom margin edge (which the line takes when the box gives none).
@@ -10944,6 +11016,12 @@ namespace krys::web::layout
                            ? MinimumFromControlWidth(style, maximum) - scrollbars.Left - scrollbars.Right
                            : maximum;
           return {minimum, maximum};
+        }
+        if (SliderOf(_tree.GeneratingElement(box)))
+        {
+          auto length = SliderTrackLength(style);
+          return contained ? IntrinsicWidths {}
+                           : IntrinsicWidths {MinimumFromControlWidth(style, length), length};
         }
         if (const auto *control = box.IsReplacedBox() ? nullptr : TextControlOf(_tree.GeneratingElement(box));
             control && style.FieldSizing() != css::computed::FieldSizing::Content)

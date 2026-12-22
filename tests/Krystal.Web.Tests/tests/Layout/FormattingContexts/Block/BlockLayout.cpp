@@ -4811,6 +4811,15 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html(s style="width: 60px; min-height: 12px; max-height: 5px">x</div><div id=c clas)html"
         u8R"html(s=s style="aspect-ratio: 4; width: 40px; padding: 10px">x</div>)html");
     }
+    SECTION("on a line")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+        u8R"html(.s { overflow: scroll; box-sizing: border-box; border: 1px solid; display: inl)html"
+        u8R"html(ine-block }</style>text <div id=a class=s style="width: 9px; height: 6px">x</d)html"
+        u8R"html(iv> <div id=b class=s style="width: 9px; aspect-ratio: 1">x</div> <div id=c cl)html"
+        u8R"html(ass=s style="width: 60px; height: 9px; vertical-align: top">x</div> text)html");
+    }
     SECTION("shrunk to fit")
     {
       CheckBlockLayoutMatchesRenderTree(
@@ -4868,6 +4877,207 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     const auto &bothEdges = body.Children[2];
     CHECK(BlockLayoutRectText(bothEdges.BorderBoxRect) == u8"(0,47) 20x12");
     CHECK(BlockLayoutRectText(bothEdges.ContentBoxRect) == u8"(22,1) 0x10");
+  }
+
+  TEST_CASE("BlockLayout: ranges match the render tree", "[Layout][BlockLayout][html-ranges]")
+  {
+    SECTION("ranges")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <input id=a type=range> <input id=b type=range value=0> <input id=)html"
+        u8R"html(c type=range value=100> <input id=d type=range min=10 max=20 value=12.3 step=a)html"
+        u8R"html(ny> <input id=e type=range value=30 style="width: 77.5px"> <input id=f type=ra)html"
+        u8R"html(nge min=5 max=5> text)html");
+    }
+    SECTION("range displays")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><input id=a type=range style="display: block" value=20><input id=b type)html"
+        u8R"html(=range style="display: grid" value=20><input id=c type=range style="display: i)html"
+        u8R"html(nline"><input id=d type=range style="float: right"><input id=e type=range styl)html"
+        u8R"html(e="position: absolute; right: 10px; top: 200px"><input id=f type=range style=")html"
+        u8R"html(display: flex; flex-direction: column; height: 60px; width: 90px">)html");
+    }
+    SECTION("range sizes")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><input id=a type=range style="height: 10px"><input id=b type=range styl)html"
+        u8R"html(e="height: 50px; border: 2px solid; padding: 3px 7px; margin: 5px 6px 9px"><in)html"
+        u8R"html(put id=c type=range style="width: 12px"><input id=d type=range style="width: 1)html"
+        u8R"html(00%; max-width: 200px"><input id=e type=range style="min-height: 44px; box-siz)html"
+        u8R"html(ing: border-box; padding: 4px"><input id=f type=range style="zoom: 1.5" value=)html"
+        u8R"html(25>)html");
+    }
+    SECTION("ranges shrunk to fit")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><div id=a style="float: left; border: 1px solid"><input id=b type=range)html"
+        u8R"html(></div><div id=c style="float: left; width: min-content; border: 1px solid"><i)html"
+        u8R"html(nput id=d type=range style="width: 50%"></div><div id=e style="float: left; wi)html"
+        u8R"html(dth: min-content; border: 1px solid"><input id=f type=range style="width: calc)html"
+        u8R"html((20px + 10%)"></div><div id=g style="float: left; width: min-content"><input i)html"
+        u8R"html(d=h type=range style="contain: size; height: 30px"></div><div id=i style="floa)html"
+        u8R"html(t: left"><input id=j type=range style="contain: inline-size; contain-intrinsic)html"
+        u8R"html(-width: 50px"></div>)html");
+    }
+    SECTION("range directions")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><input id=a type=range dir=rtl value=20> <input id=b type=range value=2)html"
+        u8R"html(0 style="writing-mode: vertical-lr"> <input id=c type=range value=20 style="wr)html"
+        u8R"html(iting-mode: vertical-rl; direction: rtl"> <input id=d type=range value=20 styl)html"
+        u8R"html(e="writing-mode: sideways-lr"> <input id=e type=range value=20 style="writing-)html"
+        u8R"html(mode: vertical-lr; width: 40px; height: 90px">)html");
+    }
+    SECTION("range ticks")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><datalist id=ticks><option value=0><option value=30><option value=100><)html"
+        u8R"html(/datalist><input id=a type=range list=ticks> <input id=b type=range list=ticks)html"
+        u8R"html( style="height: 14px"> <input id=c type=range list=ticks style="zoom: 2; paddi)html"
+        u8R"html(ng: 3px"> <input id=d type=range list=ticks style="appearance: none"> <input i)html"
+        u8R"html(d=e type=range list=ticks style="writing-mode: vertical-lr"> <input id=f type=)html"
+        u8R"html(range list=ticks style="max-height: 25px"> <input id=g type=range list=none>)html");
+    }
+    SECTION("ranges without an appearance")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><input id=a type=range style="appearance: none" value=40> <style>#b::-w)html"
+        u8R"html(ebkit-slider-thumb { appearance: none; width: 9px; height: 31px; margin-top: 4)html"
+        u8R"html(px } #b::-webkit-slider-runnable-track { height: 12px; border: 2px solid; padd)html"
+        u8R"html(ing: 0 3px } #c::-webkit-slider-runnable-track { display: flex } #c::-webkit-s)html"
+        u8R"html(lider-container { padding: 5px; height: 40px }</style><input id=b type=range s)html"
+        u8R"html(tyle="appearance: none" value=40> <input id=c type=range list=ticks value=70><)html"
+        u8R"html(datalist id=ticks><option value=0><option value=30><option value=100></datalis)html"
+        u8R"html(t>)html");
+    }
+    SECTION("range baselines")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <input id=a type=range style="contain: layout; margin-bottom: 9px")html"
+        u8R"html(> text)html");
+    }
+    SECTION("range items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><div id=a style="display: flex; height: 50px; width: 300px"><input id=b)html"
+        u8R"html( type=range value=10><input id=c type=range style="flex: 1" value=10><span>tex)html"
+        u8R"html(t</span></div><div id=d style="display: flex; align-items: baseline"><input id)html"
+        u8R"html(=e type=range><span>text</span></div><div id=f style="display: grid; width: 20)html"
+        u8R"html(0px"><input id=g type=range value=60></div><table><tr><td id=h style="vertical)html"
+        u8R"html(-align: baseline; font-size: 40px; line-height: 50px">x<td id=i style="vertica)html"
+        u8R"html(l-align: baseline"><input id=j type=range></table>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: progress bars match the render tree", "[Layout][BlockLayout][html-progress-bars]")
+  {
+    SECTION("progress bars")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <progress id=a value=1 max=4></progress> <progress id=b></progress)html"
+        u8R"html(> <progress id=c value=0.5 style="height: 40px; width: 70px"></progress> <prog)html"
+        u8R"html(ress id=d value=0 style="border: 5px solid; padding: 3px; margin: 4px"></progr)html"
+        u8R"html(ess> text)html");
+    }
+    SECTION("progress bar displays")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><progress id=a style="display: block"></progress><progress id=b style=")html"
+        u8R"html(display: flex"></progress><progress id=c style="display: inline"></progress><p)html"
+        u8R"html(rogress id=d style="float: left"></progress><progress id=e style="position: ab)html"
+        u8R"html(solute; top: 100px; bottom: 100px; left: 4px"></progress><progress id=f style=)html"
+        u8R"html("display: none"></progress><progress id=g style="min-height: 30px; zoom: 2"></)html"
+        u8R"html(progress><progress id=h style="overflow: hidden"></progress>)html");
+    }
+    SECTION("progress bars without an appearance")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><progress id=a value=1 max=4 style="appearance: none"></progress> <prog)html"
+        u8R"html(ress id=b style="appearance: none; height: 30px; border: 1px solid; padding: 2)html"
+        u8R"html(px"></progress> <progress id=c value=1 style="appearance: none; display: block)html"
+        u8R"html("></progress><progress id=d dir=rtl value=0.3 style="appearance: none"></progr)html"
+        u8R"html(ess>)html");
+    }
+    SECTION("progress bar items")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><div id=a style="display: flex; height: 50px; width: 300px"><progress i)html"
+        u8R"html(d=b></progress><progress id=c style="flex: 1; align-self: center"></progress><)html"
+        u8R"html(/div><div id=d style="display: flex; flex-direction: column; height: 60px"><pr)html"
+        u8R"html(ogress id=e style="flex: 1"></progress><progress id=f></progress></div><div id)html"
+        u8R"html(=g style="display: grid; grid: 30px / 90px"><progress id=h style="width: auto")html"
+        u8R"html(></progress></div><div id=i style="float: left; width: min-content"><progress )html"
+        u8R"html(id=j style="width: 50%"></progress></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: a progress bar's scrollbars don't move it",
+            "[Layout][BlockLayout][html-progress-bars]")
+  {
+    // The render tree puts one that always has scrollbars, which don't fit in the bar, below the line.
+    ResolverFixture fixture {AhemDocument(u8"body { margin: 0 } progress { vertical-align: baseline }",
+                                          u8"x<progress style='overflow: scroll'></progress>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto &body = fragments.Children[0].Children[0];
+    CHECK(BlockLayoutRectText(body.Children[0].BorderBoxRect) == u8"(10,2) 100x6");
+  }
+
+  TEST_CASE("BlockLayout: meters match the render tree", "[Layout][BlockLayout][html-meters]")
+  {
+    SECTION("meters")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style>text <meter id=a value=0.6></meter> <meter id=b min=1 max=5 value=2 low)html"
+        u8R"html(=3 high=4 optimum=5></meter> <meter id=c value=0 style="width: 70.5px; height:)html"
+        u8R"html( 21px; border: 2px solid; padding: 3px"></meter> <meter id=d dir=rtl value=0.2)html"
+        u8R"html(5></meter> <meter id=e value=1 style="appearance: none"></meter> text)html");
+    }
+    SECTION("meter displays")
+    {
+      CheckBlockLayoutMatchesRenderTree(
+        u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+        u8R"html(/style><meter id=a value=0.6 style="display: block"></meter><meter id=b value=)html"
+        u8R"html(0.6 style="display: flex"></meter><meter id=c value=0.6 style="display: inline)html"
+        u8R"html("></meter><meter id=d value=0.6 style="float: left; height: auto; width: auto")html"
+        u8R"html(></meter><div style="display: flex; height: 40px"><meter id=e value=0.6 style=)html"
+        u8R"html("height: auto"></meter></div><meter id=f value=0.6 style="overflow: hidden"></)html"
+        u8R"html(meter>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: a slider is centred on a vertical line", "[Layout][BlockLayout][html-ranges]")
+  {
+    // Vertical lines align the centres of their boxes; the render tree stands a slider on its bottom edge
+    // there, as on a horizontal line, which makes the line wider.
+    for (auto style : {u8"", u8"writing-mode: vertical-lr"})
+    {
+      ResolverFixture fixture {AhemDocument(
+        u8"body { margin: 0 } div { writing-mode: vertical-rl; height: 300px } input { margin: 0 }",
+        utf8_string(u8"<div>x<input type=range style='") + style + u8"'></div>")};
+      (void)fixture.Document->UpdateLayout();
+      auto tree = BoxTree::Build(*fixture.Document);
+      auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      const auto &div = fragments.Children[0].Children[0].Children[0];
+      CHECK(div.BorderBoxRect.Width() == 20_lu);
+      CHECK(BlockLayoutRectText(div.Children[0].BorderBoxRect) == u8"(0,10) 20x129");
+    }
   }
 
   TEST_CASE("BlockLayout: a sideways line fits a button's borders and padding",

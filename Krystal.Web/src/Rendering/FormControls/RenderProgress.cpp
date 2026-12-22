@@ -61,6 +61,11 @@ namespace krys::web
     RenderProgress::ComputeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const noexcept
   {
     auto computedValues = RenderBox::ComputeLogicalHeight(logicalHeight, logicalTop);
+    // Without a native appearance, it's the element's inner part, as high as its style says.
+    if (!css::computed::IsNativeAppearance(Style().UsedAppearance()))
+    {
+      return computedValues;
+    }
     LayoutRect frame = FrameRect();
     if (IsHorizontalWritingMode())
     {
@@ -70,7 +75,7 @@ namespace krys::web
     {
       frame.SetWidth(computedValues.Extent);
     }
-    SizeI frameSize = RenderTheme::Singleton().ProgressBarRectForBounds(*this, SnappedRectI(frame)).Size();
+    SizeI frameSize = RenderTheme::Singleton().ProgressBarRectForBounds(SnappedRectI(frame)).Size();
     computedValues.Extent = LayoutUnit(IsHorizontalWritingMode() ? frameSize.Height() : frameSize.Width());
     return computedValues;
   }
@@ -85,7 +90,8 @@ namespace krys::web
     {
       return 0;
     }
-    auto elapsed = std::chrono::duration_cast<Seconds>(MonotonicTime::Now() - _animationStartTime);
+    auto elapsed =
+      std::chrono::duration_cast<Seconds>(MonotonicTime::Now() - ProgressElement()->AnimationStartTime());
     return std::fmod(elapsed.count(), duration.count()) / duration.count();
   }
 
@@ -121,7 +127,6 @@ namespace krys::web
     _animating = animating;
     if (_animating)
     {
-      _animationStartTime = MonotonicTime::Now();
       _animationTimer.StartOneShot(repeatInterval);
     }
     else

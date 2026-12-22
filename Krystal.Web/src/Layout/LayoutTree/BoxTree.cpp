@@ -34,6 +34,7 @@
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -422,10 +423,16 @@ namespace krys::web::layout
         auto isButton = HasButtonLayout(*element, display);
         const auto *menuList = MenuListOf(element);
         auto isListBox = ListBoxOf(element) != nullptr;
-        if (isButton || menuList || isListBox || TextControlOf(element))
+        auto isProgressBar = ThemedProgressBarOf(element, *style) != nullptr;
+        if (isButton || menuList || isListBox || isProgressBar || TextControlOf(element))
         {
           display = css::computed::IsInlineType(display) ? css::computed::Display::InlineBlock
                                                          : css::computed::Display::Block;
+        }
+        else if (SliderOf(element))
+        {
+          display = css::computed::IsInlineType(display) ? css::computed::Display::InlineFlex
+                                                         : css::computed::Display::Flex;
         }
         auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
@@ -488,9 +495,10 @@ namespace krys::web::layout
         {
           AppendMenuListChildren(*box, *menuList);
         }
-        else if (isListBox)
+        else if (isListBox || isProgressBar)
         {
-          // Its options and groups are rows it lays out and paints itself.
+          // A list box's options and groups are rows it lays out and paints itself, and the theme draws a
+          // progress bar's parts.
         }
         else if (isFlex)
         {

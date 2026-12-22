@@ -114,7 +114,7 @@ namespace krys::web
     KRYS_NODISCARD MonotonicTime::duration
       AnimationRepeatIntervalForProgressBar(const RenderProgress &) const noexcept final;
 
-    KRYS_NODISCARD RectI ProgressBarRectForBounds(const RenderProgress &, const RectI &) const noexcept final;
+    KRYS_NODISCARD RectI ProgressBarRectForBounds(const RectI &) const noexcept final;
 
     void AdjustSliderThumbSize(css::ComputedStyle &, const web::Element *) const noexcept final;
 

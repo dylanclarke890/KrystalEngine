@@ -26,7 +26,7 @@ layer at (0,0) size 800x10
       RenderProgress {PROGRESS} at (0,0) size 100x6 id="half"
       RenderProgress {PROGRESS} at (100,0) size 100x6 id="spinner"
       RenderBlock {PROGRESS} at (200,0) size 100x10 id="plain"
-        RenderProgress {DIV} at (0,0) size 100x6
+        RenderProgress {DIV} at (0,0) size 100x10
           RenderBlock {DIV} at (0,0) size 100x10 [bgcolor=#808080]
             RenderBlock {DIV} at (0,0) size 25x10 [bgcolor=#008000]
 )");
@@ -42,7 +42,7 @@ layer at (0,0) size 800x10
     CHECK(halfRenderer.Position() == 0.5);
     CHECK_FALSE(spinnerRenderer.IsDeterminate());
     // The indeterminate bar animates from when it became indeterminate.
-    CHECK(spinnerRenderer.AnimationStartTime() > MonotonicTime::duration::zero());
+    CHECK(spinner.AnimationStartTime() > MonotonicTime::duration::zero());
 
     // Giving it a value makes it determinate, and stops matching :indeterminate.
 

@@ -152,7 +152,10 @@ namespace krys::web
 
     KRYS_NODISCARD static RefPtr<ControlPart> CreateControlPart(css::computed::Appearance) noexcept;
 
-    static void UpdateControlPartForRenderer(ControlPart &, const RenderElement &) noexcept;
+    /// @brief Gives @p part, the one that draws the control @p element shows, its values.
+    /// @param sliderTrackRect A slider's track, relative to its border box.
+    static void UpdateControlPart(ControlPart &part, const web::Element &element,
+                                  const RectI &sliderTrackRect) noexcept;
 
     // These methods are called to paint the widget as a background of the RenderElement. A widget's
     // foreground, e.g., the text of a button, is always rendered by the engine itself. The boolean return
@@ -170,11 +173,12 @@ namespace krys::web
     };
 
     /// @brief Paints @p phase of the control @p element shows with @p style, whose appearance is native, with
-    /// its border box at @p rect. A meter's, progress bar's or slider's value isn't drawn yet.
+    /// its border box at @p rect.
+    /// @param sliderTrackRect A slider's track, relative to its border box.
     /// @return Whether its CSS background and borders (or in the border phase, its borders) are painted too.
-    // FIXME: The values of the parts UpdateControlPartForRenderer sets from renderers.
     bool PaintControl(GraphicsContext &context, const web::Element &element, const css::ComputedStyle &style,
-                      const LayoutRect &rect, ControlPaintPhase phase) const noexcept;
+                      const LayoutRect &rect, ControlPaintPhase phase,
+                      const RectI &sliderTrackRect = {}) const noexcept;
 
     static bool PaintBorderOnly(const RenderBox &, const PaintInfo &) noexcept;
 
@@ -361,8 +365,8 @@ namespace krys::web
       return {};
     }
 
-    KRYS_NODISCARD virtual RectI ProgressBarRectForBounds(const RenderProgress &,
-                                                          const RectI &bounds) const noexcept
+    /// @brief The rect of the bar the theme draws for a progress bar with its border box at @p bounds.
+    KRYS_NODISCARD virtual RectI ProgressBarRectForBounds(const RectI &bounds) const noexcept
     {
       return bounds;
     }

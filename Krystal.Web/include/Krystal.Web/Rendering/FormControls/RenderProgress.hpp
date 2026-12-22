@@ -36,7 +36,6 @@ namespace krys::web
 
   private:
     double _position; // NOLINT(modernize-use-default-member-init): set in the .cpp
-    MonotonicTime::duration _animationStartTime {};
     bool _animating {false};
     Timer _animationTimer;
 
@@ -51,11 +50,6 @@ namespace krys::web
     }
 
     KRYS_NODISCARD double AnimationProgress() const noexcept;
-
-    KRYS_NODISCARD MonotonicTime::duration AnimationStartTime() const noexcept
-    {
-      return _animationStartTime;
-    }
 
     KRYS_NODISCARD bool IsDeterminate() const noexcept;
 

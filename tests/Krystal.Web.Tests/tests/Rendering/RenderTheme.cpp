@@ -6,7 +6,11 @@
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Controls/MeterPart.hpp"
+#include "Krystal.Web/Graphics/Controls/ProgressBarPart.hpp"
+#include "Krystal.Web/Graphics/Controls/SliderTrackPart.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 
 namespace krys::web::tests
@@ -259,5 +263,46 @@ namespace krys::web::tests
     CHECK(second.Document->HasPendingFullStyleRebuild());
     (void)first.Painted();
     CHECK_FALSE(first.Document->HasPendingFullStyleRebuild());
+  }
+
+  TEST_CASE("RenderTheme: controls' parts take their elements' values", "[Rendering][RenderTheme]")
+  {
+    ResolverFixture fixture {u8"<progress id=half value=1 max=2></progress><progress id=waiting></progress>"
+                             u8"<meter id=meter min=1 max=5 value=2 low=3 high=4 optimum=5></meter>"
+                             u8"<input type=range id=range min=10 max=20 value=12>"};
+    (void)fixture.Document->UpdateLayout();
+    auto update = [&](ControlPart &part, utf8_stringview id, const RectI &track = {})
+    {
+      RenderTheme::UpdateControlPart(part, fixture.ById(id), track);
+    };
+    auto bar = ProgressBarPart::Create();
+    update(*bar, u8"half");
+    CHECK(bar->Position() == 0.5);
+
+    // One without a value animates from when it lost it.
+    auto &waiting = Downcast<HTMLProgressElement>(fixture.ById(u8"waiting"));
+    update(*bar, u8"waiting");
+    CHECK(bar->Position() == HTMLProgressElement::IndeterminatePosition);
+    auto created = waiting.AnimationStartTime();
+    CHECK(bar->AnimationStartTime() == created);
+    (void)waiting.SetAttribute(u8"value", u8"1");
+    while (MonotonicTime::Now() == created)
+    {
+    }
+    waiting.RemoveAttribute(u8"value");
+    CHECK(waiting.AnimationStartTime() > created);
+
+    auto gauge = MeterPart::Create();
+    update(*gauge, u8"meter");
+    CHECK(gauge->Value() == 2);
+    CHECK(gauge->Minimum() == 1);
+    CHECK(gauge->Maximum() == 5);
+    CHECK(gauge->GetGaugeRegion() == MeterPart::GaugeRegion::EvenLessGood);
+
+    auto slider = SliderTrackPart::Create(css::computed::Appearance::SliderHorizontal);
+    update(*slider, u8"range", {1, 2, 30, 4});
+    CHECK(slider->ThumbPosition() == 0.2);
+    CHECK(slider->TrackBounds() == RectI {1, 2, 30, 4});
+    CHECK(slider->ThumbSize() == SizeI {20, 20});
   }
 }

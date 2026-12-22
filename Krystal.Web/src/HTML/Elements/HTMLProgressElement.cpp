@@ -137,6 +137,10 @@ namespace krys::web
     css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Indeterminate,
                                                          !newIsDeterminate);
     _isDeterminate = newIsDeterminate;
+    if (!_isDeterminate)
+    {
+      _animationStartTime = MonotonicTime::Now();
+    }
   }
 
   void HTMLProgressElement::DidElementStateChange() noexcept

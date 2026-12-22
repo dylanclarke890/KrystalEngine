@@ -3640,6 +3640,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp
+  include/Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp
@@ -3735,6 +3736,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/Block/BlockLayout.cpp
   src/Layout/FormattingContexts/Block/ListBoxLayout.cpp
   src/Layout/FormattingContexts/Block/MenuListLayout.cpp
+  src/Layout/FormattingContexts/Block/SliderLayout.cpp
   src/Layout/FormattingContexts/Block/TextControlLayout.cpp
   src/Layout/Fragments/BoxFragment.cpp
   src/Layout/LayoutTree/BoxTree.cpp

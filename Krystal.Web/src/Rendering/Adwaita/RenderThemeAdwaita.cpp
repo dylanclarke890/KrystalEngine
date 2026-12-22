@@ -310,13 +310,10 @@ namespace krys::web
       std::chrono::duration<double>(1.0 / Frame::FullSpeedFramesPerSecond));
   }
 
-  RectI RenderThemeAdwaita::ProgressBarRectForBounds(const RenderProgress &,
-                                                     const RectI &bounds) const noexcept
+  RectI RenderThemeAdwaita::ProgressBarRectForBounds(const RectI &bounds) const noexcept
   {
-    // FIXME: Vertical progress bars (the renderer's isHorizontalWritingMode), with RenderProgress (G14d2).
-    bool isHorizontal = true;
-    return {bounds.X(), bounds.Y(), isHorizontal ? bounds.Width() : ProgressBarSize,
-            isHorizontal ? ProgressBarSize : bounds.Height()};
+    // They're always horizontal (`horizontal-form-controls.css`).
+    return {bounds.X(), bounds.Y(), bounds.Width(), ProgressBarSize};
   }
 
   void RenderThemeAdwaita::AdjustSliderThumbSize(css::ComputedStyle &style,

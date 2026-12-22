@@ -32,8 +32,6 @@ namespace krys::web
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSlider);
 
   public:
-    constexpr static int32 DefaultTrackLength = 129;
-
     RenderSlider(HTMLInputElement &, css::ComputedStyle &&) noexcept;
 
     ~RenderSlider() noexcept override;
