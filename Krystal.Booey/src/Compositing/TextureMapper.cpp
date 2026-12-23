@@ -284,11 +284,20 @@ namespace krys::boo
       ++layers;
     }
     _groupLayerCounts.push_back(layers);
+
+    // Its filters bring what's outside the clip into it.
+    auto bounds = ClipBounds();
+    if (auto inverse = filters.empty() ? null : _baseTransform.Inverse())
+    {
+      bounds = EnclosingRectI(inverse->MapRect(RectF(_renderer->GetClip().Bounds)));
+    }
+    _clipBounds.push_back(bounds);
   }
 
   void TextureMapper::EndGroup() noexcept
   {
-    krys_debug_assert(!_groupLayerCounts.empty());
+    krys_debug_assert(!_groupLayerCounts.empty() && _clipBounds.size() > 1u);
+    _clipBounds.pop_back();
     for (uint32 i = 0; i < _groupLayerCounts.back(); ++i)
     {
       _renderer->EndLayer();

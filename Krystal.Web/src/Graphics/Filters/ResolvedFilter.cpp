@@ -1194,4 +1194,20 @@ namespace krys::web
     std::ranges::reverse(styles);
     return styles;
   }
+
+  RectF LayerFilterSource(const LayerFilter &filter, const RectF &clip) noexcept
+  {
+    switch (filter.Type)
+    {
+      case LayerFilter::Kind::ColourMatrix: return clip;
+      case LayerFilter::Kind::Blur:         return InflatedByBlur(clip, filter.BlurRadius / 2.f);
+      case LayerFilter::Kind::DropShadow:
+      {
+        auto source = clip;
+        source.Move(-filter.Shadow.Offset);
+        return UnionRect(clip, InflatedByBlur(source, filter.Shadow.BlurRadius / 2.f));
+      }
+    }
+    krys_unreachable();
+  }
 }

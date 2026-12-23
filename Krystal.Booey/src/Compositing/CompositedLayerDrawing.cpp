@@ -217,12 +217,15 @@ namespace krys::boo
     auto &mapper = state.Mapper;
     mapper.BeginClip(_placement.Layer, rect);
     mapper.BeginGroup(state.Opacity, BlendMode::Normal, filters, FilterEdgeMode::Duplicate);
+    // Only what's behind its box is filtered; its corners apply to the result.
+    mapper.BeginClip(_placement.Layer, RoundedRect(rect.Rect()));
     {
       SetForScope opacity(state.Opacity, 1.f);
       SetForScope owner(state.BackdropOwner, this);
       SetForScope reached(state.ReachedBackdropOwner, false);
       BackdropRoot().DrawSelfAndChildren(state);
     }
+    mapper.EndClip();
     mapper.EndGroup();
     mapper.EndClip();
   }

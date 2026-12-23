@@ -556,6 +556,7 @@ namespace krys::boo
     _renderer.BeginLayer(1.f, blendMode);
     // When on transparency layer, we don't want to blend operations as when layer ends, we blend it as a
     // whole.
+    _clipBounds = RectF(_renderer.GetClip().Bounds);
     SetCompositeMode({CompositeOperator::SourceOver, BlendMode::Normal});
   }
 

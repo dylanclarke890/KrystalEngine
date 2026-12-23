@@ -282,9 +282,16 @@ namespace krys::web
 
   void DisplayListRecorder::BeginTransparencyLayer(float opacity) noexcept
   {
+    const auto filter = GetLayerFilter();
     GraphicsContext::BeginTransparencyLayer(opacity);
     PushState(GraphicsContextState::Purpose::TransparencyLayer);
     _items.emplace_back(dl::BeginTransparencyLayer(opacity));
+    auto &state = CurrentState();
+    if (const auto inverse = filter ? state.Transform.Inverse() : null)
+    {
+      state.ClipBounds =
+        state.Transform.MapRect(LayerFilterSource(*filter, inverse->MapRect(state.ClipBounds)));
+    }
   }
 
   void DisplayListRecorder::BeginTransparencyLayer(CompositeOperator compositeOperator,

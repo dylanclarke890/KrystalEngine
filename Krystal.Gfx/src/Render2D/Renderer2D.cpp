@@ -1095,6 +1095,7 @@ void main()
                        .Blend = blend == BlendMode::PlusDarker ? BlendMode::Normal : blend,
                        .Operator = _state.Operator,
                        .Clip = _state.Clip,
+                       .Source = _state.Clip,
                        .Bounds = {},
                        .SaveDepth = _savedStates.size()});
     _currentLayer = static_cast<uint32>(_layers.size() - 1u);
@@ -1104,8 +1105,29 @@ void main()
 
   void Renderer2D::BeginLayer(float opacity, BlendMode blend, const LayerFilter &filter) noexcept
   {
+    // A shadow and what casts it are composited one after the other, so unless that's as good, they're put
+    // together in a layer of their own first.
+    const bool grouped = filter.Type == LayerFilter::Kind::DropShadow
+                         && (_state.Chain != NoChain || opacity != 1.f || blend != BlendMode::Normal
+                             || _state.Operator != CompositeOperator::SourceOver);
+    if (grouped)
+    {
+      BeginLayer(opacity, blend);
+      _layers[_currentLayer].ClipsComposite = true;
+      _state.Chain = NoChain;
+      opacity = 1.f;
+      blend = BlendMode::Normal;
+    }
+
     BeginLayer(opacity, blend);
-    _layers[_currentLayer].Filter = filter;
+    auto &layer = _layers[_currentLayer];
+    layer.Filter = filter;
+    layer.IsGrouped = grouped;
+    // The clip applies to what comes out of the filter, where what's outside it can end up inside.
+    layer.ClipsComposite = true;
+    layer.Source = LayerSource(filter, layer.Clip);
+    _state.Clip = layer.Source;
+    _state.Chain = NoChain;
   }
 
   void Renderer2D::EndLayer() noexcept
@@ -1122,14 +1144,24 @@ void main()
     _layerOrder.push_back(index);
     Restore();
 
-    // The composite goes in the parent now, in painter's order; its texture is only known at End. The
-    // layer's draws were already clipped, so the composite keeps only the scissor: clipping it again would
-    // fade antialiased clip edges twice.
+    AddLayerComposite(index);
+    if (_layers[index].IsGrouped)
+    {
+      EndLayer();
+    }
+  }
+
+  void Renderer2D::AddLayerComposite(uint32 index) noexcept
+  {
+    // The composite goes in the parent now, in painter's order; its texture is only known at End. Unless it's
+    // the composite that's clipped, the layer's draws were already, so it keeps only the scissor: clipping it
+    // again would fade antialiased clip edges twice.
     if (_state.Clip.IsEmpty())
     {
       return;
     }
     auto &layer = _layers[index];
+    const auto chain = layer.ClipsComposite ? _state.Chain : NoChain;
     if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow)
     {
       // The shadow is composited beneath the layer, from its own texture.
@@ -1138,7 +1170,7 @@ void main()
       _batches.push_back({.FirstInstance = layer.ShadowInstance,
                           .InstanceCount = 1u,
                           .Scissor = _state.Clip,
-                          .Chain = NoChain,
+                          .Chain = chain,
                           .Texture = {},
                           .Sampler = {},
                           .Layer = _currentLayer,
@@ -1162,7 +1194,7 @@ void main()
     _batches.push_back({.FirstInstance = layer.CompositeInstance,
                         .InstanceCount = 1u,
                         .Scissor = _state.Clip,
-                        .Chain = NoChain,
+                        .Chain = chain,
                         .Texture = {},
                         .Sampler = {},
                         .Layer = _currentLayer,
@@ -2587,27 +2619,16 @@ void main()
   void Renderer2D::FinishLayer(uint32 index) noexcept
   {
     auto &layer = _layers[index];
-    // A blur or a shadow reaches past what's drawn, within the clip the layer began with.
+    // A blur or a shadow reaches past what's drawn.
     const auto sigma = layer.Filter ? LayerBlur(*layer.Filter) : Array<float, 2> {};
-    auto reachable = layer.Clip;
-    if (layer.Filter && layer.Filter->Type == LayerFilter::Kind::DropShadow && !layer.Clip.IsEmpty())
-    {
-      // A shadow is cast from what's drawn just outside the clip too, where it lands inside the clip once
-      // moved: its source reaches the clip moved back by the shadow's offset.
-      const auto &offset = layer.Filter->Shadow.Offset;
-      const auto &clip = layer.Clip;
-      reachable = UnionRect(clip, ToPixelRect(static_cast<float>(clip.X()) - offset.Width(),
-                                              static_cast<float>(clip.Y()) - offset.Height(),
-                                              static_cast<float>(clip.MaxX()) - offset.Width(),
-                                              static_cast<float>(clip.MaxY()) - offset.Height()));
-    }
-    layer.Bounds = Intersection(Inflate(layer.Bounds, BlurReach(sigma[0]), BlurReach(sigma[1])), reachable);
+    layer.Bounds =
+      Intersection(Inflate(layer.Bounds, BlurReach(sigma[0]), BlurReach(sigma[1])), layer.Source);
     // An operator that clears where the source is transparent covers all of the clip, drawn or not, as a
     // saved layer restored with it does.
     const bool clears = ClearsUncovered(EffectiveOperator(layer.Operator, layer.Blend));
     if (clears)
     {
-      layer.Bounds = layer.Clip;
+      layer.Bounds = layer.Source;
     }
     if (!layer.HasComposite || (layer.Opacity <= 0.f && !clears) || layer.Bounds.IsEmpty())
     {
@@ -2620,17 +2641,20 @@ void main()
     {
       return;
     }
-    const auto desc = _device->GetTextureDesc(layer.Texture);
-    const float width = static_cast<float>(desc->Width);
-    const float height = static_cast<float>(desc->Height);
     const auto &bounds = layer.Bounds;
+    // What's drawn takes up the corner of a pooled texture, each of which has a size of its own.
+    const auto textureRect = [&](TextureHandle texture) -> Array<float, 4>
+    {
+      const auto desc = _device->GetTextureDesc(texture);
+      return {0.f, 0.f, static_cast<float>(bounds.Width()) / static_cast<float>(desc->Width),
+              static_cast<float>(bounds.Height()) / static_cast<float>(desc->Height)};
+    };
 
     // The composite draws the layer's texels one to one, premultiplied, at the layer's opacity.
     auto &instance = _rects[layer.CompositeInstance];
     instance.Rect = {static_cast<float>(bounds.X()), static_cast<float>(bounds.Y()),
                      static_cast<float>(bounds.Width()), static_cast<float>(bounds.Height())};
-    instance.UV = {0.f, 0.f, static_cast<float>(bounds.Width()) / width,
-                   static_cast<float>(bounds.Height()) / height};
+    instance.UV = textureRect(layer.Texture);
     // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
     instance.Colour = {255u, 255u, 255u, static_cast<uint8>(layer.Opacity * 255.f + 0.5f)};
     instance.Flags = Textured | static_cast<uint32>(layer.Blend) << BlendModeShift;
@@ -2678,7 +2702,7 @@ void main()
         auto &cast = _rects[layer.ShadowInstance];
         cast.Rect = {instance.Rect[0] + shadow.Offset.Width(), instance.Rect[1] + shadow.Offset.Height(),
                      instance.Rect[2], instance.Rect[3]};
-        cast.UV = instance.UV;
+        cast.UV = textureRect(layer.ShadowTexture);
         const auto colour = shadow.Colour.Resolved();
         cast.Colour = {colour.Red, colour.Green, colour.Blue,
                        // NOLINTNEXTLINE(bugprone-incorrect-roundings): never negative.
@@ -2700,7 +2724,7 @@ void main()
     if (layer.Parent != NoLayer)
     {
       auto &parent = _layers[layer.Parent];
-      parent.Bounds = UnionRect(parent.Bounds, composited);
+      parent.Bounds = UnionRect(parent.Bounds, Intersection(composited, layer.Clip));
     }
   }
 
@@ -3122,6 +3146,35 @@ void main()
     commands.BindTexture(0u, source, _nearestSampler);
     commands.Draw(4u);
     commands.EndRenderPass();
+  }
+
+  RectI Renderer2D::LayerSource(const LayerFilter &filter, const RectI &clip) noexcept
+  {
+    if (clip.IsEmpty())
+    {
+      return clip;
+    }
+    const auto sigma = LayerBlur(filter);
+    const auto blurred = [&](const RectI &rect)
+    {
+      return Inflate(rect, BlurReach(sigma[0]), BlurReach(sigma[1]));
+    };
+    switch (filter.Type)
+    {
+      case LayerFilter::Kind::ColourMatrix: return clip;
+      case LayerFilter::Kind::Blur:
+        // With another edge mode, what's past the clip is made of what's in it.
+        return filter.BlurEdgeMode == FilterEdgeMode::None ? blurred(clip) : clip;
+      case LayerFilter::Kind::DropShadow:
+      {
+        const auto &offset = filter.Shadow.Offset;
+        return UnionRect(clip, blurred(ToPixelRect(static_cast<float>(clip.X()) - offset.Width(),
+                                                   static_cast<float>(clip.Y()) - offset.Height(),
+                                                   static_cast<float>(clip.MaxX()) - offset.Width(),
+                                                   static_cast<float>(clip.MaxY()) - offset.Height())));
+      }
+    }
+    krys_unreachable();
   }
 
   RectI Renderer2D::ToPixelRect(float left, float top, float right, float bottom) noexcept

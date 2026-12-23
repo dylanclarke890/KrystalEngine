@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
@@ -1608,28 +1609,33 @@ namespace krys::gfx::tests
     UseTarget(16u, 16u);
     const SRGBA<uint8> red {255, 0, 0};
 
-    // A solid red layer, clipped to the middle and blurred: with transparent edges the blur fades towards the
-    // clip's edges, and with duplicated ones it stays solid up to them. Nothing shows outside the clip.
-    auto draw = [&](FilterEdgeMode edgeMode)
+    // A layer that's red inside its clip, blurred: with transparent edges the blur fades towards the clip's
+    // edges, and with duplicated ones it stays solid up to them, a rounded clip's corners too. Nothing shows
+    // outside the clip.
+    auto draw = [&](FilterEdgeMode edgeMode, float radius)
     {
       Draw(
         [&](Renderer2D &renderer)
         {
-          renderer.ClipRect({4.f, 4.f, 8.f, 8.f});
+          renderer.ClipRoundedRect(RoundedRect({4.f, 4.f, 8.f, 8.f}, RoundedRect::Radii(radius)));
           renderer.BeginLayer(1.f, BlendMode::Normal, LayerFilter::Blur(4.f, edgeMode));
-          renderer.FillRect({0.f, 0.f, 16.f, 16.f}, red);
+          renderer.FillRect({4.f, 4.f, 8.f, 8.f}, red);
           renderer.EndLayer();
         });
       return Read();
     };
 
-    auto faded = draw(FilterEdgeMode::None);
+    auto faded = draw(FilterEdgeMode::None, 0.f);
     CHECK(At(faded, 4u, 4u)[3] < 200u);
-    auto solid = draw(FilterEdgeMode::Duplicate);
+    auto solid = draw(FilterEdgeMode::Duplicate, 0.f);
     CHECK(Near(At(solid, 4u, 4u), {255, 0, 0, 255}));
     CHECK(Near(At(solid, 11u, 7u), {255, 0, 0, 255}));
     CHECK(At(solid, 3u, 4u) == Clear);
     CHECK(At(solid, 12u, 12u) == Clear);
+    auto rounded = draw(FilterEdgeMode::Duplicate, 4.f);
+    CHECK(At(rounded, 4u, 4u)[3] < 60u);
+    CHECK(At(rounded, 5u, 5u)[3] > 230u);
+    CHECK(Near(At(rounded, 6u, 5u), {255, 0, 0, 255}));
   }
 
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: blurs a layer with wrapped edges", "[Gfx][Render2D][GPU]")
@@ -1659,6 +1665,167 @@ namespace krys::gfx::tests
     CHECK(At(wrapped, 3u, 8u) == Clear);
     auto duplicated = draw(FilterEdgeMode::Duplicate);
     CHECK(At(wrapped, 4u, 8u)[2] > At(duplicated, 4u, 8u)[2] + 30u);
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: filters what's outside a layer's clip",
+                   "[Gfx][Render2D][GPU]")
+  {
+    const SRGBA<uint8> red {255, 0, 0};
+    const SRGBA<uint8> green {0, 160, 0, 200};
+    auto scene = [&](Renderer2D &renderer)
+    {
+      Path triangle;
+      triangle.MoveTo({22.f, 2.f});
+      triangle.LineTo({38.f, 14.f});
+      triangle.LineTo({18.f, 18.f});
+      triangle.Close();
+      renderer.FillRect({0.f, 6.f, 13.f, 30.f}, red);
+      renderer.FillPath(triangle, WindRule::NonZero, green);
+      renderer.FillRoundedRect(RoundedRect({24.f, 27.f, 12.f, 9.f}, RoundedRect::Radii(3.f)), red);
+    };
+    const SRGBA<uint8> blue {0, 0, 255};
+    const auto filters = Array<List<LayerFilter>, 7> {{
+      {LayerFilter::Blur(4.f)},
+      {LayerFilter::Blur(SizeF {8.f, 0.f})},
+      {LayerFilter::DropShadow({.Offset = {9.f, -7.f}, .BlurRadius = {3.f, 5.f}, .Colour = blue})},
+      {LayerFilter::DropShadow({.Offset = {-20.f, 3.f}, .BlurRadius = {}, .Colour = blue})},
+      {LayerFilter::ColourMatrix({0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f,
+                                  0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f})},
+      {LayerFilter::Blur(3.f),
+       LayerFilter::DropShadow({.Offset = {8.f, 8.f}, .BlurRadius = {4.f, 4.f}, .Colour = blue})},
+      {LayerFilter::DropShadow({.Offset = {-9.f, 6.f}, .BlurRadius = {2.f, 2.f}, .Colour = blue}),
+       LayerFilter::Blur(4.f)},
+    }};
+    auto filtered = [&](Renderer2D &renderer, const List<LayerFilter> &layers)
+    {
+      for (const auto &filter : layers)
+      {
+        renderer.BeginLayer(1.f, BlendMode::Normal, filter);
+      }
+      scene(renderer);
+      for (size_t i = 0u; i < layers.size(); ++i)
+      {
+        renderer.EndLayer();
+      }
+    };
+
+    SECTION("Clipping what comes out of the filter")
+    {
+      // Inside a clip, it's as without one, and outside there's nothing.
+      Path diamond;
+      diamond.MoveTo({20.f, 8.f});
+      diamond.LineTo({33.f, 20.f});
+      diamond.LineTo({20.f, 32.f});
+      diamond.LineTo({7.f, 20.f});
+      diamond.Close();
+      const auto clips = Array<std::function<void(Renderer2D &)>, 4> {
+        [](Renderer2D &renderer) { renderer.ClipRect({10.f, 10.f, 20.f, 20.f}); },
+        [](Renderer2D &renderer) { renderer.ClipRect({10.5f, 9.5f, 20.f, 20.f}); },
+        [](Renderer2D &renderer)
+        { renderer.ClipRoundedRect(RoundedRect({10.f, 10.f, 20.f, 20.f}, RoundedRect::Radii(8.f))); },
+        [&](Renderer2D &renderer) { renderer.ClipPath(diamond, WindRule::NonZero); },
+      };
+      UseTarget(40u, 40u);
+      for (size_t f = 0u; f < filters.size(); ++f)
+      {
+        Draw([&](Renderer2D &renderer) { filtered(renderer, filters[f]); });
+        const auto whole = Read();
+        for (size_t c = 0u; c < clips.size(); ++c)
+        {
+          Draw(
+            [&](Renderer2D &renderer)
+            {
+              clips[c](renderer);
+              renderer.FillRect({0.f, 0.f, 40.f, 40.f}, SRGBA<uint8> {255, 255, 255});
+            });
+          const auto coverage = Read();
+          Draw(
+            [&](Renderer2D &renderer)
+            {
+              clips[c](renderer);
+              filtered(renderer, filters[f]);
+            });
+          const auto clipped = Read();
+          uint32 different = 0u;
+          for (uint32 y = 0u; y < 40u; ++y)
+          {
+            for (uint32 x = 0u; x < 40u; ++x)
+            {
+              auto expected = At(whole, x, y);
+              for (auto &channel : expected)
+              {
+                channel = static_cast<uint8>(channel * At(coverage, x, y)[3] / 255);
+              }
+              different += Near(At(clipped, x, y), expected, 3) ? 0u : 1u;
+            }
+          }
+          INFO("filter " << f << ", clip " << c);
+          CHECK(different == 0u);
+        }
+      }
+    }
+
+    SECTION("Past the target's edges")
+    {
+      for (size_t f = 0u; f < filters.size(); ++f)
+      {
+        UseTarget(40u, 40u);
+        Draw([&](Renderer2D &renderer) { filtered(renderer, filters[f]); });
+        const auto whole = Read();
+        UseTarget(20u, 20u);
+        Draw(
+          [&](Renderer2D &renderer)
+          {
+            renderer.Translate(-10.f, -10.f);
+            filtered(renderer, filters[f]);
+          });
+        const auto middle = Read();
+        uint32 different = 0u;
+        for (uint32 y = 0u; y < 20u; ++y)
+        {
+          for (uint32 x = 0u; x < 20u; ++x)
+          {
+            different += Near(middle[y * 20u + x], whole[(y + 10u) * 40u + x + 10u], 2) ? 0u : 1u;
+          }
+        }
+        INFO("filter " << f);
+        CHECK(different == 0u);
+      }
+    }
+
+    SECTION("With an operator that clears")
+    {
+      // A blurred mask, which leaves what's outside the clip alone.
+      UseTarget(40u, 40u);
+      auto mask = [&](bool clipped)
+      {
+        Draw(
+          [&](Renderer2D &renderer)
+          {
+            renderer.FillRect({0.f, 0.f, 40.f, 40.f}, blue);
+            if (clipped)
+            {
+              renderer.ClipRect({10.f, 10.f, 20.f, 20.f});
+            }
+            renderer.SetCompositeOperator(CompositeOperator::DestinationIn);
+            filtered(renderer, filters[0]);
+          });
+        return Read();
+      };
+      const auto whole = mask(false);
+      const auto clipped = mask(true);
+      uint32 different = 0u;
+      for (uint32 y = 0u; y < 40u; ++y)
+      {
+        for (uint32 x = 0u; x < 40u; ++x)
+        {
+          const bool inside = x >= 10u && x < 30u && y >= 10u && y < 30u;
+          different +=
+            Near(At(clipped, x, y), inside ? At(whole, x, y) : Pixel {0, 0, 255, 255}, 2) ? 0u : 1u;
+        }
+      }
+      CHECK(different == 0u);
+    }
   }
 
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: draws the same through an opaque layer",
@@ -2729,6 +2896,43 @@ namespace krys::gfx::tests
       CHECK(At(pixels, 16u, 7u) == Clear);
       CHECK(At(pixels, 16u, 24u) == Clear);
     }
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: draws a layer's shadow from a texture of another size",
+                   "[Gfx][Render2D][GPU]")
+  {
+    // The frame before leaves a small texture, which the layer takes, and a large one, which its shadow
+    // takes.
+    UseTarget(200u, 40u);
+    const SRGBA<uint8> red {255, 0, 0};
+    Draw(
+      [&](Renderer2D &renderer)
+      {
+        for (float width : {20.f, 190.f})
+        {
+          renderer.BeginLayer(1.f);
+          renderer.FillRect({0.f, 0.f, width, 20.f}, red);
+          renderer.EndLayer();
+        }
+      });
+    const float blur = GENERATE(0.f, 4.f);
+    Draw(
+      [&](Renderer2D &renderer)
+      {
+        renderer.BeginLayer(
+          1.f, BlendMode::Normal,
+          LayerFilter::DropShadow(
+            {.Offset = {30.f, 10.f}, .BlurRadius = {blur, blur}, .Colour = SRGBA<uint8> {0, 0, 255}}));
+        renderer.FillRect({2.f, 2.f, 20.f, 20.f}, red);
+        renderer.EndLayer();
+      });
+    const auto pixels = Read();
+    CHECK(At(pixels, 12u, 12u) == Red);
+    CHECK(At(pixels, 42u, 22u) == Blue);
+    CHECK(At(pixels, 50u, 22u)[3] > 120u);
+    CHECK(At(pixels, 53u, 22u)[3] < 120u);
+    CHECK(At(pixels, 60u, 22u) == Clear);
+    CHECK(At(pixels, 42u, 39u) == Clear);
   }
 
   TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: places shadows by their offset and the transform",

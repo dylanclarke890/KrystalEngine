@@ -450,7 +450,9 @@ namespace krys::gfx
       CompositeOperator Operator {CompositeOperator::SourceOver};
       /// @brief The clip when it began: nothing in it shows outside.
       RectI Clip {};
-      /// @brief The target pixels its draws reach; at `End`, within the clip, its texture's extent.
+      /// @brief Where it's drawn: in the clip, and as far outside as its filter brings what's there into it.
+      RectI Source {};
+      /// @brief The target pixels its draws reach; at `End`, within its source, its texture's extent.
       RectI Bounds {};
       /// @brief How many states were saved when it began, after its own save.
       size_t SaveDepth {0u};
@@ -461,6 +463,10 @@ namespace krys::gfx
       TextureHandle Texture {};
       /// @brief What it does to its contents as it's composited.
       Maybe<LayerFilter> Filter;
+      /// @brief Whether the clip it began with applies to its composite, rather than to its draws.
+      bool ClipsComposite {false};
+      /// @brief Whether it's all that's in its parent, which ends with it.
+      bool IsGrouped {false};
       /// @brief A drop shadow's composite, before the layer's in the parent, and its blurred texture.
       uint32 ShadowInstance {0u};
       uint32 ShadowBatch {0u};
@@ -774,7 +780,8 @@ namespace krys::gfx
 
     /// @brief Starts a layer as `BeginLayer(opacity, blend)` does, whose contents go through `filter` as it's
     /// composited. A blur or a shadow reaches past what's drawn by three standard deviations (and the
-    /// shadow's offset), within the clip the layer began with.
+    /// shadow's offset). The clip applies to what comes out of the filter: what's drawn outside it is
+    /// filtered too, but for a blur with an edge mode, whose edges are the clip's bounds.
     void BeginLayer(float opacity, BlendMode blend, const LayerFilter &filter) noexcept;
 
     /// @brief Composites the current layer into what's beneath it and restores the drawing state saved by
@@ -853,6 +860,9 @@ namespace krys::gfx
     /// @brief Works out a finished layer's bounds and texture, and fills in its composite.
     void FinishLayer(uint32 index) noexcept;
 
+    /// @brief Adds the draw that composites the layer at `index`, which has ended, into its parent.
+    void AddLayerComposite(uint32 index) noexcept;
+
     /// @brief A layer texture at least `width` by `height` that no earlier pass of this frame uses.
     KRYS_NODISCARD TextureHandle AcquireLayerTexture(uint32 width, uint32 height) noexcept;
 
@@ -872,6 +882,10 @@ namespace krys::gfx
 
     /// @brief Whether a blend mode reads what's beneath the draw, so it's copied first.
     KRYS_NODISCARD static bool CopiesBackdrop(BlendMode mode) noexcept;
+
+    /// @brief Where a layer is drawn for `filter` to show all it brings into `clip`: in the clip, and as far
+    /// outside as a blur or a shadow takes what's drawn there.
+    KRYS_NODISCARD static RectI LayerSource(const LayerFilter &filter, const RectI &clip) noexcept;
 
     /// @brief The target pixels whose centres are inside the rect from (left, top) to (right, bottom).
     KRYS_NODISCARD static RectI ToPixelRect(float left, float top, float right, float bottom) noexcept;
