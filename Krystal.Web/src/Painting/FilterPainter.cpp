@@ -10,6 +10,7 @@
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/Painting/SVGInkBounds.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 
@@ -22,7 +23,7 @@ namespace krys::web::painting
     /// @see https://drafts.csswg.org/filter-effects-1/#feImageElement
     void AddFilterImage(FilterPrimitiveGraph &graph, const layout::SVGFilterImage &image,
                         const GraphicsContext &context, SizeF scale, const RectF &drawn,
-                        float deviceScaleFactor) noexcept
+                        const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       auto &primitive = graph.Primitives[image.Primitive];
       auto &value = std::get<FilterPrimitive::Image>(primitive.Value);
@@ -42,7 +43,8 @@ namespace krys::web::painting
       }
       auto subregion =
         primitive.Subregion ? primitive.Subregion->AppliedTo(graph.FilterRegion) : graph.FilterRegion;
-      auto bounds = svgImage ? Intersection(subregion, drawn) : SVGInkBoundsInParent(*image.Element);
+      auto bounds = svgImage ? Intersection(subregion, drawn)
+                             : SVGInkBoundsInParent(*image.Element, scope, deviceScaleFactor);
       // It's put in the filter by whole pixels.
       bounds.Scale(scale);
       bounds = RectF(EnclosingRectI(bounds));
@@ -64,7 +66,7 @@ namespace krys::web::painting
       }
       else
       {
-        PaintSVGFragment(buffer->Context(), *image.Element, deviceScaleFactor);
+        PaintSVGFragment(buffer->Context(), *image.Element, scope, deviceScaleFactor);
       }
       value.Source = SourceImage {Ref<ImageBuffer>(buffer)};
       value.SourceRect = bounds;
@@ -86,7 +88,8 @@ namespace krys::web::painting
   }
 
   void PaintFiltered(GraphicsContext &context, const layout::FilteredBox &box, const RectF &bounds,
-                     float deviceScaleFactor, const Func<void(GraphicsContext &)> &paint) noexcept
+                     const FragmentPaintScope &scope, float deviceScaleFactor,
+                     const Func<void(GraphicsContext &)> &paint) noexcept
   {
     const auto &style = *box.Style;
     auto chain = FilterChain {};
@@ -135,7 +138,8 @@ namespace krys::web::painting
       }
       for (const auto &image : filters[index]->Images)
       {
-        AddFilterImage(graph, image, context, geometry.Scale, geometry.FilterRegion, deviceScaleFactor);
+        AddFilterImage(graph, image, context, geometry.Scale, geometry.FilterRegion, scope,
+                       deviceScaleFactor);
       }
     }
     auto switcher = GraphicsContextSwitcher::Create(context, source, krys::move(chain));

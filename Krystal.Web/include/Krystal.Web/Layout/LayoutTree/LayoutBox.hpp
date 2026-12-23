@@ -425,6 +425,9 @@ namespace krys::web::layout
       return _isAnonymousTextIndentCandidateForIntegration;
     }
 
+    /// @brief Whether it's in another box, as all are but the document's initial containing block.
+    KRYS_NODISCARD bool HasParent() const noexcept;
+
     KRYS_NODISCARD const ElementBox &Parent() const noexcept;
 
     KRYS_NODISCARD const Box *NextSibling() const noexcept

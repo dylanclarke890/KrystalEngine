@@ -17,6 +17,7 @@
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
@@ -34,6 +35,7 @@
 #include "Krystal.Web/SVG/Elements/SVGEllipseElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
@@ -67,46 +69,6 @@ namespace krys::web::layout
       return !fragment.GeneratingBox->Style().Stroke().IsNone();
     }
 
-    /// @brief How far a stroke of @p width around @p shape might reach from it, going by the longest its
-    /// miters and square caps could be.
-    /// @see https://drafts.csswg.org/css-masking-1/#compute-stroke-bounding-box
-    KRYS_NODISCARD float SVGStrokeReach(const SVGShape &shape, const css::ComputedStyle &style) noexcept
-    {
-      auto reach = shape.Stroke.Width / 2;
-      if (shape.Type != SVGShapeType::Path && shape.Type != SVGShapeType::Line)
-      {
-        return reach;
-      }
-      auto capReach =
-        style.StrokeLinecap() == css::computed::StrokeLinecap::Square ? std::numbers::sqrt2_v<float> : 1.f;
-      auto miterReach =
-        shape.Type == SVGShapeType::Path && style.StrokeLinejoin() == css::computed::StrokeLinejoin::Miter
-          ? style.StrokeMiterLimit().Value.Value
-          : 1.f;
-      return reach * std::max(capReach, miterReach);
-    }
-
-    /// @brief @p bounds of a shape's stroke in the space it's stroked in, with those of the dots of its
-    /// subpaths with no length, taken back to its user space and united with its object bounding box.
-    KRYS_NODISCARD RectF UniteStrokeBounds(const SVGFragment &fragment, RectF bounds) noexcept
-    {
-      for (const auto &dot : SVGZeroLengthSubpathRects(fragment.Shape))
-      {
-        bounds.Unite(dot);
-      }
-      auto united = *fragment.ObjectBoundingBox;
-      if (const auto &transform = fragment.Shape.Stroke.NonScalingTransform)
-      {
-        auto inverse = transform->Inverse();
-        bounds = inverse ? inverse->MapRect(bounds) : RectF {};
-      }
-      if (!bounds.IsNaN())
-      {
-        united.Unite(bounds);
-      }
-      return united;
-    }
-
     KRYS_NODISCARD RectF SVGShapeStrokeBounds(const SVGFragment &fragment) noexcept
     {
       const auto &shape = fragment.Shape;
@@ -127,98 +89,60 @@ namespace krys::web::layout
       {
         path.Transform(*stroke.NonScalingTransform);
       }
-      return UniteStrokeBounds(fragment, path.StrokeBoundingRect(
-                                           [&](GraphicsContext &context)
-                                           {
-                                             ApplySVGStroke(context, stroke, fragment.GeneratingBox->Style());
-                                             context.SetLineDash({}, 0);
-                                           }));
+      return UniteSVGStrokeBounds(fragment, path.StrokeBoundingRect(
+                                              [&](GraphicsContext &context)
+                                              {
+                                                ApplySVGStroke(context, stroke,
+                                                               fragment.GeneratingBox->Style());
+                                                context.SetLineDash({}, 0);
+                                              }));
     }
 
-    /// @brief How far @p fragment's outline reaches past what it paints.
-    KRYS_NODISCARD float SVGOutlineReach(const SVGFragment &fragment) noexcept
-    {
-      const auto &style = fragment.GeneratingBox->Style();
-      if (!css::computed::HasOutline(style))
-      {
-        return 0.f;
-      }
-      auto zoom = style.UsedZoomForLength();
-      return std::max(0.f, css::ToUsed<float>(style.OutlineWidth(), zoom)
-                             + css::ToUsed<float>(style.OutlineOffset(), zoom));
-    }
-
-    /// @brief The union of what @p boundsOf gives for each rendered child of @p fragment, both in its user
-    /// space.
-    KRYS_NODISCARD RectF UniteSVGChildren(const SVGFragment &fragment, auto &&boundsOf) noexcept
-    {
-      auto united = RectF {};
-      for (const auto &child : fragment.Children)
-      {
-        if (child.Type == SVGFragmentType::Hidden)
-        {
-          continue;
-        }
-        auto bounds = boundsOf(child);
-        if (!bounds.IsNaN())
-        {
-          united.Unite(bounds);
-        }
-      }
-      return united;
-    }
-
-    /// @brief @p bounds, of what @p fragment paints, less what its clip path and masks cut off.
-    /// @see https://drafts.csswg.org/css-masking-1/#placement
-    KRYS_NODISCARD RectF ClipSVGInkBounds(const SVGFragment &fragment, RectF bounds) noexcept
-    {
-      if (fragment.ClipShape)
-      {
-        bounds.Intersect(fragment.ClipShape->Path.BoundingRect());
-      }
-      if (!fragment.References)
-      {
-        return bounds;
-      }
-      const auto &[clipPath, masks, filters] = fragment.References->Effects;
-      auto box = fragment.ObjectBoundingBox.value_or(RectF {});
-      if (clipPath && HasSVGEffectIn(*clipPath, box))
-      {
-        auto clip = RectF {};
-        for (const auto &[shape, use] : SVGClippingShapesOf(*clipPath))
-        {
-          auto transform = use ? use->Transform * shape->Transform : shape->Transform;
-          clip.Unite(transform.MapRect(*shape->ObjectBoundingBox));
-        }
-        bounds.Intersect(SVGContentTransformIn(*clipPath, box).MapRect(clip));
-      }
-      if (std::ranges::all_of(masks,
-                              [&](const SVGFragment *mask) { return mask && HasSVGEffectIn(*mask, box); })
-          && !masks.empty())
-      {
-        auto shown = RectF {};
-        for (const auto *mask : masks)
-        {
-          shown.Unite(SVGMaskRegion(*mask, box));
-        }
-        bounds.Intersect(shown);
-      }
-      return bounds;
-    }
-
-    /// @brief Lays out one outermost `<svg>`'s content.
+    /// @brief Lays out the content of a document's outermost `<svg>`s.
     class SVGLayout
     {
     private:
       const BoxTree &_tree;
+      LayoutSize _viewportSize;
+      List<Ref<SVGRootFragment>> _roots;
 
     public:
-      explicit SVGLayout(const BoxTree &tree) noexcept : _tree(tree)
+      /// @param viewportSize The size of the document's initial containing block.
+      SVGLayout(const BoxTree &tree, LayoutSize viewportSize) noexcept
+          : _tree(tree), _viewportSize(viewportSize)
       {
       }
 
-      KRYS_NODISCARD SVGFragment LayOutRoot(const ElementBox &box,
-                                            const LayoutRect &contentBox) const noexcept
+      /// @brief What's been laid out.
+      KRYS_NODISCARD const List<Ref<SVGRootFragment>> &Roots() const noexcept
+      {
+        return _roots;
+      }
+
+      /// @brief Lays out the content of the outermost `<svg>`s in @p fragment, and in the
+      /// `<foreignObject>`s in those.
+      void LayOutRoots(BoxFragment &fragment) noexcept
+      {
+        const auto &box = *fragment.GeneratingBox;
+        if (box.IsReplacedBox())
+        {
+          if (const auto *element = _tree.GeneratingElement(box); element && Is<SVGElement>(*element))
+          {
+            auto root =
+              CreateRef<SVGRootFragment>(LayOutRoot(Downcast<ElementBox>(box), fragment.ContentBoxRect));
+            _roots.push_back(root);
+            fragment.SVG = root;
+          }
+          return;
+        }
+        for (auto &child : fragment.Children)
+        {
+          LayOutRoots(child);
+        }
+      }
+
+    private:
+      KRYS_NODISCARD SVGFragment LayOutRoot(const ElementBox &box, const LayoutRect &contentBox) noexcept
       {
         auto &svg = Downcast<SVGSvgElement>(ElementOf(box));
         auto zoom = box.Style().UsedZoom();
@@ -237,7 +161,6 @@ namespace krys::web::layout
         return fragment;
       }
 
-    private:
       KRYS_NODISCARD SVGElement &ElementOf(const ElementBox &box) const noexcept
       {
         return Downcast<SVGElement>(*_tree.GeneratingElement(box));
@@ -245,7 +168,7 @@ namespace krys::web::layout
 
       /// @brief Lays out what's in @p svg, whose viewport is @p fragment's.
       /// @return What takes its user space to its viewport's.
-      AffineTransform LayOutViewportContent(SVGFragment &fragment, const SVGSvgElement &svg) const noexcept
+      AffineTransform LayOutViewportContent(SVGFragment &fragment, const SVGSvgElement &svg) noexcept
       {
         LayOutChildren(fragment, ViewportSizeIn(fragment, svg));
         return svg.ViewBoxToViewTransform(fragment.Viewport.Width(), fragment.Viewport.Height());
@@ -261,7 +184,7 @@ namespace krys::web::layout
         return viewBox.IsEmpty() ? fragment.Viewport.Size() : viewBox.Size();
       }
 
-      void LayOutChildren(SVGFragment &fragment, SizeF viewport) const noexcept
+      void LayOutChildren(SVGFragment &fragment, SizeF viewport) noexcept
       {
         const auto *content = fragment.GeneratingBox->ReplacedContent();
         for (auto *child = (content ? *content : *fragment.GeneratingBox).FirstChild(); child;
@@ -293,7 +216,7 @@ namespace krys::web::layout
       }
 
       /// @brief Lays out @p box in @p viewport, the size of the viewport it's in.
-      KRYS_NODISCARD SVGFragment LayOut(const ElementBox &box, SizeF viewport) const noexcept
+      KRYS_NODISCARD SVGFragment LayOut(const ElementBox &box, SizeF viewport) noexcept
       {
         auto &element = ElementOf(box);
         auto lengths = svg::LengthContext(&element, viewport);
@@ -354,6 +277,12 @@ namespace krys::web::layout
           case SVGFragmentType::Image:
           {
             LayOutImage(fragment, Downcast<SVGImageElement>(element), lengths);
+            fragment.Transform = LocalTransform(fragment, element);
+            break;
+          }
+          case SVGFragmentType::ForeignObject:
+          {
+            LayOutForeignObject(fragment, lengths);
             fragment.Transform = LocalTransform(fragment, element);
             break;
           }
@@ -540,6 +469,25 @@ namespace krys::web::layout
         fragment.Image = CreateUnique<SVGPlacedImage>(
           PlaceSVGImage(ShareRef(*image), ratio, css::used::ObjectFitRect(style, fragment.Viewport, natural),
                         element.PreserveAspectRatio(), krys::move(url)));
+      }
+
+      /// @brief Lays out the `<foreignObject>` @p fragment, and with CSS, what's in it.
+      /// @see https://svgwg.org/svg2-draft/embedded.html#ForeignObjectElement
+      void LayOutForeignObject(SVGFragment &fragment, const svg::LengthContext &lengths) noexcept
+      {
+        const auto &style = fragment.GeneratingBox->Style();
+        fragment.Viewport = {
+          PositionOf(style, lengths),
+          SizeOf(style.Width(), style.Height(), style.UsedZoomForLength(), lengths, {}, SizeF {})};
+        if (fragment.Viewport.IsEmpty())
+        {
+          return;
+        }
+        fragment.ObjectBoundingBox = fragment.Viewport;
+        const auto &root = Downcast<InitialContainingBlock>(*fragment.GeneratingBox->FirstChild());
+        fragment.ForeignContent = CreateUnique<BoxFragment>(
+          LayoutForeignContent(_tree, root, LayoutSize(fragment.Viewport.Size()), _viewportSize));
+        LayOutRoots(*fragment.ForeignContent);
       }
 
       /// @brief The natural dimensions of @p image as @p style turns it, showing the view that @p url's
@@ -795,62 +743,71 @@ namespace krys::web::layout
       }
     };
 
-    /// @brief Finds what the SVG elements of a document refer to, once they're all laid out.
+    /// @brief Finds what the SVG elements of a document, and the effects of its other boxes, refer to, once
+    /// they're all laid out.
     /// @see https://svgwg.org/svg2-draft/linking.html#processingURL
     class SVGReferenceFinder
     {
     private:
       const BoxTree &_tree;
 
+      /// @brief The content of the outermost `<svg>`s.
+      const List<Ref<SVGRootFragment>> &_roots;
+
       /// @brief The fragments elements can refer to, by the elements that generated them.
       HashMap<const Element *, const SVGFragment *> _resources;
 
+      RefPtr<SVGBoxEffects> _boxEffects;
+
     public:
-      explicit SVGReferenceFinder(const BoxTree &tree) noexcept : _tree(tree)
+      SVGReferenceFinder(const BoxTree &tree, const List<Ref<SVGRootFragment>> &roots) noexcept
+          : _tree(tree), _roots(roots)
       {
       }
 
-      void FindReferences(const List<Ref<SVGRootFragment>> &roots) noexcept
+      /// @brief Gives the SVG elements' fragments what they refer to.
+      /// @return What the effects of the boxes outside the outermost `<svg>`s, in the `<foreignObject>`s in
+      /// them, and of the `<svg>`s refer to, or null if that's nothing.
+      KRYS_NODISCARD RefPtr<const SVGBoxEffects> Find() noexcept
       {
-        for (const auto &root : roots)
+        for (const auto &root : _roots)
         {
           AddResources(root->Content);
         }
-        for (const auto &root : roots)
+        FindBoxEffects(_tree.Root());
+        for (const auto &root : _roots)
         {
           FindReferences(root->Content);
         }
-        FindFilteredElements(roots);
+        FindFilteredElements();
         RemoveCircularReferences();
+        return _boxEffects;
       }
 
-      /// @brief What the effects of the boxes outside the outermost `<svg>`s, and of those, refer to, or null
-      /// if that's nothing.
-      KRYS_NODISCARD RefPtr<const SVGBoxEffects> FindBoxEffects() const noexcept
+    private:
+      /// @brief Finds what the effects of the boxes in @p root, an initial containing block, refer to.
+      void FindBoxEffects(const ElementBox &root) noexcept
       {
-        RefPtr<SVGBoxEffects> found;
         if (_resources.empty())
         {
-          return found;
+          return;
         }
-        for (const auto &box : DescendantsOfType<Box>(_tree.Root()))
+        for (const auto &box : DescendantsOfType<Box>(root))
         {
           const auto *element = _tree.GeneratingElement(box);
           auto effects =
             FindEffects(box.Style(), element ? element->TreeScopeForSVGReferences() : _tree.GetDocument());
           if (effects != SVGEffects {})
           {
-            if (!found)
+            if (!_boxEffects)
             {
-              found = CreateRef<SVGBoxEffects>();
+              _boxEffects = CreateRef<SVGBoxEffects>();
             }
-            found->ByBox.insert_or_assign(&box, krys::move(effects));
+            _boxEffects->ByBox.insert_or_assign(&box, krys::move(effects));
           }
         }
-        return found;
       }
 
-    private:
       void AddResources(const SVGFragment &fragment) noexcept
       {
         if (fragment.Resource)
@@ -941,6 +898,10 @@ namespace krys::web::layout
         {
           FindPatternContent(*pattern, Downcast<SVGPatternElement>(Downcast<SVGElement>(element)));
         }
+        if (fragment.ForeignContent)
+        {
+          FindBoxEffects(ForeignRootOf(fragment));
+        }
         for (auto &child : fragment.Children)
         {
           FindReferences(child);
@@ -960,9 +921,15 @@ namespace krys::web::layout
         }
       }
 
-      /// @brief Finds the elements that the `<feImage>`s in @p roots draw. Those are any that are painted,
-      /// not only ones that others refer to.
-      void FindFilteredElements(const List<Ref<SVGRootFragment>> &roots) const noexcept
+      /// @brief The initial containing block of what's in the `<foreignObject>` @p fragment.
+      KRYS_NODISCARD static const ElementBox &ForeignRootOf(const SVGFragment &fragment) noexcept
+      {
+        return Downcast<ElementBox>(*fragment.ForeignContent->GeneratingBox);
+      }
+
+      /// @brief Finds the elements that the `<feImage>`s draw. Those are any that are painted, not only ones
+      /// that others refer to.
+      void FindFilteredElements() const noexcept
       {
         for (const auto &[element, resource] : _resources)
         {
@@ -983,7 +950,7 @@ namespace krys::web::layout
             }
             if (auto drawn = imageElement->ReferencedElement())
             {
-              for (const auto &root : roots)
+              for (const auto &root : _roots)
               {
                 image->Element = image->Element ? image->Element : FindPainted(root->Content, *drawn);
               }
@@ -1012,8 +979,26 @@ namespace krys::web::layout
         return nullptr;
       }
 
+      static void ForEachReference(SVGEffects &effects, auto &&visit) noexcept
+      {
+        if (effects.ClipPath)
+        {
+          visit(effects.ClipPath);
+        }
+        for (auto *references : {&effects.Masks, &effects.Filters})
+        {
+          for (auto &reference : *references)
+          {
+            if (reference)
+            {
+              visit(reference);
+            }
+          }
+        }
+      }
+
       /// @brief Calls @p visit with each reference that drawing what's in @p fragment follows.
-      static void ForEachReference(const SVGFragment &fragment, auto &&visit) noexcept
+      void ForEachReference(const SVGFragment &fragment, auto &&visit) const noexcept
       {
         if (auto *filter = fragment.Resource ? std::get_if<SVGFilter>(&fragment.Resource->Value) : nullptr)
         {
@@ -1027,22 +1012,32 @@ namespace krys::web::layout
         }
         if (auto *references = fragment.References.get())
         {
-          for (auto *reference : {&references->Effects.ClipPath, &references->Fill, &references->Stroke,
-                                  &references->MarkerStart, &references->MarkerMid, &references->MarkerEnd})
+          ForEachReference(references->Effects, visit);
+          for (auto *reference : {&references->Fill, &references->Stroke, &references->MarkerStart,
+                                  &references->MarkerMid, &references->MarkerEnd})
           {
             if (*reference)
             {
               visit(*reference);
             }
           }
-          for (auto *effects : {&references->Effects.Masks, &references->Effects.Filters})
+        }
+        if (fragment.ForeignContent)
+        {
+          for (const auto &box : DescendantsOfType<Box>(ForeignRootOf(fragment)))
           {
-            for (auto &reference : *effects)
+            if (_boxEffects)
             {
-              if (reference)
+              if (auto effects = _boxEffects->ByBox.find(&box); effects != _boxEffects->ByBox.end())
               {
-                visit(reference);
+                ForEachReference(effects->second, visit);
               }
+            }
+            auto root = std::ranges::find_if(_roots, [&](const Ref<SVGRootFragment> &candidate)
+                                             { return candidate->Content.GeneratingBox.get() == &box; });
+            if (root != _roots.end())
+            {
+              ForEachReference((*root)->Content, visit);
             }
           }
         }
@@ -1057,8 +1052,8 @@ namespace krys::web::layout
 
       /// @brief Whether drawing @p fragment, or what its resource draws, draws what's in @p target. The ones
       /// in @p visited don't, so far as is known.
-      KRYS_NODISCARD static bool Draws(const SVGFragment &fragment, const SVGFragment &target,
-                                       HashSet<const SVGFragment *> &visited) noexcept
+      KRYS_NODISCARD bool Draws(const SVGFragment &fragment, const SVGFragment &target,
+                                HashSet<const SVGFragment *> &visited) const noexcept
       {
         if (&fragment == &target)
         {
@@ -1076,63 +1071,37 @@ namespace krys::web::layout
         return draws;
       }
 
-      /// @brief Removes the references that lead back to themselves, which are invalid.
+      /// @brief Removes the references that lead back to themselves, which are invalid. Where they go by way
+      /// of an `<feImage>`, only what that draws goes, as in Chrome: the filter it's in still applies.
       /// @see https://svgwg.org/svg2-draft/linking.html#TermInvalidReference
       void RemoveCircularReferences() const noexcept
       {
-        List<const SVGFragment **> circular;
-        auto find = [&](const SVGFragment &fragment)
+        for (auto inFilters : {true, false})
         {
-          ForEachReference(fragment,
-                           [&](const SVGFragment *&reference)
-                           {
-                             HashSet<const SVGFragment *> visited;
-                             if (Draws(*reference, fragment, visited))
-                             {
-                               circular.push_back(&reference);
-                             }
-                           });
-        };
-        for (const auto &[element, resource] : _resources)
-        {
-          find(*resource);
-          if (const auto *filter = std::get_if<SVGFilter>(&resource->Resource->Value))
+          List<const SVGFragment **> circular;
+          for (const auto &[element, resource] : _resources)
           {
-            for (const auto &image : filter->Images)
+            if (HoldsAlternative<SVGFilter>(resource->Resource->Value) != inFilters)
             {
-              if (image.Element)
-              {
-                find(*image.Element);
-              }
+              continue;
             }
+            ForEachReference(*resource,
+                             [&](const SVGFragment *&reference)
+                             {
+                               HashSet<const SVGFragment *> visited;
+                               if (Draws(*reference, *resource, visited))
+                               {
+                                 circular.push_back(&reference);
+                               }
+                             });
           }
-        }
-        for (auto *reference : circular)
-        {
-          *reference = nullptr;
+          for (auto *reference : circular)
+          {
+            *reference = nullptr;
+          }
         }
       }
     };
-
-    /// @brief Lays out the content of the outermost `<svg>`s in @p fragment, adding it to @p roots.
-    void LayOutSVGRoots(BoxFragment &fragment, const BoxTree &tree,
-                        List<Ref<SVGRootFragment>> &roots) noexcept
-    {
-      const auto &box = *fragment.GeneratingBox;
-      if (box.IsReplacedBox())
-      {
-        if (const auto *element = tree.GeneratingElement(box); element && Is<SVGElement>(*element))
-        {
-          fragment.SVG = roots.emplace_back(CreateRef<SVGRootFragment>(
-            SVGLayout(tree).LayOutRoot(Downcast<ElementBox>(box), fragment.ContentBoxRect)));
-        }
-        return;
-      }
-      for (auto &child : fragment.Children)
-      {
-        LayOutSVGRoots(child, tree, roots);
-      }
-    }
   }
 
   Maybe<SVGFragmentType> SVGFragmentTypeOf(const SVGElement &element, css::computed::Display display) noexcept
@@ -1168,9 +1137,21 @@ namespace krys::web::layout
     {
       return SVGFragmentType::Hidden;
     }
-    // FIXME: Foreign objects and text.
+    if (Is<SVGForeignObjectElement>(element))
+    {
+      return SVGFragmentType::ForeignObject;
+    }
+    // FIXME: Text.
     return null;
   }
+
+  SVGFragment::SVGFragment() noexcept = default;
+
+  SVGFragment::SVGFragment(SVGFragment &&) noexcept = default;
+
+  SVGFragment &SVGFragment::operator=(SVGFragment &&) noexcept = default;
+
+  SVGFragment::~SVGFragment() noexcept = default;
 
   SVGRootFragment::SVGRootFragment(SVGFragment content) noexcept : Content(krys::move(content))
   {
@@ -1180,11 +1161,9 @@ namespace krys::web::layout
 
   void LayOutSVGContents(BoxFragment &fragment, const BoxTree &tree) noexcept
   {
-    List<Ref<SVGRootFragment>> roots;
-    LayOutSVGRoots(fragment, tree, roots);
-    auto finder = SVGReferenceFinder(tree);
-    finder.FindReferences(roots);
-    fragment.BoxEffects = finder.FindBoxEffects();
+    auto layout = SVGLayout(tree, fragment.BorderBoxRect.Size());
+    layout.LayOutRoots(fragment);
+    fragment.BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
   }
 
   SVGPlacedImage PlaceSVGImage(Ref<Image> image, SizeF ratio, const RectF &area,
@@ -1484,9 +1463,47 @@ namespace krys::web::layout
             .Zoom = style.UsedZoomForLength().Value};
   }
 
+  RectF UniteSVGChildren(const SVGFragment &fragment,
+                         const Func<RectF(const SVGFragment &)> &boundsOf) noexcept
+  {
+    auto united = RectF {};
+    for (const auto &child : fragment.Children)
+    {
+      if (child.Type == SVGFragmentType::Hidden)
+      {
+        continue;
+      }
+      auto bounds = boundsOf(child);
+      if (!bounds.IsNaN())
+      {
+        united.Unite(bounds);
+      }
+    }
+    return united;
+  }
+
+  RectF UniteSVGStrokeBounds(const SVGFragment &fragment, RectF bounds) noexcept
+  {
+    for (const auto &dot : SVGZeroLengthSubpathRects(fragment.Shape))
+    {
+      bounds.Unite(dot);
+    }
+    auto united = *fragment.ObjectBoundingBox;
+    if (const auto &transform = fragment.Shape.Stroke.NonScalingTransform)
+    {
+      auto inverse = transform->Inverse();
+      bounds = inverse ? inverse->MapRect(bounds) : RectF {};
+    }
+    if (!bounds.IsNaN())
+    {
+      united.Unite(bounds);
+    }
+    return united;
+  }
+
   RectF SVGStrokeBoundingBox(const SVGFragment &fragment) noexcept
   {
-    if (fragment.Type == SVGFragmentType::Image)
+    if (fragment.Type == SVGFragmentType::Image || fragment.Type == SVGFragmentType::ForeignObject)
     {
       return fragment.ObjectBoundingBox.value_or(RectF {});
     }
@@ -1508,98 +1525,5 @@ namespace krys::web::layout
   {
     return fragment.Image
            && css::used::Visibility(fragment.GeneratingBox->Style()) == css::computed::Visibility::Visible;
-  }
-
-  RectF SVGContentInkBounds(const SVGFragment &fragment, SVGInnerOutlines outlines) noexcept
-  {
-    if (fragment.Type == SVGFragmentType::Image)
-    {
-      if (!IsSVGImagePainted(fragment))
-      {
-        return {};
-      }
-      auto rect = fragment.Image->Rect;
-      if (css::computed::IsNonVisibleOverflow(fragment.GeneratingBox->Style().OverflowX()))
-      {
-        rect.Intersect(fragment.Viewport);
-      }
-      return rect;
-    }
-    if (fragment.Type != SVGFragmentType::Shape)
-    {
-      return UniteSVGChildren(fragment, [&](const SVGFragment &child)
-                              { return SVGInkBoundsInParent(child, outlines); });
-    }
-    if (!IsSVGShapePainted(fragment))
-    {
-      return {};
-    }
-    const auto &shape = fragment.Shape;
-    auto bounds = *fragment.ObjectBoundingBox;
-    if (HasSVGStroke(fragment))
-    {
-      if (shape.Stroke.NonScalingTransform)
-      {
-        auto path = SVGShapePath(fragment);
-        path.Transform(*shape.Stroke.NonScalingTransform);
-        bounds = path.FastBoundingRect();
-      }
-      bounds.Inflate(SVGStrokeReach(shape, fragment.GeneratingBox->Style()));
-      bounds = UniteStrokeBounds(fragment, bounds);
-    }
-    for (const auto &[marker, transform] : SVGMarkersOf(fragment))
-    {
-      if (auto placed = transform.MapRect(SVGInkBoundsInParent(*marker, outlines)); !placed.IsNaN())
-      {
-        bounds.Unite(placed);
-      }
-    }
-    return bounds;
-  }
-
-  RectF SVGInkBounds(const SVGFragment &fragment, SVGInnerOutlines outlines) noexcept
-  {
-    if ((fragment.Type == SVGFragmentType::Shape && !IsSVGShapePainted(fragment))
-        || (fragment.Type == SVGFragmentType::Image && !IsSVGImagePainted(fragment)))
-    {
-      return {};
-    }
-    auto bounds = SVGContentInkBounds(fragment, outlines);
-    auto box = FilteredBoxOf(fragment);
-    switch (FilterEffectOn(box))
-    {
-      case FilterEffect::None:    break;
-      case FilterEffect::Filters: bounds = FilteredBounds(box, bounds); break;
-      case FilterEffect::Hides:   return {};
-    }
-    return ClipSVGInkBounds(fragment, bounds);
-  }
-
-  RectF SVGInkBoundsInParent(const SVGFragment &fragment, SVGInnerOutlines outlines) noexcept
-  {
-    auto bounds = fragment.Transform.MapRect(SVGInkBounds(fragment, outlines));
-    const auto &style = fragment.GeneratingBox->Style();
-    if (fragment.Type == SVGFragmentType::Hidden && css::computed::IsNonVisibleOverflow(style.OverflowX()))
-    {
-      // It's a marker.
-      bounds.Intersect(fragment.Viewport);
-    }
-    if (auto reach = outlines == SVGInnerOutlines::Include ? SVGOutlineReach(fragment) : 0.f)
-    {
-      // It's past its clip, and in a shape's or image's own user space or a group's parent's.
-      auto outlined = SVGInkBounds(fragment, SVGInnerOutlines::Exclude);
-      if (fragment.Type == SVGFragmentType::Shape || fragment.Type == SVGFragmentType::Image)
-      {
-        outlined.Inflate(reach);
-        outlined = fragment.Transform.MapRect(outlined);
-      }
-      else
-      {
-        outlined = fragment.Transform.MapRect(outlined);
-        outlined.Inflate(reach);
-      }
-      bounds.Unite(outlined);
-    }
-    return bounds;
   }
 }

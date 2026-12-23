@@ -25,17 +25,20 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
+  struct FragmentPaintScope;
+
   /// @brief Paints @p svg, the content of an outermost `<svg>` whose border and content boxes are @p
   /// borderBox and @p contentBox, clipped to the content box, its viewport, in the axes its overflow isn't
   /// visible in.
   /// @see https://svgwg.org/svg2-draft/render.html#PaintersModel
   void PaintSVG(GraphicsContext &context, const layout::SVGRootFragment &svg, const LayoutRect &borderBox,
-                const LayoutRect &contentBox, float deviceScaleFactor) noexcept;
+                const LayoutRect &contentBox, const FragmentPaintScope &scope,
+                float deviceScaleFactor) noexcept;
 
   /// @brief Paints @p fragment, and what's in it, in the user space it's in. It's only a hidden one if that's
   /// a marker, to paint on one of a shape's vertices.
   void PaintSVGFragment(GraphicsContext &context, const layout::SVGFragment &fragment,
-                        float deviceScaleFactor) noexcept;
+                        const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
   /// @brief Draws @p image, the part of it in @p visible.
   void PaintSVGPlacedImage(GraphicsContext &context, const layout::SVGPlacedImage &image,
@@ -62,15 +65,26 @@ namespace krys::web::painting
   /// @see https://drafts.csswg.org/css-masking-1/#svg-masks
   void PaintSVGMask(GraphicsContext &context, const layout::SVGFragment &mask, const RectF &box,
                     css::computed::MaskMode mode, CompositeOperator compositeOperator,
-                    float deviceScaleFactor) noexcept;
+                    const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
   /// @brief Masks what's been painted of the SVG element that generated @p fragment in the current
   /// transparency layer, in its user space, by its mask layers.
   /// @see https://drafts.csswg.org/css-masking-1/#the-mask-image
   void PaintSVGMaskLayers(GraphicsContext &context, const layout::SVGFragment &fragment,
-                          float deviceScaleFactor) noexcept;
+                          const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
   /// @brief A rectangle around everything PaintSVG() paints.
   KRYS_NODISCARD LayoutRect SVGPaintedBounds(const layout::SVGRootFragment &svg, const LayoutRect &borderBox,
-                                             const LayoutRect &contentBox) noexcept;
+                                             const LayoutRect &contentBox, const FragmentPaintScope &scope,
+                                             float deviceScaleFactor) noexcept;
+
+  /// @brief Paints the boxes in the `<foreignObject>` @p fragment, in its user space, as a stacking context.
+  /// @see https://svgwg.org/svg2-draft/render.html#EstablishingStackingContex
+  void PaintForeignContent(GraphicsContext &context, const layout::SVGFragment &fragment,
+                           const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
+
+  /// @brief A rectangle around everything PaintForeignContent() paints.
+  KRYS_NODISCARD RectF ForeignContentInkBounds(const layout::SVGFragment &fragment,
+                                               const FragmentPaintScope &scope,
+                                               float deviceScaleFactor) noexcept;
 }

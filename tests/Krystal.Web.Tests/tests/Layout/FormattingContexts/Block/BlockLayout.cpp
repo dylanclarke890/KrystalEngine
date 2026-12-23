@@ -425,6 +425,26 @@ namespace krys::web::layout::tests
       return nullptr;
     }
 
+    void CheckFragmentsMatchRenderTree(const BoxFragment &fragment, LayoutPoint offset,
+                                       const BoxTree &tree) noexcept;
+
+    /// @brief Does as CheckFragmentsMatchRenderTree() with what's in the `<foreignObject>`s in @p svg that
+    /// are only moved in the view, to which @p transform takes its user space.
+    void CheckForeignContentMatchesRenderTree(const SVGFragment &svg, const AffineTransform &transform,
+                                              const BoxTree &tree) noexcept
+    {
+      for (const auto &child : svg.Children)
+      {
+        auto childTransform = transform * child.Transform;
+        if (child.ForeignContent && childTransform.IsIdentityOrTranslation())
+        {
+          CheckFragmentsMatchRenderTree(
+            *child.ForeignContent, LayoutPoint(childTransform.MapPoint(child.Viewport.Location())), tree);
+        }
+        CheckForeignContentMatchesRenderTree(child, childTransform, tree);
+      }
+    }
+
     /// @brief Checks that each fragment's border box under @p fragment, which is at @p offset, is where the
     /// render tree put its element's box in the view, and that their lines match.
     void CheckFragmentsMatchRenderTree(const BoxFragment &fragment, LayoutPoint offset,
@@ -519,6 +539,13 @@ namespace krys::web::layout::tests
             CheckMulticolMatchesRenderTree(child, *renderer, tree);
             continue;
           }
+        }
+        if (child.SVG)
+        {
+          const auto &svg = child.SVG->Content;
+          CheckForeignContentMatchesRenderTree(
+            svg, AffineTransform::CreateTranslation(ToSizeF(PointF(borderBox.Location()))) * svg.Transform,
+            tree);
         }
         // An operator's glyphs take its text's place, so where that is doesn't show.
         if (child.Math && child.Math->Drawing.HidesContent)

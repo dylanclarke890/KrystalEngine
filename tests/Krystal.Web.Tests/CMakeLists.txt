@@ -746,6 +746,7 @@ set(KRYSTAL_WEB_TESTS_INTERSECTIONOBSERVER_SOURCES
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_HEADERS
   include/Krystal.Web.Tests/Layout/LayoutTestUtils.hpp
+  include/Krystal.Web.Tests/Layout/SVGFixture.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
@@ -807,6 +808,7 @@ set(KRYSTAL_WEB_TESTS_PAGE_SOURCES
 
 set(KRYSTAL_WEB_TESTS_PLATFORM_SOURCES
   tests/Painting/ListBoxPainter.cpp
+  tests/Painting/SVGInkBounds.cpp
   tests/Platform/Pasteboard/DragImage.cpp
   tests/Platform/Scrolling/ScrollAlignment.cpp
   tests/Platform/Scrolling/ScrollAnimator.cpp

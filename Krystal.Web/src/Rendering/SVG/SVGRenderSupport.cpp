@@ -82,6 +82,12 @@ namespace krys::web
                                                                     const RenderLayerModelObject *container,
                                                                     VisibleRectContext context) noexcept
   {
+    // Its own layer repaints it if that has a filter.
+    if (container == &renderer)
+    {
+      return rect;
+    }
+
     // Ensure our parent is an SVG object.
     krys_debug_assert(renderer.Parent());
     auto &parent = *renderer.Parent();

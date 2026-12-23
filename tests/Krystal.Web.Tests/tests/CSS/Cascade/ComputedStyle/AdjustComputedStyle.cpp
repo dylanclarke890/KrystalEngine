@@ -409,6 +409,13 @@ namespace krys::web::css::tests
       auto foreignObject = Adjusted(u8"display: inline; zoom: 2", &ById(u8"foreignObject"));
       CHECK(foreignObject->Display() == css::computed::Display::Block);
       CHECK(foreignObject->UsedZoom() == 1.0f);
+      // So text in it isn't either: neither by its size, nor by an inherited one.
+      CHECK(Adjusted(u8"font-size: 10px; zoom: 2", &ById(u8"div"))->ComputedFontSize() == 20);
+      CHECK(Adjusted(u8"font-size: 10px; zoom: 2", &ById(u8"foreignObject"))->ComputedFontSize() == 10);
+      auto zoomed = Build(u8"font-size: 10px; zoom: 2");
+      CHECK(zoomed->ComputedFontSize() == 20);
+      CHECK(Adjusted(u8"", &ById(u8"foreignObject"), zoomed.get())->ComputedFontSize() == 10);
+      CHECK(Adjusted(u8"font-size: 2em", &ById(u8"foreignObject"), zoomed.get())->ComputedFontSize() == 20);
     }
   }
 

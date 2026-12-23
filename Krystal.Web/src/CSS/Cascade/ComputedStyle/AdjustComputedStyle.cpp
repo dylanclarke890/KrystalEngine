@@ -5,6 +5,7 @@
 #include "Krystal.Web/CSS/Contain/Used/ContentVisibility.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Display/Computed/DisplayQueries.hpp"
+#include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridQueries.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Used/TouchAction.hpp"
 #include "Krystal.Web/CSS/Position/Computed/PositionQueries.hpp"
@@ -279,6 +280,12 @@ namespace krys::web::css
       if (isForeignObject)
       {
         std::ignore = style.SetUsedZoom(ToUsed<float>(computed::InitialZoom()));
+        // What's in it inherits its font, whose size is what it inherited, zoomed, or SVG's own.
+        auto font = style.GetFontDescription();
+        auto [size, zoom] = ComputedFontSizeFromSpecifiedSize(font.SpecifiedSize, font.IsAbsoluteSize, false,
+                                                              style, element.NodeDocument());
+        font.SetComputedSize(size, zoom);
+        style.SetFontDescription(krys::move(font));
       }
 
       // These are laid out by block flows.

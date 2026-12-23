@@ -8,6 +8,7 @@ namespace krys::web::layout
 {
   class Box;
   class BoxTree;
+  class InitialContainingBlock;
 
   /// @brief Lays out @p tree in a viewport of @p viewportSize, producing its fragment tree: the initial
   /// containing block's fragment, the viewport less its scrollbars.
@@ -16,12 +17,21 @@ namespace krys::web::layout
   /// @see https://www.w3.org/TR/CSS2/visudet.html
   KRYS_NODISCARD BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize) noexcept;
 
+  /// @brief Lays out what's in @p root, the initial containing block of a `<foreignObject>` in @p tree, which
+  /// is @p size in size, but for the content of the `<svg>`s in it.
+  /// @param viewportSize The size of the document's initial containing block, which limits its orthogonal
+  /// flows.
+  /// @see https://svgwg.org/svg2-draft/embedded.html#ForeignObjectElement
+  KRYS_NODISCARD BoxFragment LayoutForeignContent(const BoxTree &tree, const InitialContainingBlock &root,
+                                                  LayoutSize size, LayoutSize viewportSize) noexcept;
+
   /// @brief Moves the sticky boxes under @p root, a laid out initial containing block's fragment, and what's
   /// in them, to keep them in their scrollports, with each scroll container, and the viewport (the initial
   /// containing block), scrolled by @p scrollOffset.
+  /// @param viewport Where the viewport is from @p root, if that's a `<foreignObject>`'s.
   /// @see https://drafts.csswg.org/css-position-3/#stickypos-insets
-  void ApplyStickyPositions(BoxFragment &root,
-                            const Func<LayoutSize(const Box &)> &scrollOffset = {}) noexcept;
+  void ApplyStickyPositions(BoxFragment &root, const Func<LayoutSize(const Box &)> &scrollOffset = {},
+                            const Maybe<LayoutRect> &viewport = null) noexcept;
 
   /// @brief How far `position: relative` moves @p box from where it's laid out, in a containing block
   /// @p containingBlockWidth wide and @p containingBlockHeight high if that's definite.

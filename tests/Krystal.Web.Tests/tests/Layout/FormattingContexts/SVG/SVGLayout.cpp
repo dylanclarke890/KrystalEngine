@@ -1,6 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/Layout/SVGFixture.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/SVGImageFiles.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
@@ -15,7 +17,9 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
 #include "Krystal.Web/SVG/Elements/SVGClipPathElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 #include <algorithm>
 #include <cmath>
@@ -124,6 +128,17 @@ namespace krys::web::layout::tests
         node.ObjectBoundingBox = renderer.ObjectBoundingBox();
         node.StrokeBoundingBox = renderer.StrokeBoundingBox();
       }
+      if (renderer.IsLegacyRenderSVGForeignObject())
+      {
+        // Its position is in its renderer's transform. What's in it is compared as boxes.
+        const auto &element = Downcast<SVGForeignObjectElement>(Downcast<SVGElement>(*renderer.GetElement()));
+        auto lengths = svg::LengthContext(&element);
+        auto location = PointF(element.X().Value(lengths), element.Y().Value(lengths));
+        node.Transform.Translate(-location.X(), -location.Y());
+        node.ObjectBoundingBox.SetLocation(location);
+        node.StrokeBoundingBox.SetLocation(location);
+        return;
+      }
       for (const auto &child : ChildrenOfType<RenderElement>(renderer))
       {
         // Gradients' stops and filters' primitives are only read from the document.
@@ -201,183 +216,10 @@ namespace krys::web::layout::tests
       }
       return dump;
     }
-
-    /// @brief A document laid out, whose SVG fragments are found by their elements' ids.
-    class SVGFixture
-    {
-    private:
-      /// @brief What the document is shown in, if that isn't another's.
-      Maybe<css::tests::ResolverFixture> _fixture;
-      Ref<Document> _document;
-      BoxTree _tree;
-      BoxFragment _root;
-
-    public:
-      explicit SVGFixture(utf8_stringview body) noexcept
-          : _fixture(std::in_place, AhemDocument(u8"", body)), _document(_fixture->Document),
-            _tree(BuildTree(*_document)), _root(LayoutBoxTree(_tree, LayoutSize(800_lu, 600_lu)))
-      {
-      }
-
-      explicit SVGFixture(Document &document) noexcept
-          : _document(ShareRef(document)), _tree(BuildTree(document)),
-            _root(LayoutBoxTree(_tree, LayoutSize(800_lu, 600_lu)))
-      {
-      }
-
-      /// @brief The first fragment of an element with @p id.
-      KRYS_NODISCARD const SVGFragment &operator[](utf8_stringview id) const noexcept
-      {
-        const auto *found = Find(_root, id);
-        REQUIRE(found);
-        return *found;
-      }
-
-      /// @brief What the element with @p id refers to, by id.
-      KRYS_NODISCARD std::string ReferencesOf(utf8_stringview id) const noexcept
-      {
-        const auto &fragment = (*this)[id];
-        auto dump = fragment.References ? EffectsDump(fragment.References->Effects) : std::string {};
-        auto append = [&](const char *name, const SVGFragment *reference)
-        {
-          if (reference)
-          {
-            dump += std::format("{}{}={}", dump.empty() ? "" : " ", name, IdOf(*reference));
-          }
-        };
-        if (const auto *references = fragment.References.get())
-        {
-          append("fill", references->Fill);
-          append("stroke", references->Stroke);
-          append("start", references->MarkerStart);
-          append("mid", references->MarkerMid);
-          append("end", references->MarkerEnd);
-        }
-        if (fragment.Resource && HoldsAlternative<SVGPattern>(fragment.Resource->Value))
-        {
-          append("content", std::get<SVGPattern>(fragment.Resource->Value).Content);
-        }
-        return dump;
-      }
-
-      /// @brief What the effects of the box of the element with @p id refer to, by id, if it isn't an SVG
-      /// element's or is an outermost `<svg>`'s.
-      KRYS_NODISCARD std::string BoxEffectsOf(utf8_stringview id) const noexcept
-      {
-        auto element = _document->GetElementById(id);
-        REQUIRE(element);
-        for (const auto &[box, effects] : _root.BoxEffects->ByBox)
-        {
-          if (_tree.GeneratingElement(*box) == element.get())
-          {
-            return EffectsDump(effects);
-          }
-        }
-        return "";
-      }
-
-      /// @brief What the images of the `<filter>` with @p id draw, by id, if it's elements.
-      KRYS_NODISCARD std::string FilterImagesOf(utf8_stringview id) const noexcept
-      {
-        std::string dump;
-        for (const auto &image : std::get<SVGFilter>((*this)[id].Resource->Value).Images)
-        {
-          dump += std::format("{}{}:{}", dump.empty() ? "" : " ", image.Primitive,
-                              image.Element ? IdOf(*image.Element) : "none");
-        }
-        return dump;
-      }
-
-      /// @brief The markers on the shape with @p id, and what places each.
-      KRYS_NODISCARD std::string MarkersOf(utf8_stringview id) const noexcept
-      {
-        std::string dump;
-        auto round = [](double value)
-        {
-          // Without a -0.
-          return std::round(value * 100) / 100 + 0.0;
-        };
-        for (const auto &[marker, transform] : SVGMarkersOf((*this)[id]))
-        {
-          dump += std::format("{} [{:.2f} {:.2f} {:.2f} {:.2f} {:.2f} {:.2f}]\n", IdOf(*marker),
-                              round(transform.A()), round(transform.B()), round(transform.C()),
-                              round(transform.D()), round(transform.E()), round(transform.F()));
-        }
-        return dump;
-      }
-
-    private:
-      KRYS_NODISCARD static BoxTree BuildTree(Document &document) noexcept
-      {
-        (void)document.UpdateLayout();
-        return BoxTree::Build(document);
-      }
-
-      KRYS_NODISCARD std::string EffectsDump(const SVGEffects &effects) const noexcept
-      {
-        std::string dump;
-        if (effects.ClipPath)
-        {
-          dump += "clip=" + IdOf(*effects.ClipPath);
-        }
-        for (const auto *mask : effects.Masks)
-        {
-          dump += (dump.empty() ? "mask=" : " mask=") + (mask ? IdOf(*mask) : "none");
-        }
-        for (const auto *filter : effects.Filters)
-        {
-          dump += (dump.empty() ? "filter=" : " filter=") + (filter ? IdOf(*filter) : "none");
-        }
-        return dump;
-      }
-
-      KRYS_NODISCARD std::string IdOf(const SVGFragment &fragment) const noexcept
-      {
-        return css::tests::ToNarrow(_tree.GeneratingElement(*fragment.GeneratingBox)->IdForStyleResolution());
-      }
-
-      KRYS_NODISCARD const SVGFragment *Find(const BoxFragment &fragment, utf8_stringview id) const noexcept
-      {
-        const auto *found = fragment.SVG ? Find(fragment.SVG->Content, id) : nullptr;
-        for (const auto &child : fragment.Children)
-        {
-          found = found ? found : Find(child, id);
-        }
-        return found;
-      }
-
-      KRYS_NODISCARD const SVGFragment *Find(const SVGFragment &fragment, utf8_stringview id) const noexcept
-      {
-        if (IdOf(fragment) == css::tests::ToNarrow(id))
-        {
-          return &fragment;
-        }
-        const SVGFragment *found = nullptr;
-        for (const auto &child : fragment.Children)
-        {
-          found = found ? found : Find(child, id);
-        }
-        return found;
-      }
-    };
   }
 
   namespace
   {
-    /// @brief A document showing SVGImageFiles.hpp's images, once they've loaded.
-    struct SVGImagesPage
-    {
-      web::tests::LoaderFixture Loader;
-      Maybe<web::tests::PageInFrameFixture> Page;
-
-      explicit SVGImagesPage(utf8_string body) noexcept
-      {
-        web::tests::AddSVGImageFiles(Loader.Strategy);
-        Page.emplace(krys::move(body), SizeI(800, 600));
-        web::tests::RunNetworkingTasks();
-      }
-    };
-
     KRYS_NODISCARD std::string SVGRectText(const RectF &rect) noexcept
     {
       return std::format("{:g},{:g} {:g}x{:g}", rect.X(), rect.Y(), rect.Width(), rect.Height());
@@ -421,7 +263,7 @@ namespace krys::web::layout::tests
         body += cases.begin()[i].Attributes;
         body += u8" />";
       }
-      auto page = SVGImagesPage(krys::move(body));
+      auto page = web::tests::SVGImagesPage(krys::move(body));
       auto svg = SVGFixture(*page.Page->Document);
       for (size_t i = 0; i < cases.size(); ++i)
       {
@@ -1296,10 +1138,11 @@ namespace krys::web::layout::tests
         u8R"html(ast filter=url(#ok) mask=url(#m) /><filter id=masked><feImage href=#z /></filt)html"
         u8R"html(er><mask id=m><rect id=inM filter=url(#masked) /></mask><rect id=z mask=url(#m)html"
         u8R"html() /></svg>)html");
-      CHECK(svg.ReferencesOf(u8"r") == "filter=none");
+      // The filters still apply, but their images are nothing.
+      CHECK(svg.ReferencesOf(u8"r") == "filter=f");
       CHECK(svg.FilterImagesOf(u8"f") == "0:none");
-      CHECK(svg.ReferencesOf(u8"inX") == "filter=none");
-      CHECK(svg.ReferencesOf(u8"y") == "filter=none");
+      CHECK(svg.ReferencesOf(u8"inX") == "filter=b");
+      CHECK(svg.ReferencesOf(u8"y") == "filter=a");
       CHECK(svg.FilterImagesOf(u8"a") == "0:none");
       CHECK(svg.FilterImagesOf(u8"b") == "0:none");
       // What refers to one from outside still does.
@@ -1307,9 +1150,9 @@ namespace krys::web::layout::tests
       CHECK(svg.FilterImagesOf(u8"ok") == "0:user");
       CHECK(svg.ReferencesOf(u8"last") == "mask=m filter=ok");
       // By way of a mask.
-      CHECK(svg.ReferencesOf(u8"inM") == "filter=none");
+      CHECK(svg.ReferencesOf(u8"inM") == "filter=masked");
       CHECK(svg.FilterImagesOf(u8"masked") == "0:none");
-      CHECK(svg.ReferencesOf(u8"z") == "mask=none");
+      CHECK(svg.ReferencesOf(u8"z") == "mask=m");
     }
   }
 
@@ -1633,116 +1476,13 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     {
       auto svg = SVGFixture(
         u8R"html(<svg><filter id=f filterUnits=userSpaceOnUse x=5 y=5 width=20 height=10><feFlo)html"
-        u8R"html(od /></filter><filter id=none /><style>.r{x:10px;y:10px;width:20px;height:10px)html"
-        u8R"html(}</style><rect id=shadow class=r style="filter:drop-shadow(5px -3px 0 red)" />)html"
-        u8R"html(<rect id=region class=r filter=url(#f) /><rect id=both class=r style="filter:u)html"
-        u8R"html(rl(#f) drop-shadow(5px 30px 0 red)" /><rect id=regionLast class=r style="filte)html"
-        u8R"html(r:drop-shadow(5px 30px 0 red) url(#f)" /><rect id=hides class=r filter=url(#no)html"
-        u8R"html(ne) /><rect id=hidden class=r visibility=hidden filter=url(#f) /><rect id=clip)html"
-        u8R"html(ped class=r filter=url(#f) style="clip-path:inset(2px) fill-box" /><g id=empty)html"
-        u8R"html( filter=url(#f) /><g id=holder transform=translate(100)><g filter=url(#f) tran)html"
-        u8R"html(sform=translate(1) /></g><g id=hiddenHolder><rect class=r visibility=hidden fi)html"
-        u8R"html(lter=url(#f) /></g></svg>)html");
-      auto boundsOf = [&](utf8_stringview id)
-      {
-        return dump(SVGInkBounds(svg[id]));
-      };
-      CHECK(boundsOf(u8"shadow") == "10 7 25 13");
-      CHECK(boundsOf(u8"region") == "5 5 20 10");
-      CHECK(boundsOf(u8"both") == "5 5 25 40");
-      CHECK(boundsOf(u8"regionLast") == "5 5 20 10");
-      CHECK(boundsOf(u8"hides") == "0 0 0 0");
-      CHECK(boundsOf(u8"hidden") == "0 0 0 0");
-      // Its clip path comes after.
-      CHECK(boundsOf(u8"clipped") == "12 12 13 3");
-      // One draws though there's nothing in what it's on.
-      CHECK(boundsOf(u8"empty") == "5 5 20 10");
-      CHECK(boundsOf(u8"holder") == "6 5 20 10");
-      CHECK(boundsOf(u8"hiddenHolder") == "0 0 0 0");
+        u8R"html(od /></filter><rect id=r x=10 y=10 width=20 height=10 style="filter:drop-shado)html"
+        u8R"html(w(5px 30px 0 red) url(#f)" /></svg>)html");
       // What's drawn on the way counts for where it's drawn.
       auto region = RectF {};
-      auto filtered = FilteredBoxOf(svg[u8"regionLast"]);
+      auto filtered = FilteredBoxOf(svg[u8"r"]);
       CHECK(dump(FilteredBounds(filtered, RectF(10, 10, 20, 10), &region)) == "5 5 20 10");
       CHECK(dump(region) == "5 5 30 45");
-    }
-  }
-
-  TEST_CASE("SVGLayout: ink bounds", "[Layout][SVGLayout]")
-  {
-    auto svg =
-      SVGFixture(u8R"html(<svg><rect id=rect x=10 y=10 width=20 height=10 stroke=red stroke-width=4 /><r)html"
-                 u8R"html(ect id=unstroked x=10 y=10 width=20 height=10 stroke-width=4 /><path id=miter )html"
-                 u8R"html(d="M10 10h20v10" stroke=red stroke-width=4 /><path id=round d="M10 10h20v10" s)html"
-                 u8R"html(troke=red stroke-width=4 stroke-linejoin=round /><path id=nothing /><marker id)html"
-                 u8R"html(=m markerWidth=10 markerHeight=10 refX=5 refY=5><rect width=20 height=10 /></m)html"
-                 u8R"html(arker><marker id=n markerWidth=10 markerHeight=10 refX=5 refY=5 overflow=visib)html"
-                 u8R"html(le><rect width=20 height=10 /></marker><marker id=o markerWidth=10 markerHeigh)html"
-                 u8R"html(t=10 refX=5 refY=5 style="outline:3px solid"><rect width=20 height=10 /></mark)html"
-                 u8R"html(er><path id=marked d="M10 10h20" marker-start=url(#m) marker-end=url(#m) /><pa)html"
-                 u8R"html(th id=overflowing d="M10 10h20" marker-start=url(#m) marker-end=url(#n) /><pat)html"
-                 u8R"html(h id=outlinedMarker d="M10 10h20" marker-start=url(#o) marker-end=url(#o) /><g)html"
-                 u8R"html( id=shapes><g transform="scale(2)"><rect width=10 height=5 style="outline:3px )html"
-                 u8R"html(solid" /></g></g><g id=groups><g id=outlined transform="scale(2)" style="outli)html"
-                 u8R"html(ne:3px solid"><rect width=10 height=5 /></g></g></svg>)html");
-    auto bounds = [&](utf8_stringview id, SVGInnerOutlines outlines = SVGInnerOutlines::Include)
-    {
-      return SVGInkBounds(svg[id], outlines);
-    };
-
-    SECTION("strokes")
-    {
-      CHECK(bounds(u8"rect") == RectF(8, 8, 24, 14));
-      CHECK(bounds(u8"unstroked") == RectF(10, 10, 20, 10));
-      // As far as miters could reach.
-      CHECK(bounds(u8"miter") == RectF(2, 2, 36, 26));
-      CHECK(bounds(u8"round") == RectF(8, 8, 24, 14));
-      CHECK(bounds(u8"nothing") == RectF());
-    }
-
-    SECTION("markers")
-    {
-      CHECK(bounds(u8"marked") == RectF(5, 5, 30, 10));
-      CHECK(bounds(u8"overflowing") == RectF(5, 5, 40, 10));
-      // One's outline is past its viewport.
-      CHECK(bounds(u8"outlinedMarker") == RectF(2, 2, 46, 16));
-      CHECK(bounds(u8"outlinedMarker", SVGInnerOutlines::Exclude) == RectF(5, 5, 30, 10));
-    }
-
-    SECTION("outlines")
-    {
-      // A shape's is in its own user space, and a group's in its parent's.
-      CHECK(bounds(u8"shapes") == RectF(-6, -6, 32, 22));
-      CHECK(bounds(u8"shapes", SVGInnerOutlines::Exclude) == RectF(0, 0, 20, 10));
-      CHECK(bounds(u8"groups") == RectF(-3, -3, 26, 16));
-      CHECK(bounds(u8"groups", SVGInnerOutlines::Exclude) == RectF(0, 0, 20, 10));
-      // Its own isn't.
-      CHECK(bounds(u8"outlined") == RectF(0, 0, 10, 5));
-    }
-
-    SECTION("clips and masks")
-    {
-      auto clipped = SVGFixture(
-        u8R"html(<svg><clipPath id=c><rect x=5 y=5 width=10 height=10 /></clipPath><clipPath id)html"
-        u8R"html(=two><rect x=5 y=5 width=10 height=10 /><rect x=20 y=15 width=10 height=10 /><)html"
-        u8R"html(/clipPath><clipPath id=e /><mask id=m maskUnits=userSpaceOnUse x=5 y=5 width=1)html"
-        u8R"html(0 height=10 /><rect id=path width=40 height=40 clip-path=url(#c) /><rect id=se)html"
-        u8R"html(veral width=40 height=40 clip-path=url(#two) /><rect id=empty width=40 height=)html"
-        u8R"html(40 clip-path=url(#e) /><rect id=shape width=40 height=40 style="clip-path:circ)html"
-        u8R"html(le(10px)" /><rect id=masked width=40 height=40 mask=url(#m) /><g id=group><rec)html"
-        u8R"html(t width=40 height=40 clip-path=url(#c) transform="scale(2)" /></g><rect id=lay)html"
-        u8R"html(ers width=40 height=40 style="mask:url(#m),linear-gradient(red,red)" /><rect i)html"
-        u8R"html(d=intersected width=40 height=40 style="mask:url(#m) intersect,linear-gradient)html"
-        u8R"html((red,red)" /></svg>)html");
-      auto boundsOf = [&](utf8_stringview id)
-      {
-        return SVGInkBounds(clipped[id]);
-      };
-      CHECK(boundsOf(u8"path") == RectF(5, 5, 10, 10));
-      CHECK(boundsOf(u8"empty") == RectF());
-      CHECK(boundsOf(u8"shape") == RectF(10, 10, 20, 20));
-      CHECK(boundsOf(u8"masked") == RectF(5, 5, 10, 10));
-      CHECK(boundsOf(u8"group") == RectF(10, 10, 20, 20));
-      CHECK(boundsOf(u8"layers") == RectF(0, 0, 40, 40));
     }
   }
 
@@ -1907,7 +1647,7 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
 
   TEST_CASE("SVGLayout: the bounds of images", "[Layout][SVGLayout][svg:BoundingBoxes]")
   {
-    auto page = SVGImagesPage(
+    auto page = web::tests::SVGImagesPage(
       u8R"html(<svg width=200 height=100 stroke=red stroke-width=8>)html"
       u8R"html(<image id=meet href=file:///image.png width=60 height=60 />)html"
       u8R"html(<image id=slice href=file:///image.png width=60 height=60 preserveAspectRatio="xMidYMid slice" />)html"
@@ -1927,16 +1667,6 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     }
     CHECK_FALSE(svg[u8"empty"].ObjectBoundingBox);
     CHECK(SVGStrokeBoundingBox(svg[u8"empty"]) == RectF());
-
-    // Only what's painted of the image counts as ink.
-    CHECK(SVGInkBounds(svg[u8"meet"]) == RectF(0, 10, 60, 40));
-    CHECK(SVGInkBounds(svg[u8"slice"]) == RectF(0, 0, 60, 60));
-    CHECK(SVGInkBounds(svg[u8"visible"]) == RectF(-15, 0, 90, 60));
-    CHECK(SVGInkBounds(svg[u8"hidden"]) == RectF());
-    CHECK(SVGInkBounds(svg[u8"nothing"]) == RectF());
-    CHECK(SVGInkBounds(svg[u8"empty"]) == RectF());
-    CHECK(SVGInkBounds(svg[u8"group"]) == RectF(-3, -3, 36, 26));
-    CHECK(SVGInkBounds(svg[u8"group"], SVGInnerOutlines::Exclude) == RectF(0, 0, 30, 20));
   }
 
   TEST_CASE("SVGLayout: the geometry properties of nested svgs", "[Layout][SVGLayout][svg:Sizing]")
@@ -1981,6 +1711,244 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     CHECK(inner.Transform == AffineTransform::CreateTranslation({5, 0}));
     CHECK(SVGRectText(inner.Children[0].Viewport) == "0,0 30x20");
     CHECK(svg[u8"placed"].Transform == AffineTransform::CreateTranslation({5, 10}));
+  }
+
+  TEST_CASE("SVGLayout: foreign objects", "[Layout][SVGLayout][svg:ForeignObjectElement]")
+  {
+    SECTION("their boxes match the render tree's")
+    {
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f>)html"
+        u8R"html(<p id=p style="margin:10px 5px">Some text that wraps in it</p>)html"
+        u8R"html(<p id=q style="margin:15px 0">and more</p></foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f>)html"
+        u8R"html(<div id=a style="float:right;width:30px;height:30px">)html"
+        u8R"html(</div>text beside it<ul id=l style="margin:0;padding-left:20px"><li id=i>x</ul>)html"
+        u8R"html(<b id=b style="display:inline-block;width:20px">y</b></foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f>)html"
+        u8R"html(<div id=a style="display:flex;gap:4px"><div id=b style="flex:1">a</div>)html"
+        u8R"html(<div id=c>bb</div></div><table id=t><tr><td id=x>1<td id=y>22</table>)html"
+        u8R"html(</foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f )html"
+        u8R"html(style="border:5px solid;padding:3px"><div id=a style="position:absolute;right:0;)html"
+        u8R"html(bottom:0;width:30px;height:20px"></div><div id=b style="position:fixed;left:5px;)html"
+        u8R"html(top:5px;width:30px;height:20px"></div><div id=c )html"
+        u8R"html(style="position:absolute">static</div><div id=d style="position:relative;)html"
+        u8R"html(left:20px">moved<div id=e style="position:absolute;right:1px;top:2px">in</div>)html"
+        u8R"html(</div></foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><g transform="translate(20 30)">)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60 id=f transform="translate(5)">)html"
+        u8R"html(<div id=a>in a group</div></foreignObject></g><svg x=150 y=10 width=100 height=100>)html"
+        u8R"html(<foreignObject x=5 y=5 width=60 height=40 id=g><div id=b>in an svg</div>)html"
+        u8R"html(</foreignObject></svg></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f>)html"
+        u8R"html(<svg id=s width=60 height=40><foreignObject x=5 y=5 width=50 height=30 id=g>)html"
+        u8R"html(<div id=a>in both</div></foreignObject></svg> after</foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f )html"
+        u8R"html(style="writing-mode:vertical-rl"><div id=a>one two</div>)html"
+        u8R"html(<div id=b style="writing-mode:horizontal-tb">across</div></foreignObject>)html"
+        u8R"html(<foreignObject x=130 y=20 width=100 height=60 id=g style="direction:rtl;)html"
+        u8R"html(text-align:start"><div id=c>one two</div></foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<style>#f::before{content:"<"}#f::after{content:">"}#g::first-line{font-size:20px}#g)html"
+        u8R"html(::first-letter{font-size:30px}</style><svg width=280 height=180>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60 id=f><b id=a>in</b></foreignObject>)html"
+        u8R"html(<foreignObject x=130 y=20 width=100 height=60 id=g>one two three )html"
+        u8R"html(four</foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f>)html"
+        u8R"html(<div id=a style="overflow:auto;height:40px"><div id=b )html"
+        u8R"html(style="height:90px">scrolls</div></div></foreignObject></svg>)html");
+      CheckSVGLayoutMatchesRenderTree(
+        u8R"html(<div style="zoom:1.5"><svg width=280 height=180>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60 id=f><div id=a>zoomed</div>)html"
+        u8R"html(</foreignObject></svg></div>)html");
+    }
+
+    SECTION("their transforms and bounds match the render tree's")
+    {
+      CheckSVGContentMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><foreignObject x=5 y=5 width=30 height=20 )html"
+        u8R"html(transform="rotate(20)">text</foreignObject><g stroke=red stroke-width=6>)html"
+        u8R"html(<foreignObject x=50 y=5 width=30 height=20 transform="scale(2 1)" )html"
+        u8R"html(style="transform-origin:10px 20px">text</foreignObject></g></svg>)html");
+      CheckSVGContentMatchesRenderTree(
+        u8R"html(<svg width=280 height=180><g transform="translate(3 4)">)html"
+        u8R"html(<foreignObject x=5.5 y=5.25 width=30.75 height=20.5><rect width=100 height=100 />)html"
+        u8R"html(</foreignObject><rect width=5 height=5 /></g><foreignObject x=5 y=5 width=30 )html"
+        u8R"html(height=20 style="padding:5px;margin:7px;outline:3px solid;border:2px solid">)html"
+        u8R"html(</foreignObject></svg>)html");
+    }
+
+    SECTION("aren't in what isn't shown where it is")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg id=svg width=280 height=180><defs id=defs>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60>x</foreignObject></defs>)html"
+        u8R"html(<symbol id=symbol><foreignObject x=10 y=20 width=100 height=60>x</foreignObject>)html"
+        u8R"html(</symbol><clipPath id=clip><foreignObject x=10 y=20 width=100 )html"
+        u8R"html(height=60>x</foreignObject></clipPath><mask id=mask>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60>x</foreignObject></mask>)html"
+        u8R"html(<pattern id=pattern><foreignObject x=10 y=20 width=100 height=60>x</foreignObject>)html"
+        u8R"html(</pattern><marker id=marker><foreignObject x=10 y=20 width=100 )html"
+        u8R"html(height=60>x</foreignObject></marker><g id=none>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60 style="display:none">x</foreignObject>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60 style="display:contents">x</foreignObje)html"
+        u8R"html(ct></g><g style="display:contents"><foreignObject x=1 y=2 width=3 height=4 )html"
+        u8R"html(id=in>x</foreignObject></g><switch><foreignObject x=5 y=6 width=7 height=8 )html"
+        u8R"html(id=switched>x</foreignObject><rect width=1 height=1 /></switch></svg>)html");
+      for (auto id : {u8"defs", u8"symbol", u8"clip", u8"mask", u8"pattern", u8"marker", u8"none"})
+      {
+        INFO(css::tests::ToNarrow(id));
+        CHECK(svg[id].Children.empty());
+      }
+      // One with `display: contents` isn't shown, but what's in a group that has it is.
+      CHECK(SVGRectText(svg[u8"svg"].ObjectBoundingBox.value()) == "1,2 11x12");
+      CHECK(svg[u8"in"].ForeignContent);
+      CHECK(svg[u8"switched"].ForeignContent);
+    }
+
+    SECTION("fill their rectangles, whatever their boxes' sizes")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f )html"
+        u8R"html(style="padding:5px;border:2px solid;margin:9px;min-width:200px;max-height:5px;)html"
+        u8R"html(float:left;box-sizing:content-box"><div style="height:50%"></div></foreignObject>)html"
+        u8R"html(<foreignObject x=0 y=0 width=100 height=60 id=g style="padding:10%"><div>ab</div>)html"
+        u8R"html(</foreignObject></svg>)html");
+      CHECK(DumpFragmentTree(*svg[u8"f"].ForeignContent, svg.Tree())
+            == u8R"dump((initial containing block) at (0,0) size 100x60
+  foreignObject#f at (0,0) size 100x60
+    div at (7,7) size 86x23
+)dump");
+      // Percentages of them are of the rectangle's width.
+      CHECK(DumpFragmentTree(*svg[u8"g"].ForeignContent, svg.Tree())
+            == u8R"dump((initial containing block) at (0,0) size 100x60
+  foreignObject#g at (0,0) size 100x60
+    div at (10,10) size 80x10
+      line at (0,0) size 80x10
+        "ab" at (0,0) size 20x10
+)dump");
+    }
+
+    SECTION("are transformed in their rectangles")
+    {
+      // (The render tree takes them to be at the origin.)
+      auto svg = SVGFixture(
+        u8R"html(<svg width=280 height=180><foreignObject x=50 y=5 width=30 height=20 id=f )html"
+        u8R"html(transform="scale(2 1)" style="transform-box:fill-box;transform-origin:center">)html"
+        u8R"html(</foreignObject><foreignObject x=50 y=5 width=30 height=20 id=g )html"
+        u8R"html(style="transform-box:fill-box;transform:translate(50%,50%)"></foreignObject></svg>)html");
+      CHECK(svg[u8"f"].Transform == AffineTransform(2, 0, 0, 1, -65, 0));
+      CHECK(svg[u8"g"].Transform == AffineTransform::CreateTranslation({15, 10}));
+    }
+
+    SECTION("have columns, and the document's orthogonal flows")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f )html"
+        u8R"html(style="columns:2;column-gap:10px">aa bb cc dd ee ff</foreignObject>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60 id=g><div>)html"
+        u8R"html(<div style="writing-mode:vertical-rl">cd ef gh ij kl</div></div></foreignObject>)html"
+        u8R"html(</svg>)html");
+      CHECK(DumpFragmentTree(*svg[u8"f"].ForeignContent, svg.Tree())
+            == u8R"dump((initial containing block) at (0,0) size 100x60
+  foreignObject#f at (0,0) size 100x60
+    line at (0,0) size 45x10
+      "aa" at (0,0) size 20x10
+    line at (0,10) size 45x10
+      "bb" at (0,10) size 20x10
+    line at (0,20) size 45x10
+      "cc" at (0,20) size 20x10
+    line at (55,0) size 45x10
+      "dd" at (55,0) size 20x10
+    line at (55,10) size 45x10
+      "ee" at (55,10) size 20x10
+    line at (55,20) size 45x10
+      "ff" at (55,20) size 20x10
+)dump");
+      // With no definite height to fit in, it's as long as the viewport lets it be.
+      CHECK(DumpFragmentTree(*svg[u8"g"].ForeignContent, svg.Tree())
+            == u8R"dump((initial containing block) at (0,0) size 100x60
+  foreignObject#g at (0,0) size 100x60
+    div at (0,0) size 100x140
+      div at (0,0) size 10x140
+        line at (0,0) size 10x140
+          "cd ef gh ij kl" at (0,0) size 10x140
+)dump");
+    }
+
+    SECTION("hold boxes whose effects refer to SVG, and SVG that others refer to")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg width=280 height=180><clipPath id=c><rect width=5 height=5 />)html"
+        u8R"html(<rect width=5 height=9 /></clipPath><mask id=m /><filter id=f><feFlood /></filter>)html"
+        u8R"html(<foreignObject x=10 y=20 width=100 height=60 id=o filter=url(#f)>)html"
+        u8R"html(<div id=a style="clip-path:url(#c)">a</div><i id=b style="mask:url(#m);)html"
+        u8R"html(filter:url(#f)">b</i><svg id=s style="clip-path:url(#c)"><linearGradient id=g />)html"
+        u8R"html(<clipPath id=inner /><rect id=r width=5 height=5 fill=url(#g) /></svg>)html"
+        u8R"html(</foreignObject><rect id=outer width=5 height=5 clip-path=url(#inner) /></svg>)html");
+      CHECK(svg.BoxEffectsOf(u8"a") == "clip=c");
+      CHECK(svg.BoxEffectsOf(u8"b") == "mask=m filter=f");
+      CHECK(svg.BoxEffectsOf(u8"s") == "clip=c");
+      CHECK(svg.ReferencesOf(u8"r") == "fill=g");
+      CHECK(svg.ReferencesOf(u8"outer") == "clip=inner");
+      CHECK(svg.ReferencesOf(u8"o") == "filter=f");
+    }
+
+    SECTION("aren't drawn in what they hold")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg width=280 height=180><filter id=f><feImage href=#o /></filter><filter id=g>)html"
+        u8R"html(<feImage href=#o /></filter><filter id=h><feImage href=#o /></filter><filter id=ok>)html"
+        u8R"html(<feImage href=#o /></filter><foreignObject x=10 y=20 width=100 height=60 id=o>)html"
+        u8R"html(<div id=a style="filter:url(#f)">a</div><svg style="filter:url(#g)">)html"
+        u8R"html(<rect width=5 height=5 filter=url(#h) /></svg></foreignObject>)html"
+        u8R"html(<rect width=5 height=5 filter=url(#ok) /></svg>)html");
+      // By way of a box, an `<svg>` and what's in one.
+      CHECK(svg.FilterImagesOf(u8"f") == "0:none");
+      CHECK(svg.FilterImagesOf(u8"g") == "0:none");
+      CHECK(svg.FilterImagesOf(u8"h") == "0:none");
+      CHECK(svg.BoxEffectsOf(u8"a") == "filter=f");
+      // What isn't in it can draw it.
+      CHECK(svg.FilterImagesOf(u8"ok") == "0:o");
+    }
+  }
+
+  TEST_CASE("SVGLayout: the geometry of foreign objects", "[Layout][SVGLayout][svg:Sizing]")
+  {
+    constexpr auto Cases = Array<SVGImageCase, 12> {
+      {{u8R"html(x=10 y=20 width=30 height=40)html", "10,20 30x40"},
+       {u8R"html(x=10 y=20 width=30 height=40 style="x:1px;y:2px;width:3px;height:4px")html", "1,2 3x4"},
+       {u8R"html(x=5% y=10% width=25% height=50%)html", "10,10 50x50"},
+       {u8R"html(style="x:calc(10% + 1px);y:1em;width:2em;height:calc(100% - 20px)")html", "21,10 20x80"},
+       {u8R"html(width=30 height=40 style="margin:5px;padding:50px;border:5px solid;box-sizing:content-box")html",
+        "0,0 30x40"},
+       {u8R"html(width=30 height=40 style="float:left;position:absolute;left:5px;aspect-ratio:1/5")html",
+        "0,0 30x40"},
+       {u8R"html(width=30 height=40 style="zoom:2")html", "0,0 30x40"},
+       {u8R"html(width=30)html", "0,0 30x0 empty"},
+       {u8R"html(height=30 style="overflow:visible")html", "0,0 0x30 empty"},
+       {u8R"html(width=-5 height=30)html", "0,0 0x30 empty"},
+       {u8R"html(width=30 height=40 style="width:auto")html", "0,0 0x40 empty"},
+       {u8R"html(width=30 height=40 style="width:min-content;height:max-content")html", "0,0 0x0 empty"}}};
+    for (const auto &[attributes, expected] : Cases)
+    {
+      auto body = utf8_string(u8"<svg width=200 height=100><foreignObject id=f ");
+      body += attributes;
+      body += u8">text</foreignObject></svg>";
+      auto svg = SVGFixture(body);
+      const auto &fragment = svg[u8"f"];
+      INFO(css::tests::ToNarrow(attributes));
+      CHECK(SVGRectText(fragment.Viewport) + (fragment.ForeignContent ? "" : " empty") == expected);
+      CHECK(fragment.ObjectBoundingBox == (fragment.ForeignContent ? Maybe<RectF>(fragment.Viewport) : null));
+    }
   }
 
   TEST_CASE("SVGLayout: animated geometry properties", "[Layout][SVGLayout][svg:Sizing]")

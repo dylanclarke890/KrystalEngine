@@ -20,6 +20,7 @@ namespace krys::web::css
 namespace krys::web::layout
 {
   class Box;
+  struct BoxFragment;
   class BoxTree;
   class ElementBox;
   struct SVGFragment;
@@ -47,6 +48,9 @@ namespace krys::web::layout
 
     /// @brief An `<image>`.
     Image,
+
+    /// @brief A `<foreignObject>`, which holds boxes that CSS lays out.
+    ForeignObject,
   };
 
   enum class SVGShapeType : uint8
@@ -149,6 +153,14 @@ namespace krys::web::layout
   /// @brief An SVG element's fragment, laid out in its own user space.
   struct SVGFragment
   {
+    SVGFragment() noexcept;
+
+    SVGFragment(SVGFragment &&) noexcept;
+
+    SVGFragment &operator=(SVGFragment &&) noexcept;
+
+    ~SVGFragment() noexcept;
+
     CheckedPtr<const ElementBox> GeneratingBox;
 
     SVGFragmentType Type {SVGFragmentType::Container};
@@ -157,8 +169,8 @@ namespace krys::web::layout
     AffineTransform Transform;
 
     /// @brief An `<svg>`'s or `<marker>`'s viewport, in its parent's user space (or for the outermost
-    /// `<svg>`, relative to its border box, less the zoom); or an `<image>`'s positioning rectangle, in its
-    /// own.
+    /// `<svg>`, relative to its border box, less the zoom); or an `<image>`'s or `<foreignObject>`'s
+    /// positioning rectangle, in its own.
     RectF Viewport;
 
     /// @brief The size of the viewport it's in, in its user space, whose origin that's at: its `view-box`.
@@ -176,6 +188,10 @@ namespace krys::web::layout
 
     /// @brief What an `<image>` draws, if it has anything to.
     UniquePtr<SVGPlacedImage> Image;
+
+    /// @brief What a `<foreignObject>` holds, if it's rendered: the fragment of the initial containing block
+    /// that's in, whose place is @p Viewport.
+    UniquePtr<BoxFragment> ForeignContent;
 
     /// @brief What its `clip-path` clips it to, if that's a basic shape or box.
     UniquePtr<SVGClipShape> ClipShape;
@@ -296,33 +312,21 @@ namespace krys::web::layout
   /// @see https://svgwg.org/svg2-draft/coords.html#TermStrokeBoundingBox
   KRYS_NODISCARD RectF SVGStrokeBoundingBox(const SVGFragment &fragment) noexcept;
 
-  /// @brief Whether the outlines of what's in a fragment are part of its bounds.
-  enum class SVGInnerOutlines : bool
-  {
-    Exclude,
-    Include,
-  };
-
   /// @brief Whether the shape @p fragment paints anything: it's rendered, and isn't hidden.
   KRYS_NODISCARD bool IsSVGShapePainted(const SVGFragment &fragment) noexcept;
 
   /// @brief The same for the `<image>` @p fragment.
   KRYS_NODISCARD bool IsSVGImagePainted(const SVGFragment &fragment) noexcept;
 
-  /// @brief A rectangle around everything @p fragment paints, in its user space, but for its own filter, clip
-  /// path and masks.
-  KRYS_NODISCARD RectF SVGContentInkBounds(const SVGFragment &fragment,
-                                           SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept;
+  /// @brief The union of what @p boundsOf gives for each rendered child of @p fragment, both in its user
+  /// space.
+  KRYS_NODISCARD RectF UniteSVGChildren(const SVGFragment &fragment,
+                                        const Func<RectF(const SVGFragment &)> &boundsOf) noexcept;
 
-  /// @brief A rectangle around everything @p fragment paints, in its user space: larger than it needs be
-  /// around strokes and what's clipped, whose exact bounds take longer to find. Its own outline is outside
-  /// it.
-  KRYS_NODISCARD RectF SVGInkBounds(const SVGFragment &fragment,
-                                    SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept;
-
-  /// @brief The same in its parent's user space, with its outline if @p outlines has those of what's in it.
-  KRYS_NODISCARD RectF SVGInkBoundsInParent(const SVGFragment &fragment,
-                                            SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept;
+  /// @brief @p bounds, of the stroke of the shape @p fragment in the space it's stroked in, with those of the
+  /// dots of its subpaths with no length, taken back to its user space and united with its object bounding
+  /// box.
+  KRYS_NODISCARD RectF UniteSVGStrokeBounds(const SVGFragment &fragment, RectF bounds) noexcept;
 
   /// @brief The path of the shape @p fragment draws.
   KRYS_NODISCARD Path SVGShapePath(const SVGFragment &fragment) noexcept;

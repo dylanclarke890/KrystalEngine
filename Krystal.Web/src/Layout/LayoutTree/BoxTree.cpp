@@ -54,6 +54,7 @@
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
@@ -440,6 +441,13 @@ namespace krys::web::layout
       /// @brief Whether the boxes being created are an outermost `<svg>`'s content.
       bool IsInSVG {false};
 
+      /// @brief Whether they're in an SVG element that's only painted where it's referred to, such as
+      /// `<defs>`.
+      bool IsInHiddenSVG {false};
+
+      /// @brief The initial containing blocks of what's in the `<foreignObject>`s.
+      List<InitialContainingBlock *> ForeignRoots {};
+
       /// @brief Notes that @p box starts, for the next text's previous character.
       void StartBox(const Box &box) noexcept
       {
@@ -818,8 +826,9 @@ namespace krys::web::layout
       KRYS_NODISCARD UniquePtr<Box> CreateSVGContentBox(SVGElement &element,
                                                         const css::ComputedStyle &style) noexcept
       {
-        if (!static_cast<Element &>(element).RendererIsNeeded(style)
-            || !SVGFragmentTypeOf(element, style.Display()))
+        auto type = SVGFragmentTypeOf(element, style.Display());
+        if (!type || (type == SVGFragmentType::ForeignObject && IsInHiddenSVG)
+            || !static_cast<Element &>(element).RendererIsNeeded(style))
         {
           return nullptr;
         }
@@ -827,8 +836,58 @@ namespace krys::web::layout
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
           css::ComputedStyle::Clone(style));
         Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(element)));
+        if (type == SVGFragmentType::ForeignObject)
+        {
+          box->AppendChild(CreateForeignRoot(element, style));
+          return box;
+        }
+        auto inHiddenSVG = SetForScope(IsInHiddenSVG, IsInHiddenSVG || type == SVGFragmentType::Hidden);
         AppendSVGContentBoxes(*box, element);
         return box;
+      }
+
+      /// @brief The initial containing block of what's in @p foreignObject, styled @p style, holding the
+      /// block box that it generates for CSS to lay out.
+      /// @see https://svgwg.org/svg2-draft/embedded.html#ForeignObjectElement
+      KRYS_NODISCARD UniquePtr<Box> CreateForeignRoot(SVGElement &foreignObject,
+                                                      const css::ComputedStyle &style) noexcept
+      {
+        auto inSVG = SetForScope(IsInSVG, false);
+        auto previousCharacter = SetForScope(PreviousCharacter, utf8_string(u8" "));
+        auto box = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
+          ForeignObjectBoxStyle(style));
+        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(foreignObject)));
+        AppendBlockContainerChildren(*box, foreignObject);
+        auto root = CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create());
+        ForeignRoots.push_back(root.get());
+        root->AppendChild(krys::move(box));
+        return root;
+      }
+
+      /// @brief The style of the box a `<foreignObject>` styled @p style generates for CSS to lay out: its
+      /// border box fills its positioning rectangle, which is the initial containing block then, whatever
+      /// would size or move it elsewhere. With layout containment, it contains everything in it, and is a
+      /// formatting context and a stacking context of its own.
+      KRYS_NODISCARD static css::ComputedStyle ForeignObjectBoxStyle(const css::ComputedStyle &style) noexcept
+      {
+        auto boxStyle = css::ComputedStyle::Clone(style);
+        boxStyle.SetWidth(css::computed::PreferredSize::Percentage {100});
+        boxStyle.SetHeight(css::computed::PreferredSize::Percentage {100});
+        boxStyle.SetMinWidth(css::keywords::Auto {});
+        boxStyle.SetMinHeight(css::keywords::Auto {});
+        boxStyle.SetMaxWidth(css::keywords::None {});
+        boxStyle.SetMaxHeight(css::keywords::None {});
+        boxStyle.SetBoxSizing(css::computed::BoxSizing::BorderBox);
+        boxStyle.SetMarginTop(css::computed::MarginEdge::Fixed {0});
+        boxStyle.SetMarginRight(css::computed::MarginEdge::Fixed {0});
+        boxStyle.SetMarginBottom(css::computed::MarginEdge::Fixed {0});
+        boxStyle.SetMarginLeft(css::computed::MarginEdge::Fixed {0});
+        boxStyle.SetFloating(css::computed::Float::None);
+        auto contain = boxStyle.Contain();
+        contain.Add(css::computed::ContainValue::Layout);
+        boxStyle.SetContain(contain);
+        return boxStyle;
       }
 
       void AppendSVGContentBoxes(ElementBox &box, SVGElement &element) noexcept
@@ -1365,9 +1424,11 @@ namespace krys::web::layout
                                   const css::ComputedStyle &parentStyle,
                                   List<UniquePtr<Box>> &children) noexcept
       {
-        // Of MathML, only tokens have generated content, as only they have text, and SVG elements have none.
-        if (const auto *math = DynamicDowncast<MathMLElement>(host);
-            (math && !math->IsMathMLToken()) || Is<SVGElement>(host))
+        // Of MathML, only tokens have generated content, as only they have text, and of SVG elements only
+        // those that hold boxes.
+        const auto *math = DynamicDowncast<MathMLElement>(host);
+        const auto *svg = DynamicDowncast<SVGElement>(host);
+        if ((math && !math->IsMathMLToken()) || (svg && !Is<SVGForeignObjectElement>(*svg)))
         {
           return;
         }
@@ -2497,6 +2558,11 @@ namespace krys::web::layout
         tree._root->AppendChild(krys::move(box));
       }
       builder.SplitFirstLetters(*tree._root);
+      for (auto *root : builder.ForeignRoots)
+      {
+        builder.SplitFirstLetters(*root);
+        AssignBoxTreeFirstLineStyles(tree, *root);
+      }
     }
     AssignBoxTreeFirstLineStyles(tree, *tree._root);
     return tree;

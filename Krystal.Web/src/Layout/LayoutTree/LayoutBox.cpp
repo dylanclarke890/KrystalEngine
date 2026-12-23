@@ -62,6 +62,11 @@ namespace krys::web::layout
     }
   }
 
+  bool Box::HasParent() const noexcept
+  {
+    return _parent != nullptr;
+  }
+
   const ElementBox &Box::Parent() const noexcept
   {
     return *_parent;

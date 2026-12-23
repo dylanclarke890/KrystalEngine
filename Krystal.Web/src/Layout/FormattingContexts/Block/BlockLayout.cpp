@@ -1219,14 +1219,14 @@ namespace krys::web::layout
     }
 
     /// @brief How far `position: sticky` moves a box whose border box in the view is @p borderBox, under
-    /// @p ancestors' fragments, in a viewport @p viewportSize in size that isn't scrolled. Each inset that
+    /// @p ancestors' fragments, where the viewport, which isn't scrolled, is at @p viewport. Each inset that
     /// isn't auto keeps that side of the box inside the nearest scrollport inset by it, but moves the box no
     /// further than its margins fit in its containing block; where the box doesn't fit between opposite
     /// insets, the end one gives way.
     /// @see https://drafts.csswg.org/css-position-3/#stickypos-insets
     KRYS_NODISCARD LayoutSize StickyPositionOffset(const Box &box, const LayoutRect &borderBox,
                                                    Span<const StickyAncestor> ancestors,
-                                                   LayoutSize viewportSize) noexcept
+                                                   const LayoutRect &viewport) noexcept
     {
       const StickyAncestor *containingBlock = nullptr;
       const StickyAncestor *scrollContainer = nullptr;
@@ -1253,8 +1253,7 @@ namespace krys::web::layout
         rect.MoveBy(ancestor.BorderBox.Location());
         return rect;
       };
-      auto scrollport =
-        scrollContainer ? contentBox(*scrollContainer) : LayoutRect(LayoutPoint {}, viewportSize);
+      auto scrollport = scrollContainer ? contentBox(*scrollContainer) : viewport;
 
       // A scroll container's content box takes in what overflows it, and moves as it's scrolled.
       auto limits = contentBox(*containingBlock);
@@ -1339,7 +1338,7 @@ namespace krys::web::layout
     /// @brief Moves the sticky inline boxes on @p fragment's lines, whose border box in the view is the last
     /// of @p ancestors, with what's in them.
     void ApplyStickyInlineOffsets(BoxFragment &fragment, Span<const StickyAncestor> ancestors,
-                                  LayoutSize viewportSize) noexcept
+                                  const LayoutRect &viewport) noexcept
     {
       List<const Box *> stickyBoxes;
       for (const auto &line : fragment.Lines)
@@ -1389,7 +1388,7 @@ namespace krys::web::layout
           }
         }
         bounds->MoveBy(ancestors.back().BorderBox.Location() - ancestors.back().Scrolled);
-        auto offset = StickyPositionOffset(*stickyBox, *bounds, ancestors, viewportSize);
+        auto offset = StickyPositionOffset(*stickyBox, *bounds, ancestors, viewport);
         if (offset.IsZero())
         {
           continue;
@@ -1426,14 +1425,14 @@ namespace krys::web::layout
     /// @brief Moves the sticky boxes under @p fragment, whose border box is at @p borderBox in the view, by
     /// their offsets, with what's in them; @p ancestors are the fragments above it.
     void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox,
-                            List<StickyAncestor> &ancestors, LayoutSize viewportSize,
+                            List<StickyAncestor> &ancestors, const LayoutRect &viewport,
                             const Func<LayoutSize(const Box &)> &scrollOffset) noexcept
     {
       auto scrolled = scrollOffset ? scrollOffset(*fragment.GeneratingBox) : LayoutSize {};
       ancestors.push_back({&fragment, borderBox, scrolled});
       if (!fragment.Lines.empty())
       {
-        ApplyStickyInlineOffsets(fragment, ancestors, viewportSize);
+        ApplyStickyInlineOffsets(fragment, ancestors, viewport);
       }
       for (auto &child : fragment.Children)
       {
@@ -1441,11 +1440,11 @@ namespace krys::web::layout
         childBox.MoveBy(borderBox.Location() - scrolled);
         if (child.GeneratingBox->IsStickyPositioned() && !child.GeneratingBox->IsInlineBox())
         {
-          auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewportSize);
+          auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewport);
           child.BorderBoxRect.Move(offset);
           childBox.Move(offset);
         }
-        ApplyStickyOffsets(child, childBox, ancestors, viewportSize, scrollOffset);
+        ApplyStickyOffsets(child, childBox, ancestors, viewport, scrollOffset);
       }
       ancestors.pop_back();
     }
@@ -3428,10 +3427,11 @@ namespace krys::web::layout
       BlockLayoutColumns *_columns {nullptr};
 
     public:
-      explicit BlockLayout(const BoxTree &tree) noexcept : _tree(tree)
+      /// @brief Lays out what's in @p root, an initial containing block in @p tree.
+      BlockLayout(const BoxTree &tree, const InitialContainingBlock &root) noexcept : _tree(tree)
       {
         _layoutState = CreateUnique<LayoutState>(
-          tree.GetDocument(), tree.Root(), LayoutState::Type::Primary,
+          tree.GetDocument(), root, LayoutState::Type::Primary,
           [this](const ElementBox &box, Maybe<LayoutUnit> widthConstraint, Maybe<LayoutUnit>, LayoutState &)
           {
             LayoutBoxInInlineContent(box, widthConstraint);
@@ -3450,41 +3450,42 @@ namespace krys::web::layout
                  LayoutState &) { LayoutBlockInInlineContent(block, lineTopLeft, inlineLayoutState); });
       }
 
-      KRYS_NODISCARD BoxFragment Layout(const InitialContainingBlock &root, LayoutSize viewportSize) noexcept
+      /// @brief Lays out @p root, which is @p size in size, in a viewport @p viewportSize in size.
+      KRYS_NODISCARD BoxFragment Layout(const InitialContainingBlock &root, LayoutSize size,
+                                        LayoutSize viewportSize) noexcept
       {
         // It's in the root element's writing mode.
         const auto *rootElement = root.FirstChild();
         auto writingMode = rootElement ? rootElement->Style().GetWritingMode() : WritingMode {};
-        auto physicalViewportSize = viewportSize;
+        auto physicalSize = size;
         if (writingMode.IsVertical())
         {
+          size = size.TransposedSize();
           viewportSize = viewportSize.TransposedSize();
         }
         _rootWritingMode = writingMode;
         _viewportWidth = viewportSize.Width();
         _viewportHeight = viewportSize.Height();
         auto &rootGeometry = _layoutState->EnsureGeometryForBox(root);
-        rootGeometry.SetContentBoxSize(viewportSize);
+        rootGeometry.SetContentBoxSize(size);
         auto placedFloats = CreateBlockLayoutFloats(root);
         BoxFragment fragment;
         fragment.GeneratingBox = ShareCheckedPtr<const Box>(&root);
-        fragment.BorderBoxRect = LayoutRect(LayoutPoint {}, viewportSize);
+        fragment.BorderBoxRect = LayoutRect(LayoutPoint {}, size);
         for (auto *child = root.FirstChild(); child; child = child->NextSibling())
         {
           const auto &childBox = Downcast<ElementBox>(*child);
           // The root element's margins don't collapse.
-          auto top = ResolveBlockLayoutBoxEdges(childBox, viewportSize.Width()).Margin.Top;
-          auto laidOut =
-            LayoutBlockBox(childBox, viewportSize.Width(), viewportSize.Height(), 0_lu, top, *placedFloats);
-          laidOut.Fragment.BorderBoxRect.Move(
-            RelativePositionOffset(childBox, viewportSize.Width(), viewportSize.Height()));
+          auto top = ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin.Top;
+          auto laidOut = LayoutBlockBox(childBox, size.Width(), size.Height(), 0_lu, top, *placedFloats);
+          laidOut.Fragment.BorderBoxRect.Move(RelativePositionOffset(childBox, size.Width(), size.Height()));
           fragment.Children.push_back(krys::move(laidOut.Fragment));
         }
-        PlaceOutOfFlowBoxes(root, fragment, LayoutRect(LayoutPoint {}, viewportSize));
+        PlaceOutOfFlowBoxes(root, fragment, LayoutRect(LayoutPoint {}, size));
         RecordMargins(fragment);
         // The document scrolls as far as its content reaches from the viewport.
         fragment.ScrollableOverflow = ScrollableOverflowRect(root, fragment, {}, 0_lu);
-        fragment.BorderBoxRect = LayoutRect(LayoutPoint {}, physicalViewportSize);
+        fragment.BorderBoxRect = LayoutRect(LayoutPoint {}, physicalSize);
         ConvertBlockLayoutFragmentToPhysical(fragment, writingMode);
         return fragment;
       }
@@ -13291,13 +13292,13 @@ namespace krys::web::layout
     auto horizontal = horizontalMode == ViewportScrollbarMode::On;
     // One layout for every pass: boxes keep the layout state they're laid out in, and scroll containers the
     // scrollbars they had, as the render tree's do.
-    auto layout = CreateUnique<BlockLayout>(tree);
+    auto layout = CreateUnique<BlockLayout>(tree, tree.Root());
     BoxFragment fragment;
     for (auto pass = 0;; ++pass)
     {
       auto room =
         LayoutSize(vertical && takesRoom ? thickness : 0_lu, horizontal && takesRoom ? thickness : 0_lu);
-      fragment = layout->Layout(tree.Root(), viewportSize - room);
+      fragment = layout->Layout(tree.Root(), viewportSize - room, viewportSize - room);
       auto document = SnappedRectI(fragment.ScrollableOverflow).Size();
       auto visible = SnappedRectI(LayoutRect(LayoutPoint {}, viewportSize - room)).Size();
       auto full = SnappedRectI(LayoutRect(LayoutPoint {}, viewportSize)).Size();
@@ -13340,10 +13341,18 @@ namespace krys::web::layout
     return fragment;
   }
 
-  void ApplyStickyPositions(BoxFragment &root, const Func<LayoutSize(const Box &)> &scrollOffset) noexcept
+  BoxFragment LayoutForeignContent(const BoxTree &tree, const InitialContainingBlock &root, LayoutSize size,
+                                   LayoutSize viewportSize) noexcept
+  {
+    return CreateUnique<BlockLayout>(tree, root)->Layout(root, size, viewportSize);
+  }
+
+  void ApplyStickyPositions(BoxFragment &root, const Func<LayoutSize(const Box &)> &scrollOffset,
+                            const Maybe<LayoutRect> &viewport) noexcept
   {
     List<StickyAncestor> ancestors;
-    ApplyStickyOffsets(root, root.BorderBoxRect, ancestors, root.BorderBoxRect.Size(), scrollOffset);
+    ApplyStickyOffsets(root, root.BorderBoxRect, ancestors, viewport.value_or(root.BorderBoxRect),
+                       scrollOffset);
   }
 
   LayoutSize BoxRelativePositionOffset(const Box &box, LayoutUnit containingBlockWidth,

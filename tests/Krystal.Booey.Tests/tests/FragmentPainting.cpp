@@ -42,6 +42,9 @@ namespace krys::boo::tests
 {
   namespace
   {
+    void CollectFragmentScrollStates(const web::layout::SVGFragment &svg, const web::layout::BoxTree &tree,
+                                     web::painting::FragmentScrollStates &states);
+
     /// @brief Gathers how far the render tree has scrolled the scroll containers under @p fragment, for the
     /// fragment tree to paint them as far.
     void CollectFragmentScrollStates(const web::layout::BoxFragment &fragment,
@@ -71,6 +74,24 @@ namespace krys::boo::tests
                                     web::painting::FragmentScrollState {area->GetScrollPosition(), opacity});
           }
         }
+        if (child.SVG)
+        {
+          CollectFragmentScrollStates(child.SVG->Content, tree, states);
+        }
+        CollectFragmentScrollStates(child, tree, states);
+      }
+    }
+
+    /// @brief Does the same with the scroll containers in the `<foreignObject>`s in @p svg.
+    void CollectFragmentScrollStates(const web::layout::SVGFragment &svg, const web::layout::BoxTree &tree,
+                                     web::painting::FragmentScrollStates &states)
+    {
+      if (svg.ForeignContent)
+      {
+        CollectFragmentScrollStates(*svg.ForeignContent, tree, states);
+      }
+      for (const auto &child : svg.Children)
+      {
         CollectFragmentScrollStates(child, tree, states);
       }
     }
@@ -5117,8 +5138,8 @@ namespace krys::boo::tests
         u8R"html(<rect width="60" height="40" fill="gold"/></svg>)html",
         u8R"html(<svg width="0" height="0"></svg><svg width="100" height="60" style="margin:20px">)html"
         u8R"html(<rect x="10" y="10" width="60" height="40" fill="gold"/></svg>)html"}});
-    // An `<feImage>`'s element is drawn from its subregion's corner, wherever it is itself, unless it's the
-    // one that's filtered.
+    // An `<feImage>`'s element is drawn from its subregion's corner, wherever it is itself. If it's the one
+    // that's filtered, or has that in it, the `<feImage>` is empty, and the rest of the filter goes on.
     CheckScenesPaintLike(
       "filter-image-elements",
       {{u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#i"/></filter>)html"
@@ -5132,7 +5153,11 @@ namespace krys::boo::tests
        {u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#r"/></filter>)html"
         u8R"html(<rect id="r" x="100" y="40" width="60" height="40" fill="gold" filter="url(#f)"/>)html"
         u8R"html(</svg>)html",
-        u8R"html(<svg width="200" height="120"><rect x="100" y="40" width="60" height="40" )html"
+        u8R"html(<svg width="200" height="120"></svg>)html"},
+       {u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#r"/>)html"
+        u8R"html(<feOffset in="SourceGraphic" dx="5"/></filter><g id="r"><rect x="100" y="40" )html"
+        u8R"html(width="60" height="40" fill="gold" filter="url(#f)"/></g></svg>)html",
+        u8R"html(<svg width="200" height="120"><rect x="105" y="40" width="60" height="40" )html"
         u8R"html(fill="gold"/></svg>)html"},
        {u8R"html(<svg width="100" height="20"><filter id="f" filterUnits="userSpaceOnUse" x="0" )html"
         u8R"html(y="0" width="50" height="50"><feImage href="#i"/></filter></svg>)html"
@@ -6954,5 +6979,441 @@ namespace krys::boo::tests
         u8R"html(<img src="@svg width='60' viewBox='0 0 100 50'@" style="left:10px;top:10px;)html"
         u8R"html(width:60px;height:30px"></div><div><img src="@svg height='30'@" style="left:0px;)html"
         u8R"html(top:10px;width:80px;height:30px"></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: what scrolls in foreign objects",
+            "[FragmentPainting][svg:ForeignObjectElement]")
+  {
+    // A scrolled box, with one it contains and one it doesn't, and one that sticks to it.
+    auto scene = utf8_string(
+      u8R"html(<!DOCTYPE html><style>body{margin:8px}svg{display:block;background:#eee}.s{overflow:hidden;)html"
+      u8R"html(width:80px;height:50px}.t{height:120px;background:linear-gradient(#fd6,#238)}.a{position:)html"
+      u8R"html(absolute;width:20px;height:20px}.k{position:sticky;top:5px;height:20px;background:#c35}</style>)html"
+      u8R"html(<svg width=280 height=180><foreignObject x=10 y=10 width=110 height=70><div id=a class=s )html"
+      u8R"html(style="position:relative"><div class=t></div><div class=a style="left:20px;top:40px;)html"
+      u8R"html(background:#c35"></div></div><div class=a style="left:70px;top:30px;background:#3a6"></div>)html"
+      u8R"html(</foreignObject><foreignObject x=130 y=10 width=110 height=70><div id=b class=s><div )html"
+      u8R"html(style="height:20px"></div><div class=k></div><div class=t></div></div></foreignObject></svg>)html");
+    CheckFragmentPaintingMatchesRenderTree("svg-foreign-scrolled", scene,
+                                           {{u8"a", {0, 20}}, {u8"b", {0, 40}}});
+    {
+      // Overlay scrollbars are over everything in it, as they are over boxes. (The render tree leaves them
+      // out.)
+      web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
+      auto classic = MakeScopeExit([] { web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });
+      auto inForeign = scene;
+      inForeign.replace(inForeign.find(u8"overflow:hidden"), 15, u8"overflow:scroll");
+      auto inBoxes = inForeign;
+      auto replace = [&](utf8_stringview from, utf8_stringview to)
+      {
+        auto at = inBoxes.find(from);
+        REQUIRE(at != utf8_string::npos);
+        inBoxes.replace(at, from.size(), to);
+      };
+      replace(u8"height=180>", u8"height=180></svg>");
+      replace(u8"<foreignObject x=10 y=10 width=110 height=70>",
+              u8"<div style='position:absolute;left:18px;top:18px;width:110px;height:70px'>");
+      replace(u8"</foreignObject>", u8"</div>");
+      replace(u8"<foreignObject x=130 y=10 width=110 height=70>",
+              u8"<div style='position:absolute;left:138px;top:18px;width:110px;height:70px'>");
+      replace(u8"</foreignObject></svg>", u8"</div>");
+      auto scrolls = List<Pair<utf8_string, PointI>> {{u8"a", {0, 20}}, {u8"b", {0, 40}}};
+      CheckSceneIs("svg-foreign-overlay-scrollbars", 0, PaintFragmentsAndRenderTree(inForeign, scrolls).first,
+                   PaintFragmentsAndRenderTree(inBoxes, scrolls).second);
+    }
+
+    // With the page scrolled, the render tree gets these wrong: a fixed background is the viewport's, and a
+    // box sticks to that in one whose overflow is visible.
+    auto paintScrolled = [](utf8_stringview content)
+    {
+      auto html = utf8_string(
+        u8R"html(<!DOCTYPE html><style>body{margin:8px;height:400px}svg{display:block;background:#eee}div{)html"
+        u8R"html(width:80px;height:20px}.f{background:linear-gradient(red,blue) fixed;height:60px}.k{)html"
+        u8R"html(position:sticky;top:5px;background:#c35}.c{background:#cde;height:100px}.o{position:)html"
+        u8R"html(absolute;left:18px}</style>)html");
+      html += content;
+      return PaintFragmentsAndRenderTree(krys::move(html), {{u8"", {0, 60}}});
+    };
+    CheckSceneIs(
+      "svg-foreign-page-scrolled", 0,
+      paintScrolled(
+        u8R"html(<svg width=280 height=180><foreignObject x=10 y=50 width=80 height=60><div )html"
+        u8R"html(class=f></div></foreignObject><foreignObject x=130 y=10 width=80 height=160 )html"
+        u8R"html(overflow=visible><div></div><div class=k></div><div class=c></div></foreignObject>)html"
+        u8R"html(</svg>)html")
+        .first,
+      paintScrolled(
+        u8R"html(<svg width=280 height=180></svg><div class="f o" style="top:58px"></div><div )html"
+        u8R"html(class="c o" style="left:138px;top:58px"></div><div class=o style="left:138px;)html"
+        u8R"html(top:65px;background:#c35"></div>)html")
+        .second);
+  }
+
+  TEST_CASE("FragmentPainting: a selection through foreign objects",
+            "[FragmentPainting][svg:ForeignObjectElement][css-pseudo-4:selectordef-selection]")
+  {
+    // Text in them is selected as it is anywhere else, with the gaps around it. The render tree leaves those
+    // out, so it draws what should be there as boxes over the `<svg>`.
+    auto paint = [](utf8_stringview content)
+    {
+      auto html = utf8_string(
+        u8R"html(<!DOCTYPE html><style>body{margin:8px;font:16px/20px 'Liberation Sans'}svg{display:block;)html"
+        u8R"html(background:#eee}p{margin:5px 0}.o{position:absolute;overflow:hidden;width:100px;height:60px;)html"
+        u8R"html(top:18px}</style>)html");
+      html += content;
+      return PaintFragmentsAndRenderTree(krys::move(html), {}, [](web::Document &document)
+                                         { SelectForFragmentPainting(document, u8"a", 2, u8"b", 4); });
+    };
+    constexpr auto Text = utf8_stringview(
+      u8R"html(<div id=a>one two</div><div style="float:left;width:30px;height:10px;background:#3a6">)html"
+      u8R"html(</div><p>three</p><div id=b>four five</div>)html");
+    auto inForeign = utf8_string(u8"<svg width=280 height=180><foreignObject x=10 y=10 width=100 height=60>");
+    inForeign += Text;
+    inForeign += u8"</foreignObject></svg>";
+    auto inBox = utf8_string(u8"<svg width=280 height=180></svg><div class=o style='left:18px'>");
+    inBox += Text;
+    inBox += u8"</div>";
+    CheckSceneIs("svg-foreign-selection", 0, paint(inForeign).first, paint(inBox).second);
+    // Its overflow makes no difference.
+    auto visible = inForeign;
+    visible.insert(visible.find(u8" x=10"), u8" style='overflow:visible'");
+    inBox.insert(inBox.find(u8"left:18px"), u8"overflow:visible;position:absolute;");
+    CheckSceneIs("svg-foreign-selection", 1, paint(visible).first, paint(inBox).second);
+
+    // One that goes on past the `<svg>` doesn't highlight that. (Its text would be at a fraction of a pixel
+    // in the box.)
+    constexpr auto Before = utf8_stringview(u8"<div><span id=a>one two</span> <svg width=150 height=60 "
+                                            u8"style='display:inline'><rect width=20 height=20 />");
+    auto through = utf8_string(Before);
+    through += u8"<foreignObject x=30 y=5 width=60 height=50 color=transparent>in it</foreignObject></svg> "
+               u8"after</div>"
+               u8"<p id=b>four five</p>";
+    auto over = utf8_string(Before);
+    over += u8"</svg><span class=o style='left:auto;top:auto;margin:5px 0 0 "
+            u8"-120px;width:60px;height:50px;color:transparent'>"
+            u8"in it</span> after</div><p id=b>four five</p>";
+    CheckSceneIs("svg-foreign-selection", 2, paint(through).first, paint(over).second);
+  }
+
+  TEST_CASE("FragmentPainting: foreign objects match the render tree's",
+            "[FragmentPainting][svg:ForeignObjectElement]")
+  {
+    CheckScenesMatchRenderTree(
+      "svg-foreign-objects",
+      {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="10" y="10" width="100" height="60">)html"
+       u8R"html(<p style="margin:0;background:#cde">Some text that wraps in it and goes past its )html"
+       u8R"html(end, twice over</p></foreignObject><foreignObject x="20" y="90" width="80" )html"
+       u8R"html(height="50" style="background:#fd6;border:5px solid #238;padding:6px;)html"
+       u8R"html(margin:20px">ab</foreignObject><foreignObject x="130" y="90" width="80" height="50" )html"
+       u8R"html(style="border-radius:20px;background:#3a6;box-sizing:content-box;border:4px solid">)html"
+       u8R"html(</foreignObject><foreignObject x="130" y="10" width="40" height="20" )html"
+       u8R"html(style="overflow:visible"><div style="background:#c35;height:30px;)html"
+       u8R"html(width:60px">ab cd</div></foreignObject></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="5" y="5" width="120" height="80">)html"
+       u8R"html(<div style="display:flex;gap:4px"><div style="flex:1;background:#cde">a</div>)html"
+       u8R"html(<div style="background:#fd6">bb</div></div><div style="float:right;width:30px;)html"
+       u8R"html(height:30px;background:#3a6"></div>text beside it<ul style="margin:0;)html"
+       u8R"html(padding-left:20px"><li>x</ul></foreignObject><foreignObject x="135" y="5" )html"
+       u8R"html(width="120" height="80"><table border=1><tr><td>1<td>22<tr><td>3<td>4</table>)html"
+       u8R"html(</foreignObject><foreignObject x="5" y="95" width="120" height="80">)html"
+       u8R"html(<button>Press</button> <input value="text" style="width:60px"></foreignObject></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="20" y="20" width="100" height="100" style="background:#fd6">)html"
+       u8R"html(<div style="position:absolute;right:0;bottom:0;width:30px;height:30px;)html"
+       u8R"html(background:#c35"></div><div style="position:fixed;left:5px;top:5px;width:30px;)html"
+       u8R"html(height:30px;background:#3a6"></div><div style="position:relative;left:20px;top:20px;)html"
+       u8R"html(width:50px;height:50px;background:#238"></div></foreignObject>)html"
+       u8R"html(<rect x="60" y="60" width="150" height="20" fill="teal"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="10" y="10" width="100" height="100">)html"
+       u8R"html(<rect width="50" height="50" fill="red"/><svg width="50" height="50" )html"
+       u8R"html(style="background:#cde"><circle cx="25" cy="25" r="20" fill="#3a6"/>)html"
+       u8R"html(<foreignObject x="10" y="15" width="30" height="20"><i style="font-size:12px">in</i>)html"
+       u8R"html(</foreignObject></svg> after</foreignObject></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="10" y="10" width="80" height="40" style="opacity:.5;)html"
+       u8R"html(background:#238"><div style="background:#c35;height:30px;width:60px">ab cd</div>)html"
+       u8R"html(</foreignObject><foreignObject x="10" y="90" width="80" height="40" )html"
+       u8R"html(style="clip-path:circle(18px)"><div style="background:#c35;height:30px;)html"
+       u8R"html(width:60px">ab cd</div></foreignObject><foreignObject x="230" y="10" width="40" )html"
+       u8R"html(height="40" style="backdrop-filter:invert(1)"><div style="background:#c35;)html"
+       u8R"html(height:30px;width:60px">ab cd</div></foreignObject><g opacity=".5">)html"
+       u8R"html(<foreignObject x="130" y="130" width="80" height="40">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(<rect x="170" y="140" width="40" height="30" fill="teal"/></g><g>)html"
+       u8R"html(<foreignObject x="130" y="70" width="80" height="40" )html"
+       u8R"html(style="mix-blend-mode:multiply"><div style="background:#c35;height:30px;)html"
+       u8R"html(width:60px">ab cd</div></foreignObject></g></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="10" y="10" width="80" height="40" style="direction:rtl;)html"
+       u8R"html(background:#cde">abc</foreignObject><foreignObject x="130" y="10" width="80" )html"
+       u8R"html(height="60" style="writing-mode:vertical-rl;background:#cde">abc def</foreignObject>)html"
+       u8R"html(<foreignObject x="10" y="90" width="80" height="60" style="writing-mode:vertical-lr;)html"
+       u8R"html(background:#cde">abc def</foreignObject></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee"><defs>)html"
+       u8R"html(<foreignObject x="0" y="0" width="50" height="50" id="d">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(</defs><symbol id="s"><foreignObject x="0" y="0" width="50" height="50">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(</symbol><use href="#s"/><use href="#d"/><g id="g">)html"
+       u8R"html(<foreignObject x="10" y="100" width="60" height="40">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(<rect x="80" y="100" width="20" height="20"/></g><use href="#g" x="120"/>)html"
+       u8R"html(<mask id="m"><foreignObject x="0" y="0" width="280" height="180">)html"
+       u8R"html(<div style="height:180px;background:#fff"></div></foreignObject></mask>)html"
+       u8R"html(<rect x="150" y="10" width="50" height="50" fill="red" mask="url(#m)"/>)html"
+       u8R"html(<clipPath id="c"><foreignObject x="0" y="0" width="280" height="180">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(</clipPath><rect x="210" y="10" width="50" height="50" fill="red" )html"
+       u8R"html(clip-path="url(#c)"/><pattern id="p" width="1" height="1">)html"
+       u8R"html(<foreignObject x="0" y="0" width="50" height="50">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(</pattern><rect x="210" y="70" width="50" height="50" fill="url(#p)"/>)html"
+       u8R"html(<marker id="k" markerWidth="60" markerHeight="60" markerUnits="userSpaceOnUse">)html"
+       u8R"html(<foreignObject x="0" y="0" width="50" height="50">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(</marker><path d="M200 130h9" marker-start="url(#k)"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="10" y="10" width="80" height="40" style="display:contents">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(<foreignObject x="130" y="10" width="80" height="40" style="display:none">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(<foreignObject x="10" y="90" width="80" height="40" style="visibility:hidden;)html"
+       u8R"html(background:#cde"><div style="background:#c35;height:30px;width:60px">ab cd</div>)html"
+       u8R"html(<div style="visibility:visible;height:10px;width:20px;background:#3a6"></div>)html"
+       u8R"html(</foreignObject><g style="display:contents"><foreignObject x="130" y="90" width="80" )html"
+       u8R"html(height="40"><div style="background:#c35;height:30px;width:60px">ab cd</div>)html"
+       u8R"html(</foreignObject></g><g style="display:none"><foreignObject x="130" y="90" width="80" )html"
+       u8R"html(height="40">xx</foreignObject></g></svg>)html",
+       u8R"html(<style>.b::before{content:"<";color:red}.b::after{content:">";)html"
+       u8R"html(color:red}.l::first-line{color:blue}.f::first-letter{color:green;)html"
+       u8R"html(font-size:2em}</style><svg width="280" height="180" style="display:block;)html"
+       u8R"html(background:#eee"><foreignObject x="10" y="10" width="80" height="40" )html"
+       u8R"html(class="b">ab</foreignObject><foreignObject x="130" y="10" width="80" height="60" )html"
+       u8R"html(class="l">one two three four</foreignObject><foreignObject x="10" y="90" width="80" )html"
+       u8R"html(height="60" class="f">one two three</foreignObject>)html"
+       u8R"html(<foreignObject x="130" y="90" width="80" height="60">)html"
+       u8R"html(<p class="f l" style="margin:0">one two three</p></foreignObject></svg>)html",
+       u8R"html(<div style="text-transform:capitalize;counter-reset:n">ab<svg width="60" )html"
+       u8R"html(height="30"><foreignObject x="0" y="0" width="60" height="30">cd <i )html"
+       u8R"html(style="counter-increment:n"></i></foreignObject></svg>ef<svg width="60" height="30">)html"
+       u8R"html(<foreignObject x="0" y="0" width="60" height="30">g<b>h</b></foreignObject></svg>)html"
+       u8R"html(<span class="n" style="counter-increment:n"></span></div>)html"
+       u8R"html(<style>.n::before{content:counter(n)}</style><ol><li>a<li>)html"
+       u8R"html(<svg width="100" height="50"><foreignObject x="0" y="0" width="100" height="50">)html"
+       u8R"html(<ol style="margin:0"><li value="4">b<li>c</ol></foreignObject></svg><li>d</ol>)html",
+       u8R"html(<div style="zoom:1.5"><svg width="180" height="120" style="background:#eee">)html"
+       u8R"html(<foreignObject x="10" y="10" width="80" height="40" style="background:#cde">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(<foreignObject x="10" y="60" width="80" height="40" style="zoom:2;background:#cde">)html"
+       u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+       u8R"html(</svg></div>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<foreignObject x="130" y="10" width="80" height="40"><svg width="60" height="30">)html"
+       u8R"html(<linearGradient id="g"><stop stop-color="red"/><stop offset="1" stop-color="blue"/>)html"
+       u8R"html(</linearGradient><rect width="60" height="30" fill="url(#g)"/></svg></foreignObject>)html"
+       u8R"html(<rect x="10" y="90" width="80" height="40" fill="url(#g)"/></svg>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: foreign objects where the render tree is wrong",
+            "[FragmentPainting][svg:ForeignObjectElement]")
+  {
+    CheckScenesPaintLike(
+      "svg-foreign-objects-fixed",
+      {{u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="130" y="10" width="60" height="60" style="width:100px;height:20px;)html"
+        u8R"html(x:140px;y:30px"><div style="background:#c35;height:30px;width:60px">ab cd</div>)html"
+        u8R"html(</foreignObject><foreignObject x="10" y="90" width="0" height="0" style="width:25%;)html"
+        u8R"html(height:calc(10% + 2px)"><div style="background:#c35;height:30px;)html"
+        u8R"html(width:60px">ab cd</div></foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="140" y="30" width="100" height="20">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="10" y="90" width="70" height="20">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(</svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="10" y="10" style="overflow:visible">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="130" y="10" width="40" height="0" style="overflow:visible">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="10" y="90" width="0" height="20" style="overflow:visible">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="130" y="90" width="40" height="20" style="overflow:visible;)html"
+        u8R"html(width:auto"><div style="background:#c35;height:30px;width:60px">ab cd</div>)html"
+        u8R"html(</foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="130" y="20" width="80" height="50" style="box-shadow:4px 4px 3px )html"
+        u8R"html(#000;background:#fff">cd</foreignObject><foreignObject x="20" y="100" width="80" )html"
+        u8R"html(height="50" style="outline:3px solid #c35;outline-offset:2px">ef</foreignObject>)html"
+        u8R"html(</svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:138px;top:28px;width:80px;height:50px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;box-shadow:4px 4px 3px #000;)html"
+        u8R"html(background:#fff">cd</div><div style="position:absolute;left:28px;top:108px;)html"
+        u8R"html(width:80px;height:50px;box-sizing:border-box;overflow:hidden;outline:3px solid #c35;)html"
+        u8R"html(outline-offset:2px">ef</div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="130" y="90" width="80" height="50" style="border-radius:20px;)html"
+        u8R"html(background:#3a6;border:4px solid">gh</foreignObject>)html"
+        u8R"html(<foreignObject x="130" y="10" width="80" height="40" style="filter:blur(2px)">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<filter id="f" color-interpolation-filters="sRGB"><feOffset dx="10" dy="5"/>)html"
+        u8R"html(</filter><foreignObject x="10" y="10" width="80" height="40" )html"
+        u8R"html(style="filter:url(#f)"><div style="background:#c35;height:30px;)html"
+        u8R"html(width:60px">ab cd</div></foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:138px;top:98px;width:80px;height:50px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;border-radius:20px;background:#3a6;)html"
+        u8R"html(border:4px solid">gh</div><div style="position:absolute;left:138px;top:18px;)html"
+        u8R"html(width:80px;height:40px;box-sizing:border-box;overflow:hidden;filter:blur(2px)">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></div>)html"
+        u8R"html(<div style="position:absolute;left:28px;top:23px;width:80px;height:40px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;"><div style="background:#c35;height:30px;)html"
+        u8R"html(width:60px">ab cd</div></div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1"><feFlood flood-color="#3a6"/>)html"
+        u8R"html(</filter><filter id="i" filterUnits="userSpaceOnUse" x="0" y="0" width="280" )html"
+        u8R"html(height="180"><feImage href="#o"/></filter><filter id="c"><feImage href="#p"/>)html"
+        u8R"html(</filter><foreignObject x="10" y="10" width="80" height="40" )html"
+        u8R"html(style="background:#fd6"><div style="filter:url(#f);width:40px;height:20px"></div>)html"
+        u8R"html(</foreignObject><foreignObject x="10" y="90" width="80" height="40" id="o">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<g transform="translate(120 -80)"><rect width="1" height="1" filter="url(#i)"/></g>)html"
+        u8R"html(<foreignObject x="130" y="90" width="80" height="40" style="background:#fd6" )html"
+        u8R"html(id="p"><div style="filter:url(#c);background:#c35;width:40px;height:20px"></div>)html"
+        u8R"html(</foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="10" y="10" width="80" height="40" style="background:#fd6">)html"
+        u8R"html(<div style="width:40px;height:20px;background:#3a6"></div></foreignObject>)html"
+        u8R"html(<foreignObject x="10" y="90" width="80" height="40">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="130" y="10" width="80" height="40">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="130" y="90" width="80" height="40" style="background:#fd6">)html"
+        u8R"html(</foreignObject></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="20" y="20" width="100" height="100" style="background:#fd6">)html"
+        u8R"html(<div style="position:relative;z-index:-1;left:20px;top:20px;width:50px;height:50px;)html"
+        u8R"html(background:#238"></div></foreignObject><foreignObject x="140" y="20" width="100" )html"
+        u8R"html(height="60" style="background:#cde"><div style="height:50%;width:50%;)html"
+        u8R"html(background:#3a6"></div></foreignObject><rect x="60" y="60" width="150" height="20" )html"
+        u8R"html(fill="teal"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:28px;top:28px;width:100px;height:100px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:#fd6">)html"
+        u8R"html(<div style="margin:20px;width:50px;height:50px;background:#238"></div></div>)html"
+        u8R"html(<div style="position:absolute;left:148px;top:28px;width:100px;height:60px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:#cde">)html"
+        u8R"html(<div style="height:30px;width:50px;background:#3a6"></div></div>)html"
+        u8R"html(<div style="position:absolute;left:68px;top:68px;width:150px;height:20px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:teal"></div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="10" y="10" width="100" height="50" style="columns:2;)html"
+        u8R"html(column-rule:1px solid red;background:#cde">one two three four five six )html"
+        u8R"html(seven</foreignObject><foreignObject x="130.5" y="10.5" width="50.3" height="40.7" )html"
+        u8R"html(style="background:#cde;border:1px solid">ab</foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:18px;top:18px;width:100px;height:50px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;columns:2;column-rule:1px solid red;)html"
+        u8R"html(background:#cde">one two three four five six seven</div>)html"
+        u8R"html(<div style="position:absolute;left:138.5px;top:18.5px;width:50.3px;height:40.7px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:#cde;border:1px solid">ab</div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<clipPath id="c"><circle cx="40" cy="30" r="15"/></clipPath><mask id="m">)html"
+        u8R"html(<rect x="10" y="90" width="40" height="40" fill="#fff"/></mask>)html"
+        u8R"html(<foreignObject x="10" y="10" width="80" height="40" style="clip-path:url(#c)">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="10" y="90" width="80" height="40" style="mask:url(#m)">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(<foreignObject x="130" y="10" width="80" height="40" )html"
+        u8R"html(style="mask-image:linear-gradient(90deg,#000,transparent)">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject>)html"
+        u8R"html(</svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:18px;top:18px;width:80px;height:40px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;clip-path:circle(15px at 30px 20px)">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></div>)html"
+        u8R"html(<div style="position:absolute;left:18px;top:98px;width:40px;height:40px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;"><div style="background:#c35;height:30px;)html"
+        u8R"html(width:60px">ab cd</div></div><div style="position:absolute;left:138px;top:18px;)html"
+        u8R"html(width:80px;height:40px;box-sizing:border-box;overflow:hidden;)html"
+        u8R"html(mask-image:linear-gradient(90deg,#000,transparent)">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="10" y="10" width="80" height="40">)html"
+        u8R"html(<div style="mix-blend-mode:multiply;background:#c35;width:60px;height:30px"></div>)html"
+        u8R"html(</foreignObject><foreignObject x="130" y="10" width="80" height="40" )html"
+        u8R"html(style="background:#fd6"><div style="mix-blend-mode:multiply;background:#c35;)html"
+        u8R"html(width:60px;height:30px"></div></foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:18px;top:18px;width:60px;height:30px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:#c35"></div>)html"
+        u8R"html(<div style="position:absolute;left:138px;top:18px;width:80px;height:40px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:#fd6">)html"
+        u8R"html(<div style="mix-blend-mode:multiply;background:#c35;width:60px;height:30px"></div>)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<foreignObject x="10" y="10" width="80" height="40">)html"
+        u8R"html(<div style="background:linear-gradient(90deg,red,blue) fixed;width:70px;)html"
+        u8R"html(height:30px"></div></foreignObject><foreignObject x="10" y="90" width="80" )html"
+        u8R"html(height="40" style="background:linear-gradient(90deg,red,blue) fixed">)html"
+        u8R"html(</foreignObject><g transform="translate(120)"><foreignObject x="10" y="10" )html"
+        u8R"html(width="80" height="40" style="background:linear-gradient(90deg,red,blue) fixed">)html"
+        u8R"html(</foreignObject></g><foreignObject x="10" y="90" width="80" height="40" )html"
+        u8R"html(style="transform:translate(120px);background:linear-gradient(90deg,red,blue) )html"
+        u8R"html(fixed"></foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:18px;top:18px;width:70px;height:30px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:linear-gradient(90deg,red,blue) )html"
+        u8R"html(fixed"></div><div style="position:absolute;left:18px;top:98px;width:80px;)html"
+        u8R"html(height:40px;box-sizing:border-box;overflow:hidden;)html"
+        u8R"html(background:linear-gradient(90deg,red,blue) fixed"></div>)html"
+        u8R"html(<div style="position:absolute;left:138px;top:18px;width:80px;height:40px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:linear-gradient(90deg,red,blue)">)html"
+        u8R"html(</div><div style="position:absolute;left:138px;top:98px;width:80px;height:40px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:linear-gradient(90deg,red,blue)">)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;)html"
+        u8R"html(background:#eee" viewBox="0 0 140 90"><foreignObject x="5" y="5" width="40" )html"
+        u8R"html(height="20" style="background:linear-gradient(90deg,red,blue) fixed">)html"
+        u8R"html(</foreignObject></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:18px;top:18px;width:80px;height:40px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;background:linear-gradient(90deg,red,blue) )html"
+        u8R"html(fixed"></div>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<g opacity=".5"><foreignObject x="20" y="20" width="20" height="10" )html"
+        u8R"html(style="overflow:visible"><div style="background:#c35;height:30px;)html"
+        u8R"html(width:60px">ab cd</div></foreignObject></g><g style="filter:drop-shadow(3px 3px 0 )html"
+        u8R"html(#238)"><foreignObject x="130" y="20" width="20" height="10" )html"
+        u8R"html(style="overflow:visible"><div style="position:relative;left:20px;)html"
+        u8R"html(transform:scale(1.2,1.5);width:60px;height:20px;background:#3a6"></div>)html"
+        u8R"html(</foreignObject></g><g style="outline:2px solid red">)html"
+        u8R"html(<foreignObject x="20" y="90" width="40" height="20" style="overflow:visible">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></foreignObject></g>)html"
+        u8R"html(<g style="outline:2px solid red"><foreignObject x="130" y="90" width="40" )html"
+        u8R"html(height="20" style="box-shadow:8px 8px 0 #238"></foreignObject></g></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"></svg>)html"
+        u8R"html(<div style="position:absolute;left:28px;top:28px;width:20px;height:10px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;overflow:visible;opacity:.5">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></div>)html"
+        u8R"html(<div style="position:absolute;left:138px;top:28px;width:20px;height:10px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;overflow:visible">)html"
+        u8R"html(<div style="position:absolute;left:23px;top:3px;transform:scale(1.2,1.5);width:60px;)html"
+        u8R"html(height:20px;background:#238"></div><div style="position:relative;left:20px;)html"
+        u8R"html(transform:scale(1.2,1.5);width:60px;height:20px;background:#3a6"></div></div>)html"
+        u8R"html(<div style="position:absolute;left:28px;top:98px;width:40px;height:20px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;overflow:visible">)html"
+        u8R"html(<div style="background:#c35;height:30px;width:60px">ab cd</div></div>)html"
+        u8R"html(<div style="position:absolute;left:138px;top:98px;width:40px;height:20px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;box-shadow:8px 8px 0 #238"></div>)html"
+        u8R"html(<div style="position:absolute;left:26px;top:96px;width:44px;height:24px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;border:2px solid red"></div>)html"
+        u8R"html(<div style="position:absolute;left:136px;top:96px;width:44px;height:24px;)html"
+        u8R"html(box-sizing:border-box;overflow:hidden;border:2px solid red"></div>)html"}});
   }
 }

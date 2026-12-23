@@ -35,4 +35,18 @@ namespace krys::web::tests
     strategy.Resources[u8"file:///rotated.jpg"] = img::tests::images::RotatedJPEG;
     strategy.MimeTypes[u8"file:///rotated.jpg"] = u8"image/jpeg";
   }
+
+  /// @brief A document showing AddSVGImageFiles()'s images, once they've loaded.
+  struct SVGImagesPage
+  {
+    LoaderFixture Loader;
+    Maybe<PageInFrameFixture> Page;
+
+    explicit SVGImagesPage(utf8_string body) noexcept
+    {
+      AddSVGImageFiles(Loader.Strategy);
+      Page.emplace(krys::move(body), SizeI(800, 600));
+      RunNetworkingTasks();
+    }
+  };
 }

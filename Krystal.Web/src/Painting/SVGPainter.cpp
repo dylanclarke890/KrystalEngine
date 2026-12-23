@@ -19,6 +19,8 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Painting/FilterPainter.hpp"
+#include "Krystal.Web/Painting/FragmentPaintScope.hpp"
+#include "Krystal.Web/Painting/SVGInkBounds.hpp"
 #include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
@@ -49,7 +51,18 @@ namespace krys::web::painting
     }
 
     void PaintSVGChildren(GraphicsContext &context, const SVGFragment &fragment,
-                          float deviceScaleFactor) noexcept;
+                          const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
+
+    /// @brief What painting in a space that @p transform takes to the one @p scope is for needs.
+    KRYS_NODISCARD FragmentPaintScope ScopeInSpace(FragmentPaintScope scope,
+                                                   const AffineTransform &transform) noexcept
+    {
+      if (auto inverse = transform.Inverse())
+      {
+        scope.Viewport = EnclosingLayoutRect(inverse->MapRect(RectF(scope.Viewport)));
+      }
+      return scope;
+    }
 
     /// @brief @p gradient over what has @p box as its object bounding box, painted in the space @p space
     /// takes its user space to, or null if it has no effect there.
@@ -74,6 +87,7 @@ namespace krys::web::painting
     /// @see https://svgwg.org/svg2-draft/pservers.html#PatternNotes
     KRYS_NODISCARD Maybe<SVGBrush> CreateSVGBrush(GraphicsContext &context, const layout::SVGPattern &pattern,
                                                   const RectF &box, AffineTransform space,
+                                                  const FragmentPaintScope &scope,
                                                   float deviceScaleFactor) noexcept
     {
       auto usesBox = pattern.IsTileRelativeToBox || (!pattern.ViewBox && pattern.IsContentRelativeToBox);
@@ -120,7 +134,7 @@ namespace krys::web::painting
         return null;
       }
       image->Context().ConcatTransform(contentTransform);
-      PaintSVGChildren(image->Context(), *pattern.Content, deviceScaleFactor);
+      PaintSVGChildren(image->Context(), *pattern.Content, scope, deviceScaleFactor);
       space *= pattern.Transform;
       space.Translate(ToSizeF(tile.Location()));
       space.Scale(tile.Size() / image->LogicalSize());
@@ -133,7 +147,8 @@ namespace krys::web::painting
     /// @see https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
     KRYS_NODISCARD Maybe<SVGBrush> SVGBrushOf(GraphicsContext &context, const SVGFragment &fragment,
                                               const auto &paint, const SVGFragment *server,
-                                              const AffineTransform &space, float deviceScaleFactor) noexcept
+                                              const AffineTransform &space, const FragmentPaintScope &scope,
+                                              float deviceScaleFactor) noexcept
     {
       if (server)
       {
@@ -142,7 +157,7 @@ namespace krys::web::painting
         const auto *gradient = std::get_if<layout::SVGGradient>(&resource);
         auto brush = gradient ? CreateSVGBrush(*gradient, box, space)
                               : CreateSVGBrush(context, std::get<layout::SVGPattern>(resource), box, space,
-                                               deviceScaleFactor);
+                                               scope, deviceScaleFactor);
         if (brush)
         {
           return brush;
@@ -155,12 +170,13 @@ namespace krys::web::painting
       return null;
     }
 
-    void FillSVGShape(GraphicsContext &context, const SVGFragment &fragment, float deviceScaleFactor) noexcept
+    void FillSVGShape(GraphicsContext &context, const SVGFragment &fragment, const FragmentPaintScope &scope,
+                      float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       auto brush =
         SVGBrushOf(context, fragment, style.Fill(), fragment.References ? fragment.References->Fill : nullptr,
-                   {}, deviceScaleFactor);
+                   {}, scope, deviceScaleFactor);
       if (!brush)
       {
         return;
@@ -201,7 +217,7 @@ namespace krys::web::painting
     }
 
     void StrokeSVGShape(GraphicsContext &context, const SVGFragment &fragment,
-                        float deviceScaleFactor) noexcept
+                        const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       const auto &shape = fragment.Shape;
@@ -211,7 +227,7 @@ namespace krys::web::painting
       }
       auto brush = SVGBrushOf(
         context, fragment, style.Stroke(), fragment.References ? fragment.References->Stroke : nullptr,
-        shape.Stroke.NonScalingTransform.value_or(AffineTransform {}), deviceScaleFactor);
+        shape.Stroke.NonScalingTransform.value_or(AffineTransform {}), scope, deviceScaleFactor);
       if (!brush)
       {
         return;
@@ -269,7 +285,7 @@ namespace krys::web::painting
       }
     }
 
-    void PaintSVGShape(GraphicsContext &context, const SVGFragment &fragment,
+    void PaintSVGShape(GraphicsContext &context, const SVGFragment &fragment, const FragmentPaintScope &scope,
                        float deviceScaleFactor) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
@@ -283,15 +299,19 @@ namespace krys::web::painting
       {
         switch (type)
         {
-          case css::computed::PaintType::Fill:   FillSVGShape(context, fragment, deviceScaleFactor); break;
-          case css::computed::PaintType::Stroke: StrokeSVGShape(context, fragment, deviceScaleFactor); break;
+          case css::computed::PaintType::Fill:
+            FillSVGShape(context, fragment, scope, deviceScaleFactor);
+            break;
+          case css::computed::PaintType::Stroke:
+            StrokeSVGShape(context, fragment, scope, deviceScaleFactor);
+            break;
           case css::computed::PaintType::Markers:
           {
             for (const auto &[marker, transform] : layout::SVGMarkersOf(fragment))
             {
               GraphicsContextStateSaver stateSaver(context);
               context.ConcatTransform(transform);
-              PaintSVGFragment(context, *marker, deviceScaleFactor);
+              PaintSVGFragment(context, *marker, scope, deviceScaleFactor);
             }
             break;
           }
@@ -420,8 +440,9 @@ namespace krys::web::painting
       switch (fragment.Type)
       {
         case SVGFragmentType::Use:
+        case SVGFragmentType::ForeignObject:
         // It's a marker, if it's painted.
-        case SVGFragmentType::Hidden: return true;
+        case SVGFragmentType::Hidden:        return true;
         case SVGFragmentType::Viewport:
           if (style.OverflowX() != css::computed::Overflow::Visible
               || style.OverflowY() != css::computed::Overflow::Visible)
@@ -437,13 +458,13 @@ namespace krys::web::painting
     }
 
     void PaintSVGChildren(GraphicsContext &context, const SVGFragment &fragment,
-                          float deviceScaleFactor) noexcept
+                          const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       for (const auto &child : fragment.Children)
       {
         if (child.Type != SVGFragmentType::Hidden)
         {
-          PaintSVGFragment(context, child, deviceScaleFactor);
+          PaintSVGFragment(context, child, scope, deviceScaleFactor);
         }
       }
     }
@@ -480,18 +501,20 @@ namespace krys::web::painting
   }
 
   void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
-                        float deviceScaleFactor) noexcept
+                        const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
   {
     auto isShape = fragment.Type == SVGFragmentType::Shape;
     auto isImage = fragment.Type == SVGFragmentType::Image;
+    auto isForeign = fragment.Type == SVGFragmentType::ForeignObject;
     auto filtered = FilteredBoxOf(fragment);
     auto filterEffect = FilterEffectOn(filtered);
     // A filter draws even if what it's on holds nothing.
     if (fragment.HasEmptyViewBox || filterEffect == layout::FilterEffect::Hides
         || (fragment.Type == SVGFragmentType::Viewport && fragment.Viewport.IsEmpty())
-        || (isShape   ? !IsSVGShapePainted(fragment)
-            : isImage ? !IsSVGImagePainted(fragment)
-                      : fragment.Children.empty() && filterEffect == layout::FilterEffect::None))
+        || (isShape     ? !IsSVGShapePainted(fragment)
+            : isImage   ? !IsSVGImagePainted(fragment)
+            : isForeign ? !fragment.ForeignContent
+                        : fragment.Children.empty() && filterEffect == layout::FilterEffect::None))
     {
       return;
     }
@@ -515,7 +538,7 @@ namespace krys::web::painting
                      || (IsSVGStackingContext(fragment) && HasBlendedContent(fragment));
       if (isGroup)
       {
-        context.Clip(SVGInkBounds(fragment));
+        context.Clip(SVGInkBounds(fragment, scope, deviceScaleFactor));
         context.SetCompositeOperation(context.CompositeOperation(),
                                       css::ConvertToPlatform(style.MixBlendMode()));
         context.BeginTransparencyLayer(style.Opacity().Value.Value);
@@ -525,7 +548,7 @@ namespace krys::web::painting
       {
         if (isShape)
         {
-          PaintSVGShape(contentContext, fragment, deviceScaleFactor);
+          PaintSVGShape(contentContext, fragment, scope, deviceScaleFactor);
         }
         else if (isImage)
         {
@@ -533,12 +556,17 @@ namespace krys::web::painting
         }
         else
         {
-          PaintSVGChildren(contentContext, fragment, deviceScaleFactor);
+          auto contentScope = ScopeInSpace(scope, fragment.Transform);
+          contentScope.IsTransformed |=
+            fragment.Type != SVGFragmentType::Viewport && !fragment.Transform.IsIdentity();
+          (isForeign ? PaintForeignContent : PaintSVGChildren)(contentContext, fragment, contentScope,
+                                                               deviceScaleFactor);
         }
       };
       if (filterEffect == layout::FilterEffect::Filters)
       {
-        PaintFiltered(context, filtered, SVGContentInkBounds(fragment), deviceScaleFactor, paintContent);
+        PaintFiltered(context, filtered, SVGContentInkBounds(fragment, scope, deviceScaleFactor), scope,
+                      deviceScaleFactor, paintContent);
       }
       else
       {
@@ -546,7 +574,7 @@ namespace krys::web::painting
       }
       if (isMasked)
       {
-        PaintSVGMaskLayers(context, fragment, deviceScaleFactor);
+        PaintSVGMaskLayers(context, fragment, scope, deviceScaleFactor);
       }
       if (clipPath)
       {
@@ -558,12 +586,12 @@ namespace krys::web::painting
       }
     }
     // Its outline is around what it paints, past its clips: a shape's or image's in its own user space, and
-    // a group's in its parent's.
-    if (!css::computed::HasOutline(style))
+    // a group's in its parent's. A foreign object's box paints its own.
+    if (isForeign || !css::computed::HasOutline(style))
     {
       return;
     }
-    auto bounds = SVGInkBounds(fragment, layout::SVGInnerOutlines::Exclude);
+    auto bounds = SVGInkBounds(fragment, scope, deviceScaleFactor, SVGInnerOutlines::Exclude);
     GraphicsContextStateSaver stateSaver(context);
     if (isShape || isImage)
     {
@@ -605,7 +633,8 @@ namespace krys::web::painting
   }
 
   void PaintSVG(GraphicsContext &context, const layout::SVGRootFragment &svg, const LayoutRect &borderBox,
-                const LayoutRect &contentBox, float deviceScaleFactor) noexcept
+                const LayoutRect &contentBox, const FragmentPaintScope &scope,
+                float deviceScaleFactor) noexcept
   {
     if (!IsSVGRendered(svg.Content, borderBox))
     {
@@ -616,7 +645,10 @@ namespace krys::web::painting
     auto origin = RoundPointToDevicePixels(borderBox.Location(), deviceScaleFactor);
     context.Translate(origin.X(), origin.Y());
     context.ConcatTransform(svg.Content.Transform);
-    PaintSVGChildren(context, svg.Content, deviceScaleFactor);
+    PaintSVGChildren(
+      context, svg.Content,
+      ScopeInSpace(scope, AffineTransform::CreateTranslation(ToSizeF(origin)) * svg.Content.Transform),
+      deviceScaleFactor);
   }
 
   bool HasBlendedContent(const SVGFragment &fragment) noexcept
@@ -680,7 +712,7 @@ namespace krys::web::painting
 
   void PaintSVGMask(GraphicsContext &context, const SVGFragment &mask, const RectF &box,
                     css::computed::MaskMode mode, CompositeOperator compositeOperator,
-                    float deviceScaleFactor) noexcept
+                    const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
   {
     const auto &style = mask.GeneratingBox->Style();
     GraphicsContextStateSaver stateSaver(context);
@@ -698,18 +730,20 @@ namespace krys::web::painting
     context.SetCompositeOperation(CompositeOperator::SourceOver);
     context.Clip(SVGMaskRegion(mask, box));
     context.ConcatTransform(SVGContentTransformIn(mask, box));
-    PaintSVGChildren(context, mask, deviceScaleFactor);
+    PaintSVGChildren(context, mask, scope, deviceScaleFactor);
     context.EndTransparencyLayer();
   }
 
   LayoutRect SVGPaintedBounds(const layout::SVGRootFragment &svg, const LayoutRect &borderBox,
-                              const LayoutRect &contentBox) noexcept
+                              const LayoutRect &contentBox, const FragmentPaintScope &scope,
+                              float deviceScaleFactor) noexcept
   {
     if (!IsSVGRendered(svg.Content, borderBox))
     {
       return {};
     }
-    auto bounds = EnclosingLayoutRect(svg.Content.Transform.MapRect(SVGInkBounds(svg.Content)));
+    auto bounds =
+      EnclosingLayoutRect(svg.Content.Transform.MapRect(SVGInkBounds(svg.Content, scope, deviceScaleFactor)));
     bounds.MoveBy(borderBox.Location());
     bounds.Intersect(SVGViewportClip(svg.Content, contentBox));
     return bounds;
