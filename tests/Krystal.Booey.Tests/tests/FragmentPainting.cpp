@@ -4557,6 +4557,79 @@ namespace krys::boo::tests
        u8R"html(<div dir=rtl style="writing-mode: vertical-rl; height: 90px">aa <i>bb cc dd ee</i> gg</div>)html"});
   }
 
+  TEST_CASE("FragmentPainting: tables painted on their own have their collapsed borders",
+            "[FragmentPainting][css-tables-3:drawing-collapsed-borders]")
+  {
+    CheckScenesMatchRenderTree(
+      "collapsed-layers",
+      {u8R"html(<table style="border-collapse:collapse;margin:20px"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html",
+       u8R"html(<table style="filter:drop-shadow(5px 5px 0 red);border-collapse:collapse;margin:20px;)html"
+       u8R"html(background:silver"><tr><td style="border:5px solid teal;width:40px;)html"
+       u8R"html(height:20px">x</td><td style="border:9px solid gold;width:40px">y</td></tr></table>)html",
+       u8R"html(<table style="opacity:.5;border-collapse:collapse;margin:20px"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html",
+       u8R"html(<table style="position:relative;border-collapse:collapse;margin:20px"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html",
+       u8R"html(<table style="border-collapse:collapse;position:absolute;left:30px;top:20px"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html",
+       u8R"html(<table style="border-collapse:collapse;float:left"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html"
+       u8R"html(<table style="border-collapse:collapse;float:right"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html",
+       u8R"html(text <table style="border-collapse:collapse;display:inline-table"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table> text)html",
+       u8R"html(<div style="display:flex;align-items:start"><table style="border-collapse:collapse;)html"
+       u8R"html(margin:5px"><tr><td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html"
+       u8R"html(<table style="border-collapse:collapse;"><tr><td style="border:5px solid teal;)html"
+       u8R"html(width:40px;height:20px"></td><td style="border:9px solid gold;width:40px"></td></tr>)html"
+       u8R"html(</table></div>)html",
+       u8R"html(<div style="display:grid;grid:auto/1fr 1fr;align-items:start">)html"
+       u8R"html(<table style="border-collapse:collapse;margin:5px"><tr>)html"
+       u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html"
+       u8R"html(<table style="border-collapse:collapse;"><tr><td style="border:5px solid teal;)html"
+       u8R"html(width:40px;height:20px"></td><td style="border:9px solid gold;width:40px"></td></tr>)html"
+       u8R"html(</table></div>)html"});
+    // Stretched, they're as high as their container. (The render tree makes them their borders higher.)
+    CheckScenesPaintLike(
+      "collapsed-stretched-items",
+      {{u8R"html(<div style="display:flex;height:80px"><table style="border-collapse:collapse;"><tr>)html"
+        u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+        u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table></div>)html",
+        u8R"html(<div style="display:flex"><table style="border-collapse:collapse;height:80px"><tr>)html"
+        u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+        u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table></div>)html"},
+       {u8R"html(<div style="display:grid;height:80px"><table style="border-collapse:collapse;"><tr>)html"
+        u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+        u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table></div>)html",
+        u8R"html(<table style="border-collapse:collapse;width:100%;height:80px"><tr>)html"
+        u8R"html(<td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+        u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: outlines and ellipses move with a cell's content",
+            "[FragmentPainting][css2:height-layout]")
+  {
+    CheckScenesMatchRenderTree(
+      "aligned-cell-lines",
+      {u8R"html(<table style="margin:10px"><tr><td style="height:80px;width:100px;background:gold;)html"
+       u8R"html(font:16px 'Liberation Sans'"><span style="outline:3px solid red">middle</span></td>)html"
+       u8R"html(</tr></table>)html",
+       u8R"html(<table style="margin:10px"><tr><td style="height:80px;width:100px;background:gold;)html"
+       u8R"html(font:16px 'Liberation Sans';vertical-align:bottom">)html"
+       u8R"html(<div style="width:60px;overflow:hidden;text-overflow:ellipsis;)html"
+       u8R"html(white-space:nowrap">cut off text</div></td></tr></table>)html"});
+  }
+
   TEST_CASE("FragmentPainting: upright glyphs run down vertical lines",
             "[FragmentPainting][css-writing-modes-4:text-orientation]")
   {

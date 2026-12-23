@@ -2382,12 +2382,13 @@ namespace krys::web::painting
           PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
         }
         PaintBlockDecorations(context, child, borderBox.Location(), scope, deviceScaleFactor);
-        PaintCollapsedBorderLines(context, child, borderBox.Location(), deviceScaleFactor);
       }
     }
 
     /// @brief The colours and styles of the decorations of @p requested that apply to @p box: each from the
     /// nearest box, it or an ancestor, that has it, but not past an anchor, which gives those left its own.
+      // A table's go over its cells' backgrounds.
+      PaintCollapsedBorderLines(context, fragment, offset, deviceScaleFactor);
     /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
     KRYS_NODISCARD TextDecorationPainter::Styles
       FragmentDecorationStyles(const layout::Box &box, css::computed::TextDecorationLine requested,

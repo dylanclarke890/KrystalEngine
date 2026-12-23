@@ -2408,6 +2408,14 @@ namespace krys::web::layout
         line.LineBoxRect.Move(0_lu, offset);
         for (auto &item : line.Items)
         {
+        line.RootInlineBoxRect.Move(0_lu, offset);
+        line.ScrollableOverflow.Move(0_lu, offset);
+        line.ContentTop += offset;
+        line.ContentBottom += offset;
+        if (line.EllipsisRect)
+        {
+          line.EllipsisRect->Move(0_lu, offset);
+        }
           item.Rect.Move(0_lu, offset);
           item.TextTop += offset.ToFloat();
         }
@@ -4369,12 +4377,12 @@ namespace krys::web::layout
         if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
         {
           // A flex or grid item's sizes are its border box's, less its borders and padding.
-          auto flexEdges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+          auto itemEdges = ItemBoxEdges(box, containingBlockWidth);
           auto givenWidth = (box.IsFlexItem() || box.IsGridItem()) && insetContentWidth
-                              ? Maybe<LayoutUnit>(*insetContentWidth + flexEdges.HorizontalBorderAndPadding())
+                              ? Maybe<LayoutUnit>(*insetContentWidth + itemEdges.HorizontalBorderAndPadding())
                               : null;
           auto givenHeight = (box.IsFlexItem() || box.IsGridItem()) && insetContentHeight
-                               ? Maybe<LayoutUnit>(*insetContentHeight + flexEdges.VerticalBorderAndPadding())
+                               ? Maybe<LayoutUnit>(*insetContentHeight + itemEdges.VerticalBorderAndPadding())
                                : null;
           auto laidOut = LayoutTableBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
                                         borderBoxWidthBesideFloats, givenWidth, givenHeight);
@@ -6581,6 +6589,18 @@ namespace krys::web::layout
       /// @brief Whether @p cell, a `<td>` or `<th>` in quirks mode with a `nowrap` attribute, is at least as
       /// wide as its fixed width.
       /// @see https://quirks.spec.whatwg.org/#the-table-cell-nowrap-minimum-width-calculation-quirk
+      /// @brief The margins, borders and padding of @p item, a flex or grid item in a container @p width
+      /// wide: a table's are the ones it's laid out with, which can be collapsed.
+      KRYS_NODISCARD BlockLayoutBoxEdges ItemBoxEdges(const ElementBox &item, LayoutUnit width) const noexcept
+      {
+        if (item.Style().Display() != css::computed::Display::Table)
+        {
+          return ResolveBlockLayoutBoxEdges(item, width);
+        }
+        auto grid = BuildTableGrid(_tree, item);
+        return UsedTableBoxEdges(item, grid, width, ResolveTableCollapsedBorders(item, grid));
+      }
+
       KRYS_NODISCARD bool IsNowrapCellInQuirksMode(const ElementBox &cell) const noexcept
       {
         const auto *element = _tree.GetDocument().InQuirksMode() ? _tree.GeneratingElement(cell) : nullptr;
@@ -7736,7 +7756,7 @@ namespace krys::web::layout
                                                        LayoutUnit areaWidth) const noexcept
       {
         // An orthogonal item's borders and padding are on its own sides, and taken on its grid's.
-        auto edges = ResolveBlockLayoutBoxEdges(item, areaWidth);
+        auto edges = ItemBoxEdges(item, areaWidth);
         edges.Border = BlockLayoutEdgesOnFlowSides(item, edges.Border);
         edges.Padding = BlockLayoutEdgesOnFlowSides(item, edges.Padding);
         if (auto trimmed = _trimmedGridItemMargins.find(&item); trimmed != _trimmedGridItemMargins.end())
@@ -8478,7 +8498,7 @@ namespace krys::web::layout
       KRYS_NODISCARD BlockLayoutBoxEdges FlexItemEdges(const ElementBox &item,
                                                        LayoutUnit width) const noexcept
       {
-        auto edges = ResolveBlockLayoutBoxEdges(item, width);
+        auto edges = ItemBoxEdges(item, width);
         edges.Border = BlockLayoutEdgesOnFlowSides(item, edges.Border);
         edges.Padding = BlockLayoutEdgesOnFlowSides(item, edges.Padding);
         edges.Scrollbar = BlockLayoutEdgesOnFlowSides(item, ScrollbarSpace(item));
