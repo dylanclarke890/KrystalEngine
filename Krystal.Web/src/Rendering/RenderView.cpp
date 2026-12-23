@@ -81,6 +81,8 @@ namespace krys::web
   RenderView::~RenderView() noexcept
   {
     krys_debug_assert_msg(!_rendererCount, "All renderers should be in the process of being deleted.");
+    // Its line layout (it has one for a root element that isn't in flow) uses the layout state it owns.
+    SetChildrenInline(false);
   }
 
   bool RenderView::IsChildAllowed(const RenderObject &child, const css::ComputedStyle &) const noexcept

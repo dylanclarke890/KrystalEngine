@@ -2166,12 +2166,14 @@ namespace krys::web
       // the adjoining margins of following siblings but that resulting margin does not collapse with the
       // bottom margin of the parent block." So the parent's bottom margin cannot collapse through this block
       // or any subsequent self-collapsing blocks. Check subsequent siblings for a block with height - if none
-      // is found then don't allow the margins to collapse with the parent.
+      // is found then don't allow the margins to collapse with the parent. A child inside an inline box may
+      // have text beside it.
       bool wouldCollapseMarginsWithParent = marginInfo.CanCollapseMarginAfterWithChildren();
-      for (RenderBox *curr = child.NextSiblingBox(); curr && wouldCollapseMarginsWithParent;
-           curr = curr->NextSiblingBox())
+      for (auto *curr = child.NextSibling(); curr && wouldCollapseMarginsWithParent;
+           curr = curr->NextSibling())
       {
-        if (!curr->IsFloatingOrOutOfFlowPositioned() && !curr->IsSelfCollapsingBlock())
+        auto *box = DynamicDowncast<RenderBox>(*curr);
+        if (!box || (!box->IsFloatingOrOutOfFlowPositioned() && !box->IsSelfCollapsingBlock()))
         {
           wouldCollapseMarginsWithParent = false;
         }
