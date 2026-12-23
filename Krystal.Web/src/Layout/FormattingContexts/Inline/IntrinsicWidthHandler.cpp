@@ -49,7 +49,7 @@ namespace krys::web::layout
              && (style.LineBreak() == css::computed::LineBreak::Anywhere
                  || style.WordBreak() == css::computed::WordBreak::BreakAll
                  || style.WordBreak() == css::computed::WordBreak::BreakWord)
-             && style.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::Preserve;
+             && !TextUtil::ShouldTrailingWhitespaceHang(style);
     }
 
     KRYS_NODISCARD bool
@@ -365,8 +365,7 @@ namespace krys::web::layout
     {
       if (auto *inlineTextBox = DynamicDowncast<InlineTextBox>(*child))
       {
-        krys_debug_assert(inlineTextBox->Style().WhiteSpaceCollapse()
-                          != css::computed::WhiteSpaceCollapse::Preserve);
+        krys_debug_assert(!TextUtil::ShouldTrailingWhitespaceHang(inlineTextBox->Style()));
         auto &fontCascade = inlineTextBox->Style().GetFontCascade();
         auto &content = inlineTextBox->Content();
         auto contentLength = content.length();

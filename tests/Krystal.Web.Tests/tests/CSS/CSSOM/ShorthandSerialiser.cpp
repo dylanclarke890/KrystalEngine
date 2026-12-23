@@ -276,6 +276,8 @@ namespace krys::web::css::tests
       {u8"white-space: nowrap", PropertyId::WhiteSpace, "nowrap"},
       {u8"white-space: break-spaces", PropertyId::WhiteSpace, "break-spaces"},
       {u8"white-space: break-spaces nowrap", PropertyId::WhiteSpace, "break-spaces nowrap"},
+      {u8"white-space: preserve-spaces", PropertyId::WhiteSpace, "preserve-spaces"},
+      {u8"white-space: nowrap preserve-spaces", PropertyId::WhiteSpace, "preserve-spaces nowrap"},
       {u8"text-wrap: wrap", PropertyId::TextWrap, "wrap"},
       {u8"text-wrap: nowrap", PropertyId::TextWrap, "nowrap"},
       {u8"text-wrap: balance", PropertyId::TextWrap, "balance"},

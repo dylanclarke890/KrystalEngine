@@ -1157,7 +1157,9 @@ namespace krys::web::layout::tests
                    u8"<div style=\"white-space: pre-line; width: 45px\">xx  xx\nxx    x</div>"
                    u8"<div style=\"white-space: break-spaces; width: 45px\">xx  xx   xx    x</div>"
                    u8"<div style=\"white-space: nowrap; width: 25px\">xx xx xx</div>"
-                   u8"<div style=\"white-space-collapse: preserve-breaks\">xx  xx\nxx</div>"));
+                   u8"<div style=\"white-space-collapse: preserve-breaks\">xx  xx\nxx</div>"
+                   u8"<div style=\"white-space: preserve-spaces; width: 45px\">xx  xx \n\t xx  \n  x</div>"
+                   u8"<div style=\"white-space: preserve-spaces nowrap; width: 45px\">\txx\nxx  x</div>"));
     CAPTURE(7);
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
       u8"",

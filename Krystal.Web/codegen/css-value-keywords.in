@@ -771,11 +771,11 @@ break-spaces
 // collapse
 preserve
 preserve-breaks
+preserve-spaces
 // break-spaces
 
 // Unimplemented:
 // discard
-// preserve-spaces
 
 //
 // CSS_PROP__KHTML_NBSP_MODE

@@ -102,7 +102,7 @@ namespace krys::web
                                     bool &lastCharacterWasSpace) noexcept
     {
       auto string = text.Text();
-      if (text.Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve)
+      if (!css::computed::CollapsesWhiteSpace(text.Style().WhiteSpaceCollapse()))
       {
         atCharacter += static_cast<uint32>(std::ranges::count_if(
           string, [](char8 character) { return !krys::text::IsTrailingUTF8(character); }));

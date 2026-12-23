@@ -155,14 +155,6 @@ namespace krys::web
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
 
-    KRYS_NODISCARD bool
-      HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                         const DOMStringAtom &namespaceURI) const noexcept override;
-
-    void CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                const DOMStringAtom &namespaceURI, DOMStringView value,
-                                                css::MutableStyleProperties &style) noexcept override;
-
     KRYS_NODISCARD bool IsValid() const noexcept override
     {
       return SVGTests::IsValid();

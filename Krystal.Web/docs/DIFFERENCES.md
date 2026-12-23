@@ -312,6 +312,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ### From Chrome
 
+- `xml:space` counts on any SVG element, for the text in it (`white-space-collapse: preserve-spaces` in the user agent style sheet), and `<text>` takes the `white-space` of what it's in, both as SVG 2 says. Chrome reads the attribute only on text content elements, and gives `<text>` `white-space: nowrap`.
 - In the new pipeline, an `<image>`'s `preserveAspectRatio` fits an SVG image's view box in place of its root's attribute, `object-fit` and `object-position` apply to an `<image>`, and one with a visible overflow shows what `slice` would cut off, all as SVG 2 says. Chrome fits an SVG image by its root's attribute unless the `<image>`'s is `none`, and does neither of the others.
 - In the new pipeline, a `<foreignObject>` with no width or no height isn't rendered, as SVG 2 says, also with a visible overflow, which Chrome shows. `::first-letter` applies to one, as to any block container. A filter with a `url()` filters one wherever it is; Chrome draws nothing of one that isn't at the origin if the filter's units are its bounding box. A fixed background in one is fixed to the viewport, unless something it's in is transformed, as elsewhere; Chrome counts only CSS's transforms, and scales the background with the view box.
 - In the new pipeline, the `width` and `height` properties of a `<use>` size what it shows, and an `<svg>` in another is placed and sized by its properties, as SVG 2 says. Chrome goes by their attributes, whatever CSS says.

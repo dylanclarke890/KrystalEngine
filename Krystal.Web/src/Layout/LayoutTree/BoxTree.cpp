@@ -1181,6 +1181,14 @@ namespace krys::web::layout
         return box;
       }
 
+      /// @brief What @p content, text in @p style that follows PreviousCharacter, shows: transformed as
+      /// `white-space-collapse` and `text-transform` ask, as the render tree's is.
+      KRYS_NODISCARD utf8_string TransformedText(const css::ComputedStyle &style,
+                                                 utf8_stringview content) const noexcept
+      {
+        return ApplyTextTransform(style, TransformWhiteSpace(style, utf8_string(content)), PreviousCharacter);
+      }
+
       /// @brief A text box showing @p content, styled from @p parentStyle, or null if @p content is empty.
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(utf8_stringview content,
                                                   const css::ComputedStyle &parentStyle) noexcept
@@ -1190,8 +1198,7 @@ namespace krys::web::layout
           return nullptr;
         }
         auto style = CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Inline);
-        // Its text is transformed (`text-transform`), as the render tree's is.
-        auto transformed = ApplyTextTransform(style, utf8_string(content), PreviousCharacter);
+        auto transformed = TransformedText(style, content);
         if (!transformed.empty())
         {
           auto start = transformed.size() - 1;
@@ -1375,7 +1382,7 @@ namespace krys::web::layout
         // The rest stays in the text box, transformed after the letter.
         auto rest = utf8_stringview(content).substr(length);
         TextOffsets.insert_or_assign(&text, length);
-        auto transformed = ApplyTextTransform(text.Style(), utf8_string(rest), PreviousCharacter);
+        auto transformed = TransformedText(text.Style(), rest);
         auto characteristics = TextContentCharacteristics(transformed, text.Style());
         text.SetContent(krys::move(transformed), characteristics);
       }

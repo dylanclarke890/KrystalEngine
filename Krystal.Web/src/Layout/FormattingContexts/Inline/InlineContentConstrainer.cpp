@@ -978,7 +978,9 @@ namespace krys::web::layout
       if (textItem->IsWhitespace())
       {
         bool isFirstLineLeadingPreservedWhiteSpace =
-          style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve && isFirstLineInChunk;
+          (style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+           || style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::PreserveSpaces)
+          && isFirstLineInChunk;
         return !isFirstLineLeadingPreservedWhiteSpace
                && style.WhiteSpaceCollapse() != css::computed::WhiteSpaceCollapse::BreakSpaces;
       }

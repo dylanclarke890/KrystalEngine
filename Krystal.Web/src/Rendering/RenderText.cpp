@@ -273,6 +273,17 @@ namespace krys::web
     return krys::move(result).ToString();
   }
 
+  utf8_string TransformWhiteSpace(const css::ComputedStyle &style, utf8_string text) noexcept
+  {
+    if (style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::PreserveSpaces)
+    {
+      std::ranges::replace_if(
+        text, [](char8 character)
+        { return character == u8'\t' || character == u8'\n' || character == u8'\r'; }, u8' ');
+    }
+    return text;
+  }
+
   utf8_string ApplyTextTransform(const css::ComputedStyle &style, utf8_string text,
                                  utf8_stringview previousCharacter) noexcept
   {
@@ -468,6 +479,12 @@ namespace krys::web
       needsResetText = true;
     }
 
+    auto transformsWhiteSpace = [](const css::ComputedStyle &style)
+    {
+      return style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::PreserveSpaces;
+    };
+    needsResetText |= transformsWhiteSpace(newStyle) != (oldStyle && transformsWhiteSpace(*oldStyle));
+
     auto oldTransform =
       oldStyle ? oldStyle->TextTransform() : css::computed::TextTransform {css::keywords::None {}};
     auto oldSecurity = oldStyle ? oldStyle->TextSecurity() : css::computed::TextSecurity::None;
@@ -575,6 +592,7 @@ namespace krys::web
     }
 
     const auto &style = Style();
+    _text = TransformWhiteSpace(style, krys::move(_text));
     if (!style.TextTransform().IsNone())
     {
       _text = ApplyTextTransform(style, krys::move(_text), PreviousCharacter());
@@ -1879,7 +1897,8 @@ namespace krys::web
       _minWidth = _maxWidth;
     }
 
-    if (style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+    if ((style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+         || style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::PreserveSpaces)
         && style.TextWrapMode() == css::computed::TextWrapMode::NoWrap)
     {
       if (firstLine)

@@ -10,7 +10,7 @@ namespace krys::web::css::computed
     {
       case u' ':
       case u'\t': return CollapsesWhiteSpace(style.WhiteSpaceCollapse());
-      case u'\n': return !PreservesNewlines(style.WhiteSpaceCollapse());
+      case u'\n': return style.WhiteSpaceCollapse() == WhiteSpaceCollapse::Collapse;
       default:    return false;
     }
   }
@@ -19,7 +19,7 @@ namespace krys::web::css::computed
   {
     auto collapse = style.WhiteSpaceCollapse();
     return collapse == WhiteSpaceCollapse::Preserve || collapse == WhiteSpaceCollapse::PreserveBreaks
-           || collapse == WhiteSpaceCollapse::BreakSpaces
+           || collapse == WhiteSpaceCollapse::PreserveSpaces || collapse == WhiteSpaceCollapse::BreakSpaces
            || style.LineBreak() == LineBreak::InternalAfterWhiteSpace;
   }
 

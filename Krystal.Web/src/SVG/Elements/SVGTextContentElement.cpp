@@ -6,7 +6,6 @@
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Geometry/DOMPoint.hpp"
 #include "Krystal.Web/Geometry/DOMRect.hpp"
-#include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextQuery.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
@@ -244,37 +243,5 @@ namespace krys::web
       return;
     }
     SVGGraphicsElement::SVGAttributeChanged(attributeName);
-  }
-
-  namespace
-  {
-    KRYS_NODISCARD bool IsXmlSpaceAttributeOfTextContent(const DOMStringAtom &localName,
-                                                         const DOMStringAtom &namespaceURI) noexcept
-    {
-      return localName == u8"space" && namespaceURI == infra::namespaces::XML;
-    }
-  }
-
-  bool SVGTextContentElement::HasPresentationalHintsForAttribute(
-    const DOMStringAtom &localName, const DOMStringAtom &namespaceURI) const noexcept
-  {
-    return IsXmlSpaceAttributeOfTextContent(localName, namespaceURI)
-           || SVGGraphicsElement::HasPresentationalHintsForAttribute(localName, namespaceURI);
-  }
-
-  void SVGTextContentElement::CollectPresentationalHintsForAttribute(
-    const DOMStringAtom &localName, const DOMStringAtom &namespaceURI, DOMStringView value,
-    css::MutableStyleProperties &style) noexcept
-  {
-    // The deprecated xml:space, as the white-space properties: preserve keeps every space, on one line.
-    if (IsXmlSpaceAttributeOfTextContent(localName, namespaceURI))
-    {
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::WhiteSpaceCollapse,
-                                           value == u8"preserve" ? css::KeywordId::Preserve
-                                                                 : css::KeywordId::Collapse);
-      AddPropertyToPresentationalHintStyle(style, css::PropertyId::TextWrapMode, css::KeywordId::Nowrap);
-      return;
-    }
-    SVGGraphicsElement::CollectPresentationalHintsForAttribute(localName, namespaceURI, value, style);
   }
 }

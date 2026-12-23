@@ -590,18 +590,13 @@ namespace krys::web::layout
   bool TextUtil::ShouldPreserveSpacesAndTabs(const Box &layoutBox) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#white-space-collapsing
-    auto whitespaceCollapse = layoutBox.Style().WhiteSpaceCollapse();
-    return whitespaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
-           || whitespaceCollapse == css::computed::WhiteSpaceCollapse::BreakSpaces;
+    return !css::computed::CollapsesWhiteSpace(layoutBox.Style().WhiteSpaceCollapse());
   }
 
   bool TextUtil::ShouldPreserveNewline(const Box &layoutBox) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#white-space-collapsing
-    auto whitespaceCollapse = layoutBox.Style().WhiteSpaceCollapse();
-    return whitespaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
-           || whitespaceCollapse == css::computed::WhiteSpaceCollapse::PreserveBreaks
-           || whitespaceCollapse == css::computed::WhiteSpaceCollapse::BreakSpaces;
+    return css::computed::PreservesNewlines(layoutBox.Style().WhiteSpaceCollapse());
   }
 
   bool TextUtil::StartsSVGTextChunk(const InlineTextBox &inlineTextBox, size_t position) noexcept
@@ -620,7 +615,8 @@ namespace krys::web::layout
   bool TextUtil::ShouldTrailingWhitespaceHang(const krys::web::css::ComputedStyle &style) noexcept
   {
     // https://www.w3.org/TR/css-text-4/#white-space-phase-2
-    return style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+    return (style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve
+            || style.WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::PreserveSpaces)
            && style.TextWrapMode() != css::computed::TextWrapMode::NoWrap;
   }
 

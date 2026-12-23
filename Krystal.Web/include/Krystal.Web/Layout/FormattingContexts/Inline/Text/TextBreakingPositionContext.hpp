@@ -53,11 +53,10 @@ namespace krys::web::layout
       case css::computed::WhiteSpaceCollapse::PreserveBreaks:
         return WhiteSpaceCollapseBehavior::CollapseWhitespaceSequence;
       case css::computed::WhiteSpaceCollapse::Preserve:
+      case css::computed::WhiteSpaceCollapse::PreserveSpaces:
       case css::computed::WhiteSpaceCollapse::BreakSpaces:
-        // FIXME: WhiteSpaceCollapse::PreserveSpaces should also be handled this way.
-        // WhiteSpaceCollapse::Preserve and WhiteSpaceCollapse::BreakSpaces
-        // have the same text breaking positions so we don't need to recalculate
-        // breaking points when switching between these behaviors.
+        // These have the same text breaking positions, so they aren't found again when switching between
+        // them.
         return WhiteSpaceCollapseBehavior::Preserve;
     }
     krys_unreachable();

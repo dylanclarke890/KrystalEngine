@@ -380,6 +380,11 @@ namespace krys::web
   KRYS_NODISCARD utf8_string Capitalize(utf8_stringview string,
                                         utf8_stringview previousCharacter = u8" ") noexcept;
 
+  /// @brief Turns each tab and segment break of @p text into a space, if @p style asks for that
+  /// (`preserve-spaces`).
+  /// @see https://drafts.csswg.org/css-text-4/#white-space-phase-1
+  KRYS_NODISCARD utf8_string TransformWhiteSpace(const css::ComputedStyle &style, utf8_string text) noexcept;
+
   /// @brief Applies @p style's text transform to @p text, which follows @p previousCharacter.
   KRYS_NODISCARD utf8_string ApplyTextTransform(const css::ComputedStyle &style, utf8_string text,
                                                 utf8_stringview previousCharacter = u8" ") noexcept;

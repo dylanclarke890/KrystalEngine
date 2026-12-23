@@ -109,9 +109,8 @@ namespace krys::web
     RenderText::StyleDidChange(diff, oldStyle);
     UpdateScaledFont();
 
-    bool newPreserves = Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve;
-    bool oldPreserves =
-      oldStyle ? oldStyle->WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve : false;
+    bool newPreserves = !css::computed::CollapsesWhiteSpace(Style().WhiteSpaceCollapse());
+    bool oldPreserves = oldStyle && !css::computed::CollapsesWhiteSpace(oldStyle->WhiteSpaceCollapse());
     if (oldPreserves && !newPreserves)
     {
       SetText(ApplySVGWhitespaceRules(OriginalText(), false), true);
