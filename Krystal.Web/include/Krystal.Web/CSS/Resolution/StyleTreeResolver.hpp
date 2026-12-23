@@ -119,7 +119,17 @@ namespace krys::web::css
       StyleTreeResolver::DescendantsToResolve DescendantsToResolve {
         StyleTreeResolver::DescendantsToResolve::None};
       bool DidPushScope {false};
-      bool ResolvedFirstLineAndLetterChild {false};
+
+      /// @brief Whether something in the flow comes before the child being resolved, so that no block from it
+      /// on has this element's first formatted line.
+      bool IsPastFirstLine {false};
+
+      /// @brief Whether that's more than inline boxes, so that nothing from it on has its first letter.
+      bool IsPastFirstLetter {false};
+
+      /// @brief Whether nothing in the flow comes before its box in its parent's.
+      bool IsFirstInFlow {true};
+
       bool NeedsUpdateQueryContainerDependentStyle {false};
       css::IsInDisplayNoneTree IsInDisplayNoneTree {css::IsInDisplayNoneTree::No};
 
@@ -423,5 +433,19 @@ namespace krys::web::css
     return display == computed::Display::Block || display == computed::Display::ListItem
            || display == computed::Display::InlineBlock || display == computed::Display::TableCell
            || display == computed::Display::TableCaption || display == computed::Display::FlowRoot;
+  }
+
+  /// @brief Whether a box with @p style is in the flow: it neither floats nor is absolutely positioned.
+  KRYS_NODISCARD inline bool IsStyleInFlow(const ComputedStyle &style) noexcept
+  {
+    return !computed::IsOutOfFlow(style.Position()) && style.UsedFloat() == computed::Float::None;
+  }
+
+  /// @brief Whether what an element with @p display shows on its parent's lines is in inline boxes, which
+  /// take their `::first-line` styles from its parent's.
+  KRYS_NODISCARD constexpr bool IsInlineOnParentsLines(computed::Display display) noexcept
+  {
+    return display == computed::Display::Inline || display == computed::Display::Contents
+           || display == computed::Display::Ruby || display == computed::Display::RubyBase;
   }
 }

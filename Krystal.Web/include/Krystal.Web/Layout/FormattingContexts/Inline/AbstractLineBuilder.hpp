@@ -103,6 +103,10 @@ namespace krys::web::layout
       return _isFirstFormattedLineCandidate;
     }
 
+    /// @brief Sets whether the line being built may be the first formatted one, for its inline boxes' edges
+    /// too.
+    void SetIsFirstFormattedLineCandidate(bool isCandidate) noexcept;
+
     KRYS_NODISCARD InlineContentBreaker &GetInlineContentBreaker() noexcept
     {
       return _inlineContentBreaker;

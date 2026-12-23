@@ -7,7 +7,6 @@
 #include "Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
-#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
@@ -119,7 +118,7 @@ namespace krys::web::painting
     }
 
     /// @brief The box whose background paints the canvas: the root element's, or the body's if the root's is
-    /// transparent and has no image.
+    /// transparent and has no image, unless containment keeps it from being propagated.
     /// @see https://drafts.csswg.org/css-backgrounds-3/#root-background
     /// @see https://drafts.csswg.org/css-backgrounds-3/#body-background
     KRYS_NODISCARD const layout::Box *CanvasBackgroundBox(const BoxFragment &root) noexcept
@@ -135,7 +134,7 @@ namespace krys::web::painting
       }
       for (const auto &child : rootElement.Children)
       {
-        if (child.GeneratingBox->IsBodyBox())
+        if (child.GeneratingBox->IsPropagatingBodyBox())
         {
           return child.GeneratingBox.get();
         }
@@ -206,6 +205,9 @@ namespace krys::web::painting
 
       /// @brief The multi-column container whose flow is being painted in one of its columns.
       const BoxFragment *ColumnFlow {nullptr};
+
+      /// @brief Where that column shows the flow, if its lines are painted whole in the column they start in.
+      Maybe<LayoutRect> Column {};
 
       /// @brief What the boxes' effects refer to in SVG, if anything.
       const layout::SVGBoxEffects *Effects {nullptr};
@@ -1192,7 +1194,7 @@ namespace krys::web::painting
     /// @see https://drafts.csswg.org/css-break-3/#break-decoration
     KRYS_NODISCARD RectEdges<bool> InlineFragmentClosedEdges(const layout::InlineFragment &item) noexcept
     {
-      const auto &style = item.GeneratingBox->Style();
+      const auto &style = item.Style();
       auto closedEdges = RectEdges<bool> {true};
       if (style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone)
       {
@@ -1482,10 +1484,6 @@ namespace krys::web::painting
                               {FragmentImageOrientation(style), FragmentImageQuality(*image, style)});
     }
 
-    /// @brief Whether @p box is a scroll container, which may have scrollbars: it clips its overflow, and it
-    /// isn't `overflow: clip`.
-    KRYS_NODISCARD bool IsScrollContainerBox(const layout::Box &box) noexcept;
-
     /// @brief Paints @p fragment's scrollbars, the corner between them and its resizer, at @p borderBox, as
     /// the render tree's scrollable areas paint them: along the inside of its borders, in the room layout
     /// left them, with thumbs as long as the share of its scrollable overflow its client box shows, and as
@@ -1497,7 +1495,7 @@ namespace krys::web::painting
     {
       const auto &box = *fragment.GeneratingBox;
       const auto *listBox = layout::ListBoxOf(scope.Tree->GeneratingElement(box));
-      if (!listBox && !IsScrollContainerBox(box))
+      if (!listBox && !box.IsScrollContainer())
       {
         return;
       }
@@ -1527,6 +1525,13 @@ namespace krys::web::painting
       auto positioning = SnappedRectI(inside);
       auto horizontalHeight = horizontal ? thickness : 0;
       auto verticalWidth = vertical ? thickness : 0;
+      // A box without room for one shows the part that fits.
+      GraphicsContextStateSaver clipSaver(context, false);
+      if (positioning.Width() < verticalWidth || positioning.Height() < horizontalHeight)
+      {
+        clipSaver.Save();
+        context.Clip(RectF(positioning));
+      }
       auto onLeft = css::computed::ShouldPlaceVerticalScrollbarOnLeft(style);
       auto avoidsCorner = !overlay && ((horizontal && vertical) || (hasResizer && (horizontal || vertical)))
                           && style.ScrollbarWidth() != css::computed::ScrollbarWidth::None;
@@ -1985,53 +1990,11 @@ namespace krys::web::painting
              || (!child.IsColumnSpanner && OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer));
     }
 
-    /// @brief Whether @p box clips its content to its padding box: a block or flex container whose overflow
-    /// isn't visible, or that contains its paint, other than the root, whose overflow is the viewport's, and
-    /// the body when its overflow is too.
-    /// @see https://drafts.csswg.org/css-overflow-3/#overflow-control
-    /// @see https://drafts.csswg.org/css-contain-2/#paint-containment
-    KRYS_NODISCARD bool ClipsOverflow(const layout::Box &box) noexcept
-    {
-      if ((!box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext())
-          || box.IsDocumentBox() || Is<layout::InitialContainingBlock>(box))
-      {
-        return false;
-      }
-      if (box.IsPaintContainmentBox())
-      {
-        return true;
-      }
-      auto isVisible = [](const css::ComputedStyle &style)
-      {
-        return style.OverflowX() == css::computed::Overflow::Visible
-               && style.OverflowY() == css::computed::Overflow::Visible;
-      };
-      if (isVisible(box.Style()))
-      {
-        return false;
-      }
-      // The body's goes to the viewport if the root's is visible and neither contains anything.
-      if (box.IsBodyBox() && box.Parent().IsDocumentBox())
-      {
-        const auto &root = box.Parent();
-        return !isVisible(root.Style()) || !css::used::Contain(box.Style()).IsNone()
-               || !css::used::Contain(root.Style()).IsNone();
-      }
-      return true;
-    }
-
-    bool IsScrollContainerBox(const layout::Box &box) noexcept
-    {
-      auto overflow = box.Style().OverflowX();
-      return ClipsOverflow(box) && overflow != css::computed::Overflow::Visible
-             && overflow != css::computed::Overflow::Clip;
-    }
-
     /// @brief Whether @p fragment clips its overflow and is painted with the flow it's in, clipping what's in
     /// it in each of its phases.
     KRYS_NODISCARD bool ClipsOverflowInFlow(const BoxFragment &fragment) noexcept
     {
-      return ClipsOverflow(*fragment.GeneratingBox) && !IsLayerFragment(fragment);
+      return fragment.GeneratingBox->ClipsOverflow() && !IsLayerFragment(fragment);
     }
 
     KRYS_NODISCARD bool IsFloatFragment(const BoxFragment &fragment) noexcept
@@ -3284,7 +3247,7 @@ namespace krys::web::painting
                                    const layout::InlineFragment &item, const LayoutRect &itemRect,
                                    const TImage &image, float deviceScaleFactor, bool asBorder) noexcept
     {
-      const auto &style = item.GeneratingBox->Style();
+      const auto &style = item.Style();
       auto outsets = css::used::ImageOutsets(style, image);
       auto closedEdges = InlineFragmentClosedEdges(item);
       for (auto side : AllBoxSides)
@@ -3340,7 +3303,7 @@ namespace krys::web::painting
                                   const FragmentPaintScope &scope, float deviceScaleFactor,
                                   bool carriesShadow, bool isMask = false) noexcept
     {
-      const auto &style = item.GeneratingBox->Style();
+      const auto &style = item.Style();
       auto area = FragmentBackgroundArea {};
       area.LayersStyle = &style;
       area.BoxStyle = &style;
@@ -3837,7 +3800,7 @@ namespace krys::web::painting
         return false;
       }
       const auto &style = box.Style();
-      return box.IsDocumentBox() || box.IsBodyBox() || ClipsOverflow(box) || box.IsPositioned()
+      return box.IsDocumentBox() || box.IsBodyBox() || box.ClipsOverflow() || box.IsPositioned()
              || box.IsFloatingPositioned() || box.IsTableCell()
              || (box.IsAtomicInlineBox() && !box.IsReplacedBox()) || css::computed::AffectsTransform(style)
              || HasFragmentMask(style)
@@ -4332,6 +4295,166 @@ namespace krys::web::painting
       FragmentSelectionGapPainter(context, offset, scope, deviceScaleFactor).Paint(fragment);
     }
 
+    /// @brief Whether each line of @p fragment is painted in one of the columns @p scope is painting, whole.
+    KRYS_NODISCARD bool PaintsLinesInColumns(const BoxFragment &fragment,
+                                             const FragmentPaintScope &scope) noexcept
+    {
+      return scope.Column && fragment.HasLinesInColumns;
+    }
+
+    /// @brief Whether @p line of @p fragment, which is at @p offset and paints its lines in columns, is in
+    /// the one @p scope is painting: its line box starts in it.
+    KRYS_NODISCARD bool IsLineInColumn(const BoxFragment &fragment, const layout::LineFragment &line,
+                                       LayoutPoint offset, const FragmentPaintScope &scope) noexcept
+    {
+      const auto &column = *scope.Column;
+      auto rect = line.LineBoxRect;
+      rect.MoveBy(offset);
+      auto writingMode = fragment.GeneratingBox->Style().GetWritingMode();
+      if (writingMode.IsHorizontal())
+      {
+        return rect.Y() >= column.Y() && rect.Y() < column.MaxY();
+      }
+      return writingMode.IsBlockFlipped() ? rect.MaxX() > column.X() && rect.MaxX() <= column.MaxX()
+                                          : rect.X() >= column.X() && rect.X() < column.MaxX();
+    }
+
+    /// @brief A rectangle around what @p line of @p fragment, which is at @p offset, paints, but for the
+    /// layers in it.
+    KRYS_NODISCARD LayoutRect FragmentLineBounds(const BoxFragment &fragment,
+                                                 const layout::LineFragment &line, LayoutPoint offset,
+                                                 const FragmentPaintScope &scope) noexcept;
+
+    /// @brief Whether a line of @p fragment, which is at @p offset, in the column @p scope is painting paints
+    /// something outside it. All of its lines there are painted after the rest then, in order.
+    KRYS_NODISCARD bool HasLineOutOfColumn(const BoxFragment &fragment, LayoutPoint offset,
+                                           const FragmentPaintScope &scope) noexcept
+    {
+      return PaintsLinesInColumns(fragment, scope)
+             && std::ranges::any_of(fragment.Lines,
+                                    [&](const layout::LineFragment &line)
+                                    {
+                                      if (!IsLineInColumn(fragment, line, offset, scope))
+                                      {
+                                        return false;
+                                      }
+                                      auto bounds = FragmentLineBounds(fragment, line, offset, scope);
+                                      return !bounds.IsEmpty() && !scope.Column->Contains(bounds);
+                                    });
+    }
+
+    /// @brief Paints @p line of @p fragment, which is at @p offset: its inline boxes' backgrounds and
+    /// borders, its text and the atomic inline-level boxes on it, in order; or only what's in @p layer, an
+    /// inline box on it painted as a layer.
+    void PaintLine(GraphicsContext &context, const BoxFragment &fragment, const layout::LineFragment &line,
+                   LayoutPoint offset, const FragmentPaintScope &scope, float deviceScaleFactor,
+                   const layout::Box *layer = nullptr) noexcept
+    {
+      // The boxes on it are painted whole with it.
+      auto itemScope = scope;
+      itemScope.Column = null;
+      // The first line's root inline box paints the background its block container's `::first-line`
+      // style gives it, as the render tree's does.
+      if (const auto &container = *fragment.GeneratingBox;
+          !layer && &line == &fragment.Lines.front() && &container.FirstLineStyle() != &container.Style()
+          && IsFragmentVisible(container.Style()) && HasFragmentBackground(container.FirstLineStyle()))
+      {
+        auto rootRect = line.RootInlineBoxRect;
+        rootRect.MoveBy(offset);
+        auto area = FragmentBackgroundArea {};
+        area.LayersStyle = &container.FirstLineStyle();
+        area.BoxStyle = &container.FirstLineStyle();
+        area.Rect = rootRect;
+        area.ImageRect = rootRect;
+        area.TextFragment = &fragment;
+        area.TextOffset = offset;
+        PaintFragmentBackground(context, area, scope, deviceScaleFactor);
+      }
+      for (const auto &item : line.Items)
+      {
+        // What `text-overflow` truncated away isn't painted.
+        if (item.IsFullyTruncated)
+        {
+          continue;
+        }
+        // An inline box painted as a layer paints what's in it.
+        if ((layer && !IsInInlineBox(*item.GeneratingBox, *layer))
+            || OutermostLayerInlineBox(*item.GeneratingBox, *fragment.GeneratingBox, layer))
+        {
+          continue;
+        }
+        auto itemRect = item.Rect;
+        itemRect.MoveBy(offset);
+        if (Is<layout::InlineTextBox>(*item.GeneratingBox))
+        {
+          // From its exact position, as the render tree paints text from its display boxes.
+          PaintDecoratedFragmentText(context, fragment, line, item,
+                                     RectF(offset.X().ToFloat() + item.TextLeft,
+                                           offset.Y().ToFloat() + item.TextTop, itemRect.Width().ToFloat(),
+                                           itemRect.Height().ToFloat()),
+                                     scope, deviceScaleFactor);
+          continue;
+        }
+        if (item.GeneratingBox->IsAtomicInlineBox())
+        {
+          // Painted whole, as if it established a stacking context.
+          auto it = std::ranges::find_if(fragment.Children, [&](const BoxFragment &child)
+                                         { return child.GeneratingBox.get() == item.GeneratingBox.get(); });
+          if (it != fragment.Children.end() && IsAtomicFragment(*it))
+          {
+            auto borderBox = it->BorderBoxRect;
+            borderBox.MoveBy(offset);
+            PaintWholeFragment(context, *it, borderBox, itemScope, deviceScaleFactor);
+          }
+          continue;
+        }
+        // An inline box isn't painted on the line of a block inside it, as the render tree's isn't.
+        if (line.HeldBlock)
+        {
+          continue;
+        }
+        const auto &style = item.Style();
+        if (!IsFragmentVisible(style))
+        {
+          continue;
+        }
+        // Its outer shadow, background and inset shadow, with the sides it doesn't have left out.
+        auto clonesShadow = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
+        auto inOnePiece = (item.IsFirstForBox && item.IsLastForBox) || clonesShadow;
+        auto shadowEdges = inOnePiece ? RectEdges<bool> {true} : InlineFragmentClosedEdges(item);
+        auto carriesShadow =
+          HasFragmentBackground(style)
+          && FragmentShadowGoesWithBackground(style, BleedAvoidance::None, false, !inOnePiece);
+        if (!carriesShadow)
+        {
+          BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
+                                            css::computed::ShadowStyle::Normal, shadowEdges);
+        }
+        if (HasFragmentBackground(style))
+        {
+          PaintInlineBoxBackground(context, fragment, offset, item, itemRect, scope, deviceScaleFactor,
+                                   carriesShadow);
+        }
+        BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
+                                          css::computed::ShadowStyle::Inset, shadowEdges);
+        // Cloned, each fragment has all its sides; a border image runs along the strip its pieces make.
+        auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
+        auto borderImage = style.BorderImage().Source.TryStyleImage();
+        if (borderImage && borderImage->CanRender(nullptr, style.UsedZoom())
+            && !(item.IsFirstForBox && item.IsLastForBox) && !clones)
+        {
+          PaintInlineNinePieceStrip(context, fragment, item, itemRect, style.BorderImage(), deviceScaleFactor,
+                                    true);
+          continue;
+        }
+        PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, InlineFragmentClosedEdges(item));
+      }
+      if (!layer && line.EllipsisRect && IsFragmentVisible(fragment.GeneratingBox->Style()))
+      {
+        PaintFragmentEllipsis(context, fragment, line, offset, scope, deviceScaleFactor);
+      }
+    }
+
     /// @brief Paints the inline content of @p fragment, which is at @p offset, and of each block box under
     /// it, in tree order: a replaced box's image, and on each line, its inline boxes' backgrounds and borders
     /// and its text, in order; or only what's in @p layer, an inline box on its lines painted as a layer.
@@ -4432,13 +4555,15 @@ namespace krys::web::painting
       if (!layer
           && (fragment.GeneratingBox->IsFlexBox() || fragment.GeneratingBox->IsGridFormattingContext()))
       {
+        auto itemScope = scope;
+        itemScope.Column = null;
         for (const auto &child : fragment.Children)
         {
           if (IsAtomicFragment(child))
           {
             auto borderBox = child.BorderBoxRect;
             borderBox.MoveBy(offset);
-            PaintWholeFragment(context, child, borderBox, scope, deviceScaleFactor);
+            PaintWholeFragment(context, child, borderBox, itemScope, deviceScaleFactor);
           }
         }
       }
@@ -4452,6 +4577,7 @@ namespace krys::web::painting
         childOffset.MoveBy(child.BorderBoxRect.Location());
         PaintInlineContent(context, child, childOffset, scope, deviceScaleFactor);
       };
+      auto leavesLinesOut = HasLineOutOfColumn(fragment, offset, scope);
       for (const auto &line : fragment.Lines)
       {
         // A block's on a line of its own is between those around it.
@@ -4464,105 +4590,10 @@ namespace krys::web::painting
             paintChild(*it);
           }
         }
-        // The first line's root inline box paints the background its block container's `::first-line`
-        // style gives it, as the render tree's does.
-        if (const auto &container = *fragment.GeneratingBox;
-            !layer && &line == &fragment.Lines.front() && &container.FirstLineStyle() != &container.Style()
-            && IsFragmentVisible(container.Style()) && HasFragmentBackground(container.FirstLineStyle()))
+        if (!leavesLinesOut
+            && (!PaintsLinesInColumns(fragment, scope) || IsLineInColumn(fragment, line, offset, scope)))
         {
-          auto rootRect = line.RootInlineBoxRect;
-          rootRect.MoveBy(offset);
-          auto area = FragmentBackgroundArea {};
-          area.LayersStyle = &container.FirstLineStyle();
-          area.BoxStyle = &container.FirstLineStyle();
-          area.Rect = rootRect;
-          area.ImageRect = rootRect;
-          area.TextFragment = &fragment;
-          area.TextOffset = offset;
-          PaintFragmentBackground(context, area, scope, deviceScaleFactor);
-        }
-        for (const auto &item : line.Items)
-        {
-          // What `text-overflow` truncated away isn't painted.
-          if (item.IsFullyTruncated)
-          {
-            continue;
-          }
-          // An inline box painted as a layer paints what's in it.
-          if ((layer && !IsInInlineBox(*item.GeneratingBox, *layer))
-              || OutermostLayerInlineBox(*item.GeneratingBox, *fragment.GeneratingBox, layer))
-          {
-            continue;
-          }
-          auto itemRect = item.Rect;
-          itemRect.MoveBy(offset);
-          if (Is<layout::InlineTextBox>(*item.GeneratingBox))
-          {
-            // From its exact position, as the render tree paints text from its display boxes.
-            PaintDecoratedFragmentText(context, fragment, line, item,
-                                       RectF(offset.X().ToFloat() + item.TextLeft,
-                                             offset.Y().ToFloat() + item.TextTop, itemRect.Width().ToFloat(),
-                                             itemRect.Height().ToFloat()),
-                                       scope, deviceScaleFactor);
-            continue;
-          }
-          if (item.GeneratingBox->IsAtomicInlineBox())
-          {
-            // Painted whole, as if it established a stacking context.
-            auto it = std::ranges::find_if(fragment.Children, [&](const BoxFragment &child)
-                                           { return child.GeneratingBox.get() == item.GeneratingBox.get(); });
-            if (it != fragment.Children.end() && IsAtomicFragment(*it))
-            {
-              auto borderBox = it->BorderBoxRect;
-              borderBox.MoveBy(offset);
-              PaintWholeFragment(context, *it, borderBox, scope, deviceScaleFactor);
-            }
-            continue;
-          }
-          // An inline box isn't painted on the line of a block inside it, as the render tree's isn't.
-          if (line.HeldBlock)
-          {
-            continue;
-          }
-          const auto &style = item.GeneratingBox->Style();
-          if (!IsFragmentVisible(style))
-          {
-            continue;
-          }
-          // Its outer shadow, background and inset shadow, with the sides it doesn't have left out.
-          auto clonesShadow = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
-          auto inOnePiece = (item.IsFirstForBox && item.IsLastForBox) || clonesShadow;
-          auto shadowEdges = inOnePiece ? RectEdges<bool> {true} : InlineFragmentClosedEdges(item);
-          auto carriesShadow =
-            HasFragmentBackground(style)
-            && FragmentShadowGoesWithBackground(style, BleedAvoidance::None, false, !inOnePiece);
-          if (!carriesShadow)
-          {
-            BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
-                                              css::computed::ShadowStyle::Normal, shadowEdges);
-          }
-          if (HasFragmentBackground(style))
-          {
-            PaintInlineBoxBackground(context, fragment, offset, item, itemRect, scope, deviceScaleFactor,
-                                     carriesShadow);
-          }
-          BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
-                                            css::computed::ShadowStyle::Inset, shadowEdges);
-          // Cloned, each fragment has all its sides; a border image runs along the strip its pieces make.
-          auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
-          auto borderImage = style.BorderImage().Source.TryStyleImage();
-          if (borderImage && borderImage->CanRender(nullptr, style.UsedZoom())
-              && !(item.IsFirstForBox && item.IsLastForBox) && !clones)
-          {
-            PaintInlineNinePieceStrip(context, fragment, item, itemRect, style.BorderImage(),
-                                      deviceScaleFactor, true);
-            continue;
-          }
-          PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, InlineFragmentClosedEdges(item));
-        }
-        if (!layer && line.EllipsisRect && IsFragmentVisible(fragment.GeneratingBox->Style()))
-        {
-          PaintFragmentEllipsis(context, fragment, line, offset, scope, deviceScaleFactor);
+          PaintLine(context, fragment, line, offset, scope, deviceScaleFactor, layer);
         }
       }
       for (const auto &child : fragment.Children)
@@ -4671,28 +4702,30 @@ namespace krys::web::painting
 
     /// @brief Paints the outlines of the inline boxes on @p fragment's lines (it being at @p offset), around
     /// their pieces where their content is, or only those in @p layer if there's one: those in an inline box
-    /// painted as a layer are its to paint. A line of its own for a block breaks an outline in two.
+    /// painted as a layer are its to paint. A line of its own for a block breaks an outline in two. An
+    /// outline is in its box's style on the line of its first piece.
     void PaintInlineOutlines(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                              float deviceScaleFactor, const layout::Box *layer = nullptr) noexcept
     {
-      List<const layout::Box *> boxes;
+      List<Pair<const layout::Box *, const css::ComputedStyle *>> boxes;
       for (const auto &line : fragment.Lines)
       {
         for (const auto &item : line.Items)
         {
           const auto &box = *item.GeneratingBox;
-          if (box.IsInlineBox() && !Is<layout::InlineTextBox>(box) && css::computed::HasOutline(box.Style())
-              && IsFragmentVisible(box.Style()) && (!layer || IsInInlineBox(box, *layer))
+          const auto &style = item.Style();
+          if (box.IsInlineBox() && !Is<layout::InlineTextBox>(box) && css::computed::HasOutline(style)
+              && IsFragmentVisible(style) && (!layer || IsInInlineBox(box, *layer))
               && !OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer)
-              && std::ranges::find(boxes, &box) == boxes.end())
+              && std::ranges::none_of(boxes, [&](const auto &outlined) { return outlined.first == &box; }))
           {
-            boxes.push_back(&box);
+            boxes.emplace_back(&box, &style);
           }
         }
       }
-      for (const auto *box : boxes)
+      for (const auto &[box, boxStyle] : boxes)
       {
-        const auto &style = box->Style();
+        const auto &style = *boxStyle;
         List<LayoutRect> rects;
         if (style.OutlineStyle() == css::computed::OutlineStyle::Auto)
         {
@@ -4867,8 +4900,8 @@ namespace krys::web::painting
       LayoutRect Clip;
     };
 
-    /// @brief The columns of the multi-column container @p fragment, at @p offset, as the render tree's
-    /// column sets lay them out: each showing a column-height of the flow, clipped along the block axis to it
+    /// @brief The columns of the multi-column container @p fragment, at @p offset: each showing a
+    /// column-height of the flow, or what's left of it before a spanner, clipped along the block axis to it
     /// but not above the first column or below the last, nor along the inline axis, so what overflows a
     /// column shows in the gap and the next.
     KRYS_NODISCARD List<FragmentColumn> FragmentColumns(const BoxFragment &fragment,
@@ -4911,7 +4944,7 @@ namespace krys::web::painting
           }
           if (index + 1 < set.ColumnCount || setIndex + 1 < fragment.ColumnSets.size())
           {
-            blockEnd = contentStart + portionTop + set.ColumnHeight;
+            blockEnd = contentStart + std::min(portionTop + set.ColumnHeight, set.FlowBottom);
           }
           if (flipped)
           {
@@ -4929,9 +4962,43 @@ namespace krys::web::painting
       return columns;
     }
 
-    /// @brief Paints the flow of the multi-column container @p fragment, at @p offset, in its columns, as the
-    /// render tree paints its flow thread's layer: what's in it, then the boxes clipping their overflow in
-    /// it, in each column.
+    /// @brief Paints the lines under @p fragment, which is at @p offset, that PaintInlineContent() leaves out
+    /// of the column @p scope is painting, as some reach out of it.
+    void PaintLinesOutOfColumn(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
+                               const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      if (fragment.Math && fragment.Math->Drawing.HidesContent)
+      {
+        return;
+      }
+      GraphicsContextStateSaver clipSaver(context, false);
+      EnterFragmentFlow(context, clipSaver, fragment, offset, scope, deviceScaleFactor);
+      if (!IsColumnFlowElsewhere(fragment, scope) && HasLineOutOfColumn(fragment, offset, scope))
+      {
+        for (const auto &line : fragment.Lines)
+        {
+          if (IsLineInColumn(fragment, line, offset, scope))
+          {
+            PaintLine(context, fragment, line, offset, scope, deviceScaleFactor);
+          }
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        // Atomic inline-level boxes are painted with their lines, and flex and grid items cut at the edges.
+        if (!IsLayerFragment(child) && !IsAtomicFragment(child)
+            && !SkipsFlowChild(fragment, child, scope, nullptr))
+        {
+          PaintLinesOutOfColumn(context, child, offset + ToLayoutSize(child.BorderBoxRect.Location()), scope,
+                                deviceScaleFactor);
+        }
+      }
+    }
+
+    /// @brief Paints the flow of the multi-column container @p fragment, at @p offset, in its columns: what's
+    /// in it, then the boxes clipping their overflow in it, in each column. A line isn't cut at the edges of
+    /// its column, as it can't break: what of it is outside them is painted there.
+    /// @see https://drafts.csswg.org/css-break-3/#monolithic
     void PaintColumnFlow(GraphicsContext &context, const BoxFragment &fragment, LayoutPoint offset,
                          const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
@@ -4939,11 +5006,15 @@ namespace krys::web::painting
       columnScope.ColumnFlow = &fragment;
       for (const auto &column : FragmentColumns(fragment, offset))
       {
-        GraphicsContextStateSaver stateSaver(context);
-        context.Clip(RectF(column.Clip));
         auto columnOffset = offset + column.Translation;
-        PaintBlockContents(context, fragment, columnOffset, columnScope, deviceScaleFactor);
-        PaintColumnFlows(context, fragment, columnOffset, columnScope, deviceScaleFactor);
+        columnScope.Column = column.Clip;
+        {
+          GraphicsContextStateSaver stateSaver(context);
+          context.Clip(RectF(column.Clip));
+          PaintBlockContents(context, fragment, columnOffset, columnScope, deviceScaleFactor);
+          PaintColumnFlows(context, fragment, columnOffset, columnScope, deviceScaleFactor);
+        }
+        PaintLinesOutOfColumn(context, fragment, columnOffset, columnScope, deviceScaleFactor);
       }
     }
 
@@ -5016,7 +5087,7 @@ namespace krys::web::painting
       }
       const auto &box = *fragment.GeneratingBox;
       const auto &style = box.Style();
-      auto clips = ClipsOverflow(box);
+      auto clips = box.ClipsOverflow();
       GraphicsContextStateSaver stateSaver(context, clips);
       auto offset = borderBox.Location();
       if (clips)
@@ -5064,7 +5135,7 @@ namespace krys::web::painting
         // The rendered legend of a fieldset that clips its overflow isn't in what it clips.
         if (IsLayerFragment(child) || SkipsFlowChild(fragment, child, scope, layer)
             || (child.GeneratingBox->IsRenderedLegend() != legendOnly
-                && (legendOnly || ClipsOverflow(*fragment.GeneratingBox))))
+                && (legendOnly || fragment.GeneratingBox->ClipsOverflow())))
         {
           continue;
         }
@@ -5091,8 +5162,8 @@ namespace krys::web::painting
                         float deviceScaleFactor) noexcept
     {
       // The viewport clips and scrolls the document too.
-      auto clips =
-        ClipsOverflow(*fragment.GeneratingBox) || Is<layout::InitialContainingBlock>(*fragment.GeneratingBox);
+      auto clips = fragment.GeneratingBox->ClipsOverflow()
+                   || Is<layout::InitialContainingBlock>(*fragment.GeneratingBox);
       auto clip = FragmentOverflowClip {fragment.GeneratingBox.get(), borderBox, false,
                                         FragmentSpaceInBorders(fragment)};
       auto contentOffset = clips ? offset - FragmentScrollOffset(*fragment.GeneratingBox, scope) : offset;
@@ -5316,7 +5387,7 @@ namespace krys::web::painting
           }
         }
         // What it clips, in it.
-        if (ClipsOverflow(box) || HasClipProperty(box))
+        if (box.ClipsOverflow() || HasClipProperty(box))
         {
           auto childClips = clips;
           if (HasClipProperty(box))
@@ -5324,7 +5395,7 @@ namespace krys::web::painting
             childClips.push_back({&box, borderBox, true});
           }
           auto contentOffset = borderBox.Location();
-          if (ClipsOverflow(box))
+          if (box.ClipsOverflow())
           {
             auto scrolled = FragmentScrollOffset(box, scope);
             childClips.push_back({&box, borderBox, false, FragmentSpaceInBorders(child), scrolled});
@@ -5406,7 +5477,7 @@ namespace krys::web::painting
       const auto &box = *fragment.GeneratingBox;
       auto clips = List<FragmentOverflowClip> {};
       auto contentOffset = offset;
-      if (ClipsOverflow(box) || Is<layout::InitialContainingBlock>(box))
+      if (box.ClipsOverflow() || Is<layout::InitialContainingBlock>(box))
       {
         auto scrolled = FragmentScrollOffset(box, scope);
         clips.push_back({&box, LayoutRect(offset, fragment.BorderBoxRect.Size()), false,
@@ -5598,6 +5669,35 @@ namespace krys::web::painting
       return bounds;
     }
 
+    /// @brief A rectangle around what the inline boxes and text on @p line of @p fragment, which is at
+    /// @p offset, paint, or those in the inline box @p layer on it, but for those in layers in it.
+    KRYS_NODISCARD LayoutRect FragmentLineInlineBounds(const BoxFragment &fragment,
+                                                       const layout::LineFragment &line, LayoutPoint offset,
+                                                       const layout::Box *layer) noexcept
+    {
+      auto bounds = LayoutRect {};
+      for (const auto &item : line.Items)
+      {
+        const auto &itemBox = *item.GeneratingBox;
+        auto isText = Is<layout::InlineTextBox>(itemBox);
+        if ((!isText && !itemBox.IsInlineBox()) || (layer && !IsInInlineBox(itemBox, *layer))
+            || OutermostLayerInlineBox(itemBox, *fragment.GeneratingBox, layer))
+        {
+          continue;
+        }
+        bounds.Unite(isText ? FragmentTextBounds(item) : FragmentDecorationBounds(item.Style(), item.Rect));
+      }
+      if (line.EllipsisRect && !layer)
+      {
+        bounds.Unite(*line.EllipsisRect);
+      }
+      if (!bounds.IsEmpty())
+      {
+        bounds.MoveBy(offset);
+      }
+      return bounds;
+    }
+
     KRYS_NODISCARD LayoutRect FragmentFlowBounds(const BoxFragment &fragment, LayoutPoint offset,
                                                  const FragmentPaintScope &scope,
                                                  const layout::Box *layer = nullptr) noexcept;
@@ -5633,6 +5733,61 @@ namespace krys::web::painting
       return bounds;
     }
 
+    LayoutRect FragmentLineBounds(const BoxFragment &fragment, const layout::LineFragment &line,
+                                  LayoutPoint offset, const FragmentPaintScope &scope) noexcept
+    {
+      auto bounds = FragmentLineInlineBounds(fragment, line, offset, nullptr);
+      for (const auto &item : line.Items)
+      {
+        const auto &box = *item.GeneratingBox;
+        if (!box.IsAtomicInlineBox() || OutermostLayerInlineBox(box, *fragment.GeneratingBox, nullptr))
+        {
+          continue;
+        }
+        auto it = std::ranges::find(fragment.Children, &box,
+                                    [](const auto &child) { return child.GeneratingBox.get(); });
+        if (it != fragment.Children.end() && IsAtomicFragment(*it))
+        {
+          auto borderBox = it->BorderBoxRect;
+          borderBox.MoveBy(offset);
+          bounds.Unite(FragmentBounds(*it, borderBox, scope));
+        }
+      }
+      return bounds;
+    }
+
+    /// @brief A rectangle around the lines under @p fragment, which is at @p offset, in the column @p scope
+    /// is painting, but for those in layers and in what clips its overflow.
+    KRYS_NODISCARD LayoutRect FragmentColumnLineBounds(const BoxFragment &fragment, LayoutPoint offset,
+                                                       const FragmentPaintScope &scope) noexcept
+    {
+      auto bounds = LayoutRect {};
+      if (ClipsOverflowInFlow(fragment) && scope.ColumnFlow != &fragment)
+      {
+        return bounds;
+      }
+      if (!IsColumnFlowElsewhere(fragment, scope) && PaintsLinesInColumns(fragment, scope))
+      {
+        for (const auto &line : fragment.Lines)
+        {
+          if (IsLineInColumn(fragment, line, offset, scope))
+          {
+            bounds.Unite(FragmentLineBounds(fragment, line, offset, scope));
+          }
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        if (!IsLayerFragment(child) && !IsAtomicFragment(child)
+            && !SkipsFlowChild(fragment, child, scope, nullptr))
+        {
+          bounds.Unite(
+            FragmentColumnLineBounds(child, offset + ToLayoutSize(child.BorderBoxRect.Location()), scope));
+        }
+      }
+      return bounds;
+    }
+
     /// @brief A rectangle around what's painted of the flow under @p fragment, which is at @p offset, or of
     /// what's in the inline box @p layer on its lines, but for the layers in it.
     LayoutRect FragmentFlowBounds(const BoxFragment &fragment, LayoutPoint offset,
@@ -5642,7 +5797,7 @@ namespace krys::web::painting
       auto bounds = LayoutRect {};
       auto clip = layer ? Maybe<LayoutRect> {} : FragmentControlClip(fragment, offset, scope);
       auto isColumnFlow = scope.ColumnFlow == &fragment;
-      if (!layer && !isColumnFlow && ClipsOverflow(box))
+      if (!layer && !isColumnFlow && box.ClipsOverflow())
       {
         auto overflowClip = FragmentOverflowClipRect(
           {&box, LayoutRect(offset, fragment.BorderBoxRect.Size()), false, FragmentSpaceInBorders(fragment)});
@@ -5656,6 +5811,9 @@ namespace krys::web::painting
         for (const auto &[translation, shown] : FragmentColumns(fragment, offset))
         {
           bounds.Unite(Intersection(FragmentFlowBounds(fragment, offset + translation, columnScope), shown));
+          columnScope.Column = shown;
+          bounds.Unite(FragmentColumnLineBounds(fragment, offset + translation, columnScope));
+          columnScope.Column = null;
         }
         for (const auto &rule : FragmentColumnRules(fragment, offset))
         {
@@ -5666,25 +5824,7 @@ namespace krys::web::painting
       {
         for (const auto &line : fragment.Lines)
         {
-          for (const auto &item : line.Items)
-          {
-            const auto &itemBox = *item.GeneratingBox;
-            auto isText = Is<layout::InlineTextBox>(itemBox);
-            if ((!isText && !itemBox.IsInlineBox()) || (layer && !IsInInlineBox(itemBox, *layer))
-                || OutermostLayerInlineBox(itemBox, box, layer))
-            {
-              continue;
-            }
-            auto rect = isText ? FragmentTextBounds(item) : FragmentDecorationBounds(item.Style(), item.Rect);
-            rect.MoveBy(offset);
-            bounds.Unite(rect);
-          }
-          if (line.EllipsisRect && !layer)
-          {
-            auto rect = *line.EllipsisRect;
-            rect.MoveBy(offset);
-            bounds.Unite(rect);
-          }
+          bounds.Unite(FragmentLineInlineBounds(fragment, line, offset, layer));
         }
       }
       auto legend = LayoutRect {};
@@ -6201,7 +6341,7 @@ namespace krys::web::painting
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
         borderBox.Move(UnscrolledOffsetFor(clips, box) + ViewportUnscrolledOffsetFor(box, scope));
-        if (IsScrollContainerBox(box) && IsFragmentVisible(box.Style()))
+        if (box.IsScrollContainer() && IsFragmentVisible(box.Style()))
         {
           GraphicsContextStateSaver stateSaver(context);
           for (const auto &clip : OverflowClipsFor(clips, box))
@@ -6216,7 +6356,7 @@ namespace krys::web::painting
         {
           childClips.push_back({&box, borderBox, true});
         }
-        if (ClipsOverflow(box))
+        if (box.ClipsOverflow())
         {
           auto scrolled = FragmentScrollOffset(box, scope);
           childClips.push_back({&box, borderBox, false, FragmentSpaceInBorders(child), scrolled});

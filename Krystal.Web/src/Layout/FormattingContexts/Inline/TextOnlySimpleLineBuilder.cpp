@@ -200,7 +200,7 @@ namespace krys::web::layout
       }
       return {};
     };
-    _isFirstFormattedLineCandidate = isFirstFormattedLineCandidate;
+    SetIsFirstFormattedLineCandidate(isFirstFormattedLineCandidate);
     _partialLeadingTextItem = partialLeadingTextItem();
     _line.Initialize({}, isFirstFormattedLineCandidate);
     _previousLine = previousLine;

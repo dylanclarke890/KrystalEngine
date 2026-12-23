@@ -87,6 +87,9 @@ namespace krys::web::layout
     InlineContentCache &_inlineContentCache;
     InlineLayoutState _inlineLayoutState;
 
+    /// @brief Whether the line being laid out is the first formatted one.
+    bool _isOnFirstLine {false};
+
   public:
     InlineFormattingContext(const ElementBox &rootBlockContainer, LayoutState &globalLayoutState,
                             BlockLayoutState &parentBlockLayoutState) noexcept;
@@ -131,10 +134,24 @@ namespace krys::web::layout
       return _inlineLayoutState;
     }
 
+    /// @brief @p layoutBox's geometry, on the line being laid out.
     KRYS_NODISCARD const BoxGeometry &GeometryForBox(const Box &layoutBox,
                                                      Maybe<EscapeReason> escapeReason = null) const noexcept;
 
     KRYS_NODISCARD BoxGeometry &GeometryForBox(const Box &layoutBox) noexcept;
+
+    /// @brief @p layoutBox's geometry on the first formatted line, if @p isOnFirstLine, or on any other.
+    KRYS_NODISCARD const BoxGeometry &GeometryForBoxOnLine(const Box &layoutBox,
+                                                           bool isOnFirstLine) const noexcept;
+
+    KRYS_NODISCARD BoxGeometry &GeometryForBoxOnLine(const Box &layoutBox, bool isOnFirstLine) noexcept;
+
+    /// @brief Sets whether the line being laid out is the first formatted one, where inline boxes take the
+    /// margins, borders and padding of their first-line styles.
+    void SetIsOnFirstLine(bool isOnFirstLine) noexcept
+    {
+      _isOnFirstLine = isOnFirstLine;
+    }
 
     KRYS_NODISCARD const IntegrationUtils &GetIntegrationUtils() const noexcept
     {

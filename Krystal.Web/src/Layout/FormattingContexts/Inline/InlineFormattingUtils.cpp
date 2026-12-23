@@ -478,7 +478,7 @@ namespace krys::web::layout
     }
 
     auto &layoutBox = inlineItem.LayoutBox();
-    auto &boxGeometry = GetFormattingContext().GeometryForBox(layoutBox);
+    auto &boxGeometry = GetFormattingContext().GeometryForBoxOnLine(layoutBox, useFirstLineStyle);
 
     if (layoutBox.IsReplacedBox())
     {

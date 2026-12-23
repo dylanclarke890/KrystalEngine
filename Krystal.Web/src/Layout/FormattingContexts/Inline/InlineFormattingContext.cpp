@@ -375,6 +375,8 @@ namespace krys::web::layout
     auto isPartialLayout = InlineInvalidation::MayOnlyNeedPartialLayout(lineDamage);
     krys_debug_assert(isPartialLayout || !previousLine);
 
+    auto isFirstFormattedLineCandidate = !previousLine || !previousLine->LineIndex;
+    SetIsOnFirstLine(isFirstFormattedLineCandidate);
     if (!isPartialLayout
         && (CreateDisplayContentForLineFromCachedContent(constraints, layoutResult)
             || CreateDisplayContentForEmptyInlineContent(constraints, inlineItemList, layoutResult)))
@@ -393,7 +395,6 @@ namespace krys::web::layout
     auto lineLogicalTop = constraints.LogicalTop().ToFloat();
     auto previousLineEnd = Maybe<InlineItemPosition> {};
     auto leadingInlineItemPosition = needsLayoutRange.Start;
-    auto isFirstFormattedLineCandidate = !previousLine || !previousLine->LineIndex;
     while (true)
     {
       auto lineInitialRect = InlineRect {lineLogicalTop, constraints.Horizontal().LogicalLeft.ToFloat(),
@@ -729,7 +730,14 @@ namespace krys::web::layout
 #else
     (void)escapeReason;
 #endif
-    return _globalLayoutState.GeometryForBox(layoutBox);
+    return GeometryForBoxOnLine(layoutBox, _isOnFirstLine);
+  }
+
+  const BoxGeometry &InlineFormattingContext::GeometryForBoxOnLine(const Box &layoutBox,
+                                                                   bool isOnFirstLine) const noexcept
+  {
+    const auto *geometry = isOnFirstLine ? _globalLayoutState.FirstLineGeometryForBox(layoutBox) : nullptr;
+    return geometry ? *geometry : _globalLayoutState.GeometryForBox(layoutBox);
   }
 
   BoxGeometry &InlineFormattingContext::GeometryForBox(const Box &layoutBox) noexcept
@@ -737,7 +745,14 @@ namespace krys::web::layout
 #ifndef NDEBUG
     krys_debug_assert(IsOkToAccessBoxGeometry(layoutBox, Root(), null));
 #endif
-    return _globalLayoutState.EnsureGeometryForBox(layoutBox);
+    return GeometryForBoxOnLine(layoutBox, _isOnFirstLine);
+  }
+
+  BoxGeometry &InlineFormattingContext::GeometryForBoxOnLine(const Box &layoutBox,
+                                                             bool isOnFirstLine) noexcept
+  {
+    auto *geometry = isOnFirstLine ? _globalLayoutState.FirstLineGeometryForBox(layoutBox) : nullptr;
+    return geometry ? *geometry : _globalLayoutState.EnsureGeometryForBox(layoutBox);
   }
 
   void InlineFormattingContext::RebuildInlineItemListIfNeeded(InlineDamage *lineDamage) noexcept

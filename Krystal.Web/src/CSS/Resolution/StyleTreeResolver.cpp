@@ -281,7 +281,8 @@ namespace krys::web::css
         }
         if (!isWhitespace)
         {
-          parent.ResolvedFirstLineAndLetterChild = true;
+          parent.IsPastFirstLine = true;
+          parent.IsPastFirstLetter = true;
         }
         text->SetHasValidStyle();
         it.TraverseNextSkippingChildren();
@@ -364,10 +365,12 @@ namespace krys::web::css
       {
         _didSeePendingStylesheet = HasLoadingSheetAt(_document->TreeScopeStyle(), element, !resolvesChildren);
       }
-      if (!parent.ResolvedFirstLineAndLetterChild && style && computed::GeneratesBox(style->Display())
-          && SupportsFirstLineAndLetterPseudoElement(*style))
+      bool isFirstInFlow = !parent.IsPastFirstLine;
+      bool isPastFirstLetter = parent.IsPastFirstLetter;
+      if (style && computed::GeneratesBox(style->Display()) && IsStyleInFlow(*style))
       {
-        parent.ResolvedFirstLineAndLetterChild = true;
+        parent.IsPastFirstLine = true;
+        parent.IsPastFirstLetter |= !IsInlineOnParentsLines(style->Display());
       }
       if (!resolvesChildren)
       {
@@ -380,6 +383,13 @@ namespace krys::web::css
         parent.IsInDisplayNoneTree == IsInDisplayNoneTree::Yes || style->Display() == computed::Display::None;
       PushParent(element, *style, changes, descendantsToResolve,
                  isInDisplayNoneTree ? IsInDisplayNoneTree::Yes : IsInDisplayNoneTree::No);
+      GetParent().IsFirstInFlow = isFirstInFlow;
+      if (style->Display() == computed::Display::Contents)
+      {
+        // Its children are in its parent's flow.
+        GetParent().IsPastFirstLine = !isFirstInFlow;
+        GetParent().IsPastFirstLetter = isPastFirstLetter;
+      }
       it.TraverseNext();
     }
     PopParentsToDepth(1);
@@ -781,6 +791,14 @@ namespace krys::web::css
       PushEnclosingScope();
       parent.DidPushScope = true;
     }
+    // Its inside marker or ::before is on its first line.
+    auto *before = style.GetCachedPseudoStyle(PseudoElementIdentifier {PseudoElementType::Before});
+    bool hasInsideMarker = style.Display() == computed::Display::ListItem
+                           && style.ListStylePosition() == computed::ListStylePosition::Inside
+                           && (!style.ListStyleType().IsNone() || !style.ListStyleImage().IsNone());
+    parent.IsPastFirstLine = hasInsideMarker
+                             || (before && before->Content().IsData()
+                                 && computed::GeneratesBox(before->Display()) && IsStyleInFlow(*before));
     parent.NeedsUpdateQueryContainerDependentStyle =
       _parentStack.back().NeedsUpdateQueryContainerDependentStyle
       || element.NeedsUpdateQueryContainerDependentStyle();
@@ -811,7 +829,15 @@ namespace krys::web::css
     {
       containers.pop_back();
     }
+    bool isContents = GetParent().Style.Display() == computed::Display::Contents;
+    bool isPastFirstLine = GetParent().IsPastFirstLine;
+    bool isPastFirstLetter = GetParent().IsPastFirstLetter;
     _parentStack.pop_back();
+    if (isContents)
+    {
+      GetParent().IsPastFirstLine = isPastFirstLine;
+      GetParent().IsPastFirstLetter = isPastFirstLetter;
+    }
   }
 
   void StyleTreeResolver::PopParentsToDepth(uint32 depth) noexcept

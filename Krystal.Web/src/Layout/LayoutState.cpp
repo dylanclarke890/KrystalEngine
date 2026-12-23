@@ -95,6 +95,29 @@ namespace krys::web::layout
     return *boxGeometry;
   }
 
+  BoxGeometry *LayoutState::FirstLineGeometryForBox(const Box &inlineBox) const noexcept
+  {
+    if (_firstLineGeometries.empty()) KRYS_LIKELY
+    {
+      return nullptr;
+    }
+    auto it = _firstLineGeometries.find(&inlineBox);
+    return it != _firstLineGeometries.end() ? it->second.get() : nullptr;
+  }
+
+  void LayoutState::SetFirstLineGeometryForBox(const Box &inlineBox,
+                                               UniquePtr<BoxGeometry> &&geometry) noexcept
+  {
+    if (geometry)
+    {
+      _firstLineGeometries.insert_or_assign(&inlineBox, krys::move(geometry));
+    }
+    else if (!_firstLineGeometries.empty())
+    {
+      _firstLineGeometries.erase(&inlineBox);
+    }
+  }
+
   bool LayoutState::HasFormattingState(const ElementBox &formattingContextRoot) const noexcept
   {
     krys_debug_assert(formattingContextRoot.EstablishesFormattingContext());

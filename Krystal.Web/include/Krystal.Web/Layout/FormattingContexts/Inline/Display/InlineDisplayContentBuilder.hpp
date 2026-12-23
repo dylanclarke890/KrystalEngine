@@ -118,8 +118,9 @@ namespace krys::web::layout
                                                                   const InlineRect &containerLogicalRect,
                                                                   WritingMode writingMode) noexcept;
 
-    static void SetInlineBoxGeometry(const Box &inlineBox, BoxGeometry &boxGeometry,
-                                     const InlineRect &logicalRect, bool isFirstInlineBoxFragment) noexcept;
+    /// @brief Takes a piece of @p inlineBox at @p logicalRect into its geometry, @p boxGeometry on its line.
+    void SetInlineBoxGeometry(const Box &inlineBox, BoxGeometry &boxGeometry, const InlineRect &logicalRect,
+                              bool isFirstInlineBoxFragment) noexcept;
 
     void AdjustVisualGeometryForDisplayBox(
       size_t displayBoxNodeIndex, InlineLayoutUnit &contentLineRightEdge, InlineLayoutUnit lineBoxLogicalTop,

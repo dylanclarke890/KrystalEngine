@@ -1147,37 +1147,68 @@ namespace krys::web::layout
         return box;
       }
 
-      /// @brief The text box that starts the first line of @p container, a block container with a
-      /// `::first-letter`, through the inline boxes and blocks it starts with, as the render tree finds it:
-      /// none if a block container with a `::first-letter` of its own comes first (which takes it), or a box
-      /// with nothing in it.
-      KRYS_NODISCARD InlineTextBox *FirstLetterText(const ElementBox &container) noexcept
+      /// @brief Whether the search for a first letter passes @p box over: what isn't in the flow, a list
+      /// marker (which counts as if it weren't), a ruby annotation, or collapsible white space.
+      /// @see https://drafts.csswg.org/css-pseudo-4/#first-letter-application
+      KRYS_NODISCARD static bool IsPassedOverForFirstLetter(const Box &box) noexcept
       {
-        const auto *current = container.FirstChild();
-        while (current)
+        const auto *text = DynamicDowncast<InlineTextBox>(box);
+        return box.IsListMarkerBox() || box.IsFloatingOrOutOfFlowPositioned()
+               || box.Style().Display() == css::computed::Display::RubyAnnotation
+               || (text && IsCollapsibleWhiteSpace(text->Content(), text->Style()));
+      }
+
+      /// @brief The text box that starts the first line of @p container, a block container with a
+      /// `::first-letter`, through the inline boxes and blocks it starts with; or null if something else
+      /// starts it, nothing does, or a block container with a `::first-letter` of its own takes it.
+      /// @param[out] isEmpty If not null, whether nothing starts it.
+      /// @see https://drafts.csswg.org/css-pseudo-4/#first-letter-application
+      KRYS_NODISCARD InlineTextBox *FirstLetterText(const ElementBox &container,
+                                                    bool *isEmpty = nullptr) noexcept
+      {
+        for (const auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
-          if (const auto *text = DynamicDowncast<InlineTextBox>(*current))
+          if (IsPassedOverForFirstLetter(*child))
           {
-            // White space at the start of a block makes no box in the render tree.
-            if (current->Parent().IsInlineBox() || !IsCollapsibleWhiteSpace(text->Content(), text->Style()))
-            {
-              return const_cast<InlineTextBox *>(text);
-            }
-            current = current->NextSibling();
             continue;
           }
-          if (current->IsListMarkerBox() || current->IsFloatingOrOutOfFlowPositioned())
+          if (const auto *text = DynamicDowncast<InlineTextBox>(*child))
           {
-            current = current->NextSibling();
-            continue;
+            return const_cast<InlineTextBox *>(text);
           }
-          const auto &style = current->Style();
-          if (style.HasPseudoStyle(css::PseudoElementType::FirstLetter) && current->IsBlockContainer())
+          const auto *element = DynamicDowncast<ElementBox>(*child);
+          if (!element
+              || (element->Style().HasPseudoStyle(css::PseudoElementType::FirstLetter)
+                  && element->IsBlockContainer()))
           {
             return nullptr;
           }
-          const auto *element = DynamicDowncast<ElementBox>(*current);
-          current = element ? element->FirstChild() : nullptr;
+          auto isElementEmpty = false;
+          if (auto *text = FirstLetterText(*element, &isElementEmpty))
+          {
+            return text;
+          }
+          // It goes on after an empty inline box, but not after a block: only one that holds nothing but the
+          // list marker, which might not be there.
+          auto holdsOnlyMarker = [&]
+          {
+            for (const auto *box = element->FirstChild(); box; box = box->NextSibling())
+            {
+              if (!IsPassedOverForFirstLetter(*box))
+              {
+                return false;
+              }
+            }
+            return element->IsAnonymous();
+          };
+          if (!isElementEmpty || element->IsLineBreakBox() || !(element->IsInlineBox() || holdsOnlyMarker()))
+          {
+            return nullptr;
+          }
+        }
+        if (isEmpty)
+        {
+          *isEmpty = true;
         }
         return nullptr;
       }
@@ -1991,6 +2022,13 @@ namespace krys::web::layout
             auto wrapper = CreateUnique<ElementBox>(
               Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
               CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Inline));
+            // It inherits from the element on a first line too, not from the box it's in.
+            if (const auto *firstLineStyle = parentStyle.GetCachedPseudoStyle(
+                  css::PseudoElementIdentifier {css::PseudoElementType::FirstLine}))
+            {
+              wrapper->SetFirstLineStyle(CreateUnique<css::ComputedStyle>(
+                CreateAnonymousStyleWithDisplay(*firstLineStyle, css::computed::Display::Inline)));
+            }
             wrapper->AppendChild(krys::move(box));
             box = krys::move(wrapper);
           }
@@ -2310,25 +2348,62 @@ namespace krys::web::layout
 
   namespace
   {
-    /// @brief The `::first-line` style of the element that generates @p box, if it has one.
-    KRYS_NODISCARD const css::ComputedStyle *BoxTreeCachedFirstLineStyle(const BoxTree &tree,
-                                                                         const Box &box) noexcept
+    /// @brief The style that @p box, in @p parent, takes on its block container's first formatted line, or
+    /// null if that's its own: a block container with a `::first-line` takes that one's, and inline boxes and
+    /// the first block in the flow (if @p isFirstInFlow says it's that) inherit from what their parent takes.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-formatted-line
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-line-inheritance
+    KRYS_NODISCARD UniquePtr<css::ComputedStyle> BoxTreeFirstLineStyle(const BoxTree &tree,
+                                                                       const ElementBox &parent,
+                                                                       const Box &box,
+                                                                       bool isFirstInFlow) noexcept
     {
-      if (box.IsAnonymous())
+      const auto *element = box.IsAnonymous() ? nullptr : tree.GeneratingElement(box);
+      const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
+      const auto *style = elementStyle ? elementStyle->GetCachedPseudoStyle(
+                                           css::PseudoElementIdentifier {css::PseudoElementType::FirstLine})
+                                       : nullptr;
+      // A list marker keeps its style, as in Chrome (the specification leaves it open), and so does a first
+      // letter, whose style inherits from the first line's.
+      if (box.IsListMarkerBox() || box.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter)
       {
         return nullptr;
       }
-      const auto *element = tree.GeneratingElement(box);
-      const auto *style = element ? element->ExistingComputedStyle() : nullptr;
-      return style
-               ? style->GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::FirstLine})
-               : nullptr;
+      if (style && elementStyle->HasPseudoStyle(css::PseudoElementType::FirstLine) && box.IsBlockContainer())
+      {
+        return css::ComputedStyle::ClonePtr(*style);
+      }
+      const auto &parentStyle = parent.FirstLineStyle();
+      if (&parentStyle == &parent.Style())
+      {
+        return nullptr;
+      }
+      if (box.IsInlineBox())
+      {
+        if (style)
+        {
+          return css::ComputedStyle::ClonePtr(*style);
+        }
+        if (!box.IsAnonymous())
+        {
+          return nullptr;
+        }
+        // One around the text of an element with `display: contents` has its style from it.
+        return &box.FirstLineStyle() != &box.Style()
+                 ? css::ComputedStyle::ClonePtr(box.FirstLineStyle())
+                 : CreateUnique<css::ComputedStyle>(
+                     BoxTreeAnonymousRubyStyle(parentStyle, box.Style().Display()));
+      }
+      if (!isFirstInFlow || !box.IsBlockLevelBox() || !box.IsBlockContainer())
+      {
+        return nullptr;
+      }
+      return style || box.IsAnonymous() ? css::ComputedStyle::ClonePtr(style ? *style : parentStyle)
+                                        : nullptr;
     }
 
     /// @brief Gives the boxes in @p parent the styles their content takes on their block containers' first
-    /// formatted lines, as the render tree's integration gives them: an element its `::first-line` style
-    /// text its parent's, and an anonymous block that comes first its
-    /// parent's element's.
+    /// formatted lines, text its parent's.
     /// @see https://drafts.csswg.org/css-pseudo-4/#first-line-pseudo
     void AssignBoxTreeFirstLineStyles(const BoxTree &tree, ElementBox &parent) noexcept
     {
@@ -2355,13 +2430,9 @@ namespace krys::web::layout
             }
           }
         }
-        else if (const auto *cached = box.IsAnonymous() ? (isFirstInFlow && box.IsBlockContainer()
-                                                               && !box.Style().GetPseudoElementType()
-                                                             ? BoxTreeCachedFirstLineStyle(tree, parent)
-                                                             : nullptr)
-                                                        : BoxTreeCachedFirstLineStyle(tree, box))
+        else
         {
-          firstLineStyle = css::ComputedStyle::ClonePtr(*cached);
+          firstLineStyle = BoxTreeFirstLineStyle(tree, parent, box, isFirstInFlow);
         }
         box.SetFirstLineStyle(krys::move(firstLineStyle));
         if (box.IsInFlow())

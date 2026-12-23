@@ -253,8 +253,8 @@ namespace krys::web::layout
 
   bool Box::EstablishesIndependentFormattingContext() const noexcept
   {
-    return IsLayoutContainmentBox() || IsAbsolutelyPositioned() || IsFlexItem() || IsGridItem()
-           || IsFieldset() || IsRenderedLegend();
+    return IsLayoutContainmentBox() || IsPaintContainmentBox() || IsAbsolutelyPositioned() || IsFlexItem()
+           || IsGridItem() || IsFieldset() || IsRenderedLegend();
   }
 
   bool Box::IsRelativelyPositioned() const noexcept
@@ -604,23 +604,9 @@ namespace krys::web::layout
   {
     auto isOverflowVisible = _style.OverflowX() == css::computed::Overflow::Visible
                              || _style.OverflowY() == css::computed::Overflow::Visible;
-    // UAs must apply the 'overflow' property set on the root element to the viewport. When the root element
-    // is an HTML "HTML" element or an XHTML "html" element, and that element has an HTML "BODY" element or an
-    // XHTML "body" element as a child, user agents must instead apply the 'overflow' property from the first
-    // such child element to the viewport, if the value on the root element is 'visible'. The 'visible' value
-    // when used for the viewport must be interpreted as 'auto'. The element from which the value is
-    // propagated must have a used value for 'overflow' of 'visible'.
-    if (IsBodyBox())
+    if (PropagatesOverflowToViewport())
     {
-      auto &documentBox = Parent();
-      if (!documentBox.IsDocumentBox())
-      {
-        return isOverflowVisible;
-      }
-      if (!documentBox.IsOverflowVisible())
-      {
-        return isOverflowVisible;
-      }
+      // "The element from which the value is propagated must then have a used overflow value of visible."
       return true;
     }
     if (Is<InitialContainingBlock>(*this))
@@ -636,7 +622,7 @@ namespace krys::web::layout
         return isOverflowVisible;
       }
       auto *bodyBox = elementBox->FirstChild();
-      if (!bodyBox || !bodyBox->IsBodyBox())
+      if (!bodyBox || !bodyBox->IsPropagatingBodyBox())
       {
         return isOverflowVisible;
       }
@@ -645,6 +631,45 @@ namespace krys::web::layout
              || bodyBoxStyle.OverflowY() == css::computed::Overflow::Visible;
     }
     return isOverflowVisible;
+  }
+
+  bool Box::IsPropagatingBodyBox() const noexcept
+  {
+    return IsBodyBox() && Parent().IsDocumentBox() && css::used::Contain(_style).IsNone()
+           && css::used::Contain(Parent().Style()).IsNone();
+  }
+
+  namespace
+  {
+    /// @brief Whether the `overflow` of a box with @p style is visible on both axes.
+    KRYS_NODISCARD bool HasVisibleOverflowOnBothAxes(const css::ComputedStyle &style) noexcept
+    {
+      return style.OverflowX() == css::computed::Overflow::Visible
+             && style.OverflowY() == css::computed::Overflow::Visible;
+    }
+  }
+
+  bool Box::PropagatesOverflowToViewport() const noexcept
+  {
+    return IsPropagatingBodyBox() && HasVisibleOverflowOnBothAxes(Parent().Style());
+  }
+
+  bool Box::ClipsOverflow() const noexcept
+  {
+    if ((!IsBlockContainer() && !IsFlexBox() && !IsGridFormattingContext()) || IsDocumentBox()
+        || Is<InitialContainingBlock>(*this))
+    {
+      return false;
+    }
+    return IsPaintContainmentBox()
+           || (!HasVisibleOverflowOnBothAxes(_style) && !PropagatesOverflowToViewport());
+  }
+
+  bool Box::IsScrollContainer() const noexcept
+  {
+    auto overflow = _style.OverflowX();
+    return ClipsOverflow() && overflow != css::computed::Overflow::Visible
+           && overflow != css::computed::Overflow::Clip;
   }
 
   bool Box::IsPaddingApplicable() const noexcept

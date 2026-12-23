@@ -94,6 +94,7 @@ namespace krys::web::layout
     HashMap<const ElementBox *, UniquePtr<InlineContentCache>> _inlineContentCaches;
 
     HashMap<const Box *, UniquePtr<BoxGeometry>> _layoutBoxToBoxGeometry;
+    HashMap<const Box *, UniquePtr<BoxGeometry>> _firstLineGeometries;
     QuirksMode _quirksMode {QuirksMode::No};
 
     const CheckedRef<const ElementBox> _rootContainer;
@@ -144,6 +145,14 @@ namespace krys::web::layout
     KRYS_NODISCARD const BoxGeometry &GeometryForBox(const Box &layoutBox) const noexcept;
 
     KRYS_NODISCARD bool HasBoxGeometry(const Box &layoutBox) const noexcept;
+
+    /// @brief The geometry of @p inlineBox on its block container's first line, where its margins, borders
+    /// and padding are its first-line style's; null if it's the one it has on every line.
+    KRYS_NODISCARD BoxGeometry *FirstLineGeometryForBox(const Box &inlineBox) const noexcept;
+
+    /// @brief Gives @p inlineBox a geometry of its own on its block container's first line, or if it's null,
+    /// the one it has on every line.
+    void SetFirstLineGeometryForBox(const Box &inlineBox, UniquePtr<BoxGeometry> &&geometry) noexcept;
 
     KRYS_NODISCARD bool InQuirksMode() const noexcept
     {

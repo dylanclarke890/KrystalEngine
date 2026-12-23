@@ -2636,14 +2636,14 @@ namespace krys::boo::tests
     CheckFragmentPaintingMatchesRenderTree(
       "multicol spanners",
       utf8_string(style)
-        + u8R"html(<div class=m><div class=b></div><div class="b alt"></div><h3 style="column-span: all; margin: 4px 0; background: #fd6; outline: 2px solid #a40">Spanning</h3><div class=t></div><div class=b></div></div>)html"
+        + u8R"html(<div class=m><div class=b></div><div class="b alt" style="height: 22px"></div><h3 style="column-span: all; margin: 4px 0; background: #fd6; outline: 2px solid #a40">Spanning</h3><div class=t></div><div class=b></div></div>)html"
           u8R"html(<div class="m two"><div class=b></div><div style="column-span: all; height: 16px; position: relative; left: 6px; background: #d26; opacity: 0.8"></div><div class="b alt"></div><div class=b></div>)html"
           u8R"html(<div style="column-span: all; height: 14px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html");
     // Blocks and spanners inside inline boxes.
     CheckFragmentPaintingMatchesRenderTree(
       "multicol blocks in inline boxes",
       utf8_string(style)
-        + u8R"html(<div class=m><span style="background: #fc8">Text <div class=b></div>more <div style="column-span: all; height: 12px; background: #d26"></div>after</span></div>)html"
+        + u8R"html(<div class=m><span style="background: #fc8">Text <div class=b style="height: 22px"></div>more <div style="column-span: all; height: 12px; background: #d26"></div>after</span></div>)html"
           u8R"html(<div class="m two"><span style="outline: 1px solid #a40">x<div class=t></div><div class="t alt"></div>y</span></div>)html");
     // Floats, absolutely positioned boxes and multi-column containers in the flow.
     CheckFragmentPaintingMatchesRenderTree(
@@ -2656,7 +2656,7 @@ namespace krys::boo::tests
     CheckFragmentPaintingMatchesRenderTree(
       "multicol vertical",
       utf8_string(style)
-        + u8R"html(<div class=m style="writing-mode: vertical-rl; width: auto; height: 150px"><div class=b style="width: 20px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
+        + u8R"html(<div class=m style="writing-mode: vertical-rl; width: auto; height: 150px"><div class=b style="width: 21px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
           u8R"html(<div style="column-span: all; width: 10px; background: #36c"></div><div class=b style="width: 40px; height: auto"></div>Text after it in the columns.</div>)html"
           u8R"html(<div class="m two" style="writing-mode: vertical-lr; width: auto; height: 120px"><div class=b style="width: 30px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
           u8R"html(<div class=b style="width: 20px; height: auto"></div></div>)html");
@@ -5520,5 +5520,317 @@ namespace krys::boo::tests
       {{image(u8"contain:size;width:80px;height:50px"), image(u8"width:80px;height:50px")},
        {image(u8"contain:size;contain-intrinsic-size:60px 40px"), image(u8"width:60px;height:40px")},
        {canvas(u8"contain:size;width:80px;height:50px"), canvas(u8"width:80px;height:50px")}});
+  }
+
+  TEST_CASE("FragmentPainting: first lines and letters are painted in their styles",
+            "[FragmentPainting][css-pseudo-4:first-line-inheritance]")
+  {
+    // Their padding, borders, margins and shadows, and the containing blocks they form, are in ems of the
+    // first line's font there.
+    CheckScenesPaintLike(
+      "first-line-edges",
+      {{u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}.s{padding:0 .5em;background:silver}</style>)html"
+        u8R"html(<div>a<span class="s">bc</span>d eeeeee ffff</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.s{padding:0 15px;background:silver}</style>)html"
+        u8R"html(<div class="f">a<span class="s">bc</span>d</div><div>eeeeee ffff</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}.s{border:.2em solid;border-radius:.5em;margin:0 .5em}</style>)html"
+        u8R"html(<div>a<span class="s">bc</span>d eeeeee ffff</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.s{border:6px solid;border-radius:15px;)html"
+        u8R"html(margin:0 15px}</style><div class="f">a<span class="s">bc</span>d</div>)html"
+        u8R"html(<div>eeeeee ffff</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}.s{box-shadow:.2em .2em red;background:silver}</style>)html"
+        u8R"html(<div>a<span class="s">bc</span>d eeeeee ffff</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.s{box-shadow:6px 6px red;background:silver}</style>)html"
+        u8R"html(<div class="f">a<span class="s">bc</span>d</div><div>eeeeee ffff</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}.s{padding:0 .5em;background:silver}b{border:.1em solid}</style>)html"
+        u8R"html(<div>a<span class="s">b<b>c</b>d</span> eeeeee ffff</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.s{padding:0 15px;)html"
+        u8R"html(background:silver}b{border:3px solid}</style><div class="f">a<span )html"
+        u8R"html(class="s">b<b>c</b>d</span></div><div>eeeeee ffff</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px;)html"
+        u8R"html(direction:rtl}div::first-line{font-size:30px;color:green}.s{padding-left:.5em;)html"
+        u8R"html(border-right:.2em solid;background:silver}</style>)html"
+        u8R"html(<div>a<span class="s">bc</span>d eeeeee ffff</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px;)html"
+        u8R"html(direction:rtl}.f{font-size:30px;color:green;white-space:nowrap}.s{padding-left:15px;)html"
+        u8R"html(border-right:6px solid;background:silver}</style>)html"
+        u8R"html(<div class="f">a<span class="s">bc</span>d</div><div>eeeeee ffff</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px;)html"
+        u8R"html(text-wrap:balance}div::first-line{font-size:30px;color:green}.s{padding:0 .5em;)html"
+        u8R"html(background:silver}</style><div>a <span class="s">bc</span> d eeeeee ffff gg</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.s{padding:0 15px;background:silver}</style>)html"
+        u8R"html(<div class="f">a <span class="s">bc</span> d</div><div>eeeeee ffff gg</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:max-content;)html"
+        u8R"html(background:#eee}div::first-line{font-size:30px;color:green}.s{padding:0 .5em;)html"
+        u8R"html(background:silver}</style><div>a<span class="s">bc</span>d</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:max-content;)html"
+        u8R"html(background:#eee}.f{font-size:30px;color:green;white-space:nowrap}.s{padding:0 15px;)html"
+        u8R"html(background:silver}</style><div class="f">a<span class="s">bc</span>d</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}span{position:relative;border:.2em solid}i{position:absolute;inset:0;)html"
+        u8R"html(background:rgb(255 0 0/.4)}</style><div>a<span>bc<i></i></span>d eeeeee ffff</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}span{position:relative;)html"
+        u8R"html(border:6px solid}i{position:absolute;inset:0;background:rgb(255 0 0/.4)}</style>)html"
+        u8R"html(<div class="f">a<span>bc<i></i></span>d</div><div>eeeeee ffff</div>)html"}});
+    // Each piece of an inline box is in its line's style, but its outline in the first one's.
+    CheckScenesPaintLike(
+      "first-line-pieces",
+      {{u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}span{padding:0 .5em;background:linear-gradient(currentcolor,currentco)html"
+        u8R"html(lor)}</style><div>a<span>bc d eeeeee ffff</span> g</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.p{padding-left:15px;)html"
+        u8R"html(background:green}.q{padding-right:10px;background:black}</style>)html"
+        u8R"html(<div class="f">a<span class="p">bc d</span></div><div>)html"
+        u8R"html(<span class="q">eeeeee ffff</span> g</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}span{border:.2em solid}</style><div>a<span>bc d eeeeee ffff</span> )html"
+        u8R"html(g</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.p{border:6px solid;)html"
+        u8R"html(border-right:0}.q{border:4px solid;border-left:0}</style>)html"
+        u8R"html(<div class="f">a<span class="p">bc d</span></div><div>)html"
+        u8R"html(<span class="q">eeeeee ffff</span> g</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}span{box-decoration-break:clone;padding:0 .5em;)html"
+        u8R"html(background:silver}</style><div>a<span>bc d eeeeee ffff</span> g</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.p{padding:0 15px;)html"
+        u8R"html(background:silver}.q{padding:0 10px;background:silver}</style>)html"
+        u8R"html(<div class="f">a<span class="p">bc d</span></div><div>)html"
+        u8R"html(<span class="q">eeeeee ffff</span> g</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}span{position:relative;top:.5em;background:silver}</style>)html"
+        u8R"html(<div>a<span>bc d eeeeee ffff</span> g</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.p{position:relative;top:15px;)html"
+        u8R"html(background:silver}.q{position:relative;top:10px;background:silver}</style>)html"
+        u8R"html(<div class="f">a<span class="p">bc d</span></div><div>)html"
+        u8R"html(<span class="q">eeeeee ffff</span> g</div>)html"},
+       {u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}div::first-line{font-size:30)html"
+        u8R"html(px;color:green}span{outline:3px solid}</style><div>a<span>bc d eeeeee ffff</span> )html"
+        u8R"html(g</div>)html",
+        u8R"html(<style>div{font:20px/40px 'Liberation Sans';width:150px}.f{font-size:30px;)html"
+        u8R"html(color:green;white-space:nowrap}.p{outline:3px solid green}.q{outline:3px solid )html"
+        u8R"html(green}</style><div class="f">a<span class="p">bc d</span></div><div>)html"
+        u8R"html(<span class="q">eeeeee ffff</span> g</div>)html"}});
+    // The first block in the flow has its ancestors' first line, but not a block after something else.
+    CheckScenesPaintLike(
+      "first-line-boxes",
+      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.l::first-line{color:green;)html"
+        u8R"html(font-size:26px}</style><div class="l"><i style="float:right">f</i><div>Text</div>)html"
+        u8R"html(</div><div class="l"><b>ab</b><div>Text</div></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.g{color:green;font-size:26px}</style>)html"
+        u8R"html(<div><i style="float:right">f</i><div class="g">Text</div></div><div class="g">)html"
+        u8R"html(<b>ab</b></div><div>Text</div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.l::first-line{color:green;)html"
+        u8R"html(font-size:26px}</style><div class="l"><div style="overflow:hidden">Text</div><div>)html"
+        u8R"html(<p style="margin:0">Text</p></div></div><div class="l">)html"
+        u8R"html(<div style="display:flex">ab</div><div>Text</div></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.g{color:green;font-size:26px}</style>)html"
+        u8R"html(<div class="g">Text</div><div>Text</div><div>ab</div><div>Text</div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.l::first-line{color:green;)html"
+        u8R"html(font-size:26px}.l::after{content:"after";display:block}</style>)html"
+        u8R"html(<div class="l">Text</div><div class="l"></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.g{color:green;font-size:26px}</style>)html"
+        u8R"html(<div class="g">Text</div><div>after</div><div class="g">after</div>)html"}});
+    // What's on it inherits from it: through display: contents, quotes and rubies, from nested ones, and past
+    // a ::first-line that can't apply.
+    CheckScenesPaintLike(
+      "first-line-inheritance",
+      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.l::first-line{color:green;)html"
+        u8R"html(font-size:26px}</style><div class="l"><span style="display:contents;)html"
+        u8R"html(color:blue">ab <b>Text</b></span> cd</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.g{color:green;font-size:26px}</style>)html"
+        u8R"html(<div class="g"><span style="color:blue">ab <b>Text</b></span> cd</div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.l::first-line{color:green;)html"
+        u8R"html(font-size:26px}</style><div class="l"><q>Text</q> <ruby>ab<rt>c</rt></ruby></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.g{color:green;font-size:26px}</style>)html"
+        u8R"html(<div class="g"><q>Text</q> <ruby>ab<rt style="font-size:10px;color:black">c</rt>)html"
+        u8R"html(</ruby></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.o::first-line{color:green}.i::first-li)html"
+        u8R"html(ne{font-size:26px}</style><div class="o"><div class="i">Text</div></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.g{color:green;font-size:26px}</style>)html"
+        u8R"html(<div class="g">Text</div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}*::first-line{color:green}</style>)html"
+        u8R"html(<div>a <b>Text</b> <i style="color:blue">it</i></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}</style>)html"
+        u8R"html(<div style="color:green">a <b>Text</b> <i style="color:blue">it</i></div>)html"}});
+    // A first letter is found past empty inline boxes, in formatting contexts' roots and in rubies.
+    CheckScenesPaintLike(
+      "first-letters",
+      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.f::first-letter{color:red}</style>)html"
+        u8R"html(<div class="f"><b></b> <i>Text</i></div><div class="f">)html"
+        u8R"html(<div style="overflow:hidden">Text</div></div><div class="f"><ruby>Text<rt>a</rt>)html"
+        u8R"html(</ruby></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}u{color:red;)html"
+        u8R"html(text-decoration:none}</style><div><i><u>T</u>ext</i></div><div><u>T</u>ext</div>)html"
+        u8R"html(<div><ruby><u>T</u>ext<rt>a</rt></ruby></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: lines aren't cut at the edges of their columns",
+            "[FragmentPainting][css-break-3:monolithic]")
+  {
+    // A line is in a column by its line box, and what of it reaches past the column is painted there, not in
+    // the next.
+    CheckScenesPaintLike(
+      "column-lines",
+      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:10px}</style>)html"
+        u8R"html(<div class="c" style="columns:2;column-gap:20px">jq <u>gp</u>)html"
+        u8R"html(<br>pj Áq<br>Áj gq<br>qj pg</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:10px}</style>)html"
+        u8R"html(<div class="c" style="height:20px"><div class="k" style="left:0px">jq <u>gp</u>)html"
+        u8R"html(<br>pj Áq</div><div class="k" style="left:110px">Áj gq<br>qj pg</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:1}</style>)html"
+        u8R"html(<div class="c" style="columns:2;column-gap:20px">jq <u>gp</u>)html"
+        u8R"html(<br>pj Áq<br>Áj gq<br>qj pg</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:1}</style>)html"
+        u8R"html(<div class="c" style="height:40px"><div class="k" style="left:0px">jq <u>gp</u>)html"
+        u8R"html(<br>pj Áq</div><div class="k" style="left:110px">Áj gq<br>qj pg</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7}</style>)html"
+        u8R"html(<div class="c" style="columns:2;column-gap:20px;column-fill:auto;)html"
+        u8R"html(height:28px">jq <u>gp</u><br>pj Áq<br>Áj gq<br>qj pg</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7}</style>)html"
+        u8R"html(<div class="c" style="height:28px"><div class="k" style="left:0px">jq <u>gp</u>)html"
+        u8R"html(<br>pj Áq</div><div class="k" style="left:110px">Áj gq<br>qj pg</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7}.s{backgrou)html"
+        u8R"html(nd:#cdf;padding:3px}</style><div class="c" style="columns:2;column-gap:20px;)html"
+        u8R"html(column-fill:auto;height:28px"><span class="s">jq</span><br>pj<br>)html"
+        u8R"html(<span class="s">Áj</span><br>qj</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7}.s{backgrou)html"
+        u8R"html(nd:#cdf;padding:3px}</style><div class="c" style="height:28px">)html"
+        u8R"html(<div class="k" style="left:0px"><span class="s">jq</span><br>pj</div>)html"
+        u8R"html(<div class="k" style="left:110px"><span class="s">Áj</span><br>qj</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:30px}</style>)html"
+        u8R"html(<div class="c" style="columns:2;column-gap:20px;column-fill:auto;)html"
+        u8R"html(height:20px">jq <u>gp</u><br>pj Áq<br>Áj gq</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:30px}</style>)html"
+        u8R"html(<div class="c" style="height:20px"><div class="k" style="left:0px">jq <u>gp</u>)html"
+        u8R"html(</div><div class="k" style="left:110px">pj Áq</div>)html"
+        u8R"html(<div class="k" style="left:220px">Áj gq</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{opacity:.5;)html"
+        u8R"html(line-height:.7}</style><div class="c" style="columns:2;column-gap:20px;)html"
+        u8R"html(column-fill:auto;height:28px">jq <u>gp</u><br>pj Áq<br>Áj gq<br>qj pg</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{opacity:.5;)html"
+        u8R"html(line-height:.7}</style><div class="c" style="height:28px">)html"
+        u8R"html(<div class="k" style="left:0px">jq <u>gp</u><br>pj Áq</div>)html"
+        u8R"html(<div class="k" style="left:110px">Áj gq<br>qj pg</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{}</style>)html"
+        u8R"html(<div class="c" style="columns:2;column-gap:20px;column-fill:auto;height:30px">a<br>)html"
+        u8R"html(<img width=20 height=40 style="background:teal"><br>b</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{}</style>)html"
+        u8R"html(<div class="c" style="height:30px"><div class="k" style="left:0px">a</div>)html"
+        u8R"html(<div class="k" style="left:110px"><img width=20 height=40 style="background:teal">)html"
+        u8R"html(</div><div class="k" style="left:220px">b</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7;)html"
+        u8R"html(direction:rtl}</style><div class="c" style="columns:2;column-gap:20px;)html"
+        u8R"html(column-fill:auto;height:28px">jq <u>gp</u><br>pj Áq<br>Áj gq<br>qj pg</div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7;)html"
+        u8R"html(direction:rtl}</style><div class="c" style="height:28px">)html"
+        u8R"html(<div class="k" style="left:110px">jq <u>gp</u><br>pj Áq</div>)html"
+        u8R"html(<div class="k" style="left:0px">Áj gq<br>qj pg</div></div>)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7}p{margin:0;)html"
+        u8R"html(background:#cdf}</style><div class="c" style="columns:2;column-gap:20px;)html"
+        u8R"html(column-fill:auto;height:28px"><p>jq<br>pj<br>Áj</p>)html"
+        u8R"html(<p style="background:#fdc">gq<br>jj</p></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7}p{margin:0;)html"
+        u8R"html(background:#cdf}</style><div class="c" style="height:28px">)html"
+        u8R"html(<div class="k" style="left:0"><p>jq<br>pj</p></div>)html"
+        u8R"html(<div class="k" style="left:110px"><p>Áj</p><p style="background:#fdc">gq</p></div>)html"
+        u8R"html(<div class="k" style="left:220px"><p style="background:#fdc">jj</p></div></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: a contained body keeps its background and overflow",
+            "[FragmentPainting][css-contain-2:contain-property]")
+  {
+    // Neither the canvas nor the viewport takes them from a body, or in a root, with containment.
+    CheckScenesMatchRenderTree(
+      "contained-bodies",
+      {u8R"html(<style>html{}body{contain:paint;background:teal}div{height:30px}</style>)html"
+       u8R"html(<div>text</div>)html",
+       u8R"html(<style>html{contain:layout}body{background:teal}div{height:30px}</style>)html"
+       u8R"html(<div>text</div>)html",
+       u8R"html(<style>html{}body{contain:size;height:60px;background:teal}div{height:30px}</style>)html"
+       u8R"html(<div>text</div>)html",
+       u8R"html(<style>html{contain:style}body{background:linear-gradient(teal,navy)}div{height:30px})html"
+       u8R"html(</style><div>text</div>)html",
+       u8R"html(<style>html{background:silver;contain:paint}body{background:teal}div{height:30px}</st)html"
+       u8R"html(yle><div>text</div>)html",
+       u8R"html(<style>html{}body{contain:paint;overflow:hidden;height:90px;)html"
+       u8R"html(background:teal}div{height:150px}</style><div>text</div>)html",
+       u8R"html(<style>html{}body{contain:style;overflow:auto;height:90px;width:200px;)html"
+       u8R"html(background:teal}div{height:150px}</style><div>text</div>)html",
+       u8R"html(<style>html{}body{contain:layout;overflow:clip;height:90px;)html"
+       u8R"html(background:teal}div{height:150px}</style><div>text</div>)html"});
+    CheckScenesPaintLike(
+      "contained-body-scrollbars",
+      {{u8R"html(<style>html{contain:layout}body{overflow:scroll;height:90px;width:200px;)html"
+        u8R"html(background:teal}div{height:150px}</style><div>text</div>)html",
+        u8R"html(<style>section{overflow:scroll;height:90px;width:200px;background:teal})html"
+        u8R"html(div{height:150px}</style><section><div>text</div></section>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: a box without room for a scrollbar doesn't show one", "[FragmentPainting]")
+  {
+    CheckScenesPaintLike(
+      "no-scrollbar-room",
+      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.s{overflow:auto;)html"
+        u8R"html(width:200px}i{position:absolute;top:0;left:0;width:300px;height:100px;)html"
+        u8R"html(background:teal}</style><div class="s"><div style="position:relative"><i></i></div>)html"
+        u8R"html(</div>end)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}</style>end)html"},
+       {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.s{overflow:auto;width:0;)html"
+        u8R"html(height:50px}</style><div class="s"><div style="height:100px"></div></div>end)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}</style><div style="height:50px">)html"
+        u8R"html(</div>end)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: a column shows nothing of what comes after a spanner",
+            "[FragmentPainting][css-multicol-1:spanning-columns]")
+  {
+    CheckScenesPaintLike(
+      "column-set-ends",
+      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{columns:3;column-gap:0;width:90px;)html"
+        u8R"html(position:absolute;top:0;left:0}.c div{height:20px}</style><div class="c">)html"
+        u8R"html(<div style="background:green"></div><div style="background:blue"></div>)html"
+        u8R"html(<div style="column-span:all;height:10px;background:silver"></div>)html"
+        u8R"html(<div style="height:30px;background:red"></div></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}</style>)html"
+        u8R"html(<div style="position:absolute;left:0px;top:0px;width:30px;height:14px;)html"
+        u8R"html(background:green"></div><div style="position:absolute;left:30px;top:0px;width:30px;)html"
+        u8R"html(height:6px;background:green"></div><div style="position:absolute;left:30px;top:6px;)html"
+        u8R"html(width:30px;height:8px;background:blue"></div><div style="position:absolute;)html"
+        u8R"html(left:60px;top:0px;width:30px;height:12px;background:blue"></div>)html"
+        u8R"html(<div style="position:absolute;left:0px;top:14px;width:90px;height:10px;)html"
+        u8R"html(background:silver"></div><div style="position:absolute;left:0px;top:24px;width:90px;)html"
+        u8R"html(height:10px;background:red"></div>)html"}});
   }
 }

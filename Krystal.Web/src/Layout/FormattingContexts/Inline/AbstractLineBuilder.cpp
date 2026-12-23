@@ -48,6 +48,12 @@ namespace krys::web::layout
     _isFirstFormattedLineCandidate = false;
   }
 
+  void AbstractLineBuilder::SetIsFirstFormattedLineCandidate(bool isCandidate) noexcept
+  {
+    _isFirstFormattedLineCandidate = isCandidate;
+    _inlineFormattingContext.SetIsOnFirstLine(isCandidate);
+  }
+
   Maybe<InlineLayoutUnit> AbstractLineBuilder::OverflowWidthAsLeadingForNextLine(
     const InlineContentBreaker::ContinuousContent::RunList &candidateRuns,
     const InlineContentBreaker::Result &lineBreakingResult) const noexcept

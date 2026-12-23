@@ -1890,9 +1890,19 @@ namespace krys::web::layout
       borderBoxRect.ExpandToContain(BoxGeometry::BorderBoxRect(boxGeometry));
     }
 
-    boxGeometry.SetTopLeft(borderBoxRect.TopLeft());
-    boxGeometry.SetContentBoxWidth(borderBoxRect.Width() - boxGeometry.HorizontalBorderAndPadding());
-    boxGeometry.SetContentBoxHeight(borderBoxRect.Height() - boxGeometry.VerticalBorderAndPadding());
+    auto setBorderBox = [&](BoxGeometry &geometry)
+    {
+      geometry.SetTopLeft(borderBoxRect.TopLeft());
+      geometry.SetContentBoxWidth(borderBoxRect.Width() - geometry.HorizontalBorderAndPadding());
+      geometry.SetContentBoxHeight(borderBoxRect.Height() - geometry.VerticalBorderAndPadding());
+    };
+    setBorderBox(boxGeometry);
+    // If that's its geometry on the first line only, its pieces after that add to its other one.
+    if (auto &geometry = GetFormattingContext().GeometryForBoxOnLine(inlineBox, false);
+        &geometry != &boxGeometry)
+    {
+      setBorderBox(geometry);
+    }
   }
 
   void InlineDisplayContentBuilder::SetLogicalLeft(inline_display::Box &box, InlineLayoutUnit logicalLeft,

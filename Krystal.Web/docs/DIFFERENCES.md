@@ -208,6 +208,9 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - In the new pipeline, the fixed table layout keeps the width a cell of the first row or a column asks for between its `min-width` and `max-width`, as CSS Tables says and Firefox does (Chrome ignores the cell's `min-width`), and a column's `max-width` limits its width in both layouts (Chrome ignores it).
 - Inline layout snaps to whole pixels in the block direction: font metrics, line positions, list markers and the baselines that blocks, flex and grid items, tables and MathML take from their lines are integers, which can put lines a fraction of a pixel away from Chrome's. Subpixel inline layout (upstream's `SubpixelInlineLayoutEnabled`) isn't planned.
 - Ordered list markers sit a little further from their text than Chrome's (the `decorations` golden); this is marker layout, not painting.
+- In the new pipeline, an `overflow: hidden` box with an auto height breaks across columns, as CSS Fragmentation has it; Chrome keeps it whole.
+- In the new pipeline, a block's first line that's also those of the blocks around it is styled by each of their `::first-line`s, nested as CSS Pseudo-Elements says, but only the innermost's background and decorations are painted; Chrome uses the innermost's alone. What's in an element with `display: contents` inherits from it on a first line too, where Chrome's inherits from the line's block. The absolutely positioned boxes in an inline box that's on a first line are placed inside the borders it has there; Chrome places them inside its ordinary ones.
+- In the new pipeline, a `::first-letter` isn't taken from a ruby annotation, which isn't on the line; Chrome takes one that comes first.
 
 ## Painting
 

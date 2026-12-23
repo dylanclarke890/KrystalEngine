@@ -207,6 +207,10 @@ namespace krys::web::layout
 
     List<ColumnSetFragment> ColumnSets;
 
+    /// @brief Whether its lines have been pushed past the edges of the columns it's in, so that each is in
+    /// one.
+    bool HasLinesInColumns {false};
+
     /// @brief Whether it's a spanner, which a multi-column container's fragment holds with its flow's
     /// fragments, from its border box, and paints outside its columns.
     bool IsColumnSpanner {false};

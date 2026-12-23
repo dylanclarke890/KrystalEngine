@@ -561,7 +561,7 @@ namespace krys::web::layout
     initialLineLogicalRect.MoveVertically(_marginBefore.ToFloat());
 
     _previousLine = previousLine;
-    _isFirstFormattedLineCandidate = isFirstFormattedLineCandidate;
+    SetIsFirstFormattedLineCandidate(isFirstFormattedLineCandidate);
     _placedFloats.clear();
     _suspendedFloats.clear();
     _lineSpanningInlineBoxes.clear();

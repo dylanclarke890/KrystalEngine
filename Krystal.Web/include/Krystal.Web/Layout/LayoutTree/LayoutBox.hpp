@@ -322,6 +322,11 @@ namespace krys::web::layout
       return _nodeType == NodeType::Body;
     }
 
+    /// @brief Whether it's the `<body>`'s, and the canvas and the viewport may take its background and
+    /// `overflow` in place of the root element's: neither of the two has containment.
+    /// @see https://drafts.csswg.org/css-contain-2/#contain-property
+    KRYS_NODISCARD bool IsPropagatingBodyBox() const noexcept;
+
     KRYS_NODISCARD bool IsAnchorBox() const noexcept
     {
       return _nodeType == NodeType::Anchor;
@@ -465,6 +470,22 @@ namespace krys::web::layout
     KRYS_NODISCARD bool IsPaddingApplicable() const noexcept;
 
     KRYS_NODISCARD bool IsOverflowVisible() const noexcept;
+
+    /// @brief Whether it's the `<body>`'s and its `overflow` is the viewport's, the root element's being
+    /// visible.
+    /// @see https://drafts.csswg.org/css-overflow-3/#overflow-propagation
+    KRYS_NODISCARD bool PropagatesOverflowToViewport() const noexcept;
+
+    /// @brief Whether it clips its content to its padding box: a block, flex or grid container with paint
+    /// containment, or with `overflow` that's neither visible nor the viewport's.
+    /// @see https://drafts.csswg.org/css-overflow-3/#overflow-control
+    /// @see https://drafts.csswg.org/css-contain-2/#paint-containment
+    KRYS_NODISCARD bool ClipsOverflow() const noexcept;
+
+    /// @brief Whether it's a scroll container, which may have scrollbars: it clips its overflow, and it isn't
+    /// `overflow: clip`.
+    /// @see https://drafts.csswg.org/css-overflow-3/#scroll-container
+    KRYS_NODISCARD bool IsScrollContainer() const noexcept;
 
     void UpdateStyle(css::ComputedStyle &&newStyle,
                      UniquePtr<css::ComputedStyle> &&newFirstLineStyle) noexcept;
