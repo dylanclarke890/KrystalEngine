@@ -393,12 +393,13 @@ namespace krys::web
     return true;
   }
 
-  void SVGTextBoxPainter::ReleaseLegacyPaintingResource(GraphicsContext *&context, const Path *path) noexcept
+  void SVGTextBoxPainter::ReleaseLegacyPaintingResource(GraphicsContext *&context,
+                                                        RenderBoxModelObject &renderer,
+                                                        const Path *path) noexcept
   {
     krys_debug_assert(_legacyPaintingResource);
 
-    _legacyPaintingResource->PostApplyResource(const_cast<RenderBoxModelObject &>(ParentRenderer()), context,
-                                               PaintingResourceMode(), path,
+    _legacyPaintingResource->PostApplyResource(renderer, context, PaintingResourceMode(), path,
                                                /* LegacyRenderSVGShape */ nullptr);
     _legacyPaintingResource = nullptr;
   }
@@ -569,7 +570,8 @@ namespace krys::web
                                       const_cast<RenderBoxModelObject &>(decorationRenderer),
                                       decorationStyle))
     {
-      ReleaseLegacyPaintingResource(usedContext, &path);
+      ReleaseLegacyPaintingResource(usedContext, const_cast<RenderBoxModelObject &>(decorationRenderer),
+                                    &path);
     }
   }
 
@@ -625,7 +627,8 @@ namespace krys::web
         }
       }
 
-      ReleaseLegacyPaintingResource(usedContext, /* path */ nullptr);
+      ReleaseLegacyPaintingResource(usedContext, const_cast<RenderBoxModelObject &>(ParentRenderer()),
+                                    /* path */ nullptr);
 
       return true;
     };

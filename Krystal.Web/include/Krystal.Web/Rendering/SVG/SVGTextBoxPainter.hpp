@@ -101,7 +101,7 @@ namespace krys::web
     bool AcquireLegacyPaintingResource(GraphicsContext *&, float scalingFactor, RenderBoxModelObject &,
                                        const css::ComputedStyle &) noexcept;
 
-    void ReleaseLegacyPaintingResource(GraphicsContext *&, const Path *) noexcept;
+    void ReleaseLegacyPaintingResource(GraphicsContext *&, RenderBoxModelObject &, const Path *) noexcept;
 
     KRYS_NODISCARD std::pair<uint32, uint32> SelectionStartEnd() const noexcept;
   };
