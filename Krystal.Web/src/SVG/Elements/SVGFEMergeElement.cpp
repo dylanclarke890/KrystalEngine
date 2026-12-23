@@ -31,8 +31,7 @@ namespace krys::web
     return names;
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEMergeElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEMergeElement::CreateFilterPrimitive() const noexcept
   {
     return FilterPrimitive::Merge {};
   }

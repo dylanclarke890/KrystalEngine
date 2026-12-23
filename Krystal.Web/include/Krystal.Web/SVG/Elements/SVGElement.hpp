@@ -347,6 +347,10 @@ namespace krys::web
 
 #pragma region Style
 
+    /// @brief The style the element is painted with: its renderer's, or if it has none its computed style,
+    /// which it only lacks while it's not in the document.
+    KRYS_NODISCARD const css::ComputedStyle *PaintedStyle() const noexcept;
+
     /// @brief The colour space the element's filter effects operate in: its `color-interpolation-filters`.
     KRYS_NODISCARD css::computed::ColorInterpolation GetColorInterpolation() const noexcept;
 

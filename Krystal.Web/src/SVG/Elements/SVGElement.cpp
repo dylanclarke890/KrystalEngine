@@ -270,17 +270,19 @@ namespace krys::web
 
 #pragma region Style
 
-  css::computed::ColorInterpolation SVGElement::GetColorInterpolation() const noexcept
+  const css::ComputedStyle *SVGElement::PaintedStyle() const noexcept
   {
     if (auto *renderer = Renderer())
     {
-      return renderer->Style().ColorInterpolationFilters();
+      return &renderer->Style();
     }
-    if (const auto *style = const_cast<SVGElement *>(this)->ComputedStyle(null))
-    {
-      return style->ColorInterpolationFilters();
-    }
-    return css::computed::ColorInterpolation::Auto;
+    return const_cast<SVGElement *>(this)->ComputedStyle(null);
+  }
+
+  css::computed::ColorInterpolation SVGElement::GetColorInterpolation() const noexcept
+  {
+    const auto *style = PaintedStyle();
+    return style ? style->ColorInterpolationFilters() : css::computed::ColorInterpolation::Auto;
   }
 
   const css::ComputedStyle *

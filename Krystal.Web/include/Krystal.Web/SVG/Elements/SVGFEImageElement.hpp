@@ -8,6 +8,8 @@
 namespace krys::web
 {
   class CachedImage;
+  class GraphicsContext;
+  class Image;
   class ImageBuffer;
 
   /// @brief The `<feImage>` element: an external image, or an element of the document, drawn into its
@@ -52,6 +54,16 @@ namespace krys::web
       return _preserveAspectRatio->CurrentValue();
     }
 
+    /// @brief The image it draws, or null if it draws an element, or its image hasn't loaded or can't.
+    KRYS_NODISCARD RefPtr<Image> LoadedImage() const noexcept;
+
+    /// @brief The element it draws, or null if it draws an image or refers to no SVG element.
+    KRYS_NODISCARD RefPtr<SVGElement> ReferencedElement() const noexcept;
+
+    /// @brief Gives @p image, its primitive, what it draws: its image, or the element it refers to as its
+    /// renderer draws it for @p destinationContext.
+    void AddSource(FilterPrimitive::Image &image, const GraphicsContext &destinationContext) const noexcept;
+
     /// @brief Whether drawing the image taints the canvas it's drawn into.
     KRYS_NODISCARD bool RenderingTaintsOrigin() const noexcept;
 
@@ -88,8 +100,7 @@ namespace krys::web
     KRYS_NODISCARD RenderedElement
       RenderTargetElement(const GraphicsContext &destinationContext) const noexcept;
 
-    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
-      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD FilterPrimitive::Effect CreateFilterPrimitive() const noexcept final;
   };
 }
 

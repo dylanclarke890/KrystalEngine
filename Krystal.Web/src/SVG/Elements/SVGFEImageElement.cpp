@@ -179,14 +179,51 @@ namespace krys::web
     }
   }
 
+  RefPtr<Image> SVGFEImageElement::LoadedImage() const noexcept
+  {
+    if (!_cachedImage || _cachedImage->ErrorOccurred())
+    {
+      return nullptr;
+    }
+    auto image = ShareRefPtr(_cachedImage->ImageForRenderer(Renderer()));
+    return image && !image->IsNull() ? image : nullptr;
+  }
+
+  RefPtr<SVGElement> SVGFEImageElement::ReferencedElement() const noexcept
+  {
+    if (_cachedImage)
+    {
+      return nullptr;
+    }
+    auto target = svg::TargetElement(Href(), TreeScopeForSVGReferences());
+    return ShareRefPtr(DynamicDowncast<SVGElement>(target.Element.get()));
+  }
+
+  void SVGFEImageElement::AddSource(FilterPrimitive::Image &image,
+                                    const GraphicsContext &destinationContext) const noexcept
+  {
+    if (auto loaded = LoadedImage())
+    {
+      if (auto nativeImage = loaded->CurrentPreTransformedNativeImage())
+      {
+        image.Source = SourceImage(SourceImage::ImageVariant {Ref<NativeImage>(nativeImage)});
+        image.SourceRect = RectF {{}, loaded->Size()};
+      }
+      return;
+    }
+    if (auto [buffer, imageRect] = RenderTargetElement(destinationContext); buffer)
+    {
+      image.Source = SourceImage(SourceImage::ImageVariant {Ref<ImageBuffer>(buffer)});
+      image.SourceRect = imageRect;
+    }
+  }
+
   auto SVGFEImageElement::RenderTargetElement(const GraphicsContext &destinationContext) const noexcept
     -> RenderedElement
   {
-    auto target =
-      svg::TargetElement(Href(), const_cast<SVGFEImageElement &>(*this).TreeScopeForSVGReferences());
-    auto *element = DynamicDowncast<SVGElement>(target.Element.get());
+    auto element = ReferencedElement();
     // An element containing this one would draw itself.
-    if (!element || dom::TreeQueries::IsShadowIncludingDescendant(*this, element))
+    if (!element || dom::TreeQueries::IsShadowIncludingDescendant(*this, element.get()))
     {
       return {};
     }
@@ -213,31 +250,8 @@ namespace krys::web
     return {krys::move(buffer), imageRect};
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEImageElement::CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept
+  FilterPrimitive::Effect SVGFEImageElement::CreateFilterPrimitive() const noexcept
   {
-    if (_cachedImage)
-    {
-      auto *image = _cachedImage->ImageForRenderer(Renderer());
-      if (!image || image->IsNull())
-      {
-        return null;
-      }
-      auto nativeImage = image->CurrentPreTransformedNativeImage();
-      if (!nativeImage)
-      {
-        return null;
-      }
-      return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<NativeImage>(nativeImage)}),
-                                     RectF {{}, image->Size()}, PreserveAspectRatio()};
-    }
-
-    auto [buffer, imageRect] = RenderTargetElement(destinationContext);
-    if (!buffer)
-    {
-      return null;
-    }
-    return FilterPrimitive::Image {SourceImage(SourceImage::ImageVariant {Ref<ImageBuffer>(buffer)}),
-                                   imageRect, PreserveAspectRatio()};
+    return FilterPrimitive::Image {.PreserveAspectRatio = PreserveAspectRatio()};
   }
 }

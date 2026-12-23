@@ -96,14 +96,11 @@ namespace krys::web
       ResolvedPrimitiveSize({StdDeviationX(), StdDeviationY()}, targetBoundingBox, primitiveUnits));
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEGaussianBlurElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEGaussianBlurElement::CreateFilterPrimitive() const noexcept
   {
-    // A negative deviation is an error, as in Chrome.
-    if (StdDeviationX() < 0 || StdDeviationY() < 0)
-    {
-      return null;
-    }
-    return FilterPrimitive::GaussianBlur {{StdDeviationX(), StdDeviationY()}, EdgeMode()};
+    // A negative deviation doesn't blur.
+    // @see https://drafts.csswg.org/filter-effects-1/#element-attrdef-fegaussianblur-stddeviation
+    return FilterPrimitive::GaussianBlur {{std::max(0.f, StdDeviationX()), std::max(0.f, StdDeviationY())},
+                                          EdgeMode()};
   }
 }

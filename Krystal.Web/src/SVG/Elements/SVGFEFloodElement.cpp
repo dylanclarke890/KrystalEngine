@@ -11,16 +11,10 @@ namespace krys::web
   {
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEFloodElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEFloodElement::CreateFilterPrimitive() const noexcept
   {
     // The colour and opacity are properties, so come from the style.
-    auto *renderer = Renderer();
-    if (!renderer)
-    {
-      return null;
-    }
-    const auto &style = renderer->Style();
+    const auto &style = *PaintedStyle();
     return FilterPrimitive::Flood {style.ColorResolvingCurrentColor(style.FloodColor()),
                                    style.FloodOpacity().Value.Value};
   }

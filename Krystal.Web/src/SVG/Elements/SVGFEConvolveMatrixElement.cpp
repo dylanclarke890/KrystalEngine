@@ -113,40 +113,35 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEConvolveMatrixElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEConvolveMatrixElement::CreateFilterPrimitive() const noexcept
   {
-    // The order must be above 0 in both dimensions, with a kernel value for each cell.
+    // Without a kernel value for each cell of an order above 0, it passes its input through.
+    // @see https://drafts.csswg.org/filter-effects-1/#element-attrdef-feconvolvematrix-kernelmatrix
     const SizeI order(OrderX(), OrderY());
     const auto &kernelMatrix = KernelMatrix();
     if (order.IsEmpty() || order.UnclampedArea() != kernelMatrix.Length())
     {
-      return null;
+      return FilterPrimitive::Offset {};
     }
 
-    // The divisor defaults to the sum of the kernel's values, or 1 if that's 0; 0 itself is an error.
-    float divisor = Divisor();
-    if (!HasAttribute(SVGNames::DivisorAttr().LocalName()))
+    // The divisor is by default, or if it's 0, the sum of the kernel's values, or 1 if that's 0.
+    float divisor = HasAttribute(SVGNames::DivisorAttr().LocalName()) ? Divisor() : 0;
+    if (!divisor)
     {
-      divisor = 0;
       for (const auto &item : kernelMatrix.Items())
       {
         divisor += item->Value();
       }
       divisor = divisor ? divisor : 1;
     }
-    if (!divisor)
-    {
-      return null;
-    }
 
-    // The target defaults to the middle cell (rounded down), and must be in the kernel.
-    const PointI target(HasAttribute(SVGNames::TargetXAttr().LocalName()) ? TargetX() : order.Width() / 2,
-                        HasAttribute(SVGNames::TargetYAttr().LocalName()) ? TargetY() : order.Height() / 2);
-    if (!RectI({}, order).Contains(target))
+    // The target is by default, or if it isn't in the kernel, the middle cell (rounded down).
+    auto targetIn = [&](const QualifiedName &attribute, int32 value, int32 count)
     {
-      return null;
-    }
+      return HasAttribute(attribute.LocalName()) && value >= 0 && value < count ? value : count / 2;
+    };
+    const PointI target(targetIn(SVGNames::TargetXAttr(), TargetX(), order.Width()),
+                        targetIn(SVGNames::TargetYAttr(), TargetY(), order.Height()));
 
     // A kernel unit length that isn't above 0 is the default, one pixel.
     auto kernelUnitLength = SizeF(KernelUnitLengthX(), KernelUnitLengthY());

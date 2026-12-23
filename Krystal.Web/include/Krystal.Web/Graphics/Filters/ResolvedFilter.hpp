@@ -31,7 +31,11 @@ namespace krys::web
   KRYS_NODISCARD FilterGeometry ClampedFilterGeometry(FilterGeometry geometry) noexcept;
 
   /// @brief @p filter resolved for a source holding @p sourceImageRect (in the filter's coordinates); null
-  /// when a primitive's result would be empty or too big.
+  /// @brief A rectangle around all that's drawn, of the source too, for what shows of @p filter's result to
+  /// be right: that (its geometry's `VisibleRect`) and as far around it as its primitives reach.
+  KRYS_NODISCARD RectF DrawnRect(const FilterChain &filter) noexcept;
+
+  /// when it draws nothing, or a primitive's result would be too big.
   KRYS_NODISCARD Maybe<ResolvedFilter> ResolveFilter(const FilterChain &filter,
                                                      const RectF &sourceImageRect) noexcept;
 

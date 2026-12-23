@@ -79,8 +79,7 @@ namespace krys::web
     return {height, width, height, width};
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEMorphologyElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEMorphologyElement::CreateFilterPrimitive() const noexcept
   {
     return FilterPrimitive::Morphology {Operator(), {RadiusX(), RadiusY()}};
   }

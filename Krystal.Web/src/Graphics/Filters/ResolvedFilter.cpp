@@ -28,7 +28,8 @@ namespace krys::web
 
   namespace
   {
-    /// @brief The resolver's view of a result: what it covers, its colour space, and the node holding it.
+    /// @brief The resolver's view of a result: what it covers, its colour space, and the node holding it. One
+    /// that covers nothing is transparent black, which needs no node.
     struct FilterResult
     {
       RectF PrimitiveSubregion;
@@ -39,7 +40,21 @@ namespace krys::web
       DestinationColourSpace ColourSpace {DestinationColourSpace::SRGB};
       /// @brief The node holding it; none for the filtered source.
       Maybe<uint32> Node;
+
+      KRYS_NODISCARD bool IsTransparent() const noexcept
+      {
+        return AbsoluteRect.IsEmpty();
+      }
     };
+
+    /// @brief The pixels that @p rect is over, but for those it only reaches by a rounding error.
+    KRYS_NODISCARD RectI PixelsUnder(const RectF &rect) noexcept
+    {
+      constexpr float tolerance = 1.f / 128;
+      auto inside = rect;
+      inside.Inflate(-tolerance);
+      return inside.IsEmpty() ? EnclosingRectI(rect) : EnclosingRectI(inside);
+    }
 
     /// @brief One filter's coordinates: the region its primitives draw in, and how their units resolve.
     struct FilterSpace
@@ -48,6 +63,9 @@ namespace krys::web
       RectF ReferenceBox;
       SizeF Scale;
       bool ObjectBoundingBoxUnits {false};
+
+      /// @brief What's needed of the result being drawn.
+      RectF NeededRect {RectF::InfiniteRect()};
 
       KRYS_NODISCARD SizeF Resolved(const SizeF &size) const noexcept
       {
@@ -87,7 +105,7 @@ namespace krys::web
       /// @brief The most a primitive with @p subregion can draw in.
       KRYS_NODISCARD RectF MaxImageRect(const RectF &subregion) const noexcept
       {
-        return Intersection(subregion, FilterRegion);
+        return Intersection(Intersection(subregion, FilterRegion), NeededRect);
       }
 
       KRYS_NODISCARD RectF Clipped(const RectF &rect, const RectF &subregion) const noexcept
@@ -111,6 +129,126 @@ namespace krys::web
       size.ClampNegativeToZero();
       rect.SetSize(size);
       return rect;
+    }
+
+    KRYS_NODISCARD SizeF RadiusOf(const FilterPrimitive::Morphology &morphology) noexcept
+    {
+      return {std::max(0.f, morphology.Radius.Width()), std::max(0.f, morphology.Radius.Height())};
+    }
+
+    /// @brief What has to be drawn of the result of @p primitive for the @p needed part of it to be right:
+    /// that and what's read around it, as a primitive reads its inputs no further than where it draws.
+    KRYS_NODISCARD RectF DrawnRectFor(const FilterPrimitive &primitive, RectF needed,
+                                      const FilterSpace &space) noexcept
+    {
+      const auto pixel = SizeF(1 / space.Scale.Width(), 1 / space.Scale.Height());
+      auto blurred = [&](RectF rect, const SizeF &deviation)
+      {
+        rect.Inflate(space.Resolved(deviation) * 3.f + pixel);
+        return rect;
+      };
+      krys::SwitchOn(
+        primitive.Value,
+        [&](const FilterPrimitive::ConvolveMatrix &convolve)
+        {
+          needed.Inflate(SizeF(convolve.Order) * pixel);
+          if (convolve.EdgeMode == EdgeModeType::Wrap)
+          {
+            // It reads from the other side.
+            needed = RectF::InfiniteRect();
+          }
+        },
+        [&](const FilterPrimitive::DisplacementMap &displacement)
+        {
+          auto scale = std::abs(displacement.Scale) / 2;
+          needed.Inflate(space.Resolved(SizeF(scale, scale)) + pixel);
+        },
+        [&](const FilterPrimitive::DropShadow &shadow)
+        {
+          auto casts = needed;
+          casts.Move(-space.Resolved(shadow.Offset));
+          needed.Unite(blurred(casts, shadow.StandardDeviation));
+        },
+        [&](const FilterPrimitive::GaussianBlur &blur)
+        {
+          needed = blur.EdgeMode == EdgeModeType::Wrap ? RectF::InfiniteRect()
+                                                       : blurred(needed, blur.StandardDeviation);
+        },
+        [&](const FilterPrimitive::Lighting &) { needed.Inflate(pixel * 2.f); },
+        [&](const FilterPrimitive::Morphology &morphology)
+        { needed.Inflate(space.Resolved(RadiusOf(morphology)) + pixel); },
+        [&](const FilterPrimitive::Offset &offset)
+        {
+          auto from = needed;
+          from.Move(-space.Resolved(offset.Delta));
+          from.Inflate(pixel);
+          needed.Unite(from);
+        },
+        [](const auto &) {});
+      return needed;
+    }
+
+    /// @brief What has to be drawn for a step of a chain to show what's needed of its result.
+    struct FilterStepRects
+    {
+      /// @brief Of its results: each primitive's, if it's a graph.
+      List<RectF> Results;
+
+      /// @brief Of what it filters.
+      RectF Source;
+    };
+
+    /// @brief The space @p step of a chain with @p geometry draws in.
+    KRYS_NODISCARD FilterSpace SpaceOf(const FilterChain::Step &step, const FilterGeometry &geometry) noexcept
+    {
+      if (const auto *graph = std::get_if<FilterPrimitiveGraph>(&step))
+      {
+        return {graph->FilterRegion, geometry.ReferenceBox, geometry.Scale,
+                graph->PrimitiveUnits == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX};
+      }
+      return {geometry.FilterRegion, geometry.ReferenceBox, geometry.Scale};
+    }
+
+    /// @brief What has to be drawn for each step of @p chain, from what shows of the last back to the source.
+    KRYS_NODISCARD List<FilterStepRects> StepRectsOf(const FilterChain &chain) noexcept
+    {
+      List<FilterStepRects> steps(chain.Steps.size());
+      auto needed = chain.Geometry.VisibleRect;
+      for (auto index = chain.Steps.size(); index-- > 0;)
+      {
+        const auto &step = chain.Steps[index];
+        const auto space = SpaceOf(step, chain.Geometry);
+        auto &[results, source] = steps[index];
+        if (const auto *primitive = std::get_if<FilterPrimitive>(&step))
+        {
+          needed = DrawnRectFor(*primitive, needed, space);
+          results.push_back(needed);
+          source = needed;
+          continue;
+        }
+        const auto &graph = std::get<FilterPrimitiveGraph>(step);
+        results.resize(graph.Primitives.size());
+        results[graph.Result] = needed;
+        for (auto primitiveIndex = graph.Primitives.size(); primitiveIndex-- > 0;)
+        {
+          auto &result = results[primitiveIndex];
+          if (result.IsEmpty())
+          {
+            continue;
+          }
+          const auto &primitive = graph.Primitives[primitiveIndex];
+          result = DrawnRectFor(primitive, result, space);
+          // A tile's repeated from wherever it is.
+          const auto read =
+            std::holds_alternative<FilterPrimitive::Tile>(primitive.Value) ? RectF::InfiniteRect() : result;
+          for (const auto &input : primitive.Inputs)
+          {
+            (input.Type == FilterPrimitiveInput::Kind::Primitive ? results[input.Index] : source).Unite(read);
+          }
+        }
+        needed = source;
+      }
+      return steps;
     }
 
     /// @brief @p colour's components in @p colourSpace, each from 0 to 1.
@@ -260,33 +398,35 @@ namespace krys::web
                                                    const RectF &sourceImageRect) noexcept
       {
         const auto &geometry = chain.Geometry;
-        const FilterSpace cssSpace {geometry.FilterRegion, geometry.ReferenceBox, geometry.Scale};
+        const auto steps = StepRectsOf(chain);
+        FilterSpace cssSpace {geometry.FilterRegion, geometry.ReferenceBox, geometry.Scale};
         Maybe<FilterResult> result = FilterResult {
           .PrimitiveSubregion = geometry.FilterRegion,
           .ImageRect = sourceImageRect,
           .AbsoluteRect = EnclosingRectI(cssSpace.Scaled(sourceImageRect)),
         };
-        if (chain.CopiesSource)
+        if (chain.CopiesSource && !steps.empty())
         {
+          cssSpace.NeededRect = steps.front().Source;
           result = ApplySource(FilterSourceStep::Copy, *result, cssSpace);
         }
-        for (const auto &step : chain.Steps)
+        for (size_t index = 0; index < steps.size(); ++index)
         {
           if (!result)
           {
             return null;
           }
+          const auto &step = chain.Steps[index];
+          auto space = SpaceOf(step, geometry);
           if (const auto *primitive = std::get_if<FilterPrimitive>(&step))
           {
-            result = Apply(*primitive, {&*result, 1u}, cssSpace);
+            space.NeededRect = steps[index].Results.front();
+            result = Apply(*primitive, {&*result, 1u}, space);
             continue;
           }
-          const auto &graph = std::get<FilterPrimitiveGraph>(step);
-          result = ApplyGraph(graph, *result,
-                              {graph.FilterRegion, geometry.ReferenceBox, geometry.Scale,
-                               graph.PrimitiveUnits == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX});
+          result = ApplyGraph(std::get<FilterPrimitiveGraph>(step), *result, space, steps[index]);
         }
-        if (!result)
+        if (!result || result->IsTransparent())
         {
           return null;
         }
@@ -305,15 +445,11 @@ namespace krys::web
       }
 
     private:
-      /// @brief @p graph applied to @p source, each primitive evaluated once.
+      /// @brief @p graph applied to @p source, each primitive evaluated once, drawing @p rects.
       KRYS_NODISCARD Maybe<FilterResult> ApplyGraph(const FilterPrimitiveGraph &graph,
-                                                    const FilterResult &source,
-                                                    const FilterSpace &space) noexcept
+                                                    const FilterResult &source, FilterSpace space,
+                                                    const FilterStepRects &rects) noexcept
       {
-        if (graph.Result >= graph.Primitives.size())
-        {
-          return null;
-        }
         List<Maybe<FilterResult>> results(graph.Primitives.size());
         Maybe<FilterResult> sourceGraphic;
         Maybe<FilterResult> sourceAlpha;
@@ -331,6 +467,7 @@ namespace krys::web
             case FilterPrimitiveInput::Kind::SourceGraphic:
               if (!sourceGraphic)
               {
+                space.NeededRect = rects.Source;
                 sourceGraphic = ApplySource(FilterSourceStep::Copy, source, space);
               }
               failed = !sourceGraphic;
@@ -343,6 +480,7 @@ namespace krys::web
                 {
                   return nullptr;
                 }
+                space.NeededRect = rects.Source;
                 sourceAlpha = ApplySource(FilterSourceStep::Alpha, *graphic, space);
               }
               failed = !sourceAlpha;
@@ -369,6 +507,7 @@ namespace krys::web
           {
             inputs.push_back(*self(primitiveInput));
           }
+          space.NeededRect = rects.Results[input.Index];
           result = Apply(primitive, inputs, space);
           failed = !result;
           return result ? &*result : nullptr;
@@ -388,9 +527,9 @@ namespace krys::web
         imageRect.Unite(input.ImageRect);
         auto result =
           ResultOf(subregion, space.Clipped(imageRect, subregion), space, DestinationColourSpace::SRGB);
-        if (!result)
+        if (!result || result->IsTransparent())
         {
-          return null;
+          return result;
         }
         auto node = NodeFor(FilterNode::Kind::Offset, *result);
         node.Inputs = {Read(input), {}};
@@ -404,13 +543,17 @@ namespace krys::web
         return result;
       }
 
-      /// @brief The result of a primitive covering @p imageRect; none when that's empty or too big.
+      /// @brief The result of a primitive covering @p imageRect; none when that's too big.
       KRYS_NODISCARD static Maybe<FilterResult> ResultOf(const RectF &subregion, const RectF &imageRect,
                                                          const FilterSpace &space,
                                                          DestinationColourSpace colourSpace) noexcept
       {
-        auto absoluteRect = EnclosingRectI(space.Scaled(imageRect));
-        if (absoluteRect.IsEmpty() || ImageBuffer::SizeNeedsClamping(SizeF(absoluteRect.Size())))
+        auto absoluteRect = PixelsUnder(space.Scaled(imageRect));
+        if (absoluteRect.IsEmpty())
+        {
+          return FilterResult {subregion, {}, {}, colourSpace};
+        }
+        if (ImageBuffer::SizeNeedsClamping(SizeF(absoluteRect.Size())))
         {
           return null;
         }
@@ -480,8 +623,24 @@ namespace krys::web
         {
           return space.MaxImageRect(subregion);
         };
+        // What reaches past its input still draws nothing without one.
+        auto movesInput = std::holds_alternative<FilterPrimitive::DropShadow>(primitive.Value)
+                          || std::holds_alternative<FilterPrimitive::GaussianBlur>(primitive.Value)
+                          || std::holds_alternative<FilterPrimitive::Morphology>(primitive.Value);
+        if (movesInput && inputs[0].IsTransparent())
+        {
+          return RectF {};
+        }
         return krys::SwitchOn(
           primitive.Value,
+          // One that makes transparent black show does so all over.
+          [&](const FilterPrimitive::ColourMatrix &matrix)
+          { return MatrixOf(matrix).back() > 0 ? space.MaxImageRect(subregion) : inputsUnion(); },
+          [&](const FilterPrimitive::ComponentTransfer &transfer)
+          {
+            return TransferTable(transfer.Functions[3]).front() ? space.MaxImageRect(subregion)
+                                                                : inputsUnion();
+          },
           [&](const FilterPrimitive::Composite &composite)
           {
             switch (composite.Operator)
@@ -515,7 +674,11 @@ namespace krys::web
           },
           [&](const FilterPrimitive::Image &image)
           {
-            if (!image.Source.NativeImageIfExists())
+            if (!image.Source)
+            {
+              return RectF {};
+            }
+            if (!image.Source->NativeImageIfExists())
             {
               return space.MaxImageRect(subregion);
             }
@@ -539,18 +702,14 @@ namespace krys::web
           [&](const FilterPrimitive::ConvolveMatrix &value) { return whole(value); },
           [&](const FilterPrimitive::DisplacementMap &value) { return whole(value); },
           [&](const FilterPrimitive::Flood &value) { return whole(value); },
-          [&](const FilterPrimitive::Lighting &value) { return whole(value); },
+          [&](const FilterPrimitive::Lighting &lighting)
+          { return lighting.Light ? space.MaxImageRect(subregion) : RectF {}; },
           [&](const FilterPrimitive::Tile &value) { return whole(value); },
           [&](const FilterPrimitive::Turbulence &value) { return whole(value); },
           [&](const auto &) { return inputsUnion(); });
       }
 
-      KRYS_NODISCARD static SizeF RadiusOf(const FilterPrimitive::Morphology &morphology) noexcept
-      {
-        return {std::max(0.f, morphology.Radius.Width()), std::max(0.f, morphology.Radius.Height())};
-      }
-
-      /// @brief @p primitive applied to @p inputs; none when its result would be empty or too big.
+      /// @brief @p primitive applied to @p inputs; none when its result would be too big.
       KRYS_NODISCARD Maybe<FilterResult> Apply(const FilterPrimitive &primitive,
                                                Span<const FilterResult> inputs,
                                                const FilterSpace &space) noexcept
@@ -570,9 +729,9 @@ namespace krys::web
         const auto subregion = SubregionOf(primitive, inputs, space);
         auto result =
           ResultOf(subregion, ImageRectOf(primitive, inputs, subregion, space), space, colourSpace);
-        if (!result)
+        if (!result || result->IsTransparent())
         {
-          return null;
+          return result;
         }
 
         List<FilterInput> reads;
@@ -763,8 +922,8 @@ namespace krys::web
             }
             // The input's subregion, repeated.
             node.Type = Kind::Tile;
-            node.TileRect =
-              Region(EnclosingRectI(space.Scaled(space.MaxImageRect(inputs[0].PrimitiveSubregion))));
+            node.TileRect = Region(
+              PixelsUnder(space.Scaled(Intersection(inputs[0].PrimitiveSubregion, space.FilterRegion))));
             return true;
           },
           [&](const FilterPrimitive::Turbulence &turbulence)
@@ -793,7 +952,7 @@ namespace krys::web
           return false;
         }
         auto &context = buffer->Context();
-        if (auto *nativeImage = image.Source.NativeImageIfExists())
+        if (auto *nativeImage = image.Source->NativeImageIfExists())
         {
           auto rect = result.PrimitiveSubregion;
           auto sourceRect = image.SourceRect;
@@ -801,7 +960,7 @@ namespace krys::web
           rect = space.Scaled(rect);
           context.DrawNativeImage(*nativeImage, RectF(RectI(rect) - absoluteRect.Location()), sourceRect);
         }
-        else if (auto *imageBuffer = image.Source.ImageBufferIfExists())
+        else if (auto *imageBuffer = image.Source->ImageBufferIfExists())
         {
           auto rect = result.PrimitiveSubregion;
           rect.MoveBy(image.SourceRect.Location());
@@ -844,7 +1003,7 @@ namespace krys::web
           return Point3F {xy.X() - 0.f, xy.Y() - 0.f, z - 0.f};
         };
         krys::SwitchOn(
-          lighting.Light,
+          *lighting.Light,
           [&](const DistantLight &light)
           {
             const float azimuth = deg2rad(light.Azimuth);
@@ -903,9 +1062,13 @@ namespace krys::web
         return FilterInput::Source(static_cast<uint32>(_graph.Sources.size() - 1u));
       }
 
-      /// @brief How a node reads @p result: its node, or the filtered source.
+      /// @brief How a node reads @p result: its node, or the filtered source; nothing if it's transparent.
       FilterInput Read(const FilterResult &result) noexcept
       {
+        if (result.IsTransparent())
+        {
+          return {};
+        }
         if (result.Node)
         {
           return FilterInput::Node(*result.Node);
@@ -962,6 +1125,20 @@ namespace krys::web
       geometry.Scale = geometry.Scale * clampingScale;
     }
     return geometry;
+  }
+
+  RectF DrawnRect(const FilterChain &filter) noexcept
+  {
+    RectF drawn;
+    for (const auto &[results, source] : StepRectsOf(filter))
+    {
+      drawn.Unite(source);
+      for (const auto &result : results)
+      {
+        drawn.Unite(result);
+      }
+    }
+    return drawn;
   }
 
   Maybe<ResolvedFilter> ResolveFilter(const FilterChain &filter, const RectF &sourceImageRect) noexcept

@@ -13,6 +13,9 @@ namespace krys::web
     RectF FilterRegion;
     SizeF Scale;
 
+    /// @brief What shows of the result, which is all that needs drawing.
+    RectF VisibleRect {RectF::InfiniteRect()};
+
     KRYS_NODISCARD bool operator==(const FilterGeometry &) const noexcept = default;
   };
 }

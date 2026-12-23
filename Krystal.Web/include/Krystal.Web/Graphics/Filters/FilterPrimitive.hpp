@@ -137,13 +137,15 @@ namespace krys::web
     /// @brief `feImage`: an image, or what an element draws, captured when the graph was built.
     struct Image
     {
-      SourceImage Source;
+      /// @brief None if there's nothing to draw, so it's transparent black.
+      Maybe<SourceImage> Source;
       /// @brief The part of the image drawn, or where the captured element's buffer is.
       RectF SourceRect;
       svg::PreserveAspectRatio PreserveAspectRatio;
     };
 
     /// @brief `feDiffuseLighting` and `feSpecularLighting`.
+    /// @brief Transparent black without a light source.
     struct Lighting
     {
       bool Specular {false};
@@ -154,7 +156,7 @@ namespace krys::web
       float SpecularExponent {1};
       /// @brief The surface's cell size (which the GPU's lighting doesn't follow; one pixel).
       SizeF KernelUnitLength;
-      FilterLightSource Light;
+      Maybe<FilterLightSource> Light;
     };
 
     /// @brief `feMerge`: its inputs drawn over one another, the first lowest.
