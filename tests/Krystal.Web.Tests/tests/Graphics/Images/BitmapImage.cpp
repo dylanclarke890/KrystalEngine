@@ -91,6 +91,17 @@ namespace krys::web::tests
       return recorder.TakeDisplayList();
     }
 
+    /// @brief Where drawing @p source of @p image, with @p orientation, takes its pixels from.
+    KRYS_NODISCARD RectF DrawnPixels(Image &image, const RectF &source,
+                                     img::ImageOrientation orientation) noexcept
+    {
+      DisplayListRecorder recorder(SizeF {100, 100});
+      (void)recorder.DrawImage(image, {0, 0, 10, 10}, source, ImagePaintingOptions {orientation});
+      auto displayList = recorder.TakeDisplayList();
+      REQUIRE(displayList->Items().size() == 1u);
+      return std::get<display_list::DrawNativeImage>(displayList->Items()[0]).Source();
+    }
+
     KRYS_NODISCARD uint32 PixelAt(const NativeImage &image, int32 x, int32 y) noexcept
     {
       return image.Bitmap()->PixelAt(x, y);
@@ -183,6 +194,17 @@ namespace krys::web::tests
       const auto &item = std::get<display_list::DrawNativeImage>(displayList->Items()[0]);
       CHECK(item.DestinationRect() == RectF(0, 0, 8, 4));
       CHECK(item.Source() == RectF(0, 0, 16, 8));
+    }
+
+    SECTION("Drawing part of a turned image goes by its density along the sides it's shown with")
+    {
+      auto turned = ImageFrom(img::tests::images::TurnedDensityJPEG);
+      CHECK(turned->Size() == SizeF(2, 8));
+      CHECK(turned->SourceSize() == SizeF(8, 16));
+      CHECK(DrawnPixels(*turned, {1, 2, 1, 4}, img::ImageOrientation::Orientation::FromImage)
+            == RectF(4, 4, 4, 8));
+      CHECK(DrawnPixels(*turned, {2, 1, 4, 1}, img::ImageOrientation::Orientation::None)
+            == RectF(4, 4, 8, 4));
     }
 
     SECTION("A pattern tiles the full-resolution pixels, scaled to it")

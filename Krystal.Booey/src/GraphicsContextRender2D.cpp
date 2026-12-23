@@ -740,9 +740,13 @@ namespace krys::boo
     {
       return;
     }
-    if (orientation.UsesWidthAsHeight())
+    if (orientation != img::ImageOrientation::Orientation::None)
     {
-      normalizedSrcRect = normalizedSrcRect.TransposedRect();
+      // It's a part of the image as the orientation shows it: find the pixels that are drawn there.
+      normalizedSrcRect = orientation.TransformFromDefault(imageSize)
+                            .Inverse()
+                            .value_or(AffineTransform {})
+                            .MapRect(normalizedSrcRect);
     }
 
     const auto texture = _imageBuffers->Upload(image);

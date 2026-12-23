@@ -214,16 +214,6 @@ namespace krys::web
       return ImageDrawResult::DidNothing;
     }
 
-    auto size = SizeF(_source->Size(img::ImageOrientation::Orientation::None));
-    auto sourceSize = SizeF(_source->SourceSize(img::ImageOrientation::Orientation::None));
-
-    // adjustedSourceRect is in the coordinates of densityCorrectedSize, so map it to the sourceSize.
-    auto adjustedSourceRect = sourceRect;
-    if (sourceSize != size)
-    {
-      adjustedSourceRect.Scale(sourceSize / size);
-    }
-
     // The renderer decides an `Auto` image's mode before drawing it; drawn without deciding, it decodes now.
     auto decodingMode = options.GetDecodingMode() == DecodingMode::Asynchronous ? DecodingMode::Asynchronous
                                                                                 : DecodingMode::Synchronous;
@@ -241,18 +231,24 @@ namespace krys::web
     }
     else
     {
-      // adjustedSourceRect is in the coordinates of the unsubsampled image, so map it to the subsampled
-      // image.
-      auto imageSize = SizeF(nativeImage->Size());
-      if (imageSize != sourceSize)
-      {
-        adjustedSourceRect.Scale(imageSize / sourceSize);
-      }
-
       auto orientation = options.Orientation();
       if (orientation == img::ImageOrientation::Orientation::FromImage)
       {
         orientation = CurrentFrameOrientation();
+      }
+
+      // The source rectangle is in the image's density-corrected size, as the orientation shows it: map it
+      // to the pixels, which may also be subsampled.
+      auto size = SizeF(_source->Size(orientation));
+      auto imageSize = SizeF(nativeImage->Size());
+      if (orientation.UsesWidthAsHeight())
+      {
+        imageSize = imageSize.TransposedSize();
+      }
+      auto adjustedSourceRect = sourceRect;
+      if (imageSize != size)
+      {
+        adjustedSourceRect.Scale(imageSize / size);
       }
 
       context.DrawNativeImage(*nativeImage, destinationRect, adjustedSourceRect, {options, orientation});
