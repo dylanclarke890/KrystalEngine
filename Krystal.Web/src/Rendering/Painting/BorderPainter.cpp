@@ -32,6 +32,7 @@
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -516,7 +517,8 @@ namespace krys::web
     }
 
     // FIXME: HDR content and the dynamic range limit come with bitmap images.
-    ImagePaintingOptions options = {op, img::ImageOrientation::Orientation::FromImage};
+    auto orientation = css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation());
+    ImagePaintingOptions options = {op, orientation};
 
     // FIXME: border-image is broken with full page zooming when tiling has to happen, since the tiling
     // function doesn't have any understanding of the zoom that is in effect on the tile.
@@ -526,8 +528,8 @@ namespace krys::web
     Expand(rectWithOutsets, css::used::ImageOutsets(style, ninePieceImage));
     LayoutRect destination = LayoutRect(SnapRectToDevicePixels(rectWithOutsets, deviceScaleFactor));
 
-    auto source =
-      RenderBoxModelObject::CalculateImageIntrinsicDimensions(*image, destination.Size(), _renderer, 1.f);
+    auto source = RenderBoxModelObject::CalculateImageIntrinsicDimensions(*image, destination.Size(),
+                                                                          _renderer, 1.f, orientation);
 
     // If both values are ‘auto’ then the intrinsic width and/or height of the image should be used, if any.
     if (_renderer)

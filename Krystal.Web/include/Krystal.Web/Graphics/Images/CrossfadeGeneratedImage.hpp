@@ -84,6 +84,6 @@ namespace krys::web
                      const AffineTransform &patternTransform, const PointF &phase, const SizeF &spacing,
                      ImagePaintingOptions = {}) noexcept override;
 
-    void DrawCrossfade(GraphicsContext &, InterpolationQuality) noexcept;
+    void DrawCrossfade(GraphicsContext &, ImagePaintingOptions) noexcept;
   };
 }

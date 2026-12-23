@@ -36,14 +36,16 @@ namespace krys::web
     SetContainerSize(size);
   }
 
-  void FilterGeneratedImage::DrawFiltered(GraphicsContext &context, InterpolationQuality quality) noexcept
+  void FilterGeneratedImage::DrawFiltered(GraphicsContext &context, ImagePaintingOptions options) noexcept
   {
     RectF sourceImageRect {PointF(), Size()};
     auto switcher = GraphicsContextSwitcher::Create(context, sourceImageRect, _filter);
     switcher->BeginDrawSourceImage(context);
     if (auto *drawingContext = switcher->DrawingContext(context))
     {
-      (void)drawingContext->DrawImage(*_image, sourceImageRect, ImagePaintingOptions {quality});
+      (void)drawingContext->DrawImage(
+        *_image, sourceImageRect,
+        ImagePaintingOptions {options.GetInterpolationQuality(), options.Orientation()});
     }
     switcher->EndDrawSourceImage(context);
   }
@@ -61,7 +63,7 @@ namespace krys::web
     }
     context.Translate(-srcRect.Location());
 
-    DrawFiltered(context, options.GetInterpolationQuality());
+    DrawFiltered(context, options);
     return ImageDrawResult::DidDraw;
   }
 
@@ -75,7 +77,7 @@ namespace krys::web
       return;
     }
 
-    DrawFiltered(imageBuffer->Context(), options.GetInterpolationQuality());
+    DrawFiltered(imageBuffer->Context(), options);
     context.DrawPattern(*imageBuffer, dstRect, srcRect, patternTransform, phase, spacing, options);
   }
 }

@@ -280,7 +280,7 @@ namespace krys::web
       return ImageDrawResult::DidDraw;
     }
 
-    SizeF intrinsicTileSize = Size();
+    SizeF intrinsicTileSize = Size(options.Orientation());
     if (HasRelativeWidth())
     {
       intrinsicTileSize.SetWidth(scaledTileSize.Width());

@@ -1,4 +1,5 @@
-﻿#include "Krystal.Booey.Tests/RepaintFixture.hpp"
+﻿#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
@@ -5400,5 +5401,124 @@ namespace krys::boo::tests
        u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==),invert(1))"><li>item</li></ul>)html",
        u8R"html(<div style="width:60px;height:60px;background:teal;)html"
        u8R"html(mask-image:filter(linear-gradient(black,transparent),blur(4px))"></div>)html"});
+  }
+
+  namespace
+  {
+    /// @brief A 32x16 JPEG of eight squares, which its metadata turns a quarter turn clockwise.
+    constexpr utf8_stringview TurnedImage =
+      u8"data:image/jpeg;base64,/9j/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAQEBAQEB"
+      u8"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAT/wAARCAAQA"
+      u8"CADAREAAhEAAxEA/8QAHwAAAAAMAAAAAAAAAAAAAAAAAAECAwQFBgcICQoL/8QAFBABAAAAAAAAAAAAAAAAAAAAA"
+      u8"P/aAAwDAQACAAMAAD8Adad+i+NOS0sU7BGWeOdChpNqm2oSDxD30W53aRmACIY79F8//9k=";
+
+    /// @brief The same image as that shows it, without the metadata.
+    constexpr utf8_stringview TurnedImageAsShown =
+      u8"data:image/jpeg;base64,/9j/2wBDAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+      u8"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAT/wAARCAAgABADAREAAhEAAxEA/8QAHwAAAAAMAAAAAAAAAAAAAAAAAAECA"
+      u8"wQFBgcICQoL/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACAAMAAD8AiVQkHiIGD9z+k0Y8BCClwGKODQpG1"
+      u8"P8AD3kSxijUIKUeaHk8BCC//9k=";
+
+    /// @brief The same image as it is without that turn.
+    constexpr utf8_stringview TurnedImageAsStored =
+      u8"data:image/jpeg;base64,/9j/2wBDAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+      u8"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAT/wAARCAAQACADAREAAhEAAxEA/8QAHwAAAAAMAAAAAAAAAAAAAAAAAAECA"
+      u8"wQFBgcICQoL/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACAAMAAD8Adad+i+NOS0sU7BGWeOdChpNqm2oSD"
+      u8"xD30W53aRmACIY79F8//9k=";
+
+    /// @brief @p markup with each `$` in it replaced by @p image's URL.
+    KRYS_NODISCARD utf8_string WithImage(utf8_stringview markup, utf8_stringview image)
+    {
+      utf8_string filled;
+      for (auto character : markup)
+      {
+        if (character == u8'$')
+        {
+          filled += image;
+        }
+        else
+        {
+          filled += character;
+        }
+      }
+      return filled;
+    }
+  }
+
+  TEST_CASE("FragmentPainting: images are turned as their metadata says, or not",
+            "[FragmentPainting][css-images-3:the-image-orientation]")
+  {
+    auto [name, markup] = GENERATE(
+      as<Pair<const char *, utf8_stringview>> {}, Pair {"img", u8R"html(<img src="$">)html"},
+      Pair {"background", u8R"html(<div style="width:90px;height:60px;background:url($)"></div>)html"},
+      Pair {
+        "background-position",
+        u8R"html(<div style="width:50px;height:50px;background:gray url($) -9px -5px no-repeat"></div>)html"},
+      Pair {"background-size",
+            u8R"html(<div style="width:90px;height:60px;background:url($) 0 0/20px auto"></div>)html"},
+      Pair {
+        "background-contain",
+        u8R"html(<div style="width:90px;height:60px;background:url($) center/contain no-repeat"></div>)html"},
+      Pair {"border",
+            u8R"html(<div style="width:60px;height:40px;border:12px solid;border-image:url($) 8 round">)html"
+            u8R"html(</div>)html"},
+      Pair {"stretched-border", u8R"html(<div style="width:60px;height:40px;border:12px solid;)html"
+                                u8R"html(border-image:url($) 8 fill"></div>)html"},
+      Pair {"mask", u8R"html(<div style="width:90px;height:60px;background:teal;mask-image:url($);)html"
+                    u8R"html(mask-mode:luminance"></div>)html"},
+      Pair {"marker", u8R"html(<ul style="margin-left:60px;font:16px/20px 'Liberation Sans';)html"
+                      u8R"html(list-style-image:url($)"><li>one<li>two</ul>)html"},
+      Pair {"inside-marker",
+            u8R"html(<ul style="font:16px/20px 'Liberation Sans';list-style:inside url($)">)html"
+            u8R"html(<li>one</ul>)html"},
+      Pair {"generated", u8R"html(<style>p::before{content:url($)}</style><p>text</p>)html"},
+      Pair {"content", u8R"html(<div style="content:url($);width:60px"></div>)html"},
+      Pair {"filtered",
+            u8R"html(<div style="width:90px;height:60px;background:filter(url($),opacity(.5))"></div>)html"},
+      Pair {"cross-fade", u8R"html(<div style="width:90px;height:60px;)html"
+                          u8R"html(background:cross-fade(url($) 50%,url($)) no-repeat"></div>)html"},
+      Pair {"image-set",
+            u8R"html(<div style="width:90px;height:60px;background:image-set(url($) 1x)"></div>)html"},
+      Pair {"object-fit", u8R"html(<img src="$" style="width:80px;height:50px;object-fit:contain;)html"
+                          u8R"html(background:gray">)html"});
+    auto turned = WithImage(markup, TurnedImage);
+    auto unturned = u8"<div style=\"image-orientation:none\">" + turned + u8"</div>";
+    CheckScenesPaintLike(("turned-image-" + std::string(name)).c_str(),
+                         {{turned, WithImage(markup, TurnedImageAsShown)},
+                          {unturned, u8"<div>" + WithImage(markup, TurnedImageAsStored) + u8"</div>"}});
+    CheckScenesMatchRenderTree(("turned-image-" + std::string(name)).c_str(), {turned, unturned});
+  }
+
+  TEST_CASE("FragmentPainting: the canvas's background is turned as the element's it comes from",
+            "[FragmentPainting][css-images-3:the-image-orientation][css-backgrounds-3:special-backgrounds]")
+  {
+    // The render tree sizes it by the root's `image-orientation`.
+    constexpr auto body = utf8_stringview {u8"<style>body { background: url($) }</style>"};
+    CheckScenesPaintLike("turned-canvas",
+                         {{WithImage(body, TurnedImage), WithImage(body, TurnedImageAsShown)},
+                          {u8"<style>body { image-orientation: none }</style>" + WithImage(body, TurnedImage),
+                           WithImage(body, TurnedImageAsStored)}});
+  }
+
+  TEST_CASE("FragmentPainting: object-fit goes by an image's own size with size containment",
+            "[FragmentPainting][css-images-3:the-object-fit][css-contain-2:containment-size]")
+  {
+    auto fit = GENERATE(as<utf8_string> {}, u8"contain", u8"none", u8"cover", u8"scale-down");
+    auto image = [&](utf8_stringview size)
+    {
+      return WithImage(u8R"html(<img src="$" style=")html", TurnedImageAsStored) + utf8_string(size)
+             + u8";background:gray;object-fit:" + fit + u8"\">";
+    };
+    auto canvas = [&](utf8_stringview size)
+    {
+      return u8R"html(<style>canvas{background:gray;border:2px solid;object-position:0 0;object-fit:)html"
+             + fit + u8R"html(}</style><canvas width=30 height=20 style=")html" + utf8_string(size)
+             + u8"\"></canvas>";
+    };
+    CheckScenesPaintLike(
+      "size-contained-image",
+      {{image(u8"contain:size;width:80px;height:50px"), image(u8"width:80px;height:50px")},
+       {image(u8"contain:size;contain-intrinsic-size:60px 40px"), image(u8"width:60px;height:40px")},
+       {canvas(u8"contain:size;width:80px;height:50px"), canvas(u8"width:80px;height:50px")}});
   }
 }

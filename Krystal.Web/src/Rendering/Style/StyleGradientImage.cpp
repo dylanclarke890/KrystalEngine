@@ -105,7 +105,7 @@ namespace krys::web
     return css::IsOpaque(_gradient, renderer.Style());
   }
 
-  SizeF StyleGradientImage::FixedSize(const RenderElement *) const noexcept
+  SizeF StyleGradientImage::FixedSize(const RenderElement *, img::ImageOrientation) const noexcept
   {
     return {};
   }

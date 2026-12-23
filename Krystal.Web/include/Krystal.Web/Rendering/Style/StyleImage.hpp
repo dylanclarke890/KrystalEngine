@@ -156,13 +156,19 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD virtual ImageNaturalDimensions NaturalDimensions(const RenderElement *) const noexcept
+    /// @brief Its natural dimensions for a renderer, or if that's null, in the given orientation.
+    KRYS_NODISCARD virtual ImageNaturalDimensions
+      NaturalDimensions(const RenderElement *,
+                        img::ImageOrientation = img::ImageOrientation::Orientation::FromImage) const noexcept
     {
       return {};
     }
 
-    /// @brief The image's size for @p renderer, zoomed by @p multiplier.
-    KRYS_NODISCARD virtual SizeF ImageSize(const RenderElement *, float /* multiplier */) const noexcept
+    /// @brief The image's size for a renderer, or if that's null, in the given orientation, zoomed by
+    /// @p multiplier.
+    KRYS_NODISCARD virtual SizeF
+      ImageSize(const RenderElement *, float /* multiplier */,
+                img::ImageOrientation = img::ImageOrientation::Orientation::FromImage) const noexcept
     {
       return {};
     }

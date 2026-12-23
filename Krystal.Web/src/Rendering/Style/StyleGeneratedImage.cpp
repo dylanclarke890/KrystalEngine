@@ -40,14 +40,15 @@ namespace krys::web
     return _clients.contains(&renderer);
   }
 
-  SizeF StyleGeneratedImage::ImageSize(const RenderElement *renderer, float multiplier) const noexcept
+  SizeF StyleGeneratedImage::ImageSize(const RenderElement *renderer, float multiplier,
+                                       img::ImageOrientation orientation) const noexcept
   {
     if (!_fixedSize)
     {
       return _containerSize;
     }
 
-    auto size = FixedSize(renderer);
+    auto size = FixedSize(renderer, orientation);
     if (multiplier == 1)
     {
       return size;
@@ -62,11 +63,13 @@ namespace krys::web
     return {zoomed(size.Width()), zoomed(size.Height())};
   }
 
-  ImageNaturalDimensions StyleGeneratedImage::NaturalDimensions(const RenderElement *renderer) const noexcept
+  ImageNaturalDimensions
+    StyleGeneratedImage::NaturalDimensions(const RenderElement *renderer,
+                                           img::ImageOrientation orientation) const noexcept
   {
     // Unzoomed, the image is a whole number of device pixels.
     float deviceScaleFactor = renderer ? renderer->GetDocument().DeviceScaleFactor() : 1;
-    SizeF size = FloorSizeToDevicePixels(LayoutSize(ImageSize(renderer, 1)), deviceScaleFactor);
+    SizeF size = FloorSizeToDevicePixels(LayoutSize(ImageSize(renderer, 1, orientation)), deviceScaleFactor);
     return {.Width = size.Width(), .Height = size.Height(), .Ratio = size};
   }
 

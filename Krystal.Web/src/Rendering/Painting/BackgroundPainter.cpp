@@ -658,7 +658,7 @@ namespace krys::web
         ImagePaintingOptions options = {
           layerOp, css::ConvertToPlatform(layer.Layer.GetBlendMode()),
           _renderer.DecodingModeForImageDraw(*image, _paintInfo),
-          img::ImageOrientation::Orientation::FromImage,
+          (backgroundObject ? *backgroundObject : _renderer).GetImageOrientation(),
           _renderer.ChooseInterpolationQuality(context, *image, &layer.Layer, geometry.TileSize)};
 
         auto drawResult = context.DrawTiledImage(

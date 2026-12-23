@@ -54,6 +54,7 @@ namespace krys::web::layout
   {
     _replacedData->IntrinsicSize = replacedAttributes.IntrinsicSize;
     _replacedData->IntrinsicRatio = replacedAttributes.IntrinsicRatio;
+    _replacedData->ObjectSize = replacedAttributes.ObjectSize;
     _replacedData->NaturalRatio = replacedAttributes.NaturalRatio;
     _replacedData->HasNaturalWidth = replacedAttributes.HasNaturalWidth;
     _replacedData->HasNaturalHeight = replacedAttributes.HasNaturalHeight;
@@ -235,6 +236,12 @@ namespace krys::web::layout
       return false;
     }
     return _replacedData && (_replacedData->IntrinsicSize || _replacedData->IntrinsicRatio);
+  }
+
+  LayoutSize ElementBox::ObjectSize() const noexcept
+  {
+    return _replacedData && _replacedData->ObjectSize ? *_replacedData->ObjectSize
+                                                      : LayoutSize(IntrinsicWidth(), IntrinsicHeight());
   }
 
   LayoutUnit ElementBox::IntrinsicWidth() const noexcept

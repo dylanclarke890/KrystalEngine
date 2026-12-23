@@ -170,8 +170,8 @@ namespace krys::web
   ImageDrawResult GraphicsContext::DrawImage(Image &image, const PointF &destination,
                                              ImagePaintingOptions imagePaintingOptions) noexcept
   {
-    return DrawImage(image, RectF(destination, image.Size()), RectF(PointF(), image.Size()),
-                     imagePaintingOptions);
+    const auto size = image.Size(imagePaintingOptions.Orientation());
+    return DrawImage(image, RectF(destination, size), RectF(PointF(), size), imagePaintingOptions);
   }
 
   ImageDrawResult GraphicsContext::DrawImage(Image &image, const RectF &destination,
@@ -311,7 +311,7 @@ namespace krys::web
 
     InterpolationQualityMaintainer interpolationQualityForThisScope(*this, options.GetInterpolationQuality());
     return image.DrawTiled(*this, destination, source, tileScaleFactor, hRule, vRule,
-                           ImagePaintingOptions {options.GetCompositeOperator()});
+                           ImagePaintingOptions {options.GetCompositeOperator(), options.Orientation()});
   }
 
   void GraphicsContext::ClipRoundedRect(const RoundedRect &rect) noexcept

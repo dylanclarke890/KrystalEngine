@@ -312,11 +312,11 @@ namespace krys::web
                                                                 ScaleByUsedZoom) const noexcept;
 
     /// @brief The size @p image is drawn at in a positioning area of @p positioningAreaSize for @p renderer,
-    /// if there's one, from its natural size and ratio where it has them, scaled by @p usedZoom.
-    KRYS_NODISCARD static LayoutSize CalculateImageIntrinsicDimensions(StyleImage &image,
-                                                                       const LayoutSize &positioningAreaSize,
-                                                                       const RenderElement *renderer,
-                                                                       float usedZoom) noexcept;
+    /// if there's one, or else in @p orientation, from its natural size and ratio where it has them, scaled
+    /// by @p usedZoom.
+    KRYS_NODISCARD static LayoutSize CalculateImageIntrinsicDimensions(
+      StyleImage &image, const LayoutSize &positioningAreaSize, const RenderElement *renderer, float usedZoom,
+      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) noexcept;
 
     /// @brief Whether the root's fixed background is painted in its layer's coordinates: never, as there's no
     /// compositing.

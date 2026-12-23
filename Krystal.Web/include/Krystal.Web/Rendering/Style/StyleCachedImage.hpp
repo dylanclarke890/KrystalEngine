@@ -92,9 +92,11 @@ namespace krys::web
 
     KRYS_NODISCARD bool ImageHasRelativeHeight() const noexcept final;
 
-    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions(const RenderElement *) const noexcept final;
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions(const RenderElement *,
+                                                            img::ImageOrientation) const noexcept final;
 
-    KRYS_NODISCARD SizeF ImageSize(const RenderElement *, float multiplier) const noexcept final;
+    KRYS_NODISCARD SizeF ImageSize(const RenderElement *, float multiplier,
+                                   img::ImageOrientation) const noexcept final;
 
     KRYS_NODISCARD float ImageScaleFactor() const noexcept final
     {
@@ -117,6 +119,10 @@ namespace krys::web
 
   private:
     StyleCachedImage(css::computed::Url, CSSOMStringAtom, CachedResourceHandle<CachedImage>, float) noexcept;
+
+    /// @brief Whether in @p orientation, its width and height are the other way round than as its metadata
+    /// turns it.
+    KRYS_NODISCARD bool IsTurnedAside(img::ImageOrientation orientation) const noexcept;
 
     /// @brief The SVG resource the URL's fragment names for @p renderer, if any.
     KRYS_NODISCARD LegacyRenderSVGResourceContainer *

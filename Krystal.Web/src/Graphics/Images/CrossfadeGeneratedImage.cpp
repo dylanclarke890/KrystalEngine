@@ -40,9 +40,10 @@ namespace krys::web
   namespace
   {
     void DrawCrossfadeSubimage(GraphicsContext &context, Image &image, CompositeOperator operation,
-                               float opacity, const SizeF &targetSize, InterpolationQuality quality) noexcept
+                               float opacity, const SizeF &targetSize,
+                               ImagePaintingOptions fadeOptions) noexcept
     {
-      SizeF imageSize = image.Size();
+      SizeF imageSize = image.Size(fadeOptions.Orientation());
 
       // SVGImage resets the opacity when painting, so we have to use transparency layers to accurately paint
       // one at a given opacity.
@@ -50,7 +51,7 @@ namespace krys::web
 
       GraphicsContextStateSaver stateSaver(context);
 
-      ImagePaintingOptions options {quality};
+      ImagePaintingOptions options {fadeOptions.GetInterpolationQuality(), fadeOptions.Orientation()};
 
       if (useTransparencyLayer)
       {
@@ -60,7 +61,7 @@ namespace krys::web
       else
       {
         context.SetAlpha(opacity);
-        options = ImagePaintingOptions {operation, quality};
+        options = ImagePaintingOptions {options, operation};
       }
 
       if (targetSize != imageSize)
@@ -77,7 +78,7 @@ namespace krys::web
     }
   }
 
-  void CrossfadeGeneratedImage::DrawCrossfade(GraphicsContext &context, InterpolationQuality quality) noexcept
+  void CrossfadeGeneratedImage::DrawCrossfade(GraphicsContext &context, ImagePaintingOptions options) noexcept
   {
     // Draw nothing if either of the images hasn't loaded yet.
     if (_fromImage.get() == &Image::NullImage() || _toImage.get() == &Image::NullImage())
@@ -91,9 +92,9 @@ namespace krys::web
     context.BeginTransparencyLayer(1);
 
     DrawCrossfadeSubimage(context, *_fromImage, CompositeOperator::SourceOver, 1 - _percentage,
-                          _crossfadeSize, quality);
+                          _crossfadeSize, options);
     DrawCrossfadeSubimage(context, *_toImage, CompositeOperator::PlusLighter, _percentage, _crossfadeSize,
-                          quality);
+                          options);
 
     context.EndTransparencyLayer();
   }
@@ -111,7 +112,7 @@ namespace krys::web
     }
     context.Translate(-srcRect.Location());
 
-    DrawCrossfade(context, options.GetInterpolationQuality());
+    DrawCrossfade(context, options);
     return ImageDrawResult::DidDraw;
   }
 
@@ -127,7 +128,7 @@ namespace krys::web
     }
 
     // Fill with the cross-faded image.
-    DrawCrossfade(imageBuffer->Context(), options.GetInterpolationQuality());
+    DrawCrossfade(imageBuffer->Context(), options);
 
     // Tile the image buffer into the context.
     context.DrawPattern(*imageBuffer, dstRect, srcRect, patternTransform, phase, spacing, options);

@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Images/Specified/Image.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Images/CrossfadeGeneratedImage.hpp"
@@ -180,8 +181,8 @@ namespace krys::web
     }
 
     return Blend(_from->GetImage(renderer, size, destinationContext, isForFirstLine),
-                 _to->GetImage(renderer, size, destinationContext, isForFirstLine), FixedSize(renderer),
-                 size);
+                 _to->GetImage(renderer, size, destinationContext, isForFirstLine),
+                 FixedSize(renderer, img::ImageOrientation::Orientation::FromImage), size);
   }
 
   RefPtr<Image> StyleCrossfadeImage::ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
@@ -195,8 +196,11 @@ namespace krys::web
     {
       return ShareRefPtr(&Image::NullImage());
     }
-    return Blend(_from->ImageForStyle(style, size, destinationContext),
-                 _to->ImageForStyle(style, size, destinationContext), FixedSize(nullptr), size);
+    return Blend(
+      _from->ImageForStyle(style, size, destinationContext),
+      _to->ImageForStyle(style, size, destinationContext),
+      FixedSize(nullptr, css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation())),
+      size);
   }
 
   RefPtr<Image> StyleCrossfadeImage::Blend(RefPtr<Image> fromImage, RefPtr<Image> toImage,
@@ -262,15 +266,16 @@ namespace krys::web
     return false;
   }
 
-  SizeF StyleCrossfadeImage::FixedSize(const RenderElement *renderer) const noexcept
+  SizeF StyleCrossfadeImage::FixedSize(const RenderElement *renderer,
+                                       img::ImageOrientation orientation) const noexcept
   {
     if (!_from || !_to)
     {
       return {};
     }
 
-    auto fromImageSize = _from->ImageSize(renderer, 1);
-    auto toImageSize = _to->ImageSize(renderer, 1);
+    auto fromImageSize = _from->ImageSize(renderer, 1, orientation);
+    auto toImageSize = _to->ImageSize(renderer, 1, orientation);
 
     // Rounding issues can cause transitions between images of equal size to return a different fixed size;
     // avoid performing the interpolation if the images are the same size.

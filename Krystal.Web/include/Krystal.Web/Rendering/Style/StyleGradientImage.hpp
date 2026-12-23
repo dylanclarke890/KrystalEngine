@@ -80,7 +80,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool KnownToBeOpaque(const RenderElement &) const noexcept final;
 
-    KRYS_NODISCARD SizeF FixedSize(const RenderElement *) const noexcept final;
+    KRYS_NODISCARD SizeF FixedSize(const RenderElement *, img::ImageOrientation) const noexcept final;
   };
 }
 

@@ -67,9 +67,11 @@ namespace krys::web
       return _fixedSize;
     }
 
-    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions(const RenderElement *) const noexcept final;
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions(const RenderElement *,
+                                                            img::ImageOrientation) const noexcept final;
 
-    KRYS_NODISCARD SizeF ImageSize(const RenderElement *, float multiplier) const noexcept final;
+    KRYS_NODISCARD SizeF ImageSize(const RenderElement *, float multiplier,
+                                   img::ImageOrientation) const noexcept final;
 
     void SetContainerContextForRenderer(const RenderElement &, const SizeF &containerSize,
                                         float) noexcept final
@@ -92,8 +94,10 @@ namespace krys::web
     /// @brief Keeps @p image, drawn at @p size, for as long as it keeps being asked for.
     void SaveCachedImageForSize(SizeF size, GeneratedImage &image) noexcept;
 
-    /// @brief The size of a fixed-size image, for @p renderer if there's one, at a zoom of 1.
-    KRYS_NODISCARD virtual SizeF FixedSize(const RenderElement *renderer) const noexcept = 0;
+    /// @brief The size of a fixed-size image, for @p renderer if there's one or else in @p orientation, at a
+    /// zoom of 1.
+    KRYS_NODISCARD virtual SizeF FixedSize(const RenderElement *renderer,
+                                           img::ImageOrientation orientation) const noexcept = 0;
 
   private:
     void SweepDrawnImages() noexcept;

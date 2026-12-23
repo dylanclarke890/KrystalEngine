@@ -67,9 +67,11 @@ namespace krys::web
 
     KRYS_NODISCARD bool ImageHasRelativeHeight() const noexcept final;
 
-    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions(const RenderElement *) const noexcept final;
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions(const RenderElement *,
+                                                            img::ImageOrientation) const noexcept final;
 
-    KRYS_NODISCARD SizeF ImageSize(const RenderElement *, float multiplier) const noexcept final;
+    KRYS_NODISCARD SizeF ImageSize(const RenderElement *, float multiplier,
+                                   img::ImageOrientation) const noexcept final;
 
     KRYS_NODISCARD float ImageScaleFactor() const noexcept final;
 

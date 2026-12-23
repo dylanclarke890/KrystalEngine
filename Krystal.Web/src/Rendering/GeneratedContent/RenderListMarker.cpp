@@ -242,7 +242,7 @@ namespace krys::web
     {
       if (RefPtr markerImage = _image->GetImage(this, markerRect.Size(), context))
       {
-        context.DrawImage(*markerImage, markerRect);
+        context.DrawImage(*markerImage, markerRect, ImagePaintingOptions {GetImageOrientation()});
       }
       if (SelectionState() != HighlightState::None)
       {

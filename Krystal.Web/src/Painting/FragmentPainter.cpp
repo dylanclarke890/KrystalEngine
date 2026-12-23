@@ -470,19 +470,24 @@ namespace krys::web::painting
       LayoutSize Space;
     };
 
+    KRYS_NODISCARD img::ImageOrientation FragmentImageOrientation(const css::ComputedStyle &style) noexcept
+    {
+      return css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation());
+    }
+
     /// @brief An image's size before `background-size` in a positioning area @p areaSize, by CSS's default
     /// sizing algorithm: its natural size at the zoom, with a missing dimension from the other by its ratio
     /// or else the area's, or with none, the largest size at its ratio in the area, or the area.
     /// @see https://drafts.csswg.org/css-images-3/#default-sizing
     KRYS_NODISCARD LayoutSize BackgroundImageDefaultSize(const StyleImage &image,
-                                                         const css::ComputedStyle &style,
-                                                         LayoutSize areaSize) noexcept
+                                                         const css::ComputedStyle &style, LayoutSize areaSize,
+                                                         img::ImageOrientation orientation) noexcept
     {
       if (!image.ImageHasNaturalDimensions())
       {
         return areaSize;
       }
-      auto natural = image.NaturalDimensions(nullptr);
+      auto natural = image.NaturalDimensions(nullptr, orientation);
       auto size = LayoutSize(LayoutUnit(natural.Width), LayoutUnit(natural.Height));
       auto minimum = LayoutSize(size.Width() > 0 ? 1_lu : 0_lu, size.Height() > 0 ? 1_lu : 0_lu);
       // An SVG element's user space is scaled already.
@@ -531,13 +536,14 @@ namespace krys::web::painting
     template <typename TLayer>
     KRYS_NODISCARD LayoutSize BackgroundTileSize(const TLayer &layer, const StyleImage *image,
                                                  const css::ComputedStyle &style, LayoutSize areaSize,
+                                                 img::ImageOrientation orientation,
                                                  float deviceScaleFactor) noexcept
     {
       auto devicePixel = LayoutUnit(1.f / deviceScaleFactor);
       auto natural = areaSize;
       if (image)
       {
-        natural = BackgroundImageDefaultSize(*image, style, areaSize);
+        natural = BackgroundImageDefaultSize(*image, style, areaSize, orientation);
         natural.Scale(1.f / image->ImageScaleFactor(), 1.f / image->ImageScaleFactor());
       }
       auto zoom = style.UsedZoomForLength();
@@ -651,7 +657,8 @@ namespace krys::web::painting
         top = LayoutUnit(offset.Height()) + insets.Top();
       }
 
-      auto tile = BackgroundTileSize(layer, &image, style, areaSize, deviceScaleFactor);
+      auto tile = BackgroundTileSize(layer, &image, style, areaSize,
+                                     FragmentImageOrientation(*area.LayersStyle), deviceScaleFactor);
       auto repeatX = layer.GetRepeat().X();
       auto repeatY = layer.GetRepeat().Y();
       auto zoom = style.UsedZoomForLength();
@@ -1058,7 +1065,7 @@ namespace krys::web::painting
               *drawn, RectF(destination), PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
               SizeF(tiling.Space),
               {compositeOperator, css::ConvertToPlatform(layer.GetBlendMode()),
-               img::ImageOrientation::Orientation::FromImage, FragmentImageQuality(*drawn, boxStyle)});
+               FragmentImageOrientation(*area.LayersStyle), FragmentImageQuality(*drawn, boxStyle)});
           }
         }
       }
@@ -1250,7 +1257,8 @@ namespace krys::web::painting
         if (auto image = FragmentImage(context, fragment, RectF(borderBox), scope);
             image && !image->IsNull() && !borderBox.IsEmpty())
         {
-          (void)context.DrawImage(*image, RectF(borderBox));
+          (void)context.DrawImage(*image, RectF(borderBox),
+                                  ImagePaintingOptions {FragmentImageOrientation(style)});
         }
         paintSelection();
         return;
@@ -1434,8 +1442,7 @@ namespace krys::web::painting
       // An image with no natural size, such as a gradient, fills its content box.
       auto hasNaturalSize = (!fragment.GeneratedImage || fragment.GeneratedImage->ImageHasNaturalDimensions())
                             && box.HasIntrinsicWidth() && box.HasIntrinsicHeight();
-      auto naturalSize =
-        hasNaturalSize ? LayoutSize(box.IntrinsicWidth(), box.IntrinsicHeight()) : LayoutSize {};
+      auto naturalSize = hasNaturalSize ? box.ObjectSize() : LayoutSize {};
       auto imageRect = ObjectFitRect(style, contentBox, naturalSize);
       auto clips = !contentBox.Contains(imageRect);
       auto *element = scope.Tree->GeneratingElement(box);
@@ -1472,8 +1479,7 @@ namespace krys::web::painting
         context.Clip(RectF(contentBox));
       }
       (void)context.DrawImage(*image, rect,
-                              {css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation()),
-                               FragmentImageQuality(*image, style)});
+                              {FragmentImageOrientation(style), FragmentImageQuality(*image, style)});
     }
 
     /// @brief Whether @p box is a scroll container, which may have scrollbars: it clips its overflow, and it

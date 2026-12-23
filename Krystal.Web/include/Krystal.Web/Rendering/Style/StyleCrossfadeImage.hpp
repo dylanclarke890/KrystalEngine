@@ -100,7 +100,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool KnownToBeOpaque(const RenderElement &) const noexcept final;
 
-    KRYS_NODISCARD SizeF FixedSize(const RenderElement *) const noexcept final;
+    KRYS_NODISCARD SizeF FixedSize(const RenderElement *, img::ImageOrientation) const noexcept final;
 
     /// @brief @p fromImage and @p toImage blended by its percentage, @p size large, as if @p fixedSize.
     KRYS_NODISCARD RefPtr<Image> Blend(RefPtr<Image> fromImage, RefPtr<Image> toImage, const SizeF &fixedSize,

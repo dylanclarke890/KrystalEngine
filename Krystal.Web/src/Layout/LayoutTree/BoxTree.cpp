@@ -10,6 +10,7 @@
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
@@ -723,6 +724,10 @@ namespace krys::web::layout
             (length ? LayoutUnit {length->ResolveZoom(style.UsedZoomForLength())} : 0_lu).ToFloat()
             * style.UsedZoom());
         };
+        if (anySizeContained)
+        {
+          attributes.ObjectSize = attributes.IntrinsicSize;
+        }
         if (horizontal ? anySizeContained : sizeContained)
         {
           attributes.IntrinsicSize.SetWidth(containedSize(style.ContainIntrinsicWidth()));
@@ -833,6 +838,11 @@ namespace krys::web::layout
         }
       }
 
+      KRYS_NODISCARD static img::ImageOrientation ImageOrientationOf(const css::ComputedStyle &style) noexcept
+      {
+        return css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation());
+      }
+
       /// @brief A replaced box showing @p image's image, sized by it once it has loaded.
       KRYS_NODISCARD UniquePtr<Box> CreateImageBox(HTMLImageElement &image,
                                                    const css::ComputedStyle &style) noexcept
@@ -877,6 +887,12 @@ namespace krys::web::layout
             cachedImage->ImageSizeForRenderer(nullptr, style.UsedZoom(), CachedImage::IntrinsicSize);
           attributes.IntrinsicSize.Scale(image.ImageDevicePixelRatio());
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
+          // Its width and height can be the other way round without the turn its metadata gives it.
+          if (auto orientation = ImageOrientationOf(style);
+              attributes.Image->Size(orientation) != attributes.Image->Size())
+          {
+            attributes.IntrinsicSize = attributes.IntrinsicSize.TransposedSize();
+          }
         }
         auto box = CreateReplacedBox(image, Box::NodeType::Image, krys::move(attributes), style,
                                      krys::move(*boxStyle));
@@ -999,7 +1015,8 @@ namespace krys::web::layout
           }
           else
           {
-            replaced.IntrinsicSize = LayoutSize(markerImage->ImageSize(nullptr, markerStyle->UsedZoom()));
+            replaced.IntrinsicSize = LayoutSize(
+              markerImage->ImageSize(nullptr, markerStyle->UsedZoom(), ImageOrientationOf(*markerStyle)));
           }
           if (cachedImage && cachedImage->HasImage())
           {
@@ -1680,13 +1697,13 @@ namespace krys::web::layout
           // With no natural size, such as a gradient, it takes the default object size, 300 by 150.
           // @see https://drafts.csswg.org/css-images-3/#default-sizing
           naturalSize = image.ImageHasNaturalDimensions()
-                          ? LayoutSize(image.ImageSize(nullptr, style.UsedZoom()))
+                          ? LayoutSize(image.ImageSize(nullptr, style.UsedZoom(), ImageOrientationOf(style)))
                           : LayoutSize(300, 150);
           content.Generated = &image;
         }
         else if (cachedImage && cachedImage->HasImage())
         {
-          naturalSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom()));
+          naturalSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom(), ImageOrientationOf(style)));
           content.Attributes.Image = ShareRefPtr(cachedImage->GetImage());
         }
         else

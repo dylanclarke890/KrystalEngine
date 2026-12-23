@@ -92,14 +92,17 @@ namespace krys::web
     return _chosen && _chosen->ImageHasRelativeHeight();
   }
 
-  ImageNaturalDimensions StyleSelectingImage::NaturalDimensions(const RenderElement *renderer) const noexcept
+  ImageNaturalDimensions
+    StyleSelectingImage::NaturalDimensions(const RenderElement *renderer,
+                                           img::ImageOrientation orientation) const noexcept
   {
-    return _chosen ? _chosen->NaturalDimensions(renderer) : ImageNaturalDimensions {};
+    return _chosen ? _chosen->NaturalDimensions(renderer, orientation) : ImageNaturalDimensions {};
   }
 
-  SizeF StyleSelectingImage::ImageSize(const RenderElement *renderer, float multiplier) const noexcept
+  SizeF StyleSelectingImage::ImageSize(const RenderElement *renderer, float multiplier,
+                                       img::ImageOrientation orientation) const noexcept
   {
-    return _chosen ? _chosen->ImageSize(renderer, multiplier) : SizeF {};
+    return _chosen ? _chosen->ImageSize(renderer, multiplier, orientation) : SizeF {};
   }
 
   float StyleSelectingImage::ImageScaleFactor() const noexcept

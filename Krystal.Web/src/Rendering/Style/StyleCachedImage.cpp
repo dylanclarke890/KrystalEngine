@@ -147,6 +147,12 @@ namespace krys::web
 
 #pragma region Sizing
 
+  bool StyleCachedImage::IsTurnedAside(img::ImageOrientation orientation) const noexcept
+  {
+    const auto *image = _resource ? _resource->GetImage() : nullptr;
+    return image && image->Size(orientation) != image->Size();
+  }
+
   bool StyleCachedImage::UsesImageContainerSize() const noexcept
   {
     return _resource && _resource->UsesImageContainerSize();
@@ -162,7 +168,8 @@ namespace krys::web
     return _resource && _resource->ImageHasRelativeHeight();
   }
 
-  ImageNaturalDimensions StyleCachedImage::NaturalDimensions(const RenderElement *renderer) const noexcept
+  ImageNaturalDimensions StyleCachedImage::NaturalDimensions(const RenderElement *renderer,
+                                                             img::ImageOrientation orientation) const noexcept
   {
     ImageNaturalDimensions dimensions;
     if (SVGResource(renderer))
@@ -175,11 +182,17 @@ namespace krys::web
     else if (_resource)
     {
       _resource->ComputeIntrinsicDimensions(dimensions.Width, dimensions.Height, dimensions.Ratio);
+      if (IsTurnedAside(renderer ? renderer->GetImageOrientation() : orientation))
+      {
+        std::swap(dimensions.Width, dimensions.Height);
+        dimensions.Ratio = dimensions.Ratio.TransposedSize();
+      }
     }
     return dimensions;
   }
 
-  SizeF StyleCachedImage::ImageSize(const RenderElement *renderer, float multiplier) const noexcept
+  SizeF StyleCachedImage::ImageSize(const RenderElement *renderer, float multiplier,
+                                    img::ImageOrientation orientation) const noexcept
   {
     if (SVGResource(renderer))
     {
@@ -190,7 +203,8 @@ namespace krys::web
       return {};
     }
     // A higher resolution image covers fewer CSS pixels.
-    return SizeF(_resource->ImageSizeForRenderer(renderer, multiplier)) / _scaleFactor;
+    auto size = SizeF(_resource->ImageSizeForRenderer(renderer, multiplier)) / _scaleFactor;
+    return !renderer && IsTurnedAside(orientation) ? size.TransposedSize() : size;
   }
 
   void StyleCachedImage::SetContainerContextForRenderer(const RenderElement &renderer,

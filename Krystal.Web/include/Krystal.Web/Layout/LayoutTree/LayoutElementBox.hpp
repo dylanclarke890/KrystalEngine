@@ -63,6 +63,10 @@ namespace krys::web::layout
       LayoutSize IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
 
+      /// @brief The natural size of what it shows, which `object-fit` fits, if its size containment leaves
+      /// it another.
+      Maybe<LayoutSize> ObjectSize {};
+
       /// @brief Its natural width over its height, where it isn't its natural size's: an `<svg>`'s view
       /// box's.
       Maybe<double> NaturalRatio {};
@@ -84,6 +88,7 @@ namespace krys::web::layout
       Pair<int32, int32> LayoutBounds;
       Maybe<LayoutSize> IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
+      Maybe<LayoutSize> ObjectSize;
       Maybe<double> NaturalRatio;
       bool HasNaturalWidth {true};
       bool HasNaturalHeight {true};
@@ -182,6 +187,9 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit IntrinsicHeight() const noexcept;
 
     KRYS_NODISCARD LayoutUnit IntrinsicRatio() const noexcept;
+
+    /// @brief The natural size of what it shows, whatever its size containment.
+    KRYS_NODISCARD LayoutSize ObjectSize() const noexcept;
 
     KRYS_NODISCARD bool HasAspectRatio() const noexcept;
 
