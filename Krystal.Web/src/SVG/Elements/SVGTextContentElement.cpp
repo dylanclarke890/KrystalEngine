@@ -205,6 +205,16 @@ namespace krys::web
     return _textLength->CurrentValue().Value(svg::LengthContext(this));
   }
 
+  Maybe<float> SVGTextContentElement::TextLength(const svg::LengthContext &lengths) const noexcept
+  {
+    if (!_hasTextLength && !_textLength->IsAnimating())
+    {
+      return null;
+    }
+    auto length = _textLength->CurrentValue().Value(lengths);
+    return length >= 0 ? Maybe<float>(length) : null;
+  }
+
   const SVGTextContentElement *
     SVGTextContentElement::ElementFromRenderer(const RenderObject *renderer) noexcept
   {
@@ -228,6 +238,7 @@ namespace krys::web
     }
     else if (name == SVGNames::TextLengthAttr())
     {
+      _hasTextLength = value && svg::Length::Parse(svg::LengthDirection::Unspecified, string);
       _textLength->SetBaseValInternal(
         svg::Length::FromAttribute(svg::LengthDirection::Unspecified, string, svg::NegativeLengths::Forbid));
     }

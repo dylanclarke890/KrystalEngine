@@ -62,6 +62,21 @@ namespace krys::web
   /// @note Text is measured and drawn by advancing glyph by glyph (`WidthIterator`) when it needs nothing
   /// from shaping, else by shaping it (`ComplexTextController`).
   // FIXME: Display lists of text runs, for a glyph display list cache.
+  /// @brief A typographic character of a run of text: what's shaped and moved as one, such as a letter with
+  /// its accents, or a ligature.
+  /// @see https://drafts.csswg.org/css-text-4/#typographic-character-unit
+  struct TypographicCharacter
+  {
+    /// @brief The bytes of the run's text it shows.
+    uint32 Start {0};
+    uint32 End {0};
+
+    /// @brief Where it starts from the run's left, and how wide it is, with the letter and word spacing on
+    /// it.
+    float Left {0};
+    float Width {0};
+  };
+
   class FontCascade final
   {
   public:
@@ -318,6 +333,9 @@ namespace krys::web
                                                                    const LayoutRect &selectionRect,
                                                                    uint32 from,
                                                                    Maybe<uint32> to) const noexcept;
+
+    /// @brief The typographic characters of @p run, in the order of its text.
+    KRYS_NODISCARD List<TypographicCharacter> TypographicCharacters(const TextRun &run) const noexcept;
 
     /// @brief The width of a tab at @p position: to the next tab stop of @p tabSize (counted in @p font's
     /// spaces), skipping one less than half a space away.

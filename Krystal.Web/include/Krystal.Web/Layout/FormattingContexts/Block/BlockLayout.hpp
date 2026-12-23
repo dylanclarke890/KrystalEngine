@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Inline/TextChunkStarts.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 
 namespace krys::web::layout
@@ -24,6 +25,12 @@ namespace krys::web::layout
   /// @see https://svgwg.org/svg2-draft/embedded.html#ForeignObjectElement
   KRYS_NODISCARD BoxFragment LayoutForeignContent(const BoxTree &tree, const InitialContainingBlock &root,
                                                   LayoutSize size, LayoutSize viewportSize) noexcept;
+
+  /// @brief Lays out the lines of a `<text>` in @p tree, whose block box is in @p root, @p inlineSize long.
+  /// @param chunkStarts Where text chunks start: text in one isn't shaped or reordered with what's in others.
+  /// @see https://svgwg.org/svg2-draft/text.html#TextLayoutAlgorithm
+  KRYS_NODISCARD BoxFragment LayoutSVGTextLines(const BoxTree &tree, const InitialContainingBlock &root,
+                                                LayoutUnit inlineSize, TextChunkStarts chunkStarts) noexcept;
 
   /// @brief Moves the sticky boxes under @p root, a laid out initial containing block's fragment, and what's
   /// in them, to keep them in their scrollports, with each scroll container, and the viewport (the initial

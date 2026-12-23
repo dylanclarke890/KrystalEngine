@@ -40,6 +40,39 @@ namespace krys::web::svg
     return TextPathSpacing::Exact;
   }
 
+  /// @brief A `<textPath>`'s `side`: which side of the path its text is on, going along it. On its right, the
+  /// text goes the other way.
+  /// @see https://svgwg.org/svg2-draft/text.html#TextPathElementSideAttribute
+  enum class TextPathSide : uint8
+  {
+    Left,
+    Right,
+  };
+
+  consteval TextPathSide MaxEnumValue(TextPathSide) noexcept
+  {
+    return TextPathSide::Right;
+  }
+
+  template <>
+  struct PropertyTraits<TextPathSide>
+  {
+    KRYS_NODISCARD static uint32 HighestEnumValue() noexcept
+    {
+      return ToUnderlying(TextPathSide::Right);
+    }
+
+    KRYS_NODISCARD static DOMString ToString(TextPathSide value) noexcept
+    {
+      return value == TextPathSide::Right ? u8"right" : u8"left";
+    }
+
+    KRYS_NODISCARD static TextPathSide FromString(SVGElement &, DOMStringView value) noexcept
+    {
+      return value == u8"right" ? TextPathSide::Right : TextPathSide::Left;
+    }
+  };
+
   template <>
   struct PropertyTraits<TextPathMethod>
   {
@@ -113,8 +146,8 @@ namespace krys::web
 {
   /// @brief The `<textPath>` element: text laid out along a path, given by its `path` attribute or else the
   /// `<path>` or basic shape its `href` references.
-  /// @note FIXME: `method="stretch"`, `spacing="auto"` and the `side` attribute aren't supported, and the
-  /// `path` attribute isn't animatable.
+  /// @note FIXME: `method="stretch"` and `spacing="auto"` aren't supported, and the `path` attribute isn't
+  /// animatable. The render tree ignores `side`.
   /// @see https://svgwg.org/svg2-draft/text.html#InterfaceSVGTextPathElement
   class SVGTextPathElement final : public SVGTextContentElement, public SVGURIReference
   {
@@ -124,6 +157,7 @@ namespace krys::web
     Ref<SVGAnimatedLength> _startOffset;
     Ref<SVGAnimatedEnumeration> _method;
     Ref<SVGAnimatedEnumeration> _spacing;
+    Ref<SVGAnimatedEnumeration> _side;
     Maybe<svg::PathData> _path;
 
   public:
@@ -178,8 +212,13 @@ namespace krys::web
       return _spacing->CurrentValue<svg::TextPathSpacing>();
     }
 
-    /// @brief The `path` attribute's path data, if it's present: it's used rather than `href`'s, and when
-    /// empty, the text isn't rendered.
+    KRYS_NODISCARD svg::TextPathSide Side() const noexcept
+    {
+      return _side->CurrentValue<svg::TextPathSide>();
+    }
+
+    /// @brief The `path` attribute's path data, if it's present and has no error: it's used rather than
+    /// `href`'s, and when empty, the text isn't rendered.
     /// @see https://svgwg.org/svg2-draft/text.html#TextPathElementPathAttribute
     KRYS_NODISCARD const svg::PathData *PathAttribute() const noexcept
     {

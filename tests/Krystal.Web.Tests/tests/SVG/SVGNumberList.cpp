@@ -10,11 +10,13 @@ namespace krys::web::svg::tests
     CHECK(list->Parse(u8" 1, 2.5 -3e1 .5"));
     CHECK(list->ValueAsString() == u8"1 2.5 -30 0.5");
 
-    CHECK_FALSE(list->Parse(u8"1 2 x"));
-    CHECK(list->ValueAsString() == u8"1 2");
-
+    CHECK(list->Parse(u8"1 2"));
     List<float> values = *list;
     CHECK(values == List<float> {1, 2});
+
+    // One bad number is an error in all of it.
+    CHECK_FALSE(list->Parse(u8"1 2 x"));
+    CHECK(list->IsEmpty());
   }
 
   TEST_CASE("SVGNumber: values and owners", "[SVG][SVGNumber]")

@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthCache.hpp"
@@ -400,6 +401,64 @@ namespace krys::web
       rects.push_back(rect);
     }
     return rects;
+  }
+
+  List<TypographicCharacter> FontCascade::TypographicCharacters(const TextRun &run) const noexcept
+  {
+    List<TypographicCharacter> characters;
+    const auto glyphs = LayoutText(GetCodePath(run), run, 0, run.Length());
+    auto startsGlyph = List<bool>(run.Length(), false);
+    for (uint32 i = 0; i < glyphs.Size(); ++i)
+    {
+      if (const auto offset = glyphs.CheckedStringOffsetAt(i, run.Length()))
+      {
+        startsGlyph[*offset] = true;
+      }
+    }
+
+    // A grapheme cluster with no glyph of its own is part of a ligature with the one before it.
+    const text::TextBreakIterator clusters {run.Text, text::TextBreakUnit::GraphemeCluster};
+    for (uint32 start = 0; start < run.Length();)
+    {
+      const auto end = clusters.Following(start).value_or(run.Length());
+      const auto hasGlyph =
+        std::find(startsGlyph.begin() + start, startsGlyph.begin() + end, true) != startsGlyph.begin() + end;
+      if (hasGlyph || characters.empty())
+      {
+        characters.push_back({start, end});
+      }
+      else
+      {
+        characters.back().End = end;
+      }
+      start = end;
+    }
+
+    // The glyphs are in visual order.
+    auto left = glyphs.InitialAdvance().Width();
+    TypographicCharacter *last = nullptr;
+    for (uint32 i = 0; i < glyphs.Size(); ++i)
+    {
+      const auto offset = glyphs.CheckedStringOffsetAt(i, run.Length());
+      auto *character = last;
+      if (offset)
+      {
+        character =
+          &*std::prev(std::ranges::upper_bound(characters, *offset, {}, &TypographicCharacter::Start));
+      }
+      const auto advance = glyphs.AdvanceAt(i).Width();
+      if (character)
+      {
+        if (!character->Width)
+        {
+          character->Left = left;
+        }
+        character->Width += advance;
+      }
+      left += advance;
+      last = character;
+    }
+    return characters;
   }
 
 #pragma endregion

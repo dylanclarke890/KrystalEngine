@@ -18,8 +18,10 @@
 #include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/SVG/SVGTextLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/Layout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutDescendantIterator.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -48,6 +50,7 @@
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSwitchElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/SVG/GradientAttributes.hpp"
 #include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
@@ -286,6 +289,14 @@ namespace krys::web::layout
             fragment.Transform = LocalTransform(fragment, element);
             break;
           }
+          case SVGFragmentType::Text:
+          {
+            LayOutSVGText(fragment, _tree, viewport);
+            fragment.Transform = LocalTransform(fragment, element);
+            break;
+          }
+          // What's in a `<text>` is laid out with it.
+          case SVGFragmentType::TextSpan: krys_unreachable();
         }
         return fragment;
       }
@@ -1141,7 +1152,10 @@ namespace krys::web::layout
     {
       return SVGFragmentType::ForeignObject;
     }
-    // FIXME: Text.
+    if (Is<SVGTextElement>(element))
+    {
+      return SVGFragmentType::Text;
+    }
     return null;
   }
 

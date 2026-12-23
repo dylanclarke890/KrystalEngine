@@ -1,7 +1,10 @@
 ﻿#include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
@@ -116,6 +119,22 @@ namespace krys::web::layout
   const css::ComputedStyle &InlineFragment::Style() const noexcept
   {
     return IsOnFirstLine ? GeneratingBox->FirstLineStyle() : GeneratingBox->Style();
+  }
+
+  TextRun InlineFragment::Run() const noexcept
+  {
+    const auto &textBox = Downcast<InlineTextBox>(*GeneratingBox);
+    const auto &style = Style();
+    return {.Text =
+              textBox.IsCombined() ? utf8_stringview {textBox.Content()} : utf8_stringview {RenderedText},
+            .Direction = Direction,
+            .XPos = TextLogicalLeft,
+            .Expansion = Expansion,
+            .ExpansionBehavior = ExpansionBehavior,
+            .TabSize = css::UsedTabSize(style.TabSize(),
+                                        css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
+                                        style.UsedZoomForLength()),
+            .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
   }
 
   utf8_string DumpFragmentTree(const BoxFragment &fragment, const BoxTree &tree) noexcept

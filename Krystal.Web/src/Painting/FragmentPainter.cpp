@@ -2660,16 +2660,7 @@ namespace krys::web::painting
       const auto &textBox = static_cast<const layout::InlineTextBox &>(*item.GeneratingBox);
       // Text combined upright is drawn whole, in the font and compression that fit it in its em.
       auto isCombined = textBox.IsCombined();
-      auto run = TextRun {
-        .Text = isCombined ? utf8_stringview {textBox.Content()} : utf8_stringview {item.RenderedText},
-        .Direction = item.Direction,
-        .XPos = item.TextLogicalLeft,
-        .Expansion = item.Expansion,
-        .ExpansionBehavior = item.ExpansionBehavior,
-        .TabSize =
-          css::UsedTabSize(style.TabSize(), css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()),
-                           style.UsedZoomForLength()),
-        .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
+      auto run = item.Run();
       // Cut short by `text-overflow`, only its start shows, or its end if it runs the other way from its
       // line.
       auto paintedLength =

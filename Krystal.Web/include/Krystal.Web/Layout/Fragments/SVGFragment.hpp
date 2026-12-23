@@ -26,6 +26,7 @@ namespace krys::web::layout
   struct SVGFragment;
   struct SVGPlacedImage;
   struct SVGResource;
+  struct SVGText;
 
   enum class SVGFragmentType : uint8
   {
@@ -51,6 +52,12 @@ namespace krys::web::layout
 
     /// @brief A `<foreignObject>`, which holds boxes that CSS lays out.
     ForeignObject,
+
+    /// @brief A `<text>`.
+    Text,
+
+    /// @brief An element in a `<text>`: a `<tspan>`, `<textPath>` or `<a>`, whose text is the `<text>`'s.
+    TextSpan,
   };
 
   enum class SVGShapeType : uint8
@@ -192,6 +199,9 @@ namespace krys::web::layout
     /// @brief What a `<foreignObject>` holds, if it's rendered: the fragment of the initial containing block
     /// that's in, whose place is @p Viewport.
     UniquePtr<BoxFragment> ForeignContent;
+
+    /// @brief A `<text>`'s text.
+    UniquePtr<SVGText> Text;
 
     /// @brief What its `clip-path` clips it to, if that's a basic shape or box.
     UniquePtr<SVGClipShape> ClipShape;

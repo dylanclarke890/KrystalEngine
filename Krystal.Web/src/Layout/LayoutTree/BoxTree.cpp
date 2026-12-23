@@ -48,6 +48,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/Layout/LayoutTree/SVGTextBoxes.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "Krystal.Web/Rendering/AnonymousStyle.hpp"
@@ -316,12 +317,18 @@ namespace krys::web::layout
     /// @brief The style of the box holding a first letter, from its `::first-letter` style @p pseudoStyle in
     /// the block container with @p blockStyle: inline, or a block if it floats (as an initial letter that
     /// drops does, to the start of the line), never positioned, and as an initial letter, in the font size
-    /// whose cap height spans its lines.
+    /// whose cap height spans its lines. In a `<text>` (@p isSVGText), it's only ever inline.
     /// @see https://drafts.csswg.org/css-inline-3/#sizing-initial-letter
     KRYS_NODISCARD css::ComputedStyle BoxTreeFirstLetterStyle(const css::ComputedStyle &pseudoStyle,
-                                                              const css::ComputedStyle &blockStyle) noexcept
+                                                              const css::ComputedStyle &blockStyle,
+                                                              bool isSVGText) noexcept
     {
       auto style = css::ComputedStyle::Clone(pseudoStyle);
+      if (isSVGText)
+      {
+        style.SetFloating(css::computed::Float::None);
+        style.SetInitialLetter(css::computed::InitialInitialLetter());
+      }
       auto initialLetter = style.InitialLetter();
       if (initialLetter.Drop() >= 1 && style.UsedFloat() == css::computed::Float::None)
       {
@@ -445,8 +452,14 @@ namespace krys::web::layout
       /// `<defs>`.
       bool IsInHiddenSVG {false};
 
+      /// @brief Whether they're in a `<text>`, whose elements generate inline boxes.
+      bool IsInSVGText {false};
+
       /// @brief The initial containing blocks of what's in the `<foreignObject>`s.
       List<InitialContainingBlock *> ForeignRoots {};
+
+      /// @brief The same of the `<text>`s.
+      List<InitialContainingBlock *> SVGTextRoots {};
 
       /// @brief Notes that @p box starts, for the next text's previous character.
       void StartBox(const Box &box) noexcept
@@ -488,6 +501,10 @@ namespace krys::web::layout
         // SVG is laid out in its outermost `<svg>`'s box, and is left out anywhere else.
         if (auto *svgElement = DynamicDowncast<SVGElement>(*element))
         {
+          if (IsInSVGText)
+          {
+            return CreateSVGTextSpanBox(*svgElement, *style);
+          }
           if (IsInSVG)
           {
             return CreateSVGContentBox(*svgElement, *style);
@@ -841,8 +858,59 @@ namespace krys::web::layout
           box->AppendChild(CreateForeignRoot(element, style));
           return box;
         }
+        if (type == SVGFragmentType::Text)
+        {
+          box->AppendChild(CreateSVGTextRoot(element, style));
+          return box;
+        }
         auto inHiddenSVG = SetForScope(IsInHiddenSVG, IsInHiddenSVG || type == SVGFragmentType::Hidden);
         AppendSVGContentBoxes(*box, element);
+        return box;
+      }
+
+      /// @brief The initial containing block of @p text, a `<text>` styled @p style, holding the block box
+      /// that CSS lays out its lines in.
+      /// @see https://svgwg.org/svg2-draft/text.html#TextLayoutAlgorithm
+      KRYS_NODISCARD UniquePtr<Box> CreateSVGTextRoot(SVGElement &text,
+                                                      const css::ComputedStyle &style) noexcept
+      {
+        auto inSVGText = SetForScope(IsInSVGText, true);
+        auto previousCharacter = SetForScope(PreviousCharacter, utf8_string(u8" "));
+        auto block = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
+          SVGTextBlockStyle(style));
+        Nodes.insert_or_assign(block.get(), ShareRef(static_cast<Node &>(text)));
+        for (auto &child : CreateChildBoxes(text, *block))
+        {
+          block->AppendChild(krys::move(child));
+        }
+        auto root = CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create());
+        SVGTextRoots.push_back(root.get());
+        root->AppendChild(krys::move(block));
+        return root;
+      }
+
+      /// @brief The inline box of @p element, styled @p style, which is in a `<text>`, or null if it isn't
+      /// rendered.
+      KRYS_NODISCARD UniquePtr<Box> CreateSVGTextSpanBox(SVGElement &element,
+                                                         const css::ComputedStyle &style) noexcept
+      {
+        if (!static_cast<Element &>(element).RendererIsNeeded(style))
+        {
+          return nullptr;
+        }
+        auto boxStyle = css::ComputedStyle::Clone(style);
+        boxStyle.SetEffectiveDisplay(css::computed::Display::Inline);
+        boxStyle.SetPosition(css::computed::PositionType::Static);
+        boxStyle.SetFloating(css::computed::Float::None);
+        auto box = CreateUnique<ElementBox>(
+          Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
+          krys::move(boxStyle));
+        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(element)));
+        for (auto &child : CreateChildBoxes(element, *box))
+        {
+          box->AppendChild(krys::move(child));
+        }
         return box;
       }
 
@@ -1198,6 +1266,8 @@ namespace krys::web::layout
           return nullptr;
         }
         auto style = CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Inline);
+        // The lengths in SVG text aren't zoomed.
+        style.SetUseSVGZoomRulesForLength(parentStyle.UseSVGZoomRulesForLength());
         auto transformed = TransformedText(style, content);
         if (!transformed.empty())
         {
@@ -1329,6 +1399,12 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief Whether @p block is the box that CSS lays out a `<text>`'s lines in.
+      KRYS_NODISCARD bool IsSVGTextBlock(const Box &block) const noexcept
+      {
+        return !SVGTextRoots.empty() && std::ranges::contains(SVGTextRoots, &block.Parent());
+      }
+
       /// @brief Splits @p text's first letter off it into a box of its own, styled by the `::first-letter`
       /// style its parent's element has for it.
       void SplitFirstLetter(InlineTextBox &text) noexcept
@@ -1366,7 +1442,7 @@ namespace krys::web::layout
         }
         auto letterBox = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
-          BoxTreeFirstLetterStyle(*pseudoStyle, block->Style()));
+          BoxTreeFirstLetterStyle(*pseudoStyle, block->Style(), IsSVGTextBlock(*block)));
         PreviousCharacter = u8" ";
         if (auto letter = CreateTextBox(utf8_stringview(content).substr(0, length), letterBox->Style()))
         {
@@ -2569,6 +2645,12 @@ namespace krys::web::layout
       {
         builder.SplitFirstLetters(*root);
         AssignBoxTreeFirstLineStyles(tree, *root);
+      }
+      for (auto *root : builder.SVGTextRoots)
+      {
+        builder.SplitFirstLetters(*root);
+        AssignBoxTreeFirstLineStyles(tree, *root);
+        AdjustSVGTextBoxes(const_cast<ElementBox &>(Downcast<ElementBox>(*root->FirstChild())));
       }
     }
     AssignBoxTreeFirstLineStyles(tree, *tree._root);

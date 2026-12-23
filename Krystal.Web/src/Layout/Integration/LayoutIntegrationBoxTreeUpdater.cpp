@@ -273,6 +273,10 @@ namespace krys::web::layout_integration
         {
           styleToAdjust.SetDisplay(css::computed::Display::Inline);
         }
+        if (Is<RenderSVGInline>(*renderInline))
+        {
+          styleToAdjust.SetFloating(css::computed::Float::None);
+        }
         return;
       }
 

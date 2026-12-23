@@ -86,6 +86,7 @@ namespace krys::web::layout
     bool _hasWidth : 1 {false};
     bool _hasTrailingSoftHyphen : 1 {false};
     bool _isWordSeparator : 1 {false};
+    bool _startsTextChunk : 1 {false};
 
   public:
     InlineItem(const Box &layoutBox, Type type,

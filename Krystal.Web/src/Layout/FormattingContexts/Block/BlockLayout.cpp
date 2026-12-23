@@ -3428,10 +3428,14 @@ namespace krys::web::layout
 
     public:
       /// @brief Lays out what's in @p root, an initial containing block in @p tree.
-      BlockLayout(const BoxTree &tree, const InitialContainingBlock &root) noexcept : _tree(tree)
+      /// @brief Lays out what's in @p root. Boxes keep the geometry of a primary layout, which they only go
+      /// through once.
+      BlockLayout(const BoxTree &tree, const InitialContainingBlock &root,
+                  LayoutState::Type type = LayoutState::Type::Primary) noexcept
+          : _tree(tree)
       {
         _layoutState = CreateUnique<LayoutState>(
-          tree.GetDocument(), root, LayoutState::Type::Primary,
+          tree.GetDocument(), root, type,
           [this](const ElementBox &box, Maybe<LayoutUnit> widthConstraint, Maybe<LayoutUnit>, LayoutState &)
           {
             LayoutBoxInInlineContent(box, widthConstraint);
@@ -3448,6 +3452,12 @@ namespace krys::web::layout
           [](const ElementBox &, layout_integration::LogicalHeightType) { return 0_lu; },
           [this](const ElementBox &block, LayoutPoint lineTopLeft, InlineLayoutState &inlineLayoutState,
                  LayoutState &) { LayoutBlockInInlineContent(block, lineTopLeft, inlineLayoutState); });
+      }
+
+      /// @brief Where the text chunks in @p container's inline content start, before it's laid out.
+      void SetTextChunkStarts(const ElementBox &container, TextChunkStarts starts) noexcept
+      {
+        _layoutState->GetInlineContentCache(container).SetTextChunkStarts(krys::move(starts));
       }
 
       /// @brief Lays out @p root, which is @p size in size, in a viewport @p viewportSize in size.
@@ -11653,6 +11663,8 @@ namespace krys::web::layout
             item.TextStart = text.Start();
             item.TextEnd = text.End();
             item.RenderedText = utf8_string(text.RenderedContent());
+            item.LeadingWordSpacing =
+              displayBox.IsWordSeparator() ? displayBox.Style().GetFontCascade().WordSpacing() : 0.f;
             item.VisibleTextLength = text.PartiallyVisibleContentLength();
             item.VisibleTextIsAtEnd =
               container.Style().GetWritingMode().IsBidiLTR() == (displayBox.BidiLevel() % 2 == 1);
@@ -13345,6 +13357,19 @@ namespace krys::web::layout
                                    LayoutSize viewportSize) noexcept
   {
     return CreateUnique<BlockLayout>(tree, root)->Layout(root, size, viewportSize);
+  }
+
+  BoxFragment LayoutSVGTextLines(const BoxTree &tree, const InitialContainingBlock &root,
+                                 LayoutUnit inlineSize, TextChunkStarts chunkStarts) noexcept
+  {
+    auto layout = CreateUnique<BlockLayout>(tree, root, LayoutState::Type::Secondary);
+    if (!chunkStarts.empty())
+    {
+      layout->SetTextChunkStarts(Downcast<ElementBox>(*root.FirstChild()), krys::move(chunkStarts));
+    }
+    auto size = LayoutSize(inlineSize, inlineSize);
+    auto fragment = layout->Layout(root, size, size);
+    return krys::move(fragment.Children.front());
   }
 
   void ApplyStickyPositions(BoxFragment &root, const Func<LayoutSize(const Box &)> &scrollOffset,

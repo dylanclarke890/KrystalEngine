@@ -214,13 +214,33 @@ namespace krys::web::layout
       return lineContentBuilder;
     }
 
-    void ComputedVisualOrder(const Line::RunList &lineRuns, List<int32> &visualOrderList) noexcept
+    /// @brief Puts the runs of each text chunk, which are given by where they start in @p levels, in visual
+    /// order by their levels, and the chunks one after another the way their lines run.
+    void ReorderTextChunksVisually(Span<const text::BidiLevel> levels, Span<const size_t> chunkStarts,
+                                   bool isLeftToRight, Span<int32> visualOrder) noexcept
+    {
+      for (size_t i = 0; i < chunkStarts.size(); ++i)
+      {
+        auto start = chunkStarts[i];
+        auto end = i + 1 < chunkStarts.size() ? chunkStarts[i + 1] : levels.size();
+        auto chunkOrder = visualOrder.subspan(isLeftToRight ? start : levels.size() - end, end - start);
+        text::ReorderBidiRunsVisually(levels.subspan(start, end - start), chunkOrder);
+        for (auto &index : chunkOrder)
+        {
+          index += static_cast<int32>(start);
+        }
+      }
+    }
+
+    void ComputedVisualOrder(const Line::RunList &lineRuns, bool isLeftToRight,
+                             List<int32> &visualOrderList) noexcept
     {
       List<text::BidiLevel> runLevels;
       runLevels.reserve(lineRuns.size());
 
       List<size_t> runIndexOffsetMap;
       runIndexOffsetMap.reserve(lineRuns.size());
+      List<size_t> textChunkStarts {0};
       size_t numberOfOpaqueRuns = 0;
       for (size_t i = 0, accumulatedOffset = 0; i < lineRuns.size(); ++i)
       {
@@ -239,6 +259,10 @@ namespace krys::web::layout
           continue;
         }
 
+        if (lineRuns[i].StartsTextChunk() && !runLevels.empty())
+        {
+          textChunkStarts.push_back(runLevels.size());
+        }
         runLevels.push_back(lineRuns[i].BidiLevel());
         runIndexOffsetMap.push_back(accumulatedOffset);
       }
@@ -264,7 +288,7 @@ namespace krys::web::layout
       forceBiDiOnOpaqueLine();
 
       visualOrderList.resize(runLevels.size());
-      text::ReorderBidiRunsVisually(runLevels, visualOrderList);
+      ReorderTextChunksVisually(runLevels, textChunkStarts, isLeftToRight, visualOrderList);
       if (numberOfOpaqueRuns)
       {
         krys_debug_assert(visualOrderList.size() == runIndexOffsetMap.size());
@@ -515,7 +539,7 @@ namespace krys::web::layout
     List<int32> visualOrderList;
     if (result.ContentNeedsBidiReordering)
     {
-      ComputedVisualOrder(result.Runs, visualOrderList);
+      ComputedVisualOrder(result.Runs, RootStyle().GetWritingMode().IsBidiLTR(), visualOrderList);
     }
 
     lineLayoutResult.Runs = krys::move(result.Runs);

@@ -3637,6 +3637,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Fragments/MathFragment.hpp
   include/Krystal.Web/Layout/Fragments/SVGFragment.hpp
   include/Krystal.Web/Layout/Fragments/SVGResource.hpp
+  include/Krystal.Web/Layout/Fragments/SVGTextFragment.hpp
   include/Krystal.Web/Layout/LayoutTree/BoxTree.hpp
   include/Krystal.Web/Layout/Floats/FloatAvoider.hpp
   include/Krystal.Web/Layout/Floats/FloatingContext.hpp
@@ -3652,6 +3653,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/SVG/SVGLayout.hpp
+  include/Krystal.Web/Layout/FormattingContexts/SVG/SVGTextLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp
@@ -3676,6 +3678,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp
   include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentBreaker.hpp
   include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentCache.hpp
+  include/Krystal.Web/Layout/FormattingContexts/Inline/TextChunkStarts.hpp
   include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentConstrainer.hpp
   include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp
   include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp
@@ -3737,6 +3740,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/LayoutTree/LayoutGeometryRect.hpp
   include/Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp
   include/Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp
+  include/Krystal.Web/Layout/LayoutTree/SVGTextBoxes.hpp
   include/Krystal.Web/Layout/LayoutTree/LayoutIterator.hpp
   include/Krystal.Web/Layout/LayoutUnits.hpp
   include/Krystal.Web/Layout/MarginTypes.hpp
@@ -3753,6 +3757,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/Block/TextControlLayout.cpp
   src/Layout/FormattingContexts/Math/MathLayout.cpp
   src/Layout/FormattingContexts/SVG/SVGLayout.cpp
+  src/Layout/FormattingContexts/SVG/SVGTextLayout.cpp
   src/Layout/Fragments/BoxFragment.cpp
   src/Layout/LayoutTree/BoxTree.cpp
   src/Layout/Floats/FloatAvoider.cpp
@@ -3822,6 +3827,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/LayoutTree/LayoutElementBox.cpp
   src/Layout/LayoutTree/LayoutInitialContainingBlock.cpp
   src/Layout/LayoutTree/LayoutInlineTextBox.cpp
+  src/Layout/LayoutTree/SVGTextBoxes.cpp
 )
 
 set(KRYSTAL_WEB_LOADER_HEADERS

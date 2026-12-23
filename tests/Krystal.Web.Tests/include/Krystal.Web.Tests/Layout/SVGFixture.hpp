@@ -1,15 +1,19 @@
 ﻿#pragma once
 
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/Layout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include <algorithm>
 #include <cmath>
 #include <format>
+#include <numbers>
 #include <string>
 
 namespace krys::web::layout::tests
@@ -126,6 +130,90 @@ namespace krys::web::layout::tests
                             round(transform.D()), round(transform.E()), round(transform.F()));
       }
       return dump;
+    }
+
+    /// @brief The text of the `<text>` with @p id: each run of characters that follow one another, and where
+    /// it starts and ends. After that, how far they're turned clockwise (`@`) from running to the right,
+    /// stretched (`*`), and their alphabetic baseline is below the text position (`v`), if at all. Spaces are
+    /// shown as underscores.
+    KRYS_NODISCARD std::string TextOf(utf8_stringview id) const noexcept
+    {
+      auto round = [](double value)
+      {
+        // Without a -0.
+        return std::round(value * 100) / 100 + 0.0;
+      };
+      REQUIRE((*this)[id].Text);
+      const auto &text = *(*this)[id].Text;
+      const auto &style = text.Block.GeneratingBox->Style();
+      auto lineAngle = style.GetWritingMode().IsHorizontal()     ? 0.f
+                       : style.GetWritingMode().IsLineOverLeft() ? -90.f
+                                                                 : 90.f;
+      auto point = [&](double x, double y)
+      {
+        return std::format("{},{}", round(x), round(y));
+      };
+
+      struct Piece
+      {
+        std::string Text;
+        std::string Start;
+        std::string End;
+        std::string Rest;
+      };
+
+      List<Piece> pieces;
+      for (const auto &run : text.Runs)
+      {
+        const auto &fragment = text.FragmentOf(run);
+        for (const auto &character : run.Characters)
+        {
+          auto shown =
+            utf8_string(fragment.RenderedText).substr(character.Start, character.End - character.Start);
+          std::ranges::replace_if(shown, krys::text::IsASCIIWhitespace<char8>, u8'_');
+          auto piece = Piece {.Text = css::tests::ToNarrow(shown), .Rest = character.IsHidden ? " off" : ""};
+          if (!character.IsHidden)
+          {
+            auto angle = std::remainder(character.Angle + lineAngle, 360.f);
+            auto radians = angle * std::numbers::pi / 180;
+            auto isRightToLeft = fragment.Direction == krys::text::TextDirection::RTL;
+            auto advance = (isRightToLeft ? -1 : 1) * character.Width * character.Stretch / text.Zoom;
+            auto [x, y] = std::pair(character.Position.X(), character.Position.Y());
+            piece.Start = point(x, y);
+            piece.End = point(x + advance * std::cos(radians), y + advance * std::sin(radians));
+            piece.Rest += round(angle) != 0 ? std::format(" @{}", round(angle)) : "";
+            piece.Rest += round(character.Stretch) != 1 ? std::format(" *{}", round(character.Stretch)) : "";
+            piece.Rest += round(run.Baseline) != 0 ? std::format(" v{}", round(run.Baseline)) : "";
+          }
+          if (!pieces.empty() && pieces.back().Rest == piece.Rest && pieces.back().End == piece.Start)
+          {
+            pieces.back().Text += piece.Text;
+            pieces.back().End = piece.End;
+            continue;
+          }
+          pieces.push_back(krys::move(piece));
+        }
+      }
+      std::string dump;
+      for (const auto &piece : pieces)
+      {
+        dump += (dump.empty() ? "" : " | ") + piece.Text
+                + (piece.Start.empty() ? "" : " " + piece.Start + ">" + piece.End) + piece.Rest;
+      }
+      return dump;
+    }
+
+    /// @brief The object bounding box of the element with @p id.
+    KRYS_NODISCARD std::string BoundsOf(utf8_stringview id) const noexcept
+    {
+      const auto &box = (*this)[id].ObjectBoundingBox;
+      auto round = [](double value)
+      {
+        return std::round(value * 100) / 100 + 0.0;
+      };
+      return box ? std::format("{},{} {}x{}", round(box->X()), round(box->Y()), round(box->Width()),
+                               round(box->Height()))
+                 : "none";
     }
 
   private:

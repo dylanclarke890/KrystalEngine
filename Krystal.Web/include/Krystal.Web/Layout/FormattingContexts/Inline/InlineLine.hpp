@@ -243,6 +243,12 @@ namespace krys::web::layout
         return _bidiLevel;
       }
 
+      /// @brief Whether it's the first of an SVG text chunk, which is reordered on its own.
+      KRYS_NODISCARD bool StartsTextChunk() const noexcept
+      {
+        return _startsTextChunk;
+      }
+
       KRYS_NODISCARD bool IsShapingBoundaryStart() const noexcept
       {
         return IsShapingBoundary() && *_shapingBoundary == Line::ShapingBoundary::Start;
@@ -310,6 +316,7 @@ namespace krys::web::layout
       Maybe<Text> _textContent;
       Maybe<Line::ShapingBoundary> _shapingBoundary;
       InlineLayoutUnit _textSpacingAdjustment {0};
+      bool _startsTextChunk {false};
 
       Run(const InlineSoftLineBreakItem &softLineBreakItem, const css::ComputedStyle &style,
           InlineLayoutUnit logicalLeft) noexcept;

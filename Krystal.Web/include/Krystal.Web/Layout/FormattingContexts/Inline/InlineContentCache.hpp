@@ -31,6 +31,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/LineLayoutResult.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Inline/TextChunkStarts.hpp"
 
 namespace krys::web::layout
 {
@@ -145,6 +146,7 @@ namespace krys::web::layout
   private:
     InlineItems _inlineItems;
     TextSpacingContext _textSpacingContext;
+    TextChunkStarts _textChunkStarts;
 
     Maybe<LineLayoutResult> _maximumIntrinsicWidthLineContent;
     Maybe<InlineLayoutUnit> _minimumContentSize;
@@ -161,6 +163,17 @@ namespace krys::web::layout
     KRYS_NODISCARD InlineItems &GetInlineItems() noexcept
     {
       return _inlineItems;
+    }
+
+    /// @brief Where its text chunks start, if it's SVG text.
+    KRYS_NODISCARD const TextChunkStarts &GetTextChunkStarts() const noexcept
+    {
+      return _textChunkStarts;
+    }
+
+    void SetTextChunkStarts(TextChunkStarts starts) noexcept
+    {
+      _textChunkStarts = krys::move(starts);
     }
 
     void SetMaximumIntrinsicWidthLineContent(LineLayoutResult lineContent) noexcept

@@ -114,6 +114,13 @@ namespace krys::web::layout
       return _hasTrailingSoftHyphen;
     }
 
+    /// @brief Whether an SVG text chunk starts with it, so it's never in the same run as what's before it.
+    /// @see https://svgwg.org/svg2-draft/text.html#TermTextChunk
+    KRYS_NODISCARD bool StartsTextChunk() const noexcept
+    {
+      return _startsTextChunk;
+    }
+
     KRYS_NODISCARD Maybe<InlineLayoutUnit> Width() const noexcept
     {
       return _hasWidth ? Maybe<InlineLayoutUnit> {_width} : Maybe<InlineLayoutUnit> {};

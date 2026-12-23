@@ -139,12 +139,10 @@ namespace krys::web::layout
       return false;
     }
 
-    void ReplaceNonPreservedNewLineAndTabCharactersAndAppend(const InlineTextBox &inlineTextBox,
+    void ReplaceNonPreservedNewLineAndTabCharactersAndAppend(utf8_stringview textContent,
                                                              StringBuilder &paragraphContentBuilder) noexcept
     {
       // ubidi prefers non-preserved new lines/tabs as space characters.
-      krys_debug_assert(!TextUtil::ShouldPreserveNewline(inlineTextBox));
-      auto textContent = utf8_stringview {inlineTextBox.Content()};
       auto contentLength = textContent.length();
       size_t nonReplacedContentStartPosition = 0;
       // New lines and tabs are ASCII, so they can't be part of a longer UTF-8 sequence.
@@ -322,8 +320,9 @@ namespace krys::web::layout
 
     using InlineItemOffsetList = List<Maybe<size_t>>;
 
+    /// @param inlineItemOffsetList Given the offset of the item that starts the paragraph, if there is one.
     inline void HandleBidiParagraphStart(StringBuilder &paragraphContentBuilder,
-                                         InlineItemOffsetList &inlineItemOffsetList,
+                                         InlineItemOffsetList *inlineItemOffsetList,
                                          BidiContextStack &bidiContextStack) noexcept
     {
       // Bidi handling requires us to close all the nested bidi contexts at the end of the line triggered by
@@ -334,14 +333,19 @@ namespace krys::web::layout
       UnwindBidiContextStack(paragraphContentBuilder, bidiContextStack, copyOfBidiStack,
                              blockLevelBidiContextIndex);
 
-      inlineItemOffsetList.emplace_back(paragraphContentBuilder.Length());
+      if (inlineItemOffsetList)
+      {
+        inlineItemOffsetList->emplace_back(paragraphContentBuilder.Length());
+      }
       paragraphContentBuilder.Append(text::NewlineCharacter);
 
       RewindBidiContextStack(paragraphContentBuilder, bidiContextStack, copyOfBidiStack,
                              blockLevelBidiContextIndex);
     }
 
+    /// @param textChunkStarts Where SVG's text chunks start, each of which is reordered by itself.
     inline void BuildBidiParagraph(const css::ComputedStyle &rootStyle, const InlineItemList &inlineItemList,
+                                   const TextChunkStarts &textChunkStarts,
                                    StringBuilder &paragraphContentBuilder,
                                    InlineItemOffsetList &inlineItemOffsetList) noexcept
     {
@@ -360,8 +364,9 @@ namespace krys::web::layout
         if (inlineItem.IsText() || inlineItem.IsSoftLineBreak())
         {
           auto *inlineTextBox = DynamicDowncast<InlineTextBox>(layoutBox);
+          auto hasTextChunkStart = textChunkStarts.contains(inlineTextBox);
           auto mayAppendTextContentAsOneEntry =
-            inlineTextBox && !TextUtil::ShouldPreserveNewline(*inlineTextBox);
+            inlineTextBox && !TextUtil::ShouldPreserveNewline(*inlineTextBox) && !hasTextChunkStart;
           if (mayAppendTextContentAsOneEntry)
           {
             // Append the entire InlineTextBox content and keep track of individual inline item positions as
@@ -369,7 +374,8 @@ namespace krys::web::layout
             if (lastInlineTextBox != &layoutBox)
             {
               inlineTextBoxOffset = paragraphContentBuilder.Length();
-              ReplaceNonPreservedNewLineAndTabCharactersAndAppend(*inlineTextBox, paragraphContentBuilder);
+              ReplaceNonPreservedNewLineAndTabCharactersAndAppend(inlineTextBox->Content(),
+                                                                  paragraphContentBuilder);
               lastInlineTextBox = &layoutBox;
             }
             auto *inlineTextItem = DynamicDowncast<InlineTextItem>(inlineItem);
@@ -380,12 +386,24 @@ namespace krys::web::layout
           }
           else if (auto *inlineTextItem = DynamicDowncast<InlineTextItem>(inlineItem))
           {
+            if (hasTextChunkStart && inlineTextItem->StartsTextChunk() && !paragraphContentBuilder.IsEmpty())
+            {
+              HandleBidiParagraphStart(paragraphContentBuilder, nullptr, bidiContextStack);
+            }
             inlineItemOffsetList.emplace_back(paragraphContentBuilder.Length());
-            paragraphContentBuilder.Append(inlineTextItem->Content());
+            if (TextUtil::ShouldPreserveNewline(*inlineTextBox))
+            {
+              paragraphContentBuilder.Append(inlineTextItem->Content());
+            }
+            else
+            {
+              ReplaceNonPreservedNewLineAndTabCharactersAndAppend(inlineTextItem->Content(),
+                                                                  paragraphContentBuilder);
+            }
           }
           else if (Is<InlineSoftLineBreakItem>(inlineItem))
           {
-            HandleBidiParagraphStart(paragraphContentBuilder, inlineItemOffsetList, bidiContextStack);
+            HandleBidiParagraphStart(paragraphContentBuilder, &inlineItemOffsetList, bidiContextStack);
           }
           else
           {
@@ -419,7 +437,7 @@ namespace krys::web::layout
         // NOLINTBEGIN(bugprone-branch-clone): one branch per kind of item.
         else if (inlineItem.IsHardLineBreak())
         {
-          HandleBidiParagraphStart(paragraphContentBuilder, inlineItemOffsetList, bidiContextStack);
+          HandleBidiParagraphStart(paragraphContentBuilder, &inlineItemOffsetList, bidiContextStack);
         }
         else if (inlineItem.IsWordBreakOpportunity())
         {
@@ -447,7 +465,7 @@ namespace krys::web::layout
         }
         else if (inlineItem.IsBlock())
         {
-          HandleBidiParagraphStart(paragraphContentBuilder, inlineItemOffsetList, bidiContextStack);
+          HandleBidiParagraphStart(paragraphContentBuilder, &inlineItemOffsetList, bidiContextStack);
         }
         else
         {
@@ -847,7 +865,8 @@ namespace krys::web::layout
     StringBuilder paragraphContentBuilder;
     InlineItemOffsetList inlineItemOffsets;
     inlineItemOffsets.reserve(inlineItemList.size());
-    BuildBidiParagraph(Root().Style(), inlineItemList, paragraphContentBuilder, inlineItemOffsets);
+    BuildBidiParagraph(Root().Style(), inlineItemList, GetInlineContentCache().GetTextChunkStarts(),
+                       paragraphContentBuilder, inlineItemOffsets);
     if (paragraphContentBuilder.IsEmpty())
     {
       // Style may trigger visual reordering even on a completely empty content.
@@ -1189,11 +1208,13 @@ namespace krys::web::layout
         inlineTextBox, {}, static_cast<uint32>(contentLength), text::DefaultLeftToRightBidiLevel, false, {}));
     }
 
-    // SVG text splits its items at text chunks, which the cache doesn't know about. A box tree built without
-    // renderers has no SVG text yet.
+    // SVG text splits its items at text chunks, which the cache doesn't know about.
     auto *renderer = inlineTextBox.RendererForIntegration();
-    auto isSVGText = renderer && renderer->IsRenderSVGInlineText();
-    if (!partialContentOffset && !isSVGText
+    auto isSVGTextRenderer = renderer && renderer->IsRenderSVGInlineText();
+    const auto &textChunkStarts = GetInlineContentCache().GetTextChunkStarts();
+    auto chunkStarts = textChunkStarts.find(&inlineTextBox);
+    auto hasChunkStarts = chunkStarts != textChunkStarts.end();
+    if (!partialContentOffset && !isSVGTextRenderer && !hasChunkStarts
         && BuildInlineItemListForTextFromBreakingPositionsCache(inlineTextBox, inlineItemList))
     {
       if (!_textContentPopulatedFromCache)
@@ -1213,19 +1234,34 @@ namespace krys::web::layout
     krys_debug_assert(currentPosition <= contentLength);
 
     // Each SVG text chunk starts an item (and so a text box) of its own.
+    auto startsTextChunk = [&](size_t position)
+    {
+      return hasChunkStarts ? std::ranges::binary_search(chunkStarts->second, position)
+                            : isSVGTextRenderer && TextUtil::StartsSVGTextChunk(inlineTextBox, position);
+    };
     auto endBeforeNextSVGTextChunk = [&](size_t start, size_t end)
     {
-      if (isSVGText)
+      if (hasChunkStarts)
+      {
+        auto next = std::ranges::upper_bound(chunkStarts->second, start);
+        return next != chunkStarts->second.end() ? std::min(*next, end) : end;
+      }
+      if (isSVGTextRenderer)
       {
         for (auto position = start + 1; position < end; ++position)
         {
-          if (TextUtil::StartsSVGTextChunk(inlineTextBox, position))
+          if (startsTextChunk(position))
           {
             return position;
           }
         }
       }
       return end;
+    };
+    auto append = [&](InlineTextItem item)
+    {
+      item._startsTextChunk = startsTextChunk(item.Start());
+      inlineItemList.push_back(item);
     };
 
     auto handleSegmentBreak = [&]
@@ -1264,14 +1300,14 @@ namespace krys::web::layout
         // should transition this logic to line breaking.
         for (size_t offset = 0; offset < whitespaceContent->Length; ++offset)
         {
-          inlineItemList.push_back(InlineTextItem::CreateWhitespaceItem(
+          append(InlineTextItem::CreateWhitespaceItem(
             inlineTextBox, static_cast<uint32>(currentPosition + offset), 1,
             text::DefaultLeftToRightBidiLevel, whitespaceContent->IsWordSeparator, {}));
         }
       }
       else
       {
-        inlineItemList.push_back(InlineTextItem::CreateWhitespaceItem(
+        append(InlineTextItem::CreateWhitespaceItem(
           inlineTextBox, static_cast<uint32>(currentPosition), static_cast<uint32>(whitespaceContent->Length),
           text::DefaultLeftToRightBidiLevel, whitespaceContent->IsWordSeparator, {}));
       }
@@ -1305,7 +1341,7 @@ namespace krys::web::layout
         endPosition = chunkEnd;
         hasTrailingSoftHyphen = false;
       }
-      inlineItemList.push_back(InlineTextItem::CreateNonWhitespaceItem(
+      append(InlineTextItem::CreateNonWhitespaceItem(
         inlineTextBox, startPosition, endPosition - startPosition, text::DefaultLeftToRightBidiLevel,
         hasTrailingSoftHyphen, {}));
       currentPosition = endPosition;

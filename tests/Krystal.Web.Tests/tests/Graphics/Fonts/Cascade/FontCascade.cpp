@@ -4,6 +4,8 @@
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
+#include <format>
+#include <string>
 
 namespace krys::web::tests
 {
@@ -172,6 +174,51 @@ namespace krys::web::tests
       // A character's continuation bytes have empty rects at its end.
       CHECK(rects[2] == LayoutRect {32, 0, 0, 20});
       CHECK(rects[3] == LayoutRect {32, 0, 0, 20});
+    }
+  }
+
+  TEST_CASE("FontCascade: typographic characters",
+            "[Graphics][FontCascade][css-text:typographic-character-unit]")
+  {
+    auto cascade = Ahem(10);
+    // Each as its bytes, and where it is.
+    auto charactersOf = [](const FontCascade &font, const TextRun &run)
+    {
+      std::string result;
+      for (const auto &character : font.TypographicCharacters(run))
+      {
+        result +=
+          std::format("{}-{} {:g}+{:g} ", character.Start, character.End, character.Left, character.Width);
+      }
+      return result;
+    };
+
+    CHECK(charactersOf(cascade, {.Text = u8""}).empty());
+    CHECK(charactersOf(cascade, {.Text = u8"a\u4E00 b"}) == "0-1 0+10 1-4 10+10 4-5 20+10 5-6 30+10 ");
+    // From right to left, the first is on the right.
+    CHECK(charactersOf(cascade, {.Text = u8"abc", .Direction = text::TextDirection::RTL})
+          == "0-1 20+10 1-2 10+10 2-3 0+10 ");
+    // Spacing is part of what it's on.
+    cascade.SetLetterSpacing(2);
+    cascade.SetWordSpacing(4);
+    CHECK(charactersOf(cascade, {.Text = u8"a b"}) == "0-1 0+12 1-2 12+16 2-3 28+12 ");
+
+    SECTION("Characters that go together")
+    {
+      FontCascadeDescription description;
+      description.Families = {StringAtom {u8"Liberation Sans"}};
+      description.SetComputedSize(20);
+      FontCascade font {krys::move(description)};
+      font.Update();
+      auto e = font.Width(u8"e");
+      auto a = font.Width(u8"a");
+      // An accent goes with its letter, whichever way they run.
+      CHECK(charactersOf(font, {.Text = u8"e\u0301a"}) == std::format("0-3 0+{:g} 3-4 {:g}+{:g} ", e, e, a));
+      CHECK(charactersOf(font, {.Text = u8"e\u0301a", .Direction = text::TextDirection::RTL})
+            == std::format("0-3 {:g}+{:g} 3-4 0+{:g} ", a, e, a));
+      // So does what's joined to it, and an emoji's parts go together whether the font has them or not.
+      CHECK(font.TypographicCharacters({.Text = u8"a\u200Db"}).size() == 2);
+      CHECK(font.TypographicCharacters({.Text = u8"\U0001F469\u200D\U0001F4BB!"}).size() == 2);
     }
   }
 

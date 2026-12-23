@@ -489,7 +489,7 @@ namespace krys::web::layout
       {
         return true;
       }
-      if (TextUtil::StartsSVGTextChunk(inlineTextItem.GetInlineTextBox(), inlineTextItem.Start()))
+      if (inlineTextItem.StartsTextChunk())
       {
         return true;
       }
@@ -667,7 +667,7 @@ namespace krys::web::layout
       {
         return true;
       }
-      if (TextUtil::StartsSVGTextChunk(inlineTextItem.GetInlineTextBox(), inlineTextItem.Start()))
+      if (inlineTextItem.StartsTextChunk())
       {
         return true;
       }
@@ -1107,7 +1107,8 @@ namespace krys::web::layout
                                                          : Type::Text),
         _layoutBox(&inlineTextItem.LayoutBox()), _style(&style), _logicalLeft(logicalLeft),
         _logicalWidth(logicalWidth), _bidiLevel(inlineTextItem.BidiLevel()),
-        _shapingBoundary(shapingBoundary), _textSpacingAdjustment(textSpacingAdjustment)
+        _shapingBoundary(shapingBoundary), _textSpacingAdjustment(textSpacingAdjustment),
+        _startsTextChunk(inlineTextItem.StartsTextChunk())
   {
     size_t length = inlineTextItem.Length();
     auto whitespaceType = TrailingWhitespaceType(inlineTextItem);

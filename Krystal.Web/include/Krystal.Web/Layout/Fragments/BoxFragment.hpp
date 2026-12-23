@@ -16,6 +16,7 @@
 namespace krys::web
 {
   class StyleImage;
+  struct TextRun;
 }
 
 namespace krys::web::css
@@ -61,6 +62,10 @@ namespace krys::web::layout
     /// @brief For text, what it shows once white space is processed.
     utf8_string RenderedText;
 
+    /// @brief For text that starts with a word separator, the `word-spacing` to the left of it on its line,
+    /// which is part of the separator but not of this.
+    float LeadingWordSpacing {0.f};
+
     /// @brief For text, how far it starts from the start of the line's content, which tab stops are measured
     /// from.
     float TextLogicalLeft {0};
@@ -99,6 +104,10 @@ namespace krys::web::layout
     /// @brief The style it's painted with: its box's first-line style on the first formatted line, or else
     /// its own.
     KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
+
+    /// @brief For text, the run it's drawn as: what it shows, or for text combined upright, its text box's
+    /// content.
+    KRYS_NODISCARD TextRun Run() const noexcept;
   };
 
   /// @brief What an image that hasn't loaded, or failed to, shows in place of it.

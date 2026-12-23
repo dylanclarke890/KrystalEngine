@@ -40,6 +40,6 @@ namespace krys::web
       return true;
     }
     auto *element = DynamicDowncast<SVGElement>(child);
-    return element && (Is<SVGAElement>(*element) || Is<SVGTSpanElement>(*element));
+    return element && element->IsValid() && (Is<SVGAElement>(*element) || Is<SVGTSpanElement>(*element));
   }
 }
