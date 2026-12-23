@@ -30,6 +30,7 @@
 #include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include <cmath>
@@ -361,12 +362,10 @@ namespace krys::web
     return ImageDrawResult::DidDraw;
   }
 
-  void Image::ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                         SizeF &intrinsicRatio) noexcept
+  ImageNaturalDimensions Image::NaturalDimensions() const noexcept
   {
-    intrinsicRatio = Size();
-    intrinsicWidth = intrinsicRatio.Width();
-    intrinsicHeight = intrinsicRatio.Height();
+    auto size = Size();
+    return {.Width = size.Width(), .Height = size.Height(), .Ratio = size};
   }
 
   SizeF Image::SourceSize(img::ImageOrientation orientation) const noexcept

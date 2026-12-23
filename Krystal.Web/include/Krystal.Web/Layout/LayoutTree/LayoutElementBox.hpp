@@ -33,7 +33,9 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 
 namespace krys::web
@@ -63,9 +65,9 @@ namespace krys::web::layout
       LayoutSize IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
 
-      /// @brief The natural size of what it shows, which `object-fit` fits, if its size containment leaves
-      /// it another.
-      Maybe<LayoutSize> ObjectSize {};
+      /// @brief The natural dimensions of what it shows, which `object-fit` fits, if its size containment
+      /// leaves it others.
+      Maybe<ImageNaturalDimensions> ObjectDimensions {};
 
       /// @brief Its natural width over its height, where it isn't its natural size's: an `<svg>`'s view
       /// box's.
@@ -79,20 +81,26 @@ namespace krys::web::layout
 
       /// @brief The image it shows, if it has one.
       RefPtr<web::Image> Image {};
+
+      /// @brief That image's URL, whose fragment may name the view that an SVG image shows.
+      net::Url ImageUrl {};
+
+      KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions() const noexcept;
     };
 
   private:
     struct ReplacedData
     {
       EnumSet<ListMarkerAttribute> ListMarkerAttributes;
-      Pair<int32, int32> LayoutBounds;
+      Pair<float, float> LayoutBounds;
       Maybe<LayoutSize> IntrinsicSize;
       Maybe<LayoutUnit> IntrinsicRatio;
-      Maybe<LayoutSize> ObjectSize;
+      ImageNaturalDimensions ObjectDimensions;
       Maybe<double> NaturalRatio;
       bool HasNaturalWidth {true};
       bool HasNaturalHeight {true};
       RefPtr<web::Image> Image;
+      net::Url ImageUrl;
       UniquePtr<ElementBox> Content;
     };
 
@@ -188,8 +196,8 @@ namespace krys::web::layout
 
     KRYS_NODISCARD LayoutUnit IntrinsicRatio() const noexcept;
 
-    /// @brief The natural size of what it shows, whatever its size containment.
-    KRYS_NODISCARD LayoutSize ObjectSize() const noexcept;
+    /// @brief The natural dimensions of what it shows, whatever its size containment.
+    KRYS_NODISCARD ImageNaturalDimensions ObjectDimensions() const noexcept;
 
     KRYS_NODISCARD bool HasAspectRatio() const noexcept;
 
@@ -213,6 +221,13 @@ namespace krys::web::layout
     KRYS_NODISCARD web::Image *GetImage() const noexcept
     {
       return _replacedData ? _replacedData->Image.get() : nullptr;
+    }
+
+    /// @brief The URL of the image a replaced box shows.
+    KRYS_NODISCARD const net::Url &ImageUrl() const noexcept
+    {
+      krys_debug_assert(_replacedData);
+      return _replacedData->ImageUrl;
     }
 
     /// @brief The box that holds those of an `<svg>`'s content. It isn't a child, as nothing around a
@@ -240,14 +255,14 @@ namespace krys::web::layout
     }
 
     // FIXME: This is temporary until after list marker content is accessible by IFC (webkit.org/b/294342)
-    void SetListMarkerLayoutBounds(Pair<int32, int32> layoutBounds) noexcept
+    void SetListMarkerLayoutBounds(Pair<float, float> layoutBounds) noexcept
     {
       _replacedData->LayoutBounds = layoutBounds;
     }
 
-    KRYS_NODISCARD Pair<int32, int32> LayoutBoundsForListMarker() const noexcept
+    KRYS_NODISCARD Pair<float, float> LayoutBoundsForListMarker() const noexcept
     {
-      return _replacedData ? _replacedData->LayoutBounds : Pair<int32, int32> {};
+      return _replacedData ? _replacedData->LayoutBounds : Pair<float, float> {};
     }
 
     KRYS_NODISCARD RenderElement *RendererForIntegration() const noexcept;

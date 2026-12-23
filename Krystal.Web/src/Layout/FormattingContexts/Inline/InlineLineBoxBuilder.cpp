@@ -494,16 +494,15 @@ namespace krys::web::layout
       {
         if (layoutBox.IsListMarkerImage())
         {
-          setVerticalProperties({ascent->ToFloat(), marginBoxHeight - ascent->ToFloat()});
+          setVerticalProperties({ascent->ToFloat(), marginBoxHeight - ascent->ToFloat()}, false);
           return;
         }
         // Special list marker handling. Text driven list markers behave as text when it comes to layout
         // bounds/ascent descent. This needs to consult the list marker's style (and not the root) because we
         // don't follow the DOM insertion point in case like this: <li><div>content</div></li> where the list
         // marker ends up inside the <div> and the <div>'s style != <li>'s style.
-        auto listMarkerLayoutBounds = layoutBox.LayoutBoundsForListMarker();
-        inlineLevelBox.SetLayoutBounds({static_cast<InlineLayoutUnit>(listMarkerLayoutBounds.first),
-                                        static_cast<InlineLayoutUnit>(listMarkerLayoutBounds.second)});
+        auto [boundsAscent, boundsDescent] = layoutBox.LayoutBoundsForListMarker();
+        inlineLevelBox.SetLayoutBounds({boundsAscent, boundsDescent});
 
         auto &fontMetrics = inlineLevelBox.PrimarymetricsOfPrimaryFont();
         auto fontBaseline = lineBox.BaselineType();
@@ -514,7 +513,7 @@ namespace krys::web::layout
         inlineLevelBox.SetLogicalHeight(marginBoxHeight);
         return;
       }
-      setVerticalProperties({marginBoxHeight, {}});
+      setVerticalProperties({marginBoxHeight, {}}, false);
       return;
     }
     if (inlineLevelBox.IsAtomicInlineBox())

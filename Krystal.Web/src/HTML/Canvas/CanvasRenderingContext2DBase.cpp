@@ -55,6 +55,7 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/PixelBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Images/SourceImage.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
@@ -1766,11 +1767,8 @@ namespace krys::web::html
     }
 
     // Image may have a zero-width or a zero-height.
-    float intrinsicWidth = 0;
-    float intrinsicHeight = 0;
-    SizeF intrinsicRatio;
-    cachedImage->ComputeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
-    if (intrinsicWidth == 0 || intrinsicHeight == 0)
+    auto natural = cachedImage->NaturalDimensions();
+    if (!natural.Width.value_or(0) || !natural.Height.value_or(0))
     {
       return RefPtr<CanvasPattern> {};
     }
@@ -1802,11 +1800,8 @@ namespace krys::web::html
     }
 
     // Image may have a zero-width or a zero-height.
-    float intrinsicWidth = 0;
-    float intrinsicHeight = 0;
-    SizeF intrinsicRatio;
-    cachedImage->ComputeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
-    if (intrinsicWidth == 0 || intrinsicHeight == 0)
+    auto natural = cachedImage->NaturalDimensions();
+    if (!natural.Width.value_or(0) || !natural.Height.value_or(0))
     {
       return RefPtr<CanvasPattern> {};
     }

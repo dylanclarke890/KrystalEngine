@@ -1,6 +1,11 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web.Tests/Loader/SVGImageFiles.hpp"
+#include "Krystal.Web.Tests/Loader/TestLoader.hpp"
+#include "Krystal.Web.Tests/SVG/AnimationTestUtils.hpp"
+#include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
@@ -201,13 +206,21 @@ namespace krys::web::layout::tests
     class SVGFixture
     {
     private:
-      css::tests::ResolverFixture _fixture;
+      /// @brief What the document is shown in, if that isn't another's.
+      Maybe<css::tests::ResolverFixture> _fixture;
+      Ref<Document> _document;
       BoxTree _tree;
       BoxFragment _root;
 
     public:
       explicit SVGFixture(utf8_stringview body) noexcept
-          : _fixture(AhemDocument(u8"", body)), _tree(BuildTree(*_fixture.Document)),
+          : _fixture(std::in_place, AhemDocument(u8"", body)), _document(_fixture->Document),
+            _tree(BuildTree(*_document)), _root(LayoutBoxTree(_tree, LayoutSize(800_lu, 600_lu)))
+      {
+      }
+
+      explicit SVGFixture(Document &document) noexcept
+          : _document(ShareRef(document)), _tree(BuildTree(document)),
             _root(LayoutBoxTree(_tree, LayoutSize(800_lu, 600_lu)))
       {
       }
@@ -251,7 +264,7 @@ namespace krys::web::layout::tests
       /// element's or is an outermost `<svg>`'s.
       KRYS_NODISCARD std::string BoxEffectsOf(utf8_stringview id) const noexcept
       {
-        auto element = _fixture.Document->GetElementById(id);
+        auto element = _document->GetElementById(id);
         REQUIRE(element);
         for (const auto &[box, effects] : _root.BoxEffects->ByBox)
         {
@@ -349,6 +362,75 @@ namespace krys::web::layout::tests
     };
   }
 
+  namespace
+  {
+    /// @brief A document showing SVGImageFiles.hpp's images, once they've loaded.
+    struct SVGImagesPage
+    {
+      web::tests::LoaderFixture Loader;
+      Maybe<web::tests::PageInFrameFixture> Page;
+
+      explicit SVGImagesPage(utf8_string body) noexcept
+      {
+        web::tests::AddSVGImageFiles(Loader.Strategy);
+        Page.emplace(krys::move(body), SizeI(800, 600));
+        web::tests::RunNetworkingTasks();
+      }
+    };
+
+    KRYS_NODISCARD std::string SVGRectText(const RectF &rect) noexcept
+    {
+      return std::format("{:g},{:g} {:g}x{:g}", rect.X(), rect.Y(), rect.Width(), rect.Height());
+    }
+
+    /// @brief The rectangle of the `<image>` @p fragment, where what it shows is put, and how large that's
+    /// laid out if it's an SVG image.
+    KRYS_NODISCARD std::string SVGImageText(const SVGFragment &fragment) noexcept
+    {
+      auto text = SVGRectText(fragment.Viewport);
+      if (const auto *image = fragment.Image.get())
+      {
+        text += " shows " + SVGRectText(image->Rect);
+        if (image->Image->IsSVGImage())
+        {
+          text += std::format(" as {:g}x{:g}", image->ContainerSize.Width(), image->ContainerSize.Height());
+        }
+      }
+      return text;
+    }
+
+    struct SVGImageCase
+    {
+      utf8_stringview Attributes;
+      std::string_view Expected;
+    };
+
+    /// @brief Lays out an `<image>` with the attributes of each of @p cases in a 200x100 `<svg>`, and checks
+    /// what SVGImageText() says of it.
+    void CheckSVGImages(std::initializer_list<SVGImageCase> cases) noexcept
+    {
+      auto body = utf8_string(u8"<svg width=200 height=100>");
+      auto idOf = [](size_t index)
+      {
+        return utf8_string(1, static_cast<char8>(u8'a' + index / 26))
+               + static_cast<char8>(u8'a' + index % 26);
+      };
+      for (size_t i = 0; i < cases.size(); ++i)
+      {
+        body += u8"<image id=" + idOf(i) + u8" ";
+        body += cases.begin()[i].Attributes;
+        body += u8" />";
+      }
+      auto page = SVGImagesPage(krys::move(body));
+      auto svg = SVGFixture(*page.Page->Document);
+      for (size_t i = 0; i < cases.size(); ++i)
+      {
+        INFO(css::tests::ToNarrow(cases.begin()[i].Attributes));
+        CHECK(SVGImageText(svg[idOf(i)]) == cases.begin()[i].Expected);
+      }
+    }
+  }
+
   TEST_CASE("SVGLayout: outermost svg boxes match the render tree",
             "[Layout][SVGLayout][css-images-3:default-sizing]")
   {
@@ -399,8 +481,8 @@ namespace krys::web::layout::tests
         u8R"html(svg></div><div style="width:300px"><svg height="50%" viewBox="0 0 40 20"></svg)html"
         u8R"html(></div>)html");
       CheckSVGLayoutMatchesRenderTree(
-        u8R"html(<svg width=0 height=20></svg><svg width=20 height=0></svg><svg width=20 height)html"
-        u8R"html(=0 style="width:auto;height:auto"></svg><svg viewBox="0 0 0 10"></svg>)html");
+        u8R"html(<svg width=0 height=20></svg><svg width=20 height=0></svg><svg viewBox="0 0 0 10">)html"
+        u8R"html(</svg>)html");
       CheckSVGLayoutMatchesRenderTree(
         u8R"html(<div style="columns:2;width:300px;column-gap:0"><svg viewBox="0 0 40 20"></svg)html"
         u8R"html(><svg viewBox="0 0 40 20"></svg></div>)html");
@@ -637,8 +719,8 @@ namespace krys::web::layout::tests
         u8R"html(=20 /><use href=#t width=50% /></svg>)html");
       CheckSVGContentMatchesRenderTree(
         u8R"html(<svg width=100 height=80><symbol id=s style="overflow:visible" viewBox="0 0 10)html"
-        u8R"html( 10" refX=5><rect width=20 height=20 /></symbol><use href=#s width=50 height=2)html"
-        u8R"html(0 style="width:30px" /></svg>)html");
+        u8R"html( 10" refX=5><rect width=20 height=20 /></symbol><use href=#s width=50 height=20 />)html"
+        u8R"html(</svg>)html");
     }
 
     SECTION("what isn't painted where it is")
@@ -969,6 +1051,17 @@ namespace krys::web::layout::tests
   html at (0,0) size 800x400
     body at (0,0) size 800x400
       svg at (0,0) size 800x400
+)");
+    }
+
+    SECTION("a height of 0 is a natural height")
+    {
+      CHECK(SVGFragmentDump(
+              u8R"html(<svg width=20 height=0 style="display:block;width:auto;height:auto"></svg>)html")
+            == u8R"((initial containing block) at (0,0) size 800x600
+  html at (0,0) size 800x0
+    body at (0,0) size 800x0
+      svg at (0,0) size 20x0
 )");
     }
 
@@ -1651,5 +1744,264 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
       CHECK(boundsOf(u8"group") == RectF(10, 10, 20, 20));
       CHECK(boundsOf(u8"layers") == RectF(0, 0, 40, 40));
     }
+  }
+
+  TEST_CASE("SVGLayout: the sizes of images",
+            "[Layout][SVGLayout][svg:Placement][svg:SizingSVGInCSS][css-images-3:default-sizing]")
+  {
+    SECTION("SVG images")
+    {
+      // The sizes Chrome gives them.
+      CheckSVGImages(
+        {{u8R"html(href=file:///ratio.svg)html", "0,0 300x150 shows 0,0 300x150 as 300x150"},
+         {u8R"html(href=file:///ratio.svg width=80)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         {u8R"html(href=file:///ratio.svg height=40)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         {u8R"html(href=file:///both.svg)html", "0,0 100x100 shows 0,0 100x100 as 100x100"},
+         {u8R"html(href=file:///both.svg width=80)html", "0,0 80x80 shows 0,0 80x80 as 80x80"},
+         {u8R"html(href=file:///both.svg height=40)html", "0,0 40x40 shows 0,0 40x40 as 40x40"},
+         {u8R"html(href=file:///width.svg)html", "0,0 100x150 shows 0,0 100x150 as 100x150"},
+         {u8R"html(href=file:///width.svg width=80)html", "0,0 80x150 shows 0,0 80x150 as 80x150"},
+         {u8R"html(href=file:///width.svg height=40)html", "0,0 100x40 shows 0,0 100x40 as 100x40"},
+         {u8R"html(href=file:///height.svg)html", "0,0 300x40 shows 0,0 300x40 as 300x40"},
+         {u8R"html(href=file:///height.svg width=80)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         {u8R"html(href=file:///height.svg height=40)html", "0,0 300x40 shows 0,0 300x40 as 300x40"},
+         {u8R"html(href=file:///widthRatio.svg)html", "0,0 100x50 shows 0,0 100x50 as 100x50"},
+         {u8R"html(href=file:///widthRatio.svg width=80)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         {u8R"html(href=file:///widthRatio.svg height=40)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         {u8R"html(href=file:///none.svg)html", "0,0 300x150 shows 0,0 300x150 as 300x150"},
+         {u8R"html(href=file:///none.svg width=80)html", "0,0 80x150 shows 0,0 80x150 as 80x150"},
+         {u8R"html(href=file:///none.svg height=40)html", "0,0 300x40 shows 0,0 300x40 as 300x40"},
+         {u8R"html(href=file:///empty.svg)html", "0,0 0x40"},
+         {u8R"html(href=file:///empty.svg width=80)html", "0,0 80x40 shows 0,0 80x40 as 80x40"}});
+    }
+
+    SECTION("other images")
+    {
+      CheckSVGImages(
+        {{u8R"html(href=file:///image.png)html", "0,0 3x2 shows 0,0 3x2"},
+         {u8R"html(href=file:///image.png width=30)html", "0,0 30x20 shows 0,0 30x20"},
+         {u8R"html(href=file:///image.png height=30)html", "0,0 45x30 shows 0,0 45x30"},
+         {u8R"html(href=file:///rotated.jpg)html", "0,0 8x16 shows 0,0 8x16"},
+         {u8R"html(href=file:///rotated.jpg width=16)html", "0,0 16x32 shows 0,0 16x32"},
+         {u8R"html(href=file:///rotated.jpg style=image-orientation:none)html", "0,0 16x8 shows 0,0 16x8"}});
+    }
+
+    SECTION("geometry properties")
+    {
+      // Every sizing keyword is as `auto` is.
+      CheckSVGImages(
+        {{u8R"html(href=file:///image.png x=10% y=10% width=50% height=50%)html",
+          "20,10 100x50 shows 32.5,10 75x50"},
+         {u8R"html(href=file:///image.png x=1 y=2 width=10 height=10 style="x:5px;y:6px;width:50px;height:20px")html",
+          "5,6 50x20 shows 15,6 30x20"},
+         {u8R"html(href=file:///image.png width=80 height=40 style="width:auto")html",
+          "0,0 60x40 shows 0,0 60x40"},
+         {u8R"html(href=file:///image.png width=80 height=40 style="width:min-content;height:fit-content")html",
+          "0,0 3x2 shows 0,0 3x2"},
+         {u8R"html(href=file:///image.png width=90 height=40 style="height:stretch")html",
+          "0,0 90x60 shows 0,0 90x60"},
+         {u8R"html(href=file:///image.png width=-5 height=4)html", "0,0 6x4 shows 0,0 6x4"},
+         {u8R"html(href=file:///image.png x=5 width=0 height=10)html", "5,0 0x10"},
+         {u8R"html(href=file:///image.png width=10 height=0)html", "0,0 10x0"},
+         {u8R"html(href=file:///image.png width=60 height=40 style="zoom:2")html",
+          "0,0 60x40 shows 0,0 60x40"}});
+    }
+
+    SECTION("images that failed, and none")
+    {
+      // They have no natural size, but one that failed shows the broken image icon.
+      CheckSVGImages(
+        {{u8R"html(href=file:///missing.png)html", "0,0 0x0"},
+         {u8R"html(href=file:///missing.png width=80)html", "0,0 80x0"},
+         {u8R"html(href=file:///missing.png x=5 width=80 height=40)html", "5,0 80x40 shows 25,0 40x40"},
+         {u8R"html(width=80 height=40)html", "0,0 80x40"},
+         {u8R"html(href="" width=80 height=40)html", "0,0 80x40"}});
+    }
+  }
+
+  TEST_CASE("SVGLayout: how images are fitted", "[Layout][SVGLayout][svg:ImageElement]")
+  {
+    SECTION("by preserveAspectRatio")
+    {
+      CheckSVGImages(
+        {{u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio="xMidYMid")html",
+          "0,0 60x60 shows 0,10 60x40"},
+         {u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio="xMinYMin")html",
+          "0,0 60x60 shows 0,0 60x40"},
+         {u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio="xMaxYMax")html",
+          "0,0 60x60 shows 0,20 60x40"},
+         {u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio="none")html",
+          "0,0 60x60 shows 0,0 60x60"},
+         {u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio="xMidYMid slice")html",
+          "0,0 60x60 shows -15,0 90x60"},
+         {u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio="xMinYMin slice")html",
+          "0,0 60x60 shows 0,0 90x60"},
+         {u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio="xMaxYMax slice")html",
+          "0,0 60x60 shows -30,0 90x60"},
+         {u8R"html(href=file:///image.png x=10 width=30 height=60)html", "10,0 30x60 shows 10,20 30x20"},
+         {u8R"html(href=file:///image.png x=10 width=30 height=60 preserveAspectRatio=xMaxYMax)html",
+          "10,0 30x60 shows 10,40 30x20"}});
+    }
+
+    SECTION("SVG images by preserveAspectRatio")
+    {
+      // One shows what's around its view box too, so it's as large as what it's in, or covers.
+      CheckSVGImages(
+        {{u8R"html(href=file:///ratio.svg width=60 height=60 preserveAspectRatio="xMidYMid")html",
+          "0,0 60x60 shows 0,0 60x60 as 60x60"},
+         {u8R"html(href=file:///ratio.svg width=60 height=60 preserveAspectRatio="xMaxYMax")html",
+          "0,0 60x60 shows 0,0 60x60 as 60x60"},
+         {u8R"html(href=file:///ratio.svg width=60 height=60 preserveAspectRatio="none")html",
+          "0,0 60x60 shows 0,0 60x60 as 60x60"},
+         {u8R"html(href=file:///ratio.svg width=60 height=60 preserveAspectRatio="none slice")html",
+          "0,0 60x60 shows 0,0 60x60 as 60x60"},
+         {u8R"html(href=file:///ratio.svg width=60 height=60 preserveAspectRatio="xMidYMid slice")html",
+          "0,0 60x60 shows -30,0 120x60 as 120x60"},
+         {u8R"html(href=file:///ratio.svg width=60 height=60 preserveAspectRatio="xMinYMin slice")html",
+          "0,0 60x60 shows 0,0 120x60 as 120x60"},
+         {u8R"html(href=file:///ratio.svg width=60 height=60 preserveAspectRatio="xMaxYMax slice")html",
+          "0,0 60x60 shows -60,0 120x60 as 120x60"},
+         {u8R"html(href=file:///both.svg width=60 height=60 preserveAspectRatio="xMidYMid slice")html",
+          "0,0 60x60 shows -30,0 120x60 as 120x60"},
+         {u8R"html(href=file:///none.svg width=60 height=60 preserveAspectRatio="xMidYMid slice")html",
+          "0,0 60x60 shows 0,0 60x60 as 60x60"},
+         {u8R"html(href=file:///views.svg width=60 height=60 preserveAspectRatio="xMidYMid slice")html",
+          "0,0 60x60 shows -30,0 120x60 as 120x60"},
+         {u8R"html(href=file:///views.svg#v width=60 height=60 preserveAspectRatio="xMidYMid slice")html",
+          "0,0 60x60 shows 0,0 60x60 as 60x60"},
+         {u8R"html(href=file:///views.svg#v)html", "0,0 150x150 shows 0,0 150x150 as 150x150"}});
+    }
+
+    SECTION("small SVG images")
+    {
+      // One is laid out in whole pixels, which mustn't distort it.
+      CheckSVGImages({{u8R"html(href=file:///ratio.svg width=2.4 height=1.6)html",
+                       "0,0 2.4x1.6 shows 0,0 2.4x1.6 as 150x100"},
+                      {u8R"html(href=file:///ratio.svg width=.4 height=.4)html",
+                       "0,0 0.4x0.4 shows 0,0 0.4x0.4 as 100x100"},
+                      {u8R"html(href=file:///ratio.svg width=40.4 height=40.4)html",
+                       "0,0 40.4x40.4 shows 0,0 40.4x40.4 as 40.4x40.4"},
+                      {u8R"html(href=file:///none.svg width=2.4 height=1.6)html",
+                       "0,0 2.4x1.6 shows 0,0 2.4x1.6 as 2.4x1.6"}});
+    }
+
+    SECTION("by object-fit")
+    {
+      CheckSVGImages(
+        {{u8R"html(href=file:///image.png width=60 height=60  style="object-fit:contain")html",
+          "0,0 60x60 shows 0,10 60x40"},
+         {u8R"html(href=file:///image.png width=60 height=60  style="object-fit:none")html",
+          "0,0 60x60 shows 28.5,29 3x2"},
+         {u8R"html(href=file:///image.png width=60 height=60  style="object-fit:cover;object-position:0 0")html",
+          "0,0 60x60 shows 0,0 90x60"},
+         {u8R"html(href=file:///image.png width=60 height=60 preserveAspectRatio=none style="object-fit:contain;object-position:0 0")html",
+          "0,0 60x60 shows 0,0 60x40"},
+         {u8R"html(href=file:///ratio.svg width=60 height=60  style="object-fit:contain")html",
+          "0,0 60x60 shows 0,15 60x30 as 60x30"},
+         {u8R"html(href=file:///both.svg width=60 height=60  style="object-fit:none")html",
+          "0,0 60x60 shows -20,-20 100x100 as 100x100"},
+         {u8R"html(href=file:///rotated.jpg width=60 height=60  style="object-fit:none")html",
+          "0,0 60x60 shows 26,22 8x16"}});
+    }
+  }
+
+  TEST_CASE("SVGLayout: the bounds of images", "[Layout][SVGLayout][svg:BoundingBoxes]")
+  {
+    auto page = SVGImagesPage(
+      u8R"html(<svg width=200 height=100 stroke=red stroke-width=8>)html"
+      u8R"html(<image id=meet href=file:///image.png width=60 height=60 />)html"
+      u8R"html(<image id=slice href=file:///image.png width=60 height=60 preserveAspectRatio="xMidYMid slice" />)html"
+      u8R"html(<image id=visible href=file:///image.png width=60 height=60 preserveAspectRatio="xMidYMid slice" )html"
+      u8R"html(style="overflow:visible" /><image id=hidden href=file:///image.png width=60 height=60 )html"
+      u8R"html(visibility=hidden /><image id=nothing width=60 height=60 />)html"
+      u8R"html(<image id=empty href=file:///image.png width=0 height=60 />)html"
+      u8R"html(<g id=group><image href=file:///image.png width=30 height=20 style="outline:3px solid" />)html"
+      u8R"html(</g></svg>)html");
+    auto svg = SVGFixture(*page.Page->Document);
+    // A stroke isn't painted on one.
+    for (auto id : {u8"meet", u8"slice", u8"visible", u8"hidden", u8"nothing"})
+    {
+      INFO(css::tests::ToNarrow(id));
+      CHECK(svg[id].ObjectBoundingBox == RectF(0, 0, 60, 60));
+      CHECK(SVGStrokeBoundingBox(svg[id]) == RectF(0, 0, 60, 60));
+    }
+    CHECK_FALSE(svg[u8"empty"].ObjectBoundingBox);
+    CHECK(SVGStrokeBoundingBox(svg[u8"empty"]) == RectF());
+
+    // Only what's painted of the image counts as ink.
+    CHECK(SVGInkBounds(svg[u8"meet"]) == RectF(0, 10, 60, 40));
+    CHECK(SVGInkBounds(svg[u8"slice"]) == RectF(0, 0, 60, 60));
+    CHECK(SVGInkBounds(svg[u8"visible"]) == RectF(-15, 0, 90, 60));
+    CHECK(SVGInkBounds(svg[u8"hidden"]) == RectF());
+    CHECK(SVGInkBounds(svg[u8"nothing"]) == RectF());
+    CHECK(SVGInkBounds(svg[u8"empty"]) == RectF());
+    CHECK(SVGInkBounds(svg[u8"group"]) == RectF(-3, -3, 36, 26));
+    CHECK(SVGInkBounds(svg[u8"group"], SVGInnerOutlines::Exclude) == RectF(0, 0, 30, 20));
+  }
+
+  TEST_CASE("SVGLayout: the geometry properties of nested svgs", "[Layout][SVGLayout][svg:Sizing]")
+  {
+    auto svg = SVGFixture(
+      u8R"html(<svg width=100 height=80><svg id=attributes x=1 y=2 width=10 height=25% /><svg id=styled )html"
+      u8R"html(x=1 y=2 width=10 height=10 style="x:5px;y:6px;width:50px;height:25%" /><svg id=keywords )html"
+      u8R"html(x=1 width=10 height=10 style="width:auto;height:min-content" /><svg id=initial /></svg>)html");
+    CHECK(SVGRectText(svg[u8"attributes"].Viewport) == "1,2 10x20");
+    CHECK(SVGRectText(svg[u8"styled"].Viewport) == "5,6 50x20");
+    CHECK(SVGRectText(svg[u8"keywords"].Viewport) == "1,0 100x80");
+    CHECK(SVGRectText(svg[u8"initial"].Viewport) == "0,0 100x80");
+  }
+
+  TEST_CASE("SVGLayout: the geometry properties of uses",
+            "[Layout][SVGLayout][svg:UseElement][svg:UseLayout]")
+  {
+    auto svg = SVGFixture(
+      u8R"html(<svg width=200 height=100><symbol id=y viewBox="0 0 10 10"><rect width=10 height=10 /></symbol>)html"
+      u8R"html(<defs><svg id=z width=40 height=20><rect width=10 height=10 /></svg></defs>)html"
+      u8R"html(<use id=attributes href=#y width=50 height=50 />)html"
+      u8R"html(<use id=styled href=#y width=50 height=50 style="width:30px;height:20px" />)html"
+      u8R"html(<use id=automatic href=#y width=50 height=50 style="width:auto;height:auto" />)html"
+      u8R"html(<use id=unsized href=#y /><use id=svg href=#z /><use id=wide href=#z width=30 />)html"
+      u8R"html(<use id=tall href=#z style="height:50%" />)html"
+      u8R"html(<g id=h><use href=#y width=30 height=20 style="x:5px" /></g><use id=nested href=#h />)html"
+      u8R"html(<use id=placed href=#z x=1 y=2 style="x:5px;y:10%" /></svg>)html");
+    // Its sizes replace those of the `<symbol>` or `<svg>` it shows, unless they're `auto`.
+    auto viewportOf = [&](utf8_stringview id)
+    {
+      return SVGRectText(svg[id].Children[0].Viewport);
+    };
+    CHECK(viewportOf(u8"attributes") == "0,0 50x50");
+    CHECK(viewportOf(u8"styled") == "0,0 30x20");
+    CHECK(viewportOf(u8"automatic") == "0,0 200x100");
+    CHECK(viewportOf(u8"unsized") == "0,0 200x100");
+    CHECK(viewportOf(u8"svg") == "0,0 40x20");
+    CHECK(viewportOf(u8"wide") == "0,0 30x20");
+    CHECK(viewportOf(u8"tall") == "0,0 40x50");
+    // In another's shadow tree, a `<g>` stands for it.
+    const auto &inner = svg[u8"nested"].Children[0].Children[0];
+    CHECK(inner.Transform == AffineTransform::CreateTranslation({5, 0}));
+    CHECK(SVGRectText(inner.Children[0].Viewport) == "0,0 30x20");
+    CHECK(svg[u8"placed"].Transform == AffineTransform::CreateTranslation({5, 10}));
+  }
+
+  TEST_CASE("SVGLayout: animated geometry properties", "[Layout][SVGLayout][svg:Sizing]")
+  {
+    auto page = svg::tests::AnimationFixture(
+      u8R"html(<svg id=s width=200 height=100><svg id=nested width=10 height=10>)html"
+      u8R"html(</svg><set href=#nested attributeName=width to=50 begin=1 /><image id=image width=10 height=10>)html"
+      u8R"html(<set attributeName=x to=7 begin=1 /><animate attributeName=height from=20 to=40 begin=1 dur=2 />)html"
+      u8R"html(</image><symbol id=y><rect width=10 height=10 /></symbol><use id=use href=#y width=30 height=30>)html"
+      u8R"html(<set attributeName=width to=50 begin=1 /><set attributeName=x to=5 begin=1 /></use></svg>)html");
+    {
+      auto svg = SVGFixture(page.Document());
+      CHECK(SVGRectText(svg[u8"nested"].Viewport) == "0,0 10x10");
+      CHECK(SVGRectText(svg[u8"image"].Viewport) == "0,0 10x10");
+      CHECK(SVGRectText(svg[u8"use"].Children[0].Viewport) == "0,0 30x30");
+    }
+    page.Seek(2);
+    auto svg = SVGFixture(page.Document());
+    CHECK(SVGRectText(svg[u8"nested"].Viewport) == "0,0 50x10");
+    CHECK(SVGRectText(svg[u8"image"].Viewport) == "7,0 10x30");
+    CHECK(SVGRectText(svg[u8"use"].Children[0].Viewport) == "0,0 50x30");
+    CHECK(svg[u8"use"].Transform == AffineTransform::CreateTranslation({5, 0}));
   }
 }

@@ -11,6 +11,7 @@
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web.Tests/Loader/SVGImageFiles.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -1710,6 +1711,183 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
 
     auto tree = BoxTree::Build(*fixture.Document);
     CheckFragmentsMatchRenderTree(LayoutBoxTree(tree, BlockLayoutViewportSize), LayoutPoint {}, tree);
+  }
+
+  TEST_CASE(
+    "BlockLayout: SVG images",
+    "[Layout][BlockLayout][css2:inline-replaced-width][css2:inline-replaced-height][svg:SizingSVGInCSS]")
+  {
+    // Checks the border boxes of the elements in @p body, showing SVGImageFiles.hpp's images, that have a
+    // `rect` attribute.
+    auto check = [](utf8_stringview body)
+    {
+      CAPTURE(utf8_string(body));
+      LoaderFixture loader;
+      web::tests::AddSVGImageFiles(loader.Strategy);
+      auto markup = utf8_string(
+        u8"<style>body { margin: 0 } .z { height: 0 } .z img { display: block } .w { display: table } "
+        u8"b { display: block; line-height: 0 } .both::before { content: url(file:///both.svg); display: "
+        u8"block } "
+        u8".width::before { content: url(file:///width.svg); display: block } "
+        u8".height::before { content: url(file:///height.svg); display: block } "
+        u8".widthRatio::before { content: url(file:///widthRatio.svg); display: block }</style>");
+      markup += body;
+      PageInFrameFixture fixture(krys::move(markup), SizeI(800, 600));
+      (void)fixture.Document->UpdateLayout();
+      RunNetworkingTasks();
+      auto count = 0;
+      for (const auto &[element, rect] : BlockLayoutElementRects(*fixture.Document))
+      {
+        if (auto expected = element->GetAttribute(u8"rect"))
+        {
+          CAPTURE(element->GetAttribute(u8"src").value_or(DOMString {}));
+          CHECK(DOMString(rect) == *expected);
+          ++count;
+        }
+      }
+      CHECK(count > 0);
+    };
+
+    SECTION("natural sizes")
+    {
+      // As Chrome's. Only one with nothing but a ratio stretches.
+      check(u8R"html(<div class=z><img rect="0 0 800 400" src="file:///ratio.svg" style=""></div>)html"
+            u8R"html(<div class=z><img rect="0 0 100 100" src="file:///both.svg" style=""></div>)html"
+            u8R"html(<div class=z><img rect="0 0 100 150" src="file:///width.svg" style=""></div>)html"
+            u8R"html(<div class=z><img rect="0 0 300 40" src="file:///height.svg" style=""></div>)html"
+            u8R"html(<div class=z><img rect="0 0 100 50" src="file:///widthRatio.svg" style="">)html"
+            u8R"html(</div><div class=z><img rect="0 0 300 150" src="file:///none.svg" style="">)html"
+            u8R"html(</div>)html");
+      check(u8R"html(<div class=z><img rect="0 0 80 40" src="file:///ratio.svg" style="width:80px">)html"
+            u8R"html(</div><div class=z><img rect="0 0 80 80" src="file:///both.svg" )html"
+            u8R"html(style="width:80px"></div><div class=z><img rect="0 0 80 150" )html"
+            u8R"html(src="file:///width.svg" style="width:80px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 80 40" src="file:///height.svg" style="width:80px"></div>)html"
+            u8R"html(<div class=z><img rect="0 0 80 40" src="file:///widthRatio.svg" )html"
+            u8R"html(style="width:80px"></div><div class=z><img rect="0 0 80 150" )html"
+            u8R"html(src="file:///none.svg" style="width:80px"></div>)html");
+      check(u8R"html(<div class=z><img rect="0 0 80 40" src="file:///ratio.svg" style="height:40px">)html"
+            u8R"html(</div><div class=z><img rect="0 0 40 40" src="file:///both.svg" )html"
+            u8R"html(style="height:40px"></div><div class=z><img rect="0 0 100 40" )html"
+            u8R"html(src="file:///width.svg" style="height:40px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 300 40" src="file:///height.svg" style="height:40px"></div>)html"
+            u8R"html(<div class=z><img rect="0 0 80 40" src="file:///widthRatio.svg" )html"
+            u8R"html(style="height:40px"></div><div class=z><img rect="0 0 300 40" )html"
+            u8R"html(src="file:///none.svg" style="height:40px"></div>)html");
+      check(u8R"html(<div class=z><img rect="0 0 0 40" src="file:///empty.svg" style=""></div>)html"
+            u8R"html(<div class=z><img rect="0 0 50 50" srcset="file:///both.svg 2x"></div>)html"
+            u8R"html(<div class=z><img rect="0 0 150 75" srcset="file:///width.svg 2x" )html"
+            u8R"html(style="max-height:75px;width:150px"></div>)html");
+    }
+
+    SECTION("minimum and maximum sizes")
+    {
+      check(u8R"html(<div style="width:200px"><div class=z><img rect="0 0 120 120" )html"
+            u8R"html(src="file:///both.svg" style="min-height:120px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 240 120" src="file:///widthRatio.svg" style="min-height:120px">)html"
+            u8R"html(</div><div class=z><img rect="0 0 100 150" src="file:///width.svg" )html"
+            u8R"html(style="min-height:120px"></div><div class=z><img rect="0 0 300 120" )html"
+            u8R"html(src="file:///height.svg" style="min-height:120px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 240 120" src="file:///ratio.svg" style="min-height:120px"></div>)html"
+            u8R"html(<div class=z><img rect="0 0 300 150" src="file:///none.svg" )html"
+            u8R"html(style="min-height:120px"></div></div>)html");
+      check(u8R"html(<div style="width:200px"><div class=z><img rect="0 0 20 20" )html"
+            u8R"html(src="file:///both.svg" style="max-height:20px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 40 20" src="file:///widthRatio.svg" style="max-height:20px">)html"
+            u8R"html(</div><div class=z><img rect="0 0 100 20" src="file:///width.svg" )html"
+            u8R"html(style="max-height:20px"></div><div class=z><img rect="0 0 300 20" )html"
+            u8R"html(src="file:///height.svg" style="max-height:20px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 40 20" src="file:///ratio.svg" style="max-height:20px"></div>)html"
+            u8R"html(<div class=z><img rect="0 0 300 20" src="file:///none.svg" )html"
+            u8R"html(style="max-height:20px"></div></div>)html");
+      check(u8R"html(<div style="width:200px"><div class=z><img rect="0 0 140 140" )html"
+            u8R"html(src="file:///both.svg" style="min-width:140px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 140 70" src="file:///widthRatio.svg" style="min-width:140px">)html"
+            u8R"html(</div><div class=z><img rect="0 0 140 150" src="file:///width.svg" )html"
+            u8R"html(style="min-width:140px"></div><div class=z><img rect="0 0 300 40" )html"
+            u8R"html(src="file:///height.svg" style="min-width:140px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 200 100" src="file:///ratio.svg" style="min-width:140px"></div>)html"
+            u8R"html(<div class=z><img rect="0 0 300 150" src="file:///none.svg" )html"
+            u8R"html(style="min-width:140px"></div></div>)html");
+      check(u8R"html(<div style="width:200px"><div class=z><img rect="0 0 30 30" )html"
+            u8R"html(src="file:///both.svg" style="max-width:30px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 30 15" src="file:///widthRatio.svg" style="max-width:30px">)html"
+            u8R"html(</div><div class=z><img rect="0 0 30 150" src="file:///width.svg" )html"
+            u8R"html(style="max-width:30px"></div><div class=z><img rect="0 0 30 40" )html"
+            u8R"html(src="file:///height.svg" style="max-width:30px"></div><div class=z>)html"
+            u8R"html(<img rect="0 0 30 15" src="file:///ratio.svg" style="max-width:30px"></div>)html"
+            u8R"html(<div class=z><img rect="0 0 30 150" src="file:///none.svg" )html"
+            u8R"html(style="max-width:30px"></div></div>)html");
+    }
+
+    SECTION("generated ones")
+    {
+      check(u8R"html(<div class=w rect="0 0 100 100"><b class="both"></b></div>)html"
+            u8R"html(<div class=w rect="0 100 100 150"><b class="width"></b></div>)html"
+            u8R"html(<div class=w rect="0 250 300 40"><b class="height"></b></div>)html"
+            u8R"html(<div class=w rect="0 290 100 50"><b class="widthRatio"></b></div>)html");
+    }
+  }
+
+  TEST_CASE("BlockLayout: SVG image markers", "[Layout][BlockLayout][css-lists-3:image-markers]")
+  {
+    // A bullet, 9px square here, is their default size.
+    LoaderFixture loader;
+    web::tests::AddSVGImageFiles(loader.Strategy);
+    auto check = [&](utf8_string markup, const List<utf8_string> &sizes, bool matchesRenderTree)
+    {
+      PageInFrameFixture fixture(krys::move(markup), SizeI(800, 600));
+      (void)fixture.Document->UpdateLayout();
+      RunNetworkingTasks();
+      (void)fixture.Document->UpdateLayout();
+      auto tree = BoxTree::Build(*fixture.Document);
+      auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      List<utf8_string> markers;
+      auto collect = [&](this auto &self, const BoxFragment &fragment) -> void
+      {
+        for (const auto &line : fragment.Lines)
+        {
+          for (const auto &item : line.Items)
+          {
+            if (item.GeneratingBox && item.GeneratingBox->IsListMarkerBox())
+            {
+              markers.push_back(BlockLayoutRectText({{}, item.Rect.Size()}));
+            }
+          }
+        }
+        for (const auto &child : fragment.Children)
+        {
+          self(child);
+        }
+      };
+      collect(fragments);
+      CHECK(markers == sizes);
+      if (matchesRenderTree)
+      {
+        CheckFragmentsMatchRenderTree(fragments, LayoutPoint {}, tree);
+      }
+    };
+    check(u8R"html(<style>body{margin:0;font:20px/30px 'Liberation Sans'}ul{margin:0 0 4px )html"
+          u8R"html(340px}</style><ul><li style="list-style-image:url(file:///both.svg)">x</li>)html"
+          u8R"html(<li style="list-style-image:url(file:///width.svg)">x</li>)html"
+          u8R"html(<li style="list-style-image:url(file:///height.svg)">x</li>)html"
+          u8R"html(<li style="list-style-image:url(file:///widthRatio.svg)">x</li>)html"
+          u8R"html(<li style="list-style-image:url(file:///none.svg)">x</li>)html"
+          u8R"html(<li style="list-style-image:url(file:///both.svg);)html"
+          u8R"html(list-style-position:inside">x</li><li style="list-style-image:url(file:///width.sv)html"
+          u8R"html(g);list-style-position:inside">x</li><li style="list-style-image:url(file:///heigh)html"
+          u8R"html(t.svg);list-style-position:inside">x</li><li style="list-style-image:url(file:///w)html"
+          u8R"html(idthRatio.svg);list-style-position:inside">x</li>)html"
+          u8R"html(<li style="list-style-image:url(file:///none.svg);)html"
+          u8R"html(list-style-position:inside">x</li></ul>)html",
+          {u8"(0,0) 100x100", u8"(0,0) 100x9", u8"(0,0) 9x40", u8"(0,0) 100x50", u8"(0,0) 9x9",
+           u8"(0,0) 100x100", u8"(0,0) 100x9", u8"(0,0) 9x40", u8"(0,0) 100x50", u8"(0,0) 9x9"},
+          true);
+    // The render tree rounds them, and ignores the URL's view.
+    check(u8R"html(<style>body{margin:0;font:20px/30px 'Liberation Sans'}ul{margin:0 0 4px )html"
+          u8R"html(340px}</style><ul><li style="list-style-image:url(file:///ratio.svg)">x</li>)html"
+          u8R"html(<li style="list-style-image:url(file:///views.svg#v)">x</li></ul>)html",
+          {u8"(0,0) 9x4.5", u8"(0,0) 9x9"}, false);
   }
 
   TEST_CASE("BlockLayout: images with min and max sizes match the render tree",

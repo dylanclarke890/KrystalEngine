@@ -13,6 +13,7 @@
 namespace krys::web
 {
   class CachedImageClient;
+  struct ImageNaturalDimensions;
   class RenderElement;
   class RenderObject;
   class SVGImageCache;
@@ -202,9 +203,8 @@ namespace krys::web
     KRYS_NODISCARD LayoutSize UnclampedImageSizeForRenderer(const RenderElement *renderer, float multiplier,
                                                             SizeType = UsedSize) const noexcept;
 
-    /// @brief The image's natural width, height and ratio, where it has them.
-    void ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                    SizeF &intrinsicRatio) noexcept;
+    /// @brief The image's natural dimensions, or none without one.
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions() const noexcept;
 
     void Load(CachedResourceLoader &) noexcept override;
 

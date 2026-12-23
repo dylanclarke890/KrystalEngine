@@ -1073,6 +1073,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Images/Specified/Types/ImageUrl.hpp
   include/Krystal.Web/CSS/Images/Specified/Types/LinearGradient.hpp
   include/Krystal.Web/CSS/Images/Specified/Types/RadialGradient.hpp
+  include/Krystal.Web/CSS/Images/Used/ObjectFit.hpp
   include/Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp
   include/Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp
   include/Krystal.Web/CSS/Inline/Computed/InlineInheritedData.hpp
@@ -2237,6 +2238,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Images/ImagesParsing.cpp
   src/CSS/Images/Specified/Gradient.cpp
   src/CSS/Images/Specified/Image.cpp
+  src/CSS/Images/Used/ObjectFit.cpp
   src/CSS/Inline/Computed/LineHeight.cpp
   src/CSS/Inline/Computed/TextEdge.cpp
   src/CSS/Inline/Computed/VerticalAlign.cpp
@@ -2966,6 +2968,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Images/ImageFrame.hpp
   include/Krystal.Web/Graphics/Images/ImageFrameAnimator.hpp
   include/Krystal.Web/Graphics/Images/ImageFrameWorkQueue.hpp
+  include/Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp
   include/Krystal.Web/Graphics/Images/ImageObserver.hpp
   include/Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp
   include/Krystal.Web/Graphics/Images/ImageTypes.hpp
@@ -3077,6 +3080,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Images/ImageFrame.cpp
   src/Graphics/Images/ImageFrameAnimator.cpp
   src/Graphics/Images/ImageFrameWorkQueue.cpp
+  src/Graphics/Images/ImageNaturalDimensions.cpp
   src/Graphics/Images/NativeImage.cpp
   src/Graphics/Images/SourceImage.cpp
   src/Graphics/Layers/ContentsFormat.cpp

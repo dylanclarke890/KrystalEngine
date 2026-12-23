@@ -1,11 +1,13 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
@@ -127,13 +129,38 @@ namespace krys::web::layout
     EnumSet<FilterEffectGeometryFlag> Given;
   };
 
+  /// @brief An image, and where it's drawn.
+  struct SVGPlacedImage
+  {
+    RefPtr<web::Image> Image;
+
+    /// @brief Where all of it goes, which may reach past the rectangle it's put in.
+    RectF Rect;
+
+    /// @brief How large it's laid out if it's an SVG image, and what fits its view box in that.
+    SizeF ContainerSize;
+    svg::PreserveAspectRatio PreserveAspectRatio;
+
+    /// @brief Its URL, whose fragment may name the view that an SVG image shows.
+    net::Url Url;
+  };
+
+  /// @brief Puts @p image, whose sides are in the ratio @p ratio (or for an SVG image, its view box's sides),
+  /// in @p area as @p preserveAspectRatio fits it there. If it has no ratio, it fills that.
+  /// @see https://svgwg.org/svg2-draft/embedded.html#ImageElement
+  KRYS_NODISCARD SVGPlacedImage PlaceSVGImage(Ref<Image> image, SizeF ratio, const RectF &area,
+                                              const svg::PreserveAspectRatio &preserveAspectRatio,
+                                              net::Url url) noexcept;
+
   /// @brief What an `<feImage>` draws: an image, an element, or if it has neither, nothing.
   struct SVGFilterImage
   {
     /// @brief The primitive's index among its filter's.
     uint32 Primitive {0};
 
+    /// @brief The image, and its URL, whose fragment may name the view that an SVG image shows.
     RefPtr<web::Image> Image;
+    net::Url Url;
 
     const SVGFragment *Element {nullptr};
   };

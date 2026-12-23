@@ -3,6 +3,7 @@
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskLayer.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
@@ -18,8 +19,11 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Painting/FilterPainter.hpp"
+#include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp"
 
 namespace krys::web::painting
 {
@@ -295,6 +299,19 @@ namespace krys::web::painting
       }
     }
 
+    /// @brief Draws the image of the `<image>` @p fragment, cut to its positioning rectangle unless its
+    /// overflow is visible.
+    void PaintSVGImage(GraphicsContext &context, const SVGFragment &fragment) noexcept
+    {
+      const auto &image = *fragment.Image;
+      const auto &style = fragment.GeneratingBox->Style();
+      PaintSVGPlacedImage(context, image,
+                          css::computed::IsNonVisibleOverflow(style.OverflowX()) ? fragment.Viewport
+                                                                                 : image.Rect,
+                          {css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation()),
+                           ImageQualityController::InterpolationQualityFor(*image.Image, style)});
+    }
+
     /// @brief Paints @p fragment's outline around @p rect.
     void PaintSVGOutline(GraphicsContext &context, const SVGFragment &fragment, const RectF &rect,
                          float deviceScaleFactor) noexcept
@@ -432,17 +449,49 @@ namespace krys::web::painting
     }
   }
 
+  void PaintSVGPlacedImage(GraphicsContext &context, const layout::SVGPlacedImage &placed,
+                           const RectF &visible, ImagePaintingOptions options) noexcept
+  {
+    const auto &[placedImage, rect, containerSize, preserveAspectRatio, url] = placed;
+    auto image = placedImage;
+    auto source = RectF {{}, image->Size(options.Orientation())};
+    auto *svgImage = DynamicDowncast<SVGImage>(*image);
+    if (svgImage)
+    {
+      image = SVGImageForContainer::Create(svgImage, containerSize, 1.f, url, preserveAspectRatio);
+      source = {{}, containerSize};
+    }
+    auto destination = rect;
+    GraphicsContextStateSaver stateSaver(context, svgImage);
+    if (!visible.Contains(rect))
+    {
+      destination.Intersect(visible);
+      auto scale = source.Size() / rect.Size();
+      auto offset = destination.Location() - rect.Location();
+      source = {{offset.Width() * scale.Width(), offset.Height() * scale.Height()},
+                destination.Size() * scale};
+      if (svgImage)
+      {
+        // It would draw as far as whole pixels go.
+        context.Clip(destination);
+      }
+    }
+    (void)context.DrawImage(*image, destination, source, options);
+  }
+
   void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
                         float deviceScaleFactor) noexcept
   {
     auto isShape = fragment.Type == SVGFragmentType::Shape;
+    auto isImage = fragment.Type == SVGFragmentType::Image;
     auto filtered = FilteredBoxOf(fragment);
     auto filterEffect = FilterEffectOn(filtered);
     // A filter draws even if what it's on holds nothing.
     if (fragment.HasEmptyViewBox || filterEffect == layout::FilterEffect::Hides
         || (fragment.Type == SVGFragmentType::Viewport && fragment.Viewport.IsEmpty())
-        || (isShape ? !IsSVGShapePainted(fragment)
-                    : fragment.Children.empty() && filterEffect == layout::FilterEffect::None))
+        || (isShape   ? !IsSVGShapePainted(fragment)
+            : isImage ? !IsSVGImagePainted(fragment)
+                      : fragment.Children.empty() && filterEffect == layout::FilterEffect::None))
     {
       return;
     }
@@ -478,6 +527,10 @@ namespace krys::web::painting
         {
           PaintSVGShape(contentContext, fragment, deviceScaleFactor);
         }
+        else if (isImage)
+        {
+          PaintSVGImage(contentContext, fragment);
+        }
         else
         {
           PaintSVGChildren(contentContext, fragment, deviceScaleFactor);
@@ -504,15 +557,15 @@ namespace krys::web::painting
         context.EndTransparencyLayer();
       }
     }
-    // Its outline is around what it paints, past its clips: a shape's in its own user space, and a group's
-    // in its parent's.
+    // Its outline is around what it paints, past its clips: a shape's or image's in its own user space, and
+    // a group's in its parent's.
     if (!css::computed::HasOutline(style))
     {
       return;
     }
     auto bounds = SVGInkBounds(fragment, layout::SVGInnerOutlines::Exclude);
     GraphicsContextStateSaver stateSaver(context);
-    if (isShape)
+    if (isShape || isImage)
     {
       context.ConcatTransform(fragment.Transform);
     }

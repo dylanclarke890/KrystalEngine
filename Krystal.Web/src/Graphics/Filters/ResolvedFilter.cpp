@@ -579,26 +579,7 @@ namespace krys::web
         {
           subregion = space.FilterRegion;
         }
-        if (const auto &given = primitive.Subregion)
-        {
-          if (auto x = given->X())
-          {
-            subregion.SetX(*x);
-          }
-          if (auto y = given->Y())
-          {
-            subregion.SetY(*y);
-          }
-          if (auto width = given->Width())
-          {
-            subregion.SetWidth(*width);
-          }
-          if (auto height = given->Height())
-          {
-            subregion.SetHeight(*height);
-          }
-        }
-        return subregion;
+        return primitive.Subregion ? primitive.Subregion->AppliedTo(subregion) : subregion;
       }
 
       /// @brief The part of @p subregion @p primitive's result can draw in, given its inputs'.

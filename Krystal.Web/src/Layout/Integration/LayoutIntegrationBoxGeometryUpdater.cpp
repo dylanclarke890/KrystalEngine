@@ -982,9 +982,8 @@ namespace krys::web::layout_integration
         {
           SetListMarkerOffsetForMarkerOutside(*renderListMarker);
         }
-        auto layoutBounds = renderListMarker->LayoutBounds();
         const_cast<layout::ElementBox &>(layoutBox).SetListMarkerLayoutBounds(
-          {static_cast<int32>(layoutBounds.first), static_cast<int32>(layoutBounds.second)});
+          renderListMarker->LayoutBounds());
       }
 
       if (Is<RenderTable>(*renderBox))

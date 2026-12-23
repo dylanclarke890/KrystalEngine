@@ -7,6 +7,7 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 
 namespace krys::web::css
 {
@@ -28,16 +29,6 @@ namespace krys::web
 
   /// @brief Identifies the image data behind a style image, as image clients are told it changed.
   using WrappedImagePtr = const void *;
-
-  /// @brief An image's natural dimensions; a dimension of 0 is one the image doesn't have.
-  // https://drafts.csswg.org/css-images-3/#natural-dimensions
-  struct ImageNaturalDimensions
-  {
-    float Width {0};
-    float Height {0};
-    /// @brief The natural aspect ratio as a width and height; empty when there's none.
-    SizeF Ratio;
-  };
 
   /// @brief The computed value of an `<image>`: something loaded, generated or chosen from candidates, which
   /// renderers size and draw.

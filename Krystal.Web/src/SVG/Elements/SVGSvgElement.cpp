@@ -8,6 +8,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/Geometry/DOMRectReadOnly.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -483,6 +484,22 @@ namespace krys::web
     return HasIntrinsicHeight() ? Height().Value(svg::LengthContext(this)) : 0;
   }
 
+  ImageNaturalDimensions SVGSvgElement::NaturalDimensions() const noexcept
+  {
+    auto dimensions = ImageNaturalDimensions {};
+    if (HasIntrinsicWidth())
+    {
+      dimensions.Width = IntrinsicWidth();
+    }
+    if (HasIntrinsicHeight())
+    {
+      dimensions.Height = IntrinsicHeight();
+    }
+    dimensions.Ratio = dimensions.Width && dimensions.Height ? SizeF(*dimensions.Width, *dimensions.Height)
+                                                             : CurrentViewBoxRect().Size();
+    return dimensions;
+  }
+
   SizeF SVGSvgElement::CurrentViewportSizeExcludingZoom() const noexcept
   {
     // The laid out viewport, if there's one with a size; else the intrinsic size, if both are intrinsic.
@@ -528,15 +545,31 @@ namespace krys::web
   AffineTransform SVGSvgElement::ViewBoxToViewTransform(float viewWidth, float viewHeight) const noexcept
   {
     // The current view's preserveAspectRatio overrides the element's, and its transform comes after.
-    const auto &preserveAspectRatio = _currentView && _currentView->PreserveAspectRatio
-                                        ? *_currentView->PreserveAspectRatio
-                                        : PreserveAspectRatio();
+    const auto &viewPreserveAspectRatio = _currentView && _currentView->PreserveAspectRatio
+                                            ? *_currentView->PreserveAspectRatio
+                                            : PreserveAspectRatio();
+    const auto &preserveAspectRatio =
+      _imagePreserveAspectRatio ? *_imagePreserveAspectRatio : viewPreserveAspectRatio;
     auto transform = preserveAspectRatio.ViewBoxTransform(CurrentViewBoxRect(), {viewWidth, viewHeight});
     if (_currentView && _currentView->Transform)
     {
       transform *= *_currentView->Transform;
     }
     return transform;
+  }
+
+  void SVGSvgElement::SetImagePreserveAspectRatio(
+    const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio) noexcept
+  {
+    if (_imagePreserveAspectRatio == preserveAspectRatio)
+    {
+      return;
+    }
+    _imagePreserveAspectRatio = preserveAspectRatio;
+    if (auto *renderer = Renderer())
+    {
+      LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+    }
   }
 
   AffineTransform SVGSvgElement::LocalCoordinateSpaceTransform(svg::TransformScope scope) const noexcept
@@ -613,10 +646,21 @@ namespace krys::web
     bool hadCurrentView = _currentView.has_value();
     _currentView = null;
 
-    // An SVG view specification gives the view, or none if it's in error.
-    if (fragmentIdentifier.starts_with(u8"svgView("))
+    // What's to be seen comes with when it's to be seen in any order.
+    // FIXME: Its time segments should set the current time.
+    while (fragmentIdentifier.starts_with(u8"t=") && fragmentIdentifier.contains(u8'&'))
     {
-      _currentView = svg::ViewSpecification::Parse(fragmentIdentifier);
+      fragmentIdentifier.remove_prefix(fragmentIdentifier.find(u8'&') + 1);
+    }
+    fragmentIdentifier = fragmentIdentifier.substr(0, fragmentIdentifier.find(u8"&t="));
+
+    // An SVG view specification or a rectangle gives the view, or none if it's in error.
+    auto isRectangle = fragmentIdentifier.starts_with(u8"xywh=");
+    if (isRectangle || fragmentIdentifier.starts_with(u8"svgView("))
+    {
+      _currentView = isRectangle ? svg::ViewSpecification::ParseSpaceSegment(
+                                     fragmentIdentifier, NaturalDimensions().SizeFor(null, null, {300, 150}))
+                                 : svg::ViewSpecification::Parse(fragmentIdentifier);
       if (renderer && (hadCurrentView || _currentView))
       {
         LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);

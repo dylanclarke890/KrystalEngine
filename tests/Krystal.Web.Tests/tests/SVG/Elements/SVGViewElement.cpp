@@ -106,6 +106,38 @@ namespace krys::web::svg::tests
     CHECK(view.Renderer() == nullptr);
   }
 
+  TEST_CASE("SVGViewElement: media fragments", "[SVG][SVGViewElement][svg:SVGFragmentIdentifiersDefinitions]")
+  {
+    auto document = ResolverFixture::Parse(
+      u8R"html(<svg id=s width=200 height=100 viewBox="0 0 100 50" preserveAspectRatio="xMinYMin">)html"
+      u8R"html(<view id=v viewBox="0 0 20 10" /></svg>)html");
+    MakeSVGTheDocumentElement(*document, u8"s");
+    auto &svg = ById<SVGSvgElement>(*document, u8"s");
+    auto viewBoxAt = [&](DOMStringView fragment)
+    {
+      svg.ResetScrollAnchor();
+      (void)svg.ScrollToFragment(fragment);
+      return svg.CurrentViewBoxRect();
+    };
+
+    // A rectangle replaces the view box, and nothing else.
+    CHECK(viewBoxAt(u8"xywh=10,5,40,20") == RectF(10, 5, 40, 20));
+    REQUIRE(svg.CurrentView());
+    CHECK_FALSE(svg.CurrentView()->PreserveAspectRatio);
+    // Percentages are of its size.
+    CHECK(viewBoxAt(u8"xywh=percent:50,50,50,50") == RectF(100, 50, 100, 50));
+    CHECK(viewBoxAt(u8"xywh=0,0,0,0") == RectF(0, 0, 100, 50));
+    CHECK_FALSE(svg.UseCurrentView());
+
+    // A time can come with any view, and before a rectangle.
+    CHECK(viewBoxAt(u8"xywh=10,5,40,20&t=5") == RectF(10, 5, 40, 20));
+    CHECK(viewBoxAt(u8"t=5&xywh=10,5,40,20") == RectF(10, 5, 40, 20));
+    CHECK(viewBoxAt(u8"v&t=5") == RectF(0, 0, 20, 10));
+    CHECK(viewBoxAt(u8"svgView(viewBox(0,0,30,30))&t=5,10") == RectF(0, 0, 30, 30));
+    CHECK(viewBoxAt(u8"t=5") == RectF(0, 0, 100, 50));
+    CHECK_FALSE(svg.UseCurrentView());
+  }
+
   TEST_CASE("SVGTitleElement: the document's title", "[SVG][SVGTitleElement]")
   {
     auto document = ResolverFixture::Parse(u8R"html(<svg id=s><g><title>Not this</title></g></svg>)html");

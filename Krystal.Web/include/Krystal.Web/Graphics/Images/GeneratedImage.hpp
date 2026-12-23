@@ -56,8 +56,7 @@ namespace krys::web
       return true;
     }
 
-    void ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                    SizeF &intrinsicRatio) noexcept override;
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions() const noexcept override;
 
     KRYS_NODISCARD SizeF
       Size(img::ImageOrientation = img::ImageOrientation::Orientation::FromImage) const noexcept override

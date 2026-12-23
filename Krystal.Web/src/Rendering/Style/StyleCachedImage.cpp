@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/CSS/Images/Specified/Image.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
@@ -181,7 +182,7 @@ namespace krys::web
     }
     else if (_resource)
     {
-      _resource->ComputeIntrinsicDimensions(dimensions.Width, dimensions.Height, dimensions.Ratio);
+      dimensions = _resource->NaturalDimensions();
       if (IsTurnedAside(renderer ? renderer->GetImageOrientation() : orientation))
       {
         std::swap(dimensions.Width, dimensions.Height);

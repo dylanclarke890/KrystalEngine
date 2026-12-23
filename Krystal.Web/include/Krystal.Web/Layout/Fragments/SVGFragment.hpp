@@ -23,6 +23,7 @@ namespace krys::web::layout
   class BoxTree;
   class ElementBox;
   struct SVGFragment;
+  struct SVGPlacedImage;
   struct SVGResource;
 
   enum class SVGFragmentType : uint8
@@ -43,6 +44,9 @@ namespace krys::web::layout
     /// `<clipPath>`.
     Hidden,
     Shape,
+
+    /// @brief An `<image>`.
+    Image,
   };
 
   enum class SVGShapeType : uint8
@@ -153,7 +157,8 @@ namespace krys::web::layout
     AffineTransform Transform;
 
     /// @brief An `<svg>`'s or `<marker>`'s viewport, in its parent's user space (or for the outermost
-    /// `<svg>`, relative to its border box, less the zoom).
+    /// `<svg>`, relative to its border box, less the zoom); or an `<image>`'s positioning rectangle, in its
+    /// own.
     RectF Viewport;
 
     /// @brief The size of the viewport it's in, in its user space, whose origin that's at: its `view-box`.
@@ -168,6 +173,9 @@ namespace krys::web::layout
     Maybe<RectF> ObjectBoundingBox;
 
     SVGShape Shape;
+
+    /// @brief What an `<image>` draws, if it has anything to.
+    UniquePtr<SVGPlacedImage> Image;
 
     /// @brief What its `clip-path` clips it to, if that's a basic shape or box.
     UniquePtr<SVGClipShape> ClipShape;
@@ -297,6 +305,9 @@ namespace krys::web::layout
 
   /// @brief Whether the shape @p fragment paints anything: it's rendered, and isn't hidden.
   KRYS_NODISCARD bool IsSVGShapePainted(const SVGFragment &fragment) noexcept;
+
+  /// @brief The same for the `<image>` @p fragment.
+  KRYS_NODISCARD bool IsSVGImagePainted(const SVGFragment &fragment) noexcept;
 
   /// @brief A rectangle around everything @p fragment paints, in its user space, but for its own filter, clip
   /// path and masks.

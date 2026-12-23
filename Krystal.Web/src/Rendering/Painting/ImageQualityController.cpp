@@ -52,6 +52,14 @@ namespace krys::web
     return image.IsBitmapImage() || (image.IsGeneratedImage() && !image.IsGradientImage());
   }
 
+  InterpolationQuality
+    ImageQualityController::InterpolationQualityFor(const Image &image,
+                                                    const css::ComputedStyle &style) noexcept
+  {
+    auto quality = AppliesTo(image) ? InterpolationQualityFromStyle(style) : null;
+    return quality.value_or(InterpolationQuality::Default);
+  }
+
   InterpolationQuality ImageQualityController::ChooseInterpolationQualityForSVG(
     GraphicsContext &context, const RenderElement &renderElement, Image &image) noexcept
   {

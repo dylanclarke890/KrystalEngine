@@ -32,6 +32,7 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Loader/DocumentLoader.hpp"
 #include "Krystal.Web/Loader/DocumentWriter.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"
@@ -110,7 +111,12 @@ namespace krys::web
     RefPtr<web::FrameView> view = ShareRefPtr(FrameView());
     view->Resize(ContainerSize());
 
-    Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer()).SetContainerSize(SizeI(size));
+    auto &root = Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer());
+    if (root.ContainerSize() != SizeI(size))
+    {
+      root.SetContainerSize(SizeI(size));
+      root.SetNeedsLayout();
+    }
   }
 
   SizeI SVGImage::ContainerSize() const noexcept
@@ -152,6 +158,7 @@ namespace krys::web
 
   ImageDrawResult SVGImage::DrawForContainer(GraphicsContext &context, SizeF containerSize,
                                              float containerZoom, const net::Url &initialFragmentUrl,
+                                             const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio,
                                              const RectF &dstRect, const RectF &srcRect,
                                              ImagePaintingOptions options) noexcept
   {
@@ -168,6 +175,10 @@ namespace krys::web
 
     SizeI roundedContainerSize = RoundedSizeI(containerSize);
     SetContainerSize(SizeF(roundedContainerSize));
+    if (auto root = RootElement())
+    {
+      root->SetImagePreserveAspectRatio(preserveAspectRatio);
+    }
 
     RectF scaledSrc = srcRect;
     scaledSrc.Scale(1 / containerZoom);
@@ -189,6 +200,7 @@ namespace krys::web
 
   void SVGImage::DrawPatternForContainer(GraphicsContext &context, const SizeF &containerSize,
                                          float containerZoom, const net::Url &initialFragmentUrl,
+                                         const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio,
                                          const RectF &srcRect, const AffineTransform &patternTransform,
                                          const PointF &phase, const SizeF &spacing, const RectF &dstRect,
                                          ImagePaintingOptions options) noexcept
@@ -212,8 +224,8 @@ namespace krys::web
       return;
     }
 
-    DrawForContainer(buffer->Context(), containerSize, containerZoom, initialFragmentUrl, imageBufferSize,
-                     zoomedContainerRect);
+    DrawForContainer(buffer->Context(), containerSize, containerZoom, initialFragmentUrl, preserveAspectRatio,
+                     imageBufferSize, zoomedContainerRect);
     if (context.DrawLuminanceMask())
     {
       buffer->ConvertToLuminanceMask();
@@ -336,28 +348,29 @@ namespace krys::web
     return false;
   }
 
-  void SVGImage::ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                            SizeF &intrinsicRatio) noexcept
+  ImageNaturalDimensions SVGImage::NaturalDimensions() const noexcept
   {
-    RefPtr<SVGSvgElement> rootElement = RootElement();
-    if (!rootElement)
-    {
-      return;
-    }
+    auto root = RootElement();
+    return root ? root->NaturalDimensions() : ImageNaturalDimensions {};
+  }
 
-    intrinsicWidth = rootElement->IntrinsicWidth();
-    intrinsicHeight = rootElement->IntrinsicHeight();
-
-    if (rootElement->PreserveAspectRatio().Align() == svg::Alignment::None)
+  ImageNaturalDimensions SVGImage::NaturalDimensionsFor(const net::Url &url) noexcept
+  {
+    if (auto *view = FrameView())
     {
-      return;
+      (void)view->ScrollToFragment(url);
     }
+    return NaturalDimensions();
+  }
 
-    intrinsicRatio = rootElement->ViewBox().Size();
-    if (intrinsicRatio.IsEmpty())
+  RectF SVGImage::ViewBoxFor(const net::Url &url) noexcept
+  {
+    if (auto *view = FrameView())
     {
-      intrinsicRatio = SizeF {intrinsicWidth, intrinsicHeight};
+      (void)view->ScrollToFragment(url);
     }
+    auto root = RootElement();
+    return root ? root->CurrentViewBoxRect() : RectF {};
   }
 
   void SVGImage::StartAnimationTimerFired() noexcept
@@ -455,8 +468,8 @@ namespace krys::web
       loader.Init();
 
       RefPtr<web::FrameView> frameView = ShareRefPtr(frame.View());
-      // SVG Images will always synthesize a viewBox, if it's not available, and thus never see scrollbars.
-      frameView->SetScrollbarModes(ScrollbarMode::AlwaysOff, ScrollbarMode::AlwaysOff);
+      // An image never has scrollbars, whatever its root's margins, borders and padding.
+      frameView->SetScrollbarModes(ScrollbarMode::AlwaysOff, ScrollbarMode::AlwaysOff, true, true);
       frameView->SetTransparent(true); // SVG Images are transparent.
 
       RefPtr<DocumentLoader> activeDocumentLoader = ShareRefPtr(loader.GetDocumentLoader());

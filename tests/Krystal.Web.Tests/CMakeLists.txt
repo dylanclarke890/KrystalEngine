@@ -304,6 +304,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Images/ImagesComputed.cpp
   tests/CSS/Images/ImagesParsing.cpp
   tests/CSS/Images/ImagesSpecified.cpp
+  tests/CSS/Images/ImagesUsed.cpp
   tests/CSS/Inline/InlineComputed.cpp
   tests/CSS/Inline/InlineSpecified.cpp
   tests/CSS/Lists/ListsComputed.cpp
@@ -601,6 +602,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/ImageBuffers/ImageBuffer.cpp
   tests/Graphics/ImageBuffers/PixelBuffer.cpp
   tests/Graphics/Images/BitmapImage.cpp
+  tests/Graphics/Images/ImageNaturalDimensions.cpp
   tests/Graphics/Images/NativeImage.cpp
   tests/Graphics/Layers/GraphicsLayer.cpp
   tests/Graphics/TextRuns/ComplexTextController.cpp
@@ -940,6 +942,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Elements/SVGAnimateTransformElement.cpp
   tests/SVG/Elements/SVGAnimationElement.cpp
   tests/SVG/Elements/SVGElement.cpp
+  tests/SVG/Elements/SVGFEImageElement.cpp
   tests/SVG/Elements/SVGForeignObjectElement.cpp
   tests/SVG/Elements/SVGGeometryElement.cpp
   tests/SVG/Elements/SVGGradientElement.cpp

@@ -55,6 +55,7 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include <algorithm>
 
@@ -705,6 +706,22 @@ namespace krys::web::layout
         return boxStyle;
       }
 
+      /// @brief Gives a replaced box's @p attributes the natural dimensions @p natural at @p zoom, with the
+      /// defaults for those it doesn't have.
+      static void SetNaturalDimensions(ElementBox::ReplacedAttributes &attributes,
+                                       const ImageNaturalDimensions &natural, float zoom) noexcept
+      {
+        attributes.HasNaturalWidth = natural.Width.has_value();
+        attributes.HasNaturalHeight = natural.Height.has_value();
+        attributes.IntrinsicSize =
+          LayoutSize(LayoutUnit::FromFloatRound(natural.Width.value_or(300) * zoom),
+                     LayoutUnit::FromFloatRound(natural.Height.value_or(150) * zoom));
+        if ((!natural.Width || !natural.Height) && !natural.Ratio.IsEmpty())
+        {
+          attributes.NaturalRatio = static_cast<double>(natural.Ratio.Width()) / natural.Ratio.Height();
+        }
+      }
+
       /// @brief Gives a replaced @p element's box, styled @p style, the natural size its size containment
       /// leaves it.
       static void ApplyReplacedSizeContainment(ElementBox::ReplacedAttributes &attributes,
@@ -726,7 +743,7 @@ namespace krys::web::layout
         };
         if (anySizeContained)
         {
-          attributes.ObjectSize = attributes.IntrinsicSize;
+          attributes.ObjectDimensions = attributes.NaturalDimensions();
         }
         if (horizontal ? anySizeContained : sizeContained)
         {
@@ -776,9 +793,7 @@ namespace krys::web::layout
                                  krys::move(*boxStyle));
       }
 
-      /// @brief The outermost @p svg's box, whose natural size its `width` and `height` attributes give, or
-      /// the defaults, and whose natural ratio is that size's or else its view box's.
-      /// @see https://svgwg.org/svg2-draft/coords.html#SizingSVGInCSS
+      /// @brief The outermost @p svg's box, with its natural dimensions.
       KRYS_NODISCARD UniquePtr<Box> CreateSvgBox(SVGSvgElement &svg, const css::ComputedStyle &style) noexcept
       {
         auto boxStyle = ReplacedBoxStyle(style);
@@ -786,21 +801,8 @@ namespace krys::web::layout
         {
           return nullptr;
         }
-        auto zoom = style.UsedZoom();
-        auto width = svg.IntrinsicWidth() * zoom;
-        auto height = svg.IntrinsicHeight() * zoom;
         auto attributes = ElementBox::ReplacedAttributes {};
-        attributes.HasNaturalWidth = width > 0;
-        attributes.HasNaturalHeight = height > 0;
-        attributes.IntrinsicSize = LayoutSize(LayoutUnit(width > 0 ? width : 300 * zoom),
-                                              LayoutUnit(height > 0 ? height : 150 * zoom));
-        if (width <= 0 || height <= 0)
-        {
-          if (auto viewBox = svg.CurrentViewBoxRect(); !viewBox.IsEmpty())
-          {
-            attributes.NaturalRatio = static_cast<double>(viewBox.Width()) / viewBox.Height();
-          }
-        }
+        SetNaturalDimensions(attributes, svg.NaturalDimensions(), style.UsedZoom());
         auto box = CreateReplacedBox(svg, Box::NodeType::ReplacedElement, krys::move(attributes), style,
                                      krys::move(*boxStyle));
         auto content = CreateUnique<ElementBox>(
@@ -882,16 +884,27 @@ namespace krys::web::layout
         }
         else
         {
-          // A source chosen from a srcset by its density covers fewer pixels the denser it is.
-          attributes.IntrinsicSize =
-            cachedImage->ImageSizeForRenderer(nullptr, style.UsedZoom(), CachedImage::IntrinsicSize);
-          attributes.IntrinsicSize.Scale(image.ImageDevicePixelRatio());
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
-          // Its width and height can be the other way round without the turn its metadata gives it.
-          if (auto orientation = ImageOrientationOf(style);
-              attributes.Image->Size(orientation) != attributes.Image->Size())
+          attributes.ImageUrl = image.CurrentUrl();
+          // A source chosen from a srcset by its density covers fewer pixels the denser it is.
+          auto density = image.ImageDevicePixelRatio();
+          if (auto *svgImage = DynamicDowncast<SVGImage>(*attributes.Image))
           {
-            attributes.IntrinsicSize = attributes.IntrinsicSize.TransposedSize();
+            SetNaturalDimensions(attributes,
+                                 svgImage->NaturalDimensionsFor(attributes.ImageUrl).ScaledBy(density),
+                                 style.UsedZoom());
+          }
+          else
+          {
+            attributes.IntrinsicSize =
+              cachedImage->ImageSizeForRenderer(nullptr, style.UsedZoom(), CachedImage::IntrinsicSize);
+            attributes.IntrinsicSize.Scale(density);
+            // Its width and height can be the other way round without the turn its metadata gives it.
+            if (auto orientation = ImageOrientationOf(style);
+                attributes.Image->Size(orientation) != attributes.Image->Size())
+            {
+              attributes.IntrinsicSize = attributes.IntrinsicSize.TransposedSize();
+            }
           }
         }
         auto box = CreateReplacedBox(image, Box::NodeType::Image, krys::move(attributes), style,
@@ -985,8 +998,7 @@ namespace krys::web::layout
         }
         // A list-style-image replaces the list-style-type unless it failed to load, as large as the image
         // (and empty until it loads), as the render tree's markers are.
-        // A generated image without a natural size, such as a gradient, is as large as a bullet: half the
-        // ascent square.
+        // Without a natural size, as a gradient is, it's as large as a bullet: half the ascent square.
         auto *markerImage = ShownStyleImage(markerStyle->ListStyleImage().TryStyleImage().get());
         if (markerImage && markerImage->ErrorOccurred())
         {
@@ -1008,10 +1020,19 @@ namespace krys::web::layout
         {
           attributes.Add(ElementBox::ListMarkerAttribute::Image);
           auto replaced = ElementBox::ReplacedAttributes {};
+          auto bulletWidth = LayoutUnit(markerStyle->MetricsOfPrimaryFont().RoundedAscent()) / 2;
+          auto *svgImage = cachedImage ? DynamicDowncast<SVGImage>(cachedImage->GetImage()) : nullptr;
           if (isGenerated && !markerImage->ImageHasNaturalDimensions())
           {
-            auto bulletWidth = LayoutUnit(markerStyle->MetricsOfPrimaryFont().RoundedAscent()) / 2;
             replaced.IntrinsicSize = LayoutSize(bulletWidth, bulletWidth);
+          }
+          else if (svgImage)
+          {
+            replaced.ImageUrl = markerImage->Url().Resolved;
+            replaced.IntrinsicSize =
+              LayoutSize(svgImage->NaturalDimensionsFor(replaced.ImageUrl)
+                           .ScaledBy(markerStyle->UsedZoom() / markerImage->ImageScaleFactor())
+                           .SizeFor(null, null, SizeF(LayoutSize(bulletWidth, bulletWidth))));
           }
           else
           {
@@ -1734,8 +1755,19 @@ namespace krys::web::layout
         }
         else if (cachedImage && cachedImage->HasImage())
         {
-          naturalSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom(), ImageOrientationOf(style)));
           content.Attributes.Image = ShareRefPtr(cachedImage->GetImage());
+          content.Attributes.ImageUrl = image.Url().Resolved;
+          if (auto *svgImage = DynamicDowncast<SVGImage>(*content.Attributes.Image))
+          {
+            SetNaturalDimensions(content.Attributes,
+                                 svgImage->NaturalDimensionsFor(content.Attributes.ImageUrl)
+                                   .ScaledBy(1 / image.ImageScaleFactor()),
+                                 style.UsedZoom());
+          }
+          else
+          {
+            naturalSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom(), ImageOrientationOf(style)));
+          }
         }
         else
         {

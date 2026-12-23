@@ -1218,7 +1218,7 @@ namespace krys::web
     }
 
     auto natural = image.NaturalDimensions(renderer, orientation);
-    LayoutSize resolvedSize {LayoutUnit(natural.Width), LayoutUnit(natural.Height)};
+    LayoutSize resolvedSize {LayoutUnit(natural.Width.value_or(0)), LayoutUnit(natural.Height.value_or(0))};
     LayoutSize minimumSize(resolvedSize.Width() > 0 ? 1 : 0, resolvedSize.Height() > 0 ? 1 : 0);
 
     if (usedZoom != 1.f)

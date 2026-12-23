@@ -13,6 +13,7 @@
 #include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/CSS/Images/Used/ObjectFit.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
@@ -46,6 +47,7 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
@@ -500,60 +502,26 @@ namespace krys::web::painting
       return css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation());
     }
 
-    /// @brief An image's size before `background-size` in a positioning area @p areaSize, by CSS's default
-    /// sizing algorithm: its natural size at the zoom, with a missing dimension from the other by its ratio
-    /// or else the area's, or with none, the largest size at its ratio in the area, or the area.
-    /// @see https://drafts.csswg.org/css-images-3/#default-sizing
-    KRYS_NODISCARD LayoutSize BackgroundImageDefaultSize(const StyleImage &image,
-                                                         const css::ComputedStyle &style, LayoutSize areaSize,
-                                                         img::ImageOrientation orientation) noexcept
+    /// @brief The natural dimensions of a background layer's image at the zoom, which doesn't take what's a
+    /// pixel or more below one.
+    KRYS_NODISCARD ImageNaturalDimensions BackgroundImageNaturalDimensions(
+      const StyleImage &image, const css::ComputedStyle &style, img::ImageOrientation orientation) noexcept
     {
       if (!image.ImageHasNaturalDimensions())
       {
-        return areaSize;
+        return {};
       }
       auto natural = image.NaturalDimensions(nullptr, orientation);
-      auto size = LayoutSize(LayoutUnit(natural.Width), LayoutUnit(natural.Height));
-      auto minimum = LayoutSize(size.Width() > 0 ? 1_lu : 0_lu, size.Height() > 0 ? 1_lu : 0_lu);
       // An SVG element's user space is scaled already.
-      size.Scale(style.UseSVGZoomRulesForLength() ? 1.f : style.UsedZoom());
-      size.ClampToMinimumSize(minimum);
-      if (!size.IsEmpty())
+      auto zoom = style.UseSVGZoomRulesForLength() ? 1.f : style.UsedZoom();
+      for (auto *dimension : {&natural.Width, &natural.Height})
       {
-        return size;
-      }
-      auto ratio = LayoutSize(natural.Ratio);
-      auto heightFor = [&](LayoutUnit width)
-      {
-        return LayoutUnit(width.ToFloat() * ratio.Height().ToFloat() / ratio.Width().ToFloat());
-      };
-      auto widthFor = [&](LayoutUnit height)
-      {
-        return LayoutUnit(height.ToFloat() * ratio.Width().ToFloat() / ratio.Height().ToFloat());
-      };
-      if (size.Width() > 0 || size.Height() > 0)
-      {
-        if (ratio.IsEmpty())
+        if (*dimension)
         {
-          return size.Width() ? LayoutSize(size.Width(), areaSize.Height())
-                              : LayoutSize(areaSize.Width(), size.Height());
+          **dimension = std::max(**dimension * zoom, std::min(**dimension, 1.f));
         }
-        return size.Width() ? LayoutSize(size.Width(), heightFor(size.Width()))
-                            : LayoutSize(widthFor(size.Height()), size.Height());
       }
-      if (ratio.IsEmpty())
-      {
-        return areaSize;
-      }
-      // The larger of the two sizes at the ratio that fit.
-      auto width = widthFor(areaSize.Height());
-      auto height = heightFor(areaSize.Width());
-      if (width <= areaSize.Width()
-          && (height > areaSize.Height() || width * areaSize.Height() >= areaSize.Width() * height))
-      {
-        return {width, areaSize.Height()};
-      }
-      return {areaSize.Width(), height};
+      return natural.ScaledBy(1.f / image.ImageScaleFactor());
     }
 
     /// @brief A background layer's tile size in a positioning area @p areaSize, by its `background-size`.
@@ -564,73 +532,33 @@ namespace krys::web::painting
                                                  img::ImageOrientation orientation,
                                                  float deviceScaleFactor) noexcept
     {
-      auto devicePixel = LayoutUnit(1.f / deviceScaleFactor);
-      auto natural = areaSize;
-      if (image)
+      auto natural =
+        image ? BackgroundImageNaturalDimensions(*image, style, orientation) : ImageNaturalDimensions {};
+      auto area = SizeF(areaSize);
+      // One that isn't 0 is a device pixel at least.
+      auto atLeastPixel = [&](LayoutUnit size)
       {
-        natural = BackgroundImageDefaultSize(*image, style, areaSize, orientation);
-        natural.Scale(1.f / image->ImageScaleFactor(), 1.f / image->ImageScaleFactor());
-      }
-      auto zoom = style.UsedZoomForLength();
-      auto scaled = [&](bool contain) -> LayoutSize
-      {
-        auto imageSize = SizeF(natural);
-        if (imageSize.IsEmpty())
-        {
-          return {};
-        }
-        auto horizontal = imageSize.Width() ? areaSize.Width().ToFloat() / imageSize.Width() : 1.f;
-        auto vertical = imageSize.Height() ? areaSize.Height().ToFloat() / imageSize.Height() : 1.f;
-        auto scale = contain ? std::min(horizontal, vertical) : std::max(horizontal, vertical);
-        return LayoutSize(
-          imageSize.Scaled(scale).ExpandedTo(SizeF(devicePixel.ToFloat(), devicePixel.ToFloat())));
+        return size > 0 ? std::max(size, LayoutUnit(1.f / deviceScaleFactor)) : 0_lu;
       };
-      return layer.GetSize().SwitchOn([&](const css::keywords::Cover &) { return scaled(false); },
-                                      [&](const css::keywords::Contain &) { return scaled(true); },
-                                      [&](const css::computed::BackgroundSize::LengthSize &size)
-                                      {
-                                        auto tile = areaSize;
-                                        const auto &width = size->Width();
-                                        const auto &height = size->Height();
-                                        // A percentage that isn't 0 covers a device pixel at least.
-                                        auto resolve = [&](const auto &length,
-                                                           LayoutUnit basis) -> Maybe<LayoutUnit>
-                                        {
-                                          if (auto fixed = length.TryFixed())
-                                          {
-                                            return css::ToUsed<LayoutUnit>(*fixed, zoom);
-                                          }
-                                          if (length.IsPercentOrCalculated())
-                                          {
-                                            auto resolved = css::ToUsed<LayoutUnit>(length, basis, zoom);
-                                            return resolved ? std::max(devicePixel, resolved) : resolved;
-                                          }
-                                          return {};
-                                        };
-                                        if (auto used = resolve(width, areaSize.Width()))
-                                        {
-                                          tile.SetWidth(*used);
-                                        }
-                                        if (auto used = resolve(height, areaSize.Height()))
-                                        {
-                                          tile.SetHeight(*used);
-                                        }
-                                        auto hasRatio = image && image->ImageHasNaturalDimensions();
-                                        if (width.IsAuto() && height.IsAuto())
-                                        {
-                                          tile = natural;
-                                        }
-                                        else if (width.IsAuto() && hasRatio && natural.Height())
-                                        {
-                                          tile.SetWidth(natural.Width() * tile.Height() / natural.Height());
-                                        }
-                                        else if (height.IsAuto() && hasRatio && natural.Width())
-                                        {
-                                          tile.SetHeight(natural.Height() * tile.Width() / natural.Width());
-                                        }
-                                        tile.ClampNegativeToZero();
-                                        return tile;
-                                      });
+      auto fitted = [&](SizeF size)
+      {
+        return LayoutSize(atLeastPixel(LayoutUnit(size.Width())), atLeastPixel(LayoutUnit(size.Height())));
+      };
+      return layer.GetSize().SwitchOn(
+        [&](const css::keywords::Cover &) { return fitted(natural.Covering(area)); },
+        [&](const css::keywords::Contain &) { return fitted(natural.ContainedIn(area)); },
+        [&](const css::computed::BackgroundSize::LengthSize &size)
+        {
+          auto resolved = [&](const auto &length, LayoutUnit basis) -> Maybe<float>
+          {
+            return length.IsAuto()
+                     ? Maybe<float> {}
+                     : atLeastPixel(css::ToUsed<LayoutUnit>(length, basis, style.UsedZoomForLength()))
+                         .ToFloat();
+          };
+          return LayoutSize(natural.SizeFor(resolved(size->Width(), areaSize.Width()),
+                                            resolved(size->Height(), areaSize.Height()), area));
+        });
     }
 
     /// @brief How a background layer's image tiles over @p area, in device pixels, by its origin, size,
@@ -887,17 +815,6 @@ namespace krys::web::painting
       krys_unreachable();
     }
 
-    /// @brief How to scale @p image where a box with @p style shows it.
-    /// @see https://drafts.csswg.org/css-images-3/#the-image-rendering
-    KRYS_NODISCARD InterpolationQuality FragmentImageQuality(const Image &image,
-                                                             const css::ComputedStyle &style) noexcept
-    {
-      auto quality = ImageQualityController::AppliesTo(image)
-                       ? ImageQualityController::InterpolationQualityFromStyle(style)
-                       : null;
-      return quality.value_or(InterpolationQuality::Default);
-    }
-
     /// @brief Paints one of @p area's background or mask layers, @p layer, with the operator @p
     /// compositeOperator, and the background colour @p colour under it if it's the bottom one.
     template <typename TLayer>
@@ -1086,11 +1003,12 @@ namespace krys::web::painting
             {
               context.SetDrawLuminanceMask(layer.GetMaskMode() == css::computed::MaskMode::Luminance);
             }
-            (void)context.DrawTiledImage(
-              *drawn, RectF(destination), PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
-              SizeF(tiling.Space),
-              {compositeOperator, css::ConvertToPlatform(layer.GetBlendMode()),
-               FragmentImageOrientation(*area.LayersStyle), FragmentImageQuality(*drawn, boxStyle)});
+            (void)context.DrawTiledImage(*drawn, RectF(destination),
+                                         PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
+                                         SizeF(tiling.Space),
+                                         {compositeOperator, css::ConvertToPlatform(layer.GetBlendMode()),
+                                          FragmentImageOrientation(*area.LayersStyle),
+                                          ImageQualityController::InterpolationQualityFor(*drawn, boxStyle)});
           }
         }
       }
@@ -1230,13 +1148,14 @@ namespace krys::web::painting
 
     /// @brief The image @p fragment shows: its generated image drawn into @p rect, or else its box's.
     KRYS_NODISCARD RefPtr<Image> FragmentImage(const GraphicsContext &context, const BoxFragment &fragment,
-                                               const RectF &rect, const FragmentPaintScope &scope) noexcept
+                                               const RectF &rect) noexcept
     {
       if (fragment.GeneratedImage)
       {
         return fragment.GeneratedImage->ImageForStyle(fragment.GeneratingBox->Style(), rect.Size(), context);
       }
-      auto image = ShareRefPtr(Downcast<layout::ElementBox>(*fragment.GeneratingBox).GetImage());
+      const auto &box = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
+      auto image = ShareRefPtr(box.GetImage());
       auto *svgImage = image ? DynamicDowncast<SVGImage>(*image) : nullptr;
       auto size = SizeF(SizeI(rect.Size()));
       if (!svgImage || size.IsEmpty())
@@ -1244,16 +1163,8 @@ namespace krys::web::painting
         return image;
       }
       // An SVG image is laid out at the size it's drawn at, showing the view its URL's fragment names.
-      auto url = net::Url {};
-      if (const auto *element = scope.Tree->GeneratingElement(*fragment.GeneratingBox))
-      {
-        if (const auto *imageElement = DynamicDowncast<HTMLImageElement>(*element))
-        {
-          url = imageElement->CurrentUrl();
-        }
-      }
-      auto zoom = fragment.GeneratingBox->Style().UsedZoom();
-      return SVGImageForContainer::Create(svgImage, size.Scaled(1.f / zoom), zoom, url);
+      auto zoom = box.Style().UsedZoom();
+      return SVGImageForContainer::Create(svgImage, size.Scaled(1.f / zoom), zoom, box.ImageUrl());
     }
 
     /// @brief Paints a list marker's @p fragment, whose border box is @p borderBox: a bullet as a filled
@@ -1261,8 +1172,7 @@ namespace krys::web::painting
     /// render tree's markers paint; and if it's selected, its border box in @p selectionColour, under its
     /// text or bullet or over its image.
     void PaintListMarker(GraphicsContext &context, const BoxFragment &fragment, const LayoutRect &borderBox,
-                         const FragmentPaintScope &scope, float deviceScaleFactor,
-                         const Maybe<Colour> &selectionColour) noexcept
+                         float deviceScaleFactor, const Maybe<Colour> &selectionColour) noexcept
     {
       const auto &style = fragment.GeneratingBox->Style();
       if (!IsFragmentVisible(style))
@@ -1279,7 +1189,7 @@ namespace krys::web::painting
       if (const auto &marker = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
           marker.IsListMarkerImage())
       {
-        if (auto image = FragmentImage(context, fragment, RectF(borderBox), scope);
+        if (auto image = FragmentImage(context, fragment, RectF(borderBox));
             image && !image->IsNull() && !borderBox.IsEmpty())
         {
           (void)context.DrawImage(*image, RectF(borderBox),
@@ -1391,44 +1301,6 @@ namespace krys::web::painting
       context.DrawBidiText(font, run, PointF(x.ToFloat(), y.ToFloat()));
     }
 
-    /// @brief Where a replaced box draws its image of natural size @p naturalSize in its content box
-    /// @p contentBox, as its `object-fit` sizes it and its `object-position` places it.
-    /// @see https://drafts.csswg.org/css-images-3/#the-object-fit
-    /// @see https://drafts.csswg.org/css-images-3/#the-object-position
-    KRYS_NODISCARD LayoutRect ObjectFitRect(const css::ComputedStyle &style, const LayoutRect &contentBox,
-                                            const LayoutSize &naturalSize) noexcept
-    {
-      if (naturalSize.IsEmpty())
-      {
-        return contentBox;
-      }
-      auto rect = contentBox;
-      switch (style.ObjectFit())
-      {
-        case css::computed::ObjectFit::Fill: break;
-        case css::computed::ObjectFit::None: rect.SetSize(naturalSize); break;
-        case css::computed::ObjectFit::Contain:
-        case css::computed::ObjectFit::ScaleDown:
-        case css::computed::ObjectFit::Cover:
-        {
-          auto fit = style.ObjectFit() == css::computed::ObjectFit::Cover ? AspectRatioFit::Grow
-                                                                          : AspectRatioFit::Shrink;
-          rect.SetSize(FitToAspectRatio(rect.Size(), naturalSize, fit));
-          // Scaled down, it's never larger than its natural size.
-          if (style.ObjectFit() == css::computed::ObjectFit::ScaleDown && rect.Width() > naturalSize.Width())
-          {
-            rect.SetSize(naturalSize);
-          }
-          break;
-        }
-      }
-      const auto &position = style.ObjectPosition();
-      rect.Move(
-        css::ToUsed<LayoutUnit>(position.X, contentBox.Width() - rect.Width(), style.UsedZoomForLength()),
-        css::ToUsed<LayoutUnit>(position.Y, contentBox.Height() - rect.Height(), style.UsedZoomForLength()));
-      return rect;
-    }
-
     /// @brief Paints the SVG or image a replaced box's @p fragment shows, whose border box is @p borderBox.
     /// An image is where its `object-fit` and `object-position` put it, clipped to its content box, in its
     /// `image-orientation` and with the interpolation its `image-rendering` asks for.
@@ -1465,10 +1337,9 @@ namespace krys::web::painting
         return;
       }
       // An image with no natural size, such as a gradient, fills its content box.
-      auto hasNaturalSize = (!fragment.GeneratedImage || fragment.GeneratedImage->ImageHasNaturalDimensions())
-                            && box.HasIntrinsicWidth() && box.HasIntrinsicHeight();
-      auto naturalSize = hasNaturalSize ? box.ObjectSize() : LayoutSize {};
-      auto imageRect = ObjectFitRect(style, contentBox, naturalSize);
+      auto isSizeless = fragment.GeneratedImage && !fragment.GeneratedImage->ImageHasNaturalDimensions();
+      auto imageRect = LayoutRect(css::used::ObjectFitRect(
+        style, RectF(contentBox), isSizeless ? ImageNaturalDimensions {} : box.ObjectDimensions()));
       auto clips = !contentBox.Contains(imageRect);
       auto *element = scope.Tree->GeneratingElement(box);
       auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
@@ -1492,7 +1363,7 @@ namespace krys::web::painting
         return;
       }
       auto rect = SnapRectToDevicePixels(imageRect, deviceScaleFactor);
-      auto image = FragmentImage(context, fragment, RectF(imageRect), scope);
+      auto image = FragmentImage(context, fragment, RectF(imageRect));
       if (!image || image->IsNull() || !IsFragmentVisible(style) || contentBox.IsEmpty() || rect.Width() <= 0
           || rect.Height() <= 0)
       {
@@ -1503,8 +1374,9 @@ namespace krys::web::painting
       {
         context.Clip(RectF(contentBox));
       }
-      (void)context.DrawImage(*image, rect,
-                              {FragmentImageOrientation(style), FragmentImageQuality(*image, style)});
+      (void)context.DrawImage(
+        *image, rect,
+        {FragmentImageOrientation(style), ImageQualityController::InterpolationQualityFor(*image, style)});
     }
 
     /// @brief Paints @p fragment's scrollbars, the corner between them and its resizer, at @p borderBox, as
@@ -4507,7 +4379,7 @@ namespace krys::web::painting
                                                                            : FragmentSelectionState::None;
       if (!layer && box.IsListMarkerBox())
       {
-        PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()), scope,
+        PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()),
                         deviceScaleFactor,
                         selectionState != FragmentSelectionState::None
                           ? Maybe<Colour>(FragmentSelectionBackgroundColour(box.Parent(), scope))

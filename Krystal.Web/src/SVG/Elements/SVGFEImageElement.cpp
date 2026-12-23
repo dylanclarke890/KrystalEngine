@@ -139,7 +139,7 @@ namespace krys::web
     }
     else if (!target.Element)
     {
-      if (target.Identifier.View().empty())
+      if (target.Identifier.View().empty() || svg::IsExternalReference(Href(), NodeDocument()))
       {
         RequestImageResource();
       }

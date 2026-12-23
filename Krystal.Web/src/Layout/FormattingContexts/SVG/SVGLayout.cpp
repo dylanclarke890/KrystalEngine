@@ -6,6 +6,8 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/CSS/Images/Used/ObjectFit.hpp"
 #include "Krystal.Web/CSS/Shapes/PathComputation.hpp"
 #include "Krystal.Web/CSS/Shapes/WindRuleComputation.hpp"
 #include "Krystal.Web/CSS/SVG/Computed/SVGQueries.hpp"
@@ -13,6 +15,7 @@
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
@@ -20,6 +23,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutDescendantIterator.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGSubpathData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
@@ -32,6 +36,7 @@
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGLinearGradientElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMarkerElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMaskElement.hpp"
@@ -44,6 +49,7 @@
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/SVG/GradientAttributes.hpp"
 #include "Krystal.Web/SVG/Graphics/Filters/SVGFilterPrimitives.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/MarkerTypes.hpp"
 #include "Krystal.Web/SVG/PatternAttributes.hpp"
@@ -311,9 +317,10 @@ namespace krys::web::layout
             // What a `<use>` shows is moved by its x and y, inside its transform.
             // @see https://svgwg.org/svg2-draft/struct.html#UseLayout
             fragment.Transform = LocalTransform(fragment, element);
-            if (const auto *use = PlacingUseElement(element))
+            if (StandsForUse(element))
             {
-              fragment.Transform.Translate(use->X().Value(lengths), use->Y().Value(lengths));
+              auto offset = PositionOf(box.Style(), lengths);
+              fragment.Transform.Translate(offset.X(), offset.Y());
             }
             break;
           }
@@ -321,8 +328,18 @@ namespace krys::web::layout
           {
             const auto &svg = Downcast<SVGSvgElement>(element);
             fragment.HasEmptyViewBox = svg.HasEmptyViewBox();
-            fragment.Viewport = RectF(svg.X().Value(lengths), svg.Y().Value(lengths),
-                                      svg.Width().Value(lengths), svg.Height().Value(lengths));
+            // The sizes a `<use>` has replace those of the `<svg>` or `<symbol>` it shows.
+            // @see https://svgwg.org/svg2-draft/struct.html#UseElement
+            const auto &parent = box.Parent();
+            const auto &style = box.Style();
+            const auto *parentElement = DynamicDowncast<SVGElement>(_tree.GeneratingElement(parent));
+            auto isUsed = parentElement && StandsForUse(*parentElement);
+            const auto &width =
+              isUsed && parent.Style().Width().IsSpecified() ? parent.Style().Width() : style.Width();
+            const auto &height =
+              isUsed && parent.Style().Height().IsSpecified() ? parent.Style().Height() : style.Height();
+            fragment.Viewport = {PositionOf(style, lengths),
+                                 SizeOf(width, height, style.UsedZoomForLength(), lengths, {}, viewport)};
             auto contentTransform = LayOutViewportContent(fragment, svg);
             fragment.Transform =
               AffineTransform::CreateTranslation(ToSizeF(fragment.Viewport.Location())) * contentTransform;
@@ -334,21 +351,27 @@ namespace krys::web::layout
             fragment.Transform = LocalTransform(fragment, element);
             break;
           }
+          case SVGFragmentType::Image:
+          {
+            LayOutImage(fragment, Downcast<SVGImageElement>(element), lengths);
+            fragment.Transform = LocalTransform(fragment, element);
+            break;
+          }
         }
         return fragment;
       }
 
-      /// @brief The `<use>` whose x and y move @p element, if any: itself, or the one that the `<g>` holding
-      /// what it shows, inside another's shadow tree, stands for.
-      KRYS_NODISCARD static const SVGUseElement *PlacingUseElement(const SVGElement &element) noexcept
+      /// @brief Whether @p element is a `<use>`, or the `<g>` that stands for one inside another's shadow
+      /// tree, holding what it shows.
+      KRYS_NODISCARD static bool StandsForUse(const SVGElement &element) noexcept
       {
-        if (const auto *use = DynamicDowncast<SVGUseElement>(element))
+        if (Is<SVGUseElement>(element))
         {
-          return use;
+          return true;
         }
         const auto *original =
           element.IsInShadowTree() && Is<SVGGElement>(element) ? element.CorrespondingElement() : nullptr;
-        return original ? DynamicDowncast<SVGUseElement>(*original) : nullptr;
+        return original && Is<SVGUseElement>(*original);
       }
 
       /// @brief The transform its transform properties and attribute give @p fragment, whose bounds are laid
@@ -459,6 +482,77 @@ namespace krys::web::layout
           }
           finder.PathIsDone();
         }
+      }
+
+      /// @brief Where the `x` and `y` of @p style put what it's the style of.
+      KRYS_NODISCARD static PointF PositionOf(const css::ComputedStyle &style,
+                                              const svg::LengthContext &lengths) noexcept
+      {
+        auto zoom = style.UsedZoomForLength();
+        return {lengths.ValueForLength(style.X(), zoom, svg::LengthDirection::Horizontal),
+                lengths.ValueForLength(style.Y(), zoom, svg::LengthDirection::Vertical)};
+      }
+
+      /// @brief How large @p width and @p height make an `<svg>` in another, an `<image>` or a
+      /// `<foreignObject>`: what isn't given is @p natural's, or else @p automatic's.
+      /// @see https://svgwg.org/svg2-draft/geometry.html#Sizing
+      KRYS_NODISCARD static SizeF SizeOf(const css::computed::PreferredSize &width,
+                                         const css::computed::PreferredSize &height, css::ZoomFactor zoom,
+                                         const svg::LengthContext &lengths,
+                                         const ImageNaturalDimensions &natural, SizeF automatic) noexcept
+      {
+        // The sizing keywords are all as `auto` is.
+        auto given = [&](const css::computed::PreferredSize &size, svg::LengthDirection direction)
+        {
+          return size.IsSpecified() ? Maybe<float>(lengths.ValueForLength(size, zoom, direction)) : null;
+        };
+        return natural.SizeFor(given(width, svg::LengthDirection::Horizontal),
+                               given(height, svg::LengthDirection::Vertical), automatic);
+      }
+
+      /// @see https://svgwg.org/svg2-draft/embedded.html#Placement
+      static void LayOutImage(SVGFragment &fragment, const SVGImageElement &element,
+                              const svg::LengthContext &lengths) noexcept
+      {
+        const auto &style = fragment.GeneratingBox->Style();
+        const auto *resource = element.GetCachedImage();
+        auto hasFailed = resource && resource->ErrorOccurred();
+        auto hasLoaded = resource && resource->HasImage() && !hasFailed;
+        // If it failed, it's the broken image icon, but only as large as it's told to be.
+        auto image = hasLoaded || hasFailed ? ShareRefPtr(resource->GetImage()) : RefPtr<Image> {};
+        auto url = element.NodeDocument().CompleteUrl(element.ImageSourceUrl().value_or(DOMString {}));
+        auto natural = image ? NaturalDimensionsOf(*image, style, url) : ImageNaturalDimensions {};
+        fragment.Viewport = {PositionOf(style, lengths),
+                             SizeOf(style.Width(), style.Height(), style.UsedZoomForLength(), lengths,
+                                    hasLoaded ? natural : ImageNaturalDimensions {},
+                                    hasLoaded ? SizeF(300, 150) : SizeF {})};
+        if (fragment.Viewport.IsEmpty())
+        {
+          return;
+        }
+        fragment.ObjectBoundingBox = fragment.Viewport;
+        if (!image || image->IsNull())
+        {
+          return;
+        }
+        auto *svgImage = DynamicDowncast<SVGImage>(*image);
+        auto ratio = svgImage ? svgImage->ViewBoxFor(url).Size() : natural.Ratio;
+        fragment.Image = CreateUnique<SVGPlacedImage>(
+          PlaceSVGImage(ShareRef(*image), ratio, css::used::ObjectFitRect(style, fragment.Viewport, natural),
+                        element.PreserveAspectRatio(), krys::move(url)));
+      }
+
+      /// @brief The natural dimensions of @p image as @p style turns it, showing the view that @p url's
+      /// fragment names if it's an SVG image.
+      KRYS_NODISCARD static ImageNaturalDimensions
+        NaturalDimensionsOf(Image &image, const css::ComputedStyle &style, const net::Url &url) noexcept
+      {
+        if (auto *svgImage = DynamicDowncast<SVGImage>(image))
+        {
+          return svgImage->NaturalDimensionsFor(url);
+        }
+        auto size = image.Size(css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation()));
+        return {.Width = size.Width(), .Height = size.Height(), .Ratio = size};
       }
 
       /// @brief Lays out what @p fragment, @p element's, gives those that refer to it.
@@ -662,7 +756,9 @@ namespace krys::web::layout
             }
             if (HoldsAlternative<FilterPrimitive::Image>(primitive.Value))
             {
-              filter.Images.push_back({index, Downcast<SVGFEImageElement>(child).LoadedImage()});
+              const auto &image = Downcast<SVGFEImageElement>(child);
+              filter.Images.push_back(
+                {index, image.LoadedImage(), image.NodeDocument().CompleteUrl(image.Href())});
             }
             ++index;
           });
@@ -1062,13 +1158,17 @@ namespace krys::web::layout
     {
       return SVGFragmentType::Shape;
     }
+    if (Is<SVGImageElement>(element))
+    {
+      return SVGFragmentType::Image;
+    }
     if (Is<SVGDefsElement>(element) || Is<SVGSymbolElement>(element) || Is<SVGClipPathElement>(element)
         || Is<SVGMaskElement>(element) || Is<SVGPatternElement>(element) || Is<SVGMarkerElement>(element)
         || Is<SVGGradientElement>(element) || Is<SVGFilterElement>(element))
     {
       return SVGFragmentType::Hidden;
     }
-    // FIXME: Images, foreign objects and text.
+    // FIXME: Foreign objects and text.
     return null;
   }
 
@@ -1085,6 +1185,40 @@ namespace krys::web::layout
     auto finder = SVGReferenceFinder(tree);
     finder.FindReferences(roots);
     fragment.BoxEffects = finder.FindBoxEffects();
+  }
+
+  SVGPlacedImage PlaceSVGImage(Ref<Image> image, SizeF ratio, const RectF &area,
+                               const svg::PreserveAspectRatio &preserveAspectRatio, net::Url url) noexcept
+  {
+    auto isSVG = image->IsSVGImage();
+    auto placed = SVGPlacedImage {.Image = krys::move(image),
+                                  .Rect = area,
+                                  .ContainerSize = area.Size(),
+                                  .PreserveAspectRatio = preserveAspectRatio,
+                                  .Url = krys::move(url)};
+    if (ratio.IsEmpty())
+    {
+      return placed;
+    }
+    // An SVG image shows what's around its view box too, in what that leaves of the area.
+    auto covers = preserveAspectRatio.Align() != svg::Alignment::None
+                  && preserveAspectRatio.MeetOrSlice() == svg::MeetOrSlice::Slice;
+    if (!isSVG || covers)
+    {
+      auto whole = RectF {{}, ratio};
+      placed.Rect = preserveAspectRatio.ViewBoxTransform(whole, area.Size()).MapRect(whole);
+      placed.Rect.MoveBy(area.Location());
+    }
+    // It's laid out in whole pixels, which would distort a small one.
+    auto &size = placed.ContainerSize;
+    size = placed.Rect.Size();
+    auto whole = SizeF(RoundedSizeI(size));
+    if (whole.IsEmpty()
+        || std::abs(whole.Width() * size.Height() / (whole.Height() * size.Width()) - 1) > 0.01f)
+    {
+      size.Scale(100 / std::min(size.Width(), size.Height()));
+    }
+    return placed;
   }
 
   void ApplySVGStroke(GraphicsContext &context, const SVGStroke &stroke,
@@ -1352,6 +1486,10 @@ namespace krys::web::layout
 
   RectF SVGStrokeBoundingBox(const SVGFragment &fragment) noexcept
   {
+    if (fragment.Type == SVGFragmentType::Image)
+    {
+      return fragment.ObjectBoundingBox.value_or(RectF {});
+    }
     if (fragment.Type != SVGFragmentType::Shape)
     {
       return UniteSVGChildren(fragment, [](const SVGFragment &child)
@@ -1366,8 +1504,27 @@ namespace krys::web::layout
            && css::used::Visibility(fragment.GeneratingBox->Style()) == css::computed::Visibility::Visible;
   }
 
+  bool IsSVGImagePainted(const SVGFragment &fragment) noexcept
+  {
+    return fragment.Image
+           && css::used::Visibility(fragment.GeneratingBox->Style()) == css::computed::Visibility::Visible;
+  }
+
   RectF SVGContentInkBounds(const SVGFragment &fragment, SVGInnerOutlines outlines) noexcept
   {
+    if (fragment.Type == SVGFragmentType::Image)
+    {
+      if (!IsSVGImagePainted(fragment))
+      {
+        return {};
+      }
+      auto rect = fragment.Image->Rect;
+      if (css::computed::IsNonVisibleOverflow(fragment.GeneratingBox->Style().OverflowX()))
+      {
+        rect.Intersect(fragment.Viewport);
+      }
+      return rect;
+    }
     if (fragment.Type != SVGFragmentType::Shape)
     {
       return UniteSVGChildren(fragment, [&](const SVGFragment &child)
@@ -1402,7 +1559,8 @@ namespace krys::web::layout
 
   RectF SVGInkBounds(const SVGFragment &fragment, SVGInnerOutlines outlines) noexcept
   {
-    if (fragment.Type == SVGFragmentType::Shape && !IsSVGShapePainted(fragment))
+    if ((fragment.Type == SVGFragmentType::Shape && !IsSVGShapePainted(fragment))
+        || (fragment.Type == SVGFragmentType::Image && !IsSVGImagePainted(fragment)))
     {
       return {};
     }
@@ -1428,9 +1586,9 @@ namespace krys::web::layout
     }
     if (auto reach = outlines == SVGInnerOutlines::Include ? SVGOutlineReach(fragment) : 0.f)
     {
-      // It's past its clip, and in a shape's own user space or a group's parent's.
+      // It's past its clip, and in a shape's or image's own user space or a group's parent's.
       auto outlined = SVGInkBounds(fragment, SVGInnerOutlines::Exclude);
-      if (fragment.Type == SVGFragmentType::Shape)
+      if (fragment.Type == SVGFragmentType::Shape || fragment.Type == SVGFragmentType::Image)
       {
         outlined.Inflate(reach);
         outlined = fragment.Transform.MapRect(outlined);

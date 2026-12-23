@@ -1793,7 +1793,7 @@ namespace krys::web::layout
     /// its primary font's ascent and descent with half the leading each, or with `line-height: normal`, the
     /// largest of those of the fonts the text uses that are taller than the primary one, as the render
     /// tree's markers measure them.
-    KRYS_NODISCARD Pair<int32, int32> ListMarkerLayoutBounds(const css::ComputedStyle &style,
+    KRYS_NODISCARD Pair<float, float> ListMarkerLayoutBounds(const css::ComputedStyle &style,
                                                              utf8_stringview text) noexcept
     {
       auto ascentAndDescent = [](const FontMetrics &metrics, float lineHeight)
@@ -1801,8 +1801,7 @@ namespace krys::web::layout
         auto ascent = std::round(metrics.Ascent);
         auto descent = std::round(metrics.Descent);
         auto halfLeading = (lineHeight - (ascent + descent)) / 2.f;
-        return Pair<int32, int32> {static_cast<int32>(std::floor(ascent + halfLeading)),
-                                   static_cast<int32>(std::ceil(descent + halfLeading))};
+        return Pair<float, float> {std::floor(ascent + halfLeading), std::ceil(descent + halfLeading)};
       };
       const auto &primaryMetrics = style.MetricsOfPrimaryFont();
       if (!style.LineHeight().IsNormal())
@@ -11107,7 +11106,7 @@ namespace krys::web::layout
         auto &mutableMarker = const_cast<ElementBox &>(marker);
         if (isImage)
         {
-          mutableMarker.SetListMarkerLayoutBounds({height.ToInt(), 0});
+          mutableMarker.SetListMarkerLayoutBounds({height.ToFloat(), 0.f});
           return;
         }
         // Its baseline is its font's, centred in its line height.

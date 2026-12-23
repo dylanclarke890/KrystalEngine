@@ -54,6 +54,10 @@ namespace krys::web
     /// images that may be.
     KRYS_NODISCARD static bool AppliesTo(const Image &image) noexcept;
 
+    /// @brief How @p image is interpolated where it's drawn with @p style.
+    KRYS_NODISCARD static InterpolationQuality
+      InterpolationQualityFor(const Image &image, const css::ComputedStyle &style) noexcept;
+
     /// @brief How an SVG `<image>` drawing @p image is interpolated.
     KRYS_NODISCARD static InterpolationQuality
       ChooseInterpolationQualityForSVG(GraphicsContext &, const RenderElement &, Image &) noexcept;

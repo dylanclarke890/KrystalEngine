@@ -47,6 +47,28 @@ namespace krys::web::layout
     _replacedData->ListMarkerAttributes = listMarkerAttributes;
   }
 
+  ImageNaturalDimensions ElementBox::ReplacedAttributes::NaturalDimensions() const noexcept
+  {
+    auto dimensions = ImageNaturalDimensions {};
+    if (HasNaturalWidth)
+    {
+      dimensions.Width = IntrinsicSize.Width().ToFloat();
+    }
+    if (HasNaturalHeight)
+    {
+      dimensions.Height = IntrinsicSize.Height().ToFloat();
+    }
+    if (NaturalRatio)
+    {
+      dimensions.Ratio = {static_cast<float>(*NaturalRatio), 1};
+    }
+    else if (HasNaturalWidth && HasNaturalHeight && !(IntrinsicRatio && !*IntrinsicRatio))
+    {
+      dimensions.Ratio = SizeF(IntrinsicSize);
+    }
+    return dimensions;
+  }
+
   ElementBox::ElementBox(ElementAttributes &&attributes, ReplacedAttributes replacedAttributes,
                          css::ComputedStyle &&style, UniquePtr<css::ComputedStyle> &&firstLineStyle) noexcept
       : Box(krys::move(attributes), krys::move(style), krys::move(firstLineStyle), ElementBoxFlag),
@@ -54,11 +76,14 @@ namespace krys::web::layout
   {
     _replacedData->IntrinsicSize = replacedAttributes.IntrinsicSize;
     _replacedData->IntrinsicRatio = replacedAttributes.IntrinsicRatio;
-    _replacedData->ObjectSize = replacedAttributes.ObjectSize;
+    _replacedData->ObjectDimensions = replacedAttributes.ObjectDimensions
+                                        ? *replacedAttributes.ObjectDimensions
+                                        : replacedAttributes.NaturalDimensions();
     _replacedData->NaturalRatio = replacedAttributes.NaturalRatio;
     _replacedData->HasNaturalWidth = replacedAttributes.HasNaturalWidth;
     _replacedData->HasNaturalHeight = replacedAttributes.HasNaturalHeight;
     _replacedData->Image = krys::move(replacedAttributes.Image);
+    _replacedData->ImageUrl = krys::move(replacedAttributes.ImageUrl);
   }
 
   ElementBox::~ElementBox() noexcept
@@ -238,10 +263,9 @@ namespace krys::web::layout
     return _replacedData && (_replacedData->IntrinsicSize || _replacedData->IntrinsicRatio);
   }
 
-  LayoutSize ElementBox::ObjectSize() const noexcept
+  ImageNaturalDimensions ElementBox::ObjectDimensions() const noexcept
   {
-    return _replacedData && _replacedData->ObjectSize ? *_replacedData->ObjectSize
-                                                      : LayoutSize(IntrinsicWidth(), IntrinsicHeight());
+    return _replacedData ? _replacedData->ObjectDimensions : ImageNaturalDimensions {};
   }
 
   LayoutUnit ElementBox::IntrinsicWidth() const noexcept

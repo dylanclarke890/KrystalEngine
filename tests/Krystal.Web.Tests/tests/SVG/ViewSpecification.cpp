@@ -36,6 +36,26 @@ namespace krys::web::svg::tests
     }
   }
 
+  TEST_CASE("ViewSpecification: parsing a media fragment's rectangle",
+            "[SVG][ViewSpecification][svg:SVGFragmentIdentifiersDefinitions]")
+  {
+    auto view = [](DOMStringView fragment)
+    {
+      return ViewSpecification::ParseSpaceSegment(fragment, {200, 100});
+    };
+    CHECK(view(u8"xywh=10,20,30,40") == ViewSpecification {.ViewBox = RectF(10, 20, 30, 40)});
+    CHECK(view(u8"xywh=pixel:10,20,30,40") == ViewSpecification {.ViewBox = RectF(10, 20, 30, 40)});
+    CHECK(view(u8"xywh=percent:25,50,50,25") == ViewSpecification {.ViewBox = RectF(50, 50, 100, 25)});
+
+    for (auto bad :
+         {u8"xywh=", u8"xywh=1,2,3", u8"xywh=1,2,3,4,5", u8"xywh=0,0,0,10", u8"xywh=0,0,10,0",
+          u8"xywh=0,0,-1,10", u8"xywh=cm:0,0,1,1", u8"xywh=percent:", u8"xywh:0,0,1,1", u8"t=1", u8""})
+    {
+      INFO(std::string(bad, bad + std::char_traits<char8>::length(bad)));
+      CHECK_FALSE(view(bad));
+    }
+  }
+
   TEST_CASE("SVGFitToViewBox: parsing viewBox", "[SVG][SVGFitToViewBox][svg:ViewBoxAttribute]")
   {
     CHECK(SVGFitToViewBox::ParseViewBox(u8"0 0 100 50") == RectF(0, 0, 100, 50));

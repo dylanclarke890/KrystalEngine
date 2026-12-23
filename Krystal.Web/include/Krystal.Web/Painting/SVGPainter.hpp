@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Paint/CompositeOperator.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+#include "Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp"
 
 namespace krys::web
 {
@@ -18,6 +19,7 @@ namespace krys::web::layout
 {
   struct SVGClipShape;
   struct SVGFragment;
+  struct SVGPlacedImage;
   class SVGRootFragment;
 }
 
@@ -34,6 +36,10 @@ namespace krys::web::painting
   /// a marker, to paint on one of a shape's vertices.
   void PaintSVGFragment(GraphicsContext &context, const layout::SVGFragment &fragment,
                         float deviceScaleFactor) noexcept;
+
+  /// @brief Draws @p image, the part of it in @p visible.
+  void PaintSVGPlacedImage(GraphicsContext &context, const layout::SVGPlacedImage &image,
+                           const RectF &visible, ImagePaintingOptions options = {}) noexcept;
 
   /// @brief Whether something in @p fragment blends with what's under it, through all it's in as far as @p
   /// fragment: with what's under that too, unless it's painted as a group.

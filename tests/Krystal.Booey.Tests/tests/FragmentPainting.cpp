@@ -149,13 +149,101 @@ namespace krys::boo::tests
       CHECK(comparison.PixelsOver == 0u);
     }
 
+    /// @brief What the SVG images in scenes show, 100x50, and more that's above it.
+    constexpr utf8_stringview SceneShapes = u8"<path d='M0 0h100v50H0z' fill='#cde'/>"
+                                            u8"<circle cx='50' cy='25' r='22' fill='#c35'/>"
+                                            u8"<path d='M0 0l100 50' stroke='#238' stroke-width='3'/>";
+    constexpr utf8_stringview SceneShapesAbove = u8"<circle cx='50' cy='-12' r='8' fill='#3a6'/>";
+
+    /// @brief What @p name, between two `@`s in a scene, stands for there, if anything: `picture`, a 40x20
+    /// image in four colours; `dots`, a 4x4 one; `shapes` or `shapes and above`, what SVG images show; `svg
+    /// <attributes>` or `svg and above <attributes>`, one with those on its root, and with a view `v`.
+    KRYS_NODISCARD Maybe<utf8_string> ScenePicture(utf8_stringview name)
+    {
+      if (name == u8"picture")
+      {
+        return utf8_string(u8R"html(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOj)html"
+                           u8R"html(sAAAANUlEQVR42mM4oaFBNtKYZkM2Yhi1eNTiUYtHLSbbYqOAE2SjD/s0yEajFo9a)html"
+                           u8R"html(PGrxqMVkWwwAPkAPTU1rxzcAAAAASUVORK5CYII=)html");
+      }
+      if (name == u8"dots")
+      {
+        return utf8_string(u8R"html(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwk)html"
+                           u8R"html(pAAAAJElEQVR42mM4oaGhMc3GKODEh30aDHAWUJQBzgKKMsBZRgEnAB+aFMn+qMSn)html"
+                           u8R"html(AAAAAElFTkSuQmCC)html");
+      }
+      auto isSVG = name.starts_with(u8"svg");
+      auto rest = name.substr(std::min<size_t>(name.size(), isSVG ? 3 : 6));
+      auto isAbove = rest.starts_with(u8" and above");
+      if (isAbove)
+      {
+        rest.remove_prefix(10);
+      }
+      if (!isSVG && (!name.starts_with(u8"shapes") || !rest.empty()))
+      {
+        return null;
+      }
+      auto shapes = utf8_string(SceneShapes);
+      if (isAbove)
+      {
+        shapes += SceneShapesAbove;
+      }
+      if (!isSVG)
+      {
+        return shapes;
+      }
+      auto image = utf8_string(u8"<svg xmlns='http://www.w3.org/2000/svg'");
+      image += rest;
+      image += u8">" + shapes + u8"<view id='v' viewBox='30 5 40 40'/></svg>";
+      auto url = utf8_string(u8"data:image/svg+xml,");
+      for (auto character : image)
+      {
+        switch (character)
+        {
+          case u8'#': url += u8"%23"; break;
+          case u8'%': url += u8"%25"; break;
+          case u8'<': url += u8"%3C"; break;
+          case u8'>': url += u8"%3E"; break;
+          default:    url += character; break;
+        }
+      }
+      return url;
+    }
+
+    /// @brief @p scene with what ScenePicture() says of the names in it.
+    KRYS_NODISCARD utf8_string WithScenePictures(utf8_stringview scene)
+    {
+      utf8_string result;
+      while (true)
+      {
+        auto start = scene.find(u8'@');
+        auto end = start == utf8_stringview::npos ? start : scene.find(u8'@', start + 1);
+        if (end == utf8_stringview::npos)
+        {
+          result += scene;
+          return result;
+        }
+        result += scene.substr(0, start);
+        if (auto picture = ScenePicture(scene.substr(start + 1, end - start - 1)))
+        {
+          result += *picture;
+          scene.remove_prefix(end + 1);
+        }
+        else
+        {
+          result += u8'@';
+          scene.remove_prefix(start + 1);
+        }
+      }
+    }
+
     /// @brief Paints @p body, in a page with 8px margins and 16px text on 20px lines, with both engines.
     KRYS_NODISCARD Pair<GoldenImage, GoldenImage> PaintSceneWithBoth(utf8_stringview body)
     {
       auto html =
         utf8_string(u8"<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px 'Liberation Sans' }"
                     u8"</style>");
-      html += body;
+      html += WithScenePictures(body);
       return PaintFragmentsAndRenderTree(krys::move(html));
     }
 
@@ -4838,10 +4926,6 @@ namespace krys::boo::tests
        u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#none" result="i"/>)html"
        u8R"html(<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="i"/></feMerge></filter>)html"
        u8R"html(<rect x="100" y="40" width="60" height="40" fill="gold" filter="url(#f)"/></svg>)html",
-       u8R"html(<svg width="200" height="120"><filter id="f"><feImage )html"
-       u8R"html(href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' )html"
-       u8R"html(height='20'%3E%3Ccircle cx='10' cy='10' r='10' fill='teal'/%3E%3C/svg%3E"/></filter>)html"
-       u8R"html(<rect x="100" y="40" width="60" height="40" filter="url(#f)"/></svg>)html",
        u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="data:image/png;)html"
        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHx)html"
        u8R"html(cCAk+Uzr4AAAAASUVORK5CYII=" preserveAspectRatio="none"/></filter>)html"
@@ -6237,5 +6321,638 @@ namespace krys::boo::tests
         u8R"html(<img style="display:block;border:5px solid #238;background:#fd6;width:40px;)html"
         u8R"html(height:80px"></div><div class="k" style="left:108px;top:8px;height:60px">)html"
         u8R"html(<p>after</p></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG image elements", "[FragmentPainting][svg:ImageElement]")
+  {
+    // Fitted by `preserveAspectRatio`, smoothed or not, transformed, with effects, in masks, patterns and
+    // clips, none, broken ones, and in a `<use>`.
+    CheckScenesMatchRenderTree(
+      "svg-image-elements",
+      {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<image href="@picture@" x="10" y="10"/><image href="@picture@" x="80" y="10" )html"
+       u8R"html(width="100"/><image href="@picture@" x="10" y="80" height="30"/>)html"
+       u8R"html(<image href="@picture@" x="100" y="80" width="60" height="60"/>)html"
+       u8R"html(<image href="@picture@" x="180" y="80" width="90" height="20"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<image href="@picture@" x="5" y="5" width="80" height="50" )html"
+       u8R"html(preserveAspectRatio="none"/><image href="@picture@" x="97" y="5" width="80" )html"
+       u8R"html(height="50" preserveAspectRatio="xMinYMin"/><image href="@picture@" x="189" y="5" )html"
+       u8R"html(width="80" height="50" preserveAspectRatio="xMidYMin"/>)html"
+       u8R"html(<image href="@picture@" x="5" y="63" width="80" height="50" )html"
+       u8R"html(preserveAspectRatio="xMaxYMin"/><image href="@picture@" x="97" y="63" width="80" )html"
+       u8R"html(height="50" preserveAspectRatio="xMinYMid"/><image href="@picture@" x="189" y="63" )html"
+       u8R"html(width="80" height="50" preserveAspectRatio="xMidYMid slice"/>)html"
+       u8R"html(<image href="@picture@" x="5" y="121" width="80" height="50" )html"
+       u8R"html(preserveAspectRatio="xMaxYMax slice"/><image href="@picture@" x="97" y="121" )html"
+       u8R"html(width="80" height="50" preserveAspectRatio="xMinYMin slice"/>)html"
+       u8R"html(<image href="@picture@" x="189" y="121" width="80" height="50" )html"
+       u8R"html(preserveAspectRatio="xMidYMax"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<image href="@picture@" x="5" y="5" width="40" height="50" )html"
+       u8R"html(preserveAspectRatio="none"/><image href="@picture@" x="97" y="5" width="40" )html"
+       u8R"html(height="50" preserveAspectRatio="xMinYMin"/><image href="@picture@" x="189" y="5" )html"
+       u8R"html(width="40" height="50" preserveAspectRatio="xMidYMin"/>)html"
+       u8R"html(<image href="@picture@" x="5" y="63" width="40" height="50" )html"
+       u8R"html(preserveAspectRatio="xMaxYMin"/><image href="@picture@" x="97" y="63" width="40" )html"
+       u8R"html(height="50" preserveAspectRatio="xMinYMid"/><image href="@picture@" x="189" y="63" )html"
+       u8R"html(width="40" height="50" preserveAspectRatio="xMidYMid slice"/>)html"
+       u8R"html(<image href="@picture@" x="5" y="121" width="40" height="50" )html"
+       u8R"html(preserveAspectRatio="xMaxYMax slice"/><image href="@picture@" x="97" y="121" )html"
+       u8R"html(width="40" height="50" preserveAspectRatio="xMinYMin slice"/>)html"
+       u8R"html(<image href="@picture@" x="189" y="121" width="40" height="50" )html"
+       u8R"html(preserveAspectRatio="xMidYMax"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<image href="@dots@" x="10" y="10" width="70" height="70"/>)html"
+       u8R"html(<image href="@dots@" x="100" y="10" width="70" height="70" )html"
+       u8R"html(style="image-rendering:pixelated"/><image href="@dots@" x="190" y="10" width="70" )html"
+       u8R"html(height="70" style="image-rendering:crisp-edges"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<image href="@picture@" x="10" y="10" width="80" height="40" transform="rotate(12 50 )html"
+       u8R"html(30)"/><image href="@picture@" x="110" y="10" width="80" height="40" )html"
+       u8R"html(transform="skewX(20)"/><image href="@picture@" x="10" y="100" width="80" height="40" )html"
+       u8R"html(style="transform-box:fill-box;transform-origin:center;rotate:45deg"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<image href="@picture@" x="10" y="10" width="80" height="40" opacity=".5"/>)html"
+       u8R"html(<image href="@picture@" x="10" y="70" width="80" height="40" )html"
+       u8R"html(style="clip-path:circle(18px)"/><image href="@picture@" x="110" y="70" width="80" )html"
+       u8R"html(height="40" style="filter:blur(3px)"/><image href="@picture@" x="10" y="125" )html"
+       u8R"html(width="80" height="40" style="outline:3px solid #a40;outline-offset:2px"/>)html"
+       u8R"html(<image href="@picture@" x="110" y="125" width="80" height="40" )html"
+       u8R"html(style="mix-blend-mode:multiply"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee"><defs>)html"
+       u8R"html(<mask id="m"><image href="@picture@" width="280" height="180" )html"
+       u8R"html(preserveAspectRatio="none"/></mask><pattern id="p" width="30" height="15" )html"
+       u8R"html(patternUnits="userSpaceOnUse"><image href="@picture@" width="30" height="15"/>)html"
+       u8R"html(</pattern><clipPath id="c"><rect x="120" y="20" width="40" height="60"/></clipPath>)html"
+       u8R"html(</defs><rect width="100" height="80" fill="#238" mask="url(#m)"/>)html"
+       u8R"html(<rect x="10" y="90" width="120" height="70" fill="url(#p)"/><g clip-path="url(#c)">)html"
+       u8R"html(<image href="@picture@" x="110" y="10" width="100" height="80"/></g></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<image href="@picture@" x="10" y="10" width="80" height="40" visibility="hidden"/>)html"
+       u8R"html(<image href="@picture@" x="110" y="10" width="0" height="40"/>)html"
+       u8R"html(<image href="@picture@" x="10" y="70" width="80" height="0"/>)html"
+       u8R"html(<image href="data:image/png;base64,AAAA" x="110" y="70" width="80" height="40"/>)html"
+       u8R"html(<image href="data:image/png;base64,AAAA" x="200" y="70" width="80"/>)html"
+       u8R"html(<image href="" x="10" y="120" width="80" height="40"/>)html"
+       u8R"html(<rect x="200" y="10" width="20" height="20" fill="green"/></svg>)html",
+       u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+       u8R"html(<use href="#i" x="20" y="10"/><g transform="translate(120 20) scale(1.5)">)html"
+       u8R"html(<image href="@picture@" id="i" width="40" height="40" )html"
+       u8R"html(preserveAspectRatio="xMinYMax"/></g></svg>)html"});
+    // What an SVG image shows is fitted as in an `<svg>` in its place, whatever its root's
+    // `preserveAspectRatio`, by its view box, or the view its URL names. A small one isn't distorted. (The
+    // render tree ignores the attribute; KNOWN-ISSUES.md.)
+    CheckScenesPaintLike(
+      "svg-image-elements-fitted",
+      {{u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="5" y="5" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="none"/><image href="@svg and above viewBox='0 0 )html"
+        u8R"html(100 50'@" x="97" y="5" width="80" height="50" preserveAspectRatio="xMinYMin"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="189" y="5" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="xMidYMin"/><image href="@svg and above viewBox='0 )html"
+        u8R"html(0 100 50'@" x="5" y="63" width="80" height="50" preserveAspectRatio="xMaxYMin"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="97" y="63" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="xMinYMid"/><image href="@svg and above viewBox='0 )html"
+        u8R"html(0 100 50'@" x="189" y="63" width="80" height="50" preserveAspectRatio="xMidYMid )html"
+        u8R"html(slice"/><image href="@svg and above viewBox='0 0 100 50'@" x="5" y="121" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="xMaxYMax slice"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="97" y="121" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="xMinYMin slice"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="189" y="121" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="xMidYMax"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="5" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="none">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMinYMin">@shapes and above@</svg>)html"
+        u8R"html(<svg x="189" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMin">@shapes and above@</svg>)html"
+        u8R"html(<svg x="5" y="63" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMaxYMin">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="63" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMinYMid">@shapes and above@</svg>)html"
+        u8R"html(<svg x="189" y="63" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes and above@</svg>)html"
+        u8R"html(<svg x="5" y="121" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMaxYMax slice">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="121" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMinYMin slice">@shapes and above@</svg>)html"
+        u8R"html(<svg x="189" y="121" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMax">@shapes and above@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="5" y="5" width="40" )html"
+        u8R"html(height="50" preserveAspectRatio="none"/><image href="@svg and above viewBox='0 0 )html"
+        u8R"html(100 50'@" x="97" y="5" width="40" height="50" preserveAspectRatio="xMinYMin"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="189" y="5" width="40" )html"
+        u8R"html(height="50" preserveAspectRatio="xMidYMin"/><image href="@svg and above viewBox='0 )html"
+        u8R"html(0 100 50'@" x="5" y="63" width="40" height="50" preserveAspectRatio="xMaxYMin"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="97" y="63" width="40" )html"
+        u8R"html(height="50" preserveAspectRatio="xMinYMid"/><image href="@svg and above viewBox='0 )html"
+        u8R"html(0 100 50'@" x="189" y="63" width="40" height="50" preserveAspectRatio="xMidYMid )html"
+        u8R"html(slice"/><image href="@svg and above viewBox='0 0 100 50'@" x="5" y="121" width="40" )html"
+        u8R"html(height="50" preserveAspectRatio="xMaxYMax slice"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="97" y="121" width="40" )html"
+        u8R"html(height="50" preserveAspectRatio="xMinYMin slice"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="189" y="121" width="40" )html"
+        u8R"html(height="50" preserveAspectRatio="xMidYMax"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="5" y="5" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="none">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="5" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMinYMin">@shapes and above@</svg>)html"
+        u8R"html(<svg x="189" y="5" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMin">@shapes and above@</svg>)html"
+        u8R"html(<svg x="5" y="63" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMaxYMin">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="63" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMinYMid">@shapes and above@</svg>)html"
+        u8R"html(<svg x="189" y="63" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes and above@</svg>)html"
+        u8R"html(<svg x="5" y="121" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMaxYMax slice">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="121" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMinYMin slice">@shapes and above@</svg>)html"
+        u8R"html(<svg x="189" y="121" width="40" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMax">@shapes and above@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="5" y="5" width="80" )html"
+        u8R"html(height="50"/><image href="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@" )html"
+        u8R"html(x="97" y="5" width="80" height="50"/><image href="@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='xMaxYMax'@" x="189" y="5" width="80" height="50"/>)html"
+        u8R"html(<image href="@svg width='100' height='50'@" x="5" y="63" width="80" height="50"/>)html"
+        u8R"html(<image href="@svg width='60' height='60' viewBox='0 0 100 50'@" x="97" y="63" )html"
+        u8R"html(width="80" height="50"/><image href="@svg@" x="189" y="63" width="80" height="50"/>)html"
+        u8R"html(<image href="@svg width='60'@" x="5" y="121" width="80" height="50"/>)html"
+        u8R"html(<image href="@svg width='60' viewBox='0 0 100 50'@" x="97" y="121" width="80" )html"
+        u8R"html(height="50"/><image href="@svg viewBox='0 0 100 50'@#v" x="189" y="121" width="80" )html"
+        u8R"html(height="50"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="5" y="5" width="80" height="50" viewBox="0 0 100 50">@shapes and )html"
+        u8R"html(above@</svg><svg x="97" y="5" width="80" height="50" viewBox="0 0 100 )html"
+        u8R"html(50">@shapes@</svg><svg x="189" y="5" width="80" height="50" viewBox="0 0 100 )html"
+        u8R"html(50">@shapes@</svg><svg x="5" y="63" width="80" height="50" viewBox="0 0 100 )html"
+        u8R"html(50">@shapes@</svg><svg x="97" y="63" width="80" height="50" viewBox="0 0 100 )html"
+        u8R"html(50">@shapes@</svg><svg x="189" y="63" width="80" height="50">@shapes@</svg>)html"
+        u8R"html(<svg x="5" y="121" width="80" height="50">@shapes@</svg>)html"
+        u8R"html(<svg x="97" y="121" width="80" height="50" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="189" y="121" width="80" height="50" viewBox="30 5 40 40">@shapes@</svg>)html"
+        u8R"html(</svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="5" y="5" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="none"/><image href="@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@" x="97" y="5" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="none"/><image href="@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='xMaxYMax'@" x="189" y="5" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="none"/><image href="@svg width='100' height='50'@" x="5" )html"
+        u8R"html(y="63" width="80" height="50" preserveAspectRatio="none"/>)html"
+        u8R"html(<image href="@svg width='60' height='60' viewBox='0 0 100 50'@" x="97" y="63" )html"
+        u8R"html(width="80" height="50" preserveAspectRatio="none"/>)html"
+        u8R"html(<image href="@svg@" x="189" y="63" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="none"/><image href="@svg width='60'@" x="5" y="121" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="none"/><image href="@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@" x="97" y="121" width="80" height="50" preserveAspectRatio="none"/>)html"
+        u8R"html(<image href="@svg viewBox='0 0 100 50'@#v" x="189" y="121" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="none"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="5" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="none">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="none">@shapes@</svg><svg x="189" y="5" width="80" height="50" )html"
+        u8R"html(viewBox="0 0 100 50" preserveAspectRatio="none">@shapes@</svg>)html"
+        u8R"html(<svg x="5" y="63" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="none">@shapes@</svg><svg x="97" y="63" width="80" height="50" )html"
+        u8R"html(viewBox="0 0 100 50" preserveAspectRatio="none">@shapes@</svg>)html"
+        u8R"html(<svg x="189" y="63" width="80" height="50" preserveAspectRatio="none">@shapes@</svg>)html"
+        u8R"html(<svg x="5" y="121" width="80" height="50" preserveAspectRatio="none">@shapes@</svg>)html"
+        u8R"html(<svg x="97" y="121" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="none">@shapes@</svg><svg x="189" y="121" width="80" )html"
+        u8R"html(height="50" viewBox="30 5 40 40" preserveAspectRatio="none">@shapes@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="5" y="5" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="xMidYMid slice"/>)html"
+        u8R"html(<image href="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@" x="97" y="5" )html"
+        u8R"html(width="80" height="50" preserveAspectRatio="xMidYMid slice"/>)html"
+        u8R"html(<image href="@svg viewBox='0 0 100 50' preserveAspectRatio='xMaxYMax'@" x="189" )html"
+        u8R"html(y="5" width="80" height="50" preserveAspectRatio="xMidYMid slice"/>)html"
+        u8R"html(<image href="@svg width='100' height='50'@" x="5" y="63" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice"/><image href="@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@" x="97" y="63" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice"/><image href="@svg@" x="189" y="63" width="80" )html"
+        u8R"html(height="50" preserveAspectRatio="xMidYMid slice"/>)html"
+        u8R"html(<image href="@svg width='60'@" x="5" y="121" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice"/><image href="@svg width='60' viewBox='0 0 100 )html"
+        u8R"html(50'@" x="97" y="121" width="80" height="50" preserveAspectRatio="xMidYMid slice"/>)html"
+        u8R"html(<image href="@svg viewBox='0 0 100 50'@#v" x="189" y="121" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="5" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes and above@</svg>)html"
+        u8R"html(<svg x="97" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes@</svg>)html"
+        u8R"html(<svg x="189" y="5" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes@</svg>)html"
+        u8R"html(<svg x="5" y="63" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes@</svg>)html"
+        u8R"html(<svg x="97" y="63" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes@</svg>)html"
+        u8R"html(<svg x="189" y="63" width="80" height="50" preserveAspectRatio="xMidYMid )html"
+        u8R"html(slice">@shapes@</svg><svg x="5" y="121" width="80" height="50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes@</svg>)html"
+        u8R"html(<svg x="97" y="121" width="80" height="50" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes@</svg>)html"
+        u8R"html(<svg x="189" y="121" width="80" height="50" viewBox="30 5 40 40" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;)html"
+        u8R"html(background:#eee" viewBox="0 0 10 6"><image href="@svg and above viewBox='0 0 100 )html"
+        u8R"html(50'@" x="4.25" y="0.5" width="2.5" height="1.25"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="1" y="3" width="1" )html"
+        u8R"html(height="0.5"/><image href="@svg and above viewBox='0 0 100 50'@" x="7" y="0.5" )html"
+        u8R"html(width="2" height="2" preserveAspectRatio="xMidYMid slice"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;)html"
+        u8R"html(background:#eee" viewBox="0 0 10 6"><svg x="4.25" y="0.5" width="2.5" height="1.25" )html"
+        u8R"html(viewBox="0 0 100 50">@shapes and above@</svg><svg x="1" y="3" width="1" )html"
+        u8R"html(height="0.5" viewBox="0 0 100 50">@shapes and above@</svg>)html"
+        u8R"html(<svg x="7" y="0.5" width="2" height="2" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice">@shapes and above@</svg></svg>)html"}});
+    // What a visible overflow shows, `object-fit`, and effects on SVG images, or with them.
+    CheckScenesPaintLike(
+      "svg-image-elements-clipped",
+      {{u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@picture@" x="40" y="20" width="60" height="60" )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice" style="overflow:visible"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="160" y="20" width="60" )html"
+        u8R"html(height="60" preserveAspectRatio="xMidYMid slice" style="overflow:visible"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@picture@" x="10" y="20" width="120" height="60"/>)html"
+        u8R"html(<svg x="130" y="20" width="120" height="60" viewBox="0 0 100 50">@shapes and )html"
+        u8R"html(above@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@picture@" x="10" y="10" width="60" height="60" )html"
+        u8R"html(style="object-fit:fill"/><image href="@picture@" x="80" y="10" width="60" )html"
+        u8R"html(height="60" style="object-fit:contain"/><image href="@picture@" x="150" y="10" )html"
+        u8R"html(width="60" height="60" style="object-fit:cover"/>)html"
+        u8R"html(<image href="@picture@" x="220" y="10" width="60" height="60" )html"
+        u8R"html(style="object-fit:none"/><image href="@picture@" x="10" y="90" width="60" )html"
+        u8R"html(height="60" style="object-fit:scale-down"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="10" y="10" width="60" height="60"><image href="@picture@" x="0" y="15" )html"
+        u8R"html(width="60" height="30" preserveAspectRatio="none"/></svg>)html"
+        u8R"html(<svg x="80" y="10" width="60" height="60"><image href="@picture@" x="0" y="15" )html"
+        u8R"html(width="60" height="30" preserveAspectRatio="none"/></svg>)html"
+        u8R"html(<svg x="150" y="10" width="60" height="60"><image href="@picture@" x="-30" y="0" )html"
+        u8R"html(width="120" height="60" preserveAspectRatio="none"/></svg>)html"
+        u8R"html(<svg x="220" y="10" width="60" height="60"><image href="@picture@" x="10" y="20" )html"
+        u8R"html(width="40" height="20" preserveAspectRatio="none"/></svg>)html"
+        u8R"html(<svg x="10" y="90" width="60" height="60"><image href="@picture@" x="10" y="20" )html"
+        u8R"html(width="40" height="20" preserveAspectRatio="none"/></svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="10" y="10" width="80" )html"
+        u8R"html(height="40" opacity=".5"/><image href="@svg and above viewBox='0 0 100 50'@" )html"
+        u8R"html(x="110" y="10" width="80" height="40" transform="translate(10 5) scale(.8 1.2)"/>)html"
+        u8R"html(<image href="@svg and above viewBox='0 0 100 50'@" x="10" y="70" width="80" )html"
+        u8R"html(height="40" style="clip-path:circle(18px)"/><image href="@svg and above viewBox='0 )html"
+        u8R"html(0 100 50'@" x="110" y="70" width="80" height="40" style="filter:blur(3px)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<g style="opacity:.5"><svg x="10" y="10" width="80" height="40" viewBox="0 0 100 )html"
+        u8R"html(50">@shapes@</svg></g><g transform="translate(10 5) scale(.8 1.2)">)html"
+        u8R"html(<svg x="110" y="10" width="80" height="40" viewBox="0 0 100 50">@shapes@</svg></g>)html"
+        u8R"html(<clipPath id="c"><circle cx="50" cy="90" r="18"/></clipPath><g clip-path="url(#c)">)html"
+        u8R"html(<svg x="10" y="70" width="80" height="40" viewBox="0 0 100 50">@shapes@</svg></g>)html"
+        u8R"html(<g style="filter:blur(3px)"><svg x="110" y="70" width="80" height="40" viewBox="0 0 )html"
+        u8R"html(100 50">@shapes@</svg></g></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee"><defs>)html"
+        u8R"html(<mask id="m"><image href="@svg and above viewBox='0 0 100 50'@" x="0" y="0" )html"
+        u8R"html(width="120" height="60"/></mask><pattern id="p" width="30" height="15" )html"
+        u8R"html(patternUnits="userSpaceOnUse"><image href="@svg and above viewBox='0 0 100 50'@" )html"
+        u8R"html(x="0" y="0" width="30" height="15"/></pattern></defs>)html"
+        u8R"html(<rect width="100" height="80" fill="#238" mask="url(#m)"/>)html"
+        u8R"html(<rect x="10" y="90" width="120" height="70" fill="url(#p)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee"><defs>)html"
+        u8R"html(<mask id="m"><svg x="0" y="0" width="120" height="60" viewBox="0 0 100 )html"
+        u8R"html(50">@shapes@</svg></mask><pattern id="p" width="30" height="15" )html"
+        u8R"html(patternUnits="userSpaceOnUse"><svg x="0" y="0" width="30" height="15" viewBox="0 0 )html"
+        u8R"html(100 50">@shapes@</svg></pattern></defs><rect width="100" height="80" fill="#238" )html"
+        u8R"html(mask="url(#m)"/><rect x="10" y="90" width="120" height="70" fill="url(#p)"/></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<image href="@picture@" x="10" y="10" width="80" height="40" )html"
+        u8R"html(style="mask-image:linear-gradient(90deg,#000,transparent)"/></svg>)html",
+        u8R"html(<div style="width:280px;height:180px;background:#eee;position:relative">)html"
+        u8R"html(<img src="@picture@" style="position:absolute;left:10px;top:10px;width:80px;)html"
+        u8R"html(height:40px;mask-image:linear-gradient(90deg,#000,transparent)"></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG images in filters", "[FragmentPainting][filter-effects-1:feImageElement]")
+  {
+    // An `<feImage>` fits one in its subregion as an `<image>` would be there, and draws it as large as it
+    // shows. (The render tree draws nothing; KNOWN-ISSUES.md.)
+    CheckScenesPaintLike(
+      "svg-filter-svg-images",
+      {{u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg and above viewBox='0 0 100 50'@"/></filter>)html"
+        u8R"html(<rect x="20" y="20" width="160" height="120" fill="gold" filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="20" width="160" height="120" viewBox="0 0 100 50">@shapes and )html"
+        u8R"html(above@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg and above viewBox='0 0 100 50'@" preserveAspectRatio="none"/>)html"
+        u8R"html(</filter><rect x="20" y="20" width="160" height="120" fill="gold" )html"
+        u8R"html(filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="20" width="160" height="120" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="none">@shapes@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg and above viewBox='0 0 100 50'@" preserveAspectRatio="xMinYMax )html"
+        u8R"html(slice"/></filter><rect x="20" y="20" width="160" height="120" fill="gold" )html"
+        u8R"html(filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="20" width="160" height="120" viewBox="0 0 100 50" )html"
+        u8R"html(preserveAspectRatio="xMinYMax slice">@shapes@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg width='100' height='50'@"/></filter>)html"
+        u8R"html(<rect x="20" y="20" width="160" height="120" fill="gold" filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="20" width="160" height="120" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(</svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg@"/></filter><rect x="20" y="20" width="160" height="120" )html"
+        u8R"html(fill="gold" filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="20" width="160" height="120">@shapes@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg viewBox='0 0 100 50'@#v"/></filter>)html"
+        u8R"html(<rect x="20" y="20" width="160" height="120" fill="gold" filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="20" width="160" height="120" viewBox="30 5 40 40">@shapes@</svg>)html"
+        u8R"html(</svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg and above viewBox='0 0 100 50'@" x="40" y="30" width="60" )html"
+        u8R"html(height="50"/></filter><rect x="20" y="20" width="160" height="120" fill="gold" )html"
+        u8R"html(filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="40" y="30" width="60" height="50" viewBox="0 0 100 50">@shapes and )html"
+        u8R"html(above@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" )html"
+        u8R"html(color-interpolation-filters="sRGB"><feImage href="@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@" x="0.25" y="0" width="0.25" height="0.5"/><feTile/>)html"
+        u8R"html(</filter><rect x="20" y="20" width="160" height="120" fill="gold" )html"
+        u8R"html(filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="20" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="20" y="80" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="60" y="20" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="60" y="80" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="100" y="20" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="100" y="80" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="140" y="20" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg>)html"
+        u8R"html(<svg x="140" y="80" width="40" height="60" viewBox="0 0 100 50">@shapes@</svg></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;)html"
+        u8R"html(background:#eee" viewBox="0 0 70 45"><filter id="f" x="0" y="0" width="1" )html"
+        u8R"html(height="1" color-interpolation-filters="sRGB"><feImage href="@svg and above )html"
+        u8R"html(viewBox='0 0 100 50'@"/></filter><rect x="5" y="5" width="40" height="30" )html"
+        u8R"html(fill="gold" filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;)html"
+        u8R"html(background:#eee" viewBox="0 0 70 45"><svg x="5" y="5" width="40" height="30" )html"
+        u8R"html(viewBox="0 0 100 50">@shapes and above@</svg></svg>)html"},
+       {u8R"html(<svg width="0" height="0" style="position:absolute">)html"
+        u8R"html(<filter id="f" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feImage href="@svg and above viewBox='0 0 100 50'@"/></filter></svg>)html"
+        u8R"html(<div style="width:200px;height:120px;background:gold;filter:url(#f)"></div>)html",
+        u8R"html(<svg style="display:block" width="200" height="120">)html"
+        u8R"html(<svg x="0" y="0" width="200" height="120" viewBox="0 0 100 50">@shapes and )html"
+        u8R"html(above@</svg></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: the sizes of SVG images",
+            "[FragmentPainting][css-images-3:default-sizing][css-images-3:the-object-fit]")
+  {
+    // With a natural ratio, width, height, both or none; one that's 0 wide isn't drawn.
+    CheckScenesPaintLike(
+      "svg-image-backgrounds",
+      {{u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:auto}.b1{background-image:url("@sv)html"
+        u8R"html(g viewBox='0 0 100 50' preserveAspectRatio='none'@");)html"
+        u8R"html(background-size:auto}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:auto}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:auto}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:auto}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:auto}.b6{background-image:url("@svg width='60' viewBox='0 0 100 )html"
+        u8R"html(50'@");background-size:auto}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:auto}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:auto}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html",
+        u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:80px )html"
+        u8R"html(40px}.b1{background-image:url("@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@");background-size:80px )html"
+        u8R"html(40px}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:100px 50px}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:60px 60px}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:80px 50px}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:60px 50px}.b6{background-image:url("@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@");background-size:60px 30px}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:80px 30px}.b8{background-image:none;background-size:auto}</style>)html"
+        u8R"html(<div class="b0"></div><div class="b1"></div><div class="b2"></div><div class="b3">)html"
+        u8R"html(</div><div class="b4"></div><div class="b5"></div><div class="b6"></div>)html"
+        u8R"html(<div class="b7"></div><div class="b8"></div>)html"},
+       {u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:contain}.b1{background-image:url(")html"
+        u8R"html(@svg viewBox='0 0 100 50' preserveAspectRatio='none'@");)html"
+        u8R"html(background-size:contain}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:contain}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:contain}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:contain}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:contain}.b6{background-image:url("@svg width='60' viewBox='0 0 100 )html"
+        u8R"html(50'@");background-size:contain}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:contain}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:contain}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html",
+        u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:80px )html"
+        u8R"html(40px}.b1{background-image:url("@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@");background-size:80px )html"
+        u8R"html(40px}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:80px 40px}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:50px 50px}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:80px 50px}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:80px 50px}.b6{background-image:url("@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@");background-size:80px 40px}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:80px 50px}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:80px 50px}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html"},
+       {u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:cover}.b1{background-image:url("@s)html"
+        u8R"html(vg viewBox='0 0 100 50' preserveAspectRatio='none'@");)html"
+        u8R"html(background-size:cover}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:cover}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:cover}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:cover}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:cover}.b6{background-image:url("@svg width='60' viewBox='0 0 100 )html"
+        u8R"html(50'@");background-size:cover}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:cover}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:cover}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html",
+        u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:100px )html"
+        u8R"html(50px}.b1{background-image:url("@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@");background-size:100px )html"
+        u8R"html(50px}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:100px 50px}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:80px 80px}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:80px 50px}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:80px 50px}.b6{background-image:url("@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@");background-size:100px 50px}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:80px 50px}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:80px 50px}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html"},
+       {u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:40px )html"
+        u8R"html(auto}.b1{background-image:url("@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@");background-size:40px )html"
+        u8R"html(auto}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:40px auto}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:40px auto}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:40px auto}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:40px auto}.b6{background-image:url("@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@");background-size:40px auto}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:40px auto}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:40px auto}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html",
+        u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:40px )html"
+        u8R"html(20px}.b1{background-image:url("@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@");background-size:40px )html"
+        u8R"html(20px}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:40px 20px}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:40px 40px}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:40px 50px}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:40px 50px}.b6{background-image:url("@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@");background-size:40px 20px}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:40px 30px}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:40px 30px}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html"},
+       {u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:auto )html"
+        u8R"html(20px}.b1{background-image:url("@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@");background-size:auto )html"
+        u8R"html(20px}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:auto 20px}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:auto 20px}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:auto 20px}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:auto 20px}.b6{background-image:url("@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@");background-size:auto 20px}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:auto 20px}.b8{background-image:url("@svg width='0' height='30'@");)html"
+        u8R"html(background-size:auto 20px}</style><div class="b0"></div><div class="b1"></div>)html"
+        u8R"html(<div class="b2"></div><div class="b3"></div><div class="b4"></div><div class="b5">)html"
+        u8R"html(</div><div class="b6"></div><div class="b7"></div><div class="b8"></div>)html",
+        u8R"html(<style>body{margin:4px}div{width:80px;height:50px;float:left;margin:2px 6px 2px 2px;)html"
+        u8R"html(background-color:#eee;background-repeat:no-repeat}.b0{background-image:url("@svg )html"
+        u8R"html(and above viewBox='0 0 100 50'@");background-size:40px )html"
+        u8R"html(20px}.b1{background-image:url("@svg viewBox='0 0 100 50' )html"
+        u8R"html(preserveAspectRatio='none'@");background-size:40px )html"
+        u8R"html(20px}.b2{background-image:url("@svg width='100' height='50'@");)html"
+        u8R"html(background-size:40px 20px}.b3{background-image:url("@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@");background-size:20px 20px}.b4{background-image:url("@svg@");)html"
+        u8R"html(background-size:80px 20px}.b5{background-image:url("@svg width='60'@");)html"
+        u8R"html(background-size:60px 20px}.b6{background-image:url("@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@");background-size:40px 20px}.b7{background-image:url("@svg height='30'@");)html"
+        u8R"html(background-size:80px 20px}.b8{background-image:none;background-size:auto}</style>)html"
+        u8R"html(<div class="b0"></div><div class="b1"></div><div class="b2"></div><div class="b3">)html"
+        u8R"html(</div><div class="b4"></div><div class="b5"></div><div class="b6"></div>)html"
+        u8R"html(<div class="b7"></div><div class="b8"></div>)html"}});
+    CheckScenesPaintLike(
+      "svg-image-object-fit",
+      {{u8R"html(<style>body{margin:4px}img,div{width:80px;height:50px;float:left;)html"
+        u8R"html(margin:2px 6px 2px 2px;background-color:#eee}img{object-fit:contain}div{position:rel)html"
+        u8R"html(ative;overflow:hidden}div img{position:absolute;object-fit:fill;margin:0;)html"
+        u8R"html(float:none}</style><img src="@svg and above viewBox='0 0 100 50'@">)html"
+        u8R"html(<img src="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@">)html"
+        u8R"html(<img src="@svg width='100' height='50'@"><img src="@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@"><img src="@svg@"><img src="@svg width='60'@">)html"
+        u8R"html(<img src="@svg width='60' viewBox='0 0 100 50'@"><img src="@svg height='30'@">)html",
+        u8R"html(<style>body{margin:4px}img,div{width:80px;height:50px;float:left;)html"
+        u8R"html(margin:2px 6px 2px 2px;background-color:#eee}img{object-fit:contain}div{position:rel)html"
+        u8R"html(ative;overflow:hidden}div img{position:absolute;object-fit:fill;margin:0;)html"
+        u8R"html(float:none}</style><div><img src="@svg and above viewBox='0 0 100 50'@" )html"
+        u8R"html(style="left:0px;top:5px;width:80px;height:40px"></div><div>)html"
+        u8R"html(<img src="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@" style="left:0px;)html"
+        u8R"html(top:5px;width:80px;height:40px"></div><div><img src="@svg width='100' height='50'@" )html"
+        u8R"html(style="left:0px;top:5px;width:80px;height:40px"></div><div>)html"
+        u8R"html(<img src="@svg width='60' height='60' viewBox='0 0 100 50'@" style="left:15px;)html"
+        u8R"html(top:0px;width:50px;height:50px"></div><div><img src="@svg@" style="left:0px;top:0px;)html"
+        u8R"html(width:80px;height:50px"></div><div><img src="@svg width='60'@" style="left:0px;)html"
+        u8R"html(top:0px;width:80px;height:50px"></div><div><img src="@svg width='60' viewBox='0 0 )html"
+        u8R"html(100 50'@" style="left:0px;top:5px;width:80px;height:40px"></div><div>)html"
+        u8R"html(<img src="@svg height='30'@" style="left:0px;top:0px;width:80px;height:50px"></div>)html"},
+       {u8R"html(<style>body{margin:4px}img,div{width:80px;height:50px;float:left;)html"
+        u8R"html(margin:2px 6px 2px 2px;background-color:#eee}img{object-fit:cover}div{position:relat)html"
+        u8R"html(ive;overflow:hidden}div img{position:absolute;object-fit:fill;margin:0;)html"
+        u8R"html(float:none}</style><img src="@svg and above viewBox='0 0 100 50'@">)html"
+        u8R"html(<img src="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@">)html"
+        u8R"html(<img src="@svg width='100' height='50'@"><img src="@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@"><img src="@svg@"><img src="@svg width='60'@">)html"
+        u8R"html(<img src="@svg width='60' viewBox='0 0 100 50'@"><img src="@svg height='30'@">)html",
+        u8R"html(<style>body{margin:4px}img,div{width:80px;height:50px;float:left;)html"
+        u8R"html(margin:2px 6px 2px 2px;background-color:#eee}img{object-fit:cover}div{position:relat)html"
+        u8R"html(ive;overflow:hidden}div img{position:absolute;object-fit:fill;margin:0;)html"
+        u8R"html(float:none}</style><div><img src="@svg and above viewBox='0 0 100 50'@" )html"
+        u8R"html(style="left:-10px;top:0px;width:100px;height:50px"></div><div>)html"
+        u8R"html(<img src="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@" style="left:-10px;)html"
+        u8R"html(top:0px;width:100px;height:50px"></div><div><img src="@svg width='100' )html"
+        u8R"html(height='50'@" style="left:-10px;top:0px;width:100px;height:50px"></div><div>)html"
+        u8R"html(<img src="@svg width='60' height='60' viewBox='0 0 100 50'@" style="left:0px;)html"
+        u8R"html(top:-15px;width:80px;height:80px"></div><div><img src="@svg@" style="left:0px;)html"
+        u8R"html(top:0px;width:80px;height:50px"></div><div><img src="@svg width='60'@" )html"
+        u8R"html(style="left:0px;top:0px;width:80px;height:50px"></div><div>)html"
+        u8R"html(<img src="@svg width='60' viewBox='0 0 100 50'@" style="left:-10px;top:0px;)html"
+        u8R"html(width:100px;height:50px"></div><div><img src="@svg height='30'@" style="left:0px;)html"
+        u8R"html(top:0px;width:80px;height:50px"></div>)html"},
+       {u8R"html(<style>body{margin:4px}img,div{width:80px;height:50px;float:left;)html"
+        u8R"html(margin:2px 6px 2px 2px;background-color:#eee}img{object-fit:none}div{position:relati)html"
+        u8R"html(ve;overflow:hidden}div img{position:absolute;object-fit:fill;margin:0;)html"
+        u8R"html(float:none}</style><img src="@svg and above viewBox='0 0 100 50'@">)html"
+        u8R"html(<img src="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@">)html"
+        u8R"html(<img src="@svg width='100' height='50'@"><img src="@svg width='60' height='60' )html"
+        u8R"html(viewBox='0 0 100 50'@"><img src="@svg@"><img src="@svg width='60'@">)html"
+        u8R"html(<img src="@svg width='60' viewBox='0 0 100 50'@"><img src="@svg height='30'@">)html",
+        u8R"html(<style>body{margin:4px}img,div{width:80px;height:50px;float:left;)html"
+        u8R"html(margin:2px 6px 2px 2px;background-color:#eee}img{object-fit:none}div{position:relati)html"
+        u8R"html(ve;overflow:hidden}div img{position:absolute;object-fit:fill;margin:0;)html"
+        u8R"html(float:none}</style><div><img src="@svg and above viewBox='0 0 100 50'@" )html"
+        u8R"html(style="left:0px;top:5px;width:80px;height:40px"></div><div>)html"
+        u8R"html(<img src="@svg viewBox='0 0 100 50' preserveAspectRatio='none'@" style="left:0px;)html"
+        u8R"html(top:5px;width:80px;height:40px"></div><div><img src="@svg width='100' height='50'@" )html"
+        u8R"html(style="left:-10px;top:0px;width:100px;height:50px"></div><div>)html"
+        u8R"html(<img src="@svg width='60' height='60' viewBox='0 0 100 50'@" style="left:10px;)html"
+        u8R"html(top:-5px;width:60px;height:60px"></div><div><img src="@svg@" style="left:0px;)html"
+        u8R"html(top:0px;width:80px;height:50px"></div><div><img src="@svg width='60'@" )html"
+        u8R"html(style="left:10px;top:0px;width:60px;height:50px"></div><div>)html"
+        u8R"html(<img src="@svg width='60' viewBox='0 0 100 50'@" style="left:10px;top:10px;)html"
+        u8R"html(width:60px;height:30px"></div><div><img src="@svg height='30'@" style="left:0px;)html"
+        u8R"html(top:10px;width:80px;height:30px"></div>)html"}});
   }
 }

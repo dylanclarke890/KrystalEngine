@@ -11,41 +11,63 @@
 #include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 
 namespace krys::web::painting
 {
   namespace
   {
-    /// @brief Gives @p primitive, of a filter drawn at @p scale, what @p image draws: its image, or its
-    /// element drawn as a `<use>` of it would be.
+    /// @brief Gives @p primitive, of @p graph, what @p image draws: its image, or its element drawn as a
+    /// `<use>` of it would be. The filter is drawn at @p scale, and only in @p drawn.
     /// @see https://drafts.csswg.org/filter-effects-1/#feImageElement
-    void AddFilterImage(FilterPrimitive::Image &primitive, const layout::SVGFilterImage &image,
-                        const GraphicsContext &context, SizeF scale, float deviceScaleFactor) noexcept
+    void AddFilterImage(FilterPrimitiveGraph &graph, const layout::SVGFilterImage &image,
+                        const GraphicsContext &context, SizeF scale, const RectF &drawn,
+                        float deviceScaleFactor) noexcept
     {
-      if (image.Image)
+      auto &primitive = graph.Primitives[image.Primitive];
+      auto &value = std::get<FilterPrimitive::Image>(primitive.Value);
+      auto *svgImage = DynamicDowncast<SVGImage>(image.Image.get());
+      if (image.Image && !svgImage)
       {
         if (auto nativeImage = image.Image->CurrentPreTransformedNativeImage())
         {
-          primitive.Source = SourceImage {Ref<NativeImage>(nativeImage)};
-          primitive.SourceRect = {{}, image.Image->Size()};
+          value.Source = SourceImage {Ref<NativeImage>(nativeImage)};
+          value.SourceRect = {{}, image.Image->Size()};
         }
         return;
       }
-      if (!image.Element)
+      if (!svgImage && !image.Element)
       {
         return;
       }
+      auto subregion =
+        primitive.Subregion ? primitive.Subregion->AppliedTo(graph.FilterRegion) : graph.FilterRegion;
+      auto bounds = svgImage ? Intersection(subregion, drawn) : SVGInkBoundsInParent(*image.Element);
       // It's put in the filter by whole pixels.
-      auto bounds = SVGInkBoundsInParent(*image.Element);
       bounds.Scale(scale);
       bounds = RectF(EnclosingRectI(bounds));
       bounds.Scale(1 / scale.Width(), 1 / scale.Height());
-      if (auto buffer = context.CreateScaledImageBuffer(bounds, scale))
+      auto buffer = context.CreateScaledImageBuffer(bounds, scale);
+      if (!buffer)
+      {
+        return;
+      }
+      if (svgImage)
+      {
+        PaintSVGPlacedImage(buffer->Context(),
+                            layout::PlaceSVGImage(ShareRef(*image.Image),
+                                                  svgImage->ViewBoxFor(image.Url).Size(), subregion,
+                                                  value.PreserveAspectRatio, image.Url),
+                            subregion);
+        // A buffer is placed from the subregion's corner.
+        bounds.Move(-subregion.X(), -subregion.Y());
+      }
+      else
       {
         PaintSVGFragment(buffer->Context(), *image.Element, deviceScaleFactor);
-        primitive.Source = SourceImage {Ref<ImageBuffer>(buffer)};
-        primitive.SourceRect = bounds;
       }
+      value.Source = SourceImage {Ref<ImageBuffer>(buffer)};
+      value.SourceRect = bounds;
     }
 
     /// @brief The primitives of @p filter, as they apply to @p box, but for what its images draw.
@@ -113,8 +135,7 @@ namespace krys::web::painting
       }
       for (const auto &image : filters[index]->Images)
       {
-        AddFilterImage(std::get<FilterPrimitive::Image>(graph.Primitives[image.Primitive].Value), image,
-                       context, geometry.Scale, deviceScaleFactor);
+        AddFilterImage(graph, image, context, geometry.Scale, geometry.FilterRegion, deviceScaleFactor);
       }
     }
     auto switcher = GraphicsContextSwitcher::Create(context, source, krys::move(chain));
