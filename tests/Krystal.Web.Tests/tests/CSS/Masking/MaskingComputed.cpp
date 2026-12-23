@@ -185,5 +185,13 @@ namespace krys::web::css::tests
     CHECK(computed(PropertyId::MaskMode) == "luminance, luminance, luminance");
     CHECK(computed(PropertyId::MaskClip) == "content-box, no-clip, content-box");
     CHECK(computed(PropertyId::MaskOrigin) == "border-box, border-box, border-box");
+
+    // Boxes that only a mask layer has.
+    ResolverFixture boxes {u8R"(<!DOCTYPE html><style>
+      #a { mask: linear-gradient(black, black) fill-box stroke-box, none view-box }
+    </style><div id=a></div>)"};
+    ComputedStyleExtractor boxExtractor {&boxes.ById(u8"a")};
+    CHECK(ToNarrow(boxExtractor.PropertyValueSerialisation(PropertyId::MaskOrigin)) == "fill-box, view-box");
+    CHECK(ToNarrow(boxExtractor.PropertyValueSerialisation(PropertyId::MaskClip)) == "stroke-box, view-box");
   }
 }

@@ -34,11 +34,16 @@ namespace krys::web::css::computed
 {
   /// @brief The box a background or mask layer is painted within or positioned against.
   /// @see https://drafts.csswg.org/css-backgrounds-4/#typedef-bg-clip
+  /// @see https://drafts.csswg.org/css-masking-1/#the-mask-clip
   enum class FillBox : uint8
   {
     BorderBox,
     PaddingBox,
     ContentBox,
+    /// @brief `fill-box`, which only a mask layer can have, as `stroke-box` and `view-box`.
+    FillBox,
+    StrokeBox,
+    ViewBox,
     BorderArea,
     Text,
     /// @brief `border-area text`: the union of the two. It has no single keyword, so it's left out of the
@@ -58,6 +63,9 @@ namespace krys::web::css::computed
       {FillBox::BorderBox, KeywordId::BorderBox},
       {FillBox::PaddingBox, KeywordId::PaddingBox},
       {FillBox::ContentBox, KeywordId::ContentBox},
+      {FillBox::FillBox, KeywordId::FillBox},
+      {FillBox::StrokeBox, KeywordId::StrokeBox},
+      {FillBox::ViewBox, KeywordId::ViewBox},
       {FillBox::BorderArea, KeywordId::BorderArea},
       {FillBox::Text, KeywordId::Text},
       {FillBox::NoClip, KeywordId::NoClip},
@@ -71,6 +79,20 @@ namespace krys::web::css::computed
   KRYS_NODISCARD constexpr bool ClipsToText(FillBox box) noexcept
   {
     return box == FillBox::Text || box == FillBox::BorderAreaText;
+  }
+
+  /// @brief What @p box is of a box that isn't an SVG element's: `fill-box` its content box, `stroke-box` and
+  /// `view-box` its border box, and the others themselves.
+  /// @see https://drafts.csswg.org/css-box-4/#typedef-coord-box
+  KRYS_NODISCARD constexpr FillBox ToVisualBox(FillBox box) noexcept
+  {
+    switch (box)
+    {
+      case FillBox::FillBox:   return FillBox::ContentBox;
+      case FillBox::StrokeBox:
+      case FillBox::ViewBox:   return FillBox::BorderBox;
+      default:                 return box;
+    }
   }
 }
 

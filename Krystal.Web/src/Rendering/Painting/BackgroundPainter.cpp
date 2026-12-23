@@ -284,7 +284,7 @@ namespace krys::web
     auto closedEdges = inlineBoxIterator ? inlineBoxIterator->ClosedEdges() : RectEdges<bool> {true};
 
     const auto &style = _renderer.Style();
-    auto layerClip = _overrideClip.value_or(layer.Layer.GetClip());
+    auto layerClip = css::computed::ToVisualBox(_overrideClip.value_or(layer.Layer.GetClip()));
 
     bool hasRoundedBorder =
       css::computed::HasBorderRadius(style)
@@ -762,7 +762,7 @@ namespace krys::web
       LayoutUnit right;
       LayoutUnit bottom;
       // Scroll and Local.
-      auto fillLayerOrigin = overrideOrigin.value_or(fillLayer.GetOrigin());
+      auto fillLayerOrigin = css::computed::ToVisualBox(overrideOrigin.value_or(fillLayer.GetOrigin()));
       if (fillLayerOrigin != css::computed::FillBox::BorderBox)
       {
         left = renderer.BorderLeft();

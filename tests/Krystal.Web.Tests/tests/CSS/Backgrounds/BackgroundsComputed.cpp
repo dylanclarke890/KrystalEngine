@@ -12,6 +12,18 @@ namespace krys::web::css::tests
   using css::PropertyId;
   using namespace css::literals;
 
+  TEST_CASE("The boxes that a CSS box has for an SVG element's", "[Style][Values][css-box:typedef-coord-box]")
+  {
+    using css::computed::FillBox;
+    CHECK(ToVisualBox(FillBox::FillBox) == FillBox::ContentBox);
+    CHECK(ToVisualBox(FillBox::StrokeBox) == FillBox::BorderBox);
+    CHECK(ToVisualBox(FillBox::ViewBox) == FillBox::BorderBox);
+    for (auto box : {FillBox::BorderBox, FillBox::PaddingBox, FillBox::ContentBox, FillBox::NoClip})
+    {
+      CHECK(ToVisualBox(box) == box);
+    }
+  }
+
   TEST_CASE_METHOD(BuilderFixture, "Style background layer values", "[Style][Values][Backgrounds]")
   {
     SECTION("background-size")
