@@ -290,6 +290,11 @@ namespace krys::web::layout
     /// @brief Whether paint containment applies to it: the same boxes as layout containment.
     KRYS_NODISCARD bool IsPaintContainmentBox() const noexcept;
 
+    /// @brief Whether container size queries can be about it, which makes it establish an independent
+    /// formatting context.
+    /// @see https://drafts.csswg.org/css-conditional-5/#container-type
+    KRYS_NODISCARD bool IsSizeQueryContainer() const noexcept;
+
     /// @brief Whether layout and paint containment can apply to it: not to internal table boxes other than
     /// cells, internal ruby boxes or non-atomic inline-level boxes.
     KRYS_NODISCARD bool SupportsContainment() const noexcept;

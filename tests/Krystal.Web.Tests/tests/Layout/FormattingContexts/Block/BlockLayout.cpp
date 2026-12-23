@@ -8827,6 +8827,18 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html(<div class=p id=d>a</div>)html"});
   }
 
+  TEST_CASE("BlockLayout: size query containers establish formatting contexts",
+            "[BlockLayout][css-conditional-5:container-type]")
+  {
+    CheckBlockLayoutScenes(
+      u8R"html(.p { container-type: inline-size } .z { container-type: size; height: 30px } p { )html"
+      u8R"html(margin: 9px 0 } i { float: left; width: 50px; height: 40px })html",
+      {u8R"html(<div class=p id=a><p id=b>a</p></div><div class=p id=c><i></i></div><i></i>)html"
+       u8R"html(<div class=p id=d>a</div>)html",
+       u8R"html(<div class=z id=a><p id=b>a</p></div><div class=z id=c><i></i></div><p id=e>b</p><i></i>)html"
+       u8R"html(<div class=z id=d>a</div>)html"});
+  }
+
   TEST_CASE("BlockLayout: size containment leaves out what boxes hold",
             "[BlockLayout][css-contain-2:containment-size]")
   {

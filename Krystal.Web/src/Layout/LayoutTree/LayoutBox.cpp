@@ -253,8 +253,8 @@ namespace krys::web::layout
 
   bool Box::EstablishesIndependentFormattingContext() const noexcept
   {
-    return IsLayoutContainmentBox() || IsPaintContainmentBox() || IsAbsolutelyPositioned() || IsFlexItem()
-           || IsGridItem() || IsFieldset() || IsRenderedLegend();
+    return IsLayoutContainmentBox() || IsPaintContainmentBox() || IsSizeQueryContainer()
+           || IsAbsolutelyPositioned() || IsFlexItem() || IsGridItem() || IsFieldset() || IsRenderedLegend();
   }
 
   bool Box::IsRelativelyPositioned() const noexcept
@@ -387,6 +387,11 @@ namespace krys::web::layout
   bool Box::IsPaintContainmentBox() const noexcept
   {
     return css::used::Contain(_style).Contains(css::computed::ContainValue::Paint) && SupportsContainment();
+  }
+
+  bool Box::IsSizeQueryContainer() const noexcept
+  {
+    return _style.ContainerType() != css::computed::ContainerType::Normal && SupportsContainment();
   }
 
   bool Box::IsContainingBlockForFixedPosition() const noexcept
