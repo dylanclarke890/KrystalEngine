@@ -89,6 +89,11 @@ namespace krys::web::layout
     const FloatingContext &_floatingContext;
     InlineRect _lineInitialLogicalRect;
     InlineLayoutUnit _lineMarginStart {0.f};
+
+    /// @brief How far the margins of the blocks before the line move it down, until it's clear whether it has
+    /// content to take them up.
+    LayoutUnit _marginBefore;
+
     InlineLayoutUnit _initialIntrusiveFloatsWidth {0.f};
     InlineLayoutUnit _candidateContentMaximumHeight {0.f};
     LineLayoutResult::PlacedFloatList _placedFloats;
@@ -135,10 +140,13 @@ namespace krys::web::layout
     KRYS_NODISCARD bool TryPlacingFloatBox(const Box &floatBox,
                                            MayOverConstrainLine mayOverConstrainLine) noexcept;
 
-    /// @brief Takes up the margin that content on this line comes after, or ends the side of the block where
-    /// margins collapse with its own.
-    /// @return How far that moves the line.
-    KRYS_NODISCARD LayoutUnit TakeMarginInBlockDirection() noexcept;
+    /// @brief Takes up the margins of the blocks before the line, which has content.
+    void TakeMarginBefore() noexcept;
+
+    /// @brief Moves the line back up to where those blocks end, as it has no content, leaving their margins
+    /// to what comes after it. For example, the margin below the first block in
+    /// `<span><div>a</div><div>b</div></span>` collapses with the second's.
+    void LeaveMarginBefore() noexcept;
 
     KRYS_NODISCARD Result HandleInlineContent(const InlineItemRange &needsLayoutRange,
                                               LineCandidate &lineCandidate) noexcept;
@@ -167,7 +175,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD size_t RebuildLineForTrailingSoftHyphen(const InlineItemRange &layoutRange) noexcept;
 
-    void Initialize(const InlineRect &initialLineLogicalRect, const InlineItemRange &needsLayoutRange,
+    void Initialize(InlineRect initialLineLogicalRect, const InlineItemRange &needsLayoutRange,
                     const Maybe<PreviousLine> &previousLine, bool isFirstFormattedLineCandidate) noexcept;
 
     KRYS_NODISCARD UniquePtr<LineContent>

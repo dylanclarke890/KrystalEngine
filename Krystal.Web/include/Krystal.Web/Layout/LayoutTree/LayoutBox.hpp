@@ -204,9 +204,19 @@ namespace krys::web::layout
 
     KRYS_NODISCARD bool IsContainingBlockForInFlow() const noexcept;
 
-    KRYS_NODISCARD inline bool IsContainingBlockForFixedPosition() const noexcept;
+    /// @brief Whether it contains the fixed boxes in it, and the absolutely positioned ones: it has a
+    /// transform, a perspective, a filter, or layout or paint containment, or its `will-change` names what
+    /// would make it, if they apply to it.
+    /// @see https://drafts.csswg.org/css-position-3/#fixed-positioning-containing-block
+    KRYS_NODISCARD bool IsContainingBlockForFixedPosition() const noexcept;
 
-    KRYS_NODISCARD inline bool IsContainingBlockForOutOfFlowPosition() const noexcept;
+    /// @brief Whether it contains the absolutely positioned boxes in it that aren't fixed: it's positioned,
+    /// or contains those that are too.
+    /// @see https://drafts.csswg.org/css-position-3/#absolute-positioning-containing-block
+    KRYS_NODISCARD bool IsContainingBlockForOutOfFlowPosition() const noexcept;
+
+    /// @brief The box that contains it if it's absolutely positioned: the nearest that can.
+    KRYS_NODISCARD const ElementBox &OutOfFlowContainingBlock() const noexcept;
 
     KRYS_NODISCARD bool IsAnonymous() const noexcept
     {

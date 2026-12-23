@@ -711,6 +711,10 @@ namespace krys::web::layout
     {
       inlineLayoutState.SetInStandardsMode();
     }
+    if (globalLayoutState.InQuirksMode())
+    {
+      inlineLayoutState.SetInQuirksMode();
+    }
     if (globalLayoutState.IsTextShapingAcrossInlineBoxesEnabled())
     {
       inlineLayoutState.SetShouldShapeTextAcrossInlineBoxes();

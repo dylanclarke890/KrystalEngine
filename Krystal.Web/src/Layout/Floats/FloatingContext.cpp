@@ -643,8 +643,7 @@ namespace krys::web::layout
       }
     }
 
-    if (placedFloats.BlockFormattingContextRoot().Style().GetWritingMode().IsInlineOpposing(
-          Root().GetWritingMode()))
+    if (placedFloats.IsLeftToRight() != Root().GetWritingMode().IsBidiLTR())
     {
       // FIXME: Move it under coordinateMappingIsRequired when the integration codepath starts initiating the
       // floating state with the correct containing block (i.e. when the float comes from the parent BFC).
@@ -810,8 +809,7 @@ namespace krys::web::layout
   Rect FloatingContext::MarginBoxRectInRootDirection(const BoxGeometry &boxGeometry) const noexcept
   {
     auto rect = BoxGeometry::MarginBoxRect(boxGeometry);
-    if (GetPlacedFloats().BlockFormattingContextRoot().Style().GetWritingMode().IsInlineOpposing(
-          Root().GetWritingMode()))
+    if (GetPlacedFloats().IsLeftToRight() != Root().GetWritingMode().IsBidiLTR())
     {
       auto borderBoxWidth = ContainingBlockGeometries().GeometryForBox(Root()).BorderBoxWidth();
       rect.SetLeft(borderBoxWidth - rect.Right());
@@ -842,8 +840,7 @@ namespace krys::web::layout
     // (FloatingContext's direction may not be the same as the PlacedFloats's direction when dealing with
     // inherited PlacedFloats across nested IFCs).
     auto floatingContextIsLeftToRight = Root().GetWritingMode().IsBidiLTR();
-    auto blockFormattingContextRootIsLeftToRight =
-      GetPlacedFloats().BlockFormattingContextRoot().Style().GetWritingMode().IsBidiLTR();
+    auto blockFormattingContextRootIsLeftToRight = GetPlacedFloats().IsLeftToRight();
     if (floatingContextIsLeftToRight == blockFormattingContextRootIsLeftToRight)
     {
       return IsStartPositioned(floatBox);
@@ -885,8 +882,7 @@ namespace krys::web::layout
         clearBoxIsInLeftToRightDirection ? css::computed::Clear::Right : css::computed::Clear::Left;
     }
 
-    auto blockFormattingContextRootIsLeftToRight =
-      _placedFloats.BlockFormattingContextRoot().Style().GetWritingMode().IsBidiLTR();
+    auto blockFormattingContextRootIsLeftToRight = _placedFloats.IsLeftToRight();
     return (blockFormattingContextRootIsLeftToRight && clearValue == css::computed::Clear::Left)
                || (!blockFormattingContextRootIsLeftToRight && clearValue == css::computed::Clear::Right)
              ? css::computed::Clear::Left

@@ -121,8 +121,8 @@ namespace krys::web::layout
     /// @brief Its root inline box, which holds its content.
     LayoutRect RootInlineBoxRect;
 
-    /// @brief Whether it's a line of its own for a block inside an inline box.
-    bool HoldsBlock {false};
+    /// @brief The block inside an inline box that it's a line of its own for, if it is.
+    CheckedPtr<const Box> HeldBlock;
 
     /// @brief Whether it's the first line after a column break in a multi-column container's flow.
     bool IsFirstAfterColumnBreak {false};
@@ -153,19 +153,19 @@ namespace krys::web::layout
     BoxSide Side {BoxSide::Top};
   };
 
-  /// @brief A box whose background a table cell paints under its own.
-  struct CellBackgroundBox
+  /// @brief A table's column or column group, whose background is painted in the cells starting in it.
+  struct TableColumnFragment
   {
-    /// @brief The column group, column, row group or row.
     CheckedPtr<const Box> GeneratingBox;
 
-    /// @brief Where its background images are positioned, relative to the cell's border box: a row's or row
-    /// group's own rectangle less the border spacing at its ends, or the cell's for a column or column group.
-    LayoutRect ImageRect;
+    /// @brief Where its background's images are positioned, relative to the table's border box: its columns,
+    /// from the first row's top to the last one's bottom.
+    LayoutRect Rect;
+
+    /// @brief The index of a column's column group among the table's columns, if it's in one.
+    Maybe<size_t> Group;
   };
 
-  /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
-  /// @see https://drafts.csswg.org/css-break-4/#box-fragment
   /// @brief A run of a multi-column container's columns, all as high, which show a part of its flow one
   /// column-height at a time.
   /// @see https://drafts.csswg.org/css-multicol-1/#the-multi-column-model
@@ -185,6 +185,8 @@ namespace krys::web::layout
     uint32 ColumnCount {1};
   };
 
+  /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
+  /// @see https://drafts.csswg.org/css-break-4/#box-fragment
   struct BoxFragment
   {
     /// @brief The box this fragment is a fragment of.
@@ -266,12 +268,22 @@ namespace krys::web::layout
     /// @brief For an outermost `<svg>`, its content.
     RefPtr<const SVGRootFragment> SVG;
 
-    /// @brief The boxes whose backgrounds a table cell paints under its own: its column group's, column's,
-    /// row group's and row's.
-    List<CellBackgroundBox> BackgroundBoxes;
+    /// @brief For the initial containing block's, what the effects of boxes refer to in the document's SVG,
+    /// or null if that's nothing.
+    RefPtr<const SVGBoxEffects> BoxEffects;
 
-    /// @brief Whether it paints its own background: not a table row's or row group's, which their cells
-    /// paint.
+    /// @brief For a table, its columns and column groups, each group before its columns.
+    List<TableColumnFragment> TableColumns;
+
+    /// @brief For a table cell, the index of the column it starts in among its table's, if there's one.
+    Maybe<size_t> TableColumn;
+
+    /// @brief For a table's row group or row, whose background is painted in its cells, where that's images
+    /// are positioned, relative to its border box: less the border spacing at its ends.
+    Maybe<LayoutRect> CellsBackgroundRect;
+
+    /// @brief Whether it paints its own background: not a table's row group or row, whose background is
+    /// painted in its cells, nor an empty cell that `empty-cells` hides, which nothing's painted in.
     bool PaintsOwnBackground {true};
 
     /// @brief Whether its borders are painted with its background: not a table's or its cells' in the

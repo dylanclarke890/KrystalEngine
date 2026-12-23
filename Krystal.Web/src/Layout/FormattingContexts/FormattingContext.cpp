@@ -67,34 +67,7 @@ namespace krys::web::layout
       return *ancestor;
     }
 
-    if (layoutBox.IsFixedPositioned())
-    {
-      auto *ancestor = &layoutBox.Parent();
-      for (; !Is<InitialContainingBlock>(*ancestor); ancestor = &ancestor->Parent())
-      {
-        if (ancestor->IsContainingBlockForFixedPosition())
-        {
-          return *ancestor;
-        }
-      }
-      return *ancestor;
-    }
-
-    if (layoutBox.IsOutOfFlowPositioned())
-    {
-      auto *ancestor = &layoutBox.Parent();
-      for (; !Is<InitialContainingBlock>(*ancestor); ancestor = &ancestor->Parent())
-      {
-        if (ancestor->IsContainingBlockForOutOfFlowPosition())
-        {
-          return *ancestor;
-        }
-      }
-      return *ancestor;
-    }
-
-    krys_debug_assert(false);
-    return layoutBox.Parent();
+    return layoutBox.OutOfFlowContainingBlock();
   }
 
 #if KRYS_DEBUG

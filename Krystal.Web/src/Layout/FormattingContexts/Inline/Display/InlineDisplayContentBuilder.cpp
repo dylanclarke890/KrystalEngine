@@ -187,6 +187,7 @@ namespace krys::web::layout
                                       Maybe<size_t> firstOutOfFlowIndexWithPreviousInflowSibling,
                                       const Line::RunList &lineRuns, const List<int32> &visualOrderList,
                                       InlineFormattingContext &formattingContext, const LineBox &lineBox,
+                                      LayoutUnit lineTop,
                                       const ConstraintsForInlineContent &constraints) noexcept
     {
       auto isBidiLTR = formattingContext.Root().GetWritingMode().IsBidiLTR();
@@ -203,8 +204,7 @@ namespace krys::web::layout
       auto beforeAfterBoundary = firstOutOfFlowIndexWithPreviousInflowSibling.value_or(outOfFlowBoxListSize);
       // These out of flow boxes "sit" on the line start (they are before any inflow content e.g. <div><div
       // class=out-of-flow></div>some text<div>)
-      auto logicalTopLeft =
-        LayoutPoint {constraints.Horizontal().LogicalLeft, LayoutUnit {lineBox.LogicalRect().Top()}};
+      auto logicalTopLeft = LayoutPoint {constraints.Horizontal().LogicalLeft, lineTop};
       for (size_t i = 0; i < beforeAfterBoundary; ++i)
       {
         formattingContext.GeometryForBox(outOfFlowBox(i)).SetTopLeft(logicalTopLeft);
@@ -396,8 +396,7 @@ namespace krys::web::layout
     // margin of a block before it, which they come after.
     if (!lineLayoutResult.IsBlockContent() && !GetLineBox().HasContent())
     {
-      auto &marginState = GetFormattingContext().GetLayoutState().ParentBlockLayoutState().GetMarginState();
-      const float margin = marginState.AtBeforeSideOfBlock ? 0.f : marginState.Margin().ToFloat();
+      const float margin = MarginBefore().ToFloat();
       const bool isHorizontal = Root().GetWritingMode().IsHorizontal();
       for (auto &box : boxes)
       {
@@ -770,7 +769,7 @@ namespace krys::web::layout
           GetFormattingContext().GeometryForBox(layoutBox).SetTopLeft(
             LayoutPoint {LayoutUnit {lineBox.LogicalRect().Left()
                                      + lineBox.LogicalRectForRootInlineBox().Left() + lineRun.LogicalLeft()},
-                         LayoutUnit {lineBox.LogicalRect().Top()}});
+                         OutOfFlowBoxTop()});
           continue;
         }
         blockLevelOutOfFlowBoxList.push_back(index);
@@ -1162,7 +1161,7 @@ namespace krys::web::layout
             GetFormattingContext().GeometryForBox(layoutBox).SetTopLeft(LayoutPoint {
               LayoutUnit {lineBox.LogicalRect().Left() + lineBox.LogicalRectForRootInlineBox().Left()
                           + lineRun.LogicalLeft()},
-              LayoutUnit {lineBox.LogicalRect().Top()}});
+              OutOfFlowBoxTop()});
             continue;
           }
           blockLevelOutOfFlowBoxList.push_back(index);
@@ -1505,6 +1504,21 @@ namespace krys::web::layout
     }
   }
 
+  LayoutUnit InlineDisplayContentBuilder::OutOfFlowBoxTop() const noexcept
+  {
+    auto top = LayoutUnit {GetLineBox().LogicalRect().Top()};
+    return GetLineBox().HasContent() ? top : top + MarginBefore();
+  }
+
+  LayoutUnit InlineDisplayContentBuilder::MarginBefore() const noexcept
+  {
+    return GetFormattingContext()
+      .GetLayoutState()
+      .ParentBlockLayoutState()
+      .GetMarginState()
+      .MarginBeforeContent();
+  }
+
   void InlineDisplayContentBuilder::SetGeometryForBlockLevelOutOfFlowBoxes(
     const List<size_t> &indexListOfOutOfFlowBoxes, const Line::RunList &lineRuns,
     const List<int32> &visualOrderList) noexcept
@@ -1545,7 +1559,7 @@ namespace krys::web::layout
     if (!firstContentfulInFlowRunIndex)
     {
       SetGeometryForOutOfFlowBoxes(indexListOfOutOfFlowBoxes, null, lineRuns, visualOrderList,
-                                   formattingContext, GetLineBox(), GetConstraints());
+                                   formattingContext, GetLineBox(), OutOfFlowBoxTop(), GetConstraints());
       return;
     }
 
@@ -1565,7 +1579,7 @@ namespace krys::web::layout
     }
     SetGeometryForOutOfFlowBoxes(indexListOfOutOfFlowBoxes, firstOutOfFlowIndexWithPreviousInflowSibling,
                                  lineRuns, visualOrderList, formattingContext, GetLineBox(),
-                                 GetConstraints());
+                                 OutOfFlowBoxTop(), GetConstraints());
   }
 
   void

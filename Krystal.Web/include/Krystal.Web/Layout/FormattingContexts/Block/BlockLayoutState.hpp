@@ -73,6 +73,13 @@ namespace krys::web::layout
         return PositiveMargin - NegativeMargin;
       }
 
+      /// @brief How far down the margins push the content after them: not at all if they collapse with the
+      /// block container's top margin.
+      KRYS_NODISCARD LayoutUnit MarginBeforeContent() const noexcept
+      {
+        return AtBeforeSideOfBlock && CanCollapseMarginBeforeWithChildren ? 0_lu : Margin();
+      }
+
       // FIXME: This tracks RenderBlockFlow's MarginInfo for now.
       bool CanCollapseWithChildren : 1 {false};
       bool CanCollapseMarginBeforeWithChildren : 1 {false};

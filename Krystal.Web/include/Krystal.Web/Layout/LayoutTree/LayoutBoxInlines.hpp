@@ -26,7 +26,6 @@
 #pragma once
 
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 
 namespace krys::web::layout
@@ -117,16 +116,5 @@ namespace krys::web::layout
   inline bool Box::IsListItem() const noexcept
   {
     return Style().Display() == css::computed::Display::ListItem;
-  }
-
-  inline bool Box::IsContainingBlockForFixedPosition() const noexcept
-  {
-    return IsInitialContainingBlock() || IsLayoutContainmentBox() || css::computed::HasTransform(Style());
-  }
-
-  inline bool Box::IsContainingBlockForOutOfFlowPosition() const noexcept
-  {
-    return IsInitialContainingBlock() || IsPositioned() || IsLayoutContainmentBox()
-           || css::computed::HasTransform(Style());
   }
 }

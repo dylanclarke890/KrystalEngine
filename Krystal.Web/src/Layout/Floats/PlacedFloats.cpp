@@ -56,8 +56,13 @@ namespace krys::web::layout
   PlacedFloats::Item::~Item() noexcept = default;
 
   PlacedFloats::PlacedFloats(const ElementBox &blockFormattingContextRoot) noexcept
+      : PlacedFloats(blockFormattingContextRoot, blockFormattingContextRoot.GetWritingMode().IsBidiLTR())
+  {
+  }
+
+  PlacedFloats::PlacedFloats(const ElementBox &blockFormattingContextRoot, bool isLeftToRight) noexcept
       : _blockFormattingContextRoot(ShareCheckedRef(blockFormattingContextRoot)),
-        _writingMode(blockFormattingContextRoot.GetWritingMode())
+        _isLeftToRight(isLeftToRight)
   {
     // Or a box whose inline content is measured by itself.
     krys_debug_assert(blockFormattingContextRoot.EstablishesBlockFormattingContext()

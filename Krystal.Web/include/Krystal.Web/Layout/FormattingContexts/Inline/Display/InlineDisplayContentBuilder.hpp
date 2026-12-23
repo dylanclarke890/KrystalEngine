@@ -137,6 +137,13 @@ namespace krys::web::layout
     void SetGeometryForBlockLevelOutOfFlowBoxes(const List<size_t> &indexList, const Line::RunList &lineRuns,
                                                 const List<int32> &visualOrderList = {}) noexcept;
 
+    /// @brief The top of the out-of-flow boxes on the line that come before its content.
+    KRYS_NODISCARD LayoutUnit OutOfFlowBoxTop() const noexcept;
+
+    /// @brief How far below the line's top the margins of the blocks before it reach, which are left if it
+    /// has no content to take them up.
+    KRYS_NODISCARD LayoutUnit MarginBefore() const noexcept;
+
     KRYS_NODISCARD bool IsLineFullyTruncatedInBlockDirection() const noexcept
     {
       return _lineIsFullyTruncatedInBlockDirection;

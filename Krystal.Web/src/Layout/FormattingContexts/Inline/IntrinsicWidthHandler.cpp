@@ -193,6 +193,7 @@ namespace krys::web::layout
     }
     else
     {
+      // Floats are placed in a content box with no room.
       auto lineBuilder = LineBuilder {GetFormattingContext(), {}, GetInlineItemList()};
       minimumContentSize = ComputedIntrinsicWidthForConstraint(IntrinsicWidthMode::Minimum, lineBuilder,
                                                                MayCacheLayoutResult::No);
@@ -229,7 +230,10 @@ namespace krys::web::layout
     }
     else
     {
-      auto lineBuilder = LineBuilder {GetFormattingContext(), {}, GetInlineItemList()};
+      // Floats are placed in a content box with all the room there can be.
+      auto lineBuilder =
+        LineBuilder {GetFormattingContext(), HorizontalConstraints {0_lu, LayoutUnit {MaxInlineLayoutUnit()}},
+                     GetInlineItemList()};
       maximumContentSize =
         ComputedIntrinsicWidthForConstraint(IntrinsicWidthMode::Maximum, lineBuilder, mayCacheLayoutResult);
     }
@@ -267,32 +271,38 @@ namespace krys::web::layout
     {
       auto lineLayoutResult = lineBuilder.LayoutInlineContent({layoutRange, {0.f, 0.f, availableWidth, 0.f}},
                                                               previousLine, isFirstFormattedLineCandidate);
+      // The line's floats on each side sit side by side, wherever the floats before them left room for them;
+      // for the minimum, there's no room for any two, nor for one beside the content.
       auto floatContentWidth = [&]
       {
-        auto leftWidth = InlineLayoutUnit {};
-        auto rightWidth = InlineLayoutUnit {};
+        auto startEdges = Maybe<Pair<LayoutUnit, LayoutUnit>> {};
+        auto endEdges = Maybe<Pair<LayoutUnit, LayoutUnit>> {};
         for (auto &floatItem : lineLayoutResult.Floats.PlacedFloats)
         {
           mayCacheLayoutResult = MayCacheLayoutResult::No;
           auto marginBoxRect = BoxGeometry::MarginBoxRect(floatItem.GetBoxGeometry());
-          if (floatItem.IsStartPositioned())
-          {
-            leftWidth = std::max<InlineLayoutUnit>(leftWidth, marginBoxRect.Right().ToFloat());
-          }
-          else
-          {
-            // Floats are placed against the root's horizontal constraints, which are empty while measuring,
-            // so a right float's left edge is its width before the line's start.
-            rightWidth = std::max<InlineLayoutUnit>(rightWidth, -marginBoxRect.Left().ToFloat());
-          }
+          auto &edges = floatItem.IsStartPositioned() ? startEdges : endEdges;
+          edges = edges ? Pair<LayoutUnit, LayoutUnit> {std::min(edges->first, marginBoxRect.Left()),
+                                                        std::max(edges->second, marginBoxRect.Right())}
+                        : Pair<LayoutUnit, LayoutUnit> {marginBoxRect.Left(), marginBoxRect.Right()};
         }
-        return (leftWidth + rightWidth);
+        auto widthBetween = [](const auto &edges) -> InlineLayoutUnit
+        {
+          return edges ? std::max(0.f, (edges->second - edges->first).ToFloat()) : 0.f;
+        };
+        auto startWidth = widthBetween(startEdges);
+        auto endWidth = widthBetween(endEdges);
+        return intrinsicWidthMode == IntrinsicWidthMode::Minimum ? std::max(startWidth, endWidth)
+                                                                 : startWidth + endWidth;
       };
 
       auto lineContentLogicalWidth = [&]
       {
-        auto contentWidth = lineLayoutResult.Geometry.LogicalTopLeft.X()
-                            + lineLayoutResult.Content.LogicalWidth + floatContentWidth();
+        auto contentWidth =
+          lineLayoutResult.Geometry.LogicalTopLeft.X() + lineLayoutResult.Content.LogicalWidth;
+        contentWidth = intrinsicWidthMode == IntrinsicWidthMode::Minimum
+                         ? std::max(contentWidth, floatContentWidth())
+                         : contentWidth + floatContentWidth();
         if (lineLayoutResult.Runs.empty())
         {
           return contentWidth;

@@ -58,6 +58,11 @@ namespace krys::web::layout
       InitialLetterAlignmentOffset(const Box &floatBox,
                                    const css::ComputedStyle &lineBoxStyle) const noexcept;
 
+    /// @brief Whether lines don't break before or after images, when measured by @p intrinsicWidthMode: those
+    /// of a table cell with an auto width, for its minimum width.
+    /// @see https://quirks.spec.whatwg.org/#the-table-cell-width-calculation-quirk
+    KRYS_NODISCARD bool ImagesStickToContent(Maybe<IntrinsicWidthMode> intrinsicWidthMode) const noexcept;
+
     KRYS_NODISCARD bool ShouldCollapseLineBoxHeight(const Line::RunList &lineContent,
                                                     size_t numberOfOutsideListMarkers) const noexcept;
 

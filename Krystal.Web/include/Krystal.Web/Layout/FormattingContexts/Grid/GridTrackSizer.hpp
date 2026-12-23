@@ -115,8 +115,6 @@ namespace krys::web::layout
     LayoutUnit RowGap;
   };
 
-  /// @brief What grid track sizing asks of the layout that lays a grid container's items out: their sizes,
-  /// as the render tree measures them for its grids.
   /// @brief A grid container's size containment, and the explicit intrinsic sizes it gives its content along
   /// its inline and block axes.
   /// @see https://drafts.csswg.org/css-contain-2/#size-containment
@@ -128,14 +126,21 @@ namespace krys::web::layout
     Maybe<LayoutUnit> Height;
   };
 
+  /// @brief What grid track sizing asks of the layout that lays a grid container's items out: their sizes,
+  /// as the render tree measures them for its grids.
   class GridItemMeasurer
   {
   public:
     virtual ~GridItemMeasurer() noexcept = default;
 
     /// @brief @p item's minimum and maximum content widths, with its width, min width and max width
-    /// applied, as the render tree's preferred widths.
-    KRYS_NODISCARD virtual GridItemWidths PreferredWidths(const ElementBox &item) noexcept = 0;
+    /// applied, as the render tree's preferred widths; in a row area @p rowAreaHeight high if that's known,
+    /// which it may take them from.
+    KRYS_NODISCARD virtual GridItemWidths PreferredWidths(const ElementBox &item,
+                                                          Maybe<LayoutUnit> rowAreaHeight) noexcept = 0;
+
+    /// @brief Whether @p item's widths may depend on how high its row area is.
+    KRYS_NODISCARD virtual bool WidthsMayDependOnHeight(const ElementBox &item) noexcept = 0;
 
     /// @brief For @p item in an orthogonal flow, its minimum and maximum content widths along its own inline
     /// axis, the grid's block axis, as `PreferredWidths` gives them along the grid's; null for any other

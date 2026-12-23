@@ -41,11 +41,9 @@ namespace krys::web::layout
 {
   /// @brief The floats placed in a block formatting context so far, in placement order.
   ///
-  /// PlacedFloats are relative to the BFC's logical top/left.
-  /// When floats added by nested IFCs with mismatching inline direcctions (e.g. where BFC is RTL but IFC is
-  /// RTL) they get converted as if they had the same inline direction as BFC. What it simply means that
-  /// PlacedFloats::Item::isStartPositioned is always relative to BFC, regardless of what it is relative to in
-  /// its IFC.
+  /// They're placed from its root's inline start edge, or from its line-left edge if it's created left to
+  /// right whatever its root's direction. Floats of nested inline formatting contexts running the other way
+  /// are converted, so whether an item is start positioned is always relative to that.
   class PlacedFloats
   {
   public:
@@ -146,10 +144,18 @@ namespace krys::web::layout
     CheckedRef<const ElementBox> _blockFormattingContextRoot;
     List _list;
     EnumSet<PositionType> _positionTypes;
-    web::WritingMode _writingMode;
+    bool _isLeftToRight;
 
   public:
     explicit PlacedFloats(const ElementBox &blockFormattingContextRoot) noexcept;
+
+    PlacedFloats(const ElementBox &blockFormattingContextRoot, bool isLeftToRight) noexcept;
+
+    /// @brief Whether its floats are placed from its root's line-left edge, rather than its line-right one.
+    KRYS_NODISCARD bool IsLeftToRight() const noexcept
+    {
+      return _isLeftToRight;
+    }
 
     KRYS_NODISCARD const ElementBox &BlockFormattingContextRoot() const noexcept
     {

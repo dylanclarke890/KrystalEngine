@@ -333,6 +333,11 @@ namespace krys::web::layout
         // This is a special case when the inline box's first child is a float box.
         return false;
       }
+      if (trailingInlineItem.IsBlock())
+      {
+        // What comes after a block, up to here nothing but out-of-flow boxes, starts a line.
+        return true;
+      }
       if (trailingInlineItem.IsOpaque())
       {
         for (auto index = softWrapOpportunityIndex; index--;)
@@ -454,10 +459,17 @@ namespace krys::web::layout
     Initialize(lineInput.InitialLogicalRect, lineInput.NeedsLayoutRange, previousLine,
                isFirstFormattedLineCandidate);
     auto lineContent = PlaceInlineAndFloatContent(lineInput.NeedsLayoutRange);
-    // Nothing but an inline box's margin, border and padding still makes it a line to come after margins.
-    if (!IsInIntrinsicWidthMode() && !_line.HasContentOrListMarker() && _line.ContentLogicalWidth() > 0.f)
+    if (!IsInIntrinsicWidthMode() && !_line.HasContentOrListMarker())
     {
-      _lineLogicalRect.SetTop(_lineLogicalRect.Top() + TakeMarginInBlockDirection().ToFloat());
+      // Nothing but an inline box's margin, border and padding still makes it a line to come after margins.
+      if (_line.ContentLogicalWidth() > 0.f)
+      {
+        TakeMarginBefore();
+      }
+      else
+      {
+        LeaveMarginBefore();
+      }
     }
     auto result = _line.Close();
     auto inlineContentEnding =
@@ -534,14 +546,19 @@ namespace krys::web::layout
     return lineLayoutResult;
   }
 
-  void LineBuilder::Initialize(const InlineRect &initialLineLogicalRect,
-                               const InlineItemRange &needsLayoutRange,
+  void LineBuilder::Initialize(InlineRect initialLineLogicalRect, const InlineItemRange &needsLayoutRange,
                                const Maybe<PreviousLine> &previousLine,
                                bool isFirstFormattedLineCandidate) noexcept
   {
     krys_debug_assert(!needsLayoutRange.IsEmpty()
                       || (previousLine && !previousLine->SuspendedFloats.empty()));
     Reset();
+
+    // Whatever's on the line, its floats too, goes below the margins of the blocks before it. They're only
+    // taken up once it has content, though; those of a block after it may collapse with them.
+    _marginBefore =
+      IsInIntrinsicWidthMode() ? 0_lu : GetBlockLayoutState().GetMarginState().MarginBeforeContent();
+    initialLineLogicalRect.MoveVertically(_marginBefore.ToFloat());
 
     _previousLine = previousLine;
     _isFirstFormattedLineCandidate = isFirstFormattedLineCandidate;
@@ -718,6 +735,9 @@ namespace krys::web::layout
     auto layoutInlineAndFloatContent = [&]
     {
       auto lineCandidate = CreateUnique<LineCandidate>();
+      auto wrapsBesideImages = GetFormattingContext().Quirks().ImagesStickToContent(GetIntrinsicWidthMode())
+                                 ? InlineFormattingUtils::WrapsBesideImages::No
+                                 : InlineFormattingUtils::WrapsBesideImages::Yes;
 
       auto currentItemIndex = needsLayoutRange.StartIndex();
       while (currentItemIndex < needsLayoutRange.EndIndex())
@@ -732,7 +752,7 @@ namespace krys::web::layout
         // of an explicit line break.
         auto candidateStartEndIndex = std::pair<size_t, size_t> {
           currentItemIndex, GetFormattingContext().FormattingUtils().NextWrapOpportunity(
-                              currentItemIndex, needsLayoutRange, _inlineItemList)};
+                              currentItemIndex, needsLayoutRange, _inlineItemList, wrapsBesideImages)};
         CandidateContentForLine(*lineCandidate, candidateStartEndIndex, needsLayoutRange,
                                 _line.ContentLogicalRight());
         // Now check if we can put this content on the current line.
@@ -1945,6 +1965,8 @@ namespace krys::web::layout
     krys_debug_assert(blockItem.IsBlock());
     // Blocks are always the only content on the line.
     krys_debug_assert(!_line.HasContentOrListMarker());
+    // Its own margins collapse with those before it.
+    LeaveMarginBefore();
     if (!IsInIntrinsicWidthMode())
     {
       GetFormattingContext().GetIntegrationUtils().LayoutWithFormattingContextForBlockInInline(
@@ -1960,83 +1982,36 @@ namespace krys::web::layout
     }
   }
 
-  LayoutUnit LineBuilder::TakeMarginInBlockDirection() noexcept
+  void LineBuilder::TakeMarginBefore() noexcept
   {
-    // We don't know if margin coming from previous content should be applied or not
-    // until after we managed to put some inline content on the line.
-    // e.g.
-    // <span>text<div style="margin-bottom: 100px;"></div>more text</span> v.s
-    // <span>text<div style="margin-bottom: 100px;"></div> <div></div></span>
-    // where in the first example, the 100px gap is between the block container's edge and "more text"
-    // while in the second case, it is somewhere after the second block container (can't tell).
     auto &marginState = GetBlockLayoutState().GetMarginState();
-    auto marginValue = marginState.Margin();
     marginState.ResetMarginValues();
-
     if (marginState.AtBeforeSideOfBlock)
     {
       marginState.ResetBeforeSideOfBlock();
-      return {};
     }
-    return marginValue;
+    _marginBefore = 0_lu;
+  }
+
+  void LineBuilder::LeaveMarginBefore() noexcept
+  {
+    _lineLogicalRect.MoveVertically(-_marginBefore.ToFloat());
+    _marginBefore = 0_lu;
   }
 
   LineBuilder::Result LineBuilder::HandleInlineContent(const InlineItemRange &layoutRange,
                                                        LineCandidate &lineCandidate) noexcept
   {
     auto result = ApplyLineBreakingOnCandidateInlineContent(layoutRange, lineCandidate);
-    if (!_line.HasContentOrListMarker())
+    // Content that floats leave no room for here goes on a line below them, which the margins are behind too.
+    auto goesOnNextLine = !_line.HasContentOrListMarker() && !result.CommittedCount.Value
+                          && result.EndOfLine == InlineContentBreaker::IsEndOfLine::Yes
+                          && !lineCandidate.Content.GetContinuousContent().Runs().empty();
+    if (!IsInIntrinsicWidthMode() && (_line.HasContentOrListMarker() || goesOnNextLine))
     {
-      return result;
+      TakeMarginBefore();
     }
-
-    auto lineOffset = TakeMarginInBlockDirection();
-    if (!lineOffset)
-    {
-      return result;
-    }
-
-    // This is similar to what we do in block layout when the estimated top position turns out to be incorrect
-    // and now we have to relayout the content with the adjusted vertical position to make sure we avoid
-    // floats properly.
-    _lineLogicalRect = {_lineLogicalRect.Top() + lineOffset.ToFloat(), _lineInitialLogicalRect.Left(),
-                        _lineInitialLogicalRect.Width(), _lineInitialLogicalRect.Height()};
-    if (GetFloatingContext().IsEmpty())
-    {
-      return result;
-    }
-
-    _line.Initialize(_lineSpanningInlineBoxes, IsFirstFormattedLineCandidate());
-
-    auto commitPrecedingNonContentfulContent = [&]
-    {
-      LineCandidate precedingNonContentfulContent;
-      auto &firstCandidateItem = lineCandidate.Content.GetContinuousContent().Runs().front().Item;
-      // FIXME: There should not be any previous-non-contentful inline items here but since we "break"
-      // before/after floats, content like <span><floatbox>content</span> may trigger this (where the <span>
-      // is disconnected from the inline content)
-      for (size_t index = layoutRange.StartIndex(); index < layoutRange.EndIndex(); ++index)
-      {
-        auto &inlineItem = _inlineItemList[index];
-        if (&inlineItem == &firstCandidateItem)
-        {
-          break;
-        }
-
-        if (!inlineItem.IsFloat())
-        {
-          auto &styleToUse =
-            IsFirstFormattedLineCandidate() ? inlineItem.FirstLineStyle() : inlineItem.Style();
-          precedingNonContentfulContent.Content.AppendInlineItem(inlineItem, styleToUse, {});
-        }
-      }
-      if (!precedingNonContentfulContent.Content.IsEmpty())
-      {
-        (void)ApplyLineBreakingOnCandidateInlineContent(layoutRange, precedingNonContentfulContent);
-      }
-    };
-    commitPrecedingNonContentfulContent();
-    return ApplyLineBreakingOnCandidateInlineContent(layoutRange, lineCandidate);
+    return result;
   }
 
   LineBuilder::Result

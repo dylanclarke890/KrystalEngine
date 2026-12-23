@@ -59,6 +59,15 @@ namespace krys::web::layout
       Yes,
     };
 
+    /// @brief Whether a line may break before and after an `<img>`: not when a quirks mode table cell's
+    /// minimum width is measured.
+    /// @see https://quirks.spec.whatwg.org/#the-table-cell-width-calculation-quirk
+    enum class WrapsBesideImages : bool
+    {
+      No,
+      Yes,
+    };
+
     enum class LineEndsWithLineBreak : bool
     {
       No,
@@ -113,8 +122,9 @@ namespace krys::web::layout
                                                     InlineLayoutUnit contentLogicalLeft,
                                                     bool useFirstLineStyle) const noexcept;
 
-    KRYS_NODISCARD size_t NextWrapOpportunity(size_t startIndex, const InlineItemRange &layoutRange,
-                                              Span<const InlineItem> inlineItemList) const noexcept;
+    KRYS_NODISCARD size_t NextWrapOpportunity(
+      size_t startIndex, const InlineItemRange &layoutRange, Span<const InlineItem> inlineItemList,
+      WrapsBesideImages wrapsBesideImages = WrapsBesideImages::Yes) const noexcept;
 
     KRYS_NODISCARD static std::pair<InlineLayoutUnit, InlineLayoutUnit>
       TextEmphasisForInlineBox(const Box &layoutBox, const ElementBox &rootBox) noexcept;

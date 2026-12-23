@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
@@ -7,11 +8,18 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGMarkerData.hpp"
 
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
 namespace krys::web::layout
 {
+  class Box;
   class BoxTree;
   class ElementBox;
   struct SVGFragment;
@@ -22,8 +30,11 @@ namespace krys::web::layout
     /// @brief The outermost `<svg>`'s content.
     Root,
 
-    /// @brief A group of other fragments: a `<g>`, `<a>`, `<switch>` or `<use>`.
+    /// @brief A group of other fragments: a `<g>`, `<a>` or `<switch>`.
     Container,
+
+    /// @brief A `<use>`: a group of what it shows.
+    Use,
 
     /// @brief An inner `<svg>`, which establishes a viewport.
     Viewport,
@@ -78,10 +89,42 @@ namespace krys::web::layout
     List<MarkerPosition> MarkerPositions;
   };
 
-  /// @brief The fragments a shape refers to, each null if it refers to none that it can use.
+  /// @brief A path that what's painted is clipped to.
+  struct SVGClipShape
+  {
+    web::Path Path;
+
+    krys::WindRule WindRule {krys::WindRule::NonZero};
+  };
+
+  /// @brief The fragments a box's effects refer to, whether it's an SVG element's or not.
+  struct SVGEffects
+  {
+    /// @brief The `<clipPath>` its `clip-path` clips it to, or null if it refers to none.
+    const SVGFragment *ClipPath {nullptr};
+
+    /// @brief The `<mask>` each of its mask layers refers to, or null for one that's an image or refers to
+    /// something else; empty if they're all images.
+    List<const SVGFragment *> Masks;
+
+    KRYS_NODISCARD bool operator==(const SVGEffects &) const noexcept = default;
+  };
+
+  /// @brief What the effects of the boxes outside the outermost `<svg>`s, and of the `<svg>`s themselves,
+  /// refer to. The copies of the root's fragment share it.
+  class SVGBoxEffects final : public RefCounted<SVGBoxEffects>
+  {
+  public:
+    /// @brief The effects of the boxes that refer to something.
+    HashMap<const Box *, SVGEffects> ByBox;
+  };
+
+  /// @brief The fragments an SVG element refers to, each null if it refers to none that it can use.
   /// @see https://svgwg.org/svg2-draft/linking.html#TermInvalidReference
   struct SVGReferences
   {
+    SVGEffects Effects;
+
     /// @brief The gradients or patterns it's painted with.
     const SVGFragment *Fill {nullptr};
 
@@ -110,6 +153,9 @@ namespace krys::web::layout
     /// `<svg>`, relative to its border box, less the zoom).
     RectF Viewport;
 
+    /// @brief The size of the viewport it's in, in its user space, whose origin that's at: its `view-box`.
+    SizeF NearestViewport;
+
     /// @brief Whether an `<svg>` or `<marker>` paints nothing, as its view box is empty.
     bool HasEmptyViewBox {false};
 
@@ -119,6 +165,9 @@ namespace krys::web::layout
     Maybe<RectF> ObjectBoundingBox;
 
     SVGShape Shape;
+
+    /// @brief What its `clip-path` clips it to, if that's a basic shape or box.
+    UniquePtr<SVGClipShape> ClipShape;
 
     /// @brief What a hidden element gives those that refer to it, if it's one they can use.
     UniquePtr<SVGResource> Resource;
@@ -154,6 +203,43 @@ namespace krys::web::layout
   /// @see https://svgwg.org/svg2-draft/painting.html#RenderingMarkers
   KRYS_NODISCARD List<SVGPlacedMarker> SVGMarkersOf(const SVGFragment &fragment) noexcept;
 
+  /// @brief A shape that a `<clipPath>` clips to.
+  struct SVGClippingShape
+  {
+    const SVGFragment *Shape;
+
+    /// @brief The `<use>` that shows it, if one does.
+    const SVGFragment *Use;
+  };
+
+  /// @brief The shapes that the `<clipPath>` @p clipPath clips to, together: those that are rendered among
+  /// its children and what the `<use>`s among them refer to.
+  /// @see https://drafts.csswg.org/css-masking-1/#ClipPathElement
+  KRYS_NODISCARD List<SVGClippingShape> SVGClippingShapesOf(const SVGFragment &clipPath) noexcept;
+
+  /// @brief What @p style's `clip-path` clips to with @p box as its reference box, if it's a basic shape or
+  /// box.
+  KRYS_NODISCARD Maybe<SVGClipShape> SVGClipShapeIn(const css::ComputedStyle &style,
+                                                    const RectF &box) noexcept;
+
+  /// @brief Whether @p resource, a `<clipPath>` or `<mask>`, has an effect on what has @p box as its object
+  /// bounding box: if it's laid out in that, only if it has a width and a height.
+  /// @see https://svgwg.org/svg2-draft/coords.html#ObjectBoundingBoxUnits
+  KRYS_NODISCARD bool HasSVGEffectIn(const SVGFragment &resource, const RectF &box) noexcept;
+
+  /// @brief What takes the content of @p resource, a `<clipPath>` or `<mask>`, to the user space of what has
+  /// @p box as its object bounding box.
+  KRYS_NODISCARD AffineTransform SVGContentTransformIn(const SVGFragment &resource,
+                                                       const RectF &box) noexcept;
+
+  /// @brief The path the `<clipPath>` @p clipPath clips what has @p box as its object bounding box to, in its
+  /// user space (an empty one if it clips it all), or null if it takes more than one.
+  KRYS_NODISCARD Maybe<SVGClipShape> SVGClipPathShape(const SVGFragment &clipPath, const RectF &box) noexcept;
+
+  /// @brief The region that the `<mask>` @p mask lets show of what has @p box as its object bounding box, in
+  /// its user space.
+  KRYS_NODISCARD RectF SVGMaskRegion(const SVGFragment &mask, const RectF &box) noexcept;
+
   /// @brief The tightest rectangle around the fill and stroke of what's in @p fragment, in its user space,
   /// as if its strokes had no dashes. Markers aren't part of it.
   /// @see https://svgwg.org/svg2-draft/coords.html#TermStrokeBoundingBox
@@ -167,7 +253,8 @@ namespace krys::web::layout
   };
 
   /// @brief A rectangle around everything @p fragment paints, in its user space: larger than it needs be
-  /// around strokes, whose exact bounds take longer to find. Its own outline is outside it.
+  /// around strokes and what's clipped, whose exact bounds take longer to find. Its own outline is outside
+  /// it.
   KRYS_NODISCARD RectF SVGInkBounds(const SVGFragment &fragment,
                                     SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept;
 

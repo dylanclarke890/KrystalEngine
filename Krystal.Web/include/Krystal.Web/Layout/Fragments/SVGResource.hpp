@@ -66,9 +66,32 @@ namespace krys::web::layout
     AffineTransform Transform;
   };
 
+  /// @brief How a `<clipPath>` clips: to what the shapes in it fill, together.
+  /// @see https://drafts.csswg.org/css-masking-1/#ClipPathElement
+  struct SVGClipPath
+  {
+    /// @brief Whether its content is laid out in the bounding box of what it clips, as a unit square, rather
+    /// than in its user space.
+    bool IsContentRelativeToBox {false};
+  };
+
+  /// @brief How a `<mask>` masks: by the luminance or alpha of its content.
+  /// @see https://drafts.csswg.org/css-masking-1/#MaskElement
+  struct SVGMask
+  {
+    /// @brief The region its content is clipped to, in the user space of what it masks, or as fractions of
+    /// its bounding box.
+    RectF Region;
+
+    bool IsRegionRelativeToBox {true};
+
+    /// @brief Whether its content is laid out in that box, as a unit square.
+    bool IsContentRelativeToBox {false};
+  };
+
   /// @brief What an element that's only painted where it's referred to gives those that refer to it.
   struct SVGResource
   {
-    Variant<SVGMarker, SVGGradient, SVGPattern> Value;
+    Variant<SVGMarker, SVGGradient, SVGPattern, SVGClipPath, SVGMask> Value;
   };
 }

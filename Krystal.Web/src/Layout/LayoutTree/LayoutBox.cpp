@@ -28,6 +28,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
@@ -386,6 +387,46 @@ namespace krys::web::layout
   bool Box::IsPaintContainmentBox() const noexcept
   {
     return css::used::Contain(_style).Contains(css::computed::ContainValue::Paint) && SupportsContainment();
+  }
+
+  bool Box::IsContainingBlockForFixedPosition() const noexcept
+  {
+    if (IsInitialContainingBlock() || IsLayoutContainmentBox() || IsPaintContainmentBox())
+    {
+      return true;
+    }
+    // Filters apply to every box, but don't make the root element one.
+    const auto &willChange = _style.WillChange();
+    if (!IsDocumentBox()
+        && (!_style.Filter().IsNone() || !_style.BackdropFilter().IsNone()
+            || willChange.ContainsProperty(css::PropertyId::Filter)
+            || willChange.ContainsProperty(css::PropertyId::BackdropFilter)))
+    {
+      return true;
+    }
+    // @see https://drafts.csswg.org/css-transforms-1/#transformable-element
+    auto isTransformable = !IsInlineBox() && !IsTableColumn() && !IsTableColumnGroup();
+    return isTransformable
+           && (css::computed::HasTransformRelatedProperty(_style)
+               || willChange.CreatesContainingBlockForOutOfFlowPositioned(IsDocumentBox()));
+  }
+
+  bool Box::IsContainingBlockForOutOfFlowPosition() const noexcept
+  {
+    return IsPositioned() || _style.WillChange().ContainsProperty(css::PropertyId::Position)
+           || IsContainingBlockForFixedPosition();
+  }
+
+  const ElementBox &Box::OutOfFlowContainingBlock() const noexcept
+  {
+    krys_debug_assert(IsOutOfFlowPositioned());
+    const auto *ancestor = &Parent();
+    while (!(IsFixedPositioned() ? ancestor->IsContainingBlockForFixedPosition()
+                                 : ancestor->IsContainingBlockForOutOfFlowPosition()))
+    {
+      ancestor = &ancestor->Parent();
+    }
+    return *ancestor;
   }
 
   bool Box::SupportsContainment() const noexcept

@@ -436,6 +436,7 @@ namespace krys::web::layout
         _maxWidth = maxWidth;
         _minHeight = minHeight;
         _maxHeight = maxHeight;
+        _availableSpaceRows = height;
         PlaceItems(null, height);
         Run(GridTrackSizingDirection::Columns, false, null);
         if (_masonryAxis == GridTrackSizingDirection::Columns)
@@ -447,11 +448,32 @@ namespace krys::web::layout
           PlaceMasonryItems(GridSizerMasonryPhase::MaxContent);
           return {minimum, _masonryContentSize};
         }
-        auto gutters =
-          ExplicitIntrinsicSize(GridTrackSizingDirection::Columns)
-            ? 0_lu
-            : GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
-        return {_minContentSize + gutters, _maxContentSize + gutters};
+        auto columnsWidths = [&]() -> GridItemWidths
+        {
+          auto gutters =
+            ExplicitIntrinsicSize(GridTrackSizingDirection::Columns)
+              ? 0_lu
+              : GuttersSize(GridTrackSizingDirection::Columns, 0, static_cast<uint32>(_columns.size()), null);
+          return {_minContentSize + gutters, _maxContentSize + gutters};
+        };
+        auto widths = columnsWidths();
+        // Items may take their widths from their row areas' heights, so the rows are sized too, and then the
+        // columns again, as in layout.
+        if (!_masonryAxis && AnyWidthsMayDependOnHeight())
+        {
+          _hasDefiniteHeight = height.has_value();
+          Run(GridTrackSizingDirection::Rows, _hasDefiniteHeight, height);
+          _offsetBetweenRows =
+            height ? ContentPositionAndDistributionOffset(GridTrackSizingDirection::Rows, *_freeSpaceRows,
+                                                          NonCollapsedTracks(GridTrackSizingDirection::Rows))
+                   : GridSizerContentOffsets {};
+          if (AnyWidthsChangeWithRows())
+          {
+            Run(GridTrackSizingDirection::Columns, false, null);
+            widths = columnsWidths();
+          }
+        }
+        return widths;
       }
 
       KRYS_NODISCARD GridTrackLayout Layout(LayoutUnit contentWidth, Maybe<LayoutUnit> contentHeight,
@@ -462,6 +484,7 @@ namespace krys::web::layout
         _maxHeight = maxHeight;
         PlaceItems(contentWidth, contentHeight);
         _availableSpaceColumns = contentWidth;
+        _availableSpaceRows = contentHeight;
         // Items aligned by their baselines, laid out in their estimated column areas for their baselines. A
         // masonry container aligns none, as the render tree has it.
         _alignsBaselines = !_masonryAxis;
@@ -520,10 +543,11 @@ namespace krys::web::layout
         {
           Run(GridTrackSizingDirection::Rows, true, trackBasedHeight);
         }
-        auto height = contentHeight
-                        ? *contentHeight
-                        : std::max(minHeight.value_or(0_lu),
-                                   std::min(trackBasedHeight, maxHeight.value_or(trackBasedHeight)));
+        auto limited = [&](LayoutUnit height)
+        {
+          return std::max(minHeight.value_or(0_lu), std::min(height, maxHeight.value_or(height)));
+        };
+        auto height = contentHeight ? *contentHeight : limited(trackBasedHeight);
         // Once its indefinite height is resolved, there's free space for content alignment; and along masonry
         // rows, what its items leave.
         if (!contentHeight || _masonryAxis == GridTrackSizingDirection::Rows)
@@ -535,14 +559,26 @@ namespace krys::web::layout
                                                NonCollapsedTracks(GridTrackSizingDirection::Rows));
 
         // 3. With percentage or flexible rows in an indefinite height, both again, the rows in the height
-        // they gave it.
-        if ((_hasPercentSizedRowsIndefiniteHeight || _hasFlexibleMaxTrackBreadth) && !_masonryAxis)
+        // they gave it; and where an item's widths aren't what they were before the rows were sized.
+        // @see https://drafts.csswg.org/css-grid-2/#algo-grid-sizing
+        auto rowsDependOnHeight = _hasPercentSizedRowsIndefiniteHeight || _hasFlexibleMaxTrackBreadth;
+        if (!_masonryAxis && (rowsDependOnHeight || AnyWidthsChangeWithRows()))
         {
           Run(GridTrackSizingDirection::Columns, true, contentWidth);
           _offsetBetweenColumns =
             ContentPositionAndDistributionOffset(GridTrackSizingDirection::Columns, *_freeSpaceColumns,
                                                  NonCollapsedTracks(GridTrackSizingDirection::Columns));
-          Run(GridTrackSizingDirection::Rows, true, height);
+          if (contentHeight || rowsDependOnHeight)
+          {
+            Run(GridTrackSizingDirection::Rows, true, height);
+          }
+          else
+          {
+            Run(GridTrackSizingDirection::Rows, false, null);
+            trackBasedHeight = TrackBasedSize(GridTrackSizingDirection::Rows, true);
+            height = limited(trackBasedHeight);
+            _freeSpaceRows = height - trackBasedHeight;
+          }
           _offsetBetweenRows =
             ContentPositionAndDistributionOffset(GridTrackSizingDirection::Rows, *_freeSpaceRows,
                                                  NonCollapsedTracks(GridTrackSizingDirection::Rows));
@@ -1072,8 +1108,8 @@ namespace krys::web::layout
       }
 
       /// @brief How many tracks `repeat(auto-fill)` or `repeat(auto-fit)` gives the grid in @p direction: as
-      /// many repetitions as fit @p availableSize, or with that indefinite, its max size, or as many as its
-      /// min size needs; one with neither.
+      /// many repetitions as fit @p availableSize, or with that indefinite, the size its size containment
+      /// gives it or its max size, or as many as its min size needs; one with none of them.
       /// @see https://drafts.csswg.org/css-grid-2/#auto-repeat
       KRYS_NODISCARD uint32 AutoRepeatTracksCount(GridTrackSizingDirection direction,
                                                   Maybe<LayoutUnit> availableSize, Maybe<LayoutUnit> minSize,
@@ -1089,12 +1125,14 @@ namespace krys::web::layout
         auto needsToFulfillMinimumSize = false;
         if (!availableSize)
         {
-          if (!maxSize && !minSize)
+          auto containedSize = ExplicitIntrinsicSize(direction);
+          if (!maxSize && !minSize && !containedSize)
           {
             return autoRepeatTrackListLength;
           }
-          needsToFulfillMinimumSize = !maxSize;
-          availableSize = std::max(minSize.value_or(0_lu), maxSize.value_or(0_lu));
+          needsToFulfillMinimumSize = !maxSize && !containedSize;
+          availableSize =
+            std::max({minSize.value_or(0_lu), maxSize.value_or(0_lu), containedSize.value_or(0_lu)});
           if (maxSize && *maxSize < *availableSize)
           {
             availableSize = std::max(minSize.value_or(0_lu), *maxSize);
@@ -1788,7 +1826,8 @@ namespace krys::web::layout
         if (gridAreaIsIndefinite)
         {
           return direction == GridTrackSizingDirection::Columns
-                   ? Maybe<LayoutUnit>(std::max(_measurer.PreferredWidths(item).Maximum, gridAreaSize))
+                   ? Maybe<LayoutUnit>(std::max(
+                       _measurer.PreferredWidths(item, RowAreaHeight(item, true)).Maximum, gridAreaSize))
                    : null;
         }
         return gridAreaSize;
@@ -1812,7 +1851,6 @@ namespace krys::web::layout
         {
           if (_state == GridSizerState::ColumnSizingFirstIteration)
           {
-            // FIXME: The row content distribution's space in it, with all rows of definite lengths.
             return EstimatedGridAreaBreadth(item, GridTrackSizingDirection::Rows);
           }
           addContentAlignmentOffset = true;
@@ -1824,6 +1862,81 @@ namespace krys::web::layout
           Tracks(direction), span,
           addContentAlignmentOffset ? Maybe<LayoutUnit>(offsets.DistributionOffset) : null,
           GuttersSize(direction, span.StartLine(), span.IntegerSpan(), AvailableSpace(direction)));
+      }
+
+      /// @brief @p item's row area's height as far as it's known while the columns are sized, less what the
+      /// subgrids between it and this grid take of it; none if they size its rows. @p isEstimate gives the
+      /// first pass's estimate.
+      KRYS_NODISCARD Maybe<LayoutUnit> RowAreaHeight(const ElementBox &item,
+                                                     bool isEstimate = false) const noexcept
+      {
+        auto nested = _nestedItems.find(&item);
+        if (nested != _nestedItems.end() && !nested->second.InRows)
+        {
+          return null;
+        }
+        auto height = isEstimate ? EstimatedGridAreaBreadth(item, GridTrackSizingDirection::Rows)
+                                 : GridAreaBreadth(item, GridTrackSizingDirection::Rows);
+        if (height && nested != _nestedItems.end())
+        {
+          *height -= NestedExtraMargin(nested->second, GridTrackSizingDirection::Rows).first;
+        }
+        return height;
+      }
+
+      /// @brief Whether @p predicate holds for an item whose widths size the columns: this grid's own, but
+      /// for the subgrids that take its columns, and theirs.
+      KRYS_NODISCARD bool AnyItemInColumns(const auto &predicate) const noexcept
+      {
+        // With size containment, none do.
+        if (_containment.Size)
+        {
+          return false;
+        }
+        return std::ranges::any_of(
+                 _items, [&](const ElementBox *item)
+                 { return !IsGridSubgrid(*item, GridTrackSizingDirection::Columns) && predicate(*item); })
+               || std::ranges::any_of(_nestedItems,
+                                      [&](const auto &nested)
+                                      {
+                                        return nested.second.InColumns
+                                               && !IsGridSubgrid(*nested.first,
+                                                                 GridTrackSizingDirection::Columns)
+                                               && predicate(*nested.first);
+                                      });
+      }
+
+      KRYS_NODISCARD bool AnyWidthsMayDependOnHeight() const noexcept
+      {
+        return AnyItemInColumns([&](const ElementBox &item)
+                                { return _measurer.WidthsMayDependOnHeight(item); });
+      }
+
+      /// @brief Whether an item's widths, in its row area now that the rows are sized, aren't those the
+      /// columns were sized for.
+      KRYS_NODISCARD bool AnyWidthsChangeWithRows() const noexcept
+      {
+        return AnyItemInColumns(
+          [&](const ElementBox &item)
+          {
+            if (!_measurer.WidthsMayDependOnHeight(item))
+            {
+              return false;
+            }
+            auto estimate = RowAreaHeight(item, true);
+            auto height = RowAreaHeight(item);
+            if (estimate == height)
+            {
+              return false;
+            }
+            if (auto width = _measurer.OrthogonalWidth(item, estimate))
+            {
+              return width != _measurer.OrthogonalWidth(item, height);
+            }
+            auto before = _measurer.PreferredWidths(item, estimate);
+            auto after = _measurer.PreferredWidths(item, height);
+            return before.Minimum != after.Minimum || before.Maximum != after.Maximum;
+          });
       }
 
       /// @brief @p item's column area's width: a nested item's less what the subgrids between take of it; or
@@ -1922,8 +2035,7 @@ namespace krys::web::layout
         // And to the columns as wide as it is laid out in its row area, as sized so far.
         if (_direction == GridTrackSizingDirection::Columns)
         {
-          if (auto width =
-                _measurer.OrthogonalWidth(item, GridAreaBreadth(item, GridTrackSizingDirection::Rows)))
+          if (auto width = _measurer.OrthogonalWidth(item, RowAreaHeight(item)))
           {
             return *width + ItemMargins(item, GridTrackSizingDirection::Columns)
                    + BaselineShim(item, _direction);
@@ -1931,7 +2043,7 @@ namespace krys::web::layout
         }
         if (_direction == GridTrackSizingDirection::Columns)
         {
-          auto widths = _measurer.PreferredWidths(item);
+          auto widths = _measurer.PreferredWidths(item, RowAreaHeight(item));
           // A fixed or max-content min width is at least the minimum.
           auto minLogicalWidth = 0_lu;
           const auto &minWidth = item.Style().MinWidth();
@@ -1965,13 +2077,12 @@ namespace krys::web::layout
         }
         if (_direction == GridTrackSizingDirection::Columns)
         {
-          if (auto width =
-                _measurer.OrthogonalWidth(item, GridAreaBreadth(item, GridTrackSizingDirection::Rows)))
+          if (auto width = _measurer.OrthogonalWidth(item, RowAreaHeight(item)))
           {
             return *width + ItemMargins(item, GridTrackSizingDirection::Columns)
                    + BaselineShim(item, _direction);
           }
-          return _measurer.PreferredWidths(item).Maximum
+          return _measurer.PreferredWidths(item, RowAreaHeight(item)).Maximum
                  + ItemMargins(item, GridTrackSizingDirection::Columns) + BaselineShim(item, _direction);
         }
         return LogicalHeightForItem(item);
@@ -2589,7 +2700,7 @@ namespace krys::web::layout
           else
           {
             const auto &width = item->Style().Width();
-            auto widths = _measurer.PreferredWidths(*item);
+            auto widths = _measurer.PreferredWidths(*item, null);
             auto areaWidth = AvailableSpace(masonryAxis).value_or(0_lu);
             size = phase != GridSizerMasonryPhase::Layout && (width.IsAuto() || width.IsPercentOrCalculated())
                      ? (phase == GridSizerMasonryPhase::MinContent ? widths.Minimum : widths.Maximum)

@@ -55,6 +55,7 @@ namespace krys::web::layout
     AvailableLineWidthOverride _availableLineWidthOverride;
     bool _shouldNotSynthesizeInlineBlockBaseline {false};
     bool _inStandardsMode {false};
+    bool _inQuirksMode {false};
     bool _shouldShapeTextAcrossInlineBoxes {false};
 
   public:
@@ -172,6 +173,17 @@ namespace krys::web::layout
     KRYS_NODISCARD bool InStandardsMode() const noexcept
     {
       return _inStandardsMode;
+    }
+
+    void SetInQuirksMode() noexcept
+    {
+      _inQuirksMode = true;
+    }
+
+    /// @brief Whether the document is in quirks mode, not limited-quirks mode.
+    KRYS_NODISCARD bool InQuirksMode() const noexcept
+    {
+      return _inQuirksMode;
     }
 
     void SetShouldShapeTextAcrossInlineBoxes() noexcept

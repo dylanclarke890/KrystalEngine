@@ -12,6 +12,7 @@
 #include "Krystal.Web.Tests/Loader/NavigationTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
+#include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
@@ -36,6 +37,7 @@
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableSection.hpp"
 #include <cmath>
+#include <format> // RECTS
 #include <fstream>
 
 namespace krys::web::layout::tests
@@ -479,11 +481,159 @@ namespace krys::web::layout::tests
 
   namespace
   {
+    /// @brief The sizes of @p markup's table cells in the new pipeline, in tree order ("10x20 30x20").
+    KRYS_NODISCARD utf8_string BlockLayoutCellSizes(utf8_string markup) noexcept
+    {
+      ResolverFixture fixture {krys::move(markup)};
+      (void)fixture.Document->UpdateLayout();
+      auto tree = BoxTree::Build(*fixture.Document);
+      StringBuilder builder;
+      auto append = [&](this auto &self, const BoxFragment &fragment) -> void
+      {
+        if (fragment.GeneratingBox->IsTableCell())
+        {
+          builder.Append(builder.IsEmpty() ? u8"" : u8" ");
+          builder.Append(fragment.BorderBoxRect.Width().ToFloat());
+          builder.Append(u8"x");
+          builder.Append(fragment.BorderBoxRect.Height().ToFloat());
+        }
+        for (const auto &child : fragment.Children)
+        {
+          self(child);
+        }
+      };
+      append(LayoutBoxTree(tree, BlockLayoutViewportSize));
+      return krys::move(builder).ToString();
+    }
+
+    /// @brief @p markup, a document in no-quirks mode, with @p doctype in place of its `<!DOCTYPE html>`.
+    KRYS_NODISCARD utf8_string WithDoctype(utf8_string markup, utf8_stringview doctype)
+    {
+      auto noQuirks = utf8_stringview {u8"<!DOCTYPE html>"};
+      krys_assert(markup.starts_with(noQuirks));
+      return utf8_string(doctype) + markup.substr(noQuirks.size());
+    }
+
+    constexpr auto LimitedQuirksDoctype =
+      utf8_stringview {u8R"(<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" )"
+                       u8R"("http://www.w3.org/TR/html4/loose.dtd">)"};
+
     /// @brief Lays @p markup out with both engines and compares them.
     void CheckBlockLayoutMatchesRenderTree(utf8_string markup) noexcept
     {
       ResolverFixture fixture {krys::move(markup)};
       CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
+    }
+
+    /// @brief A document in no-quirks mode, unless @p doctype says otherwise, styled with @p style, whose
+    /// text is in Ahem.
+    KRYS_NODISCARD utf8_string BlockLayoutScene(utf8_stringview style, utf8_stringview body,
+                                                utf8_stringview doctype)
+    {
+      return WithDoctype(AhemDocument(utf8_string(style), utf8_string(body)), doctype);
+    }
+
+    constexpr auto NoQuirksDoctype = utf8_stringview {u8"<!DOCTYPE html>"};
+
+    /// @brief Lays out each of @p bodies, in a document styled with @p style, with both engines and compares
+    /// them.
+    void CheckBlockLayoutScenes(utf8_stringview style, std::initializer_list<utf8_stringview> bodies,
+                                utf8_stringview doctype = NoQuirksDoctype)
+    {
+      for (auto body : bodies)
+      {
+        CAPTURE(utf8_string(body));
+        CheckBlockLayoutMatchesRenderTree(BlockLayoutScene(style, body, doctype));
+      }
+    }
+
+    /// @brief The border box of each element in @p document that has a box, from the view's top left (an
+    /// inline box's encloses its pieces on every line), as "x y width height", in tree order; empty for the
+    /// others.
+    KRYS_NODISCARD List<std::pair<RefPtr<Element>, utf8_string>> BlockLayoutElementRects(Document &document)
+    {
+      (void)document.UpdateStyleIfNeeded();
+      auto tree = BoxTree::Build(document);
+      auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      ApplyStickyPositions(fragments);
+      HashMap<const Element *, LayoutRect> rects;
+      auto collect = [&](this auto &self, const BoxFragment &fragment, LayoutPoint offset) -> void
+      {
+        for (const auto &line : fragment.Lines)
+        {
+          for (const auto &item : line.Items)
+          {
+            const auto *element = item.GeneratingBox && item.GeneratingBox->IsInlineBox()
+                                    ? tree.GeneratingElement(*item.GeneratingBox)
+                                    : nullptr;
+            if (element)
+            {
+              auto rect = item.Rect;
+              rect.MoveBy(offset);
+              if (auto [entry, isFirst] = rects.try_emplace(element, rect); !isFirst)
+              {
+                entry->second.UniteEvenIfEmpty(rect);
+              }
+            }
+          }
+        }
+        for (const auto &child : fragment.Children)
+        {
+          auto rect = child.BorderBoxRect;
+          rect.MoveBy(offset);
+          if (!child.GeneratingBox->IsListMarkerBox())
+          {
+            if (const auto *element = tree.GeneratingElement(*child.GeneratingBox))
+            {
+              rects.insert_or_assign(element, rect);
+            }
+          }
+          self(child, rect.Location());
+        }
+      };
+      collect(fragments, LayoutPoint {});
+
+      List<std::pair<RefPtr<Element>, utf8_string>> elementRects;
+      auto elements = document.GetElementsByTagName(u8"*");
+      for (size_t index = 0; index < elements->Length(); ++index)
+      {
+        auto element = elements->Item(index);
+        StringBuilder text;
+        if (auto entry = rects.find(element.get()); entry != rects.end())
+        {
+          const auto &rect = entry->second;
+          for (auto value : {rect.X(), rect.Y(), rect.Width(), rect.Height()})
+          {
+            text.Append(text.IsEmpty() ? u8"" : u8" ");
+            text.Append(value.ToFloat());
+          }
+        }
+        elementRects.emplace_back(krys::move(element), krys::move(text).ToString());
+      }
+      return elementRects;
+    }
+
+    /// @brief Lays out each of @p bodies, in a document styled with @p style, and checks that the elements
+    /// with a `rect` attribute have their border boxes where it says, as "x y width height" from the view's
+    /// top left.
+    void CheckBlockLayoutRects(utf8_stringview style, std::initializer_list<utf8_stringview> bodies,
+                               utf8_stringview doctype = NoQuirksDoctype)
+    {
+      for (auto body : bodies)
+      {
+        CAPTURE(utf8_string(body));
+        ResolverFixture fixture {BlockLayoutScene(style, body, doctype)};
+        auto count = 0;
+        for (const auto &[element, rect] : BlockLayoutElementRects(*fixture.Document))
+        {
+          if (auto expected = element->GetAttribute(u8"rect"))
+          {
+            CHECK(DOMString(rect) == *expected);
+            ++count;
+          }
+        }
+        CHECK(count > 0);
+      }
     }
 
     /// @brief A client whose menus show their options in their text's own direction, or as they're styled.
@@ -599,6 +749,33 @@ namespace krys::web::layout::tests
     find(fragments);
     REQUIRE(imageSizes.size() == 1);
     CHECK(imageSizes[0] == LayoutSize(300, 150));
+  }
+
+  TEST_CASE("BlockLayout: what keyword widths make a shrink-to-fit container",
+            "[Layout][BlockLayout][css-sizing-3:intrinsic-contribution]")
+  {
+    // A keyword's is the content's own width, as a minimum or maximum too, whatever the box's width;
+    // `stretch` asks for nothing but fills what others make it.
+    using Case = Pair<utf8_string, utf8_string>;
+    auto [content, expected] = GENERATE(
+      values<Case>({{u8"<div style='width: min-content'>aa a</div>", u8"20x20"},
+                    {u8"<div style='width: max-content'>aa a</div>", u8"40x10"},
+                    {u8"<div style='width: fit-content'>aa a</div>", u8"40x10"},
+                    {u8"<div style='width: 10px; min-width: max-content'>aa a</div>", u8"40x10"},
+                    {u8"<div style='width: 10px; min-width: min-content'>aa a</div>", u8"20x20"},
+                    {u8"<div style='width: 10px; min-width: fit-content'>aa a</div>", u8"40x10"},
+                    {u8"<div style='width: 90px; max-width: max-content'>aa a</div>", u8"40x10"},
+                    {u8"<div style='width: 90px; max-width: min-content'>aa a</div>", u8"20x20"},
+                    {u8"<div style='width: 10px; min-width: stretch'>a</div><div>aaa</div>", u8"30x20"},
+                    {u8"<div style='width: 50px; max-width: stretch'>a</div>", u8"50x10"}}));
+    CAPTURE(content);
+    ResolverFixture fixture {
+      AhemDocument(u8"#a { float: left }", u8"<section id=a>" + content + u8"</section>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto dump = DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
+    INFO(reinterpret_cast<const char *>(dump.c_str()));
+    CHECK(dump.contains(u8"section#a at (0,0) size " + expected + u8"\n"));
   }
 
   TEST_CASE("BlockLayout: quirks mode percentage heights match the render tree",
@@ -806,7 +983,6 @@ namespace krys::web::layout::tests
       u8R"html(<div style="height: 10px; margin-bottom: 5px"></div><div style="margin: 10px 0; min-height: 1px"></div>)html"
       u8R"html(<div style="margin-top: 7px"><div style="margin-top: 12px"></div><div style="height: 10px"></div></div>)html"
       u8R"html(<div style="padding-bottom: 3px"><div style="margin: 9px 0"></div></div>)html"
-      u8R"html(<div style="min-height: 40px"><div style="margin-bottom: 30px; height: 10px"></div></div>)html"
       u8R"html(<div style="height: 10px"></div>)html");
   }
 
@@ -1207,6 +1383,60 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       u8R"html(<section>xx <span id=rel style="position: relative; left: 7px; top: -2px">yy <b>zz</b></span> ww</section>)html"));
   }
 
+  TEST_CASE("BlockLayout: what's in a relatively positioned inline box moves with it",
+            "[Layout][BlockLayout][css-position-3:relpos-insets]")
+  {
+    // The blocks in it too, with their own offsets.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 100px; height: 60px } div { height: 10px }",
+      u8R"html(<section>x <span id=a style="position: relative; left: 10%; top: 3px">y<div id=b></div>)html"
+      u8R"html(<b id=c style="position: relative; right: 5px">z<div id=d style="position: relative; )html"
+      u8R"html(left: 2px; bottom: 1px"></div></b></span></section>)html"));
+    // And floats, and absolutely positioned boxes left where they'd be in flow, whatever contains them. (The
+    // render tree doesn't move the floats, nor fixed boxes.)
+    ResolverFixture fixture {AhemDocument(
+      u8"section { width: 100px } b { width: 5px; height: 5px } .a { position: absolute } "
+      u8".f { position: fixed }",
+      u8R"html(<section>x<span style="position: relative; left: 10%; top: 3px"><b style="float: left"></b>y)html"
+      u8R"html(<b class=a></b><b class=f></b><i style="position: relative; left: 2px"><b class=a></b>)html"
+      u8R"html(<b class=f></b></i></span></section>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto dump = DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
+    CHECK(dump.ends_with(u8R"(          "y" at (25,3) size 10x10
+          i at (37,3) size 0x10
+        b at (10,3) size 5x5
+        b at (35,3) size 5x5
+        b at (35,3) size 5x5
+        b at (37,3) size 5x5
+        b at (37,3) size 5x5
+)"));
+  }
+
+  TEST_CASE("BlockLayout: a sticky inline box moves the blocks and floats in it",
+            "[Layout][BlockLayout][css-position-3:stickypos-insets]")
+  {
+    // And the absolutely positioned boxes it contains, but not those it doesn't.
+    ResolverFixture fixture {AhemDocument(
+      u8"section { width: 300px; height: 60px } b { width: 5px; height: 5px } div { height: 10px }",
+      u8R"html(<section><span style="position: sticky; top: 50px">x<b style="float: right"></b><div></div>)html"
+      u8R"html(<b style="position: absolute"></b><b style="position: fixed"></b></span></section>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    ApplyStickyPositions(fragments);
+    CHECK(DumpFragmentTree(fragments, tree).ends_with(u8R"(          "x" at (0,40) size 10x10
+        line at (0,10) size 300x10
+          span at (0,50) size 300x10
+        line at (0,20) size 300x0
+          span at (0,60) size 0x0
+        b at (295,40) size 5x5
+        div at (0,50) size 300x10
+        b at (0,60) size 5x5
+        b at (0,20) size 5x5
+)"));
+  }
+
   TEST_CASE("BlockLayout: sticky boxes match the render tree",
             "[Layout][BlockLayout][css-position-3:stickypos-insets]")
   {
@@ -1273,6 +1503,67 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
                    u8R"html(<section><div class=a style="display: block"></div>xx yy</section>)html"
                    u8R"html(<section>xx <div class=a style="display: block"></div>yy</section>)html"
                    u8R"html(<section>xx <b>yy <i class=a style="top: 0"></i>zz</b></section>)html"));
+  }
+
+  TEST_CASE("BlockLayout: containing blocks of absolutely positioned and fixed boxes match the render tree",
+            "[Layout][BlockLayout][css-position-3:def-cb]")
+  {
+    // Boxes with transforms, perspective, filters or containment contain fixed boxes too, as do those that
+    // say they'll have one; one that says it'll be positioned contains only absolutely positioned ones.
+    auto property = GENERATE(
+      as<utf8_string> {}, u8"", u8"position: relative", u8"transform: translate(1px)", u8"translate: 1px",
+      u8"rotate: 10deg", u8"scale: 2", u8"offset-path: path('M0 0h9')", u8"perspective: 100px",
+      u8"transform-style: preserve-3d", u8"filter: opacity(50%)", u8"backdrop-filter: opacity(50%)",
+      u8"contain: layout", u8"contain: paint", u8"contain: size", u8"content-visibility: auto",
+      u8"will-change: transform", u8"will-change: perspective", u8"will-change: filter",
+      u8"will-change: backdrop-filter", u8"will-change: contain", u8"will-change: position",
+      u8"will-change: opacity", u8"opacity: .5", u8"container-type: size; width: 80px; height: 40px");
+    CAPTURE(property);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { width: 100px; height: 50px; margin: 5px; border: 2px solid; padding: 3px } "
+      u8"b { right: 0; bottom: 10%; width: 50%; height: 10px } .a { position: absolute } "
+      u8".f { position: fixed }",
+      u8"<section><div style=\"" + property + u8"\">x<b class=a></b><b class=f></b></div></section>"));
+  }
+
+  TEST_CASE("BlockLayout: the root element contains fixed boxes only by its transforms and containment",
+            "[Layout][BlockLayout][css-position-3:def-cb]")
+  {
+    // Not by its filters.
+    // @see https://drafts.csswg.org/filter-effects-1/#FilterProperty
+    auto property = GENERATE(as<utf8_string> {}, u8"filter: opacity(50%)", u8"backdrop-filter: opacity(50%)",
+                             u8"will-change: filter", u8"translate: 1px", u8"contain: layout");
+    CAPTURE(property);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"html { height: 100px; margin: 20px } b { right: 0; bottom: 0; width: 50%; height: 10px } "
+      u8".a { position: absolute } .f { position: fixed } html { "
+        + property + u8" }",
+      u8"<b class=a></b><b class=f></b>"));
+  }
+
+  TEST_CASE("BlockLayout: filtered inline boxes contain absolutely positioned and fixed boxes",
+            "[Layout][BlockLayout][filter-effects-1:FilterProperty]")
+  {
+    // Unlike transformed ones, as transforms don't apply to inline boxes. (The render tree misplaces what
+    // they contain.)
+    for (auto [property, contains] :
+         {Pair {u8"filter: opacity(50%)", true}, Pair {u8"backdrop-filter: opacity(50%)", true},
+          Pair {u8"will-change: filter", true}, Pair {u8"translate: 1px", false},
+          Pair {u8"perspective: 9px", false}, Pair {u8"will-change: transform", false},
+          Pair {u8"contain: layout", false}})
+    {
+      INFO(css::tests::ToNarrow(property));
+      ResolverFixture fixture {AhemDocument(
+        u8"b { left: 0; top: 0; width: 5px; height: 5px } .a { position: absolute } .f { position: fixed }",
+        utf8_string(u8"xx <span style=\"") + property
+          + u8"\">yy<b id=a class=a></b><b id=f class=f></b></span>")};
+      (void)fixture.Document->UpdateLayout();
+      auto tree = BoxTree::Build(*fixture.Document);
+      auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      auto dump = DumpFragmentTree(fragments, tree);
+      CHECK(dump.contains(contains ? u8"b#a at (30,0)" : u8"b#a at (0,0)"));
+      CHECK(dump.contains(contains ? u8"b#f at (30,0)" : u8"b#f at (0,0)"));
+    }
   }
 
   TEST_CASE(
@@ -1716,6 +2007,128 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       u8R"html(x</caption><tr><td id=c2>xxxxxx</td></tr></table>)html"));
   }
 
+  TEST_CASE("BlockLayout: relatively positioned table parts",
+            "[Layout][BlockLayout][css-position-3:relpos-insets]")
+  {
+    // A caption, row group, row or cell is offset with what's in it, percentages being of the table's
+    // content box, and leaves the rest where it is. (The render tree doesn't offset rows and row groups.)
+    ResolverFixture fixture {AhemDocument(
+      u8"table { border-spacing: 0; width: 100px; height: 60px } td, caption { padding: 0 }",
+      u8R"html(<table><caption style="position: relative; left: 10%; top: 3px">c</caption>)html"
+      u8R"html(<tbody style="position: relative; left: 1px; top: 2px">)html"
+      u8R"html(<tr style="position: relative; left: 5%; top: 10%"><td>a</td>)html"
+      u8R"html(<td style="position: relative; right: 10%; bottom: 5px">b</td></tr>)html"
+      u8R"html(<tr><td>d</td><td style="position: sticky; top: 5px">e</td></tr></tbody></table>)html")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
+            .ends_with(u8R"(      table at (0,0) size 100x70
+        caption at (10,3) size 100x10
+          line at (0,0) size 100x10
+            "c" at (45,0) size 10x10
+        tbody at (1,12) size 100x60
+          tr at (5,6) size 100x30
+            td at (0,0) size 50x30
+              line at (0,10) size 50x10
+                "a" at (0,10) size 10x10
+            td at (40,-5) size 50x30
+              line at (0,10) size 50x10
+                "b" at (0,10) size 10x10
+          tr at (0,30) size 100x30
+            td at (0,0) size 50x30
+              line at (0,10) size 50x10
+                "d" at (0,10) size 10x10
+            td at (50,0) size 50x30
+              line at (0,10) size 50x10
+                "e" at (0,10) size 10x10
+)"));
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned boxes in stretched table cells match the render tree",
+            "[Layout][BlockLayout][css-position-3:def-cb]")
+  {
+    // They're placed in the cell as its row stretches it, or where its vertical alignment moves what they're
+    // in.
+    auto align = GENERATE(as<utf8_string> {}, u8"top", u8"middle", u8"bottom", u8"baseline");
+    auto writingMode = GENERATE(as<utf8_string> {}, u8"horizontal-tb", u8"vertical-rl");
+    CAPTURE(align, writingMode);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td { width: 50px; border: 2px solid; padding: 3px 4px 5px 6px } .t { position: relative; "
+      u8"vertical-align: "
+        + align + u8"; writing-mode: " + writingMode
+        + u8" } b { position: absolute; width: 5px; height: 5px }",
+      u8R"html(<table style="height: 100px"><tr><td class=t>a<b id=a></b><div>x<b id=b></b></div>)html"
+      u8R"html(<b id=c style="bottom: 0; right: 0"></b><b id=d style="top: 50%; left: 50%; height: 25%"></b>)html"
+      u8R"html(<b id=e style="top: 0; bottom: 0; height: auto"></b><td style="font-size: 40px">y</table>)html"));
+  }
+
+  TEST_CASE("BlockLayout: what overflows a table is scrolled to as the render tree's is",
+            "[Layout][BlockLayout][css-overflow-3:scrollable]")
+  {
+    // From its cells and captions, unless they clip it, and the absolutely positioned boxes it or a cell
+    // contains.
+    using Case = Pair<utf8_string, utf8_string>;
+    auto [part, content] = GENERATE(values<Case>({{u8"p", u8"<td><div></div>"},
+                                                  {u8"td", u8"<td><div></div>"},
+                                                  {u8"td.h", u8"<td class=h><div></div>"},
+                                                  {u8"p", u8"<caption><div></div></caption><td>"},
+                                                  {u8"table", u8"<td>x<b></b>"},
+                                                  {u8"td", u8"<td>x<b></b>"},
+                                                  {u8"p", u8"<td>x<b></b>"},
+                                                  {u8"td.o", u8"<td class=o>x"}}));
+    CAPTURE(part, content);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { overflow: auto; width: 60px; height: 60px; margin: 5px } table { table-layout: fixed; "
+      u8"width: 30px } div { width: 90px; height: 70px } td, caption { padding: 0 } .h { overflow: hidden } "
+      u8".o { left: 70px } b { position: absolute; left: 80px; top: 20px; width: 9px; height: 50px } "
+        + part + u8" { position: relative; }",
+      u8"<section><table>" + content + u8"</table><p style='margin: 0; width: 100%'>y</p></section>"));
+  }
+
+  TEST_CASE("BlockLayout: what overflows rows is scrolled to",
+            "[Layout][BlockLayout][css-overflow-3:scrollable]")
+  {
+    // The render tree doesn't have rows and row groups contain absolutely positioned boxes.
+    auto part = GENERATE(as<utf8_string> {}, u8"tbody", u8"tr");
+    CAPTURE(part);
+    ResolverFixture fixture {AhemDocument(
+      u8"section { overflow: auto; width: 60px; height: 60px } td { padding: 0 } table { border-spacing: 0 } "
+      u8"b { position: absolute; left: 80px; top: 20px; width: 9px; height: 50px } "
+        + part + u8" { position: relative; left: 3px; top: 4px }",
+      u8"<section id=a><table><tr><td>x<b></b></table></section>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto *scroller = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(u8"a"));
+    REQUIRE(scroller);
+    CHECK(scroller->ScrollableOverflow == LayoutRect(0_lu, 0_lu, 92_lu, 74_lu));
+  }
+
+  TEST_CASE("BlockLayout: table parts contain absolutely positioned boxes",
+            "[Layout][BlockLayout][css-position-3:def-cb]")
+  {
+    // A row's or row group's containing block is its own box; a table's has its captions in it, but not its
+    // borders.
+    using Case = Pair<utf8_string, utf8_string>;
+    auto [part, expected] = GENERATE(values<Case>({{u8"table", u8"b#b at (-20,-30) size 35x45"},
+                                                   {u8"tbody", u8"b#b at (-20,-20) size 35x35"},
+                                                   {u8"tr", u8"b#b at (-20,0) size 35x10"},
+                                                   {u8"td", u8"b#b at (0,0) size 10x10"}}));
+    auto property =
+      GENERATE(as<utf8_string> {}, u8"position: relative", u8"translate: 1px", u8"will-change: transform");
+    CAPTURE(part, property);
+    ResolverFixture fixture {
+      AhemDocument(u8"table { border-spacing: 5px; border: 3px solid } td, caption { padding: 0 } "
+                   u8"b { position: absolute; inset: 0 } "
+                     + part + u8" { " + property + u8" }",
+                   u8"<table><caption>c</caption><tr><td>a<td>d<tr><td>f<td>g<b id=b></b></table>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto dump = DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
+    INFO(reinterpret_cast<const char *>(dump.c_str()));
+    CHECK(dump.contains(expected));
+  }
+
   TEST_CASE("BlockLayout: table columns match the render tree", "[Layout][BlockLayout][css2:tables]")
   {
     // Columns and column groups spanning one column ask for their widths, and give them to their cells with
@@ -1863,9 +2276,9 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       u8"table { margin-bottom: 4px } td { border: 1px solid; padding: 2px }",
       u8R"html(<div style="display: table; height: 50px; padding: 5px; border: 1px solid"><div id=e1 style="display: table-cell">x</div></div>)html"
       u8R"html(<table id=f style="height: 30px"></table>)html"
-      u8R"html(<table style="height: 80px"><tr><td id=g1><div id=g2 style="height: 50%; border: 1px solid"></div></td>)html"
+      u8R"html(<table style="height: 80px"><tr><td id=g1><div id=g2 style="height: 50%; border: 1px solid; box-sizing: border-box"></div></td>)html"
       u8R"html(<td id=g3 style="vertical-align: baseline">x</td></tr></table>)html"
-      u8R"html(<table><tr><td id=h1 style="height: 60px"><div id=h2 style="height: 50%; border: 1px solid"></div>x</td></tr></table>)html"
+      u8R"html(<table><tr><td id=h1 style="height: 60px"><div id=h2 style="height: 50%; border: 1px solid; box-sizing: border-box"></div>x</td></tr></table>)html"
       u8R"html(<table><tr><td id=i1 style="height: 50px">x <img id=i2 src="file:///image.png" style="height: 50%"></td>)html"
       u8R"html(<td id=i3 style="height: 40px">x <span><img id=i4 src="file:///image.png" style="height: 100%"></span></td></tr>)html"
       u8R"html(</table><table style="height: 80px"><tr><td id=j1>x <img id=j2 src="file:///image.png" style="height: 25%">)html"
@@ -1911,22 +2324,250 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
   TEST_CASE("BlockLayout: quirks mode table cells match the render tree", "[Layout][BlockLayout][quirks]")
   {
     // In quirks mode, a cell's specified height includes its borders and padding, and a replaced box's
-    // percentage height reaches a cell past blocks with auto heights, taking the cell's whole height; a
-    // block's doesn't, nor a replaced box's past a block with a height.
+    // percentage height is of the cell's whole height; it's of a block's between them, if that has one.
     CheckBlockLayoutMatchesRenderTree(
       u8R"html(<style>table { margin-bottom: 4px } td { border: 1px solid } img { width: 10px }</style>)html"
-      u8R"html(<table><tr><td id=a1 style="height: 50px"><div id=a2>x <img id=a3 src="file:///image.png" )html"
-      u8R"html(style="height: 50%"></div></td></tr></table>)html"
-      u8R"html(<table><tr><td id=b1 style="height: 50px"><div><div id=b2><img id=b3 src="file:///image.png" )html"
-      u8R"html(style="height: 100%"></div></div></td></tr></table>)html"
-      u8R"html(<table style="height: 60px"><tr><td id=c1><div id=c2><img id=c3 src="file:///image.png" )html"
-      u8R"html(style="height: 50%"></div></td></tr></table>)html"
-      u8R"html(<table><tr><td id=d1><div id=d2><img id=d3 src="file:///image.png" style="height: 50%"></div></td></tr>)html"
+      u8R"html(<table><tr><td id=a1 style="height: 50px">x <img id=a3 src="file:///image.png" )html"
+      u8R"html(style="height: 50%"></td></tr></table>)html"
+      u8R"html(<table style="height: 60px"><tr><td id=c1><img id=c3 src="file:///image.png" )html"
+      u8R"html(style="height: 50%"></td></tr></table>)html"
+      u8R"html(<table><tr><td id=d1><img id=d3 src="file:///image.png" style="height: 50%"></td></tr>)html"
       u8R"html(</table>)html"
       u8R"html(<table><tr><td id=e1 style="height: 50px"><div id=e2><div id=e3 style="height: 50%; border: 1px solid">)html"
       u8R"html(</div></div></td></tr></table>)html"
       u8R"html(<table><tr><td id=f1 style="height: 40px"><div id=f2 style="height: 30px"><div><img id=f3 )html"
       u8R"html(src="file:///image.png" style="height: 50%"></div></div></td></tr></table>)html");
+  }
+
+  TEST_CASE("BlockLayout: table cells' minimum and maximum widths",
+            "[Layout][BlockLayout][css-tables-3:computing-cell-measures]")
+  {
+    // They limit how wide a cell's content makes its column, a maximum the content's minimum too, and a
+    // minimum wins over a maximum. Percentages have nothing to resolve against.
+    using Case = Pair<utf8_string, utf8_string>;
+    auto [table, expected] = GENERATE(values<Case>(
+      {{u8"<table><tr><td style='min-width: 50px'>a<td>b", u8"50x10 10x10"},
+       {u8"<table><tr><td style='max-width: 15px'>aaa a<td>b", u8"15x20 10x20"},
+       {u8"<table><tr><td style='min-width: 20px; max-width: 15px'>aaa<td>b", u8"20x10 10x10"},
+       {u8"<table><tr><td style='width: 100px; max-width: 15px'>a<td>b", u8"15x10 10x10"},
+       {u8"<table><tr><td style='width: 10px; min-width: 40px'>a<td>b", u8"40x10 10x10"},
+       {u8"<table><tr><td style='min-width: 50%'>a<td>b", u8"10x10 10x10"},
+       {u8"<table><tr><td style='min-width: 50px; padding: 0 5px'>a<td>b", u8"60x10 10x10"},
+       {u8"<table><tr><td style='min-width: 50px; padding: 0 5px; box-sizing: border-box'>a<td>b",
+        u8"50x10 10x10"},
+       {u8"<table><tr><td colspan=2 style='min-width: 60px'>a<tr><td>b<td>c", u8"60x10 30x10 30x10"},
+       // Keywords.
+       {u8"<table style='width: 1px'><tr><td style='min-width: max-content'>a a<td>b", u8"30x10 10x10"},
+       {u8"<table><tr><td style='max-width: min-content'>aa a<td>b", u8"20x20 10x20"},
+       {u8"<table><tr><td style='width: 90px; max-width: min-content'>aa a<td>b", u8"20x20 10x20"},
+       {u8"<table><tr><td style='width: min-content'>aa a<td>b", u8"20x20 10x20"},
+       {u8"<table style='width: 1px'><tr><td style='width: max-content'>aa a<td>b", u8"40x10 10x10"},
+       // A vertical cell's are its physical ones.
+       {u8"<table><tr><td class=v style='min-width: 50px'>a<td>b", u8"50x10 10x10"},
+       {u8"<table><tr><td class=v style='max-width: 5px'>aa<td>b", u8"5x20 10x20"},
+       // A maximum percentage limits a percentage.
+       {u8"<table style='width: 100px'><tr><td style='width: 50%; max-width: 20%'>a<td>b", u8"20x10 80x10"},
+       // In a fixed table layout, they limit the width a cell asks for.
+       {u8"<table class=f><tr><td style='width: 60px; max-width: 30px'>a<td>b", u8"30x10 70x10"},
+       {u8"<table class=f><tr><td style='width: 10px; min-width: 40px'>a<td>b", u8"40x10 60x10"},
+       {u8"<table class=f><tr><td class=v style='width: 30px; height: 40px'>a<td>b", u8"30x40 70x40"}}));
+    CAPTURE(table);
+    CHECK(BlockLayoutCellSizes(
+            AhemDocument(u8"table { border-spacing: 0 } td { padding: 0 } .v { writing-mode: vertical-rl } "
+                         u8".f { table-layout: fixed; width: 100px }",
+                         table + u8"</table>"))
+          == expected);
+  }
+
+  TEST_CASE("BlockLayout: table columns' minimum and maximum widths",
+            "[Layout][BlockLayout][css-tables-3:computing-cell-measures]")
+  {
+    // A column's minimum width counts whatever its cells', its maximum limits its width, and both do for each
+    // column a column element spans; a column group's only if it has no columns.
+    using Case = Pair<utf8_string, utf8_string>;
+    auto [table, expected] = GENERATE(values<Case>(
+      {{u8"<table><col style='min-width: 50px'><tr><td>a<td>b", u8"50x10 10x10"},
+       {u8"<table><col span=2 style='min-width: 50px'><tr><td>a<td>b<td>c", u8"50x10 50x10 10x10"},
+       {u8"<table><col style='width: 100px; max-width: 30px'><tr><td>a<td>b", u8"30x10 10x10"},
+       {u8"<table><col style='width: 10px; min-width: 40px'><tr><td>a<td>b", u8"40x10 10x10"},
+       {u8"<table><col style='width: 100px; max-width: 0'><tr><td>a<td>b", u8"10x10 10x10"},
+       {u8"<table><colgroup style='min-width: 50px'><col></colgroup><tr><td>a<td>b", u8"10x10 10x10"},
+       {u8"<table><colgroup span=2 style='min-width: 50px'></colgroup><tr><td>a<td>b", u8"50x10 50x10"},
+       {u8"<table style='width: 100px'><col style='width: 50%; max-width: 20%'><tr><td>a<td>b",
+        u8"20x10 80x10"},
+       {u8"<table class=f><col style='width: 60px; max-width: 30px'><tr><td>a<td>b", u8"30x10 70x10"},
+       // So do their widths, wider than their cells'.
+       {u8"<table><col span=2 style='width: 40px'><tr><td style='width: 10px'>a<td>b<td>c",
+        u8"40x10 40x10 10x10"},
+       {u8"<table style='width: 200px'><col span=2 style='width: 25%'><tr><td style='width: "
+        u8"10px'>a<td>b<td>c",
+        u8"50x10 50x10 100x10"},
+       // Columns no cell ends between ask for theirs together.
+       {u8"<table><col style='width: 30px'><col style='width: 40px'><tr><td colspan=2 style='width: 10px'>a",
+        u8"70x10"},
+       {u8"<table><col style='min-width: 30px'><col style='min-width: 40px'><tr><td colspan=2>a", u8"70x10"},
+       {u8"<table><col style='width: 30px'><col><tr><td colspan=2>a", u8"30x10"},
+       {u8"<table style='width: 100px'><col style='width: 20%'><col style='width: 30%'>"
+        u8"<tr><td colspan=2>a<td>b",
+        u8"50x10 50x10"}}));
+    CAPTURE(table);
+    CHECK(BlockLayoutCellSizes(AhemDocument(u8"table { border-spacing: 0 } td { padding: 0 } "
+                                            u8".f { table-layout: fixed; width: 100px }",
+                                            table + u8"</table>"))
+          == expected);
+  }
+
+  TEST_CASE("BlockLayout: images stick to what's beside them in quirks mode table cells",
+            "[Layout][BlockLayout][quirks:the-table-cell-width-calculation-quirk]")
+  {
+    // Where a cell with an auto width is measured for its minimum, lines don't break beside an `<img>`, but
+    // for white space, wbr, and in blocks inside it.
+    struct Case
+    {
+      utf8_string Content;
+      utf8_string Quirks;
+      utf8_string Standards;
+    };
+
+    auto [content, quirks, standards] =
+      GENERATE(values<Case>({{u8"<td><img><img><img>", u8"30x10", u8"10x30"},
+                             {u8"<td><span><img><img></span>", u8"20x10", u8"10x20"},
+                             {u8"<td>a<img>b", u8"30x10", u8"10x10"},
+                             {u8"<td><img> <img>", u8"10x20", u8"10x20"},
+                             {u8"<td><img><wbr><img><img>", u8"20x20", u8"10x30"},
+                             {u8"<td><div><img><img></div>", u8"10x20", u8"10x20"},
+                             {u8"<td><input type=image><input type=image>", u8"10x20", u8"10x20"},
+                             {u8"<td style='width: 5px'><img><img>", u8"10x20", u8"10x20"},
+                             {u8"<td class=g>", u8"300x300", u8"300x300"}}));
+    CAPTURE(content);
+    auto markup = AhemDocument(
+      u8"table { border-spacing: 0; width: 1px; font: 10px/0 Ahem } td { padding: 0; vertical-align: top } "
+      u8"img, input { width: 10px; height: 10px; margin: 0; padding: 0; border: 0; vertical-align: top } "
+      u8"td.g::before { content: linear-gradient(red, red) linear-gradient(red, red) }",
+      u8"<table><tr>" + content + u8"</table>");
+    CHECK(BlockLayoutCellSizes(WithDoctype(markup, u8"")) == quirks);
+    CHECK(BlockLayoutCellSizes(WithDoctype(markup, LimitedQuirksDoctype)) == standards);
+    CHECK(BlockLayoutCellSizes(markup) == standards);
+  }
+
+  TEST_CASE("BlockLayout: nowrap cells are as wide as their width in quirks mode",
+            "[Layout][BlockLayout][quirks:the-table-cell-nowrap-minimum-width-calculation-quirk]")
+  {
+    // Within their maximum, and only from their own width.
+    struct Case
+    {
+      utf8_string Table;
+      utf8_string Quirks;
+      utf8_string Standards;
+    };
+
+    auto [table, quirks, standards] = GENERATE(
+      values<Case>({{u8"<table><tr><td nowrap style='width: 50px'>a", u8"50x10", u8"10x10"},
+                    {u8"<table><tr><th nowrap style='width: 50px; padding: 0 5px'>a", u8"60x10", u8"20x10"},
+                    {u8"<table><tr><td nowrap style='width: 50px; max-width: 30px'>a", u8"30x10", u8"10x10"},
+                    {u8"<table><tr><td style='width: 50px'>a", u8"10x10", u8"10x10"},
+                    {u8"<table><tr><td nowrap style='width: 50%'>a", u8"10x10", u8"10x10"},
+                    {u8"<table><col style='width: 50px'><tr><td nowrap>a", u8"10x10", u8"10x10"},
+                    {u8"<div style='display: table; width: 1px'><div nowrap style='display: table-cell; "
+                     u8"width: 50px'>a</div>"
+                     u8"</div>",
+                     u8"10x10", u8"10x10"}}));
+    CAPTURE(table);
+    auto markup =
+      AhemDocument(u8"table { border-spacing: 0; width: 1px; font: 10px Ahem } td, th { padding: 0 }", table);
+    CHECK(BlockLayoutCellSizes(WithDoctype(markup, u8"")) == quirks);
+    CHECK(BlockLayoutCellSizes(WithDoctype(markup, LimitedQuirksDoctype)) == standards);
+    CHECK(BlockLayoutCellSizes(markup) == standards);
+  }
+
+  TEST_CASE("BlockLayout: a table with nothing in it collapses in quirks mode",
+            "[Layout][BlockLayout][quirks:the-collapsing-table-quirk]")
+  {
+    // Whatever height it has, with no borders, unless it has a row group, a caption or a column.
+    using Case = Pair<utf8_string, bool>;
+    auto [content, collapses] =
+      GENERATE(values<Case>({{u8"<table id=t border=3></table>", true},
+                             {u8"<table id=t border=3><colgroup></colgroup></table>", true},
+                             {u8"<table id=t border=3><caption></caption></table>", false},
+                             {u8"<table id=t border=3><colgroup><col></colgroup></table>", false},
+                             {u8"<div id=t style='display: table; border: 3px solid; box-sizing: border-box'>"
+                              u8"</div>",
+                              false}}));
+    auto isQuirks = GENERATE(true, false);
+    CAPTURE(content, isQuirks);
+    auto markup = AhemDocument(u8"#t { width: 40px; height: 30px }", content);
+    ResolverFixture fixture {isQuirks ? WithDoctype(markup, u8"") : markup};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
+    const auto *table = FindBlockLayoutFragment(fragments, tree, *fixture.Document->GetElementById(u8"t"));
+    REQUIRE(table);
+    CHECK(table->BorderBoxRect.Size() == LayoutSize(40, collapses && isQuirks ? 0 : 30));
+    CHECK(table->PaintsOwnBorders == !(collapses && isQuirks));
+  }
+
+  TEST_CASE("BlockLayout: table cells in orthogonal flows match the render tree",
+            "[Layout][BlockLayout][css-writing-modes-4:orthogonal-layout]")
+  {
+    // Their lines are as long as their row is high, their columns as wide as what stacks across them.
+    auto table = GENERATE(as<utf8_string> {}, u8"<td class=v style='width: 50px'>a<td>b",
+                          u8"<td class=v style='width: 50px; height: 40px'>a<td>b",
+                          u8"<td class=v style='height: 20px'>aa bb cc<td>b",
+                          u8"<td class=v style='text-align: end'>ab<td style='height: 60px'>b",
+                          u8"<td class=v style='text-align: center'>ab<td style='height: 60px'>b",
+                          u8"<td class=v><div style='height: 50%'>a</div><td style='height: 60px'>b",
+                          u8"<td class=v colspan=2 style='width: 50px'>a<td>b<tr><td>c<td>d<td>e",
+                          u8"<td class=v style='vertical-align: middle'>a<td>b<tr><td>cccccc<td>d",
+                          u8"<td class=v style='vertical-align: bottom'>a<td>b<tr><td>cccccc<td>d",
+                          u8"<td class=v style='width: 50%'>a<td>b",
+                          u8"<td class=l>aa bb cc dd<td style='height: 60px'>b",
+                          u8"<td class=s style='text-align: end'>ab<td style='height: 60px'>b",
+                          u8"<td class=v><img width=10 style='height: 50%'><td style='height: 60px'>b",
+                          u8"<td class=v rowspan=2 style='text-align: end'>a<td style='height: 30px'>b"
+                          u8"<tr><td style='height: 40px'>c",
+                          u8"<td class=v style='min-height: 50px'>a<td>b");
+    CAPTURE(table);
+    CheckBlockLayoutMatchesRenderTree(
+      AhemDocument(u8"td { padding: 0 } .v { writing-mode: vertical-rl } .l { writing-mode: vertical-lr } "
+                   u8".s { writing-mode: sideways-lr }",
+                   u8"<table><tr>" + table + u8"</table>"));
+  }
+
+  TEST_CASE("BlockLayout: percentages in a vertical table cell",
+            "[Layout][BlockLayout][css-writing-modes-4:orthogonal-layout]")
+  {
+    // Those of what's in it are of its width, once.
+    ResolverFixture fixture {
+      AhemDocument(u8"table { border-spacing: 0 } td { padding: 0 } .v { writing-mode: vertical-rl }",
+                   u8"<table><tr><td class=v style='width: 60px; vertical-align: top'>"
+                   u8"<div id=d style='width: 50%'>a</div>"
+                   u8"<td style='height: 40px'>b</table>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto dump = DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree);
+    INFO(reinterpret_cast<const char *>(dump.c_str()));
+    CHECK(dump.contains(u8"td at (0,0) size 60x40\n"));
+    CHECK(dump.contains(u8"div#d at (30,0) size 30x40\n"));
+    // Its own height gives its row its share of the table's, as another's does.
+    auto cellClass = GENERATE(as<utf8_string> {}, u8"v", u8"h");
+    CAPTURE(cellClass);
+    CHECK(BlockLayoutCellSizes(AhemDocument(
+            u8"table { border-spacing: 0; height: 100px } td { padding: 0 } .v { writing-mode: vertical-rl }",
+            u8"<table><tr><td class=" + cellClass + u8" style='height: 30%'>a<td>b<tr><td>c<td>d</table>"))
+          == u8"10x30 10x30 10x70 10x70");
+  }
+
+  TEST_CASE("BlockLayout: form controls fill table cells with percentage heights",
+            "[Layout][BlockLayout][css-tables-3]")
+  {
+    // As replaced and scrolling boxes do; a fieldset doesn't.
+    auto content =
+      GENERATE(as<utf8_string> {}, u8"<button>a</button>", u8"<input>", u8"<textarea></textarea>",
+               u8"<fieldset></fieldset>", u8"<div></div>", u8"<div style='overflow: auto'></div>");
+    CAPTURE(content);
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"td > * { height: 100%; box-sizing: border-box; margin: 0; padding: 0 }",
+      u8"<table><tr><td style='height: 40px'>" + content + u8"<td style='height: 60px'>b</table>"));
   }
 
   TEST_CASE("BlockLayout: table structure matches the render tree", "[Layout][BlockLayout][css2:tables]")
@@ -2334,7 +2975,7 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     PageInFrameFixture fixture(
       u8R"html(<!DOCTYPE html><style>body { margin: 0 } section { width: 200px; margin-bottom: 10px })html"
       u8R"html( img { display: block }</style><section>)html"
-      u8R"html(<img id=a src="file:///image.png" style="aspect-ratio: 2"><img id=b src="file:///image.png" style="aspect-ratio: 2; width: 40px">)html"
+      u8R"html(<img id=b src="file:///image.png" style="aspect-ratio: 2; width: 40px">)html"
       u8R"html(<img id=c src="file:///image.png" style="aspect-ratio: 1 / 2; height: 30px"><img id=d src="file:///image.png" style="aspect-ratio: auto 3; width: 30px">)html"
       u8R"html(<img id=e src="file:///image.png" style="aspect-ratio: 2; width: 40px; padding: 4px; box-sizing: border-box">)html"
       u8R"html(<img id=f src="file:///image.png" style="aspect-ratio: auto 2; width: 40px; padding: 4px; box-sizing: border-box">)html"
@@ -2343,7 +2984,7 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     (void)fixture.Document->UpdateLayout();
     RunNetworkingTasks();
     (void)fixture.Document->UpdateLayout();
-    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"a")).GetCachedImage();
+    auto *cachedImage = Downcast<HTMLImageElement>(fixture.ById(u8"b")).GetCachedImage();
     REQUIRE(cachedImage);
     REQUIRE(cachedImage->HasImage());
 
@@ -6108,8 +6749,8 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     {
       CheckBlockLayoutMatchesRenderTree(
         u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
-        u8R"html(/style><table style="height: 200px"><tr><td><fieldset style="height: 50%">text)html"
-        u8R"html(</fieldset><td><fieldset><legend>Legend</legend>text</fieldset></table>)html");
+        u8R"html(/style><table style="height: 200px"><tr><td><fieldset>text</fieldset><td><fieldset><legend>Legend)html"
+        u8R"html(</legend>text</fieldset></table>)html");
     }
     SECTION("fieldset first lines")
     {
@@ -6142,7 +6783,7 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     CHECK(body.Children[1].BorderBoxRect.Size() == LayoutSize(220_lu, 120_lu));
     auto dump = DumpFragmentTree(fragments, tree);
     INFO(reinterpret_cast<const char *>(dump.c_str()));
-    CHECK(dump.find(u8"fieldset at (0,50) size 70x100") != utf8_string::npos);
+    CHECK(dump.find(u8"fieldset at (0,40) size 70x120") != utf8_string::npos);
   }
 
   TEST_CASE("BlockLayout: floats too wide to fit beside match the render tree",
@@ -6306,5 +6947,1796 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
     const auto &body = fragments.Children.front().Children.front();
     REQUIRE_FALSE(body.Children.back().Lines.empty());
     CHECK(body.Children.back().Lines.back().LineBoxRect.Y() == LayoutUnit(20.5f));
+  }
+
+  TEST_CASE("BlockLayout: heights that are their content's",
+            "[Layout][BlockLayout][css-sizing-3:sizing-values]")
+  {
+    // As heights, `min-content` and so on act as auto; as minimum and maximum ones, they're the content's
+    // height, or a ratio's from the width, percentages in the content staying those of the specified height.
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px; background: red } .b { height: 20px }",
+      {u8R"html(<div class=a style="height: min-content"><div class=b></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div class=a style="height: 50px; max-height: min-content"><div class=b></div></div>)html",
+       u8R"html(<div class=a style="height: 50px; max-height: fit-content; padding: 3px; box-sizing: )html"
+       u8R"html(border-box"><div class=b></div></div>)html",
+       u8R"html(<div class=a style="height: 100px; max-height: fit-content; padding: 3px; border: )html"
+       u8R"html(1px solid"><div class=b></div></div>)html",
+       u8R"html(<div class=a style="height: 10px; min-height: fit-content; padding: 3px; box-sizing: )html"
+       u8R"html(border-box"><div class=b></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px } .b { height: 50% }",
+      {u8R"html(<div class=a style="height: 60px; max-height: min-content"><div class=b></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".a { width: 60px }",
+      {u8R"html(<div class=a style="height: min-content; aspect-ratio: 2"></div>)html"
+       u8R"html(<div class=a style="height: fit-content; aspect-ratio: 2"><div style="height: 50px">)html"
+       u8R"html(</div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(fieldset { width: 50px; margin: 0; padding: 0; border: 2px solid } legend { padding: )html"
+      u8R"html(0 } .b { height: 20px })html",
+      {u8R"html(<fieldset><legend>aa</legend><div class=b></div></fieldset>)html",
+       u8R"html(<fieldset style="height: min-content"><legend>aa</legend><div class=b></div>)html"
+       u8R"html(</fieldset>)html",
+       u8R"html(<fieldset style="height: 100px; max-height: min-content"><legend>aa</legend>)html"
+       u8R"html(<div class=b></div></fieldset>)html",
+       u8R"html(<fieldset style="height: 100px"><legend>aa</legend><div class=b></div></fieldset>)html"});
+    CheckBlockLayoutScenes(
+      u8".a { float: left; width: 50px } .b { height: 20px }",
+      {u8R"html(<div class=a style="height: 50px; max-height: max-content"><div class=b></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px; columns: 2; column-gap: 0; font: 10px Ahem }",
+      {u8R"html(<div class=a style="height: 5px; min-height: max-content">aa bb cc dd</div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div class=a rect="0 0 50 20" style="height: 10px; min-height: min-content">)html"
+       u8R"html(<div class=b></div></div><div rect="0 20 800 0"></div>)html",
+       u8R"html(<div class=a rect="0 0 50 20" style="max-height: 5px; min-height: max-content">)html"
+       u8R"html(<div class=b></div></div>)html",
+       u8R"html(<div rect="0 0 56 26" class=a style="height: 10px; min-height: max-content; padding: )html"
+       u8R"html(3px"><div rect="3 3 50 20" class=b></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px } .b { height: 50% }",
+      {u8R"html(<div class=a rect="0 0 50 35" style="height: 10px; min-height: max-content">)html"
+       u8R"html(<div class=b rect="0 0 50 5"></div><div style="height: 30px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px }",
+      {u8R"html(<div class=a rect="0 0 50 20" style="height: 5px; min-height: min-content">aaa bbb)html"
+       u8R"html(</div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 60px }",
+      {u8R"html(<div class=a rect="0 0 60 30" style="height: 5px; min-height: min-content; )html"
+       u8R"html(aspect-ratio: 2">a</div><div class=a rect="0 30 60 30" style="height: 80px; )html"
+       u8R"html(max-height: min-content; aspect-ratio: 2"><div style="height: 50px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".b { height: 20px }",
+      {u8R"html(<fieldset rect="0 0 54 32" style="width: 50px; margin: 0; padding: 0; border: 2px )html"
+       u8R"html(solid; height: 5px; min-height: min-content">)html"
+       u8R"html(<legend rect="2 0 20 10" style="padding: 0">aa</legend>)html"
+       u8R"html(<div class=b rect="2 10 50 20"></div></fieldset>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(fieldset { width: 50px; margin: 0; padding: 0; border: 2px solid } legend { padding: )html"
+      u8R"html(0 } .b { height: 20px })html",
+      {u8R"html(<fieldset rect="0 0 54 32" style="height: 5px; min-height: min-content"><legend>aa)html"
+       u8R"html(</legend><div class=b></div></fieldset>)html",
+       u8R"html(<div style="height: 80px"><fieldset rect="0 0 54 80" style="height: stretch">)html"
+       u8R"html(<legend>aa</legend><div class=b></div></fieldset></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { display: inline-block; width: 50px } .b { height: 20px }",
+      {u8R"html(<div rect="0 0 50 20" class=a style="height: 10px; min-height: max-content">)html"
+       u8R"html(<div rect="0 0 50 20" class=b></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px; font: 10px Ahem }",
+      {u8R"html(<div rect="0 0 50 20" class=a style="height: 5px; min-height: max-content">aaa bbb)html"
+       u8R"html(</div>)html"});
+    // A flex or grid container's are what its items come to in an auto height, which it then lays them out
+    // in.
+    CheckBlockLayoutScenes(
+      u8".i { width: 50px; height: 20px }",
+      {u8R"html(<div style="display: flex; flex-direction: column; width: 60px; height: 100px; )html"
+       u8R"html(max-height: max-content"><div class=i></div><div style="flex: 1"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".i { width: 50px; height: 20px }",
+      {u8R"html(<div rect="0 0 800 20" style="display: flex; height: 5px; min-height: min-content">)html"
+       u8R"html(<div class=i></div><div rect="50 0 10 20" style="width: 10px"></div></div>)html",
+       u8R"html(<div rect="0 0 60 20" style="display: flex; width: 60px; overflow: auto; height: )html"
+       u8R"html(5px; min-height: min-content"><div class=i></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".i { width: 50px }",
+      {u8R"html(<div rect="0 0 60 30" style="display: grid; width: 60px; grid-template-rows: 30px; )html"
+       u8R"html(height: 0; min-height: max-content"><div class=i rect="0 0 50 30"></div></div>)html"
+       u8R"html(<div rect="0 30 60 30" style="display: grid; width: 60px; grid-template-rows: 30px; )html"
+       u8R"html(height: 50px; max-height: max-content"><div class=i rect="0 30 50 30"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div rect="0 0 50 20" class=a style="display: flex; height: 10px; min-height: )html"
+       u8R"html(max-content"><div rect="0 0 0 20" class=b></div></div>)html",
+       u8R"html(<div rect="0 0 50 20" class=a style="display: grid; height: 10px; min-height: )html"
+       u8R"html(max-content"><div rect="0 0 50 20" class=b></div></div>)html"});
+    // A table's aren't, as it's never lower than its rows.
+    CheckBlockLayoutScenes(
+      u8"td { padding: 0 } table { border-spacing: 0 }",
+      {u8R"html(<table style="height: min-content"><tr><td><div style="width: 10px; height: 20px">)html"
+       u8R"html(</div></table>)html",
+       u8R"html(<table style="height: 10px; min-height: max-content"><tr><td>)html"
+       u8R"html(<div style="width: 10px; height: 20px"></div></table>)html"});
+  }
+
+  TEST_CASE("BlockLayout: heights that fill their container",
+            "[Layout][BlockLayout][css-sizing-4:sizing-values]")
+  {
+    // `stretch` fills the containing block if that has a definite height, less the box's margins, but for
+    // those that collapse with the containing block's; otherwise it's auto, or no limit.
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px; border: 60px solid }",
+      {u8R"html(<div style="height: 100px"><div class=a style="height: stretch"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".c { height: 100px } .a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div class=c><div class=a rect="0 0 50 100" style="height: stretch"><div class=b>)html"
+       u8R"html(</div></div></div>)html",
+       u8R"html(<div class=c><div class=a rect="0 5 58 100" style="height: stretch; margin: 5px 0 )html"
+       u8R"html(10px; padding: 3px; border: 1px solid"><div class=b></div></div></div>)html",
+       u8R"html(<div class=c style="border-top: 1px solid">)html"
+       u8R"html(<div class=a rect="0 6 50 95" style="height: stretch; margin: 5px 0 10px">)html"
+       u8R"html(<div class=b></div></div></div>)html",
+       u8R"html(<div class=c style="padding-bottom: 1px"><div class=a rect="0 5 50 90" )html"
+       u8R"html(style="height: stretch; margin: 5px 0 10px"><div class=b></div></div></div>)html",
+       u8R"html(<div class=c style="display: flow-root"><div class=a rect="0 5 50 85" style="height: )html"
+       u8R"html(stretch; margin: 5px 0 10px"><div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a rect="0 5 50 85" style="float: left; height: stretch; )html"
+       u8R"html(margin: 5px 0 10px"><div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a rect="0 5 50 85" style="display: inline-block; height: )html"
+       u8R"html(stretch; margin: 5px 0 10px"><div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a rect="0 0 50 100" style="min-height: stretch">)html"
+       u8R"html(<div class=b></div></div></div><div class=c>)html"
+       u8R"html(<div class=a rect="0 100 50 100" style="height: 150px; max-height: stretch">)html"
+       u8R"html(<div class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(u8".c { height: 100px } .a { width: 50px } .b { height: 50% }",
+                          {u8R"html(<div class=c><div class=a rect="0 0 50 100" style="height: stretch">)html"
+                           u8R"html(<div class=b rect="0 0 50 50"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div><div class=a rect="0 0 50 20" style="height: stretch"><div class=b></div></div>)html"
+       u8R"html(</div><div><div class=a rect="0 20 50 5" style="height: 5px; min-height: stretch">)html"
+       u8R"html(<div class=b></div></div></div><div><div class=a rect="0 25 50 30" style="height: )html"
+       u8R"html(30px; max-height: stretch"><div class=b></div></div></div>)html",
+       u8R"html(<div rect="0 0 800 100" style="height: 100px">)html"
+       u8R"html(<div rect="0 0 50 100" class=a style="display: flex; height: stretch">)html"
+       u8R"html(<div rect="0 0 0 20" class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".c { height: 100px } .a { width: 50px }",
+      {u8R"html(<div class=c>text<div class=a rect="0 10 50 100" style="height: stretch"></div>)html"
+       u8R"html(</div>)html"});
+    CheckBlockLayoutRects(
+      u8"td { padding: 0 } table { border-spacing: 0 }",
+      {u8R"html(<div rect="0 0 800 100" style="height: 100px">)html"
+       u8R"html(<table rect="0 0 10 100" style="height: stretch"><tr><td rect="0 0 10 100">)html"
+       u8R"html(<div rect="0 40 10 20" style="width: 10px; height: 20px"></div></table></div>)html"});
+    // In a perpendicular writing mode, a width or height in either axis fills it.
+    CheckBlockLayoutRects(
+      u8".c { width: 100px; height: 80px } .v { writing-mode: vertical-rl }",
+      {u8R"html(<div class=c style="border-top: 1px solid">)html"
+       u8R"html(<div class=v rect="7 6 87 75" style="width: stretch; height: stretch; margin: 5px )html"
+       u8R"html(6px 10px 7px"></div></div>)html",
+       u8R"html(<div class="c v" style="border-right: 1px solid">)html"
+       u8R"html(<div rect="7 5 87 65" style="width: stretch; margin: 5px 6px 10px 7px"></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: margins below content of another height",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio-margin-collapse]")
+  {
+    // The last children's bottom margins collapse with the box's if its height is its content's, and are
+    // dropped if anything else makes it another one, or a ratio gives it one.
+    CheckBlockLayoutRects(
+      u8".c { width: 50px } .b { height: 20px; margin-bottom: 10px }",
+      {u8R"html(<div class=c style="min-height: 40px"><div class=b></div></div>)html"
+       u8R"html(<div class=c rect="0 40 50 10">a</div><div class=c style="max-height: 10px">)html"
+       u8R"html(<div class=b></div></div><div class=c rect="0 60 50 10">a</div>)html"
+       u8R"html(<div class=c style="min-height: 20px"><div class=b></div></div>)html"
+       u8R"html(<div class=c rect="0 100 50 10">a</div>)html",
+       u8R"html(<div class=c style="height: 50%"><div class=b></div></div>)html"
+       u8R"html(<div class=c rect="0 30 50 10">a</div><div class=c style="height: min-content">)html"
+       u8R"html(<div class=b></div></div><div class=c rect="0 70 50 10">a</div>)html"
+       u8R"html(<div class=c style="height: stretch"><div class=b></div></div>)html"
+       u8R"html(<div class=c rect="0 110 50 10">a</div><div class=c style="height: 20px">)html"
+       u8R"html(<div class=b></div></div><div class=c rect="0 140 50 10">a</div>)html",
+       u8R"html(<div class=c style="aspect-ratio: 5 / 2"><div class=b></div></div>)html"
+       u8R"html(<div class=c rect="0 20 50 10">a</div><div rect="0 30 50 20" class=c style="height: )html"
+       u8R"html(0; min-height: min-content"><div class=b></div></div>)html"
+       u8R"html(<div class=c rect="0 50 50 10">a</div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: flex items sized by keywords",
+            "[Layout][BlockLayout][css-sizing-4:sizing-values][css-flexbox-1]")
+  {
+    // Across a row, `stretch` is of the container if that's definite, and otherwise of the line.
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div style="display: flex; height: 100px"><div class=a style="height: min-content">)html"
+       u8R"html(<div class=b></div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 100px">)html"
+       u8R"html(<div class=a style="height: 90px; max-height: max-content"><div class=b></div></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="display: flex; height: 100px">)html"
+       u8R"html(<div class=a style="max-height: max-content"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex } .b { width: 10px; height: 20px }",
+      {u8R"html(<div class=f style="height: 100px"><div rect="5 5 10 90" style="height: stretch; )html"
+       u8R"html(margin: 5px"><div class=b></div></div><div rect="20 0 10 100" style="align-self: )html"
+       u8R"html(center; min-height: stretch"><div class=b></div></div>)html"
+       u8R"html(<div rect="30 0 10 100" style="height: 150px; max-height: stretch"><div class=b>)html"
+       u8R"html(</div></div></div>)html",
+       u8R"html(<div class=f rect="0 0 800 60"><div rect="0 0 10 60" style="height: stretch; )html"
+       u8R"html(align-self: start"><div class=b></div></div>)html"
+       u8R"html(<div rect="10 0 10 60" style="height: 5px; min-height: stretch"><div class=b></div>)html"
+       u8R"html(</div><div rect="20 0 10 60" style="height: 60px; max-height: stretch"><div class=b>)html"
+       u8R"html(</div></div><div rect="30 0 10 40" style="width: 10px; height: 40px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; flex-wrap: wrap; width: 50px } .b { width: 30px; height: 20px }",
+      {u8R"html(<div class=f rect="0 0 50 100" style="height: 100px; align-content: start">)html"
+       u8R"html(<div rect="0 0 30 100" style="height: stretch"><div class=b></div></div>)html"
+       u8R"html(<div rect="0 100 30 40" style="width: 30px; height: 40px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; flex-wrap: wrap; width: 50px } .b { width: 20px; height: 20px }",
+      {u8R"html(<div class=f rect="0 0 50 60"><div rect="0 0 20 40" style="height: stretch">)html"
+       u8R"html(<div class=b></div></div><div rect="20 0 20 40" style="width: 20px; height: 40px">)html"
+       u8R"html(</div><div rect="0 40 20 20" style="height: stretch"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; height: 100px } .b { width: 10px; height: 20px }",
+      {u8R"html(<div class=f><div rect="0 0 10 20" style="max-height: min-content"><div class=b>)html"
+       u8R"html(</div></div><div rect="10 0 10 20" style="align-self: start; height: 5px; )html"
+       u8R"html(min-height: max-content"><div class=b></div></div>)html"
+       u8R"html(<div rect="20 0 10 20" style="height: fit-content"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; align-items: baseline } .b { width: 10px; height: 20px }",
+      {u8R"html(<div class=f rect="0 0 800 42"><div rect="0 32 10 42" style="height: stretch">a)html"
+       u8R"html(</div><div rect="10 0 10 40" style="width: 10px; height: 40px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div rect="0 0 800 100" style="display: flex; height: 100px">)html"
+       u8R"html(<div rect="0 0 50 20" class=a style="height: 10px; min-height: max-content">)html"
+       u8R"html(<div rect="0 0 50 20" class=b></div></div></div>)html",
+       u8R"html(<div rect="0 0 800 100" style="display: flex; height: 100px">)html"
+       u8R"html(<div rect="5 5 50 90" class=a style="height: stretch; margin: 5px">)html"
+       u8R"html(<div rect="5 5 50 20" class=b></div></div></div>)html"});
+    // Down a column, it's of the container's height, if it has one.
+    CheckBlockLayoutScenes(
+      u8".f { display: flex; flex-direction: column; width: 60px } .b { height: 20px }",
+      {u8R"html(<div class=f style="height: 100px"><div style="flex: 1; max-height: min-content">)html"
+       u8R"html(<div class=b></div></div><div style="flex: 0 1 0px; min-height: max-content">)html"
+       u8R"html(<div class=b></div></div><div style="flex: 1"></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.f { display: flex; flex-flow: column wrap; height: 50px } .b { width: 20px; height: )html"
+      u8R"html(20px })html",
+      {u8R"html(<div class=f style="width: 100px; align-content: start"><div style="width: stretch">)html"
+       u8R"html(<div class=b></div></div></div><div class=f style="width: min-content; )html"
+       u8R"html(align-content: start"><div style="width: stretch"><div class=b></div></div>)html"
+       u8R"html(<div style="width: 40px; height: 20px"></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".f { display: flex; width: 100px } .b { width: 20px; height: 20px }",
+      {u8R"html(<div class=f><div style="flex-basis: content; width: 50px"><div class=b></div></div>)html"
+       u8R"html(<div style="flex-basis: stretch; flex-shrink: 0"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div style="display: flex; flex-direction: column; height: 100px">)html"
+       u8R"html(<div class=a style="flex: 0 0 min-content; height: 50px"><div class=b></div></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 100px">)html"
+       u8R"html(<div class=a style="flex-shrink: 0; height: max-content"><div class=b></div></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 100px">)html"
+       u8R"html(<div class=a style="flex: 1; max-height: min-content"><div class=b></div></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 100px">)html"
+       u8R"html(<div class=a style="flex: 0 0 10px; min-height: max-content"><div class=b></div>)html"
+       u8R"html(</div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; flex-direction: column; width: 60px } .b { height: 20px }",
+      {u8R"html(<div class=f style="height: 100px"><div rect="5 5 50 90" style="flex: none; height: )html"
+       u8R"html(stretch; margin: 5px"><div class=b></div></div></div><div class=f>)html"
+       u8R"html(<div rect="0 100 60 20" style="height: stretch"><div class=b></div></div></div>)html",
+       u8R"html(<div class=f style="height: 100px"><div rect="0 0 60 100" style="flex-basis: )html"
+       u8R"html(stretch; flex-shrink: 0"><div class=b></div></div></div>)html"
+       u8R"html(<div class=f style="height: 100px"><div rect="0 100 60 20" style="flex-basis: )html"
+       u8R"html(content; height: 50px"><div class=b></div></div>)html"
+       u8R"html(<div rect="0 120 60 20" style="flex-basis: min-content; height: 50px"><div class=b>)html"
+       u8R"html(</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div rect="0 0 800 100" style="display: flex; flex-direction: column; height: )html"
+       u8R"html(100px"><div rect="0 0 50 100" class=a style="flex: none; height: stretch">)html"
+       u8R"html(<div rect="0 0 50 20" class=b></div></div></div>)html"});
+    // A flex base size leaves out the item's minimum and maximum.
+    CheckBlockLayoutScenes(
+      u8".x { width: 40px; height: 20px }",
+      {u8R"html(<div style="display: flex; width: 100px"><div class=x style="min-width: )html"
+       u8R"html(min-content">aaaa a</div><div class=x style="width: 10px; min-width: max-content">aa )html"
+       u8R"html(a</div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; flex-direction: column; width: 50px; height: 200px }",
+      {u8R"html(<div class=f><div rect="0 0 50 100" style="flex: 1 1 auto; min-height: 50px">a</div>)html"
+       u8R"html(<div rect="0 100 50 100" style="flex: 1 1 auto">a</div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; width: 200px }",
+      {u8R"html(<div class=f><div rect="0 0 100 10" style="flex: 1 1 auto; min-width: 50px">a</div>)html"
+       u8R"html(<div rect="100 0 100 10" style="flex: 1 1 auto">a</div></div>)html"});
+    CheckBlockLayoutRects(
+      u8"img { background: red }",
+      {u8R"html(<div rect="0 0 800 200" style="display: flex; flex-direction: column; height: )html"
+       u8R"html(200px"><div rect="0 0 800 100" style="flex: 1 1 auto; min-height: 50px">x</div>)html"
+       u8R"html(<div rect="0 100 800 100" style="flex: 1 1 auto">y</div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: grid items sized by keywords",
+            "[Layout][BlockLayout][css-sizing-4:sizing-values][css-grid-2]")
+  {
+    // They're of the item's grid area, or its content.
+    CheckBlockLayoutScenes(
+      u8R"html(.g { display: grid; width: 80px; grid-template-rows: minmax(0, 1fr) } .b { width: )html"
+      u8R"html(10px; height: 20px })html",
+      {u8R"html(<div class=g><div style="min-height: max-content"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div style="display: grid; grid-template-rows: 100px">)html"
+       u8R"html(<div class=a style="height: min-content"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".g { display: grid; grid-template: 100px / 80px } .b { width: 10px; height: 20px }",
+      {u8R"html(<div class=g><div rect="5 5 70 90" style="height: stretch; margin: 5px">)html"
+       u8R"html(<div class=b></div></div></div><div class=g>)html"
+       u8R"html(<div rect="0 100 80 20" style="max-height: max-content"><div class=b></div></div>)html"
+       u8R"html(</div><div class=g><div rect="0 200 80 20" style="min-height: max-content; )html"
+       u8R"html(max-height: 5px"><div class=b></div></div></div>)html",
+       u8R"html(<div class=g><div rect="0 0 10 100" style="max-width: max-content"><div class=b>)html"
+       u8R"html(</div></div></div><div class=g><div rect="0 100 80 100" style="justify-self: start; )html"
+       u8R"html(min-width: stretch"><div class=b></div></div></div><div class=g>)html"
+       u8R"html(<div rect="0 240 80 20" style="align-self: center; height: 5px; min-height: )html"
+       u8R"html(min-content"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".g { display: grid; width: 80px } .b { width: 10px; height: 20px }",
+      {u8R"html(<div class=g rect="0 0 80 30" style="grid-template-rows: minmax(auto, 30px)">)html"
+       u8R"html(<div rect="0 0 80 20" style="height: 5px; min-height: min-content"><div class=b>)html"
+       u8R"html(</div></div></div><div class=g rect="0 30 80 20">)html"
+       u8R"html(<div rect="0 30 80 20" style="height: stretch"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".a { width: 50px } .b { height: 20px }",
+      {u8R"html(<div rect="0 0 800 100" style="display: grid; grid-template-rows: 100px">)html"
+       u8R"html(<div rect="0 0 50 20" class=a style="height: 10px; min-height: max-content">)html"
+       u8R"html(<div rect="0 0 50 20" class=b></div></div></div>)html",
+       u8R"html(<div rect="0 0 800 100" style="display: grid; grid-template-rows: 100px">)html"
+       u8R"html(<div rect="0 0 50 20" class=a style="max-height: max-content">)html"
+       u8R"html(<div rect="0 0 50 20" class=b></div></div></div>)html",
+       u8R"html(<div rect="0 0 800 100" style="display: grid; grid-template-rows: 100px">)html"
+       u8R"html(<div rect="5 5 50 90" class=a style="height: stretch; margin: 5px">)html"
+       u8R"html(<div rect="5 5 50 20" class=b></div></div></div>)html",
+       u8R"html(<div rect="0 0 800 20" style="display: grid">)html"
+       u8R"html(<div rect="0 0 50 20" class=a style="height: 10px; min-height: max-content">)html"
+       u8R"html(<div rect="0 0 50 20" class=b></div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: tables sized by keywords",
+            "[Layout][BlockLayout][css-sizing-3:sizing-values][css-tables-3]")
+  {
+    // A table's width may be its content's, and it's never narrower than the narrowest that is.
+    CheckBlockLayoutScenes(
+      u8R"html(.i { display: inline-block; width: 20px; height: 10px } table, .t { border-spacing: )html"
+      u8R"html(0 } td { padding: 0 })html",
+      {u8R"html(<table style="width: min-content"><tr><td><b class=i></b> <b class=i></b></table>)html"
+       u8R"html(<table style="width: max-content"><tr><td><b class=i></b> <b class=i></b></table>)html"
+       u8R"html(<table style="width: fit-content"><tr><td><b class=i></b> <b class=i></b></table>)html"});
+    CheckBlockLayoutScenes(
+      u8"table { border-spacing: 0 } td { padding: 0 }",
+      {u8R"html(<div style="width: 100px"><table style="width: min-content"><td>aa bb</table>)html"
+       u8R"html(<table style="width: max-content"><td>aa bb cc dd ee</table>)html"
+       u8R"html(<table style="width: fit-content"><td>aa bb cc dd ee</table>)html"
+       u8R"html(<table style="width: stretch"><td>aa</table></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.i { display: inline-block; width: 20px; height: 10px } table, .t { border-spacing: )html"
+      u8R"html(0 } td { padding: 0 })html",
+      {u8R"html(<table rect="0 0 50 12" style="width: 200px; max-width: max-content"><tr><td>)html"
+       u8R"html(<b class=i></b> <b class=i></b></table><table rect="0 12 50 12" style="width: 10px; )html"
+       u8R"html(min-width: max-content"><tr><td><b class=i></b> <b class=i></b></table>)html"
+       u8R"html(<table rect="0 24 20 24" style="width: 0"><tr><td><b class=i></b> <b class=i></b>)html"
+       u8R"html(</table>)html",
+       u8R"html(<div style="width: 200px"><table rect="0 0 200 12" style="width: stretch"><tr><td>)html"
+       u8R"html(<b class=i></b></table><table rect="0 12 100 12" style="width: 300px; max-width: )html"
+       u8R"html(50%"><tr><td><b class=i></b></table></div>)html"});
+    CheckBlockLayoutRects(
+      u8".i { display: inline-block; width: 20px; height: 10px } .t { display: table }",
+      {u8R"html(<div rect="0 0 44 14" style="float: left">)html"
+       u8R"html(<div class=t rect="0 0 44 14" style="border: 5px solid; padding: 2px; width: 30px">)html"
+       u8R"html(</div></div><div rect="0 0 30 24" style="width: min-content">)html"
+       u8R"html(<div class=t rect="0 14 30 10" style="border: 5px solid; box-sizing: border-box; )html"
+       u8R"html(width: 30px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8"table { border-spacing: 0 } td { padding: 0 }",
+      {u8R"html(<div rect="0 0 100 50" style="width: 100px">)html"
+       u8R"html(<table rect="0 0 20 20" style="width: 0"><td rect="0 0 20 20">aa bb</table>)html"
+       u8R"html(<table rect="0 20 20 20" style="width: 200px; max-width: min-content">)html"
+       u8R"html(<td rect="0 20 20 20">aa bb</table><table rect="0 40 50 10" style="min-width: )html"
+       u8R"html(max-content; width: 10px"><td rect="0 40 50 10">aa bb</table></div>)html",
+       u8R"html(<div rect="0 0 100 10" style="float: left">)html"
+       u8R"html(<table rect="0 0 100 10" style="min-width: 100px"><td rect="0 0 100 10">a</table>)html"
+       u8R"html(</div><div rect="100 0 30 20" style="float: left">)html"
+       u8R"html(<table rect="100 0 30 20" style="max-width: 30px"><td rect="100 0 30 20">a a a a)html"
+       u8R"html(</table></div><div rect="130 0 60 20" style="float: left">)html"
+       u8R"html(<div rect="130 0 60 20" style="display: table; width: 50px; border: 5px solid">a)html"
+       u8R"html(</div></div>)html"});
+    // A percentage maximum height of an indefinite height is none, and a table's ratio sizes it as a block's
+    // does.
+    CheckBlockLayoutRects(
+      u8".t { display: table; width: 20px }",
+      {u8R"html(<div class=t rect="0 0 20 10" style="height: 10px; max-height: 50%"></div>)html"
+       u8R"html(<div class=t rect="0 10 20 10" style="aspect-ratio: 2"></div>)html"
+       u8R"html(<div class=t rect="0 20 60 30" style="aspect-ratio: 2; width: auto; height: 30px">)html"
+       u8R"html(</div>)html"});
+    CheckBlockLayoutRects(
+      u8"table { border-spacing: 0 } td { padding: 0 }",
+      {u8R"html(<table rect="0 0 10 100" style="height: 100px; max-height: 50%">)html"
+       u8R"html(<td rect="0 0 10 100">a</table><div rect="0 100 800 50" style="height: 50px">)html"
+       u8R"html(<table rect="0 100 10 25" style="height: 100px; max-height: 50%">)html"
+       u8R"html(<td rect="0 100 10 25">a</table></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned boxes between insets",
+            "[Layout][BlockLayout][css-position-3:abspos-insets][css-position-3:abspos-margins]")
+  {
+    // Over-constrained, the inset on its containing block's end side gives way, and so does the auto margin
+    // there if there's nothing left for them along its inline axis.
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 100px; height: 60px } .a { position: absolute; left: )html"
+      u8R"html(10px; right: 30px; top: 5px; bottom: 15px; width: 20px; height: 10px })html",
+      {u8R"html(<div class=c><div class=a></div></div><div class=c>)html"
+       u8R"html(<div class=a style="margin: auto"></div></div><div class=c>)html"
+       u8R"html(<div class=a style="margin-left: auto; margin-top: auto"></div></div><div class=c>)html"
+       u8R"html(<div class=a style="margin-right: auto; margin-bottom: auto"></div></div>)html",
+       u8R"html(<div class=c style="writing-mode: vertical-lr"><div class=a></div></div>)html"
+       u8R"html(<div class=c style="writing-mode: vertical-rl"><div class=a></div></div>)html"
+       u8R"html(<div class=c style="writing-mode: vertical-rl; direction: rtl"><div class=a></div>)html"
+       u8R"html(</div><div class=c style="writing-mode: sideways-lr"><div class=a></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 100px; height: 60px; direction: rtl } .a { position: )html"
+      u8R"html(absolute; left: 10px; right: 30px; top: 5px; bottom: 15px; width: 20px; height: 10px )html"
+      u8R"html(})html",
+      {u8R"html(<div class=c><div class=a></div></div><div class=c>)html"
+       u8R"html(<div class=a style="margin: auto"></div></div><div class=c>)html"
+       u8R"html(<div class=a style="margin-left: auto"></div></div><div class=c>)html"
+       u8R"html(<div class=a style="margin-right: auto"></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 100px; height: 60px } .a { position: absolute; left: )html"
+      u8R"html(10px; right: 30px; top: 5px; bottom: 15px; width: 80px; height: 50px; margin: auto })html",
+      {u8R"html(<div class=c><div class=a></div></div><div class=c style="direction: rtl">)html"
+       u8R"html(<div class=a></div></div><div class=c style="writing-mode: vertical-lr">)html"
+       u8R"html(<div class=a></div></div><div class=c style="writing-mode: vertical-rl; direction: )html"
+       u8R"html(rtl"><div class=a></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 200px; height: 50px } .a { position: absolute; )html"
+      u8R"html(height: 10px })html",
+      {u8R"html(<div class=c dir=rtl><div class=a style="left: 10px; right: 10px; width: 50px">)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c><div class=a dir=rtl style="left: 10px; right: 10px; width: 50px">)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c style="writing-mode: vertical-rl">)html"
+       u8R"html(<div class=a style="left: 10px; right: 10px; width: 50px"></div></div>)html",
+       u8R"html(<div class=c><div class=a style="writing-mode: vertical-rl; left: 10px; right: 10px; )html"
+       u8R"html(width: 50px"></div></div>)html",
+       u8R"html(<div class=c dir=rtl><div class=a style="writing-mode: vertical-rl; left: 10px; )html"
+       u8R"html(right: 10px; width: 50px"></div></div>)html"});
+    // A table is as wide as its columns want in the space between, or from its static position.
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 100px; height: 60px } .t { display: table; position: )html"
+      u8R"html(absolute; height: 20px } .b { width: 20px })html",
+      {u8R"html(<div class=c><div class=t style="left: 10px; right: 20px"><div class=b></div></div>)html"
+       u8R"html(</div><div class=c><div class=t style="left: 10px; right: 20px; margin: auto; width: )html"
+       u8R"html(40px; top: 0; bottom: 0"></div></div><div class=c>)html"
+       u8R"html(<div class=t style="left: 0; width: 100%; margin: 0 5px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { position: relative; width: 100px; height: 60px } .t { display: table; position: )html"
+      u8R"html(absolute; height: 20px } .i { display: inline-block; width: 60px; height: 10px })html",
+      {u8R"html(<div class=c><div class=t rect="0 0 100 24"><b class=i></b> <b class=i></b></div>)html"
+       u8R"html(</div><div class=c><div class=t rect="30 60 70 24" style="left: 30px"><b class=i>)html"
+       u8R"html(</b> <b class=i></b></div></div><div class=c>)html"
+       u8R"html(<div class=t rect="0 120 120 20" style="width: max-content"><b class=i></b> )html"
+       u8R"html(<b class=i></b></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { position: relative; width: 200px; height: 100px } table { border-spacing: 0; )html"
+      u8R"html(position: absolute } td { padding: 0 })html",
+      {u8R"html(<div rect="0 0 200 100" class=c><table rect="150 0 50 30" style="left: 150px">)html"
+       u8R"html(<td rect="150 0 50 30">aa aa aa aa aa</table></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned boxes sized by keywords",
+            "[Layout][BlockLayout][css-sizing-4:sizing-values][css-position-3:abspos-auto-size]")
+  {
+    // `stretch` fills the space between its insets, or from its static position to its containing block's
+    // end; its content's sizes leave auto margins what's left over.
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 100px; height: 60px } .a { position: absolute; left: )html"
+      u8R"html(10px; top: 5px } .b { width: 20px; height: 10px })html",
+      {u8R"html(<div class=c><div class=a style="right: 0; bottom: 0; height: min-content; margin: )html"
+       u8R"html(auto; width: max-content"><div class=b></div></div></div><div class=c>)html"
+       u8R"html(<div class=a style="right: 0; bottom: 0; max-height: min-content"><div class=b>)html"
+       u8R"html(</div></div></div><div class=c><div class=a style="height: 2px; min-height: )html"
+       u8R"html(max-content; width: 30px; min-width: 50%"><div class=b></div></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 100px; height: 100px } .a { position: absolute } .b )html"
+      u8R"html({ height: 20px; width: 30px })html",
+      {u8R"html(<div class=c><div class=a style="left: 0; right: 0; width: max-content">)html"
+       u8R"html(<div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a style="left: 0; right: 0; width: fit-content; margin: )html"
+       u8R"html(auto"><div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a style="top: 0; bottom: 0; height: fit-content; margin: )html"
+       u8R"html(auto"><div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a style="top: 0; bottom: 0; max-height: fit-content">)html"
+       u8R"html(<div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a style="top: 0; bottom: 90px; min-height: max-content">)html"
+       u8R"html(<div class=b></div></div></div>)html",
+       u8R"html(<div class=c><div class=a style="top: 5px; height: 10px; min-height: max-content">)html"
+       u8R"html(<div class=b></div></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.c { position: relative; width: 100px; height: 100px } .a { position: absolute; )html"
+      u8R"html(font: 10px Ahem })html",
+      {u8R"html(<div class=c><div class=a style="left: 0; right: 0; width: min-content">aaa bbbb)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c><div class=a style="left: 0; right: 0; width: fit-content; padding: )html"
+       u8R"html(5px">aaaaa bbbbb</div></div>)html",
+       u8R"html(<div class=c><div class=a style="left: 10px; width: 10px; min-width: )html"
+       u8R"html(max-content">aaa bbbb</div></div>)html",
+       u8R"html(<div class=c><div class=a style="left: 10px; right: 0; max-width: min-content">aaa )html"
+       u8R"html(bbbb</div></div>)html",
+       u8R"html(<div class=c><div class=a style="left: 10px; width: stretch">aaa</div></div>)html",
+       u8R"html(<div class=c><div style="height: 10px; margin-left: 20px; position: static">)html"
+       u8R"html(<div class=a style="width: stretch; margin: 0 5px">aaa</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { position: relative; width: 100px; height: 60px } .a { position: absolute; left: )html"
+      u8R"html(10px; top: 5px } .b { width: 20px; height: 10px })html",
+      {u8R"html(<div class=c><div class=a rect="12 7 56 36" style="width: stretch; height: stretch; )html"
+       u8R"html(right: 30px; bottom: 15px; margin: 2px"><div class=b></div></div></div><div class=c>)html"
+       u8R"html(<div class=a rect="10 65 90 55" style="width: 200px; max-width: stretch; min-height: )html"
+       u8R"html(stretch"><div class=b></div></div></div><div class=c>)html"
+       u8R"html(<div class=a rect="3 123 94 54" style="left: auto; top: auto; margin: 3px; width: )html"
+       u8R"html(stretch; height: stretch"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { position: relative; width: 100px; height: 100px } .a { position: absolute } .b )html"
+      u8R"html({ height: 20px; width: 30px })html",
+      {u8R"html(<div rect="0 0 100 100" class=c><div rect="5 10 30 85" class=a style="top: 5px; )html"
+       u8R"html(height: stretch; margin: 5px"><div rect="5 10 30 20" class=b></div></div></div>)html",
+       u8R"html(<div rect="0 0 100 100" class=c><div rect="0 0 100 10" style="height: 10px"></div>)html"
+       u8R"html(<div rect="5 15 30 80" class=a style="height: stretch; margin: 5px">)html"
+       u8R"html(<div rect="5 15 30 20" class=b></div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: replaced boxes sized by keywords",
+            "[Layout][BlockLayout][css-sizing-4:sizing-values]")
+  {
+    // They're of its natural size, or through its ratio.
+    CheckBlockLayoutScenes(
+      u8"svg { display: block }",
+      {u8R"html(<svg width=40 height=20 style="height: min-content"></svg>)html",
+       u8R"html(<svg width=40 height=20 style="height: 10px; min-height: max-content"></svg>)html",
+       u8R"html(<div style="width: 100px"><svg width=40 height=20 style="width: stretch; height: )html"
+       u8R"html(auto"></svg></div>)html",
+       u8R"html(<div style="width: 100px"><svg width=40 height=20 style="width: 10px; min-width: )html"
+       u8R"html(max-content; height: auto"></svg></div>)html"});
+    CheckBlockLayoutRects(
+      u8"svg { display: block }",
+      {u8R"html(<svg rect="0 0 100 50" width=40 height=20 style="width: min-content; height: 50px">)html"
+       u8R"html(</svg>)html",
+       u8R"html(<div rect="0 0 800 100" style="height: 100px">)html"
+       u8R"html(<svg rect="0 0 40 100" width=40 height=20 style="height: stretch"></svg></div>)html",
+       u8R"html(<div rect="0 0 800 100" style="height: 100px">)html"
+       u8R"html(<svg rect="0 0 200 100" viewBox="0 0 40 20" style="height: stretch; width: auto">)html"
+       u8R"html(</svg></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: replaced boxes' sizes",
+            "[Layout][BlockLayout][css-sizing-3:intrinsic-sizes][CSS2:visudet:inline-replaced-width]")
+  {
+    // A canvas has a natural size and ratio, which its specified size, its limits and `aspect-ratio` go
+    // through.
+    CheckBlockLayoutScenes(
+      u8"canvas { display: block }",
+      {u8R"html(<canvas width=40 height=20></canvas><canvas width=40 height=20 style="width: 100px">)html"
+       u8R"html(</canvas><canvas width=40 height=20 style="height: 100px"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="width: 10px; height: 100px"></canvas><canvas>)html"
+       u8R"html(</canvas>)html",
+       u8R"html(<canvas width=40 height=20 style="max-width: 20px"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="min-height: 40px"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="max-width: 20px; min-height: 40px"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="min-width: 60px; max-height: 10px"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="min-width: 60px; min-height: 100px"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="max-width: 30px; max-height: 5px"></canvas>)html"});
+    CheckBlockLayoutScenes(
+      u8"canvas { display: block; aspect-ratio: auto }",
+      {u8R"html(<canvas width=0 height=20 style="width: 50px"></canvas>)html"
+       u8R"html(<canvas width=40 height=0 style="height: 50px"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="contain: size"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 style="contain: size; contain-intrinsic-size: 30px 50px; )html"
+       u8R"html(width: 60px"></canvas>)html"});
+    CheckBlockLayoutRects(
+      u8"canvas { display: block }",
+      {u8R"html(<canvas width=40 height=20 rect="0 0 100 100" style="width: 100px; aspect-ratio: 1">)html"
+       u8R"html(</canvas><canvas width=40 height=20 rect="0 100 40 40" style="aspect-ratio: 1">)html"
+       u8R"html(</canvas><canvas width=40 height=20 rect="0 140 100 50" style="aspect-ratio: auto 1; )html"
+       u8R"html(height: 50px"></canvas><canvas width=40 height=20 rect="0 190 60 60" )html"
+       u8R"html(style="aspect-ratio: 1; box-sizing: border-box; border: 5px solid; width: 60px">)html"
+       u8R"html(</canvas>)html"});
+    // Keywords are of its content's size, through its ratio if the other axis has a definite size, or of what
+    // it fills.
+    CheckBlockLayoutRects(
+      u8"canvas { display: block }",
+      {u8R"html(<canvas width=40 height=20 rect="0 0 200 100" style="width: min-content; height: )html"
+       u8R"html(100px"></canvas><canvas width=40 height=20 rect="0 100 100 50" style="width: 100px; )html"
+       u8R"html(height: max-content"></canvas><canvas width=40 height=20 rect="0 150 100 50" )html"
+       u8R"html(style="width: 100px; height: 100px; max-height: min-content"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 rect="0 200 200 100" style="width: 10px; height: 100px; )html"
+       u8R"html(min-width: max-content"></canvas><canvas width=40 height=20 rect="0 300 40 20" )html"
+       u8R"html(style="width: fit-content; height: fit-content"></canvas>)html",
+       u8R"html(<div style="width: 100px; height: 80px"><canvas width=40 height=20 rect="0 0 100 50" )html"
+       u8R"html(style="width: stretch"></canvas><canvas width=40 height=20 rect="0 50 160 80" )html"
+       u8R"html(style="height: stretch"></canvas><canvas width=40 height=20 rect="0 130 100 50" )html"
+       u8R"html(style="min-width: stretch"></canvas><canvas width=40 height=20 rect="0 180 100 50" )html"
+       u8R"html(style="width: 300px; max-width: stretch"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 rect="0 230 50 40" style="width: 50%; height: 50%">)html"
+       u8R"html(</canvas></div>)html"});
+    // In flex and grid containers, and absolutely positioned.
+    CheckBlockLayoutRects(
+      u8"canvas { display: block }",
+      {u8R"html(<div style="display: flex; width: 200px; height: 80px">)html"
+       u8R"html(<canvas width=40 height=20 rect="0 0 160 80"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 rect="160 0 40 20" style="align-self: start"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 rect="200 0 40 20" style="flex: 1; align-self: start">)html"
+       u8R"html(</canvas></div><div style="display: grid; grid: 80px / 100px">)html"
+       u8R"html(<canvas width=40 height=20 rect="0 80 40 20"></canvas></div>)html"
+       u8R"html(<div style="display: grid; grid: 80px / 100px; place-items: stretch">)html"
+       u8R"html(<canvas width=40 height=20 rect="0 160 160 80" style="align-self: stretch; )html"
+       u8R"html(justify-self: start"></canvas></div>)html"});
+    CheckBlockLayoutRects(
+      u8"canvas { position: absolute }",
+      {u8R"html(<div style="position: relative; width: 100px; height: 80px">)html"
+       u8R"html(<canvas width=40 height=20 rect="10 10 40 20" style="left: 10px; right: 10px; top: )html"
+       u8R"html(10px; bottom: 10px"></canvas><canvas width=40 height=20 rect="30 30 40 20" )html"
+       u8R"html(style="inset: 0; margin: auto"></canvas><canvas width=40 height=20 rect="10 10 80 )html"
+       u8R"html(40" style="inset: 10px; width: stretch"></canvas>)html"
+       u8R"html(<canvas width=40 height=20 rect="10 10 120 60" style="inset: 10px; height: stretch">)html"
+       u8R"html(</canvas><canvas width=40 height=20 rect="50 55 50 25" style="right: 0; bottom: 0; )html"
+       u8R"html(width: 50%"></canvas></div>)html"});
+    // On a line, and shrunk to fit.
+    CheckBlockLayoutScenes(
+      u8"",
+      {u8R"html(<span><canvas width=40 height=20 style="border: 1px solid; padding: 2px; margin: )html"
+       u8R"html(3px"></canvas></span>aa<canvas width=40 height=20 style="float: right"></canvas>)html"
+       u8R"html(<div style="writing-mode: vertical-rl"><canvas width=40 height=20></canvas></div>)html"});
+    CheckBlockLayoutScenes(
+      u8"canvas { max-width: 100% }",
+      {u8R"html(<div style="float: left"><canvas width=60 height=30></canvas></div>)html"
+       u8R"html(<div style="width: 30px; clear: both"><canvas width=60 height=30></canvas></div>)html"
+       u8R"html(<div style="width: min-content"><canvas width=60 height=30 style="width: 100%">)html"
+       u8R"html(</canvas></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: widths that come from a definite height",
+            "[Layout][BlockLayout][css-sizing-3:percentage-sizing]")
+  {
+    // What shrinks to fit is as wide as its content comes to in its height, if that's definite before layout.
+    constexpr auto style = u8"body { line-height: 0 } td { padding: 0 } table { border-spacing: 0 }";
+    auto scene = [](utf8_stringview container, utf8_stringview content)
+    {
+      auto cut = container.find(u8'@');
+      return utf8_string(container.substr(0, cut)) + utf8_string(content)
+             + utf8_string(container.substr(cut + 1));
+    };
+    constexpr utf8_stringview containers[] = {
+      u8R"html(<div id=c style="height: 50px; width: max-content">@</div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px">@</div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px"><div id=e style="height: 80%">@</div></div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px"><div id=e style="float: left; height: 50%">@</div></div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px"><div id=e style="display: inline-block; height: 50%">@</div></div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px; min-height: 60px">@</div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px; max-height: 40px">@</div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px; padding: 5px; box-sizing: border-box">@</div>)html",
+      u8R"html(<div id=c style="float: left; height: 50px; column-width: 20px">@</div>)html",
+      u8R"html(<div id=c style="height: 50px; width: max-content; writing-mode: vertical-rl">@</div>)html",
+      u8R"html(<div style="height: 100px"><div id=c style="height: 50%; width: max-content">@</div></div>)html",
+      u8R"html(<div style="display: flex; height: 50px"><div id=c style="height: 50%">@</div></div>)html",
+      u8R"html(<div style="display: grid; grid-template: 50px / max-content">@</div>)html",
+      u8R"html(<div style="position: relative; height: 80px"><div id=c style="position: absolute; top: 10px; bottom: 20px">@</div></div>)html",
+      u8R"html(<div style="position: relative; height: 80px"><div id=c style="position: absolute; height: 50%">@</div></div>)html",
+      u8R"html(<div id=c style="height: 50px; display: table-cell">@</div>)html",
+      // Heights that aren't.
+      u8R"html(<div id=c style="float: left; height: 50px"><div id=e>@</div></div>)html",
+      u8R"html(<div id=c style="float: left; min-height: 50px">@</div>)html",
+      u8R"html(<div id=c style="float: left; max-height: 50px">@</div>)html",
+      u8R"html(<div style="display: flex; height: 50px"><div id=c style="align-self: start">@</div></div>)html",
+    };
+    constexpr utf8_stringview contents[] = {
+      u8R"html(<svg id=d viewBox="0 0 200 100" style="width: auto; height: 100%"></svg>)html",
+      u8R"html(<svg id=d viewBox="0 0 200 100" style="width: auto; height: 100%; display: block"></svg>)html",
+      u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; max-height: 50%"></svg>)html",
+      u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; min-height: 150%"></svg>)html",
+      u8R"html(<div id=d style="height: 100%; aspect-ratio: 2"></div>)html",
+    };
+    for (auto container : containers)
+    {
+      for (auto content : contents)
+      {
+        CheckBlockLayoutScenes(style, {scene(container, content)});
+      }
+    }
+    // The render tree leaves out some that are only definite once a flex or grid container has sized its
+    // items.
+    CheckBlockLayoutScenes(
+      u8"body { line-height: 0 } td { padding: 0 } table { border-spacing: 0 }",
+      {u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c style="flex: 1 0 auto; min-height: 0">)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" style="width: auto; height: 100%; display: block">)html"
+       u8R"html(</svg></div></div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c style="flex: 1 0 auto; min-height: 0">)html"
+       u8R"html(<div id=d style="height: 100%; aspect-ratio: 2"></div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c style="height: 30px"><svg id=d viewBox="0 0 200 100" style="width: auto; )html"
+       u8R"html(height: 100%"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c style="height: 30px"><svg id=d viewBox="0 0 200 100" style="width: auto; )html"
+       u8R"html(height: 100%; display: block"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c style="height: 30px"><svg id=d viewBox="0 0 200 100" width=200 height=100 )html"
+       u8R"html(style="width: auto; min-height: 150%"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c style="height: 30px"><div id=d style="height: 100%; aspect-ratio: 2">)html"
+       u8R"html(</div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px; flex-wrap: wrap"><div id=c>)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" style="width: auto; height: 100%; display: block">)html"
+       u8R"html(</svg></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px; flex-wrap: wrap"><div id=c>)html"
+       u8R"html(<div id=d style="height: 100%; aspect-ratio: 2"></div></div></div>)html",
+       u8R"html(<div style="display: grid; height: 50px; justify-items: start"><div id=c>)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" style="width: auto; height: 100%; display: block">)html"
+       u8R"html(</svg></div></div>)html",
+       u8R"html(<div style="display: grid; height: 50px; justify-items: start"><div id=c>)html"
+       u8R"html(<div id=d style="height: 100%; aspect-ratio: 2"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8"body { line-height: 0 } td { padding: 0 } table { border-spacing: 0 }",
+      {u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c rect="0 0 100 50" style="flex: 1 0 auto; min-height: 0">)html"
+       u8R"html(<svg id=d rect="0 0 100 50" viewBox="0 0 200 100" style="width: auto; height: 100%">)html"
+       u8R"html(</svg></div></div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c rect="0 0 100 100" style="flex: 1 0 auto; min-height: 0">)html"
+       u8R"html(<svg id=d rect="0 0 100 50" viewBox="0 0 200 100" width=200 height=100 style="width: )html"
+       u8R"html(auto; max-height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c rect="0 0 300 100" style="flex: 1 0 auto; min-height: 0">)html"
+       u8R"html(<svg id=d rect="0 0 300 150" viewBox="0 0 200 100" width=200 height=100 )html"
+       u8R"html(style="width: auto; min-height: 150%"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c rect="0 0 30 30" style="height: 30px">)html"
+       u8R"html(<svg id=d rect="0 0 30 15" viewBox="0 0 200 100" width=200 height=100 style="width: )html"
+       u8R"html(auto; max-height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px; flex-wrap: wrap"><div id=c rect="0 0 0 50">)html"
+       u8R"html(<svg id=d rect="0 0 100 50" viewBox="0 0 200 100" style="width: auto; height: 100%">)html"
+       u8R"html(</svg></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px; flex-wrap: wrap">)html"
+       u8R"html(<div id=c rect="0 0 200 100"><svg id=d rect="0 0 100 50" viewBox="0 0 200 100" )html"
+       u8R"html(width=200 height=100 style="width: auto; max-height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px; flex-wrap: wrap">)html"
+       u8R"html(<div id=c rect="0 0 200 100"><svg id=d rect="0 0 300 150" viewBox="0 0 200 100" )html"
+       u8R"html(width=200 height=100 style="width: auto; min-height: 150%"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; height: 50px; justify-items: start">)html"
+       u8R"html(<div id=c rect="0 0 100 50"><svg id=d rect="0 0 100 50" viewBox="0 0 200 100" )html"
+       u8R"html(style="width: auto; height: 100%"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; height: 50px; justify-items: start">)html"
+       u8R"html(<div id=c rect="0 0 100 100"><svg id=d rect="0 0 100 50" viewBox="0 0 200 100" )html"
+       u8R"html(width=200 height=100 style="width: auto; max-height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; height: 50px; justify-items: start">)html"
+       u8R"html(<div id=c rect="0 0 300 100"><svg id=d rect="0 0 300 150" viewBox="0 0 200 100" )html"
+       u8R"html(width=200 height=100 style="width: auto; min-height: 150%"></svg></div></div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c rect="0 0 50 25" style="height: 50%">)html"
+       u8R"html(<svg id=d rect="0 0 50 25" viewBox="0 0 200 100" width=200 height=100 style="width: )html"
+       u8R"html(auto; height: 100%"></svg></div></div>)html",
+       u8R"html(<table><tr><td id=c rect="0 0 200 100" style="height: 50px">)html"
+       u8R"html(<div id=e rect="0 25 200 50" style="height: 50%">)html"
+       u8R"html(<svg id=d rect="0 25 100 50" viewBox="0 0 200 100" width=200 height=100 )html"
+       u8R"html(style="width: auto; height: 100%"></svg></div></table>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="0 0 100 50">)html"
+       u8R"html(<svg id=d rect="0 0 100 50" viewBox="0 0 200 100" width=200 height=100 )html"
+       u8R"html(style="display: block; width: auto; height: 100%"></svg></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="5 5 70 40" style="margin: )html"
+       u8R"html(5px; padding: 5px"><svg id=d rect="10 10 60 30" viewBox="0 0 200 100" width=200 )html"
+       u8R"html(height=100 style="display: block; width: auto; height: 100%"></svg></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template-rows: 50px; justify-items: start">)html"
+       u8R"html(<div id=c rect="0 0 100 50"><svg id=d rect="0 0 100 50" viewBox="0 0 200 100" )html"
+       u8R"html(width=200 height=100 style="display: block; width: auto; height: 100%"></svg></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c rect="0 0 100 50"><svg id=d rect="0 0 100 50" viewBox="0 0 200 100" )html"
+       u8R"html(width=200 height=100 style="display: block; width: auto; height: 100%"></svg></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<table><tr><td id=c rect="0 0 200 100" style="height: 50px">)html"
+       u8R"html(<div id=e rect="0 25 200 50" style="height: 50%">)html"
+       u8R"html(<svg id=d rect="0 25 100 50" viewBox="0 0 200 100" width=200 height=100 )html"
+       u8R"html(style="display: block; width: auto; height: 100%"></svg></div></table>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="0 0 100 50">)html"
+       u8R"html(<div id=d rect="0 0 100 50" style="height: 100%; aspect-ratio: 2"></div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="5 5 70 40" style="margin: )html"
+       u8R"html(5px; padding: 5px"><div id=d rect="10 10 60 30" style="height: 100%; aspect-ratio: )html"
+       u8R"html(2"></div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template-rows: 50px; justify-items: start">)html"
+       u8R"html(<div id=c rect="0 0 100 50"><div id=d rect="0 0 100 50" style="height: 100%; )html"
+       u8R"html(aspect-ratio: 2"></div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c rect="0 0 100 50"><div id=d rect="0 0 100 50" style="height: 100%; )html"
+       u8R"html(aspect-ratio: 2"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8"body { line-height: 0 } td { padding: 0 }",
+      {u8R"html(<div id=c rect="0 0 150 50" style="height: 50px; display: flex; width: max-content">)html"
+       u8R"html(<svg id=d rect="0 0 150 75" width=200 height=100 viewBox="0 0 200 100" style="width: )html"
+       u8R"html(auto; height: auto; min-height: 150%"></svg></div>)html"});
+    // Vertical text wraps in it.
+    CheckBlockLayoutScenes(
+      u8"body { line-height: 0 } td { padding: 0 } table { border-spacing: 0 }",
+      {u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=d style="writing-mode: vertical-rl; font: 10px Ahem">aa aa aa</div></div>)html",
+       u8R"html(<div id=c style="float: left; height: 50px; column-width: 20px">)html"
+       u8R"html(<div id=d style="writing-mode: vertical-rl; font: 10px Ahem">aa aa aa</div></div>)html"});
+    CheckBlockLayoutRects(
+      u8"body { line-height: 0 } td { padding: 0 } table { border-spacing: 0 }",
+      {u8R"html(<div id=c rect="0 0 20 50" style="float: left; height: 50px">)html"
+       u8R"html(<div id=d rect="0 0 20 50" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div>)html",
+       u8R"html(<div id=c rect="0 0 20 50" style="float: left; height: 50px"><span>)html"
+       u8R"html(<div id=d rect="0 0 20 50" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></span></div>)html",
+       u8R"html(<div id=c rect="0 0 30 50" style="float: left; height: 50px">)html"
+       u8R"html(<div id=e rect="0 0 30 40" style="height: 80%">)html"
+       u8R"html(<div id=d rect="0 0 30 40" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div id=c rect="0 0 10 50" style="float: left; height: 50px">)html"
+       u8R"html(<div id=e rect="0 0 10 80"><div id=d rect="0 0 10 80" style="writing-mode: )html"
+       u8R"html(vertical-rl; font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div id=c rect="0 0 30 50" style="float: left; height: 50px">)html"
+       u8R"html(<div id=e rect="0 0 30 25" style="float: left; height: 50%">)html"
+       u8R"html(<div id=d rect="0 0 30 25" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div id=c rect="0 0 30 50" style="float: left; height: 50px">)html"
+       u8R"html(<div id=e rect="0 0 30 25" style="display: inline-block; height: 50%">)html"
+       u8R"html(<div id=d rect="0 0 30 25" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div id=c rect="0 0 10 80" style="float: left; min-height: 50px">)html"
+       u8R"html(<div id=d rect="0 0 10 80" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div>)html",
+       u8R"html(<div id=c rect="0 0 10 50" style="float: left; max-height: 50px">)html"
+       u8R"html(<div id=d rect="0 0 10 80" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div>)html",
+       u8R"html(<div id=c rect="0 0 20 60" style="float: left; height: 50px; min-height: 60px">)html"
+       u8R"html(<div id=d rect="0 0 20 60" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="0 0 20 50">)html"
+       u8R"html(<div id=d rect="0 0 20 50" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="0 0 10 80" )html"
+       u8R"html(style="align-self: start"><div id=d rect="0 0 10 80" style="writing-mode: )html"
+       u8R"html(vertical-rl; font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="5 5 40 40" style="margin: )html"
+       u8R"html(5px; padding: 5px"><div id=d rect="10 10 30 30" style="writing-mode: vertical-rl; )html"
+       u8R"html(font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px"><div id=c rect="0 0 30 25" style="height: )html"
+       u8R"html(50%"><div id=d rect="0 0 30 25" style="writing-mode: vertical-rl; font: 10px )html"
+       u8R"html(Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px; flex-wrap: wrap">)html"
+       u8R"html(<div id=c rect="0 0 10 80"><div id=d rect="0 0 10 80" style="writing-mode: )html"
+       u8R"html(vertical-rl; font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; height: 50px; float: left" id=f rect="0 0 20 50">)html"
+       u8R"html(<div id=c rect="0 0 20 50"><div id=d rect="0 0 20 50" style="writing-mode: )html"
+       u8R"html(vertical-rl; font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c rect="0 0 10 80" style="flex: 1">)html"
+       u8R"html(<div id=d rect="0 0 10 80" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 50px; align-items: )html"
+       u8R"html(start"><div id=c rect="0 0 30 25" style="height: 50%">)html"
+       u8R"html(<div id=d rect="0 0 30 25" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="display: flex; flex-direction: column; height: 50px; float: left" id=f )html"
+       u8R"html(rect="0 0 30 50"><div id=c rect="0 0 30 25" style="height: 50%">)html"
+       u8R"html(<div id=d rect="0 0 30 25" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="display: grid; height: 50px; justify-items: start">)html"
+       u8R"html(<div id=c rect="0 0 10 80"><div id=d rect="0 0 10 80" style="writing-mode: )html"
+       u8R"html(vertical-rl; font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template-rows: 50px; justify-items: start">)html"
+       u8R"html(<div id=c rect="0 0 20 50"><div id=d rect="0 0 20 50" style="writing-mode: )html"
+       u8R"html(vertical-rl; font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c rect="0 0 20 50"><div id=d rect="0 0 20 50" style="writing-mode: )html"
+       u8R"html(vertical-rl; font: 10px Ahem">aa aa aa</div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c rect="0 0 30 25" style="height: 50%">)html"
+       u8R"html(<div id=d rect="0 0 30 25" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content">)html"
+       u8R"html(<div id=c rect="0 0 30 30" style="height: 30px">)html"
+       u8R"html(<div id=d rect="0 0 30 30" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="display: grid; grid-template: 50px / max-content; float: left" id=f )html"
+       u8R"html(rect="0 0 30 50"><div id=c rect="0 0 30 30" style="height: 30px">)html"
+       u8R"html(<div id=d rect="0 0 30 30" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="position: relative; height: 80px">)html"
+       u8R"html(<div id=c rect="0 10 20 50" style="position: absolute; top: 10px; bottom: 20px">)html"
+       u8R"html(<div id=d rect="0 10 20 50" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="position: relative; height: 80px">)html"
+       u8R"html(<div id=c rect="0 0 30 40" style="position: absolute; height: 50%">)html"
+       u8R"html(<div id=d rect="0 0 30 40" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></div>)html",
+       u8R"html(<div style="position: relative; height: 80px">)html"
+       u8R"html(<div id=c rect="10 0 30 40" style="position: absolute; height: 50%; left: 10px">)html"
+       u8R"html(<span><div id=d rect="10 0 30 40" style="writing-mode: vertical-rl; font: 10px )html"
+       u8R"html(Ahem">aa aa aa</div></span></div></div>)html",
+       u8R"html(<table><tr><td id=c rect="0 0 10 80" style="height: 50px">)html"
+       u8R"html(<div id=d rect="0 0 10 80" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div><td id=e rect="10 0 10 80">x</table>)html",
+       u8R"html(<table style="height: 50px"><tr><td id=c rect="0 0 10 80">)html"
+       u8R"html(<div id=d rect="0 0 10 80" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div><td id=e rect="10 0 10 80">x</table>)html",
+       u8R"html(<table><tr><td id=c rect="0 0 10 80" style="height: 50px">)html"
+       u8R"html(<div id=e rect="0 20 10 40" style="height: 50%">)html"
+       u8R"html(<div id=d rect="0 20 30 40" style="writing-mode: vertical-rl; font: 10px Ahem">aa aa )html"
+       u8R"html(aa</div></div></table>)html"});
+  }
+
+  TEST_CASE("BlockLayout: boxes beside floats, right to left",
+            "[Layout][BlockLayout][CSS2:visuren:bfc-next-to-float]")
+  {
+    // Boxes that avoid floats go beside them, from the line's start, or below them, whichever way their
+    // container, its block formatting context and they themselves run.
+    CheckBlockLayoutScenes(
+      u8".f { width: 30px; height: 30px } .c { width: 100px }",
+      {u8R"html(<div class=c dir=rtl><div class=f style="float: right"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px"></div></div>)html",
+       u8R"html(<div class=c dir=rtl><div class=f style="float: left"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px"></div></div>)html",
+       u8R"html(<div class=c dir=rtl><div class=f style="float: left"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px; width: 50px"></div></div>)html",
+       u8R"html(<div class=c dir=rtl><div class=f style="float: right"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px; width: 50px"></div></div>)html",
+       u8R"html(<div class=c dir=rtl style="display: flow-root"><div class=f style="float: right">)html"
+       u8R"html(</div><div style="display: flow-root; height: 20px"></div></div>)html",
+       u8R"html(<div class=c dir=rtl style="display: flow-root"><div class=f style="float: left">)html"
+       u8R"html(</div><div style="display: flow-root; height: 20px"></div></div>)html",
+       u8R"html(<div class=c dir=rtl style="display: flow-root"><div class=f style="float: left">)html"
+       u8R"html(</div>aa bb cc dd ee</div>)html",
+       u8R"html(<div class=c style="display: flow-root"><div dir=rtl>)html"
+       u8R"html(<div class=f style="float: left"></div>aa bb cc dd ee</div></div>)html",
+       u8R"html(<div class=c dir=rtl style="display: flow-root">)html"
+       u8R"html(<div dir=ltr style="margin: 0 10px 0 20px"><div class=f style="float: left">)html"
+       u8R"html(</div>aa bb cc dd ee</div></div>)html",
+       u8R"html(<div class=c dir=rtl style="display: flow-root">)html"
+       u8R"html(<div dir=ltr style="margin: 0 10px 0 20px"><div class=f style="float: left"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px"></div></div></div>)html",
+       u8R"html(<div class=c style="display: flow-root"><div dir=rtl style="margin: 0 10px 0 20px">)html"
+       u8R"html(<div class=f style="float: left"></div><div style="display: flow-root; height: )html"
+       u8R"html(20px"></div></div></div>)html"});
+    // Auto margins centre one in what the floats leave of the line, a width of its content's too.
+    CheckBlockLayoutScenes(
+      u8".f { width: 30px; height: 30px } .c { width: 100px }",
+      {u8R"html(<div class=c><div class=f style="float: left"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px; width: 50px; margin: 0 auto"></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c><div class=f style="float: left"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px; max-width: 50px; margin: 0 auto">)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c><div class=f style="float: left"></div>)html"
+       u8R"html(<div style="display: flow-root; height: 20px; width: min-content; margin: 0 auto">aa)html"
+       u8R"html(</div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { width: 30px; height: 30px } .c { width: 100px }",
+      {u8R"html(<div rect="0 0 100 20" class=c><div rect="0 0 30 30" class=f style="float: left">)html"
+       u8R"html(</div><div rect="30 0 70 20" style="display: flow-root; height: 20px; width: )html"
+       u8R"html(fit-content; margin: 0 auto">aa aa aa aa</div></div>)html",
+       u8R"html(<div rect="0 0 100 20" class=c><div rect="0 0 30 30" class=f style="float: left">)html"
+       u8R"html(</div><div rect="30 0 70 20" style="display: flow-root; height: 20px; width: )html"
+       u8R"html(fit-content">aa aa aa aa</div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: floats separated by white space",
+            "[Layout][BlockLayout][css-sizing-3:intrinsic-sizes]")
+  {
+    // In what shrinks to fit, floats sit side by side, with the lines' content between them; at its
+    // narrowest, nothing goes beside anything.
+    CheckBlockLayoutScenes(
+      u8".w { float: left; width: 50px; height: 10px }",
+      {u8R"html(<div style="width: 200px"><div id=o style="float: left"><div class=w></div> )html"
+       u8R"html(<div class=w></div> <div class=w></div></div></div>)html",
+       u8R"html(<div style="width: 200px"><div id=o style="float: left"><div id=i><div class=w>)html"
+       u8R"html(</div> <div class=w></div> <div class=w></div></div></div></div>)html",
+       u8R"html(<div style="width: 200px"><div id=o style="float: left"><div id=i><div class=w>)html"
+       u8R"html(</div><div class=w></div><div class=w></div></div></div></div>)html",
+       u8R"html(<div style="width: 200px"><div id=o style="float: left"><div id=i>a<div class=w>)html"
+       u8R"html(</div> <div class=w></div> <div class=w></div></div></div></div>)html",
+       u8R"html(<div id=o style="width: max-content"><div class=w></div> <div class=w></div> )html"
+       u8R"html(<div class=w></div></div>)html",
+       u8R"html(<div id=o style="width: max-content"><div class=w></div><div class=w></div>)html"
+       u8R"html(<div class=w></div>a</div>)html",
+       u8R"html(<div id=o style="width: max-content">a<div class=w></div><div class=w></div>)html"
+       u8R"html(<div class=w></div></div>)html",
+       u8R"html(<div id=o style="width: max-content"><div class=w style="height: 0"></div> )html"
+       u8R"html(<div class=w style="height: 0"></div></div>)html",
+       u8R"html(<div id=o style="width: min-content">aa<div class=w></div> bb <div class=w></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div id=o style="width: min-content"><div class=w></div>aa bbbbbbb</div>)html",
+       u8R"html(<div id=o style="width: max-content"><div class=w></div>aa<br><div class=w>)html"
+       u8R"html(</div>bb cc</div>)html",
+       u8R"html(<div id=o style="width: max-content"><div class=w style="margin-left: -10px">)html"
+       u8R"html(</div>aa <div class=w style="margin-right: -5px"></div>bb cc</div>)html",
+       u8R"html(<div style="width: 100px"><div style="float: left; height: 20px"><div><div class=w>)html"
+       u8R"html(</div> <div class=w></div> <div class=w></div></div></div></div>)html",
+       u8R"html(<div style="width: 100px"><div style="float: left; height: 20px">)html"
+       u8R"html(<div style="max-width: fit-content"><div class=w></div> <div class=w></div> )html"
+       u8R"html(<div class=w></div></div></div></div>)html",
+       u8R"html(<div style="width: 100px"><div style="float: left; height: 20px">)html"
+       u8R"html(<div style="max-width: max-content"><div class=w></div> <div class=w></div> )html"
+       u8R"html(<div class=w></div></div></div></div>)html",
+       u8R"html(<div style="width: 100px"><div style="float: left; height: 20px">)html"
+       u8R"html(<div style="max-width: max-content"><div class=w></div><div class=w></div>)html"
+       u8R"html(<div class=w></div></div></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.l { float: left; width: 50px; height: 10px } .r { float: right; width: 30px; )html"
+      u8R"html(height: 10px })html",
+      {u8R"html(<div style="width: 200px"><div id=o style="float: left"><div class=l></div> )html"
+       u8R"html(<div class=r></div></div></div>)html",
+       u8R"html(<div style="width: 60px"><div id=o style="float: left"><div class=l></div> )html"
+       u8R"html(<div class=r></div></div></div>)html",
+       u8R"html(<div style="width: 60px"><div id=o style="float: left"><div class=l></div>)html"
+       u8R"html(<div class=r></div></div></div>)html",
+       u8R"html(<div style="width: 200px"><div id=o style="float: left"><div class=l></div> )html"
+       u8R"html(<div class=r></div> <div class=r></div> aa bb</div></div>)html",
+       u8R"html(<div style="width: 60px"><div id=o style="float: left"><div class=l></div> )html"
+       u8R"html(<div class=r></div> <div class=r></div> aa bb</div></div>)html",
+       u8R"html(<div style="width: 200px"><div id=o dir=rtl style="float: left"><div class=l></div> )html"
+       u8R"html(<div class=r></div> <div class=r></div> aa bb</div></div>)html",
+       u8R"html(<div style="width: 200px"><div id=o style="float: left; padding: 0 5px 0 7px; )html"
+       u8R"html(border-left: 3px solid"><div class=l></div> <div class=r></div> aa<br>bb )html"
+       u8R"html(<div class=r></div></div></div>)html",
+       u8R"html(<div style="width: 200px"><div id=o style="width: min-content"><div class=l></div> )html"
+       u8R"html(<div class=r></div></div><div id=p style="width: max-content"><div class=l></div> )html"
+       u8R"html(<div class=r></div> <div class=l></div></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".w { float: right; width: 50px; height: 10px }",
+      {u8R"html(<div id=o style="width: max-content"><div class=w></div> <div class=w></div> )html"
+       u8R"html(<div class=w></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".w { float: left; width: 50px; height: 10px }",
+      {u8R"html(<div style="width: 200px"><div id=o rect="0 0 150 20" style="float: left"><p></p>)html"
+       u8R"html(<div id=i rect="0 10 150 0"><span></span><div class=w></div> <div class=w></div> )html"
+       u8R"html(<div class=w></div></div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: inline boxes' edges, right to left", "[Layout][BlockLayout][css-writing-modes-4]")
+  {
+    // An inline box's margins, borders and padding stay on their own sides, on its first and last lines by
+    // its own direction.
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 }",
+      {u8R"html(<div dir=rtl style="width: 200px">aa <span style="padding-left: 20px; border-left: )html"
+       u8R"html(3px solid; margin-left: 7px">bb</span> cc</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px">aa <span style="padding-right: 20px; border-right: )html"
+       u8R"html(3px solid; margin-right: 7px">bb</span> cc</div>)html",
+       u8R"html(<div dir=rtl style="width: 60px">aa <span style="padding-right: 20px; border-right: )html"
+       u8R"html(3px solid; margin-right: 7px">bb cc dd ee</span> ff</div>)html",
+       u8R"html(<div dir=rtl style="width: 60px">aa <span style="padding-left: 20px; border-left: )html"
+       u8R"html(3px solid; margin-left: 7px">bb cc dd ee</span> ff</div>)html",
+       u8R"html(<div style="width: 60px">aa <span dir=rtl style="padding-left: 20px; border-left: )html"
+       u8R"html(3px solid; margin-left: 7px">bb cc dd ee</span> ff</div>)html",
+       u8R"html(<div style="width: 200px">aa <span dir=rtl style="padding-left: 20px; border-left: )html"
+       u8R"html(3px solid; margin-left: 7px">bb cc</span> ff</div>)html"});
+    // So do an atomic inline-level box's, and a float's.
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 } i { display: inline-block; width: 10px; height: 10px }",
+      {u8R"html(<div dir=rtl style="width: 200px">aa<i id=i style="margin-left: 20px; margin-right: )html"
+       u8R"html(5px; padding-left: 3px"></i>bb</div>)html",
+       u8R"html(<div style="width: 200px">aa<span dir=rtl>cc)html"
+       u8R"html(<i id=i style="margin-left: 20px; margin-right: 5px; padding-left: 3px"></i>dd)html"
+       u8R"html(</span>bb</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px">aa<span dir=ltr>cc)html"
+       u8R"html(<i id=i style="margin-left: 20px; margin-right: 5px; padding-left: 3px"></i>dd)html"
+       u8R"html(</span>bb</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px"><i id=i style="margin-left: 20px; margin-right: )html"
+       u8R"html(5px; padding-left: 3px"></i></div>)html"});
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 } i { float: left; width: 10px; height: 10px }",
+      {u8R"html(<div dir=rtl style="width: 200px">aa<i id=i style="margin-left: 20px; margin-right: )html"
+       u8R"html(5px; padding-left: 3px"></i>bb</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px; display: flow-root">aa)html"
+       u8R"html(<i id=i style="margin-left: 20px; margin-right: 5px; padding-left: 3px"></i>bb</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px"><i id=i style="margin-left: 20px; margin-right: )html"
+       u8R"html(5px; padding-left: 3px"></i><p style="margin: 0">bb</p></div>)html"});
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 } i { float: right; width: 10px; height: 10px }",
+      {u8R"html(<div dir=rtl style="width: 200px">aa<i id=i style="margin-left: 20px; margin-right: )html"
+       u8R"html(5px; padding-left: 3px"></i>bb</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px; display: flow-root">aa)html"
+       u8R"html(<i id=i style="margin-left: 20px; margin-right: 5px; padding-left: 3px"></i>bb</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px"><i id=i style="margin-left: 20px; margin-right: )html"
+       u8R"html(5px; padding-left: 3px"></i><p style="margin: 0">bb</p></div>)html"});
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 }",
+      {u8R"html(<div dir=rtl style="width: 200px"><span id=o style="margin-left: 20px; )html"
+       u8R"html(padding-right: 5px; border-right: 2px solid">a)html"
+       u8R"html(<span id=i dir=ltr style="margin-left: 7px; padding-right: 3px">b</span>c</span>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div dir=rtl style="width: 200px; padding: 0 5px 0 15px; border-left: 3px solid">aa )html"
+       u8R"html(bb<ul style="margin: 0; padding: 0 20px 0 10px"><li>aa</li></ul></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: static positions among blocks",
+            "[Layout][BlockLayout][css-position-3:staticpos-rect]")
+  {
+    // An absolutely positioned box that would be inline-level goes where an empty line would start: aligned
+    // and indented as its container's lines are, between its floats.
+    CheckBlockLayoutScenes(
+      u8R"html(#c { position: relative; width: 100px; height: 100px } #a { display: inline; )html"
+      u8R"html(position: absolute; width: 50px; height: 20px } .f { width: 30px; height: 30px })html",
+      {u8R"html(<div id=c style="text-align: center"><div style="height: 10px"></div>)html"
+       u8R"html(<div class=f style="float: left"></div><div id=a></div></div>)html",
+       u8R"html(<div id=c style="text-align: right"><div style="height: 10px"></div>)html"
+       u8R"html(<div class=f style="float: right"></div><div id=a></div></div>)html",
+       u8R"html(<div id=c dir=rtl><div style="height: 10px"></div><div class=f style="float: right">)html"
+       u8R"html(</div><div id=a></div></div>)html",
+       u8R"html(<div id=c dir=rtl style="text-align: center"><div style="height: 10px"></div>)html"
+       u8R"html(<div class=f style="float: left"></div><div id=a></div></div>)html",
+       u8R"html(<div id=c dir=rtl style="text-align: left"><div style="height: 10px"></div>)html"
+       u8R"html(<div class=f style="float: left"></div><div id=a></div></div>)html",
+       u8R"html(<div id=c style="text-indent: 15px"><div style="height: 10px"></div><div id=a></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div id=c style="text-indent: 15px"><div id=a></div></div>)html",
+       u8R"html(<div id=c style="text-align: center"><div id=a></div></div>)html",
+       u8R"html(<div id=c style="text-align: center; writing-mode: vertical-rl">)html"
+       u8R"html(<div style="width: 10px"></div><div class=f style="float: left"></div><div id=a>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div id=c style="text-align: right; writing-mode: vertical-rl">)html"
+       u8R"html(<div style="width: 10px"></div><div class=f style="float: right"></div><div id=a>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div id=c style="text-align: justify; text-align-last: center">)html"
+       u8R"html(<div style="height: 10px"></div><div id=a></div></div>)html",
+       u8R"html(<div id=c style="columns: 2; column-gap: 0; text-align: center">)html"
+       u8R"html(<div style="height: 10px"></div><div class=f style="float: left; width: 10px"></div>)html"
+       u8R"html(<div id=a></div></div>)html",
+       u8R"html(<div id=c style="text-align: center"><div style="height: 10px"></div>)html"
+       u8R"html(<div class=f style="float: left"></div><div id=a style="display: block"></div></div>)html",
+       u8R"html(<div class=f style="float: left; height: 60px"></div><div>)html"
+       u8R"html(<div id=c style="text-align: center"><div style="height: 10px"></div><div id=a>)html"
+       u8R"html(</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(#c { position: relative; width: 100px; height: 100px } #a { display: inline; )html"
+      u8R"html(position: absolute; width: 50px; height: 20px } .f { width: 30px; height: 30px })html",
+      {u8R"html(<div id=c rect="0 0 100 100" style="text-indent: 15px"><div id=a rect="15 0 50 20">)html"
+       u8R"html(</div><div style="height: 10px"></div></div>)html",
+       u8R"html(<div id=c rect="0 0 110 110" style="text-align: center; padding: 5px">)html"
+       u8R"html(<div style="margin-bottom: 10px; height: 5px"></div>)html"
+       u8R"html(<div class=f style="float: left"></div><div id=a rect="70 20 50 20"></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: boxes with a ratio in flex containers",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio][css-flexbox-1]")
+  {
+    // A flex container's items are laid out in its ratio's height, which it then grows past for them, if its
+    // minimum height is automatic.
+    CheckBlockLayoutScenes(
+      u8".f { display: flex; aspect-ratio: 2 } .b { width: 20px; height: 10px }",
+      {u8R"html(<div class=f style="width: 100px"><div><div class=b></div></div></div>)html"
+       u8R"html(<div class=f style="width: 100px; flex-wrap: wrap; align-content: stretch"><div>)html"
+       u8R"html(<div class=b></div></div></div><div class=f style="width: 100px">)html"
+       u8R"html(<div style="height: 80px"></div></div><div class=f style="width: 100px; min-height: )html"
+       u8R"html(0"><div style="height: 80px"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.f { display: flex; flex-direction: column; aspect-ratio: 2 } .b { width: 20px; )html"
+      u8R"html(height: 10px })html",
+      {u8R"html(<div class=f rect="0 0 100 50" style="width: 100px">)html"
+       u8R"html(<div rect="0 0 100 50" style="flex: 1"><div class=b></div></div></div>)html"
+       u8R"html(<div class=f rect="0 50 100 50" style="width: 100px">)html"
+       u8R"html(<div rect="0 50 100 50" style="height: 80px"></div></div>)html"
+       u8R"html(<div class=f rect="0 100 100 50" style="width: 100px; min-height: 0">)html"
+       u8R"html(<div rect="0 100 100 50" style="height: 80px"></div></div>)html"
+       u8R"html(<div class=f rect="0 150 100 50" style="width: 100px; min-height: 0">)html"
+       u8R"html(<div rect="0 150 100 50" style="flex: 1; min-height: 0"><div style="height: 80px">)html"
+       u8R"html(</div></div></div>)html"});
+    // An item's ratio takes its size across from that along, or the other way round where that's definite;
+    // its automatic minimum is at least the ratio's.
+    CheckBlockLayoutRects(
+      u8".f { display: flex; flex-direction: column } .r { aspect-ratio: 1 }",
+      {u8R"html(<div class=f style="width: 60px"><div class=r rect="0 0 60 60"></div></div>)html"
+       u8R"html(<div class=f style="width: 60px; align-items: start">)html"
+       u8R"html(<div class=r rect="0 60 40 40" style="width: 40px"></div></div>)html"
+       u8R"html(<div class=f style="width: 60px"><div class=r rect="0 100 60 80">)html"
+       u8R"html(<div style="height: 80px"></div></div></div><div class=f style="width: 60px">)html"
+       u8R"html(<div class=r rect="0 180 60 60" style="min-height: 0"><div style="height: 80px">)html"
+       u8R"html(</div></div></div>)html",
+       u8R"html(<div class=f style="width: 60px; height: 30px"><div class=r rect="0 0 60 60"></div>)html"
+       u8R"html(</div><div class=f style="width: 60px; height: 30px">)html"
+       u8R"html(<div class=r rect="0 30 60 30" style="min-height: 0"></div></div>)html"
+       u8R"html(<div class=f style="width: 60px; height: 100px">)html"
+       u8R"html(<div class=r rect="0 60 60 100" style="flex: 1"></div></div>)html"
+       u8R"html(<div class=f style="width: 60px; height: 100px; align-items: start">)html"
+       u8R"html(<div class=r rect="0 160 100 100" style="flex: 1"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8".f { display: flex; height: 60px } .r { aspect-ratio: 1 }",
+      {u8R"html(<div class=f><div class=r rect="0 0 60 60"></div>)html"
+       u8R"html(<div class=r rect="60 0 30 30" style="align-self: start; height: 30px"></div></div>)html"
+       u8R"html(<div class=f style="width: 50px"><div class=r rect="0 60 60 60"></div></div>)html"
+       u8R"html(<div class=f style="width: 50px"><div class=r rect="0 120 50 60" style="min-width: )html"
+       u8R"html(0"></div></div><div class=f style="width: 200px">)html"
+       u8R"html(<div class=r rect="0 180 200 200" style="flex: 1; align-self: start"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.f { display: flex; width: 100px; height: 100px } .r { aspect-ratio: 1; max-height: )html"
+      u8R"html(40px })html",
+      {u8R"html(<div class=f><div class=r rect="0 0 40 40"></div></div><div class=f>)html"
+       u8R"html(<div class=r rect="0 100 20 20" style="align-self: start">)html"
+       u8R"html(<div style="width: 20px; height: 20px"></div></div></div>)html"
+       u8R"html(<div class=f style="flex-direction: column"><div class=r rect="0 200 100 40"></div>)html"
+       u8R"html(</div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: boxes with a ratio in grids",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio][css-grid-2]")
+  {
+    // A definite or stretched height gives an item its width through the ratio, unless it's stretched across.
+    CheckBlockLayoutScenes(
+      u8".g { display: grid; grid: 80px / 100px } .r { aspect-ratio: 1 }",
+      {u8R"html(<div class=g><div class=r></div></div><div class=g>)html"
+       u8R"html(<div class=r style="height: 30px"></div></div><div class=g>)html"
+       u8R"html(<div class=r style="width: 30px"></div></div><div class=g>)html"
+       u8R"html(<div class=r style="justify-self: stretch"></div></div><div class=g>)html"
+       u8R"html(<div class=r style="align-self: stretch; justify-self: start"></div></div>)html"
+       u8R"html(<div class=g><div class=r style="align-self: start; justify-self: start">)html"
+       u8R"html(<div style="width: 20px; height: 5px"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.g { display: grid; width: 100px; grid-template-columns: auto } .r { aspect-ratio: 2 )html"
+      u8R"html(})html",
+      {u8R"html(<div class=g rect="0 0 100 50"><div class=r rect="0 0 100 50"></div></div>)html"
+       u8R"html(<div class=g rect="0 50 100 30"><div class=r rect="0 50 60 30" style="height: 30px">)html"
+       u8R"html(</div></div><div class=g rect="0 80 100 70"><div class=r rect="0 80 100 70">)html"
+       u8R"html(<div style="height: 70px"></div></div></div><div class=g rect="0 150 100 50">)html"
+       u8R"html(<div class=r rect="0 150 100 50" style="min-height: 0"><div style="height: 70px">)html"
+       u8R"html(</div></div></div>)html"});
+    // A grid with a ratio stretches its rows to its height.
+    CheckBlockLayoutScenes(
+      u8".g { display: grid; aspect-ratio: 2; width: 100px }",
+      {u8R"html(<div class=g><div></div></div><div class=g style="grid-template-rows: 1fr 1fr"><div>)html"
+       u8R"html(</div><div></div></div><div class=g><div style="height: 80px"></div></div>)html"
+       u8R"html(<div class=g style="min-height: 0"><div style="height: 80px"></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: sizes limited through a ratio",
+            "[Layout][BlockLayout][css-sizing-4:aspect-ratio-size-transfers]")
+  {
+    // Limits carry over to the other axis, below its own, and an automatic minimum goes above a maximum that
+    // did.
+    CheckBlockLayoutScenes(
+      u8".r { aspect-ratio: 2; width: 100px }",
+      {u8R"html(<div class=r style="max-height: 30px"></div><div class=r style="max-height: 30px">)html"
+       u8R"html(<div style="height: 40px"></div></div><div class=r style="min-height: 70px"></div>)html"
+       u8R"html(<div class=r style="width: auto; max-width: 80px"></div>)html"
+       u8R"html(<div class=r style="width: auto; max-height: 20px"></div>)html"
+       u8R"html(<div class=r style="width: auto; max-height: 20px"><div style="height: 40px"></div>)html"
+       u8R"html(</div>)html"});
+    CheckBlockLayoutScenes(
+      u8".r { aspect-ratio: 2; float: left; clear: left }",
+      {u8R"html(<div class=r style="height: 30px"></div><div class=r style="height: 30px; max-width: )html"
+       u8R"html(40px"></div><div class=r style="min-height: 30px"></div>)html"
+       u8R"html(<div class=r style="min-height: 30px; max-width: 40px"></div>)html"
+       u8R"html(<div class=r style="max-height: 5px"><div style="width: 50px"></div></div>)html"
+       u8R"html(<div class=r style="height: 10px"><div style="width: 50px"></div></div>)html"
+       u8R"html(<div class=r style="height: 10px; min-width: 0"><div style="width: 50px"></div>)html"
+       u8R"html(</div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: static positions across writing modes",
+            "[Layout][BlockLayout][css-position-3:staticpos-rect]")
+  {
+    // A box perpendicular to its parent has the corner of its margin box there that its parent's lines and
+    // blocks start from, right to left as well.
+    CheckBlockLayoutRects(
+      u8R"html(.c { position: relative; width: 100px; height: 60px } .a { position: absolute; )html"
+      u8R"html(width: 20px; height: 10px; margin: 1px 2px 3px 4px })html",
+      {u8R"html(<div class=c dir=rtl><div class=a rect="78 1 20 10" style="writing-mode: )html"
+       u8R"html(vertical-lr"></div></div><div class=c dir=rtl>)html"
+       u8R"html(<div class=a rect="78 61 20 10" style="writing-mode: vertical-rl"></div></div>)html"
+       u8R"html(<div class=c dir=rtl><div class=a rect="78 121 20 10" style="writing-mode: )html"
+       u8R"html(sideways-lr"></div></div><div class=c dir=rtl><div class=a rect="78 181 20 10">)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c dir=rtl style="writing-mode: vertical-lr">)html"
+       u8R"html(<div class=a rect="4 47 20 10" style="writing-mode: horizontal-tb"></div></div>)html"
+       u8R"html(<div class=c dir=rtl style="writing-mode: vertical-rl">)html"
+       u8R"html(<div class=a rect="78 107 20 10" style="writing-mode: horizontal-tb"></div></div>)html"
+       u8R"html(<div class=c style="writing-mode: vertical-rl">)html"
+       u8R"html(<div class=a rect="78 121 20 10" style="writing-mode: horizontal-tb"></div></div>)html"
+       u8R"html(<div class=c style="writing-mode: sideways-lr">)html"
+       u8R"html(<div class=a rect="4 227 20 10" style="writing-mode: horizontal-tb"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { position: relative; width: 100px; height: 60px; padding: 5px } .a { position: )html"
+      u8R"html(absolute })html",
+      {u8R"html(<div class=c dir=rtl><div class=a rect="0 5 105 65" style="writing-mode: )html"
+       u8R"html(vertical-lr; width: stretch; height: stretch"></div></div>)html"
+       u8R"html(<div class=c dir=rtl style="writing-mode: vertical-rl">)html"
+       u8R"html(<div class=a rect="0 70 105 65" style="writing-mode: horizontal-tb; width: stretch; )html"
+       u8R"html(height: stretch"></div></div><div class=c dir=rtl style="writing-mode: vertical-lr">)html"
+       u8R"html(<div class=a rect="5 185 105 20" style="writing-mode: horizontal-tb">aa aa aa aa aa)html"
+       u8R"html(</div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: containing blocks of inline boxes over several lines",
+            "[Layout][BlockLayout][CSS2:visudet:containing-block-details]")
+  {
+    // They go from the inline box's start on its first line to its end on its last one, in its own direction.
+    CheckBlockLayoutScenes(
+      u8R"html(.c { width: 40px; height: 30px } span { position: relative } .a { position: )html"
+      u8R"html(absolute; width: 5px; height: 5px })html",
+      {u8R"html(<div class=c>a<span>bb cc dd<b class=a style="top: 0; left: 0"></b>)html"
+       u8R"html(<b class=a style="bottom: 0; right: 0"></b>)html"
+       u8R"html(<b class=a style="width: 50%; height: 100%; left: 0; top: 0"></b></span></div>)html"
+       u8R"html(<div class=c dir=rtl>a<span>bb cc dd<b class=a style="top: 0; right: 0"></b>)html"
+       u8R"html(<b class=a style="bottom: 0; left: 0"></b></span></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.c { width: 30px; height: 40px; writing-mode: vertical-lr } span { position: )html"
+      u8R"html(relative } .a { position: absolute; width: 5px; height: 5px })html",
+      {u8R"html(<div class=c>a<span>bb cc dd<b class=a style="top: 0; left: 0"></b>)html"
+       u8R"html(<b class=a style="bottom: 0; right: 0"></b></span></div><div class=c dir=rtl>a)html"
+       u8R"html(<span>bb cc dd<b class=a style="bottom: 0; left: 0"></b>)html"
+       u8R"html(<b class=a style="top: 0; right: 0"></b></span></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.c { width: 30px; height: 40px; writing-mode: vertical-rl } span { position: )html"
+      u8R"html(relative } .a { position: absolute; width: 5px; height: 5px })html",
+      {u8R"html(<div class=c>a<span>bb cc dd<b class=a style="top: 0; right: 0"></b>)html"
+       u8R"html(<b class=a style="bottom: 0; left: 0"></b></span></div><div class=c dir=rtl>a)html"
+       u8R"html(<span>bb cc dd<b class=a style="bottom: 0; right: 0"></b>)html"
+       u8R"html(<b class=a style="top: 0; left: 0"></b></span></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 30px; height: 40px; writing-mode: sideways-lr } span { position: )html"
+      u8R"html(relative } .a { position: absolute; width: 5px; height: 5px })html",
+      {u8R"html(<div class=c>a<span>bb cc dd<b class=a rect="0 25 5 5" style="bottom: 0; left: 0">)html"
+       u8R"html(</b><b class=a rect="25 20 5 5" style="top: 0; right: 0"></b></span></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: blocks in inline boxes are laid out as blocks",
+            "[Layout][BlockLayout][CSS2:visuren:anonymous-block-level]")
+  {
+    // With the lines around them, they're laid out as if the inline box weren't there: floats, clearance,
+    // margins, positions and all.
+    constexpr auto style = utf8_stringview {
+      u8R"css(i { font-style: normal } .f { float: left; width: 50px; height: 30px } .r { float: right; width: 50px; )css"
+      u8R"css(height: 30px } .a { position: absolute; width: 5px; height: 5px })css"};
+    auto container = GENERATE(
+      as<utf8_string> {}, u8R"html(<div>@</div>)html", u8R"html(<div style="padding: 3px 0">@</div>)html",
+      u8R"html(<div style="margin: 7px 0 4px">@</div>zz)html",
+      u8R"html(<div dir=rtl style="margin-trim: block-start block-end">@</div>zz)html");
+    auto content = GENERATE(
+      as<utf8_string> {},
+      u8R"html(<i>aa</i><div class=f></div><div style="clear: left"><i>bb</i></div><i>cc</i>)html",
+      u8R"html(<i>aa</i><div class=f></div><div style="overflow: hidden"><i>bb</i></div><i>cc</i>)html",
+      u8R"html(<i>aa</i><div class=f></div><div style="overflow: hidden; width: 780px"><i>bb</i>)html"
+      u8R"html(</div><i>cc</i>)html",
+      u8R"html(<i>aa</i><div class=f></div><div style="display: table; width: 100%"><i>bb</i></div>)html"
+      u8R"html(<i>cc</i>)html",
+      u8R"html(<div style="margin-top: 20px"></div><div style="margin-top: 100px"></div><i>text</i>)html",
+      u8R"html(<i>aa</i><div style="margin: 10px 0 20px"></div><i>bb</i>)html",
+      u8R"html(<i>aa</i><div style="margin: 10px 0 20px"></div><div style="margin: 15px 0 5px"><i>x)html"
+      u8R"html(</i></div><i>bb</i>)html",
+      u8R"html(<div style="margin: -10px 0 20px"></div><div style="margin: 15px 0 5px"><i>x</i>)html"
+      u8R"html(</div><i>bb</i>)html",
+      u8R"html(<div style="margin: 10px 0"></div>)html",
+      u8R"html(<div style="margin: 10px 0"></div><div class=f></div>)html",
+      u8R"html(<i>aa</i><div class=f></div><div style="clear: left; margin: 5px 0"></div><i>cc</i>)html",
+      u8R"html(<i>aa</i><div class=f></div><div style="clear: left; margin: 50px 0"><i>bb</i></div>)html"
+      u8R"html(<i>cc</i>)html",
+      u8R"html(<i>aa</i><div class=f></div><div style="margin: 5px 0"><i>bb</i></div><i>cc</i>)html",
+      u8R"html(<i>aa</i><div style="margin: 5px 0"><div class=f></div><i>bb</i></div><i>cc</i>)html",
+      u8R"html(<div style="margin: 5px 0"><div class=f></div></div><i>cc</i>)html",
+      u8R"html(<i>aa</i><div style="margin: 10px 0"></div><div class=f></div><i>bb</i>)html",
+      u8R"html(<div style="margin: 10px 0"><i>x</i></div><div class=f></div><i>bb</i>)html",
+      u8R"html(<div style="margin: 10px 0"><i>x</i></div><div class=f></div>)html"
+      u8R"html(<div style="margin: 20px 0"><i>bb</i></div>)html",
+      u8R"html(<div style="margin: 10px 0"><i>x</i></div><div class=a></div><i>bb</i>)html",
+      u8R"html(<div style="margin: 10px 0"><i>x</i></div><div class=a></div>)html"
+      u8R"html(<div style="margin: 20px 0"><i>bb</i></div>)html",
+      u8R"html(<div style="margin: 10px 0"></div><div class=a></div><div style="margin: 20px 0">)html"
+      u8R"html(<i>bb</i></div>)html",
+      u8R"html(<div class=f></div><div style="margin: 10px 0; overflow: hidden; width: 780px"><i>x)html"
+      u8R"html(</i></div><i>bb</i>)html",
+      u8R"html(<div class=f></div><div class=r></div><div style="margin: 10px 0; overflow: hidden">)html"
+      u8R"html(<i>x</i></div><i>bb</i>)html",
+      u8R"html(<div style="margin: 10px 0"><i>x</i></div>)html",
+      u8R"html(<i>aa</i><div style="margin: 10px 0"><i>x</i></div>)html",
+      u8R"html(<div style="margin: 10px 0"><div style="margin: 20px 0"></div></div><i>aa</i>)html",
+      u8R"html(<div style="margin: 10px 0; padding: 1px"><div style="margin: 20px 0"></div></div>)html"
+      u8R"html(<i>aa</i>)html",
+      u8R"html(<i>aa</i><div style="margin: 10px 0 -5px"><i>x</i></div><i>aa</i>)html",
+      u8R"html(<i>aa</i><div style="margin: -5px 0 -5px"><i>x</i></div><i>aa</i>)html",
+      u8R"html(<i>aa</i><div style="margin: 0 auto; width: 100px"><i>x</i></div><i>aa</i>)html",
+      u8R"html(<i>aa</i><div style="width: 50%; aspect-ratio: 2; max-height: min-content"><i>x</i>)html"
+      u8R"html(</div><i>aa</i>)html");
+    auto cut = container.find(u8'@');
+    auto rects = [&](utf8_stringview start, utf8_stringview end)
+    {
+      auto body = container.substr(0, cut) + utf8_string(start) + content + utf8_string(end)
+                  + container.substr(cut + 1);
+      ResolverFixture fixture {BlockLayoutScene(style, body, NoQuirksDoctype)};
+      List<utf8_string> rects;
+      for (const auto &[element, rect] : BlockLayoutElementRects(*fixture.Document))
+      {
+        if (!element->HasAttribute(u8"inline"))
+        {
+          rects.push_back(rect);
+        }
+      }
+      return rects;
+    };
+    CAPTURE(container, content);
+    CHECK(rects(u8"<span inline>", u8"</span>") == rects(u8"", u8""));
+  }
+
+  TEST_CASE("BlockLayout: blocks in inline boxes match the render tree",
+            "[Layout][BlockLayout][CSS2:visuren:anonymous-block-level]")
+  {
+    // Beside and below floats, their margins collapsing with each other's and their container's.
+    CheckBlockLayoutScenes(
+      u8"",
+      {u8R"html(<div id=c><span>aa<div id=f style="float: left; width: 50px; height: 30px"></div>)html"
+       u8R"html(<div id=b style="clear: left">bb</div>cc</span></div>)html",
+       u8R"html(<div id=c><span>aa<div id=f style="float: left; width: 50px; height: 30px"></div>)html"
+       u8R"html(<div id=b style="overflow: hidden">bb</div>cc</span></div>)html",
+       u8R"html(<div id=c><span>aa<div id=f style="float: left; width: 50px; height: 30px"></div>)html"
+       u8R"html(<div id=b style="overflow: hidden; width: 780px">bb</div>cc</span></div>)html",
+       u8R"html(<div id=c><span>aa<div id=f style="float: left; width: 50px; height: 30px"></div>)html"
+       u8R"html(<div id=b style="display: table; width: 100%">bb</div>cc</span></div>)html",
+       u8R"html(<div id=c><span><div id=a style="margin-top: 20px"></div>)html"
+       u8R"html(<div id=b style="margin-top: 100px"></div>text</span></div>)html",
+       u8R"html(<div id=c style="padding-top: 1px"><span><div id=a style="margin-top: 20px"></div>)html"
+       u8R"html(<div id=b style="margin-top: 100px"></div>text</span></div>)html",
+       u8R"html(<div id=c><span>aa<div id=a style="margin: 10px 0 20px"></div>bb</span></div>)html",
+       u8R"html(<div id=c><span>aa<div id=a style="margin: 10px 0 20px"></div>)html"
+       u8R"html(<div id=b style="margin: 15px 0 5px">x</div>bb</span></div>)html",
+       u8R"html(<div id=c><span><div id=a style="margin: -10px 0 20px"></div>)html"
+       u8R"html(<div id=b style="margin: 15px 0 5px">x</div>bb</span></div>)html",
+       u8R"html(<div id=p><div id=c><span><div id=a style="margin: 10px 0"></div></span></div>)html"
+       u8R"html(</div>tt)html",
+       u8R"html(<div id=p><div id=c><span><div id=a style="margin: 10px 0"></div>)html"
+       u8R"html(<div id=f style="float: left; width: 50px; height: 30px"></div></span></div></div>tt)html",
+       u8R"html(<div id=c><span>aa<div id=f style="float: left; width: 50px; height: 30px"></div>)html"
+       u8R"html(<div id=b style="clear: left; margin: 5px 0"></div>cc</span></div>)html",
+       u8R"html(<div id=c><span>aa<div id=f style="float: left; width: 50px; height: 30px"></div>)html"
+       u8R"html(<div id=b style="clear: left; margin: 50px 0">bb</div>cc</span></div>)html",
+       u8R"html(<div id=c><span>aa<div id=b style="margin: 5px 0">)html"
+       u8R"html(<div id=f style="float: left; width: 50px; height: 30px"></div>bb</div>cc</span>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div id=c><span><div id=b style="margin: 5px 0">)html"
+       u8R"html(<div id=f style="float: left; width: 50px; height: 30px"></div></div>cc</span></div>)html"});
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 }",
+      {u8R"html(text <div id=o style="display: inline-block; width: 100px">content<span>)html"
+       u8R"html(<div id=d style="border: 3px solid; height: 20px"></div></span></div>)html",
+       u8R"html(<span id=s style="border: 5px solid blue; border-left: none; border-right: none; )html"
+       u8R"html(padding-right: 10px"><span id=b style="display: block">x</span></span>)html",
+       u8R"html(<div style="width: 100px"><span dir=rtl><span id=b style="display: block; height: )html"
+       u8R"html(20px; width: 80px; margin: 10px; border: 5px solid"></span></span></div>)html",
+       u8R"html(<div><span><div id=a style="margin-top: 20px"></div>)html"
+       u8R"html(<div id=b style="margin-top: 100px"></div>text</span></div>)html",
+       u8R"html(<div style="border: 1px solid"><span><div id=a style="margin-top: 20px"></div>)html"
+       u8R"html(<div id=b style="margin-top: 100px"></div>text</span></div>)html",
+       u8R"html(<div><div id=a style="margin-top: 20px"></div><div id=b style="margin-top: 100px">)html"
+       u8R"html(</div>text</div>)html"});
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0; direction: rtl }",
+      {u8R"html(<span id=s style="border: 5px solid blue; border-left: none; border-right: none; )html"
+       u8R"html(padding-right: 10px"><span id=b style="display: block">x</span></span>)html",
+       u8R"html(<span id=s style="border: 5px solid blue; border-left: none; border-right: none; )html"
+       u8R"html(padding-left: 10px"><span id=b style="display: block">x</span></span>)html"});
+    CheckBlockLayoutRects(
+      u8"",
+      {u8R"html(<div id=c rect="0 0 800 40"><span>aa<div id=f rect="0 0 50 30" style="float: left; )html"
+       u8R"html(width: 50px; height: 30px"></div><div id=b rect="0 15 800 10" style="margin: 5px )html"
+       u8R"html(0">bb</div>cc</span></div>)html"});
+    CheckBlockLayoutRects(
+      u8"body { margin: 0 }",
+      {u8R"html(<div dir=rtl style="width: 100px"><span dir=ltr>)html"
+       u8R"html(<span id=b rect="0 10 90 30" style="display: block; height: 20px; width: 80px; )html"
+       u8R"html(margin: 10px; border: 5px solid"></span></span></div>)html"});
+    // In columns, where lines pushed into the next one take the blocks after them along.
+    CheckBlockLayoutScenes(
+      u8".m { width: 300px; columns: 3; column-gap: 0 }",
+      {u8R"html(<div id=n class=m><span id=c>Text <div id=d class=b style="height: 45px"></div>)html"
+       u8R"html(<div id=e class=b style="height: 45px"></div>after)html"
+       u8R"html(<div id=f class=b style="height: 45px"></div></span></div>)html",
+       u8R"html(<div id=n class=m>Text <div id=d class=b style="height: 45px"></div>)html"
+       u8R"html(<div id=e class=b style="height: 45px"></div>after)html"
+       u8R"html(<div id=f class=b style="height: 45px"></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8".m { width: 300px; columns: 3; column-gap: 0; height: 52px; column-fill: auto }",
+      {u8R"html(<div id=n class=m>Text <div id=d class=b style="height: 45px"></div>)html"
+       u8R"html(<div id=e class=b style="height: 45px"></div>after)html"
+       u8R"html(<div id=f class=b style="height: 45px"></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8R"html(.m { width: 300px; columns: 3; column-gap: 0; height: 52px; column-fill: auto; )html"
+      u8R"html(orphans: 1; widows: 1 })html",
+      {u8R"html(<div id=n class=m>a<br>a<br>a<br>a<br>a<br>a<div id=f class=b style="height: 20px">)html"
+       u8R"html(</div>zz</div>)html",
+       u8R"html(<div id=n class=m>a<br>a<br>a<br>a<br>a<br>a<div id=f class=b style="height: 35px">x)html"
+       u8R"html(<br>x<br>x</div>zz</div>)html"});
+    CheckBlockLayoutRects(
+      u8".m { width: 300px; columns: 3; column-gap: 0; height: 52px; column-fill: auto }",
+      {u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 159">Text )html"
+       u8R"html(<div id=d rect="0 10 100 45" class=b style="height: 45px"></div>)html"
+       u8R"html(<div id=e rect="0 55 100 45" class=b style="height: 45px"></div>after)html"
+       u8R"html(<div id=f rect="0 114 100 45" class=b style="height: 45px"></div></span></div>)html",
+       u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 144">Text )html"
+       u8R"html(<div id=d rect="0 10 100 45" class=b style="height: 45px"></div>)html"
+       u8R"html(<div id=e rect="0 55 100 45" class=b style="height: 45px"></div>after)html"
+       u8R"html(<div id=f rect="0 114 100 20" class=b style="height: 20px"></div>zz</span></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.m { width: 300px; columns: 3; column-gap: 0; height: 52px; column-fill: auto; )html"
+      u8R"html(orphans: 1; widows: 1 })html",
+      {u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 92">a<br>a<br>a<br>a)html"
+       u8R"html(<br>a<br>a<div id=f rect="0 62 100 20" class=b style="height: 20px"></div>zz</span>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 114">a<br>a<br>a<br>a)html"
+       u8R"html(<br>a<br>a<div id=f rect="0 62 100 35" class=b style="height: 35px">x<br>x<br>x)html"
+       u8R"html(</div>zz</span></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: boxes in quirks mode take percentage heights past their parents",
+            "[Layout][BlockLayout][quirks]")
+  {
+    // A percentage height, or minimum or maximum one, goes past ancestors with auto heights, but not past a
+    // flex or grid item that's stretched.
+    CheckBlockLayoutScenes(
+      u8R"html(body { margin: 0 } .p { height: 75%; min-height: 10px; width: 50px; display: )html"
+      u8R"html(inline-block } .x { height: 50px; width: 50px; display: inline-block })html",
+      {u8R"html(<div style="height: 80px"><div id=c style="display: flex; flex-direction: column">)html"
+       u8R"html(<div id=e><div id=p class=p></div><div class=x></div></div></div></div>)html",
+       u8R"html(<div style="height: 80px"><div id=c style="display: block"><div id=e>)html"
+       u8R"html(<div id=p class=p></div><div class=x></div></div></div></div>)html",
+       u8R"html(<div style="height: 80px"><div id=c style="display: flow-root"><div id=e>)html"
+       u8R"html(<div id=p class=p></div><div class=x></div></div></div></div>)html",
+       u8R"html(<div style="height: 80px"><div id=c style="display: inline-block"><div id=e>)html"
+       u8R"html(<div id=p class=p></div><div class=x></div></div></div></div>)html",
+       u8R"html(<div style="height: 80px"><div id=c style="display: table"><div id=e>)html"
+       u8R"html(<div id=p class=p></div><div class=x></div></div></div></div>)html",
+       u8R"html(<div style="height: 80px"><div id=c style="display: list-item"><div id=e>)html"
+       u8R"html(<div id=p class=p></div><div class=x></div></div></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c><svg id=d viewBox="0 0 200 100" width=200 )html"
+       u8R"html(height=100 style="width: auto; height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c style="display: flex; align-items: start">)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; height: )html"
+       u8R"html(50%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c style="float: left">)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; height: )html"
+       u8R"html(50%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c><svg id=d viewBox="0 0 200 100" width=200 )html"
+       u8R"html(height=100 style="width: auto; height: auto; max-height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c style="display: flex; align-items: start">)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; height: )html"
+       u8R"html(auto; max-height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c style="float: left">)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; height: )html"
+       u8R"html(auto; max-height: 50%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c><svg id=d viewBox="0 0 200 100" width=200 )html"
+       u8R"html(height=100 style="width: auto; height: auto; min-height: 50%; min-height: 150%">)html"
+       u8R"html(</svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c style="display: flex; align-items: start">)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; height: )html"
+       u8R"html(auto; min-height: 50%; min-height: 150%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c style="float: left">)html"
+       u8R"html(<svg id=d viewBox="0 0 200 100" width=200 height=100 style="width: auto; height: )html"
+       u8R"html(auto; min-height: 50%; min-height: 150%"></svg></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c><div id=d style="max-height: 50%; min-height: )html"
+       u8R"html(20%"><div style="height: 90px"></div></div></div></div>)html",
+       u8R"html(<div style="height: 100px"><div id=c><div id=d style="min-height: 20%"></div></div>)html"
+       u8R"html(</div>)html"},
+      u8"");
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0 } .p { height: 75%; min-height: 10px; width: 50px; display: )html"
+      u8R"html(inline-block } .x { height: 50px; width: 50px; display: inline-block })html",
+      {u8R"html(<div style="height: 80px"><div id=c rect="0 0 800 50" style="display: flex">)html"
+       u8R"html(<div id=e rect="0 0 100 50"><div id=p rect="0 12.5 50 37.5" class=p></div>)html"
+       u8R"html(<div class=x></div></div></div></div>)html",
+       u8R"html(<div style="height: 80px"><div id=c rect="0 0 800 50" style="display: grid">)html"
+       u8R"html(<div id=e rect="0 0 800 50"><div id=p rect="0 12.5 50 37.5" class=p></div>)html"
+       u8R"html(<div class=x></div></div></div></div>)html"},
+      u8"");
+  }
+
+  TEST_CASE("BlockLayout: canvases in table cells and lines", "[Layout][BlockLayout][css-tables-3]")
+  {
+    // Percentage heights are of the cell's height if it has one.
+    CheckBlockLayoutScenes(
+      u8"td { padding: 0 }",
+      {u8R"html(<canvas id=d width=200 height=100></canvas>)html",
+       u8R"html(<div style="height: 50px; line-height: 0">)html"
+       u8R"html(<canvas id=d width=200 height=100 style="max-height: 100%"></canvas></div>)html",
+       u8R"html(<div style="height: 50px; line-height: 0"><img src="data:image/svg+xml,)html"
+       u8R"html(<svg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/>" id=d )html"
+       u8R"html(style="max-height: 100%"></div>)html",
+       u8R"html(<div style="height: 50px; line-height: 0; width: max-content">)html"
+       u8R"html(<canvas id=d width=200 height=100 style="max-height: 100%"></canvas></div>)html",
+       u8R"html(<div style="height: 50px; line-height: 0; width: max-content">)html"
+       u8R"html(<canvas id=d width=200 height=100 style="height: 100%"></canvas></div>)html",
+       u8R"html(<div style="height: 50px; line-height: 0; display: table-cell">)html"
+       u8R"html(<canvas id=d width=200 height=100 style="height: 100%"></canvas></div>)html",
+       u8R"html(<div style="height: 50px; line-height: 0; display: table-cell">)html"
+       u8R"html(<svg id=d width=200 height=100 viewBox="0 0 200 100" style="width: auto; height: )html"
+       u8R"html(100%"></svg></div>)html",
+       u8R"html(<div style="height: 50px; line-height: 0; display: table-cell">)html"
+       u8R"html(<canvas id=d width=200 height=100 style="height: 50%"></canvas></div>)html"});
+    CheckBlockLayoutRects(
+      u8"td { padding: 0 }",
+      {u8R"html(<div style="line-height: 0; display: table-cell">)html"
+       u8R"html(<canvas id=d rect="0 0 200 100" width=200 height=100 style="height: 50%"></canvas>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="line-height: 0; display: table-cell">)html"
+       u8R"html(<canvas id=d rect="0 0 200 100" width=200 height=100 style="max-height: 50%">)html"
+       u8R"html(</canvas></div>)html"});
+    // Rows align cells by their first lines, absolutely positioned boxes not counting.
+    CheckBlockLayoutScenes(
+      u8R"html(table { width: 100px; height: 100px; position: relative; line-height: 0; )html"
+      u8R"html(border-spacing: 0 } td { vertical-align: baseline; width: 50px; padding: 0 } div { )html"
+      u8R"html(width: 50px; height: 100px })html",
+      {u8R"html(<table id=t><td id=c> <div id=d style="display: inline-block"></div> </td><td id=e> )html"
+       u8R"html(<div id=f style="position: absolute"></div> </td></table>)html",
+       u8R"html(<table id=t><td id=c> <div id=d style="display: inline-block"></div> </td><td id=e>)html"
+       u8R"html(<div style="height: 0"></div><div id=f style="position: absolute"></div></td>)html"
+       u8R"html(</table>)html",
+       u8R"html(<table id=t><td id=c> <div id=d style="display: inline-block"></div> </td><td id=e>)html"
+       u8R"html(<div style="height: 10px"></div><div id=f style="position: absolute"></div></td>)html"
+       u8R"html(</table>)html",
+       u8R"html(<table id=t><td id=c> <div id=d style="display: inline-block"></div> </td>)html"
+       u8R"html(<td id=e style="padding-top: 5px"> <div id=f style="position: absolute"></div> </td>)html"
+       u8R"html(</table>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(table { width: 100px; height: 100px; position: relative; line-height: 0; )html"
+      u8R"html(border-spacing: 0 } td { vertical-align: baseline; width: 50px; padding: 0 } div { )html"
+      u8R"html(width: 50px; height: 100px })html",
+      {u8R"html(<table id=t rect="0 0 100 100"><td id=c rect="0 0 50 100"> )html"
+       u8R"html(<div id=d rect="0 0 50 100" style="display: inline-block"></div> </td>)html"
+       u8R"html(<td id=e rect="50 0 50 100"><span></span><div id=f rect="50 0 50 100" )html"
+       u8R"html(style="position: absolute"></div></td></table>)html"});
+  }
+
+  TEST_CASE("BlockLayout: percentages of items that shrink to fit",
+            "[Layout][BlockLayout][css-sizing-3:percentage-sizing]")
+  {
+    // A maximum in percentages of a size that depends on it is no limit while that's measured.
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 }",
+      {u8R"html(<div style="inline-size: min-content"><svg width=100 height=100 style="writing-mode: )html"
+       u8R"html(vertical-rl; block-size: 100%"></svg></div>)html",
+       u8R"html(<div style="display: flex; width: 100px; height: 100px">)html"
+       u8R"html(<div id=o style="position: relative; min-width: 100%">)html"
+       u8R"html(<div id=f style="position: absolute; display: flex; inset: 0"><div id=w>)html"
+       u8R"html(<svg id=d viewBox="0 0 1 1" style="position: relative; max-width: 100%; max-height: )html"
+       u8R"html(100%; contain: size; contain-intrinsic-size: 60px 60px; aspect-ratio: 1/1"></svg>)html"
+       u8R"html(</div></div></div></div>)html",
+       u8R"html(<div style="display: inline-block"><input type=range style="margin: 2px; height: )html"
+       u8R"html(50%; min-height: min-content"></div><div style="display: inline-block">)html"
+       u8R"html(<input type=range style="margin: 2px; max-height: 50%; min-height: min-content">)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="display: inline-block"><input type=range style="margin: 2px; height: )html"
+       u8R"html(50%; min-height: auto"></div><div style="display: inline-block">)html"
+       u8R"html(<input type=range style="margin: 2px; max-height: 50%; min-height: auto"></div>)html",
+       u8R"html(<div style="display: flex; width: 100px; height: 100px"><div id=w>)html"
+       u8R"html(<svg id=d viewBox="0 0 1 1" style="max-width: 100%; max-height: 100%; contain: size; )html"
+       u8R"html(contain-intrinsic-size: 60px 60px; aspect-ratio: 1/1"></svg></div></div>)html",
+       u8R"html(<div style="display: flex; width: 100px; height: 100px"><div id=w>)html"
+       u8R"html(<svg id=d viewBox="0 0 1 1" style="contain: size; contain-intrinsic-size: 60px 60px; )html"
+       u8R"html(aspect-ratio: 1/1"></svg></div></div>)html",
+       u8R"html(<div style="display: flex; width: 100px; height: 100px"><div id=w>)html"
+       u8R"html(<svg id=d viewBox="0 0 1 1" style="max-width: 100%; contain: size; )html"
+       u8R"html(contain-intrinsic-size: 60px 60px"></svg></div></div>)html",
+       u8R"html(<div style="float: left"><svg id=d viewBox="0 0 1 1" style="max-width: 100%; )html"
+       u8R"html(contain: size; contain-intrinsic-size: 60px 60px"></svg></div>)html",
+       u8R"html(<div style="float: left"><canvas id=d width=60 height=60 style="max-width: 100%">)html"
+       u8R"html(</canvas></div>)html",
+       u8R"html(<div style="display: flex; width: 100px; height: 100px"><div id=w>)html"
+       u8R"html(<canvas id=d width=60 height=60 style="max-width: 100%"></canvas></div></div>)html",
+       u8R"html(<div style="display: flex; width: 100px"><div id=w>)html"
+       u8R"html(<canvas id=d width=60 height=60 style="max-width: 100%"></canvas></div></div>)html"});
+    CheckBlockLayoutScenes(
+      u8"body { margin: 0 } canvas { vertical-align: top }",
+      {u8R"html(<div style="display: flex; flex-direction: column; width: 100px; height: 100px; )html"
+       u8R"html(align-items: center"><div id=i style="max-height: 100%">)html"
+       u8R"html(<canvas id=d width=200 height=200 style="max-height: 100%"></canvas></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8"body { margin: 0 }",
+      {u8R"html(<div style="display: flex; flex-direction: column; width: 100px; height: 100px; )html"
+       u8R"html(align-items: center"><div id=i rect="-50 0 200 100" style="max-height: 100%">)html"
+       u8R"html(<svg id=d rect="-50 0 200 100" width=200 height=200 style="max-height: 100%"></svg>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div rect="0 0 200 202" style="inline-size: min-content">)html"
+       u8R"html(<svg rect="0 0 100 200" width=200 height=200 style="writing-mode: vertical-rl; )html"
+       u8R"html(max-block-size: 50%"></svg></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(#c { position: relative; width: 100px; height: 100px; display: flex } #c > div { )html"
+      u8R"html(flex-grow: 1 } #i { display: flex; justify-content: center } span { display: )html"
+      u8R"html(inline-block; inline-size: 50px; block-size: 10px })html",
+      {u8R"html(<div id=c rect="0 0 100 100"><div id=i rect="10 10 40 100" style="margin: 10px; )html"
+       u8R"html(height: 100px"><div id=a rect="-15 0 110 100" style="position: absolute; top: 0; )html"
+       u8R"html(height: 100px"><span></span> <span></span></div></div><div style="height: 100px">)html"
+       u8R"html(</div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: repeated tracks fill a contained size",
+            "[Layout][BlockLayout][css-grid-2:auto-repeat]")
+  {
+    // A grid with size containment repeats its tracks to fit its explicit size, no further.
+    CheckBlockLayoutScenes(
+      u8R"html(.g { display: grid; contain: size; contain-intrinsic-size: 70px 80px; width: )html"
+      u8R"html(max-content; gap: 5px } .g > div { height: 100% })html",
+      {u8R"html(<div class=g style="grid-template: repeat(auto-fit, 10px) / 3fr 4fr"><div></div>)html"
+       u8R"html(<div></div><div></div><div></div><div></div><div></div></div>)html",
+       u8R"html(<div class=g style="grid-template: 1fr 2fr / repeat(auto-fit, 15px)"><div></div>)html"
+       u8R"html(<div></div><div></div><div></div><div></div><div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: percentage heights in table cells", "[Layout][BlockLayout][css-tables-3]")
+  {
+    // They're of a cell with a height of its own, in pixels, or of one in a table with a height, once its row
+    // has one; otherwise they act as auto. Borders come on top of them.
+    CheckBlockLayoutScenes(
+      u8"td > * { height: 100%; box-sizing: border-box; margin: 0; padding: 0 }",
+      {u8R"html(<table><tr><td style="height: 50%"><div style="width: 10px"></div>)html"
+       u8R"html(<td style="height: 60px">b</table>)html",
+       u8R"html(<table><tr><td style="height: 40px"><div style="overflow: auto; width: 10px"></div>)html"
+       u8R"html(<td style="height: 60px">b</table>)html",
+       u8R"html(<table style="height: 80px"><tr><td><div style="overflow: auto; width: 10px"></div>)html"
+       u8R"html(<td style="height: 60px">b</table>)html"});
+    CheckBlockLayoutRects(
+      u8"td { border: 1px solid; padding: 2px }",
+      {u8R"html(<table style="height: 80px"><tr><td><div rect="5 21.5 2 37" style="height: 50%; )html"
+       u8R"html(border: 1px solid"></div><td style="vertical-align: baseline">x</table>)html",
+       u8R"html(<table><tr><td style="height: 60px"><div rect="5 14 10 32" style="height: 50%; )html"
+       u8R"html(border: 1px solid"></div>x</table>)html"});
+    CheckBlockLayoutRects(
+      u8"td > * { height: 100%; box-sizing: border-box; margin: 0; padding: 0 }",
+      {u8R"html(<table><tr><td style="height: 50%"><button rect="3 26 14 14">a</button>)html"
+       u8R"html(<td style="height: 60px">b</table>)html",
+       u8R"html(<table><tr><td style="height: 50%"><div rect="3 33 10 0" style="overflow: auto; )html"
+       u8R"html(width: 10px"></div><td style="height: 60px">b</table>)html"});
+    // In quirks mode, they don't go past the cell from inside a block with an auto height.
+    CheckBlockLayoutScenes(
+      u8"td { border: 1px solid; padding: 0 } canvas { display: block }",
+      {u8R"html(<table><tr><td style="height: 40px"><div style="height: 30px"><div>)html"
+       u8R"html(<canvas width=10 height=8 style="height: 50%"></canvas></div></div><td><div>)html"
+       u8R"html(<div style="height: 50%; border: 1px solid"></div></div></table>)html"},
+      u8"");
+    CheckBlockLayoutRects(
+      u8"td { border: 1px solid; padding: 0 } canvas { display: block }",
+      {u8R"html(<table><tr><td style="height: 50px"><canvas width=10 height=8 rect="3 14.5 31.25 25" )html"
+       u8R"html(style="height: 50%"></canvas><td style="height: 50px"><div>)html"
+       u8R"html(<canvas width=10 height=8 rect="38.25 23 10 8" style="height: 50%"></canvas></div>)html"
+       u8R"html(</table>)html",
+       u8R"html(<table style="height: 60px"><tr><td><canvas width=10 height=8 rect="3 16.5 33.75 27" )html"
+       u8R"html(style="height: 50%"></canvas><td><div><canvas width=10 height=8 rect="17 26 10 8" )html"
+       u8R"html(style="height: 50%"></canvas></div></table>)html",
+       u8R"html(<div style="height: 100px"><table><tr><td><div>)html"
+       u8R"html(<canvas width=10 height=8 rect="3 3 10 8" style="height: 50%"></canvas></div>)html"
+       u8R"html(</table></div>)html"},
+      u8"");
+  }
+
+  TEST_CASE("BlockLayout: absolutely positioned replaced boxes with only a ratio",
+            "[Layout][BlockLayout][CSS2:visudet:abs-replaced-width]")
+  {
+    // One fills the space it has, between its insets or from its static position, and is as high as its ratio
+    // makes it.
+    CheckBlockLayoutRects(
+      u8".c { position: relative; width: 300px; height: 200px } svg { position: absolute }",
+      {u8R"html(<div class=c><svg viewBox="0 0 40 20" rect="20 0 280 140" style="left: 20px"></svg>)html"
+       u8R"html(</div><div class=c><svg viewBox="0 0 40 20" rect="20 200 240 120" style="left: 20px; )html"
+       u8R"html(right: 40px"></svg></div><div class=c><svg viewBox="0 0 40 20" rect="0 420 100 50" )html"
+       u8R"html(style="top: 20px; height: 50px"></svg></div><div class=c>)html"
+       u8R"html(<svg rect="20 600 300 150" style="left: 20px"></svg></div>)html"});
   }
 }

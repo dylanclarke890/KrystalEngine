@@ -198,8 +198,14 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 - `display: -webkit-box` and `-webkit-inline-box` (Compatibility) are parse errors: there's no legacy box layout or `-webkit-line-clamp`; use flex and `line-clamp`.
 
+- In the new pipeline, a cell's `max-width` limits how narrow its column can get as well as how wide it asks to be, as in Chrome: its content overflows it. CSS Tables has it limit only the most the cell asks for.
+- In the new pipeline, a column's fixed `width` isn't the least it can be, as in Chrome: a table too narrow for its columns narrows it to its cells' content. CSS Tables counts it in the column's minimum.
+- In the new pipeline, a scroll container with a percentage height in a table cell, where neither the cell nor its table has a height for it to resolve against, is as high as its content, as in Chrome. CSS Tables has it 0 high.
+- In the new pipeline, the bottom margins of a box's last children collapse with its own if its height is auto and comes to its content's, whatever its `min-height` and `max-height` say, and are dropped if those change it, as in Chrome. In CSS 2 they only collapse if `min-height` is zero, whatever `max-height` does, and otherwise add to the content's height.
+
 ### From Chrome
 
+- In the new pipeline, the fixed table layout keeps the width a cell of the first row or a column asks for between its `min-width` and `max-width`, as CSS Tables says and Firefox does (Chrome ignores the cell's `min-width`), and a column's `max-width` limits its width in both layouts (Chrome ignores it).
 - Inline layout snaps to whole pixels in the block direction: font metrics, line positions, list markers and the baselines that blocks, flex and grid items, tables and MathML take from their lines are integers, which can put lines a fraction of a pixel away from Chrome's. Subpixel inline layout (upstream's `SubpixelInlineLayoutEnabled`) isn't planned.
 - Ordered list markers sit a little further from their text than Chrome's (the `decorations` golden); this is marker layout, not painting.
 
@@ -211,6 +217,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - PDF isn't an image format: `Image::Create` makes SVG images from `image/svg+xml` and bitmaps from everything else, so a PDF is a broken image. A PDF renderer is too heavy for now; Chrome draws a PDF's first page.
 - Dashes follow SVG and canvas (an odd-length pattern is repeated, each contour restarts the pattern, a zero-length dash with round or square caps draws a dot or square, and an empty, negative, non-finite or zero-sum pattern strokes solid), except that more than 100,000 dashes on a contour strokes it solid (`detail::MaxDashes`). `StrokeStyle::MiterLimit` defaults to 10 (canvas's default; SVG's is 4), and a width of 0 strokes a hairline one target pixel wide, as Skia does (canvas callers skip such strokes).
 - Degenerate gradients (a line of zero length, or circles that coincide) are solid fills, as Skia's, where canvas paints nothing: the last colour when padded and the average colour when reflected or repeated. A padded radial gradient whose circles coincide but have a radius is the first colour inside the circle and the last outside.
+- A `clip-path` on an inline box in several pieces clips them all at once, with the first piece's box as its reference box, as in Chrome. The CSS working group resolved to clip each piece by its own box (w3c/csswg-drafts#6383), which isn't in the specification yet.
 - Compositing operators on draws are bounded, as Skia's: only what a draw covers changes, and antialiased edges blend over. A layer composited with an operator covers its whole clip.
 - A pattern that doesn't repeat along an axis (canvas's `repeat-x`, `repeat-y` and `no-repeat`) extends its edge texels along that axis (the shader clamps the coordinate); the canvas specification and Skia leave it transparent there.
 - `clipToImageBuffer` is drawn by Krystal.Booey as a layer that the mask's texture masks (`DestinationIn`) at the `Restore` or `EndTransparencyLayer` that ends it, where Skia and Core Graphics clip to the image's alpha directly. A buffer with no texture clips everything out.
@@ -278,7 +285,9 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - `getComputedTextLength` sums the fragments' unstretched widths, so `lengthAdjust="spacingAndGlyphs"` doesn't change it.
 - An `<svg>` element doesn't expose the window's event handlers, where SVG 2 includes `WindowEventHandlers` on it: as in Chrome and HTML's target algorithm, only the body and frameset elements reach the window, and `SetOnResize()` and the like on an `<svg>` are the element's own. Chrome forwards `onunload`, `onresize` and `onscroll` content attributes of an outermost `<svg>` to the window, but event handler content attributes are inert here. Set these on the window instead.
 - SVG 1.1's fonts (`<font>`, `<font-face>` and the other font elements) and `<cursor>` element aren't supported, as SVG 2 removed them. A `src` in `@font-face` with `format("svg")` is skipped as an unsupported format, as in Chrome, and a `cursor: url()` is always loaded as an image, never as a reference to a `<cursor>` element.
-- A `mask-image: url()` that references a `<mask>` draws the mask's content as an image (`SVGResourceImage`), so it masks by alpha rather than by luminance.
+- `mask-border` isn't applied to SVG elements, as in Chrome, though CSS Masking gives it to all the elements it lists for `mask`.
+- A percentage in a `<clipPath>`'s or `<mask>`'s content is of the viewport of the `<svg>` that it's in, as in Chrome, also when an HTML box refers to it; CSS Masking resolves it against the box's reference box.
+- An SVG element whose only mask layer refers to a `<mask>` that isn't there is painted unmasked, as in Chrome, where CSS Masking has it masked by transparent black.
 - Setting `SVGLength.value` or `SVGAngle.value` keeps the unit, converting the new value to it, as Chrome and Firefox do; SVG 2 makes the value a unitless number (a `calc()` length still becomes a number). Setting a length in a unit that can't be resolved (say `vw` without an associated element) throws a `NotSupportedError`, as in Chrome.
 - `systemLanguage` also matches each of the user's preferred languages by its primary language (`fr-CA` matches `fr` and `fr-FR`), as SVG 2's implementation note suggests a user interface add it and Chrome compares primary languages.
 - A same-document URL reference without a fragment (such as `href=""`) targets no element, as in Chrome, where SVG 2 makes it the root element.
@@ -293,6 +302,8 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 
 ### From Chrome
 
+- In the new pipeline, every SVG element that SVG 2 has establish a stacking context isolates the blended elements in it (an outermost `<svg>`, a `<use>` and an inner `<svg>` that clips, say); Chrome isolates only those in a group with an effect of its own. The outermost `<svg>` keeps its place in its flow, though.
+- In the new pipeline, a clip path or mask whose units are the bounding box (`objectBoundingBox`) is ignored on an element whose box has no width or no height, as SVG 2 has every such effect. Browsers make the element invisible instead.
 - `SVGClipPathElement` derives from `SVGGraphicsElement`, and `SVGMaskElement` and `SVGPatternElement` include `SVGTests`, as in Chrome: css-masking derives the clip path's interface from `SVGElement` with a `transform` of its own and gives neither it nor the mask's `SVGTests` (though their elements take the conditional processing attributes), and SVG 2 gives `<pattern>` no conditional processing attributes.
 - A `<marker>`'s `refX` or `refY` percentage is of its view box's size, as SVG 2 says, or without a view box of its viewport's, which SVG 2 doesn't cover.
 - A gradient takes its stops from the nearest gradient in its template chain that has `<stop>` children, as in Chrome, where SVG 2 takes the template's content only when the gradient has no children other than descriptive elements (so an `<animate>` child alone would leave it without stops), and through a shadow tree rather than reading the template's stops directly.

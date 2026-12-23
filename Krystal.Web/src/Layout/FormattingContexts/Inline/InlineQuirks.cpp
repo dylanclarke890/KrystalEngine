@@ -26,6 +26,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineQuirks.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
@@ -141,6 +142,14 @@ namespace krys::web::layout
       + (lineHeight() - fontHeight) / 2
       - InlineFormattingUtils::SnapToInt(primaryFontMetrics.CapHeight.value_or(0.f), floatBox)
       - floatBoxGeometry.MarginBorderAndPaddingBefore().ToFloat()};
+  }
+
+  bool InlineQuirks::ImagesStickToContent(Maybe<IntrinsicWidthMode> intrinsicWidthMode) const noexcept
+  {
+    const auto &root = GetFormattingContext().Root();
+    return intrinsicWidthMode == IntrinsicWidthMode::Minimum
+           && GetFormattingContext().GetLayoutState().InQuirksMode() && root.IsTableCell()
+           && root.Style().LogicalWidth().IsAuto();
   }
 
   bool InlineQuirks::ShouldCollapseLineBoxHeight(const Line::RunList &lineContent,

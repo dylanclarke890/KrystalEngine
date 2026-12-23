@@ -24,6 +24,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBRElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLButtonElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFieldSetElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -452,10 +453,16 @@ namespace krys::web::layout
           return nullptr;
         }
 
-        if (auto *htmlElement = DynamicDowncast<HTMLElement>(*element);
-            htmlElement && Is<HTMLImageElement>(*htmlElement))
+        if (auto *htmlElement = DynamicDowncast<HTMLElement>(*element))
         {
-          return CreateImageBox(Downcast<HTMLImageElement>(*htmlElement), *style);
+          if (auto *image = DynamicDowncast<HTMLImageElement>(*htmlElement))
+          {
+            return CreateImageBox(*image, *style);
+          }
+          if (auto *canvas = DynamicDowncast<HTMLCanvasElement>(*htmlElement))
+          {
+            return CreateCanvasBox(*canvas, *style);
+          }
         }
 
         // SVG is laid out in its outermost `<svg>`'s box, and is left out anywhere else.
@@ -714,6 +721,37 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief The replaced box of type @p type that @p element, styled @p style, generates: styled
+      /// @p boxStyle, with the natural size @p attributes gives or its size containment leaves it.
+      KRYS_NODISCARD UniquePtr<ElementBox> CreateReplacedBox(Element &element, Box::NodeType type,
+                                                             ElementBox::ReplacedAttributes attributes,
+                                                             const css::ComputedStyle &style,
+                                                             css::ComputedStyle boxStyle) noexcept
+      {
+        ApplyReplacedSizeContainment(attributes, element, style);
+        auto box = CreateUnique<ElementBox>(Box::ElementAttributes {type, Box::AnonymousBox::No},
+                                            krys::move(attributes), krys::move(boxStyle));
+        StartBox(*box);
+        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(element)));
+        return box;
+      }
+
+      /// @brief The box showing @p canvas's bitmap, as large as that.
+      /// @see https://html.spec.whatwg.org/multipage/canvas.html#the-canvas-element
+      KRYS_NODISCARD UniquePtr<Box> CreateCanvasBox(HTMLCanvasElement &canvas,
+                                                    const css::ComputedStyle &style) noexcept
+      {
+        auto boxStyle = ReplacedBoxStyle(style);
+        if (!boxStyle)
+        {
+          return nullptr;
+        }
+        auto attributes = ElementBox::ReplacedAttributes {.IntrinsicSize = LayoutSize(canvas.Size())};
+        attributes.IntrinsicSize.Scale(style.UsedZoom());
+        return CreateReplacedBox(canvas, Box::NodeType::ReplacedElement, krys::move(attributes), style,
+                                 krys::move(*boxStyle));
+      }
+
       /// @brief The outermost @p svg's box, whose natural size its `width` and `height` attributes give, or
       /// the defaults, and whose natural ratio is that size's or else its view box's.
       /// @see https://svgwg.org/svg2-draft/coords.html#SizingSVGInCSS
@@ -739,12 +777,8 @@ namespace krys::web::layout
             attributes.NaturalRatio = static_cast<double>(viewBox.Width()) / viewBox.Height();
           }
         }
-        ApplyReplacedSizeContainment(attributes, svg, style);
-        auto box = CreateUnique<ElementBox>(
-          Box::ElementAttributes {Box::NodeType::ReplacedElement, Box::AnonymousBox::No},
-          krys::move(attributes), krys::move(*boxStyle));
-        StartBox(*box);
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(svg)));
+        auto box = CreateReplacedBox(svg, Box::NodeType::ReplacedElement, krys::move(attributes), style,
+                                     krys::move(*boxStyle));
         auto content = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
           CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
@@ -825,12 +859,8 @@ namespace krys::web::layout
           attributes.IntrinsicSize.Scale(image.ImageDevicePixelRatio());
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
         }
-        ApplyReplacedSizeContainment(attributes, image, style);
-        auto box =
-          CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::Image, Box::AnonymousBox::No},
-                                   krys::move(attributes), krys::move(*boxStyle));
-        StartBox(*box);
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(image)));
+        auto box = CreateReplacedBox(image, Box::NodeType::Image, krys::move(attributes), style,
+                                     krys::move(*boxStyle));
         if (missingImage)
         {
           MissingImages.insert_or_assign(box.get(), krys::move(*missingImage));

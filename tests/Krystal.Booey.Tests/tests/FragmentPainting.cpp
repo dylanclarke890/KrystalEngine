@@ -3,6 +3,7 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
@@ -11,6 +12,8 @@
 
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
@@ -30,6 +33,8 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 
 #include <filesystem>
+#include <format>
+#include <initializer_list>
 #include <string>
 
 namespace krys::boo::tests
@@ -142,6 +147,54 @@ namespace krys::boo::tests
       }
       CHECK(comparison.PixelsOver == 0u);
     }
+
+    /// @brief Paints @p body, in a page with 8px margins and 16px text on 20px lines, with both engines.
+    KRYS_NODISCARD Pair<GoldenImage, GoldenImage> PaintSceneWithBoth(utf8_stringview body)
+    {
+      auto html =
+        utf8_string(u8"<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px 'Liberation Sans' }"
+                    u8"</style>");
+      html += body;
+      return PaintFragmentsAndRenderTree(krys::move(html));
+    }
+
+    /// @brief Checks that @p actual, scene @p index of those called @p name, is @p expected.
+    void CheckSceneIs(const std::string &name, size_t index, const GoldenImage &actual,
+                      const GoldenImage &expected)
+    {
+      auto comparison = CompareImages(actual, expected, 2u);
+      auto scene = std::format("{}-{}", name, index + 1);
+      INFO(scene << ": largest difference " << comparison.LargestDifference << ", " << comparison.PixelsOver
+                 << " pixels over 2");
+      if (comparison.PixelsOver > 0u)
+      {
+        (void)SavePng(GoldenOutputDirectory() / ("fragments." + scene + ".fragments.png"), actual);
+        (void)SavePng(GoldenOutputDirectory() / ("fragments." + scene + ".render-tree.png"), expected);
+      }
+      CHECK(comparison.PixelsOver == 0u);
+    }
+
+    /// @brief Checks that both engines paint each of @p bodies alike.
+    void CheckScenesMatchRenderTree(const std::string &name, std::initializer_list<utf8_stringview> bodies)
+    {
+      for (size_t index = 0; index < bodies.size(); ++index)
+      {
+        auto [actual, expected] = PaintSceneWithBoth(bodies.begin()[index]);
+        CheckSceneIs(name, index, actual, expected);
+      }
+    }
+
+    /// @brief Checks that the new pipeline paints the first of each of @p pairs, which the render tree paints
+    /// wrong, as the render tree paints the second.
+    void CheckScenesPaintLike(const std::string &name,
+                              std::initializer_list<Pair<utf8_stringview, utf8_stringview>> pairs)
+    {
+      for (size_t index = 0; index < pairs.size(); ++index)
+      {
+        const auto &[body, reference] = pairs.begin()[index];
+        CheckSceneIs(name, index, PaintSceneWithBoth(body).first, PaintSceneWithBoth(reference).second);
+      }
+    }
   }
 
   TEST_CASE("FragmentPainting: backgrounds and borders match the render tree's", "[FragmentPainting]")
@@ -193,9 +246,10 @@ namespace krys::boo::tests
       u8R"html(<p>And <span style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==); box-decoration-break: clone">cloned in each of its pieces</span>.</p>)html"
       u8R"html(<p style="font: bold 20px 'Liberation Sans'; background: linear-gradient(90deg, red, blue); background-clip: text; color: transparent">Clipped</p>)html"
       u8R"html(<p style="background: linear-gradient(red, blue) border-area; border: 6px dashed; color: transparent; height: 10px"></p>)html");
+    // The cells are whole pixels wide: the render tree softens a row's image where one ends between pixels.
     CheckFragmentPaintingMatchesRenderTree(
       "table-background-images",
-      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { padding: 4px; border: 1px solid }</style>)html"
+      u8R"html(<!DOCTYPE html><style>body { font: 14px "Liberation Sans"; margin: 8px } td { padding: 4px; border: 1px solid; width: 40px }</style>)html"
       u8R"html(<table style="border-spacing: 3px"><col style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 2px 2px"><tbody style="background: linear-gradient(to right, #fcc, #ccf)">)html"
       u8R"html(<tr style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat 50% 0"><td>One</td><td>Two</td><td>Three</td></tr>)html"
       u8R"html(<tr><td>Four</td><td style="background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) no-repeat 100% 100%">Five</td><td>Six</td></tr></tbody></table>)html"
@@ -2763,8 +2817,8 @@ namespace krys::boo::tests
       "svg hidden roots and dots",
       u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
       u8R"html(g { vertical-align: top }</style><svg width=200 height=100 style="visibility:h)html"
-      u8R"html(idden"><rect width=30 height=30 /><rect x=40 width=30 height=30 visibility=vis)html"
-      u8R"html(ible /></svg><svg width=50 height=50 style="visibility:hidden;border:4px solid)html"
+      u8R"html(idden"><rect width=30 height=30 /><rect x=40 width=30 height=30 /></svg>)html"
+      u8R"html(<svg width=50 height=50 style="visibility:hidden;border:4px solid)html"
       u8R"html("><rect width=30 height=30 /></svg><br><svg width=200 height=100 stroke=red st)html"
       u8R"html(roke-width=20><path d="M20 20h0" stroke-linecap=round /><path d="M60 20h0" str)html"
       u8R"html(oke-linecap=square /><path d="M100 20h0" /><path d="M20 60z M60 60h0 M100 60h3)html"
@@ -3283,5 +3337,1223 @@ namespace krys::boo::tests
       CHECK(pixel(5, 55) == Array<uint8, 4> {0, 0, 255, 255});
       CHECK(pixel(15, 55) == Array<uint8, 4> {0, 0, 255, 255});
     }
+  }
+
+  TEST_CASE("FragmentPainting: SVG clip paths match the render tree's",
+            "[FragmentPainting][SVG][css-masking:the-clip-path]")
+  {
+    // Of one path, or shapes with or without clip paths of their own, `use`s of them, in user space or the
+    // bounding box, on shapes, groups, inner `<svg>`s, markers and an outermost one. One with nothing in it
+    // clips everything, and a reference to anything else nothing.
+    CheckScenesMatchRenderTree(
+      "svg-clip-paths",
+      {u8R"html(<svg width=280 height=180><clipPath id=c><rect x=20 y=20 width=50 height=40 />)html"
+       u8R"html(</clipPath><rect width=100 height=80 fill=gold clip-path=url(#c) />)html"
+       u8R"html(<g transform=translate(120) clip-path=url(#c)><rect width=60 height=80 fill=teal />)html"
+       u8R"html(<circle cx=70 cy=40 r=30 fill=tomato /></g>)html"
+       u8R"html(<rect y=90 width=100 height=80 fill=gold transform="rotate(10)" clip-path=url(#d) />)html"
+       u8R"html(<clipPath id=d clipPathUnits=objectBoundingBox><circle cx=.5 cy=.5 r=.5 /></clipPath>)html"
+       u8R"html(</svg>)html",
+       u8R"html(<svg width=280 height=180><clipPath id=c><rect x=10 y=10 width=50 height=40 />)html"
+       u8R"html(<circle cx=60 cy=50 r=30 /></clipPath>)html"
+       u8R"html(<rect width=130 height=80 fill=gold clip-path=url(#c) />)html"
+       u8R"html(<g transform=translate(120) clip-path=url(#c)><rect width=60 height=80 fill=teal />)html"
+       u8R"html(<circle cx=70 cy=40 r=30 fill=tomato /></g><clipPath id=e clip-rule=evenodd>)html"
+       u8R"html(<path d="M10 100h80v60h-80zM30 110h40v40h-40z" /></clipPath>)html"
+       u8R"html(<rect y=90 width=200 height=80 fill=purple clip-path=url(#e) /></svg>)html",
+       u8R"html(<svg width=280 height=180><clipPath id=a><rect x=30 y=20 width=50 height=40 />)html"
+       u8R"html(</clipPath><clipPath id=b clip-path=url(#a)><circle cx=50 cy=50 r=30 /></clipPath>)html"
+       u8R"html(<rect width=100 height=80 fill=gold clip-path=url(#b) /><clipPath id=k>)html"
+       u8R"html(<circle cx=50 cy=50 r=30 clip-path=url(#a) /><rect x=80 y=50 width=20 height=20 />)html"
+       u8R"html(</clipPath><rect x=0 width=100 height=80 fill=teal clip-path=url(#k) )html"
+       u8R"html(transform=translate(110) /></svg>)html",
+       u8R"html(<svg width=280 height=180><defs><circle id=s cx=40 cy=40 r=30 /></defs><clipPath id=c>)html"
+       u8R"html(<use href=#s x=10 y=5 /></clipPath>)html"
+       u8R"html(<rect width=100 height=80 fill=gold clip-path=url(#c) /><clipPath id=d>)html"
+       u8R"html(<use href=#s transform=scale(.5) /><use href=#s x=60 y=10 /></clipPath>)html"
+       u8R"html(<rect width=130 height=80 fill=teal clip-path=url(#d) transform=translate(110) />)html"
+       u8R"html(<clipPath id=f><g><rect width=300 height=300 /></g></clipPath>)html"
+       u8R"html(<rect y=90 width=100 height=80 fill=red clip-path=url(#f) /></svg>)html",
+       u8R"html(<svg width=280 height=180><clipPath id=e></clipPath>)html"
+       u8R"html(<rect width=100 height=80 fill=gold clip-path=url(#e) />)html"
+       u8R"html(<rect x=110 width=50 height=80 fill=gold clip-path=url(#missing) />)html"
+       u8R"html(<linearGradient id=g /><rect x=170 width=50 height=80 fill=gold clip-path=url(#g) />)html"
+       u8R"html(<clipPath id=h><rect width=40 height=40 visibility=hidden y=90 />)html"
+       u8R"html(<rect x=50 y=100 width=40 height=40 />)html"
+       u8R"html(<rect x=0 y=100 width=40 height=40 display=none /></clipPath>)html"
+       u8R"html(<rect y=90 width=200 height=80 fill=teal clip-path=url(#h) /></svg>)html",
+       u8R"html(<svg width=280 height=180><rect width=280 height=60 y=30 fill=lightblue />)html"
+       u8R"html(<clipPath id=c><circle cx=50 cy=50 r=40 /></clipPath><clipPath id=c2>)html"
+       u8R"html(<circle cx=50 cy=50 r=40 /><rect width=30 height=30 /></clipPath>)html"
+       u8R"html(<g opacity=.5 clip-path=url(#c)><rect width=60 height=60 fill=red />)html"
+       u8R"html(<rect x=30 y=30 width=60 height=60 fill=blue /></g>)html"
+       u8R"html(<g opacity=.5 clip-path=url(#c2) transform=translate(100)>)html"
+       u8R"html(<rect width=60 height=60 fill=red /><rect x=30 y=30 width=60 height=60 fill=blue />)html"
+       u8R"html(</g><rect x=200 width=80 height=90 fill=gold style="mix-blend-mode:multiply;)html"
+       u8R"html(clip-path:circle(30px)" /></svg>)html",
+       u8R"html(<svg width=280 height=180><clipPath id=c><rect x=5 y=5 width=30 height=50 />)html"
+       u8R"html(<rect x=30 y=20 width=30 height=50 /></clipPath>)html"
+       u8R"html(<svg x=20 y=10 width=100 height=80 viewBox="0 0 50 40" clip-path=url(#c)>)html"
+       u8R"html(<rect width=50 height=40 fill=gold /></svg>)html"
+       u8R"html(<marker id=m markerWidth=20 markerHeight=20 refX=10 refY=10 )html"
+       u8R"html(markerUnits=userSpaceOnUse clip-path=url(#cm)><rect width=20 height=20 fill=red />)html"
+       u8R"html(</marker><clipPath id=cm><circle cx=10 cy=10 r=8 /></clipPath>)html"
+       u8R"html(<path d="M150 40h60v60" fill=none stroke=black style=marker:url(#m) /></svg>)html",
+       u8R"html(<svg width=280 height=180>)html"
+       u8R"html(<rect width=90 height=70 x=10 y=10 fill=gold style="clip-path:circle()" />)html"
+       u8R"html(<rect width=70 height=50 x=120 y=20 fill=gold stroke=teal stroke-width=20 )html"
+       u8R"html(style="clip-path:inset(5px round 10px)" />)html"
+       u8R"html(<rect width=70 height=50 x=20 y=110 fill=gold stroke=teal stroke-width=20 )html"
+       u8R"html(style="clip-path:inset(5px round 10px) fill-box" />)html"
+       u8R"html(<rect x=120 y=100 width=150 height=70 fill=purple style="clip-path:ellipse(25% 25%) )html"
+       u8R"html(view-box" /></svg>)html",
+       u8R"html(<svg width=120 height=90 style="background:lightblue;clip-path:url(#c)">)html"
+       u8R"html(<clipPath id=c><circle cx=60 cy=50 r=35 /></clipPath>)html"
+       u8R"html(<rect width=100 height=70 fill=gold />)html"
+       u8R"html(</svg> <svg width=120 height=90 style="background:lightblue;clip-path:circle(40px)">)html"
+       u8R"html(<rect width=100 height=70 fill=gold /></svg>)html"});
+    // On boxes, in their border boxes, zoomed with them.
+    CheckScenesMatchRenderTree(
+      "svg-clip-paths-on-boxes",
+      {u8R"html(<svg width=0 height=0 style=position:absolute><clipPath id=c>)html"
+       u8R"html(<circle cx=50 cy=40 r=35 /></clipPath><clipPath id=o clipPathUnits=objectBoundingBox>)html"
+       u8R"html(<circle cx=.5 cy=.5 r=.5 /></clipPath></svg>)html"
+       u8R"html(<div style="width:100px;height:80px;background:gold;clip-path:url(#c);border:5px )html"
+       u8R"html(solid teal"></div><div style="width:100px;height:50px;background:gold;)html"
+       u8R"html(clip-path:url(#o);margin:10px 20px"></div>)html",
+       u8R"html(<svg width=0 height=0 style=position:absolute><clipPath id=c>)html"
+       u8R"html(<circle cx=50 cy=40 r=35 /><rect width=30 height=30 /></clipPath></svg>)html"
+       u8R"html(<div style="width:100px;height:80px;background:gold;clip-path:url(#c);border:5px )html"
+       u8R"html(solid teal"></div><div style="zoom:1.5">)html"
+       u8R"html(<div style="width:100px;height:50px;background:gold;clip-path:url(#c);margin:0 )html"
+       u8R"html(60px">text in the box</div></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: SVG masks match the render tree's",
+            "[FragmentPainting][SVG][css-masking:the-mask-image]")
+  {
+    // By luminance or alpha, in their regions, on shapes, groups, masks and boxes, with clip paths and
+    // opacity.
+    CheckScenesMatchRenderTree(
+      "svg-masks",
+      {u8R"html(<svg width=280 height=180><mask id=m><rect width=60 height=60 fill=white />)html"
+       u8R"html(<circle cx=70 cy=50 r=30 fill=gray /></mask>)html"
+       u8R"html(<rect width=110 height=80 fill=gold mask=url(#m) />)html"
+       u8R"html(<g transform=translate(130) mask=url(#m)><rect width=60 height=80 fill=teal />)html"
+       u8R"html(<circle cx=70 cy=40 r=30 fill=tomato /></g></svg>)html",
+       u8R"html(<svg width=280 height=180><mask id=m maskContentUnits=objectBoundingBox>)html"
+       u8R"html(<circle cx=.5 cy=.5 r=.5 fill=white /></mask>)html"
+       u8R"html(<rect width=100 height=80 fill=gold mask=url(#m) />)html"
+       u8R"html(<mask id=n x=0 y=0 width=.5 height=.5><rect width=400 height=400 fill=white /></mask>)html"
+       u8R"html(<rect x=120 width=100 height=80 fill=teal mask=url(#n) />)html"
+       u8R"html(<mask id=u maskUnits=userSpaceOnUse x=20 y=100 width=50 height=50>)html"
+       u8R"html(<rect width=400 height=400 fill=white /></mask>)html"
+       u8R"html(<rect y=90 width=100 height=80 fill=purple mask=url(#u) /></svg>)html",
+       u8R"html(<svg width=280 height=180><mask id=m style=mask-type:alpha>)html"
+       u8R"html(<rect width=60 height=60 fill=black />)html"
+       u8R"html(<circle cx=70 cy=50 r=30 fill=black fill-opacity=.5 /></mask>)html"
+       u8R"html(<rect width=110 height=80 fill=gold mask=url(#m) /><linearGradient id=g>)html"
+       u8R"html(<stop stop-color=white /><stop offset=1 stop-color=black /></linearGradient>)html"
+       u8R"html(<mask id=n><rect width=400 height=80 fill=url(#g) /></mask>)html"
+       u8R"html(<rect x=120 width=150 height=80 fill=teal mask=url(#n) opacity=.8 /></svg>)html",
+       u8R"html(<svg width=280 height=180><mask id=a><circle cx=50 cy=40 r=35 fill=white /></mask>)html"
+       u8R"html(<mask id=b><rect width=60 height=60 fill=white mask=url(#a) /></mask>)html"
+       u8R"html(<rect width=110 height=80 fill=gold mask=url(#b) /><clipPath id=c>)html"
+       u8R"html(<rect x=20 y=20 width=60 height=60 /></clipPath>)html"
+       u8R"html(<rect width=110 height=80 fill=teal mask=url(#a) clip-path=url(#c) )html"
+       u8R"html(transform=translate(120) />)html"
+       u8R"html(<rect width=100 height=80 y=90 fill=purple mask=url(#missing) /></svg>)html",
+       u8R"html(<svg width=280 height=180><mask id=m><rect width=400 height=400 fill=white /></mask>)html"
+       u8R"html(<path d="M20 20h80v60h-80z" fill=gold stroke=teal stroke-width=30 mask=url(#m) />)html"
+       u8R"html(<path d="M140 20h80v60h-80z" fill=gold stroke=teal stroke-width=10 mask=url(#m) />)html"
+       u8R"html(</svg>)html",
+       u8R"html(<svg width=0 height=0 style=position:absolute><mask id=m style=mask-type:alpha>)html"
+       u8R"html(<circle cx=50 cy=40 r=35 /></mask></svg>)html"
+       u8R"html(<div style="width:100px;height:80px;background:gold;mask:url(#m);border:5px solid )html"
+       u8R"html(teal"></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: SVG clip paths and masks where the render tree is wrong",
+            "[FragmentPainting][SVG][css-masking:the-clip-path]")
+  {
+    // A basic shape is in the element's own space.
+    CheckScenesPaintLike(
+      "svg-clip-path-scaled",
+      {{u8R"html(<svg width=200 height=100>)html"
+        u8R"html(<rect width=60 height=60 fill=gold transform=scale(1.5) )html"
+        u8R"html(style="clip-path:circle(20px)" /></svg>)html",
+        u8R"html(<svg width=200 height=100><circle cx=45 cy=45 r=30 fill=gold /></svg>)html"}});
+    // A clip path of several shapes leaves strokes past the bounding box.
+    CheckScenesPaintLike(
+      "svg-clip-path-strokes",
+      {{u8R"html(<svg width=200 height=100><clipPath id=c><rect width=60 height=60 />)html"
+        u8R"html(<rect x=70 y=70 width=20 height=20 /></clipPath>)html"
+        u8R"html(<path d="M10 10h70v70h-70z" fill=gold stroke=teal stroke-width=20 clip-path=url(#c) )html"
+        u8R"html(/></svg>)html",
+        u8R"html(<svg width=200 height=100><clipPath id=c>)html"
+        u8R"html(<path d="M0 0h60v60h-60zM70 70h20v20h-20z" /></clipPath>)html"
+        u8R"html(<path d="M10 10h70v70h-70z" fill=gold stroke=teal stroke-width=20 clip-path=url(#c) )html"
+        u8R"html(/></svg>)html"}});
+    // Images mask SVG elements, and so do several layers.
+    CheckScenesPaintLike(
+      "svg-image-masks",
+      {{u8R"html(<svg width=200 height=100>)html"
+        u8R"html(<rect width=100 height=80 fill=gold style="mask:linear-gradient(to )html"
+        u8R"html(right,black,transparent)" /></svg>)html",
+        u8R"html(<div style="width:100px;height:80px;background:gold;mask:linear-gradient(to )html"
+        u8R"html(right,black,transparent)"></div>)html"},
+       {u8R"html(<svg width=200 height=100><mask id=m><rect width=60 height=60 fill=white /></mask>)html"
+        u8R"html(<mask id=n><rect x=30 width=60 height=60 fill=white /></mask>)html"
+        u8R"html(<rect width=100 height=80 fill=gold style="mask:url(#m) intersect,url(#n)" /></svg>)html",
+        u8R"html(<svg width=200 height=100><rect x=30 width=30 height=60 fill=gold /></svg>)html"}});
+    // A `<mask>` masks other boxes by its luminance too, wherever the mask layer's properties would place an
+    // image; and its luminance is of its colours in its own interpolation space.
+    CheckScenesPaintLike(
+      "luminance-masks",
+      {{u8R"html(<svg width=0 height=0 style="position:absolute"><mask id=m>)html"
+        u8R"html(<rect width=400 height=400 fill="#808080" /></mask></svg>)html"
+        u8R"html(<div style="width:100px;height:80px;background:gold;mask:url(#m)"></div>)html",
+        u8R"html(<div style="width:100px;height:80px;background:gold;opacity:.50196"></div>)html"},
+       {u8R"html(<svg width=0 height=0 style="position:absolute"><mask id=m>)html"
+        u8R"html(<rect width=400 height=400 fill="#808080" /></mask></svg>)html"
+        u8R"html(<div style="width:100px;height:80px;background:gold;)html"
+        u8R"html(mask:url(#m) 30px 30px/20px no-repeat content-box"></div>)html",
+        u8R"html(<div style="width:100px;height:80px;background:gold;opacity:.50196"></div>)html"},
+       {u8R"html(<svg width=200 height=100><mask id=m style="color-interpolation:linearRGB">)html"
+        u8R"html(<rect width=400 height=400 fill="#808080" /></mask>)html"
+        u8R"html(<rect width=100 height=80 fill=gold mask=url(#m) /></svg>)html",
+        u8R"html(<svg width=200 height=100><rect width=100 height=80 fill=gold opacity=.2159 /></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: clip paths of inline boxes", "[FragmentPainting][css-masking:the-clip-path]")
+  {
+    // In the boxes of the first piece, the whole inline box at once, as Chrome does. (The render tree takes
+    // the bounds of all of its pieces, and ignores which box.)
+    CheckScenesPaintLike(
+      "inline-clip-paths",
+      {{u8R"html(<style>i{display:inline-block;width:50px;height:10px}</style><p style="margin:0">)html"
+        u8R"html(<span style="background:gold;clip-path:inset(0 10px)"><i></i><br><i></i><i></i></span></p>)html",
+        u8R"html(<style>i{display:inline-block;width:50px;height:10px}</style><p style="margin:0">)html"
+        u8R"html(<span style="margin-left:10px;background:gold"><i style="width:30px"></i></span></p>)html"},
+       {u8R"html(<style>i{display:inline-block;width:50px;height:10px}</style><p style="margin:0">)html"
+        u8R"html(<span style="background:gold;border:5px solid teal;padding:3px;clip-path:inset(0) )html"
+        u8R"html(padding-box"><i></i></span></p>)html",
+        u8R"html(<style>i{display:inline-block;width:50px;height:10px}</style><p style="margin:0">)html"
+        u8R"html(<span style="background:gold;border:5px solid transparent;)html"
+        u8R"html(background-clip:padding-box;padding:3px"><i></i></span></p>)html"},
+       {u8R"html(<style>i{display:inline-block;width:50px;height:10px}</style>)html"
+        u8R"html(<p style="width:160px;margin:0"><i></i>)html"
+        u8R"html(<span style="background:gold;clip-path:circle()"><i></i><i></i><i></i></span></p>)html",
+        u8R"html(<style>i{display:inline-block;width:50px;height:10px}</style>)html"
+        u8R"html(<p style="width:160px;margin:0"><i></i><span style="display:inline-block;width:100px;)html"
+        u8R"html(height:17px;vertical-align:-3px;background:gold;clip-path:circle()"></span></p>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: mask layers combine and clip as specified",
+            "[FragmentPainting][css-masking:the-mask-composite][css-masking:the-mask-clip]")
+  {
+    // What a layer's image doesn't cover is transparent when it's intersected with or subtracted from those
+    // under it, all of it for `none`.
+    CheckScenesPaintLike(
+      "mask-composite",
+      {{u8R"html(<div style="width:100px;height:80px;background:gold;)html"
+        u8R"html(mask:linear-gradient(black,black) 10px 10px/30px 30px no-repeat )html"
+        u8R"html(intersect,linear-gradient(black,black)"></div>)html",
+        u8R"html(<div style="width:30px;height:30px;margin:10px;position:absolute;background:gold">)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<div style="width:100px;height:80px;background:gold;)html"
+        u8R"html(mask:linear-gradient(black,black) 10px 10px/30px 30px no-repeat )html"
+        u8R"html(intersect,linear-gradient(black,black) 20px 20px/50px 50px no-repeat"></div>)html",
+        u8R"html(<div style="width:20px;height:20px;margin:20px;position:absolute;background:gold">)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<div style="width:100px;height:80px;background:gold;)html"
+        u8R"html(mask:linear-gradient(black,black) 10px 10px/30px 30px no-repeat )html"
+        u8R"html(subtract,linear-gradient(black,black)"></div>)html",
+        u8R"html(text<style>body{color:transparent}</style>)html"},
+       {u8R"html(<div style="width:100px;height:80px;background:gold;)html"
+        u8R"html(mask:linear-gradient(black,black) subtract,linear-gradient(black,black) 0 0/40px )html"
+        u8R"html(no-repeat"></div>)html",
+        u8R"html(<div style="width:60px;height:80px;margin-left:40px;background:gold"></div>)html"},
+       {u8R"html(<div style="width:100px;height:80px;background:gold;padding:10px;)html"
+        u8R"html(mask:linear-gradient(black,black) content-box )html"
+        u8R"html(intersect,linear-gradient(black,black)"></div>)html",
+        u8R"html(<div style="width:100px;height:80px;margin:10px;position:absolute;background:gold">)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<div style="width:100px;height:80px;background:gold;mask:none )html"
+        u8R"html(intersect,linear-gradient(black,black)"></div>)html",
+        u8R"html(text<style>body{color:transparent}</style>)html"}});
+    // Excluded, it isn't.
+    CheckScenesMatchRenderTree(
+      "mask-exclude",
+      {u8R"html(<div style="width:100px;height:80px;background:gold;mask:linear-gradient(black,black) )html"
+       u8R"html(10px 10px/30px 30px no-repeat exclude,linear-gradient(black,black)"></div>)html"});
+    // `no-clip` leaves what's outside the box to the mask.
+    CheckScenesPaintLike(
+      "mask-no-clip",
+      {{u8R"html(<div style="width:60px;height:40px;margin:20px;background:gold;box-shadow:0 0 0 10px )html"
+        u8R"html(red;mask:linear-gradient(black,transparent) no-clip"></div>)html",
+        u8R"html(<div style="position:absolute;inset:0;mask:linear-gradient(black,transparent) 28px )html"
+        u8R"html(20px/60px 40px"><div style="width:60px;height:40px;margin:20px 28px;background:gold;)html"
+        u8R"html(box-shadow:0 0 0 10px red"></div></div>)html"},
+       {u8R"html(<div style="width:60px;height:40px;margin:20px;background:gold;outline:10px solid )html"
+        u8R"html(red;mask:linear-gradient(black,transparent) no-clip">)html"
+        u8R"html(<div style="width:80px;height:80px;background:blue"></div></div>)html",
+        u8R"html(<div style="position:absolute;inset:0;mask:linear-gradient(black,transparent) 28px )html"
+        u8R"html(20px/60px 40px"><div style="width:60px;height:40px;margin:20px 28px;background:gold;)html"
+        u8R"html(outline:10px solid red"><div style="width:80px;height:80px;background:blue"></div>)html"
+        u8R"html(</div></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: effects apply to the positioned boxes in them",
+            "[FragmentPainting][css-position-4:painting-order]")
+  {
+    // A stacking context's opacity, filter, clip path, mask and blend mode are for all the layers in it.
+    CheckScenesMatchRenderTree(
+      "effects",
+      {u8R"html(<div style="opacity:.5;background:red;width:100px;height:50px">)html"
+       u8R"html(<div style="position:absolute;left:50px;top:30px;width:50px;height:50px;)html"
+       u8R"html(background:blue"></div></div>)html",
+       u8R"html(<div style="clip-path:inset(20px);background:red;width:100px;height:50px">)html"
+       u8R"html(<div style="position:absolute;left:50px;top:30px;width:50px;height:50px;)html"
+       u8R"html(background:blue"></div></div>)html",
+       u8R"html(<div style="mix-blend-mode:multiply;background:red;width:100px;height:50px">)html"
+       u8R"html(<div style="position:absolute;left:50px;top:30px;width:50px;height:50px;)html"
+       u8R"html(background:yellow"></div></div>)html",
+       u8R"html(<div style="isolation:isolate;background:red;width:100px;height:50px">)html"
+       u8R"html(<div style="position:absolute;z-index:-1;left:50px;top:30px;width:50px;height:50px;)html"
+       u8R"html(background:blue"></div></div>)html",
+       u8R"html(<div style="opacity:.5;transform:translate(10px);width:60px;height:40px;)html"
+       u8R"html(background:gold;position:relative">)html"
+       u8R"html(<div style="position:fixed;left:20px;top:20px;width:60px;height:40px;background:teal">)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="will-change:transform;width:60px;height:40px;background:gold">)html"
+       u8R"html(<div style="position:fixed;left:20px;top:20px;width:60px;height:40px;background:teal">)html"
+       u8R"html(</div></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: the root element's effects apply to its canvas",
+            "[FragmentPainting][css-backgrounds-3:special-backgrounds]")
+  {
+    // They apply to the fixed and absolutely positioned boxes in it too. Its background is the canvas's
+    // whatever it's clipped to.
+    CheckScenesMatchRenderTree(
+      "root-effects",
+      {u8R"html(<style>html{opacity:.5}</style><div style="background:red;width:100px;height:50px">)html"
+       u8R"html(<div style="position:absolute;left:50px;top:30px;width:50px;height:50px;)html"
+       u8R"html(background:blue"></div></div>)html",
+       u8R"html(<style>html{opacity:.5}</style><div style="background:red;width:100px;height:50px">)html"
+       u8R"html(<div style="position:fixed;left:50px;top:30px;width:50px;height:50px;background:blue;)html"
+       u8R"html(z-index:-1"></div></div>)html",
+       u8R"html(<style>html{clip-path:inset(20px)}</style>)html"
+       u8R"html(<div style="background:red;width:100px;height:50px">)html"
+       u8R"html(<div style="position:absolute;left:50px;top:30px;width:50px;height:50px;)html"
+       u8R"html(background:blue"></div></div>)html",
+       u8R"html(<style>html{background:linear-gradient(to right,red,blue) fixed;)html"
+       u8R"html(transform:translate(50px,20px)}</style><p>text</p>)html",
+       u8R"html(<style>html{background:linear-gradient(to right,red,blue);background-clip:content-box;)html"
+       u8R"html(padding:20px;border:5px solid}</style><p>text</p>)html",
+       u8R"html(<style>html{background:linear-gradient(to right,red,blue);background-clip:text;)html"
+       u8R"html(padding:20px;border:5px solid}</style><p>text</p>)html"});
+    // The canvas covers the view however the root element is moved, and shows though the element is hidden;
+    // the view's own background isn't part of it. (The render tree has all of these wrong.)
+    CheckScenesPaintLike(
+      "root-effects-canvas",
+      {{u8R"html(<style>html{visibility:hidden;background:gold}</style>)html"
+        u8R"html(<p style="visibility:visible">text</p>)html",
+        u8R"html(<style>html{background:gold}</style><p>text</p>)html"},
+       {u8R"html(<style>html{background:gold;margin:20px;transform:translate(10px)}</style>)html",
+        u8R"html(<style>html{background:gold}</style>)html"},
+       {u8R"html(<style>html{background:gold;margin:20px;filter:invert(1)}</style>)html",
+        u8R"html(<style>html{background:#0028ff}</style>)html"},
+       {u8R"html(<style>html{filter:invert(1)}</style><p style="background:gold;height:20px">text</p>)html",
+        u8R"html(<p style="background:#0028ff;color:white;height:20px">text</p>)html"},
+       {u8R"html(<style>html{background:gold;height:100%;mask:linear-gradient(to )html"
+        u8R"html(right,black,transparent)}</style>)html",
+        u8R"html(<style>html,body{height:100%;margin:0}</style>)html"
+        u8R"html(<div style="height:100%;background:linear-gradient(to right,gold,transparent)"></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: fixed backgrounds in transformed boxes scroll with them",
+            "[FragmentPainting][css-backgrounds-3:background-attachment]")
+  {
+    // As in Chrome. (The render tree fixes them to the viewport.)
+    CheckScenesPaintLike(
+      "fixed-background-in-transform",
+      {{u8R"html(<div style="transform:translate(50px,20px)">)html"
+        u8R"html(<div style="width:100px;height:80px;background:linear-gradient(to right,red,blue) )html"
+        u8R"html(fixed"></div></div>)html",
+        u8R"html(<div style="transform:translate(50px,20px)">)html"
+        u8R"html(<div style="width:100px;height:80px;background:linear-gradient(to right,red,blue)">)html"
+        u8R"html(</div></div>)html"}});
+    // So does the transformed box's own.
+    CheckScenesMatchRenderTree(
+      "fixed-background-with-transform",
+      {u8R"html(<div style="transform:translate(50px,20px);width:100px;height:80px;)html"
+       u8R"html(background:linear-gradient(to right,red,blue) fixed"></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: inline boxes' images in vertical and right-to-left text",
+            "[FragmentPainting][css-break-3:break-decoration]")
+  {
+    // Backgrounds, border images and shadows run along the strip that an inline box's pieces make, from
+    // where its line starts.
+    CheckScenesMatchRenderTree(
+      "inline-images-vertical",
+      {u8R"html(<p style="writing-mode:vertical-rl;height:120px;margin:0">)html"
+       u8R"html(<span style="background:linear-gradient(to bottom,red,blue)">some text on a few lines )html"
+       u8R"html(of it</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-lr;height:120px;margin:0">)html"
+       u8R"html(<span style="background:linear-gradient(to bottom,red,blue);padding:10%">some text on )html"
+       u8R"html(a few lines of it</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-rl;direction:rtl;height:120px;margin:0">)html"
+       u8R"html(<span style="background:linear-gradient(to bottom,red,blue)">some text on a few lines )html"
+       u8R"html(of it</span></p>)html",
+       u8R"html(<p style="width:120px;direction:rtl;margin:0">)html"
+       u8R"html(<span style="background:linear-gradient(to right,red,blue)">some text on a few lines )html"
+       u8R"html(of it</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-rl;height:120px;margin:0">)html"
+       u8R"html(<span style="border:10px solid;border-image:linear-gradient(to bottom,red,blue) )html"
+       u8R"html(10">some text on a few lines of it</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-rl;height:120px;margin:0">)html"
+       u8R"html(<span style="border-radius:20px;background:gold;padding:5px">some text on a few lines )html"
+       u8R"html(of it</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-rl;height:120px;margin:0">)html"
+       u8R"html(<span style="border-radius:20px;background:gold;box-shadow:4px 4px red;)html"
+       u8R"html(padding:5px">some text on a few lines of it</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-rl;height:120px;margin:0">)html"
+       u8R"html(<span style="border-radius:20px;background:gold;box-shadow:inset 4px 4px red;)html"
+       u8R"html(padding:5px">some text on a few lines of it</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-rl;height:120px;margin:0">)html"
+       u8R"html(<span style="background:gold;padding:10%">some text on a few lines</span></p>)html",
+       u8R"html(<p style="writing-mode:vertical-rl;height:120px;margin:0">)html"
+       u8R"html(<span style="background:linear-gradient(to bottom,red,blue) content-box;)html"
+       u8R"html(padding:10%">some</span></p>)html",
+       u8R"html(<p style="width:120px;margin:0">)html"
+       u8R"html(<span style="background:linear-gradient(to right,red,blue) content-box;)html"
+       u8R"html(padding:10%">some text on a few</span></p>)html"});
+    // In `sideways-lr` that's from the bottom, and in right-to-left text from the right. (The render tree
+    // starts from the top, and slices border images in the order of the lines.)
+    CheckScenesPaintLike(
+      "inline-images-strips",
+      {{u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="writing-mode:sideways-lr;height:120px;margin:0">)html"
+        u8R"html(<span style="background:linear-gradient(to bottom,red,blue)"><i></i><i></i><i></i><i>)html"
+        u8R"html(</i></span></p>)html",
+        u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="width:120px;margin:0;transform-origin:0 0;transform:translateY(120px) )html"
+        u8R"html(rotate(-90deg)"><span style="background:linear-gradient(to left,red,blue)"><i></i><i>)html"
+        u8R"html(</i><i></i><i></i></span></p>)html"},
+       {u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="writing-mode:sideways-lr;height:120px;margin:0">)html"
+        u8R"html(<span style="border:10px solid;border-image:linear-gradient(to bottom,red,blue) 10">)html"
+        u8R"html(<i></i><i></i><i></i><i></i></span></p>)html",
+        u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="width:120px;margin:0;transform-origin:0 0;transform:translateY(120px) )html"
+        u8R"html(rotate(-90deg)"><span style="border:10px solid;border-image:linear-gradient(to )html"
+        u8R"html(left,red,blue) 10"><i></i><i></i><i></i><i></i></span></p>)html"},
+       {u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="width:120px;margin:0;direction:rtl">)html"
+        u8R"html(<span style="border:10px solid;border-image:linear-gradient(to right,red,blue) 10">)html"
+        u8R"html(<i></i><i></i><i></i><i></i></span></p>)html",
+        u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="width:120px;margin:0;transform:scaleX(-1)">)html"
+        u8R"html(<span style="border:10px solid;border-image:linear-gradient(to left,red,blue) 10"><i>)html"
+        u8R"html(</i><i></i><i></i><i></i></span></p>)html"}});
+    // Masks reach the pieces' edges, cloned pieces have borders of their own, and text clips backgrounds in
+    // vertical text too.
+    CheckScenesPaintLike(
+      "inline-images-other",
+      {{u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="writing-mode:vertical-lr;height:120px;margin:0">)html"
+        u8R"html(<span style="background:gold;mask:linear-gradient(to bottom,black,transparent)"><i>)html"
+        u8R"html(</i><i></i><i></i><i></i></span></p>)html",
+        u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style>)html"
+        u8R"html(<p style="writing-mode:vertical-lr;height:120px;margin:0">)html"
+        u8R"html(<span style="background:linear-gradient(to bottom,gold,transparent)"><i></i><i></i>)html"
+        u8R"html(<i></i><i></i></span></p>)html"},
+       {u8R"html(<p style="writing-mode:vertical-lr;height:120px;margin:0">)html"
+        u8R"html(<span style="border:10px solid;border-image:linear-gradient(to bottom,red,blue) 10;)html"
+        u8R"html(box-decoration-break:clone">some<br>text of it</span></p>)html",
+        u8R"html(<p style="writing-mode:vertical-lr;height:120px;margin:0">)html"
+        u8R"html(<span style="border:10px solid;border-image:linear-gradient(to bottom,red,blue) )html"
+        u8R"html(10">some</span><br><span style="border:10px solid;border-image:linear-gradient(to )html"
+        u8R"html(bottom,red,blue) 10">text of it</span></p>)html"},
+       {u8R"html(<p style="writing-mode:vertical-rl;margin:0">)html"
+        u8R"html(<span style="background:linear-gradient(to bottom,red,blue);background-clip:text;)html"
+        u8R"html(color:transparent">some text</span></p>)html",
+        u8R"html(<p style="writing-mode:vertical-rl;margin:0">)html"
+        u8R"html(<span style="display:inline-block;background:linear-gradient(to bottom,red,blue);)html"
+        u8R"html(background-clip:text;color:transparent">some text</span></p>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: individual transforms and perspective match the render tree's",
+            "[FragmentPainting][css-transforms-2:individual-transforms]")
+  {
+    // With `transform`, `offset-path`, `perspective`, `preserve-3d` and `backface-visibility`, on blocks,
+    // inline-blocks and table parts, and none on inline boxes.
+    CheckScenesMatchRenderTree(
+      "individual-transforms",
+      {u8R"html(<div style="translate:20px 10px;width:60px;height:40px;background:gold"></div>)html",
+       u8R"html(<div style="rotate:20deg;width:60px;height:40px;background:gold"></div>)html",
+       u8R"html(<div style="scale:1.5;width:60px;height:40px;background:gold"></div>)html",
+       u8R"html(<div style="translate:20px 10px;rotate:20deg;scale:1.5;transform:skew(10deg);)html"
+       u8R"html(width:60px;height:40px;background:gold"></div>)html",
+       u8R"html(<div style="offset-path:path('M50 50h100');offset-distance:50%;width:60px;height:40px;)html"
+       u8R"html(background:gold"></div>)html",
+       u8R"html(<div style="perspective:100px;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="transform:rotateY(45deg);width:60px;height:40px;background:gold"></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="transform:perspective(100px) rotateY(45deg);width:60px;height:40px;)html"
+       u8R"html(background:gold"></div>)html",
+       u8R"html(<div style="transform-style:preserve-3d;transform:rotateY(45deg);width:100px;)html"
+       u8R"html(height:80px;background:silver">)html"
+       u8R"html(<div style="transform:rotateY(45deg);width:60px;height:40px;background:gold"></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="transform:rotateY(180deg);backface-visibility:hidden;width:60px;)html"
+       u8R"html(height:40px;background:gold"></div>)html",
+       u8R"html(<div style="transform-box:content-box;transform-origin:0 0;padding:20px;)html"
+       u8R"html(transform:rotate(20deg);width:60px;height:40px;background:gold"></div>)html",
+       u8R"html(<span style="translate:20px 10px;background:gold">inline</span>)html",
+       u8R"html(<div style="display:inline-block;translate:20px 10px;background:gold">inline-block)html"
+       u8R"html(</div>)html",
+       u8R"html(<table style="translate:20px 10px;background:gold"><tr style="translate:10px">)html"
+       u8R"html(<td style="background:teal;translate:0 20px">cell</table>)html",
+       u8R"html(<div style="overflow:hidden;width:60px;height:40px;background:silver">)html"
+       u8R"html(<div style="translate:20px 10px;width:60px;height:40px;background:gold"></div></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: containing blocks match the render tree's",
+            "[FragmentPainting][css-position-3:def-cb]")
+  {
+    // Boxes with transforms, perspective, filters, paint containment or `will-change` for them contain
+    // fixed boxes too.
+    CheckScenesMatchRenderTree(
+      "containing-blocks",
+      {u8R"html(<div style="translate:20px 10px;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="position:fixed;left:20px;top:20px;width:60px;height:40px;background:teal">)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="filter:invert(1);margin:20px;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="position:fixed;left:20px;top:20px;width:60px;height:40px;background:teal">)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="filter:invert(1);margin:20px;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="position:absolute;right:20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="backdrop-filter:invert(1);margin:20px;width:100px;height:80px;)html"
+       u8R"html(background:silver"><div style="position:absolute;right:20px;top:20px;width:60px;)html"
+       u8R"html(height:40px;background:teal"></div></div>)html",
+       u8R"html(<div style="contain:paint;margin:20px;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="position:fixed;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="perspective:100px;margin:20px;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="position:fixed;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="transform-style:preserve-3d;margin:20px;width:100px;height:80px;)html"
+       u8R"html(background:silver"><div style="position:fixed;right:-20px;top:20px;width:60px;)html"
+       u8R"html(height:40px;background:teal"></div></div>)html",
+       u8R"html(<div style="will-change:filter;margin:20px;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="position:fixed;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="will-change:position;margin:20px;width:100px;height:80px;)html"
+       u8R"html(background:silver"><div style="position:absolute;right:-20px;top:20px;width:60px;)html"
+       u8R"html(height:40px;background:teal"></div></div>)html",
+       u8R"html(<div style="will-change:position;margin:20px;width:100px;height:80px;)html"
+       u8R"html(background:silver"><div style="position:fixed;right:-20px;top:20px;width:60px;)html"
+       u8R"html(height:40px;background:teal"></div></div>)html",
+       u8R"html(<div style="margin:20px">some <span style="transform:translate(9px);background:silver;)html"
+       u8R"html(padding:5px">inline text)html"
+       u8R"html(<b style="position:absolute;right:0;top:20px;width:60px;height:40px;background:teal">)html"
+       u8R"html(</b></span></div>)html",
+       u8R"html(<div style="display:flex;margin:20px;scale:.5;width:100px;height:80px;)html"
+       u8R"html(background:silver"><div style="position:fixed;right:-20px;top:20px;width:60px;)html"
+       u8R"html(height:40px;background:teal"></div></div>)html",
+       u8R"html(<div style="display:grid;margin:20px;rotate:10deg;width:100px;height:80px;)html"
+       u8R"html(background:silver"><div style="position:absolute;right:-20px;top:20px;width:60px;)html"
+       u8R"html(height:40px;background:teal"></div></div>)html",
+       u8R"html(<div style="columns:2;margin:20px;rotate:10deg;width:100px;height:80px;)html"
+       u8R"html(background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<fieldset style="margin:20px;rotate:10deg;width:100px;height:80px;)html"
+       u8R"html(background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></fieldset>)html",
+       u8R"html(<button style="margin:20px;rotate:10deg;width:100px;height:80px;)html"
+       u8R"html(background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></button>)html",
+       u8R"html(<img style="margin:20px;rotate:10deg;width:100px;height:80px;background:silver">)html",
+       u8R"html(<input style="margin:20px;rotate:10deg;width:100px" value="text">)html",
+       u8R"html(<div style="overflow:auto;width:100px;height:80px;background:silver">)html"
+       u8R"html(<div style="translate:0 60px;width:60px;height:40px;background:teal"></div></div>)html"});
+    // The root element's filters don't.
+    CheckScenesMatchRenderTree(
+      "containing-blocks-root",
+      {u8R"html(<style>html{will-change:filter;margin:20px;height:100px;background:silver}</style>)html"
+       u8R"html(<div style="position:absolute;right:20px;bottom:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div>)html"});
+    // The boxes positioned by a multi-column container aren't in its columns.
+    CheckScenesMatchRenderTree(
+      "containing-blocks-columns",
+      {u8R"html(<div style="columns:2;margin:20px;position:relative;width:100px;height:80px;)html"
+       u8R"html(background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="columns:2;margin:20px;position:relative;rotate:10deg;width:100px;)html"
+       u8R"html(height:80px;background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="columns:2;margin:20px;transform:translate(10px);width:100px;height:80px;)html"
+       u8R"html(background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="columns:2;margin:20px;opacity:.5;position:relative;width:100px;)html"
+       u8R"html(height:80px;background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="columns:2;margin:20px;contain:paint;width:100px;height:80px;)html"
+       u8R"html(background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html",
+       u8R"html(<div style="columns:2;margin:20px;filter:invert(1);width:100px;height:80px;)html"
+       u8R"html(background:silver">text)html"
+       u8R"html(<div style="position:absolute;right:-20px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal"></div></div>)html"});
+    // A table, row group, row, cell or caption contains them too, by its own box, with a table's captions.
+    CheckScenesMatchRenderTree(
+      "containing-blocks-tables",
+      {u8R"html(<table style="margin:20px;background:silver">)html"
+       u8R"html(<tr style="transform:translate(5px);background:gold"><td>one<td>two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver">)html"
+       u8R"html(<tbody style="translate:5px;background:gold"><tr><td>one<td>two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold"><td>one)html"
+       u8R"html(<td style="scale:1.5">two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver;translate:10px"><caption>caption</caption>)html"
+       u8R"html(<tr style="background:gold"><td>one<td>two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver">)html"
+       u8R"html(<tr style="filter:invert(1);background:gold"><td>one<td>two)html"
+       u8R"html(<div style="position:fixed;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver;position:relative"><caption>caption)html"
+       u8R"html(</caption><tr style="background:gold"><td>one<td>two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver;transform:translate(10px)">)html"
+       u8R"html(<caption>caption</caption><tr style="background:gold"><td>one<td>two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver;filter:invert(1)"><caption>caption)html"
+       u8R"html(</caption><tr style="background:gold"><td>one<td>two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver;position:relative;translate:10px">)html"
+       u8R"html(<caption>caption</caption><tr style="background:gold"><td>one<td>two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold"><td>one)html"
+       u8R"html(<td style="translate:5px;background:pink">two)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></table>)html",
+       u8R"html(<table style="margin:20px;background:silver">)html"
+       u8R"html(<caption style="translate:5px;background:pink">caption)html"
+       u8R"html(<div style="position:absolute;right:-10px;top:10px;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div></caption><tr style="background:gold"><td>one<td>two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="height:80px">)html"
+       u8R"html(<td style="position:relative;background:gold;vertical-align:top">one)html"
+       u8R"html(<div style="position:absolute;right:0;bottom:0;width:20px;height:20px;)html"
+       u8R"html(background:teal"></div><td>two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="height:80px">)html"
+       u8R"html(<td style="position:relative;background:gold;vertical-align:middle;width:60px">one)html"
+       u8R"html(<div style="position:absolute;right:0;top:0;width:20px;height:100%;background:teal">)html"
+       u8R"html(</div><td>two</table>)html",
+       u8R"html(<div style="margin:20px;width:100px;height:60px;overflow:auto;background:silver">)html"
+       u8R"html(<table><tr><td><div style="width:40px;height:20px;background:teal">)html"
+       u8R"html(<div style="width:150px;height:90px;background:pink"></div></div></table></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: filtered inline boxes contain positioned boxes",
+            "[FragmentPainting][filter-effects-1:FilterProperty]")
+  {
+    // Ones that will be filtered do too. (The render tree misplaces the boxes in the first, and has the
+    // second contain none.)
+    CheckScenesPaintLike(
+      "filtered-inline-boxes",
+      {{u8R"html(<div style="margin:20px">some <span style="filter:invert(1);)html"
+        u8R"html(background:silver">inline text)html"
+        u8R"html(<b style="position:absolute;right:0;top:20px;width:60px;height:40px;background:teal">)html"
+        u8R"html(</b></span></div>)html",
+        u8R"html(<div style="margin:20px">some <span style="position:relative;background:#3f3f3f;)html"
+        u8R"html(color:white">inline text)html"
+        u8R"html(<b style="position:absolute;right:0;top:20px;width:60px;height:40px;)html"
+        u8R"html(background:#ff7f7f"></b></span></div>)html"},
+       {u8R"html(<div style="margin:20px">some <span style="filter:invert(1);)html"
+        u8R"html(background:silver">inline text)html"
+        u8R"html(<b style="position:fixed;right:0;top:20px;width:60px;height:40px;background:teal">)html"
+        u8R"html(</b></span></div>)html",
+        u8R"html(<div style="margin:20px">some <span style="position:relative;background:#3f3f3f;)html"
+        u8R"html(color:white">inline text)html"
+        u8R"html(<b style="position:absolute;right:0;top:20px;width:60px;height:40px;)html"
+        u8R"html(background:#ff7f7f"></b></span></div>)html"},
+       {u8R"html(<div style="margin:20px">some <span style="will-change:filter;)html"
+        u8R"html(background:silver">inline text)html"
+        u8R"html(<b style="position:fixed;right:0;top:20px;width:60px;height:40px;background:teal">)html"
+        u8R"html(</b></span></div>)html",
+        u8R"html(<div style="margin:20px">some <span style="position:relative;)html"
+        u8R"html(background:silver">inline text)html"
+        u8R"html(<b style="position:absolute;right:0;top:20px;width:60px;height:40px;background:teal">)html"
+        u8R"html(</b></span></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: table parts painted as layers match the render tree's",
+            "[FragmentPainting][css2:table-layers]")
+  {
+    // A layer of a row or cell takes its own background with it, and leaves the backgrounds of what it's in
+    // under it.
+    CheckScenesMatchRenderTree(
+      "table-part-layers",
+      {u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold"><td>one)html"
+       u8R"html(<td style="opacity:.5">two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold"><td>one)html"
+       u8R"html(<td style="filter:invert(1)">two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold;opacity:.5">)html"
+       u8R"html(<td>one<td style="scale:1.5">two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tbody style="background:gold"><tr>)html"
+       u8R"html(<td>one<td style="scale:1.5">two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><col style="background:gold">)html"
+       u8R"html(<col style="background:pink"><tr><td>one<td style="scale:1.5">two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold">)html"
+       u8R"html(<td rowspan="2">one<td>two<tr style="background:pink"><td>three</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold">)html"
+       u8R"html(<td style="border-radius:8px">one)html"
+       u8R"html(<td style="border-radius:8px;border:2px solid teal">two</table>)html",
+       u8R"html(<table style="margin:20px;background:silver;direction:rtl">)html"
+       u8R"html(<col style="background:gold"><col style="background:pink"><tr><td>one<td>two<td>three)html"
+       u8R"html(</table>)html",
+       u8R"html(<table style="margin:20px;background:silver"><col span="2" style="background:gold">)html"
+       u8R"html(<col style="background:pink"><tr><td>one<td>two<td>three</table>)html",
+       u8R"html(<table style="margin:20px;background:silver">)html"
+       u8R"html(<caption style="position:relative;top:10px;left:10px;background:pink">caption)html"
+       u8R"html(</caption><tr><td>one<td>two</table>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: table parts where the render tree is wrong",
+            "[FragmentPainting][css2:table-layers]")
+  {
+    // Rows and row groups are offset by `position: relative`, and a cell offset by it takes its row's
+    // background with it.
+    CheckScenesPaintLike(
+      "relative-rows",
+      {{u8R"html(<table style="margin:20px;background:silver">)html"
+        u8R"html(<tr style="background:gold;position:relative;top:10px;left:10px"><td>one<td>two<tr>)html"
+        u8R"html(<td>three<td>four</table>)html",
+        u8R"html(<table style="margin:20px;background:silver"><tr>)html"
+        u8R"html(<td style="position:relative;background:gold;top:10px;left:10px">one)html"
+        u8R"html(<td style="position:relative;background:gold;top:10px;left:10px">two<tr><td>three)html"
+        u8R"html(<td>four</table>)html"},
+       {u8R"html(<table style="margin:20px;background:silver"><tr style="background:gold"><td>one)html"
+        u8R"html(<td style="position:relative;left:10px">two</table>)html",
+        u8R"html(<table style="margin:20px;background:silver"><tr><td style="background:gold">one)html"
+        u8R"html(<td style="position:relative;left:10px;background:gold">two</table>)html"}});
+    // A hidden row has no background in its visible cells.
+    CheckScenesPaintLike(
+      "hidden-rows",
+      {{u8R"html(<table style="margin:20px;background:silver">)html"
+        u8R"html(<tr style="visibility:hidden;background:gold"><td>one)html"
+        u8R"html(<td style="visibility:visible">two<tr style="background:pink"><td>three)html"
+        u8R"html(<td style="visibility:hidden">four</table>)html",
+        u8R"html(<table style="margin:20px;background:silver"><tr style="color:transparent"><td>one)html"
+        u8R"html(<td style="color:black">two<tr><td style="background:pink">three)html"
+        u8R"html(<td style="color:transparent">four</table>)html"}});
+    // An image is positioned once in the whole of a row, row group, column or column group.
+    CheckScenesPaintLike(
+      "row-and-column-images",
+      {{u8R"html(<style>td{width:50px;height:20px;padding:0}table{border-spacing:10px}</style>)html"
+        u8R"html(<table style="background:silver">)html"
+        u8R"html(<tr style="background:linear-gradient(90deg,red,blue)"><td><td><td>)html"
+        u8R"html(<tr style="background:linear-gradient(45deg,red,blue)"><td colspan=2><td></table>)html",
+        u8R"html(<style>b{position:absolute;width:50px;height:20px}</style>)html"
+        u8R"html(<div style="position:relative;background:silver;width:190px;height:70px">)html"
+        u8R"html(<b style="left:10px;top:10px;width:50px;background:linear-gradient(90deg,red,blue) )html"
+        u8R"html(0px 0px/170px 20px no-repeat"></b>)html"
+        u8R"html(<b style="left:70px;top:10px;width:50px;background:linear-gradient(90deg,red,blue) )html"
+        u8R"html(-60px 0px/170px 20px no-repeat"></b>)html"
+        u8R"html(<b style="left:130px;top:10px;width:50px;background:linear-gradient(90deg,red,blue) )html"
+        u8R"html(-120px 0px/170px 20px no-repeat"></b>)html"
+        u8R"html(<b style="left:10px;top:40px;width:110px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(0 0/170px 20px"></b><b style="left:130px;top:40px;)html"
+        u8R"html(background:linear-gradient(45deg,red,blue) -120px 0/170px 20px"></b></div>)html"},
+       {u8R"html(<style>td{width:50px;height:20px;padding:0}table{border-spacing:10px}</style>)html"
+        u8R"html(<table style="background:silver">)html"
+        u8R"html(<tbody style="background:linear-gradient(45deg,red,blue)"><tr><td><td><tr>)html"
+        u8R"html(<td colspan=2></table>)html",
+        u8R"html(<style>b{position:absolute;width:50px;height:20px}</style>)html"
+        u8R"html(<div style="position:relative;background:silver;width:130px;height:70px">)html"
+        u8R"html(<b style="left:10px;top:10px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(0px 0px/110px 50px no-repeat"></b>)html"
+        u8R"html(<b style="left:70px;top:10px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(-60px 0px/110px 50px no-repeat"></b>)html"
+        u8R"html(<b style="left:10px;top:40px;width:110px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(0px -30px/110px 50px no-repeat"></b></div>)html"},
+       {u8R"html(<style>td{width:50px;height:20px;padding:0}table{border-spacing:10px}</style>)html"
+        u8R"html(<table style="background:silver">)html"
+        u8R"html(<col style="background:linear-gradient(45deg,red,blue)">)html"
+        u8R"html(<col style="background:linear-gradient(red,blue)"><tr><td><td><tr><td><td></table>)html",
+        u8R"html(<style>b{position:absolute;width:50px;height:20px}</style>)html"
+        u8R"html(<div style="position:relative;background:silver;width:130px;height:70px">)html"
+        u8R"html(<b style="left:10px;top:10px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(0px 0px/50px 50px no-repeat"></b>)html"
+        u8R"html(<b style="left:10px;top:40px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(0px -30px/50px 50px no-repeat"></b>)html"
+        u8R"html(<b style="left:70px;top:10px;background:linear-gradient(red,blue) 0 0/50px 50px"></b>)html"
+        u8R"html(<b style="left:70px;top:40px;background:linear-gradient(red,blue) 0 -30px/50px 50px">)html"
+        u8R"html(</b></div>)html"},
+       {u8R"html(<style>td{width:50px;height:20px;padding:0}table{border-spacing:10px}</style>)html"
+        u8R"html(<table style="background:silver">)html"
+        u8R"html(<colgroup style="background:linear-gradient(45deg,red,blue)"><col><col></colgroup>)html"
+        u8R"html(<tr><td><td><tr><td><td></table>)html",
+        u8R"html(<style>b{position:absolute;width:50px;height:20px}</style>)html"
+        u8R"html(<div style="position:relative;background:silver;width:130px;height:70px">)html"
+        u8R"html(<b style="left:10px;top:10px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(0px 0px/110px 50px no-repeat"></b>)html"
+        u8R"html(<b style="left:70px;top:10px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(-60px 0px/110px 50px no-repeat"></b>)html"
+        u8R"html(<b style="left:10px;top:40px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(0px -30px/110px 50px no-repeat"></b>)html"
+        u8R"html(<b style="left:70px;top:40px;width:50px;background:linear-gradient(45deg,red,blue) )html"
+        u8R"html(-60px -30px/110px 50px no-repeat"></b></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: blended elements in groups match the render tree's",
+            "[FragmentPainting][compositing-1:isolation]")
+  {
+    // An element blends with what's in the stacking context it's in, and no further.
+    CheckScenesMatchRenderTree(
+      "isolated-blending",
+      {u8R"html(<div style="background:gold;padding:20px"><div style="isolation:isolate;padding:10px">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="background:gold;padding:20px"><div style="translate:5px;padding:10px">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="background:gold;padding:20px">)html"
+       u8R"html(<div style="position:relative;z-index:0;padding:10px">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="background:gold;padding:20px"><div style="position:relative;padding:10px">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="background:gold;padding:20px">)html"
+       u8R"html(<div style="will-change:opacity;padding:10px">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="background:gold;padding:10px;display:flex">)html"
+       u8R"html(<div style="z-index:0;padding:10px">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="background:gold;padding:10px">)html"
+       u8R"html(<div style="mask:linear-gradient(black,transparent)">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div style="background:gold;padding:10px"><div style="position:fixed">)html"
+       u8R"html(<div style="mix-blend-mode:multiply;background:teal;width:60px;height:60px"></div>)html"
+       u8R"html(</div>text</div>)html"});
+    // In SVG too, where a transform doesn't make one.
+    CheckScenesMatchRenderTree(
+      "isolated-blending-svg",
+      {u8R"html(<div style="background:gold;padding:20px">)html"
+       u8R"html(<svg width="100" height="80" style="background:pink;display:block">)html"
+       u8R"html(<rect x="10" y="10" width="60" height="60" fill="teal" )html"
+       u8R"html(style="mix-blend-mode:multiply"/></svg></div>)html",
+       u8R"html(<div style="background:gold;padding:20px">)html"
+       u8R"html(<svg width="100" height="80" style="background:pink;float:left">)html"
+       u8R"html(<rect x="10" y="10" width="60" height="60" fill="teal" )html"
+       u8R"html(style="mix-blend-mode:multiply"/></svg></div>)html",
+       u8R"html(<div style="background:gold;padding:20px">)html"
+       u8R"html(<svg width="100" height="80" style="background:pink;position:relative">)html"
+       u8R"html(<rect x="10" y="10" width="60" height="60" fill="teal" )html"
+       u8R"html(style="mix-blend-mode:multiply"/></svg></div>)html",
+       u8R"html(<svg width="200" height="150"><rect width="200" height="150" fill="gold"/>)html"
+       u8R"html(<g transform="translate(20)">)html"
+       u8R"html(<rect x="10" y="10" width="60" height="60" fill="teal" )html"
+       u8R"html(style="mix-blend-mode:multiply"/></g></svg>)html",
+       u8R"html(<svg width="200" height="150"><rect width="200" height="150" fill="gold"/>)html"
+       u8R"html(<svg width="100" height="100" style="overflow:visible">)html"
+       u8R"html(<rect x="10" y="10" width="60" height="60" fill="teal" )html"
+       u8R"html(style="mix-blend-mode:multiply"/></svg></svg>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: SVG's stacking contexts isolate the blending in them",
+            "[FragmentPainting][SVG][svg2:EstablishingStackingContex]")
+  {
+    // An outermost `<svg>`, a clipped group, a `use` and an inner `<svg>` that clips. (The render tree and
+    // Chrome don't isolate them all.)
+    CheckScenesPaintLike(
+      "svg-isolation",
+      {{u8R"html(<div style="background:gold;padding:20px">)html"
+        u8R"html(<svg width="100" height="80" style="background:pink">)html"
+        u8R"html(<rect x="10" y="10" width="60" height="60" fill="teal" )html"
+        u8R"html(style="mix-blend-mode:multiply"/></svg></div>)html",
+        u8R"html(<div style="background:gold;padding:20px">)html"
+        u8R"html(<svg width="100" height="80" style="background:pink">)html"
+        u8R"html(<rect x="10" y="10" width="60" height="60" fill="rgb(0 96 102)"/></svg></div>)html"},
+       {u8R"html(<div style="background:gold;padding:20px">)html"
+        u8R"html(<svg width=100 height=80 style=display:block>)html"
+        u8R"html(<rect x=10 y=10 width=60 height=60 fill=teal style=mix-blend-mode:multiply /></svg>)html"
+        u8R"html(</div>)html",
+        u8R"html(<div style="background:gold;padding:20px">)html"
+        u8R"html(<svg width=100 height=80 style=display:block>)html"
+        u8R"html(<rect x=10 y=10 width=60 height=60 fill=teal /></svg></div>)html"},
+       {u8R"html(<svg width=200 height=150><rect width=200 height=150 fill=gold />)html"
+        u8R"html(<g style=clip-path:inset(0)>)html"
+        u8R"html(<rect x=10 y=10 width=60 height=60 fill=teal style=mix-blend-mode:multiply /></g>)html"
+        u8R"html(</svg>)html",
+        u8R"html(<svg width=200 height=150><rect width=200 height=150 fill=gold />)html"
+        u8R"html(<g style=clip-path:inset(0)><rect x=10 y=10 width=60 height=60 fill=teal /></g></svg>)html"},
+       {u8R"html(<svg width=200 height=150><rect width=200 height=150 fill=gold />)html"
+        u8R"html(<svg width=100 height=100>)html"
+        u8R"html(<rect x=10 y=10 width=60 height=60 fill=teal style=mix-blend-mode:multiply /></svg>)html"
+        u8R"html(</svg>)html",
+        u8R"html(<svg width=200 height=150><rect width=200 height=150 fill=gold />)html"
+        u8R"html(<svg width=100 height=100><rect x=10 y=10 width=60 height=60 fill=teal /></svg></svg>)html"},
+       {u8R"html(<svg width=200 height=150><defs>)html"
+        u8R"html(<rect id=r x=10 y=10 width=60 height=60 fill=teal style=mix-blend-mode:multiply />)html"
+        u8R"html(</defs><rect width=200 height=150 fill=gold /><use href=#r x=50 /></svg>)html",
+        u8R"html(<svg width=200 height=150><rect width=200 height=150 fill=gold />)html"
+        u8R"html(<rect x=60 y=10 width=60 height=60 fill=teal /></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: a hidden svg paints what's visible in it",
+            "[FragmentPainting][SVG][svg2:VisibilityControl]")
+  {
+    // The render tree paints none of it.
+    CheckScenesPaintLike(
+      "hidden-svg",
+      {{u8R"html(<svg width="200" height="150" style="visibility:hidden;background:pink">)html"
+        u8R"html(<rect x="10" y="10" width="60" height="60" fill="teal"/>)html"
+        u8R"html(<rect x="80" y="10" width="60" height="60" fill="gold" visibility="visible"/></svg>)html",
+        u8R"html(<svg width="200" height="150">)html"
+        u8R"html(<rect x="80" y="10" width="60" height="60" fill="gold"/></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: inline boxes painted as layers hold what's in them",
+            "[FragmentPainting][css-position-4:painting-order]")
+  {
+    // An inline box's opacity, filter, blend mode or mask is for the blocks and floats in it too, and the
+    // blocks' outlines. (The render tree leaves floats out, and cuts a pixel off the bottom.)
+    CheckScenesPaintLike(
+      "inline-layer-effects",
+      {{u8R"html(<div style="background:gold;padding:10px;color:transparent">)html"
+        u8R"html(<span style="opacity:.5;padding:10px">)html"
+        u8R"html(<span style="mix-blend-mode:multiply;background:teal">text</span></span></div>)html",
+        u8R"html(<div style="background:gold;padding:10px;color:transparent">)html"
+        u8R"html(<span style="padding:10px"><span style="background:rgb(0 128 128/50%)">text</span>)html"
+        u8R"html(</span></div>)html"},
+       {u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div>some <span style="opacity:.5;background:gold">text)html"
+        u8R"html(<div style="background:teal;height:20px">block</div>more</span> after</div>)html",
+        u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div>some <span style="background:rgb(255 215 0/50%)">text)html"
+        u8R"html(<div style="background:rgb(0 128 128/50%);height:20px">block</div>more</span> after)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div>some <span style="filter:invert(1);background:gold">text)html"
+        u8R"html(<div style="background:teal;height:20px">block</div>more</span> after</div>)html",
+        u8R"html(<style>body{color:transparent}</style><div>some <span style="background:#0028ff">text)html"
+        u8R"html(<div style="background:#ff7f7f;height:20px">block</div>more</span> after</div>)html"},
+       {u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div style="background:pink">some <span style="mix-blend-mode:multiply;)html"
+        u8R"html(background:gold">text<div style="background:teal;height:20px">block</div>more)html"
+        u8R"html(</span> after</div>)html",
+        u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div style="background:pink">some <span style="background:rgb(255 162 0)">text)html"
+        u8R"html(<div style="background:rgb(0 96 102);height:20px">block</div>more</span> after</div>)html"},
+       {u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div>some <span style="mask:linear-gradient(black,black);background:gold">text)html"
+        u8R"html(<div style="background:teal;height:20px">block</div>more</span> after</div>)html",
+        u8R"html(<style>body{color:transparent}</style><div>some <span style="background:gold">text)html"
+        u8R"html(<div style="background:teal;height:20px">block</div>more</span> after</div>)html"},
+       {u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div>some <span style="opacity:.5;background:gold">text)html"
+        u8R"html(<div style="float:left;background:teal;height:20px">block</div>more</span> after)html"
+        u8R"html(</div>)html",
+        u8R"html(<style>body{color:transparent}</style>)html"
+        u8R"html(<div>some <span style="background:rgb(255 215 0/50%)">text)html"
+        u8R"html(<div style="float:left;background:rgb(0 128 128/50%);height:20px">block</div>more)html"
+        u8R"html(</span> after</div>)html"},
+       {u8R"html(<style>body{color:transparent}</style><div><span style="opacity:.5">)html"
+        u8R"html(<div style="background:teal;height:30px;outline:2px solid red;)html"
+        u8R"html(outline-offset:-4px">block)html"
+        u8R"html(<div style="float:right;background:blue;width:20px;height:18px"></div></div></span>)html"
+        u8R"html(</div>)html",
+        u8R"html(<style>body{color:transparent}</style><div>)html"
+        u8R"html(<div style="background:rgb(127 191 191);height:30px;outline:2px solid rgb(255 127 )html"
+        u8R"html(127);outline-offset:-4px">block)html"
+        u8R"html(<div style="float:right;background:rgb(127 127 255);width:20px;height:18px"></div>)html"
+        u8R"html(</div></div>)html"}});
+    // They move with a relatively positioned one. (Floats don't in the render tree.)
+    CheckScenesPaintLike(
+      "inline-layer-offsets",
+      {{u8R"html(<div><span style="position:relative;left:20px">)html"
+        u8R"html(<div style="float:left;background:teal;width:30px;height:20px"></div>x</span></div>)html",
+        u8R"html(<div><span style="position:relative;left:20px">x</span>)html"
+        u8R"html(<div style="position:absolute;left:28px;top:8px;background:teal;width:30px;)html"
+        u8R"html(height:20px"></div></div><style>span{padding-left:30px}</style>)html"},
+       {u8R"html(<div><span style="position:relative;left:20px">x)html"
+        u8R"html(<div style="position:relative;left:30px;background:teal;width:30px;height:20px">)html"
+        u8R"html(</div></span></div>)html",
+        u8R"html(<div><span style="position:relative;left:20px">x</span>)html"
+        u8R"html(<div style="margin-left:50px;background:teal;width:30px;height:20px"></div></div>)html"},
+       {u8R"html(<div style="width:200px">)html"
+        u8R"html(<span style="position:relative;left:10px;background:gold">text)html"
+        u8R"html(<div style="background:teal;height:20px">block)html"
+        u8R"html(<div style="float:right;background:blue;width:20px;height:30px"></div></div></span>)html"
+        u8R"html(</div>)html",
+        u8R"html(<div style="width:200px"><span style="background:gold;margin-left:10px">text</span>)html"
+        u8R"html(<div style="background:teal;height:20px;margin:0 -10px 0 10px">block)html"
+        u8R"html(<div style="float:right;background:blue;width:20px;height:30px"></div></div></div>)html"}});
+    // One inside another that isn't a stacking context is its stacking context's. (The render tree doesn't
+    // paint the first.)
+    CheckScenesPaintLike(
+      "nested-inline-layers",
+      {{u8R"html(<style>body{color:transparent}</style><div>)html"
+        u8R"html(<span style="position:relative;background:gold">aa)html"
+        u8R"html(<span style="opacity:.5;background:teal">bb</span>cc</span></div>)html",
+        u8R"html(<style>body{color:transparent}</style><div><span style="background:gold">aa)html"
+        u8R"html(<span style="background:rgb(0 128 128/50%)">bb</span>cc</span></div>)html"},
+       {u8R"html(<style>body{color:transparent}</style><div>)html"
+        u8R"html(<span style="opacity:.5;background:gold">aa)html"
+        u8R"html(<span style="position:relative;background:teal">bb)html"
+        u8R"html(<span style="position:relative;background:red">dd</span></span>cc</span></div>)html",
+        u8R"html(<style>body{color:transparent}</style><div>)html"
+        u8R"html(<span style="background:rgb(255 215 0/50%)">aa)html"
+        u8R"html(<span style="background:rgb(127 191 191)">bb)html"
+        u8R"html(<span style="background:rgb(255 127 127)">dd</span></span>cc</span></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: layers on lines match the render tree's",
+            "[FragmentPainting][css-position-4:painting-order]")
+  {
+    // Those of the inline boxes, inline-blocks, floats, blocks and absolutely positioned boxes on a block
+    // container's lines are painted in tree order.
+    CheckScenesMatchRenderTree(
+      "line-layers",
+      {u8R"html(<div><span style="display:inline-block;position:relative;background:gold">AAAA</span>)html"
+       u8R"html(<span style="position:relative;left:-20px;background:teal">BBBB</span></div>)html",
+       u8R"html(<div><span style="position:relative;background:teal">BBBB</span>)html"
+       u8R"html(<span style="display:inline-block;position:relative;left:-20px;background:gold">AAAA)html"
+       u8R"html(</span></div>)html",
+       u8R"html(<div><div style="position:relative;float:left;background:gold;width:60px;height:20px">)html"
+       u8R"html(</div><span style="display:inline-block;position:relative;left:-20px;)html"
+       u8R"html(background:teal">BBBB</span></div>)html",
+       u8R"html(<div><div style="position:absolute;background:gold;width:60px;height:20px"></div>)html"
+       u8R"html(<span style="display:inline-block;position:relative;left:40px;background:teal">BBBB)html"
+       u8R"html(</span></div>)html",
+       u8R"html(<div><div style="position:absolute;background:gold;width:60px;height:20px"></div>)html"
+       u8R"html(<span style="position:relative;left:40px;background:teal">BBBB</span></div>)html",
+       u8R"html(<div><span style="position:relative;left:40px;background:teal">BBBB</span>)html"
+       u8R"html(<div style="position:absolute;background:gold;width:60px;height:20px"></div></div>)html",
+       u8R"html(<div><span style="display:inline-block;position:relative;background:teal">BBBB</span>)html"
+       u8R"html(<div style="position:absolute;top:8px;background:gold;width:20px;height:20px"></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div><span>x<div style="position:relative;background:gold;height:20px;)html"
+       u8R"html(margin-bottom:-10px">block</div></span>)html"
+       u8R"html(<span style="position:relative;background:teal">BBBB</span></div>)html",
+       u8R"html(<div><span>x<span style="position:relative;background:teal">BBBB</span>)html"
+       u8R"html(<div style="position:relative;background:gold;height:20px;margin-top:-10px">block)html"
+       u8R"html(</div></span></div>)html",
+       u8R"html(<div dir="rtl"><span style="display:inline-block;position:relative;)html"
+       u8R"html(background:gold">AAAA</span>)html"
+       u8R"html(<span style="display:inline-block;position:relative;right:-20px;background:teal">BBBB)html"
+       u8R"html(</span></div>)html",
+       u8R"html(<div><span style="position:relative;left:20px">x)html"
+       u8R"html(<span style="position:relative;left:30px">y)html"
+       u8R"html(<div style="position:absolute;background:teal;width:30px;height:20px"></div></span>)html"
+       u8R"html(</span></div>)html",
+       u8R"html(<div><span style="position:relative;left:20px">x)html"
+       u8R"html(<div style="position:relative;left:30px;background:teal;width:30px;height:20px"></div>)html"
+       u8R"html(</span></div>)html",
+       u8R"html(<div><span style="position:relative;background:gold">aa)html"
+       u8R"html(<span style="position:relative;background:teal">bb</span>cc</span></div>)html",
+       u8R"html(<div><span style="position:relative;background:gold">aa)html"
+       u8R"html(<span style="position:relative;top:5px;z-index:-1;background:teal">bb</span>cc</span>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div><span style="position:relative;background:gold">aa)html"
+       u8R"html(<span style="position:relative;background:teal">bb)html"
+       u8R"html(<span style="position:relative;background:red">dd</span></span>cc</span></div>)html",
+       u8R"html(<div><span style="position:relative;background:gold">aa)html"
+       u8R"html(<div style="float:left;opacity:.5;background:teal">bb</div>cc</span></div>)html",
+       u8R"html(<div><span style="position:relative;background:gold">aa)html"
+       u8R"html(<span style="display:inline-block;position:relative;background:teal">bb</span>cc)html"
+       u8R"html(</span></div>)html",
+       u8R"html(<div><span style="position:relative;z-index:1;background:gold">aa)html"
+       u8R"html(<span style="position:relative;z-index:-1;left:-10px;background:teal">bb</span>cc)html"
+       u8R"html(</span></div>)html",
+       u8R"html(<div>some <span style="position:relative;background:gold">text)html"
+       u8R"html(<div style="background:teal;height:20px">block)html"
+       u8R"html(<div style="position:absolute;right:0;top:0;background:blue;width:20px;height:30px">)html"
+       u8R"html(</div></div>more</span> after</div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: flex and grid items' layers are painted in their order",
+            "[FragmentPainting][css-flexbox-1:painting]")
+  {
+    // The render tree paints them in tree order.
+    CheckScenesPaintLike(
+      "ordered-layers",
+      {{u8R"html(<div style="display:flex">)html"
+        u8R"html(<div style="position:relative;order:2;background:gold;width:60px;height:20px;)html"
+        u8R"html(margin-left:-20px"></div>)html"
+        u8R"html(<div style="position:relative;order:1;background:teal;width:60px;height:20px"></div>)html"
+        u8R"html(</div>)html",
+        u8R"html(<div style="display:flex">)html"
+        u8R"html(<div style="position:relative;background:teal;width:60px;height:20px"></div>)html"
+        u8R"html(<div style="position:relative;background:gold;width:60px;height:20px;)html"
+        u8R"html(margin-left:-20px"></div></div>)html"},
+       {u8R"html(<div style="display:grid;grid:20px/60px 60px">)html"
+        u8R"html(<div style="position:relative;order:2;background:gold;margin-left:-20px"></div>)html"
+        u8R"html(<div style="position:relative;order:1;background:teal"></div></div>)html",
+        u8R"html(<div style="display:grid;grid:20px/60px 60px">)html"
+        u8R"html(<div style="position:relative;background:teal"></div>)html"
+        u8R"html(<div style="position:relative;background:gold;margin-left:-20px"></div></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: blocks in inline boxes are painted between the lines around them",
+            "[FragmentPainting][css2:painting-order]")
+  {
+    // The background of the line after it covers its text.
+    CheckScenesMatchRenderTree(
+      "block-between-lines",
+      {u8R"html(<div>some <span style="position:relative;z-index:-1;background:gold">text)html"
+       u8R"html(<div style="background:teal;height:20px;margin-bottom:-10px">block</div>more)html"
+       u8R"html(</span> after</div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: an inline box's background leaves out the lines of the blocks in it",
+            "[FragmentPainting][css-break-3:break-decoration]")
+  {
+    // Its borders and padding go on its first or last piece, or on every piece when they're cloned.
+    CheckScenesMatchRenderTree(
+      "inline-box-around-block",
+      {u8R"html(<div><span style="border:2px solid blue;padding:0 5px;border-radius:8px;)html"
+       u8R"html(background:gold">aaaa<div style="height:10px"></div>bbbb</span></div>)html",
+       u8R"html(<div><span style="box-decoration-break:clone;border:2px solid blue;padding:0 5px;)html"
+       u8R"html(background:linear-gradient(to right,red,blue)">aaaaaaaa<div style="height:10px">)html"
+       u8R"html(</div>bbbbbbbb</span></div>)html"});
+    // An image runs along its own pieces only. (The render tree counts the block's line too.)
+    CheckScenesPaintLike(
+      "inline-strip-around-block",
+      {{u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style><div>)html"
+        u8R"html(<span style="background:linear-gradient(to right,red,blue)"><i></i>)html"
+        u8R"html(<div style="height:10px"></div><i></i></span></div>)html",
+        u8R"html(<style>i{display:inline-block;inline-size:50px;block-size:10px}</style><div>)html"
+        u8R"html(<span style="background:linear-gradient(to right,red,#7f007f)"><i></i></span>)html"
+        u8R"html(<div style="height:10px"></div>)html"
+        u8R"html(<span style="background:linear-gradient(to right,#7f007f,blue)"><i></i></span></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: root elements out of flow match the render tree's",
+            "[FragmentPainting][css-position-3:abspos-layout]")
+  {
+    // Absolutely positioned, fixed and floated ones, and of every kind.
+    CheckScenesMatchRenderTree(
+      "root-out-of-flow",
+      {u8R"html(<style>html{display:flex;position:absolute;left:10px;right:20px;top:30px;bottom:40px;)html"
+       u8R"html(border:5px dashed black}</style>text)html",
+       u8R"html(<style>html{display:flex}</style>text)html",
+       u8R"html(<style>html{display:flex;position:relative}</style>text)html",
+       u8R"html(<style>html{position:absolute;left:10px;right:20px;top:30px;bottom:40px;border:5px )html"
+       u8R"html(dashed black}</style>text)html",
+       u8R"html(<style>html{display:grid;position:fixed;left:10px;right:20px;top:30px;bottom:40px;)html"
+       u8R"html(border:5px dashed black}</style>text)html",
+       u8R"html(<style>html{display:inline-block}</style>text)html",
+       u8R"html(<style>html{float:left;background:gold}</style>text)html",
+       u8R"html(<style>html{display:table;background:gold}</style>text)html"});
+  }
+
+  TEST_CASE("FragmentPainting: canvases match the render tree's",
+            "[FragmentPainting][html:the-canvas-element][css-images-3:the-object-fit]")
+  {
+    // Four colours in a canvas of 8 by 4 pixels, or the size it says, in its content box as `object-fit` and
+    // `object-position` have it, scaled as `image-rendering` says. A canvas nothing asked a context of is
+    // transparent.
+    auto draw = [](web::Document &document)
+    {
+      auto canvases = document.GetElementsByTagName(u8"canvas");
+      for (size_t index = 0; index < canvases->Length(); ++index)
+      {
+        auto &canvas = Downcast<web::HTMLCanvasElement>(*canvases->Item(index));
+        if (canvas.HasAttribute(u8"empty"))
+        {
+          continue;
+        }
+        auto context = canvas.GetContext2d();
+        REQUIRE(context);
+        auto width = canvas.Width() / 2.;
+        auto height = canvas.Height() / 2.;
+        context->SetFillStyle(web::DOMString(u8"red"));
+        context->FillRect(0, 0, width, height);
+        context->SetFillStyle(web::DOMString(u8"lime"));
+        context->FillRect(width, 0, width, height);
+        context->SetFillStyle(web::DOMString(u8"blue"));
+        context->FillRect(0, height, width, height);
+        context->SetFillStyle(web::DOMString(u8"rgb(0 0 0 / 50%)"));
+        context->FillRect(width, height, width, height);
+      }
+    };
+    CheckFragmentPaintingMatchesRenderTree(
+      "canvases",
+      u8R"html(<!DOCTYPE html><style>canvas { background: silver }</style><canvas width=40 height=40></canvas>)html"
+      u8R"html(<canvas width=8 height=4 style="width: 60px; height: 60px"></canvas><canvas width=8 height=4 )html"
+      u8R"html(style="width: 60px; height: 60px; image-rendering: pixelated"></canvas><canvas empty width=40 )html"
+      u8R"html(height=40></canvas><br><canvas width=40 height=40 style="border: 3px solid; padding: 5px; )html"
+      u8R"html(border-radius: 15px"></canvas><canvas width=40 height=40 style="opacity: .5"></canvas>)html"
+      u8R"html(<canvas width=40 height=40 style="visibility: hidden"></canvas><canvas width=40 height=40 )html"
+      u8R"html(style="transform: rotate(20deg); margin: 10px"></canvas>)html",
+      {}, draw);
+    CheckFragmentPaintingMatchesRenderTree(
+      "canvases fitted",
+      u8R"html(<!DOCTYPE html><style>canvas { width: 50px; height: 60px; background: silver; image-rendering: )html"
+      u8R"html(pixelated }</style><canvas width=8 height=4 style="object-fit: contain"></canvas><canvas width=8 )html"
+      u8R"html(height=4 style="object-fit: cover"></canvas><canvas width=80 height=40 style="object-fit: none">)html"
+      u8R"html(</canvas><canvas width=80 height=40 style="object-fit: scale-down"></canvas><canvas width=20 )html"
+      u8R"html(height=10 style="object-fit: scale-down"></canvas><br><canvas width=8 height=4 )html"
+      u8R"html(style="object-fit: contain; object-position: 0 0"></canvas><canvas width=80 height=40 )html"
+      u8R"html(style="object-fit: none; object-position: right 10px bottom 5px; padding: 4px"></canvas><canvas )html"
+      u8R"html(width=80 height=40 style="object-fit: none; object-position: 50px 0; border-radius: 20px"></canvas>)html",
+      {}, draw);
+    CheckFragmentPaintingMatchesRenderTree(
+      "canvases positioned",
+      u8R"html(<!DOCTYPE html><style>body { margin: 4.4px } canvas { background: silver }</style><canvas width=40 )html"
+      u8R"html(height=20 style="float: right; margin: 3.3px"></canvas><canvas width=40 height=20 )html"
+      u8R"html(style="position: absolute; top: 50.5px; left: 60.3px"></canvas><div style="display: flex; height: )html"
+      u8R"html(40px"><canvas width=8 height=4></canvas><canvas width=8 height=4 style="flex: 1"></canvas></div>)html"
+      u8R"html(<div style="writing-mode: vertical-rl"><canvas width=40 height=20 style="display: block; margin: )html"
+      u8R"html(5px; outline: 2px solid lime"></canvas></div>)html",
+      {}, draw);
+  }
+
+  TEST_CASE("FragmentPainting: right-to-left inline boxes' edges match the render tree's",
+            "[FragmentPainting][css-writing-modes-4]")
+  {
+    CheckScenesMatchRenderTree(
+      "right-to-left inline edges",
+      {u8R"html(<style>i { background: lime; border: solid; border-width: 1px 6px 3px 2px; border-color: red blue )html"
+       u8R"html(green orange; border-radius: 4px 0 0 9px; padding: 0 9px 0 3px; margin: 0 2px 0 12px }</style><div )html"
+       u8R"html(dir=rtl style="width: 90px">aa <i>bb cc dd ee ff</i> gg</div>)html",
+       u8R"html(<style>i { background: linear-gradient(to right, yellow, lime); border: solid; border-width: 1px 6px )html"
+       u8R"html(3px 2px; padding: 0 9px 0 3px; margin: 0 2px 0 12px }</style><div style="width: 90px">aa <i dir=rtl>)html"
+       u8R"html(bb cc dd ee ff</i> gg</div><div dir=rtl style="width: 90px">aa <i dir=ltr>bb cc dd ee ff</i> gg</div>)html",
+       u8R"html(<style>i { background: lime; border: solid; border-width: 1px 6px 3px 2px; padding: 0 9px 0 3px; )html"
+       u8R"html(box-decoration-break: clone; box-shadow: 2px 2px gray }</style><div dir=rtl style="width: 120px">aa )html"
+       u8R"html(<i>bb cc dd ee ff</i> gg</div>)html",
+       u8R"html(<style>i { background: lime; border: solid; border-width: 6px 1px 2px 3px; padding: 9px 0 3px }</style>)html"
+       u8R"html(<div dir=rtl style="writing-mode: vertical-rl; height: 90px">aa <i>bb cc dd ee</i> gg</div>)html"});
   }
 }

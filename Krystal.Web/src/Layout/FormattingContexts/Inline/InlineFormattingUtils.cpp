@@ -611,8 +611,21 @@ namespace krys::web::layout
   }
 
   size_t InlineFormattingUtils::NextWrapOpportunity(size_t startIndex, const InlineItemRange &layoutRange,
-                                                    Span<const InlineItem> inlineItemList) const noexcept
+                                                    Span<const InlineItem> inlineItemList,
+                                                    WrapsBesideImages wrapsBesideImages) const noexcept
   {
+    // An `<img>` that content doesn't wrap beside keeps to it, but for what follows white space.
+    auto keepsTogether = [&](const InlineItem &previous, const InlineItem &next)
+    {
+      auto isImage = [](const InlineItem &item)
+      {
+        return item.IsAtomicInlineBox() && item.LayoutBox().IsImage() && !item.LayoutBox().IsAnonymous();
+      };
+      const auto *previousText = DynamicDowncast<InlineTextItem>(previous);
+      return wrapsBesideImages == WrapsBesideImages::No
+             && (isImage(previous) || (isImage(next) && !(previousText && previousText->IsWhitespace())));
+    };
+
     // 1. Find the start candidate by skipping leading non-content items e.g "<span><span>start". Opportunity
     // is after "<span><span>".
     // 2. Find the end candidate by skipping non-content items inbetween e.g. "<span><span>start</span>end".
@@ -675,7 +688,7 @@ namespace krys::web::layout
       // At this point previous and current items are not necessarily adjacent items e.g
       // "previous<span>current</span>"
       auto &previousItem = inlineItemList[*previousInlineItemIndex];
-      if (IsAtSoftWrapOpportunity(previousItem, currentItem))
+      if (IsAtSoftWrapOpportunity(previousItem, currentItem) && !keepsTogether(previousItem, currentItem))
       {
         if (*previousInlineItemIndex + 1 == index && (!previousItem.IsText() || !currentItem.IsText()))
         {
