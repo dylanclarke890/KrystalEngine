@@ -5132,16 +5132,17 @@ namespace krys::web::layout
         // Its content's height for scrolling, if that's not what its height comes from.
         auto scrolledContentHeight = Maybe<LayoutUnit> {};
         // With size containment, its content's height is its explicit intrinsic height, or none, whatever
-        // it holds, as the render tree overrides it (a grid sizing its tracks for it). A menu without one
-        // stays a line high, and a list box as many rows as it shows.
+        // it holds (a grid sizing its tracks for it). A menu without one stays a line high, and a list box or
+        // text control as many as it shows.
+        auto explicitHeight = Maybe<LayoutUnit> {};
         if (auto [sizeContained, inlineSizeContained] = SizeContainment(box);
             sizeContained && !box.IsGridFormattingContext() && !box.IsReplacedBox() && !box.IsTableBox())
         {
           scrolledContentHeight = contentHeight;
-          contentHeight =
-            ExplicitIntrinsicInnerSize(box, false)
-              .value_or(listBox || MenuListOf(_tree.GeneratingElement(box)) ? contentHeight : 0_lu)
-            - legendSpace;
+          explicitHeight = ExplicitIntrinsicInnerSize(box, false);
+          contentHeight = explicitHeight.value_or(
+                            listBox || MenuListOf(_tree.GeneratingElement(box)) ? contentHeight : 0_lu)
+                          - legendSpace;
         }
 
         auto placeholder = Maybe<LaidOutBlockBox> {};
@@ -5169,7 +5170,7 @@ namespace krys::web::layout
               contentHeight = std::max(contentHeight, placeholder->Fragment.BorderBoxRect.Height());
             }
           }
-          else if (innerText)
+          else if (innerText && !explicitHeight)
           {
             // As high as its lines, with room for a horizontal scrollbar only if it always has one.
             auto innerEdges = ResolveBlockLayoutBoxEdges(*innerText, usedWidth);
@@ -12826,9 +12827,10 @@ namespace krys::web::layout
       /// @brief The same, for its content but a fieldset's rendered legend.
       KRYS_NODISCARD IntrinsicWidths InFlowContentIntrinsicWidths(const ElementBox &box) noexcept
       {
-        // With size or inline-size containment, its content doesn't count, as the render tree's block flows
-        // and flex containers have it: only its explicit intrinsic width, or none, which multiple columns
-        // still widen. (A grid sizes its tracks for it.)
+        // With size or inline-size containment, its content doesn't count: only its explicit intrinsic width,
+        // or none, which multiple columns still widen. (A grid sizes its tracks for it, and controls keep the
+        // widths they have whatever they hold.)
+        // @see https://drafts.csswg.org/css-contain-2/#containment-size
         auto [sizeContained, inlineSizeContained] = SizeContainment(box);
         auto contained = (sizeContained || inlineSizeContained) && !box.IsReplacedBox() && !box.IsTableBox()
                          && !box.IsGridFormattingContext();
@@ -12856,15 +12858,10 @@ namespace krys::web::layout
         if (SliderOf(_tree.GeneratingElement(box)))
         {
           auto length = SliderTrackLength(style);
-          return contained ? IntrinsicWidths {}
-                           : IntrinsicWidths {MinimumFromControlWidth(style, length), length};
+          return {MinimumFromControlWidth(style, length), length};
         }
         if (const auto *input = FileInputOf(_tree.GeneratingElement(box)))
         {
-          if (contained)
-          {
-            return {};
-          }
           const auto *button = BoxOfPart(box, FileInputButton(*input));
           auto maximum = FileInputContentWidth(*input, style,
                                                button ? FlexItemOuterIntrinsicWidths(*button).Maximum : 0_lu);
@@ -12873,7 +12870,7 @@ namespace krys::web::layout
         if (const auto *control = box.IsReplacedBox() ? nullptr : TextControlOf(_tree.GeneratingElement(box));
             control && style.FieldSizing() != css::computed::FieldSizing::Content)
         {
-          return contained ? IntrinsicWidths {} : TextControlIntrinsicWidths(box, *control);
+          return TextControlIntrinsicWidths(box, *control);
         }
         if (const auto *select = box.IsImplicitFlexBox() ? MenuListOf(_tree.GeneratingElement(box)) : nullptr;
             select && style.FieldSizing() != css::computed::FieldSizing::Content)

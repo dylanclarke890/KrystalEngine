@@ -4658,7 +4658,7 @@ c</textarea><input id=c placeholder="holds a place" style="field-sizing: content
     {
       CheckBlockLayoutMatchesRenderTree(
         utf8_string(style)
-        + u8R"html(<input id=a value="x" style="min-width: 300px"><input id=b value="x" style="max-width: 50px"><input id=c value="x" style="min-height: 70px"><textarea id=d style="max-height: 20px; width: calc(100px + 10%)">x</textarea><input id=e value="x" style="contain: size"><textarea id=f style="contain: inline-size; contain-intrinsic-width: 70px">x</textarea><input id=g value="x" style="padding: 5%; width: 50%">)html");
+        + u8R"html(<input id=a value="x" style="min-width: 300px"><input id=b value="x" style="max-width: 50px"><input id=c value="x" style="min-height: 70px"><textarea id=d style="max-height: 20px; width: calc(100px + 10%)">x</textarea><textarea id=f style="contain: inline-size; contain-intrinsic-width: 70px">x</textarea><input id=g value="x" style="padding: 5%; width: 50%">)html");
     }
     SECTION("right to left text fields")
     {
@@ -5565,9 +5565,7 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html(></div><div id=c style="float: left; width: min-content; border: 1px solid"><i)html"
         u8R"html(nput id=d type=range style="width: 50%"></div><div id=e style="float: left; wi)html"
         u8R"html(dth: min-content; border: 1px solid"><input id=f type=range style="width: calc)html"
-        u8R"html((20px + 10%)"></div><div id=g style="float: left; width: min-content"><input i)html"
-        u8R"html(d=h type=range style="contain: size; height: 30px"></div><div id=i style="floa)html"
-        u8R"html(t: left"><input id=j type=range style="contain: inline-size; contain-intrinsic)html"
+        u8R"html((20px + 10%)"></div><div id=i style="float: left"><input id=j type=range style="contain: inline-size; contain-intrinsic)html"
         u8R"html(-width: 50px"></div>)html");
     }
     SECTION("range directions")
@@ -5784,9 +5782,7 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html(/style><div style="width: 100px"><input id=a type=file style="width: 50%"></di)html"
         u8R"html(v><div style="float: left"><input id=b type=file style="width: 50%"></div><div)html"
         u8R"html( style="float: left"><input id=c type=file style="width: calc(50% + 40px)"></d)html"
-        u8R"html(iv><input id=d type=file style="min-width: 400px; max-height: 10px"><input id=)html"
-        u8R"html(e type=file style="contain: size"> x <input id=f type=file style="contain: inl)html"
-        u8R"html(ine-size"><input id=g type=file style="overflow: hidden; text-indent: 30px; zo)html"
+        u8R"html(iv><input id=d type=file style="min-width: 400px; max-height: 10px"> x <input id=g type=file style="overflow: hidden; text-indent: 30px; zo)html"
         u8R"html(om: 1.5; font-size: 30px">)html");
     }
     SECTION("file input minimum widths")
@@ -8952,5 +8948,29 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html(<div class=s style="writing-mode:vertical-lr;height:200px">)html"
        u8R"html(<div id=c rect="0 102 0 300" style="height:300px"></div></div>)html"
        u8R"html(<div style="overflow:scroll;width:200px" id=d rect="0 302 200 21"></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: controls with size containment keep the sizes that aren't their content's",
+            "[Layout][BlockLayout][css-contain-2:containment-size]")
+  {
+    // A text control's come from its columns and rows, a range's from its style and a file input's from its
+    // text, but explicit ones count for them all.
+    CheckBlockLayoutRects(
+      u8"input, textarea { font: 10px Ahem; vertical-align: top } div * { contain: size }",
+      {u8R"html(<div><textarea id=a rect="0 0 227 26"></textarea><input id=b rect="227 0 207 16">)html"
+       u8R"html(</div><div><input type=range id=c rect="2 28 129 0">)html"
+       u8R"html(<input type=file id=d rect="133 26 340 0"></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(input, textarea { font: 10px Ahem; vertical-align: top } div * { contain: )html"
+      u8R"html(inline-size })html",
+      {u8R"html(<div><textarea id=a rect="0 0 227 26"></textarea><input id=b rect="227 0 207 16">)html"
+       u8R"html(</div><div><input type=range id=c rect="2 28 129 20">)html"
+       u8R"html(<input type=file id=d rect="133 26 340 19"></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(input, textarea { font: 10px Ahem; vertical-align: top } div * { contain: size; )html"
+      u8R"html(contain-intrinsic-size: 30px 40px })html",
+      {u8R"html(<div><textarea id=a rect="0 0 36 46"></textarea><input id=b rect="36 0 36 46"></div>)html"
+       u8R"html(<div><input type=range id=c rect="2 48 30 40">)html"
+       u8R"html(<input type=file id=d rect="34 46 30 40"></div>)html"});
   }
 }
