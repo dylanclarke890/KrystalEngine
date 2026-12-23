@@ -2055,8 +2055,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Box/Computed/Margin.cpp
   src/CSS/Box/Computed/MarginTrim.cpp
   src/CSS/Break/BreakParsing.cpp
-  src/CSS/Break/Computed/Orphans.cpp
-  src/CSS/Break/Computed/Widows.cpp
   src/CSS/Cascade/Inheritance.cpp
   src/CSS/Cascade/ComputedStyle/AdjustComputedStyle.cpp
   src/CSS/Cascade/ComputedStyle/Builder/ComputationContext.cpp

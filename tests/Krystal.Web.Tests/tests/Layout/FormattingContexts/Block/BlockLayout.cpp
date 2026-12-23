@@ -4205,7 +4205,7 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
             "[Layout][BlockLayout][css-multicol-1:column-span]")
   {
     constexpr auto style =
-      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 3 } )html"
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans"; orphans: 1; widows: 1 } .m { width: 300px; columns: 3 } )html"
       u8R"html(.b { height: 30px } .s { column-span: all; height: 25px; margin: 10px 0 } p { margin: 6px 0 }</style>)html";
     // Between blocks, its margins kept, and with blocks and text around it.
     CheckBlockLayoutMatchesRenderTree(
@@ -4324,13 +4324,13 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     // them out afresh; right to left, their flow starts at the right; and margins at column boundaries are
     // truncated (#c).
     constexpr auto style =
-      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .b { height: 30px } p { margin: 6px 0 }</style>)html";
+      u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans"; orphans: 1; widows: 1 } .b { height: 30px } p { margin: 6px 0 }</style>)html";
     SECTION("shrink to fit")
     {
       CheckBlockLayoutMatchesRenderTree(
         utf8_string(style)
         + u8R"html(<div id=m style="float: left; columns: 3; column-gap: 10px"><p id=p style="margin: 0">Some words to size by</p><div id=a style="width: 50px" class=b></div></div>)html"
-          u8R"html(<div id=n style="display: inline-block; columns: 80px 2"><p id=q>Some words to size by</p></div>)html"
+          u8R"html(<div id=n style="display: inline-block; columns: 80px 2"><p id=q style="margin: 0">Some words to size by</p></div>)html"
           u8R"html(<div id=o style="position: absolute; top: 200px; columns: 2"><p id=r>Words</p><div id=c style="width: 120px" class=b></div></div>)html");
     }
     SECTION("overflow")

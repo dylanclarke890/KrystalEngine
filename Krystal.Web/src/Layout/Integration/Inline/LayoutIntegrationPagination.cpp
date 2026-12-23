@@ -92,10 +92,8 @@ namespace krys::web::layout_integration
     Maybe<uint64> previousPageBreakIndex;
     Maybe<LayoutRestartLine> layoutRestartLine;
 
-    auto widowsValue = flow.Style().Widows().TryValue();
-    auto orphansValue = flow.Style().Orphans().TryValue();
-    uint64 widows = widowsValue ? widowsValue->Value : 0;
-    uint64 orphans = orphansValue ? orphansValue->Value : 2;
+    uint64 widows = flow.Style().Widows().Value;
+    uint64 orphans = flow.Style().Orphans().Value;
 
     auto accumulatedOffset = 0_lu;
     for (uint64 lineIndex = 0; lineIndex < lineCount;)

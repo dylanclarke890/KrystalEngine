@@ -11617,10 +11617,8 @@ namespace krys::web::layout
                                                               inline_display::Content &content) noexcept
       {
         const auto &style = container.Style();
-        auto widowsValue = style.Widows().TryValue();
-        auto orphansValue = style.Orphans().TryValue();
-        auto widows = static_cast<size_t>(widowsValue ? widowsValue->Value : 0);
-        auto orphans = static_cast<size_t>(orphansValue ? orphansValue->Value : 0);
+        auto widows = static_cast<size_t>(style.Widows().Value);
+        auto orphans = static_cast<size_t>(style.Orphans().Value);
         auto flowTop = FlowTopOf(container);
         auto lineCount = content.LineList.size();
         auto nextColumnTop = Maybe<LayoutUnit> {};
@@ -11657,8 +11655,7 @@ namespace krys::web::layout
           auto lineHeight = bottom - offset;
           // A column must be high enough for the lines `orphans` and `widows` keep together, and what the
           // first ones can't be separated from.
-          auto keptTogether =
-            std::max<size_t>(orphansValue ? orphansValue->Value : 1, widowsValue ? widowsValue->Value : 1);
+          auto keptTogether = std::max(orphans, widows);
           auto first = index - std::min(index, keptTogether - 1);
           auto keptTop = first ? flowTop + blockStart(content.LineList[first].LineBoxRect()) : breakPoint;
           columns.UpdateMinimumColumnHeight(flowTop + offset, flowTop + bottom - keptTop);

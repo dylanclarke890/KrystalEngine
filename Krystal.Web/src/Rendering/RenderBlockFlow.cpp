@@ -5410,9 +5410,7 @@ namespace krys::web
     {
       // We may require a certain minimum number of lines per page in order to satisfy orphans and widows, and
       // that may affect the minimum page height.
-      auto orphans = renderStyle.Orphans().TryValue();
-      auto widows = renderStyle.Widows().TryValue();
-      uint32 lineCount = std::max<uint32>(orphans ? orphans->Value : 1, widows ? widows->Value : 1);
+      uint32 lineCount = std::max(renderStyle.Orphans().Value, renderStyle.Widows().Value);
       if (lineCount > 1)
       {
         auto line = lastLine;
@@ -5547,8 +5545,7 @@ namespace krys::web
 
       bool avoidFirstLinePageBreak =
         lineBox->IsFirst() && totalLogicalHeight < pageLogicalHeightAtNewOffset && !floatMinimumBottom;
-      auto orphansValue = Style().Orphans().TryValue();
-      bool affectedByOrphans = orphansValue && static_cast<int32>(orphansValue->Value) >= lineNumber;
+      bool affectedByOrphans = static_cast<int32>(Style().Orphans().Value) >= lineNumber;
 
       if ((avoidFirstLinePageBreak || affectedByOrphans) && !IsOutOfFlowPositioned() && !IsRenderTableCell())
       {

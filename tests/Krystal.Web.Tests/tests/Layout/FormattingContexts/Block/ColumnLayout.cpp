@@ -366,4 +366,18 @@ namespace krys::web::layout::tests
        u8R"html(style="writing-mode: vertical-lr"><span rects="20 300 20 60">abc</span> )html"
        u8R"html(<span rects="20 405 20 60">abd</span> <span rects="20 510 20 40">de</span></div>)html"});
   }
+
+  TEST_CASE("ColumnLayout: two lines are kept together by default",
+            "[Layout][ColumnLayout][css-break-3:widows-orphans]")
+  {
+    CheckColumnRects(
+      u8".c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px } p { margin: 0 }",
+      {u8R"html(<div class=c style="height: 50px; column-fill: auto"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 40"><span rects="110 5 20 10">ab</span><br>)html"
+       u8R"html(<span rects="110 25 20 10">ab</span></p></div>)html",
+       u8R"html(<div class=c style="height: 50px; column-fill: auto"><p><span rects="0 5 20 10">ab)html"
+       u8R"html(</span><br><span rects="0 25 20 10">ab</span><br><span rects="110 5 20 10">ab</span>)html"
+       u8R"html(<br><span rects="110 25 20 10">ab</span></p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 40"><p rects="0 0 90 40">ab<br>ab</p></div>)html"});
+  }
 }

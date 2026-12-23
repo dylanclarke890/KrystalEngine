@@ -2095,7 +2095,7 @@ namespace krys::boo::tests
       u8R"html(ee four five</p></fieldset>)html");
     CheckFragmentPaintingMatchesRenderTree(
       "fieldset columns",
-      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans"; orphans: 1; widows: 1 } )html"
       u8R"html(fieldset { background: gold; margin: 4px } fieldset { columns: 3; column-rule:)html"
       u8R"html( 2px solid red; width: 220px }</style><fieldset><legend>Legend</legend>one two)html"
       u8R"html( three four five six seven eight nine ten eleven</fieldset><fieldset style="ov)html"
@@ -2168,7 +2168,7 @@ namespace krys::boo::tests
       u8R"html(/div>)html");
     CheckFragmentPaintingMatchesRenderTree(
       "scrolled clipping boxes",
-      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans"; orphans: 1; widows: 1 } )html"
       u8R"html(.o { margin: -10px 0 4px; background: pink } .c { height: 25px; width: 90px; b)html"
       u8R"html(ackground: lime; overflow: hidden }</style><div id=a class=c>one two three fou)html"
       u8R"html(r five<p style="overflow: hidden; background: aqua; height: 20px">in</p></div>)html"
@@ -2602,7 +2602,7 @@ namespace krys::boo::tests
             "[FragmentPainting][css-multicol-1]")
   {
     constexpr auto style =
-      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 12px/16px "Liberation Sans" } )html"
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 12px/16px "Liberation Sans"; orphans: 1; widows: 1 } )html"
       u8R"html(.m { width: 200px; margin: 0 8px 12px 0; padding: 4px; float: left; border: 2px solid #238; )html"
       u8R"html(background: #dde4ff; columns: 3; column-gap: 12px; column-rule: 4px solid #c35 } )html"
       u8R"html(.two { columns: 2; column-rule: 6px dashed #284 } .b { height: 20px; background: #3a6 } )html"

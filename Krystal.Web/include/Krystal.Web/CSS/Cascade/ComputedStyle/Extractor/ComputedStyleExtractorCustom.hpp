@@ -108,8 +108,6 @@ namespace krys::web::css
     KRYS_DECLARE_EXTRACTOR_CUSTOM(GridTemplateColumns);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(GridTemplateRows);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(AnimationDuration);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(Widows);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(Orphans);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Color);
 
     // MARK: Shorthands
@@ -740,19 +738,6 @@ namespace krys::web::css
       return;
     }
     Serialise(builder, state.Style.Translate(), state.Style);
-  }
-
-  // FIXME: if 'auto' value is removed then this can likely also be removed.
-  inline void ComputedStyleExtractorCustom::ExtractWidowsSerialisation(ComputedStyleExtractorState &state,
-                                                                       StringBuilder &builder) noexcept
-  {
-    Serialise(builder, state.Style.Widows().TryValue().value_or(2), state.Style);
-  }
-
-  inline void ComputedStyleExtractorCustom::ExtractOrphansSerialisation(ComputedStyleExtractorState &state,
-                                                                        StringBuilder &builder) noexcept
-  {
-    Serialise(builder, state.Style.Orphans().TryValue().value_or(2), state.Style);
   }
 
   inline void

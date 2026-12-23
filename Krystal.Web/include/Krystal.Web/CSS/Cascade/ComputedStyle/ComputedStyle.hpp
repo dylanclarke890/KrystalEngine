@@ -326,7 +326,6 @@ namespace krys::web
     struct OffsetPosition;
     struct OffsetRotate;
     struct Opacity;
-    struct Orphans;
     struct PaintOrder;
     struct Perspective;
     struct Position;
@@ -381,7 +380,6 @@ namespace krys::web
     struct VerticalAlign;
     struct ViewTimelineInset;
     struct ViewTimelines;
-    struct Widows;
     struct WillChange;
     struct WordSpacing;
     struct ZIndex;
@@ -415,6 +413,7 @@ namespace krys::web
     using MaskLayers = computed::CoordinatedValueList<MaskLayer>;
     using ObjectPosition = computed::Position;
     using Order = computed::Integer<>;
+    using Orphans = computed::Integer<Positive, uint16>;
     using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
     using PerspectiveOrigin = computed::Position;
     using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
@@ -422,6 +421,7 @@ namespace krys::web
     using ShapeImageThreshold = computed::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadow = computed::Shadows<SingleTextShadow>;
     using Transitions = computed::CoordinatedValueList<Transition>;
+    using Widows = computed::Integer<Positive, uint16>;
   }
 
   namespace css
