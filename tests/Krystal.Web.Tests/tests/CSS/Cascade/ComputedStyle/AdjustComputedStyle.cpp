@@ -174,12 +174,10 @@ namespace krys::web::css::tests
 
     SECTION("Table parts")
     {
-      auto row = Adjusted(u8"display: table-row; position: relative; writing-mode: vertical-rl", &div);
-      CHECK(row->Position() == css::computed::PositionType::Static);
       // writing-mode doesn't apply to rows.
+      auto row = Adjusted(u8"display: table-row; position: relative; writing-mode: vertical-rl", &div);
       CHECK(row->GetWritingMode().ComputedWritingMode() == StyleWritingMode::HorizontalTb);
-      CHECK(Adjusted(u8"display: table-cell; position: relative", &div)->Position()
-            == css::computed::PositionType::Relative);
+      CHECK(row->Position() == css::computed::PositionType::Relative);
 
       // Tables reset the internal text-align values, which only the user agent's style sheets set.
       Mode = css::ParserMode::UASheet;
@@ -345,11 +343,11 @@ namespace krys::web::css::tests
 
     SECTION("The used values follow the final computed ones")
     {
-      // A flex item isn't a table row, so it can be offset.
+      // A flex item isn't a table row, so it has its own writing mode.
       auto flex = Adjusted(u8"display: flex");
-      auto item = Adjusted(u8"display: table-row; position: relative", &div, flex.get());
+      auto item = Adjusted(u8"display: table-row; writing-mode: vertical-rl", &div, flex.get());
       CHECK(item->Display() == css::computed::Display::Block);
-      CHECK(item->Position() == css::computed::PositionType::Relative);
+      CHECK(item->GetWritingMode().ComputedWritingMode() == StyleWritingMode::VerticalRl);
 
       // The theme makes an inline control an inline block, which its parent's underline doesn't reach.
       auto underlined = Adjusted(u8"text-decoration-line: underline", &div);

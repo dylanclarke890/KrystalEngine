@@ -2020,6 +2020,14 @@ namespace krys::web
     return IsRenderBlock() || (IsTablePart() && !IsRenderTableCol());
   }
 
+  css::computed::PositionType RenderElement::PositionIn(const css::ComputedStyle &style) const noexcept
+  {
+    auto position = style.Position();
+    return position == css::computed::PositionType::Relative && (IsRenderTableRow() || IsRenderTableSection())
+             ? css::computed::PositionType::Static
+             : position;
+  }
+
   bool
     RenderElement::MayContainOutOfFlowPositionedObjects(const css::ComputedStyle *styleToUse) const noexcept
   {
@@ -2038,7 +2046,7 @@ namespace krys::web
   {
     auto &style = styleToUse ? *styleToUse : Style();
     return MayContainOutOfFlowPositionedObjects(styleToUse)
-           || style.Position() != css::computed::PositionType::Static
+           || PositionIn(style) != css::computed::PositionType::Static
            || (IsRenderBlock()
                && style.WillChange().CreatesContainingBlockForAbsolutelyPositioned(
                  IsDocumentElementRenderer()));

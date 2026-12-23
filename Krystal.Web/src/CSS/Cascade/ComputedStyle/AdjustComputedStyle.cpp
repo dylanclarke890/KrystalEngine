@@ -252,7 +252,7 @@ namespace krys::web::css
 
     // What the render tree can't lay out, to be looked at again when it's rewritten.
 
-    /// @brief Rows and columns, and groups of them, can't be offset or have their own writing mode.
+    /// @brief Rows and columns, and groups of them, can't have their own writing mode.
     void LimitTableParts(ComputedStyle &style, const ComputedStyle &parentStyle) noexcept
     {
       auto display = style.Display();
@@ -264,14 +264,6 @@ namespace krys::web::css
       // `writing-mode` doesn't apply to them, so they take the table's.
       // @see https://drafts.csswg.org/css-writing-modes-4/#block-flow
       style.SetWritingMode(parentStyle.GetWritingMode().ComputedWritingMode());
-
-      // FIXME: Rows and their groups should be offset, with the cells in them.
-      // @see https://drafts.csswg.org/css-position-3/#relpos-insets
-      bool isColumn = display == Display::TableColumn || display == Display::TableColumnGroup;
-      if (!isColumn && style.Position() == computed::PositionType::Relative)
-      {
-        style.SetPosition(computed::PositionType::Static);
-      }
     }
 
     void LimitSvg(ComputedStyle &style, const SVGElement &element) noexcept

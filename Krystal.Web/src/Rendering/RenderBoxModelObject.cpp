@@ -182,7 +182,7 @@ namespace krys::web
     const auto &styleToUse = Style();
     SetHasVisibleBoxDecorations(HasVisibleBoxDecorationStyle());
     SetInline(css::computed::IsInlineType(styleToUse.Display()));
-    SetPositionState(styleToUse.Position());
+    SetPositionState(PositionIn(styleToUse));
     SetHorizontalWritingMode(styleToUse.GetWritingMode().IsHorizontal());
     SetPaintContainmentApplies(ShouldApplyPaintContainment());
     if (Style().GetWritingMode().IsBlockFlipped())
