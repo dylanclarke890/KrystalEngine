@@ -128,8 +128,15 @@ namespace krys::web
 
     if (!emphasisMark.View().empty())
     {
-      _context.DrawEmphasisMarks(font, textRun, emphasisMark, textOrigin + SizeF(0, emphasisMarkOffset),
-                                 startOffset, endOffset);
+      const auto origin = textOrigin + SizeF(0, emphasisMarkOffset);
+      if (_combinedText)
+      {
+        font.DrawEmphasisMark(_context, emphasisMark, origin);
+      }
+      else
+      {
+        _context.DrawEmphasisMarks(font, textRun, emphasisMark, origin, startOffset, endOffset);
+      }
     }
     else
     {
@@ -250,8 +257,6 @@ namespace krys::web
     UpdateGraphicsContext(_context, paintStyle, UseEmphasisMarkColor);
 
     // Combined text takes one emphasis mark, over the middle of its box, drawn upright.
-    static const TextRun objectReplacementCharacterTextRun {.Text = utf8_stringview {u8"\uFFFC"}};
-    const auto &emphasisMarkTextRun = _combinedText ? objectReplacementCharacterTextRun : textRun;
     auto emphasisMarkTextOrigin = textOrigin;
     if (_combinedText)
     {
@@ -263,9 +268,9 @@ namespace krys::web
     }
 
     // FIXME: Truncate right-to-left text correctly.
-    PaintTextWithShadows(&shadow, _combinedText ? _combinedText->OriginalFont : _font, emphasisMarkTextRun,
-                         boxRect, emphasisMarkTextOrigin, startOffset, endOffset, _emphasisMark,
-                         _emphasisMarkOffset, paintStyle.StrokeWidth > 0);
+    PaintTextWithShadows(&shadow, _combinedText ? _combinedText->OriginalFont : _font, textRun, boxRect,
+                         emphasisMarkTextOrigin, startOffset, endOffset, _emphasisMark, _emphasisMarkOffset,
+                         paintStyle.StrokeWidth > 0);
 
     if (_combinedText)
     {

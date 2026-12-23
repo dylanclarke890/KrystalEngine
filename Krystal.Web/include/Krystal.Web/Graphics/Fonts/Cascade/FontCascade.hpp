@@ -357,6 +357,10 @@ namespace krys::web
     void DrawEmphasisMarks(GraphicsContext &context, const TextRun &run, const StringAtom &mark,
                            const PointF &point, uint32 from = 0, Maybe<uint32> to = null) const noexcept;
 
+    /// @brief Draws a single @p mark with its middle at @p point, on the baseline that's on.
+    void DrawEmphasisMark(GraphicsContext &context, const StringAtom &mark,
+                          const PointF &point) const noexcept;
+
     /// @brief Where @p run's glyphs, drawn from @p textOrigin, cross @p lineExtents (an underline or
     /// overline), as spans along the line from its left, for decorations that skip ink. CJK glyphs aren't
     /// skipped.

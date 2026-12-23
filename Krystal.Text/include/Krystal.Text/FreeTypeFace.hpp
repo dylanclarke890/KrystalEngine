@@ -232,10 +232,14 @@ namespace krys::text
 
     KRYS_NODISCARD FaceMetrics Metrics() const noexcept;
 
-    /// @brief The ink bounds of @p glyph in @p synthetic, in font units with y pointing up (the rect's y is
-    /// its top), unhinted and laid out along @p orientation; null if FreeType can't load it.
-    KRYS_NODISCARD Maybe<RectF> GlyphBounds(Glyph glyph, GlyphOrientation orientation,
-                                            const SyntheticStyle &synthetic = {}) const noexcept;
+    /// @brief The ink bounds of @p glyph in @p synthetic, from its origin on the baseline, in font units with
+    /// y pointing up (the rect's y is its top), unhinted; null if FreeType can't load it.
+    KRYS_NODISCARD Maybe<RectF> GlyphBounds(Glyph glyph, const SyntheticStyle &synthetic = {}) const noexcept;
+
+    /// @brief Where the pen is as @p glyph is drawn upright on a line running down, from its origin on the
+    /// baseline, in font units with y pointing up: above its top, across from its middle. Null if FreeType
+    /// can't load it.
+    KRYS_NODISCARD Maybe<PointF> VerticalOrigin(Glyph glyph) const noexcept;
 
     /// @brief How far the pen moves after @p glyph along @p orientation, in font units; null if FreeType
     /// can't tell.

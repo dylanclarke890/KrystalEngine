@@ -473,6 +473,12 @@ namespace krys::boo
     const bool isVertical = font.Instance().Orientation == web::FontOrientation::Vertical;
     if (isVertical)
     {
+      // The line runs down, and is turned back for its glyphs to be drawn upright.
+      for (size_t i = 0; i < glyphs.size(); ++i)
+      {
+        const auto origin = font.UprightGlyphOrigin(glyphs[i]);
+        positions[i] = {origin.X() - positions[i].y, origin.Y() + positions[i].x};
+      }
       _renderer.Save();
       _renderer.Translate(position.X(), position.Y());
       _renderer.Rotate(-std::numbers::pi_v<float> / 2.f);
@@ -480,6 +486,13 @@ namespace krys::boo
     }
 
     PrepareDraw();
+    if (isVertical && HasDropShadow() && !ShadowsIgnoreTransforms())
+    {
+      // Its shadow is offset along the line.
+      auto shadow = *DropShadow();
+      shadow.Offset = {-shadow.Offset.Height(), shadow.Offset.Width()};
+      _renderer.SetDropShadow(shadow);
+    }
     const float size = font.Instance().Size;
     if (fill)
     {
@@ -543,6 +556,7 @@ namespace krys::boo
     filter->Shadow.Offset = transform.MapSize(filter->Shadow.Offset);
     filter->Shadow.BlurRadius = MapBlurRadius(transform, filter->Shadow.BlurRadius);
     _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), *filter);
+    _clipBounds = RectF(_renderer.GetClip().Bounds);
     SetLayerFilter(null);
   }
 
@@ -556,7 +570,6 @@ namespace krys::boo
     _renderer.BeginLayer(1.f, blendMode);
     // When on transparency layer, we don't want to blend operations as when layer ends, we blend it as a
     // whole.
-    _clipBounds = RectF(_renderer.GetClip().Bounds);
     SetCompositeMode({CompositeOperator::SourceOver, BlendMode::Normal});
   }
 

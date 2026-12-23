@@ -143,6 +143,21 @@ namespace krys::web::tests
       CHECK(font->WidthForGlyph(58) == 16);
     }
 
+    SECTION("Vertical fonts' glyphs are upright on lines running down")
+    {
+      auto font = Font::Create(
+        FontInstance {.Face = ShareRef(AhemFace()), .Size = 20, .Orientation = FontOrientation::Vertical});
+      // In the middle of its ascent and descent, 16px and 4px, whichever way the line runs.
+      CHECK(font->UprightGlyphOrigin(58) == PointF(-4, 16));
+      CHECK(font->BoundsForGlyph(58) == RectF(0, -16, 20, 20));
+      CHECK(font->WidthForGlyph(58) == 20.f);
+      // One that's a bar under the baseline is halfway along its advance.
+      const auto bar = AhemFace().GlyphIndex(U'p');
+      CHECK(font->UprightGlyphOrigin(bar) == PointF(-4, 8));
+      CHECK(font->BoundsForGlyph(bar) == RectF(8, -16, 4, 20));
+      CHECK(font->Metrics().XHeight == CreateFont(AhemFace(), 20)->Metrics().XHeight);
+    }
+
     SECTION("Derived fonts")
     {
       auto font = CreateFont(AhemFace(), 20);

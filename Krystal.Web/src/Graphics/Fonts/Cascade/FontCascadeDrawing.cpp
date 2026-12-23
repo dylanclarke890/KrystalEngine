@@ -17,17 +17,11 @@ namespace krys::web
              || action == FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady;
     }
 
-    /// @brief How far @p glyph's middle is from its origin: its ink's middle, or half its advance in a
-    /// vertical font.
+    /// @brief How far the middle of @p glyph's ink is along the line from its origin.
     KRYS_NODISCARD float GlyphMiddle(const Font &font, text::Glyph glyph) noexcept
     {
-      if (font.Instance().Orientation == FontOrientation::Horizontal)
-      {
-        const RectF bounds = font.BoundsForGlyph(glyph);
-        return bounds.X() + bounds.Width() / 2;
-      }
-      // FIXME: Glyph bounds, once they make sense for vertical fonts.
-      return font.WidthForGlyph(glyph) / 2;
+      const RectF bounds = font.BoundsForGlyph(glyph);
+      return bounds.X() + bounds.Width() / 2;
     }
 
     KRYS_NODISCARD float GlyphMiddleAt(const GlyphBuffer &glyphs, uint32 index) noexcept
@@ -227,6 +221,21 @@ namespace krys::web
     PointF markStart(start.X() + GlyphMiddleAt(glyphs, 0) - GlyphMiddle(markFont, markGlyph->Glyph),
                      start.Y());
     DrawGlyphBuffer(context, marks, markStart, CustomFontNotReadyAction::DoNotPaintIfFontNotReady);
+  }
+
+  void FontCascade::DrawEmphasisMark(GraphicsContext &context, const StringAtom &mark,
+                                     const PointF &point) const noexcept
+  {
+    const auto markGlyph = IsLoadingCustomFonts() ? null : EmphasisMarkGlyph(mark);
+    if (!markGlyph || !markGlyph->Font)
+    {
+      return;
+    }
+    const Font &markFont = *markGlyph->Font;
+    GlyphBuffer marks;
+    marks.Add(markGlyph->Glyph, markFont, 0);
+    auto start = point - SizeF(GlyphMiddle(markFont, markGlyph->Glyph), 0);
+    DrawGlyphBuffer(context, marks, start, CustomFontNotReadyAction::DoNotPaintIfFontNotReady);
   }
 
   List<SegmentF> FontCascade::LineSegmentsForIntersectionsWithRect(const TextRun &run,

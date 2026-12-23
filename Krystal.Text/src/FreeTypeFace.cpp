@@ -314,15 +314,25 @@ namespace krys::text
     return metrics;
   }
 
-  Maybe<RectF> FreeTypeFace::GlyphBounds(Glyph glyph, GlyphOrientation orientation,
-                                         const SyntheticStyle &synthetic) const noexcept
+  Maybe<PointF> FreeTypeFace::VerticalOrigin(Glyph glyph) const noexcept
   {
-    FT_Int32 flags = FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP;
-    if (orientation == GlyphOrientation::Vertical)
+    if (FT_Load_Glyph(_face, glyph,
+                      FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP | FT_LOAD_VERTICAL_LAYOUT))
     {
-      flags |= FT_LOAD_VERTICAL_LAYOUT;
+      return null;
     }
-    if (FT_Load_Glyph(_face, glyph, flags))
+    // How far the ink is from each origin. A font without metrics of its own for this has its glyphs' ink in
+    // the middle of their advances, which FreeType only gives in some formats.
+    const auto &metrics = _face->glyph->metrics;
+    const auto top =
+      FT_HAS_VERTICAL(_face) ? metrics.vertBearingY : (metrics.vertAdvance - metrics.height) / 2;
+    return PointF(static_cast<float>(metrics.horiBearingX - metrics.vertBearingX),
+                  static_cast<float>(metrics.horiBearingY + top));
+  }
+
+  Maybe<RectF> FreeTypeFace::GlyphBounds(Glyph glyph, const SyntheticStyle &synthetic) const noexcept
+  {
+    if (FT_Load_Glyph(_face, glyph, FT_LOAD_NO_SCALE | FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP))
     {
       return null;
     }

@@ -4556,4 +4556,53 @@ namespace krys::boo::tests
        u8R"html(<style>i { background: lime; border: solid; border-width: 6px 1px 2px 3px; padding: 9px 0 3px }</style>)html"
        u8R"html(<div dir=rtl style="writing-mode: vertical-rl; height: 90px">aa <i>bb cc dd ee</i> gg</div>)html"});
   }
+
+  TEST_CASE("FragmentPainting: upright glyphs run down vertical lines",
+            "[FragmentPainting][css-writing-modes-4:text-orientation]")
+  {
+    // Its glyphs are squares, or a bar under the baseline for `p`, which is halfway along its advance.
+    REQUIRE(View::AddFontDirectory(std::filesystem::path {KRYS_GFX_TESTS_GOLDEN_DIR} / "scenes" / "fonts"));
+    // With their shadows and emphasis marks. (Both engines draw the references' boxes.)
+    CheckScenesPaintLike(
+      "upright-glyphs",
+      {{u8R"html(<div style="writing-mode:vertical-rl;text-orientation:upright;)html"
+        u8R"html(font:20px/20px 'Ahem CFF'">XpX</div>)html",
+        u8R"html(<style>i{position:absolute;left:0;width:20px;background:black}</style>)html"
+        u8R"html(<div style="position:relative;height:60px"><i style="top:0;height:20px"></i>)html"
+        u8R"html(<i style="top:28px;height:4px"></i><i style="top:40px;height:20px"></i></div>)html"},
+       {u8R"html(<div style="writing-mode:vertical-rl;text-orientation:upright;)html"
+        u8R"html(font:20px/40px 'Ahem CFF';letter-spacing:5px;color:teal">XpX</div>)html",
+        u8R"html(<style>i{position:absolute;left:10px;width:20px;background:teal}</style>)html"
+        u8R"html(<div style="position:relative;height:60px"><i style="top:0;height:20px"></i>)html"
+        u8R"html(<i style="top:33px;height:4px"></i><i style="top:50px;height:20px"></i></div>)html"},
+       {u8R"html(<div style="writing-mode:vertical-lr;text-orientation:upright;)html"
+        u8R"html(font:20px/40px 'Ahem CFF';letter-spacing:5px;color:teal">XpX</div>)html",
+        u8R"html(<style>i{position:absolute;left:10px;width:20px;background:teal}</style>)html"
+        u8R"html(<div style="position:relative;height:60px"><i style="top:0;height:20px"></i>)html"
+        u8R"html(<i style="top:33px;height:4px"></i><i style="top:50px;height:20px"></i></div>)html"},
+       {u8R"html(<div style="writing-mode:vertical-rl;text-orientation:upright;)html"
+        u8R"html(font:20px/20px 'Ahem CFF';text-shadow:30px 5px red">pX</div>)html",
+        u8R"html(<style>i{position:absolute;left:0;width:20px;background:black}</style>)html"
+        u8R"html(<div style="position:relative;height:60px"><i style="left:30px;top:13px;height:4px;)html"
+        u8R"html(background:red"></i><i style="left:30px;top:25px;height:20px;background:red"></i>)html"
+        u8R"html(<i style="top:8px;height:4px"></i><i style="top:20px;height:20px"></i></div>)html"},
+       {u8R"html(<div style="writing-mode:vertical-rl;text-orientation:upright;)html"
+        u8R"html(font:20px/20px 'Ahem CFF';transform:rotate(90deg);transform-origin:10px 10px;)html"
+        u8R"html(width:20px">pX</div>)html",
+        u8R"html(<style>i{position:absolute;top:0;height:20px;background:black}</style>)html"
+        u8R"html(<div style="position:relative;height:60px"><i style="left:8px;width:4px"></i>)html"
+        u8R"html(<i style="left:-20px;width:20px"></i></div>)html"},
+       {u8R"html(<div style="writing-mode:vertical-rl;font:20px/20px 'Ahem CFF'">XpX</div>)html",
+        u8R"html(<style>i{position:absolute;left:0;background:black}</style>)html"
+        u8R"html(<div style="position:relative;height:60px"><i style="top:0;height:20px;width:20px">)html"
+        u8R"html(</i><i style="top:20px;height:20px;width:4px"></i>)html"
+        u8R"html(<i style="top:40px;height:20px;width:20px"></i></div>)html"},
+       {u8R"html(<div style="writing-mode:vertical-rl;text-orientation:upright;)html"
+        u8R"html(font:20px/20px 'Ahem CFF';text-emphasis:'X' red;margin-left:0">Xp</div>)html",
+        u8R"html(<style>i{position:absolute;left:0;width:20px;background:black}</style>)html"
+        u8R"html(<div style="position:relative;height:60px"><i style="top:0;height:20px"></i>)html"
+        u8R"html(<i style="top:28px;height:4px"></i><i style="left:20px;top:5px;width:10px;)html"
+        u8R"html(height:10px;background:red"></i><i style="left:20px;top:25px;width:10px;height:10px;)html"
+        u8R"html(background:red"></i></div>)html"}});
+  }
 }
