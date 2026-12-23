@@ -81,9 +81,24 @@ namespace krys::web
 
     void Load(CachedResourceLoader &, const ResourceLoaderOptions &) noexcept final;
 
+    KRYS_NODISCARD RefPtr<Image>
+      ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
+                    const GraphicsContext &destinationContext) const noexcept final;
+
     KRYS_NODISCARD RefPtr<Image> GetImage(const RenderElement *, const SizeF &,
                                           const GraphicsContext &destinationContext,
                                           bool isForFirstLine) const noexcept final;
+
+    /// @brief Whether its input image has.
+    KRYS_NODISCARD bool ImageHasNaturalDimensions() const noexcept final
+    {
+      return _image && _image->ImageHasNaturalDimensions();
+    }
+
+    KRYS_NODISCARD bool ErrorOccurred() const noexcept final
+    {
+      return _image && _image->ErrorOccurred();
+    }
 
     KRYS_NODISCARD bool KnownToBeOpaque(const RenderElement &) const noexcept final
     {

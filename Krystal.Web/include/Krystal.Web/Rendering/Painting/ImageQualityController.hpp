@@ -50,6 +50,10 @@ namespace krys::web
     KRYS_NODISCARD static Maybe<InterpolationQuality>
       InterpolationQualityFromStyle(const css::ComputedStyle &) noexcept;
 
+    /// @brief Whether `image-rendering` says how @p image is drawn: whether it's a bitmap, or drawn from
+    /// images that may be.
+    KRYS_NODISCARD static bool AppliesTo(const Image &image) noexcept;
+
     /// @brief How an SVG `<image>` drawing @p image is interpolated.
     KRYS_NODISCARD static InterpolationQuality
       ChooseInterpolationQualityForSVG(GraphicsContext &, const RenderElement &, Image &) noexcept;

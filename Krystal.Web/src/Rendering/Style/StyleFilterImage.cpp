@@ -29,6 +29,7 @@
 #include "Krystal.Web/CSS/Images/Specified/Image.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Images/FilterGeneratedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
@@ -108,6 +109,25 @@ namespace krys::web
 
     // FIXME: Load the reference filters' external documents (loadExternalDocumentIfNeeded).
     _inputImageIsReady = true;
+  }
+
+  RefPtr<Image> StyleFilterImage::ImageForStyle(const css::ComputedStyle &style, const SizeF &size,
+                                                const GraphicsContext &destinationContext) const noexcept
+  {
+    auto image = _image ? _image->ImageForStyle(style, size, destinationContext) : nullptr;
+    // FIXME: SVG filters, which the fragments of a document would have to be searched for.
+    auto functions = css::ToFilterFunctions(_filter, style);
+    if (!image || image->IsNull() || size.IsEmpty() || !functions)
+    {
+      return nullptr;
+    }
+    auto filter = FilterChain {.CopiesSource = true};
+    filter.Geometry = ClampedFilterGeometry({.FilterRegion = {{}, size}, .Scale = {1, 1}});
+    for (const auto &function : *functions)
+    {
+      filter.Steps.push_back(FilterPrimitive {.Value = ToFilterPrimitive(function)});
+    }
+    return FilterGeneratedImage::Create(*image, krys::move(filter), size);
   }
 
   RefPtr<Image> StyleFilterImage::GetImage(const RenderElement *renderer, const SizeF &size,

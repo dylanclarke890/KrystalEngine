@@ -56,6 +56,6 @@ namespace krys::web
                      const AffineTransform &patternTransform, const PointF &phase, const SizeF &spacing,
                      ImagePaintingOptions = {}) noexcept override;
 
-    void DrawFiltered(GraphicsContext &) noexcept;
+    void DrawFiltered(GraphicsContext &, InterpolationQuality) noexcept;
   };
 }

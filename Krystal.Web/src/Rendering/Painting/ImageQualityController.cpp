@@ -47,6 +47,11 @@ namespace krys::web
     return null;
   }
 
+  bool ImageQualityController::AppliesTo(const Image &image) noexcept
+  {
+    return image.IsBitmapImage() || (image.IsGeneratedImage() && !image.IsGradientImage());
+  }
+
   InterpolationQuality ImageQualityController::ChooseInterpolationQualityForSVG(
     GraphicsContext &context, const RenderElement &renderElement, Image &image) noexcept
   {
@@ -57,8 +62,7 @@ namespace krys::web
                                                                           const RenderElement &renderer,
                                                                           Image &image) noexcept
   {
-    // If the image is not a bitmap image, then none of this is relevant and we just paint at high quality.
-    if (!image.IsBitmapImage() || context.PaintingDisabled())
+    if (!AppliesTo(image) || context.PaintingDisabled())
     {
       return InterpolationQuality::Default;
     }

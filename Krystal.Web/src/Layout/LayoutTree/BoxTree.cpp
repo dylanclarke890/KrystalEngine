@@ -390,6 +390,13 @@ namespace krys::web::layout
       }
     }
 
+    /// @brief The image that @p image shows: itself, or the one an `image-set()` chose.
+    KRYS_NODISCARD StyleImage *ShownStyleImage(StyleImage *image) noexcept
+    {
+      auto *selected = image ? image->SelectedImage() : nullptr;
+      return selected ? selected : image;
+    }
+
     struct BoxTreeBuilder
     {
       Document &Document;
@@ -457,7 +464,10 @@ namespace krys::web::layout
         {
           if (auto *image = DynamicDowncast<HTMLImageElement>(*htmlElement))
           {
-            return CreateImageBox(*image, *style);
+            auto *replacement = ContentReplacementImage(*style);
+            return replacement && !replacement->ErrorOccurred()
+                     ? CreateContentImageBox(*image, *replacement, *style)
+                     : CreateImageBox(*image, *style);
           }
           if (auto *canvas = DynamicDowncast<HTMLCanvasElement>(*htmlElement))
           {
@@ -504,6 +514,15 @@ namespace krys::web::layout
         if (mathType != MathLayoutType::None && display == css::computed::Display::Inline)
         {
           display = css::computed::Display::InlineBlock;
+        }
+        // An image as its `content` replaces any other element that isn't laid out by rules of its own. (A
+        // pseudo-element's is its content.)
+        if (auto *replacement = ContentReplacementImage(*style);
+            replacement && !isButton && !menuList && !isListBox && !isProgressBar && !isFieldset
+            && !TextControlOf(element) && !FileInputOf(element) && !SliderOf(element)
+            && !Is<MathMLElement>(*element) && !Is<PseudoElement>(*element))
+        {
+          return CreateContentImageBox(*element, *replacement, *style);
         }
         auto isListItem = display == css::computed::Display::ListItem;
         auto isBlock = display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
@@ -952,11 +971,13 @@ namespace krys::web::layout
         // (and empty until it loads), as the render tree's markers are.
         // A generated image without a natural size, such as a gradient, is as large as a bullet: half the
         // ascent square.
-        // FIXME: Filtered images, with filters.
-        auto markerImage = markerStyle->ListStyleImage().TryStyleImage();
-        auto isGenerated = markerImage && markerImage->IsGeneratedImage() && !markerImage->IsFilterImage();
-        auto *cachedImage =
-          markerImage && !markerImage->ErrorOccurred() ? markerImage->GetCachedImage() : nullptr;
+        auto *markerImage = ShownStyleImage(markerStyle->ListStyleImage().TryStyleImage().get());
+        if (markerImage && markerImage->ErrorOccurred())
+        {
+          markerImage = nullptr;
+        }
+        auto isGenerated = markerImage && markerImage->IsGeneratedImage();
+        auto *cachedImage = markerImage ? markerImage->GetCachedImage() : nullptr;
         if (style.ListStyleType().IsNone() && !cachedImage && !isGenerated)
         {
           return;
@@ -991,7 +1012,7 @@ namespace krys::web::layout
           MarkerTexts.insert_or_assign(marker.get(), utf8_string {});
           if (isGenerated)
           {
-            GeneratedImages.insert_or_assign(marker.get(), markerImage.get());
+            GeneratedImages.insert_or_assign(marker.get(), markerImage);
           }
         }
         else
@@ -1335,7 +1356,7 @@ namespace krys::web::layout
             { children.push_back(CreateQuoteBox(quote.Value, style)); },
             [&](const css::computed::Content::Image &image)
             {
-              if (auto *styleImage = image.Value.Value.get())
+              if (auto *styleImage = ShownStyleImage(image.Value.Value.get()))
               {
                 children.push_back(CreateGeneratedImageBox(*styleImage, style, data->AltText));
               }
@@ -1628,52 +1649,105 @@ namespace krys::web::layout
         return box;
       }
 
+      /// @brief What a box showing a `content` image shows, and its natural size.
+      struct ContentImage
+      {
+        ElementBox::ReplacedAttributes Attributes;
+
+        /// @brief The image, if it's drawn for the size it's shown at.
+        const StyleImage *Generated {nullptr};
+
+        /// @brief What's shown instead of one that isn't there.
+        Maybe<MissingImageContent> Missing;
+      };
+
+      /// @brief What a box styled @p style whose `content` is @p image shows, or its @p altText.
+      KRYS_NODISCARD static ContentImage ContentImageOf(StyleImage &image, const css::ComputedStyle &style,
+                                                        const Maybe<CSSOMString> &altText) noexcept
+      {
+        auto content = ContentImage {};
+        auto &naturalSize = content.Attributes.IntrinsicSize;
+        auto *cachedImage = image.GetCachedImage();
+        if (image.ErrorOccurred())
+        {
+          content.Missing = MissingImageContent {.AltText = altText ? utf8_string(*altText) : utf8_string {},
+                                                 .ShowsBrokenImage = true,
+                                                 .Ratio = 1.f};
+          naturalSize = MissingImageSize(content.Missing->AltText, true, style);
+        }
+        else if (image.IsGeneratedImage())
+        {
+          // With no natural size, such as a gradient, it takes the default object size, 300 by 150.
+          // @see https://drafts.csswg.org/css-images-3/#default-sizing
+          naturalSize = image.ImageHasNaturalDimensions()
+                          ? LayoutSize(image.ImageSize(nullptr, style.UsedZoom()))
+                          : LayoutSize(300, 150);
+          content.Generated = &image;
+        }
+        else if (cachedImage && cachedImage->HasImage())
+        {
+          naturalSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom()));
+          content.Attributes.Image = ShareRefPtr(cachedImage->GetImage());
+        }
+        else
+        {
+          content.Missing = MissingImageContent {.AltText = altText ? utf8_string(*altText) : utf8_string {}};
+        }
+        return content;
+      }
+
+      /// @brief Has @p box show @p content.
+      void SetContentImage(const Box &box, ContentImage content) noexcept
+      {
+        if (content.Missing)
+        {
+          MissingImages.insert_or_assign(&box, krys::move(*content.Missing));
+        }
+        if (content.Generated)
+        {
+          GeneratedImages.insert_or_assign(&box, content.Generated);
+        }
+      }
+
       /// @brief An image box showing @p image, as a pseudo-element's content, styled from @p pseudoStyle.
       KRYS_NODISCARD UniquePtr<Box> CreateGeneratedImageBox(StyleImage &image,
                                                             const css::ComputedStyle &pseudoStyle,
                                                             const Maybe<CSSOMString> &altText) noexcept
       {
-        // FIXME: Filtered images, with filters.
         auto style = CreateStyleInheritingFromPseudoStyle(pseudoStyle);
-        auto attributes = ElementBox::ReplacedAttributes {};
-        auto missingImage = Maybe<MissingImageContent> {};
-        auto *cachedImage = image.GetCachedImage();
-        auto isGenerated = image.IsGeneratedImage() && !image.IsFilterImage();
-        if (isGenerated)
-        {
-          // With no natural size, such as a gradient, it takes the default object size, 300 by 150.
-          // @see https://drafts.csswg.org/css-images-3/#default-sizing
-          attributes.IntrinsicSize = image.ImageHasNaturalDimensions()
-                                       ? LayoutSize(image.ImageSize(nullptr, style.UsedZoom()))
-                                       : LayoutSize(300, 150);
-        }
-        else if (cachedImage && cachedImage->HasImage() && !image.ErrorOccurred())
-        {
-          attributes.IntrinsicSize = LayoutSize(image.ImageSize(nullptr, style.UsedZoom()));
-          attributes.Image = ShareRefPtr(cachedImage->GetImage());
-        }
-        else
-        {
-          missingImage = MissingImageContent {.AltText = altText ? utf8_string(*altText) : utf8_string {},
-                                              .ShowsBrokenImage = image.ErrorOccurred()};
-          if (image.ErrorOccurred())
-          {
-            attributes.IntrinsicSize = MissingImageSize(missingImage->AltText, true, style);
-            missingImage->Ratio = 1.f;
-          }
-        }
+        auto content = ContentImageOf(image, style, altText);
         auto box =
           CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::Image, Box::AnonymousBox::Yes},
-                                   krys::move(attributes), krys::move(style));
+                                   krys::move(content.Attributes), krys::move(style));
         StartBox(*box);
-        if (missingImage)
+        SetContentImage(*box, krys::move(content));
+        return box;
+      }
+
+      /// @brief The image that the `content` of an element styled @p style replaces it with, if it's one.
+      /// @see https://drafts.csswg.org/css-content-3/#valdef-content-content-replacement
+      KRYS_NODISCARD static StyleImage *ContentReplacementImage(const css::ComputedStyle &style) noexcept
+      {
+        const auto *data = style.Content().TryData();
+        const auto *image = data && data->List.size() == 1
+                              ? std::get_if<css::computed::Content::Image>(&data->List.front())
+                              : nullptr;
+        return image ? ShownStyleImage(image->Value.Value.get()) : nullptr;
+      }
+
+      /// @brief The box of @p element, styled @p style, whose `content` replaces it with @p image.
+      KRYS_NODISCARD UniquePtr<Box> CreateContentImageBox(Element &element, StyleImage &image,
+                                                          const css::ComputedStyle &style) noexcept
+      {
+        auto boxStyle = ReplacedBoxStyle(style);
+        if (!boxStyle)
         {
-          MissingImages.insert_or_assign(box.get(), krys::move(*missingImage));
+          return nullptr;
         }
-        if (isGenerated)
-        {
-          GeneratedImages.insert_or_assign(box.get(), &image);
-        }
+        auto content = ContentImageOf(image, style, style.Content().TryData()->AltText);
+        auto box = CreateReplacedBox(element, Box::NodeType::Image, krys::move(content.Attributes), style,
+                                     krys::move(*boxStyle));
+        SetContentImage(*box, krys::move(content));
         return box;
       }
 

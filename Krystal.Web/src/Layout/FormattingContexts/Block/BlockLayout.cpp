@@ -6032,7 +6032,7 @@ namespace krys::web::layout
         const auto *element = _tree.GeneratingElement(box);
         const auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
         auto appearance = box.Style().UsedAppearance();
-        return htmlElement && Is<HTMLInputElement>(*htmlElement)
+        return !box.IsReplacedBox() && htmlElement && Is<HTMLInputElement>(*htmlElement)
                && (appearance == css::computed::Appearance::Checkbox
                    || appearance == css::computed::Appearance::Radio);
       }

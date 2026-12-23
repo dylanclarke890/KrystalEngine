@@ -62,7 +62,7 @@ namespace krys::web
       return !_fixedSize;
     }
 
-    KRYS_NODISCARD bool ImageHasNaturalDimensions() const noexcept final
+    KRYS_NODISCARD bool ImageHasNaturalDimensions() const noexcept override
     {
       return _fixedSize;
     }
@@ -92,8 +92,7 @@ namespace krys::web
     /// @brief Keeps @p image, drawn at @p size, for as long as it keeps being asked for.
     void SaveCachedImageForSize(SizeF size, GeneratedImage &image) noexcept;
 
-    /// @brief The size of a fixed-size image for @p renderer, at a zoom of 1.
-    /// @brief Its size, for @p renderer if there's one.
+    /// @brief The size of a fixed-size image, for @p renderer if there's one, at a zoom of 1.
     KRYS_NODISCARD virtual SizeF FixedSize(const RenderElement *renderer) const noexcept = 0;
 
   private:

@@ -99,7 +99,8 @@ namespace krys::web
 
   bool StyleCachedImage::ErrorOccurred() const noexcept
   {
-    return _resource && _resource->ErrorOccurred();
+    // One that couldn't be requested failed too.
+    return _resource ? _resource->ErrorOccurred() : _requested;
   }
 
   bool StyleCachedImage::HasImage() const noexcept

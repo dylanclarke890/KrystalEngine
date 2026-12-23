@@ -855,6 +855,17 @@ namespace krys::web::painting
         case css::computed::MaskComposite::Exclude:   return CompositeOperator::Xor;
       }
       krys_unreachable();
+    /// @brief How to scale @p image where a box with @p style shows it.
+    /// @see https://drafts.csswg.org/css-images-3/#the-image-rendering
+    KRYS_NODISCARD InterpolationQuality FragmentImageQuality(const Image &image,
+                                                             const css::ComputedStyle &style) noexcept
+    {
+      auto quality = ImageQualityController::AppliesTo(image)
+                       ? ImageQualityController::InterpolationQualityFromStyle(style)
+                       : null;
+      return quality.value_or(InterpolationQuality::Default);
+    }
+
     }
 
     /// @brief Paints one of @p area's background or mask layers, @p layer, with the operator @p
@@ -1039,21 +1050,17 @@ namespace krys::web::painting
           if (drawn && !drawn->IsNull())
           {
             auto phase = tiling.Phase + (destination.Location() - tiling.Destination.Location());
-            auto quality = drawn->IsBitmapImage()
-                             ? ImageQualityController::InterpolationQualityFromStyle(boxStyle).value_or(
-                                 InterpolationQuality::Default)
-                             : InterpolationQuality::Default;
             // A mask layer masks by its image's alpha or luminance.
             GraphicsContextStateSaver maskStateSaver(context, SameType<TLayer, css::computed::MaskLayer>);
             if constexpr (SameType<TLayer, css::computed::MaskLayer>)
             {
               context.SetDrawLuminanceMask(layer.GetMaskMode() == css::computed::MaskMode::Luminance);
             }
-            (void)context.DrawTiledImage(*drawn, RectF(destination),
-                                         PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
-                                         SizeF(tiling.Space),
-                                         {compositeOperator, css::ConvertToPlatform(layer.GetBlendMode()),
-                                          img::ImageOrientation::Orientation::FromImage, quality});
+            (void)context.DrawTiledImage(
+              *drawn, RectF(destination), PointF(phase.Width().ToFloat(), phase.Height().ToFloat()), tileSize,
+              SizeF(tiling.Space),
+              {compositeOperator, css::ConvertToPlatform(layer.GetBlendMode()),
+               img::ImageOrientation::Orientation::FromImage, FragmentImageQuality(*drawn, boxStyle)});
           }
         }
       }
@@ -1426,10 +1433,11 @@ namespace krys::web::painting
         PaintSVG(context, *fragment.SVG, borderBox, contentBox, deviceScaleFactor);
         return;
       }
-      // A generated image has no natural size, and fills its content box.
-      auto naturalSize = fragment.GeneratedImage || !box.HasIntrinsicWidth() || !box.HasIntrinsicHeight()
-                           ? LayoutSize {}
-                           : LayoutSize(box.IntrinsicWidth(), box.IntrinsicHeight());
+      // An image with no natural size, such as a gradient, fills its content box.
+      auto hasNaturalSize = (!fragment.GeneratedImage || fragment.GeneratedImage->ImageHasNaturalDimensions())
+                            && box.HasIntrinsicWidth() && box.HasIntrinsicHeight();
+      auto naturalSize =
+        hasNaturalSize ? LayoutSize(box.IntrinsicWidth(), box.IntrinsicHeight()) : LayoutSize {};
       auto imageRect = ObjectFitRect(style, contentBox, naturalSize);
       auto clips = !contentBox.Contains(imageRect);
       auto *element = scope.Tree->GeneratingElement(box);
@@ -1465,13 +1473,9 @@ namespace krys::web::painting
       {
         context.Clip(RectF(contentBox));
       }
-      auto quality = image->IsBitmapImage()
-                       ? ImageQualityController::InterpolationQualityFromStyle(style).value_or(
-                           InterpolationQuality::Default)
-                       : InterpolationQuality::Default;
-      (void)context.DrawImage(
-        *image, rect,
-        {css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation()), quality});
+      (void)context.DrawImage(*image, rect,
+                              {css::ToPlatform<css::computed::ImageOrientation> {}(style.ImageOrientation()),
+                               FragmentImageQuality(*image, style)});
     }
 
     /// @brief Whether @p box is a scroll container, which may have scrollbars: it clips its overflow, and it

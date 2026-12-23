@@ -4678,4 +4678,218 @@ namespace krys::boo::tests
         u8R"html(height:10px;background:red"></i><i style="left:20px;top:25px;width:10px;height:10px;)html"
         u8R"html(background:red"></i></div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: images as the content of elements match the render tree's",
+            "[FragmentPainting][css-content-3:content-property]")
+  {
+    // They replace blocks, inline boxes, list items, line breaks, checkboxes and `<img>`s, but not controls
+    // or fieldsets laid out by rules of their own, nor elements whose content is more than an image.
+    CheckScenesMatchRenderTree(
+      "content-images",
+      {u8R"html(<div style="width:60px;height:60px;background:red;content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)"></div>)html",
+       u8R"html(<div>text <span style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);border:2px solid teal">gone</span> )html"
+       u8R"html(text</div>)html",
+       u8R"html(<p style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLb)html"
+       u8R"html(SncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(width:60px;height:30px;object-fit:contain;background:gold;padding:4px">gone</p>)html",
+       u8R"html(<ul><li style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIA)html"
+       u8R"html(AABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)html"
+       u8R"html();width:20px">gone</li><li>next</li></ul>)html",
+       u8R"html(<input type="checkbox" style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);width:30px;height:30px">after)html",
+       u8R"html(<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQ)html"
+       u8R"html(VR4nGP8z8Dwn4GBgYGJAQoAHxcCAk+Uzr4AAAAASUVORK5CYII=" )html"
+       u8R"html(style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSnc)html"
+       u8R"html(AAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(width:40px;height:40px"><img style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);width:40px">)html"
+       u8R"html(<img alt="Something" style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)">)html",
+       u8R"html(<div>before<br style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)">after</div>)html",
+       u8R"html(<style>b{counter-increment:c}i::after{content:counter(c)}</style>)html"
+       u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)">)html"
+       u8R"html(<b></b></div><i></i>)html",
+       u8R"html(<div style="content:url(data:image/png,x) / 'alternative'">gone</div>)html"
+       u8R"html(<div style="content:url(data:image/png,x)">gone</div>)html"
+       u8R"html(<div style="content:url(data:image/png,x);width:50px;)html"
+       u8R"html(height:30px" alt="not this">gone</div>)html",
+       u8R"html(<button style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIA)html"
+       u8R"html(AABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)html"
+       u8R"html()">Button</button><select style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)"><option>One</option></select>)html"
+       u8R"html(<textarea style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICA)html"
+       u8R"html(IAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg)html"
+       u8R"html(==)">Text</textarea>)html",
+       u8R"html(<div style="display:flex"><div style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);flex:1;height:20px">gone</div>)html"
+       u8R"html(<div>item</div></div>)html",
+       u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) )html"
+       u8R"html('text'">stays</div><div style="content:'text'">stays</div>)html",
+       u8R"html(<fieldset style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICA)html"
+       u8R"html(IAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg)html"
+       u8R"html(==)"><legend>Legend</legend>stays</fieldset>)html",
+       u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(zoom:2">gone</div>)html",
+       u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(float:left;margin:5px">gone</div>floated <div style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);position:absolute;left:100px;top:50px;)html"
+       u8R"html(width:30px;height:30px"></div>)html",
+       u8R"html(<style>div::before{content:'before'}</style><div style="content:url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);width:20px;height:20px">gone</div>)html",
+       u8R"html(<h1 style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABL)html"
+       u8R"html(bSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(display:contents">stays</h1>)html",
+       u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(image-rendering:pixelated;width:40px;height:40px;border-radius:10px">gone</div>)html",
+       u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(width:40px;height:40px;visibility:hidden"></div>)html"
+       u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+       u8R"html(width:40px;height:40px;opacity:.5"></div>)html"});
+    // A table cell that one replaces is inline. The render tree shows gradients, `image-set()`s and
+    // `filter()` images as broken images, or not at all, and leaves an `<img>` whose content fails to load
+    // without its own image.
+    CheckScenesPaintLike(
+      "content-image-kinds",
+      {{u8R"html(<table><tr><td style="content:url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)">gone</td><td>cell</td></tr></table>)html",
+        u8R"html(<table><tr><td style="padding:0"><img src="data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==" style="padding:1px"></td>)html"
+        u8R"html(<td>cell</td></tr></table>)html"},
+       {u8R"html(<div style="width:100px;height:60px;content:linear-gradient(red,blue)"></div>)html",
+        u8R"html(<div style="width:100px;height:60px;background:linear-gradient(red,blue)"></div>)html"},
+       {u8R"html(<div style="content:linear-gradient(red,blue)">gone</div>)html",
+        u8R"html(<div style="width:300px;height:150px;background:linear-gradient(red,blue)"></div>)html"},
+       {u8R"html(<div style="content:linear-gradient(red,blue);float:left">gone</div>x)html",
+        u8R"html(<div style="float:left;width:300px;height:150px;)html"
+        u8R"html(background:linear-gradient(red,blue)"></div>x)html"},
+       {u8R"html(<div style="content:image-set(linear-gradient(red,blue) 1x);width:50px;)html"
+        u8R"html(height:40px">gone</div>)html",
+        u8R"html(<div style="width:50px;height:40px;background:linear-gradient(red,blue)"></div>)html"},
+       {u8R"html(<div style="content:filter(linear-gradient(red,blue),invert(1));width:50px;)html"
+        u8R"html(height:40px">gone</div>)html",
+        u8R"html(<div style="width:50px;height:40px;background:linear-gradient(cyan,yellow)"></div>)html"},
+       {u8R"html(<div style="content:filter(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAA)html"
+        u8R"html(ICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5Erk)html"
+        u8R"html(Jggg==),invert(1));width:40px;height:40px">gone</div>)html",
+        u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAA)html"
+        u8R"html(BLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==))html"
+        u8R"html(;width:40px;height:40px;filter:invert(1)">gone</div>)html"},
+       {u8R"html(<div style="content:filter(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAA)html"
+        u8R"html(ICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5Erk)html"
+        u8R"html(Jggg==),invert(1))">gone</div>x)html",
+        u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAA)html"
+        u8R"html(BLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==))html"
+        u8R"html(;filter:invert(1)">gone</div>x)html"},
+       {u8R"html(<div style="content:filter(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAA)html"
+        u8R"html(ICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5Erk)html"
+        u8R"html(Jggg==),invert(1));width:60px;height:30px;object-fit:contain">gone</div>)html",
+        u8R"html(<div style="content:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAA)html"
+        u8R"html(BLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==))html"
+        u8R"html(;filter:invert(1);width:60px;height:30px;object-fit:contain">gone</div>)html"},
+       {u8R"html(<style>p::before{content:filter(url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==),invert(1))}</style><p>text</p>)html",
+        u8R"html(<style>p::before{content:'';display:inline-block;width:8px;height:8px;)html"
+        u8R"html(background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAA)html"
+        u8R"html(AH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);)html"
+        u8R"html(filter:invert(1)}</style><p>text</p>)html"},
+       {u8R"html(<style>p::before{content:image-set(url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 2x)}</style><p>text</p>)html",
+        u8R"html(<style>p::before{content:'';display:inline-block;width:4px;height:4px;)html"
+        u8R"html(background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAA)html"
+        u8R"html(AH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 0 0/4px )html"
+        u8R"html(4px}</style><p>text</p>)html"},
+       {u8R"html(<style>p::before{content:image-set(linear-gradient(red,blue) 1x)}</style><p>text</p>)html",
+        u8R"html(<style>p::before{content:'';display:inline-block;width:300px;height:150px;)html"
+        u8R"html(background:linear-gradient(red,blue)}</style><p>text</p>)html"},
+       {u8R"html(<ul style="list-style-image:filter(url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==),invert(1))"><li>item</li></ul>)html",
+        u8R"html(<style>li::before{content:'';display:inline-block;margin-left:-15px;)html"
+        u8R"html(margin-right:7px;width:8px;height:8px;background:url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==);filter:invert(1)}</style>)html"
+        u8R"html(<ul style="list-style:none"><li>item</li></ul>)html"},
+       {u8R"html(<ul style="list-style-image:image-set(linear-gradient(red,blue) 1x)"><li>item</li>)html"
+        u8R"html(</ul>)html",
+        u8R"html(<ul style="list-style-image:linear-gradient(red,blue)"><li>item</li></ul>)html"},
+       {u8R"html(<ul style="list-style-image:filter(url(data:image/png,x),invert(1))"><li>item</li>)html"
+        u8R"html(</ul>)html",
+        u8R"html(<ul><li>item</li></ul>)html"},
+       {u8R"html(<div style="background:filter(url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==),invert(1)) 0 0/40px 40px;)html"
+        u8R"html(image-rendering:pixelated;width:40px;height:40px"></div>)html",
+        u8R"html(<div style="background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAI)html"
+        u8R"html(AAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg)html"
+        u8R"html(==) 0 0/40px 40px;image-rendering:pixelated;filter:invert(1);width:40px;)html"
+        u8R"html(height:40px"></div>)html"},
+       {u8R"html(<div style="background:cross-fade(url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==) 50%,url(data:image/png;)html"
+        u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbI)html"
+        u8R"html(gdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==)) 0 0/40px 40px;)html"
+        u8R"html(image-rendering:pixelated;width:40px;height:40px"></div>)html",
+        u8R"html(<div style="background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAI)html"
+        u8R"html(AAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg)html"
+        u8R"html(==) 0 0/40px 40px;image-rendering:pixelated;width:40px;height:40px"></div>)html"},
+       {u8R"html(<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lE)html"
+        u8R"html(QVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==" )html"
+        u8R"html(style="content:url(data:image/png,x)">)html",
+        u8R"html(<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lE)html"
+        u8R"html(QVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==">)html"},
+       {u8R"html(<div style="content:url(data:image/png,x)" alt="no">gone</div>)html",
+        u8R"html(<div><img src="data:image/png,x" style="display:block"></div>)html"},
+       {u8R"html(<div style="content:url(data:image/png,x) / 'yes'">gone</div>x)html",
+        u8R"html(<div><img src="data:image/png,x" alt="yes" style="display:block"></div>x)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: filtered images match the render tree's",
+            "[FragmentPainting][filter-effects-1:FilterCSSImageValue]")
+  {
+    // As backgrounds, border images, markers and masks.
+    CheckScenesMatchRenderTree(
+      "filter-images",
+      {u8R"html(<div style="background:filter(linear-gradient(red,gold), grayscale(1));width:80px;)html"
+       u8R"html(height:40px"></div><div style="background:filter(linear-gradient(red,gold), )html"
+       u8R"html(blur(4px));width:80px;height:40px;margin-top:5px"></div>)html",
+       u8R"html(<div style="border:10px solid;border-image:filter(linear-gradient(red,gold), )html"
+       u8R"html(invert(1)) 10;width:80px;height:40px"></div>)html",
+       u8R"html(<div style="width:60px;height:60px;background:filter(url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==),drop-shadow(20px 0 0 green)) 0 0/40px )html"
+       u8R"html(40px no-repeat;image-rendering:pixelated"></div>)html",
+       u8R"html(<div style="width:60px;height:60px;border:20px solid;box-sizing:border-box;)html"
+       u8R"html(border-image:filter(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAAB)html"
+       u8R"html(LbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIgdHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==),i)html"
+       u8R"html(nvert(1)) 3;image-rendering:pixelated"></div>)html",
+       u8R"html(<ul style="list-style-image:filter(url(data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR42mO4IycHR0jMOwxUlJDbIg)html"
+       u8R"html(dHH06IwBEVJQDLLE7BfdxLswAAAAABJRU5ErkJggg==),invert(1))"><li>item</li></ul>)html",
+       u8R"html(<div style="width:60px;height:60px;background:teal;)html"
+       u8R"html(mask-image:filter(linear-gradient(black,transparent),blur(4px))"></div>)html"});
+  }
 }
