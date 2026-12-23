@@ -263,6 +263,15 @@ namespace krys::web::layout
     return style.LogicalWidth().IsSpecified() && !style.LogicalWidth().IsKnownZero();
   }
 
+  void CopySVGTextPaintStyle(css::ComputedStyle &boxStyle, const css::ComputedStyle &style) noexcept
+  {
+    boxStyle.SetTextDecorationLine(css::computed::TextDecorationLine {style.TextDecorationLine()});
+    boxStyle.SetTextDecorationStyle(style.TextDecorationStyle());
+    boxStyle.SetTextDecorationThickness(
+      css::computed::TextDecorationThickness {style.TextDecorationThickness()});
+    boxStyle.SetVectorEffect(style.VectorEffect());
+  }
+
   css::ComputedStyle SVGTextBlockStyle(const css::ComputedStyle &style) noexcept
   {
     auto blockStyle = CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block);
@@ -272,6 +281,7 @@ namespace krys::web::layout
     blockStyle.SetAlignmentBaseline(style.AlignmentBaseline());
     blockStyle.SetBaselineShift(css::computed::BaselineShift {style.BaselineShift()});
     blockStyle.SetVerticalAlign(css::computed::VerticalAlign {style.VerticalAlign()});
+    CopySVGTextPaintStyle(blockStyle, style);
     if (style.HasPseudoStyle(css::PseudoElementType::FirstLetter))
     {
       blockStyle.SetHasPseudoStyles({css::PseudoElementType::FirstLetter});

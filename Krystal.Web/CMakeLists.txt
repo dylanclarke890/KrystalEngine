@@ -3759,6 +3759,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/FormattingContexts/SVG/SVGLayout.cpp
   src/Layout/FormattingContexts/SVG/SVGTextLayout.cpp
   src/Layout/Fragments/BoxFragment.cpp
+  src/Layout/Fragments/SVGTextFragment.cpp
   src/Layout/LayoutTree/BoxTree.cpp
   src/Layout/Floats/FloatAvoider.cpp
   src/Layout/Floats/FloatingContext.cpp
@@ -3964,8 +3965,10 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/FragmentPaintScope.hpp
   include/Krystal.Web/Painting/ListBoxPainter.hpp
   include/Krystal.Web/Painting/MathPainter.hpp
+  include/Krystal.Web/Painting/SVGBrush.hpp
   include/Krystal.Web/Painting/SVGInkBounds.hpp
   include/Krystal.Web/Painting/SVGPainter.hpp
+  include/Krystal.Web/Painting/SVGTextPainter.hpp
 )
 
 set(KRYSTAL_WEB_PAINTING_SOURCES
@@ -3973,8 +3976,10 @@ set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/FragmentPainter.cpp
   src/Painting/ListBoxPainter.cpp
   src/Painting/MathPainter.cpp
+  src/Painting/SVGBrush.cpp
   src/Painting/SVGInkBounds.cpp
   src/Painting/SVGPainter.cpp
+  src/Painting/SVGTextPainter.cpp
 )
 
 set(KRYSTAL_WEB_PLATFORM_HEADERS

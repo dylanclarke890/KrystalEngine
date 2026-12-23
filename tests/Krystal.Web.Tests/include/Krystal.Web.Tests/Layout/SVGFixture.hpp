@@ -183,7 +183,8 @@ namespace krys::web::layout::tests
             piece.End = point(x + advance * std::cos(radians), y + advance * std::sin(radians));
             piece.Rest += round(angle) != 0 ? std::format(" @{}", round(angle)) : "";
             piece.Rest += round(character.Stretch) != 1 ? std::format(" *{}", round(character.Stretch)) : "";
-            piece.Rest += round(run.Baseline) != 0 ? std::format(" v{}", round(run.Baseline)) : "";
+            auto baseline = text.Boxes[run.Box].Baseline;
+            piece.Rest += round(baseline) != 0 ? std::format(" v{}", round(baseline)) : "";
           }
           if (!pieces.empty() && pieces.back().Rest == piece.Rest && pieces.back().End == piece.Start)
           {

@@ -21,6 +21,7 @@
 namespace krys::web
 {
   class GraphicsContext;
+  class Path;
 
   /// @brief How far a run's glyphs reach past its box on each side, in whole pixels.
   struct GlyphOverflow
@@ -56,12 +57,6 @@ namespace krys::web
     }
   };
 
-  /// @brief What text is drawn and measured with: a font description, the letter and word spacing, and the
-  /// fonts the description resolves to with the document's font selector (shared by cascades with equal
-  /// descriptions).
-  /// @note Text is measured and drawn by advancing glyph by glyph (`WidthIterator`) when it needs nothing
-  /// from shaping, else by shaping it (`ComplexTextController`).
-  // FIXME: Display lists of text runs, for a glyph display list cache.
   /// @brief A typographic character of a run of text: what's shaped and moved as one, such as a letter with
   /// its accents, or a ligature.
   /// @see https://drafts.csswg.org/css-text-4/#typographic-character-unit
@@ -77,6 +72,12 @@ namespace krys::web
     float Width {0};
   };
 
+  /// @brief What text is drawn and measured with: a font description, the letter and word spacing, and the
+  /// fonts the description resolves to with the document's font selector (shared by cascades with equal
+  /// descriptions).
+  /// @note Text is measured and drawn by advancing glyph by glyph (`WidthIterator`) when it needs nothing
+  /// from shaping, else by shaping it (`ComplexTextController`).
+  // FIXME: Display lists of text runs, for a glyph display list cache.
   class FontCascade final
   {
   public:
@@ -369,6 +370,14 @@ namespace krys::web
                    Maybe<uint32> to = null,
                    CustomFontNotReadyAction customFontNotReadyAction =
                      CustomFontNotReadyAction::DoNotPaintIfFontNotReady) const noexcept;
+
+    /// @brief The outlines of the glyphs that DrawText() draws. Colour glyphs have none.
+    KRYS_NODISCARD Path OutlineOf(const TextRun &run, const PointF &point, uint32 from = 0,
+                                  Maybe<uint32> to = null) const noexcept;
+
+    /// @brief A rectangle around the glyphs that DrawText() draws.
+    KRYS_NODISCARD RectF InkBoundsOf(const TextRun &run, const PointF &point, uint32 from = 0,
+                                     Maybe<uint32> to = null) const noexcept;
 
     /// @brief Draws @p mark over each character of @p run from byte offset @p from to @p to that can take
     /// one, @p point being the run's start on the baseline the marks are drawn on.

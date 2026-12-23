@@ -830,9 +830,11 @@ namespace krys::web::layout
         SetNaturalDimensions(attributes, svg.NaturalDimensions(), style.UsedZoom());
         auto box = CreateReplacedBox(svg, Box::NodeType::ReplacedElement, krys::move(attributes), style,
                                      krys::move(*boxStyle));
+        auto contentStyle = CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block);
+        CopySVGTextPaintStyle(contentStyle, style);
         auto content = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
-          CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
+          krys::move(contentStyle));
         AppendSVGContentBoxes(*content, svg);
         box->SetReplacedContent(krys::move(content));
         return box;

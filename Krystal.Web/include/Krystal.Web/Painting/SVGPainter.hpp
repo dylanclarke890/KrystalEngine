@@ -40,6 +40,19 @@ namespace krys::web::painting
   void PaintSVGFragment(GraphicsContext &context, const layout::SVGFragment &fragment,
                         const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
+  /// @brief Paints what's in @p fragment, in its user space, but for what's only painted where it's referred
+  /// to.
+  void PaintSVGChildren(GraphicsContext &context, const layout::SVGFragment &fragment,
+                        const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
+
+  /// @brief Paints @p fragment's outline around @p rect.
+  void PaintSVGOutline(GraphicsContext &context, const layout::SVGFragment &fragment, const RectF &rect,
+                       float deviceScaleFactor) noexcept;
+
+  /// @brief Whether @p fragment establishes a stacking context, which what's in it doesn't blend past.
+  /// @see https://svgwg.org/svg2-draft/render.html#EstablishingStackingContex
+  KRYS_NODISCARD bool IsSVGStackingContext(const layout::SVGFragment &fragment) noexcept;
+
   /// @brief Draws @p image, the part of it in @p visible.
   void PaintSVGPlacedImage(GraphicsContext &context, const layout::SVGPlacedImage &image,
                            const RectF &visible, ImagePaintingOptions options = {}) noexcept;
@@ -51,6 +64,10 @@ namespace krys::web::painting
 
   /// @brief Clips @p context to @p shape, to nothing if that's empty.
   void ClipToSVGShape(GraphicsContext &context, const layout::SVGClipShape &shape) noexcept;
+
+  /// @brief Fills the shape or text that @p fragment draws as a `<clipPath>` it's in clips to it, itself
+  /// clipped, with @p context's fill.
+  void FillSVGClippingShape(GraphicsContext &context, const layout::SVGFragment &fragment) noexcept;
 
   /// @brief Cuts what's been painted in the current transparency layer down to what the `<clipPath>` @p
   /// clipPath leaves of what has @p box as its object bounding box, whose user space @p context is in: for

@@ -101,6 +101,38 @@ namespace krys::web::layout
                                               }));
     }
 
+    /// @brief @p bounds, the object bounding box of @p part of a `<text>`, with those of its strokes.
+    KRYS_NODISCARD RectF SVGTextStrokeBounds(const SVGTextPart &part, RectF bounds) noexcept
+    {
+      const auto &text = *part.Text;
+      for (const auto &run : Span(text.Runs).subspan(part.FirstRun, part.EndRun - part.FirstRun))
+      {
+        const auto &box = text.Boxes[run.Box];
+        const auto &transform = box.Stroke.NonScalingTransform;
+        if (box.Style->Stroke().IsNone() || (transform && !transform->IsInvertible()))
+        {
+          continue;
+        }
+        auto outline = Path {};
+        for (const auto &piece : text.PiecesOf(run))
+        {
+          outline.AddPath(text.OutlineOf(piece), transform.value_or(AffineTransform {}));
+        }
+        auto stroked = outline.StrokeBoundingRect(
+          [&](GraphicsContext &context)
+          {
+            ApplySVGStroke(context, box.Stroke, *box.Style);
+            context.SetLineDash({}, 0);
+          });
+        stroked = transform ? transform->Inverse()->MapRect(stroked) : stroked;
+        if (!stroked.IsNaN())
+        {
+          bounds.Unite(stroked);
+        }
+      }
+      return bounds;
+    }
+
     /// @brief Lays out the content of a document's outermost `<svg>`s.
     class SVGLayout
     {
@@ -335,11 +367,11 @@ namespace krys::web::layout
         {
           case css::computed::GeometryBox::ContentBox:
           case css::computed::GeometryBox::PaddingBox:
-          case css::computed::GeometryBox::FillBox:    return fragment.ObjectBoundingBox.value_or(RectF {});
+          case css::computed::GeometryBox::FillBox:    return SVGEffectBoxOf(fragment);
           case css::computed::GeometryBox::BoxMissing:
           case css::computed::GeometryBox::BorderBox:
           case css::computed::GeometryBox::MarginBox:
-          case css::computed::GeometryBox::StrokeBox:  return SVGStrokeBoundingBox(fragment);
+          case css::computed::GeometryBox::StrokeBox:  return SVGEffectStrokeBoxOf(fragment);
           case css::computed::GeometryBox::ViewBox:    return {{}, fragment.NearestViewport};
         }
         krys_unreachable();
@@ -387,29 +419,21 @@ namespace krys::web::layout
                                const css::ComputedStyle &style, const svg::LengthContext &lengths) noexcept
       {
         auto &stroke = shape.Stroke;
-        auto zoom = style.UsedZoomForLength();
-        auto width = lengths.ValueForLength(style.StrokeWidth(), zoom);
-        stroke.Width = std::isnan(width) ? 0.f : width;
+        stroke = SVGStrokeOf(style, lengths);
         if (style.Stroke().IsNone())
         {
           return;
         }
-        if (!style.StrokeDashArray().IsNone())
+        // Dashes are distances along the path, in `pathLength`'s units if the shape has one.
+        if (const auto &geometry = Downcast<SVGGeometryElement>(element);
+            !stroke.Dashes.empty() && geometry.PathLength())
         {
-          // Dashes are distances along the path, in `pathLength`'s units if the shape has one.
-          const auto &geometry = Downcast<SVGGeometryElement>(element);
-          auto length = geometry.PathLength() ? path.Length() : 0.f;
-          for (const auto &dash : style.StrokeDashArray())
+          auto length = path.Length();
+          for (auto &dash : stroke.Dashes)
           {
-            stroke.Dashes.push_back(
-              geometry.ScaleDistanceAlongPath(lengths.ValueForLength(dash, zoom), length));
+            dash = geometry.ScaleDistanceAlongPath(dash, length);
           }
-          if (std::ranges::none_of(stroke.Dashes, [](float dash) { return dash > 0; }))
-          {
-            stroke.Dashes.clear();
-          }
-          stroke.DashOffset =
-            geometry.ScaleDistanceAlongPath(lengths.ValueForLength(style.StrokeDashOffset(), zoom), length);
+          stroke.DashOffset = geometry.ScaleDistanceAlongPath(stroke.DashOffset, length);
         }
         // A subpath with no length is only a cap, if that isn't butt.
         // @see https://svgwg.org/svg2-draft/painting.html#LineCaps
@@ -730,11 +754,24 @@ namespace krys::web::layout
       static void LayOutPlaced(SVGFragment &fragment, const AffineTransform &transform) noexcept
       {
         const auto &style = fragment.GeneratingBox->Style();
-        if (fragment.Type == SVGFragmentType::Shape
-            && style.VectorEffect() == css::computed::VectorEffect::NonScalingStroke)
+        auto place = [&](SVGStroke &stroke, const css::ComputedStyle &strokeStyle)
         {
-          // @see https://svgwg.org/svg2-draft/coords.html#VectorEffects
-          fragment.Shape.Stroke.NonScalingTransform = transform;
+          if (strokeStyle.VectorEffect() == css::computed::VectorEffect::NonScalingStroke)
+          {
+            // @see https://svgwg.org/svg2-draft/coords.html#VectorEffects
+            stroke.NonScalingTransform = transform;
+          }
+        };
+        if (fragment.Type == SVGFragmentType::Shape)
+        {
+          place(fragment.Shape.Stroke, style);
+        }
+        if (fragment.Text)
+        {
+          for (auto &box : fragment.Text->Boxes)
+          {
+            place(box.Stroke, *box.Style);
+          }
         }
         for (auto &child : fragment.Children)
         {
@@ -770,6 +807,9 @@ namespace krys::web::layout
 
       RefPtr<SVGBoxEffects> _boxEffects;
 
+      /// @brief The outermost `<svg>` whose content is being looked at.
+      const Element *_svg {nullptr};
+
     public:
       SVGReferenceFinder(const BoxTree &tree, const List<Ref<SVGRootFragment>> &roots) noexcept
           : _tree(tree), _roots(roots)
@@ -788,6 +828,7 @@ namespace krys::web::layout
         FindBoxEffects(_tree.Root());
         for (const auto &root : _roots)
         {
+          _svg = _tree.GeneratingElement(*root->Content.GeneratingBox);
           FindReferences(root->Content);
         }
         FindFilteredElements();
@@ -905,6 +946,15 @@ namespace krys::web::layout
         {
           fragment.References = CreateUnique<SVGReferences>(krys::move(references));
         }
+        if (fragment.Text)
+        {
+          for (auto &box : fragment.Text->Boxes)
+          {
+            const auto &boxScope = TreeScopeOf(*box.Box);
+            box.FillServer = Find<SVGGradient, SVGPattern>(box.Style->Fill().TryAnyUrl(), boxScope);
+            box.StrokeServer = Find<SVGGradient, SVGPattern>(box.Style->Stroke().TryAnyUrl(), boxScope);
+          }
+        }
         if (auto *pattern = fragment.Resource ? std::get_if<SVGPattern>(&fragment.Resource->Value) : nullptr)
         {
           FindPatternContent(*pattern, Downcast<SVGPatternElement>(Downcast<SVGElement>(element)));
@@ -917,6 +967,18 @@ namespace krys::web::layout
         {
           FindReferences(child);
         }
+      }
+
+      /// @brief Where the elements that the style of @p box, which has text in it, refers to are.
+      KRYS_NODISCARD const DocumentOrShadowRoot &TreeScopeOf(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        for (const auto *ancestor = &box; !element && ancestor->HasParent();)
+        {
+          ancestor = &ancestor->Parent();
+          element = _tree.GeneratingElement(*ancestor);
+        }
+        return (element ? element : _svg)->TreeScopeForSVGReferences();
       }
 
       void FindPatternContent(SVGPattern &pattern, const SVGPatternElement &element) const noexcept
@@ -972,7 +1034,7 @@ namespace krys::web::layout
       }
 
       /// @brief The fragment that @p element generated in @p fragment, if it's painted as part of what it's
-      /// in, or null.
+      /// in, or null: also if it's in a `<text>`, as only all of that can be drawn anywhere else.
       KRYS_NODISCARD const SVGFragment *FindPainted(const SVGFragment &fragment,
                                                     const SVGElement &element) const noexcept
       {
@@ -980,7 +1042,8 @@ namespace krys::web::layout
         {
           if (_tree.GeneratingElement(*child.GeneratingBox) == &element)
           {
-            return child.Type != SVGFragmentType::Hidden ? &child : nullptr;
+            return child.Type != SVGFragmentType::Hidden && child.Type != SVGFragmentType::TextSpan ? &child
+                                                                                                    : nullptr;
           }
           if (const auto *found = FindPainted(child, element))
           {
@@ -1030,6 +1093,19 @@ namespace krys::web::layout
             if (*reference)
             {
               visit(*reference);
+            }
+          }
+        }
+        if (auto *text = fragment.Text.get())
+        {
+          for (auto &box : text->Boxes)
+          {
+            for (auto *server : {&box.FillServer, &box.StrokeServer})
+            {
+              if (*server)
+              {
+                visit(*server);
+              }
             }
           }
         }
@@ -1214,6 +1290,29 @@ namespace krys::web::layout
     return placed;
   }
 
+  SVGStroke SVGStrokeOf(const css::ComputedStyle &style, const svg::LengthContext &lengths) noexcept
+  {
+    // All of an SVG is scaled where it's zoomed.
+    auto zoom = css::ZoomFactor(1, style.DeviceScaleFactor());
+    auto stroke = SVGStroke {};
+    auto width = lengths.ValueForLength(style.StrokeWidth(), zoom);
+    stroke.Width = std::isnan(width) ? 0.f : width;
+    if (style.Stroke().IsNone() || style.StrokeDashArray().IsNone())
+    {
+      return stroke;
+    }
+    for (const auto &dash : style.StrokeDashArray())
+    {
+      stroke.Dashes.push_back(lengths.ValueForLength(dash, zoom));
+    }
+    if (std::ranges::none_of(stroke.Dashes, [](float dash) { return dash > 0; }))
+    {
+      stroke.Dashes.clear();
+    }
+    stroke.DashOffset = lengths.ValueForLength(style.StrokeDashOffset(), zoom);
+    return stroke;
+  }
+
   void ApplySVGStroke(GraphicsContext &context, const SVGStroke &stroke,
                       const css::ComputedStyle &style) noexcept
   {
@@ -1299,7 +1398,10 @@ namespace krys::web::layout
     {
       const auto *use = child.Type == SVGFragmentType::Use ? &child : nullptr;
       const auto *shape = use ? (use->Children.empty() ? nullptr : &use->Children.front()) : &child;
-      if (shape && shape->Type == SVGFragmentType::Shape && IsSVGShapePainted(*shape))
+      if (shape
+          && (shape->Type == SVGFragmentType::Text
+                ? shape->ObjectBoundingBox.has_value()
+                : shape->Type == SVGFragmentType::Shape && IsSVGShapePainted(*shape)))
       {
         shapes.push_back({shape, use});
       }
@@ -1359,7 +1461,8 @@ namespace krys::web::layout
     };
     auto shapes = SVGClippingShapesOf(clipPath);
     const auto &ownClip = clipPath.GeneratingBox->Style().ClipPath();
-    if (shapes.size() > 1 || ownClip.IsBasicShape() || ownClip.IsBox() || isClipped(clipPath)
+    if (shapes.size() > 1 || (!shapes.empty() && shapes.front().Shape->Type == SVGFragmentType::Text)
+        || ownClip.IsBasicShape() || ownClip.IsBox() || isClipped(clipPath)
         || std::ranges::any_of(shapes, [&](const SVGClippingShape &shape)
                                { return isClipped(*shape.Shape) || (shape.Use && isClipped(*shape.Use)); }))
     {
@@ -1472,7 +1575,7 @@ namespace krys::web::layout
     const auto &style = fragment.GeneratingBox->Style();
     return {.Style = &style,
             .Effects = fragment.References ? &fragment.References->Effects : nullptr,
-            .BoundingBox = fragment.ObjectBoundingBox.value_or(RectF {}),
+            .BoundingBox = SVGEffectBoxOf(fragment),
             .Viewport = fragment.NearestViewport,
             .Zoom = style.UsedZoomForLength().Value};
   }
@@ -1521,12 +1624,36 @@ namespace krys::web::layout
     {
       return fragment.ObjectBoundingBox.value_or(RectF {});
     }
+    if (fragment.TextPart.Text)
+    {
+      return fragment.ObjectBoundingBox ? SVGTextStrokeBounds(fragment.TextPart, *fragment.ObjectBoundingBox)
+                                        : RectF {};
+    }
     if (fragment.Type != SVGFragmentType::Shape)
     {
       return UniteSVGChildren(fragment, [](const SVGFragment &child)
                               { return child.Transform.MapRect(SVGStrokeBoundingBox(child)); });
     }
     return fragment.ObjectBoundingBox ? SVGShapeStrokeBounds(fragment) : RectF {};
+  }
+
+  RectF SVGEffectBoxOf(const SVGFragment &fragment) noexcept
+  {
+    const auto &box = fragment.Type == SVGFragmentType::TextSpan ? fragment.TextPart.Text->ObjectBoundingBox
+                                                                 : fragment.ObjectBoundingBox;
+    return box.value_or(RectF {});
+  }
+
+  RectF SVGEffectStrokeBoxOf(const SVGFragment &fragment) noexcept
+  {
+    if (fragment.Type != SVGFragmentType::TextSpan)
+    {
+      return SVGStrokeBoundingBox(fragment);
+    }
+    const auto &text = *fragment.TextPart.Text;
+    return text.ObjectBoundingBox
+             ? SVGTextStrokeBounds({.Text = &text, .EndRun = text.Runs.size()}, *text.ObjectBoundingBox)
+             : RectF {};
   }
 
   bool IsSVGShapePainted(const SVGFragment &fragment) noexcept

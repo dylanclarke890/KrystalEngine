@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Layout/FormattingContexts/SVG/SVGTextLayout.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
@@ -7,6 +8,7 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/SVG/SVGLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
@@ -33,13 +35,6 @@ namespace krys::web::layout
   namespace
   {
     constexpr size_t NoSVGTextIndex = std::numeric_limits<size_t>::max();
-
-    /// @brief How far lines in @p writingMode are turned clockwise from ones that run to the right, in
-    /// degrees.
-    KRYS_NODISCARD float SVGLineAngle(WritingMode writingMode) noexcept
-    {
-      return writingMode.IsHorizontal() ? 0.f : writingMode.IsLineOverLeft() ? -90.f : 90.f;
-    }
 
     /// @brief The point in user space that's @p point along a line in @p writingMode, and under it.
     KRYS_NODISCARD PointF SVGPointFromLine(PointF point, WritingMode writingMode) noexcept
@@ -207,6 +202,9 @@ namespace krys::web::layout
       /// @brief The text boxes with text on the lines, and that, in the order of their content.
       List<const InlineTextBox *> _textBoxes;
       HashMap<const Box *, List<Run>> _runs;
+
+      /// @brief Which of the text's boxes each is, off the first line and on it.
+      Array<HashMap<const ElementBox *, size_t>, 2> _boxIndices;
 
       List<Character> _characters;
 
@@ -542,8 +540,7 @@ namespace krys::web::layout
             auto isRightToLeft = fragment.Direction == krys::text::TextDirection::RTL;
             auto left = LeftOf(fragment) - lineStarts[run.Line];
             auto &textRun = _text->Runs.emplace_back(
-              run.Line, run.Item,
-              SVGBaselineOffset(textBox->Parent(), _text->Block.Lines[run.Line].IsFirst) / _zoom);
+              run.Line, run.Item, BoxIndexOf(textBox->Parent(), _text->Block.Lines[run.Line].IsFirst));
             for (const auto &character : TypographicCharactersOf(fragment))
             {
               auto first = next;
@@ -595,6 +592,57 @@ namespace krys::web::layout
           placement.Along += shift.X();
           placement.Under += shift.Y();
         }
+      }
+
+      /// @brief Which of the text's boxes @p box is, with the style it has on or off the first line: added to
+      /// them if it isn't one yet, after the ones it's in.
+      KRYS_NODISCARD size_t BoxIndexOf(const ElementBox &box, bool isOnFirstLine) noexcept
+      {
+        auto &indices = _boxIndices[isOnFirstLine];
+        if (auto it = indices.find(&box); it != indices.end())
+        {
+          return it->second;
+        }
+        auto parent = &box == &_block ? DecoratingBoxIndex(_fragment.GeneratingBox->Parent(), isOnFirstLine)
+                                      : Maybe<size_t>(BoxIndexOf(box.Parent(), isOnFirstLine));
+        return AddBox(box, isOnFirstLine, parent, box);
+      }
+
+      /// @brief Which of the text's boxes the nearest one to decorate it is, of @p box, which it's in, and
+      /// those that's in, if one does.
+      /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
+      KRYS_NODISCARD Maybe<size_t> DecoratingBoxIndex(const ElementBox &box, bool isOnFirstLine) noexcept
+      {
+        auto parent = box.HasParent() ? DecoratingBoxIndex(box.Parent(), isOnFirstLine) : null;
+        if (box.Style().TextDecorationLine().IsNone())
+        {
+          return parent;
+        }
+        return AddBox(box, isOnFirstLine, parent, _block);
+      }
+
+      /// @brief Adds @p box to the text's boxes, in the one that's @p parent, with its line decorations
+      /// placed as those of @p lineBox are.
+      /// @return Which of them it is.
+      size_t AddBox(const ElementBox &box, bool isOnFirstLine, Maybe<size_t> parent,
+                    const ElementBox &lineBox) noexcept
+      {
+        const auto &style = isOnFirstLine ? box.FirstLineStyle() : box.Style();
+        auto index = _text->Boxes.size();
+        _text->Boxes.push_back(
+          {.Box = &box,
+           .Style = &style,
+           .FontStyle = isOnFirstLine ? &lineBox.FirstLineStyle() : &lineBox.Style(),
+           .Parent = parent,
+           .Baseline = SVGBaselineOffset(lineBox, isOnFirstLine) / _zoom,
+           .Stroke = SVGStrokeOf(style, svg::LengthContext(&ElementOfText(), _viewport))});
+        _boxIndices[isOnFirstLine].insert_or_assign(&box, index);
+        return index;
+      }
+
+      KRYS_NODISCARD const SVGElement &ElementOfText() const noexcept
+      {
+        return Downcast<SVGElement>(*_tree.GeneratingElement(_block));
       }
 
       KRYS_NODISCARD static List<TypographicCharacter>
@@ -997,57 +1045,52 @@ namespace krys::web::layout
             }
           }
         }
-        AddElements(_fragment, _block, bounds);
+        size_t run = 0;
+        AddElements(_fragment, _block, bounds, run);
+        _text->ObjectBoundingBox = _fragment.ObjectBoundingBox;
       }
 
+      /// @brief Gives @p fragment, the text's or that of an element in it, what's in its @p box, whose text
+      /// starts with the text's run @p run.
+      /// @param[in,out] run The one after the last in it, once it's done.
       void AddElements(SVGFragment &fragment, const ElementBox &box,
-                       const HashMap<const Box *, RectF> &bounds) const noexcept
+                       const HashMap<const Box *, RectF> &bounds, size_t &run) const noexcept
       {
         if (auto it = bounds.find(&box); it != bounds.end())
         {
           fragment.ObjectBoundingBox = it->second;
         }
+        fragment.TextPart = {.Text = _text.get(), .FirstRun = run};
+        AddElementsIn(fragment, box, bounds, run);
+        fragment.TextPart.EndRun = run;
+      }
+
+      void AddElementsIn(SVGFragment &fragment, const ElementBox &box,
+                         const HashMap<const Box *, RectF> &bounds, size_t &run) const noexcept
+      {
         for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
         {
-          const auto *childBox = DynamicDowncast<ElementBox>(*child);
-          if (!childBox)
+          if (const auto *textBox = DynamicDowncast<InlineTextBox>(*child))
           {
+            run += RunsOf(*textBox).size();
             continue;
           }
-          if (!_tree.GeneratingElement(*childBox))
+          const auto &childBox = Downcast<ElementBox>(*child);
+          if (!_tree.GeneratingElement(childBox))
           {
             // What's in a box of no element, such as a first letter's, is its parent's.
-            AddElements(fragment, *childBox, {});
+            AddElementsIn(fragment, childBox, bounds, run);
             continue;
           }
           SVGFragment element;
-          element.GeneratingBox = ShareCheckedPtr(childBox);
+          element.GeneratingBox = ShareCheckedPtr(&childBox);
           element.Type = SVGFragmentType::TextSpan;
           element.NearestViewport = _viewport;
-          AddElements(element, *childBox, bounds);
+          AddElements(element, childBox, bounds, run);
           fragment.Children.push_back(krys::move(element));
         }
       }
     };
-  }
-
-  AffineTransform SVGText::TransformOf(const SVGTextRun &run,
-                                       const SVGTextCharacter &character) const noexcept
-  {
-    auto isRightToLeft = FragmentOf(run).Direction == krys::text::TextDirection::RTL;
-    auto transform = AffineTransform::CreateTranslation(ToSizeF(character.Position));
-    transform.Rotate(character.Angle + SVGLineAngle(Block.GeneratingBox->Style().GetWritingMode()));
-    transform.Translate(0, run.Baseline);
-    transform.Scale(character.Stretch / Zoom, 1 / Zoom);
-    transform.Translate(-(character.Left + (isRightToLeft ? character.Width : 0.f)), 0);
-    return transform;
-  }
-
-  RectF SVGText::CellOf(const SVGTextRun &run, const SVGTextCharacter &character) const noexcept
-  {
-    const auto &metrics = FragmentOf(run).Style().MetricsOfPrimaryFont();
-    return TransformOf(run, character)
-      .MapRect(RectF(character.Left, -metrics.Ascent, character.Width, metrics.Ascent + metrics.Descent));
   }
 
   void LayOutSVGText(SVGFragment &fragment, const BoxTree &tree, SizeF viewport) noexcept

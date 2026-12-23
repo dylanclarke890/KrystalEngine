@@ -85,6 +85,8 @@ namespace krys::web::layout
     /// @brief With `vector-effect: non-scaling-stroke`, what takes the shape's user space to the outermost
     /// `<svg>`'s, which it's stroked in.
     Maybe<AffineTransform> NonScalingTransform;
+
+    KRYS_NODISCARD bool operator==(const SVGStroke &) const noexcept = default;
   };
 
   /// @brief What a shape element draws.
@@ -157,6 +159,16 @@ namespace krys::web::layout
     KRYS_NODISCARD bool operator==(const SVGReferences &) const noexcept = default;
   };
 
+  /// @brief The part of a `<text>`'s text that's in an element.
+  struct SVGTextPart
+  {
+    const SVGText *Text {nullptr};
+
+    /// @brief The first of its runs that's in the element, and the one after the last.
+    size_t FirstRun {0};
+    size_t EndRun {0};
+  };
+
   /// @brief An SVG element's fragment, laid out in its own user space.
   struct SVGFragment
   {
@@ -203,6 +215,9 @@ namespace krys::web::layout
     /// @brief A `<text>`'s text.
     UniquePtr<SVGText> Text;
 
+    /// @brief What a `<text>`, or an element in one, has of that.
+    SVGTextPart TextPart;
+
     /// @brief What its `clip-path` clips it to, if that's a basic shape or box.
     UniquePtr<SVGClipShape> ClipShape;
 
@@ -240,7 +255,7 @@ namespace krys::web::layout
   /// @see https://svgwg.org/svg2-draft/painting.html#RenderingMarkers
   KRYS_NODISCARD List<SVGPlacedMarker> SVGMarkersOf(const SVGFragment &fragment) noexcept;
 
-  /// @brief A shape that a `<clipPath>` clips to.
+  /// @brief A shape or text that a `<clipPath>` clips to.
   struct SVGClippingShape
   {
     const SVGFragment *Shape;
@@ -249,7 +264,7 @@ namespace krys::web::layout
     const SVGFragment *Use;
   };
 
-  /// @brief The shapes that the `<clipPath>` @p clipPath clips to, together: those that are rendered among
+  /// @brief The shapes and text that the `<clipPath>` @p clipPath clips to, together: those rendered among
   /// its children and what the `<use>`s among them refer to.
   /// @see https://drafts.csswg.org/css-masking-1/#ClipPathElement
   KRYS_NODISCARD List<SVGClippingShape> SVGClippingShapesOf(const SVGFragment &clipPath) noexcept;
@@ -321,6 +336,14 @@ namespace krys::web::layout
   /// as if its strokes had no dashes. Markers aren't part of it.
   /// @see https://svgwg.org/svg2-draft/coords.html#TermStrokeBoundingBox
   KRYS_NODISCARD RectF SVGStrokeBoundingBox(const SVGFragment &fragment) noexcept;
+
+  /// @brief What the clip path, masks and filter of what generated @p fragment take as its object bounding
+  /// box: for an element in a `<text>`, that's all of the text's.
+  /// @see https://svgwg.org/svg2-draft/text.html#ObjectBoundingBoxUnitsTextObjects
+  KRYS_NODISCARD RectF SVGEffectBoxOf(const SVGFragment &fragment) noexcept;
+
+  /// @brief What they take as its stroke bounding box.
+  KRYS_NODISCARD RectF SVGEffectStrokeBoxOf(const SVGFragment &fragment) noexcept;
 
   /// @brief Whether the shape @p fragment paints anything: it's rendered, and isn't hidden.
   KRYS_NODISCARD bool IsSVGShapePainted(const SVGFragment &fragment) noexcept;

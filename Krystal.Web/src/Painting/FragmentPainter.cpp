@@ -6037,13 +6037,13 @@ namespace krys::web::painting
                           const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
   {
     const auto &style = fragment.GeneratingBox->Style();
-    auto objectBoundingBox = fragment.ObjectBoundingBox.value_or(RectF {});
+    auto objectBoundingBox = SVGEffectBoxOf(fragment);
     auto boxFor = [&](css::computed::FillBox box)
     {
       switch (box)
       {
         case css::computed::FillBox::BorderBox:
-        case css::computed::FillBox::StrokeBox: return LayoutRect(SVGStrokeBoundingBox(fragment));
+        case css::computed::FillBox::StrokeBox: return LayoutRect(SVGEffectStrokeBoxOf(fragment));
         case css::computed::FillBox::ViewBox:   return LayoutRect(RectF({}, fragment.NearestViewport));
         case css::computed::FillBox::NoClip:    return LayoutRect(context.ClipBounds());
         default:                                return LayoutRect(objectBoundingBox);

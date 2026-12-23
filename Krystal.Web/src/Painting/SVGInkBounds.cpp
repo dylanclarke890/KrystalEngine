@@ -5,6 +5,7 @@
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
+#include "Krystal.Web/Painting/SVGTextPainter.hpp"
 #include <algorithm>
 #include <numbers>
 
@@ -16,37 +17,14 @@ namespace krys::web::painting
 
   namespace
   {
-    /// @brief How far a stroke of @p width around @p shape might reach from it, going by the longest its
-    /// miters and square caps could be.
-    /// @see https://drafts.csswg.org/css-masking-1/#compute-stroke-bounding-box
-    KRYS_NODISCARD float SVGStrokeReach(const layout::SVGShape &shape,
-                                        const css::ComputedStyle &style) noexcept
+    /// @brief How far the stroke of @p shape, styled @p style, might reach from it: a rectangle's or
+    /// ellipse's has no miters or caps that reach further than it.
+    KRYS_NODISCARD float SVGShapeStrokeReach(const layout::SVGShape &shape,
+                                             const css::ComputedStyle &style) noexcept
     {
-      auto reach = shape.Stroke.Width / 2;
-      if (shape.Type != SVGShapeType::Path && shape.Type != SVGShapeType::Line)
-      {
-        return reach;
-      }
-      auto capReach =
-        style.StrokeLinecap() == css::computed::StrokeLinecap::Square ? std::numbers::sqrt2_v<float> : 1.f;
-      auto miterReach =
-        shape.Type == SVGShapeType::Path && style.StrokeLinejoin() == css::computed::StrokeLinejoin::Miter
-          ? style.StrokeMiterLimit().Value.Value
-          : 1.f;
-      return reach * std::max(capReach, miterReach);
-    }
-
-    /// @brief How far @p fragment's outline reaches past what it paints.
-    KRYS_NODISCARD float SVGOutlineReach(const SVGFragment &fragment) noexcept
-    {
-      const auto &style = fragment.GeneratingBox->Style();
-      if (!css::computed::HasOutline(style))
-      {
-        return 0.f;
-      }
-      auto zoom = style.UsedZoomForLength();
-      return std::max(0.f, css::ToUsed<float>(style.OutlineWidth(), zoom)
-                             + css::ToUsed<float>(style.OutlineOffset(), zoom));
+      return shape.Type == SVGShapeType::Path || shape.Type == SVGShapeType::Line
+               ? SVGStrokeReach(shape.Stroke, style)
+               : shape.Stroke.Width / 2;
     }
 
     /// @brief @p bounds, of what @p fragment paints, less what its clip path and masks cut off.
@@ -62,14 +40,15 @@ namespace krys::web::painting
         return bounds;
       }
       const auto &[clipPath, masks, filters] = fragment.References->Effects;
-      auto box = fragment.ObjectBoundingBox.value_or(RectF {});
+      auto box = SVGEffectBoxOf(fragment);
       if (clipPath && HasSVGEffectIn(*clipPath, box))
       {
         auto clip = RectF {};
         for (const auto &[shape, use] : SVGClippingShapesOf(*clipPath))
         {
           auto transform = use ? use->Transform * shape->Transform : shape->Transform;
-          clip.Unite(transform.MapRect(*shape->ObjectBoundingBox));
+          clip.Unite(
+            transform.MapRect(shape->TextPart.Text ? SVGTextClipBounds(*shape) : *shape->ObjectBoundingBox));
         }
         bounds.Intersect(SVGContentTransformIn(*clipPath, box).MapRect(clip));
       }
@@ -88,9 +67,35 @@ namespace krys::web::painting
     }
   }
 
+  float SVGStrokeReach(const layout::SVGStroke &stroke, const css::ComputedStyle &style) noexcept
+  {
+    auto capReach =
+      style.StrokeLinecap() == css::computed::StrokeLinecap::Square ? std::numbers::sqrt2_v<float> : 1.f;
+    auto miterReach = style.StrokeLinejoin() == css::computed::StrokeLinejoin::Miter
+                        ? style.StrokeMiterLimit().Value.Value
+                        : 1.f;
+    return stroke.Width / 2 * std::max(capReach, miterReach);
+  }
+
+  float SVGOutlineReach(const SVGFragment &fragment) noexcept
+  {
+    const auto &style = fragment.GeneratingBox->Style();
+    if (!css::computed::HasOutline(style))
+    {
+      return 0.f;
+    }
+    auto zoom = style.UsedZoomForLength();
+    return std::max(0.f, css::ToUsed<float>(style.OutlineWidth(), zoom)
+                           + css::ToUsed<float>(style.OutlineOffset(), zoom));
+  }
+
   RectF SVGContentInkBounds(const SVGFragment &fragment, const FragmentPaintScope &scope,
                             float deviceScaleFactor, SVGInnerOutlines outlines) noexcept
   {
+    if (fragment.TextPart.Text)
+    {
+      return SVGTextInkBounds(fragment, scope, deviceScaleFactor, outlines);
+    }
     if (fragment.Type == SVGFragmentType::Image)
     {
       if (!IsSVGImagePainted(fragment))
@@ -130,7 +135,7 @@ namespace krys::web::painting
         path.Transform(*shape.Stroke.NonScalingTransform);
         bounds = path.FastBoundingRect();
       }
-      bounds.Inflate(SVGStrokeReach(shape, fragment.GeneratingBox->Style()));
+      bounds.Inflate(SVGShapeStrokeReach(shape, fragment.GeneratingBox->Style()));
       bounds = UniteSVGStrokeBounds(fragment, bounds);
     }
     for (const auto &[marker, transform] : SVGMarkersOf(fragment))
@@ -178,9 +183,11 @@ namespace krys::web::painting
       outlines == SVGInnerOutlines::Include && fragment.Type != SVGFragmentType::ForeignObject;
     if (auto reach = isOutlined ? SVGOutlineReach(fragment) : 0.f)
     {
-      // It's past its clip, and in a shape's or image's own user space or a group's parent's.
-      auto outlined = SVGInkBounds(fragment, scope, deviceScaleFactor, SVGInnerOutlines::Exclude);
-      if (fragment.Type == SVGFragmentType::Shape || fragment.Type == SVGFragmentType::Image)
+      // It's past its clip, and in a shape's, image's or text's own user space or a group's parent's.
+      auto isText = fragment.TextPart.Text != nullptr;
+      auto outlined = isText ? fragment.ObjectBoundingBox.value_or(RectF {})
+                             : SVGInkBounds(fragment, scope, deviceScaleFactor, SVGInnerOutlines::Exclude);
+      if (fragment.Type == SVGFragmentType::Shape || fragment.Type == SVGFragmentType::Image || isText)
       {
         outlined.Inflate(reach);
         outlined = fragment.Transform.MapRect(outlined);

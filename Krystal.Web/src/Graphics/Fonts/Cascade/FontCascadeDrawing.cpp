@@ -29,6 +29,23 @@ namespace krys::web
       return GlyphMiddle(glyphs.FontAt(index), glyphs.GlyphAt(index));
     }
 
+    /// @brief Calls @p visit with the font of each of @p glyphs that's drawn, it, and where that is when
+    /// they're drawn at @p pen.
+    void ForEachDrawnGlyph(GlyphBuffer glyphs, PointF pen, auto &&visit) noexcept
+    {
+      glyphs.Flatten();
+      pen += glyphs.InitialAdvance();
+      for (uint32 i = 0; i < glyphs.Size(); ++i)
+      {
+        const auto &font = glyphs.FontAt(i);
+        if (IsDrawn(font, FontCascade::CustomFontNotReadyAction::DoNotPaintIfFontNotReady))
+        {
+          visit(font, glyphs.GlyphAt(i), pen);
+        }
+        pen += glyphs.AdvanceAt(i);
+      }
+    }
+
     /// @brief Whether a decoration line is drawn through the glyph at @p index rather than around its ink:
     /// CJK characters, whose ink a skipped line would leave in pieces.
     // FIXME: The spec leaves this to the user agent style sheet, by language.
@@ -176,6 +193,39 @@ namespace krys::web
     }
     drawRun(glyphs.Size());
     point.SetX(x);
+  }
+
+  Path FontCascade::OutlineOf(const TextRun &run, const PointF &point, uint32 from,
+                              Maybe<uint32> to) const noexcept
+  {
+    Path outline;
+    ForEachDrawnGlyph(LayoutText(GetCodePath(run, from, to), run, from, to.value_or(run.Length())), point,
+                      [&](const Font &font, text::Glyph glyph, PointF pen)
+                      {
+                        auto transform = AffineTransform::CreateTranslation(ToSizeF(pen));
+                        if (font.Instance().Orientation == FontOrientation::Vertical)
+                        {
+                          // It's upright on a line that runs down.
+                          transform.Rotate(-90);
+                          transform.Translate(ToSizeF(font.UprightGlyphOrigin(glyph)));
+                        }
+                        outline.AddPath(font.PathForGlyph(glyph), transform);
+                      });
+    return outline;
+  }
+
+  RectF FontCascade::InkBoundsOf(const TextRun &run, const PointF &point, uint32 from,
+                                 Maybe<uint32> to) const noexcept
+  {
+    RectF bounds;
+    ForEachDrawnGlyph(LayoutText(GetCodePath(run, from, to), run, from, to.value_or(run.Length())), point,
+                      [&](const Font &font, text::Glyph glyph, PointF pen)
+                      {
+                        auto ink = font.BoundsForGlyph(glyph);
+                        ink.MoveBy(pen);
+                        bounds.Unite(ink);
+                      });
+    return bounds;
   }
 
   void FontCascade::DrawEmphasisMarks(GraphicsContext &context, const TextRun &run, const StringAtom &mark,

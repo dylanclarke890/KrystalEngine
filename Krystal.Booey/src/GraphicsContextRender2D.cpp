@@ -493,15 +493,31 @@ namespace krys::boo
       shadow.Offset = {-shadow.Offset.Height(), shadow.Offset.Width()};
       _renderer.SetDropShadow(shadow);
     }
+    // Its gradients and patterns aren't turned back with it.
+    auto paintOf = [&](Brush brush)
+    {
+      if (isVertical)
+      {
+        auto turned = AffineTransform::CreateTranslation(ToSizeF(position));
+        turned.Rotate(90);
+        turned.Translate(-ToSizeF(position));
+        brush.GradientSpace = turned * brush.GradientSpace;
+        if (brush.Pattern)
+        {
+          brush.Pattern->Tiling.PatternSpace = turned * brush.Pattern->Tiling.PatternSpace;
+        }
+      }
+      return brush.Paint();
+    };
     const float size = font.Instance().Size;
     if (fill)
     {
-      _renderer.DrawGlyphs(*face, size, glyphs, positions, position.ToVec2f(), FillBrushPaint().Paint());
+      _renderer.DrawGlyphs(*face, size, glyphs, positions, position.ToVec2f(), paintOf(FillBrushPaint()));
     }
     if (stroke)
     {
       _renderer.StrokeGlyphs(*face, size, glyphs, positions, position.ToVec2f(),
-                             CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
+                             CurrentStrokeStyle(StrokeThickness()), paintOf(StrokeBrushPaint()));
     }
 
     if (isVertical)
