@@ -1212,9 +1212,9 @@ namespace krys::boo::tests
     // Not in columns or spanners, whose lines start their highlight at their tops after a column break.
     CheckFragmentPaintingMatchesRenderTree(
       "selection gaps in columns",
-      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } p { margin: 6px 4px } .m { width: 300px; columns: 3; column-rule: 2px solid #284 }</style>)html"
+      u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } p { margin: 6px 4px } .m { width: 300px; columns: 3; column-rule: 2px solid #284 } #a { margin: 0 4px } .m div p { margin-top: 0; orphans: 1; widows: 1 }</style>)html"
       u8R"html(<div class=m><p id=a>The selection starts on this line and wraps over to the next ones in the columns.</p>)html"
-      u8R"html(<div><p>A whole paragraph inside a div.</p></div><h4 style="column-span: all; margin: 4px 0">Spanning</h4><p id=b>It ends here in the last one, after the spanner.</p><p>Not this.</p></div>)html",
+      u8R"html(<div><p>A whole paragraph inside a div, over all of five.</p></div><h4 style="column-span: all; margin: 4px 0">Spanning</h4><p id=b>It ends here in the last one, after the spanner.</p><p>Not this.</p></div>)html",
       {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 14, u8"b", 6); });
 
     // Not over floats or positioned boxes, short of the floats beside lines, and past relatively offset
@@ -1323,7 +1323,8 @@ namespace krys::boo::tests
     // filling the gaps around it.
     auto [painted, renderTree] = PaintFragmentsAndRenderTree(
       u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 8px } p { margin: 6px 4px } )html"
-      u8R"html(.m { width: 300px; columns: 3; padding: 6px; border: 2px solid }</style><p id=a>The selection starts )html"
+      u8R"html(.m { width: 300px; columns: 3; padding: 6px; border: 2px solid; orphans: 1; widows: 1 }</style>)html"
+      u8R"html(<p id=a>The selection starts )html"
       u8R"html(before the columns.</p><div class=m><p>Text in the columns, all of it selected over a few lines.</p>)html"
       u8R"html(</div><p id=b>And ends after them.</p>)html",
       {}, [](web::Document &document) { SelectForFragmentPainting(document, u8"a", 14, u8"b", 6); });
@@ -1333,7 +1334,7 @@ namespace krys::boo::tests
       return painted.Pixels[y * painted.Width + x];
     };
     // Between it and the paragraph after it, the body's gap is filled; below that paragraph, nothing is.
-    auto selection = pixelAt(200u, 84u);
+    auto selection = pixelAt(200u, 78u);
     REQUIRE(selection != Array<uint8, 4> {255, 255, 255, 255});
     CHECK(pixelAt(12u, 115u) == Array<uint8, 4> {255, 255, 255, 255});
     CHECK(pixelAt(250u, 115u) == Array<uint8, 4> {255, 255, 255, 255});
@@ -2219,19 +2220,20 @@ namespace krys::boo::tests
       u8R"html(s t u v w x y z</div></fieldset>)html");
     CheckFragmentPaintingMatchesRenderTree(
       "fieldset legends with columns",
-      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } )html"
-      u8R"html(fieldset { background: gold; margin: 4px } p { margin: 0; background: pink } f)html"
-      u8R"html(ieldset { height: 60px; width: 110px; float: left; padding: 3px }</style><fiel)html"
-      u8R"html(dset id=a style="overflow: hidden"><legend style="columns: 2; width: 90px; bac)html"
-      u8R"html(kground: aqua">a b c d e f g h i</legend><p>one two three four five six seven )html"
-      u8R"html(eight nine</p></fieldset><fieldset id=b style="overflow: hidden; position: rel)html"
-      u8R"html(ative"><legend style="columns: 2; width: 90px; background: aqua">a b c d e f g)html"
-      u8R"html( h i</legend><p>one two three four five six seven eight nine</p></fieldset><fi)html"
-      u8R"html(eldset id=c style="overflow: clip"><legend style="columns: 2; width: 90px; bac)html"
-      u8R"html(kground: aqua">a b c d e f g h i</legend><p>one two three four five six seven )html"
-      u8R"html(eight nine</p></fieldset><fieldset id=d style=""><legend style="columns: 2; wi)html"
-      u8R"html(dth: 90px; background: aqua">a b c d e f g h i</legend><p>one two three four f)html"
-      u8R"html(ive six seven eight nine</p></fieldset>)html",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans";)html"
+      u8R"html( orphans: 1; widows: 1 } fieldset { background: gold; margin: 4px } p { margin: 0;)html"
+      u8R"html( background: pink } fieldset { height: 60px; width: 110px; float: left;)html"
+      u8R"html( padding: 3px }</style><fieldset id=a style="overflow: hidden">)html"
+      u8R"html(<legend style="columns: 2; width: 90px; background: aqua">a b c d e f g h i</legend>)html"
+      u8R"html(<p>one two three four five six seven eight nine</p></fieldset>)html"
+      u8R"html(<fieldset id=b style="overflow: hidden; position: relative">)html"
+      u8R"html(<legend style="columns: 2; width: 90px; background: aqua">a b c d e f g h i</legend>)html"
+      u8R"html(<p>one two three four five six seven eight nine</p></fieldset>)html"
+      u8R"html(<fieldset id=c style="overflow: clip"><legend style="columns: 2; width: 90px;)html"
+      u8R"html( background: aqua">a b c d e f g h i</legend><p>one two three four five six seven )html"
+      u8R"html(eight nine</p></fieldset><fieldset id=d style="">)html"
+      u8R"html(<legend style="columns: 2; width: 90px; background: aqua">a b c d e f g h i</legend>)html"
+      u8R"html(<p>one two three four five six seven eight nine</p></fieldset>)html",
       {{u8"a", {0, 11}}, {u8"b", {0, 11}}});
   }
 
@@ -2601,72 +2603,88 @@ namespace krys::boo::tests
   TEST_CASE("FragmentPainting: multi-column containers match the render tree's",
             "[FragmentPainting][css-multicol-1]")
   {
-    constexpr auto style =
-      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 12px/16px "Liberation Sans"; orphans: 1; widows: 1 } )html"
-      u8R"html(.m { width: 200px; margin: 0 8px 12px 0; padding: 4px; float: left; border: 2px solid #238; )html"
-      u8R"html(background: #dde4ff; columns: 3; column-gap: 12px; column-rule: 4px solid #c35 } )html"
-      u8R"html(.two { columns: 2; column-rule: 6px dashed #284 } .b { height: 20px; background: #3a6 } )html"
-      u8R"html(.alt { background: #e83 } .t { height: 70px; background: #64a } )html"
-      u8R"html(.avoid { break-inside: avoid; height: 30px; background: #29b } .break { break-before: column } )html"
-      u8R"html(.clip { overflow: hidden; height: 50px } .fixed { height: 60px; column-fill: auto }</style>)html";
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol blocks",
-      utf8_string(style)
-        + u8R"html(<div class=m><div class=b></div><div class="b alt"></div><div class=t></div><div class=b></div><div class="b alt"></div></div>)html"
-          u8R"html(<div class="m two"><div class=b></div><div class=avoid></div><div class="b alt break"></div></div>)html"
-          u8R"html(<div class="m clip"><div class=t></div><div class="t alt"></div><div class=t></div><div class="t alt"></div></div>)html"
-          u8R"html(<div class="m fixed"><div class=t></div><div class="b alt"></div><div class=t></div></div>)html");
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol text",
-      utf8_string(style)
-        + u8R"html(<div class=m><p style="margin: 0">Text across the columns, as many lines as it takes to fill them with words, <b>bold</b> and <u>underlined</u>.</p></div>)html"
-          u8R"html(<div class="m two" style="column-rule-style: double; column-rule-width: 7px">Text right in the container, <span style="background: #fc8; outline: 1px solid">over lines</span> that break across columns.</div>)html");
-    // Boxes painted as layers, in the columns showing them.
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol layers",
-      utf8_string(style)
-        + u8R"html(<div class="m two"><div style="position: relative; left: 4px; top: 4px; height: 20px; background: #d26"></div><div class=b></div>)html"
-          u8R"html(<div class="b alt"></div><div style="transform: rotate(10deg); height: 20px; background: #36c"></div></div>)html"
-          u8R"html(<div class=m><div class=b></div><div style="position: relative; height: 60px; background: #d26; opacity: 0.7; z-index: 1"></div><div class=b></div></div>)html"
-          u8R"html(<div class=m>Text right in the columns, over lines and lines of them, long enough to reach the last column with )html"
-          u8R"html(<span style="position: relative; top: 2px; background: #fc8">a positioned inline box</span> at its end.</div>)html"
-          u8R"html(<div class=m><div class=b></div><div style="height: 50px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html"
-          u8R"html(<div class=m><div class=t></div><div class="b alt"></div><div style="position: relative; height: 0; outline: 3px solid #d26"><div class=b style="background: #36c"></div></div><div class=t></div></div>)html");
-    // Spanners between column sets, painted outside the columns, as layers too.
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol spanners",
-      utf8_string(style)
-        + u8R"html(<div class=m><div class=b></div><div class="b alt" style="height: 22px"></div><h3 style="column-span: all; margin: 4px 0; background: #fd6; outline: 2px solid #a40">Spanning</h3><div class=t></div><div class=b></div></div>)html"
-          u8R"html(<div class="m two"><div class=b></div><div style="column-span: all; height: 16px; position: relative; left: 6px; background: #d26; opacity: 0.8"></div><div class="b alt"></div><div class=b></div>)html"
-          u8R"html(<div style="column-span: all; height: 14px; overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div></div>)html");
-    // Blocks and spanners inside inline boxes.
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol blocks in inline boxes",
-      utf8_string(style)
-        + u8R"html(<div class=m><span style="background: #fc8">Text <div class=b style="height: 22px"></div>more <div style="column-span: all; height: 12px; background: #d26"></div>after</span></div>)html"
-          u8R"html(<div class="m two"><span style="outline: 1px solid #a40">x<div class=t></div><div class="t alt"></div>y</span></div>)html");
-    // Floats, absolutely positioned boxes and multi-column containers in the flow.
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol floats and nesting",
-      utf8_string(style)
-        + u8R"html(<div class=m style="position: relative"><div class=b></div><div style="float: left; width: 30px; height: 40px; background: #36c"></div><div class="b alt"></div>)html"
-          u8R"html(<div style="position: absolute; top: 10px; left: 30px; width: 20px; height: 20px; background: #d26"></div><div class=b></div><p style="margin: 0">Text beside the float, over a few lines.</p></div>)html"
-          u8R"html(<div class=m><div class=b></div><div style="columns: 2; column-gap: 4px; column-rule: 2px solid #284"><div class="b alt"></div><div class=b></div><div class="b alt"></div></div><div class=b></div></div>)html");
-    // In vertical writing modes, the columns progress down, and the flow across.
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol vertical",
-      utf8_string(style)
-        + u8R"html(<div class=m style="writing-mode: vertical-rl; width: auto; height: 150px"><div class=b style="width: 21px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
-          u8R"html(<div style="column-span: all; width: 10px; background: #36c"></div><div class=b style="width: 40px; height: auto"></div>Text after it in the columns.</div>)html"
-          u8R"html(<div class="m two" style="writing-mode: vertical-lr; width: auto; height: 120px"><div class=b style="width: 30px; height: auto"></div><div class="b alt" style="width: 30px; height: auto"></div>)html"
-          u8R"html(<div class=b style="width: 20px; height: auto"></div></div>)html");
-    // Right to left, scrolling, and shrinking to fit.
-    CheckFragmentPaintingMatchesRenderTree(
-      "multicol directions and scrolling",
-      utf8_string(style)
-        + u8R"html(<div class=m style="direction: rtl"><div class=b></div><div class="b alt" style="width: 40px"></div><div class=t></div><div class=b></div></div>)html"
-          u8R"html(<div class=m style="height: 40px; overflow: auto; column-fill: auto"><div class=t></div><div class="t alt"></div><div class=t></div><div class="t alt"></div><div class=t></div></div>)html"
-          u8R"html(<div class=m style="width: auto; float: left; columns: 2"><p style="margin: 0">Some words</p><div class="b alt" style="width: 50px"></div></div>)html");
+    // Blocks and text; layers, clipped overflow and spanners, painted outside the columns; blocks and
+    // spanners inside inline boxes; floats, absolutely positioned boxes and columns in the flow; and other
+    // writing modes and directions, scrolling and shrinking to fit.
+    constexpr utf8_stringview style =
+      u8R"html(<!DOCTYPE html><style>body { font: 12px/16px "Liberation Sans"; orphans: 1;)html"
+      u8R"html( widows: 1 } .m { width: 200px; padding: 4px; float: left; border: 2px solid #238;)html"
+      u8R"html( background: #dde4ff; columns: 3; column-gap: 12px;)html"
+      u8R"html( column-rule: 4px solid #c35 } .two { columns: 2;)html"
+      u8R"html( column-rule: 6px dashed #284 } .b { height: 20px;)html"
+      u8R"html( background: #3a6 } .alt { background: #e83 } .t { height: 70px;)html"
+      u8R"html( background: #64a } .avoid { break-inside: avoid; height: 30px;)html"
+      u8R"html( background: #29b } .break { break-before: column } .clip { overflow: hidden;)html"
+      u8R"html( height: 50px } .fixed { height: 60px; column-fill: auto }</style>)html";
+    constexpr utf8_stringview scenes[] = {
+      u8R"html(<div class=m><div class=b></div><div class="b alt"></div><div class=t></div>)html"
+      u8R"html(<div class=b></div><div class="b alt"></div></div>)html",
+      u8R"html(<div class="m two"><div class=b></div><div class=avoid></div>)html"
+      u8R"html(<div class="b alt break"></div></div>)html",
+      u8R"html(<div class="m clip"><div class=t></div><div class="t alt"></div><div class=t></div>)html"
+      u8R"html(<div class="t alt"></div></div>)html",
+      u8R"html(<div class="m fixed"><div class=t></div><div class="b alt"></div><div class=t></div>)html"
+      u8R"html(</div>)html",
+      u8R"html(<div class=m><p style="margin: 0">Text across the columns, as many lines as it takes )html"
+      u8R"html(to fill them with words, <b>bold</b> and <u>underlined</u>.</p></div>)html",
+      u8R"html(<div class="m two" style="column-rule-style: double;)html"
+      u8R"html( column-rule-width: 7px">Text right in the container, <span style="background: #fc8;)html"
+      u8R"html( outline: 1px solid">over lines</span> that break across columns.</div>)html",
+      u8R"html(<div class="m two"><div style="position: relative; left: 4px; top: 4px; height: 20px;)html"
+      u8R"html( background: #d26"></div><div class=b></div><div class="b alt"></div>)html"
+      u8R"html(<div style="transform: rotate(10deg); height: 20px; background: #36c"></div></div>)html",
+      u8R"html(<div class=m><div class=b></div><div style="position: relative; height: 62px;)html"
+      u8R"html( background: #d26; opacity: 0.7; z-index: 1"></div><div class=b></div></div>)html",
+      u8R"html(<div class=m>Text right in the columns, over lines and lines of them, long enough to )html"
+      u8R"html(reach the last column with <span style="position: relative; top: 2px;)html"
+      u8R"html( background: #fc8">a positioned inline box</span> at its end.</div>)html",
+      u8R"html(<div class=m><div class=b></div><div style="height: 50px; max-height: 50px;)html"
+      u8R"html( overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div>)html"
+      u8R"html(</div>)html",
+      u8R"html(<div class=m><div class=b></div><div class="b alt" style="height: 22px"></div>)html"
+      u8R"html(<h3 style="column-span: all; margin: 4px 0; background: #fd6;)html"
+      u8R"html( outline: 2px solid #a40">Spanning</h3><div class=t></div><div class=b></div></div>)html",
+      u8R"html(<div class="m two"><div class=b></div><div style="column-span: all; height: 16px;)html"
+      u8R"html( position: relative; left: 6px; background: #d26; opacity: 0.8"></div>)html"
+      u8R"html(<div class="b alt"></div><div class=b></div><div style="column-span: all;)html"
+      u8R"html( height: 14px; overflow: hidden; background: #9c6"><div class=t></div></div>)html"
+      u8R"html(<div class=b></div></div>)html",
+      u8R"html(<div class=m><span style="background: #fc8">Text <div class=b style="height: 22px">)html"
+      u8R"html(</div>more <div style="column-span: all; height: 12px; background: #d26">)html"
+      u8R"html(</div>after</span></div>)html",
+      u8R"html(<div class="m two"><span style="outline: 1px solid #a40">x<div class=t></div>)html"
+      u8R"html(<div class="t alt"></div>y</span></div>)html",
+      u8R"html(<div class=m style="position: relative"><div class=b></div>)html"
+      u8R"html(<div style="float: left; width: 30px; height: 40px; background: #36c"></div>)html"
+      u8R"html(<div class="b alt"></div><div style="position: absolute; top: 10px; left: 30px;)html"
+      u8R"html( width: 20px; height: 20px; background: #d26"></div><div class=b></div>)html"
+      u8R"html(<p style="margin: 0">Text beside the float, a few lines.</p></div>)html",
+      u8R"html(<div class=m><div class=b></div><div style="columns: 2; column-gap: 4px;)html"
+      u8R"html( column-rule: 2px solid #284"><div class="b alt"></div><div class=b></div>)html"
+      u8R"html(<div class="b alt"></div></div><div class=b style="height: 25px"></div></div>)html",
+      u8R"html(<div class=m style="writing-mode: vertical-rl; width: auto; height: 150px">)html"
+      u8R"html(<div class=b style="width: 21px; height: auto"></div>)html"
+      u8R"html(<div class="b alt" style="width: 30px; height: auto"></div>)html"
+      u8R"html(<div style="column-span: all; width: 10px; background: #36c"></div>)html"
+      u8R"html(<div class=b style="width: 44px; height: auto"></div>Text after it in the )html"
+      u8R"html(columns.</div>)html",
+      u8R"html(<div class="m two" style="writing-mode: vertical-lr; width: auto; height: 120px">)html"
+      u8R"html(<div class=b style="width: 30px; height: auto"></div>)html"
+      u8R"html(<div class="b alt" style="width: 30px; height: auto"></div>)html"
+      u8R"html(<div class=b style="width: 20px; height: auto"></div></div>)html",
+      u8R"html(<div class=m style="direction: rtl"><div class=b></div>)html"
+      u8R"html(<div class="b alt" style="width: 40px"></div><div class=t style="height: 72px"></div>)html"
+      u8R"html(<div class=b></div></div>)html",
+      u8R"html(<div class=m style="height: 40px; overflow: auto; column-fill: auto"><div class=t>)html"
+      u8R"html(</div><div class="t alt"></div><div class=t></div><div class="t alt"></div>)html"
+      u8R"html(<div class=t></div></div>)html",
+      u8R"html(<div class=m style="width: auto; float: left; columns: 2">)html"
+      u8R"html(<p style="margin: 0">Some words</p><div class="b alt" style="width: 50px"></div></div>)html"};
+    for (size_t index = 0; index < std::size(scenes); ++index)
+    {
+      CheckFragmentPaintingMatchesRenderTree("multicol " + std::to_string(index + 1),
+                                             utf8_string(style) + utf8_string(scenes[index]));
+    }
   }
 
   TEST_CASE("FragmentPainting: formulas match the render tree's", "[FragmentPainting][MathML]")
@@ -5756,7 +5774,8 @@ namespace krys::boo::tests
         u8R"html(<div class="k" style="left:110px">jq <u>gp</u><br>pj Áq</div>)html"
         u8R"html(<div class="k" style="left:0px">Áj gq<br>qj pg</div></div>)html"},
        {u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{position:relative;width:200px;)html"
-        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7}p{margin:0;)html"
+        u8R"html(border:1px solid}.k{position:absolute;top:0;width:90px}.c{line-height:.7;orphans:1;)html"
+        u8R"html(widows:1}p{margin:0;)html"
         u8R"html(background:#cdf}</style><div class="c" style="columns:2;column-gap:20px;)html"
         u8R"html(column-fill:auto;height:28px"><p>jq<br>pj<br>Áj</p>)html"
         u8R"html(<p style="background:#fdc">gq<br>jj</p></div>)html",
@@ -5818,19 +5837,16 @@ namespace krys::boo::tests
   {
     CheckScenesPaintLike(
       "column-set-ends",
-      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{columns:3;column-gap:0;width:90px;)html"
-        u8R"html(position:absolute;top:0;left:0}.c div{height:20px}</style><div class="c">)html"
-        u8R"html(<div style="background:green"></div><div style="background:blue"></div>)html"
-        u8R"html(<div style="column-span:all;height:10px;background:silver"></div>)html"
-        u8R"html(<div style="height:30px;background:red"></div></div>)html",
-        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}</style>)html"
-        u8R"html(<div style="position:absolute;left:0px;top:0px;width:30px;height:14px;)html"
-        u8R"html(background:green"></div><div style="position:absolute;left:30px;top:0px;width:30px;)html"
-        u8R"html(height:6px;background:green"></div><div style="position:absolute;left:30px;top:6px;)html"
-        u8R"html(width:30px;height:8px;background:blue"></div><div style="position:absolute;)html"
-        u8R"html(left:60px;top:0px;width:30px;height:12px;background:blue"></div>)html"
-        u8R"html(<div style="position:absolute;left:0px;top:14px;width:90px;height:10px;)html"
-        u8R"html(background:silver"></div><div style="position:absolute;left:0px;top:24px;width:90px;)html"
-        u8R"html(height:10px;background:red"></div>)html"}});
+      {{u8R"html(<style>body{font:20px/24px 'Liberation Sans'}.c{columns:2;column-gap:0;width:90px;)html"
+        u8R"html(position:absolute;top:0;left:0}.c div{height:20px;break-inside:avoid}</style>)html"
+        u8R"html(<div class="c"><div style="background:green"></div><div style="background:blue">)html"
+        u8R"html(</div><div style="background:teal"></div><div style="column-span:all;height:10px;)html"
+        u8R"html(background:silver"></div><div style="height:30px;background:red"></div></div>)html",
+        u8R"html(<style>body{font:20px/24px 'Liberation Sans'}div{position:absolute;width:45px;)html"
+        u8R"html(height:20px}</style><div style="left:0;top:0;background:green"></div>)html"
+        u8R"html(<div style="left:0;top:20px;background:blue"></div>)html"
+        u8R"html(<div style="left:45px;top:0;background:teal"></div>)html"
+        u8R"html(<div style="left:0;top:40px;width:90px;height:10px;background:silver"></div>)html"
+        u8R"html(<div style="left:0;top:50px;width:45px;height:30px;background:red"></div>)html"}});
   }
 }

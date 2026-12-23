@@ -377,8 +377,9 @@ namespace krys::web::layout
 
     auto isFirstFormattedLineCandidate = !previousLine || !previousLine->LineIndex;
     SetIsOnFirstLine(isFirstFormattedLineCandidate);
+    const auto &linePlacement = inlineLayoutState.ParentBlockLayoutState().GetLinePlacement();
     if (!isPartialLayout
-        && (CreateDisplayContentForLineFromCachedContent(constraints, layoutResult)
+        && ((!linePlacement && CreateDisplayContentForLineFromCachedContent(constraints, layoutResult))
             || CreateDisplayContentForEmptyInlineContent(constraints, inlineItemList, layoutResult)))
     {
       layoutResult.ContentRange = InlineLayoutResult::Range::Full;
@@ -402,10 +403,26 @@ namespace krys::web::layout
                                          FormattingUtils().InitialLineHeight(!previousLine.has_value())};
       auto lineInput = LineInput {{leadingInlineItemPosition, needsLayoutRange.End}, lineInitialRect};
       auto lineIndex = previousLine ? (previousLine->LineIndex + 1) : size_t {0};
+      auto marginBefore = marginState.MarginBeforeContent();
 
       auto lineLayoutResult =
         lineBuilder.LayoutInlineContent(lineInput, previousLine, isFirstFormattedLineCandidate);
       auto lineBox = LineBoxBuilder {*this, lineLayoutResult}.Build(lineIndex);
+      if (linePlacement && lineBox.HasContent() && !lineLayoutResult.IsBlockContent())
+      {
+        auto top = LayoutUnit(lineBox.LogicalRect().Top());
+        auto placedTop = linePlacement({top, LayoutUnit(lineBox.LogicalRect().Height()), marginBefore});
+        if (placedTop != top)
+        {
+          // It's laid out again there, as the floats beside it may be others.
+          for (const auto &floatItem : lineLayoutResult.Floats.PlacedFloats)
+          {
+            (void)inlineLayoutState.GetPlacedFloats().Remove(*floatItem.LayoutBox());
+          }
+          lineLogicalTop = placedTop.ToFloat();
+          continue;
+        }
+      }
       inlineLayoutState.SetLineCount(inlineLayoutState.LineCount() + (lineBox.HasContent() ? 1 : 0));
       auto lineLogicalRect = CreateDisplayContentForInlineContent(lineBox, lineLayoutResult, constraints,
                                                                   layoutResult.DisplayContent);

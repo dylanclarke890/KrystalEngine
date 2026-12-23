@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
@@ -18,6 +19,7 @@ namespace krys::web::tests
   using css::ColorOption;
   using css::ColorOptions;
   using css::KeywordId;
+  using css::tests::ResolverFixture;
 
   namespace
   {

@@ -28,6 +28,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
@@ -98,6 +99,18 @@ namespace krys::web::layout
       LayoutUnit ContentOffsetAfterSelfCollapsingBlock;
     };
 
+    /// @brief Where a line has been laid out, with the margins right above it.
+    struct LineExtent
+    {
+      LayoutUnit Top;
+      LayoutUnit Height;
+      LayoutUnit MarginBefore;
+    };
+
+    /// @brief Finds where a line goes in the block direction: where it's been laid out, or elsewhere, for it
+    /// to be laid out there.
+    using LinePlacement = Func<LayoutUnit(const LineExtent &)>;
+
   private:
     PlacedFloats &_placedFloats;
     Maybe<LineClamp> _lineClamp;
@@ -105,6 +118,7 @@ namespace krys::web::layout
     css::computed::TextBoxEdge _textBoxEdge;
     Maybe<LayoutUnit> _intrusiveInitialLetterLogicalBottom;
     MarginState _marginState;
+    LinePlacement _linePlacement;
 
   public:
     BlockLayoutState(PlacedFloats &placedFloats, MarginState marginState, Maybe<LineClamp> lineClamp = null,
@@ -155,6 +169,18 @@ namespace krys::web::layout
     KRYS_NODISCARD const MarginState &GetMarginState() const noexcept
     {
       return _marginState;
+    }
+
+    /// @brief What finds where the lines go, if they don't just follow each other: in a flow that breaks into
+    /// columns.
+    KRYS_NODISCARD const LinePlacement &GetLinePlacement() const noexcept
+    {
+      return _linePlacement;
+    }
+
+    void SetLinePlacement(LinePlacement linePlacement) noexcept
+    {
+      _linePlacement = krys::move(linePlacement);
     }
   };
 }

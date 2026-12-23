@@ -748,6 +748,7 @@ set(KRYSTAL_WEB_TESTS_LAYOUT_HEADERS
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
   tests/Layout/FormattingContexts/Block/BlockLayout.cpp
+  tests/Layout/FormattingContexts/Block/ColumnFlow.cpp
   tests/Layout/FormattingContexts/Block/ColumnLayout.cpp
   tests/Layout/FormattingContexts/Block/FileInputLayout.cpp
   tests/Layout/FormattingContexts/Block/SliderLayout.cpp

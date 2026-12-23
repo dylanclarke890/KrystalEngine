@@ -1,0 +1,341 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Null.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+
+namespace krys::web::layout
+{
+  /// @brief How well a place in a flow suits an unforced break, from the worst up.
+  /// @see https://drafts.csswg.org/css-break-3/#unforced-breaks
+  enum class BreakAppeal : uint8
+  {
+    /// @brief It isn't a break point, as between a box's padding and its first line, and does only when
+    /// there's no other.
+    LastResort,
+
+    /// @brief `break-before`, `break-after` or `break-inside` avoids a break there.
+    Avoided,
+
+    /// @brief A break there leaves fewer lines before or after it than `orphans` or `widows` asks for.
+    TooFewLines,
+
+    Allowed,
+  };
+
+  consteval BreakAppeal MaxEnumValue(BreakAppeal) noexcept
+  {
+    return BreakAppeal::Allowed;
+  }
+
+  /// @brief The flow of a multi-column container, whose layout finds where it breaks into columns, and
+  /// balancing how high they are, over as many layouts as that takes. Offsets in it are from its start, as if
+  /// it were a single column: what goes to the next column moves down to where that one starts.
+  ///
+  /// What can't break comes to it in order, each with how well it breaks before it. Once something doesn't
+  /// fit in what's left of its column, the flow breaks at the best place there has been in that column, the
+  /// last of them if several are. When that's before something that has come already, the flow restarts from
+  /// there: what comes next doesn't count until layout has gone back to before it.
+  /// @see https://drafts.csswg.org/css-multicol-1/#cf
+  /// @see https://drafts.csswg.org/css-break-3/#unforced-breaks
+  class ColumnFlow
+  {
+  public:
+    /// @brief The columns between two spanners, or before the first or after the last: all as high.
+    struct Set
+    {
+      /// @brief Where its columns start, from the top of the container's content box.
+      LayoutUnit Top;
+
+      /// @brief The part of the flow it shows.
+      LayoutUnit FlowTop;
+
+      LayoutUnit FlowBottom;
+
+      /// @brief Its columns' height, or 0 while balancing hasn't found one.
+      LayoutUnit ColumnHeight;
+
+      /// @brief How many columns it takes to show its part of the flow.
+      KRYS_NODISCARD uint32 ColumnCount() const noexcept;
+    };
+
+    /// @brief A place where the flow has been found to break, before something that had come already.
+    struct Break
+    {
+      /// @brief Which of the flow's break points it is.
+      size_t Index {0};
+
+      LayoutUnit Offset;
+
+      /// @brief How well it does.
+      BreakAppeal Appeal {BreakAppeal::Allowed};
+    };
+
+  private:
+    /// @brief The part of the flow up to a forced break, and how many unforced ones balancing takes for
+    /// granted in it.
+    struct Run
+    {
+      LayoutUnit Bottom;
+      uint32 ImplicitBreaks {0};
+    };
+
+    /// @brief What balancing goes by to find a set's column height.
+    struct Balance
+    {
+      bool IsNeeded {true};
+      LayoutUnit MaximumHeight;
+
+      /// @brief The highest content with no good place to break in it.
+      LayoutUnit MinimumHeight;
+
+      /// @brief The least that a column would have had to be higher by to hold something it didn't, and
+      /// whether something broke where it shouldn't for want of that.
+      Maybe<LayoutUnit> Shortage {};
+      bool HasPoorBreak {false};
+
+      List<Run> Runs {};
+    };
+
+    struct BreakPoint
+    {
+      size_t Index {0};
+      LayoutUnit Offset;
+      BreakAppeal Appeal {BreakAppeal::Allowed};
+    };
+
+    /// @brief Something higher than its column, so that what comes after it goes to the next.
+    struct Overflow
+    {
+      LayoutUnit ColumnBottom;
+      LayoutUnit Bottom;
+    };
+
+  public:
+    /// @brief How far the flow has got, for going back there.
+    class Position
+    {
+      friend ColumnFlow;
+
+    private:
+      size_t _set {0};
+
+      /// @brief Where the column it has got to starts.
+      LayoutUnit _columnTop;
+
+      /// @brief Whether nothing has come to that column yet.
+      bool _isColumnEmpty {true};
+
+      /// @brief Whether that column comes after a forced break, or is its set's first, so that what comes
+      /// first in it keeps the margin above it.
+      bool _isAfterForcedBreak {true};
+
+      /// @brief Whether what came last is higher than that column.
+      bool _hasOverflowed {false};
+
+      /// @brief How far down what has come to its set reaches, which may be further than where the flow goes
+      /// on.
+      LayoutUnit _lowestBottom;
+
+      /// @brief Where what has nowhere good to break so far started, while the columns have no height.
+      LayoutUnit _unbrokenTop;
+
+      /// @brief How far down what comes first in that column reaches with what has to come with it, until
+      /// something doesn't, and how much of that the column before had room for. None after a forced break.
+      Maybe<LayoutUnit> _firstRunBottom {};
+      LayoutUnit _roomBefore;
+
+      /// @brief Which of the flow's break points the next is, and where those in that column start in its
+      /// list of them.
+      size_t _nextBreakPoint {0};
+      size_t _firstBreakPoint {0};
+
+      size_t _breakPointCount {0};
+      size_t _overflowCount {0};
+      size_t _runCount {0};
+      LayoutUnit _minimumHeight;
+      Maybe<LayoutUnit> _shortage {};
+      bool _hasPoorBreak {false};
+
+      /// @brief The break point the flow restarts from, if it does.
+      Maybe<size_t> _restart {};
+    };
+
+  private:
+    uint32 _columnCount;
+    LayoutUnit _availableHeight;
+    Maybe<LayoutUnit> _maximumHeight;
+    bool _isBalanced;
+
+    List<Set> _sets;
+    List<Balance> _balances;
+
+    /// @brief Whether this is the first layout, when columns to balance have no height yet.
+    bool _isFirstPass {true};
+
+    Position _position;
+    List<BreakPoint> _breakPoints;
+
+    /// @brief Where the break points in each box being laid out that avoids breaks start in those.
+    List<size_t> _avoidedBreaks;
+    List<Break> _breaks;
+    List<Overflow> _overflows;
+
+  public:
+    /// @brief The flow of a container with @p columnCount columns, in @p setCount sets, in a content box
+    /// @p availableHeight high, if that's definite (or 0), and @p maximumHeight at most, which are balanced
+    /// if @p isBalanced.
+    ColumnFlow(uint32 columnCount, size_t setCount, LayoutUnit availableHeight,
+               Maybe<LayoutUnit> maximumHeight, bool isBalanced) noexcept;
+
+    KRYS_NODISCARD Span<const Set> Sets() const noexcept
+    {
+      return _sets;
+    }
+
+    /// @brief Gets ready to lay the flow out from its start.
+    void BeginPass() noexcept;
+
+    /// @brief Finds each set's column height from the layout just done; whether one changed, so that the
+    /// flow has to be laid out again.
+    KRYS_NODISCARD bool EndPass() noexcept;
+
+    /// @brief Starts the set at @p index with what comes next, ending the one before it: at @p offset, or
+    /// below what has come if that reaches further down. Returns where it starts.
+    KRYS_NODISCARD LayoutUnit BeginSet(size_t index, LayoutUnit offset) noexcept;
+
+    /// @brief Ends the last set at @p offset, or below what has come if that reaches further down.
+    void EndFlow(LayoutUnit offset) noexcept;
+
+    /// @brief Puts the columns of the set at @p index at @p top, from the top of the content box: they have
+    /// the height below it.
+    void PlaceSet(size_t index, LayoutUnit top) noexcept;
+
+    /// @brief Takes something @p height high that can't break, at @p offset, with @p appeal to a break before
+    /// it, if that's where it goes. Returns where it goes: if that's elsewhere, it's yet to be taken, and may
+    /// be another height there.
+    KRYS_NODISCARD LayoutUnit TryPlace(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal) noexcept;
+
+    /// @brief Takes something as TryPlace does that's @p height high wherever it goes. Returns where it goes.
+    KRYS_NODISCARD LayoutUnit Place(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal) noexcept;
+
+    /// @brief Takes the part of a box from @p top to @p bottom with nothing in it, which can break anywhere:
+    /// all there is in it if @p isWhole, with @p spaceBelow for its bottom border and padding. Returns where
+    /// it ends.
+    KRYS_NODISCARD LayoutUnit Fill(LayoutUnit top, LayoutUnit bottom, bool isWhole = false,
+                                   LayoutUnit spaceBelow = 0_lu) noexcept;
+
+    /// @brief Where the flow goes on after what has come to it, which reaches down to @p offset: there, or in
+    /// the next column if it overflows its own.
+    KRYS_NODISCARD LayoutUnit Continue(LayoutUnit offset) const noexcept;
+
+    /// @brief Goes on from @p offset, above how far what came last reaches: the end of a box that its content
+    /// overflows. Returns where that is, which isn't before the set it's in.
+    KRYS_NODISCARD LayoutUnit ReturnTo(LayoutUnit offset) noexcept;
+
+    /// @brief Breaks the flow after what has come to it, which reaches down to @p offset. Returns where it
+    /// goes on, or null if nothing has come since the last forced break, or the start of the set.
+    KRYS_NODISCARD Maybe<LayoutUnit> ForceBreak(LayoutUnit offset) noexcept;
+
+    /// @brief Where a margin from @p top to @p bottom ends: at the top of the next column if it reaches that,
+    /// and at its own top after an unforced break.
+    /// @see https://drafts.csswg.org/css-break-3/#break-margins
+    KRYS_NODISCARD LayoutUnit EndOfMargin(LayoutUnit top, LayoutUnit bottom) const noexcept;
+
+    /// @brief Whether a column starts at @p offset, the first of its set aside.
+    KRYS_NODISCARD bool StartsColumn(LayoutUnit offset) const noexcept;
+
+    /// @brief Starts a box with `break-inside: avoid`, whose content comes next: next to what's outside it,
+    /// its break points are ones to avoid.
+    void BeginAvoidingBreaks() noexcept;
+
+    /// @brief Ends the last such box to start.
+    void EndAvoidingBreaks() noexcept;
+
+    KRYS_NODISCARD Position CurrentPosition() const noexcept;
+
+    /// @brief Forgets what has come since @p position, but for the breaks found.
+    void GoBackTo(const Position &position) noexcept;
+
+    KRYS_NODISCARD bool IsRestarting() const noexcept
+    {
+      return _position._restart.has_value();
+    }
+
+    /// @brief Whether it restarts from something that came after @p position.
+    KRYS_NODISCARD bool RestartsAfter(const Position &position) const noexcept
+    {
+      return _position._restart && *_position._restart >= position._nextBreakPoint;
+    }
+
+    KRYS_NODISCARD const List<Break> &Breaks() const noexcept
+    {
+      return _breaks;
+    }
+
+    /// @brief Puts back the breaks found so far to @p breaks, as before a layout that doesn't count.
+    void RestoreBreaks(List<Break> breaks) noexcept;
+
+    /// @brief How much higher what has come since @p position is than what it takes of the flow, for what
+    /// overflowed its column in it.
+    KRYS_NODISCARD LayoutUnit OverflowSince(const Position &position) const noexcept;
+
+    /// @brief Where something that reaches down to @p offset, counting all of what has overflowed its column
+    /// since @p position, reaches in the flow.
+    KRYS_NODISCARD LayoutUnit OffsetLessOverflowSince(const Position &position,
+                                                      LayoutUnit offset) const noexcept;
+
+  private:
+    KRYS_NODISCARD const Set &CurrentSet() const noexcept
+    {
+      return _sets[_position._set];
+    }
+
+    /// @brief The top of the column of @p set that @p offset is in.
+    KRYS_NODISCARD static LayoutUnit ColumnTopAt(const Set &set, LayoutUnit offset) noexcept;
+
+    /// @brief The top of the column that something at @p offset comes to: no column before the current one.
+    KRYS_NODISCARD LayoutUnit ColumnTopFor(LayoutUnit offset) const noexcept;
+
+    /// @brief Goes on to the column starting at @p top, for something that the one before had @p roomBefore
+    /// for, or for whatever's next if that's null; returns @p top.
+    LayoutUnit EnterColumn(LayoutUnit top, Maybe<LayoutUnit> roomBefore) noexcept;
+
+    /// @brief Goes on to the column starting at @p top after a forced break, or the start of a set.
+    LayoutUnit EnterColumnAfterForcedBreak(LayoutUnit top) noexcept;
+
+    /// @brief Notes that something reaches down to @p bottom.
+    void ReachTo(LayoutUnit bottom) noexcept;
+
+    void AddBreakPoint(LayoutUnit offset, BreakAppeal appeal) noexcept;
+
+    /// @brief Restarts the flow from the last of the current column's best break points, if they're better
+    /// than a break with @p appeal before what comes next; or else has it break there. If that's at
+    /// @p offset, the break points there are the same break. Returns whether it restarts.
+    KRYS_NODISCARD bool FindsBetterBreak(BreakAppeal appeal, Maybe<LayoutUnit> offset = null) noexcept;
+
+    /// @brief Notes that the flow breaks with @p appeal.
+    void RecordBreak(BreakAppeal appeal) noexcept;
+
+    void RecordShortage(LayoutUnit shortage) noexcept;
+
+    /// @brief Adds something reaching down to @p bottom to what comes first in its column, if there's no
+    /// good place to break before it, or else ends that.
+    void ExtendFirstRun(LayoutUnit offset, LayoutUnit bottom, BreakAppeal appeal) noexcept;
+
+    void EndFirstRun() noexcept;
+
+    /// @brief Keeps what balancing goes by for the current set.
+    void StoreBalance() noexcept;
+
+    /// @brief Ends the current set's last run at @p bottom.
+    void AddRun(LayoutUnit bottom) noexcept;
+
+    /// @brief The height to try first for the columns of @p set: what its tallest run needs, after sharing
+    /// the breaks that forced ones leave over.
+    KRYS_NODISCARD LayoutUnit FirstBalancedHeight(const Set &set, Balance &balance) const noexcept;
+  };
+}
