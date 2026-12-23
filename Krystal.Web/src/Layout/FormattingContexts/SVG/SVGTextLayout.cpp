@@ -35,6 +35,7 @@ namespace krys::web::layout
   namespace
   {
     constexpr size_t NoSVGTextIndex = std::numeric_limits<size_t>::max();
+    constexpr utf8_stringview Ellipsis = u8"\u2026";
 
     /// @brief The point in user space that's @p point along a line in @p writingMode, and under it.
     KRYS_NODISCARD PointF SVGPointFromLine(PointF point, WritingMode writingMode) noexcept
@@ -241,6 +242,10 @@ namespace krys::web::layout
           {
             ApplyTextLength(index);
           }
+        }
+        else
+        {
+          ApplyTextOverflow();
         }
         PlaceChunks();
         PlaceCharacters();
@@ -836,6 +841,127 @@ namespace krys::web::layout
         return _text->Runs[placement.Run].Characters[placement.Index];
       }
 
+      /// @brief How long the lines of wrapped text can be, in user units.
+      KRYS_NODISCARD float WrappingLength() const noexcept
+      {
+        const auto &box = _text->Block.BorderBoxRect;
+        return (_writingMode.IsHorizontal() ? box.Width() : box.Height()).ToFloat() / _zoom;
+      }
+
+      /// @brief Clips the lines of wrapped text that are too long, or ends them with an ellipsis, as the
+      /// `<text>`'s `text-overflow` says.
+      /// @see https://svgwg.org/svg2-draft/text.html#TextOverflowProperty
+      void ApplyTextOverflow() noexcept
+      {
+        for (size_t begin = 0; begin < _placements.size();)
+        {
+          auto line = LineOf(_placements[begin]);
+          auto end = begin;
+          // Those that can be seen, from the edge the line starts at.
+          List<size_t> shown;
+          for (; end < _placements.size() && LineOf(_placements[end]) == line; ++end)
+          {
+            const auto &placement = _placements[end];
+            if (placement.Run != NoSVGTextIndex && !IsSpace(placement))
+            {
+              shown.push_back(end);
+            }
+          }
+          std::ranges::stable_sort(shown, {}, [&](size_t index) { return EndAlongLine(_placements[index]); });
+          begin = end;
+          if (shown.empty() || EndAlongLine(_placements[shown.back()]) <= WrappingLength() + 1 / 64.f)
+          {
+            continue;
+          }
+          if (_fragment.GeneratingBox->Style().TextOverflow() == css::computed::TextOverflow::Clip)
+          {
+            ClipLine(line);
+            continue;
+          }
+          EndWithEllipsis(shown, end);
+          ++begin;
+        }
+      }
+
+      KRYS_NODISCARD bool IsSpace(const Placement &placement) const noexcept
+      {
+        const auto &character = _characters[placement.First];
+        return krys::text::IsASCIIWhitespace(character.TextBox->Content()[character.Offset]);
+      }
+
+      /// @brief How far from where its line starts @p placement ends.
+      KRYS_NODISCARD float EndAlongLine(const Placement &placement) const noexcept
+      {
+        return _writingMode.IsBidiLTR() ? placement.Right() : -placement.Left();
+      }
+
+      /// @brief Has the runs on the line @p index clipped, to where they're told once it's placed.
+      void ClipLine(size_t index) noexcept
+      {
+        for (auto &run : _text->Runs)
+        {
+          if (run.Line == index)
+          {
+            run.Clip = RectF {};
+          }
+        }
+      }
+
+      /// @brief Has an ellipsis in place of the last of the @p shown placements on a line, as many as it
+      /// takes for it to fit, but for the first of them. It's styled as the first that it's in place of.
+      /// @param end The index of the first placement after those of the line, where the ellipsis's goes.
+      void EndWithEllipsis(Span<const size_t> shown, size_t end) noexcept
+      {
+        auto kept = shown.size();
+        auto width = 0.f;
+        auto fits = false;
+        while (kept > 1 && !fits)
+        {
+          --kept;
+          const auto &run = _text->Runs[_placements[shown[kept]].Run];
+          width = _text->FragmentOf(run).Style().GetFontCascade().Width(Ellipsis) / _zoom;
+          fits = EndAlongLine(_placements[shown[kept - 1]]) + width <= WrappingLength() + 1 / 64.f;
+        }
+        if (!fits)
+        {
+          ClipLine(LineOf(_placements[shown.front()]));
+        }
+        if (kept == shown.size())
+        {
+          return;
+        }
+        auto edge = EndAlongLine(_placements[shown[kept - 1]]);
+        for (auto index = end;
+             index-- > 0 && LineOf(_placements[index]) == LineOf(_placements[shown.front()]);)
+        {
+          if (_placements[index].Run != NoSVGTextIndex && EndAlongLine(_placements[index]) > edge)
+          {
+            CharacterOf(_placements[index]).IsTruncated = true;
+          }
+        }
+
+        const auto &replaced = _placements[shown[kept]];
+        auto &run = _text->Runs[replaced.Run];
+        auto &fragment = _text->Block.Lines[run.Line].Items[run.Item];
+        auto start = fragment.RenderedText.size();
+        fragment.RenderedText += Ellipsis;
+        auto drawn = fragment.Style().GetFontCascade().TypographicCharacters(fragment.Run()).back();
+        run.Characters.push_back({.Start = static_cast<uint32>(start),
+                                  .End = static_cast<uint32>(fragment.RenderedText.size()),
+                                  .Left = drawn.Left,
+                                  .Width = drawn.Width,
+                                  .IsEllipsis = true});
+        auto isRightToLeft = fragment.Direction == krys::text::TextDirection::RTL;
+        auto left = _writingMode.IsBidiLTR() ? edge : -edge - width;
+        auto placement = Placement {.Run = replaced.Run,
+                                    .Index = run.Characters.size() - 1,
+                                    .First = _placements[end - 1].First,
+                                    .Along = isRightToLeft ? left + width : left,
+                                    .Under = replaced.Under,
+                                    .Advance = isRightToLeft ? -width : width};
+        _placements.insert(_placements.begin() + static_cast<std::ptrdiff_t>(end), placement);
+      }
+
       /// @brief Puts each chunk where its attributes say, or after what's before it, and aligns it there as
       /// its `text-anchor` says.
       /// @see https://svgwg.org/svg2-draft/text.html#TextAnchoringProperties
@@ -931,6 +1057,10 @@ namespace krys::web::layout
             if (placement->Run != NoSVGTextIndex)
             {
               CharacterOf(*placement).Chunk = chunk;
+              if (auto &clip = _text->Runs[placement->Run].Clip)
+              {
+                clip = WrappingAreaAt(start.X() + shift.X(), character.TextBox->Style());
+              }
             }
           }
           previous = &_characters[std::prev(end)->First];
@@ -938,14 +1068,36 @@ namespace krys::web::layout
         }
       }
 
-      /// @brief The left and right edges of the typographic characters from @p begin to @p end together.
-      KRYS_NODISCARD static Pair<float, float> EdgesOf(List<Placement>::const_iterator begin,
-                                                       List<Placement>::const_iterator end) noexcept
+      /// @brief What a line of text styled @p style that's aligned at @p along can be painted in: as long as
+      /// that, and as high as it likes.
+      KRYS_NODISCARD RectF WrappingAreaAt(float along, const css::ComputedStyle &style) const noexcept
+      {
+        constexpr auto reach = 1e5f;
+        auto length = WrappingLength();
+        auto isLeftAligned =
+          (style.TextAnchor() == css::computed::TextAnchor::Start) == style.GetWritingMode().IsBidiLTR();
+        auto left = style.TextAnchor() == css::computed::TextAnchor::Middle ? along - length / 2
+                    : isLeftAligned                                         ? along
+                                                                            : along - length;
+        auto area = RectF(SVGPointFromLine(PointF(left, -reach), _writingMode), SizeF());
+        area.UniteEvenIfEmpty(RectF(SVGPointFromLine(PointF(left + length, reach), _writingMode), SizeF()));
+        return area;
+      }
+
+      /// @brief The left and right edges of the typographic characters from @p begin to @p end together, but
+      /// for those an ellipsis is in place of.
+      KRYS_NODISCARD Pair<float, float> EdgesOf(List<Placement>::const_iterator begin,
+                                                List<Placement>::const_iterator end) const noexcept
       {
         auto left = std::numeric_limits<float>::infinity();
         auto right = -left;
         for (auto placement = begin; placement != end; ++placement)
         {
+          if (placement->Run != NoSVGTextIndex
+              && _text->Runs[placement->Run].Characters[placement->Index].IsTruncated)
+          {
+            continue;
+          }
           left = std::min(left, placement->Left());
           right = std::max(right, placement->Right());
         }
@@ -1028,7 +1180,8 @@ namespace krys::web::layout
           for (const auto &character : run.Characters)
           {
             auto cell = _text->CellOf(run, character);
-            if (character.IsHidden || cell.IsNaN())
+            // An ellipsis changes nothing but what's painted.
+            if (character.IsHidden || character.IsEllipsis || cell.IsNaN())
             {
               continue;
             }

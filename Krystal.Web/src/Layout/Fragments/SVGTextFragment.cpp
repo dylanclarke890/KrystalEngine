@@ -61,7 +61,7 @@ namespace krys::web::layout
     {
       const auto &character = run.Characters[index];
       auto transform = TransformOf(run, character);
-      if (character.IsHidden || !transform.IsInvertible())
+      if (character.IsHidden || character.IsTruncated || !transform.IsInvertible())
       {
         continue;
       }

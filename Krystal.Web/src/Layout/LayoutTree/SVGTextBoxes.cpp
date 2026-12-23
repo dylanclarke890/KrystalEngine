@@ -300,14 +300,6 @@ namespace krys::web::layout
     {
       blockStyle.SetHeight(css::computed::PreferredSize {style.LogicalWidth()});
     }
-    // `text-overflow` counts whatever `overflow` is.
-    // @see https://svgwg.org/svg2-draft/text.html#TextOverflowProperty
-    if (style.TextOverflow() != css::computed::TextOverflow::Clip)
-    {
-      blockStyle.SetTextOverflow(style.TextOverflow());
-      blockStyle.SetOverflowX(css::computed::Overflow::Hidden);
-      blockStyle.SetOverflowY(css::computed::Overflow::Hidden);
-    }
     return blockStyle;
   }
 

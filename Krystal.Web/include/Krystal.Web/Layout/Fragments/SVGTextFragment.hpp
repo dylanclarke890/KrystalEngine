@@ -46,6 +46,12 @@ namespace krys::web::layout
 
     /// @brief Whether it isn't rendered, as it's off the path it follows.
     bool IsHidden {false};
+
+    /// @brief Whether it isn't painted, as an ellipsis is in its place.
+    bool IsTruncated {false};
+
+    /// @brief Whether it's that ellipsis, which isn't in the content.
+    bool IsEllipsis {false};
   };
 
   /// @brief A box with text in it, or that decorates text: a `<text>`'s block box, one in that, or that of an
@@ -85,6 +91,10 @@ namespace krys::web::layout
     /// @brief Which of its text's boxes it's in.
     size_t Box {0};
 
+    /// @brief What it's clipped to, in the `<text>`'s user space, if its line overflows its wrapping area.
+    /// @see https://svgwg.org/svg2-draft/text.html#TextOverflowProperty
+    Maybe<RectF> Clip;
+
     /// @brief In the order of its text.
     List<SVGTextCharacter> Characters;
   };
@@ -100,6 +110,12 @@ namespace krys::web::layout
 
     /// @brief What takes the space the run is laid out in to user space.
     AffineTransform Transform;
+
+    /// @brief What it's painted as while it's highlighted, or null for the box its run is in.
+    const SVGTextBox *Highlight {nullptr};
+
+    /// @brief What the highlights over it are painted as, from the bottom up, all of which decorate it.
+    List<const SVGTextBox *> Highlights;
   };
 
   /// @brief How the glyphs of a run are drawn.

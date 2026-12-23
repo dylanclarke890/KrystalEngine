@@ -7962,4 +7962,107 @@ namespace krys::boo::tests
         u8R"html(<path d="M210 60h20v20h-20z" fill="#238"/></svg>)html"}},
       2 * SVGTextTolerance);
   }
+
+  TEST_CASE("FragmentPainting: wrapped SVG text is clipped where it overflows",
+            "[FragmentPainting][svg:TextOverflowProperty]")
+  {
+    REQUIRE(AddSquareFont());
+    CheckScenesPaintLike(
+      "svg-text-overflow",
+      {{u8R"html(<style>text{font:20px 'Ahem CFF';text-decoration-skip-ink:none}text,tspan,g{text-dec)html"
+        u8R"html(oration-thickness:4px!important}</style><svg width="280" height="180" )html"
+        u8R"html(style="display:block;background:#eee"><text x="10" y="26" fill="#238" )html"
+        u8R"html(style="inline-size:50px;" >XXXX</text><text x="110" y="26" fill="#238" )html"
+        u8R"html(style="inline-size:50px;" text-anchor="middle">XXXX</text>)html"
+        u8R"html(<text x="210" y="26" fill="#238" style="inline-size:50px;)html"
+        u8R"html(" text-anchor="end">XXXX</text><text x="10" y="76" fill="#238" )html"
+        u8R"html(style="inline-size:50px;text-shadow:0 5px #c35" stroke="#c35" stroke-width="6">XXXX )html"
+        u8R"html(X</text><text x="100" y="76" fill="#238" style="inline-size:50px;)html"
+        u8R"html(" text-decoration="underline">XX XXX</text><text x="220" y="76" fill="#238" )html"
+        u8R"html(style="inline-size:50px;direction:rtl" >XXXX</text>)html"
+        u8R"html(<text x="20" y="110" fill="#238" style="inline-size:50px;)html"
+        u8R"html(writing-mode:vertical-rl" >XXXX</text><text x="60" y="120" fill="#238" )html"
+        u8R"html(style="inline-size:50px;" >X<tspan opacity=".5">XXX</tspan></text></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<path d="M10 10h50v20H10zM85 10h50v20H85zM160 10h50v20h-50z" fill="#238"/>)html"
+        u8R"html(<clipPath id="z"><path d="M10 0h50v180H10z"/></clipPath><g clip-path="url(#z)">)html"
+        u8R"html(<path d="M10 65h20v20h-20z M30 65h20v20h-20z M50 65h20v20h-20z M70 65h20v20h-20z" )html"
+        u8R"html(fill="#c35" stroke="#c35" stroke-width="6"/><path d="M10 60h20v20h-20z M30 )html"
+        u8R"html(60h20v20h-20z M50 60h20v20h-20z M70 60h20v20h-20z" fill="#238" stroke="#c35" )html"
+        u8R"html(stroke-width="6"/></g><path d="M10 85h20v20h-20z" fill="#c35" stroke="#c35" )html"
+        u8R"html(stroke-width="6"/><path d="M10 80h20v20h-20z" fill="#238" stroke="#c35" )html"
+        u8R"html(stroke-width="6"/><path d="M100 77h40v4h-40zM100 60h20v20h-20z M120 )html"
+        u8R"html(60h20v20h-20zM100 80h50v20h-50zM100 97h50v4h-50z" fill="#238"/>)html"
+        u8R"html(<path d="M170 60h50v20h-50z" fill="#238"/><path d="M10 110h20v50H10z" fill="#238"/>)html"
+        u8R"html(<path d="M60 104h20v20H60z" fill="#238"/><path d="M80 104h30v20H80z" fill="#238" )html"
+        u8R"html(opacity=".5"/></svg>)html"}},
+      SVGTextTolerance);
+  }
+
+  TEST_CASE("FragmentPainting: SVG text's highlights", "[FragmentPainting][css-pseudo-4:highlight-pseudos]")
+  {
+    REQUIRE(AddSquareFont());
+    auto scene = [](utf8_stringview style, utf8_stringview content)
+    {
+      return utf8_string(u8"<!DOCTYPE html><style>body{margin:0}text{font:20px 'Ahem CFF';")
+             + u8"text-decoration-skip-ink:none}" + utf8_string(style)
+             + u8"</style><svg width='280' height='160' style='display:block;background:#eee'>"
+             + utf8_string(content) + u8"</svg>";
+    };
+    auto textOf = [](web::Document &document, utf8_stringview id) -> web::Node &
+    {
+      return *document.GetElementById(utf8_string(id))->FirstChild();
+    };
+
+    SECTION("the selection goes behind the cells it covers, and changes their paint, as in the render tree")
+    {
+      auto [actual, expected] = PaintFragmentsAndRenderTree(
+        scene(u8"::selection{fill:#c35;stroke:#238;background:#fd6}",
+              u8"<text x='10' y='26' fill='#3a6' id='a'>XpX<tspan fill='none' dx='10'>XX</tspan></text>"
+              u8"<text x='10' y='66' dx='0 20 20 20'>pp<tspan id='c'>pp</tspan></text>"),
+        {},
+        [&](web::Document &document)
+        {
+          document.Selection().MoveTo(
+            web::CreateContainerOffsetPosition(ShareRefPtr(&textOf(document, u8"a")), 1),
+            web::CreateContainerOffsetPosition(ShareRefPtr(&textOf(document, u8"c")), 1),
+            web::Affinity::Downstream);
+          document.Selection().UpdateAppearance();
+        });
+      CheckSceneIs("svg-text-selection", 0, actual, expected, SVGTextTolerance);
+    }
+
+    SECTION("custom highlights are over each other by priority, with their lines and shadows")
+    {
+      auto highlighted = PaintFragmentsAndRenderTree(
+        scene(u8"::highlight(under){background-color:#fd6;fill:#c35;text-decoration:underline 4px}"
+              u8"::highlight(over){background-color:rgb(0 0 255/.5);text-shadow:0 30px #3a6}",
+              u8"<text x='10' y='26' fill='#238' id='a'>XppXp</text>"),
+        {},
+        [&](web::Document &document)
+        {
+          auto &text = textOf(document, u8"a");
+          auto highlight = [&](const char8 *name, uint32 start, uint32 end, int32 priority)
+          {
+            auto init = web::dom::StaticRangeInit::Create({ShareRef(text), start}, {ShareRef(text), end});
+            REQUIRE_FALSE(init.HasException());
+            auto made = web::Highlight::Create(
+              {Ref<web::dom::AbstractRange>(CreateRef<web::dom::StaticRange>(init.ReleaseValue()))});
+            made->SetPriority(priority);
+            document.GetHighlightRegistry().Set(name, krys::move(made));
+          };
+          highlight(u8"over", 2, 5, 1);
+          highlight(u8"under", 1, 3, 0);
+          document.UpdateHighlightPositions();
+        });
+      // The one on top paints what they're both over, but both decorate it.
+      auto reference = PaintFragmentsAndRenderTree(scene(
+        u8"", u8"<path d='M30 10h40v20H30z' fill='#fd6'/><path d='M50 10h60v20H50z' fill='rgb(0 0 255/.5)'/>"
+              u8"<path d='M50 56h20v5H50zM70 40h20v20H70zM90 56h20v4H90z' fill='#3a6'/>"
+              u8"<path d='M30 27h40v4H30z' fill='#c35'/>"
+              u8"<path d='M10 10h20v20H10zM50 26h20v4H50zM70 10h20v20H70zM90 26h20v4H90z' fill='#238'/>"
+              u8"<path d='M30 26h20v4H30z' fill='#c35'/>"));
+      CheckSceneIs("svg-text-highlights", 0, highlighted.first, reference.second, SVGTextTolerance);
+    }
+  }
 }

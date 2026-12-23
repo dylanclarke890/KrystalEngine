@@ -3,6 +3,7 @@
 #include "Krystal.Maths/Geometry/Segment.hpp"
 #include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -14,11 +15,13 @@
 #include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Painting/FragmentHighlights.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/SVGBrush.hpp"
 #include "Krystal.Web/Painting/SVGInkBounds.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -91,6 +94,145 @@ namespace krys::web::painting
       visit(visit, fragment);
       giveUpTo(fragment.TextPart.EndRun);
     }
+
+    /// @brief The box that @p piece of @p text is painted as what's in.
+    KRYS_NODISCARD const SVGTextBox &BoxOfSVGText(const SVGText &text, const SVGTextPiece &piece) noexcept
+    {
+      return piece.Highlight ? *piece.Highlight : text.Boxes[piece.Run->Box];
+    }
+
+    /// @brief The selection and custom highlights over SVG text.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#highlight-pseudos
+    class SVGTextHighlights
+    {
+      KRYS_NON_COPY_MOVABLE(SVGTextHighlights);
+
+    private:
+      const SVGText &_text;
+      const FragmentPaintScope &_scope;
+      SizeF _viewport;
+
+      /// @brief What highlighted text is painted as, and the styles of that.
+      List<UniquePtr<SVGTextBox>> _boxes;
+      List<UniquePtr<css::ComputedStyle>> _styles;
+
+    public:
+      /// @brief Part of a piece, and the colours behind it, from the bottom up.
+      struct Part
+      {
+        SVGTextPiece Piece;
+        List<Colour> Backgrounds;
+      };
+
+      /// @param viewport The size of the viewport that lengths in their strokes are of.
+      SVGTextHighlights(const SVGText &text, const FragmentPaintScope &scope, SizeF viewport) noexcept
+          : _text(text), _scope(scope), _viewport(viewport)
+      {
+      }
+
+      /// @brief @p pieces split where highlights over them start and end.
+      KRYS_NODISCARD List<Part> Split(Span<const SVGTextPiece> pieces) noexcept
+      {
+        List<Part> parts;
+        for (const auto &piece : pieces)
+        {
+          AddParts(parts, piece);
+        }
+        return parts;
+      }
+
+    private:
+      void AddParts(List<Part> &parts, const SVGTextPiece &piece) noexcept
+      {
+        const auto &run = *piece.Run;
+        const auto &fragment = _text.FragmentOf(run);
+        auto length = static_cast<uint32>(fragment.Run().Length());
+        auto highlights = CollectFragmentHighlights(*_scope.Tree, fragment, length, 0, length);
+        auto selection = _scope.Selection ? CollectFragmentSelection(fragment, length, 0, length, _scope)
+                                          : Maybe<FragmentSelection> {};
+        auto texts = highlights.Texts;
+        if (selection)
+        {
+          texts.push_back(selection->Text);
+        }
+        if (texts.empty())
+        {
+          parts.push_back({piece, {}});
+          return;
+        }
+        // Cut into ranges, with one for each that's over the same text, the bottom one first.
+        auto ranges = MarkedText::Subdivide(texts);
+        auto coversCharacter = [&](const MarkedText &range, size_t index)
+        {
+          auto start = run.Characters[index].Start;
+          return range.StartOffset <= start && start < range.EndOffset;
+        };
+        for (auto first = piece.First; first < piece.End;)
+        {
+          auto last = first + 1;
+          while (last < piece.End
+                 && std::ranges::all_of(
+                   ranges, [&](const MarkedText &range)
+                   { return coversCharacter(range, first) == coversCharacter(range, last); }))
+          {
+            ++last;
+          }
+          auto part = Part {piece, {}};
+          part.Piece.First = first;
+          part.Piece.End = last;
+          for (const auto &range : ranges)
+          {
+            if (!coversCharacter(range, first))
+            {
+              continue;
+            }
+            auto isSelection = range.MarkedType == MarkedText::Type::Selection;
+            const auto *style =
+              isSelection ? selection->PseudoStyle.get() : highlights.StyleOf(range.HighlightName);
+            part.Backgrounds.push_back(
+              isSelection ? selection->BackgroundColor
+                          : style->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor));
+            // Text keeps its paint where a highlight doesn't change it.
+            if (style && ChangesPaint(*style, *_text.Boxes[run.Box].Style))
+            {
+              part.Piece.Highlight = AddBox(_text.Boxes[run.Box], *style, !isSelection);
+              part.Piece.Highlights.push_back(part.Piece.Highlight);
+            }
+          }
+          parts.push_back(krys::move(part));
+          first = last;
+        }
+      }
+
+      KRYS_NODISCARD static bool ChangesPaint(const css::ComputedStyle &style,
+                                              const css::ComputedStyle &base) noexcept
+      {
+        return style.Fill() != base.Fill() || style.FillOpacity() != base.FillOpacity()
+               || style.Stroke() != base.Stroke() || style.StrokeOpacity() != base.StrokeOpacity()
+               || style.StrokeWidth() != base.StrokeWidth() || style.Color() != base.Color()
+               || style.TextShadow() != base.TextShadow() || !style.TextDecorationLine().IsNone();
+      }
+
+      /// @brief The box that text in @p box is painted as in a highlight styled @p style.
+      KRYS_NODISCARD const SVGTextBox *AddBox(const SVGTextBox &box, const css::ComputedStyle &style,
+                                              bool isDecorated) noexcept
+      {
+        const auto &ownStyle = *_styles.emplace_back(css::ComputedStyle::ClonePtr(style));
+        if (!isDecorated)
+        {
+          // As in Chrome, the selection doesn't decorate what's in it.
+          _styles.back()->SetTextDecorationLine(css::keywords::None {});
+        }
+        auto &added = *_boxes.emplace_back(CreateUnique<SVGTextBox>(box));
+        added.Style = &ownStyle;
+        added.Stroke = layout::SVGStrokeOf(ownStyle, svg::LengthContext(nullptr, _viewport));
+        added.Stroke.NonScalingTransform = box.Stroke.NonScalingTransform;
+        // FIXME: The gradients and patterns that highlights refer to; only the text's own are looked up.
+        added.FillServer = ownStyle.Fill() == box.Style->Fill() ? box.FillServer : nullptr;
+        added.StrokeServer = ownStyle.Stroke() == box.Style->Stroke() ? box.StrokeServer : nullptr;
+        return &added;
+      }
+    };
 
     /// @brief Calls @p visit with each run of @p pieces next to each other that @p isAlike holds for the
     /// first two of, and so on.
@@ -252,31 +394,45 @@ namespace krys::web::painting
       /// @see https://drafts.csswg.org/css-text-decor-4/#painting-order
       void ForEach(Span<const SVGTextPiece> pieces, SVGLineFlag flag, auto &&visit) const noexcept
       {
-        List<size_t> decorating;
+        List<const SVGTextBox *> decorating;
+        List<const SVGTextBox *> highlights;
+        auto add = [&](List<const SVGTextBox *> &to, const SVGTextBox &box)
+        {
+          if (box.Style->TextDecorationLine().Contains(flag) && !std::ranges::contains(to, &box))
+          {
+            to.push_back(&box);
+          }
+        };
         for (const auto &piece : pieces)
         {
           for (auto box = Maybe<size_t>(piece.Run->Box); box; box = _text.Boxes[*box].Parent)
           {
-            if (_text.Boxes[*box].Style->TextDecorationLine().Contains(flag)
-                && !std::ranges::contains(decorating, *box))
-            {
-              decorating.push_back(*box);
-            }
+            add(decorating, _text.Boxes[*box]);
+          }
+          for (const auto *highlight : piece.Highlights)
+          {
+            add(highlights, *highlight);
           }
         }
         std::ranges::sort(decorating);
-        for (auto box : decorating)
+        decorating.insert(decorating.end(), highlights.begin(), highlights.end());
+        for (const auto *box : decorating)
         {
-          visit(_text.Boxes[box], ShapeOf(pieces, box, flag));
+          visit(*box, ShapeOf(pieces, *box, flag));
         }
       }
 
     private:
-      KRYS_NODISCARD bool Decorates(size_t box, const SVGTextRun &run) const noexcept
+      KRYS_NODISCARD bool Decorates(const SVGTextBox &box, const SVGTextPiece &piece) const noexcept
       {
-        for (auto decorated = Maybe<size_t>(run.Box); decorated; decorated = _text.Boxes[*decorated].Parent)
+        if (std::ranges::contains(piece.Highlights, &box))
         {
-          if (*decorated == box)
+          return true;
+        }
+        for (auto decorated = Maybe<size_t>(piece.Run->Box); decorated;
+             decorated = _text.Boxes[*decorated].Parent)
+        {
+          if (&_text.Boxes[*decorated] == &box)
           {
             return true;
           }
@@ -284,11 +440,10 @@ namespace krys::web::painting
         return false;
       }
 
-      /// @brief The @p flag line that @p box gives @p pieces.
-      KRYS_NODISCARD SVGLine LineOf(Span<const SVGTextPiece> pieces, size_t box,
+      /// @brief The @p flag line that @p decorating gives @p pieces.
+      KRYS_NODISCARD SVGLine LineOf(Span<const SVGTextPiece> pieces, const SVGTextBox &decorating,
                                     SVGLineFlag flag) const noexcept
       {
-        const auto &decorating = _text.Boxes[box];
         const auto &style = *decorating.Style;
         const auto &fontStyle = *decorating.FontStyle;
         const auto &metrics = fontStyle.MetricsOfPrimaryFont();
@@ -314,7 +469,7 @@ namespace krys::web::painting
             auto lowest = 0.f;
             for (const auto &piece : pieces)
             {
-              if (Decorates(box, *piece.Run))
+              if (Decorates(decorating, piece))
               {
                 const auto &under = _text.Boxes[piece.Run->Box];
                 auto descent = static_cast<float>(under.Style->MetricsOfPrimaryFont().RoundedDescent());
@@ -365,7 +520,7 @@ namespace krys::web::painting
         return parts;
       }
 
-      KRYS_NODISCARD Path ShapeOf(Span<const SVGTextPiece> pieces, size_t box,
+      KRYS_NODISCARD Path ShapeOf(Span<const SVGTextPiece> pieces, const SVGTextBox &box,
                                   SVGLineFlag flag) const noexcept
       {
         auto line = LineOf(pieces, box, flag);
@@ -382,7 +537,7 @@ namespace krys::web::painting
       }
 
       /// @brief The stretches of the @p line that @p box gives @p pieces, each as long as it can be.
-      KRYS_NODISCARD List<SVGLineStretch> StretchesOf(Span<const SVGTextPiece> pieces, size_t box,
+      KRYS_NODISCARD List<SVGLineStretch> StretchesOf(Span<const SVGTextPiece> pieces, const SVGTextBox &box,
                                                       const SVGLine &line) const noexcept
       {
         List<SVGLineStretch> stretches;
@@ -394,11 +549,11 @@ namespace krys::web::painting
         for (const auto &piece : pieces)
         {
           const auto &run = *piece.Run;
-          if (!Decorates(box, run))
+          if (!Decorates(box, piece))
           {
             continue;
           }
-          auto top = (_text.Boxes[box].Baseline - _text.Boxes[run.Box].Baseline) * _text.Zoom + line.Top;
+          auto top = (box.Baseline - _text.Boxes[run.Box].Baseline) * _text.Zoom + line.Top;
           if (partsRun != &run)
           {
             parts = DrawnParts(run, line, top);
@@ -514,10 +669,38 @@ namespace krys::web::painting
       {
       }
 
+      /// @brief Paints @p pieces of text, a chunk's, with the highlights over them.
+      void PaintHighlighted(Span<const SVGTextPiece> pieces, SVGTextHighlights &highlights) noexcept
+      {
+        auto parts = highlights.Split(pieces);
+        List<SVGTextPiece> painted;
+        for (const auto &part : parts)
+        {
+          painted.push_back(part.Piece);
+        }
+        // Those next to each other are filled as one, so no seams show between them.
+        for (auto begin = parts.begin(); begin != parts.end();)
+        {
+          auto end = std::find_if(std::next(begin), parts.end(), [&](const SVGTextHighlights::Part &part)
+                                  { return part.Backgrounds != begin->Backgrounds; });
+          PaintBackgrounds(Span(painted).subspan(static_cast<size_t>(begin - parts.begin()),
+                                                 static_cast<size_t>(end - begin)),
+                           begin->Backgrounds);
+          begin = end;
+        }
+        Paint(painted);
+      }
+
       /// @brief Paints @p pieces of text over their shadows, with their lines.
       /// @see https://drafts.csswg.org/css-text-decor-4/#painting-order
       void Paint(Span<const SVGTextPiece> pieces) noexcept
       {
+        const auto &clip = pieces.front().Run->Clip;
+        GraphicsContextStateSaver stateSaver(_context, clip.has_value());
+        if (clip)
+        {
+          _context.Clip(*clip);
+        }
         if (_ink == SVGTextInk::Paint)
         {
           ForEachAlike(
@@ -532,9 +715,42 @@ namespace krys::web::painting
       }
 
     private:
+      /// @brief Fills the cells of @p pieces with each of @p colours, over the one before it.
+      void PaintBackgrounds(Span<const SVGTextPiece> pieces, const List<Colour> &colours) noexcept
+      {
+        if (colours.empty())
+        {
+          return;
+        }
+        auto cells = Path {};
+        for (const auto &piece : pieces)
+        {
+          const auto &run = *piece.Run;
+          const auto &first = run.Characters[piece.First];
+          const auto &last = run.Characters[piece.End - 1];
+          const auto &metrics = _text.FragmentOf(run).Style().MetricsOfPrimaryFont();
+          auto left = std::min(first.Left, last.Left);
+          auto right = std::max(first.Left + first.Width, last.Left + last.Width);
+          auto cell = Path {};
+          cell.AddRect(RectF(left, -metrics.Ascent, right - left, metrics.Ascent + metrics.Descent));
+          cells.AddPath(cell, piece.Transform);
+        }
+        GraphicsContextStateSaver stateSaver(_context);
+        if (const auto &clip = pieces.front().Run->Clip)
+        {
+          _context.Clip(*clip);
+        }
+        _context.SetFillRule(WindRule::NonZero);
+        for (const auto &colour : colours)
+        {
+          _context.SetFillColor(colour);
+          _context.FillPath(cells);
+        }
+      }
+
       KRYS_NODISCARD const SVGTextBox &BoxOf(const SVGTextPiece &piece) const noexcept
       {
-        return _text.Boxes[piece.Run->Box];
+        return BoxOfSVGText(_text, piece);
       }
 
       KRYS_NODISCARD const css::ComputedStyle &StyleOf(const SVGTextPiece &piece) const noexcept
@@ -821,7 +1037,7 @@ namespace krys::web::painting
       };
       for (const auto &piece : pieces)
       {
-        const auto &box = text.Boxes[piece.Run->Box];
+        const auto &box = BoxOfSVGText(text, piece);
         add(stroked(text.InkBoundsOf(piece), box), *box.Style);
         // Its lines have its shadows.
         for (auto flag : {SVGLineFlag::Underline, SVGLineFlag::Overline, SVGLineFlag::LineThrough})
@@ -830,6 +1046,10 @@ namespace krys::web::painting
                                      [&](const SVGTextBox &decorating, const Path &line)
                                      { add(stroked(line.FastBoundingRect(), decorating), *box.Style); });
         }
+      }
+      if (const auto &clip = pieces.front().Run->Clip)
+      {
+        bounds.Intersect(*clip);
       }
       return bounds;
     }
@@ -864,8 +1084,10 @@ namespace krys::web::painting
   {
     auto painter =
       SVGTextPainter(context, *fragment.TextPart.Text, &scope, deviceScaleFactor, SVGTextInk::Paint);
+    auto highlights = SVGTextHighlights(*fragment.TextPart.Text, scope, fragment.NearestViewport);
     ForEachSVGTextPart(
-      fragment, IsSVGStackingContext, [&](Span<const SVGTextPiece> pieces) { painter.Paint(pieces); },
+      fragment, IsSVGStackingContext,
+      [&](Span<const SVGTextPiece> pieces) { painter.PaintHighlighted(pieces, highlights); },
       [&](const SVGFragment &group) { PaintSVGFragment(context, group, scope, deviceScaleFactor); });
     ForEachOutlined(fragment, [&](const SVGFragment &element)
                     { PaintSVGOutline(context, element, *element.ObjectBoundingBox, deviceScaleFactor); });
@@ -882,9 +1104,25 @@ namespace krys::web::painting
         bounds.Unite(rect);
       }
     };
+    auto highlights = SVGTextHighlights(*fragment.TextPart.Text, scope, fragment.NearestViewport);
     ForEachSVGTextPart(
-      fragment, IsSVGStackingContext, [&](Span<const SVGTextPiece> pieces)
-      { unite(SVGTextPiecesBounds(*fragment.TextPart.Text, pieces, false)); }, [&](const SVGFragment &group)
+      fragment, IsSVGStackingContext,
+      [&](Span<const SVGTextPiece> pieces)
+      {
+        for (const auto &part : highlights.Split(pieces))
+        {
+          unite(SVGTextPiecesBounds(*fragment.TextPart.Text, Span(&part.Piece, 1), false));
+          if (!part.Backgrounds.empty())
+          {
+            for (const auto &character : Span(part.Piece.Run->Characters)
+                                           .subspan(part.Piece.First, part.Piece.End - part.Piece.First))
+            {
+              unite(fragment.TextPart.Text->CellOf(*part.Piece.Run, character));
+            }
+          }
+        }
+      },
+      [&](const SVGFragment &group)
       { unite(SVGInkBoundsInParent(group, scope, deviceScaleFactor, outlines)); });
     if (outlines == SVGInnerOutlines::Include)
     {

@@ -171,7 +171,10 @@ namespace krys::web::layout::tests
           auto shown =
             utf8_string(fragment.RenderedText).substr(character.Start, character.End - character.Start);
           std::ranges::replace_if(shown, krys::text::IsASCIIWhitespace<char8>, u8'_');
-          auto piece = Piece {.Text = css::tests::ToNarrow(shown), .Rest = character.IsHidden ? " off" : ""};
+          auto piece = Piece {.Text = css::tests::ToNarrow(shown),
+                              .Rest = character.IsHidden      ? " off"
+                                      : character.IsTruncated ? " cut"
+                                                              : ""};
           if (!character.IsHidden)
           {
             auto angle = std::remainder(character.Angle + lineAngle, 360.f);

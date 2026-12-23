@@ -3961,6 +3961,7 @@ set(KRYSTAL_WEB_PAGE_SOURCES
 
 set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/FilterPainter.hpp
+  include/Krystal.Web/Painting/FragmentHighlights.hpp
   include/Krystal.Web/Painting/FragmentPainter.hpp
   include/Krystal.Web/Painting/FragmentPaintScope.hpp
   include/Krystal.Web/Painting/ListBoxPainter.hpp
@@ -3973,6 +3974,7 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
 
 set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/FilterPainter.cpp
+  src/Painting/FragmentHighlights.cpp
   src/Painting/FragmentPainter.cpp
   src/Painting/ListBoxPainter.cpp
   src/Painting/MathPainter.cpp

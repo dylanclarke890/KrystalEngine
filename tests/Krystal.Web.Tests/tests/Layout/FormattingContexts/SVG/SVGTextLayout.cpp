@@ -619,4 +619,47 @@ namespace krys::web::layout::tests
           == "ab 5,0>5,0");
     CHECK(SVGTextIn(u8"<text id=t x=5><textPath path='M9 9'>ab</textPath></text>") == "ab off");
   }
+
+  TEST_CASE("SVGTextLayout: ellipses", "[Layout][SVGTextLayout][svg:TextOverflowProperty]")
+  {
+    // In place of what doesn't fit, and of the character before it if it doesn't fit either.
+    CHECK(SVGTextIn(
+            u8R"html(<text style="inline-size:25px;text-overflow:ellipsis" id=t x=10 y=26>XXXX</text>)html")
+          == "X 10,26>20,26 | XXX 20,26>50,26 cut | … 20,26>30,26");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text style="inline-size:25px;text-overflow:ellipsis" id=t x=10 y=26>XX XXXX X</text>)html")
+      == "XX 10,26>30,26 | X 10,36>20,36 | XXX 20,36>50,36 cut | … 20,36>30,36 | X 10,46>20,46");
+    CHECK(SVGTextIn(u8R"html(<text style="inline-size:25px;text-overflow:ellipsis" id=t x=100 y=26 )html"
+                    u8R"html(text-anchor=middle>XXXX</text>)html")
+          == "X 90,26>100,26 | XXX 100,26>130,26 cut | … 100,26>110,26");
+    CHECK(SVGTextIn(u8R"html(<text style="inline-size:25px;text-overflow:ellipsis;)html"
+                    u8R"html(direction:rtl" id=t x=100 y=26>XXXX</text>)html")
+          == "XXX 60,26>90,26 cut | X 90,26>100,26 | … 80,26>90,26");
+    CHECK(
+      SVGTextIn(u8R"html(<text style="inline-size:25px;text-overflow:ellipsis" id=t x=10 y=26>X<tspan )html"
+                u8R"html(font-size=5>XX</tspan>XX</text>)html")
+      == "XX 10,26>25,26 | X 25,26>30,26 cut | … 25,26>30,26 | XX 30,26>50,26 cut");
+    CHECK(SVGTextIn(
+            u8R"html(<text style="inline-size:15px;text-overflow:ellipsis" id=t x=10 y=26>XXXX</text>)html")
+          == "X 10,26>20,26 | XXX 20,26>50,26 cut | … 20,26>30,26");
+    CHECK(SVGTextIn(u8R"html(<text style="inline-size:25px;text-overflow:ellipsis;)html"
+                    u8R"html(writing-mode:vertical-rl" id=t x=10 y=26>XXXX</text>)html")
+          == "X 10,26>10,36 @90 v3 | XXX 10,36>10,66 cut @90 v3 | … 10,36>10,46 @90 v3");
+    CHECK(
+      SVGTextIn(u8R"html(<text style="inline-size:25px;text-overflow:ellipsis" id=t x=10 y=26>X</text>)html")
+      == "X 10,26>20,26");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text style="inline-size:35px;text-overflow:ellipsis" id=t x=10 y=26>XX&#x5d0;&#x5d1;)html"
+        u8R"html(&#x5d2;</text>)html")
+      == "XX 10,26>30,26 | אב 46.49,26>34.23,26 cut | ג 34.23,26>30,26 | … 44.23,26>34.23,26");
+    CHECK(SVGTextIn(u8R"html(<text style="inline-size:35px;text-overflow:ellipsis" id=t x=100 y=26 )html"
+                    u8R"html(text-anchor=end>X<tspan>XXXX</tspan></text>)html")
+          == "XX 70,26>90,26 | XXX 90,26>120,26 cut | … 90,26>100,26");
+    CHECK(SVGTextIn(u8R"html(<text style="inline-size:25px;text-overflow:ellipsis;)html"
+                    u8R"html(white-space:pre" id=t x=10 y=26>XXXX&#10;XX    &#10;XXX</text>)html")
+          == "X 10,26>20,26 | XXX 20,26>50,26 cut | … 20,26>30,26 | XX____ 10,36>70,36 | X 10,46>20,46 | XX "
+             "20,46>40,46 cut | … 20,46>30,46");
+  }
 }
