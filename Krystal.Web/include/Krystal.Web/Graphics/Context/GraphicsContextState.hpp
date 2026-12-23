@@ -293,6 +293,13 @@ namespace krys::web
       SetProperty(Change::LayerFilter, &GraphicsContextState::_layerFilter, layerFilter);
     }
 
+    /// @brief Takes the layer filter away, as the layer it's for begins.
+    void TakeLayerFilter() noexcept
+    {
+      _layerFilter = null;
+      _changeFlags.Remove(Change::LayerFilter);
+    }
+
     KRYS_NODISCARD float Alpha() const noexcept
     {
       return _alpha;

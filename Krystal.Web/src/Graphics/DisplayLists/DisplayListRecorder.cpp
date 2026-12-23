@@ -282,8 +282,16 @@ namespace krys::web
 
   void DisplayListRecorder::BeginTransparencyLayer(float opacity) noexcept
   {
-    const auto filter = GetLayerFilter();
     GraphicsContext::BeginTransparencyLayer(opacity);
+    AppendStateChangeItemIfNecessary();
+    // The filter is this layer's alone: one in it, or the next, can have the same.
+    const auto filter = GetLayerFilter();
+    _state.TakeLayerFilter();
+    CurrentState().State.TakeLayerFilter();
+    if (CurrentState().LastDrawingState)
+    {
+      CurrentState().LastDrawingState->TakeLayerFilter();
+    }
     PushState(GraphicsContextState::Purpose::TransparencyLayer);
     _items.emplace_back(dl::BeginTransparencyLayer(opacity));
     auto &state = CurrentState();
