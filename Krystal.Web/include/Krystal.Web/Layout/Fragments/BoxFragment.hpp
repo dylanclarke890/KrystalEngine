@@ -38,6 +38,9 @@ namespace krys::web::layout
     /// @brief Its rectangle, relative to the border box of the block container holding the line.
     LayoutRect Rect;
 
+    /// @brief For text, how far its glyphs, strokes, shadows and decorations reach, at least @p Rect.
+    LayoutRect InkOverflow;
+
     /// @brief For text, the exact left and top of @p Rect, which the text is painted from: @p Rect is in
     /// layout units.
     float TextLeft {0.f};

@@ -4557,6 +4557,515 @@ namespace krys::boo::tests
        u8R"html(<div dir=rtl style="writing-mode: vertical-rl; height: 90px">aa <i>bb cc dd ee</i> gg</div>)html"});
   }
 
+  TEST_CASE("FragmentPainting: CSS filters match the render tree's",
+            "[FragmentPainting][filter-effects-1:FilterProperty]")
+  {
+    // Of a box's shadows, outlines, border images, text and its decorations, emphasis marks and annotations,
+    // markers, columns and rules, fieldsets, inline boxes, and the layers and clipped content in it.
+    CheckScenesMatchRenderTree(
+      "filters",
+      {u8R"html(<div style="filter:blur(1px);width:60px;height:40px;margin:40px;background:gold;)html"
+       u8R"html(box-shadow:0 0 20px 5px red"></div>)html",
+       u8R"html(<div style="filter:blur(1px);margin:40px"><div style="width:60px;height:40px;)html"
+       u8R"html(background:gold;box-shadow:20px 20px 5px red"></div></div>)html",
+       u8R"html(<div style="filter:opacity(.5);width:60px;height:40px;margin:40px;background:gold;)html"
+       u8R"html(outline:10px solid teal"></div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:40px;font:italic 60px 'Liberation Serif';)html"
+       u8R"html(line-height:20px;width:60px">fjg</div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:40px;font:30px 'Liberation Serif';width:160px;)html"
+       u8R"html(text-shadow:30px 30px 2px red">Shadow</div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:40px;font:30px 'Liberation Serif';width:160px;)html"
+       u8R"html(text-decoration:underline 8px red;text-underline-offset:12px">Under</div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:40px;border:10px solid;)html"
+       u8R"html(border-image:linear-gradient(red,blue) 10 / 10px / 20px;width:60px;height:40px">)html"
+       u8R"html(</div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:10px;width:60px;height:40px;overflow:hidden;)html"
+       u8R"html(background:gold"><div style="width:200px;height:200px;background:teal"></div></div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:10px;width:200px;columns:3;column-gap:10px;)html"
+       u8R"html(height:60px;background:gold">Some text in the columns of a filtered box that has )html"
+       u8R"html(more columns than it can fit in its width, of course, by some way</div>)html",
+       u8R"html(<div style="filter:drop-shadow(10px 10px 0 red);margin:40px;width:60px;height:40px;)html"
+       u8R"html(background:gold;outline:4px solid teal;outline-offset:6px"></div>)html",
+       u8R"html(<div style="filter:blur(3px);margin:40px"><p style="margin:0;)html"
+       u8R"html(font:20px 'Liberation Sans'"><span style="outline:6px solid teal;)html"
+       u8R"html(box-shadow:10px 10px red">Inline</span></p></div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:40px;width:60px;height:40px;background:gold;)html"
+       u8R"html(position:relative"><div style="position:absolute;left:80px;top:-20px;width:40px;)html"
+       u8R"html(height:30px;background:red;box-shadow:5px 5px teal"></div></div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:40px;width:60px;height:40px">)html"
+       u8R"html(<ul style="margin:0;padding:0;font:16px 'Liberation Sans'"><li>Item</ul></div>)html",
+       u8R"html(<div style="filter:grayscale(1);margin:40px;width:100px;)html"
+       u8R"html(font:20px/1 'Liberation Sans'"><ruby>base<rt>annotation</ruby> <em )html"
+       u8R"html(style="text-emphasis:sesame red;font-style:normal">marks</em></div>)html",
+       u8R"html(<fieldset style="filter:drop-shadow(5px 5px 0 red);margin:20px;width:100px;)html"
+       u8R"html(overflow:hidden;height:40px;font:16px 'Liberation Sans'"><legend>Legend</legend>)html"
+       u8R"html(<div style="width:200px;height:100px;background:gold"></div></fieldset>)html",
+       u8R"html(<div style="filter:drop-shadow(10px 10px 0 red);margin:20px;width:200px;columns:3;)html"
+       u8R"html(column-gap:20px;column-rule:4px solid teal;height:60px;)html"
+       u8R"html(font:16px 'Liberation Sans'">Some text in the columns of a filtered box</div>)html",
+       u8R"html(<div style="position:relative;z-index:0;filter:drop-shadow(10px 10px 0 red);)html"
+       u8R"html(width:60px;height:40px;margin:30px;background:gold">)html"
+       u8R"html(<div style="position:absolute;left:30px;top:20px;width:60px;height:40px;)html"
+       u8R"html(background:teal;z-index:-1"></div><div style="position:relative;left:80px;width:20px;)html"
+       u8R"html(height:20px;background:blue"></div></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: filters apply to all that their box paints",
+            "[FragmentPainting][filter-effects-1:FilterProperty]")
+  {
+    // The render tree cuts off transformed children, what they cast, and an inline box's shadows and
+    // outlines.
+    CheckScenesPaintLike(
+      "filtered-overflow",
+      {{u8R"html(<div style="filter:opacity(.5);margin:40px;width:60px">)html"
+        u8R"html(<div style="width:60px;height:40px;background:gold;transform:scale(1.5)"></div>)html"
+        u8R"html(</div>)html",
+        u8R"html(<div style="opacity:.5;margin:40px;width:60px">)html"
+        u8R"html(<div style="width:60px;height:40px;background:gold;transform:scale(1.5)"></div>)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<div style="filter:opacity(.5);margin:40px;width:60px">)html"
+        u8R"html(<div style="width:60px;height:40px;background:gold;transform:translate(80px,20px)">)html"
+        u8R"html(</div></div>)html",
+        u8R"html(<div style="opacity:.5;margin:40px;width:60px">)html"
+        u8R"html(<div style="width:60px;height:40px;background:gold;transform:translate(80px,20px)">)html"
+        u8R"html(</div></div>)html"},
+       {u8R"html(<div style="filter:grayscale(1);margin:40px;width:60px">)html"
+        u8R"html(<div style="width:60px;height:40px;background:gold;)html"
+        u8R"html(filter:drop-shadow(50px 30px 0 red)"></div></div>)html",
+        u8R"html(<div style="margin:40px;width:60px"><div style="width:60px;height:40px;)html"
+        u8R"html(background:#d0d0d0;filter:drop-shadow(50px 30px 0 #363636)"></div></div>)html"},
+       {u8R"html(<span style="filter:grayscale(1);font:20px 'Liberation Sans';)html"
+        u8R"html(box-shadow:10px 10px red;outline:5px solid teal">Inline filter</span>)html",
+        u8R"html(<span style="font:20px 'Liberation Sans';box-shadow:10px 10px #363636;)html"
+        u8R"html(outline:5px solid #656565">Inline filter</span>)html"}});
+    // What's clipped off is filtered too, and may show once it's moved or blurred.
+    CheckScenesMatchRenderTree(
+      "filtered-clipped-content",
+      {u8R"html(<div style="overflow:hidden;width:100px;height:100px">)html"
+       u8R"html(<div style="filter:drop-shadow(-105px 0 0 green)">)html"
+       u8R"html(<div style="width:50px;height:50px;position:relative;left:105px;background:red">)html"
+       u8R"html(</div></div></div>)html",
+       u8R"html(<div style="width:100px;height:100px;overflow:hidden">)html"
+       u8R"html(<div style="width:200px;height:200px;margin-top:-50px;margin-left:-50px;)html"
+       u8R"html(background:green;filter:blur(10px)"></div></div>)html",
+       u8R"html(<div style="width:100px;height:60px;overflow:hidden">)html"
+       u8R"html(<div style="width:80px;height:200px;margin-top:-50px;margin-left:-40px;)html"
+       u8R"html(background:green;filter:drop-shadow(20px 0 5px red) grayscale(.5)"></div></div>)html",
+       u8R"html(<div style="margin:-20px 0 0 -20px;width:60px;height:60px;)html"
+       u8R"html(background:linear-gradient(red,blue);filter:blur(6px)"></div>)html"});
+    // The clip's corners apply to what comes out. (The render tree leaves them square, and in another filter
+    // only filters what shows.)
+    CheckScenesPaintLike(
+      "filtered-under-rounded-corners",
+      {{u8R"html(<div style="width:100px;height:60px;overflow:hidden;border-radius:20px">)html"
+        u8R"html(<div style="width:80px;height:200px;margin-top:-50px;margin-left:-40px;)html"
+        u8R"html(background:green;filter:blur(8px)"></div></div>)html",
+        u8R"html(<div style="width:100px;height:60px;overflow:hidden;border-radius:20px">)html"
+        u8R"html(<div style="width:80px;height:200px;margin-top:-50px;margin-left:-40px;)html"
+        u8R"html(position:relative;left:-500px;box-shadow:500px 0 16px green"></div></div>)html"},
+       {u8R"html(<div style="width:100px;height:60px;overflow:hidden;border-radius:20px">)html"
+        u8R"html(<div style="filter:blur(4px)"><div style="width:80px;height:200px;margin-top:-50px;)html"
+        u8R"html(margin-left:-40px;background:green;filter:blur(4px)"></div></div></div>)html",
+        u8R"html(<div style="width:100px;height:60px;overflow:hidden;border-radius:20px">)html"
+        u8R"html(<div style="width:80px;height:200px;margin-top:-50px;margin-left:-40px;)html"
+        u8R"html(position:relative;left:-500px;box-shadow:500px 0 11.3137px green"></div></div>)html"},
+       {u8R"html(<div style="width:62px;height:60px;overflow:hidden;border-radius:0 20px 20px 0">)html"
+        u8R"html(<div style="width:80px;height:200px;margin-top:-50px;margin-left:-40px;)html"
+        u8R"html(background:green;filter:drop-shadow(20px 0 5px red)"></div></div>)html",
+        u8R"html(<div style="width:62px;height:60px;overflow:hidden;border-radius:0 20px 20px 0">)html"
+        u8R"html(<div style="width:80px;height:200px;margin-top:-50px;margin-left:-40px;)html"
+        u8R"html(background:green;box-shadow:20px 0 10px red"></div></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG filters on SVG elements match the render tree's",
+            "[FragmentPainting][filter-effects-1:FilterElement]")
+  {
+    // On shapes, groups, a `<use>`, an inner and an outermost `<svg>`, in patterns, markers, clip paths and
+    // masks, under transforms and view boxes, with a clip path, mask and opacity; in chains, in box units,
+    // with regions and subregions, and with invalid values.
+    CheckScenesMatchRenderTree(
+      "svg-filters",
+      {u8R"html(<svg width="200" height="120"><rect x="20" y="20" width="60" height="40" fill="gold" )html"
+       u8R"html(style="filter:blur(3px)"/><circle cx="140" cy="50" r="25" fill="teal" )html"
+       u8R"html(style="filter:drop-shadow(8px 6px 2px red)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feFlood flood-color="teal" )html"
+       u8R"html(flood-opacity=".5"/></filter><rect x="40" y="20" width="60" height="40" fill="gold" )html"
+       u8R"html(filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" x="0" y="0" width="1" height="1">)html"
+       u8R"html(<feGaussianBlur stdDeviation="6"/></filter><rect x="40" y="20" width="60" )html"
+       u8R"html(height="40" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" filterUnits="userSpaceOnUse" x="10%" )html"
+       u8R"html(y="10" width="50%" height="80"><feOffset dx="20" dy="10" result="o"/><feMerge>)html"
+       u8R"html(<feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>)html"
+       u8R"html(<rect x="40" y="20" width="60" height="40" fill="gold" stroke="teal" )html"
+       u8R"html(stroke-width="6" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" primitiveUnits="objectBoundingBox">)html"
+       u8R"html(<feFlood x=".25" y=".25" width=".5" height=".5" flood-color="red" result="a"/>)html"
+       u8R"html(<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="a"/></feMerge></filter>)html"
+       u8R"html(<rect x="40" y="20" width="80" height="60" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" primitiveUnits="objectBoundingBox">)html"
+       u8R"html(<feOffset dx=".2" dy=".5"/></filter><rect x="40" y="20" width="80" height="60" )html"
+       u8R"html(fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="10" dy="10"/></filter>)html"
+       u8R"html(<g filter="url(#f)"><rect x="20" y="20" width="40" height="40" fill="gold"/>)html"
+       u8R"html(<circle cx="100" cy="60" r="20" fill="teal"/></g></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" filterUnits="userSpaceOnUse" x="20" )html"
+       u8R"html(y="20" width="60" height="40"><feFlood flood-color="teal"/></filter>)html"
+       u8R"html(<g filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" filterUnits="userSpaceOnUse" x="20" )html"
+       u8R"html(y="20" width="60" height="40"><feFlood flood-color="teal"/></filter>)html"
+       u8R"html(<rect x="20" y="20" width="0" height="40" filter="url(#f)"/>)html"
+       u8R"html(<rect x="100" y="20" width="20" height="40" visibility="hidden" filter="url(#f)"/>)html"
+       u8R"html(</svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"/><rect x="20" y="20" width="60" )html"
+       u8R"html(height="40" fill="gold" filter="url(#f)"/><rect x="100" y="20" width="60" )html"
+       u8R"html(height="40" fill="teal"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feColorMatrix type="saturate" )html"
+       u8R"html(values="0"/></filter><g transform="rotate(20) scale(1.5)">)html"
+       u8R"html(<rect x="40" y="10" width="60" height="30" fill="gold" filter="url(#f)"/></g></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feGaussianBlur stdDeviation="4"/>)html"
+       u8R"html(</filter><clipPath id="c"><circle cx="70" cy="40" r="25"/></clipPath>)html"
+       u8R"html(<rect x="40" y="20" width="60" height="40" fill="gold" filter="url(#f)" )html"
+       u8R"html(clip-path="url(#c)" opacity=".5"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feGaussianBlur stdDeviation="4"/>)html"
+       u8R"html(</filter><mask id="m"><rect x="0" y="0" width="200" height="40" fill="white"/>)html"
+       u8R"html(</mask><rect x="40" y="20" width="60" height="40" fill="gold" filter="url(#f)" )html"
+       u8R"html(mask="url(#m)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="5" dy="5"/></filter>)html"
+       u8R"html(<g style="filter:url(#f) blur(2px) url(#f)"><rect x="40" y="20" width="60" )html"
+       u8R"html(height="40" fill="gold"/></g></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="5"/></filter>)html"
+       u8R"html(<pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse">)html"
+       u8R"html(<rect width="10" height="10" fill="red" filter="url(#f)"/></pattern>)html"
+       u8R"html(<rect x="40" y="20" width="80" height="60" fill="url(#p)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="5"/></filter>)html"
+       u8R"html(<marker id="m" markerWidth="20" markerHeight="20" refX="5" refY="5" )html"
+       u8R"html(markerUnits="userSpaceOnUse"><rect width="10" height="10" fill="red" )html"
+       u8R"html(filter="url(#f)"/></marker><path d="M40 40H120V80" fill="none" stroke="teal" )html"
+       u8R"html(marker-start="url(#m)" marker-end="url(#m)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="5"/></filter>)html"
+       u8R"html(<clipPath id="c"><rect x="40" y="20" width="40" height="40" filter="url(#f)"/>)html"
+       u8R"html(</clipPath><rect x="20" y="10" width="160" height="100" fill="gold" )html"
+       u8R"html(clip-path="url(#c)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="15"/></filter>)html"
+       u8R"html(<mask id="c"><rect x="40" y="20" width="40" height="40" fill="white" )html"
+       u8R"html(filter="url(#f)"/></mask><rect x="20" y="10" width="160" height="100" fill="gold" )html"
+       u8R"html(mask="url(#c)"/></svg>)html",
+       u8R"html(<svg width="200" height="120" style="filter:drop-shadow(10px 10px 0 red)">)html"
+       u8R"html(<rect x="20" y="10" width="60" height="50" fill="gold"/></svg>)html",
+       u8R"html(<svg width="100" height="60" style="overflow:visible;)html"
+       u8R"html(filter:drop-shadow(10px 10px 0 red)"><rect x="50" y="30" width="100" height="50" )html"
+       u8R"html(fill="gold"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feTurbulence baseFrequency=".05" )html"
+       u8R"html(numOctaves="2" seed="3"/></filter><rect x="20" y="10" width="100" height="80" )html"
+       u8R"html(filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feDiffuseLighting )html"
+       u8R"html(lighting-color="gold" surfaceScale="3"><fePointLight x="60" y="40" z="30"/>)html"
+       u8R"html(</feDiffuseLighting></filter><rect x="20" y="10" width="100" height="80" )html"
+       u8R"html(filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feSpecularLighting )html"
+       u8R"html(lighting-color="teal" specularExponent="4"><feSpotLight x="0" y="0" z="60" )html"
+       u8R"html(pointsAtX="80" pointsAtY="60"/></feSpecularLighting></filter>)html"
+       u8R"html(<rect x="20" y="10" width="100" height="80" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feMorphology operator="dilate" )html"
+       u8R"html(radius="4"/></filter><path d="M20 20h60l-30 60z" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feFlood x="25" y="15" width="8" )html"
+       u8R"html(height="8" flood-color="red"/><feTile/></filter>)html"
+       u8R"html(<rect x="20" y="10" width="100" height="80" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feDropShadow dx="6" dy="4" )html"
+       u8R"html(stdDeviation="2" flood-color="red" flood-opacity=".8"/></filter>)html"
+       u8R"html(<rect x="20" y="10" width="100" height="80" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feFlood flood-color="red" )html"
+       u8R"html(flood-opacity=".5"/><feComposite in2="SourceGraphic" operator="in" result="x"/>)html"
+       u8R"html(<feBlend in="SourceGraphic" in2="x" mode="multiply"/></filter>)html"
+       u8R"html(<circle cx="60" cy="50" r="30" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" color-interpolation-filters="sRGB">)html"
+       u8R"html(<feComponentTransfer><feFuncR type="table" tableValues="1 0"/>)html"
+       u8R"html(<feFuncA type="linear" slope=".5" intercept=".2"/></feComponentTransfer></filter>)html"
+       u8R"html(<circle cx="60" cy="50" r="30" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feConvolveMatrix order="3" )html"
+       u8R"html(kernelMatrix="1 0 0 0 1 0 0 0 1"/></filter><circle cx="60" cy="50" r="30" )html"
+       u8R"html(fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="20" x="40"/></filter>)html"
+       u8R"html(<use href="#r" x="20" filter="url(#f)"/><defs><rect id="r" x="20" y="10" width="60" )html"
+       u8R"html(height="50" fill="gold"/></defs></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feOffset dx="10"/></filter>)html"
+       u8R"html(<svg x="20" y="10" width="80" height="60" filter="url(#f)">)html"
+       u8R"html(<rect width="100" height="40" fill="gold"/></svg></svg>)html",
+       u8R"html(<svg width="200" height="120" viewBox="0 0 400 240">)html"
+       u8R"html(<rect x="40" y="40" width="120" height="80" fill="gold" )html"
+       u8R"html(style="filter:drop-shadow(16px 12px 4px red)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><rect x="40" y="40" width="60" height="40" fill="gold" )html"
+       u8R"html(style="filter:blur(0) opacity(1)"/><rect x="120" y="40" width="60" height="40" )html"
+       u8R"html(fill="gold" style="filter:none"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feGaussianBlur stdDeviation="-2"/>)html"
+       u8R"html(</filter><rect x="40" y="40" width="60" height="40" fill="gold" filter="url(#f)"/>)html"
+       u8R"html(</svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" width="0"><feOffset/></filter>)html"
+       u8R"html(<filter id="g" height="-1"><feOffset/></filter>)html"
+       u8R"html(<rect x="40" y="40" width="60" height="40" fill="gold" filter="url(#f)"/>)html"
+       u8R"html(<rect x="120" y="40" width="60" height="40" fill="gold" filter="url(#g)"/></svg>)html"});
+    // `<feImage>`s of elements, ones that aren't there, ones in `<defs>`, and of images.
+    CheckScenesMatchRenderTree(
+      "svg-filter-images",
+      {u8R"html(<svg width="200" height="120"><filter id="f" filterUnits="userSpaceOnUse" x="0" )html"
+       u8R"html(y="0" width="200" height="120"><feImage href="#i"/></filter>)html"
+       u8R"html(<circle id="i" cx="20" cy="20" r="15" fill="teal"/>)html"
+       u8R"html(<rect x="100" y="40" width="60" height="40" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f" filterUnits="userSpaceOnUse" x="0" )html"
+       u8R"html(y="0" width="200" height="120"><feImage href="#i" x="50" y="30" width="60" )html"
+       u8R"html(height="50"/></filter><circle id="i" cx="20" cy="20" r="15" fill="teal"/>)html"
+       u8R"html(<rect x="100" y="40" width="60" height="40" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#none" result="i"/>)html"
+       u8R"html(<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="i"/></feMerge></filter>)html"
+       u8R"html(<rect x="100" y="40" width="60" height="40" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feImage )html"
+       u8R"html(href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' )html"
+       u8R"html(height='20'%3E%3Ccircle cx='10' cy='10' r='10' fill='teal'/%3E%3C/svg%3E"/></filter>)html"
+       u8R"html(<rect x="100" y="40" width="60" height="40" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="data:image/png;)html"
+       u8R"html(base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHx)html"
+       u8R"html(cCAk+Uzr4AAAAASUVORK5CYII=" preserveAspectRatio="none"/></filter>)html"
+       u8R"html(<rect x="100" y="40" width="60" height="40" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#d"/></filter><defs>)html"
+       u8R"html(<rect id="d" width="30" height="30" fill="gold"/></defs>)html"
+       u8R"html(<rect x="100" y="40" width="60" height="40" fill="gold" filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120" viewBox="0 0 100 60">)html"
+       u8R"html(<filter id="f" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="60">)html"
+       u8R"html(<feImage href="#i"/></filter><circle id="i" cx="20" cy="20" r="15" fill="teal"/>)html"
+       u8R"html(<rect x="50" y="20" width="30" height="20" filter="url(#f)"/></svg>)html"});
+    // Lighting without a light source is transparent black, and a kernel of the wrong size does nothing.
+    CheckScenesMatchRenderTree(
+      "svg-filter-invalid-primitives",
+      {u8R"html(<svg width="200" height="120"><filter id="f"><feDiffuseLighting )html"
+       u8R"html(lighting-color="blue"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 .5 0 0 1 0 0 0 0 0 1 )html"
+       u8R"html(1"/></filter><rect x="20" y="10" width="100" height="80" fill="gold" )html"
+       u8R"html(filter="url(#f)"/></svg>)html",
+       u8R"html(<svg width="200" height="120"><filter id="f"><feFlood flood-color="teal" )html"
+       u8R"html(result="t"/><feConvolveMatrix in="SourceGraphic" kernelMatrix="1 2"/>)html"
+       u8R"html(<feBlend in2="t"/></filter><rect x="20" y="10" width="100" height="80" fill="gold" )html"
+       u8R"html(filter="url(#f)"/></svg>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: SVG filters on boxes match the render tree's",
+            "[FragmentPainting][filter-effects-1:FilterElement]")
+  {
+    // Of blocks, inline-blocks, tables, empty boxes and ones with layers in them, alone and in chains, and a
+    // missing filter, which leaves them unfiltered.
+    CheckScenesMatchRenderTree(
+      "box-svg-filters",
+      {u8R"html(<svg width="0" height="0"><filter id="f"><feFlood flood-color="teal"/></filter>)html"
+       u8R"html(</svg><div style="filter:url(#f);width:60px;height:40px;margin:40px;)html"
+       u8R"html(background:gold"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feFlood flood-color="teal" )html"
+       u8R"html(flood-opacity=".4" result="a"/><feMerge><feMergeNode in="SourceGraphic"/>)html"
+       u8R"html(<feMergeNode in="a"/></feMerge></filter></svg><div style="filter:url(#f);width:60px;)html"
+       u8R"html(height:40px;margin:40px;background:gold;box-shadow:20px 20px 0 red"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feOffset dx="20" dy="10"/></filter></svg>)html"
+       u8R"html(<div style="filter:url(#f) blur(2px);width:100px;height:60px;margin:20px;)html"
+       u8R"html(background:gold;border:4px solid teal;border-radius:12px"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feFlood flood-color="teal" )html"
+       u8R"html(flood-opacity=".4" result="a"/><feMerge><feMergeNode in="SourceGraphic"/>)html"
+       u8R"html(<feMergeNode in="a"/></feMerge></filter></svg><div style="filter:url(#f);)html"
+       u8R"html(position:relative;width:60px;height:40px;margin:40px;background:gold">)html"
+       u8R"html(<div style="position:absolute;left:100px;top:-20px;width:40px;height:40px;)html"
+       u8R"html(background:red"></div></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feFlood flood-color="teal" )html"
+       u8R"html(flood-opacity=".4" result="a"/><feMerge><feMergeNode in="SourceGraphic"/>)html"
+       u8R"html(<feMergeNode in="a"/></feMerge></filter></svg><div style="filter:url(#f);width:60px;)html"
+       u8R"html(height:40px;margin:40px;overflow:hidden;background:gold">)html"
+       u8R"html(<div style="width:200px;height:100px;background:red"></div></div>)html",
+       u8R"html(<div style="filter:url(#f);width:60px;height:40px;margin:40px;background:gold"></div>)html",
+       u8R"html(<div style="filter:url(#f) blur(5px);width:60px;height:40px;margin:40px;)html"
+       u8R"html(background:gold"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feFlood flood-color="teal"/></filter>)html"
+       u8R"html(</svg><div style="filter:url(#f)"></div><div style="width:50px;height:20px;)html"
+       u8R"html(background:gold"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feOffset dx="10"/></filter></svg>)html"
+       u8R"html(<div style="filter:url(#f);clip-path:inset(0 0 10px 0);opacity:.5;width:60px;)html"
+       u8R"html(height:40px;margin:40px;background:gold"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f" primitiveUnits="objectBoundingBox">)html"
+       u8R"html(<feOffset dx=".5" dy=".25"/></filter></svg><div style="filter:url(#f);width:60px;)html"
+       u8R"html(height:40px;margin:40px;background:gold"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feOffset dx="10" dy="10"/></filter></svg>)html"
+       u8R"html(<div style="filter:url(#f);display:inline-block;margin:20px;border:3px solid">)html"
+       u8R"html(<div style="filter:url(#f);width:50px;height:30px;background:gold;margin:5px"></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<table style="filter:drop-shadow(5px 5px 0 red);border-collapse:collapse;)html"
+       u8R"html(margin:20px"><tr><td style="border:5px solid teal;width:40px;height:20px"></td>)html"
+       u8R"html(<td style="border:9px solid gold;width:40px"></td></tr></table>)html"});
+    // Only what shows of a large filtered box is drawn, from all that it's made from.
+    CheckScenesMatchRenderTree(
+      "box-svg-filters-clipped",
+      {u8R"html(<svg width="0" height="0"><filter id="f" x="0" y="0" width="999999" height="99999">)html"
+       u8R"html(<feColorMatrix type="saturate" values="0"/></filter></svg>)html"
+       u8R"html(<div style="filter:url(#f)"><div style="position:absolute;left:-100000px">x</div>)html"
+       u8R"html(<div style="width:100px;height:60px;background:gold;)html"
+       u8R"html(font:italic 30px 'Liberation Serif'">Sharp</div></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feGaussianBlur stdDeviation="2"/></filter>)html"
+       u8R"html(</svg><div style="filter:url(#f);width:200px;height:9000px;)html"
+       u8R"html(background:linear-gradient(red,blue) 0 0/100% 40px"></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feOffset dy="-3000"/></filter></svg>)html"
+       u8R"html(<div style="height:100px;overflow:hidden"><div style="filter:url(#f);height:9000px">)html"
+       u8R"html(<div style="height:3010px"></div><div style="width:50px;height:20px;)html"
+       u8R"html(background:teal"></div></div></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feMorphology operator="dilate" )html"
+       u8R"html(radius="5"/></filter></svg><div style="height:40px;width:60px;overflow:hidden">)html"
+       u8R"html(<div style="filter:url(#f);height:900px;margin:-10px 0 0 -30px">)html"
+       u8R"html(<div style="width:26px;height:300px;background:teal"></div></div></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feDiffuseLighting lighting-color="gold" )html"
+       u8R"html(surfaceScale="3"><feDistantLight azimuth="45" elevation="45"/></feDiffuseLighting>)html"
+       u8R"html(</filter></svg><div style="height:40px;width:60px;overflow:hidden">)html"
+       u8R"html(<div style="filter:url(#f);height:900px;width:900px;margin:-10px 0 0 -30px">)html"
+       u8R"html(<div style="width:56px;height:300px;background:teal"></div></div></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feFlood x="0" y="0" width="10" height="10" )html"
+       u8R"html(flood-color="red"/><feTile/></filter></svg><div style="height:40px;width:60px;)html"
+       u8R"html(overflow:hidden"><div style="filter:url(#f);height:900px;width:900px;)html"
+       u8R"html(margin:-105px 0 0 -35px"></div></div>)html",
+       u8R"html(<svg width="0" height="0"><filter id="f"><feConvolveMatrix order="5" kernelMatrix="1 )html"
+       u8R"html(0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1"/></filter></svg>)html"
+       u8R"html(<div style="height:60px;width:90px;overflow:hidden">)html"
+       u8R"html(<div style="filter:url(#f);height:900px;width:900px;margin:-105px 0 0 -35px;)html"
+       u8R"html(background:linear-gradient(red,blue) 0 0/100% 20px"></div></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: SVG filters where the render tree is wrong",
+            "[FragmentPainting][filter-effects-1:FilterElement][filter-effects-1:feImageElement]")
+  {
+    // A reference to nothing, or to another element, leaves an element unfiltered, and so does a filter in
+    // box units on a line with no height.
+    CheckScenesPaintLike(
+      "element-filter-references",
+      {{u8R"html(<svg width="200" height="120"><rect x="20" y="20" width="60" height="40" )html"
+        u8R"html(fill="gold" filter="url(#none)"/><rect x="100" y="20" width="60" height="40" )html"
+        u8R"html(fill="teal" id="r" style="filter:url(#r)"/></svg>)html",
+        u8R"html(<svg width="200" height="120"><rect x="20" y="20" width="60" height="40" )html"
+        u8R"html(fill="gold"/><rect x="100" y="20" width="60" height="40" fill="teal"/></svg>)html"},
+       {u8R"html(<svg width="200" height="120"><filter id="f" x="-1" y="-1" width="3" height="3">)html"
+        u8R"html(<feOffset dx="5"/></filter><line x1="20" y1="20" x2="120" y2="20" stroke="red" )html"
+        u8R"html(stroke-width="10" filter="url(#f)"/><line x1="20" y1="60" x2="120" y2="100" )html"
+        u8R"html(stroke="teal" stroke-width="10" filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="200" height="120"><line x1="20" y1="20" x2="120" y2="20" stroke="red" )html"
+        u8R"html(stroke-width="10"/><line x1="25" y1="60" x2="125" y2="100" stroke="teal" )html"
+        u8R"html(stroke-width="10"/></svg>)html"}});
+    // On boxes, a filter's user space starts at their border box's corner and is zoomed with them, its box
+    // units are of all that they paint, and an empty filter hides them.
+    CheckScenesPaintLike(
+      "box-filter-regions",
+      {{u8R"html(<svg width="0" height="0"><filter id="f" color-interpolation-filters="sRGB" )html"
+        u8R"html(filterUnits="userSpaceOnUse" x="-10" y="-10" width="50%" height="50">)html"
+        u8R"html(<feFlood flood-color="teal" flood-opacity=".4" result="a"/><feMerge>)html"
+        u8R"html(<feMergeNode in="SourceGraphic"/><feMergeNode in="a"/></feMerge></filter></svg>)html"
+        u8R"html(<div style="filter:url(#f);width:100px;height:60px;margin:40px;background:gold">)html"
+        u8R"html(</div>)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="position:relative;width:40px;)html"
+        u8R"html(height:40px;margin:40px;background:gold"><div style="position:absolute;left:-10px;)html"
+        u8R"html(top:-10px;width:50px;height:50px;background:rgb(0 128 128/.4)"></div></div>)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f"><feOffset dx="20" dy="10"/></filter></svg>)html"
+        u8R"html(<div style="filter:url(#f);width:100px;height:60px;margin:20px;background:gold;)html"
+        u8R"html(zoom:1.5"></div>)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="width:135px;height:84px;)html"
+        u8R"html(margin:45px 60px 0;background:gold"></div>)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feFlood flood-color="teal" flood-opacity=".4" result="a"/><feMerge>)html"
+        u8R"html(<feMergeNode in="SourceGraphic"/><feMergeNode in="a"/></feMerge></filter></svg>)html"
+        u8R"html(<div style="filter:url(#f);width:60px;height:40px;margin:40px">)html"
+        u8R"html(<div style="width:60px;height:40px;background:gold;transform:translate(80px,20px)">)html"
+        u8R"html(</div></div>)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="position:relative;width:60px;)html"
+        u8R"html(height:40px;margin:40px"><div style="position:absolute;left:80px;top:20px;)html"
+        u8R"html(width:60px;height:40px;background:gold"></div><div style="position:absolute;)html"
+        u8R"html(left:-14px;top:-6px;width:168px;height:72px;background:rgb(0 128 128/.4)"></div>)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f" color-interpolation-filters="sRGB" )html"
+        u8R"html(filterUnits="userSpaceOnUse" x="10" y="2" width="60" height="10">)html"
+        u8R"html(<feFlood flood-color="teal" flood-opacity=".4" result="a"/><feMerge>)html"
+        u8R"html(<feMergeNode in="SourceGraphic"/><feMergeNode in="a"/></feMerge></filter></svg>)html"
+        u8R"html(<p style="margin:40px">Text <span style="filter:url(#f);)html"
+        u8R"html(color:transparent">filtered inline</span> more</p>)html",
+        u8R"html(<svg width="0" height="0"></svg><p style="margin:40px">Text <span )html"
+        u8R"html(style="position:relative;color:transparent">filtered inline<b )html"
+        u8R"html(style="position:absolute;left:10px;top:2px;width:60px;height:10px;)html"
+        u8R"html(background:rgb(0 128 128/.4)"></b></span> more</p>)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f"/></svg>)html"
+        u8R"html(<div style="filter:url(#f);width:60px;height:40px;margin:40px;background:gold">)html"
+        u8R"html(</div>x)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="width:60px;height:40px;margin:40px">)html"
+        u8R"html(</div>x)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f" filterUnits="userSpaceOnUse" x="10" y="10" )html"
+        u8R"html(width="50" height="50"><feFlood flood-color="teal"/></filter></svg>)html"
+        u8R"html(<div style="filter:url(#f)"></div>)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="position:relative">)html"
+        u8R"html(<div style="position:absolute;left:10px;top:10px;width:50px;height:50px;)html"
+        u8R"html(background:teal"></div></div>)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f" color-interpolation-filters="sRGB">)html"
+        u8R"html(<feFlood flood-color="teal" flood-opacity=".4" result="a"/><feMerge>)html"
+        u8R"html(<feMergeNode in="SourceGraphic"/><feMergeNode in="a"/></feMerge></filter></svg>)html"
+        u8R"html(<div style="filter:url(#f);width:200px;columns:2;column-gap:20px;margin:30px;)html"
+        u8R"html(font:16px/20px 'Liberation Sans';background:gold">Some text in the columns of a )html"
+        u8R"html(filtered box to show</div>)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="position:relative;width:200px;)html"
+        u8R"html(margin:30px;font:16px/20px 'Liberation Sans'"><div style="columns:2;column-gap:20px;)html"
+        u8R"html(background:gold">Some text in the columns of a filtered box to show</div>)html"
+        u8R"html(<div style="position:absolute;left:-10%;top:-10%;width:120%;height:120%;)html"
+        u8R"html(background:rgb(0 128 128/.4)"></div></div>)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f"><feOffset dx="10" dy="10"/></filter></svg>)html"
+        u8R"html(<svg width="100" height="60" style="filter:url(#f);margin:20px">)html"
+        u8R"html(<rect width="60" height="40" fill="gold"/></svg>)html",
+        u8R"html(<svg width="0" height="0"></svg><svg width="100" height="60" style="margin:20px">)html"
+        u8R"html(<rect x="10" y="10" width="60" height="40" fill="gold"/></svg>)html"}});
+    // An `<feImage>`'s element is drawn from its subregion's corner, wherever it is itself, unless it's the
+    // one that's filtered.
+    CheckScenesPaintLike(
+      "filter-image-elements",
+      {{u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#i"/></filter>)html"
+        u8R"html(<g id="i" transform="translate(10,5)"><rect width="20" height="20" fill="teal"/>)html"
+        u8R"html(<rect x="25" width="20" height="20" fill="red"/></g>)html"
+        u8R"html(<rect x="100" y="40" width="60" height="40" filter="url(#f)"/></svg>)html",
+        u8R"html(<svg width="200" height="120"><g id="i" transform="translate(10,5)">)html"
+        u8R"html(<rect width="20" height="20" fill="teal"/><rect x="25" width="20" height="20" )html"
+        u8R"html(fill="red"/></g><rect x="104" y="41" width="20" height="20" fill="teal"/>)html"
+        u8R"html(<rect x="129" y="41" width="20" height="20" fill="red"/></svg>)html"},
+       {u8R"html(<svg width="200" height="120"><filter id="f"><feImage href="#r"/></filter>)html"
+        u8R"html(<rect id="r" x="100" y="40" width="60" height="40" fill="gold" filter="url(#f)"/>)html"
+        u8R"html(</svg>)html",
+        u8R"html(<svg width="200" height="120"><rect x="100" y="40" width="60" height="40" )html"
+        u8R"html(fill="gold"/></svg>)html"},
+       {u8R"html(<svg width="100" height="20"><filter id="f" filterUnits="userSpaceOnUse" x="0" )html"
+        u8R"html(y="0" width="50" height="50"><feImage href="#i"/></filter></svg>)html"
+        u8R"html(<svg width="100" height="50"><circle id="i" cx="20" cy="20" r="15" fill="teal"/>)html"
+        u8R"html(</svg><div style="width:50px;height:20px;background:gold;filter:url(#f)"></div>)html",
+        u8R"html(<svg width="100" height="20"></svg><svg width="100" height="50">)html"
+        u8R"html(<circle id="i" cx="20" cy="20" r="15" fill="teal"/></svg>)html"
+        u8R"html(<div style="width:50px;height:20px"><svg width="50" height="50" )html"
+        u8R"html(style="display:block"><circle cx="20" cy="20" r="15" fill="teal"/></svg></div>)html"}});
+    // Noise starts from the box's corner, whatever shows of it.
+    CheckScenesPaintLike(
+      "box-filter-noise",
+      {{u8R"html(<svg width="0" height="0"><filter id="f"><feTurbulence baseFrequency=".05"/>)html"
+        u8R"html(</filter></svg><div style="height:60px;width:90px;overflow:hidden">)html"
+        u8R"html(<div style="filter:url(#f);height:900px;width:900px;margin:-105px 0 0 -35px"></div>)html"
+        u8R"html(</div>)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="height:60px;width:90px;)html"
+        u8R"html(overflow:hidden"><svg style="display:block;margin:-105px 0 0 -35px" width="900" )html"
+        u8R"html(height="900"><filter id="f"><feTurbulence baseFrequency=".05"/></filter>)html"
+        u8R"html(<rect width="900" height="900" filter="url(#f)"/></svg></div>)html"},
+       {u8R"html(<svg width="0" height="0"><filter id="f"><feTurbulence baseFrequency=".05" )html"
+        u8R"html(result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="30"/></filter>)html"
+        u8R"html(</svg><div style="height:60px;width:90px;overflow:hidden">)html"
+        u8R"html(<div style="filter:url(#f);height:900px;width:900px;margin:-105px 0 0 -35px;)html"
+        u8R"html(background:linear-gradient(red,blue) 0 0/100% 20px"></div></div>)html",
+        u8R"html(<svg width="0" height="0"></svg><div style="height:60px;width:90px;)html"
+        u8R"html(overflow:hidden"><svg style="display:block;margin:-105px 0 0 -35px" width="900" )html"
+        u8R"html(height="900"><filter id="f"><feTurbulence baseFrequency=".05" result="t"/>)html"
+        u8R"html(<feDisplacementMap in="SourceGraphic" in2="t" scale="30"/></filter>)html"
+        u8R"html(<linearGradient id="g" x2="0" y2="1"><stop stop-color="red"/>)html"
+        u8R"html(<stop offset="1" stop-color="blue"/></linearGradient>)html"
+        u8R"html(<pattern id="p" width="900" height="20" patternUnits="userSpaceOnUse">)html"
+        u8R"html(<rect width="900" height="20" fill="url(#g)"/></pattern>)html"
+        u8R"html(<rect width="900" height="900" fill="url(#p)" filter="url(#f)"/></svg></div>)html"}});
+  }
+
   TEST_CASE("FragmentPainting: tables painted on their own have their collapsed borders",
             "[FragmentPainting][css-tables-3:drawing-collapsed-borders]")
   {

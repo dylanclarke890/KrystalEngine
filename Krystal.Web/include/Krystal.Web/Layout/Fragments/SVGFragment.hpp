@@ -107,6 +107,9 @@ namespace krys::web::layout
     /// something else; empty if they're all images.
     List<const SVGFragment *> Masks;
 
+    /// @brief The `<filter>` each reference in its `filter` is to, or null for one to none.
+    List<const SVGFragment *> Filters;
+
     KRYS_NODISCARD bool operator==(const SVGEffects &) const noexcept = default;
   };
 
@@ -222,8 +225,8 @@ namespace krys::web::layout
   KRYS_NODISCARD Maybe<SVGClipShape> SVGClipShapeIn(const css::ComputedStyle &style,
                                                     const RectF &box) noexcept;
 
-  /// @brief Whether @p resource, a `<clipPath>` or `<mask>`, has an effect on what has @p box as its object
-  /// bounding box: if it's laid out in that, only if it has a width and a height.
+  /// @brief Whether @p resource, a `<clipPath>`, `<mask>` or `<filter>`, has an effect on what has @p box as
+  /// its object bounding box: if it's laid out in that, only if it has a width and a height.
   /// @see https://svgwg.org/svg2-draft/coords.html#ObjectBoundingBoxUnits
   KRYS_NODISCARD bool HasSVGEffectIn(const SVGFragment &resource, const RectF &box) noexcept;
 
@@ -240,6 +243,46 @@ namespace krys::web::layout
   /// its user space.
   KRYS_NODISCARD RectF SVGMaskRegion(const SVGFragment &mask, const RectF &box) noexcept;
 
+  /// @brief What a `filter` does to a box.
+  enum class FilterEffect : uint8
+  {
+    /// @brief Nothing: it's none, leaves everything as it is, or refers to something that isn't a
+    /// `<filter>`.
+    None,
+    Filters,
+
+    /// @brief Keeps it from being painted: a `<filter>` in it has no primitives, or no region.
+    Hides,
+  };
+
+  /// @brief What a box's `filter` is applied to.
+  struct FilteredBox
+  {
+    const css::ComputedStyle *Style;
+
+    /// @brief What its effects refer to, or null if that's nothing.
+    const SVGEffects *Effects;
+
+    /// @brief What a `<filter>` laid out in its bounding box is laid out in.
+    RectF BoundingBox;
+
+    /// @brief The viewport that percentages in a `<filter>` are of.
+    SizeF Viewport;
+
+    /// @brief How many units of the space it's in a CSS pixel is, for the lengths in filter functions.
+    float Zoom {1.f};
+  };
+
+  /// @see https://drafts.csswg.org/filter-effects-1/#FilterProperty
+  KRYS_NODISCARD FilterEffect FilterEffectOn(const FilteredBox &box) noexcept;
+
+  /// @brief How far what a box's `filter` draws reaches, step by step, for what's in @p bounds.
+  /// @param[out] region If not null, what takes in every step.
+  KRYS_NODISCARD RectF FilteredBounds(const FilteredBox &box, RectF bounds, RectF *region = nullptr) noexcept;
+
+  /// @brief What the `filter` of the SVG element that generated @p fragment is applied to.
+  KRYS_NODISCARD FilteredBox FilteredBoxOf(const SVGFragment &fragment) noexcept;
+
   /// @brief The tightest rectangle around the fill and stroke of what's in @p fragment, in its user space,
   /// as if its strokes had no dashes. Markers aren't part of it.
   /// @see https://svgwg.org/svg2-draft/coords.html#TermStrokeBoundingBox
@@ -252,11 +295,23 @@ namespace krys::web::layout
     Include,
   };
 
+  /// @brief Whether the shape @p fragment paints anything: it's rendered, and isn't hidden.
+  KRYS_NODISCARD bool IsSVGShapePainted(const SVGFragment &fragment) noexcept;
+
+  /// @brief A rectangle around everything @p fragment paints, in its user space, but for its own filter, clip
+  /// path and masks.
+  KRYS_NODISCARD RectF SVGContentInkBounds(const SVGFragment &fragment,
+                                           SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept;
+
   /// @brief A rectangle around everything @p fragment paints, in its user space: larger than it needs be
   /// around strokes and what's clipped, whose exact bounds take longer to find. Its own outline is outside
   /// it.
   KRYS_NODISCARD RectF SVGInkBounds(const SVGFragment &fragment,
                                     SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept;
+
+  /// @brief The same in its parent's user space, with its outline if @p outlines has those of what's in it.
+  KRYS_NODISCARD RectF SVGInkBoundsInParent(const SVGFragment &fragment,
+                                            SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept;
 
   /// @brief The path of the shape @p fragment draws.
   KRYS_NODISCARD Path SVGShapePath(const SVGFragment &fragment) noexcept;

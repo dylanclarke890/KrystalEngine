@@ -263,6 +263,18 @@ namespace krys::web::layout::tests
         return "";
       }
 
+      /// @brief What the images of the `<filter>` with @p id draw, by id, if it's elements.
+      KRYS_NODISCARD std::string FilterImagesOf(utf8_stringview id) const noexcept
+      {
+        std::string dump;
+        for (const auto &image : std::get<SVGFilter>((*this)[id].Resource->Value).Images)
+        {
+          dump += std::format("{}{}:{}", dump.empty() ? "" : " ", image.Primitive,
+                              image.Element ? IdOf(*image.Element) : "none");
+        }
+        return dump;
+      }
+
       /// @brief The markers on the shape with @p id, and what places each.
       KRYS_NODISCARD std::string MarkersOf(utf8_stringview id) const noexcept
       {
@@ -298,6 +310,10 @@ namespace krys::web::layout::tests
         for (const auto *mask : effects.Masks)
         {
           dump += (dump.empty() ? "mask=" : " mask=") + (mask ? IdOf(*mask) : "none");
+        }
+        for (const auto *filter : effects.Filters)
+        {
+          dump += (dump.empty() ? "filter=" : " filter=") + (filter ? IdOf(*filter) : "none");
         }
         return dump;
       }
@@ -1146,6 +1162,64 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("SVGLayout: references to filters",
+            "[Layout][SVGLayout][filter-effects:FilterProperty][filter-effects:feImageElement]")
+  {
+    SECTION("from elements and boxes")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><filter id=f /><filter id=g /><rect id=r filter=url(#f) /><rect id=both s)html"
+        u8R"html(tyle="filter:url(#f) blur(1px) url(#g)" /><rect id=missing style="filter:url(#)html"
+        u8R"html(none) url(#r) url(#g)" /><rect id=functions style="filter:blur(1px)" /></svg><)html"
+        u8R"html(div id=box style="filter:url(#g)"></div><svg id=outer style="filter:url(#f)"><)html"
+        u8R"html(/svg>)html");
+      CHECK(svg.ReferencesOf(u8"r") == "filter=f");
+      CHECK(svg.ReferencesOf(u8"both") == "filter=f filter=g");
+      CHECK(svg.ReferencesOf(u8"missing") == "filter=none filter=none filter=g");
+      CHECK(svg.ReferencesOf(u8"functions") == "");
+      CHECK(svg.BoxEffectsOf(u8"box") == "filter=g");
+      CHECK(svg.BoxEffectsOf(u8"outer") == "filter=f");
+    }
+
+    SECTION("from filters, to the elements their images draw")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg id=outer><filter id=f><feFlood /><feImage href=#r /><feImage href=#g /><f)html"
+        u8R"html(eImage href=#inDefs /><feImage href=#hidden /><feImage href=#none /><feImage h)html"
+        u8R"html(ref=#outer /><feImage href=#other /></filter><g id=g><rect id=r /></g><defs><r)html"
+        u8R"html(ect id=inDefs /></defs><rect id=hidden display=none /></svg><svg><rect id=othe)html"
+        u8R"html(r /></svg>)html");
+      // They have to be rendered, though they needn't be painted where they are.
+      CHECK(svg.FilterImagesOf(u8"f") == "1:r 2:g 3:inDefs 4:none 5:none 6:none 7:other");
+    }
+
+    SECTION("that lead back to themselves")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><filter id=f><feImage href=#r /></filter><rect id=r filter=url(#f) /><fil)html"
+        u8R"html(ter id=a><feImage href=#x /></filter><filter id=b><feImage href=#y /></filter>)html"
+        u8R"html(<g id=x><rect id=inX filter=url(#b) /></g><rect id=y filter=url(#a) /><rect id)html"
+        u8R"html(=user filter=url(#a) /><filter id=ok><feImage href=#user /></filter><rect id=l)html"
+        u8R"html(ast filter=url(#ok) mask=url(#m) /><filter id=masked><feImage href=#z /></filt)html"
+        u8R"html(er><mask id=m><rect id=inM filter=url(#masked) /></mask><rect id=z mask=url(#m)html"
+        u8R"html() /></svg>)html");
+      CHECK(svg.ReferencesOf(u8"r") == "filter=none");
+      CHECK(svg.FilterImagesOf(u8"f") == "0:none");
+      CHECK(svg.ReferencesOf(u8"inX") == "filter=none");
+      CHECK(svg.ReferencesOf(u8"y") == "filter=none");
+      CHECK(svg.FilterImagesOf(u8"a") == "0:none");
+      CHECK(svg.FilterImagesOf(u8"b") == "0:none");
+      // What refers to one from outside still does.
+      CHECK(svg.ReferencesOf(u8"user") == "filter=a");
+      CHECK(svg.FilterImagesOf(u8"ok") == "0:user");
+      CHECK(svg.ReferencesOf(u8"last") == "mask=m filter=ok");
+      // By way of a mask.
+      CHECK(svg.ReferencesOf(u8"inM") == "filter=none");
+      CHECK(svg.FilterImagesOf(u8"masked") == "0:none");
+      CHECK(svg.ReferencesOf(u8"z") == "mask=none");
+    }
+  }
+
   TEST_CASE("SVGLayout: markers", "[Layout][SVGLayout][svg:RenderingMarkers]")
   {
     SECTION("face along the path")
@@ -1361,6 +1435,143 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     CHECK(SVGContentTransformIn(svg[u8"plain"], RectF(10, 20, 100, 50)).IsIdentity());
     CHECK(SVGContentTransformIn(svg[u8"box"], RectF(10, 20, 100, 50))
           == AffineTransform(100, 0, 0, 50, 10, 20));
+  }
+
+  TEST_CASE("SVGLayout: filters", "[Layout][SVGLayout][filter-effects:FilterElement]")
+  {
+    auto dump = [](const RectF &rect)
+    {
+      return std::format("{:g} {:g} {:g} {:g}", rect.X(), rect.Y(), rect.Width(), rect.Height());
+    };
+
+    SECTION("regions")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg width=200 height=100 font-size=2px><filter id=plain /><filter id=box x=0 )html"
+        u8R"html(y=.5 width=50% height=1 /><filter id=lengths x=1em y=.5px width="calc(25% + 1p)html"
+        u8R"html(x)" height=100% /><filter id=user filterUnits=userSpaceOnUse x=10% y=10% width)html"
+        u8R"html(=5em height="calc(20% + 5px)" /></svg>)html");
+      auto regionOf = [&](utf8_stringview id, SizeF viewport = SizeF(200, 100))
+      {
+        return dump(std::get<SVGFilter>(svg[id].Resource->Value).Region.In(RectF(10, 20, 100, 50), viewport));
+      };
+      // A tenth larger than the box on each side, by default.
+      CHECK(regionOf(u8"plain") == "0 15 120 60");
+      CHECK(regionOf(u8"box") == "10 45 50 50");
+      // In a box's units, a length is as many of its sides as it has pixels.
+      CHECK(regionOf(u8"lengths") == "210 45 125 50");
+      CHECK(regionOf(u8"user") == "20 10 10 25");
+      // Percentages are of the viewport of what refers to it.
+      CHECK(regionOf(u8"user", SizeF(50, 10)) == "5 1 10 7");
+    }
+
+    SECTION("subregions")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><filter id=f primitiveUnits=objectBoundingBox><feFlood x=.5 width=50% /><)html"
+        u8R"html(title /><feFlood /><feFlood y=1 /></filter><filter id=g><feFlood x=10% height=)html"
+        u8R"html(5 /></filter></svg>)html");
+      auto subregionsOf = [&](utf8_stringview id)
+      {
+        std::string subregions;
+        for (const auto &[primitive, rect, given] : std::get<SVGFilter>(svg[id].Resource->Value).Subregions)
+        {
+          subregions +=
+            std::format("{}: {}", primitive, dump(rect.In(RectF(10, 20, 100, 50), SizeF(200, 100))));
+          for (auto side : given)
+          {
+            subregions += std::format(" {}", static_cast<int32>(side));
+          }
+          subregions += "; ";
+        }
+        return subregions;
+      };
+      // Which sides are given matters: the rest are as they are by default.
+      CHECK(subregionsOf(u8"f") == "0: 60 20 50 50 0 2; 2: 10 70 100 50 1; ");
+      CHECK(subregionsOf(u8"g") == "0: 20 0 200 5 0 3; ");
+    }
+
+    SECTION("effects")
+    {
+      auto effectOf = [&](utf8_stringview filter, const RectF &box = RectF(0, 0, 10, 10)) -> std::string
+      {
+        auto markup = utf8_string(
+          u8"<svg><filter id=ok><feFlood /></filter><filter id=user filterUnits=userSpaceOnUse><feFlood />"
+          u8"</filter><filter id=units filterUnits=userSpaceOnUse primitiveUnits=objectBoundingBox><feFlood "
+          u8"/>"
+          u8"</filter><filter id=empty><title /></filter><filter id=narrow width=0><feFlood /></filter>"
+          u8"<filter id=negative height=-1><feFlood /></filter><rect id=r style='filter:");
+        markup += filter;
+        markup += u8"' /></svg>";
+        auto fixture = SVGFixture(markup);
+        auto filtered = FilteredBoxOf(fixture[u8"r"]);
+        filtered.BoundingBox = box;
+        switch (FilterEffectOn(filtered))
+        {
+          case FilterEffect::None:    return "none";
+          case FilterEffect::Filters: return "filters";
+          case FilterEffect::Hides:   return "hides";
+        }
+        krys_unreachable();
+      };
+      CHECK(effectOf(u8"none") == "none");
+      CHECK(effectOf(u8"blur(0) opacity(1)") == "none");
+      CHECK(effectOf(u8"blur(0) opacity(.5)") == "filters");
+      CHECK(effectOf(u8"url(#ok)") == "filters");
+      CHECK(effectOf(u8"url(#ok) blur(0)") == "filters");
+      // A reference to something that isn't a filter has all of it ignored.
+      CHECK(effectOf(u8"url(#none)") == "none");
+      CHECK(effectOf(u8"blur(1px) url(#none)") == "none");
+      CHECK(effectOf(u8"url(#empty) url(#r)") == "none");
+      // One without primitives or a region hides what it's on.
+      CHECK(effectOf(u8"url(#empty)") == "hides");
+      CHECK(effectOf(u8"url(#narrow)") == "hides");
+      CHECK(effectOf(u8"url(#negative)") == "hides");
+      CHECK(effectOf(u8"url(#ok) url(#empty) blur(1px)") == "hides");
+      // One laid out in a box with no size has no effect.
+      CHECK(effectOf(u8"url(#ok)", RectF(5, 5, 0, 10)) == "none");
+      CHECK(effectOf(u8"url(#units)", RectF(5, 5, 10, 0)) == "none");
+      CHECK(effectOf(u8"url(#empty)", RectF(5, 5, 10, 0)) == "none");
+      CHECK(effectOf(u8"url(#user)", RectF(5, 5, 10, 0)) == "filters");
+      CHECK(effectOf(u8"url(#ok) blur(1px)", RectF(5, 5, 10, 0)) == "filters");
+    }
+
+    SECTION("bounds")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><filter id=f filterUnits=userSpaceOnUse x=5 y=5 width=20 height=10><feFlo)html"
+        u8R"html(od /></filter><filter id=none /><style>.r{x:10px;y:10px;width:20px;height:10px)html"
+        u8R"html(}</style><rect id=shadow class=r style="filter:drop-shadow(5px -3px 0 red)" />)html"
+        u8R"html(<rect id=region class=r filter=url(#f) /><rect id=both class=r style="filter:u)html"
+        u8R"html(rl(#f) drop-shadow(5px 30px 0 red)" /><rect id=regionLast class=r style="filte)html"
+        u8R"html(r:drop-shadow(5px 30px 0 red) url(#f)" /><rect id=hides class=r filter=url(#no)html"
+        u8R"html(ne) /><rect id=hidden class=r visibility=hidden filter=url(#f) /><rect id=clip)html"
+        u8R"html(ped class=r filter=url(#f) style="clip-path:inset(2px) fill-box" /><g id=empty)html"
+        u8R"html( filter=url(#f) /><g id=holder transform=translate(100)><g filter=url(#f) tran)html"
+        u8R"html(sform=translate(1) /></g><g id=hiddenHolder><rect class=r visibility=hidden fi)html"
+        u8R"html(lter=url(#f) /></g></svg>)html");
+      auto boundsOf = [&](utf8_stringview id)
+      {
+        return dump(SVGInkBounds(svg[id]));
+      };
+      CHECK(boundsOf(u8"shadow") == "10 7 25 13");
+      CHECK(boundsOf(u8"region") == "5 5 20 10");
+      CHECK(boundsOf(u8"both") == "5 5 25 40");
+      CHECK(boundsOf(u8"regionLast") == "5 5 20 10");
+      CHECK(boundsOf(u8"hides") == "0 0 0 0");
+      CHECK(boundsOf(u8"hidden") == "0 0 0 0");
+      // Its clip path comes after.
+      CHECK(boundsOf(u8"clipped") == "12 12 13 3");
+      // One draws though there's nothing in what it's on.
+      CHECK(boundsOf(u8"empty") == "5 5 20 10");
+      CHECK(boundsOf(u8"holder") == "6 5 20 10");
+      CHECK(boundsOf(u8"hiddenHolder") == "0 0 0 0");
+      // What's drawn on the way counts for where it's drawn.
+      auto region = RectF {};
+      auto filtered = FilteredBoxOf(svg[u8"regionLast"]);
+      CHECK(dump(FilteredBounds(filtered, RectF(10, 10, 20, 10), &region)) == "5 5 20 10");
+      CHECK(dump(region) == "5 5 30 45");
+    }
   }
 
   TEST_CASE("SVGLayout: ink bounds", "[Layout][SVGLayout]")

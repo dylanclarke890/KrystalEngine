@@ -30,6 +30,11 @@ namespace krys::web::painting
   void PaintSVG(GraphicsContext &context, const layout::SVGRootFragment &svg, const LayoutRect &borderBox,
                 const LayoutRect &contentBox, float deviceScaleFactor) noexcept;
 
+  /// @brief Paints @p fragment, and what's in it, in the user space it's in. It's only a hidden one if that's
+  /// a marker, to paint on one of a shape's vertices.
+  void PaintSVGFragment(GraphicsContext &context, const layout::SVGFragment &fragment,
+                        float deviceScaleFactor) noexcept;
+
   /// @brief Whether something in @p fragment blends with what's under it, through all it's in as far as @p
   /// fragment: with what's under that too, unless it's painted as a group.
   /// @see https://drafts.csswg.org/compositing-1/#isolatedgroups

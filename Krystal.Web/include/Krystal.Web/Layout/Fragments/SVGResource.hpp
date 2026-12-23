@@ -1,12 +1,19 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
+
+namespace krys::web
+{
+  class Image;
+}
 
 namespace krys::web::layout
 {
@@ -89,9 +96,67 @@ namespace krys::web::layout
     bool IsContentRelativeToBox {false};
   };
 
+  /// @brief A rectangle in the user space of what refers to its element, or in fractions of that's bounding
+  /// box.
+  /// @see https://svgwg.org/svg2-draft/coords.html#ObjectBoundingBoxUnits
+  struct SVGRelativeRect
+  {
+    bool IsRelativeToBox {false};
+
+    /// @brief What its sides are, less what's a percentage of the viewport.
+    RectF Lengths;
+
+    /// @brief What parts of the viewport, or box, its sides are besides.
+    RectF Fractions;
+
+    /// @brief The rectangle for what has @p box as its bounding box, in a viewport of @p viewport, in its
+    /// user space.
+    KRYS_NODISCARD RectF In(const RectF &box, SizeF viewport) const noexcept;
+  };
+
+  /// @brief The subregion of a filter primitive that has attributes for it.
+  /// @see https://drafts.csswg.org/filter-effects-1/#FilterPrimitiveSubRegion
+  struct SVGFilterSubregion
+  {
+    /// @brief The primitive's index among its filter's.
+    uint32 Primitive {0};
+
+    SVGRelativeRect Rect;
+
+    /// @brief The sides it has attributes for.
+    EnumSet<FilterEffectGeometryFlag> Given;
+  };
+
+  /// @brief What an `<feImage>` draws: an image, an element, or if it has neither, nothing.
+  struct SVGFilterImage
+  {
+    /// @brief The primitive's index among its filter's.
+    uint32 Primitive {0};
+
+    RefPtr<web::Image> Image;
+
+    const SVGFragment *Element {nullptr};
+  };
+
+  /// @brief How a `<filter>` filters.
+  /// @see https://drafts.csswg.org/filter-effects-1/#FilterElement
+  struct SVGFilter
+  {
+    /// @brief Its primitives, but for what depends on what they filter: its region, their subregions and
+    /// what's in @p Images. None if it has no primitives, so what it filters isn't painted.
+    Maybe<FilterPrimitiveGraph> Graph;
+
+    /// @brief The region it draws in.
+    SVGRelativeRect Region;
+
+    List<SVGFilterSubregion> Subregions;
+
+    List<SVGFilterImage> Images;
+  };
+
   /// @brief What an element that's only painted where it's referred to gives those that refer to it.
   struct SVGResource
   {
-    Variant<SVGMarker, SVGGradient, SVGPattern, SVGClipPath, SVGMask> Value;
+    Variant<SVGMarker, SVGGradient, SVGPattern, SVGClipPath, SVGMask, SVGFilter> Value;
   };
 }

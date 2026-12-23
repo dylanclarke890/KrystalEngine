@@ -17,6 +17,7 @@
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/Painting/FilterPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
@@ -264,9 +265,6 @@ namespace krys::web::painting
       }
     }
 
-    void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
-                          float deviceScaleFactor) noexcept;
-
     void PaintSVGShape(GraphicsContext &context, const SVGFragment &fragment,
                        float deviceScaleFactor) noexcept
     {
@@ -432,86 +430,101 @@ namespace krys::web::painting
         }
       }
     }
+  }
 
-    /// @brief Paints @p fragment, and what's in it. It's only a hidden one if that's a marker, to paint on
-    /// one of a shape's vertices.
-    void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
-                          float deviceScaleFactor) noexcept
+  void PaintSVGFragment(GraphicsContext &context, const SVGFragment &fragment,
+                        float deviceScaleFactor) noexcept
+  {
+    auto isShape = fragment.Type == SVGFragmentType::Shape;
+    auto filtered = FilteredBoxOf(fragment);
+    auto filterEffect = FilterEffectOn(filtered);
+    // A filter draws even if what it's on holds nothing.
+    if (fragment.HasEmptyViewBox || filterEffect == layout::FilterEffect::Hides
+        || (fragment.Type == SVGFragmentType::Viewport && fragment.Viewport.IsEmpty())
+        || (isShape ? !IsSVGShapePainted(fragment)
+                    : fragment.Children.empty() && filterEffect == layout::FilterEffect::None))
     {
-      auto isShape = fragment.Type == SVGFragmentType::Shape;
-      if (fragment.HasEmptyViewBox
-          || (fragment.Type == SVGFragmentType::Viewport && fragment.Viewport.IsEmpty())
-          || (isShape ? fragment.Shape.Type == SVGShapeType::None || !IsSVGFragmentVisible(fragment)
-                      : fragment.Children.empty()))
+      return;
+    }
+    const auto &style = fragment.GeneratingBox->Style();
+    {
+      GraphicsContextStateSaver stateSaver(context);
+      if ((fragment.Type == SVGFragmentType::Viewport || fragment.Type == SVGFragmentType::Hidden)
+          && css::computed::IsNonVisibleOverflow(style.OverflowX()))
       {
-        return;
+        context.Clip(fragment.Viewport);
       }
-      const auto &style = fragment.GeneratingBox->Style();
+      context.ConcatTransform(fragment.Transform);
+      if (fragment.ClipShape)
       {
-        GraphicsContextStateSaver stateSaver(context);
-        if ((fragment.Type == SVGFragmentType::Viewport || fragment.Type == SVGFragmentType::Hidden)
-            && css::computed::IsNonVisibleOverflow(style.OverflowX()))
-        {
-          context.Clip(fragment.Viewport);
-        }
-        context.ConcatTransform(fragment.Transform);
-        if (fragment.ClipShape)
-        {
-          ClipToSVGShape(context, *fragment.ClipShape);
-        }
-        auto box = fragment.ObjectBoundingBox.value_or(RectF {});
-        const auto *clipPath = ClipToSVGClipPath(context, SVGClipPathOf(fragment, box), box);
-        auto isMasked = IsSVGMasked(fragment, box);
-        auto isGroup = IsSVGGroup(style) || clipPath || isMasked
-                       || (IsSVGStackingContext(fragment) && HasBlendedContent(fragment));
-        if (isGroup)
-        {
-          context.Clip(SVGInkBounds(fragment));
-          context.SetCompositeOperation(context.CompositeOperation(),
-                                        css::ConvertToPlatform(style.MixBlendMode()));
-          context.BeginTransparencyLayer(style.Opacity().Value.Value);
-          context.SetCompositeOperation(context.CompositeOperation(), BlendMode::Normal);
-        }
+        ClipToSVGShape(context, *fragment.ClipShape);
+      }
+      auto box = fragment.ObjectBoundingBox.value_or(RectF {});
+      const auto *clipPath = ClipToSVGClipPath(context, SVGClipPathOf(fragment, box), box);
+      auto isMasked = IsSVGMasked(fragment, box);
+      auto isGroup = IsSVGGroup(style) || clipPath || isMasked
+                     || (IsSVGStackingContext(fragment) && HasBlendedContent(fragment));
+      if (isGroup)
+      {
+        context.Clip(SVGInkBounds(fragment));
+        context.SetCompositeOperation(context.CompositeOperation(),
+                                      css::ConvertToPlatform(style.MixBlendMode()));
+        context.BeginTransparencyLayer(style.Opacity().Value.Value);
+        context.SetCompositeOperation(context.CompositeOperation(), BlendMode::Normal);
+      }
+      auto paintContent = [&](GraphicsContext &contentContext)
+      {
         if (isShape)
         {
-          PaintSVGShape(context, fragment, deviceScaleFactor);
+          PaintSVGShape(contentContext, fragment, deviceScaleFactor);
         }
         else
         {
-          PaintSVGChildren(context, fragment, deviceScaleFactor);
+          PaintSVGChildren(contentContext, fragment, deviceScaleFactor);
         }
-        if (isMasked)
-        {
-          PaintSVGMaskLayers(context, fragment, deviceScaleFactor);
-        }
-        if (clipPath)
-        {
-          CutToSVGClipPath(context, *clipPath, box);
-        }
-        if (isGroup)
-        {
-          context.EndTransparencyLayer();
-        }
-      }
-      // Its outline is around what it paints, past its clips: a shape's in its own user space, and a group's
-      // in its parent's.
-      if (!css::computed::HasOutline(style))
+      };
+      if (filterEffect == layout::FilterEffect::Filters)
       {
-        return;
-      }
-      auto bounds = SVGInkBounds(fragment, layout::SVGInnerOutlines::Exclude);
-      GraphicsContextStateSaver stateSaver(context);
-      if (isShape)
-      {
-        context.ConcatTransform(fragment.Transform);
+        PaintFiltered(context, filtered, SVGContentInkBounds(fragment), deviceScaleFactor, paintContent);
       }
       else
       {
-        bounds = fragment.Transform.MapRect(bounds);
+        paintContent(context);
       }
-      PaintSVGOutline(context, fragment, bounds, deviceScaleFactor);
+      if (isMasked)
+      {
+        PaintSVGMaskLayers(context, fragment, deviceScaleFactor);
+      }
+      if (clipPath)
+      {
+        CutToSVGClipPath(context, *clipPath, box);
+      }
+      if (isGroup)
+      {
+        context.EndTransparencyLayer();
+      }
     }
+    // Its outline is around what it paints, past its clips: a shape's in its own user space, and a group's
+    // in its parent's.
+    if (!css::computed::HasOutline(style))
+    {
+      return;
+    }
+    auto bounds = SVGInkBounds(fragment, layout::SVGInnerOutlines::Exclude);
+    GraphicsContextStateSaver stateSaver(context);
+    if (isShape)
+    {
+      context.ConcatTransform(fragment.Transform);
+    }
+    else
+    {
+      bounds = fragment.Transform.MapRect(bounds);
+    }
+    PaintSVGOutline(context, fragment, bounds, deviceScaleFactor);
+  }
 
+  namespace
+  {
     /// @brief What @p svg, whose viewport is @p contentBox, is clipped to: the viewport, in the axes its
     /// overflow isn't visible in, or in both if it's the document's root or contains its paint.
     /// @see https://svgwg.org/svg2-draft/render.html#OverflowAndClipProperties
@@ -630,7 +643,6 @@ namespace krys::web::painting
     }
     context.BeginTransparencyLayer(1);
     context.SetCompositeOperation(CompositeOperator::SourceOver);
-    context.SetLayerFilter(null);
     context.Clip(SVGMaskRegion(mask, box));
     context.ConcatTransform(SVGContentTransformIn(mask, box));
     PaintSVGChildren(context, mask, deviceScaleFactor);

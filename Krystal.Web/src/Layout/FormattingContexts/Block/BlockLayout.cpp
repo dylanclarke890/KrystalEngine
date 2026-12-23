@@ -325,6 +325,7 @@ namespace krys::web::layout
           auto textWidth = item.Rect.Width().ToFloat();
           auto textHeight = item.Rect.Height().ToFloat();
           item.Rect = physical(item.Rect);
+          item.InkOverflow = physical(item.InkOverflow);
           // Along the line from its physical left or top.
           if (writingMode.IsInlineFlipped() && writingMode.IsVertical())
           {
@@ -1398,6 +1399,7 @@ namespace krys::web::layout
             if (isIn(*item.GeneratingBox))
             {
               item.Rect.Move(offset);
+              item.InkOverflow.Move(offset);
               item.TextLeft += offset.Width().ToFloat();
               item.TextTop += offset.Height().ToFloat();
               auto alongLine = fragment.GeneratingBox->Style().GetWritingMode().IsVertical() ? offset.Height()
@@ -2406,8 +2408,6 @@ namespace krys::web::layout
       for (auto &line : fragment.Lines)
       {
         line.LineBoxRect.Move(0_lu, offset);
-        for (auto &item : line.Items)
-        {
         line.RootInlineBoxRect.Move(0_lu, offset);
         line.ScrollableOverflow.Move(0_lu, offset);
         line.ContentTop += offset;
@@ -2416,7 +2416,10 @@ namespace krys::web::layout
         {
           line.EllipsisRect->Move(0_lu, offset);
         }
+        for (auto &item : line.Items)
+        {
           item.Rect.Move(0_lu, offset);
+          item.InkOverflow.Move(0_lu, offset);
           item.TextTop += offset.ToFloat();
         }
       }
@@ -6586,9 +6589,6 @@ namespace krys::web::layout
         return edges;
       }
 
-      /// @brief Whether @p cell, a `<td>` or `<th>` in quirks mode with a `nowrap` attribute, is at least as
-      /// wide as its fixed width.
-      /// @see https://quirks.spec.whatwg.org/#the-table-cell-nowrap-minimum-width-calculation-quirk
       /// @brief The margins, borders and padding of @p item, a flex or grid item in a container @p width
       /// wide: a table's are the ones it's laid out with, which can be collapsed.
       KRYS_NODISCARD BlockLayoutBoxEdges ItemBoxEdges(const ElementBox &item, LayoutUnit width) const noexcept
@@ -6601,6 +6601,9 @@ namespace krys::web::layout
         return UsedTableBoxEdges(item, grid, width, ResolveTableCollapsedBorders(item, grid));
       }
 
+      /// @brief Whether @p cell, a `<td>` or `<th>` in quirks mode with a `nowrap` attribute, is at least as
+      /// wide as its fixed width.
+      /// @see https://quirks.spec.whatwg.org/#the-table-cell-nowrap-minimum-width-calculation-quirk
       KRYS_NODISCARD bool IsNowrapCellInQuirksMode(const ElementBox &cell) const noexcept
       {
         const auto *element = _tree.GetDocument().InQuirksMode() ? _tree.GeneratingElement(cell) : nullptr;
@@ -11436,6 +11439,10 @@ namespace krys::web::layout
           item.IsFullyTruncated = displayBox.IsFullyTruncated();
           if (displayBox.IsText())
           {
+            auto inkOverflow = displayBox.InkOverflow();
+            item.InkOverflow =
+              EnclosingLayoutRect(vertical ? unflipped(inkOverflow.TransposedRect()) : inkOverflow);
+            item.InkOverflow.Move(itemOffset);
             const auto &line = displayContent.LineList[displayBox.LineIndex()];
             const auto &text = displayBox.GetText();
             auto expansion = displayBox.GetExpansion();
