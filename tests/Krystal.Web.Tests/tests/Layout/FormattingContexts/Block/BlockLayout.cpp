@@ -275,45 +275,117 @@ namespace krys::web::layout::tests
       }
     }
 
-    /// @brief Checks that each fragment under @p fragment, which is at @p offset in the multi-column
-    /// container
-    /// @p multicol's border box, is where the render tree put its element's box in the container's flow
-    /// thread: in the flow before it's split into columns.
-    void CheckColumnFlowMatchesRenderTree(const BoxFragment &fragment, LayoutPoint offset,
-                                          const RenderBox &multicol, const BoxTree &tree) noexcept
+    /// @brief What the columns of @p flow, a multi-column container's flow thread in the render tree, show of
+    /// @p rect, which is in the flow, all from the container's border box, its block-start edge where the
+    /// block axis is flipped.
+    KRYS_NODISCARD List<LayoutRect> RenderTreeColumnRects(const RenderMultiColumnFlow &flow,
+                                                          const LayoutRect &rect) noexcept
     {
-      for (const auto &child : fragment.Children)
+      auto writingMode = flow.Style().GetWritingMode();
+      auto isVertical = writingMode.IsVertical();
+      auto logical = isVertical ? rect.TransposedRect() : rect;
+      auto start = logical.Y() - flow.LogicalTop();
+      auto end = start + logical.Height();
+      List<LayoutRect> shown;
+      for (const auto *set = flow.FirstMultiColumnSet(); set; set = set->NextSiblingMultiColumnSet())
       {
-        auto borderBox = child.BorderBoxRect;
-        borderBox.MoveBy(offset);
-        const auto *element = tree.GeneratingElement(*child.GeneratingBox);
-        if (const auto *renderer = element ? DynamicDowncast<RenderBox>(element->Renderer()) : nullptr)
+        for (uint32 index = 0; index < set->ColumnCount(); ++index)
         {
-          INFO("element #" << Catch::Detail::stringify(element->Id()) << " in a column flow");
-          auto location = LayoutPoint {};
-          for (const RenderObject *current = renderer; current && current != &multicol;
-               current = current->Parent())
+          auto columnStart =
+            set->LogicalTopInFragmentedFlow() + set->ComputedColumnHeight() * static_cast<int32>(index);
+          auto columnEnd =
+            std::min(columnStart + set->ComputedColumnHeight(), set->LogicalBottomInFragmentedFlow());
+          auto shownStart = std::max(start, columnStart);
+          auto shownEnd = std::min(end, columnEnd);
+          if (shownEnd < shownStart || (shownEnd == shownStart && (start != end || start == columnEnd)))
           {
-            if (const auto *currentBox = DynamicDowncast<RenderBox>(*current))
+            continue;
+          }
+          auto step = (flow.ColumnWidth() + set->ColumnGap()) * static_cast<int32>(index);
+          auto part =
+            LayoutRect(logical.X() + (writingMode.IsLogicalLeftInlineStart() ? step : -step),
+                       set->LogicalTop() + shownStart - columnStart, logical.Width(), shownEnd - shownStart);
+          shown.push_back(isVertical ? part.TransposedRect() : part);
+        }
+      }
+      return shown;
+    }
+
+    /// @brief Checks that the fragments of each element's box under @p fragment, the multi-column container
+    /// @p multicol's, are where its columns show the box in the render tree, but for those with no height,
+    /// which don't show there.
+    void CheckColumnContentMatchesRenderTree(const BoxFragment &fragment, const RenderBox &multicol,
+                                             const BoxTree &tree) noexcept
+    {
+      List<std::pair<const Element *, List<utf8_string>>> fragments;
+      auto collect = [&](this auto &self, const BoxFragment &parent, LayoutPoint offset) -> void
+      {
+        for (const auto &child : parent.Children)
+        {
+          auto borderBox = child.BorderBoxRect;
+          borderBox.MoveBy(offset);
+          const auto *element = tree.GeneratingElement(*child.GeneratingBox);
+          if (element && !child.GeneratingBox->IsListMarkerBox())
+          {
+            auto found =
+              std::ranges::find(fragments, element, &std::pair<const Element *, List<utf8_string>>::first);
+            auto &rects = found == fragments.end()
+                            ? fragments.emplace_back(element, List<utf8_string> {}).second
+                            : found->second;
+            auto isWhole = child.IsFirstForBox && child.IsLastForBox;
+            if (isWhole || (borderBox.Height() && borderBox.Width()))
             {
-              location.MoveBy(currentBox->Location());
+              rects.push_back(BlockLayoutRectText(borderBox));
             }
           }
-          // Where the block axis is flipped, the flow thread's boxes are placed from its start, unflipped.
-          auto rect = borderBox;
+          self(child, borderBox.Location());
+        }
+      };
+      collect(fragment, LayoutPoint {});
+      for (auto &[element, rects] : fragments)
+      {
+        const auto *renderer = DynamicDowncast<RenderBox>(element->Renderer());
+        if (!renderer)
+        {
+          continue;
+        }
+        INFO("element #" << Catch::Detail::stringify(element->Id()) << " in columns");
+        auto shown = List<LayoutRect> {LayoutRect(LayoutPoint {}, renderer->FrameRect().Size())};
+        for (const RenderObject *current = renderer; current && current != &multicol;
+             current = current->Parent())
+        {
+          const auto *currentBox = DynamicDowncast<RenderBox>(*current);
+          if (!currentBox)
+          {
+            continue;
+          }
+          auto inFlow = std::exchange(shown, {});
+          for (auto &rect : inFlow)
+          {
+            rect.MoveBy(currentBox->Location());
+            const auto *flow = DynamicDowncast<RenderMultiColumnFlow>(*current);
+            auto parts = flow ? RenderTreeColumnRects(*flow, rect) : List<LayoutRect> {rect};
+            shown.insert(shown.end(), parts.begin(), parts.end());
+          }
+        }
+        auto expected = List<utf8_string> {};
+        for (auto rect : shown)
+        {
           if (multicol.Style().GetWritingMode().IsBlockFlipped())
           {
-            rect.SetX(multicol.FrameRect().Width() - borderBox.MaxX());
+            rect.SetX(multicol.FrameRect().Width() - rect.MaxX());
           }
-          CHECK(BlockLayoutRectText(rect)
-                == BlockLayoutRectText(LayoutRect(location, renderer->FrameRect().Size())));
+          expected.push_back(BlockLayoutRectText(rect));
         }
-        CheckColumnFlowMatchesRenderTree(child, borderBox.Location(), multicol, tree);
+        // In nested columns, those of the outer ones come first, and the render tree's inner ones do.
+        std::ranges::sort(rects);
+        std::ranges::sort(expected);
+        CHECK(rects == expected);
       }
     }
 
     /// @brief Checks that the multi-column container @p fragment has the render tree's @p multicol's columns,
-    /// and its flow is laid out as the render tree's flow thread.
+    /// with the same in each.
     void CheckMulticolMatchesRenderTree(const BoxFragment &fragment, const RenderBox &multicol,
                                         const BoxTree &tree) noexcept
     {
@@ -325,14 +397,12 @@ namespace krys::web::layout::tests
       {
         REQUIRE(set);
         CHECK(columnSet.Top.ToFloat() == set->LogicalTop().ToFloat());
-        CHECK(columnSet.FlowTop.ToFloat() == set->LogicalTopInFragmentedFlow().ToFloat());
-        CHECK(columnSet.FlowBottom.ToFloat() == set->LogicalBottomInFragmentedFlow().ToFloat());
         CHECK(columnSet.ColumnHeight.ToFloat() == set->ComputedColumnHeight().ToFloat());
         CHECK(columnSet.ColumnCount == set->ColumnCount());
         set = set->NextSiblingMultiColumnSet();
       }
       CHECK(!set);
-      CheckColumnFlowMatchesRenderTree(fragment, LayoutPoint {}, multicol, tree);
+      CheckColumnContentMatchesRenderTree(fragment, multicol, tree);
     }
 
     /// @brief The fragment under @p fragment of the box @p element generated in @p tree, or null.
@@ -443,7 +513,6 @@ namespace krys::web::layout::tests
                     == BlockLayoutEnclosingRectText(overflow));
             }
           }
-          // A multi-column container's flow is compared before it's split into columns.
           if (!child.ColumnSets.empty())
           {
             CheckMulticolMatchesRenderTree(child, *renderer, tree);
@@ -4235,27 +4304,6 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
         u8R"html(<div id=l class=b style="height: 45px"></div></div>)html");
   }
 
-  TEST_CASE("BlockLayout: a column-span: all box in a block formatting context in the flow doesn't span",
-            "[Layout][BlockLayout][css-multicol-1:column-span]")
-  {
-    // Only a box in the multi-column container's own block formatting context spans its columns, as in
-    // Chrome. (The render tree takes one in a `flow-root` block for a spanner too.)
-    ResolverFixture fixture {
-      u8R"html(<!DOCTYPE html><style>body { margin: 0 } .m { width: 300px; columns: 3; column-gap: 12px }</style>)html"
-      u8R"html(<div class=m><div style="height: 30px"></div><div style="display: flow-root"><div id=s style="column-span: all; height: 10px"></div></div><div style="height: 30px"></div></div>)html"};
-    (void)fixture.Document->UpdateLayout();
-    auto tree = BoxTree::Build(*fixture.Document);
-    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
-          == u8"(initial containing block) at (0,0) size 800x600\n"
-             u8"  html at (0,0) size 800x23.34375\n"
-             u8"    body at (0,0) size 800x23.34375\n"
-             u8"      div at (0,0) size 300x23.34375\n"
-             u8"        div at (0,0) size 92x30\n"
-             u8"        div at (0,30) size 92x10\n"
-             u8"          div#s at (0,0) size 92x10\n"
-             u8"        div at (0,40) size 92x30\n");
-  }
-
   TEST_CASE(
     "BlockLayout: floats, positioned boxes and multi-column containers in columns match the render tree",
     "[Layout][BlockLayout][css-multicol-1]")
@@ -4358,29 +4406,6 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     }
   }
 
-  TEST_CASE("BlockLayout: a column set after a spanner balances its runs from its own start",
-            "[Layout][BlockLayout][css-multicol-1:column-span]")
-  {
-    // The second set's runs, 30px to the forced break and 100px after it, give it 50px columns. (The render
-    // tree takes its first run from the flow's start, 130px, and makes its columns 100px high;
-    // KNOWN-ISSUES.md.)
-    ResolverFixture fixture {
-      u8R"html(<!DOCTYPE html><style>body { margin: 0 } .m { width: 300px; columns: 3; column-gap: 12px } )html"
-      u8R"html(div div { height: 30px } .s { column-span: all; height: 25px }</style>)html"
-      u8R"html(<div class=m><div style="height: 100px"></div><div class=s></div><div></div><div style="height: 100px; break-before: column"></div></div>)html"};
-    (void)fixture.Document->UpdateLayout();
-    auto tree = BoxTree::Build(*fixture.Document);
-    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree)
-          == u8"(initial containing block) at (0,0) size 800x600\n"
-             u8"  html at (0,0) size 800x108.34375\n"
-             u8"    body at (0,0) size 800x108.34375\n"
-             u8"      div at (0,0) size 300x108.34375\n"
-             u8"        div at (0,0) size 92x100\n"
-             u8"        div at (0,100) size 92x30\n"
-             u8"        div at (0,150) size 92x100\n"
-             u8"        div at (0,33.34375) size 300x25\n");
-  }
-
   TEST_CASE("BlockLayout: column sets and spanners in particular cases match the render tree",
             "[Layout][BlockLayout][css-multicol-1]")
   {
@@ -4394,7 +4419,7 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
     {
       CheckBlockLayoutMatchesRenderTree(
         utf8_string(style)
-        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=w><p id=p style="margin-top: 20px">Text that wraps over several lines in the first column set, before the spanner in its block.</p><div id=s class=s></div></div><div id=c class=b></div></div>)html");
+        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=w><p id=p style="margin: 20px 0 0">Text that wraps over several lines in the first column set, before the spanner in its block.</p><div id=s class=s></div></div><div id=c class=b></div></div>)html");
     }
     SECTION("empty spanner")
     {
@@ -8023,9 +8048,6 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html(</div></div>)html",
        u8R"html(<div id=c style="text-align: justify; text-align-last: center">)html"
        u8R"html(<div style="height: 10px"></div><div id=a></div></div>)html",
-       u8R"html(<div id=c style="columns: 2; column-gap: 0; text-align: center">)html"
-       u8R"html(<div style="height: 10px"></div><div class=f style="float: left; width: 10px"></div>)html"
-       u8R"html(<div id=a></div></div>)html",
        u8R"html(<div id=c style="text-align: center"><div style="height: 10px"></div>)html"
        u8R"html(<div class=f style="float: left"></div><div id=a style="display: block"></div></div>)html",
        u8R"html(<div class=f style="float: left; height: 60px"></div><div>)html"
@@ -8386,25 +8408,6 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html(</div>zz</div>)html",
        u8R"html(<div id=n class=m>a<br>a<br>a<br>a<br>a<br>a<div id=f class=b style="height: 35px">x)html"
        u8R"html(<br>x<br>x</div>zz</div>)html"});
-    CheckBlockLayoutRects(
-      u8".m { width: 300px; columns: 3; column-gap: 0; height: 52px; column-fill: auto }",
-      {u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 159">Text )html"
-       u8R"html(<div id=d rect="0 10 100 45" class=b style="height: 45px"></div>)html"
-       u8R"html(<div id=e rect="0 55 100 45" class=b style="height: 45px"></div>after)html"
-       u8R"html(<div id=f rect="0 114 100 45" class=b style="height: 45px"></div></span></div>)html",
-       u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 144">Text )html"
-       u8R"html(<div id=d rect="0 10 100 45" class=b style="height: 45px"></div>)html"
-       u8R"html(<div id=e rect="0 55 100 45" class=b style="height: 45px"></div>after)html"
-       u8R"html(<div id=f rect="0 114 100 20" class=b style="height: 20px"></div>zz</span></div>)html"});
-    CheckBlockLayoutRects(
-      u8R"html(.m { width: 300px; columns: 3; column-gap: 0; height: 52px; column-fill: auto; )html"
-      u8R"html(orphans: 1; widows: 1 })html",
-      {u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 92">a<br>a<br>a<br>a)html"
-       u8R"html(<br>a<br>a<div id=f rect="0 62 100 20" class=b style="height: 20px"></div>zz</span>)html"
-       u8R"html(</div>)html",
-       u8R"html(<div id=n rect="0 0 300 52" class=m><span id=c rect="0 0 100 114">a<br>a<br>a<br>a)html"
-       u8R"html(<br>a<br>a<div id=f rect="0 62 100 35" class=b style="height: 35px">x<br>x<br>x)html"
-       u8R"html(</div>zz</span></div>)html"});
   }
 
   TEST_CASE("BlockLayout: boxes in quirks mode take percentage heights past their parents",

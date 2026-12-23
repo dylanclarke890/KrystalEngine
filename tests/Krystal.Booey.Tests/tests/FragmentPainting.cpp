@@ -2636,8 +2636,8 @@ namespace krys::boo::tests
       u8R"html(<div class=m><div class=b></div><div style="position: relative; height: 62px;)html"
       u8R"html( background: #d26; opacity: 0.7; z-index: 1"></div><div class=b></div></div>)html",
       u8R"html(<div class=m>Text right in the columns, over lines and lines of them, long enough to )html"
-      u8R"html(reach the last column with <span style="position: relative; top: 2px;)html"
-      u8R"html( background: #fc8">a positioned inline box</span> at its end.</div>)html",
+      u8R"html(reach the last column with <span style="background: #fc8">an inline box</span> )html"
+      u8R"html(at its end.</div>)html",
       u8R"html(<div class=m><div class=b></div><div style="height: 50px; max-height: 50px;)html"
       u8R"html( overflow: hidden; background: #9c6"><div class=t></div></div><div class=b></div>)html"
       u8R"html(</div>)html",
@@ -5848,5 +5848,394 @@ namespace krys::boo::tests
         u8R"html(<div style="left:45px;top:0;background:teal"></div>)html"
         u8R"html(<div style="left:0;top:40px;width:90px;height:10px;background:silver"></div>)html"
         u8R"html(<div style="left:0;top:50px;width:45px;height:30px;background:red"></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: boxes that columns break match the render tree's",
+            "[FragmentPainting][css-break-3:break-decoration]")
+  {
+    // Their borders, backgrounds, corners and inset shadows are the whole box's, sliced where it breaks.
+    CheckScenesMatchRenderTree(
+      "broken-boxes",
+      {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="height:100px;border:6px solid #238;background:#dde4ff;)html"
+       u8R"html(box-sizing:border-box"></div><div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="height:100px;border-radius:24px;background:#9c6;)html"
+       u8R"html(border:3px solid #a40;box-sizing:border-box"></div>)html"
+       u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="height:100px;box-shadow:inset 5px 5px 3px 2px #a40;)html"
+       u8R"html(background:#fff"></div><div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="height:100px;border:12px solid;)html"
+       u8R"html(border-image:linear-gradient(135deg,#c35,#fd6 50%,#238) 12;box-sizing:border-box">)html"
+       u8R"html(</div><div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="height:100px;background:linear-gradient(135deg,#c35,#fd6 )html"
+       u8R"html(50%,#238)"></div><div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="height:100px;background:linear-gradient(135deg,#c35,#fd6 50%,#238);)html"
+       u8R"html(padding:9px 5px;border:3px dashed #238;background-clip:content-box;)html"
+       u8R"html(background-origin:content-box;box-sizing:border-box"></div>)html"
+       u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="overflow:clip;border-radius:20px;height:90px;background:#dde4ff;)html"
+       u8R"html(border:2px solid #238"><div style="height:130px;width:110%;)html"
+       u8R"html(background:linear-gradient(135deg,#c35,#fd6 50%,#238)"></div></div>)html"
+       u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><div style="overflow:hidden;border-radius:20px;max-height:90px;)html"
+       u8R"html(background:#dde4ff;border:2px solid #238"><p style="height:60px;background:#fd6;)html"
+       u8R"html(width:110%">one</p><p style="height:60px;background:#9cf;width:110%">two</p></div>)html"
+       u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c" style="direction:rtl;border:1px solid">)html"
+       u8R"html(<div style="height:20px;background:#3a6"></div>)html"
+       u8R"html(<div style="height:100px;border:6px solid #238;)html"
+       u8R"html(background:linear-gradient(135deg,#c35,#fd6 50%,#238);box-sizing:border-box;)html"
+       u8R"html(border-radius:12px"></div><div style="height:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c" style="writing-mode:vertical-rl;height:170px;)html"
+       u8R"html(width:60px"><div style="width:20px;background:#3a6"></div>)html"
+       u8R"html(<div style="width:100px;border:6px solid #238;background:linear-gradient(135deg,#c35,)html"
+       u8R"html(#fd6 50%,#238);box-sizing:border-box;border-radius:12px"></div>)html"
+       u8R"html(<div style="width:20px;background:#3a6"></div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+       u8R"html(</div><p style="background:#fd6;border:2px solid #a40;)html"
+       u8R"html(padding:3px">Text in a paragraph with borders that breaks between its lines.</p>)html"
+       u8R"html(</div>)html"});
+    // A spanner isn't in the layer of a box that it's in.
+    CheckScenesMatchRenderTree(
+      "broken-box-spanners",
+      {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c" style="height:auto;column-fill:balance">)html"
+       u8R"html(<div style="opacity:.5;background:#d26">Text <div style="column-span:all;)html"
+       u8R"html(background:#238;color:#fff">Spanner</div>after it</div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c" style="height:auto;column-fill:balance">)html"
+       u8R"html(<div style="position:relative;left:12px;background:#dde4ff">Text <div )html"
+       u8R"html(style="column-span:all;background:#238;color:#fff">Spanner</div>after it</div></div>)html",
+       u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+       u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+       u8R"html(column-fill:auto}</style><div class="c" style="height:auto;column-fill:balance">)html"
+       u8R"html(<div style="position:relative;z-index:-1;background:#dde4ff">Text <div )html"
+       u8R"html(style="column-span:all;background:#238;color:#fff;)html"
+       u8R"html(margin-top:-6px">Spanner</div>after it</div></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: boxes that columns break where the render tree is wrong",
+            "[FragmentPainting][css-break-3:break-decoration][css-break-3:transforms]")
+  {
+    // The whole box's, sliced: outer shadows, clip paths and masks.
+    CheckScenesPaintLike(
+      "broken-box-slices",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;box-shadow:5px 5px 3px 2px #888;background:#fff">)html"
+        u8R"html(</div><div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;)html"
+        u8R"html(clip-path:inset(-30px -30px 0 -30px)"><div style="height:100px;)html"
+        u8R"html(box-shadow:5px 5px 3px 2px #888;background:#fff"></div></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px;)html"
+        u8R"html(clip-path:inset(0 -30px -30px -30px)"><div style="margin-top:-40px;height:100px;)html"
+        u8R"html(box-shadow:5px 5px 3px 2px #888;background:#fff"></div></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;clip-path:circle(38px);background:#36c"></div>)html"
+        u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;overflow:hidden">)html"
+        u8R"html(<div style="height:100px;clip-path:circle(38px);background:#36c"></div></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px;overflow:hidden">)html"
+        u8R"html(<div style="margin-top:-40px;height:100px;clip-path:circle(38px);background:#36c">)html"
+        u8R"html(</div></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;clip-path:inset(4px 6px round 14px);)html"
+        u8R"html(background:#36c"></div><div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;overflow:hidden">)html"
+        u8R"html(<div style="height:100px;clip-path:inset(4px 6px round 14px);background:#36c">)html"
+        u8R"html(</div></div><div class="k" style="left:108px;top:8px;height:60px;overflow:hidden">)html"
+        u8R"html(<div style="margin-top:-40px;height:100px;clip-path:inset(4px 6px round 14px);)html"
+        u8R"html(background:#36c"></div></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;mask-image:linear-gradient(#000,transparent);)html"
+        u8R"html(background:#36c"></div><div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;overflow:hidden">)html"
+        u8R"html(<div style="height:100px;mask-image:linear-gradient(#000,transparent);)html"
+        u8R"html(background:#36c"></div></div><div class="k" style="left:108px;top:8px;height:60px;)html"
+        u8R"html(overflow:hidden"><div style="margin-top:-40px;height:100px;)html"
+        u8R"html(mask-image:linear-gradient(#000,transparent);background:#36c"></div></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;border:6px solid #238;background:#fd6;)html"
+        u8R"html(box-sizing:border-box;border-radius:14px;clip-path:inset(4px round 9px)"></div>)html"
+        u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;overflow:hidden">)html"
+        u8R"html(<div style="height:100px;border:6px solid #238;background:#fd6;)html"
+        u8R"html(box-sizing:border-box;border-radius:14px;clip-path:inset(4px round 9px)"></div>)html"
+        u8R"html(</div><div class="k" style="left:108px;top:8px;height:60px;overflow:hidden">)html"
+        u8R"html(<div style="margin-top:-40px;height:100px;border:6px solid #238;background:#fd6;)html"
+        u8R"html(box-sizing:border-box;border-radius:14px;clip-path:inset(4px round 9px)"></div>)html"
+        u8R"html(</div>)html"}});
+    // Each fragment's own: outlines, offsets, transforms and filters; a box with no height has them in each
+    // column that its content is in.
+    CheckScenesPaintLike(
+      "broken-box-effects",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;outline:3px solid #a40;background:#dde4ff;)html"
+        u8R"html(outline-offset:-4px"></div><div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;outline:3px solid #a40;)html"
+        u8R"html(background:#dde4ff;outline-offset:-4px"></div><div class="k" style="left:108px;)html"
+        u8R"html(top:8px;height:60px;outline:3px solid #a40;background:#dde4ff;outline-offset:-4px">)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;position:relative;left:5px;top:7px;background:#d26;)html"
+        u8R"html(opacity:.7"></div><div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:13px;top:35px;height:40px;background:#d26;opacity:.7">)html"
+        u8R"html(</div><div class="k" style="left:113px;top:15px;height:60px;background:#d26;)html"
+        u8R"html(opacity:.7"></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;transform:rotate(8deg);background:#36c"></div>)html"
+        u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;transform:rotate(8deg);)html"
+        u8R"html(background:#36c"></div><div class="k" style="left:108px;top:8px;height:60px;)html"
+        u8R"html(transform:rotate(8deg);background:#36c"></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;transform:scale(.8);transform-origin:0 100%;)html"
+        u8R"html(background:#36c"></div><div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;transform:scale(.8);)html"
+        u8R"html(transform-origin:0 100%;background:#36c"></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px;transform:scale(.8);)html"
+        u8R"html(transform-origin:0 100%;background:#36c"></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:100px;filter:blur(2px);background:#36c"></div>)html"
+        u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:208px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;filter:blur(2px);)html"
+        u8R"html(background:#36c"></div><div class="k" style="left:108px;top:8px;height:60px;)html"
+        u8R"html(filter:blur(2px);background:#36c"></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:20px;background:#3a6">)html"
+        u8R"html(</div><div style="height:0;outline:2px solid #a40;position:relative">)html"
+        u8R"html(<p style="height:70px;background:#fd6">over</p></div>)html"
+        u8R"html(<div style="height:20px;background:#3a6"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:20px;background:#3a6"></div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:0px;outline:2px solid #a40">)html"
+        u8R"html(<p style="height:40px;background:#fd6">over</p></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:0px;outline:2px solid #a40">)html"
+        u8R"html(<p style="height:30px;background:#fd6"></p></div>)html"}});
+    // All of a box's fragments are under those of a box after it.
+    CheckScenesPaintLike(
+      "broken-layer-order",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:0">)html"
+        u8R"html(<div style="position:relative;height:100px;background:#36c"></div></div>)html"
+        u8R"html(<div style="position:relative;left:80px;top:5px;height:30px;background:#c35"></div>)html"
+        u8R"html(</div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px;background:#36c"></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:40px;background:#36c"></div>)html"
+        u8R"html(<div class="k" style="left:88px;top:13px;height:30px;background:#c35"></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><div style="height:0">ab <span )html"
+        u8R"html(style="position:relative">cd<b style="display:block;height:100px;background:#36c">)html"
+        u8R"html(</b></span></div><div style="position:relative;left:80px;top:15px;height:30px;)html"
+        u8R"html(background:#c35"></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px">ab cd</div>)html"
+        u8R"html(<div class="k" style="left:8px;top:28px;height:40px;background:#36c"></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px;background:#36c"></div>)html"
+        u8R"html(<div class="k" style="left:88px;top:23px;height:30px;background:#c35"></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: lines that columns break apart",
+            "[FragmentPainting][css-break-3:break-decoration]")
+  {
+    // An inline box is sliced along its lines from column to column, and outlined in each; one that's
+    // positioned is painted in all of them.
+    CheckScenesPaintLike(
+      "broken-lines",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><p>Some text with <span style="border:2px )html"
+        u8R"html(solid #a40;background:linear-gradient(135deg,#c35,#fd6 50%,#238);padding:0 3px;)html"
+        u8R"html(color:#fff">an inline box that goes over several lines and columns of it</span> and )html"
+        u8R"html(more.</p></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px;overflow:hidden">)html"
+        u8R"html(<p>Some text with <span style="border:2px solid #a40;)html"
+        u8R"html(background:linear-gradient(135deg,#c35,#fd6 50%,#238);padding:0 3px;)html"
+        u8R"html(color:#fff">an inline box that goes over several lines and columns of it</span> and )html"
+        u8R"html(more.</p></div><div class="k" style="left:108px;top:8px;height:60px;)html"
+        u8R"html(overflow:hidden"><p style="margin-top:-60px">Some text with <span style="border:2px )html"
+        u8R"html(solid #a40;background:linear-gradient(135deg,#c35,#fd6 50%,#238);padding:0 3px;)html"
+        u8R"html(color:#fff">an inline box that goes over several lines and columns of it</span> and )html"
+        u8R"html(more.</p></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c">Some text with <span style="border:2px )html"
+        u8R"html(solid #a40;background:linear-gradient(135deg,#c35,#fd6 50%,#238);padding:0 3px;)html"
+        u8R"html(color:#fff">an inline box that goes over several lines and columns of it</span> and )html"
+        u8R"html(more.</div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px;overflow:hidden">)html"
+        u8R"html(<p>Some text with <span style="border:2px solid #a40;)html"
+        u8R"html(background:linear-gradient(135deg,#c35,#fd6 50%,#238);padding:0 3px;)html"
+        u8R"html(color:#fff">an inline box that goes over several lines and columns of it</span> and )html"
+        u8R"html(more.</p></div><div class="k" style="left:108px;top:8px;height:60px;)html"
+        u8R"html(overflow:hidden"><p style="margin-top:-60px">Some text with <span style="border:2px )html"
+        u8R"html(solid #a40;background:linear-gradient(135deg,#c35,#fd6 50%,#238);padding:0 3px;)html"
+        u8R"html(color:#fff">an inline box that goes over several lines and columns of it</span> and )html"
+        u8R"html(more.</p></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><p>ab <span style="outline:2px solid )html"
+        u8R"html(#a40">cd ef<br>gh ij<br>kl mn<br>op qr</span> st</p></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px">)html"
+        u8R"html(<p>ab <span style="outline:2px solid #a40">cd ef<br>gh ij<br>kl mn</span></p></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px"><p>)html"
+        u8R"html(<span style="outline:2px solid #a40">op qr</span> st</p></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c">ab <span style="outline:2px solid #a40">cd )html"
+        u8R"html(ef<br>gh ij<br>kl mn<br>op qr</span> st</div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px">)html"
+        u8R"html(<p>ab <span style="outline:2px solid #a40">cd ef<br>gh ij<br>kl mn</span></p></div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px"><p>)html"
+        u8R"html(<span style="outline:2px solid #a40">op qr</span> st</p></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c">ab cd<br>ef gh<br>ij kl<br>mn <span )html"
+        u8R"html(style="position:relative;top:2px;background:#fc8">op qr<br>st uv</span> wx</div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px">ab cd<br>ef gh<br>ij kl</div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px">mn <span )html"
+        u8R"html(style="position:relative;top:2px;background:#fc8">op qr<br>st uv</span> wx</div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><p>ab cd<br>ef gh<br>ij kl<br>mn <span )html"
+        u8R"html(style="position:relative;top:2px;background:#fc8">op qr<br>st uv</span> wx</p></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px">ab cd<br>ef gh<br>ij kl</div>)html"
+        u8R"html(<div class="k" style="left:108px;top:8px;height:60px">mn <span )html"
+        u8R"html(style="position:relative;top:2px;background:#fc8">op qr<br>st uv</span> wx</div>)html"}});
+    // Only the first line takes the first line's style.
+    CheckScenesPaintLike(
+      "broken-first-line",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}.f::first-line{background:#fd6;color:#a40}</style><div class="c">)html"
+        u8R"html(<p class="f" style="padding-top:50px">ab cd<br>ef gh<br>ij kl<br>mn</p></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}.f::first-line{background:#fd6;)html"
+        u8R"html(color:#a40}</style><div class="k" style="left:108px;top:8px;height:60px">)html"
+        u8R"html(<p class="f">ab cd<br>ef gh<br>ij kl</p></div><div class="k" style="left:208px;)html"
+        u8R"html(top:8px;height:60px"><p>mn</p></div>)html"}});
+    // What can't break is whole in the column it starts in.
+    CheckScenesPaintLike(
+      "tall-image",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.c{width:290px;columns:3;column-gap:10px;height:60px;)html"
+        u8R"html(column-fill:auto}</style><div class="c"><img style="display:block;)html"
+        u8R"html(border:5px solid #238;background:#fd6;width:40px;height:80px"><p>after</p></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}.k{position:absolute;width:90px}</style>)html"
+        u8R"html(<div class="k" style="left:8px;top:8px;height:60px">)html"
+        u8R"html(<img style="display:block;border:5px solid #238;background:#fd6;width:40px;)html"
+        u8R"html(height:80px"></div><div class="k" style="left:108px;top:8px;height:60px">)html"
+        u8R"html(<p>after</p></div>)html"}});
   }
 }

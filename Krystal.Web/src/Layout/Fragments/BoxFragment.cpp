@@ -91,6 +91,28 @@ namespace krys::web::layout
     }
   }
 
+  void LineFragment::MoveBy(LayoutSize offset) noexcept
+  {
+    LineBoxRect.Move(offset);
+    ContentTop += offset.Height();
+    ContentBottom += offset.Height();
+    RootInlineBoxRect.Move(offset);
+    ScrollableOverflow.Move(offset);
+    if (EllipsisRect)
+    {
+      EllipsisRect->Move(offset);
+    }
+    for (auto &item : Items)
+    {
+      item.Rect.Move(offset);
+      item.InkOverflow.Move(offset);
+      item.TextLeft += offset.Width().ToFloat();
+      item.TextTop += offset.Height().ToFloat();
+      item.LineLeft += offset.Width().ToFloat();
+      item.LineRight += offset.Width().ToFloat();
+    }
+  }
+
   const css::ComputedStyle &InlineFragment::Style() const noexcept
   {
     return IsOnFirstLine ? GeneratingBox->FirstLineStyle() : GeneratingBox->Style();

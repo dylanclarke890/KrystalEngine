@@ -7,6 +7,8 @@
 #include "Krystal.Core/Types/Null.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
+#include <compare>
+
 namespace krys::web::layout
 {
   /// @brief How well a place in a flow suits an unforced break, from the worst up.
@@ -44,6 +46,15 @@ namespace krys::web::layout
   class ColumnFlow
   {
   public:
+    /// @brief One of its columns: which of its set's it is.
+    struct Column
+    {
+      size_t Set {0};
+      uint32 Index {0};
+
+      KRYS_NODISCARD friend constexpr auto operator<=>(const Column &, const Column &) noexcept = default;
+    };
+
     /// @brief The columns between two spanners, or before the first or after the last: all as high.
     struct Set
     {
@@ -57,6 +68,9 @@ namespace krys::web::layout
 
       /// @brief Its columns' height, or 0 while balancing hasn't found one.
       LayoutUnit ColumnHeight;
+
+      /// @brief Where the last of its columns that anything came to starts in the flow.
+      LayoutUnit LastColumnTop;
 
       /// @brief How many columns it takes to show its part of the flow.
       KRYS_NODISCARD uint32 ColumnCount() const noexcept;
@@ -137,8 +151,9 @@ namespace krys::web::layout
       bool _hasOverflowed {false};
 
       /// @brief How far down what has come to its set reaches, which may be further than where the flow goes
-      /// on.
+      /// on, and where the last column that anything came to starts.
       LayoutUnit _lowestBottom;
+      LayoutUnit _lastColumnTop;
 
       /// @brief Where what has nowhere good to break so far started, while the columns have no height.
       LayoutUnit _unbrokenTop;
@@ -217,7 +232,10 @@ namespace krys::web::layout
     /// @brief Takes something @p height high that can't break, at @p offset, with @p appeal to a break before
     /// it, if that's where it goes. Returns where it goes: if that's elsewhere, it's yet to be taken, and may
     /// be another height there.
-    KRYS_NODISCARD LayoutUnit TryPlace(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal) noexcept;
+    /// @param appealInColumnBefore The appeal to that break if what's above it in its column were in the
+    /// column before, when that's not the same.
+    KRYS_NODISCARD LayoutUnit TryPlace(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal,
+                                       Maybe<BreakAppeal> appealInColumnBefore = null) noexcept;
 
     /// @brief Takes something as TryPlace does that's @p height high wherever it goes. Returns where it goes.
     KRYS_NODISCARD LayoutUnit Place(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal) noexcept;
@@ -247,6 +265,9 @@ namespace krys::web::layout
 
     /// @brief Whether a column starts at @p offset, the first of its set aside.
     KRYS_NODISCARD bool StartsColumn(LayoutUnit offset) const noexcept;
+
+    /// @brief The column that it has got to, which what came last is in, or ends in.
+    KRYS_NODISCARD Column CurrentColumn() const noexcept;
 
     /// @brief Starts a box with `break-inside: avoid`, whose content comes next: next to what's outside it,
     /// its break points are ones to avoid.
@@ -288,6 +309,11 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit OffsetLessOverflowSince(const Position &position,
                                                       LayoutUnit offset) const noexcept;
 
+    /// @brief How much further down its column something that has overflowed it since @p position reaches
+    /// than
+    /// @p offset, counting all of what has, or 0.
+    KRYS_NODISCARD LayoutUnit OverflowBelow(const Position &position, LayoutUnit offset) const noexcept;
+
   private:
     KRYS_NODISCARD const Set &CurrentSet() const noexcept
     {
@@ -322,17 +348,14 @@ namespace krys::web::layout
 
     void RecordShortage(LayoutUnit shortage) noexcept;
 
-    /// @brief Adds something reaching down to @p bottom to what comes first in its column, if there's no
-    /// good place to break before it, or else ends that.
+    /// @brief Adds something reaching down to @p bottom to what comes first in its column, if there'd be no
+    /// good place to break before it in the column before, or else ends that.
     void ExtendFirstRun(LayoutUnit offset, LayoutUnit bottom, BreakAppeal appeal) noexcept;
 
     void EndFirstRun() noexcept;
 
-    /// @brief Keeps what balancing goes by for the current set.
-    void StoreBalance() noexcept;
-
-    /// @brief Ends the current set's last run at @p bottom.
-    void AddRun(LayoutUnit bottom) noexcept;
+    /// @brief Ends the current set at @p bottom, keeping what balancing goes by for it.
+    void EndSet(LayoutUnit bottom) noexcept;
 
     /// @brief The height to try first for the columns of @p set: what its tallest run needs, after sharing
     /// the breaks that forced ones leave over.

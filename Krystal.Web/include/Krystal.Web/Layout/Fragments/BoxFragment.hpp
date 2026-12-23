@@ -87,6 +87,11 @@ namespace krys::web::layout
 
     bool IsLastForBox {true};
 
+    /// @brief For an inline box, how much of it, along its lines, is on those of its block container's
+    /// fragments in earlier and later columns.
+    LayoutUnit LengthInColumnsBefore;
+    LayoutUnit LengthInColumnsAfter;
+
     /// @brief Whether it's on its block container's first formatted line, where it takes its box's first-line
     /// style (`::first-line`).
     bool IsOnFirstLine {false};
@@ -127,7 +132,11 @@ namespace krys::web::layout
     /// @brief The block inside an inline box that it's a line of its own for, if it is.
     CheckedPtr<const Box> HeldBlock;
 
-    /// @brief Whether it's the first line after a column break in a multi-column container's flow.
+    /// @brief Whether it's its block container's first line, whose root inline box takes its `::first-line`
+    /// style.
+    bool IsFirst {false};
+
+    /// @brief Whether it's the first of its block container's lines in a column after the first with any.
     bool IsFirstAfterColumnBreak {false};
 
     /// @brief How far its content reaches for scrolling, relative to the block container's border box.
@@ -139,6 +148,10 @@ namespace krys::web::layout
     utf8_string EllipsisText;
 
     List<InlineFragment> Items;
+
+    /// @brief Moves it and what's on it by @p offset, in the logical coordinates that lines are laid out in:
+    /// along the line, and across it.
+    void MoveBy(LayoutSize offset) noexcept;
   };
 
   /// @brief A border a table in the collapsing border model paints over its cells: one side of a cell's.
@@ -169,23 +182,25 @@ namespace krys::web::layout
     Maybe<size_t> Group;
   };
 
-  /// @brief A run of a multi-column container's columns, all as high, which show a part of its flow one
-  /// column-height at a time.
+  /// @brief A row of a multi-column container's columns, all as high, before, between or after its spanners.
   /// @see https://drafts.csswg.org/css-multicol-1/#the-multi-column-model
   struct ColumnSetFragment
   {
     /// @brief Where its columns start, from the container's border box's top.
     LayoutUnit Top;
 
-    /// @brief The part of the container's flow it shows, from the flow's start.
-    LayoutUnit FlowTop;
-
-    LayoutUnit FlowBottom;
-
     LayoutUnit ColumnHeight;
 
-    /// @brief How many columns it takes to show that part.
+    /// @brief How many columns its part of the container's content takes.
     uint32 ColumnCount {1};
+  };
+
+  /// @brief A box that columns break, as if they didn't: what its fragments make end to end.
+  /// @see https://drafts.csswg.org/css-break-3/#joining-boxes
+  struct UnbrokenBox
+  {
+    LayoutRect BorderBox;
+    LayoutRect ContentBox;
   };
 
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
@@ -198,27 +213,35 @@ namespace krys::web::layout
     /// @brief The border box, relative to the parent fragment's border box.
     LayoutRect BorderBoxRect;
 
+    /// @brief Where columns break its box, whether it's the first or the last of the box's fragments, which
+    /// have its block-start and block-end borders and padding. A fragment with neither and no height only
+    /// holds what goes on past the box's end in another column.
+    /// @see https://drafts.csswg.org/css-break-3/#box-splitting
+    bool IsFirstForBox {true};
+
+    bool IsLastForBox {true};
+
+    /// @brief If its box has more than one fragment, that box as if it weren't broken, relative to this one's
+    /// border box: its borders and backgrounds are drawn there, and sliced.
+    Maybe<UnbrokenBox> Unbroken;
+
     /// @brief For a multi-column container, its columns' width and the gap between them, and its column
-    /// sets. The fragments in its flow are laid out in one column as high as the flow, from its content box's
-    /// top left, and painted a column-height at a time in its columns.
+    /// sets. It holds the fragments that each of its columns has of the boxes in it, one column after
+    /// another, where they are in it.
     LayoutUnit ColumnWidth;
 
     LayoutUnit ColumnGap;
 
     List<ColumnSetFragment> ColumnSets;
 
-    /// @brief Whether its lines have been pushed past the edges of the columns it's in, so that each is in
-    /// one.
-    bool HasLinesInColumns {false};
-
-    /// @brief Whether it's a spanner, which a multi-column container's fragment holds with its flow's
-    /// fragments, from its border box, and paints outside its columns.
+    /// @brief Whether it's a spanner, which a multi-column container's fragment holds between its columns'
+    /// fragments, whatever block or inline box it's in.
     bool IsColumnSpanner {false};
 
     /// @brief The content box, relative to the border box.
     LayoutRect ContentBoxRect;
 
-    /// @brief Its used margins, which its margin box takes in.
+    /// @brief Its box's used margins, which its margin box takes in.
     RectEdges<LayoutUnit> Margin;
 
     /// @brief The fragments of block-level children, and of the floats, atomic inline-level boxes and

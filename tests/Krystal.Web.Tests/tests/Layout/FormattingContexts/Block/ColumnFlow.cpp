@@ -213,6 +213,86 @@ namespace krys::web::layout::tests
     CHECK_FALSE(flow.IsRestarting());
   }
 
+  TEST_CASE("ColumnFlow: how far something higher than its column reaches past what it's in",
+            "[Layout][ColumnFlow][css-break-3:box-splitting]")
+  {
+    // Offsets count all of the height of what's before them.
+    auto flow = FilledColumns();
+    auto start = flow.CurrentPosition();
+    CHECK(flow.Place(0_lu, 70_lu, BreakAppeal::LastResort) == 0_lu);
+    CHECK(flow.OverflowBelow(start, 30_lu) == 40_lu);
+    CHECK(flow.OverflowBelow(start, 60_lu) == 10_lu);
+    CHECK(flow.OverflowBelow(start, 70_lu) == 0_lu);
+    CHECK(flow.OverflowBelow(flow.CurrentPosition(), 30_lu) == 0_lu);
+    CHECK(flow.Place(50_lu, 80_lu, BreakAppeal::Allowed) == 50_lu);
+    CHECK(flow.OverflowBelow(start, 60_lu) == 10_lu);
+    CHECK(flow.OverflowBelow(start, 100_lu) == 50_lu);
+    CHECK(flow.OverflowBelow(start, 160_lu) == 0_lu);
+    // Not in the columns before its own.
+    flow = FilledColumns();
+    CHECK(flow.Place(0_lu, 20_lu, BreakAppeal::LastResort) == 0_lu);
+    CHECK(flow.Place(20_lu, 70_lu, BreakAppeal::Allowed) == 50_lu);
+    CHECK(flow.OverflowBelow(start, 40_lu) == 0_lu);
+    CHECK(flow.OverflowBelow(start, 60_lu) == 60_lu);
+  }
+
+  TEST_CASE("ColumnFlow: the column that what came last is in", "[Layout][ColumnFlow]")
+  {
+    using Column = ColumnFlow::Column;
+    auto flow = FilledColumns();
+    CHECK(flow.CurrentColumn() == Column {0, 0});
+    CHECK(flow.Place(0_lu, 50_lu, BreakAppeal::LastResort) == 0_lu);
+    CHECK(flow.CurrentColumn() == Column {0, 0});
+    // Something with no height fits at the end of it, and what has one starts the next at the same offset.
+    CHECK(flow.Place(50_lu, 0_lu, BreakAppeal::Allowed) == 50_lu);
+    CHECK(flow.CurrentColumn() == Column {0, 0});
+    CHECK(flow.Place(50_lu, 70_lu, BreakAppeal::Allowed) == 50_lu);
+    CHECK(flow.CurrentColumn() == Column {0, 1});
+    // But not after something higher than it.
+    CHECK(flow.Place(120_lu, 0_lu, BreakAppeal::Allowed) == 100_lu);
+    CHECK(flow.CurrentColumn() == Column {0, 2});
+    CHECK(flow.Fill(100_lu, 230_lu) == 230_lu);
+    CHECK(flow.CurrentColumn() == Column {0, 4});
+    CHECK(flow.ReturnTo(110_lu) == 110_lu);
+    CHECK(flow.CurrentColumn() == Column {0, 2});
+    // The columns before a spanner are balanced, so everything is in one until they have a height.
+    flow = ColumnFlow(2, 2, 50_lu, null, false);
+    flow.BeginPass();
+    CHECK(flow.Place(0_lu, 120_lu, BreakAppeal::LastResort) == 0_lu);
+    CHECK(flow.CurrentColumn() == Column {0, 0});
+    CHECK(flow.BeginSet(1, 120_lu) == 120_lu);
+    CHECK(flow.CurrentColumn() == Column {1, 0});
+    CHECK(flow.Place(120_lu, 40_lu, BreakAppeal::LastResort) == 120_lu);
+    CHECK(flow.Place(160_lu, 20_lu, BreakAppeal::Allowed) == 170_lu);
+    CHECK(flow.CurrentColumn() == Column {1, 1});
+    CHECK(Column {1, 0} > Column {0, 4});
+  }
+
+  TEST_CASE("ColumnFlow: empty boxes after forced breaks have columns",
+            "[Layout][ColumnFlow][css-break-3:forced-breaks]")
+  {
+    // Their runs leave fewer columns to share the others over.
+    auto flow = BalancedColumns(3);
+    auto layOut = [&]
+    {
+      CHECK(flow.Place(0_lu, 20_lu, BreakAppeal::LastResort) == 0_lu);
+      CHECK(flow.Place(20_lu, 20_lu, BreakAppeal::Allowed) == 20_lu);
+      auto next = flow.ForceBreak(40_lu);
+      REQUIRE(next);
+      CHECK(flow.Place(*next, 0_lu, BreakAppeal::Allowed) == *next);
+      auto last = flow.ForceBreak(*next);
+      REQUIRE(last);
+      CHECK(flow.Place(*last, 0_lu, BreakAppeal::Allowed) == *last);
+      flow.EndFlow(*last);
+      return flow.EndPass();
+    };
+    CHECK(layOut());
+    CHECK(flow.Sets().front().ColumnHeight == 40_lu);
+    flow.BeginPass();
+    CHECK_FALSE(layOut());
+    CHECK(flow.Sets().front().ColumnCount() == 3);
+  }
+
   TEST_CASE("ColumnFlow: a break where a column ends comes by itself",
             "[Layout][ColumnFlow][css-break-3:unforced-breaks]")
   {
@@ -558,6 +638,29 @@ namespace krys::web::layout::tests
     flow.EndFlow(58_lu);
     CHECK(flow.EndPass());
     CHECK(flow.Sets().front().ColumnHeight == 33_lu);
+  }
+
+  TEST_CASE("ColumnFlow: what could go back to the column before without what comes after it",
+            "[Layout][ColumnFlow][css-multicol-1:cf][css-break-3:widows-orphans]")
+  {
+    auto height = [](Maybe<BreakAppeal> appealInColumnBefore)
+    {
+      auto flow = BalancedColumns(2);
+      CHECK(flow.Place(0_lu, 100_lu, BreakAppeal::LastResort) == 0_lu);
+      flow.EndFlow(100_lu);
+      (void)flow.EndPass();
+      flow.BeginPass();
+      CHECK(flow.Place(0_lu, 90_lu, BreakAppeal::LastResort) == 0_lu);
+      CHECK(flow.Place(90_lu, 20_lu, BreakAppeal::Allowed) == 100_lu);
+      CHECK(flow.TryPlace(120_lu, 20_lu, BreakAppeal::TooFewLines, appealInColumnBefore) == 120_lu);
+      CHECK(flow.Place(140_lu, 90_lu, BreakAppeal::Allowed) == 200_lu);
+      flow.EndFlow(290_lu);
+      CHECK(flow.EndPass());
+      return flow.Sets().front().ColumnHeight;
+    };
+    // Its column can break before what comes after it in neither, or could in the one before.
+    CHECK(height(null) == 130_lu);
+    CHECK(height(BreakAppeal::Allowed) == 110_lu);
   }
 
   TEST_CASE("ColumnFlow: columns before and after spanners",
