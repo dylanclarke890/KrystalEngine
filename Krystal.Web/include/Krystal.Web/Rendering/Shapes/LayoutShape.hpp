@@ -78,6 +78,15 @@ namespace krys::web
                                                                 WritingMode writingMode,
                                                                 float logicalMargin) noexcept;
 
+    /// @brief These shapes are in the coordinates they're given in, with @p margin around them.
+    KRYS_NODISCARD static Ref<const LayoutShape> CreateRoundedRect(const RoundedRect &roundedRect,
+                                                                   float margin) noexcept;
+
+    KRYS_NODISCARD static Ref<const LayoutShape> CreateEllipse(const PointF &center, const SizeF &radii,
+                                                               float margin) noexcept;
+
+    KRYS_NODISCARD static Ref<const LayoutShape> CreatePolygon(List<PointF> vertices, float margin) noexcept;
+
     virtual ~LayoutShape() noexcept = default;
 
     KRYS_NODISCARD virtual LayoutRect ShapeMarginLogicalBoundingBox() const noexcept = 0;

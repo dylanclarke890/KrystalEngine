@@ -235,6 +235,28 @@ namespace krys::web
     return shape;
   }
 
+  Ref<const LayoutShape> LayoutShape::CreateRoundedRect(const RoundedRect &roundedRect, float margin) noexcept
+  {
+    auto shape = CreateInsetShape(roundedRect);
+    shape->_margin = margin;
+    return shape;
+  }
+
+  Ref<const LayoutShape> LayoutShape::CreateEllipse(const PointF &center, const SizeF &radii,
+                                                    float margin) noexcept
+  {
+    auto shape = CreateEllipseShape(center, radii, 0.f);
+    shape->_margin = margin;
+    return shape;
+  }
+
+  Ref<const LayoutShape> LayoutShape::CreatePolygon(List<PointF> vertices, float margin) noexcept
+  {
+    auto shape = CreatePolygonShape(krys::move(vertices), 0.f);
+    shape->_margin = margin;
+    return shape;
+  }
+
   bool LayoutShape::ShouldFlipStartAndEndPoints(WritingMode writingMode) noexcept
   {
     // Start and end flip in horizontal/vertical/sideways-rl with RTL and sideways-lr with LTR (line is either

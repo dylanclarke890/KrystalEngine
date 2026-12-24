@@ -92,6 +92,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Layout/Floats/FloatingContext.hpp"
+#include "Krystal.Web/Layout/Floats/FloatShape.hpp"
 #include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ColumnFlow.hpp"
@@ -12195,10 +12196,12 @@ namespace krys::web::layout
       /// from @p contentLeft to @p contentRight, reaches between the floats beside it.
       KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
         LineBesideFloats(const ElementBox &parent, LayoutUnit contentLeft, LayoutUnit contentRight,
-                         LayoutUnit top, LayoutUnit bottom, const PlacedFloats &placedFloats) const noexcept
+                         LayoutUnit top, LayoutUnit bottom, const PlacedFloats &placedFloats,
+                         FloatingContext::FloatEdges floatEdges) const noexcept
       {
-        auto constraints = FloatingContext(parent, *_layoutState, placedFloats)
-                             .GetConstraints(top, bottom, FloatingContext::MayBeAboveLastFloat::Yes);
+        auto constraints =
+          FloatingContext(parent, *_layoutState, placedFloats)
+            .GetConstraints(top, bottom, FloatingContext::MayBeAboveLastFloat::Yes, floatEdges);
         auto left = constraints.Start ? Maybe<LayoutUnit>(constraints.Start->X) : null;
         auto right = constraints.End ? Maybe<LayoutUnit>(constraints.End->X) : null;
         if (!parent.Style().GetWritingMode().IsBidiLTR())
@@ -12252,8 +12255,9 @@ namespace krys::web::layout
         };
         for (auto candidateTop = top;;)
         {
-          auto [lineLeft, lineRight] = LineBesideFloats(parent, contentLeft, contentRight, candidateTop,
-                                                        candidateTop + height, placedFloats);
+          auto [lineLeft, lineRight] =
+            LineBesideFloats(parent, contentLeft, contentRight, candidateTop, candidateTop + height,
+                             placedFloats, FloatingContext::FloatEdges::MarginBox);
           if (lineLeft == contentLeft && lineRight == contentRight)
           {
             return {candidateTop, placeIn(contentLeft, contentRight), null};
@@ -12302,8 +12306,8 @@ namespace krys::web::layout
                                                      const PlacedFloats &placedFloats) const noexcept
       {
         const auto &style = parent.Style();
-        auto [left, right] =
-          LineBesideFloats(parent, line.X(), line.MaxX(), line.Y(), line.Y(), placedFloats);
+        auto [left, right] = LineBesideFloats(parent, line.X(), line.MaxX(), line.Y(), line.Y(), placedFloats,
+                                              FloatingContext::FloatEdges::Shape);
         auto isFirstLine = true;
         for (const auto *sibling = child.PreviousSibling(); sibling; sibling = sibling->PreviousSibling())
         {
@@ -12320,6 +12324,32 @@ namespace krys::web::layout
                           0_lu);
       }
 
+      /// @brief Gives @p box, if it's a float, the shape its `shape-outside` has content flow around, now
+      /// that it's laid out as @p laidOut in a containing block @p containingBlockWidth wide.
+      static void SetFloatShape(const ElementBox &box, const LaidOutBlockBox &laidOut,
+                                LayoutUnit containingBlockWidth) noexcept
+      {
+        if (!box.IsFloatingPositioned() || (box.Style().ShapeOutside().IsNone() && !box.Shape()))
+        {
+          return;
+        }
+        auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+        auto ownWritingMode = box.Style().GetWritingMode();
+        auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+        auto physical = [](const BlockLayoutEdges &logical, WritingMode writingMode)
+        {
+          return BlockLayoutPhysicalEdges({logical.Top, logical.Right, logical.Bottom, logical.Left},
+                                          writingMode);
+        };
+        auto size = laidOut.Fragment.BorderBoxRect.Size();
+        const_cast<ElementBox &>(box).SetShape(
+          MakeFloatShape(box.Style(),
+                         {flowWritingMode.IsVertical() ? size.TransposedSize() : size,
+                          physical(laidOut.Margin, flowWritingMode), physical(edges.Border, ownWritingMode),
+                          physical(edges.Padding, ownWritingMode)},
+                         flowWritingMode, containingBlockWidth));
+      }
+
       /// @brief Places a float child of @p parent, whose content box starts at @p contentLeft and is @p width
       /// wide, from its static position @p staticTop, and adds its fragment to @p fragment.
       /// @see https://www.w3.org/TR/CSS2/visuren.html#float-position
@@ -12330,6 +12360,7 @@ namespace krys::web::layout
         auto laidOut =
           LayoutBlockBox(floatBox, width, containingBlockHeight, contentLeft,
                          staticTop + ResolveBlockLayoutBoxEdges(floatBox, width).Margin.Top, placedFloats);
+        SetFloatShape(floatBox, laidOut, width);
         auto &geometry = _layoutState->EnsureGeometryForBox(floatBox);
         auto floatingContext = FloatingContext(parent, *_layoutState, placedFloats);
         auto topLeft = floatingContext.PositionForFloat(floatBox, geometry, {contentLeft, width});
@@ -12441,7 +12472,8 @@ namespace krys::web::layout
             auto columnEnd = columnFlow.EndOfColumnAt(columnFlowTop + rect.Y());
             if (floatBox.Shape() || marginBottom <= columnEnd)
             {
-              // FIXME: A float with a shape isn't placed again in its later columns.
+              // FIXME: A float with a shape isn't placed again in its later columns, nor given a shape for
+              // each piece by `box-decoration-break: clone`.
               cutAt(bottom);
               geometry.SetVerticalMargin({geometry.MarginBefore(), marginBottom - bottom});
               return extent;
@@ -12492,6 +12524,7 @@ namespace krys::web::layout
         }
         auto laidOut = LayoutBlockBox(box, width, ContainingBlockHeight(box), 0_lu, 0_lu, *unusedFloats, null,
                                       insetContentWidth);
+        SetFloatShape(box, laidOut, width);
         if (ListBoxOf(_tree.GeneratingElement(box)))
         {
           // A list box's is a little above its bottom margin edge, as the render tree gives it, or at it with

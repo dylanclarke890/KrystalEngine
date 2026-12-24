@@ -3640,6 +3640,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Fragments/SVGTextFragment.hpp
   include/Krystal.Web/Layout/LayoutTree/BoxTree.hpp
   include/Krystal.Web/Layout/Floats/FloatAvoider.hpp
+  include/Krystal.Web/Layout/Floats/FloatShape.hpp
   include/Krystal.Web/Layout/Floats/FloatingContext.hpp
   include/Krystal.Web/Layout/Floats/PlacedFloats.hpp
   include/Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp
@@ -3762,6 +3763,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/Fragments/SVGTextFragment.cpp
   src/Layout/LayoutTree/BoxTree.cpp
   src/Layout/Floats/FloatAvoider.cpp
+  src/Layout/Floats/FloatShape.cpp
   src/Layout/Floats/FloatingContext.cpp
   src/Layout/Floats/PlacedFloats.cpp
   src/Layout/FormattingContexts/Block/BlockFormattingState.cpp

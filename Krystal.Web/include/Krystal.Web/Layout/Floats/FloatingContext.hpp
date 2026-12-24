@@ -96,8 +96,17 @@ namespace krys::web::layout
       return _placedFloats.GetList().empty();
     }
 
+    /// @brief What's kept clear of a float: its shape, for lines, or its margin box, for the boxes that
+    /// establish formatting contexts.
+    enum class FloatEdges : bool
+    {
+      Shape,
+      MarginBox,
+    };
+
     KRYS_NODISCARD Constraints GetConstraints(LayoutUnit candidateTop, LayoutUnit candidateBottom,
-                                              MayBeAboveLastFloat mayBeAboveLastFloat) const noexcept;
+                                              MayBeAboveLastFloat mayBeAboveLastFloat,
+                                              FloatEdges floatEdges = FloatEdges::Shape) const noexcept;
 
     KRYS_NODISCARD PlacedFloats::Item MakeFloatItem(const Box &floatBox, const BoxGeometry &boxGeometry,
                                                     Maybe<size_t> line = null) const noexcept;

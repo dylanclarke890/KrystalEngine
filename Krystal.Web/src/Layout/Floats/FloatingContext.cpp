@@ -483,9 +483,10 @@ namespace krys::web::layout
     return null;
   }
 
-  FloatingContext::Constraints
-    FloatingContext::GetConstraints(LayoutUnit candidateTop, LayoutUnit candidateBottom,
-                                    MayBeAboveLastFloat mayBeAboveLastFloat) const noexcept
+  FloatingContext::Constraints FloatingContext::GetConstraints(LayoutUnit candidateTop,
+                                                               LayoutUnit candidateBottom,
+                                                               MayBeAboveLastFloat mayBeAboveLastFloat,
+                                                               FloatEdges floatEdges) const noexcept
   {
     if (IsEmpty())
     {
@@ -532,7 +533,7 @@ namespace krys::web::layout
         return null;
       }
 
-      if (auto *shape = floatItem.Shape())
+      if (auto *shape = floatItem.Shape(); shape && floatEdges == FloatEdges::Shape)
       {
         // Shapes are relative to the border box.
         auto borderRect = floatItem.AbsoluteBorderBoxRect();
