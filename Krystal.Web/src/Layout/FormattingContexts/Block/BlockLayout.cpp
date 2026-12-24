@@ -3483,6 +3483,9 @@ namespace krys::web::layout
       /// @brief What the last row of each flex container and grid in a column flow asks for after it.
       HashMap<const Box *, ColumnBreak> _breaksAfterRows;
 
+      /// @brief Where the rows of flex containers in a column flow end in their border boxes.
+      HashMap<const Box *, LayoutUnit> _endsOfRows;
+
       /// @brief What the first rows of flex containers and grids ask for before them, where that's not what
       /// their first items do.
       HashMap<const Box *, ColumnBreak> _breaksBeforeRows;
@@ -5317,8 +5320,19 @@ namespace krys::web::layout
           // What's below its content comes to the flow after that: the rest of its height, where that can
           // break, and its bottom border and padding, which don't come apart from what's right above them.
           auto endOfContent = columnFlowTop + contentBottom;
+          // A flex container's rows can reach further than its content does.
+          if (auto rows = _endsOfRows.find(&box); columnFlow->CloneCount() && rows != _endsOfRows.end())
+          {
+            endOfContent = std::max(endOfContent, columnFlowTop + rows->second);
+          }
           auto spaceBelow = border.Bottom + padding.Bottom;
-          auto unbrokenEnd = columnFlowTop + contentTop - overflowAbove + height;
+          auto contentStart = columnFlowTop + contentTop - overflowAbove;
+          // The height its content takes has what's cloned at the ends of columns in it; its own hasn't.
+          auto clonedEnd =
+            ClonesDecorations(box) && definiteHeight ? columnFlow->EndOfLastClone() : Maybe<LayoutUnit> {};
+          auto unbrokenEnd = clonedEnd                 ? *clonedEnd
+                             : height == contentHeight ? contentStart + height
+                                                       : columnFlow->EndOfHeight(contentStart, height);
           auto end = columnFlow->OffsetLessOverflowSince(columnFlowPosition, unbrokenEnd);
           auto endWithSpaceBelow =
             columnFlow->OffsetLessOverflowSince(columnFlowPosition, unbrokenEnd + spaceBelow);
@@ -5331,11 +5345,17 @@ namespace krys::web::layout
           if (hasGap)
           {
             bottom =
-              columnFlow->Fill(endOfContent, end, endOfContent == columnFlowTop + contentTop, spaceBelow);
+              columnFlow->Fill(endOfContent, endOfContent + columnFlow->HeightBetween(endOfContent, end),
+                               endOfContent == columnFlowTop + contentTop, spaceBelow);
           }
           else if (end < endOfContent)
           {
             bottom = columnFlow->ReturnTo(end);
+          }
+          // The last time, its decorations are just its own.
+          if (ClonesDecorations(box) && columnFlow->CloneCount())
+          {
+            columnFlow->EndClones(columnFlow->CloneCount() - 1);
           }
           if (bottom > end && !hasGap)
           {
@@ -5348,6 +5368,12 @@ namespace krys::web::layout
             // They're beside what overflows its column, which they overflow no further.
             placement.Overflow += end + spaceBelow - endWithSpaceBelow;
             bottom = endWithSpaceBelow - spaceBelow;
+          }
+          else if (spaceBelow > 0 && ClonesDecorations(box) && columnFlow->HasOverflowed())
+          {
+            // They'd be in its last column wherever that ends, so they're below what overflows it there.
+            placement.Overflow += spaceBelow;
+            bottom -= spaceBelow;
           }
           else if (spaceBelow > 0)
           {
@@ -5761,15 +5787,31 @@ namespace krys::web::layout
                             && columnFlowTop + top + *height + edges.VerticalBorderAndPadding()
                                  <= columnFlow.EndOfColumnAt(columnFlowTop + top);
           auto outerConfinement = columnFlow.BeginConfinement(isConfined);
+          auto cloneCount = columnFlow.CloneCount();
+          auto beginClone = [&]
+          {
+            columnFlow.EndClones(cloneCount);
+            // A table's start below its captions, so it sees to them itself.
+            if (ClonesDecorations(child) && !IsBlockLayoutTable(child))
+            {
+              columnFlow.BeginClone(edges.Border.Top + edges.Padding.Top,
+                                    edges.Border.Bottom + edges.Padding.Bottom,
+                                    columnFlowTop + top + spaceAbove, height,
+                                    child.Style().BoxSizing() == css::computed::BoxSizing::BorderBox);
+            }
+          };
+          beginClone();
           auto laidOut = layOut(top);
           while (columnFlow.RestartsAfter(contentPosition))
           {
             // The flow breaks somewhere in it.
             columnFlow.GoBackTo(contentPosition);
             undo();
+            beginClone();
             laidOut = layOut(top);
           }
           columnFlow.EndConfinement(outerConfinement);
+          columnFlow.EndClones(cloneCount);
           if (!columnFlow.IsRestarting() && !PaginatingColumns(child))
           {
             // What it has in columns of its own is in the flow as a whole, broken into rows where it needs to
@@ -5789,12 +5831,23 @@ namespace krys::web::layout
           {
             PlaceBlockInColumns(child, columnFlowTop + top, laidOut, firstColumn, columnFlow.CurrentColumn(),
                                 !spaceAbove);
+            if (ClonesDecorations(child))
+            {
+              _columns->Placements.Blocks[&child].ClonedAbove = edges.Border.Top + edges.Padding.Top;
+            }
             return laidOut;
           }
           // It goes to the next column, or its legend comes with its top border.
           columnFlow.GoBackTo(position);
           undo();
         }
+      }
+
+      /// @brief Whether @p box has its borders and padding in each of its columns.
+      /// @see https://drafts.csswg.org/css-break-3/#break-decoration
+      KRYS_NODISCARD static bool ClonesDecorations(const ElementBox &box) noexcept
+      {
+        return box.Style().BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
       }
 
       KRYS_NODISCARD static bool AvoidsBreaksInside(const ElementBox &box) noexcept
@@ -5814,6 +5867,7 @@ namespace krys::web::layout
                                bool startsWithContent) noexcept
       {
         auto &block = _columns->Placements.Blocks[&box];
+        block.ClonedAbove = null;
         block.Top = top;
         block.Bottom = top + laidOut.Fragment.BorderBoxRect.Height();
         block.First = first;
@@ -6107,8 +6161,11 @@ namespace krys::web::layout
           return place(Maybe<LayoutUnit>(height));
         }
         auto placed = place(Maybe<LayoutUnit> {});
-        auto placedHeight = placed.LaidOut.Fragment.BorderBoxRect.Height();
-        if (placedHeight == height || _columns->Flow.IsRestarting())
+        // What boxes around it clone at the ends of columns isn't in its height.
+        const auto &placedRect = placed.LaidOut.Fragment.BorderBoxRect;
+        auto placedTop = FlowTopOf(item.Box->Parent()) + placedRect.Y();
+        auto placedHeight = _columns->Flow.HeightBetween(placedTop, placedTop + placedRect.Height());
+        if (placedHeight == height || _columns->Flow.IsRestarting() || ClonesDecorations(*item.Box))
         {
           return placed;
         }
@@ -6398,7 +6455,7 @@ namespace krys::web::layout
             rowEnds[item.LastRow] = std::max(rowEnds[item.LastRow], placed.End);
             overflow = std::max(overflow, placed.Overflow);
           }
-          auto rowEnd = rowTop + row.Height - overflow;
+          auto rowEnd = columnFlow.EndOfHeight(containerTop + rowTop, row.Height - overflow) - containerTop;
           if (!row.HasFixedHeight)
           {
             // Where a column cuts off the margins of all the items that reach the row's end, it ends there.
@@ -6423,7 +6480,10 @@ namespace krys::web::layout
             if (item.IsStretched && !placed.Overflow && placed.End < itemEnd)
             {
               const auto &rect = placed.LaidOut.Fragment.BorderBoxRect;
-              placed = placeAt(item, rect.Y(), rect.Height() + itemEnd - placed.End);
+              auto itemTop = containerTop + rect.Y();
+              placed =
+                placeAt(item, rect.Y(),
+                        columnFlow.HeightBetween(itemTop, itemTop + rect.Height() + itemEnd - placed.End));
             }
           }
           for (size_t itemIndex = 0; itemIndex < row.Items.size(); ++itemIndex)
@@ -6437,7 +6497,9 @@ namespace krys::web::layout
           {
             break;
           }
-          end = columnFlow.Fill(containerTop + rowTop, containerTop + rowEnd, true) - containerTop;
+          auto rowHeight = columnFlow.HeightBetween(containerTop + rowTop, containerTop + rowEnd);
+          end =
+            columnFlow.Fill(containerTop + rowTop, containerTop + rowTop + rowHeight, true) - containerTop;
           if (columnFlow.IsRestarting())
           {
             break;
@@ -10617,6 +10679,7 @@ namespace krys::web::layout
               }
             }
             end = PlaceRowsInColumns(*columns, container, contentOrigin.Y(), rows);
+            _endsOfRows.insert_or_assign(&container, end);
           }
           else if (isColumn)
           {
@@ -10689,7 +10752,8 @@ namespace krys::web::layout
                 }
                 SetBreakBeforeRows(*columns, container, breakBefore);
                 _breaksAfterRows.insert_or_assign(&container, breakAfter);
-                end = columnFlow.Fill(top, flowTop + end, true) - flowTop;
+                end =
+                  columnFlow.Fill(top, top + columnFlow.HeightBetween(top, flowTop + end), true) - flowTop;
               }
             }
           }
@@ -11231,6 +11295,11 @@ namespace krys::web::layout
                         - columnFlowTop;
           contentTop = tableBoxTop + border.Top + padding.Top;
           rowGroupTop = contentTop;
+          if (ClonesDecorations(table))
+          {
+            columnFlow.BeginClone(border.Top + padding.Top, border.Bottom + padding.Bottom,
+                                  columnFlowTop + contentTop, null, false);
+          }
           List<ColumnRow> rows;
           List<List<LayoutUnit>> cellTops;
           auto groupTop = contentTop;
@@ -11660,6 +11729,10 @@ namespace krys::web::layout
 
         if (columns)
         {
+          if (ClonesDecorations(table) && columns->Flow.CloneCount())
+          {
+            columns->Flow.EndClones(columns->Flow.CloneCount() - 1);
+          }
           rowGroupTop = columns->Flow.Place(columnFlowTop + rowGroupTop, border.Bottom + padding.Bottom,
                                             BreakAppeal::LastResort)
                         - columnFlowTop;
@@ -12235,7 +12308,7 @@ namespace krys::web::layout
             piece.SetVerticalMargin({});
             piece.SetVerticalBorder({});
             piece.SetVerticalPadding({});
-            for (auto top = columnEnd; top < marginBottom;)
+            for (auto top = columnFlow.StartOfColumnAfter(columnFlowTop + rect.Y()); top < marginBottom;)
             {
               auto pieceEnd = std::min(columnFlow.EndOfColumnAt(top), marginBottom);
               piece.SetContentBoxHeight(pieceEnd - top);
@@ -12244,7 +12317,7 @@ namespace krys::web::layout
               shifts.push_back(BoxGeometry::BorderBoxTopLeft(piece).X()
                                - BoxGeometry::BorderBoxTopLeft(geometry).X());
               placedFloats.Add(floatingContext.MakeFloatItem(floatBox, piece));
-              top = pieceEnd;
+              top = columnFlow.StartOfColumnAfter(top);
             }
             cutAt(columnEnd);
             geometry.SetVerticalMargin({geometry.MarginBefore(), 0_lu});

@@ -380,7 +380,8 @@ namespace krys::web::layout
 
   List<ColumnFragmentBuilder::Piece> ColumnFragmentBuilder::Break(BoxFragment fragment,
                                                                   LayoutUnit containerTop, size_t firstColumn,
-                                                                  Maybe<size_t> onlyColumn) noexcept
+                                                                  Maybe<size_t> onlyColumn,
+                                                                  const List<ClonedSpace> &around) noexcept
   {
     const auto &box = *fragment.GeneratingBox;
     auto rect = fragment.BorderBoxRect;
@@ -411,10 +412,20 @@ namespace krys::web::layout
       bottom = *block->EndBeforeSpanner;
       last = ColumnEndingAt(bottom, first);
     }
+    auto isCloned = !isPinned && block && block->ClonedAbove;
+    auto within = around;
+    // A table's captions below its box aren't cloned.
+    auto captionsBelow =
+      fragment.DecorationRect ? std::max(rect.Height() - fragment.DecorationRect->MaxY(), 0_lu) : 0_lu;
+    auto clonedBelow = isCloned ? rect.Height() - fragment.ContentBoxRect.MaxY() - captionsBelow : 0_lu;
+    if (isCloned)
+    {
+      within.push_back({*block->ClonedAbove, clonedBelow, last});
+    }
     // Absolutely positioned boxes in it can start in a column before it, which has nothing else of it.
     auto firstWithContent = first;
     auto contents = BreakContent(box, std::exchange(fragment.Children, {}), std::exchange(fragment.Lines, {}),
-                                 top, firstWithContent, isPinned);
+                                 top, firstWithContent, isPinned, within);
     contents.resize(std::max(contents.size(), lastWithContent - firstWithContent + 1));
 
     // What has nowhere to break in it makes what holds it as high in its column, unless that ends there.
@@ -425,9 +436,16 @@ namespace krys::web::layout
     {
       auto column = firstWithContent + index;
       const auto &flowColumn = _columns[column];
+      auto spaceAbove = 0_lu;
+      auto spaceBelowIt = 0_lu;
+      for (const auto &space : around)
+      {
+        spaceAbove += column <= space.LastColumn ? space.Above : 0_lu;
+        spaceBelowIt += column < space.LastColumn ? space.Below : 0_lu;
+      }
       auto pieceTop = column < first    ? flowColumn.FlowBottom - flowColumn.FlowTop
                       : column == first ? top - flowColumn.FlowTop
-                                        : 0_lu;
+                                        : spaceAbove;
       auto pieceBottom = pieceTop;
       if (column == last)
       {
@@ -441,7 +459,7 @@ namespace krys::web::layout
         {
           flowBottom = std::min(flowBottom, _placements.ContentBottoms[flowColumn.Set + 1]);
         }
-        auto columnBottom = std::max(pieceTop, flowBottom - flowColumn.FlowTop);
+        auto columnBottom = std::max(pieceTop, flowBottom - flowColumn.FlowTop - spaceBelowIt);
         auto contentBottom = contents[index].Bottom;
         if (column == first)
         {
@@ -450,6 +468,10 @@ namespace krys::web::layout
         auto overflowHere = std::clamp(contentBottom - columnBottom, 0_lu, overflow);
         pieceBottom = columnBottom + overflowHere;
         overflow -= overflowHere;
+        if (isCloned && overflowHere > 0)
+        {
+          pieceBottom = std::max(pieceBottom, contentBottom + clonedBelow);
+        }
       }
       unbrokenHeight += pieceBottom - pieceTop;
       pieces.push_back({column, pieceTop, pieceBottom, {}});
@@ -474,11 +496,37 @@ namespace krys::web::layout
         LayoutRect(rect.X() + shift, piece.Top + relativeOffset.Height(), rect.Width(), height);
       part.IsFirstForBox = fragment.IsFirstForBox && isFirst;
       part.IsLastForBox = fragment.IsLastForBox && isLast;
-      auto contentTop = isFirst ? contentBox.Y() : 0_lu;
-      auto contentBottom = isLast ? height - spaceBelow : height;
+      auto isWhole = isCloned && piece.Column >= first && piece.Column <= last;
+      auto contentTop = isFirst ? contentBox.Y() : isWhole ? *block->ClonedAbove : 0_lu;
+      auto contentBottom = isLast ? height - spaceBelow : isWhole ? height - clonedBelow : height;
       part.ContentBoxRect = LayoutRect(contentBox.X(), contentTop, contentBox.Width(),
                                        std::max(0_lu, contentBottom - contentTop));
-      if (pieces.size() > 1)
+      if (isWhole)
+      {
+        // Each is decorated like a box of its own, but for a fieldset's legend.
+        if (!isFirst)
+        {
+          part.LegendGap = null;
+          part.DecorationRect = null;
+          if (isLast && captionsBelow > 0)
+          {
+            part.DecorationRect = LayoutRect(fragment.DecorationRect->X(), 0_lu,
+                                             fragment.DecorationRect->Width(), height - captionsBelow);
+          }
+        }
+        else if (part.DecorationRect)
+        {
+          part.DecorationRect->SetHeight(height - part.DecorationRect->Y() - (isLast ? captionsBelow : 0_lu));
+        }
+        MoveToFragment(part.CellsBackgroundRect, before);
+        for (auto &tableColumn : part.TableColumns)
+        {
+          tableColumn.Rect.Move(0_lu, -before);
+        }
+        CutCollapsedBorders(part, before);
+        CutColumnSets(part, before);
+      }
+      else if (pieces.size() > 1)
       {
         if (!part.Unbroken)
         {
@@ -548,7 +596,8 @@ namespace krys::web::layout
 
   List<ColumnFragmentBuilder::Content>
     ColumnFragmentBuilder::BreakContent(const Box &box, List<BoxFragment> children, List<LineFragment> lines,
-                                        LayoutUnit top, size_t &firstWithContent, bool isPinned) noexcept
+                                        LayoutUnit top, size_t &firstWithContent, bool isPinned,
+                                        const List<ClonedSpace> &within) noexcept
   {
     auto first = firstWithContent;
     List<Content> contents;
@@ -637,7 +686,9 @@ namespace krys::web::layout
       {
         onlyColumn = childBox.IsOutOfFlowPositioned() && FindBlock(childBox) ? null : Maybe<size_t>(first);
       }
-      for (auto &piece : Break(krys::move(child), top, first, onlyColumn))
+      auto isInFlowOfBox = !childBox.IsOutOfFlowPositioned();
+      for (auto &piece :
+           Break(krys::move(child), top, first, onlyColumn, isInFlowOfBox ? within : List<ClonedSpace> {}))
       {
         if (rowTop)
         {

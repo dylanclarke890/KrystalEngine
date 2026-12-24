@@ -121,6 +121,24 @@ namespace krys::web::layout
       KRYS_NODISCARD ColumnPlace ColumnByIndex(uint32 index) const noexcept;
     };
 
+    /// @brief Where the content box of a box with a height ends, and the column that's in starts.
+    struct CloneEnd
+    {
+      LayoutUnit Offset;
+      LayoutUnit ColumnTop;
+    };
+
+    /// @brief What a box with `box-decoration-break: clone` has above and below its content in each column,
+    /// from the one it starts in, where only what's below is yet to come, to the one it ends in, if it has a
+    /// height: what overflows it goes over what's below it there.
+    struct Clone
+    {
+      LayoutUnit FirstColumnTop;
+      LayoutUnit Above;
+      LayoutUnit Below;
+      Maybe<CloneEnd> End {};
+    };
+
     /// @brief A box that ends in the column it starts in: where the break points in it start, and where that
     /// column ends.
     struct Confinement
@@ -204,7 +222,6 @@ namespace krys::web::layout
       LayoutUnit Bottom;
       LayoutUnit MinimumHeight;
       Maybe<LayoutUnit> Shortage {};
-      bool HasPoorBreak {false};
 
       /// @brief Whether its containing block ends in the set too.
       /// FIXME: If not, it should go on in the columns after the spanner.
@@ -307,6 +324,7 @@ namespace krys::web::layout
       size_t _set {0};
       size_t _runCount {0};
       List<size_t> _avoidedBreaks;
+      List<Clone> _clones;
     };
 
   private:
@@ -327,6 +345,9 @@ namespace krys::web::layout
     List<Break> _breaks;
     List<Overflow> _overflows;
     List<OutOfFlow> _outOfFlows;
+
+    /// @brief The boxes with cloned decorations being laid out, from the outermost.
+    List<Clone> _clones;
 
     /// @brief The innermost box being laid out that ends in the column it starts in, whatever is in it.
     Maybe<Confinement> _confinement {};
@@ -398,6 +419,12 @@ namespace krys::web::layout
     /// the next column if it overflows its own.
     KRYS_NODISCARD LayoutUnit Continue(LayoutUnit offset) const noexcept;
 
+    /// @brief Whether what came last overflowed its column.
+    KRYS_NODISCARD bool HasOverflowed() const noexcept
+    {
+      return _position._hasOverflowed;
+    }
+
     /// @brief Goes on from @p offset, above how far what came last reaches: the end of a box that its content
     /// overflows. Returns where that is, which isn't before the set it's in.
     KRYS_NODISCARD LayoutUnit ReturnTo(LayoutUnit offset) noexcept;
@@ -421,11 +448,37 @@ namespace krys::web::layout
     /// @brief Where the column that starts at @p offset, or has it further down, ends.
     KRYS_NODISCARD LayoutUnit EndOfColumnAt(LayoutUnit offset) const noexcept;
 
+    /// @brief Where the content of the column after the one at @p offset starts.
+    KRYS_NODISCARD LayoutUnit StartOfColumnAfter(LayoutUnit offset) const noexcept;
+
     /// @brief Whether a column starts at @p offset, even the first of its set.
     KRYS_NODISCARD bool IsAtColumnTop(LayoutUnit offset) const noexcept;
 
     /// @brief The column that it has got to, which what came last is in, or ends in.
     KRYS_NODISCARD Column CurrentColumn() const noexcept;
+
+    /// @brief Starts the content of a box, at @p top, that has @p above over it and @p below under it in each
+    /// of its columns, and is @p height high if that's given: with what's cloned if @p isHeightWhole.
+    /// @see https://drafts.csswg.org/css-break-3/#break-decoration
+    void BeginClone(LayoutUnit above, LayoutUnit below, LayoutUnit top, Maybe<LayoutUnit> height,
+                    bool isHeightWhole) noexcept;
+
+    /// @brief Where the content box of the last such box to start ends, if it has a height.
+    KRYS_NODISCARD Maybe<LayoutUnit> EndOfLastClone() const noexcept;
+
+    /// @brief Ends the last such boxes to start, but for the first @p count.
+    void EndClones(size_t count) noexcept;
+
+    KRYS_NODISCARD size_t CloneCount() const noexcept
+    {
+      return _clones.size();
+    }
+
+    /// @brief How high what's in the flow from @p top to @p bottom is, without what's cloned between.
+    KRYS_NODISCARD LayoutUnit HeightBetween(LayoutUnit top, LayoutUnit bottom) const noexcept;
+
+    /// @brief Where something @p height high from @p top on ends in the flow, with what's cloned between.
+    KRYS_NODISCARD LayoutUnit EndOfHeight(LayoutUnit top, LayoutUnit height) const noexcept;
 
     /// @brief Starts a box with `break-inside: avoid`, whose content comes next: next to what's outside it,
     /// its break points are ones to avoid.
@@ -541,7 +594,13 @@ namespace krys::web::layout
     /// @brief The top of the column of @p set before the one that starts at @p columnTop.
     KRYS_NODISCARD static LayoutUnit ColumnTopBefore(const Set &set, LayoutUnit columnTop) noexcept;
 
-    /// @brief The bottom of the column of the current set that starts at @p columnTop.
+    /// @brief The top of the column of the current set after the one that starts at @p columnTop.
+    KRYS_NODISCARD LayoutUnit NextColumnTop(LayoutUnit columnTop) const noexcept;
+
+    /// @brief Where content starts in the column of the current set that starts at @p columnTop.
+    KRYS_NODISCARD LayoutUnit ColumnStart(LayoutUnit columnTop) const noexcept;
+
+    /// @brief Where the room for content ends in the column of the current set that starts at @p columnTop.
     KRYS_NODISCARD LayoutUnit ColumnBottomFrom(LayoutUnit columnTop) const noexcept;
 
     /// @brief Whether the column it has got to is in its set's last row, which balancing goes by.
@@ -569,6 +628,9 @@ namespace krys::web::layout
 
     /// @brief Notes that something reaches down to @p bottom.
     void ReachTo(LayoutUnit bottom) noexcept;
+
+    /// @brief Notes that something in the column that starts at @p columnTop overflows it, down to @p bottom.
+    void AddOverflow(LayoutUnit columnTop, LayoutUnit bottom) noexcept;
 
     void AddBreakPoint(LayoutUnit offset, BreakAppeal appeal) noexcept;
 

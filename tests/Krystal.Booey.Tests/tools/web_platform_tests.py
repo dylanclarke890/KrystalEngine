@@ -68,6 +68,8 @@ def page_of(path, root):
         if is_svg:
             # HTML has no self-closing syntax for these.
             text = re.sub(r"<(div|p|span|body|style|title)\b([^>]*)/>", r"<\1\2></\1>", text)
+    # The engine has no prefixed names; some tests still use this one.
+    text = text.replace("-webkit-box-decoration-break", "box-decoration-break")
     # The test program installs Ahem: it would load after the page is painted.
     text = re.sub(r"<link[^>]*ahem\.css[^>]*>", "", text)
     if is_svg and (root_tag := re.search(r"<svg\b[^>]*>", text)):

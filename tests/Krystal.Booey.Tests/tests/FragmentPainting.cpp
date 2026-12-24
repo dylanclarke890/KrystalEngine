@@ -8655,4 +8655,40 @@ namespace krys::boo::tests
         u8R"html('></div><div class=k style='left:8px;top:8px;width:20px;height:40px;background:#6a4'></div)html"
         u8R"html(><div class=k style='left:108px;top:8px;width:20px;height:40px;background:#6a4'></div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: cloned decorations in columns",
+            "[FragmentPainting][css-break-3:break-decoration]")
+  {
+    // Each fragment is painted like a box of its own.
+    CheckScenesPaintLike(
+      "column-clones",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:190px;)html"
+        u8R"html(columns:2;column-gap:10px;height:60px;column-fill:auto}</style><div class=c><div style='bo)html"
+        u8R"html(x-decoration-break:clone;border:5px solid #c35;border-radius:12px;background:#8cf;padding:)html"
+        u8R"html(5px 0'><p>a<br>b<br>c<br>d</p></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.k{position:abs)html"
+        u8R"html(olute;box-sizing:border-box;width:90px;height:60px;top:8px}</style><div class=k style='lef)html"
+        u8R"html(t:8px;border:5px solid #c35;border-radius:12px;background:#8cf;padding:5px 0'><p>a<br>b</p)html"
+        u8R"html(></div><div class=k style='left:108px;border:5px solid #c35;border-radius:12px;background:)html"
+        u8R"html(#8cf;padding:5px 0'><p>c<br>d</p></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:190px;)html"
+        u8R"html(columns:2;column-gap:10px;height:60px;column-fill:auto}</style><div class=c><div style='bo)html"
+        u8R"html(x-decoration-break:clone;border:10px solid #c35;background:linear-gradient(#8cf,#fd6);box-)html"
+        u8R"html(shadow:inset 0 0 0 4px #284'><p>a<br>b<br>c<br>d</p></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.k{position:abs)html"
+        u8R"html(olute;box-sizing:border-box;width:90px;height:60px;top:8px}</style><div class=k style='lef)html"
+        u8R"html(t:8px;border:10px solid #c35;background:linear-gradient(#8cf,#fd6);box-shadow:inset 0 0 0 )html"
+        u8R"html(4px #284'><p>a<br>b</p></div><div class=k style='left:108px;border:10px solid #c35;backgro)html"
+        u8R"html(und:linear-gradient(#8cf,#fd6);box-shadow:inset 0 0 0 4px #284'><p>c<br>d</p></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:190px;)html"
+        u8R"html(columns:2;column-gap:10px;height:60px;column-fill:auto}</style><div class=c><div style='bo)html"
+        u8R"html(x-decoration-break:clone;border:10px solid;border-image:linear-gradient(#c35,#36c) 10;outl)html"
+        u8R"html(ine:2px solid #284;outline-offset:-4px'><p>a<br>b<br>c<br>d</p></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.k{position:abs)html"
+        u8R"html(olute;box-sizing:border-box;width:90px;height:60px;top:8px}</style><div class=k style='lef)html"
+        u8R"html(t:8px;border:10px solid;border-image:linear-gradient(#c35,#36c) 10;outline:2px solid #284;)html"
+        u8R"html(outline-offset:-4px'><p>a<br>b</p></div><div class=k style='left:108px;border:10px solid;b)html"
+        u8R"html(order-image:linear-gradient(#c35,#36c) 10;outline:2px solid #284;outline-offset:-4px'><p>c)html"
+        u8R"html(<br>d</p></div>)html"}});
+  }
 }

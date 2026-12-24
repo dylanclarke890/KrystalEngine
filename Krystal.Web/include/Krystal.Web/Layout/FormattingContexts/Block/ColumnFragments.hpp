@@ -29,6 +29,9 @@ namespace krys::web::layout
     /// @brief A block in the flow.
     struct Block
     {
+      /// @brief How high its top border and padding are in each of its columns, if it clones them.
+      Maybe<LayoutUnit> ClonedAbove {};
+
       /// @brief Where its border box starts and ends, relative positioning aside, from the flow's start.
       LayoutUnit Top;
       LayoutUnit Bottom;
@@ -179,10 +182,20 @@ namespace krys::web::layout
     /// @brief The column that @p box's content starts in, if there's any in the flow.
     KRYS_NODISCARD Maybe<size_t> FirstColumnOfContent(const Box &box) noexcept;
 
+    /// @brief What a box with cloned decorations has above and below what's in it in each column, up to the
+    /// last that it's in: there, what overflows it goes over what's below.
+    struct ClonedSpace
+    {
+      LayoutUnit Above;
+      LayoutUnit Below;
+      size_t LastColumn {0};
+    };
+
     /// @brief What each column has of @p fragment, laid out in a box whose top is at @p containerTop in the
     /// flow and which starts in the column @p firstColumn, or all of it in @p onlyColumn if that's given.
     KRYS_NODISCARD List<Piece> Break(BoxFragment fragment, LayoutUnit containerTop, size_t firstColumn,
-                                     Maybe<size_t> onlyColumn = null) noexcept;
+                                     Maybe<size_t> onlyColumn = null,
+                                     const List<ClonedSpace> &around = {}) noexcept;
 
     /// @brief What each column from @p firstWithContent on has of @p children and @p lines, the content of
     /// @p box, whose top is at @p top in the flow. That's the column @p box starts in, and becomes an earlier
@@ -190,6 +203,7 @@ namespace krys::web::layout
     /// absolutely positioned.
     KRYS_NODISCARD List<Content> BreakContent(const Box &box, List<BoxFragment> children,
                                               List<LineFragment> lines, LayoutUnit top,
-                                              size_t &firstWithContent, bool isPinned = false) noexcept;
+                                              size_t &firstWithContent, bool isPinned = false,
+                                              const List<ClonedSpace> &within = {}) noexcept;
   };
 }
