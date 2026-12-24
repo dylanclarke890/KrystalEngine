@@ -27,6 +27,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
@@ -145,6 +146,10 @@ namespace krys::web::layout
     /// @brief The parent's gaps.
     LayoutUnit ColumnGap;
     LayoutUnit RowGap;
+    /// @brief How far the items in it, and in subgrids in it, that share a baseline across the parent's
+    /// tracks move for it from the edge they're aligned at, along the subgrid's own columns and rows.
+    HashMap<const ElementBox *, LayoutUnit> ColumnBaselineShims;
+    HashMap<const ElementBox *, LayoutUnit> RowBaselineShims;
   };
 
   /// @brief A grid container's size containment, and the explicit intrinsic sizes it gives its content along
@@ -242,6 +247,9 @@ namespace krys::web::layout
     Maybe<LayoutUnit> AlignBaselineGroupAscent;
     /// @brief The same in its row, for `justify-self`.
     Maybe<LayoutUnit> JustifyBaselineGroupAscent;
+    /// @brief In a subgrid, how far it moves for the baseline it shares across its parent's tracks instead.
+    Maybe<LayoutUnit> AlignBaselineShim;
+    Maybe<LayoutUnit> JustifyBaselineShim;
     /// @brief In a masonry container, how far along the masonry axis from the start of its track it goes,
     /// below the items before it there.
     LayoutUnit MasonryOffset;

@@ -1745,6 +1745,28 @@ namespace krys::boo::tests
       u8R"html(style="background: wheat">Three</div></div>)html");
   }
 
+  TEST_CASE("FragmentPainting: absolutely positioned children of flex and grid containers paint in order",
+            "[FragmentPainting][css-flexbox-1:order-modified-document-order]")
+  {
+    // In document order with the items, as if their own `order` were 0.
+    CheckFragmentPaintingMatchesRenderTree(
+      "out-of-flow-order",
+      u8R"html(<!DOCTYPE html><style>body { margin: 6px } section { height: 30px; margin-bottom: 8px; position: relative } )html"
+      u8R"html(.g { display: grid; grid: 26px / 40px } .f { display: flex } i { position: relative; width: 30px; height: 20px; grid-area: 1 / 1 } )html"
+      u8R"html(b { position: absolute; width: 20px; height: 28px; left: 15px; top: 5px; background: green } i { background: gold } i + i { background: teal; left: 5px }</style>)html"
+      u8R"html(<section class=g><i></i><b></b></section><section class=g><b></b><i></i></section>)html"
+      u8R"html(<section class=g><i></i><b></b><i></i></section><section class=f><i></i><b></b><i></i></section>)html");
+    // The render tree doesn't paint positioned items by `order` (see KNOWN-ISSUES.md).
+    CheckScenesPaintLike(
+      "out-of-flow-order-modified",
+      {{u8R"html(<style>body{margin:6px}section{height:30px;position:relative;display:flex}i{position:relative;width:30px;)html"
+        u8R"html(height:20px;background:gold}b{position:absolute;width:20px;height:28px;left:15px;top:5px;background:green})html"
+        u8R"html(#t{background:teal;left:5px}</style><section><b style='order:2'></b><i style='order:1'></i><i id=t style='order:-1'></i></section>)html",
+        u8R"html(<style>body{margin:6px}section{height:30px;position:relative;display:flex}i{position:relative;width:30px;)html"
+        u8R"html(height:20px;background:gold}b{position:absolute;width:20px;height:28px;left:15px;top:5px;background:green})html"
+        u8R"html(#t{background:teal;left:5px}</style><section><b style='z-index:2'></b><i style='order:1;z-index:3'></i><i id=t style='z-index:1'></i></section>)html"}});
+  }
+
   TEST_CASE("FragmentPainting: scrolled flex containers match the render tree's", "[FragmentPainting]")
   {
     // A flex container clips and scrolls its items like a block, and a reversed or end-aligned one starts

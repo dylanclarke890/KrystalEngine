@@ -446,6 +446,30 @@ namespace krys::web::layout
       void MeasureBaselines() noexcept
       {
         _alignsBaselines = !_masonryAxis;
+        // And those in subgrids, in the axes whose tracks they're in.
+        for (const auto &[item, nested] : _nestedItems)
+        {
+          auto alignedInColumns =
+            nested.InColumns && IsBaselineAligned(*item, GridTrackSizingDirection::Columns);
+          auto alignedInRows = nested.InRows && IsBaselineAligned(*item, GridTrackSizingDirection::Rows);
+          if (alignedInColumns)
+          {
+            _baselineItemsColumns.insert_or_assign(item, true);
+          }
+          if (alignedInRows)
+          {
+            _baselineItemsRows.insert_or_assign(item, true);
+          }
+          if (alignedInColumns || alignedInRows)
+          {
+            auto columns = DirectionFor(*item, GridTrackSizingDirection::Columns);
+            auto width = nested.In(columns) ? EstimatedGridAreaBreadth(*item, columns) : null;
+            (void)LayOut(*item, width
+                                  ? *width - NestedExtraMargin(nested, columns).first
+                                  : _measurer.PreferredWidths(*item, null).Maximum
+                                      + _measurer.Margins(*item, GridTrackSizingDirection::Columns, 0_lu));
+          }
+        }
         for (const auto *item : _items)
         {
           auto alignedInColumns = IsBaselineAligned(*item, GridTrackSizingDirection::Columns);
@@ -619,6 +643,8 @@ namespace krys::web::layout
           result.Items.push_back({item, _grid.Area(*item),
                                   BaselineGroupAscent(*item, GridTrackSizingDirection::Rows),
                                   BaselineGroupAscent(*item, GridTrackSizingDirection::Columns),
+                                  SharedBaselineShim(*item, GridTrackSizingDirection::Rows),
+                                  SharedBaselineShim(*item, GridTrackSizingDirection::Columns),
                                   masonryOffset == _masonryOffsets.end() ? 0_lu : masonryOffset->second});
         }
         return result;
@@ -896,12 +922,47 @@ namespace krys::web::layout
       KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
         ExtraMargin(const GridSpan &span, GridTrackSizingDirection direction) const noexcept
       {
-        auto edges = OwnEdges(direction);
+        auto [start, end] = ExtraMarginSides(span, direction);
         auto halfGap = HalfGapDifference(direction);
         auto atStart = !span.StartLine();
         auto atEnd = span.EndLine() == _grid.NumTracks(direction);
-        return {(atStart ? edges.first : halfGap) + (atEnd ? edges.second : halfGap),
-                (atStart ? 0_lu : halfGap) + (atEnd ? 0_lu : halfGap)};
+        return {start + end, (atStart ? 0_lu : halfGap) + (atEnd ? 0_lu : halfGap)};
+      }
+
+      /// @brief The former at the start and end of @p span.
+      KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
+        ExtraMarginSides(const GridSpan &span, GridTrackSizingDirection direction) const noexcept
+      {
+        auto edges = OwnEdges(direction);
+        auto halfGap = HalfGapDifference(direction);
+        return {!span.StartLine() ? edges.first : halfGap,
+                span.EndLine() == _grid.NumTracks(direction) ? edges.second : halfGap};
+      }
+
+      /// @brief Whether the tracks of @p grid, in this one, along this one's @p direction run the other way.
+      KRYS_NODISCARD bool RunsAgainst(const ElementBox &grid,
+                                      GridTrackSizingDirection direction) const noexcept
+      {
+        auto writingMode = grid.Style().GetWritingMode();
+        return css::GridTracksRunBackwards(_style.GetWritingMode(), direction)
+               != css::GridTracksRunBackwards(
+                 writingMode, css::GridDirectionAlong(writingMode, _style.GetWritingMode(), direction));
+      }
+
+      /// @brief What the subgrids between @p nested and this grid take of its area at its end in @p
+      /// direction, if @p atEnd, or its start.
+      KRYS_NODISCARD LayoutUnit NestedExtraMarginAt(const GridSizerNestedItem &nested,
+                                                    GridTrackSizingDirection direction,
+                                                    bool atEnd) const noexcept
+      {
+        auto total = 0_lu;
+        for (const auto &link : nested.Subgrids)
+        {
+          auto ownDirection = link.Sizer->DirectionFrom(*this, direction);
+          auto [start, end] = link.Sizer->ExtraMarginSides(link.Area.Span(ownDirection), ownDirection);
+          total += RunsAgainst(link.Sizer->_container, direction) == atEnd ? start : end;
+        }
+        return total;
       }
 
       /// @brief What the subgrids between @p nested and this grid take of its area in @p direction, as extra
@@ -986,6 +1047,8 @@ namespace krys::web::layout
         parent.Area = _grid.Area(item);
         parent.ColumnSizes.clear();
         parent.RowSizes.clear();
+        parent.ColumnBaselineShims.clear();
+        parent.RowBaselineShims.clear();
         parent.ColumnGap =
           GridGap(GridTrackSizingDirection::Columns, AvailableSpace(GridTrackSizingDirection::Columns));
         parent.RowGap =
@@ -1052,7 +1115,47 @@ namespace krys::web::layout
           (direction == GridTrackSizingDirection::Columns ? subgrid.Parent->ColumnGap
                                                           : subgrid.Parent->RowGap) =
             GridGap(direction, AvailableSpace(direction));
+          (subgrid.Sizer->DirectionFrom(*this, direction) == GridTrackSizingDirection::Columns
+             ? subgrid.Parent->ColumnBaselineShims
+             : subgrid.Parent->RowBaselineShims)
+            .clear();
         }
+        // Their items' baselines are shared across these.
+        for (const auto &[item, nested] : _nestedItems)
+        {
+          if (!nested.In(direction))
+          {
+            continue;
+          }
+          auto shim = IsSubgridIn(direction) ? SharedBaselineShim(*item, direction)
+                      : BaselineGroupAscent(*item, direction)
+                        ? Maybe<LayoutUnit>(BaselineShim(*item, direction))
+                        : null;
+          if (shim)
+          {
+            auto &subgrid = _subgrids.find(nested.Subgrid)->second;
+            (subgrid.Sizer->DirectionFrom(*this, direction) == GridTrackSizingDirection::Columns
+               ? subgrid.Parent->ColumnBaselineShims
+               : subgrid.Parent->RowBaselineShims)
+              .insert_or_assign(item, *shim);
+          }
+        }
+      }
+
+      /// @brief In a subgridded axis, how far @p item, in this grid or a subgrid in it, moves for the
+      /// baseline it shares across its parent's tracks, if it does.
+      KRYS_NODISCARD Maybe<LayoutUnit> SharedBaselineShim(const ElementBox &item,
+                                                          GridTrackSizingDirection direction) const noexcept
+      {
+        if (!IsSubgridIn(direction))
+        {
+          return null;
+        }
+        const auto &shims = direction == GridTrackSizingDirection::Columns
+                              ? _subgridParent->ColumnBaselineShims
+                              : _subgridParent->RowBaselineShims;
+        auto shim = shims.find(&item);
+        return shim == shims.end() ? null : Maybe<LayoutUnit>(shim->second);
       }
 
       /// @brief In a subgridded axis, its parent's tracks over its area, the other way round if it runs the
@@ -2148,7 +2251,8 @@ namespace krys::web::layout
           auto widths = _measurer.PreferredWidths(item, RowAreaHeight(item));
           // A fixed or max-content min width is at least the minimum.
           auto minLogicalWidth = 0_lu;
-          const auto &minWidth = item.Style().MinWidth();
+          const auto &minWidth =
+            IsHorizontalAxis(_direction) ? item.Style().MinWidth() : item.Style().MinHeight();
           if (auto fixed = minWidth.TryFixed())
           {
             minLogicalWidth = LayoutUnit {fixed->ResolveZoom(item.Style().UsedZoomForLength())};
@@ -2203,16 +2307,17 @@ namespace krys::web::layout
         auto direction = DirectionFor(item, _direction);
         auto isRowAxis = direction == GridTrackSizingDirection::Columns;
         const auto &itemStyle = item.Style();
-        const auto &itemSize = isRowAxis ? itemStyle.Width() : itemStyle.Height();
+        auto isHorizontal = IsHorizontalAxis(_direction);
+        const auto &itemSize = isHorizontal ? itemStyle.Width() : itemStyle.Height();
         if (!itemSize.IsAuto() && !itemSize.IsPercentOrCalculated())
         {
           return MinContentContribution(item);
         }
-        const auto &itemMinSize = isRowAxis ? itemStyle.MinWidth() : itemStyle.MinHeight();
+        const auto &itemMinSize = isHorizontal ? itemStyle.MinWidth() : itemStyle.MinHeight();
         auto baselineShim = BaselineShim(item, _direction);
         if (itemMinSize.IsAuto())
         {
-          auto overflow = isRowAxis ? itemStyle.OverflowX() : itemStyle.OverflowY();
+          auto overflow = isHorizontal ? itemStyle.OverflowX() : itemStyle.OverflowY();
           if (overflow != css::computed::Overflow::Visible && overflow != css::computed::Overflow::Clip)
           {
             return 0_lu;
@@ -2334,32 +2439,38 @@ namespace krys::web::layout
 
 #pragma region Baseline alignment
 
+      /// @brief Whether this grid's tracks in @p direction are side by side, so items' widths size them.
+      KRYS_NODISCARD bool IsHorizontalAxis(GridTrackSizingDirection direction) const noexcept
+      {
+        return (direction == GridTrackSizingDirection::Columns) == _style.GetWritingMode().IsHorizontal();
+      }
+
       /// @brief Whether @p item is aligned by its first or last baseline in the @p alignmentContext tracks,
       /// its margins in their axis not auto.
       KRYS_NODISCARD bool IsBaselineAligned(const ElementBox &item,
                                             GridTrackSizingDirection alignmentContext) const noexcept
       {
-        // A subgrid's items aren't aligned in its subgridded axes, as the render tree has it.
+        // A subgrid's items share baselines across its parent's tracks in its subgridded axes.
         if (IsSubgridIn(alignmentContext))
         {
           return false;
         }
-        auto position = GridItemSelfAlignment(_container, item, alignmentContext).Position();
+        auto position = BaselinePreference(item, alignmentContext);
         if (position != css::used::SelfPosition::Baseline
             && position != css::used::SelfPosition::LastBaseline)
         {
           return false;
         }
         const auto &style = item.Style();
-        return alignmentContext == GridTrackSizingDirection::Rows
-                 ? !style.MarginTop().IsAuto() && !style.MarginBottom().IsAuto()
-                 : !style.MarginLeft().IsAuto() && !style.MarginRight().IsAuto();
+        return IsHorizontalAxis(alignmentContext)
+                 ? !style.MarginLeft().IsAuto() && !style.MarginRight().IsAuto()
+                 : !style.MarginTop().IsAuto() && !style.MarginBottom().IsAuto();
       }
 
       KRYS_NODISCARD css::used::SelfPosition
         BaselinePreference(const ElementBox &item, GridTrackSizingDirection alignmentContext) const noexcept
       {
-        return GridItemSelfAlignment(_container, item, alignmentContext).Position();
+        return GridItemSelfAlignment(item.Parent(), item, DirectionFor(item, alignmentContext)).Position();
       }
 
       /// @brief Where the baseline @p item is aligned by in the @p alignmentContext tracks is, from its last
@@ -2367,12 +2478,20 @@ namespace krys::web::layout
       KRYS_NODISCARD GridItemBaseline BaselineOf(const ElementBox &item,
                                                  GridTrackSizingDirection alignmentContext) const noexcept
       {
+        // It's found in the axes of the grid the item is in.
         auto lastLayout = _lastLayouts.find(&item);
-        auto marginStart = _measurer.StartMargin(item, alignmentContext, 0_lu);
-        return GridItemBaselineIn(_container, item, alignmentContext,
-                                  BaselinePreference(item, alignmentContext),
-                                  lastLayout == _lastLayouts.end() ? GridLaidOutItem {} : lastLayout->second,
-                                  marginStart, _measurer.Margins(item, alignmentContext, 0_lu) - marginStart);
+        auto direction = DirectionFor(item, alignmentContext);
+        auto marginStart = _measurer.StartMargin(item, direction, 0_lu);
+        auto baseline =
+          GridItemBaselineIn(item.Parent(), item, direction, BaselinePreference(item, alignmentContext),
+                             lastLayout == _lastLayouts.end() ? GridLaidOutItem {} : lastLayout->second,
+                             marginStart, _measurer.Margins(item, direction, 0_lu) - marginStart);
+        if (auto nested = _nestedItems.find(&item); nested != _nestedItems.end())
+        {
+          baseline.IsFromEnd = baseline.IsFromEnd != RunsAgainst(item.Parent(), alignmentContext);
+          baseline.Ascent += NestedExtraMarginAt(nested->second, alignmentContext, baseline.IsFromEnd);
+        }
+        return baseline;
       }
 
       /// @brief The baseline-sharing group @p item is in: its area's first track for `baseline`, its last for
@@ -2380,8 +2499,9 @@ namespace krys::web::layout
       KRYS_NODISCARD uint64 BaselineGroupKey(const ElementBox &item,
                                              GridTrackSizingDirection alignmentContext) const noexcept
       {
-        const auto &span = _grid.Area(item).Span(alignmentContext);
-        auto first = BaselinePreference(item, alignmentContext) == css::used::SelfPosition::Baseline;
+        auto span = AreaOf(item).Span(alignmentContext);
+        auto first = (BaselinePreference(item, alignmentContext) == css::used::SelfPosition::Baseline)
+                     != (&item.Parent() != &_container && RunsAgainst(item.Parent(), alignmentContext));
         return (static_cast<uint64>(first ? span.StartLine() : span.EndLine() - 1) << 1)
                | (BaselineOf(item, alignmentContext).IsFromEnd ? 1u : 0u);
       }
@@ -2390,7 +2510,7 @@ namespace krys::web::layout
       KRYS_NODISCARD bool IsIntrinsicSizedGridArea(const ElementBox &item,
                                                    GridTrackSizingDirection direction) const noexcept
       {
-        for (auto trackPosition : _grid.Area(item).Span(direction))
+        for (auto trackPosition : AreaOf(item).Span(direction))
         {
           const auto &trackSize = RawGridTrackSize(direction, trackPosition);
           if (trackSize.IsContentSized() || trackSize.IsFitContent() || trackSize.MinTrackBreadth().IsFlex()
@@ -2411,7 +2531,7 @@ namespace krys::web::layout
       {
         if (auto lastLayout = _lastLayouts.find(&item); lastLayout != _lastLayouts.end())
         {
-          if (alignmentContext == GridTrackSizingDirection::Rows
+          if (DirectionFor(item, alignmentContext) == GridTrackSizingDirection::Rows
                 ? lastLayout->second.FirstBaseline.has_value()
                 : lastLayout->second.FirstBaselineAcross.has_value())
           {
@@ -2423,11 +2543,11 @@ namespace krys::web::layout
           return true;
         }
         const auto &style = item.Style();
-        return alignmentContext == GridTrackSizingDirection::Rows
-                 ? !style.Height().IsPercentOrCalculated() && !style.MinHeight().IsPercentOrCalculated()
-                     && !style.MaxHeight().IsPercentOrCalculated()
-                 : !style.Width().IsPercentOrCalculated() && !style.MinWidth().IsPercentOrCalculated()
-                     && !style.MaxWidth().IsPercentOrCalculated();
+        return IsHorizontalAxis(alignmentContext)
+                 ? !style.Width().IsPercentOrCalculated() && !style.MinWidth().IsPercentOrCalculated()
+                     && !style.MaxWidth().IsPercentOrCalculated()
+                 : !style.Height().IsPercentOrCalculated() && !style.MinHeight().IsPercentOrCalculated()
+                     && !style.MaxHeight().IsPercentOrCalculated();
       }
 
       /// @brief Groups the items aligned by their baselines in the tracks being sized, from their last

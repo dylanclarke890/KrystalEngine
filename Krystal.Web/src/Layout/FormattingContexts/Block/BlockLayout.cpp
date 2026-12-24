@@ -9405,6 +9405,31 @@ namespace krys::web::layout
         }
       };
 
+      /// @brief Puts the children of @p container, a flex or grid container, in @p fragment in the order
+      /// they're painted in: `order`-modified document order, absolutely positioned ones as if theirs were 0.
+      /// @see https://drafts.csswg.org/css-flexbox-1/#order-modified-document-order
+      static void SortByOrder(const ElementBox &container, BoxFragment &fragment) noexcept
+      {
+        if (std::ranges::none_of(fragment.Children, [](const BoxFragment &child)
+                                 { return child.GeneratingBox->IsOutOfFlowPositioned(); }))
+        {
+          return;
+        }
+        HashMap<const Box *, size_t> positions;
+        for (const auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          positions.insert_or_assign(child, positions.size());
+        }
+        auto key = [&](const BoxFragment &child)
+        {
+          const auto &box = *child.GeneratingBox;
+          auto position = positions.find(&box);
+          return std::pair {box.IsOutOfFlowPositioned() ? 0 : box.Style().Order().Value,
+                            position == positions.end() ? positions.size() : position->second};
+        };
+        std::ranges::stable_sort(fragment.Children, {}, key);
+      }
+
       /// @brief How far an item of @p itemSize goes into an alignment container @p containerSize long, at its
       /// end: with `safe`, never past its start.
       KRYS_NODISCARD static LayoutUnit GridOverflowAlignmentOffset(css::used::OverflowAlignment overflow,
@@ -9479,7 +9504,8 @@ namespace krys::web::layout
         List<GridBaselineItem> baselineItems;
         auto masonryRows = tracks.MasonryAxis == css::GridTrackSizingDirection::Rows;
         auto masonryColumns = tracks.MasonryAxis == css::GridTrackSizingDirection::Columns;
-        for (const auto &[item, area, alignGroupAscent, justifyGroupAscent, masonryOffset] : tracks.Items)
+        for (const auto &[item, area, alignGroupAscent, justifyGroupAscent, alignShim, justifyShim,
+                          masonryOffset] : tracks.Items)
         {
           const auto &itemStyle = item->Style();
           // Along a masonry axis, an item is laid out in the container's content box and its area is its own
@@ -9556,7 +9582,7 @@ namespace krys::web::layout
           auto axisOffset = [&](css::GridTrackSizingDirection direction, bool hasAutoMargins,
                                 LayoutUnit areaStart, LayoutUnit areaEnd, LayoutUnit itemSize,
                                 LayoutUnit marginBefore, LayoutUnit marginAfter,
-                                Maybe<LayoutUnit> groupAscent)
+                                Maybe<LayoutUnit> groupAscent, Maybe<LayoutUnit> sharedShim)
           {
             auto start = areaStart + marginBefore;
             if (hasAutoMargins)
@@ -9576,7 +9602,7 @@ namespace krys::web::layout
               case css::used::SelfPosition::Baseline:
               case css::used::SelfPosition::LastBaseline:
               {
-                if (!groupAscent)
+                if (!groupAscent && !sharedShim)
                 {
                   auto goesToStart = GridItemStartsWithGrid(container, *item, direction)
                                      == (position == css::used::SelfPosition::Baseline);
@@ -9584,7 +9610,7 @@ namespace krys::web::layout
                 }
                 auto baseline = GridItemBaselineIn(container, *item, direction, position, laidOutItem,
                                                    marginBefore, marginAfter);
-                auto shim = *groupAscent - baseline.Ascent;
+                auto shim = sharedShim ? *sharedShim : *groupAscent - baseline.Ascent;
                 return baseline.IsFromEnd ? start + offset - shim : start + shim;
               }
               default: return start;
@@ -9592,10 +9618,10 @@ namespace krys::web::layout
           };
           auto rowAxisOffset =
             axisOffset(css::GridTrackSizingDirection::Columns, startIsAuto || endIsAuto, columnStart,
-                       columnEnd, size.Width(), marginStart, marginEnd, justifyGroupAscent);
+                       columnEnd, size.Width(), marginStart, marginEnd, justifyGroupAscent, justifyShim);
           auto columnAxisOffset =
             axisOffset(css::GridTrackSizingDirection::Rows, topIsAuto || bottomIsAuto, rowStart, rowEnd,
-                       size.Height(), margin.Top, margin.Bottom, alignGroupAscent);
+                       size.Height(), margin.Top, margin.Bottom, alignGroupAscent, alignShim);
           // Columns run from the right in a right-to-left container.
           auto location = LayoutPoint(leftToRight ? contentOrigin.X() + rowAxisOffset
                                                   : contentOrigin.X() + width - rowAxisOffset - size.Width(),
@@ -9614,6 +9640,7 @@ namespace krys::web::layout
           laidOut.Fragment.BorderBoxRect = LayoutRect(location, size);
           fragment.Children.push_back(krys::move(laidOut.Fragment));
         }
+        SortByOrder(container, fragment);
 
         if (auto *columns = PaginatingColumns(container);
             columns && !columns->Flow.IsRestarting() && baselineItems.empty())
@@ -9642,8 +9669,8 @@ namespace krys::web::layout
           auto firstItem = fragment.Children.size() - baselineItems.size();
           for (size_t index = 0; index < baselineItems.size(); ++index)
           {
-            const auto &[item, area, alignGroupAscent, justifyGroupAscent, masonryOffset] =
-              tracks.Items[index];
+            const auto &[item, area, alignGroupAscent, justifyGroupAscent, alignShim, justifyShim,
+                         masonryOffset] = tracks.Items[index];
             auto &placed = baselineItems[index];
             auto rowItem = ColumnRowItem {item, &fragment.Children[firstItem + index], &placed.Top,
                                           &placed.FirstBaseline, &placed.LastBaseline};
@@ -11023,6 +11050,7 @@ namespace krys::web::layout
             fragment.Children.push_back(krys::move(item.Fragment));
           }
         }
+        SortByOrder(container, fragment);
         _alignmentStartOverflows.insert_or_assign(&container,
                                                   LayoutSize(mainStartOverflow, crossStartOverflow));
         return result;

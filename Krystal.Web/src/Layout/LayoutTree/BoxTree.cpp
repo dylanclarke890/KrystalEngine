@@ -42,6 +42,7 @@
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Grid/GridTrackSizer.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/SVG/SVGLayout.hpp"
@@ -115,17 +116,22 @@ namespace krys::web::layout
       return Is<HTMLButtonElement>(*htmlElement) && !css::computed::IsFlexOrGridContainer(display);
     }
 
+    /// @brief Whether @p text is all white space, whether or not that collapses.
+    KRYS_NODISCARD bool IsOnlyWhiteSpace(utf8_stringview text) noexcept
+    {
+      return std::ranges::all_of(text,
+                                 [](char8_t character)
+                                 {
+                                   return character == u8' ' || character == u8'\t' || character == u8'\n'
+                                          || character == u8'\r' || character == u8'\f';
+                                 });
+    }
+
     /// @brief Whether @p text is all white space that @p style collapses away next to block-level boxes.
     KRYS_NODISCARD bool IsCollapsibleWhiteSpace(utf8_stringview text,
                                                 const css::ComputedStyle &style) noexcept
     {
-      return css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse())
-             && std::ranges::all_of(text,
-                                    [](char8_t character)
-                                    {
-                                      return character == u8' ' || character == u8'\t' || character == u8'\n'
-                                             || character == u8'\r' || character == u8'\f';
-                                    });
+      return css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()) && IsOnlyWhiteSpace(text);
     }
 
     /// @brief The parts of a table's structure a box can be, other than the table.
@@ -415,6 +421,8 @@ namespace krys::web::layout
       HashMap<const Box *, MissingImageContent> &MissingImages;
       HashMap<const Box *, const StyleImage *> &GeneratedImages;
       HashMap<const Box *, size_t> &TextOffsets;
+      /// @brief Whether a grid container has a `subgrid` axis.
+      bool HasSubgrids {false};
 
       /// @brief The last ordinal value given in each list, by its owner.
       HashMap<const Element *, int32> ListValues {};
@@ -1990,20 +1998,66 @@ namespace krys::web::layout
       }
 
       /// @brief Appends the flex or grid items @p parent's children generate: each in-flow child, its display
-      /// blockified, and each run of text between them in an anonymous block, unless it's all collapsible
-      /// white space. Absolutely positioned children stay children of the container, between the runs.
+      /// blockified, and each run of text between them in an anonymous block, unless it's all white
+      /// space. Absolutely positioned children stay children of the container, between the runs.
       /// @see https://drafts.csswg.org/css-flexbox-1/#flex-items
       /// @see https://drafts.csswg.org/css-grid-2/#grid-items
       void AppendFlexOrGridContainerChildren(ElementBox &parentBox, Element &parent) noexcept
       {
         AppendBoxesWrappingInlineRuns(parentBox, CreateChildBoxes(parent, parentBox));
+        const auto &style = parentBox.Style();
+        HasSubgrids = HasSubgrids || style.GridTemplateList(css::GridTrackSizingDirection::Columns).Subgrid
+                      || style.GridTemplateList(css::GridTrackSizingDirection::Rows).Subgrid;
+      }
+
+      /// @brief Resets the sizes of the subgrids under @p parent, once they're in the tree: whether one is a
+      /// subgrid depends on the boxes around it.
+      static void ResetSubgridSizesUnder(ElementBox &parent) noexcept
+      {
+        for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
+        {
+          if (auto *box = DynamicDowncast<ElementBox>(const_cast<Box &>(*child)))
+          {
+            ResetSubgridSizes(*box);
+            ResetSubgridSizesUnder(*box);
+          }
+        }
+      }
+
+      /// @brief Makes @p item's sizes auto along the axes it's a subgrid in, if any: it always stretches over
+      /// its parent's tracks there.
+      /// @see https://drafts.csswg.org/css-grid-2/#subgrid-box-alignment
+      static void ResetSubgridSizes(ElementBox &item) noexcept
+      {
+        auto columns = IsGridSubgrid(item, css::GridTrackSizingDirection::Columns);
+        auto rows = IsGridSubgrid(item, css::GridTrackSizingDirection::Rows);
+        if (!columns && !rows)
+        {
+          return;
+        }
+        auto style = css::ComputedStyle::Clone(item.Style());
+        auto isHorizontal = style.GetWritingMode().IsHorizontal();
+        if (isHorizontal ? columns : rows)
+        {
+          style.SetWidth(css::keywords::Auto {});
+          style.SetMinWidth(css::keywords::Auto {});
+          style.SetMaxWidth(css::keywords::None {});
+        }
+        if (isHorizontal ? rows : columns)
+        {
+          style.SetHeight(css::keywords::Auto {});
+          style.SetMinHeight(css::keywords::Auto {});
+          style.SetMaxHeight(css::keywords::None {});
+        }
+        item.UpdateStyle(krys::move(style), nullptr);
       }
 
       /// @brief Appends @p boxes to @p parentBox, each run of inline-level ones in an anonymous block, unless
-      /// it's all collapsible white space.
+      /// it's all white space, preserved or not (but in MathML, only if it collapses).
       void AppendBoxesWrappingInlineRuns(ElementBox &parentBox, List<UniquePtr<Box>> boxes) noexcept
       {
         UniquePtr<ElementBox> anonymousBlock;
+        auto isMath = parentBox.IsMathBox();
         auto anonymousBlockHasContent = false;
         auto endRun = [&]
         {
@@ -2029,7 +2083,9 @@ namespace krys::web::layout
               CreateAnonymousStyleWithDisplay(parentBox.Style(), css::computed::Display::Block));
           }
           auto *text = DynamicDowncast<InlineTextBox>(*box);
-          if (!text || !IsCollapsibleWhiteSpace(text->Content(), text->Style()))
+          if (!text
+              || !(isMath ? IsCollapsibleWhiteSpace(text->Content(), text->Style())
+                          : IsOnlyWhiteSpace(text->Content())))
           {
             anonymousBlockHasContent = true;
           }
@@ -2726,6 +2782,14 @@ namespace krys::web::layout
       if (auto box = builder.CreateBox(*documentElement, tree._root->Style()); box && box->IsBlockLevelBox())
       {
         tree._root->AppendChild(krys::move(box));
+      }
+      if (builder.HasSubgrids)
+      {
+        BoxTreeBuilder::ResetSubgridSizesUnder(*tree._root);
+        for (auto *root : builder.ForeignRoots)
+        {
+          BoxTreeBuilder::ResetSubgridSizesUnder(*root);
+        }
       }
       builder.SplitFirstLetters(*tree._root);
       for (auto *root : builder.ForeignRoots)
