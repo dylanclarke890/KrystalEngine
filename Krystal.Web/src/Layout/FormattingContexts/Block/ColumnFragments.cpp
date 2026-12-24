@@ -353,7 +353,7 @@ namespace krys::web::layout
       {
         pieceBottom = std::max(pieceTop, bottom - flowColumn.FlowTop + overflow);
       }
-      else if (column >= first && column < last)
+      else if (column < last)
       {
         // It fills its column, or ends with its content before a spanner in it.
         auto flowBottom = flowColumn.FlowBottom;
