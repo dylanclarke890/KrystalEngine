@@ -8,10 +8,12 @@
 #include "Krystal.Web.Tests/Loader/SVGImageFiles.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web.Tests/SVG/AnimationTestUtils.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
 #include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/Layout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
@@ -20,6 +22,7 @@
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 #include <algorithm>
@@ -1143,6 +1146,14 @@ namespace krys::web::layout::tests
       CHECK(svg.FilterImagesOf(u8"f") == "1:r 2:g 3:inDefs 4:none 5:none 6:none 7:other");
     }
 
+    SECTION("from filters, to what's in a text")
+    {
+      auto svg = SVGFixture(u8R"html(<svg><filter id=f><feImage href=#t /><feImage href=#s /></filter>)html"
+                            u8R"html(<text id=t>a<tspan id=s>b</tspan></text></svg>)html");
+      // Only all of a text can be drawn.
+      CHECK(svg.FilterImagesOf(u8"f") == "0:t 1:none");
+    }
+
     SECTION("that lead back to themselves")
     {
       auto svg = SVGFixture(
@@ -1185,6 +1196,19 @@ namespace krys::web::layout::tests
 m [0.71 0.71 -0.71 0.71 40.71 17.88]
 e [0.00 1.00 -1.00 0.00 42.00 59.00]
 )");
+    }
+
+    SECTION("are on a polygon's corners, and where it closes")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><marker id=m /><polygon id=x points="0,0 10,0 10,10" marker=none )html"
+        u8R"html(style="marker:url(#m)" /><polyline id=y points="0,0 10,0 10,10" style="marker:url(#m)" />)html"
+        u8R"html(<line id=z x2=5 style="marker:url(#m)" /><rect id=r width=5 height=5 )html"
+        u8R"html(style="marker:url(#m)" /></svg>)html");
+      CHECK(SVGMarkersOf(svg[u8"x"]).size() == 4);
+      CHECK(SVGMarkersOf(svg[u8"y"]).size() == 3);
+      CHECK(SVGMarkersOf(svg[u8"z"]).size() == 2);
+      CHECK(SVGMarkersOf(svg[u8"r"]).empty());
     }
 
     SECTION("scale with the stroke")
@@ -1498,6 +1522,13 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
       auto filtered = FilteredBoxOf(svg[u8"r"]);
       CHECK(dump(FilteredBounds(filtered, RectF(10, 10, 20, 10), &region)) == "5 5 20 10");
       CHECK(dump(region) == "5 5 30 45");
+      // A filter that goes by a box with no height does nothing on it.
+      auto flat =
+        SVGFixture(u8R"html(<svg><filter id=f><feFlood /></filter><rect id=r width=20 height=10 )html"
+                   u8R"html(style="filter:url(#f)" /></svg>)html");
+      filtered = FilteredBoxOf(flat[u8"r"]);
+      filtered.BoundingBox = RectF(5, 5, 20, 0);
+      CHECK(dump(FilteredBounds(filtered, RectF(5, 3, 20, 4), nullptr)) == "5 3 20 4");
     }
   }
 
@@ -1514,6 +1545,8 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
          {u8R"html(href=file:///ratio.svg style="max-width:80px")html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
          {u8R"html(href=file:///ratio.svg style="max-height:40px")html",
           "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         {u8R"html(href=file:///ratio.svg style="max-height:40px;min-width:100px")html",
+          "0,0 100x40 shows 0,0 100x40 as 100x40"},
          {u8R"html(href=file:///ratio.svg height=40)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
          {u8R"html(href=file:///both.svg)html", "0,0 100x100 shows 0,0 100x100 as 100x100"},
          {u8R"html(href=file:///both.svg width=80)html", "0,0 80x80 shows 0,0 80x80 as 80x80"},
@@ -1693,7 +1726,9 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     auto svg = SVGFixture(
       u8R"html(<svg width=100 height=80><svg id=attributes x=1 y=2 width=10 height=25% /><svg id=styled )html"
       u8R"html(x=1 y=2 width=10 height=10 style="x:5px;y:6px;width:50px;height:25%" /><svg id=keywords )html"
-      u8R"html(x=1 width=10 height=10 style="width:auto;height:min-content" /><svg id=initial /></svg>)html");
+      u8R"html(x=1 width=10 height=10 style="width:auto;height:min-content" /><svg id=initial /><svg id=none viewBox="0 0 10 0" /></svg>)html");
+    CHECK(svg[u8"none"].HasEmptyViewBox);
+    CHECK_FALSE(svg[u8"initial"].HasEmptyViewBox);
     CHECK(SVGRectText(svg[u8"attributes"].Viewport) == "1,2 10x20");
     CHECK(SVGRectText(svg[u8"styled"].Viewport) == "5,6 50x20");
     CHECK(SVGRectText(svg[u8"keywords"].Viewport) == "1,0 100x80");
@@ -2006,5 +2041,112 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     CHECK(svg.BoundsOf(u8"b") == "0,0 15x40");
     CHECK(svg.BoundsOf(u8"c") == "0,0 5x6");
     CHECK(svg.BoundsOf(u8"d") == "0,0 30x40");
+  }
+
+  TEST_CASE("SVGLayout: what shapes are", "[Layout][SVGLayout][svg:RectElement]")
+  {
+    auto svg = SVGFixture(
+      u8R"html(<svg><rect id=rect width=20 height=10 /><rect id=rounded width=20 height=10 rx=2 />)html"
+      u8R"html(<circle id=circle r=5 /><ellipse id=ellipse rx=5 ry=3 /><line id=line x2=5 />)html"
+      u8R"html(<path id=path d="M0 0h5v5" /><rect id=none width=20 /></svg>)html");
+    CHECK(svg[u8"rect"].Shape.Type == SVGShapeType::Rectangle);
+    CHECK(svg[u8"rounded"].Shape.Type == SVGShapeType::Path);
+    CHECK(svg[u8"circle"].Shape.Type == SVGShapeType::Ellipse);
+    CHECK(svg[u8"ellipse"].Shape.Type == SVGShapeType::Ellipse);
+    CHECK(svg[u8"line"].Shape.Type == SVGShapeType::Line);
+    CHECK(svg[u8"path"].Shape.Type == SVGShapeType::Path);
+    CHECK(svg[u8"none"].Shape.Type == SVGShapeType::None);
+  }
+
+  TEST_CASE("SVGLayout: dashes", "[Layout][SVGLayout][svg:StrokeDashing][svg:PathLengthAttribute]")
+  {
+    auto svg = SVGFixture(
+      u8R"html(<svg stroke=red stroke-dasharray="1 2" stroke-dashoffset=3><path id=plain d="M0 0h50" />)html"
+      u8R"html(<path id=scaled d="M0 0h50" pathLength=10 /><path id=solid d="M0 0h50" stroke-dasharray="0 0" />)html"
+      u8R"html(</svg>)html");
+    CHECK(svg[u8"plain"].Shape.Stroke.Dashes == List<float> {1, 2});
+    CHECK(svg[u8"plain"].Shape.Stroke.DashOffset == 3);
+    // In units of a tenth of the path.
+    CHECK(svg[u8"scaled"].Shape.Stroke.Dashes == List<float> {5, 10});
+    CHECK(svg[u8"scaled"].Shape.Stroke.DashOffset == 15);
+    CHECK(svg[u8"solid"].Shape.Stroke.Dashes.empty());
+  }
+
+  TEST_CASE("SVGLayout: the bounds of text's strokes", "[Layout][SVGLayout][svg:BoundingBoxes]")
+  {
+    auto svg = SVGFixture(
+      u8R"html(<svg stroke=red stroke-width=4><text id=plain x=10 y=20>ab</text>)html"
+      u8R"html(<text id=dashed x=10 y=20 stroke-dasharray="1 50">ab</text>)html"
+      u8R"html(<text id=scaled x=10 y=20 vector-effect=non-scaling-stroke transform="scale(2)">ab</text></svg>)html");
+    CHECK(SVGRectText(SVGStrokeBoundingBox(svg[u8"plain"])) == "8,10 24x14");
+    // As if it had no dashes.
+    CHECK(SVGRectText(SVGStrokeBoundingBox(svg[u8"dashed"])) == "8,10 24x14");
+    // It's half as wide in the text's own space.
+    CHECK(SVGRectText(SVGStrokeBoundingBox(svg[u8"scaled"])) == "9,11 22x12");
+  }
+
+  TEST_CASE("SVGLayout: bounds leave out children whose own aren't numbers",
+            "[Layout][SVGLayout][svg:BoundingBoxes]")
+  {
+    auto huge = utf8_string(u8"");
+    for (int i = 0; i < 9; ++i)
+    {
+      huge += u8"scale(1e38) ";
+    }
+    auto svg = SVGFixture(u8"<svg><g id=g><rect width=10 height=10 transform='" + huge
+                          + u8"' /><rect width=5 height=6 /></g></svg>");
+    CHECK(svg.BoundsOf(u8"g") == "0,0 5x6");
+  }
+
+  TEST_CASE("SVGLayout: an outermost svg that's been panned",
+            "[Layout][SVGLayout][svg:InterfaceSVGSVGElement]")
+  {
+    css::tests::ResolverFixture fixture {AhemDocument(u8"", u8"<svg id=s width=100 height=80></svg>")};
+    auto svg = fixture.Document->GetElementById(u8"s");
+    Downcast<SVGSvgElement>(Downcast<SVGElement>(*svg)).SetCurrentTranslate(PointF(3, 4));
+    auto panned = SVGFixture(*fixture.Document);
+    CHECK(panned[u8"s"].Transform.MapPoint(PointF(1, 1)) == PointF(4, 5));
+  }
+
+  TEST_CASE("SVGLayout: references in shadow trees and circular ones of text",
+            "[Layout][SVGLayout][svg:processingURL]")
+  {
+    SECTION("a box in a shadow tree refers to what's in that")
+    {
+      css::tests::ResolverFixture fixture {
+        AhemDocument(u8"", u8"<svg><clipPath id=c /></svg><div id=host></div>")};
+      auto host = fixture.Document->GetElementById(u8"host");
+      auto root = host->AttachShadow({}).ReleaseValue();
+      REQUIRE_FALSE(root
+                      ->InnerHTML(u8"<svg><clipPath id=c><rect width=5 height=5 /></clipPath></svg>"
+                                  u8"<div style='clip-path:url(#c)'></div>")
+                      .HasException());
+      auto svg = SVGFixture(*fixture.Document);
+      REQUIRE(svg.Root().BoxEffects);
+      REQUIRE(svg.Root().BoxEffects->ByBox.size() == 1);
+      CHECK(svg.Root().BoxEffects->ByBox.begin()->second.ClipPath->Children.size() == 1);
+    }
+
+    SECTION("a pattern isn't in the text that it paints")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg><pattern id=p width=5 height=5><text id=in fill=url(#p)>a</text></pattern>)html"
+        u8R"html(<text id=out fill=url(#p) stroke=url(#p)>a</text></svg>)html");
+      CHECK_FALSE(svg[u8"in"].Text->Boxes.front().FillServer);
+      CHECK(svg[u8"out"].Text->Boxes.front().FillServer == &svg[u8"p"]);
+      CHECK(svg[u8"out"].Text->Boxes.front().StrokeServer == &svg[u8"p"]);
+    }
+
+    SECTION("a clip path's own clip, and text without a size in one")
+    {
+      auto svg =
+        SVGFixture(u8R"html(<svg><clipPath id=c style="clip-path:circle(5px)"><text id=empty></text>)html"
+                   u8R"html(<rect id=r width=5 height=5 /></clipPath></svg>)html");
+      // It's laid out in the box of what it clips.
+      CHECK_FALSE(svg[u8"c"].ClipShape);
+      auto shapes = SVGClippingShapesOf(svg[u8"c"]);
+      REQUIRE(shapes.size() == 1);
+      CHECK(shapes.front().Shape == &svg[u8"r"]);
+    }
   }
 }

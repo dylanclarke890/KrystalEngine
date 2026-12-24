@@ -52,6 +52,9 @@ namespace krys::web::tests
     CHECK(MarkersOn(u8"M10 50H50V10L10 50Z")
           == "s10,50@67.5 m50,50@-45 m50,10@-157.5 m10,50@135 e10,50@67.5");
     CHECK(MarkersOn(u8"M5 5h0") == "s5,5@0 e5,5@0");
+    // The directions they take are those of the ends next to them.
+    CHECK(MarkersOn(u8"M0 0C0 10 20 10 20 0h0") == "s0,0@90 m20,0@-90 e20,0@-90");
+    CHECK(MarkersOn(u8"M0 0h0C0 10 20 10 20 0") == "s0,0@90 m0,0@90 e20,0@-90");
     CHECK(MarkersOn(u8"M5 5ZZ") == "s5,5@0 m5,5@0 e5,5@0");
   }
 
