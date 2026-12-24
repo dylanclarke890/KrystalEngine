@@ -144,10 +144,6 @@ namespace krys::web::layout
         {
           multicol.Children.push_back(krys::move(*spanner));
         }
-        if (set)
-        {
-          multicol.ColumnSets[set - 1].ColumnCount = static_cast<uint32>(column - _firstColumns[set - 1]);
-        }
         ++set;
       }
       if (column >= contents.size())
@@ -157,15 +153,26 @@ namespace krys::web::layout
       for (auto &child : contents[column].Children)
       {
         child.BorderBoxRect.Move(_columns[column].Offset);
+        child.ColumnRowTop = _columns[column].Offset.Height();
         multicol.Children.push_back(krys::move(child));
       }
       for (auto &line : contents[column].Lines)
       {
         line.MoveBy(_columns[column].Offset);
+        line.ColumnRowTop = _columns[column].Offset.Height();
         multicol.Lines.push_back(krys::move(line));
       }
     }
-    multicol.ColumnSets.back().ColumnCount = static_cast<uint32>(_columns.size() - _firstColumns.back());
+    // Each set's last row has the columns that the others haven't.
+    auto row = size_t {0};
+    for (size_t set = 0; set < _firstColumns.size(); ++set)
+    {
+      const auto &rows = _flow.Sets()[set];
+      row += rows.FullRows.size();
+      auto end = set + 1 < _firstColumns.size() ? _firstColumns[set + 1] : _columns.size();
+      multicol.ColumnSets[row++].ColumnCount =
+        static_cast<uint32>(end - _firstColumns[set]) - rows.ColumnsBeforeLastRow();
+    }
   }
 
   ColumnPlacements::Baselines ColumnFragmentBuilder::ColumnBaselines() noexcept
@@ -215,10 +222,14 @@ namespace krys::web::layout
   void ColumnFragmentBuilder::AddColumn(size_t setIndex, uint32 index) noexcept
   {
     const auto &set = _flow.Sets()[setIndex];
-    auto top = set.FlowTop + set.ColumnHeight * static_cast<int32>(index);
-    auto bottom = set.ColumnHeight ? top + set.ColumnHeight : std::max(top, set.FlowBottom);
-    _columns.push_back(
-      {setIndex, top, bottom, {_columnStep * static_cast<int32>(index), _contentTop + set.Top}});
+    auto place = set.ColumnByIndex(index);
+    auto bottom = place.Height ? place.FlowTop + place.Height : std::max(place.FlowTop, set.FlowBottom);
+    auto before = set.ColumnsBeforeLastRow();
+    auto indexInRow = index < before ? index % set.ColumnsPerRow : index - before;
+    _columns.push_back({setIndex,
+                        place.FlowTop,
+                        bottom,
+                        {_columnStep * static_cast<int32>(indexInRow), _contentTop + place.RowTop}});
   }
 
   size_t ColumnFragmentBuilder::IndexOf(ColumnFlow::Column column) noexcept
@@ -243,16 +254,24 @@ namespace krys::web::layout
     {
       --index;
     }
-    const auto &set = sets[index];
-    auto above = std::max(offset - set.FlowTop, 0_lu);
-    return IndexOf(
-      {index, set.ColumnHeight ? static_cast<uint32>(above.RawValue() / set.ColumnHeight.RawValue()) : 0});
+    return IndexOf({index, sets[index].ColumnAt(offset).Index});
   }
 
   size_t ColumnFragmentBuilder::ColumnEndingAt(LayoutUnit offset, size_t first) noexcept
   {
     return offset > _columns[first].FlowTop ? std::max(first, ColumnAt(offset - LayoutUnit::FromRawValue(1)))
                                             : first;
+  }
+
+  bool ColumnFragmentBuilder::HasBrokenOutOfFlowBox(const BoxFragment &fragment) const noexcept
+  {
+    return std::ranges::any_of(fragment.Children,
+                               [&](const BoxFragment &child)
+                               {
+                                 const auto &box = *child.GeneratingBox;
+                                 return (box.IsOutOfFlowPositioned() && FindBlock(box))
+                                        || HasBrokenOutOfFlowBox(child);
+                               });
   }
 
   const ColumnPlacements::Block *ColumnFragmentBuilder::FindBlock(const Box &box) const noexcept
@@ -266,7 +285,7 @@ namespace krys::web::layout
     auto first = IndexOf(block.First);
     const auto &set = _flow.Sets()[block.First.Set];
     if (!block.StartsWithContent || !set.ColumnHeight || block.First.Index + 1 >= set.ColumnCount()
-        || block.Top < _columns[first].FlowTop + set.ColumnHeight)
+        || block.Top < _columns[first].FlowBottom)
     {
       return first;
     }
@@ -315,7 +334,9 @@ namespace krys::web::layout
     auto first = onlyColumn ? *onlyColumn
                  : block    ? FirstColumnOf(box, *block)
                             : std::max(firstColumn, ColumnAt(top));
-    if (onlyColumn || _isMonolithic(box))
+    // What's all in one column can still have absolutely positioned boxes that go on in others.
+    auto isPinned = onlyColumn && HasBrokenOutOfFlowBox(fragment);
+    if (!isPinned && (onlyColumn || _isMonolithic(box)))
     {
       auto pieceTop = top - _columns[first].FlowTop;
       fragment.BorderBoxRect.SetY(pieceTop + relativeOffset.Height());
@@ -324,9 +345,10 @@ namespace krys::web::layout
       return pieces;
     }
 
-    auto last = std::max(first, block ? IndexOf(block->Last) : ColumnEndingAt(bottom, first));
+    auto last =
+      isPinned ? first : std::max(first, block ? IndexOf(block->Last) : ColumnEndingAt(bottom, first));
     auto lastWithContent = last;
-    if (block && block->EndBeforeSpanner)
+    if (!isPinned && block && block->EndBeforeSpanner)
     {
       bottom = *block->EndBeforeSpanner;
       last = ColumnEndingAt(bottom, first);
@@ -334,12 +356,12 @@ namespace krys::web::layout
     // Absolutely positioned boxes in it can start in a column before it, which has nothing else of it.
     auto firstWithContent = first;
     auto contents = BreakContent(box, std::exchange(fragment.Children, {}), std::exchange(fragment.Lines, {}),
-                                 top, firstWithContent);
+                                 top, firstWithContent, isPinned);
     contents.resize(std::max(contents.size(), lastWithContent - firstWithContent + 1));
 
     // What has nowhere to break in it makes what holds it as high in its column, unless that ends there.
     List<Piece> pieces;
-    auto overflow = block ? block->Overflow : 0_lu;
+    auto overflow = block && !isPinned ? block->Overflow : 0_lu;
     auto unbrokenHeight = 0_lu;
     for (size_t index = 0; index < contents.size(); ++index)
     {
@@ -423,11 +445,19 @@ namespace krys::web::layout
       for (auto &child : part.Children)
       {
         child.BorderBoxRect.Move(0_lu, -piece.Top);
+        if (child.ColumnRowTop)
+        {
+          *child.ColumnRowTop -= piece.Top;
+        }
       }
       part.Lines = krys::move(contents[index].Lines);
       for (auto &line : part.Lines)
       {
         line.MoveBy({0_lu, -piece.Top});
+        if (line.ColumnRowTop)
+        {
+          *line.ColumnRowTop -= piece.Top;
+        }
       }
       before += height;
     }
@@ -450,7 +480,7 @@ namespace krys::web::layout
 
   List<ColumnFragmentBuilder::Content>
     ColumnFragmentBuilder::BreakContent(const Box &box, List<BoxFragment> children, List<LineFragment> lines,
-                                        LayoutUnit top, size_t &firstWithContent) noexcept
+                                        LayoutUnit top, size_t &firstWithContent, bool isPinned) noexcept
   {
     auto first = firstWithContent;
     List<Content> contents;
@@ -478,7 +508,15 @@ namespace krys::web::layout
     for (size_t index = 0; index < lines.size(); ++index)
     {
       const auto &line = lines[index];
-      if (placements == _placements.Lines.end())
+      if (isPinned)
+      {
+        column = first;
+      }
+      else if (line.ColumnRowTop)
+      {
+        column = std::max(first, ColumnAt(top + *line.ColumnRowTop));
+      }
+      else if (placements == _placements.Lines.end())
       {
         column = std::max(first, ColumnAt(top + line.LineBoxRect.Y()));
       }
@@ -514,9 +552,23 @@ namespace krys::web::layout
       auto isInFlow = childBox.IsInFlow();
       auto isHeld = isInFlow && childBox.IsBlockLevelBox() && childBox.Parent().IsInlineBox();
       auto onLine = columnsOnLines.find(&childBox);
-      for (auto &piece : Break(krys::move(child), top, first,
-                               onLine == columnsOnLines.end() ? Maybe<size_t> {} : onLine->second))
+      auto onlyColumn = onLine == columnsOnLines.end() ? Maybe<size_t> {} : onLine->second;
+      // What a multi-column container in the flow has in a row of its columns stays with that.
+      auto rowTop = child.ColumnRowTop;
+      if (rowTop)
       {
+        onlyColumn = std::max(first, ColumnAt(top + *rowTop));
+      }
+      if (isPinned)
+      {
+        onlyColumn = childBox.IsOutOfFlowPositioned() && FindBlock(childBox) ? null : Maybe<size_t>(first);
+      }
+      for (auto &piece : Break(krys::move(child), top, first, onlyColumn))
+      {
+        if (rowTop)
+        {
+          piece.Fragment.ColumnRowTop = top + *rowTop - _columns[piece.Column].FlowTop;
+        }
         auto &content = contentIn(piece.Column);
         if (isInFlow)
         {
@@ -552,6 +604,10 @@ namespace krys::web::layout
         continue;
       }
       line.MoveBy({0_lu, top - _columns[lineColumns[index]].FlowTop});
+      if (line.ColumnRowTop)
+      {
+        *line.ColumnRowTop += top - _columns[lineColumns[index]].FlowTop;
+      }
       auto &content = contentIn(lineColumns[index]);
       content.Bottom = std::max(content.Bottom, line.LineBoxRect.MaxY());
       content.Lines.push_back(krys::move(line));

@@ -4511,9 +4511,8 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
         u8R"html(<div id=l class=b style="height: 45px"></div></div>)html");
   }
 
-  TEST_CASE(
-    "BlockLayout: floats, positioned boxes and multi-column containers in columns match the render tree",
-    "[Layout][BlockLayout][css-multicol-1]")
+  TEST_CASE("BlockLayout: floats and positioned boxes in columns match the render tree",
+            "[Layout][BlockLayout][css-multicol-1]")
   {
     constexpr auto style =
       u8R"html(<!DOCTYPE html><style>body { font: 14px/20px "Liberation Sans" } .m { width: 300px; columns: 3 } )html"
@@ -4524,12 +4523,6 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
         utf8_string(style)
         + u8R"html(<div id=m class=m style="position: relative"><div id=a class=b></div><div id=b class=b></div><div id=x style="position: absolute; top: 10px; left: 10px; width: 20px; height: 20px"></div><div id=c class=b></div>)html"
           u8R"html(<div id=r class=b style="position: relative"><div id=y style="position: absolute; top: 5px; left: 5px; width: 10px; height: 10px"></div></div><div id=d class=b></div></div>)html");
-    }
-    SECTION("nested")
-    {
-      CheckBlockLayoutMatchesRenderTree(
-        utf8_string(style)
-        + u8R"html(<div id=m class=m><div id=a class=b></div><div id=n style="columns: 2; column-gap: 4px"><div id=b class=b></div><div id=c class=b></div><div id=d class=b></div></div><div id=e class=b></div></div>)html");
     }
   }
 

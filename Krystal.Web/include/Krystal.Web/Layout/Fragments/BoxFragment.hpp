@@ -148,6 +148,9 @@ namespace krys::web::layout
     /// @brief Whether it's the first of its block container's lines in a column after the first with any.
     bool IsFirstAfterColumnBreak {false};
 
+    /// @brief In a multi-column container, where the row of columns this is in starts in it.
+    Maybe<LayoutUnit> ColumnRowTop {};
+
     /// @brief How far its content reaches for scrolling, relative to the block container's border box.
     LayoutRect ScrollableOverflow;
 
@@ -202,6 +205,9 @@ namespace krys::web::layout
 
     /// @brief How many columns its part of the container's content takes.
     uint32 ColumnCount {1};
+
+    /// @brief How many of them have rules between them: not those that only have absolutely positioned boxes.
+    uint32 RuledColumnCount {1};
   };
 
   /// @brief A box that columns break, as if they didn't: what its fragments make end to end.
@@ -242,6 +248,10 @@ namespace krys::web::layout
     LayoutUnit ColumnGap;
 
     List<ColumnSetFragment> ColumnSets;
+
+    /// @brief In a multi-column container, where the row of columns this is in starts in it, or where it does
+    /// itself if it spans them: columns around the container have the whole row in one of them.
+    Maybe<LayoutUnit> ColumnRowTop {};
 
     /// @brief Whether it's a spanner, which a multi-column container's fragment holds between its columns'
     /// fragments, whatever block or inline box it's in.

@@ -4505,7 +4505,7 @@ namespace krys::web::painting
       {
         auto ruleLogicalLeft = ltr ? 0_lu : contentWidth;
         auto columnLogicalLeft = ruleLogicalLeft;
-        for (uint32 index = 0; index + 1 < set.ColumnCount; ++index)
+        for (uint32 index = 0; index + 1 < set.RuledColumnCount; ++index)
         {
           if (ltr)
           {

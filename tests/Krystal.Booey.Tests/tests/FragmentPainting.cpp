@@ -2639,7 +2639,7 @@ namespace krys::boo::tests
             "[FragmentPainting][css-multicol-1]")
   {
     // Blocks and text; layers, clipped overflow and spanners, painted outside the columns; blocks and
-    // spanners inside inline boxes; floats, absolutely positioned boxes and columns in the flow; and other
+    // spanners inside inline boxes; floats and absolutely positioned boxes in the flow; and other
     // writing modes and directions, scrolling and shrinking to fit.
     constexpr utf8_stringview style =
       u8R"html(<!DOCTYPE html><style>body { font: 12px/16px "Liberation Sans"; orphans: 1;)html"
@@ -2694,9 +2694,6 @@ namespace krys::boo::tests
       u8R"html(<div class="b alt"></div><div style="position: absolute; top: 10px; left: 30px;)html"
       u8R"html( width: 20px; height: 20px; background: #d26"></div><div class=b></div>)html"
       u8R"html(<p style="margin: 0">Text beside the float, a few lines.</p></div>)html",
-      u8R"html(<div class=m><div class=b></div><div style="columns: 2; column-gap: 4px;)html"
-      u8R"html( column-rule: 2px solid #284"><div class="b alt"></div><div class=b></div>)html"
-      u8R"html(<div class="b alt"></div></div><div class=b style="height: 25px"></div></div>)html",
       u8R"html(<div class=m style="writing-mode: vertical-rl; width: auto; height: 150px">)html"
       u8R"html(<div class=b style="width: 21px; height: auto"></div>)html"
       u8R"html(<div class="b alt" style="width: 30px; height: auto"></div>)html"
@@ -8588,5 +8585,26 @@ namespace krys::boo::tests
         u8R"html(</div><div class="k" style="left:108px"><div style="display:grid;)html"
         u8R"html(grid-template-columns:40px 20px;background:#fd6">)html"
         u8R"html(<div style="background:#6a4">d</div><div style="background:#a4c"></div></div></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: columns that the columns around them break",
+            "[FragmentPainting][css-multicol-1:pagination-and-overflow-outside-multicol]")
+  {
+    // Each row of them has its own rules.
+    CheckScenesPaintLike(
+      "nested-columns",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:290px;)html"
+        u8R"html(columns:3;column-gap:10px;height:60px;column-fill:auto}</style><div class=c><p style='back)html"
+        u8R"html(ground:#fd6'>one</p><div style='columns:2;column-gap:10px;column-rule:2px solid #c35;backg)html"
+        u8R"html(round:#8cf'><p style='background:#6a4'>a<br>b<br>c<br>d<br>e<br>f</p></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}div{position:ab)html"
+        u8R"html(solute}</style><div style='left:8px;top:8px;width:90px;height:20px;background:#fd6'>one</d)html"
+        u8R"html(iv><div style='left:8px;top:28px;width:90px;height:40px;background:#8cf'></div><div style=)html"
+        u8R"html('left:52px;top:28px;width:2px;height:40px;background:#c35'></div><div style='left:8px;top:)html"
+        u8R"html(28px;width:40px;height:40px;background:#6a4'>a<br>b</div><div style='left:58px;top:28px;wi)html"
+        u8R"html(dth:40px;height:40px;background:#6a4'>c<br>d</div><div style='left:108px;top:8px;width:90p)html"
+        u8R"html(x;height:20px;background:#8cf'></div><div style='left:152px;top:8px;width:2px;height:20px;)html"
+        u8R"html(background:#c35'></div><div style='left:108px;top:8px;width:40px;height:20px;background:#6)html"
+        u8R"html(a4'>e</div><div style='left:158px;top:8px;width:40px;height:20px;background:#6a4'>f</div>)html"}});
   }
 }

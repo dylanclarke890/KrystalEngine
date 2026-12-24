@@ -25,22 +25,70 @@ namespace krys::web::layout
   {
     if (ColumnHeight <= 0)
     {
-      return 1;
+      return ColumnsBeforeLastRow() + 1;
     }
-    auto columnHeight = ColumnHeight.RawValue();
-    auto full = (std::max(FlowBottom - FlowTop, 0_lu).RawValue() + columnHeight - 1) / columnHeight;
-    return static_cast<uint32>(std::max(full, (LastColumnTop - FlowTop).RawValue() / columnHeight + 1));
+    auto last = FlowBottom > FlowTop ? ColumnAt(FlowBottom - LayoutUnit::FromRawValue(1)).Index + 1 : 0;
+    return std::max(last, ColumnAt(LastColumnTop).Index + 1);
+  }
+
+  ColumnFlow::ColumnPlace ColumnFlow::Set::ColumnAt(LayoutUnit offset) const noexcept
+  {
+    auto above = std::max(offset - FlowTop, 0_lu);
+    auto place = ColumnPlace {0, FlowTop, ColumnHeight, Top};
+    auto moveTo = [&](LayoutUnit height)
+    {
+      auto index = height ? above.RawValue() / height.RawValue() : 0;
+      place.Index += static_cast<uint32>(index);
+      place.FlowTop += height * index;
+    };
+    for (const auto &row : FullRows)
+    {
+      auto rowHeight = row.ColumnHeight * static_cast<int32>(ColumnsPerRow);
+      if (above < rowHeight)
+      {
+        place.Height = row.ColumnHeight;
+        place.RowTop = row.Top;
+        moveTo(row.ColumnHeight);
+        return place;
+      }
+      above -= rowHeight;
+      place.Index += ColumnsPerRow;
+      place.FlowTop += rowHeight;
+    }
+    moveTo(ColumnHeight);
+    return place;
+  }
+
+  ColumnFlow::ColumnPlace ColumnFlow::Set::ColumnByIndex(uint32 index) const noexcept
+  {
+    auto place = ColumnPlace {index, FlowTop, ColumnHeight, Top};
+    for (const auto &row : FullRows)
+    {
+      if (index < ColumnsPerRow)
+      {
+        place.Height = row.ColumnHeight;
+        place.RowTop = row.Top;
+        break;
+      }
+      index -= ColumnsPerRow;
+      place.FlowTop += row.ColumnHeight * static_cast<int32>(ColumnsPerRow);
+    }
+    place.FlowTop += place.Height * static_cast<int32>(index);
+    return place;
   }
 
   ColumnFlow::ColumnFlow(uint32 columnCount, size_t setCount, LayoutUnit availableHeight,
-                         Maybe<LayoutUnit> maximumHeight, bool isBalanced) noexcept
+                         Maybe<LayoutUnit> maximumHeight, bool isBalanced, RoomBelow roomBelow) noexcept
       : _columnCount(columnCount), _availableHeight(availableHeight), _maximumHeight(maximumHeight),
         _isBalanced(isBalanced), _sets(setCount), _balances(setCount)
   {
     for (size_t index = 0; index < setCount; ++index)
     {
+      _sets[index].ColumnsPerRow = columnCount;
       PlaceSet(index, 0_lu);
     }
+    // It's only known where the container is once its content is laid out.
+    _roomBelow = krys::move(roomBelow);
   }
 
   void ColumnFlow::BeginPass() noexcept
@@ -51,12 +99,13 @@ namespace krys::web::layout
       auto &balance = _balances[index];
       // The columns before a spanner are balanced whatever `column-fill` says.
       // @see https://drafts.csswg.org/css-multicol-1/#cf
-      balance.IsNeeded = _isBalanced || !_availableHeight || index + 1 < _sets.size();
+      // Those in another container's column fill that, if they aren't balanced.
+      balance.IsNeeded = _isBalanced || (!_availableHeight && !_maximumHeight && !balance.IsLimitedByRoom)
+                         || index + 1 < _sets.size();
       if (!balance.IsNeeded)
       {
-        set.ColumnHeight = std::min(ColumnHeightBelow(set.Top, _availableHeight), balance.MaximumHeight);
+        set.ColumnHeight = balance.MaximumHeight;
       }
-      balance.MinimumHeight = 0_lu;
       balance.Shortage = null;
       balance.HasPoorBreak = false;
       balance.Runs.clear();
@@ -79,20 +128,82 @@ namespace krys::web::layout
       auto &set = _sets[index];
       auto &balance = _balances[index];
       auto height = set.ColumnHeight;
-      if (balance.IsNeeded && _isFirstPass)
+      if (balance.IsNeeded && !height)
       {
         height = FirstBalancedHeight(set, balance);
       }
-      else if (balance.IsNeeded && (balance.HasPoorBreak || set.ColumnCount() > MostColumns(balance)))
+      else if (balance.IsNeeded && (balance.HasPoorBreak || set.ColumnCount() > MostColumns(set, balance)))
       {
         height += balance.Shortage.value_or(0_lu);
       }
-      height = std::min(height, balance.MaximumHeight);
-      hasChanged |= height != set.ColumnHeight;
-      set.ColumnHeight = height;
+      height = balance.IsNeeded || !balance.IsLimitedByRoom ? std::min(height, balance.MaximumHeight)
+                                                            : balance.MaximumHeight;
+      if (height != set.ColumnHeight)
+      {
+        hasChanged = true;
+        set.ColumnHeight = height;
+      }
+      else if (balance.IsLimitedByRoom && set.ColumnCount() > set.ColumnsBeforeLastRow() + set.ColumnsPerRow)
+      {
+        AddRow(index);
+        hasChanged = true;
+      }
     }
-    _isFirstPass = false;
     return hasChanged;
+  }
+
+  void ColumnFlow::AddRow(size_t index) noexcept
+  {
+    auto &set = _sets[index];
+    auto &balance = _balances[index];
+    auto room = _roomBelow(set.Top).value_or(set.ColumnHeight);
+    set.FullRows.push_back({set.Top, set.ColumnHeight});
+    set.Top += room;
+    LimitLastRow(index);
+    set.ColumnHeight = balance.IsNeeded ? 0_lu : balance.MaximumHeight;
+  }
+
+  void ColumnFlow::LimitLastRow(size_t index) noexcept
+  {
+    auto top = _sets[index].Top;
+    auto &balance = _balances[index];
+    auto height = _availableHeight ? _availableHeight : MaximumColumnHeight;
+    balance.MaximumHeight = ColumnHeightBelow(top, std::min(height, _maximumHeight.value_or(height)));
+    auto room = _roomBelow ? _roomBelow(top) : null;
+    balance.IsLimitedByRoom = room && *room < balance.MaximumHeight;
+    if (balance.IsLimitedByRoom)
+    {
+      balance.MaximumHeight = std::max(*room, 1_lu);
+    }
+  }
+
+  LayoutUnit ColumnFlow::LastRowHeight(size_t index) const noexcept
+  {
+    const auto &set = _sets[index];
+    const auto &balance = _balances[index];
+    if (balance.IsNeeded || _availableHeight)
+    {
+      return set.ColumnHeight;
+    }
+    auto rowTop = set.ColumnByIndex(set.ColumnsBeforeLastRow()).FlowTop;
+    return std::clamp(set.FlowBottom - rowTop, 0_lu, set.ColumnHeight);
+  }
+
+  Maybe<LayoutUnit> ColumnFlow::NeededByFirstColumn(size_t index) const noexcept
+  {
+    const auto &set = _sets[index];
+    auto first = set.ColumnByIndex(0);
+    // More than there is, if something breaks badly for want of it.
+    auto needed =
+      _balances[index].IsFirstRowPoor ? Maybe<LayoutUnit>(first.Height + LayoutUnit::FromRawValue(1)) : null;
+    for (const auto &overflow : _overflows)
+    {
+      if (first.Height && overflow.ColumnBottom == first.FlowTop + first.Height)
+      {
+        needed = std::max(needed.value_or(0_lu), overflow.Bottom - first.FlowTop);
+      }
+    }
+    return needed;
   }
 
   LayoutUnit ColumnFlow::BeginSet(size_t index, LayoutUnit offset) noexcept
@@ -114,6 +225,7 @@ namespace krys::web::layout
     _position._minimumHeight = 0_lu;
     _position._shortage = null;
     _position._hasPoorBreak = false;
+    _position._isFirstRowPoor = false;
     _position._lowestBottom = offset;
     _position._lowestFloatBottom = offset;
     _position._floatBreaks = 0;
@@ -130,10 +242,15 @@ namespace krys::web::layout
 
   void ColumnFlow::PlaceSet(size_t index, LayoutUnit top) noexcept
   {
-    _sets[index].Top = top;
-    auto height = _availableHeight ? _availableHeight : MaximumColumnHeight;
-    _balances[index].MaximumHeight =
-      ColumnHeightBelow(top, std::min(height, _maximumHeight.value_or(height)));
+    auto &set = _sets[index];
+    if (set.ColumnByIndex(0).RowTop != top)
+    {
+      set.FullRows.clear();
+      set.Top = top;
+      // It's balanced afresh there.
+      set.ColumnHeight = _roomBelow ? 0_lu : set.ColumnHeight;
+    }
+    LimitLastRow(index);
   }
 
   LayoutUnit ColumnFlow::TryPlace(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal,
@@ -143,30 +260,13 @@ namespace krys::web::layout
     {
       return offset;
     }
-    auto columnHeight = CurrentSet().ColumnHeight;
-    if (!columnHeight)
-    {
-      // Balancing goes by how high what has no good place to break in it is, with the margin above what's
-      // first.
-      auto isFirst = std::exchange(_position._isColumnEmpty, false);
-      if (appeal == BreakAppeal::Allowed && _avoidedBreaks.empty() && !isFirst)
-      {
-        _position._unbrokenTop = offset;
-      }
-      if (height || isFirst)
-      {
-        _position._minimumHeight =
-          std::max(_position._minimumHeight, offset + height - _position._unbrokenTop);
-      }
-      ReachTo(offset + height);
-      return offset;
-    }
     if (auto next = Continue(offset); next != offset)
     {
       return next;
     }
 
     auto columnTop = ColumnTopFor(offset);
+    auto columnBottom = ColumnBottomFrom(columnTop);
     if (columnTop > _position._columnTop)
     {
       if (offset == columnTop)
@@ -188,6 +288,24 @@ namespace krys::web::layout
       EnterColumn(columnTop, 0_lu);
     }
 
+    if (columnBottom == columnTop)
+    {
+      // Balancing goes by how high what has no good place to break in it is, with the margin above what's
+      // first.
+      auto isFirst = std::exchange(_position._isColumnEmpty, false);
+      if (appeal == BreakAppeal::Allowed && _avoidedBreaks.empty() && !isFirst)
+      {
+        _position._unbrokenTop = offset;
+      }
+      if (height || isFirst)
+      {
+        _position._minimumHeight =
+          std::max(_position._minimumHeight, offset + height - _position._unbrokenTop);
+      }
+      ReachTo(offset + height);
+      return offset;
+    }
+
     if (offset > columnTop)
     {
       auto known = std::ranges::lower_bound(_breaks, _position._nextBreakPoint, {}, &Break::Index);
@@ -195,7 +313,7 @@ namespace krys::web::layout
       {
         RecordBreak(known->Appeal);
         AddBreakPoint(offset, appeal);
-        return EnterColumn(columnTop + columnHeight, columnTop + columnHeight - offset);
+        return EnterColumn(columnBottom, columnBottom - offset);
       }
     }
     else
@@ -203,11 +321,11 @@ namespace krys::web::layout
       // Nothing comes before it in its column, so it stays there, even if it's higher than that.
       _position._isColumnEmpty = false;
       ExtendFirstRun(offset, offset + height, appeal);
-      ReachTo(std::min(offset + height, columnTop + columnHeight));
-      if (auto shortage = offset + height - (columnTop + columnHeight); shortage > 0)
+      ReachTo(std::min(offset + height, columnBottom));
+      if (auto shortage = offset + height - columnBottom; shortage > 0)
       {
         RecordShortage(shortage);
-        _overflows.push_back({columnTop + columnHeight, offset + height});
+        _overflows.push_back({columnBottom, offset + height});
         _position._hasOverflowed = true;
       }
       return offset;
@@ -218,11 +336,9 @@ namespace krys::web::layout
     {
       appeal = BreakAppeal::LastResort;
     }
-    if (offset + height > columnTop + columnHeight)
+    if (offset + height > columnBottom)
     {
-      return FindsBetterBreak(appeal)
-               ? offset
-               : EnterColumn(columnTop + columnHeight, columnTop + columnHeight - offset);
+      return FindsBetterBreak(appeal) ? offset : EnterColumn(columnBottom, columnBottom - offset);
     }
     ExtendFirstRun(offset, offset + height, appealInColumnBefore.value_or(appeal));
     ReachTo(offset + height);
@@ -251,9 +367,14 @@ namespace krys::web::layout
     }
     auto offset = Continue(top);
     bottom += offset - top;
-    auto columnHeight = CurrentSet().ColumnHeight;
-    if (!columnHeight)
+    auto columnTop = ColumnTopFor(offset);
+    auto startsColumn = offset == columnTop && columnTop > _position._columnTop;
+    if (ColumnBottomFrom(columnTop) == columnTop)
     {
+      if (columnTop > _position._columnTop)
+      {
+        EnterColumn(columnTop, 0_lu);
+      }
       _position._isColumnEmpty = false;
       if (!_avoidedBreaks.empty())
       {
@@ -267,9 +388,7 @@ namespace krys::web::layout
       return bottom;
     }
 
-    auto columnTop = ColumnTopFor(offset);
-    auto startsColumn = offset == columnTop && columnTop > _position._columnTop;
-    auto columnEnd = startsColumn ? columnTop : columnTop + columnHeight;
+    auto columnEnd = startsColumn ? columnTop : ColumnBottomFrom(columnTop);
     if (bottom > columnEnd)
     {
       // Right at the start of a box, it's that box's break point that counts.
@@ -294,7 +413,7 @@ namespace krys::web::layout
     columnTop = ColumnTopFor(bottom);
     if (columnTop == bottom && columnTop > _position._columnTop)
     {
-      columnTop -= columnHeight;
+      columnTop = ColumnTopBefore(CurrentSet(), columnTop);
     }
     if (columnTop > _position._columnTop)
     {
@@ -308,11 +427,10 @@ namespace krys::web::layout
 
   LayoutUnit ColumnFlow::Continue(LayoutUnit offset) const noexcept
   {
-    return _position._hasOverflowed && !IsRestarting() ? _position._columnTop + CurrentSet().ColumnHeight
-                                                       : offset;
+    return _position._hasOverflowed && !IsRestarting() ? ColumnBottomFrom(_position._columnTop) : offset;
   }
 
-  LayoutUnit ColumnFlow::ReturnTo(LayoutUnit offset) noexcept
+  LayoutUnit ColumnFlow::ReturnTo(LayoutUnit offset, bool isClipped) noexcept
   {
     const auto &set = CurrentSet();
     if (IsRestarting())
@@ -320,7 +438,7 @@ namespace krys::web::layout
       return offset;
     }
     offset = std::max(offset, set.FlowTop);
-    if (!set.ColumnHeight)
+    if (!set.ColumnAt(offset).Height)
     {
       return offset;
     }
@@ -332,7 +450,12 @@ namespace krys::web::layout
     auto columnTop = ColumnTopAt(set, offset);
     if (columnTop == offset && columnTop > set.FlowTop)
     {
-      columnTop -= set.ColumnHeight;
+      columnTop = ColumnTopBefore(set, columnTop);
+    }
+    if (isClipped)
+    {
+      _position._lowestBottom = offset;
+      _position._lastColumnTop = columnTop;
     }
     EnterColumn(columnTop, null);
     _position._isColumnEmpty = false;
@@ -350,7 +473,7 @@ namespace krys::web::layout
       return null;
     }
     offset = Continue(offset);
-    auto columnHeight = CurrentSet().ColumnHeight;
+    auto columnHeight = CurrentSet().ColumnAt(ColumnTopFor(offset)).Height;
     if (!columnHeight)
     {
       offset = std::max(offset, _position._lowestBottom);
@@ -364,12 +487,12 @@ namespace krys::web::layout
     // What came before may have filled its column.
     auto columnTop = ColumnTopFor(offset);
     auto endsColumn = offset == columnTop && columnTop > _position._columnTop;
-    return EnterColumnAfterForcedBreak(endsColumn ? columnTop : columnTop + columnHeight);
+    return EnterColumnAfterForcedBreak(endsColumn ? columnTop : ColumnBottomFrom(columnTop));
   }
 
   LayoutUnit ColumnFlow::EndOfMargin(LayoutUnit top, LayoutUnit bottom) const noexcept
   {
-    auto columnHeight = CurrentSet().ColumnHeight;
+    auto columnHeight = CurrentSet().ColumnAt(ColumnTopFor(top)).Height;
     if (IsRestarting() || bottom <= top || !columnHeight)
     {
       return bottom;
@@ -377,33 +500,32 @@ namespace krys::web::layout
     auto columnTop = ColumnTopFor(top);
     auto isAfterUnforcedBreak =
       columnTop > _position._columnTop || (_position._isColumnEmpty && !_position._isAfterForcedBreak);
-    return top == columnTop && isAfterUnforcedBreak ? top : std::min(bottom, columnTop + columnHeight);
+    return top == columnTop && isAfterUnforcedBreak ? top : std::min(bottom, ColumnBottomFrom(columnTop));
   }
 
   bool ColumnFlow::StartsColumn(LayoutUnit offset) const noexcept
   {
     const auto &set = _sets[SetAt(offset)];
-    return set.ColumnHeight && offset > set.FlowTop && ColumnTopAt(set, offset) == offset;
+    return HasColumnHeightAt(offset) && offset > set.FlowTop && ColumnTopAt(set, offset) == offset;
   }
 
   LayoutUnit ColumnFlow::EndOfColumnAt(LayoutUnit offset) const noexcept
   {
     const auto &set = CurrentSet();
-    return set.ColumnHeight ? ColumnTopAt(set, offset) + set.ColumnHeight : LayoutUnit::Max();
+    auto column = set.ColumnAt(offset);
+    return column.Height ? column.FlowTop + column.Height : LayoutUnit::Max();
   }
 
   bool ColumnFlow::IsAtColumnTop(LayoutUnit offset) const noexcept
   {
     const auto &set = CurrentSet();
-    return set.ColumnHeight && ColumnTopAt(set, offset) == offset;
+    auto column = set.ColumnAt(offset);
+    return column.Height && column.FlowTop == offset;
   }
 
   ColumnFlow::Column ColumnFlow::CurrentColumn() const noexcept
   {
-    const auto &set = CurrentSet();
-    auto above = _position._columnTop - set.FlowTop;
-    return {_position._set,
-            set.ColumnHeight ? static_cast<uint32>(above.RawValue() / set.ColumnHeight.RawValue()) : 0};
+    return {_position._set, CurrentSet().ColumnAt(_position._columnTop).Index};
   }
 
   void ColumnFlow::BeginAvoidingBreaks() noexcept
@@ -429,13 +551,13 @@ namespace krys::web::layout
     start._breaks = std::exchange(_breaks, {});
 
     const auto &set = CurrentSet();
-    if (set.ColumnHeight)
+    if (set.ColumnHeight || !set.FullRows.empty())
     {
       // It may start further down than what's around it has got to, below other floats.
       auto columnTop = ColumnTopFor(offset);
       if (offset == columnTop && columnTop > _position._columnTop)
       {
-        columnTop -= set.ColumnHeight;
+        columnTop = ColumnTopBefore(set, columnTop);
       }
       _position._columnTop = columnTop;
       _position._isColumnEmpty = _position._isColumnEmpty && offset <= _position._columnTop;
@@ -488,7 +610,7 @@ namespace krys::web::layout
 
   bool ColumnFlow::HasColumnHeightAt(LayoutUnit offset) const noexcept
   {
-    return _sets[SetAt(offset)].ColumnHeight > 0;
+    return _sets[SetAt(offset)].ColumnAt(offset).Height > 0;
   }
 
   ColumnFlow::FloatStart ColumnFlow::BeginOutOfFlow(LayoutUnit offset) noexcept
@@ -509,7 +631,7 @@ namespace krys::web::layout
   {
     _position._isColumnEmpty = false;
     AddBreakPoint(offset, BreakAppeal::LastResort);
-    auto bottom = _position._columnTop + CurrentSet().ColumnHeight;
+    auto bottom = ColumnBottomFrom(_position._columnTop);
     ReachTo(std::min(offset + height, bottom));
     if (offset + height > bottom)
     {
@@ -547,10 +669,11 @@ namespace krys::web::layout
       _position._floatBreaks = std::max(_position._floatBreaks, extent._forcedBreaks);
       _position._brokenFloatBottom = std::max(_position._brokenFloatBottom, extent._bottom);
     }
-    if (CurrentSet().ColumnHeight && !_avoidedBreaks.empty() && extent._lastColumnTop > _position._columnTop)
+    if (ColumnBottomFrom(_position._columnTop) > _position._columnTop && !_avoidedBreaks.empty()
+        && extent._lastColumnTop > _position._columnTop)
     {
       // At the column's end, the flow breaks by itself.
-      (void)FindsBetterBreak(BreakAppeal::Allowed, _position._columnTop + CurrentSet().ColumnHeight);
+      (void)FindsBetterBreak(BreakAppeal::Allowed, ColumnBottomFrom(_position._columnTop));
     }
   }
 
@@ -604,7 +727,8 @@ namespace krys::web::layout
     {
       if (offset < overflow.Bottom)
       {
-        return offset > overflow.ColumnBottom - CurrentSet().ColumnHeight ? overflow.Bottom - offset : 0_lu;
+        return offset > ColumnTopBefore(CurrentSet(), overflow.ColumnBottom) ? overflow.Bottom - offset
+                                                                             : 0_lu;
       }
       offset -= overflow.Bottom - overflow.ColumnBottom;
     }
@@ -613,8 +737,23 @@ namespace krys::web::layout
 
   LayoutUnit ColumnFlow::ColumnTopAt(const Set &set, LayoutUnit offset) noexcept
   {
-    auto above = std::max(0_lu, offset - set.FlowTop);
-    return set.FlowTop + set.ColumnHeight * (above.RawValue() / set.ColumnHeight.RawValue());
+    return set.ColumnAt(offset).FlowTop;
+  }
+
+  LayoutUnit ColumnFlow::ColumnTopBefore(const Set &set, LayoutUnit columnTop) noexcept
+  {
+    return ColumnTopAt(set, columnTop - LayoutUnit::FromRawValue(1));
+  }
+
+  LayoutUnit ColumnFlow::ColumnBottomFrom(LayoutUnit columnTop) const noexcept
+  {
+    return columnTop + CurrentSet().ColumnAt(columnTop).Height;
+  }
+
+  bool ColumnFlow::IsInLastRow() const noexcept
+  {
+    const auto &set = CurrentSet();
+    return set.ColumnAt(_position._columnTop).Index >= set.ColumnsBeforeLastRow();
   }
 
   LayoutUnit ColumnFlow::ColumnTopFor(LayoutUnit offset) const noexcept
@@ -626,6 +765,7 @@ namespace krys::web::layout
   {
     EndFirstRun();
     _position._columnTop = top;
+    _position._unbrokenTop = top;
     _position._isColumnEmpty = true;
     _position._isAfterForcedBreak = false;
     _position._hasFloat = false;
@@ -690,12 +830,17 @@ namespace krys::web::layout
 
   void ColumnFlow::RecordBreak(BreakAppeal appeal) noexcept
   {
-    _position._hasPoorBreak |= appeal < BreakAppeal::Allowed;
+    if (appeal < BreakAppeal::Allowed)
+    {
+      const auto &set = CurrentSet();
+      _position._hasPoorBreak |= IsInLastRow();
+      _position._isFirstRowPoor |= set.ColumnAt(_position._columnTop).Index < set.ColumnsPerRow;
+    }
   }
 
   void ColumnFlow::RecordShortage(LayoutUnit shortage) noexcept
   {
-    if (shortage > 0)
+    if (shortage > 0 && IsInLastRow())
     {
       _position._shortage = std::min(shortage, _position._shortage.value_or(shortage));
     }
@@ -729,7 +874,11 @@ namespace krys::web::layout
     set.FlowBottom = bottom;
     set.LastColumnTop = _position._lastColumnTop;
     auto &balance = _balances[_position._set];
-    balance.MinimumHeight = _position._minimumHeight;
+    balance.IsFirstRowPoor = _position._isFirstRowPoor;
+    if (!set.ColumnHeight)
+    {
+      balance.MinimumHeight = _position._minimumHeight;
+    }
     balance.Shortage = _position._shortage;
     balance.HasPoorBreak = _position._hasPoorBreak;
     balance.FloatBreaks = _position._earlierFloatBreaks + _position._floatBreaks;
@@ -740,25 +889,41 @@ namespace krys::web::layout
     }
   }
 
-  size_t ColumnFlow::MostColumns(const Balance &balance) const noexcept
+  size_t ColumnFlow::MostColumns(const Set &set, const Balance &balance) const noexcept
   {
-    if (balance.Runs.size() + balance.FloatBreaks <= _columnCount)
+    auto before = set.ColumnsBeforeLastRow();
+    auto lastRowTop = set.ColumnByIndex(before).FlowTop;
+    auto runs = static_cast<size_t>(std::ranges::count_if(balance.Runs, [&](const Run &run)
+                                                          { return run.Bottom > lastRowTop || !before; }));
+    if (runs + balance.FloatBreaks <= _columnCount)
     {
-      return _columnCount;
+      return before + _columnCount;
     }
     // Forced breaks take more columns than there are, however high those are.
-    return balance.FloatBreaks ? balance.Runs.size() + balance.FloatBreaks
-                               : std::numeric_limits<size_t>::max();
+    return balance.FloatBreaks ? before + runs + balance.FloatBreaks : std::numeric_limits<size_t>::max();
   }
 
-  LayoutUnit ColumnFlow::FirstBalancedHeight(const Set &set, Balance &balance) const noexcept
+  LayoutUnit ColumnFlow::FirstBalancedHeight(const Set &set, const Balance &balance) const noexcept
   {
-    auto &runs = balance.Runs;
+    // Those that end in the rows before are done with.
+    auto rowTop = set.ColumnByIndex(set.ColumnsBeforeLastRow()).FlowTop;
+    List<Run> runs;
+    for (const auto &run : balance.Runs)
+    {
+      if (run.Bottom > rowTop || set.FullRows.empty())
+      {
+        runs.push_back({run.Bottom});
+      }
+    }
+    if (runs.empty())
+    {
+      return 1_lu;
+    }
     for (auto breaks = runs.size();; ++breaks)
     {
       auto tallest = 0_lu;
       auto *tallestRun = &runs.front();
-      auto top = set.FlowTop;
+      auto top = rowTop;
       for (auto &run : runs)
       {
         // Its columns take a whole number of layout units each, rounded up.

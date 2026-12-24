@@ -168,6 +168,9 @@ namespace krys::web::layout
     /// @brief The column that something down to @p offset in the flow ends in, which starts in @p first.
     KRYS_NODISCARD size_t ColumnEndingAt(LayoutUnit offset, size_t first) noexcept;
 
+    /// @brief Whether @p fragment has absolutely positioned boxes in it that the flow has placed.
+    KRYS_NODISCARD bool HasBrokenOutOfFlowBox(const BoxFragment &fragment) const noexcept;
+
     KRYS_NODISCARD const ColumnPlacements::Block *FindBlock(const Box &box) const noexcept;
 
     /// @brief The column that @p box, placed as @p block, has its first fragment in.
@@ -183,9 +186,10 @@ namespace krys::web::layout
 
     /// @brief What each column from @p firstWithContent on has of @p children and @p lines, the content of
     /// @p box, whose top is at @p top in the flow. That's the column @p box starts in, and becomes an earlier
-    /// one if something absolutely positioned starts there.
+    /// one if something absolutely positioned starts there. If @p isPinned it's all in that, but for what's
+    /// absolutely positioned.
     KRYS_NODISCARD List<Content> BreakContent(const Box &box, List<BoxFragment> children,
                                               List<LineFragment> lines, LayoutUnit top,
-                                              size_t &firstWithContent) noexcept;
+                                              size_t &firstWithContent, bool isPinned = false) noexcept;
   };
 }

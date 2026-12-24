@@ -875,4 +875,38 @@ namespace krys::web::layout::tests
     flow.EndFlow(130_lu);
     CHECK(flow.Sets()[0].ColumnCount() == 2);
   }
+
+  TEST_CASE("ColumnFlow: rows of columns in another's",
+            "[Layout][ColumnFlow][css-multicol-1:pagination-and-overflow-outside-multicol]")
+  {
+    // The outer columns are 100 high, and it starts 60 down one.
+    ColumnFlow flow(2, 1, 0_lu, null, true,
+                    [](LayoutUnit top) -> Maybe<LayoutUnit> { return top < 40_lu ? 40_lu - top : 100_lu; });
+    auto passes = 0;
+    for (auto isAgain = true; isAgain; isAgain = flow.EndPass())
+    {
+      REQUIRE(++passes < 20);
+      flow.BeginPass();
+      auto offset = flow.BeginSet(0, 0_lu);
+      for (auto line = 0; line < 8; ++line)
+      {
+        offset = flow.Place(offset, 20_lu, line ? BreakAppeal::Allowed : BreakAppeal::LastResort) + 20_lu;
+      }
+      flow.EndFlow(offset);
+      flow.PlaceSet(0, 0_lu);
+    }
+    const auto &set = flow.Sets()[0];
+    REQUIRE(set.FullRows.size() == 1);
+    CHECK(set.FullRows[0].Top == 0_lu);
+    CHECK(set.FullRows[0].ColumnHeight == 40_lu);
+    CHECK(set.Top == 40_lu);
+    CHECK(set.ColumnHeight == 40_lu);
+    CHECK(set.ColumnCount() == 4);
+    CHECK(set.ColumnsBeforeLastRow() == 2);
+    CHECK(set.ColumnAt(85_lu).Index == 2);
+    CHECK(set.ColumnAt(85_lu).FlowTop == 80_lu);
+    CHECK(set.ColumnAt(85_lu).RowTop == 40_lu);
+    CHECK(set.ColumnByIndex(1).FlowTop == 40_lu);
+    CHECK(set.ColumnByIndex(3).FlowTop == 120_lu);
+  }
 }

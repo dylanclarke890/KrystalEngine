@@ -55,10 +55,41 @@ namespace krys::web::layout
       KRYS_NODISCARD friend constexpr auto operator<=>(const Column &, const Column &) noexcept = default;
     };
 
-    /// @brief The columns between two spanners, or before the first or after the last: all as high.
+    /// @brief Columns beside each other, as high as each other.
+    struct Row
+    {
+      /// @brief Where they start, from the top of the container's content box.
+      LayoutUnit Top;
+
+      LayoutUnit ColumnHeight;
+    };
+
+    /// @brief Where a column is.
+    struct ColumnPlace
+    {
+      /// @brief Which of its set's it is.
+      uint32 Index {0};
+
+      /// @brief The part of the flow it shows.
+      LayoutUnit FlowTop;
+
+      LayoutUnit Height;
+
+      /// @brief Where its row starts, from the top of the container's content box.
+      LayoutUnit RowTop;
+    };
+
+    /// @brief The columns between two spanners, or before the first or after the last: a row of them, or
+    /// several if the container is itself in columns, one in each of those.
+    /// @see https://drafts.csswg.org/css-multicol-1/#pagination-and-overflow-outside-multicol
     struct Set
     {
-      /// @brief Where its columns start, from the top of the container's content box.
+      /// @brief The rows before the last, whose columns are all taken.
+      List<Row> FullRows {};
+
+      uint32 ColumnsPerRow {1};
+
+      /// @brief Where the columns of its last row start, from the top of the container's content box.
       LayoutUnit Top;
 
       /// @brief The part of the flow it shows.
@@ -66,7 +97,7 @@ namespace krys::web::layout
 
       LayoutUnit FlowBottom;
 
-      /// @brief Its columns' height, or 0 while balancing hasn't found one.
+      /// @brief Its last row's columns' height, or 0 while balancing hasn't found one.
       LayoutUnit ColumnHeight;
 
       /// @brief Where the last of its columns that anything came to starts in the flow.
@@ -74,7 +105,20 @@ namespace krys::web::layout
 
       /// @brief How many columns it takes to show its part of the flow.
       KRYS_NODISCARD uint32 ColumnCount() const noexcept;
+
+      /// @brief How many of them are in the rows before the last.
+      KRYS_NODISCARD uint32 ColumnsBeforeLastRow() const noexcept
+      {
+        return ColumnsPerRow * static_cast<uint32>(FullRows.size());
+      }
+
+      /// @brief The column that @p offset in the flow is in.
+      KRYS_NODISCARD ColumnPlace ColumnAt(LayoutUnit offset) const noexcept;
+
+      KRYS_NODISCARD ColumnPlace ColumnByIndex(uint32 index) const noexcept;
     };
+
+    using RoomBelow = Func<Maybe<LayoutUnit>(LayoutUnit)>;
 
     /// @brief A place where the flow has been found to break, before something that had come already.
     struct Break
@@ -102,6 +146,13 @@ namespace krys::web::layout
     {
       bool IsNeeded {true};
       LayoutUnit MaximumHeight;
+
+      /// @brief Whether that's for want of room in the column its container is in, rather than by the
+      /// container's height, so that it can have another row in the next.
+      bool IsLimitedByRoom {false};
+
+      /// @brief Whether something in its first row broke where it shouldn't.
+      bool IsFirstRowPoor {false};
 
       /// @brief The highest content with no good place to break in it.
       LayoutUnit MinimumHeight;
@@ -189,6 +240,7 @@ namespace krys::web::layout
       LayoutUnit _minimumHeight;
       Maybe<LayoutUnit> _shortage {};
       bool _hasPoorBreak {false};
+      bool _isFirstRowPoor {false};
 
       /// @brief The break point the flow restarts from, if it does.
       Maybe<size_t> _restart {};
@@ -232,12 +284,10 @@ namespace krys::web::layout
     LayoutUnit _availableHeight;
     Maybe<LayoutUnit> _maximumHeight;
     bool _isBalanced;
+    RoomBelow _roomBelow;
 
     List<Set> _sets;
     List<Balance> _balances;
-
-    /// @brief Whether this is the first layout, when columns to balance have no height yet.
-    bool _isFirstPass {true};
 
     Position _position;
     List<BreakPoint> _breakPoints;
@@ -251,8 +301,10 @@ namespace krys::web::layout
     /// @brief The flow of a container with @p columnCount columns, in @p setCount sets, in a content box
     /// @p availableHeight high, if that's definite (or 0), and @p maximumHeight at most, which are balanced
     /// if @p isBalanced.
+    /// @param roomBelow How much room there is below an offset in the content box in the column the container
+    /// is in, if it's in one.
     ColumnFlow(uint32 columnCount, size_t setCount, LayoutUnit availableHeight,
-               Maybe<LayoutUnit> maximumHeight, bool isBalanced) noexcept;
+               Maybe<LayoutUnit> maximumHeight, bool isBalanced, RoomBelow roomBelow = {}) noexcept;
 
     KRYS_NODISCARD Span<const Set> Sets() const noexcept
     {
@@ -277,6 +329,14 @@ namespace krys::web::layout
     /// the height below it.
     void PlaceSet(size_t index, LayoutUnit top) noexcept;
 
+    /// @brief How high the last row of the set at @p index is: its columns, or if they fill what room there
+    /// is, rather than the container's height, what's in them.
+    KRYS_NODISCARD LayoutUnit LastRowHeight(size_t index) const noexcept;
+
+    /// @brief How high the first column of the set at @p index would have to be for what comes first in it,
+    /// if that overflows it.
+    KRYS_NODISCARD Maybe<LayoutUnit> NeededByFirstColumn(size_t index) const noexcept;
+
     /// @brief Takes something @p height high that can't break, at @p offset, with @p appeal to a break before
     /// it, if that's where it goes. Returns where it goes: if that's elsewhere, it's yet to be taken, and may
     /// be another height there.
@@ -299,8 +359,9 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit Continue(LayoutUnit offset) const noexcept;
 
     /// @brief Goes on from @p offset, above how far what came last reaches: the end of a box that its content
-    /// overflows. Returns where that is, which isn't before the set it's in.
-    KRYS_NODISCARD LayoutUnit ReturnTo(LayoutUnit offset) noexcept;
+    /// overflows. Returns where that is, which isn't before the set it's in. The columns that only what
+    /// overflows it is in don't count if it @p isClipped.
+    KRYS_NODISCARD LayoutUnit ReturnTo(LayoutUnit offset, bool isClipped = false) noexcept;
 
     /// @brief Breaks the flow after what has come to it, which reaches down to @p offset. Returns where it
     /// goes on, or null if nothing has come since the last forced break, or the start of the set.
@@ -419,6 +480,22 @@ namespace krys::web::layout
     /// @brief The top of the column of @p set that @p offset is in.
     KRYS_NODISCARD static LayoutUnit ColumnTopAt(const Set &set, LayoutUnit offset) noexcept;
 
+    /// @brief The top of the column of @p set before the one that starts at @p columnTop.
+    KRYS_NODISCARD static LayoutUnit ColumnTopBefore(const Set &set, LayoutUnit columnTop) noexcept;
+
+    /// @brief The bottom of the column of the current set that starts at @p columnTop.
+    KRYS_NODISCARD LayoutUnit ColumnBottomFrom(LayoutUnit columnTop) const noexcept;
+
+    /// @brief Whether the column it has got to is in its set's last row, which balancing goes by.
+    KRYS_NODISCARD bool IsInLastRow() const noexcept;
+
+    /// @brief How high the columns of the last row of the set at @p index may be, and whether that's for want
+    /// of room.
+    void LimitLastRow(size_t index) noexcept;
+
+    /// @brief Goes on to another row of the set at @p index, in the next column of what its container is in.
+    void AddRow(size_t index) noexcept;
+
     /// @brief The top of the column that something at @p offset comes to: no column before the current one.
     KRYS_NODISCARD LayoutUnit ColumnTopFor(LayoutUnit offset) const noexcept;
 
@@ -457,10 +534,10 @@ namespace krys::web::layout
     void EndSet(LayoutUnit bottom) noexcept;
 
     /// @brief The most columns that balancing leaves a set with, rather than making them higher.
-    KRYS_NODISCARD size_t MostColumns(const Balance &balance) const noexcept;
+    KRYS_NODISCARD size_t MostColumns(const Set &set, const Balance &balance) const noexcept;
 
-    /// @brief The height to try first for the columns of @p set: what its tallest run needs, after sharing
-    /// the breaks that forced ones leave over.
-    KRYS_NODISCARD LayoutUnit FirstBalancedHeight(const Set &set, Balance &balance) const noexcept;
+    /// @brief The height to try first for the columns of the last row of @p set: what its tallest run needs,
+    /// after sharing the breaks that forced ones leave over.
+    KRYS_NODISCARD LayoutUnit FirstBalancedHeight(const Set &set, const Balance &balance) const noexcept;
   };
 }

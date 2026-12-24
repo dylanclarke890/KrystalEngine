@@ -62,6 +62,9 @@ def page_of(path, root):
         text = re.sub(r"<(\w+:)?(link|meta)\b[^>]*?/>|<(\w+:)?(link|meta|desc)\b[^>]*>.*?</(\w+:)?\4>", "", text,
                       flags=re.S)
         text = re.sub(r"<(/?)(html|h|xhtml|svg|s):", r"<\1", text)
+        if not is_svg:
+            # XHTML has no quirks mode.
+            text = "<!DOCTYPE html>" + text
         if is_svg:
             # HTML has no self-closing syntax for these.
             text = re.sub(r"<(div|p|span|body|style|title)\b([^>]*)/>", r"<\1\2></\1>", text)
