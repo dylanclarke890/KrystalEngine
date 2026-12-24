@@ -2604,4 +2604,1207 @@ namespace krys::web::layout::tests
        u8R"html(<div rects="110 0 40 80" style='float:left;width:40px;'>ab<br>ab<br>ab<br>ab</div>)html"
        u8R"html(<p rects="110 0 90 20">ab</p></div></div>)html"});
   }
+
+  TEST_CASE("ColumnLayout: balancing starts from how high floats are, not where they are",
+            "[Layout][ColumnLayout][css-multicol-1:cf]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 })html",
+      {u8R"html(<div class=c><div rects="70 5 20 60" style='float:right;width:20px;)html"
+       u8R"html(margin:5px 0'>ab<br>ab<br>ab</div><img rects="110 0 40 70" style='float:left;)html"
+       u8R"html(width:40px;break-inside:avoid;clear:both;height:70px'>)html"
+       u8R"html(<p rects="0 0 90 100 | 110 0 90 20">ab<br>ab<br>)html"
+       u8R"html(<span rects="150 0 20 100" style='float:left;width:20px'>ab<br>ab<br>ab<br>ab<br>ab</)html"
+       u8R"html(span>ab<br>ab<br>ab<br>ab</p><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c><div rects="0 0 90 100" style='display:flow-root'>)html"
+       u8R"html(<img rects="0 10 20 70" style='float:left;width:20px;margin:10px 0;height:70px'>)html"
+       u8R"html(<p rects="0 0 90 100">ab<br>ab<br><span rects="70 40 20 40" style='float:right;)html"
+       u8R"html(width:20px'>ab<br>ab</span>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<div rects="0 100 40 10" style='float:left;width:40px;height:10px'></div>)html"
+       u8R"html(<div rects="110 20 30 110" style='float:left;width:30px;margin:20px 0;)html"
+       u8R"html(padding:5px 0'>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(<p rects="0 100 90 35 | 110 0 90 60">ab<br><span rects="170 0 30 20" )html"
+       u8R"html(style='float:right;width:30px;break-inside:avoid'>ab</span>ab<br>ab<br>ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: the items of a flex row break by themselves",
+            "[Layout][ColumnLayout][css-flexbox-1:pagination]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=f><p rects="0 60 20 40 | 110 0 20 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab</p><p rects="20 60 20 40 | 130 0 20 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 80 90 20 | 110 0 90 40" class=f><p rects="0 80 20 20 | 110 0 20 )html"
+       u8R"html(40">ab</p><p rects="20 80 20 20 | 130 0 20 40">ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 40" class=f>)html"
+       u8R"html(<p rects="0 0 20 100 | 110 0 20 40">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 0 20 100 | 130 0 20 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 10" class=f><div rects="0 60 20 40 | 110 0 20 10" )html"
+       u8R"html(style='height:50px;width:20px'></div><div rects="20 60 20 30" style='height:30px;)html"
+       u8R"html(width:20px'></div></div><p rects="110 10 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 50" class=f style='padding:10px 0'>)html"
+       u8R"html(<p rects="0 70 20 30 | 110 0 20 40">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 70 20 30 | 130 0 20 40">ab</p></div>)html"
+       u8R"html(<p rects="110 50 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 30" class=f style='height:70px'>)html"
+       u8R"html(<p rects="0 60 20 40 | 110 0 20 30">ab<br>ab</p>)html"
+       u8R"html(<p rects="20 60 20 40 | 130 0 20 30">ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 30 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 10" class=f style='height:50px'>)html"
+       u8R"html(<p rects="0 60 20 40 | 110 0 20 10">ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 60 20 40 | 130 0 20 10">ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 10 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=f><div rects="0 60 40 40 | 110 0 40 40" )html"
+       u8R"html(class=f><p rects="0 60 20 40 | 110 0 20 40">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 60 20 40 | 130 0 20 40">ab</p></div>)html"
+       u8R"html(<p rects="40 60 20 40 | 150 0 20 40">ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 40 60" class=f style='display:inline-flex'>)html"
+       u8R"html(<p rects="110 0 20 60">ab<br>ab<br>ab</p><p rects="130 0 20 60">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=f style='flex-direction:row-reverse'>)html"
+       u8R"html(<p rects="70 60 20 40 | 180 0 20 40">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="50 60 20 40 | 160 0 20 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=k><p rects="0 60 90 20">ab</p>)html"
+       u8R"html(<div rects="0 80 90 20 | 110 0 90 40" class=f><p rects="0 80 20 20 | 110 0 20 )html"
+       u8R"html(40">ab<br>ab<br>ab</p><p rects="20 80 20 20 | 130 0 20 40">ab</p></div></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=f><p rects="3 65 20 40 | 113 5 20 20" )html"
+       u8R"html(style='position:relative;top:5px;left:3px'>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 60 20 40 | 130 0 20 20">ab</p></div><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 20" class=f><div rects="0 40 40 60 | 110 0 40 20" )html"
+       u8R"html(style='width:40px'><div rects="0 40 20 60 | 110 0 20 20" style='float:left;)html"
+       u8R"html(width:20px'>ab<br>ab<br>ab<br>ab</div>ab</div><p rects="40 40 20 60 | 150 0 20 )html"
+       u8R"html(20">ab</p></div><p rects="110 20 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 60" class=f><div rects="0 60 20 40 | 110 0 20 60">)html"
+       u8R"html(<p rects="0 60 20 20">ab</p><p rects="110 0 20 60" )html"
+       u8R"html(style='margin-top:10px'>ab<br>ab<br>ab</p></div></div>)html"
+       u8R"html(<p rects="110 60 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 60" class=f><div rects="0 60 20 40 | 110 0 20 60">)html"
+       u8R"html(<div rects="0 60 20 40 | 110 0 20 60" class=g><p rects="0 60 20 40 | 110 0 20 )html"
+       u8R"html(20">ab<br>ab<br>ab</p><p rects="110 20 20 40">ab<br>ab</p></div></div>)html"
+       u8R"html(<p rects="20 60 20 40 | 130 0 20 60">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div dir=rtl><p rects="0 0 90 )html"
+       u8R"html(60">ab<br>ab<br>ab</p><div rects="0 60 90 40 | 110 0 90 40" class=f>)html"
+       u8R"html(<p rects="70 60 20 40 | 180 0 20 40">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="50 60 20 40 | 160 0 20 40">ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 40 | 110 0 90 40" class=f><p rects="0 40 20 40 | 110 0 20 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab</p><p rects="20 40 20 40 | 130 0 20 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html"});
+    // Those that are aligned stay so in their row.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=f style='align-items:center'>)html"
+       u8R"html(<p rects="0 60 20 40 | 110 0 20 40">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="130 0 20 20">ab</p></div><p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=f style='align-items:flex-end'>)html"
+       u8R"html(<p rects="0 60 20 40 | 110 0 20 40">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="130 20 20 20">ab</p></div><p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=f style='align-items:flex-start'>)html"
+       u8R"html(<p rects="0 60 20 40 | 110 0 20 20">ab<br>ab<br>ab</p><p rects="20 60 20 20">ab</p>)html"
+       u8R"html(</div><p rects="110 20 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 23" class=f style='align-items:baseline'>)html"
+       u8R"html(<p rects="0 63 20 37 | 110 0 20 20">ab<br>ab</p>)html"
+       u8R"html(<p rects="20 60 26 40 | 130 0 26 23" style='border:3px solid'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 23 90 40">ab<br>ab</p></div>)html"});
+    // With its top padding and its first item, it starts in the column before.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 60" class=k style='padding:10px 0'>)html"
+       u8R"html(<p rects="110 10 90 40">ab<br>ab</p></div><p rects="110 60 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: flex lines and column items break between each other",
+            "[Layout][ColumnLayout][css-flexbox-1:pagination]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 60" class=f style='flex-wrap:wrap'>)html"
+       u8R"html(<p rects="0 60 90 40 | 110 0 90 20" style='width:90px'>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 20 90 40" style='width:90px'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 70" class=f style='flex-wrap:wrap;row-gap:10px'>)html"
+       u8R"html(<p rects="0 40 90 20" style='width:90px'>ab</p>)html"
+       u8R"html(<p rects="0 70 90 30 | 110 0 90 20" style='width:90px'>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 30 90 40" style='width:90px'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 70 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=f style='flex-wrap:wrap-reverse'>)html"
+       u8R"html(<p rects="110 0 90 20" style='width:90px'>ab</p>)html"
+       u8R"html(<p rects="0 60 90 40" style='width:90px'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 80" class=k><p rects="0 60 90 20">ab</p>)html"
+       u8R"html(<p rects="0 80 90 20 | 110 0 90 40">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div><p rects="110 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=k><div rects="0 60 90 30" )html"
+       u8R"html(style='height:30px;'></div><div rects="0 90 90 10 | 110 0 90 40" style='height:50px;)html"
+       u8R"html('></div></div><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 70" class=k style='row-gap:10px'>)html"
+       u8R"html(<p rects="0 40 90 20">ab</p><p rects="0 70 90 30 | 110 0 90 20">ab<br>ab</p>)html"
+       u8R"html(<p rects="110 30 90 40">ab<br>ab</p></div><p rects="110 70 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 70" class=k><p rects="0 50 90 20" )html"
+       u8R"html(style='margin:10px 0'>ab</p><p rects="110 0 90 60" style='margin:10px )html"
+       u8R"html(0'>ab<br>ab<br>ab</p></div><p rects="110 70 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=k style='flex-direction:column-reverse'>)html"
+       u8R"html(<p rects="110 0 90 40">ab<br>ab</p><p rects="0 60 90 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=k><p rects="110 0 90 40" )html"
+       u8R"html(style='order:2'>ab<br>ab</p><p rects="0 60 90 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 20" class=k style='flex-wrap:wrap;height:80px'>)html"
+       u8R"html(<p rects="0 40 45 40">ab<br>ab</p><p rects="0 80 45 20 | 110 0 45 20">ab<br>ab</p>)html"
+       u8R"html(<p rects="45 40 45 60">ab<br>ab<br>ab</p></div><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 20" class=k style='flex-wrap:wrap;height:80px'>)html"
+       u8R"html(<p rects="0 40 45 60 | 110 0 45 20">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 40 45 60">ab<br>ab<br>ab</p></div><p rects="110 20 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 60 | 110 0 90 60" class=f )html"
+       u8R"html(style='flex-wrap:wrap'><p rects="0 0 40 40" style='width:40px'>ab<br>ab</p>)html"
+       u8R"html(<p rects="40 0 40 40" style='width:40px'>ab<br>ab</p>)html"
+       u8R"html(<p rects="0 40 40 20 | 110 0 40 20" style='width:40px'>ab<br>ab</p>)html"
+       u8R"html(<p rects="40 40 40 20 | 150 0 40 20" style='width:40px'>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 20 40 40" style='width:40px'>ab<br>ab</p>)html"
+       u8R"html(<p rects="150 20 40 40" style='width:40px'>ab<br>ab</p></div></div>)html"});
+    // What justifies them stays, and gaps end with their column.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=k style='height:80px;)html"
+       u8R"html(justify-content:center'><p rects="0 70 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 40">ab<br>ab</p></div><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 60" class=k style='height:100px'>)html"
+       u8R"html(<p rects="0 60 90 40 | 110 0 90 10" style='flex:1'>ab</p>)html"
+       u8R"html(<p rects="110 10 90 50" style='flex:1'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 20" class=k style='row-gap:50px'>)html"
+       u8R"html(<p rects="0 40 90 20">ab</p><p rects="110 0 90 20">ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=k style='row-gap:10px'>)html"
+       u8R"html(<p rects="0 60 90 40">ab<br>ab</p><p rects="110 0 90 20">ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 50" class=k )html"
+       u8R"html(style='height:150px;justify-content:space-between'><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div><p rects="110 50 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 100 | 220 0 90 )html"
+       u8R"html(100 | 330 0 90 100 | 440 0 90 70" class=g style='grid-template-columns:1fr'>)html"
+       u8R"html(<div rects="0 0 90 100 | 110 0 90 50" style=''>)html"
+       u8R"html(<div rects="0 0 90 100 | 110 0 90 50" class=k style='height:150px;)html"
+       u8R"html(justify-content:flex-end'><div rects="110 20 90 30" style='height:30px;'></div>)html"
+       u8R"html(</div></div><div rects="220 0 90 100" style=''>)html"
+       u8R"html(<div rects="220 0 90 100" class=f style='flex-wrap:wrap;break-inside:avoid'>)html"
+       u8R"html(<p rects="220 0 20 20" style='width:20px;align-self:flex-end'>ab</p>)html"
+       u8R"html(<p rects="220 20 90 20" style='width:90px'>ab</p>)html"
+       u8R"html(<p rects="220 40 20 60" style='width:20px;align-self:flex-end'>ab<br>ab<br>ab</p>)html"
+       u8R"html(</div></div><p rects="330 0 90 70" style='padding:5px 0;)html"
+       u8R"html(break-before:avoid'>ab<br>ab<br>ab</p><p rects="330 80 90 20 | 440 0 90 60" )html"
+       u8R"html(style='margin:10px 0'>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<div rects="440 70 90 30 | 550 0 90 40" class=g style='grid-template-columns:1fr 1fr;)html"
+       u8R"html(align-items:flex-start'><p rects="440 70 45 30 | 550 0 45 20" style=''>ab<br>ab</p>)html"
+       u8R"html(<p rects="485 70 45 30 | 595 0 45 40" style=''>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="550 40 90 60">ab<br>ab<br>ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: grid rows break between each other and in their items",
+            "[Layout][ColumnLayout][css-grid-2:pagination]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 60" class=g><p rects="0 60 90 20">ab</p>)html"
+       u8R"html(<p rects="0 80 90 20 | 110 0 90 20">ab<br>ab</p><p rects="110 20 90 40">ab<br>ab</p>)html"
+       u8R"html(</div><p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<p rects="0 60 45 40 | 110 0 45 40">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 60 45 40 | 155 0 45 40">ab</p></div><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 50" class=g style='row-gap:10px'>)html"
+       u8R"html(<p rects="0 40 90 20">ab</p><p rects="0 70 90 30 | 110 0 90 20">ab<br>ab</p>)html"
+       u8R"html(<p rects="110 30 90 20">ab</p></div><p rects="110 50 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<p rects="0 60 45 40 | 110 0 45 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 60 45 40 | 155 0 45 20">ab</p><p rects="110 20 45 20">ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 50" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<p rects="0 60 45 40 | 110 0 45 40" style='grid-row:1/3'>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 60 45 30">ab</p><p rects="155 0 45 50">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 50 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 50" class=g style='grid-template-rows:30px 50px'>)html"
+       u8R"html(<p rects="0 60 90 30">ab</p><p rects="110 0 90 50">ab</p></div>)html"
+       u8R"html(<p rects="110 50 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 60" class=g style='height:100px'>)html"
+       u8R"html(<p rects="0 60 90 40 | 110 0 90 10">ab</p><p rects="110 10 90 50">ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 70" class=g style='padding:10px 0'>)html"
+       u8R"html(<p rects="0 70 90 30 | 110 0 90 20">ab<br>ab</p><p rects="110 20 90 40">ab<br>ab</p>)html"
+       u8R"html(</div><p rects="110 70 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=g style='grid-template-columns:1fr 1fr;)html"
+       u8R"html(align-items:center'><p rects="0 60 45 40 | 110 0 45 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 80 45 20">ab</p></div><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=g style='grid-auto-flow:column;)html"
+       u8R"html(grid-template-rows:auto auto'><p rects="0 60 45 20">ab</p>)html"
+       u8R"html(<p rects="0 80 45 20 | 110 0 45 20">ab<br>ab</p><p rects="45 60 45 20">ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=g style='row-gap:30px'>)html"
+       u8R"html(<p rects="0 60 90 20">ab</p><p rects="110 0 90 20">ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 40" class=g><p rects="3 65 90 40 | 113 5 90 20" )html"
+       u8R"html(style='position:relative;top:5px;left:3px'>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div><p rects="110 40 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 60 | 110 0 90 40" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<p rects="0 20 45 60 | 110 0 45 40">ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 20 45 60 | 155 0 45 40">ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html"});
+    // An item's bottom margin counts where Chrome drops it.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 70" class=g><p rects="0 70 90 30 | 110 0 90 20" )html"
+       u8R"html(style='margin:10px 0'>ab<br>ab</p><p rects="110 30 90 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 70 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<p rects="0 20 90 80">ab<br>ab<br>ab<br>ab</p><div rects="110 0 90 100 | 220 0 90 )html"
+       u8R"html(100 | 330 0 90 80" class=g style='grid-template-columns:1fr;row-gap:10px'>)html"
+       u8R"html(<p rects="110 0 90 100" style='grid-row:span 2'>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="220 0 90 100" style='break-after:column'>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="330 0 90 80" style='break-inside:avoid;)html"
+       u8R"html(align-self:center'>ab<br>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 80" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<p rects="0 40 45 60 | 110 0 45 20" style='grid-row:span 2'>ab</p>)html"
+       u8R"html(<p rects="45 40 45 60 | 155 0 45 20" style='grid-row:span )html"
+       u8R"html(2'>ab<br>ab<br>ab<br>ab</p><p rects="110 20 45 60" style=''>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="155 20 45 60" style=''>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 100 | 220 0 90 20" class=g style='grid-template-columns:1fr 1fr;)html"
+       u8R"html(align-items:flex-end'><div rects="110 0 45 10" style='height:10px;'></div>)html"
+       u8R"html(<div rects="155 0 45 90" style='height:90px;break-inside:avoid;align-self:flex-start;)html"
+       u8R"html(grid-row:span 2'></div><p rects="110 60 45 40 | 220 0 45 20" style='grid-row:span )html"
+       u8R"html(2'>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 40" class=g )html"
+       u8R"html(style='grid-template-columns:1fr 1fr'><p rects="0 0 45 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p><p rects="45 10 45 20" )html"
+       u8R"html(style='align-self:center'>ab</p><p rects="0 40 45 60 | 110 0 45 40" style=''>ab</p>)html"
+       u8R"html(<p rects="45 40 45 60 | 155 0 45 40" style=''>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 60 | 220 0 90 20">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="220 20 90 70" class=g style='grid-template-columns:1fr 1fr;)html"
+       u8R"html(padding:10px 0;align-items:flex-start'><p rects="220 30 45 40" style=''>ab<br>ab</p>)html"
+       u8R"html(<div rects="265 30 45 50" style='grid-row:span 2'>)html"
+       u8R"html(<div rects="265 30 45 50" class=f style=''><div rects="265 30 0 50" )html"
+       u8R"html(style='height:50px;'></div></div></div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 45" class=g )html"
+       u8R"html(style='grid-template-columns:1fr 1fr;padding:5px 0;align-items:flex-start'>)html"
+       u8R"html(<p rects="0 5 45 80" style=''>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 5 45 80" style='grid-row:span 2'>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 0 45 40" style='grid-row:span 2'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 45 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE(
+    "ColumnLayout: items that can't break take their row with them",
+    "[Layout][ColumnLayout][css-flexbox-1:pagination][css-grid-2:pagination][css-break-3:break-within]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 40" class=f><p rects="110 0 20 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p><p rects="130 0 20 40">ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 40" class=f style='break-inside:avoid'>)html"
+       u8R"html(<p rects="110 0 20 40">ab<br>ab</p><p rects="130 0 20 40">ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 60" class=f><img rects="110 0 20 50" style='width:20px;)html"
+       u8R"html(height:50px'><p rects="130 0 20 60">ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 80" class=f style='flex-wrap:wrap'>)html"
+       u8R"html(<p rects="0 60 90 20" style='width:90px'>ab</p>)html"
+       u8R"html(<p rects="110 0 90 40" style='width:90px;break-inside:avoid'>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 40 90 40" style='width:90px'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 80" class=k><p rects="0 60 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 40" style='break-inside:avoid'>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div><p rects="110 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 80" class=g><p rects="0 60 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 40" style='break-inside:avoid'>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 40 90 40">ab<br>ab</p></div><p rects="110 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 60" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<img rects="110 0 20 50" style='width:20px;height:50px'>)html"
+       u8R"html(<p rects="155 0 45 60">ab<br>ab<br>ab</p></div><p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 60" class=g style='break-inside:avoid'>)html"
+       u8R"html(<p rects="110 0 90 40">ab<br>ab</p><p rects="110 40 90 20">ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 80" class=k style='flex-wrap:wrap;height:80px'>)html"
+       u8R"html(<p rects="110 0 45 40" style='break-inside:avoid'>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 40 45 40" style='break-inside:avoid'>ab<br>ab</p>)html"
+       u8R"html(<p rects="155 0 45 80" style='break-inside:avoid'>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="110 0 90 130 | 220 0 90 40" class=k>)html"
+       u8R"html(<img rects="110 0 20 130" style='width:20px;height:130px'>)html"
+       u8R"html(<p rects="220 0 90 40">ab<br>ab</p></div><p rects="220 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 130 | 110 0 90 40" class=f>)html"
+       u8R"html(<img rects="0 0 20 130" style='width:20px;height:130px'>)html"
+       u8R"html(<p rects="20 0 20 100 | 130 0 20 40">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(</div><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 60" class=f style='orphans:2;widows:2'>)html"
+       u8R"html(<p rects="110 0 20 60">ab<br>ab<br>ab</p><p rects="130 0 20 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(</div><p rects="110 60 90 40">ab<br>ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 60" class=f><p rects="0 20 20 60" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab<br>ab</p><p rects="20 20 20 60">ab</p></div>)html"
+       u8R"html(<p rects="110 0 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 60 | 110 0 90 60" class=g><p rects="0 20 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 60" style='break-inside:avoid'>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 80 | 110 0 90 40" class=g )html"
+       u8R"html(style='grid-template-columns:1fr 1fr'><p rects="0 0 45 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p><p rects="45 0 45 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p><p rects="0 40 45 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p><p rects="45 40 45 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p><p rects="110 0 45 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p><p rects="155 0 45 40" )html"
+       u8R"html(style='break-inside:avoid'>ab<br>ab</p></div></div>)html"});
+    // Even if only their row makes them too high.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 40" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<p rects="0 40 45 60" style=''>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="45 40 45 60" style='break-inside:avoid'>ab</p>)html"
+       u8R"html(<p rects="110 0 45 40" style='align-self:center'>ab<br>ab</p>)html"
+       u8R"html(<p rects="155 0 45 40" style='grid-row:span 2'>ab</p></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 40" class=f )html"
+       u8R"html(style='flex-wrap:wrap'><p rects="0 0 40 40" style='width:40px;)html"
+       u8R"html(align-self:flex-end'>ab<br>ab</p><p rects="40 0 40 40" style='width:40px;)html"
+       u8R"html(break-inside:avoid'>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 80" class=f )html"
+       u8R"html(style='break-inside:avoid'><p rects="0 0 20 80" style=''>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(</div><div rects="110 0 90 100 | 220 0 90 100 | 330 0 90 30" class=k style=''>)html"
+       u8R"html(<p rects="110 0 90 80" style='break-inside:avoid'>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="255 0 20 80" style='margin:10px 0;break-inside:avoid;)html"
+       u8R"html(align-self:center'>ab<br>ab<br>ab<br>ab</p><img rects="330 0 20 30" )html"
+       u8R"html(style='width:20px;height:30px;break-inside:avoid'></div>)html"
+       u8R"html(<div rects="330 30 90 70 | 440 0 90 50" class=f style='align-items:flex-start'>)html"
+       u8R"html(<p rects="330 40 20 60 | 440 0 20 40" style='margin:10px )html"
+       u8R"html(0'>ab<br>ab<br>ab<br>ab<br>ab</p><p rects="350 30 20 70 | 460 0 20 40" )html"
+       u8R"html(style=''>ab<br>ab<br>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 80" class=k style=''>)html"
+       u8R"html(<div rects="0 0 90 50" style='height:50px;'></div>)html"
+       u8R"html(<img rects="0 50 20 30" style='width:20px;height:30px;break-inside:avoid;)html"
+       u8R"html(align-self:flex-start'></div><div rects="0 80 90 20 | 110 0 90 60" class=k style=''>)html"
+       u8R"html(<p rects="0 80 90 20 | 110 0 90 60" style=''>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 40 | 220 0 90 20">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 100 | 220 0 90 )html"
+       u8R"html(60" class=k style=''><p rects="0 0 90 80" style=''>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="180 0 20 60" style='break-inside:avoid;)html"
+       u8R"html(align-self:flex-end'>ab<br>ab<br>ab</p><p rects="110 60 20 40 | 220 0 20 60" )html"
+       u8R"html(style='align-self:flex-start'>ab<br>ab<br>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 20" class=f )html"
+       u8R"html(style=''><p rects="0 0 20 100 | 110 0 20 20" style=''>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 0 20 100 | 130 0 20 20" style='break-inside:avoid'>ab<br>ab</p>)html"
+       u8R"html(<div rects="40 0 20 100 | 150 0 20 20" style='break-inside:avoid'>)html"
+       u8R"html(<div rects="40 0 20 100 | 150 0 20 20" class=k style=''>)html"
+       u8R"html(<p rects="40 0 20 80" style=''>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="40 80 20 20" style=''>ab</p><p rects="150 0 20 20" style=''>ab</p></div>)html"
+       u8R"html(</div><p rects="60 0 20 100 | 170 0 20 20" style='break-inside:avoid'>ab<br>ab<br>ab<)html"
+       u8R"html(br>ab<br>ab</p></div></div>)html"});
+  }
+
+  TEST_CASE(
+    "ColumnLayout: forced breaks between flex and grid items",
+    "[Layout][ColumnLayout][css-flexbox-1:pagination][css-grid-2:pagination][css-break-3:break-between]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 40" class=f><p rects="110 0 20 40" )html"
+       u8R"html(style='break-before:column'>ab</p><p rects="130 0 20 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 80 | 110 0 90 40" class=f style='flex-wrap:wrap'>)html"
+       u8R"html(<p rects="0 20 90 20" style='width:90px'>ab</p>)html"
+       u8R"html(<p rects="110 0 90 40" style='width:90px;break-before:column'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 80 | 110 0 90 40" class=f style='flex-wrap:wrap'>)html"
+       u8R"html(<p rects="0 20 90 20" style='width:90px;break-after:column'>ab</p>)html"
+       u8R"html(<p rects="110 0 90 40" style='width:90px'>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 80 | 110 0 90 40" class=k><p rects="0 20 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 20" style='break-before:column'>ab</p>)html"
+       u8R"html(<p rects="110 20 90 20" style='break-before:avoid'>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 80 | 110 0 90 40" class=g><p rects="0 20 90 20">ab</p>)html"
+       u8R"html(<p rects="110 0 90 20" style='break-before:column'>ab</p>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 20" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<p rects="0 20 45 20" style='break-after:column'>ab</p><p rects="45 20 45 20">ab</p>)html"
+       u8R"html(</div><p rects="110 0 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 60" class=g )html"
+       u8R"html(style='grid-template-columns:1fr;break-inside:avoid'>)html"
+       u8R"html(<p rects="0 5 90 20" style='margin:5px 0;break-inside:avoid;)html"
+       u8R"html(break-before:column'>ab</p><p rects="0 30 90 60" style=''>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 0 90 60" style=''>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 30" class=g style='grid-template-columns:1fr 1fr'>)html"
+       u8R"html(<img rects="110 0 20 30" style='width:20px;height:30px;break-inside:avoid'>)html"
+       u8R"html(<div rects="155 0 45 10" style='height:10px;break-before:column'></div></div>)html"
+       u8R"html(<div rects="110 30 90 70 | 220 0 90 100 | 330 0 90 60" class=g )html"
+       u8R"html(style='grid-template-columns:1fr;align-items:center'>)html"
+       u8R"html(<div rects="110 30 90 10" style='height:10px;'></div>)html"
+       u8R"html(<p rects="220 0 90 20" style='break-before:column'>ab</p>)html"
+       u8R"html(<p rects="220 20 90 80" style=''>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="330 0 90 60" style=''>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 50" class=g )html"
+       u8R"html(style='grid-template-columns:1fr 1fr'><p rects="0 0 45 100" )html"
+       u8R"html(style=''>ab<br>ab<br>ab<br>ab<br>ab</p><p rects="45 0 45 100 | 155 0 45 20" )html"
+       u8R"html(style='grid-row:span 2'>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 0 45 20" style=''>ab</p><div rects="110 20 45 30" style=''>)html"
+       u8R"html(<div rects="110 20 45 30" class=g style='grid-template-columns:1fr 1fr;)html"
+       u8R"html(grid-auto-rows:30px'><div rects="110 20 22.5 60" style='height:50px;padding:5px 0;)html"
+       u8R"html(break-before:column;break-before:avoid'></div></div></div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 70" class=k )html"
+       u8R"html(style=''><p rects="0 10 90 90 | 110 0 90 20" style='margin:10px )html"
+       u8R"html(0'>ab<br>ab<br>ab<br>ab</p><div rects="110 30 90 40" style='break-before:column;)html"
+       u8R"html(break-before:avoid'><div rects="110 30 90 40" class=g )html"
+       u8R"html(style='grid-template-columns:1fr 1fr'><p rects="110 30 45 40" style=''>ab<br>ab</p>)html"
+       u8R"html(</div></div></div><div rects="110 70 90 30 | 220 0 90 20" class=f style='padding:5px )html"
+       u8R"html(0'><div rects="110 75 0 25 | 220 0 0 15" style='height:30px;padding:5px 0;)html"
+       u8R"html(break-after:column'></div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100 | 110 0 90 100 | 220 0 90 )html"
+       u8R"html(80" class=k style='align-items:flex-start'><p rects="0 0 20 80" )html"
+       u8R"html(style='break-before:column'>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="0 80 20 20 | 110 0 20 80" style='break-after:column;)html"
+       u8R"html(align-self:flex-start'>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="220 0 20 40" style=''>ab<br>ab</p><p rects="220 40 20 40" )html"
+       u8R"html(style=''>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 100" class=f style=''>)html"
+       u8R"html(<p rects="0 0 20 100" style='break-after:column'>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(</div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: rows with a height of their own in columns",
+            "[Layout][ColumnLayout][css-grid-2:pagination][css-flexbox-1:pagination]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 25px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 95" class=g style='grid-auto-rows:60px'>)html"
+       u8R"html(<p rects="0 75 90 25 | 110 0 90 35">ab<br>ab<br>ab</p><p rects="110 35 90 60">ab</p>)html"
+       u8R"html(</div><p rects="220 0 90 25">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 100 | 220 0 90 15" class=g )html"
+       u8R"html(style='grid-auto-rows:70px'><p rects="0 75 90 25 | 110 0 90 45">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 45 90 55 | 220 0 90 15">ab</p></div><p rects="220 15 90 25">ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 100 | 220 0 90 10" class=g )html"
+       u8R"html(style='grid-auto-rows:minmax(60px,auto)'><p rects="0 75 90 25 | 110 0 90 )html"
+       u8R"html(50">ab<br>ab<br>ab</p><p rects="110 50 90 50 | 220 0 90 10">ab</p></div>)html"
+       u8R"html(<p rects="220 10 90 25">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 100 | 220 0 90 25" class=g style='height:150px;)html"
+       u8R"html(grid-template-rows:60px 1fr'><p rects="0 75 90 25 | 110 0 90 35">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 35 90 65 | 220 0 90 25">ab</p></div><p rects="220 25 90 25">ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 95" class=g style='height:120px;)html"
+       u8R"html(grid-template-rows:1fr 1fr'><p rects="0 75 90 25 | 110 0 90 50">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 50 90 45">ab</p></div><p rects="220 0 90 25">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 35" class=f style='height:60px'>)html"
+       u8R"html(<p rects="0 75 20 25 | 110 0 20 35">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 75 20 25 | 130 0 20 35">ab</p></div><p rects="110 35 90 25">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 55" class=f style='height:80px;flex-wrap:wrap'>)html"
+       u8R"html(<p rects="0 75 90 25 | 110 0 90 50" style='width:90px'>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 50 90 25" style='width:90px'>ab</p></div>)html"
+       u8R"html(<p rects="110 55 90 25">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 55" class=k style='height:80px'>)html"
+       u8R"html(<p rects="0 75 90 25 | 110 0 90 50">ab<br>ab<br>ab</p><p rects="110 50 90 25">ab</p>)html"
+       u8R"html(</div><p rects="110 55 90 25">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 60" class=k><p rects="0 75 90 25 | 110 0 90 35" )html"
+       u8R"html(style='height:60px'>ab<br>ab<br>ab</p><p rects="110 35 90 25">ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 25">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 75">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 75 90 25 | 110 0 90 35" class=f><p rects="0 75 20 25 | 110 0 20 35" )html"
+       u8R"html(style='height:60px'>ab<br>ab<br>ab</p><p rects="20 75 20 25 | 130 0 20 35">ab</p>)html"
+       u8R"html(</div><p rects="110 35 90 25">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 90" class=g style='grid-auto-rows:60px'>)html"
+       u8R"html(<p rects="0 70 90 30 | 110 0 90 30">ab<br>ab<br>ab</p><p rects="110 30 90 60">ab</p>)html"
+       u8R"html(</div><p rects="220 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 90" class=g style='grid-auto-rows:60px;)html"
+       u8R"html(align-items:start'><p rects="0 70 90 30 | 110 0 90 40">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 30 90 20">ab</p></div><p rects="220 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 90" class=g style='grid-auto-rows:60px;)html"
+       u8R"html(align-items:center'><p rects="0 70 90 30 | 110 0 90 40">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 50 90 20">ab</p></div><p rects="220 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="110 0 90 100 | 220 0 90 80" class=g style='grid-auto-rows:80px;)html"
+       u8R"html(align-items:end'><p rects="110 20 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="220 60 90 20">ab</p></div><p rects="220 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 90" class=g style='height:120px;)html"
+       u8R"html(grid-template-rows:1fr 1fr'><p rects="0 70 90 30 | 110 0 90 40">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 40 90 60">ab</p></div><p rects="220 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 30" class=f style='height:60px'>)html"
+       u8R"html(<p rects="0 70 20 30 | 110 0 20 30">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 70 20 30 | 130 0 20 30">ab</p></div><p rects="110 30 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 50" class=k style='height:80px'>)html"
+       u8R"html(<p rects="0 70 90 30 | 110 0 90 40">ab<br>ab<br>ab</p><p rects="110 40 90 20">ab</p>)html"
+       u8R"html(</div><p rects="110 50 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 40" class=f><p rects="0 70 20 30 | 110 0 20 40" )html"
+       u8R"html(style='height:70px'>ab<br>ab<br>ab</p><p rects="20 70 20 30 | 130 0 20 40">ab</p>)html"
+       u8R"html(</div><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 70" style='height:70px;'></div>)html"
+       u8R"html(<div rects="0 70 90 30 | 110 0 90 40" class=f style='height:70px;)html"
+       u8R"html(align-items:center'><p rects="0 75 20 25 | 110 0 20 40">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="130 0 20 20">ab</p></div><p rects="110 40 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: balanced columns are as high as flex and grid items need",
+            "[Layout][ColumnLayout][css-multicol-1:cf]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 60 | 110 0 90 60" class=k>)html"
+       u8R"html(<p rects="0 0 90 40">ab<br>ab</p><p rects="0 40 90 20 | 110 0 90 20">ab<br>ab</p>)html"
+       u8R"html(<p rects="110 20 90 40">ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 60 | 110 0 90 60" class=f>)html"
+       u8R"html(<p rects="0 0 20 60 | 110 0 20 60">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 0 20 60 | 130 0 20 60">ab<br>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 70"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 50 | 110 0 90 40" class=k><div rects="0 20 90 50" )html"
+       u8R"html(style='height:50px;break-inside:avoid'></div><p rects="110 0 90 40">ab<br>ab</p>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 60 | 110 0 90 60" class=g>)html"
+       u8R"html(<p rects="0 0 90 40">ab<br>ab</p><p rects="0 40 90 20 | 110 0 90 20">ab<br>ab</p>)html"
+       u8R"html(<p rects="110 20 90 40">ab<br>ab</p></div></div>)html"});
+    // Forced breaks in items leave no use in higher columns.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 280"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 240 | 110 0 90 20" class=g style='grid-template-columns:1fr;)html"
+       u8R"html(align-items:flex-start'><p rects="0 40 90 80" style=''>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="0 120 90 40" style='grid-row:span 2'>ab<br>ab</p>)html"
+       u8R"html(<p rects="0 180 90 30" style='margin:20px 0;padding:5px 0;break-after:column'>ab</p>)html"
+       u8R"html(<p rects="110 0 90 20" style='align-self:flex-start'>ab</p></div>)html"
+       u8R"html(<div rects="110 20 90 260 | 220 0 90 30" class=g style='grid-template-columns:1fr'>)html"
+       u8R"html(<p rects="110 20 90 70" style='padding:5px 0'>ab<br>ab<br>ab</p>)html"
+       u8R"html(<img rects="110 110 20 50" style='width:20px;height:30px;margin:20px 0;)html"
+       u8R"html(padding:10px 0;break-inside:avoid'><div rects="110 180 90 100 | 220 0 90 30" )html"
+       u8R"html(style='grid-row:span 2'><div rects="110 180 90 100 | 220 0 90 30" class=k style=''>)html"
+       u8R"html(<p rects="110 180 90 100" style='break-inside:avoid'>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<img rects="220 0 20 30" style='width:20px;height:30px;break-before:column'></div>)html"
+       u8R"html(</div></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 90"><div rects="0 0 90 90 | 110 0 90 20" class=k )html"
+       u8R"html(style='row-gap:30px'><p rects="0 0 90 20" style='break-before:column;)html"
+       u8R"html(break-before:avoid'>ab</p><p rects="0 50 90 40 | 110 0 90 20" )html"
+       u8R"html(style=''>ab<br>ab<br>ab</p></div><div rects="110 20 90 20" class=k style=''>)html"
+       u8R"html(<p rects="110 20 90 20" style=''>ab</p></div><p rects="110 40 90 40">ab<br>ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 40"><div rects="0 0 90 40 | 110 0 90 20" class=f )html"
+       u8R"html(style=''><p rects="0 0 20 40 | 110 0 20 20" style=''>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="20 0 20 40 | 130 0 20 20" style='align-self:flex-end'>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="40 0 20 40 | 150 0 20 20" style=''>ab</p>)html"
+       u8R"html(<p rects="60 0 20 40 | 170 0 20 20" style=''>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 90" class=k style='height:90px;)html"
+       u8R"html(justify-content:space-between'><p rects="0 0 90 60" style='break-inside:avoid;)html"
+       u8R"html(break-before:column'>ab<br>ab<br>ab</p></div><div rects="110 0 90 100" class=f )html"
+       u8R"html(style='flex-wrap:wrap;align-items:flex-start'><p rects="110 0 40 100" )html"
+       u8R"html(style='width:40px'>ab<br>ab<br>ab<br>ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 105"><div rects="0 0 90 105 | 110 0 90 25" class=k )html"
+       u8R"html(style='padding:5px 0;align-items:flex-start'><p rects="0 5 20 20" style=''>ab</p>)html"
+       u8R"html(<p rects="0 25 20 80 | 110 0 20 20" style=''>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 25 90 40">ab<br>ab</p><div rects="110 65 90 40" class=f style=''>)html"
+       u8R"html(<p rects="110 65 20 40" style='padding:10px 0'>ab</p></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: table rows break between each other and in their cells",
+            "[Layout][ColumnLayout][css-tables-3:fragmentation]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 20"><tr rects="0 60 20 20">)html"
+       u8R"html(<td rects="0 60 20 20">ab<tr rects="0 80 20 20">)html"
+       u8R"html(<td rects="0 80 20 20">ab<tr rects="110 0 20 20"><td rects="110 0 20 20">ab</table>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 40"><tr rects="0 60 20 20">)html"
+       u8R"html(<td rects="0 60 20 20">ab<tr rects="0 80 20 20 | 110 0 20 20">)html"
+       u8R"html(<td rects="0 80 20 20 | 110 0 20 20">ab<br>ab<tr rects="110 20 20 20">)html"
+       u8R"html(<td rects="110 20 20 20">ab</table><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 80"><tr rects="0 60 40 40 | 110 0 40 40">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 40">ab<br>ab<br>ab<br>ab<td rects="20 60 20 40 | )html"
+       u8R"html(130 0 20 40">ab<tr rects="110 40 40 40"><td rects="110 40 20 40">ab<td rects="130 40 )html"
+       u8R"html(20 40">ab<br>ab</table><p rects="110 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<table rects="0 40 20 60 | 110 0 20 20"><thead rects="0 40 20 20">)html"
+       u8R"html(<tr rects="0 40 20 20"><td rects="0 40 20 20">ab<tbody rects="0 60 20 40 | 110 0 20 )html"
+       u8R"html(20"><tr rects="0 60 20 20"><td rects="0 60 20 20">ab<tr rects="0 80 20 20">)html"
+       u8R"html(<td rects="0 80 20 20">ab<tr rects="110 0 20 20"><td rects="110 0 20 20">ab</table>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 30"><tr rects="0 60 40 40 | 110 0 40 30">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 30" style="padding:10px 0">ab<br>ab<td rects="20 60 )html"
+       u8R"html(20 40 | 130 0 20 30">ab</table><p rects="110 30 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 28 40 | 110 0 28 46" style='border-collapse:collapse'>)html"
+       u8R"html(<tr rects="2 62 24 24"><td rects="2 62 24 24" style="border:4px solid">ab<tr )html"
+       u8R"html(rects="112 0 24 44"><td rects="112 0 24 44" style="border:4px )html"
+       u8R"html(solid">ab<br>ab</table><p rects="110 46 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 40" style='height:80px'><tr rects="0 60 20 40">)html"
+       u8R"html(<td rects="0 60 20 40">ab<tr rects="110 0 20 40"><td rects="110 0 20 40">ab</table>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 40 50" style=''>)html"
+       u8R"html(<tr rects="0 0 40 50"><td rects="0 0 20 50"><img rects="0 0 20 50" style='width:20px;)html"
+       u8R"html(height:50px;display:block'><td rects="20 0 20 50">ab</table>)html"
+       u8R"html(<table rects="0 50 30 30" style='border-spacing:5px'><tr>)html"
+       u8R"html(<td rects="5 55 20 20">ab</table><p rects="0 80 90 20 | 110 0 90 20">ab<br>ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 40 80" style=''>)html"
+       u8R"html(<tr rects="0 0 40 80"><td rects="0 0 20 80" style="height:50px">ab<br>ab<br>ab<br>ab<)html"
+       u8R"html(td rects="20 0 20 80">ab<br>ab</table><p rects="0 80 90 20 | 110 0 90 )html"
+       u8R"html(60">ab<br>ab<br>ab<br>ab</p><table rects="110 60 55 40 | 220 0 55 100 | 330 0 55 100 )html"
+       u8R"html(| 440 0 55 100 | 550 0 55 65" style='border-spacing:5px'><tr>)html"
+       u8R"html(<td rects="115 65 20 35 | 225 0 20 90" rowspan=2>ab<br>ab<td rects="140 65 20 35 | )html"
+       u8R"html(250 0 20 40">ab<br>ab<br>ab<tr><td rects="250 45 20 55 | 360 0 20 )html"
+       u8R"html(20">ab<br>ab<br>ab<tr style='break-after:column'>)html"
+       u8R"html(<td rects="335 25 20 75 | 445 0 20 20">ab<br>ab<br>ab<td rects="360 25 20 75 | 470 0 )html"
+       u8R"html(20 20">ab<br>ab<br>ab<br>ab<tr><td rects="555 0 20 60" )html"
+       u8R"html(style="vertical-align:top">ab<br>ab<br>ab<td rects="580 0 20 60">ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 40 100 | 110 0 40 100 | 220 0 40 )html"
+       u8R"html(40" style=''><tr rects="0 0 40 70"><td rects="0 0 20 70">ab<br>ab<td rects="20 0 20 )html"
+       u8R"html(70" style="padding:5px 0">ab<br>ab<br>ab<tr rects="0 70 40 30 | 110 0 40 60">)html"
+       u8R"html(<td rects="0 70 20 30 | 110 0 20 60">ab<br>ab<br>ab<br>ab<td rects="20 70 20 30 | )html"
+       u8R"html(130 0 20 60"><div rects="20 70 20 30" style='height:30px'></div>)html"
+       u8R"html(<tr rects="110 60 40 40 | 220 0 40 40"><td rects="110 60 20 40 | 220 0 20 40" )html"
+       u8R"html(style="height:50px">ab<br>ab<br>ab<br>ab<td rects="130 60 20 40 | 240 0 20 )html"
+       u8R"html(40">ab<br>ab<br>ab</table><table rects="220 40 40 60 | 330 0 40 20" style=''>)html"
+       u8R"html(<tr rects="220 40 40 20"><td rects="220 40 40 20">ab<tr rects="220 60 40 40 | 330 0 )html"
+       u8R"html(40 20"><td rects="220 60 40 40 | 330 0 40 20"><div rects="220 60 20 40 | 330 0 20 )html"
+       u8R"html(20" style='float:left;width:20px'>ab<br>ab<br>ab</div>ab</table></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><table rects="0 0 40 60 | 110 0 40 60">)html"
+       u8R"html(<tr rects="0 0 40 60 | 110 0 40 60"><td rects="0 0 20 60 | 110 0 20 )html"
+       u8R"html(60">ab<br>ab<br>ab<br>ab<br>ab<br>ab<td rects="20 0 20 60 | 130 0 20 )html"
+       u8R"html(60">ab<br>ab</table></div>)html"});
+    // A row starts past the spacing at its sides in Chrome.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 30 40 | 110 0 30 45" style='border-spacing:5px'>)html"
+       u8R"html(<tr rects="0 65 30 20"><td rects="5 65 20 20">ab<tr rects="110 0 30 40">)html"
+       u8R"html(<td rects="115 0 20 40">ab<br>ab</table><p rects="110 45 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: cells that columns break have their content at the top",
+            "[Layout][ColumnLayout][css-tables-3:fragmentation][CSS2:propdef-vertical-align]")
+  {
+    // Others are aligned in their row.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 20"><tr rects="0 60 40 40 | 110 0 40 20">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 20">ab<br>ab<br>ab<td rects="20 60 20 40 | 130 0 20 )html"
+       u8R"html(20" style="vertical-align:middle">ab</table><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 20"><tr rects="0 60 40 40 | 110 0 40 20">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 20">ab<br>ab<br>ab<td rects="20 60 20 40 | 130 0 20 )html"
+       u8R"html(20" style="vertical-align:bottom">ab</table><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<table rects="0 20 40 60"><tr rects="0 20 40 60">)html"
+       u8R"html(<td rects="0 20 20 60" style='vertical-align:middle;)html"
+       u8R"html(padding:0 0'>ab<br>ab<br>ab<td rects="20 20 20 60" )html"
+       u8R"html(style='vertical-align:middle'>ab</table><p rects="0 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<table rects="0 20 40 60"><tr rects="0 20 40 60">)html"
+       u8R"html(<td rects="0 20 20 60" style='vertical-align:bottom;)html"
+       u8R"html(padding:0 0'>ab<br>ab<br>ab<td rects="20 20 20 60" )html"
+       u8R"html(style='vertical-align:bottom'>ab</table><p rects="0 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<table rects="0 20 40 80"><tr rects="0 20 40 80">)html"
+       u8R"html(<td rects="0 20 20 80" style='vertical-align:baseline;)html"
+       u8R"html(padding:10px 0'>ab<br>ab<br>ab<td rects="20 20 20 80" )html"
+       u8R"html(style='vertical-align:baseline'>ab</table><p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 20"><tr rects="0 60 40 40 | 110 0 40 20">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 20" style='vertical-align:middle;)html"
+       u8R"html(padding:0 0'>ab<br>ab<br>ab<td rects="20 60 20 40 | 130 0 20 20" )html"
+       u8R"html(style='vertical-align:middle'>ab</table><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 20"><tr rects="0 60 40 40 | 110 0 40 20">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 20" style='vertical-align:bottom;)html"
+       u8R"html(padding:0 0'>ab<br>ab<br>ab<td rects="20 60 20 40 | 130 0 20 20" )html"
+       u8R"html(style='vertical-align:bottom'>ab</table><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 50"><tr rects="0 60 40 40 | 110 0 40 50">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 50" style='vertical-align:baseline;)html"
+       u8R"html(padding:10px 0'>ab<br>ab<br>ab<td rects="20 60 20 40 | 130 0 20 50" )html"
+       u8R"html(style='vertical-align:baseline'>ab</table><p rects="110 50 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 80 40 20 | 110 0 40 40"><tr rects="0 80 40 20 | 110 0 40 40">)html"
+       u8R"html(<td rects="0 80 20 20 | 110 0 20 40" style='vertical-align:middle;)html"
+       u8R"html(padding:0 0'>ab<br>ab<br>ab<td rects="20 80 20 20 | 130 0 20 40" )html"
+       u8R"html(style='vertical-align:middle'>ab</table><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 80 40 20 | 110 0 40 40"><tr rects="0 80 40 20 | 110 0 40 40">)html"
+       u8R"html(<td rects="0 80 20 20 | 110 0 20 40" style='vertical-align:bottom;)html"
+       u8R"html(padding:0 0'>ab<br>ab<br>ab<td rects="20 80 20 20 | 130 0 20 40" )html"
+       u8R"html(style='vertical-align:bottom'>ab</table><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 40 80"><tr rects="110 0 40 80">)html"
+       u8R"html(<td rects="110 0 20 80" style='vertical-align:baseline;)html"
+       u8R"html(padding:10px 0'>ab<br>ab<br>ab<td rects="130 0 20 80" )html"
+       u8R"html(style='vertical-align:baseline'>ab</table><p rects="110 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 60"><tr rects="0 60 40 40 | 110 0 40 0">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 60" rowspan=2 style='vertical-align:middle'>ab<td )html"
+       u8R"html(rects="20 60 20 40" style='vertical-align:middle'>ab<br>ab<tr rects="110 0 40 60">)html"
+       u8R"html(<td rects="130 0 20 60" style='vertical-align:middle'>ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 60"><tr rects="0 60 40 40 | 110 0 40 0">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 60" rowspan=2 style='vertical-align:baseline'>ab<td )html"
+       u8R"html(rects="20 60 20 40" style='vertical-align:baseline'>ab<br>ab<tr rects="110 0 40 60">)html"
+       u8R"html(<td rects="130 0 20 60" style='vertical-align:baseline'>ab<br>ab<br>ab</table></div>)html"});
+  }
+
+  TEST_CASE(
+    "ColumnLayout: breaks avoided and forced at table rows",
+    "[Layout][ColumnLayout][css-tables-3:fragmentation][css-break-3:break-between][css-break-3:break-within]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 40"><tr rects="0 60 20 20">)html"
+       u8R"html(<td rects="0 60 20 20">ab<tr rects="110 0 20 40" style='break-inside:avoid'>)html"
+       u8R"html(<td rects="110 0 20 40">ab<br>ab</table><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 20 40" style='break-inside:avoid'><tr rects="110 0 20 20">)html"
+       u8R"html(<td rects="110 0 20 20">ab<tr rects="110 20 20 20">)html"
+       u8R"html(<td rects="110 20 20 20">ab</table><p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 20"><tr rects="0 60 20 20">)html"
+       u8R"html(<td rects="0 60 20 20">ab<tr rects="110 0 20 20" style='break-before:column'>)html"
+       u8R"html(<td rects="110 0 20 20">ab</table><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 40 60"><tr rects="110 0 40 60"><td rects="110 0 20 60">)html"
+       u8R"html(<img rects="110 5 20 50" style='width:20px;height:50px;display:block'>)html"
+       u8R"html(<td rects="130 0 20 60">ab<br>ab<br>ab</table><p rects="110 60 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 20 100 | 110 0 20 100 | 220 0 20 )html"
+       u8R"html(60" style='border-collapse:collapse;break-inside:avoid'><tr rects="0 0 20 80">)html"
+       u8R"html(<td rects="0 0 20 80">ab<br>ab<br>ab<br>ab<tr rects="110 0 20 20" )html"
+       u8R"html(style='break-before:column'><td rects="110 0 20 20">ab<tr rects="110 20 20 70">)html"
+       u8R"html(<td rects="110 20 20 70" style="padding:5px 0">ab<br>ab<br>ab<tr rects="220 0 20 )html"
+       u8R"html(60"><td rects="220 0 20 60">ab<br>ab<br>ab</table>)html"
+       u8R"html(<table rects="220 60 30 40 | 330 0 30 100 | 440 0 30 45" style='border-spacing:5px'>)html"
+       u8R"html(<tr><td rects="225 65 20 35 | 335 0 20 55"><div rects="225 65 20 35 | 335 0 20 55" )html"
+       u8R"html(style='height:90px'></div><tr><td rects="335 60 20 20" )html"
+       u8R"html(style="vertical-align:bottom">ab<tr><td rects="445 0 20 40">ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="0 80 90 20">ab</p><table rects="110 0 20 100 | 220 0 20 60" )html"
+       u8R"html(style='break-inside:avoid'><tr rects="110 0 20 20">)html"
+       u8R"html(<td rects="110 0 20 20">ab<tr rects="110 20 20 50"><td rects="110 20 20 50">)html"
+       u8R"html(<img rects="110 20 20 50" style='width:20px;height:50px;display:block'>)html"
+       u8R"html(<tr rects="110 70 20 20"><td rects="110 70 20 20">ab<tr rects="220 0 20 60" )html"
+       u8R"html(style='break-before:column'><td rects="220 0 20 60">ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 30 100 | 110 0 30 100 | 220 0 30 )html"
+       u8R"html(25" style='border-spacing:5px'><tr style='break-before:avoid'><td rects="5 5 20 50">)html"
+       u8R"html(<img rects="5 5 20 50" style='width:20px;height:50px;display:block'><tr>)html"
+       u8R"html(<td rects="115 0 20 50"><img rects="115 0 20 50" style='width:20px;height:50px;)html"
+       u8R"html(display:block'><tr><td rects="115 55 20 45 | 225 0 20 20">ab<br>ab<br>ab</table>)html"
+       u8R"html(<p rects="220 25 90 60">ab<br>ab<br>ab</p><table rects="330 0 40 100 | 440 0 40 100 )html"
+       u8R"html(| 550 0 40 70" style=''><tr rects="330 0 40 40">)html"
+       u8R"html(<td rects="330 0 20 40">ab<br>ab<td rects="350 0 20 40">ab<tr rects="440 0 40 80" )html"
+       u8R"html(style='break-before:column'><td rects="440 0 20 80">ab<br>ab<br>ab<br>ab<td )html"
+       u8R"html(rects="460 0 20 80">ab<br>ab<br>ab<br>ab<tr rects="440 80 40 20 | 550 0 40 70">)html"
+       u8R"html(<td rects="440 80 20 20 | 550 0 20 70" style="height:50px">ab<br>ab<br>ab<td )html"
+       u8R"html(rects="460 80 20 20 | 570 0 20 70"><div rects="460 80 20 20 | 570 0 20 70" )html"
+       u8R"html(style='height:90px'></div></table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 70" style=''>)html"
+       u8R"html(<tr rects="0 60 20 40 | 110 0 20 20"><td rects="0 60 0 40 | 110 0 0 70" rowspan=2>)html"
+       u8R"html(<div rects="0 60 0 40 | 110 0 0 50" style='height:90px'></div>)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 20">ab<br>ab<br>ab<tr rects="110 20 20 50" )html"
+       u8R"html(style='break-after:column'><td rects="110 20 20 50" style="padding:5px )html"
+       u8R"html(0">ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 20 100 | 110 0 20 100 | 220 0 20 )html"
+       u8R"html(100 | 330 0 20 50" style=''><tr rects="0 0 20 40" style='break-after:column'>)html"
+       u8R"html(<td rects="0 0 20 40" style="vertical-align:middle">ab<br>ab<tr rects="110 0 20 80">)html"
+       u8R"html(<td rects="110 0 20 80" style="vertical-align:bottom">ab<br>ab<br>ab<br>ab<tr )html"
+       u8R"html(rects="110 80 20 20 | 220 0 20 60"><td rects="110 80 20 20 | 220 0 20 )html"
+       u8R"html(60">ab<br>ab<br>ab<br>ab<tr rects="220 60 20 40 | 330 0 20 50">)html"
+       u8R"html(<td rects="220 60 20 40 | 330 0 20 50"><div rects="220 60 20 40 | 330 0 20 50" )html"
+       u8R"html(style='height:90px'></div></table><table rects="330 50 60 50 | 440 0 60 100 | 550 0 )html"
+       u8R"html(60 60" style=''><tr rects="330 50 60 50 | 440 0 60 40">)html"
+       u8R"html(<td rects="330 50 20 50 | 440 0 20 90" rowspan=2>)html"
+       u8R"html(<div rects="330 50 20 50 | 440 0 20 40" style='height:90px'></div>)html"
+       u8R"html(<td rects="350 50 40 50 | 460 0 40 40">ab<br>ab<br>ab<br>ab<tr rects="440 40 60 60">)html"
+       u8R"html(<td rects="460 40 40 60"><div rects="460 40 20 60" style='float:left;)html"
+       u8R"html(width:20px'>ab<br>ab<br>ab</div>ab<tr rects="550 0 60 60">)html"
+       u8R"html(<td rects="550 0 20 60" style="vertical-align:middle">ab<br>ab<br>ab<td rects="570 0 )html"
+       u8R"html(40 60">ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 40 40" )html"
+       u8R"html(style='border-collapse:collapse'><tr rects="0 0 40 40">)html"
+       u8R"html(<td rects="0 0 20 40">ab<br>ab<td rects="20 0 20 40">ab</table>)html"
+       u8R"html(<table rects="0 40 70 60 | 110 0 70 90" style='border-spacing:10px;height:150px'>)html"
+       u8R"html(<tr style='break-after:column'><td rects="10 50 20 40">ab<br>ab<td rects="40 50 20 )html"
+       u8R"html(40">ab<br>ab<tr style='break-after:column'><td rects="120 0 20 80">)html"
+       u8R"html(<div rects="120 15 20 50" style='height:50px'></div>)html"
+       u8R"html(<td rects="150 0 20 80" style="vertical-align:middle">ab<br>ab<br>ab<br>ab</table>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<p rects="0 20 90 20">ab</p><table rects="0 40 55 60 | 110 0 55 70" )html"
+       u8R"html(style='border-spacing:5px'><tr style='break-before:avoid'>)html"
+       u8R"html(<td rects="5 45 20 55 | 115 0 20 50" rowspan=2>ab<td rects="30 45 20 55 | 140 0 20 )html"
+       u8R"html(20">ab<br>ab<br>ab<tr style='break-inside:avoid'>)html"
+       u8R"html(<td rects="140 25 20 40">ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 60 100 | 110 0 60 100 | 220 0 60 )html"
+       u8R"html(40" style=''><tr rects="0 0 60 60"><td rects="0 0 20 60" style="vertical-align:top">)html"
+       u8R"html(<img rects="0 0 20 50" style='width:20px;height:50px;display:block'>)html"
+       u8R"html(<td rects="20 0 40 60"><div rects="20 0 20 60" style='float:left;)html"
+       u8R"html(width:20px'>ab<br>ab<br>ab</div>ab<tr rects="110 0 60 50" )html"
+       u8R"html(style='break-before:avoid'><td rects="110 0 20 50">)html"
+       u8R"html(<img rects="110 0 20 50" style='width:20px;height:50px;display:block'>)html"
+       u8R"html(<td rects="130 0 40 50">ab<br>ab<tr rects="110 50 60 50 | 220 0 60 40">)html"
+       u8R"html(<td rects="110 50 20 50 | 220 0 20 40">ab<br>ab<br>ab<br>ab<td rects="130 50 40 50 | )html"
+       u8R"html(240 0 40 40" style="height:50px"><div rects="130 50 40 50 | 240 0 40 40" )html"
+       u8R"html(style='height:90px'></div></table></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<table rects="0 20 20 60 | 110 0 20 60"><tr rects="0 20 20 20">)html"
+       u8R"html(<td rects="0 20 20 20">ab<tr rects="110 0 20 60" style='break-inside:avoid'>)html"
+       u8R"html(<td rects="110 0 20 60">ab<br>ab<br>ab</table><p rects="110 60 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: cells that span rows, captions and borders in columns",
+            "[Layout][ColumnLayout][css-tables-3:fragmentation]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 20"><caption rects="0 60 20 20">ab<tr rects="0 )html"
+       u8R"html(80 20 20"><td rects="0 80 20 20">ab<tr rects="110 0 20 20">)html"
+       u8R"html(<td rects="110 0 20 20">ab</table><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 80 20 20 | 110 0 20 40"><caption rects="0 80 20 20 | 110 0 20 )html"
+       u8R"html(20">ab<br>ab<tr rects="110 20 20 20"><td rects="110 20 20 20">ab</table>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 20"><caption rects="0 80 20 20 | 110 0 20 20" )html"
+       u8R"html(style="caption-side:bottom">ab<br>ab<tr rects="0 60 20 20">)html"
+       u8R"html(<td rects="0 60 20 20">ab</table><p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 40 40 | 110 0 40 53.344"><tr rects="0 60 40 26.656 | 110 0 40 0">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 40" rowspan=2>ab<br>ab<br>ab<br>ab<td rects="20 60 )html"
+       u8R"html(20 26.656">ab<tr rects="110 0 40 53.344"><td rects="130 0 20 )html"
+       u8R"html(53.344">ab<br>ab</table><p rects="110 53.344 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40" style=''><tr rects="0 60 20 40">)html"
+       u8R"html(<td rects="0 60 20 40">ab<br>ab</table><table rects="110 0 40 100 | 220 0 40 100 | )html"
+       u8R"html(330 0 40 20" style='border-spacing:5px;border-collapse:collapse'>)html"
+       u8R"html(<tr style='break-before:column'><td rects="110 0 20 60" style="vertical-align:top" )html"
+       u8R"html(rowspan=2>ab<br>ab<td rects="130 0 20 30"><div rects="130 0 20 30" )html"
+       u8R"html(style='height:30px'></div><tr><td rects="130 30 20 30" style="padding:5px 0">ab<tr>)html"
+       u8R"html(<td rects="220 0 20 60" style="height:50px">ab<br>ab<br>ab<td rects="240 0 20 60">)html"
+       u8R"html(<img rects="240 5 20 50" style='width:20px;height:50px;display:block'><tr>)html"
+       u8R"html(<td rects="220 60 20 40 | 330 0 20 20">ab<br>ab<br>ab<td rects="240 60 20 40 | 350 0 )html"
+       u8R"html(20 20" style="vertical-align:middle">ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 40 100 | 110 0 40 60" style=''>)html"
+       u8R"html(<tr rects="0 0 40 40"><td rects="0 0 20 40">ab<td rects="20 0 20 40">ab<br>ab<tr )html"
+       u8R"html(rects="0 40 40 20"><td rects="0 40 20 40" rowspan=2>ab<br>ab<td rects="20 40 20 )html"
+       u8R"html(20">ab<tr rects="0 60 40 20"><td rects="20 60 20 20">ab<tr rects="0 80 40 20 | 110 0 )html"
+       u8R"html(40 60"><td rects="0 80 20 20 | 110 0 20 60">ab<td rects="20 80 20 20 | 130 0 20 )html"
+       u8R"html(60">ab<br>ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 100 | 220 0 20 40" style=''>)html"
+       u8R"html(<tr rects="0 60 20 40 | 110 0 20 45 | 220 0 20 0">)html"
+       u8R"html(<td rects="0 60 0 40 | 110 0 0 100 | 220 0 0 10" style="height:50px" rowspan=2>)html"
+       u8R"html(<div rects="0 60 0 30" style='height:30px'></div>)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 45" style="padding:5px 0">ab<br>ab<br>ab<tr )html"
+       u8R"html(rects="110 45 20 55 | 220 0 20 40"><td rects="110 45 20 55 | 220 0 20 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 40 100 | 220 0 40 100 | 330 0 40 80" style='break-inside:avoid'>)html"
+       u8R"html(<tr rects="110 0 40 60" style='break-before:column'>)html"
+       u8R"html(<td rects="110 0 20 60">ab<br>ab<br>ab<td rects="130 0 20 60">)html"
+       u8R"html(<div rects="130 15 20 30" style='height:30px'></div>)html"
+       u8R"html(<tr rects="110 60 40 40 | 220 0 40 20" style='break-after:column'>)html"
+       u8R"html(<td rects="110 60 20 40 | 220 0 20 100" style="vertical-align:middle" )html"
+       u8R"html(rowspan=2>ab<br>ab<br>ab<td rects="130 60 20 40 | 240 0 20 20" )html"
+       u8R"html(style="vertical-align:top">ab<br>ab<br>ab<tr rects="330 0 40 80">)html"
+       u8R"html(<td rects="350 0 20 80">ab<br>ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 20 100 | 110 0 20 100 | 220 0 20 )html"
+       u8R"html(80" style='break-inside:avoid'><caption rects="220 20 20 60" )html"
+       u8R"html(style='caption-side:bottom'>ab<br>ab<br>ab</caption><tr rects="0 0 20 20">)html"
+       u8R"html(<td rects="0 0 20 20">ab<tr rects="0 20 20 20">)html"
+       u8R"html(<td rects="0 20 20 20" style="vertical-align:bottom">ab<tr rects="110 0 20 80" )html"
+       u8R"html(style='break-inside:avoid'><td rects="110 0 20 80">ab<br>ab<br>ab<br>ab<tr )html"
+       u8R"html(rects="110 80 20 20 | 220 0 20 20"><td rects="110 80 20 20 | 220 0 20 20" )html"
+       u8R"html(style="vertical-align:middle">ab<br>ab</table><p rects="220 80 90 20 | 330 0 90 )html"
+       u8R"html(20">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 46 100 | 110 0 46 73" )html"
+       u8R"html(style='border:3px solid'><caption rects="110 53 46 20" )html"
+       u8R"html(style='caption-side:bottom'>ab</caption><tr rects="3 3 40 20">)html"
+       u8R"html(<td rects="3 3 20 80" rowspan=2>ab<br>ab<br>ab<td rects="23 3 20 20">ab<tr rects="3 )html"
+       u8R"html(23 40 60"><td rects="23 23 20 60">ab<br>ab<br>ab<tr rects="113 0 40 50">)html"
+       u8R"html(<td rects="113 0 20 50">ab<br>ab<td rects="133 0 20 50" )html"
+       u8R"html(style="height:50px">ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 40 90" style=''>)html"
+       u8R"html(<tr rects="0 0 40 90"><td rects="0 0 20 90">ab<br>ab<td rects="20 0 20 90" )html"
+       u8R"html(style="padding:5px 0">ab<br>ab<br>ab<br>ab</table>)html"
+       u8R"html(<table rects="0 90 20 10 | 110 0 20 100" style=''>)html"
+       u8R"html(<caption rects="110 40 20 60" style='caption-side:bottom'>ab<br>ab<br>ab</caption>)html"
+       u8R"html(<tr rects="0 90 20 10 | 110 0 20 20"><td rects="0 90 20 10 | 110 0 20 20">)html"
+       u8R"html(<div rects="0 90 20 10 | 110 0 20 20" style='height:30px'></div>)html"
+       u8R"html(<tr rects="110 20 20 20"><td rects="110 20 20 20">ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 40 100 | 110 0 40 100 | 220 0 40 )html"
+       u8R"html(100 | 330 0 40 100 | 440 0 40 20" style=''><caption rects="0 0 40 )html"
+       u8R"html(60">ab<br>ab<br>ab</caption><tr rects="0 60 40 40 | 110 0 40 40">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 40">ab<br>ab<br>ab<br>ab<td rects="20 60 20 40 | )html"
+       u8R"html(130 0 20 40" style="vertical-align:top">ab<br>ab<br>ab<br>ab<tr rects="220 0 40 50">)html"
+       u8R"html(<td rects="220 0 20 50"><img rects="220 0 20 50" style='width:20px;height:50px;)html"
+       u8R"html(display:block'><td rects="240 0 20 50">ab<br>ab<tr rects="220 50 40 50 | 330 0 40 )html"
+       u8R"html(25" style='break-before:avoid'><td rects="220 50 20 50 | 330 0 20 25" )html"
+       u8R"html(style="padding:5px 0">ab<br>ab<br>ab<td rects="240 50 20 50 | 350 0 20 25">ab<tr )html"
+       u8R"html(rects="330 25 40 75 | 440 0 40 20"><td rects="330 25 20 75 | 440 0 20 20" )html"
+       u8R"html(style="vertical-align:top">ab<br>ab<br>ab<br>ab<td rects="350 25 20 75 | 460 0 20 )html"
+       u8R"html(20" style="height:50px">ab<br>ab<br>ab</table><p rects="440 20 90 40">ab<br>ab</p>)html"
+       u8R"html(<p rects="440 60 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 46 56" style='border:3px solid'>)html"
+       u8R"html(<tr rects="3 3 40 50"><td rects="3 3 20 50"><img rects="3 3 20 50" style='width:20px;)html"
+       u8R"html(height:50px;display:block'><td rects="23 3 20 50" style="height:50px">ab</table>)html"
+       u8R"html(<table rects="0 56 40 44 | 110 0 40 100 | 220 0 40 100 | 330 0 40 80" style=''>)html"
+       u8R"html(<tr rects="0 56 40 44 | 110 0 40 40"><td rects="0 56 20 44 | 110 0 20 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab<td rects="20 56 20 44 | 130 0 20 40" )html"
+       u8R"html(style="vertical-align:bottom">ab<br>ab<br>ab<tr rects="110 40 40 60 | 220 0 40 20">)html"
+       u8R"html(<td rects="110 40 20 60 | 220 0 20 20">ab<br>ab<td rects="130 40 20 60 | 240 0 20 )html"
+       u8R"html(20">ab<br>ab<br>ab<br>ab<tr rects="220 20 40 80">)html"
+       u8R"html(<td rects="220 20 20 80">ab<br>ab<br>ab<br>ab<td rects="240 20 20 80">ab<br>ab<tr )html"
+       u8R"html(rects="330 0 40 80"><td rects="330 0 20 80">ab<br>ab<br>ab<br>ab<td rects="350 0 20 )html"
+       u8R"html(80"><div rects="350 15 20 50" style='height:50px'></div></table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="0 60 20 40 | 110 0 20 100 | 220 0 20 10" style='height:150px'>)html"
+       u8R"html(<tr rects="0 60 20 40 | 110 0 20 100 | 220 0 20 10">)html"
+       u8R"html(<td rects="0 60 20 40 | 110 0 20 100 | 220 0 20 10" )html"
+       u8R"html(style="vertical-align:middle">ab<br>ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 26 76" style='border:3px solid'>)html"
+       u8R"html(<tr rects="3 3 20 70"><td rects="3 3 20 70" style="padding:5px )html"
+       u8R"html(0">ab<br>ab<br>ab</table><p rects="0 76 90 24 | 110 0 90 40">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 46 100 | 220 0 46 100 | 330 0 46 43" style='border:3px solid;)html"
+       u8R"html(break-inside:avoid;height:90px'><tr rects="113 3 40 60">)html"
+       u8R"html(<td rects="113 3 20 60">ab<br>ab<br>ab<td rects="133 3 20 60">ab<br>ab<tr rects="113 )html"
+       u8R"html(63 40 37 | 223 0 40 60"><td rects="113 63 20 37 | 223 0 20 60">)html"
+       u8R"html(<div rects="113 63 20 37 | 223 0 20 53" style='height:90px'></div>)html"
+       u8R"html(<td rects="133 63 20 37 | 243 0 20 60">ab<br>ab<br>ab<br>ab<tr rects="223 60 40 40 | )html"
+       u8R"html(333 0 40 40"><td rects="223 60 20 40 | 333 0 20 40">ab<br>ab<td rects="243 60 20 40 )html"
+       u8R"html(| 353 0 20 40">ab<br>ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 26 100 | 220 0 26 76" style='border:3px solid'>)html"
+       u8R"html(<tr rects="113 3 20 60"><td rects="113 3 20 60">ab<br>ab<br>ab<tr rects="113 63 20 )html"
+       u8R"html(37 | 223 0 20 13" style='height:50px'><td rects="113 63 20 37 | 223 0 20 13">ab<tr )html"
+       u8R"html(rects="223 13 20 60"><td rects="223 13 20 60">ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 20 100 | 110 0 20 60" )html"
+       u8R"html(style='border-spacing:10px;border-collapse:collapse'><tr>)html"
+       u8R"html(<td rects="0 0 20 50" style="vertical-align:middle">)html"
+       u8R"html(<div rects="0 0 20 50" style='height:50px'></div><tr>)html"
+       u8R"html(<td rects="0 50 20 50 | 110 0 20 40">ab<br>ab<br>ab<br>ab<tr>)html"
+       u8R"html(<td rects="110 40 20 20">ab</table><p rects="110 60 90 40 | 220 0 90 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab</p><table rects="330 0 40 100 | 440 0 40 100 | 550 0 40 50" )html"
+       u8R"html(style='border-spacing:10px;break-inside:avoid'><tr>)html"
+       u8R"html(<td rects="340 10 20 80">ab<br>ab<br>ab<br>ab<tr>)html"
+       u8R"html(<td rects="450 0 20 40">ab<br>ab<tr><td rects="450 50 20 20" )html"
+       u8R"html(style="vertical-align:bottom">ab<tr><td rects="450 80 20 20 | 560 0 20 )html"
+       u8R"html(40">ab<br>ab<br>ab</table></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><table rects="0 0 30 100" )html"
+       u8R"html(style='border-spacing:5px'><tr><td rects="5 5 20 20">ab<tr>)html"
+       u8R"html(<td rects="5 30 20 20">ab<tr><td rects="5 55 20 20">ab<tr>)html"
+       u8R"html(<td rects="5 80 20 20">ab</table><table rects="110 0 40 100 | 220 0 40 100" )html"
+       u8R"html(style='border-spacing:10px;border-collapse:collapse'><tr><td rects="110 0 40 60">)html"
+       u8R"html(<div rects="110 0 20 60" style='float:left;width:20px'>ab<br>ab<br>ab</div>ab<tr>)html"
+       u8R"html(<td rects="110 60 40 40 | 220 0 40 20"><div rects="110 60 20 40 | 220 0 20 20" )html"
+       u8R"html(style='float:left;width:20px'>ab<br>ab<br>ab</div>ab<tr>)html"
+       u8R"html(<td rects="220 20 40 80">ab<br>ab<br>ab<br>ab</table></div>)html"});
+  }
 }

@@ -232,6 +232,8 @@ namespace krys::web::layout
   {
     /// @brief Each track's size.
     List<LayoutUnit> Sizes;
+    /// @brief Whether each track's size is a length, whatever is in it.
+    List<bool> AreFixed;
     /// @brief Each line's position from the start of the content box: each track's start, and the end of
     /// the last, with the gaps and content alignment's offsets between them.
     List<LayoutUnit> Positions;

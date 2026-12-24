@@ -1736,6 +1736,10 @@ namespace krys::web::layout
         for (const auto &track : tracks)
         {
           layout.Sizes.push_back(track.UnclampedBaseSize());
+          auto trackSize = CalculateGridTrackSize(direction, static_cast<uint32>(layout.AreFixed.size()));
+          layout.AreFixed.push_back(!trackSize.HasIntrinsicMinTrackBreadth()
+                                    && !trackSize.HasIntrinsicMaxTrackBreadth()
+                                    && trackSize.MaxTrackBreadth().IsLength());
         }
         if (numberOfLines > 1)
         {

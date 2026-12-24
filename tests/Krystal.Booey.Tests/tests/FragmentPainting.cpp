@@ -8521,4 +8521,72 @@ namespace krys::boo::tests
                          {{u8"<style>p::first-line{text-transform:uppercase}</style><p>first<br>second</p>",
                            u8"<p>FIRST<br>second</p>"}});
   }
+
+  TEST_CASE("FragmentPainting: tables, flex containers and grids that columns break",
+            "[FragmentPainting][css-break-3:break-decoration]")
+  {
+    // Each part has its own share of their items' and rows' backgrounds, and of a table's columns'.
+    CheckScenesPaintLike(
+      "broken-items",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.c{width:290px;)html"
+        u8R"html(columns:3;column-gap:10px;height:60px;column-fill:auto}</style><div class="c">)html"
+        u8R"html(<table style=""><col><col style="background:#fd6"><tr style="background:#8cf">)html"
+        u8R"html(<td>one<td>two<tr><td style="background:#c35">a<br>b<td>c<br>d<tr )html"
+        u8R"html(style="background:#6a4"><td>three<td>four</table></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.k{position:absol)html"
+        u8R"html(ute;top:8px;width:90px;height:60px;overflow:hidden}</style>)html"
+        u8R"html(<div class="k" style="left:8px"><table style=""><col><col style="background:#fd6">)html"
+        u8R"html(<tr style="background:#8cf"><td>one<td>two<tr><td )html"
+        u8R"html(style="background:#c35">a<br>b<td>c<br>d</table></div>)html"
+        u8R"html(<div class="k" style="left:108px"><table style=""><col>)html"
+        u8R"html(<col style="background:#fd6"><tr style="background:#6a4"><td>three<td>four</table>)html"
+        u8R"html(</div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.c{width:290px;)html"
+        u8R"html(columns:3;column-gap:10px;height:60px;column-fill:auto}</style><div class="c">)html"
+        u8R"html(<table style=""><col><col style="background:#fd6"><tr style="background:#8cf">)html"
+        u8R"html(<td>a<br>b<br>c<br>d<td style="background:#c35">x<br>y<br>z</table></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.k{position:absol)html"
+        u8R"html(ute;top:8px;width:90px;height:60px;overflow:hidden}</style>)html"
+        u8R"html(<div class="k" style="left:8px"><table style=""><col><col style="background:#fd6">)html"
+        u8R"html(<tr style="background:#8cf"><td>a<br>b<br>c<td )html"
+        u8R"html(style="background:#c35">x<br>y<br>z</table></div><div class="k" style="left:108px">)html"
+        u8R"html(<table style=""><col><col style="background:#fd6"><tr style="background:#8cf">)html"
+        u8R"html(<td>d<td style="background:#c35"></table></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.c{width:290px;)html"
+        u8R"html(columns:3;column-gap:10px;height:60px;column-fill:auto}</style><div class="c">)html"
+        u8R"html(<div style="display:flex;background:#fd6"><div style="background:#8cf;)html"
+        u8R"html(width:40px">a<br>b<br>c<br>d</div><div style="background:#c35;)html"
+        u8R"html(width:20px">x<br>y</div></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.k{position:absol)html"
+        u8R"html(ute;top:8px;width:90px;height:60px;overflow:hidden}</style>)html"
+        u8R"html(<div class="k" style="left:8px"><div style="display:flex;background:#fd6">)html"
+        u8R"html(<div style="background:#8cf;width:40px">a<br>b<br>c</div>)html"
+        u8R"html(<div style="background:#c35;width:20px">x<br>y</div></div></div>)html"
+        u8R"html(<div class="k" style="left:108px"><div style="display:flex;background:#fd6">)html"
+        u8R"html(<div style="background:#8cf;width:40px">d</div>)html"
+        u8R"html(<div style="background:#c35;width:20px"></div></div></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.c{width:290px;)html"
+        u8R"html(columns:3;column-gap:10px;height:60px;column-fill:auto}</style><div class="c">)html"
+        u8R"html(<div style="display:grid;grid-template-columns:40px 20px;background:#fd6">)html"
+        u8R"html(<div style="background:#8cf">a<br>b</div><div style="background:#c35">x</div>)html"
+        u8R"html(<div style="background:#6a4">c<br>d</div><div style="background:#a4c">y</div></div>)html"
+        u8R"html(</div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;)html"
+        u8R"html(widows:1}p{margin:0}table{border-spacing:0;table-layout:fixed;width:90px}td{padding:0}.k{position:absol)html"
+        u8R"html(ute;top:8px;width:90px;height:60px;overflow:hidden}</style>)html"
+        u8R"html(<div class="k" style="left:8px"><div style="display:grid;)html"
+        u8R"html(grid-template-columns:40px 20px;background:#fd6">)html"
+        u8R"html(<div style="background:#8cf">a<br>b</div><div style="background:#c35">x</div>)html"
+        u8R"html(<div style="background:#6a4">c</div><div style="background:#a4c">y</div></div>)html"
+        u8R"html(</div><div class="k" style="left:108px"><div style="display:grid;)html"
+        u8R"html(grid-template-columns:40px 20px;background:#fd6">)html"
+        u8R"html(<div style="background:#6a4">d</div><div style="background:#a4c"></div></div></div>)html"}});
+  }
 }

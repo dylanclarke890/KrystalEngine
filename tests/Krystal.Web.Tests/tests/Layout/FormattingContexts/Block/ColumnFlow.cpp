@@ -802,4 +802,48 @@ namespace krys::web::layout::tests
     CHECK(flow.IsRestarting() == restarts);
     flow.EndAvoidingBreaks();
   }
+
+  TEST_CASE("ColumnFlow: forced breaks in floats leave no use in balancing",
+            "[Layout][ColumnFlow][css-multicol-1:cf]")
+  {
+    // Two in floats below each other, or one there and one around them, make a column too many already.
+    auto isBelow = GENERATE(true, false);
+    CAPTURE(isBelow);
+    ColumnFlow flow(2, 1, 0_lu, null, true);
+    auto passes = 0;
+    for (auto isAgain = true; isAgain; isAgain = flow.EndPass())
+    {
+      REQUIRE(++passes < 10);
+      flow.BeginPass();
+      auto offset = flow.Place(flow.BeginSet(0, 0_lu), 20_lu, BreakAppeal::LastResort) + 20_lu;
+      for (auto count = isBelow ? 2 : 1; count--;)
+      {
+        auto start = flow.BeginFloat(offset);
+        auto end = flow.Place(offset, 20_lu, BreakAppeal::Allowed) + 20_lu;
+        offset = flow.Place(*flow.ForceBreak(end), 20_lu, BreakAppeal::Allowed) + 20_lu;
+        flow.TakeFloat(flow.EndFloat(krys::move(start)));
+        offset = flow.Continue(offset);
+      }
+      if (!isBelow)
+      {
+        offset = flow.Fill(offset, offset + 10_lu, true);
+        offset = flow.ForceBreak(offset).value_or(offset);
+        offset = flow.Place(offset, 20_lu, BreakAppeal::Allowed) + 20_lu;
+      }
+      flow.EndFlow(offset);
+    }
+    CHECK(flow.Sets()[0].ColumnHeight <= 60_lu);
+    CHECK(flow.Sets()[0].ColumnCount() == 3);
+  }
+
+  TEST_CASE("ColumnFlow: what's at the top of a column", "[Layout][ColumnFlow]")
+  {
+    ColumnFlow flow(2, 1, 100_lu, null, false);
+    flow.BeginPass();
+    CHECK(flow.BeginSet(0, 0_lu) == 0_lu);
+    CHECK(flow.IsAtColumnTop(0_lu));
+    CHECK_FALSE(flow.IsAtColumnTop(40_lu));
+    CHECK(flow.IsAtColumnTop(100_lu));
+    CHECK(flow.EndOfColumnAt(40_lu) == 100_lu);
+  }
 }

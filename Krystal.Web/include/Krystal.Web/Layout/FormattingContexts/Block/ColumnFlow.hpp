@@ -112,6 +112,9 @@ namespace krys::web::layout
       bool HasPoorBreak {false};
 
       List<Run> Runs {};
+
+      /// @brief How many forced breaks in floats come on top of those between the runs.
+      size_t FloatBreaks {0};
     };
 
     struct BreakPoint
@@ -161,6 +164,12 @@ namespace krys::web::layout
       /// @brief How far down the floats that have come to its set reach.
       LayoutUnit _lowestFloatBottom;
 
+      /// @brief The most forced breaks in one of the last floats beside each other that have any, how far
+      /// down those reach, and how many come in the ones above them.
+      size_t _floatBreaks {0};
+      LayoutUnit _brokenFloatBottom;
+      size_t _earlierFloatBreaks {0};
+
       /// @brief Where what has nowhere good to break so far started, while the columns have no height.
       LayoutUnit _unbrokenTop;
 
@@ -192,8 +201,10 @@ namespace krys::web::layout
       friend ColumnFlow;
 
     private:
+      LayoutUnit _top;
       LayoutUnit _bottom;
       LayoutUnit _lastColumnTop;
+      size_t _forcedBreaks {0};
       LayoutUnit _minimumHeight;
       Maybe<LayoutUnit> _shortage {};
       bool _hasPoorBreak {false};
@@ -206,6 +217,7 @@ namespace krys::web::layout
 
     private:
       Position _position;
+      LayoutUnit _top;
       List<Break> _breaks;
     };
 
@@ -299,6 +311,9 @@ namespace krys::web::layout
     /// @brief Where the column that starts at @p offset, or has it further down, ends.
     KRYS_NODISCARD LayoutUnit EndOfColumnAt(LayoutUnit offset) const noexcept;
 
+    /// @brief Whether a column starts at @p offset, even the first of its set.
+    KRYS_NODISCARD bool IsAtColumnTop(LayoutUnit offset) const noexcept;
+
     /// @brief The column that it has got to, which what came last is in, or ends in.
     KRYS_NODISCARD Column CurrentColumn() const noexcept;
 
@@ -317,6 +332,21 @@ namespace krys::web::layout
     /// @brief Ends the float started at @p start, and goes on from there with what's around it, which it's
     /// yet to be taken into.
     KRYS_NODISCARD FloatExtent EndFloat(FloatStart start) noexcept;
+
+    /// @brief Takes how much higher the column would have had to be for something in the float that reached
+    /// as far as @p extent, which is laid out again further down.
+    void TakeShortage(const FloatExtent &extent) noexcept
+    {
+      RecordShortage(extent._shortage.value_or(0_lu));
+    }
+
+    /// @brief Takes into account that something parallel to what's around it overflows a column, which ends
+    /// at
+    /// @p columnBottom, by @p overflow.
+    void TakeOverflow(LayoutUnit columnBottom, LayoutUnit overflow) noexcept
+    {
+      _overflows.push_back({columnBottom, columnBottom + overflow});
+    }
 
     /// @brief Takes a float reaching as far as @p extent into account. If it goes on to a later column than
     /// what's around it, that's a break in each box that both are in, which may avoid it.
@@ -402,6 +432,9 @@ namespace krys::web::layout
 
     /// @brief Ends the current set at @p bottom, keeping what balancing goes by for it.
     void EndSet(LayoutUnit bottom) noexcept;
+
+    /// @brief The most columns that balancing leaves a set with, rather than making them higher.
+    KRYS_NODISCARD size_t MostColumns(const Balance &balance) const noexcept;
 
     /// @brief The height to try first for the columns of @p set: what its tallest run needs, after sharing
     /// the breaks that forced ones leave over.
