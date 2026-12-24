@@ -5063,6 +5063,10 @@ namespace krys::web::layout
           for (auto *child = box.FirstChild(); child; child = child->NextSibling())
           {
             const auto &childBox = Downcast<ElementBox>(*child);
+            if (_textBoxTrim && EndsFormattedLines(childBox) && !SpannedMulticol(childBox))
+            {
+              _textBoxTrim->TrimsFirstFormattedLine = false;
+            }
             if (&childBox == placeholderBox)
             {
               placeholderIndex = fragment.Children.size();
@@ -7586,6 +7590,10 @@ namespace krys::web::layout
                 LayoutBlockBox(*spanner, usedWidth, percentageBasis, contentLeft, spannerTop, spannerFloats);
             }
             _textBoxTrim = trimAround;
+            if (_textBoxTrim)
+            {
+              _textBoxTrim->TrimsFirstFormattedLine = false;
+            }
             auto margins = pendingMargins;
             margins.Add(laidOut.TopMargins);
             if (!columns.Outer)
@@ -12760,12 +12768,39 @@ namespace krys::web::layout
         bool Restores {false};
       };
 
+      /// @brief Whether @p box, a block container, is an in-flow block among others, so that its formatted
+      /// lines are those of the boxes around it, whether or not it establishes a formatting context.
+      /// @see https://drafts.csswg.org/css-pseudo-4/#first-text-line
+      KRYS_NODISCARD static bool IsLaidOutAsBlock(const Box &box) noexcept
+      {
+        const auto &parent = box.Parent();
+        return box.IsBlockContainer() && box.IsBlockLevelBox() && box.IsInFlow() && parent.IsBlockContainer()
+               && !parent.IsFlexBox() && !parent.IsGridFormattingContext();
+      }
+
+      /// @brief Whether @p box is an in-flow block whose lines aren't formatted lines of what it's in, so
+      /// that there are none past it either: a flex container, a grid or a table.
+      KRYS_NODISCARD static bool EndsFormattedLines(const Box &box) noexcept
+      {
+        return box.IsBlockLevelBox() && box.IsInFlow() && !box.IsListMarkerBox() && !IsLaidOutAsBlock(box)
+               && box.Parent().IsBlockContainer() && !box.Parent().IsFlexBox()
+               && !box.Parent().IsGridFormattingContext();
+      }
+
+      /// @brief Whether what comes first in @p box, a multi-column container, spans its columns.
+      KRYS_NODISCARD bool StartsWithSpanner(const ElementBox &box) const noexcept
+      {
+        const auto *first = box.FirstChild() ? DynamicDowncast<ElementBox>(*box.FirstChild()) : nullptr;
+        return IsBlockLayoutMulticol(box) && first && SpannedMulticol(*first) == &box;
+      }
+
       /// @brief Whether a block container's first or last formatted line can be past @p fragment's, as the
-      /// render tree has it: a formatting context root, or an anonymous block with nothing on its first line.
+      /// render tree has it: one that isn't laid out as a block, or an anonymous block with nothing on its
+      /// first line.
       KRYS_NODISCARD static bool IsPassedForFormattedLines(const BoxFragment &fragment) noexcept
       {
         const auto &box = *fragment.GeneratingBox;
-        if (box.EstablishesBlockFormattingContext())
+        if (box.EstablishesBlockFormattingContext() && !IsLaidOutAsBlock(box))
         {
           return true;
         }
@@ -12801,8 +12836,8 @@ namespace krys::web::layout
       {
         const auto &box = *fragment.GeneratingBox;
         return box.IsBlockContainer() && !box.IsListMarkerBox()
-               && (!box.EstablishesBlockFormattingContext()
-                   || IsBlockLayoutMulticol(Downcast<ElementBox>(box)) || fragment.IsColumnSpanner)
+               && (!box.EstablishesBlockFormattingContext() || IsLaidOutAsBlock(box)
+                   || fragment.IsColumnSpanner)
                && !box.Parent().IsInlineBox()
                && box.Style().GetPseudoElementType() != css::PseudoElementType::FirstLetter;
       }
@@ -12846,6 +12881,10 @@ namespace krys::web::layout
         {
           if (!HoldsFormattedLines(*child))
           {
+            if (EndsFormattedLines(*child->GeneratingBox))
+            {
+              return nullptr;
+            }
             continue;
           }
           if (child->BorderBoxRect.Height() > child->ContentBoxRect.MaxY())
@@ -12872,20 +12911,16 @@ namespace krys::web::layout
       /// @brief Puts the content of @p box, a block container whose block-start border and padding are
       /// @p borderAndPaddingBefore, under its `text-box-trim`, as the render tree does: its own trims its
       /// first formatted line (or keeps the one it's in trimming it) and its last, that of its own inline
-      /// content or the one found for it; with none, a formatting context root trims nothing in it, and
-      /// border or padding before its content stops its first line being trimmed.
+      /// content or the one found for it; with none, one that isn't laid out as a block trims nothing in it,
+      /// and border or padding before its content stops its first line being trimmed.
       KRYS_NODISCARD BlockLayoutTextBoxTrimScope EnterTextBoxTrim(const ElementBox &box,
                                                                   LayoutUnit borderAndPaddingBefore) noexcept
       {
         auto trim = box.Style().TextBoxTrim();
         // What's in a multi-column container's columns, or spans them, is trimmed with what's around it.
         auto isMulticol = IsBlockLayoutMulticol(box);
-        auto spanners = List<const ElementBox *> {};
-        if (isMulticol)
-        {
-          CollectColumnSpanners(box, box, spanners);
-        }
-        auto startsWithSpanner = !spanners.empty() && box.FirstChild() == spanners.front();
+
+        auto startsWithSpanner = StartsWithSpanner(box);
         if (trim == css::computed::TextBoxTrim::None)
         {
           if (isMulticol && _textBoxTrim)
@@ -12896,7 +12931,7 @@ namespace krys::web::layout
                                       _textBoxTrim->LastFormattedLineRoot};
             return scope;
           }
-          if (box.EstablishesBlockFormattingContext() && !SpannedMulticol(box))
+          if (box.EstablishesBlockFormattingContext() && !IsLaidOutAsBlock(box) && !SpannedMulticol(box))
           {
             return {std::exchange(_textBoxTrim, null), true};
           }
@@ -12993,7 +13028,8 @@ namespace krys::web::layout
           last = last->PreviousSibling();
         }
         const auto *element = last ? DynamicDowncast<ElementBox>(*last) : nullptr;
-        return element && element->IsBlockContainer() && !element->EstablishesBlockFormattingContext()
+        return element && element->IsBlockContainer()
+                   && (!element->EstablishesBlockFormattingContext() || IsLaidOutAsBlock(*element))
                    && !HasSpaceBelowContent(*element)
                  ? LastInlineRoot(*element)
                  : nullptr;
@@ -13038,7 +13074,9 @@ namespace krys::web::layout
         {
           _textBoxTrim = scope.Previous;
         }
-        if (_textBoxTrim && _textBoxTrim->TrimsFirstFormattedLine && !IsPassedForFormattedLines(fragment))
+        // A spanner that starts it is yet to be laid out.
+        if (_textBoxTrim && _textBoxTrim->TrimsFirstFormattedLine && !IsPassedForFormattedLines(fragment)
+            && !StartsWithSpanner(Downcast<ElementBox>(*fragment.GeneratingBox)))
         {
           _textBoxTrim->TrimsFirstFormattedLine = false;
         }

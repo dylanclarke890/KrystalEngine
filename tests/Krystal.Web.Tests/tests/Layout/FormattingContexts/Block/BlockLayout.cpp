@@ -1341,8 +1341,8 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
   TEST_CASE("BlockLayout: text box trimming matches the render tree", "[Layout][BlockLayout][css-inline-3]")
   {
     // A block's first and last formatted lines are trimmed to their text's edges, through the blocks they're
-    // in, unless border or padding comes between, but not inside other formatting contexts; trimming the last
-    // line inside a block lays its container out again.
+    // in, unless border or padding comes between, but not inside inline blocks; trimming the last line inside
+    // a block lays its container out again.
     CAPTURE(1);
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
       u8"p { width: 55px; line-height: 30px; margin: 0 } .s { text-box-trim: trim-start } .e { "
@@ -1357,11 +1357,10 @@ xx</p><p style="white-space-collapse: break-spaces">xx  xxx   xx    xxxx</p>)htm
       u8R"html(<div class=b><p></p><div><p>xx xxx</p></div><p>xx</p><div></div></div>)html"
       u8R"html(<div class=b>xx <span><div>block</div></span> yy</div>)html"
       u8R"html(<div class=b><p>xx</p><p>xx <span style="float: left; width: 10px; height: 25px"></span>xx</p></div>)html"
-      u8R"html(<div class=b><p>xx</p><div style="display: flow-root">xx</div></div><div class=b><span style="display: inline-block">ib<br>ib</span></div>)html"
+      u8R"html(<div class=b><span style="display: inline-block">ib<br>ib</span></div>)html"
       u8R"html(<div class=b><div class=b>xx</div><p>yy</p></div><div class=b style="padding-top: 2px">xx</div>)html"
       u8R"html(<div style="text-box-trim: trim-start"><div style="text-box-trim: trim-end">xx<br>xx</div></div>)html"
-      u8R"html(<div style="text-box-trim: trim-end"><p>xx</p><p style="text-box-trim: trim-start">xx<br>xx</p></div>)html"
-      u8R"html(<div class=b><div style="display: flow-root">xx</div><p>yy</p></div>)html"));
+      u8R"html(<div style="text-box-trim: trim-end"><p>xx</p><p style="text-box-trim: trim-start">xx<br>xx</p></div>)html"));
     CAPTURE(3);
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
       u8"div { height: 60px; line-height: 30px; text-box: trim-both cap alphabetic } p { margin: 0 }",
@@ -8992,9 +8991,9 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html(<span id=b rect="0 56 60 10">Text</span></div></div>)html"
        u8R"html(<div class=f style="display:list-item;list-style:inside '-'"><b></b>)html"
        u8R"html(<span id=c rect="10 86 60 10">Text</span></div>)html",
-       u8R"html(<div class=f><ruby><span id=a rect="0 16 60 10">Text</span><rt>a</rt></ruby></div>)html"
-       u8R"html(<div class=f><ruby><rb></rb><rt>a</rt></ruby><span id=b rect="5 46 60 10">Text)html"
-       u8R"html(</span></div><div class=f><b><ruby><rb id=c rect="0 76 60 10">Text</rb><rt>a</rt>)html"
+       u8R"html(<div class=f><ruby><span id=a rect="0 21 60 10">Text</span><rt>a</rt></ruby></div>)html"
+       u8R"html(<div class=f><ruby><rb></rb><rt>a</rt></ruby><span id=b rect="5 51 60 10">Text)html"
+       u8R"html(</span></div><div class=f><b><ruby><rb id=c rect="0 86 60 10">Text</rb><rt>a</rt>)html"
        u8R"html(</ruby></b></div>)html"});
     // But not past an empty block, or an empty inline box or a marker on a line before it, a line break, an
     // image or a box that isn't a block container.
@@ -9365,5 +9364,259 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html('></i><p rect="0 0 90 100">a<br>a<br><span rect="20 41 8.890625 17">a</span><b r)html"
        u8R"html(ect="0 60 40 30" style='clear:left;width:40px;height:30px;'></b><br><span>a a a )html"
        u8R"html(a a</span></p></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: ruby annotations go over or under everything in their base",
+            "[Layout][BlockLayout][css-ruby-1:line-height]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } p { margin: 0 } .m { disp)html"
+      u8R"html(lay: inline-block; vertical-align: top; width: 25px; height: 75px } .a { display)html"
+      u8R"html(: inline-block; vertical-align: top; width: 25px; height: 25px })html",
+      {u8R"html(<div class=c rect="0 0 200 84"><ruby rect="0 10 25 17"><div class=m rect="0 9 25)html"
+       u8R"html( 75"></div><rt rect="0 0 25 9">ab</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 120">x <ruby rect="12.4375 26 25 17"><div class=m rec)html"
+       u8R"html(t="12.4375 25 25 75"></div><rt rect="12.4375 0 25 25"><div class=a rect="12.4375)html"
+       u8R"html( 0 25 25"></div></rt></ruby> y<br><span rect="0 101 8 17">z</span></div>)html",
+       u8R"html(<div class=c rect="0 0 200 89"><ruby rect="0 70 25 17"><img rect="0 9 25 75" sty)html"
+       u8R"html(le='width:25px;height:75px'><rt rect="0 0 25 9">ab</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 105"><ruby rect="0 86 25 17"><div class=m rect="0 25 )html"
+       u8R"html(25 75" style='vertical-align:baseline'></div><rt rect="0 0 25 25"><div class=a r)html"
+       u8R"html(ect="0 0 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 100"><ruby rect="0 81 25 17"><div class=m rect="0 25 )html"
+       u8R"html(25 75" style='vertical-align:bottom'></div><rt rect="0 0 25 25"><div class=a rec)html"
+       u8R"html(t="0 0 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 45"><ruby rect="0 26 25 17"><div class=m rect="0 25 2)html"
+       u8R"html(5 10" style='height:10px'></div><rt rect="0 0 25 25"><div class=a rect="0 0 25 2)html"
+       u8R"html(5"></div></rt></ruby></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } p { margin: 0 } .m { disp)html"
+      u8R"html(lay: inline-block; vertical-align: top; width: 25px; height: 75px } .a { display)html"
+      u8R"html(: inline-block; vertical-align: top; width: 25px; height: 25px } ruby { ruby-pos)html"
+      u8R"html(ition: under })html",
+      {u8R"html(<div class=c rect="0 0 200 84"><ruby rect="0 1 25 17"><div class=m rect="0 0 25 )html"
+       u8R"html(75"></div><rt rect="0 75 25 9">ab</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 43"><ruby rect="0 1 25 17">ab<rt rect="0 18 25 25"><d)html"
+       u8R"html(iv class=a rect="0 18 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 84"><ruby rect="0 61 25 17"><img rect="0 0 25 75" sty)html"
+       u8R"html(le='width:25px;height:75px'><rt rect="0 75 25 9">ab</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 100"><ruby rect="0 61 25 17"><div class=m rect="0 0 2)html"
+       u8R"html(5 75" style='vertical-align:baseline'></div><rt rect="0 75 25 25"><div class=a r)html"
+       u8R"html(ect="0 75 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 100"><ruby rect="0 56 25 17"><div class=m rect="0 0 2)html"
+       u8R"html(5 75" style='vertical-align:bottom'></div><rt rect="0 75 25 25"><div class=a rec)html"
+       u8R"html(t="0 75 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 40"><ruby rect="0 1 25 17"><div class=m rect="0 0 25 )html"
+       u8R"html(10" style='height:10px'></div><rt rect="0 15 25 25"><div class=a rect="0 15 25 2)html"
+       u8R"html(5"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 75"><ruby rect="0 1 17.796875 17">ab<rt rect="0 18 17)html"
+       u8R"html(.796875 9">cd</rt></ruby> <div class=m rect="22.234375 0 25 75"></div></div>)html",
+       u8R"html(<div class=c rect="0 0 200 40"><span style='line-height:40px'><ruby rect="0 11 1)html"
+       u8R"html(7.796875 17">ab<rt rect="0 28 17.796875 9">cd</rt></ruby></span></div>)html"});
+    // Chrome has annotations a little further into the text they're over, and moves what's aligned with the
+    // line's top below them.
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } p { margin: 0 } .m { disp)html"
+      u8R"html(lay: inline-block; vertical-align: top; width: 25px; height: 75px } .a { display)html"
+      u8R"html(: inline-block; vertical-align: top; width: 25px; height: 25px })html",
+      {u8R"html(<div class=c rect="0 0 200 44"><ruby rect="0 25 25 17">ab<rt rect="0 0 25 25"><d)html"
+       u8R"html(iv class=a rect="0 0 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 65"><ruby rect="0 40 55.609375 17"><span rect="0 9 55)html"
+       u8R"html(.609375 56" style='font-size:50px;line-height:1'>ab</span><rt rect="0 0 55.60937)html"
+       u8R"html(5 9">cd</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 75"><ruby rect="0 9 17.796875 17">ab<rt rect="0 0 17.)html"
+       u8R"html(796875 9">cd</rt></ruby> <div class=m rect="22.234375 0 25 75"></div></div>)html",
+       u8R"html(<div class=c rect="0 0 200 40"><span style='line-height:40px'><ruby rect="0 11 1)html"
+       u8R"html(7.796875 17">ab<rt rect="0 2 17.796875 9">cd</rt></ruby></span></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } p { margin: 0 } .m { disp)html"
+      u8R"html(lay: inline-block; vertical-align: top; width: 25px; height: 75px } .a { display)html"
+      u8R"html(: inline-block; vertical-align: top; width: 25px; height: 25px } ruby { ruby-pos)html"
+      u8R"html(ition: under })html",
+      {u8R"html(<div class=c rect="0 0 200 120">x <ruby rect="12.4375 1 25 17"><div class=m rect)html"
+       u8R"html(="12.4375 0 25 75"></div><rt rect="12.4375 75 25 25"><div class=a rect="12.4375 )html"
+       u8R"html(75 25 25"></div></rt></ruby> y<br><span rect="0 101 8 17">z</span></div>)html",
+       u8R"html(<div class=c rect="0 0 200 65"><ruby rect="0 31 55.609375 17"><span rect="0 0 55)html"
+       u8R"html(.609375 56" style='font-size:50px;line-height:1'>ab</span><rt rect="0 56 55.6093)html"
+       u8R"html(75 9">cd</rt></ruby></div>)html"});
+    // An empty base is as high as text in it would be.
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .f::first-letter { font-s)html"
+      u8R"html(ize: 48px } .m { display: inline-block; width: 25px; height: 10px })html",
+      {u8R"html(<div class=c rect="0 0 200 28"><ruby rect="0 9 4 17"><rt rect="0 0 4 9">x</rt></)html"
+       u8R"html(ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 28">ab <ruby rect="17.796875 9 4 17"><rt rect="17.796)html"
+       u8R"html(875 0 4 9">x</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 48"><ruby rect="0 9 4 17"><rb rect="0 9 0 17"></rb><r)html"
+       u8R"html(t rect="0 0 4 9">x</rt></ruby> ab<br><span rect="0 29 8 17">z</span></div>)html",
+       u8R"html(<div class=c rect="0 0 200 28"><ruby rect="0 9 4 17"><span rect="0 9 0 17"></spa)html"
+       u8R"html(n><rt rect="0 0 4 9">x</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 28"><ruby rect="0 9 4 17"> <rt rect="0 0 4 9">x</rt><)html"
+       u8R"html(/ruby></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .f::first-letter { font-s)html"
+      u8R"html(ize: 48px } .m { display: inline-block; width: 25px; height: 10px } ruby { ruby-)html"
+      u8R"html(position: under })html",
+      {u8R"html(<div class=c rect="0 0 200 27"><ruby rect="0 1 4 17"><rt rect="0 18 4 9">x</rt><)html"
+       u8R"html(/ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 27">ab <ruby rect="17.796875 1 4 17"><rt rect="17.796)html"
+       u8R"html(875 18 4 9">x</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 47"><ruby rect="0 1 4 17"><rb rect="0 1 0 17"></rb><r)html"
+       u8R"html(t rect="0 18 4 9">x</rt></ruby> ab<br><span rect="0 28 8 17">z</span></div>)html",
+       u8R"html(<div class=c rect="0 0 200 27"><ruby rect="0 1 4 17"><span rect="0 1 0 17"></spa)html"
+       u8R"html(n><rt rect="0 18 4 9">x</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 27"><ruby rect="0 1 4 17"> <rt rect="0 18 4 9">x</rt>)html"
+       u8R"html(</ruby></div>)html"});
+    // A big first letter or raised text in the base counts, and so does ruby in ruby.
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .f::first-letter { font-s)html"
+      u8R"html(ize: 48px } .m { display: inline-block; width: 25px; height: 10px })html",
+      {u8R"html(<div class=c rect="0 0 200 62"><div class=f><ruby rect="0 38 50.65625 17"><span )html"
+       u8R"html(rect="0 38 50.65625 17">Text</span><rt rect="0 0 50.65625 9">a</rt></ruby></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rect="0 0 200 62"><div class=f><ruby rect="0 38 50.65625 17">Text<r)html"
+       u8R"html(t rect="0 0 50.65625 9">a</rt></ruby></div></div>)html",
+       u8R"html(<div class=c rect="0 0 200 62"><div class=f><b><ruby rect="0 38 50.65625 17"><rb)html"
+       u8R"html( rect="0 38 50.65625 17">Text</rb><rt rect="0 0 50.65625 9">a</rt></ruby></b></d)html"
+       u8R"html(iv></div>)html",
+       u8R"html(<div class=c rect="0 0 200 34.328125"><ruby rect="0 15.328125 17.796875 17"><spa)html"
+       u8R"html(n rect="0 9 17.796875 17" style='vertical-align:super'>ab</span><rt rect="0 0 17)html"
+       u8R"html(.796875 9">x</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 24"><ruby rect="0 2 8.890625 17"><span rect="0 9 8.89)html"
+       u8R"html(0625 9" style='font-size:8px'>ab</span><rt rect="0 0 8.890625 9">x</rt></ruby></)html"
+       u8R"html(div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .f::first-letter { font-s)html"
+      u8R"html(ize: 48px } .m { display: inline-block; width: 25px; height: 10px } ruby { ruby-)html"
+      u8R"html(position: under })html",
+      {u8R"html(<div class=c rect="0 0 200 62"><div class=f><ruby rect="0 29 50.65625 17"><span )html"
+       u8R"html(rect="0 29 50.65625 17">Text</span><rt rect="0 53 50.65625 9">a</rt></ruby></div)html"
+       u8R"html(></div>)html",
+       u8R"html(<div class=c rect="0 0 200 62"><div class=f><ruby rect="0 29 50.65625 17">Text<r)html"
+       u8R"html(t rect="0 53 50.65625 9">a</rt></ruby></div></div>)html",
+       u8R"html(<div class=c rect="0 0 200 62"><div class=f><b><ruby rect="0 29 50.65625 17"><rb)html"
+       u8R"html( rect="0 29 50.65625 17">Text</rb><rt rect="0 53 50.65625 9">a</rt></ruby></b></)html"
+       u8R"html(div></div>)html",
+       u8R"html(<div class=c rect="0 0 200 30.328125"><ruby rect="0 7.328125 17.796875 17"><span)html"
+       u8R"html( rect="0 1 17.796875 17" style='vertical-align:super'>ab</span><rt rect="0 21.32)html"
+       u8R"html(8125 17.796875 9">x</rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 26"><ruby rect="0 1 8.890625 17"><span rect="0 8 8.89)html"
+       u8R"html(0625 9" style='font-size:8px'>ab</span><rt rect="0 17 8.890625 9">x</rt></ruby><)html"
+       u8R"html(/div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .f::first-letter { font-s)html"
+      u8R"html(ize: 48px } .m { display: inline-block; width: 25px; height: 10px })html",
+      {u8R"html(<div class=c rect="0 0 200 37"><ruby rect="0 18 17.796875 17"><ruby rect="0 18 1)html"
+       u8R"html(7.796875 17">ab<rt rect="0 9 17.796875 9">cd</rt></ruby><rt rect="0 0 17.796875 )html"
+       u8R"html(9">ef</rt></ruby></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .f::first-letter { font-s)html"
+      u8R"html(ize: 48px } .m { display: inline-block; width: 25px; height: 10px } .r { ruby-po)html"
+      u8R"html(sition: under } .i { ruby-position: over })html",
+      {u8R"html(<div class=c rect="0 0 200 37"><ruby class=r rect="0 9 17.796875 17"><ruby class)html"
+       u8R"html(=i rect="0 9 17.796875 17">ab<rt rect="0 0 17.796875 9">cd</rt></ruby><rt rect=")html"
+       u8R"html(0 26 17.796875 9">ef</rt></ruby></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .f::first-letter { font-s)html"
+      u8R"html(ize: 48px } .m { display: inline-block; width: 25px; height: 10px } .r { ruby-po)html"
+      u8R"html(sition: over } .i { ruby-position: under })html",
+      {u8R"html(<div class=c rect="0 0 200 36"><ruby class=r rect="0 10 17.796875 17"><ruby clas)html"
+       u8R"html(s=i rect="0 10 17.796875 17">ab<rt rect="0 27 17.796875 9">cd</rt></ruby><rt rec)html"
+       u8R"html(t="0 1 17.796875 9">ef</rt></ruby></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: formatted lines in formatting context roots",
+            "[Layout][BlockLayout][css-inline-3:text-box-trim][css-pseudo-4:first-text-line]")
+  {
+    // Those in blocks are trimmed with what's around them; flex containers, grids and tables have none.
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 200px; font: 16px/20px 'Liberation Sans'; text-box: trim-both cap al)html"
+      u8R"html(phabetic } p { margin: 0 })html",
+      {u8R"html(<div class=t rect="0 0 200 11"><div rect="0 0 200 11" style='display:flow-root'>)html"
+       u8R"html(<p rect="0 0 200 11">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 51"><p rect="0 0 200 16">ab</p><div rect="0 16 200 35)html"
+       u8R"html(" style='display:flow-root'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 31"><div rect="0 0 200 16" style='display:flow-root'>)html"
+       u8R"html(ab</div><p rect="0 16 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 11"><div rect="0 0 200 11" style='overflow:hidden'><p)html"
+       u8R"html( rect="0 0 200 11">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 51"><p rect="0 0 200 16">ab</p><div rect="0 16 200 35)html"
+       u8R"html(" style='overflow:hidden'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 31"><div rect="0 0 200 16" style='overflow:hidden'>ab)html"
+       u8R"html(</div><p rect="0 16 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 11"><div rect="0 0 200 11" style='contain:layout'><p )html"
+       u8R"html(rect="0 0 200 11">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 51"><p rect="0 0 200 16">ab</p><div rect="0 16 200 35)html"
+       u8R"html(" style='contain:layout'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 31"><div rect="0 0 200 16" style='contain:layout'>ab<)html"
+       u8R"html(/div><p rect="0 16 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 26"><div rect="0 0 200 26" style='display:flow-root;p)html"
+       u8R"html(adding:3px 0'><p rect="0 3 200 20">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 62"><p rect="0 0 200 16">ab</p><div rect="0 16 200 46)html"
+       u8R"html(" style='display:flow-root;padding:3px 0'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 41"><div rect="0 0 200 26" style='display:flow-root;p)html"
+       u8R"html(adding:3px 0'>ab</div><p rect="0 26 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 18"><div rect="0 0 200 18" style='display:flow-root;b)html"
+       u8R"html(order:solid;border-width:0 0 2px'><p rect="0 0 200 16">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 58"><p rect="0 0 200 16">ab</p><div rect="0 16 200 42)html"
+       u8R"html(" style='display:flow-root;border:solid;border-width:0 0 2px'>ab<br>ab</div></di)html"
+       u8R"html(v>)html",
+       u8R"html(<div class=t rect="0 0 200 33"><div rect="0 0 200 18" style='display:flow-root;b)html"
+       u8R"html(order:solid;border-width:0 0 2px'>ab</div><p rect="0 18 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 20"><div rect="0 0 200 20" style='display:flex'><p re)html"
+       u8R"html(ct="0 0 17.796875 20">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 56"><p rect="0 0 200 16">ab</p><div rect="0 16 200 40)html"
+       u8R"html(" style='display:flex'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 35"><div rect="0 0 200 20" style='display:flex'>ab</d)html"
+       u8R"html(iv><p rect="0 20 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 20"><div rect="0 0 200 20" style='display:grid'><p re)html"
+       u8R"html(ct="0 0 200 20">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 56"><p rect="0 0 200 16">ab</p><div rect="0 16 200 40)html"
+       u8R"html(" style='display:grid'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 35"><div rect="0 0 200 20" style='display:grid'>ab</d)html"
+       u8R"html(iv><p rect="0 20 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 0"><div rect="0 0 17.796875 20" style='float:left'><p)html"
+       u8R"html( rect="0 0 17.796875 20">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 11"><p rect="0 0 200 11">ab</p><div rect="0 11 17.796)html"
+       u8R"html(875 40" style='float:left'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 11"><div rect="0 0 17.796875 20" style='float:left'>a)html"
+       u8R"html(b</div><p rect="0 0 200 11">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 0"><div rect="0 0 17.796875 20" style='position:absol)html"
+       u8R"html(ute'><p rect="0 0 17.796875 20">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 11"><p rect="0 0 200 11">ab</p><div rect="0 11 17.796)html"
+       u8R"html(875 40" style='position:absolute'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 11"><div rect="0 0 17.796875 20" style='position:abso)html"
+       u8R"html(lute'>ab</div><p rect="0 0 200 11">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 11"><div rect="0 -4 17.796875 20" style='display:inli)html"
+       u8R"html(ne-block'><p rect="0 -4 17.796875 20">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 51"><p rect="0 0 200 16">ab</p><div rect="0 16 17.796)html"
+       u8R"html(875 40" style='display:inline-block'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 31"><div rect="0 -4 17.796875 20" style='display:inli)html"
+       u8R"html(ne-block'>ab</div><p rect="0 16 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 20"><div rect="0 0 17.796875 20" style='display:table)html"
+       u8R"html('><p rect="0 0 17.796875 20">ab</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 56"><p rect="0 0 200 16">ab</p><div rect="0 16 17.796)html"
+       u8R"html(875 40" style='display:table'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 35"><div rect="0 0 17.796875 20" style='display:table)html"
+       u8R"html('>ab</div><p rect="0 20 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 15"><div rect="0 0 200 0" style='display:flow-root'><)html"
+       u8R"html(/div><p rect="0 0 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 24"><div rect="0 0 200 9" style='display:flow-root;he)html"
+       u8R"html(ight:9px'></div><p rect="0 9 200 15">ab</p></div>)html",
+       u8R"html(<div class=t rect="0 0 200 31"><div rect="0 0 200 31" style='display:flow-root;t)html"
+       u8R"html(ext-box:trim-start cap alphabetic'>ab<br>ab</div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 31"><div rect="0 0 200 31"><div rect="0 0 200 31" sty)html"
+       u8R"html(le='display:flow-root'><div rect="0 0 200 31" style='overflow:hidden'>ab<br>ab</)html"
+       u8R"html(div></div></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 20"><div style='display:flex'><div rect="0 0 17.79687)html"
+       u8R"html(5 20">ab</div></div></div>)html",
+       u8R"html(<div class=t rect="0 0 200 15"><div rect="0 0 200 15" style='overflow:auto;heigh)html"
+       u8R"html(t:15px'>ab<br>ab</div></div>)html"});
+    // Chrome has the float go up with the line, out of its containing block.
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 200px; font: 16px/20px 'Liberation Sans'; text-box: trim-both cap al)html"
+      u8R"html(phabetic } p { margin: 0 })html",
+      {u8R"html(<div class=t rect="0 0 200 30"><div rect="0 0 200 30" style='display:flow-root'>)html"
+       u8R"html(<i rect="0 0 20 30" style='float:left;width:20px;height:30px'></i>ab</div></div>)html"});
   }
 }

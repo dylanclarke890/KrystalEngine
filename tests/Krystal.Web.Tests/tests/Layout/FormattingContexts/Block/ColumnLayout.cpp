@@ -7677,16 +7677,16 @@ namespace krys::web::layout::tests
        u8R"html(<div class=c rects="0 0 200 48" style="text-box: trim-both cap alphabetic">)html"
        u8R"html(<p rects="0 0 90 48 | 110 0 90 28">ab<br>ab<br>ab<br>)html"
        u8R"html(<span rects="110 0 20 10">ab</span><br>ab</p></div>)html"});
-    // Formatting context roots aren't trimmed, unlike in Chrome.
+    // Formatting context roots are trimmed too.
     CheckColumnRects(
       u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
       u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 })html",
       {u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
-       u8R"html(<div rects="0 0 90 50 | 110 0 90 20" style='display:flow-root'>ab<br>ab<br>ab</div>)html"
-       u8R"html(<p rects="110 20 90 30 | 220 0 90 28">ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div rects="0 0 90 48" style='display:flow-root'>ab<br>ab<br>ab</div>)html"
+       u8R"html(<p rects="110 0 90 50 | 220 0 90 8">ab<br>ab<br>ab<br>ab</p></div>)html",
        u8R"html(<div class=c rects="0 0 200 68" style='text-box: trim-both cap alphabetic;)html"
-       u8R"html(column-fill:balance;height:auto'><div rects="0 0 90 60" )html"
-       u8R"html(style='display:flow-root'>ab<br>ab<br>ab</div><p rects="0 60 90 8 | 110 0 90 )html"
+       u8R"html(column-fill:balance;height:auto'><div rects="0 0 90 55" )html"
+       u8R"html(style='display:flow-root'>ab<br>ab<br>ab</div><p rects="0 55 90 13 | 110 0 90 )html"
        u8R"html(48">ab<br>ab<br>ab<br>ab</p></div>)html"});
   }
 

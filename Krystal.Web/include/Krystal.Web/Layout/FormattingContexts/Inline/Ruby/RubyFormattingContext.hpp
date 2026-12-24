@@ -104,8 +104,24 @@ namespace krys::web::layout
 
     KRYS_NODISCARD static bool HasInterCharacterAnnotation(const Box &rubyBaseLayoutBox) noexcept;
 
+    /// @brief Whether @p inlineBox has text right in it, other than collapsible white space.
+    KRYS_NODISCARD static bool HasText(const Box &inlineBox) noexcept;
+
   private:
     using MaximumLayoutBoundsStretchMap = HashMap<const InlineLevelBox *, InlineLevelBox::AscentAndDescent>;
+
+    /// @brief How far something reaches over and under a ruby base's baseline: what's in the base, and the
+    /// line those would make of their own.
+    struct BaseContentExtent
+    {
+      InlineLevelBox::AscentAndDescent Content;
+      InlineLevelBox::AscentAndDescent LayoutBounds;
+    };
+
+    /// @brief Measures what's on the line in @p rubyBaseInlineBox, and has what's aligned with the line's top
+    /// or bottom in it aligned with those of the base's own line, as in Chrome.
+    KRYS_NODISCARD static BaseContentExtent
+      AlignBaseContent(LineBox &lineBox, const InlineLevelBox &rubyBaseInlineBox) noexcept;
 
     static void AdjustLayoutBoundsAndStretchAncestorRubyBase(
       LineBox &lineBox, InlineLevelBox &rubyBaseInlineBox, MaximumLayoutBoundsStretchMap &descendantRubySet,

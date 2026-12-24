@@ -41,6 +41,8 @@ namespace krys::web::layout
   /// @brief Computes the height of a line box and vertically aligns its inline level boxes.
   class LineBoxVerticalAligner
   {
+    friend class RubyFormattingContext;
+
     struct LineBoxAlignmentContent
     {
       struct TopAndBottomAlignedMaximumHeight

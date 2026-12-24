@@ -1724,6 +1724,34 @@ namespace krys::web::layout
     {
       rubyBaseStartIndexListWithAnnotation.push_back(rubyBaseStart);
     }
+    // With something in it but no text of its own, it reaches from its baseline as far as that does.
+    auto emptyBaseRect = baseBorderBoxLogicalRect;
+    auto hasBaseContent = RubyFormattingContext::HasText(rubyBaseLayoutBox);
+    if (const auto *rubyBaseInlineBox = GetLineBox().InlineLevelBoxFor(rubyBaseLayoutBox);
+        annotationBox && rubyBaseInlineBox && !hasBaseContent
+        && RubyFormattingContext::HasInterlinearAnnotation(rubyBaseLayoutBox))
+    {
+      auto baseline = baseBorderBoxLogicalRect.Top()
+                      + formattingContext.GeometryForBox(rubyBaseLayoutBox).BorderAndPaddingBefore()
+                      + LayoutUnit(rubyBaseInlineBox->Ascent());
+      baseBorderBoxLogicalRect.SetTop(baseline);
+      baseBorderBoxLogicalRect.SetHeight(0_lu);
+    }
+
+    auto addBaseContent = [&](LayoutUnit top, LayoutUnit bottom)
+    {
+      top = std::min(baseBorderBoxLogicalRect.Top(), top);
+      bottom = std::max(baseBorderBoxLogicalRect.Bottom(), bottom);
+      baseBorderBoxLogicalRect.SetTop(top);
+      baseBorderBoxLogicalRect.SetHeight(bottom - top);
+      hasBaseContent = true;
+    };
+    auto addInlineBoxContent = [&](const Box &inlineBox)
+    {
+      const auto &geometry = formattingContext.GeometryForBox(inlineBox);
+      auto top = BoxGeometry::BorderBoxRect(geometry).Top() + geometry.BorderAndPaddingBefore();
+      addBaseContent(top, top + geometry.ContentBoxHeight());
+    };
 
     auto rubyBaseEnd = displayBoxes.size();
     auto &rubyBox = rubyBaseLayoutBox.Parent();
@@ -1735,26 +1763,25 @@ namespace krys::web::layout
       {
         index = ProcessRubyBase(index, displayBoxes, interlinearRubyColumnRangeList,
                                 rubyBaseStartIndexListWithAnnotation);
-        if (RubyFormattingContext::HasInterlinearAnnotation(baseContentLayoutBox))
+        auto isNestedRubyBase = [&]
         {
-          auto &interlinearAnnotationBox = *baseContentLayoutBox.AssociatedRubyAnnotationBox();
-          auto isNestedRubyBase = [&]
+          for (const Box *ancestor = &baseContentLayoutBox.Parent(); ancestor != &Root();
+               ancestor = &ancestor->Parent())
           {
-            for (const Box *ancestor = &baseContentLayoutBox.Parent(); ancestor != &Root();
-                 ancestor = &ancestor->Parent())
+            if (ancestor->IsRubyBase())
             {
-              if (ancestor->IsRubyBase())
-              {
-                return ancestor == &rubyBaseLayoutBox;
-              }
+              return ancestor == &rubyBaseLayoutBox;
             }
-            return false;
-          };
-          if (isNestedRubyBase())
+          }
+          return false;
+        };
+        if (isNestedRubyBase())
+        {
+          addInlineBoxContent(baseContentLayoutBox);
+          if (RubyFormattingContext::HasInterlinearAnnotation(baseContentLayoutBox))
           {
-            auto nestedAnnotationMarginBoxRect =
-              BoxGeometry::MarginBoxRect(formattingContext.GeometryForBox(interlinearAnnotationBox));
-            baseBorderBoxLogicalRect.ExpandToContain(nestedAnnotationMarginBoxRect);
+            baseBorderBoxLogicalRect.ExpandToContain(BoxGeometry::MarginBoxRect(
+              formattingContext.GeometryForBox(*baseContentLayoutBox.AssociatedRubyAnnotationBox())));
           }
         }
 
@@ -1771,6 +1798,21 @@ namespace krys::web::layout
         rubyBaseEnd = index;
         break;
       }
+      // The annotation goes over or under everything in the base.
+      if (layoutBox.IsAtomicInlineBox())
+      {
+        auto marginBoxRect = BoxGeometry::MarginBoxRect(formattingContext.GeometryForBox(layoutBox));
+        addBaseContent(marginBoxRect.Top(), marginBoxRect.Bottom());
+      }
+      else if (layoutBox.IsInlineBox() && !layoutBox.IsInlineTextBox() && Is<ElementBox>(layoutBox)
+               && RubyFormattingContext::HasText(layoutBox))
+      {
+        addInlineBoxContent(layoutBox);
+      }
+    }
+    if (!hasBaseContent)
+    {
+      baseBorderBoxLogicalRect = emptyBaseRect;
     }
 
     if (RubyFormattingContext::HasInterlinearAnnotation(rubyBaseLayoutBox))

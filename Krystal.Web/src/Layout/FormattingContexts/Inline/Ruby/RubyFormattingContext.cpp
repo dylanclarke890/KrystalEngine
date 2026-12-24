@@ -30,9 +30,11 @@
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBox.hpp"
+#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include <ranges>
 
 namespace krys::web::layout
@@ -406,6 +408,105 @@ namespace krys::web::layout
     return annotationBoxLogicalGeometry.ContentBoxSize();
   }
 
+  bool RubyFormattingContext::HasText(const Box &inlineBox) noexcept
+  {
+    for (const auto *child = Downcast<ElementBox>(inlineBox).FirstChild(); child;
+         child = child->NextSibling())
+    {
+      const auto *text = DynamicDowncast<InlineTextBox>(*child);
+      if (text
+          && (!css::computed::CollapsesWhiteSpace(text->Style().WhiteSpaceCollapse())
+              || text->Content().find_first_not_of(u8" \t\n") != utf8_string::npos))
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  RubyFormattingContext::BaseContentExtent
+    RubyFormattingContext::AlignBaseContent(LineBox &lineBox,
+                                            const InlineLevelBox &rubyBaseInlineBox) noexcept
+  {
+    const auto &rubyBase = rubyBaseInlineBox.LayoutBox();
+    // With something in it but no text of its own, it reaches from its baseline as far as that does.
+    auto extent = BaseContentExtent {{}, rubyBaseInlineBox.LayoutBounds()};
+    auto hasContent = false;
+
+    auto isInBase = [&](const Box &box)
+    {
+      for (const Box *ancestor = &box.Parent(); ancestor != &lineBox.RootInlineBox().LayoutBox();
+           ancestor = &ancestor->Parent())
+      {
+        if (ancestor->IsRubyBase())
+        {
+          return ancestor == &rubyBase;
+        }
+      }
+      return false;
+    };
+    auto extend = [](InlineLevelBox::AscentAndDescent &bounds, InlineLevelBox::AscentAndDescent box,
+                     InlineLayoutUnit baseline)
+    {
+      bounds.Ascent = std::max(bounds.Ascent, baseline + box.Ascent);
+      bounds.Descent = std::max(bounds.Descent, box.Descent - baseline);
+    };
+
+    // How far over the base's baseline that of each box is.
+    HashMap<const Box *, InlineLayoutUnit> baselines;
+    baselines.insert_or_assign(&rubyBase, InlineLayoutUnit {});
+    List<InlineLevelBox *> lineRelativeBoxes;
+    for (auto &box : lineBox.NonRootInlineLevelBoxes())
+    {
+      auto parentBaseline = baselines.find(&box.LayoutBox().Parent());
+      if (parentBaseline == baselines.end() || !isInBase(box.LayoutBox()))
+      {
+        continue;
+      }
+      if (box.HasLineBoxRelativeAlignment())
+      {
+        lineRelativeBoxes.push_back(&box);
+        continue;
+      }
+      auto baseline =
+        parentBaseline->second
+        + LineBoxVerticalAligner::LogicalTopOffsetFromParentBaseline(box, lineBox.ParentInlineBox(box))
+        - box.LayoutBounds().Ascent;
+      baselines.insert_or_assign(&box.LayoutBox(), baseline);
+      if (box.IsAtomicInlineBox() || box.HasContent())
+      {
+        extend(extent.LayoutBounds, box.LayoutBounds(), baseline);
+      }
+      if (box.IsAtomicInlineBox()
+          || (box.IsInlineBox() && (box.LayoutBox().IsRubyBase() || HasText(box.LayoutBox()))))
+      {
+        extend(extent.Content, {box.Ascent(), box.Descent()}, baseline);
+        hasContent = true;
+      }
+    }
+    for (const auto *box : lineRelativeBoxes)
+    {
+      auto isTop = HoldsAlternative<css::keywords::Top>(box->VerticalAlign());
+      auto &side = isTop ? extent.LayoutBounds.Descent : extent.LayoutBounds.Ascent;
+      side += std::max(box->LayoutBounds().Height() - extent.LayoutBounds.Height(), 0.f);
+    }
+    for (auto *box : lineRelativeBoxes)
+    {
+      auto isTop = HoldsAlternative<css::keywords::Top>(box->VerticalAlign());
+      auto baseline = isTop ? extent.LayoutBounds.Ascent - box->LayoutBounds().Ascent
+                            : box->LayoutBounds().Descent - extent.LayoutBounds.Descent;
+      extend(extent.Content, {box->Ascent(), box->Descent()}, baseline);
+      box->_style.VerticalAlignmentValue =
+        InlineLayoutUnit {baseline - baselines.find(&box->LayoutBox().Parent())->second};
+      hasContent = true;
+    }
+    if (!hasContent || HasText(rubyBase))
+    {
+      extend(extent.Content, {rubyBaseInlineBox.Ascent(), rubyBaseInlineBox.Descent()}, 0.f);
+    }
+    return extent;
+  }
+
   void RubyFormattingContext::AdjustLayoutBoundsAndStretchAncestorRubyBase(
     LineBox &lineBox, InlineLevelBox &rubyBaseInlineBox, MaximumLayoutBoundsStretchMap &descendantRubySet,
     const InlineFormattingContext &inlineFormattingContext) noexcept
@@ -473,8 +574,12 @@ namespace krys::web::layout
     {
       descendantLayoutBounds = entry->second;
     }
-    auto ascent = std::max(rubyBaseInlineBox.Ascent(), descendantLayoutBounds.Ascent);
-    auto descent = std::max(rubyBaseInlineBox.Descent(), descendantLayoutBounds.Descent);
+    // The annotation goes over or under everything in the base.
+    auto baseContent = AlignBaseContent(lineBox, rubyBaseInlineBox);
+    layoutBounds.Ascent = std::max(layoutBounds.Ascent, baseContent.LayoutBounds.Ascent);
+    layoutBounds.Descent = std::max(layoutBounds.Descent, baseContent.LayoutBounds.Descent);
+    auto ascent = std::max(baseContent.Content.Ascent, descendantLayoutBounds.Ascent);
+    auto descent = std::max(baseContent.Content.Descent, descendantLayoutBounds.Descent);
 
     if (rubyBaseInlineBox.IsPreferredLineHeightFontMetricsBased())
     {
