@@ -394,6 +394,8 @@ namespace krys::web::layout
 
     auto &floatingContext = GetFloatingContext();
     auto lineLogicalTop = constraints.LogicalTop().ToFloat();
+    // Where the content so far ends: a line that nothing fits on beside the floats is empty.
+    auto contentLogicalBottom = lineLogicalTop;
     auto previousLineEnd = Maybe<InlineItemPosition> {};
     auto leadingInlineItemPosition = needsLayoutRange.Start;
     while (true)
@@ -408,10 +410,12 @@ namespace krys::web::layout
       auto lineLayoutResult =
         lineBuilder.LayoutInlineContent(lineInput, previousLine, isFirstFormattedLineCandidate);
       auto lineBox = LineBoxBuilder {*this, lineLayoutResult}.Build(lineIndex);
-      if (linePlacement && lineBox.HasContent() && !lineLayoutResult.IsBlockContent())
+      if (linePlacement && !lineLayoutResult.IsBlockContent())
       {
         auto top = LayoutUnit(lineBox.LogicalRect().Top());
-        auto placedTop = linePlacement({top, LayoutUnit(lineBox.LogicalRect().Height()), marginBefore});
+        auto placedTop =
+          linePlacement({top, LayoutUnit(lineBox.LogicalRect().Height()), marginBefore, lineBox.HasContent(),
+                         top > LayoutUnit(contentLogicalBottom) + std::max(marginBefore, 0_lu)});
         if (placedTop != top)
         {
           // It's laid out again there, as the floats beside it may be others.
@@ -420,6 +424,7 @@ namespace krys::web::layout
             (void)inlineLayoutState.GetPlacedFloats().Remove(*floatItem.LayoutBox());
           }
           lineLogicalTop = placedTop.ToFloat();
+          contentLogicalBottom = lineLogicalTop;
           continue;
         }
       }
@@ -468,6 +473,10 @@ namespace krys::web::layout
       isFirstFormattedLineCandidate &= !lineLayoutResult.HasContentfulInFlowContent();
       lineLogicalTop = FormattingUtils().LogicalTopForNextLine(lineLayoutResult, lineLogicalRect,
                                                                floatingContext, marginState);
+      if (lineBox.HasContent())
+      {
+        contentLogicalBottom = lineLogicalTop;
+      }
       marginState.ContentOffsetAfterSelfCollapsingBlock = LayoutUnit {};
     }
     HandleAfterSideMargin(marginState, layoutResult.DisplayContent);
@@ -502,6 +511,10 @@ namespace krys::web::layout
         auto floatBoxTopLeft =
           floatingContext.PositionForFloat(floatBox, floatBoxGeometry, constraints.Horizontal());
         floatBoxGeometry.SetTopLeft(floatBoxTopLeft);
+        if (const auto &floatPlacement = GetLayoutState().ParentBlockLayoutState().GetFloatPlacement())
+        {
+          floatPlacement(floatBox, floatingContext, constraints.Horizontal());
+        }
         placedFloats.Add(floatingContext.MakeFloatItem(floatBox, floatBoxGeometry));
         continue;
       }

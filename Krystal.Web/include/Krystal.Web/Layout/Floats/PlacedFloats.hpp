@@ -172,8 +172,10 @@ namespace krys::web::layout
       return GetList().empty() ? nullptr : &_list.back();
     }
 
+    /// @brief Adds a float. One that columns break has an item in each, the first of them last.
     void Add(Item newFloatItem) noexcept;
 
+    /// @brief Removes a float, with all its items; whether it was there.
     bool Remove(const Box &floatBox) noexcept;
 
     void Clear() noexcept;

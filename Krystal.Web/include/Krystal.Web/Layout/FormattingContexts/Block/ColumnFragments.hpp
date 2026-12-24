@@ -49,6 +49,10 @@ namespace krys::web::layout
       /// @brief How far relative positioning moves it.
       LayoutSize RelativeOffset;
 
+      /// @brief How far each column after its first moves it across, for a float that has others beside it
+      /// there.
+      List<LayoutUnit> Shifts;
+
       /// @brief Its baselines, if its content isn't in the flow.
       Baselines ContentBaselines;
     };

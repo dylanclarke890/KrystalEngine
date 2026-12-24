@@ -36,6 +36,10 @@
 
 namespace krys::web::layout
 {
+  class Box;
+  class FloatingContext;
+  struct HorizontalConstraints;
+
   /// @brief Block level information shared across child inline formatting contexts.
   class BlockLayoutState
   {
@@ -99,17 +103,25 @@ namespace krys::web::layout
       LayoutUnit ContentOffsetAfterSelfCollapsingBlock;
     };
 
-    /// @brief Where a line has been laid out, with the margins right above it.
+    /// @brief Where a line has been laid out, with the margins right above it. One with no content can still
+    /// have floats.
     struct LineExtent
     {
       LayoutUnit Top;
       LayoutUnit Height;
       LayoutUnit MarginBefore;
+      bool HasContent {true};
+
+      /// @brief Whether it didn't fit beside the floats further up.
+      bool IsBelowFloats {false};
     };
 
     /// @brief Finds where a line goes in the block direction: where it's been laid out, or elsewhere, for it
     /// to be laid out there.
     using LinePlacement = Func<LayoutUnit(const LineExtent &)>;
+
+    /// @brief Lays out a float that has been given a position, moving it to where it goes from there.
+    using FloatPlacement = Func<void(const Box &, const FloatingContext &, const HorizontalConstraints &)>;
 
   private:
     PlacedFloats &_placedFloats;
@@ -119,6 +131,7 @@ namespace krys::web::layout
     Maybe<LayoutUnit> _intrusiveInitialLetterLogicalBottom;
     MarginState _marginState;
     LinePlacement _linePlacement;
+    FloatPlacement _floatPlacement;
 
   public:
     BlockLayoutState(PlacedFloats &placedFloats, MarginState marginState, Maybe<LineClamp> lineClamp = null,
@@ -181,6 +194,17 @@ namespace krys::web::layout
     void SetLinePlacement(LinePlacement linePlacement) noexcept
     {
       _linePlacement = krys::move(linePlacement);
+    }
+
+    /// @brief What finds where the floats go, in a flow that breaks into columns.
+    KRYS_NODISCARD const FloatPlacement &GetFloatPlacement() const noexcept
+    {
+      return _floatPlacement;
+    }
+
+    void SetFloatPlacement(FloatPlacement floatPlacement) noexcept
+    {
+      _floatPlacement = krys::move(floatPlacement);
     }
   };
 }

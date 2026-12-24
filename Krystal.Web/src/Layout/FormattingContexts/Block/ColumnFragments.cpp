@@ -380,7 +380,9 @@ namespace krys::web::layout
       auto isLast = piece.Column == last;
       piece.Fragment = fragment;
       auto &part = piece.Fragment;
-      part.BorderBoxRect = LayoutRect(rect.X(), piece.Top + relativeOffset.Height(), rect.Width(), height);
+      auto shift = block && index && index <= block->Shifts.size() ? block->Shifts[index - 1] : 0_lu;
+      part.BorderBoxRect =
+        LayoutRect(rect.X() + shift, piece.Top + relativeOffset.Height(), rect.Width(), height);
       part.IsFirstForBox = fragment.IsFirstForBox && isFirst;
       part.IsLastForBox = fragment.IsLastForBox && isLast;
       auto contentTop = isFirst ? contentBox.Y() : 0_lu;

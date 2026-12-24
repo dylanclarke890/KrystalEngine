@@ -1914,6 +1914,10 @@ namespace krys::web::layout
       auto floatingPosition =
         floatingContext.PositionForFloat(floatBox, boxGeometry, RootHorizontalConstraints());
       boxGeometry.SetTopLeft(floatingPosition);
+      if (const auto &floatPlacement = GetBlockLayoutState().GetFloatPlacement())
+      {
+        floatPlacement(floatBox, floatingContext, RootHorizontalConstraints());
+      }
     };
     computeFloatBoxPosition();
 

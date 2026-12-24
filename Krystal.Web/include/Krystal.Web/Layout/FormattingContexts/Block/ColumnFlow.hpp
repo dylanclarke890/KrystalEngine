@@ -143,6 +143,9 @@ namespace krys::web::layout
       /// @brief Whether nothing has come to that column yet.
       bool _isColumnEmpty {true};
 
+      /// @brief Whether a float has come to it, or goes on into it, whatever else has.
+      bool _hasFloat {false};
+
       /// @brief Whether that column comes after a forced break, or is its set's first, so that what comes
       /// first in it keeps the margin above it.
       bool _isAfterForcedBreak {true};
@@ -154,6 +157,9 @@ namespace krys::web::layout
       /// on, and where the last column that anything came to starts.
       LayoutUnit _lowestBottom;
       LayoutUnit _lastColumnTop;
+
+      /// @brief How far down the floats that have come to its set reach.
+      LayoutUnit _lowestFloatBottom;
 
       /// @brief Where what has nowhere good to break so far started, while the columns have no height.
       LayoutUnit _unbrokenTop;
@@ -177,6 +183,30 @@ namespace krys::web::layout
 
       /// @brief The break point the flow restarts from, if it does.
       Maybe<size_t> _restart {};
+    };
+
+    /// @brief What the flow of a float's content has to do with that of what's around it: how far it reaches,
+    /// and what balancing needs to know of it.
+    class FloatExtent
+    {
+      friend ColumnFlow;
+
+    private:
+      LayoutUnit _bottom;
+      LayoutUnit _lastColumnTop;
+      LayoutUnit _minimumHeight;
+      Maybe<LayoutUnit> _shortage {};
+      bool _hasPoorBreak {false};
+    };
+
+    /// @brief Where the flow was before a float, for going on beside it.
+    class FloatStart
+    {
+      friend ColumnFlow;
+
+    private:
+      Position _position;
+      List<Break> _breaks;
     };
 
   private:
@@ -266,6 +296,9 @@ namespace krys::web::layout
     /// @brief Whether a column starts at @p offset, the first of its set aside.
     KRYS_NODISCARD bool StartsColumn(LayoutUnit offset) const noexcept;
 
+    /// @brief Where the column that starts at @p offset, or has it further down, ends.
+    KRYS_NODISCARD LayoutUnit EndOfColumnAt(LayoutUnit offset) const noexcept;
+
     /// @brief The column that it has got to, which what came last is in, or ends in.
     KRYS_NODISCARD Column CurrentColumn() const noexcept;
 
@@ -275,6 +308,19 @@ namespace krys::web::layout
 
     /// @brief Ends the last such box to start.
     void EndAvoidingBreaks() noexcept;
+
+    /// @brief Starts the flow of a float's content, from the top of its margin box at @p offset: a flow
+    /// parallel to the one around it, that breaks by itself.
+    /// @see https://drafts.csswg.org/css-break-3/#parallel-flows
+    KRYS_NODISCARD FloatStart BeginFloat(LayoutUnit offset) noexcept;
+
+    /// @brief Ends the float started at @p start, and goes on from there with what's around it, which it's
+    /// yet to be taken into.
+    KRYS_NODISCARD FloatExtent EndFloat(FloatStart start) noexcept;
+
+    /// @brief Takes a float reaching as far as @p extent into account. If it goes on to a later column than
+    /// what's around it, that's a break in each box that both are in, which may avoid it.
+    void TakeFloat(const FloatExtent &extent) noexcept;
 
     KRYS_NODISCARD Position CurrentPosition() const noexcept;
 

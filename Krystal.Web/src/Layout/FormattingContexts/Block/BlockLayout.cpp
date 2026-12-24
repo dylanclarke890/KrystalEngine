@@ -3103,6 +3103,9 @@ namespace krys::web::layout
 
       /// @brief Whether the container's auto scrollbars changed, which takes laying it out afresh.
       bool ScrollbarsChanged {false};
+
+      /// @brief The floats whose content is being laid out in the flow, each in the one before.
+      List<const Box *> Floats {};
     };
 
     /// @brief The lines of a block container as they come to a column flow, each once it's laid out. How many
@@ -3118,9 +3121,18 @@ namespace krys::web::layout
         size_t Index {0};
         LayoutUnit Offset;
         LayoutUnit Height;
+        bool IsBelowFloats {false};
+      };
+
+      /// @brief A float that a line met, which only counts once the line has been placed.
+      struct NewFloat
+      {
+        const Box *FloatBox {nullptr};
+        ColumnFlow::FloatExtent Extent;
       };
 
       ColumnFlow &_flow;
+      const PlacedFloats &_placedFloats;
 
       /// @brief Where the block container's border box starts in the flow.
       LayoutUnit _top;
@@ -3133,6 +3145,8 @@ namespace krys::web::layout
       bool _areAfterBlock {false};
 
       List<Attempt> _attempts;
+      List<NewFloat> _newFloats;
+      List<ColumnFlow::FloatExtent> _floats;
       size_t _lineCount {0};
 
       /// @brief The first line in the column they've got to, and in the one before it if they started there.
@@ -3143,8 +3157,10 @@ namespace krys::web::layout
       List<ColumnFlow::Column> _columns;
 
     public:
-      BlockLayoutColumnLines(ColumnFlow &flow, LayoutUnit top, const css::ComputedStyle &style) noexcept
-          : _flow(flow), _top(top), _orphans(style.Orphans().Value), _widows(style.Widows().Value)
+      BlockLayoutColumnLines(ColumnFlow &flow, const PlacedFloats &placedFloats, LayoutUnit top,
+                             const css::ComputedStyle &style) noexcept
+          : _flow(flow), _placedFloats(placedFloats), _top(top), _orphans(style.Orphans().Value),
+            _widows(style.Widows().Value)
       {
         Begin(false);
       }
@@ -3156,29 +3172,31 @@ namespace krys::web::layout
         _start = _flow.CurrentPosition();
         _areAfterBlock = areAfterBlock;
         _attempts.clear();
+        _floats.clear();
         _lineCount = 0;
         _firstInColumn = 0;
         _firstInColumnBefore = 0;
+      }
+
+      /// @brief Adds @p floatBox, which the line being laid out has met and which reaches as far as
+      /// @p extent, or replaces where it was before.
+      void AddFloat(const Box &floatBox, const ColumnFlow::FloatExtent &extent) noexcept
+      {
+        std::erase_if(_newFloats, [&](const NewFloat &added) { return added.FloatBox == &floatBox; });
+        _newFloats.push_back({&floatBox, extent});
       }
 
       /// @brief Finds where @p line goes, from the top of the block container's border box, as laid out
       /// there.
       KRYS_NODISCARD LayoutUnit Place(const BlockLayoutState::LineExtent &line) noexcept
       {
-        // The margin above it ends with its column.
-        auto offset = _top + line.Top;
-        if (auto top = _flow.EndOfMargin(offset - line.MarginBefore, offset); top < offset)
+        auto top = line.HasContent ? PlaceContent(line) : line.Top;
+        if (top == line.Top)
         {
-          return top - _top;
+          TakeNewFloats();
         }
-        auto attempt = Attempt {_lineCount, offset, line.Height};
-        _attempts.push_back(attempt);
-        auto placed = Take(attempt, null);
-        if (placed == offset)
-        {
-          _columns.push_back(_flow.CurrentColumn());
-        }
-        return placed - _top;
+        _newFloats.clear();
+        return top;
       }
 
       KRYS_NODISCARD const List<ColumnFlow::Column> &Columns() const noexcept
@@ -3189,6 +3207,8 @@ namespace krys::web::layout
       /// @brief Ends them; whether there were any.
       bool End() noexcept
       {
+        TakeNewFloats();
+        _newFloats.clear();
         if (_widows > 1 && !_attempts.empty() && !_flow.IsRestarting())
         {
           auto lineCount = _lineCount;
@@ -3203,17 +3223,53 @@ namespace krys::web::layout
               break;
             }
           }
+          for (const auto &extent : _floats)
+          {
+            _flow.TakeFloat(extent);
+          }
         }
         return !_attempts.empty();
       }
 
     private:
+      /// @brief Takes the floats met since the last line that have been placed into the flow.
+      void TakeNewFloats() noexcept
+      {
+        for (const auto &added : _newFloats)
+        {
+          if (std::ranges::any_of(_placedFloats.GetList(),
+                                  [&](const auto &item) { return item.LayoutBox() == added.FloatBox; }))
+          {
+            _flow.TakeFloat(added.Extent);
+            _floats.push_back(added.Extent);
+          }
+        }
+      }
+
+      KRYS_NODISCARD LayoutUnit PlaceContent(const BlockLayoutState::LineExtent &line) noexcept
+      {
+        // The margin above it ends with its column.
+        auto offset = _top + line.Top;
+        if (auto top = _flow.EndOfMargin(offset - line.MarginBefore, offset); top < offset)
+        {
+          return top - _top;
+        }
+        auto attempt = Attempt {_lineCount, offset, line.Height, line.IsBelowFloats};
+        _attempts.push_back(attempt);
+        auto placed = Take(attempt, null);
+        if (placed == offset)
+        {
+          _columns.push_back(_flow.CurrentColumn());
+        }
+        return placed - _top;
+      }
+
       LayoutUnit Take(const Attempt &attempt, Maybe<size_t> lineCount) noexcept
       {
         // The column before has lines enough already for the first of this one to go back there alone.
-        auto offset = _flow.TryPlace(attempt.Offset, attempt.Height,
-                                     AppealBefore(attempt.Index, lineCount, _firstInColumn),
-                                     AppealBefore(attempt.Index, lineCount, _firstInColumnBefore));
+        auto offset =
+          _flow.TryPlace(attempt.Offset, attempt.Height, AppealBefore(attempt, lineCount, _firstInColumn),
+                         AppealBefore(attempt, lineCount, _firstInColumnBefore));
         if (offset == attempt.Offset)
         {
           _lineCount = attempt.Index + 1;
@@ -3226,14 +3282,17 @@ namespace krys::web::layout
         return offset;
       }
 
-      /// @brief How well the flow breaks before the line at @p index of @p lineCount, or of any number if
+      /// @brief How well the flow breaks before the line of @p attempt, of @p lineCount, or of any number if
       /// that's null, in a column whose first is at @p firstInColumn.
-      KRYS_NODISCARD BreakAppeal AppealBefore(size_t index, Maybe<size_t> lineCount,
+      KRYS_NODISCARD BreakAppeal AppealBefore(const Attempt &attempt, Maybe<size_t> lineCount,
                                               size_t firstInColumn) const noexcept
       {
+        auto index = attempt.Index;
         if (!index)
         {
-          return _areAfterBlock ? BreakAppeal::Allowed : BreakAppeal::LastResort;
+          // Columns can break in the gap that floats leave above it.
+          // @see https://drafts.csswg.org/css-break-3/#possible-breaks
+          return _areAfterBlock || attempt.IsBelowFloats ? BreakAppeal::Allowed : BreakAppeal::LastResort;
         }
         auto linesBefore = index - firstInColumn;
         if (linesBefore >= _orphans && (!lineCount || index + _widows <= *lineCount))
@@ -4907,8 +4966,19 @@ namespace krys::web::layout
             if (childBox.IsFloatingPositioned())
             {
               // A float's static position is where the content so far ends.
-              PlaceFloat(childBox, box, flowWidth, percentageBasis, childContentLeft,
-                         contentTop + flow.NextTop(), childFloats, fragment);
+              auto staticTop = contentTop + flow.NextTop();
+              if (columnFlow && !flow.CollapsesWithTop())
+              {
+                staticTop =
+                  columnFlow->EndOfMargin(columnFlowTop + contentTop + flow.Height, columnFlowTop + staticTop)
+                  - columnFlowTop;
+              }
+              PlaceFloat(childBox, box, flowWidth, percentageBasis, childContentLeft, staticTop, childFloats,
+                         fragment);
+              if (columnFlow && columnFlow->IsRestarting())
+              {
+                break;
+              }
               continue;
             }
 
@@ -5581,21 +5651,23 @@ namespace krys::web::layout
       /// @brief Lays out @p child, @p width wide between its margins and a block in a container whose border
       /// box starts at @p columnFlowTop in @p columnFlow, with @p layOut, which is given where its border
       /// box's top goes: at @p top, or if it doesn't fit there, further down. The flow breaks before it with
-      /// @p appeal. @p undo undoes what else @p layOut did.
+      /// @p appeal. @p undo undoes what else @p layOut did. A float's top margin, @p marginAbove, stays above
+      /// it wherever it goes.
       template <typename TLayOut, typename TUndo>
       KRYS_NODISCARD LaidOutBlockBox LayoutInColumns(ColumnFlow &columnFlow, const ElementBox &child,
                                                      LayoutUnit width, LayoutUnit columnFlowTop,
                                                      LayoutUnit top, BreakAppeal appeal,
-                                                     const TLayOut &layOut, const TUndo &undo) noexcept
+                                                     const TLayOut &layOut, const TUndo &undo,
+                                                     LayoutUnit marginAbove = 0_lu) noexcept
       {
         if (IsMonolithic(child, _tree.GeneratingElement(child)))
         {
           for (;;)
           {
             auto laidOut = layOut(top);
-            auto placed =
-              columnFlow.TryPlace(columnFlowTop + top, laidOut.Fragment.BorderBoxRect.Height(), appeal)
-              - columnFlowTop;
+            auto placed = columnFlow.TryPlace(columnFlowTop + top - marginAbove,
+                                              marginAbove + laidOut.Fragment.BorderBoxRect.Height(), appeal)
+                          + marginAbove - columnFlowTop;
             if (placed == top)
             {
               auto column = columnFlow.CurrentColumn();
@@ -5616,7 +5688,8 @@ namespace krys::web::layout
         auto position = columnFlow.CurrentPosition();
         for (;;)
         {
-          top = columnFlow.Place(columnFlowTop + top, spaceAbove, appeal) - columnFlowTop;
+          top = columnFlow.Place(columnFlowTop + top - marginAbove, marginAbove + spaceAbove, appeal)
+                + marginAbove - columnFlowTop;
           auto contentPosition = columnFlow.CurrentPosition();
           auto firstColumn = columnFlow.CurrentColumn();
           if (avoidsBreaks)
@@ -5677,6 +5750,12 @@ namespace krys::web::layout
       void PlaceBaselinesInColumns(const ElementBox &box, ColumnPlacements::Baselines baselines,
                                    LayoutUnit containerTop) noexcept
       {
+        if (!_columns->Floats.empty())
+        {
+          // Those in a float aren't the columns'.
+          _columns->Placements.Blocks[&box].ContentBaselines = {};
+          return;
+        }
         if (PaginatingColumns(box))
         {
           baselines.First = null;
@@ -6694,7 +6773,8 @@ namespace krys::web::layout
             continue;
           }
           if (Is<InitialContainingBlock>(*current) || !current->IsBlockContainer() || current->IsFlexBox()
-              || current->IsGridFormattingContext() || current->IsFloatingOrOutOfFlowPositioned()
+              || current->IsGridFormattingContext() || current->IsOutOfFlowPositioned()
+              || (current->IsFloatingPositioned() && !std::ranges::contains(_columns->Floats, current))
               || current->IsFlexItem() || current->IsGridItem() || current->IsTableCell()
               || current->IsTableCaption() || current->IsInlineLevelBox() || IsBlockLayoutMulticol(*current)
               || IsMonolithic(*current, _tree.GeneratingElement(*current))
@@ -10851,12 +10931,131 @@ namespace krys::web::layout
         auto floatingContext = FloatingContext(parent, *_layoutState, placedFloats);
         auto topLeft = floatingContext.PositionForFloat(floatBox, geometry, {contentLeft, width});
         geometry.SetTopLeft(topLeft);
+        auto relativeOffset = RelativePositionOffset(floatBox, width, containingBlockHeight);
+        if (auto *columns = PaginatingColumns(parent); columns && !columns->Flow.IsRestarting())
+        {
+          columns->Flow.TakeFloat(PlaceFloatInColumns(*columns, floatBox, parent, width,
+                                                      containingBlockHeight, floatingContext,
+                                                      {contentLeft, width}, placedFloats, laidOut));
+          columns->Placements.Blocks[&floatBox].RelativeOffset = relativeOffset;
+          topLeft = BoxGeometry::BorderBoxTopLeft(geometry);
+        }
         placedFloats.Add(floatingContext.MakeFloatItem(floatBox, geometry));
         const auto &rect = laidOut.Fragment.BorderBoxRect;
         auto position = topLeft;
-        position.Move(RelativePositionOffset(floatBox, width, containingBlockHeight));
+        position.Move(relativeOffset);
         laidOut.Fragment.BorderBoxRect = LayoutRect(position, rect.Size());
         fragment.Children.push_back(krys::move(laidOut.Fragment));
+      }
+
+      /// @brief Lays out @p floatBox, a float in @p container's content, in the column flow of @p columns,
+      /// as @p laidOut: from where its geometry has it, or where @p floatingContext has it go within
+      /// @p constraints once the flow has moved it to another column. The percentages in it are of
+      /// @p containingBlockWidth and @p containingBlockHeight. Its geometry is left with what it takes of its
+      /// first column, for what goes beside it, and @p placedFloats, the floats before it, are given what it
+      /// takes of the others. Returns how far it reaches in the flow.
+      KRYS_NODISCARD ColumnFlow::FloatExtent
+        PlaceFloatInColumns(BlockLayoutColumns &columns, const ElementBox &floatBox,
+                            const ElementBox &container, LayoutUnit containingBlockWidth,
+                            Maybe<LayoutUnit> containingBlockHeight, const FloatingContext &floatingContext,
+                            const HorizontalConstraints &constraints, PlacedFloats &placedFloats,
+                            LaidOutBlockBox &laidOut) noexcept
+      {
+        auto &columnFlow = columns.Flow;
+        auto columnFlowTop = FlowTopOf(container);
+        auto &geometry = _layoutState->EnsureGeometryForBox(floatBox);
+        // The line it's in may have trimmed these.
+        auto horizontalMargin = geometry.HorizontalMargin();
+        auto marginAbove = std::max(geometry.MarginBefore(), 0_lu);
+        auto marginBelow = geometry.MarginAfter();
+        auto topLeft = BoxGeometry::BorderBoxTopLeft(geometry);
+        auto unusedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(floatBox));
+        auto undo = [&, lineClamp = _lineClamp, textBoxTrim = _textBoxTrim]
+        {
+          _lineClamp = lineClamp;
+          _textBoxTrim = textBoxTrim;
+        };
+        auto layOut = [&](LayoutUnit top)
+        {
+          return LayoutBlockBox(floatBox, containingBlockWidth, containingBlockHeight, 0_lu, top,
+                                *unusedFloats);
+        };
+        // It may have been placed already, on a line that it didn't stay on.
+        (void)placedFloats.Remove(floatBox);
+        columns.Floats.push_back(&floatBox);
+        for (;;)
+        {
+          undo();
+          auto isAtColumnStart = marginAbove > 0 && columnFlow.StartsColumn(columnFlowTop + topLeft.Y());
+          if (isAtColumnStart)
+          {
+            // Its top margin would fill the column before, and stays with it.
+            topLeft.Move(0_lu, marginAbove);
+          }
+          auto start = columnFlow.BeginFloat(columnFlowTop + topLeft.Y() - marginAbove);
+          laidOut = LayoutInColumns(columnFlow, floatBox, containingBlockWidth, columnFlowTop, topLeft.Y(),
+                                    BreakAppeal::Allowed, layOut, undo, marginAbove);
+          // What overflows its column has nothing beside it in the next, and its bottom margin ends there.
+          const auto &rect = laidOut.Fragment.BorderBoxRect;
+          auto bottom = columnFlow.Continue(columnFlowTop + rect.MaxY());
+          auto marginBottom = columnFlow.EndOfMargin(bottom, bottom + marginBelow);
+          auto extent = columnFlow.EndFloat(krys::move(start));
+
+          geometry.SetHorizontalMargin(horizontalMargin);
+          geometry.SetTopLeft({topLeft.X(), rect.Y()});
+          auto isInPlace = rect.Y() == topLeft.Y();
+          if (!isInPlace || isAtColumnStart)
+          {
+            // The floats beside it there may be others.
+            topLeft = floatingContext.PositionForFloat(floatBox, geometry, constraints);
+            isInPlace = rect.Y() == topLeft.Y();
+            geometry.SetTopLeft(topLeft);
+          }
+          if (isInPlace)
+          {
+            columns.Floats.pop_back();
+            auto &shifts = columns.Placements.Blocks[&floatBox].Shifts;
+            shifts.clear();
+            // What's cut from it at the end of its column.
+            auto cutAt = [&](LayoutUnit end)
+            {
+              auto overflow = columnFlowTop + rect.MaxY() - end;
+              geometry.SetContentBoxHeight(std::max(geometry.ContentBoxHeight() - overflow, 0_lu));
+            };
+            auto columnEnd = columnFlow.EndOfColumnAt(columnFlowTop + rect.Y());
+            if (floatBox.Shape() || marginBottom <= columnEnd)
+            {
+              // FIXME: A float with a shape isn't placed again in its later columns.
+              cutAt(bottom);
+              geometry.SetVerticalMargin({geometry.MarginBefore(), marginBottom - bottom});
+              return extent;
+            }
+            // In the columns it goes on to, it goes beside the floats there.
+            // @see https://drafts.csswg.org/css-break-3/#varying-size-boxes
+            auto piece = geometry;
+            piece.SetVerticalMargin({});
+            piece.SetVerticalBorder({});
+            piece.SetVerticalPadding({});
+            for (auto top = columnEnd; top < marginBottom;)
+            {
+              auto pieceEnd = std::min(columnFlow.EndOfColumnAt(top), marginBottom);
+              piece.SetContentBoxHeight(pieceEnd - top);
+              piece.SetTopLeft({topLeft.X(), top - columnFlowTop});
+              auto position = floatingContext.PositionForFloat(floatBox, piece, constraints);
+              if (position.Y() == top - columnFlowTop)
+              {
+                piece.SetTopLeft(position);
+              }
+              shifts.push_back(BoxGeometry::BorderBoxTopLeft(piece).X()
+                               - BoxGeometry::BorderBoxTopLeft(geometry).X());
+              placedFloats.Add(floatingContext.MakeFloatItem(floatBox, piece));
+              top = pieceEnd;
+            }
+            cutAt(columnEnd);
+            geometry.SetVerticalMargin({geometry.MarginBefore(), 0_lu});
+            return extent;
+          }
+        }
       }
 
       /// @brief Lays out @p box, a float or an atomic inline-level box the inline formatting context met, for
@@ -11470,9 +11669,28 @@ namespace krys::web::layout
                                                           container.Style().TextBoxEdge()};
           if (columnFlow)
           {
-            _inlineContentColumnLines = &columnLines.emplace(*columnFlow, columnFlowTop, container.Style());
+            _inlineContentColumnLines =
+              &columnLines.emplace(*columnFlow, placedFloats, columnFlowTop, container.Style());
             parentBlockLayoutState.SetLinePlacement([&](const BlockLayoutState::LineExtent &line)
                                                     { return columnLines->Place(line); });
+            parentBlockLayoutState.SetFloatPlacement(
+              [&](const Box &box, const FloatingContext &floatingContext,
+                  const HorizontalConstraints &floatConstraints)
+              {
+                // An initial letter stays with its line.
+                if (columnFlow->IsRestarting()
+                    || (box.Style().GetPseudoElementType() == css::PseudoElementType::FirstLetter
+                        && box.Style().InitialLetter().Drop()))
+                {
+                  return;
+                }
+                const auto &floatBox = Downcast<ElementBox>(box);
+                columnLines->AddFloat(floatBox,
+                                      PlaceFloatInColumns(*columns, floatBox, container, width,
+                                                          ContainingBlockHeight(floatBox), floatingContext,
+                                                          floatConstraints, placedFloats,
+                                                          _inlineContentLayouts[&floatBox]));
+              });
           }
           auto inlineFormattingContext =
             InlineFormattingContext {container, *_layoutState, parentBlockLayoutState};
@@ -11729,7 +11947,8 @@ namespace krys::web::layout
           const auto &[firstBaseline, lastBaseline] = lineBaselines[index];
           laidOut.FirstBaseline = laidOut.FirstBaseline ? laidOut.FirstBaseline : firstBaseline;
           laidOut.Baseline = lastBaseline ? lastBaseline : laidOut.Baseline;
-          if (columnFlow && linePlacements[index].Column && firstBaseline && lastBaseline)
+          if (columnFlow && columns->Floats.empty() && linePlacements[index].Column && firstBaseline
+              && lastBaseline)
           {
             linePlacements[index].ContentBaselines = {
               columnFlowTop + *firstBaseline, columnFlowTop + *lastBaseline, columnFlowTop + *lastBaseline};
@@ -11755,7 +11974,12 @@ namespace krys::web::layout
           _inlineContentLayouts.erase(it);
           const auto &rect = floatFragment.BorderBoxRect;
           auto position = BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*floatBox));
-          position.Move(relativeOffset(*floatBox));
+          auto offset = relativeOffset(*floatBox);
+          position.Move(offset);
+          if (columns && columns->Placements.Blocks.contains(floatBox))
+          {
+            columns->Placements.Blocks[floatBox].RelativeOffset = offset;
+          }
           floatFragment.BorderBoxRect = LayoutRect(position, rect.Size());
           fragment.Children.push_back(krys::move(floatFragment));
         }

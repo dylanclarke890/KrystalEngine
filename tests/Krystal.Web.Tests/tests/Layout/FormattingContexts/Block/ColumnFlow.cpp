@@ -761,4 +761,45 @@ namespace krys::web::layout::tests
       CHECK(flow.Sets()[1].FlowBottom == 90_lu);
     }
   }
+
+  TEST_CASE("ColumnFlow: floats have a flow of their own", "[Layout][ColumnFlow][css-break-3:parallel-flows]")
+  {
+    ColumnFlow flow(2, 1, 100_lu, null, false);
+    flow.BeginPass();
+    CHECK(flow.BeginSet(0, 0_lu) == 0_lu);
+    CHECK(flow.Place(0_lu, 60_lu, BreakAppeal::LastResort) == 0_lu);
+    // What doesn't fit in it goes to the next column, and what's around it stays.
+    auto start = flow.BeginFloat(60_lu);
+    CHECK(flow.Place(60_lu, 50_lu, BreakAppeal::Allowed) == 100_lu);
+    CHECK(flow.CurrentColumn() == ColumnFlow::Column {0, 1});
+    auto extent = flow.EndFloat(krys::move(start));
+    CHECK(flow.CurrentColumn() == ColumnFlow::Column {0, 0});
+    flow.TakeFloat(extent);
+    CHECK_FALSE(flow.IsRestarting());
+    CHECK(flow.Place(60_lu, 40_lu, BreakAppeal::Allowed) == 60_lu);
+    // The flow ends below it.
+    flow.EndFlow(100_lu);
+    CHECK(flow.Sets()[0].FlowBottom == 150_lu);
+    CHECK(flow.Sets()[0].ColumnCount() == 2);
+  }
+
+  TEST_CASE("ColumnFlow: a float that goes on from a box that avoids breaks breaks it",
+            "[Layout][ColumnFlow][css-break-3:break-within]")
+  {
+    // It takes the box with it, unless the flow breaks right before that by itself.
+    auto [top, restarts] = GENERATE(table<int32, bool>({{40, true}, {100, false}}));
+    CAPTURE(top);
+    auto offset = LayoutUnit(top);
+    ColumnFlow flow(2, 1, 100_lu, null, false);
+    flow.BeginPass();
+    CHECK(flow.BeginSet(0, 0_lu) == 0_lu);
+    CHECK(flow.Place(0_lu, offset, BreakAppeal::LastResort) == 0_lu);
+    CHECK(flow.Place(offset, 0_lu, BreakAppeal::Allowed) == offset);
+    flow.BeginAvoidingBreaks();
+    auto start = flow.BeginFloat(offset);
+    CHECK(flow.Place(offset, 80_lu, BreakAppeal::Allowed) == 100_lu);
+    flow.TakeFloat(flow.EndFloat(krys::move(start)));
+    CHECK(flow.IsRestarting() == restarts);
+    flow.EndAvoidingBreaks();
+  }
 }

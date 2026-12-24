@@ -82,8 +82,13 @@ namespace krys::web::layout
 
     // The integration codepath does not construct a layout box for the float item.
     krys_debug_assert(!newFloatItem.LayoutBox()
-                      || std::ranges::none_of(_list, [&](auto &entry)
-                                              { return entry.LayoutBox() == newFloatItem.LayoutBox(); }));
+                      || std::ranges::none_of(_list,
+                                              [&](auto &entry)
+                                              {
+                                                return entry.LayoutBox() == newFloatItem.LayoutBox()
+                                                       && entry.AbsoluteRectWithMargin().Top()
+                                                            == newFloatItem.AbsoluteRectWithMargin().Top();
+                                              }));
 
     // When adding a new float item to the list, we have to ensure that it is definitely the left(right)-most
     // item. Normally it is, but negative inline-axis margins can push the float box beyond another float box.
@@ -131,13 +136,10 @@ namespace krys::web::layout
 
   bool PlacedFloats::Remove(const Box &floatBox) noexcept
   {
-    auto iterator = std::ranges::find_if(_list, [&floatBox](auto &placedFloatItem)
-                                         { return placedFloatItem.LayoutBox() == &floatBox; });
-    if (iterator == _list.end())
+    if (!std::erase_if(_list, [&](const Item &item) { return item.LayoutBox() == &floatBox; }))
     {
       return false;
     }
-    _list.erase(iterator);
     return true;
   }
 
