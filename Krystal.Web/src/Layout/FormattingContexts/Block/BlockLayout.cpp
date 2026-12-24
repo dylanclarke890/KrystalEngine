@@ -3153,6 +3153,11 @@ namespace krys::web::layout
       Maybe<LayoutUnit> _trimmedEnd {};
       LayoutUnit _untrimmedHeight;
 
+      /// @brief The last line laid out trimmed only to see how much that takes off it, for balancing, and
+      /// whether it's being laid out like that.
+      Maybe<LayoutUnit> _measured {};
+      bool _isMeasuring {false};
+
       /// @brief How much is trimmed off the last line of a column, and how much more of it than of the first
       /// line of the next: how much less room the lines after a break need before it.
       LayoutUnit _endTrim;
@@ -3221,19 +3226,34 @@ namespace krys::web::layout
       /// @brief Whether a line at @p top in the block container's border box has its start trimmed.
       KRYS_NODISCARD bool TrimsStartAt(LayoutUnit top) const noexcept
       {
-        return _trimsStarts && _flow.IsFirstLineOfLaterColumn(_flow.Continue(_top + top));
+        return _trimsStarts && (_isMeasuring || _flow.IsFirstLineOfLaterColumn(_flow.Continue(_top + top)));
       }
 
       /// @brief Whether a line at @p top in the block container's border box has its end trimmed.
       KRYS_NODISCARD bool TrimsEndAt(LayoutUnit top) const noexcept
       {
-        return _trimmedEnd == top;
+        return _trimmedEnd == top || (_isMeasuring && _trimsEnds);
       }
 
       /// @brief Finds where @p line goes, from the top of the block container's border box, as laid out
       /// there, or null for it to be laid out there again, trimmed.
       KRYS_NODISCARD Maybe<LayoutUnit> Place(const BlockLayoutState::LineExtent &line) noexcept
       {
+        if (auto isMeasured = _measured == line.Top; (_isMeasuring || !isMeasured) && CountsTrims(line))
+        {
+          _isMeasuring = !isMeasured;
+          if (isMeasured)
+          {
+            _lessRoomBefore = _untrimmedHeight - line.Height;
+          }
+          else
+          {
+            _untrimmedHeight = line.Height;
+          }
+          _measured = line.Top;
+          _newFloats.clear();
+          return null;
+        }
         // A line that only fits in its column trimmed is the last in it.
         // @see https://drafts.csswg.org/css-inline-3/#text-box-trim
         if (auto offset = _top + line.Top; _trimsEnds && line.HasContent && _trimmedEnd != line.Top
@@ -3302,6 +3322,17 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief Whether balancing goes by how high @p line would be trimmed: not if it can be in a column on
+      /// its own, as in Chrome.
+      KRYS_NODISCARD bool CountsTrims(const BlockLayoutState::LineExtent &line) const noexcept
+      {
+        auto offset = _top + line.Top;
+        return (_trimsStarts || _trimsEnds) && line.HasContent && !_flow.HasColumnHeightAt(offset)
+               && offset > _flow.UnbrokenTop()
+               && AppealBefore({_lineCount, offset, line.Height, line.IsBelowFloats}, null, _firstInColumn)
+                    != BreakAppeal::Allowed;
+      }
+
       KRYS_NODISCARD LayoutUnit PlaceContent(const BlockLayoutState::LineExtent &line) noexcept
       {
         // The margin above it ends with its column.
@@ -3319,6 +3350,10 @@ namespace krys::web::layout
           // It's in the next column now, with its start trimmed if that has it so.
           _lessRoomBefore = _endTrim - (TrimsStartAt(line.Top) ? _untrimmedHeight - line.Height : 0_lu);
           _trimmedEnd = null;
+        }
+        if (!_flow.HasColumnHeightAt(offset) && !CountsTrims(line))
+        {
+          _lessRoomBefore = 0_lu;
         }
         auto attempt = Attempt {_lineCount, offset, line.Height, line.IsBelowFloats, _lessRoomBefore};
         _attempts.push_back(attempt);
@@ -3370,6 +3405,7 @@ namespace krys::web::layout
         // allows.
         auto last =
           lineCount ? std::max(*lineCount - std::min(_widows, *lineCount), firstInColumn + _orphans) : index;
+
         auto isLateEnough = linesBefore >= (firstInColumn ? std::max(_orphans, _widows) : _orphans);
         return index > last && isLateEnough ? BreakAppeal::LastResort : BreakAppeal::TooFewLines;
       }
@@ -10834,8 +10870,7 @@ namespace krys::web::layout
                 }
                 SetBreakBeforeRows(*columns, container, breakBefore);
                 _breaksAfterRows.insert_or_assign(&container, breakAfter);
-                end =
-                  columnFlow.Fill(top, top + columnFlow.HeightBetween(top, flowTop + end), true) - flowTop;
+                end = columnFlow.Fill(top, flowTop + end, true) - flowTop;
               }
             }
           }
@@ -12818,6 +12853,10 @@ namespace krys::web::layout
           {
             continue;
           }
+          if (child->BorderBoxRect.Height() > child->ContentBoxRect.MaxY())
+          {
+            return nullptr;
+          }
           if (HasContentfulLine(*child))
           {
             const auto *root = LastFormattedLineRoot(*child);
@@ -12937,6 +12976,15 @@ namespace krys::web::layout
         return element && !element->EstablishesBlockFormattingContext() && EndsWithSpanner(*element, spanner);
       }
 
+      /// @brief Whether @p box has a border or padding below its content, which keeps that from being trimmed
+      /// with what's around the box.
+      KRYS_NODISCARD bool HasSpaceBelowContent(const ElementBox &box) const noexcept
+      {
+        // It may not have been laid out yet. Any width will do for telling whether there's some.
+        auto edges = ResolveBlockLayoutBoxEdges(box, 100_lu);
+        return edges.Border.Bottom + edges.Padding.Bottom > 0;
+      }
+
       /// @brief The block container with the last inline content in @p box, itself or a block at its end.
       KRYS_NODISCARD const ElementBox *LastInlineRoot(const ElementBox &box) const noexcept
       {
@@ -12951,6 +12999,7 @@ namespace krys::web::layout
         }
         const auto *element = last ? DynamicDowncast<ElementBox>(*last) : nullptr;
         return element && element->IsBlockContainer() && !element->EstablishesBlockFormattingContext()
+                   && !HasSpaceBelowContent(*element)
                  ? LastInlineRoot(*element)
                  : nullptr;
       }

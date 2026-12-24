@@ -331,7 +331,7 @@ namespace krys::web::layout
       if (height || isFirst)
       {
         _position._minimumHeight =
-          std::max(_position._minimumHeight, offset + height - _position._unbrokenTop);
+          std::max(_position._minimumHeight, offset + height - lessRoomBefore - _position._unbrokenTop);
       }
       ReachTo(offset + height);
       return offset;

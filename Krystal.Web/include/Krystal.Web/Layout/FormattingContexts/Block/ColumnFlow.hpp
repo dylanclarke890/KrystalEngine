@@ -472,6 +472,12 @@ namespace krys::web::layout
       _position._hasLine = true;
     }
 
+    /// @brief Where what has nowhere good to break so far started, while the columns have no height.
+    KRYS_NODISCARD LayoutUnit UnbrokenTop() const noexcept
+    {
+      return _position._unbrokenTop;
+    }
+
     /// @brief Which column set the flow has got to.
     KRYS_NODISCARD size_t CurrentSetIndex() const noexcept
     {
