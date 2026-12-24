@@ -210,9 +210,6 @@ namespace krys::web::layout
       {
         return;
       }
-      style.SetEffectiveDisplay(css::computed::Display::Inline);
-      style.SetPosition(css::computed::PositionType::Static);
-      style.SetFloating(css::computed::Float::None);
       style.SetLineBoxSizing(LineBoxSizing::Normal);
       style.SetBorderTopStyle(css::computed::BorderStyle::None);
       style.SetBorderRightStyle(css::computed::BorderStyle::None);
@@ -289,7 +286,6 @@ namespace krys::web::layout
     if (!IsSVGTextWrapped(style))
     {
       blockStyle.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
-      blockStyle.SetTextIndent(css::computed::InitialTextIndent());
       return blockStyle;
     }
     if (style.GetWritingMode().IsHorizontal())

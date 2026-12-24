@@ -65,8 +65,8 @@ namespace krys::web::layout
       {
         continue;
       }
+      // Chunks are laid out apart, so those in a run are all of one.
       if (!pieces.empty() && pieces.back().End == index
-          && character.Chunk == run.Characters[pieces.back().First].Chunk
           && PlacesSVGTextAlike(pieces.back().Transform, transform, Zoom))
       {
         ++pieces.back().End;

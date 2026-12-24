@@ -438,7 +438,6 @@ namespace krys::web::layout
           {
             // One in the middle of what's seen as a character isn't put anywhere, but the next starts a
             // chunk.
-            character.Along = character.Under = null;
             continue;
           }
           character.StartsChunk = std::exchange(startsChunk, false);

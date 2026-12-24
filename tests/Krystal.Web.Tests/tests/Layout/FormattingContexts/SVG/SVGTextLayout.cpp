@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/Layout/SVGFixture.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include <format>
 #include <string>
 
 namespace krys::web::layout::tests
@@ -661,5 +662,207 @@ namespace krys::web::layout::tests
                     u8R"html(white-space:pre" id=t x=10 y=26>XXXX&#10;XX    &#10;XXX</text>)html")
           == "X 10,26>20,26 | XXX 20,26>50,26 cut | … 20,26>30,26 | XX____ 10,36>70,36 | X 10,46>20,46 | XX "
              "20,46>40,46 cut | … 20,46>30,46");
+  }
+
+  TEST_CASE("SVGTextLayout: lines of text that is down, small or in more than one font",
+            "[Layout][SVGTextLayout][svg:TextLayoutAlgorithm][svg:InlineSize]")
+  {
+    // A percentage is of the viewport's height.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=50 y=10 style="writing-mode:vertical-rl;inline-size:10%">XX X XX</text>)html")
+      == "XX 50,10>50,30 @90 v3 | X 40,10>40,20 @90 v3 | XX 30,10>30,30 @90 v3");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<style>text::first-line{font-size:10px}</style><text id=t x=100 y=20 font-size=14 style="writing-mode:vertical-rl;white-space:pre;line-height:2">ab&#10;cd</text>)html")
+      == "ab 100,20>100,40 @90 v3 | cd 76,20>76,48 @90 v4.2");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<style>text::first-line{font-size:13px}</style><text id=t x=100 y=20 font-size=9.7 style="writing-mode:vertical-rl;white-space:pre">ab&#10;cd</text>)html")
+      == "ab 100,20>100,46 @90 v3.9 | cd 88.5,20>88.5,39.4 @90 v2.91");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=50 y=100 style="writing-mode:sideways-lr;inline-size:35px">ab<tspan>c d</tspan>e fg</text>)html")
+      == "abc 50,100>50,70 @-90 | de 60,100>60,80 @-90 | fg 70,100>70,80 @-90");
+    // Small text is laid out larger than it is, spacing and all.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 font-size=4 dominant-baseline=middle style="white-space:pre">a&#10;b</text>)html")
+      == "a 10,20>14,20 v1.6 | b 10,24>14,24 v1.6");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 font-size=4 style="white-space:pre;letter-spacing:2px">ab&#10;cd</text>)html")
+      == "ab 10,20>22,20 | cd 10,24>22,24");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 font-size=4 style="white-space:pre;word-spacing:2px">a b&#10;c d</text>)html")
+      == "a_b 10,20>24,20 | c_d 10,24>24,24");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<style>text::first-line{font-size:3px}</style><text id=t x=10 y=20 style="white-space:pre">ab&#10;cd</text>)html")
+      == "ab 10,20>16,20 | cd 10,28.5>30,28.5");
+    // What's raised on the first line is by its font there.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<style>text::first-line{font-size:20px}</style><text id=t x=10 y=20 style="white-space:pre">a<tspan dy=2 baseline-shift=super>b</tspan>&#10;c<tspan baseline-shift=super>d</tspan></text>)html")
+      == "a 10,20>30,20 | b 30,22>50,22 v-6.67 | c 10,35.34>20,35.34 | d 20,35.34>30,35.34 v-3.33");
+    // Lines are as far apart as what's in them needs, by where it's aligned.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 dominant-baseline=hanging style="white-space:pre">a<tspan font-size=30 dominant-baseline=alphabetic>b</tspan>&#10;c</text>)html")
+      == "a 10,20>20,20 v6.4 | b 20,20>50,20 | c 10,30>20,30 v6.4");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=100 y=20 style="writing-mode:vertical-rl;white-space:pre">a<tspan font-size=30 dominant-baseline=alphabetic>b</tspan>&#10;c</text>)html")
+      == "a 100,20>100,30 @90 v3 | b 100,30>100,60 @90 | c 89,20>89,30 @90 v3");
+    // Text isn't wrapped to nothing, and it's aligned as `text-anchor` says only.
+    CHECK(SVGTextIn(u8R"html(<text id=t x=10 y=20 style="inline-size:0">a b</text>)html")
+          == "a_b 10,20>40,20");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 style="inline-size:45px;text-align:justify">a b cde fg h</text>)html")
+      == "a_b 10,20>40,20 | cde 10,30>40,30 | fg_h 10,40>50,40");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 style="inline-size:45px;text-align-last:justify">a b cde fg h</text>)html")
+      == "a_b 10,20>40,20 | cde 10,30>40,30 | fg_h 10,40>50,40");
+    // Text that wraps isn't put on paths.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<path id=p d="M0 100h200"/><text id=t x=10 y=20 style="inline-size:100px"><textPath href=#p>ab</textPath></text>)html")
+      == "ab 10,20>30,20");
+  }
+
+  TEST_CASE("SVGTextLayout: line breaks", "[Layout][SVGTextLayout][svg:TextLayoutAlgorithm]")
+  {
+    // A line of nothing else has a place too, which the next starts under.
+    CHECK(SVGTextIn(u8R"html(<text id=t x="10 20 30" y=20 style="white-space:pre">a&#10;&#10;b</text>)html")
+          == "a 10,20>20,20 | b 30,40>40,40");
+    // They can end an element.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=50 y=20 text-anchor=middle><tspan style="white-space:pre">ab&#10;</tspan>cd</text>)html")
+      == "ab 40,20>60,20 | cd 40,30>60,30");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 style="white-space:pre"><tspan>ab&#10;</tspan><tspan>&#10;</tspan>cd</text>)html")
+      == "ab 10,20>30,20 | cd 10,40>30,40");
+    // What has one in it isn't adjusted to a length, and what's adjusted only moves its own line.
+    CHECK(
+      SVGTextIn(u8R"html(<text id=t x=10 y=20 textLength=90 style="white-space:pre">ab&#10;cd</text>)html")
+      == "ab 10,20>30,20 | cd 10,30>30,30");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 style="white-space:pre"><tspan textLength=50>ab</tspan>&#10;cdefgh</text>)html")
+      == "a 10,20>20,20 | b 50,20>60,20 | cdefgh 10,30>70,30");
+  }
+
+  TEST_CASE("SVGTextLayout: textLength on text from right to left, and in text with its own",
+            "[Layout][SVGTextLayout][svg:TextElementTextLengthAttribute]")
+  {
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=100 y=20 style="direction:rtl;unicode-bidi:bidi-override">a<tspan textLength=40 lengthAdjust=spacingAndGlyphs>bc</tspan>d</text>)html")
+      == "a 100,20>90,20 | bc 90,20>50,20 *2 | d 50,20>40,20");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=100 y=20 style="direction:rtl;unicode-bidi:bidi-override">a<tspan textLength=40>bc</tspan>d</text>)html")
+      == "ab 100,20>80,20 | cd 60,20>40,20");
+    // What was adjusted together moves together, from where the first of it is seen: `b` before `c` before
+    // `a`.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 textLength=200><tspan style="direction:rtl;unicode-bidi:bidi-override"><tspan textLength=60>a<tspan style="direction:ltr;unicode-bidi:bidi-override">b</tspan></tspan><tspan style="direction:ltr;unicode-bidi:bidi-override">c</tspan></tspan></text>)html")
+      == "a -120,20>-130,20 | b -180,20>-170,20 | c 0,20>10,20");
+  }
+
+  TEST_CASE("SVGTextLayout: what's shifted off a path, and on one without a length",
+            "[Layout][SVGTextLayout][svg:TextpathLayoutRules]")
+  {
+    CHECK(
+      SVGTextIn(
+        u8R"html(<path id=p d="M100 0v200"/><text id=t><textPath href=#p><tspan dy=5>ab</tspan></textPath></text>)html")
+      == "ab 95,0>95,20 @90");
+    // A `y` doesn't start a chunk there.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<path id=p d="M0 100h200"/><text id=t text-anchor=middle><textPath href=#p startOffset=100>a<tspan y=5>b</tspan>c</textPath></text>)html")
+      == "abc 85,100>115,100");
+    CHECK(SVGTextIn(u8R"html(<text id=t><textPath path="" font-size=0>ab</textPath></text>)html")
+          == "ab off");
+  }
+
+  TEST_CASE("SVGTextLayout: vertical-align when what it is a shorthand for is set",
+            "[Layout][SVGTextLayout][css-inline:transverse-alignment]")
+  {
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20>a<tspan style="vertical-align:super;baseline-shift:sub">b</tspan></text>)html")
+      == "a 10,20>20,20 | b 20,20>30,20 v2");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20>a<tspan style="vertical-align:text-top;alignment-baseline:middle">b</tspan></text>)html")
+      == "a 10,20>20,20 | b 20,20>30,20 v4");
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20>a<tspan style="vertical-align:text-top;baseline-shift:3px">b</tspan></text>)html")
+      == "a 10,20>20,20 | b 20,20>30,20 v-3");
+  }
+
+  TEST_CASE("SVGTextLayout: pieces", "[Layout][SVGTextLayout][svg:TextLayoutAlgorithm]")
+  {
+    auto piecesOf = [](const SVGFixture &svg)
+    {
+      std::string dump;
+      const auto &text = *svg[u8"t"].Text;
+      for (const auto &run : text.Runs)
+      {
+        for (const auto &piece : text.PiecesOf(run))
+        {
+          const auto ink = text.InkBoundsOf(piece);
+          dump += std::format("{}-{} {:.1f},{:.1f} {:.1f}x{:.1f}; ", piece.First, piece.End, ink.X() + 0.f,
+                              ink.Y(), ink.Width(), ink.Height());
+        }
+      }
+      return dump;
+    };
+    // What's drawn together is what goes on from what's before it, to a sixty-fourth of a pixel.
+    CHECK(piecesOf(SVGTextFixture(u8"<text id=t x=10 y=20 dx='0 .01'>ab</text>"))
+          == "0-2 10.0,12.0 20.0x10.0; ");
+    CHECK(piecesOf(SVGTextFixture(u8"<text id=t x=10 y=20 dx='0 .5'>ab</text>"))
+          == "0-1 10.0,12.0 10.0x10.0; 1-2 20.5,12.0 10.0x10.0; ");
+    CHECK(piecesOf(SVGTextFixture(u8"<text id=t x=10 y=20 rotate='0 90'>ab</text>"))
+          == "0-1 10.0,12.0 10.0x10.0; 1-2 18.0,20.0 10.0x10.0; ");
+
+    // What an ellipsis is in place of isn't drawn.
+    auto ended =
+      SVGTextFixture(u8"<text id=t x=10 y=20 style='inline-size: 25px; text-overflow: ellipsis'>XXXX</text>");
+    CHECK(piecesOf(ended).starts_with("0-1 10.0,12.0 10.0x10.0; 4-5 "));
+    CHECK_FALSE(ended[u8"t"].Text->Runs.front().Clip);
+
+    // A line that one doesn't fit on is clipped as well, and it's not in the text's bounds.
+    auto clipped = SVGTextFixture(
+      u8"<text id=t x=10 y=20 style='inline-size: 5px; text-overflow: ellipsis'>a&#x2009;</text>");
+    CHECK(clipped[u8"t"].Text->Runs.front().Clip);
+    CHECK(clipped.BoundsOf(u8"t") == "10,12 12x10");
+
+    // So is a separate space's word spacing part of what has to fit.
+    CHECK(
+      SVGTextIn(
+        u8R"html(<text id=t x=10 y=20 style="white-space:pre;word-spacing:9px;inline-size:45px;text-overflow:ellipsis"><tspan style="direction:rtl;unicode-bidi:bidi-override">ab </tspan>c</text>)html")
+        .contains("cut"));
+
+    // A hyphen is drawn where the line ends, on the left if it runs that way.
+    auto hyphenated =
+      SVGTextFixture(u8"<text id=t x=100 y=20 style='direction: rtl; unicode-bidi: bidi-override; "
+                     u8"inline-size: 45px'>abc&shy;def</text>");
+    const auto &text = *hyphenated[u8"t"].Text;
+    auto pieces = text.PiecesOf(text.Runs.front());
+    REQUIRE(pieces.size() == 1);
+    CHECK(text.InkBoundsOf(pieces.front()).MaxX() == Catch::Approx(100));
+
+    // Something without a width is still in the bounds.
+    CHECK(SVGTextFixture(u8"<text id=t x=10 y=20>a<tspan x=100 font-size=0>b</tspan></text>").BoundsOf(u8"t")
+          == "10,12 90x10");
   }
 }
