@@ -382,12 +382,7 @@ namespace krys::web::layout
 
   bool ColumnFlow::StartsColumn(LayoutUnit offset) const noexcept
   {
-    auto index = _position._set;
-    while (index && offset < _sets[index].FlowTop)
-    {
-      --index;
-    }
-    const auto &set = _sets[index];
+    const auto &set = _sets[SetAt(offset)];
     return set.ColumnHeight && offset > set.FlowTop && ColumnTopAt(set, offset) == offset;
   }
 
@@ -479,6 +474,57 @@ namespace krys::web::layout
     GoBackTo(start._position);
     _breaks = krys::move(start._breaks);
     return extent;
+  }
+
+  size_t ColumnFlow::SetAt(LayoutUnit offset) const noexcept
+  {
+    auto index = _position._set;
+    while (index && offset < _sets[index].FlowTop)
+    {
+      --index;
+    }
+    return index;
+  }
+
+  bool ColumnFlow::HasColumnHeightAt(LayoutUnit offset) const noexcept
+  {
+    return _sets[SetAt(offset)].ColumnHeight > 0;
+  }
+
+  ColumnFlow::FloatStart ColumnFlow::BeginOutOfFlow(LayoutUnit offset) noexcept
+  {
+    auto start = BeginFloat(offset);
+    start._set = SetAt(offset);
+    start._runCount = _balances[start._set].Runs.size();
+    start._avoidedBreaks = std::exchange(_avoidedBreaks, {});
+    _position._set = start._set;
+    // It stays where it is, as if it came first in its column.
+    _position._columnTop = ColumnTopAt(_sets[start._set], offset);
+    _position._isColumnEmpty = true;
+    _position._isAfterForcedBreak = true;
+    return start;
+  }
+
+  LayoutUnit ColumnFlow::Stay(LayoutUnit offset, LayoutUnit height) noexcept
+  {
+    _position._isColumnEmpty = false;
+    AddBreakPoint(offset, BreakAppeal::LastResort);
+    auto bottom = _position._columnTop + CurrentSet().ColumnHeight;
+    ReachTo(std::min(offset + height, bottom));
+    if (offset + height > bottom)
+    {
+      _overflows.push_back({bottom, offset + height});
+      _position._hasOverflowed = true;
+    }
+    return offset;
+  }
+
+  void ColumnFlow::EndOutOfFlow(FloatStart start) noexcept
+  {
+    _balances[start._set].Runs.resize(start._runCount);
+    GoBackTo(start._position);
+    _breaks = krys::move(start._breaks);
+    _avoidedBreaks = krys::move(start._avoidedBreaks);
   }
 
   void ColumnFlow::TakeFloat(const FloatExtent &extent) noexcept

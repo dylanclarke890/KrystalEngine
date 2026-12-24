@@ -3107,6 +3107,10 @@ namespace krys::web::layout
       /// @brief The floats, flex and grid items and table cells and captions whose content is being laid out
       /// in the flow, most of them parallel to what's around them, each in the one before.
       List<const Box *> ParallelBoxes {};
+
+      /// @brief Where the border boxes of the absolutely positioned boxes whose content is being laid out in
+      /// the flow start in it.
+      HashMap<const Box *, LayoutUnit> OutOfFlowTops {};
     };
 
     /// @brief The lines of a block container as they come to a column flow, each once it's laid out. How many
@@ -3451,6 +3455,10 @@ namespace krys::web::layout
       /// @brief The absolutely positioned scroll containers being sized again for a change in their auto
       /// scrollbars.
       HashSet<const Box *> _outOfFlowScrollbarRelayouts;
+
+      /// @brief Where the padding box, or grid area, that absolutely positioned boxes are being placed in
+      /// starts in the column flow, if it's in one.
+      Maybe<LayoutUnit> _outOfFlowContainingBlockFlowTop {};
 
       /// @brief The block boxes whose top margins their containers' `margin-trim` trims, as they're laid out.
       HashSet<const Box *> _trimmedTopMargins;
@@ -5708,8 +5716,11 @@ namespace krys::web::layout
         auto position = columnFlow.CurrentPosition();
         for (;;)
         {
-          top = columnFlow.Place(columnFlowTop + top - marginAbove, marginAbove + spaceAbove, appeal)
-                + marginAbove - columnFlowTop;
+          top = (child.IsOutOfFlowPositioned()
+                   ? columnFlow.Stay(columnFlowTop + top, spaceAbove)
+                   : columnFlow.Place(columnFlowTop + top - marginAbove, marginAbove + spaceAbove, appeal)
+                       + marginAbove)
+                - columnFlowTop;
           auto contentPosition = columnFlow.CurrentPosition();
           auto firstColumn = columnFlow.CurrentColumn();
           if (avoidsBreaks)
@@ -5998,6 +6009,11 @@ namespace krys::web::layout
         return laidOut;
       }
 
+      KRYS_NODISCARD bool IsUnbreakableItem(const ElementBox &item) const noexcept
+      {
+        return AvoidsBreaksInside(item) || IsMonolithic(item, _tree.GeneratingElement(item));
+      }
+
       /// @brief Lays @p item out in a column flow with @p place, which is given its border box's height, or
       /// null for its content's: as high as it was, and what the ends of its columns leave empty in it if it
       /// held its content. One that's as high as its row stays as high as its content, until the row's end is
@@ -6006,7 +6022,7 @@ namespace krys::web::layout
       KRYS_NODISCARD auto PlaceAsHighAsItWas(const ColumnRowItem &item, const TPlace &place) noexcept
       {
         auto height = item.Fragment->BorderBoxRect.Height();
-        if (item.HasFixedHeight || (item.IsStretched && AvoidsBreaksInside(*item.Box)))
+        if (item.HasFixedHeight || (item.IsStretched && IsUnbreakableItem(*item.Box)))
         {
           return place(Maybe<LayoutUnit>(height));
         }
@@ -6018,7 +6034,7 @@ namespace krys::web::layout
         }
         auto contentHeight = LayOutRowItem(item, 0_lu, null).Fragment.BorderBoxRect.Height();
         auto holdsContent = contentHeight <= height;
-        if (holdsContent && item.IsStretched && !placed.Overflow)
+        if (holdsContent && item.IsStretched)
         {
           return place(Maybe<LayoutUnit> {});
         }
@@ -6182,7 +6198,8 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-flexbox-1/#pagination
       /// @see https://drafts.csswg.org/css-grid-2/#pagination
       KRYS_NODISCARD LayoutUnit PlaceRowsInColumns(BlockLayoutColumns &columns, const ElementBox &container,
-                                                   LayoutUnit contentTop, List<ColumnRow> &rows) noexcept
+                                                   LayoutUnit contentTop, List<ColumnRow> &rows,
+                                                   bool hasContentBefore = false) noexcept
       {
         auto &columnFlow = columns.Flow;
         auto containerTop = FlowTopOf(container);
@@ -6237,12 +6254,12 @@ namespace krys::web::layout
           }
           auto gap = row.Top - unbrokenEnd;
           unbrokenEnd = row.Top + row.Height;
-          auto forcedTop = index && breakBefore == ColumnBreak::Force
+          auto forcedTop = (index || hasContentBefore) && breakBefore == ColumnBreak::Force
                              ? columnFlow.ForceBreak(containerTop + end)
                              : Maybe<LayoutUnit> {};
-          auto appeal = !index && gap <= 0                  ? BreakAppeal::LastResort
-                        : breakBefore == ColumnBreak::Avoid ? BreakAppeal::Avoided
-                                                            : BreakAppeal::Allowed;
+          auto appeal = !index && gap <= 0 && !hasContentBefore ? BreakAppeal::LastResort
+                        : breakBefore == ColumnBreak::Avoid     ? BreakAppeal::Avoided
+                                                                : BreakAppeal::Allowed;
           List<PlacedColumnRowItem> placedItems;
           auto top = PlaceRowTogether(
             columnFlow, forcedTop ? *forcedTop : EndOfRowGap(columnFlow, containerTop + end, gap, !index),
@@ -6286,17 +6303,14 @@ namespace krys::web::layout
             break;
           }
 
-          // Content that overflows its row, or its column, doesn't make the row higher.
+          // Content that overflows its column doesn't make the row higher.
           auto rowTop = top - containerTop;
           auto overflow = 0_lu;
           for (size_t itemIndex = 0; itemIndex < row.Items.size(); ++itemIndex)
           {
             const auto &item = row.Items[itemIndex];
             const auto &placed = placedItems[itemIndex];
-            const auto &lastRow = rows[item.LastRow];
-            auto marginBottom = *item.Top + item.Fragment->BorderBoxRect.Height() + item.Margin.Bottom;
-            auto overflowsRow = std::max(marginBottom - lastRow.Top - lastRow.Height, 0_lu);
-            rowEnds[item.LastRow] = std::max(rowEnds[item.LastRow], placed.End - overflowsRow);
+            rowEnds[item.LastRow] = std::max(rowEnds[item.LastRow], placed.End);
             overflow = std::max(overflow, placed.Overflow);
           }
           auto rowEnd = rowTop + row.Height - overflow;
@@ -6324,14 +6338,7 @@ namespace krys::web::layout
             if (item.IsStretched && !placed.Overflow && placed.End < itemEnd)
             {
               const auto &rect = placed.LaidOut.Fragment.BorderBoxRect;
-              auto itemTop = rect.Y();
-              auto height = rect.Height();
-              placed = placeAt(item, itemTop, height + itemEnd - placed.End);
-              if (placed.LaidOut.Fragment.BorderBoxRect.Y() != itemTop)
-              {
-                // It would rather go to the next column than be that high, which is too late for its row.
-                placed = placeAt(item, itemTop, height);
-              }
+              placed = placeAt(item, rect.Y(), rect.Height() + itemEnd - placed.End);
             }
           }
           for (size_t itemIndex = 0; itemIndex < row.Items.size(); ++itemIndex)
@@ -7322,6 +7329,14 @@ namespace krys::web::layout
           {
             continue;
           }
+          if (current->IsOutOfFlowPositioned() && _columns->OutOfFlowTops.contains(current))
+          {
+            // What contains it is in the flow.
+            return IsBlockLayoutMulticol(*current)
+                       || IsMonolithic(*current, _tree.GeneratingElement(*current))
+                     ? nullptr
+                     : _columns;
+          }
           if (Is<InitialContainingBlock>(*current)
               || (!current->IsBlockContainer() && !current->IsFlexBox() && !current->IsGridFormattingContext()
                   && !IsBlockLayoutTable(*current) && !current->IsTableHeader() && !current->IsTableBody()
@@ -7347,6 +7362,10 @@ namespace krys::web::layout
         auto offset = 0_lu;
         for (const auto *current = &box; current != _columns->Container; current = &current->Parent())
         {
+          if (auto top = _columns->OutOfFlowTops.find(current); top != _columns->OutOfFlowTops.end())
+          {
+            return offset + top->second;
+          }
           // A block inside an inline box is placed from its container while it's laid out.
           if (!current->IsInlineBox())
           {
@@ -10656,6 +10675,9 @@ namespace krys::web::layout
         {
           List<LaidOutBlockBox> Cells;
           List<BlockLayoutBoxEdges> CellEdges;
+          /// @brief Where the row group starts in the table, in a column flow.
+          LayoutUnit Top;
+
           List<LayoutUnit> RowPositions;
           List<LayoutUnit> RowEnds;
           List<LayoutUnit> RowBaselines;
@@ -11021,9 +11043,10 @@ namespace krys::web::layout
           }
           if (!rows.empty())
           {
-            auto end = columnFlowTop + PlaceRowsInColumns(*columns, table, rows.front().Top, rows);
+            auto end =
+              columnFlowTop + PlaceRowsInColumns(*columns, table, rows.front().Top, rows, tableBoxTop > 0);
             end = columnFlow.EndOfMargin(end, end + spacing.Height()) - columnFlowTop;
-            // Where they are in their row groups, each of which ends where the next starts.
+            // Where they are in their row groups, each of which ends with its last row.
             for (size_t group = grid.RowGroups.size(), next = rows.size(); group-- > 0;)
             {
               auto &rowGroupLayout = rowGroupLayouts[group];
@@ -11035,7 +11058,10 @@ namespace krys::web::layout
                 rowGroupLayout.RowPositions[row] = rows[firstRow + row].Top - groupStart;
                 rowGroupLayout.RowEnds[row] = rowGroupLayout.RowPositions[row] + rows[firstRow + row].Height;
               }
-              rowGroupLayout.RowPositions.back() = end - groupStart;
+              rowGroupLayout.Top = groupStart;
+              rowGroupLayout.RowPositions.back() =
+                rowCount ? std::min(end - groupStart, rowGroupLayout.RowEnds.back() + spacing.Height())
+                         : end - groupStart;
               end = groupStart;
               next = firstRow;
             }
@@ -11064,6 +11090,10 @@ namespace krys::web::layout
           auto &rowBaselines = rowGroupLayouts[group].RowBaselines;
           // The row group spans the table's content box, and its rows it; each cell stretches to the rows it
           // spans, with its content moved down to align it in there, in the fragment of the row it starts in.
+          if (columns)
+          {
+            rowGroupTop = rowGroupLayouts[group].Top;
+          }
           BoxFragment rowGroupFragment;
           rowGroupFragment.GeneratingBox = ShareCheckedPtr<const Box>(rowGroup.RowGroup);
           rowGroupFragment.PaintsOwnBorders = false;
@@ -11218,6 +11248,10 @@ namespace krys::web::layout
                   RestoreStaticPositionsInCell(*cell.Box, cellFragment, contentOffset);
                   const auto &ownBorder = ownEdges.Border;
                   const auto &ownScrollbar = ownEdges.Scrollbar;
+                  if (columns)
+                  {
+                    columns->ParallelBoxes.push_back(cell.Box);
+                  }
                   PlaceOutOfFlowBoxes(*cell.Box, cellFragment,
                                       LayoutRect(ownBorder.Left + ownScrollbar.Left,
                                                  ownBorder.Top + ownScrollbar.Top,
@@ -11225,6 +11259,10 @@ namespace krys::web::layout
                                                    - ownScrollbar.Left - ownScrollbar.Right,
                                                  ownSize.Height() - ownBorder.Top - ownBorder.Bottom
                                                    - ownScrollbar.Top - ownScrollbar.Bottom));
+                  if (columns)
+                  {
+                    columns->ParallelBoxes.pop_back();
+                  }
                 }
                 cellFragment.ScrollableOverflow =
                   ScrollableOverflowRect(*cell.Box, cellFragment, ownSize, ownEdges,
@@ -11278,11 +11316,6 @@ namespace krys::web::layout
         if (grid.RowGroups.empty() && !collapsesInQuirksMode)
         {
           rowGroupTop += specifiedHeight;
-          if (columns)
-          {
-            rowGroupTop = columns->Flow.Fill(columnFlowTop + contentTop, columnFlowTop + rowGroupTop, true)
-                          - columnFlowTop;
-          }
         }
 
         // Its columns, and its column groups around theirs.
@@ -11375,6 +11408,14 @@ namespace krys::web::layout
         geometry.SetContentBoxHeight(height);
         auto tableBoxHeight = height + edges.VerticalBorderAndPadding();
         tableHeight = tableBoxTop + tableBoxHeight;
+        if (auto breakAfter = columns ? _breaksAfterRows.find(&table) : _breaksAfterRows.end();
+            breakAfter != _breaksAfterRows.end() && breakAfter->second == ColumnBreak::Force
+            && !EndTablePart(table, true))
+        {
+          // The columns break between it and the caption below it.
+          auto forcedTop = columns->Flow.ForceBreak(columnFlowTop + tableHeight);
+          tableHeight = forcedTop ? *forcedTop - columnFlowTop : tableHeight;
+        }
         layoutCaptions(css::computed::CaptionSide::Bottom);
         fragment.BorderBoxRect = LayoutRect(contentLeft + margin.Left, top, width, tableHeight);
         if (!grid.Captions.empty())
@@ -13112,7 +13153,59 @@ namespace krys::web::layout
       void PlaceOutOfFlowBoxes(const ElementBox &containingBlock, BoxFragment &fragment,
                                const LayoutRect &paddingBox) noexcept
       {
+        // Where that is in the column flow, if it's in one, for them to break there.
+        const auto &fragmentBox = Downcast<ElementBox>(*fragment.GeneratingBox);
+        auto *columns = PaginatingColumns(fragmentBox);
+        auto flowTop = columns && !columns->Flow.IsRestarting()
+                         ? Maybe<LayoutUnit>(FlowTopOf(fragmentBox) + paddingBox.Y())
+                         : null;
+        auto outerFlowTop = std::exchange(_outOfFlowContainingBlockFlowTop, flowTop);
         PlaceOutOfFlowBoxesUnder(containingBlock, fragment, LayoutPoint {}, paddingBox);
+        _outOfFlowContainingBlockFlowTop = outerFlowTop;
+      }
+
+      /// @brief Has @p box, an absolutely positioned one that @p layOut lays out with its border box's top
+      /// where it's given, break in the column flow that its containing block is in, if it's in one, with its
+      /// top at @p top in that. Returns null if it doesn't break. It never moves down for its content's sake,
+      /// nor do the columns get higher for it, as in Chrome.
+      /// @see https://drafts.csswg.org/css-break-3/#parallel-flows
+      template <typename TLayOut>
+      KRYS_NODISCARD Maybe<BoxFragment> LayoutOutOfFlowBoxInColumns(const ElementBox &box, LayoutUnit width,
+                                                                    LayoutUnit top,
+                                                                    const TLayOut &layOut) noexcept
+      {
+        if (!_outOfFlowContainingBlockFlowTop || IsMonolithic(box, _tree.GeneratingElement(box)))
+        {
+          return null;
+        }
+        auto containingBlockTop = *_outOfFlowContainingBlockFlowTop;
+        auto flowTop = containingBlockTop + top;
+        auto &columnFlow = _columns->Flow;
+        if (!columnFlow.HasColumnHeightAt(flowTop))
+        {
+          return null;
+        }
+        auto undo = [&, lineClamp = _lineClamp, textBoxTrim = _textBoxTrim]
+        {
+          _lineClamp = lineClamp;
+          _textBoxTrim = textBoxTrim;
+        };
+        auto start = columnFlow.BeginOutOfFlow(flowTop);
+        auto parallelBoxes = std::exchange(_columns->ParallelBoxes, {&box});
+        auto laidOut = LayoutInColumns(
+          columnFlow, box, width, 0_lu, flowTop, BreakAppeal::LastResort,
+          [&](LayoutUnit laidOutTop)
+          {
+            _columns->OutOfFlowTops.insert_or_assign(&box, laidOutTop);
+            return layOut(laidOutTop);
+          },
+          undo);
+        undo();
+        _columns->OutOfFlowTops.erase(&box);
+        _columns->ParallelBoxes = krys::move(parallelBoxes);
+        columnFlow.EndOutOfFlow(krys::move(start));
+        laidOut.Fragment.BorderBoxRect.Move(0_lu, -containingBlockTop);
+        return krys::move(laidOut.Fragment);
       }
 
       void PlaceOutOfFlowBoxesUnder(const ElementBox &containingBlock, BoxFragment &parent,
@@ -13142,8 +13235,17 @@ namespace krys::web::layout
               auto align = GridOutOfFlowAlignment(containingBlock, childBox, false).Position();
               auto stretchesHorizontally = horizontalStatic && justify == css::used::SelfPosition::Stretch;
               auto stretchesVertically = verticalStatic && align == css::used::SelfPosition::Stretch;
+              // FIXME: Columns don't break one that's aligned down its area.
+              auto isAlignedDown =
+                verticalStatic && align != css::used::SelfPosition::Start && !stretchesVertically;
+              auto areaFlowTop =
+                _outOfFlowContainingBlockFlowTop && !isAlignedDown
+                  ? Maybe<LayoutUnit>(*_outOfFlowContainingBlockFlowTop + areaRect.Y() - paddingBox.Y())
+                  : null;
+              auto paddingBoxFlowTop = std::exchange(_outOfFlowContainingBlockFlowTop, areaFlowTop);
               child = LayoutOutOfFlowBox(childBox, areaRect.Size(), LayoutPoint {}, null,
                                          stretchesHorizontally, stretchesVertically);
+              _outOfFlowContainingBlockFlowTop = paddingBoxFlowTop;
               auto margin = ResolveBlockLayoutBoxEdges(childBox, areaRect.Width()).Margin;
               auto alignmentOffset =
                 [](css::used::SelfPosition position, LayoutUnit freeSpace, bool startsAtEnd)
@@ -13518,6 +13620,18 @@ namespace krys::web::layout
           laidOutTable.Fragment.BorderBoxRect =
             LayoutRect(solveHorizontal(tableRect.Width() - horizontalBorderAndPadding).Left,
                        solveVertical(tableRect.Height(), true), tableRect.Width(), tableRect.Height());
+          tableRect = laidOutTable.Fragment.BorderBoxRect;
+          auto broken = LayoutOutOfFlowBoxInColumns(
+            box, containingBlockWidth, tableRect.Y(),
+            [&](LayoutUnit tableTop)
+            {
+              return LayoutTableBox(box, containingBlockWidth, containingBlockHeight, 0_lu, tableTop, null);
+            });
+          if (broken)
+          {
+            broken->BorderBoxRect.SetX(tableRect.X());
+            return krys::move(*broken);
+          }
           return krys::move(laidOutTable.Fragment);
         }
 
@@ -13675,6 +13789,19 @@ namespace krys::web::layout
         laidOut.Fragment.BorderBoxRect =
           LayoutRect(horizontal.Left, solveVertical(borderBoxSize.Height(), height || isContentHeight),
                      borderBoxSize.Width(), borderBoxSize.Height());
+        auto broken = LayoutOutOfFlowBoxInColumns(
+          box, containingBlockWidth, laidOut.Fragment.BorderBoxRect.Y(),
+          [&](LayoutUnit flowTop)
+          {
+            return LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, 0_lu, flowTop,
+                                  *unusedFloats, null, horizontal.Width,
+                                  isLimitedByContent && !fillsHeight ? null : contentHeight);
+          });
+        if (broken)
+        {
+          broken->BorderBoxRect.SetX(horizontal.Left);
+          return krys::move(*broken);
+        }
         return krys::move(laidOut.Fragment);
       }
 

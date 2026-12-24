@@ -4,6 +4,7 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <ranges>
 #include <utility>
 
@@ -132,8 +133,9 @@ namespace krys::web::layout
 
   void ColumnFragmentBuilder::Build(BoxFragment &multicol, List<Maybe<BoxFragment>> spanners) noexcept
   {
+    auto firstColumn = size_t {0};
     auto contents = BreakContent(*multicol.GeneratingBox, std::exchange(multicol.Children, {}),
-                                 std::exchange(multicol.Lines, {}), -_contentTop, 0);
+                                 std::exchange(multicol.Lines, {}), -_contentTop, firstColumn);
     for (size_t column = 0, set = 0; column < _columns.size(); ++column)
     {
       if (set < _firstColumns.size() && _firstColumns[set] == column)
@@ -329,9 +331,11 @@ namespace krys::web::layout
       bottom = *block->EndBeforeSpanner;
       last = ColumnEndingAt(bottom, first);
     }
-    auto contents =
-      BreakContent(box, std::exchange(fragment.Children, {}), std::exchange(fragment.Lines, {}), top, first);
-    contents.resize(std::max(contents.size(), lastWithContent - first + 1));
+    // Absolutely positioned boxes in it can start in a column before it, which has nothing else of it.
+    auto firstWithContent = first;
+    auto contents = BreakContent(box, std::exchange(fragment.Children, {}), std::exchange(fragment.Lines, {}),
+                                 top, firstWithContent);
+    contents.resize(std::max(contents.size(), lastWithContent - firstWithContent + 1));
 
     // What has nowhere to break in it makes what holds it as high in its column, unless that ends there.
     List<Piece> pieces;
@@ -339,15 +343,17 @@ namespace krys::web::layout
     auto unbrokenHeight = 0_lu;
     for (size_t index = 0; index < contents.size(); ++index)
     {
-      auto column = first + index;
+      auto column = firstWithContent + index;
       const auto &flowColumn = _columns[column];
-      auto pieceTop = index ? 0_lu : top - flowColumn.FlowTop;
+      auto pieceTop = column < first    ? flowColumn.FlowBottom - flowColumn.FlowTop
+                      : column == first ? top - flowColumn.FlowTop
+                                        : 0_lu;
       auto pieceBottom = pieceTop;
       if (column == last)
       {
         pieceBottom = std::max(pieceTop, bottom - flowColumn.FlowTop + overflow);
       }
-      else if (column < last)
+      else if (column >= first && column < last)
       {
         // It fills its column, or ends with its content before a spanner in it.
         auto flowBottom = flowColumn.FlowBottom;
@@ -357,7 +363,7 @@ namespace krys::web::layout
         }
         auto columnBottom = std::max(pieceTop, flowBottom - flowColumn.FlowTop);
         auto contentBottom = contents[index].Bottom;
-        if (!index)
+        if (column == first)
         {
           contentBottom = std::max(contentBottom, pieceTop + fragment.ContentBoxRect.Y());
         }
@@ -376,11 +382,14 @@ namespace krys::web::layout
     {
       auto &piece = pieces[index];
       auto height = piece.Bottom - piece.Top;
-      auto isFirst = !index;
+      auto isFirst = piece.Column == first;
       auto isLast = piece.Column == last;
       piece.Fragment = fragment;
       auto &part = piece.Fragment;
-      auto shift = block && index && index <= block->Shifts.size() ? block->Shifts[index - 1] : 0_lu;
+      auto columnsBefore = piece.Column > first ? piece.Column - first : 0;
+      auto shift = block && columnsBefore && columnsBefore <= block->Shifts.size()
+                     ? block->Shifts[columnsBefore - 1]
+                     : 0_lu;
       part.BorderBoxRect =
         LayoutRect(rect.X() + shift, piece.Top + relativeOffset.Height(), rect.Width(), height);
       part.IsFirstForBox = fragment.IsFirstForBox && isFirst;
@@ -441,16 +450,24 @@ namespace krys::web::layout
 
   List<ColumnFragmentBuilder::Content>
     ColumnFragmentBuilder::BreakContent(const Box &box, List<BoxFragment> children, List<LineFragment> lines,
-                                        LayoutUnit top, size_t first) noexcept
+                                        LayoutUnit top, size_t &firstWithContent) noexcept
   {
+    auto first = firstWithContent;
     List<Content> contents;
     auto contentIn = [&](size_t column) -> Content &
     {
-      if (contents.size() <= column - first)
+      if (column < firstWithContent)
       {
-        contents.resize(column - first + 1);
+        List<Content> before(firstWithContent - column);
+        std::ranges::move(contents, std::back_inserter(before));
+        contents = krys::move(before);
+        firstWithContent = column;
       }
-      return contents[column - first];
+      if (contents.size() <= column - firstWithContent)
+      {
+        contents.resize(column - firstWithContent + 1);
+      }
+      return contents[column - firstWithContent];
     };
 
     // Each line is in one column, with the atomic inline-level boxes on it.

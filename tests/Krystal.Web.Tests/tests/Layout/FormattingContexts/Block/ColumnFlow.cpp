@@ -846,4 +846,33 @@ namespace krys::web::layout::tests
     CHECK(flow.IsAtColumnTop(100_lu));
     CHECK(flow.EndOfColumnAt(40_lu) == 100_lu);
   }
+
+  TEST_CASE("ColumnFlow: absolutely positioned boxes leave the flow as it was",
+            "[Layout][ColumnFlow][css-break-3:parallel-flows]")
+  {
+    ColumnFlow flow(2, 1, 100_lu, null, false);
+    flow.BeginPass();
+    CHECK(flow.BeginSet(0, 0_lu) == 0_lu);
+    CHECK(flow.Place(0_lu, 100_lu, BreakAppeal::LastResort) == 0_lu);
+    CHECK(flow.Place(100_lu, 30_lu, BreakAppeal::Allowed) == 100_lu);
+    CHECK(flow.HasColumnHeightAt(130_lu));
+    flow.BeginAvoidingBreaks();
+    // One can start in a column before, and stays at its place there, even if it overflows that.
+    auto start = flow.BeginOutOfFlow(80_lu);
+    CHECK(flow.CurrentColumn() == ColumnFlow::Column {0, 0});
+    CHECK(flow.Stay(80_lu, 30_lu) == 80_lu);
+    CHECK(flow.CurrentColumn() == ColumnFlow::Column {0, 0});
+    flow.EndOutOfFlow(krys::move(start));
+    start = flow.BeginOutOfFlow(80_lu);
+    CHECK(flow.Stay(80_lu, 10_lu) == 80_lu);
+    CHECK(flow.ForceBreak(90_lu) == 100_lu);
+    CHECK(flow.Place(100_lu, 90_lu, BreakAppeal::Allowed) == 100_lu);
+    CHECK(flow.Place(190_lu, 30_lu, BreakAppeal::Allowed) == 200_lu);
+    CHECK_FALSE(flow.IsRestarting());
+    flow.EndOutOfFlow(krys::move(start));
+    CHECK(flow.CurrentColumn() == ColumnFlow::Column {0, 1});
+    flow.EndAvoidingBreaks();
+    flow.EndFlow(130_lu);
+    CHECK(flow.Sets()[0].ColumnCount() == 2);
+  }
 }

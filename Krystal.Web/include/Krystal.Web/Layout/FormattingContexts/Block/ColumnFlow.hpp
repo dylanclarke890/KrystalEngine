@@ -219,6 +219,12 @@ namespace krys::web::layout
       Position _position;
       LayoutUnit _top;
       List<Break> _breaks;
+
+      /// @brief The set an absolutely positioned box is in, how many runs that had, and the boxes avoiding
+      /// breaks around it.
+      size_t _set {0};
+      size_t _runCount {0};
+      List<size_t> _avoidedBreaks;
     };
 
   private:
@@ -333,6 +339,20 @@ namespace krys::web::layout
     /// yet to be taken into.
     KRYS_NODISCARD FloatExtent EndFloat(FloatStart start) noexcept;
 
+    /// @brief Whether the columns have a height yet at @p offset; while they're first balanced, they haven't.
+    KRYS_NODISCARD bool HasColumnHeightAt(LayoutUnit offset) const noexcept;
+
+    /// @brief Starts the flow of an absolutely positioned box's content at @p offset, which may be in a
+    /// column before the one the flow has got to. Nothing that comes to it matters to the flow around it.
+    KRYS_NODISCARD FloatStart BeginOutOfFlow(LayoutUnit offset) noexcept;
+
+    /// @brief Puts what an absolutely positioned box starts with, @p height high, at @p offset, even if it
+    /// overflows its column there.
+    LayoutUnit Stay(LayoutUnit offset, LayoutUnit height) noexcept;
+
+    /// @brief Goes back to the flow around an absolutely positioned box, to @p start.
+    void EndOutOfFlow(FloatStart start) noexcept;
+
     /// @brief Takes how much higher the column would have had to be for something in the float that reached
     /// as far as @p extent, which is laid out again further down.
     void TakeShortage(const FloatExtent &extent) noexcept
@@ -405,6 +425,9 @@ namespace krys::web::layout
     /// @brief Goes on to the column starting at @p top, for something that the one before had @p roomBefore
     /// for, or for whatever's next if that's null; returns @p top.
     LayoutUnit EnterColumn(LayoutUnit top, Maybe<LayoutUnit> roomBefore) noexcept;
+
+    /// @brief The last set that starts at @p offset or above it.
+    KRYS_NODISCARD size_t SetAt(LayoutUnit offset) const noexcept;
 
     /// @brief Goes on to the column starting at @p top after a forced break, or the start of a set.
     LayoutUnit EnterColumnAfterForcedBreak(LayoutUnit top) noexcept;

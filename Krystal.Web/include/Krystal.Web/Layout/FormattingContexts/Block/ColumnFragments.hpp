@@ -181,10 +181,11 @@ namespace krys::web::layout
     KRYS_NODISCARD List<Piece> Break(BoxFragment fragment, LayoutUnit containerTop, size_t firstColumn,
                                      Maybe<size_t> onlyColumn = null) noexcept;
 
-    /// @brief What each column from @p first on has of @p children and @p lines, the content of @p box,
-    /// whose top is at @p top in the flow.
+    /// @brief What each column from @p firstWithContent on has of @p children and @p lines, the content of
+    /// @p box, whose top is at @p top in the flow. That's the column @p box starts in, and becomes an earlier
+    /// one if something absolutely positioned starts there.
     KRYS_NODISCARD List<Content> BreakContent(const Box &box, List<BoxFragment> children,
                                               List<LineFragment> lines, LayoutUnit top,
-                                              size_t first) noexcept;
+                                              size_t &firstWithContent) noexcept;
   };
 }
