@@ -8998,6 +8998,11 @@ namespace krys::web::layout
         /// @brief Its first and last line boxes' baselines, from its border box's top, as it's laid out.
         Maybe<LayoutUnit> FirstBaseline;
         Maybe<LayoutUnit> LastBaseline;
+        Maybe<LayoutUnit> FirstBaselineAcross;
+        Maybe<LayoutUnit> LastBaselineAcross;
+
+        /// @brief Whether those it shares its baseline with are aligned at the cross end.
+        bool IsBaselineFromEnd {false};
 
         /// @brief Its margin box's ascent, if it's aligned by its baseline in its line.
         Maybe<LayoutUnit> Ascent;
@@ -10063,6 +10068,8 @@ namespace krys::web::layout
                                                        PlacedFloats &floats, BoxFragment &fragment) noexcept
       {
         const auto &style = container.Style();
+        // What percentages of its height are of: none if it's flexed to one that isn't definite.
+        auto percentageHeight = _indefiniteFlexedHeights.contains(&container) ? null : definiteHeight;
         auto direction = style.FlexDirection();
         auto isColumn = css::computed::IsColumnDirection(direction);
         auto reversed = direction == css::computed::FlexDirection::RowReverse
@@ -10140,6 +10147,17 @@ namespace krys::web::layout
             {
               crossWidth = std::max(0_lu, available - borderAndPadding);
             }
+            else if (auto known = _knownHeights.find(&child);
+                     child.IsReplacedBox() && !BlockLayoutIsOrthogonal(child)
+                     && ReplacedNaturalRatio(child, style.GetWritingMode()) && !child.HasNaturalWidth()
+                     && !child.HasNaturalHeight())
+            {
+              // One with only a ratio fills the container, or is as wide as that makes its flexed height.
+              auto flexedHeight = known == _knownHeights.end() ? null : known->second.Content;
+              crossWidth = flexedHeight ? LayoutUnit(flexedHeight->ToDouble()
+                                                     * *ReplacedNaturalRatio(child, style.GetWritingMode()))
+                                        : std::max(0_lu, available - borderAndPadding);
+            }
             else
             {
               auto intrinsic = BorderBoxIntrinsicWidths(child);
@@ -10147,8 +10165,13 @@ namespace krys::web::layout
                 std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum) - borderAndPadding;
             }
           }
-          return BlockLayoutClamp(*crossWidth, innerWidthFromStyle(item, BlockLayoutFlowMinWidth(child)),
-                                  innerWidthFromStyle(item, BlockLayoutFlowMaxWidth(child)));
+          crossWidth =
+            BlockLayoutClamp(*crossWidth, innerWidthFromStyle(item, BlockLayoutFlowMinWidth(child)),
+                             innerWidthFromStyle(item, BlockLayoutFlowMaxWidth(child)));
+          // A table is never narrower than its content.
+          return child.Style().Display() == css::computed::Display::Table
+                   ? std::max(*crossWidth, ContentIntrinsicWidths(child).Minimum)
+                   : *crossWidth;
         };
         // A row's height, if it's definite, which stretched items take.
         auto rowHeight = isColumn ? null : _definiteContentHeights[&container];
@@ -10176,7 +10199,7 @@ namespace krys::web::layout
           auto restoreHeights = MakeScopeExit([&] { _knownHeights.insert_or_assign(child, knownHeights); });
           auto innerHeightFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
           {
-            auto content = ContentHeightFromStyle(*child, size, definiteHeight, item.Edges);
+            auto content = ContentHeightFromStyle(*child, size, percentageHeight, item.Edges);
             if (!content && BlockLayoutIsOrthogonal(*child))
             {
               // An orthogonal item's is its own width, an intrinsic sizing keyword's too.
@@ -10205,14 +10228,27 @@ namespace krys::web::layout
             // Its minimum and maximum heights don't limit its flex base size, through a ratio either.
             item.CrossSize =
               WithKnownHeights(*child, {.IgnoresLimits = true}, [&] { return columnItemWidth(item); });
-            // Its content's height, with percentages in it unresolved.
+            // Its content's height, whatever its own says, with percentages in it unresolved.
+            auto isTable = itemStyle.Display() == css::computed::Display::Table;
+            auto measuresAuto = !child->IsReplacedBox() && _autoHeightBoxes.insert(child).second;
             auto laidOut =
               LayoutBlockBox(*child, width, null, 0_lu, 0_lu, floats, null, item.CrossSize, null);
+            if (measuresAuto)
+            {
+              _autoHeightBoxes.erase(child);
+            }
+            if (isTable && !BlockLayoutIsOrthogonal(*child))
+            {
+              // Its sizes are its grid's, its captions beside them.
+              item.MainBorderAndPadding =
+                laidOut.Fragment.BorderBoxRect.Height() - laidOut.Fragment.ContentBoxRect.Height();
+            }
             // A table's, or an orthogonal item's, is its height.
-            contentSize =
-              itemStyle.Display() == css::computed::Display::Table || BlockLayoutIsOrthogonal(*child)
-                ? laidOut.Fragment.BorderBoxRect.Height() - item.MainBorderAndPadding
-                : laidOut.ContentHeight + laidOut.Fragment.LegendSpace.Top() + verticalScrollbars;
+            contentSize = isTable && BlockLayoutIsOrthogonal(*child)
+                            ? InOwnAxes(*child, [&] { return ContentIntrinsicWidths(*child); }).Maximum
+                          : isTable || BlockLayoutIsOrthogonal(*child)
+                            ? laidOut.Fragment.BorderBoxRect.Height() - item.MainBorderAndPadding
+                            : laidOut.ContentHeight + laidOut.Fragment.LegendSpace.Top() + verticalScrollbars;
           }
 
           const auto &basis = itemStyle.FlexBasis();
@@ -10236,7 +10272,7 @@ namespace krys::web::layout
           auto replaced =
             child->IsReplacedBox()
               ? Maybe<ReplacedBoxSizer>(std::in_place, *child,
-                                        ReplacedSizeBasisOf(*child, width, definiteHeight, item.Edges),
+                                        ReplacedSizeBasisOf(*child, width, percentageHeight, item.Edges),
                                         item.Edges, _tree.MissingImage(*child))
               : null;
           auto isReplacedRatio = replaced && replaced->Ratio();
@@ -10283,11 +10319,8 @@ namespace krys::web::layout
             if (!cross && crossSizeStyle.IsAuto() && !wraps && containerCross && !hasAutoCrossMargins
                 && item.Alignment.Position() == css::used::SelfPosition::Stretch)
             {
-              cross = *containerCross - (isColumn ? margin.Left + margin.Right : margin.Top + margin.Bottom);
-              if (itemStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
-              {
-                *cross -= crossBorderAndPadding;
-              }
+              cross = *containerCross - (isColumn ? margin.Left + margin.Right : margin.Top + margin.Bottom)
+                      - crossBorderAndPadding;
             }
             transferredCross = cross;
           }
@@ -10320,7 +10353,10 @@ namespace krys::web::layout
           {
             if (isColumn)
             {
-              return ratio      ? throughRatio(item.CrossSize - horizontalScrollbars)
+              // A replaced item's natural height is its own, within what its width's limits make of it.
+              return replaced && ratio && child->HasNaturalHeight()
+                       ? crossLimited(ReplacedNaturalSize(*child, style.GetWritingMode()).Height())
+                     : ratio    ? throughRatio(item.CrossSize - horizontalScrollbars)
                      : replaced ? ReplacedNaturalSize(*child, style.GetWritingMode()).Height()
                                 : *contentSize;
             }
@@ -10341,6 +10377,18 @@ namespace krys::web::layout
             base = contentMainSize();
           }
           item.BaseSize = std::max(0_lu, *base);
+          // In a row, its minimum content width: an orthogonal table's is its height, whatever its own says.
+          auto rowContentMinimum = [&]
+          {
+            auto measuresAuto = itemStyle.Display() == css::computed::Display::Table
+                                && BlockLayoutIsOrthogonal(*child) && _autoHeightBoxes.insert(child).second;
+            auto minimum = ContentIntrinsicWidths(*child).Minimum;
+            if (measuresAuto)
+            {
+              _autoHeightBoxes.erase(child);
+            }
+            return minimum;
+          };
           auto limitFromStyle = [&](const auto &size)
           {
             auto limit = innerFromStyle(size);
@@ -10371,7 +10419,7 @@ namespace krys::web::layout
                                                         : *contentSize)
                            : isStyleRatio
                              ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
-                             : ContentIntrinsicWidths(*child).Minimum + horizontalScrollbars;
+                             : rowContentMinimum() + horizontalScrollbars;
             if (ratio)
             {
               content = crossLimited(content);
@@ -10393,7 +10441,7 @@ namespace krys::web::layout
           // A table is never narrower than its minimum width, as the render tree has it.
           if (!isColumn && itemStyle.Display() == css::computed::Display::Table)
           {
-            item.MinSize = std::max(item.MinSize, ContentIntrinsicWidths(*child).Minimum);
+            item.MinSize = std::max(item.MinSize, rowContentMinimum());
           }
           item.HypotheticalSize = item.ConstrainedSize(item.BaseSize);
           items.push_back(krys::move(item));
@@ -10501,14 +10549,23 @@ namespace krys::web::layout
           css::used::ContentAlignmentContext {isColumn ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
                                               style.GetWritingMode(), reversed});
         // The ascent of an item aligned by its baseline: its first or last line's baseline, or else its
-        // synthesized one (within it, for a scroll container), and in a column its cross start margin.
-        auto ascentOf = [&](const FlexItemLayout &item)
+        // synthesized one (within it, for a scroll container); in a column, along its lines, from its cross
+        // start, which `last baseline` items and those running the other way aren't aligned at.
+        auto ascentOf = [&](FlexItemLayout &item)
         {
           const auto &margin = item.Edges.Margin;
           if (isColumn)
           {
-            return crossFlipped ? margin.Right : margin.Left;
+            auto size = item.Fragment.BorderBoxRect.Size();
+            auto baseline = GridItemBaselineIn(
+              container, *item.Box, css::GridTrackSizingDirection::Columns, item.Alignment.Position(),
+              {size.Width(), size.Height(), item.FirstBaseline, item.LastBaseline, item.FirstBaselineAcross,
+               item.LastBaselineAcross},
+              crossFlipped ? margin.Right : margin.Left, crossFlipped ? margin.Left : margin.Right);
+            item.IsBaselineFromEnd = baseline.IsFromEnd;
+            return baseline.IsFromEnd ? item.CrossMarginBoxSize() - baseline.Ascent : baseline.Ascent;
           }
+          item.IsBaselineFromEnd = item.Alignment.Position() == css::used::SelfPosition::LastBaseline;
           auto isBaseline = item.Alignment.Position() == css::used::SelfPosition::Baseline;
           auto height = item.Fragment.BorderBoxRect.Height();
           auto own = (isBaseline ? item.FirstBaseline : item.LastBaseline)
@@ -10566,7 +10623,7 @@ namespace krys::web::layout
           {
             const auto &itemStyle = item.Box->Style();
             // Its content's width, and its own through a ratio, may come from its flexed height.
-            auto marksIndefinite = MarkIndefiniteFlexedHeight(item, definiteHeight);
+            auto marksIndefinite = MarkIndefiniteFlexedHeight(item, percentageHeight);
             if (isColumn && WidthsMayDependOnHeight(*item.Box))
             {
               auto contentHeight =
@@ -10574,7 +10631,7 @@ namespace krys::web::layout
               item.CrossSize =
                 WithKnownHeights(*item.Box, {null, contentHeight}, [&] { return columnItemWidth(item); });
             }
-            auto laidOut = LayOutFlexedItem(item, width, definiteHeight, null, floats);
+            auto laidOut = LayOutFlexedItem(item, width, percentageHeight, null, floats);
             auto &margin = item.Edges.Margin;
             auto setAutoMargin = [&](const auto &marginStyle, LayoutUnit &used)
             {
@@ -10601,6 +10658,8 @@ namespace krys::web::layout
               isColumn ? laidOut.Fragment.BorderBoxRect.Height() : laidOut.Fragment.BorderBoxRect.Width();
             item.FirstBaseline = laidOut.FirstBaseline;
             item.LastBaseline = laidOut.LastBaseline;
+            item.FirstBaselineAcross = laidOut.FirstBaselineAcross;
+            item.LastBaselineAcross = laidOut.LastBaselineAcross;
             item.ContentHeight = isColumn ? 0_lu : FlowContentHeight(*item.Box, laidOut, item.Edges);
             mainOffset += startMargin;
             item.MainOffset = mainOffset;
@@ -10635,7 +10694,7 @@ namespace krys::web::layout
             auto ascent = ascentOf(item);
             item.Ascent = ascent;
             maxDescent = std::max(maxDescent, item.CrossMarginBoxSize() - ascent);
-            auto &kindAscent = isBaseline ? maxAscent : maxLastAscent;
+            auto &kindAscent = item.IsBaselineFromEnd ? maxLastAscent : maxAscent;
             kindAscent = std::max(kindAscent, ascent);
             item.LineContribution = kindAscent + maxDescent;
             lineSize = std::max(lineSize, item.LineContribution);
@@ -10748,6 +10807,11 @@ namespace krys::web::layout
               - borderAndPadding;
             auto size = BlockLayoutClamp(isStretched ? lineSize : sizeInLine(sizeStyle).value_or(current),
                                          sizeInLine(minStyle), sizeInLine(maxStyle));
+            if (isColumn && child.Style().Display() == css::computed::Display::Table)
+            {
+              // A table is never narrower than its content.
+              size = std::max(size, ContentIntrinsicWidths(child).Minimum);
+            }
             // A row's items' heights are definite once they're stretched.
             if (isColumn && size == current)
             {
@@ -10761,6 +10825,8 @@ namespace krys::web::layout
             auto relaidOut = LayOutFlexedItem(item, width, definiteHeight, innerSize, floats);
             item.FirstBaseline = relaidOut.FirstBaseline;
             item.LastBaseline = relaidOut.LastBaseline;
+            item.FirstBaselineAcross = relaidOut.FirstBaselineAcross;
+            item.LastBaselineAcross = relaidOut.LastBaselineAcross;
             item.Fragment = krys::move(relaidOut.Fragment);
             if (item.Ascent)
             {
@@ -10776,21 +10842,21 @@ namespace krys::web::layout
         // @see https://drafts.csswg.org/css-align-3/#align-by-baseline
         for (auto &line : lines)
         {
-          for (auto position : {css::used::SelfPosition::Baseline, css::used::SelfPosition::LastBaseline})
+          for (auto fromEnd : {false, true})
           {
             auto groupAscent = 0_lu;
             for (const auto &item : line.Items)
             {
-              if (item.Ascent && item.Alignment.Position() == position)
+              if (item.Ascent && item.IsBaselineFromEnd == fromEnd)
               {
                 groupAscent = std::max(groupAscent, *item.Ascent);
               }
             }
-            auto towardsEnd = (position == css::used::SelfPosition::Baseline) == wrapReverse;
+            auto towardsEnd = fromEnd != wrapReverse;
             auto roomAfter = LayoutUnit::Max();
             for (auto &item : line.Items)
             {
-              if (item.Ascent && item.Alignment.Position() == position)
+              if (item.Ascent && item.IsBaselineFromEnd == fromEnd)
               {
                 item.CrossOffset = groupAscent - *item.Ascent;
                 roomAfter =
@@ -10801,7 +10867,7 @@ namespace krys::web::layout
             {
               for (auto &item : line.Items)
               {
-                if (item.Ascent && item.Alignment.Position() == position)
+                if (item.Ascent && item.IsBaselineFromEnd == fromEnd)
                 {
                   item.CrossOffset += roomAfter;
                 }
@@ -11506,14 +11572,25 @@ namespace krys::web::layout
           }
           return TableContentHeight(table, size, verticalBorderAndPadding, containingBlockHeight);
         };
-        auto specifiedHeight = std::max(heightFromStyle(style.LogicalHeight()).value_or(0_lu),
-                                        givenHeight ? heightInside(*givenHeight) : 0_lu);
+        // A flex item's main size is what it's flexed to, whatever its style says, and its grid's alone.
+        auto isFlexedHeight = givenHeight && table.IsFlexItem()
+                              && css::computed::IsColumnDirection(table.Parent().Style().FlexDirection())
+                                   != BlockLayoutIsOrthogonal(table);
+        auto measuresContentHeight = _autoHeightBoxes.contains(&table);
+        auto specifiedHeight = measuresContentHeight ? 0_lu
+                               : isFlexedHeight
+                                 ? std::max(0_lu, *givenHeight - verticalBorderAndPadding)
+                                 : std::max(heightFromStyle(style.LogicalHeight()).value_or(0_lu),
+                                            givenHeight ? heightInside(*givenHeight) : 0_lu);
         if (aspectRatio && !TableSpecifiesHeight(table) && !givenHeight)
         {
           specifiedHeight = std::max(0_lu, aspectRatio->HeightFor(width) - verticalBorderAndPadding);
         }
-        specifiedHeight = BlockLayoutClamp(specifiedHeight, heightFromStyle(style.LogicalMinHeight()),
-                                           heightFromStyle(style.LogicalMaxHeight()));
+        if (!measuresContentHeight)
+        {
+          specifiedHeight = BlockLayoutClamp(specifiedHeight, heightFromStyle(style.LogicalMinHeight()),
+                                             heightFromStyle(style.LogicalMaxHeight()));
+        }
         if (auto extra = specifiedHeight - totalRowGroupHeight; extra > 0 && grid.FirstBody)
         {
           const auto &body = grid.RowGroups[*grid.FirstBody];
