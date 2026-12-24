@@ -371,9 +371,20 @@ namespace krys::web::layout
     }
     if (offset + height > columnBottom)
     {
-      return FindsBetterBreak(appeal, offset + height - columnBottom)
-               ? offset
-               : EnterColumn(columnBottom, columnBottom - offset);
+      if (FindsBetterBreak(appeal, offset + height - columnBottom))
+      {
+        return offset;
+      }
+      if (appeal == BreakAppeal::LastResort && IsConfined())
+      {
+        // It's first in a box that ends in this column, and stays there with it.
+        ReachTo(columnBottom);
+        RecordShortage(offset + height - columnBottom);
+        _overflows.push_back({columnBottom, offset + height});
+        _position._hasOverflowed = true;
+        return offset;
+      }
+      return EnterColumn(columnBottom, columnBottom - offset);
     }
     ExtendFirstRun(offset, offset + height, appealInColumnBefore.value_or(appeal));
     ReachTo(offset + height);
@@ -491,7 +502,11 @@ namespace krys::web::layout
     {
       return offset;
     }
-    // What comes next can't have the flow break in what overflows the box.
+    // What overflows the box isn't in what holds that, nor does what comes next have the flow break in it.
+    while (!_overflows.empty() && _overflows.back().ColumnBottom >= offset)
+    {
+      _overflows.pop_back();
+    }
     while (!_breakPoints.empty() && _breakPoints.back().Offset > offset)
     {
       _breakPoints.pop_back();
@@ -598,6 +613,21 @@ namespace krys::web::layout
   void ColumnFlow::BeginAvoidingBreaks() noexcept
   {
     _avoidedBreaks.push_back(_breakPoints.size());
+  }
+
+  Maybe<ColumnFlow::Confinement> ColumnFlow::BeginConfinement(bool isConfined) noexcept
+  {
+    auto outer = _confinement;
+    if (isConfined)
+    {
+      _confinement = Confinement {_breakPoints.size(), ColumnBottomFrom(_position._columnTop)};
+    }
+    return outer;
+  }
+
+  bool ColumnFlow::IsConfined() const noexcept
+  {
+    return _confinement && _confinement->ColumnBottom == ColumnBottomFrom(_position._columnTop);
   }
 
   void ColumnFlow::EndAvoidingBreaks() noexcept
@@ -890,7 +920,11 @@ namespace krys::web::layout
   {
     const BreakPoint *better = nullptr;
     auto avoidedBreaks = _avoidedBreaks.size();
-    for (auto index = _breakPoints.size(); index-- > _position._firstBreakPoint;)
+    // What comes first in a box that ends in this column doesn't take that along to the next.
+    auto first = std::max(_position._firstBreakPoint, appeal == BreakAppeal::LastResort && IsConfined()
+                                                        ? _confinement->FirstBreakPoint
+                                                        : size_t {0});
+    for (auto index = _breakPoints.size(); index-- > first;)
     {
       // Next to a break point outside a box that avoids breaks, the best one in it is avoided.
       for (; avoidedBreaks && index < _avoidedBreaks[avoidedBreaks - 1]; --avoidedBreaks)

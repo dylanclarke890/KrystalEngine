@@ -3351,6 +3351,11 @@ namespace krys::web::layout
       {
         return true;
       }
+      // Rows and row groups have no overflow of their own.
+      if (box.IsInternalTableBox() && !box.IsTableCell())
+      {
+        return false;
+      }
       switch (BlockLayoutBlockOverflow(style))
       {
         case css::computed::Overflow::Auto:
@@ -5743,6 +5748,15 @@ namespace krys::web::layout
           {
             columnFlow.BeginAvoidingBreaks();
           }
+          // What's in a box that's as high as it says, and has room for that, doesn't take it along when it
+          // hasn't itself.
+          auto height = child.IsTableCell() || IsBlockLayoutTable(child)
+                          ? null
+                          : ContentHeightFromStyle(child, child.Style().LogicalHeight(), null, edges);
+          auto isConfined = height && !columnFlow.StartsColumn(columnFlowTop + top)
+                            && columnFlowTop + top + *height + edges.VerticalBorderAndPadding()
+                                 <= columnFlow.EndOfColumnAt(columnFlowTop + top);
+          auto outerConfinement = columnFlow.BeginConfinement(isConfined);
           auto laidOut = layOut(top);
           while (columnFlow.RestartsAfter(contentPosition))
           {
@@ -5751,6 +5765,7 @@ namespace krys::web::layout
             undo();
             laidOut = layOut(top);
           }
+          columnFlow.EndConfinement(outerConfinement);
           if (!columnFlow.IsRestarting() && !PaginatingColumns(child))
           {
             // What it has in columns of its own is in the flow as a whole, broken into rows where it needs to
@@ -6253,6 +6268,7 @@ namespace krys::web::layout
           _lineClamp = lineClamp;
           _textBoxTrim = textBoxTrim;
         };
+        auto itemAppeal = BreakAppeal::Allowed;
         auto placeAt = [&](const ColumnRowItem &item, LayoutUnit top, Maybe<LayoutUnit> height)
         {
           undo();
@@ -6261,12 +6277,13 @@ namespace krys::web::layout
           columns.ParallelBoxes.push_back(item.Box);
           auto start = columnFlow.BeginFloat(containerTop + top - marginAbove);
           placed.LaidOut = LayoutInColumns(
-            columnFlow, *item.Box, item.ContainingBlockWidth, containerTop, top, BreakAppeal::Allowed,
+            columnFlow, *item.Box, item.ContainingBlockWidth, containerTop, top, itemAppeal,
             [&](LayoutUnit laidOutTop) { return LayOutRowItem(item, laidOutTop, height); }, undo,
             marginAbove);
           auto borderBottom = containerTop + placed.LaidOut.Fragment.BorderBoxRect.MaxY();
           auto bottom = columnFlow.Continue(borderBottom);
-          placed.Overflow = borderBottom - bottom;
+          // What it says it holds beyond its columns isn't in its own height.
+          placed.Overflow = std::max(borderBottom - bottom, columns.Placements.Blocks[item.Box].Overflow);
           placed.End = columnFlow.EndOfMargin(bottom, bottom + item.Margin.Bottom) - containerTop;
           placed.MarginCut = bottom + item.Margin.Bottom - containerTop - placed.End;
           placed.Extent = columnFlow.EndFloat(krys::move(start));
@@ -6277,6 +6294,7 @@ namespace krys::web::layout
         // How far down the items that span several rows have the last of them end.
         List<LayoutUnit> rowEnds;
         rowEnds.resize(rows.size(), LayoutUnit::Min());
+        auto overflowOfRows = 0_lu;
         for (size_t index = 0; index < rows.size(); ++index)
         {
           auto &row = rows[index];
@@ -6299,6 +6317,9 @@ namespace krys::web::layout
           auto appeal = !index && gap <= 0 && !hasContentBefore ? BreakAppeal::LastResort
                         : breakBefore == ColumnBreak::Avoid     ? BreakAppeal::Avoided
                                                                 : BreakAppeal::Allowed;
+          // The first row of a container that ends in this column stays there with it.
+          itemAppeal = appeal == BreakAppeal::LastResort && columnFlow.IsConfined() ? BreakAppeal::LastResort
+                                                                                    : BreakAppeal::Allowed;
           List<PlacedColumnRowItem> placedItems;
           auto top = PlaceRowTogether(
             columnFlow, forcedTop ? *forcedTop : EndOfRowGap(columnFlow, containerTop + end, gap, !index),
@@ -6399,10 +6420,12 @@ namespace krys::web::layout
           if (overflow > 0)
           {
             columnFlow.TakeOverflow(columnFlow.EndOfColumnAt(containerTop + rowTop), overflow);
+            overflowOfRows += overflow;
           }
           row.Top = rowTop;
           row.Height = end - rowTop;
         }
+        columns.Placements.Blocks[&container].Overflow = overflowOfRows;
         _breaksAfterRows.insert_or_assign(&container, breakAfter);
         return end;
       }

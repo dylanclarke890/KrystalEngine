@@ -118,6 +118,14 @@ namespace krys::web::layout
       KRYS_NODISCARD ColumnPlace ColumnByIndex(uint32 index) const noexcept;
     };
 
+    /// @brief A box that ends in the column it starts in: where the break points in it start, and where that
+    /// column ends.
+    struct Confinement
+    {
+      size_t FirstBreakPoint {0};
+      LayoutUnit ColumnBottom;
+    };
+
     using RoomBelow = Func<Maybe<LayoutUnit>(LayoutUnit)>;
 
     /// @brief A place where the flow has been found to break, before something that had come already.
@@ -313,6 +321,9 @@ namespace krys::web::layout
     List<Overflow> _overflows;
     List<OutOfFlow> _outOfFlows;
 
+    /// @brief The innermost box being laid out that ends in the column it starts in, whatever is in it.
+    Maybe<Confinement> _confinement {};
+
   public:
     /// @brief The flow of a container with @p columnCount columns, in @p setCount sets, in a content box
     /// @p availableHeight high, if that's definite (or 0), and @p maximumHeight at most, which are balanced
@@ -415,6 +426,18 @@ namespace krys::web::layout
 
     /// @brief Ends the last such box to start.
     void EndAvoidingBreaks() noexcept;
+
+    /// @brief Starts the content of a box, which has the flow break nowhere before that if @p isConfined:
+    /// the box ends in the column it starts in. Returns what to give `EndConfinement`.
+    KRYS_NODISCARD Maybe<Confinement> BeginConfinement(bool isConfined) noexcept;
+
+    /// @brief Whether what comes next is in a box that ends in the column the flow has got to.
+    KRYS_NODISCARD bool IsConfined() const noexcept;
+
+    void EndConfinement(Maybe<Confinement> outer) noexcept
+    {
+      _confinement = outer;
+    }
 
     /// @brief Starts the flow of a float's content, from the top of its margin box at @p offset: a flow
     /// parallel to the one around it, that breaks by itself.

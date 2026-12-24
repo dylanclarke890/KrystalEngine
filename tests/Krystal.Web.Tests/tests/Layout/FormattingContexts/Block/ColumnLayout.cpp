@@ -6139,4 +6139,190 @@ namespace krys::web::layout::tests
        u8R"html(<p rects="" style='break-before:column'>ab</p></div></div>)html"
        u8R"html(<p rects="110 35 90 20">ab</p></div>)html"});
   }
+
+  TEST_CASE("ColumnLayout: tall content stays with a box that ends in its column",
+            "[Layout][ColumnLayout][css-break-3:unforced-breaks]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30 | 110 0 90 0" style='height:30px;'>)html"
+       u8R"html(<div rects="0 60 90 60" style='height:60px;contain:size'></div>)html"
+       u8R"html(<div rects="110 0 90 50" style='height:50px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 80 90 10 | 110 0 90 0" style='height:10px;'>)html"
+       u8R"html(<p rects="0 80 90 20 | 110 0 90 40">ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 10" style='height:10px;'><p rects="110 0 90 80" )html"
+       u8R"html(style='orphans:2;widows:2'>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 10 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30 | 110 0 90 0" style='height:30px;'>)html"
+       u8R"html(<div rects="110 0 20 60" style='float:left;width:20px;height:60px;contain:size'>)html"
+       u8R"html(</div></div><p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 35" style='height:30px;padding-top:5px'>)html"
+       u8R"html(<div rects="0 65 90 60" style='height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30 | 110 0 90 0" style='height:30px;'>)html"
+       u8R"html(<p rects="0 60 90 20">ab</p><div rects="110 0 90 60" style='height:60px;)html"
+       u8R"html(contain:size'></div></div><p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 45" style='height:45px;'><div rects="110 0 90 60" )html"
+       u8R"html(style='height:60px;contain:size'></div></div><p rects="110 45 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30"><div rects="0 60 90 30" style='height:30px;'>)html"
+       u8R"html(<div rects="0 60 90 60" style='height:60px;contain:size'></div></div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30" style='height:30px;break-inside:avoid'>)html"
+       u8R"html(<div rects="0 60 90 60" style='height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30" class=f style='height:30px;align-items:flex-start'>)html"
+       u8R"html(<div rects="0 60 0 60" style='height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 20"><div rects="0 60 90 30" style='height:30px'>)html"
+       u8R"html(<div rects="0 60 90 60" style='height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 35" style='padding-bottom:5px'>)html"
+       u8R"html(<div rects="0 60 90 30" style='height:30px'><div rects="0 60 90 60" )html"
+       u8R"html(style='height:60px;contain:size'></div></div></div><p rects="110 0 90 20">ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 35" style='height:35px'><div rects="0 60 90 30" )html"
+       u8R"html(style='height:30px'><div rects="0 60 90 60" style='height:60px;contain:size'></div>)html"
+       u8R"html(</div></div><p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30"><div rects="0 60 90 30">)html"
+       u8R"html(<div rects="0 60 90 30" style='height:30px'><div rects="0 60 90 60" )html"
+       u8R"html(style='height:60px;contain:size'></div></div></div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30" style='display:flow-root'>)html"
+       u8R"html(<div rects="0 60 90 30" style='height:30px'><div rects="0 60 90 60" )html"
+       u8R"html(style='height:60px;contain:size'></div></div></div><p rects="110 0 90 20">ab</p>)html"
+       u8R"html(</div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 10" style='height:10px;'><p rects="110 0 90 )html"
+       u8R"html(60">ab<br>ab<br>ab</p></div><p rects="110 10 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 10" style='height:10px;'><p rects="110 0 90 80" )html"
+       u8R"html(style='orphans:2;widows:2'>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 10 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 30" style='height:30px;'><div rects="110 0 20 60" )html"
+       u8R"html(style='float:left;width:20px;height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 30 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 20 | 110 0 90 10" style='height:30px;'>)html"
+       u8R"html(<p rects="0 60 90 20">ab</p><div rects="110 0 90 60" style='height:60px;)html"
+       u8R"html(contain:size'></div></div><p rects="110 10 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 65"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 45" style='height:45px;'><div rects="110 0 90 60" )html"
+       u8R"html(style='height:60px;contain:size'></div></div><p rects="110 45 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 30"><div rects="110 0 90 30" style='height:30px;'>)html"
+       u8R"html(<div rects="110 0 90 60" style='height:60px;contain:size'></div></div></div>)html"
+       u8R"html(<p rects="110 30 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 30" style='height:30px;break-inside:avoid'>)html"
+       u8R"html(<div rects="110 0 90 60" style='height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 30 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 30" class=f style='height:30px;align-items:flex-start'>)html"
+       u8R"html(<div rects="110 0 0 60" style='height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 30 90 20">ab</p></div>)html"});
+    // Balancing leaves these a little higher than Chrome's.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 120"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 30 | 110 0 90 0" style='height:30px;'>)html"
+       u8R"html(<div rects="0 60 90 60" style='height:60px;contain:size'></div>)html"
+       u8R"html(<div rects="110 0 90 50" style='height:50px;contain:size'></div></div>)html"
+       u8R"html(<p rects="0 90 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 65"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 35" style='height:30px;padding-top:5px'>)html"
+       u8R"html(<div rects="110 5 90 60" style='height:60px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 35 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: rows are as high as content that columns can't break",
+            "[Layout][ColumnLayout][css-break-3:unforced-breaks]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 150 | 220 0 90 130" class=g>)html"
+       u8R"html(<div rects="110 0 90 150" style='height:150px;contain:size'></div>)html"
+       u8R"html(<div rects="220 0 90 130" style='height:130px;contain:size'></div></div>)html"
+       u8R"html(<p rects="330 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<table rects="0 40 20 60 | 110 0 20 80"><tbody rects="0 40 20 60 | 110 0 20 80" )html"
+       u8R"html(style='overflow:scroll'><tr rects="0 40 20 60 | 110 0 20 80">)html"
+       u8R"html(<td rects="0 40 20 60 | 110 0 20 80">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</table>)html"
+       u8R"html(<p rects="110 80 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 170"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 150" class=f><div rects="110 0 0 150" style='height:150px;)html"
+       u8R"html(contain:size'></div><p rects="110 0 20 150">ab</p></div>)html"
+       u8R"html(<p rects="110 150 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 170"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 20 150"><tr rects="110 0 20 150"><td rects="110 0 0 150">)html"
+       u8R"html(<div rects="110 0 0 150" style='height:150px;contain:size'></div>)html"
+       u8R"html(<td rects="110 0 20 150">ab</table><p rects="110 150 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<table rects="0 40 20 60 | 110 0 20 80"><tbody rects="0 40 20 60 | 110 0 20 80" )html"
+       u8R"html(style='overflow:scroll'><tr rects="0 40 20 60 | 110 0 20 80">)html"
+       u8R"html(<td rects="0 40 20 60 | 110 0 20 80">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</table>)html"
+       u8R"html(<p rects="110 80 90 20">ab</p></div>)html"});
+    // Chrome's have empty parts in the next column too.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 150" class=f><div rects="110 0 0 150" style='height:150px;)html"
+       u8R"html(contain:size'></div><p rects="110 0 20 100">ab</p></div>)html"
+       u8R"html(<p rects="220 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<table rects="110 0 20 150"><tr rects="110 0 20 100"><td rects="110 0 0 150">)html"
+       u8R"html(<div rects="110 0 0 150" style='height:150px;contain:size'></div>)html"
+       u8R"html(<td rects="110 0 20 100">ab</table><p rects="220 0 90 20">ab</p></div>)html"});
+    // Balanced columns needn't hold them both in one.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 190"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 150 | 110 0 90 130" class=g>)html"
+       u8R"html(<div rects="0 40 90 150" style='height:150px;contain:size'></div>)html"
+       u8R"html(<div rects="110 0 90 130" style='height:130px;contain:size'></div></div>)html"
+       u8R"html(<p rects="110 130 90 20">ab</p></div>)html"});
+  }
 }
