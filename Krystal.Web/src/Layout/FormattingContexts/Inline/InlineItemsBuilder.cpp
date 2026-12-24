@@ -522,10 +522,10 @@ namespace krys::web::layout
     }
   }
 
-  InlineItemsBuilder::InlineItemsBuilder(InlineContentCache &inlineContentCache,
-                                         const ElementBox &root) noexcept
+  InlineItemsBuilder::InlineItemsBuilder(InlineContentCache &inlineContentCache, const ElementBox &root,
+                                         bool isForFirstLine) noexcept
       : _inlineContentCache(inlineContentCache), _root(root),
-        _hasTextAutospace(!root.Style().TextAutospace().IsNoAutospace())
+        _hasTextAutospace(!root.Style().TextAutospace().IsNoAutospace()), _isForFirstLine(isForFirstLine)
   {
   }
 
@@ -826,7 +826,9 @@ namespace krys::web::layout
         }
         else if (auto *inlineTextBox = DynamicDowncast<InlineTextBox>(*layoutBox))
         {
-          HandleTextContent(*inlineTextBox, inlineItemList, partialContentOffset(*inlineTextBox));
+          const auto *firstLineText = _isForFirstLine ? inlineTextBox->FirstLineText() : nullptr;
+          HandleTextContent(firstLineText ? *firstLineText : *inlineTextBox, inlineItemList,
+                            partialContentOffset(*inlineTextBox));
         }
         else if (layoutBox->IsAtomicInlineBox() || layoutBox->IsLineBreakBox())
         {

@@ -9129,11 +9129,241 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
 
   // FIXME: It's placed right below the float it clears, even partway down the line, over its text.
   TEST_CASE("BlockLayout: a cleared float that doesn't fit on its line goes below it",
-            "[!shouldfail][Layout][BlockLayout][css2:float-position]")
+            "[Layout][BlockLayout][css2:float-position]")
   {
     CheckBlockLayoutRects(
       u8"div { width: 90px; line-height: 20px } p { margin: 0 } i, b { float: left }",
       {u8R"html(<div><i style="width: 20px; height: 50px"></i><p>a<br>a<br>a)html"
        u8R"html(<b rect="0 60 40 10" style="clear: left; width: 40px; height: 10px"></b><br>a</p></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: text is transformed on first lines as they say",
+            "[Layout][BlockLayout][css-pseudo-4:first-line-styling]")
+  {
+    // Lines break as wide as that has them, and what's left goes on as it is.
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">One <span rect="39.109375 1 )html"
+       u8R"html(37.3125 17">two</span> three <span rect="40.90625 21 32.890625 17">Four</span> f)html"
+       u8R"html(ive six <span rect="24 41 42.6875 17">seven</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">stra&#223;e <span rect="79.1)html"
+       u8R"html(25 1 25.765625 17">&#64257;n</span> three <span rect="40.90625 21 22.234375 17">)html"
+       u8R"html(&#233;t&#233;</span> five six seven</p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 60"><div rect="0 0 120 60"><p rect="0 0 120 60">one t)html"
+       u8R"html(wo three four five six</p></div></div>)html",
+       u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">one<br>two <span rect="29.34)html"
+       u8R"html(375 21 36.46875 17">three</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40"><span rect="0 1 76.4375 17">)html"
+       u8R"html(one two</span> <span rect="0 21 68.484375 17">three four</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60"><i rect="0 0 50 30" style="f)html"
+       u8R"html(loat:left;width:50px;height:30px"></i>one <span rect="50 21 24.890625 17">two</s)html"
+       u8R"html(pan> three <span rect="0 41 27.5625 17">four</span> five</p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">one <b rect="39.109375 5 40 )html"
+       u8R"html(10" style="display:inline-block;width:40px;height:10px"></b> <span rect="0 21 24)html"
+       u8R"html(.890625 17">two</span> three <span rect="70.25 21 27.5625 17">four</span></p></d)html"
+       u8R"html(iv>)html",
+       u8R"html(<div class=t rect="0 0 120 20"><p rect="0 0 120 20">one <span rect="39.109375 1 )html"
+       u8R"html(37.3125 17">two</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">one <span rect="39.109375 1 )html"
+       u8R"html(19.609375 17">&#1488;&#1489;</span> two <span rect="0 21 36.46875 17">three</spa)html"
+       u8R"html(n></p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: lowercase })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">One <span rect="31.140625 1 )html"
+       u8R"html(24.890625 17">two</span> three <span rect="0 21 32.890625 17">Four</span> five s)html"
+       u8R"html(ix <span rect="0 41 42.6875 17">seven</span></p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: capitalize })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">One <span rect="34.6875 1 30)html"
+       u8R"html(.21875 17">two</span> three <span rect="0 21 32.890625 17">Four</span> five six )html"
+       u8R"html(<span rect="0 41 42.6875 17">seven</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">o<span rect="12.4375 1 17.79)html"
+       u8R"html(6875 17">ne</span> <span rect="34.6875 1 30.21875 17">two</span> three<span rect)html"
+       u8R"html(="36.46875 21 27.5625 17">four</span> five</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { width: max-content })html",
+      {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 135.10938 40">one two three<br>four)html"
+       u8R"html(</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } .t::first-line { text-transform: uppercase })html",
+      {u8R"html(<div class=t rect="0 0 120 80"><p rect="0 0 120 60">one <span rect="39.109375 1 )html"
+       u8R"html(37.3125 17">two</span> three four five six</p><p rect="0 60 120 20">one <span re)html"
+       u8R"html(ct="31.140625 61 24.890625 17">two</span></p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p::first-letter { font-si)html"
+      u8R"html(ze: 30px })html",
+      {u8R"html(<div class=t rect="0 0 120 65"><p rect="0 0 120 65">one <span rect="50 6 37.3125)html"
+       u8R"html( 17">two</span> three <span rect="40.90625 26 27.5625 17">four</span> five six</)html"
+       u8R"html(p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { white-space: pre })html",
+      {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">one <span rect="39.109375 1 )html"
+       u8R"html(37.3125 17">two</span>\A three<br><span rect="0 21 27.5625 17">four</span></p></)html"
+       u8R"html(div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { word-break: break-all)html"
+      u8R"html( })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">abcdefghijklmnop<span rect=")html"
+       u8R"html(43.578125 21 14.21875 17">qr</span>stuvwxyz</p></div>)html",
+       u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">&#64257;&#64257;&#64257;&#64)html"
+       u8R"html(257;&#64257;&#64257;&#64257;&#64257;&#64257;<span rect="8 21 8 17">&#64257;</spa)html"
+       u8R"html(n>stuvwxyz</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { overflow-wrap: anywhe)html"
+      u8R"html(re })html",
+      {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">abcdefghijklmnopqrst<span re)html"
+       u8R"html(ct="70.25 21 16.890625 17">uv</span> wx</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { text-align: justify })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">one <span rect="82.671875 1 )html"
+       u8R"html(37.3125 17">two</span> three <span rect="52 21 27.5625 17">four</span> five six<)html"
+       u8R"html(/p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { text-align: right })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">one <span rect="82.671875 1 )html"
+       u8R"html(37.3125 17">two</span> three <span rect="63.078125 21 27.5625 17">four</span> fi)html"
+       u8R"html(ve six</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { text-transform: capit)html"
+      u8R"html(alize })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">one <span rect="39.109375 1 )html"
+       u8R"html(37.3125 17">two</span> three <span rect="46.234375 21 32.890625 17">four</span> )html"
+       u8R"html(five six</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { white-space: pre-wrap)html"
+      u8R"html( })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">one  <span rect="43.5625 1 3)html"
+       u8R"html(7.3125 17">two</span> three  <span rect="45.359375 21 27.5625 17">four</span> fi)html"
+       u8R"html(ve six</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { direction: rtl })html",
+      {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">one <span rect="82.671875 1 )html"
+       u8R"html(37.3125 17">two</span> three <span rect="63.078125 21 27.5625 17">four</span> fi)html"
+       u8R"html(ve</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase; font-size: 20px })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">one <span rect="48.890625 -1)html"
+       u8R"html( 46.640625 22">two</span> three <span rect="40.90625 21 27.5625 17">four</span> )html"
+       u8R"html(five six</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { columns: 2; column-ga)html"
+      u8R"html(p: 0; width: 240px; orphans: 1; widows: 1 })html",
+      {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 240 40">one <span rect="39.109375 1 )html"
+       u8R"html(37.3125 17">two</span> three <span rect="40.90625 21 27.5625 17">four</span> fiv)html"
+       u8R"html(e six</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { text-wrap: balance })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">one <span rect="39.109375 1 )html"
+       u8R"html(37.3125 17">two</span> three <span rect="40.90625 21 27.5625 17">four</span> fiv)html"
+       u8R"html(e six seven</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { hyphens: manual })html",
+      {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 120 40">one tw&shy;o th&shy;ree<span)html"
+       u8R"html( rect="23.125 21 27.5625 17">four</span> five</p></div>)html"});
+    // Chrome leaves out some values here, overrides what's in inline boxes, and has every line of the
+    // content's intrinsic widths transformed.
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: full-width })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">One <span rect="52 1 36 17">)html"
+       u8R"html(two</span> three <span rect="36.46875 21 32.890625 17">Four</span> five six <spa)html"
+       u8R"html(n rect="24 41 42.6875 17">seven</span></p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase full-width })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">One <span rect="52 1 36 17">)html"
+       u8R"html(two</span> three <span rect="36.46875 21 32.890625 17">Four</span> five six <spa)html"
+       u8R"html(n rect="24 41 42.6875 17">seven</span></p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p { text-transform: uppercase } p::first-line { text-transform: none )html"
+      u8R"html(})html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">One <span rect="34.6875 1 24)html"
+       u8R"html(.890625 17">two</span> three <span rect="0 21 45.328125 17">four</span> five six)html"
+       u8R"html( seven</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } span { text-transform: lo)html"
+      u8R"html(wercase })html",
+      {u8R"html(<div class=t rect="0 0 120 60"><p rect="0 0 120 60">One <span rect="39.109375 1 )html"
+       u8R"html(24.890625 17">TWO</span> three <span rect="40.90625 21 27.5625 17">FOUR</span> f)html"
+       u8R"html(ive six seven</p></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { width: min-content })html",
+      {u8R"html(<div class=t rect="0 0 120 80"><p rect="0 0 36.46875 80">one two three four</p><)html"
+       u8R"html(/div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.t { width: 120px; font: 16px/20px 'Liberation Sans'; font-kerning: none } p { m)html"
+      u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { width: max-content })html",
+      {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 128.0625 40">one<br>four five six se)html"
+       u8R"html(ven</p></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: floats that clear others partway down a line go below it",
+            "[Layout][BlockLayout][css2:float-position]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(div.t { width: 90px; font: 16px/20px 'Liberation Sans' } p { margin: 0 } i, b { )html"
+      u8R"html(float: left })html",
+      {u8R"html(<div class=t rect="0 0 90 80"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 80">a<br>a<br><span rect="20 41 8.890625 17">a</span><b rec)html"
+       u8R"html(t="0 60 40 10" style='clear:left;width:40px;height:10px;'></b><br><span rect="40)html"
+       u8R"html( 61 8.890625 17">a</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 40"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 40"><span rect="20 1 8.890625 17">a</span><b rect="0 50 40 )html"
+       u8R"html(10" style='clear:left;width:40px;height:10px;'></b><br><span rect="20 21 8.89062)html"
+       u8R"html(5 17">a</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 80"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 80">a<br>a<br><b rect="0 50 40 10" style='clear:left;width:)html"
+       u8R"html(40px;height:10px;'></b><span rect="40 41 8.890625 17">a</span><br><span rect="0 )html"
+       u8R"html(61 8.890625 17">a</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 80"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 80">a<br>a<br><span rect="20 41 35.59375 17">aaaa</span><b )html"
+       u8R"html(rect="0 60 40 10" style='clear:left;width:40px;height:10px;'></b><br><span rect=)html"
+       u8R"html("40 61 8.890625 17">a</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 80"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 80">a<br>a<br><span rect="60 41 8.890625 17">a</span><b rec)html"
+       u8R"html(t="20 40 40 10" style='clear:right;width:40px;height:10px;'></b><br><span rect=")html"
+       u8R"html(0 61 8.890625 17">a</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 80"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 80">a<br>a<br><span rect="20 41 8.890625 17">a</span><b rec)html"
+       u8R"html(t="50 60 40 10" style='clear:both;width:40px;height:10px;float:right'></b><br><s)html"
+       u8R"html(pan rect="0 61 8.890625 17">a</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 80"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 80">a<br>a<br><span rect="20 41 8.890625 17">a</span><b rec)html"
+       u8R"html(t="0 60 40 10" style='clear:left;width:40px;height:10px;'></b> <span>a b c d e f)html"
+       u8R"html( g</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 60"><i rect="0 0 20 50" style='width:20px;height:50px')html"
+       u8R"html(></i><p rect="0 0 90 60">a<br>a<br><span rect="20 41 8.890625 17">a</span><b rec)html"
+       u8R"html(t="0 60 40 10" style='clear:left;width:40px;height:10px;'></b><b rect="40 60 20 )html"
+       u8R"html(10" style='width:20px;height:10px'></b> <span rect="33.34375 41 48.03125 17">a b)html"
+       u8R"html( c d</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 80"><i rect="0 0 20 60" style='width:20px;height:60px')html"
+       u8R"html(></i><p rect="0 0 90 80">a<br>a<br><span rect="20 41 8.890625 17">a</span><b rec)html"
+       u8R"html(t="0 60 40 10" style='clear:left;width:40px;height:10px;'></b><br><span rect="40)html"
+       u8R"html( 61 8.890625 17">a</span></p></div>)html",
+       u8R"html(<div class=t rect="0 0 90 100"><i rect="0 0 20 45" style='width:20px;height:45px)html"
+       u8R"html('></i><p rect="0 0 90 100">a<br>a<br><span rect="20 41 8.890625 17">a</span><b r)html"
+       u8R"html(ect="0 60 40 30" style='clear:left;width:40px;height:30px;'></b><br><span>a a a )html"
+       u8R"html(a a</span></p></div>)html"});
   }
 }

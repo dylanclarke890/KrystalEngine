@@ -52,10 +52,15 @@ namespace krys::web::layout
 
     bool _contentRequiresVisualReordering {false};
     bool _hasTextAutospace;
+
+    /// @brief Whether the items are for the first line, with the text that has.
+    bool _isForFirstLine;
+
     Maybe<bool> _textContentPopulatedFromCache;
 
   public:
-    InlineItemsBuilder(InlineContentCache &inlineContentCache, const ElementBox &root) noexcept;
+    InlineItemsBuilder(InlineContentCache &inlineContentCache, const ElementBox &root,
+                       bool isForFirstLine = false) noexcept;
 
     void Build(InlineItemPosition startPosition) noexcept;
 

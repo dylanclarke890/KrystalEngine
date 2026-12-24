@@ -1962,6 +1962,17 @@ namespace krys::web::layout
     {
       return false;
     }
+    // One that clears the floats beside the line would come down in the middle of it, over its content, so it
+    // goes below the line.
+    // @see https://www.w3.org/TR/CSS2/visuren.html#float-position
+    if (floatBox.HasFloatClear() && _line.HasContent())
+    {
+      auto top = floatingContext.MarginBoxRectInRootDirection(boxGeometry).Top().ToFloat();
+      if (top > _lineLogicalRect.Top() && top < _lineLogicalRect.Bottom())
+      {
+        return false;
+      }
+    }
 
     auto placeFloatBox = [&]
     {

@@ -1058,7 +1058,7 @@ namespace krys::boo::tests
       u8R"html(margin: 0 0 4px } .i::first-letter { color: crimson; font-size: 22px; background: #fdd; )html"
       u8R"html(border: 1px solid; padding: 0 2px } .f::first-letter { float: left; font-size: 34px; color: )html"
       u8R"html(navy; margin-right: 4px } .n::first-letter { initial-letter: 3; )html"
-      u8R"html(color: teal; font-weight: bold } .l::first-line { color: purple; text-transform: uppercase } )html"
+      u8R"html(color: teal; font-weight: bold } .l::first-line { color: purple } )html"
       u8R"html(.l::first-letter { font-size: 20px; background: #dfd } .u { text-transform: uppercase } )html"
       u8R"html(.u::first-letter { text-transform: none; color: crimson }</style><p class=i>"Quoted," its )html"
       u8R"html(letter takes its punctuation.</p><p class=f>Floated first letters sit beside the lines they )html"
@@ -8512,11 +8512,17 @@ namespace krys::boo::tests
 
   // FIXME: Text is transformed before it's known what's on the first line.
   TEST_CASE("FragmentPainting: a first line's text is transformed as it says",
-            "[FragmentPainting][css-pseudo-4:first-line-styling][!shouldfail]")
+            "[FragmentPainting][css-pseudo-4:first-line-styling]")
   {
-    CheckScenesPaintLike("first-line-transform",
-                         {{u8"<style>p::first-line{text-transform:uppercase}</style><p>first<br>second</p>",
-                           u8"<p>FIRST<br>second</p>"}});
+    CheckScenesPaintLike(
+      "first-line-transform",
+      {{u8"<style>p::first-line{text-transform:uppercase}</style><p>first<br>second</p>",
+        u8"<p>FIRST<br>second</p>"},
+       {u8"<style>p::first-line{text-transform:uppercase}</style><p>\u00df\ufb01n<br>\ufb01n</p>",
+        u8"<p>SSFIN<br>\ufb01n</p>"},
+       {u8"<style>p{text-transform:uppercase}p::first-line{text-transform:capitalize}</style>"
+        u8"<p>one t<b>wo</b><br>three</p>",
+        u8"<p>One T<b>wo</b><br>THREE</p>"}});
   }
 
   TEST_CASE("FragmentPainting: tables, flex containers and grids that columns break",

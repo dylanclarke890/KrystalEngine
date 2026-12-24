@@ -233,7 +233,9 @@ namespace krys::web::layout
     inlineLayoutState.SetLineCountWithInlineContentIncludingNestedBlocks(inlineLayoutState.LineCount());
 
     auto textWrapStyle = Root().Style().TextWrapStyle();
-    if (Root().Style().TextWrapMode() == css::computed::TextWrapMode::Wrap
+    // FIXME: Lines aren't balanced where the first has other text.
+    if (!GetInlineContentCache().FirstLineText()
+        && Root().Style().TextWrapMode() == css::computed::TextWrapMode::Wrap
         && (textWrapStyle == css::computed::TextWrapStyle::Balance
             || textWrapStyle == css::computed::TextWrapStyle::Pretty))
     {
@@ -245,6 +247,15 @@ namespace krys::web::layout
       }
     }
 
+    // The first line can have other text.
+    auto firstLineTextBuilder = Maybe<LineBuilder> {};
+    if (const auto *firstLineText = GetInlineContentCache().FirstLineText(); firstLineText && !previousLine)
+    {
+      firstLineTextBuilder.emplace(*this, constraints.Horizontal(), firstLineText->GetInlineItems().Content(),
+                                   firstLineText->GetTextSpacingContext());
+    }
+    auto *builderOfFirstLineText = firstLineTextBuilder ? &*firstLineTextBuilder : nullptr;
+
     if (TextOnlySimpleLineBuilder::IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(
           inlineItems, inlineLayoutState.GetPlacedFloats())
         && TextOnlySimpleLineBuilder::IsEligibleForSimplifiedInlineLayoutByStyle(Root()))
@@ -252,18 +263,19 @@ namespace krys::web::layout
       auto simplifiedLineBuilder =
         TextOnlySimpleLineBuilder {*this, Root(), constraints.Horizontal(), inlineItemList};
       return LineLayout(simplifiedLineBuilder, inlineItemList, needsLayoutRange, previousLine, constraints,
-                        lineDamage);
+                        lineDamage, builderOfFirstLineText);
     }
     if (RangeBasedLineBuilder::IsEligibleForRangeInlineLayout(*this, needsLayoutRange, inlineItems,
                                                               inlineLayoutState.GetPlacedFloats()))
     {
       auto rangeBasedLineBuilder = RangeBasedLineBuilder {*this, constraints.Horizontal(), inlineItems};
       return LineLayout(rangeBasedLineBuilder, inlineItemList, needsLayoutRange, previousLine, constraints,
-                        lineDamage);
+                        lineDamage, builderOfFirstLineText);
     }
     auto lineBuilder = LineBuilder {*this, constraints.Horizontal(), inlineItemList,
                                     GetInlineContentCache().GetTextSpacingContext()};
-    return LineLayout(lineBuilder, inlineItemList, needsLayoutRange, previousLine, constraints, lineDamage);
+    return LineLayout(lineBuilder, inlineItemList, needsLayoutRange, previousLine, constraints, lineDamage,
+                      builderOfFirstLineText);
   }
 
   std::pair<LayoutUnit, LayoutUnit>
@@ -283,7 +295,8 @@ namespace krys::web::layout
 
     if (!IsEmptyInlineContent(inlineItems.Content()))
     {
-      auto intrinsicWidthHandler = IntrinsicWidthHandler {*this, inlineItems};
+      auto intrinsicWidthHandler =
+        IntrinsicWidthHandler {*this, inlineItems, inlineContentCache.FirstLineText()};
 
       if (!minimumContentSize)
       {
@@ -328,7 +341,8 @@ namespace krys::web::layout
     auto minimumContentSize = InlineLayoutUnit {};
     if (!IsEmptyInlineContent(inlineItems.Content()))
     {
-      minimumContentSize = IntrinsicWidthHandler {*this, inlineItems}.MinimumContentSize();
+      minimumContentSize =
+        IntrinsicWidthHandler {*this, inlineItems, inlineContentCache.FirstLineText()}.MinimumContentSize();
     }
     inlineContentCache.SetMinimumContentSize(minimumContentSize);
     return LayoutUnit::FromFloatCeil(minimumContentSize);
@@ -347,7 +361,8 @@ namespace krys::web::layout
     auto maximumContentSize = InlineLayoutUnit {};
     if (!IsEmptyInlineContent(inlineItems.Content()))
     {
-      auto intrinsicWidthHandler = IntrinsicWidthHandler {*this, inlineItems};
+      auto intrinsicWidthHandler =
+        IntrinsicWidthHandler {*this, inlineItems, inlineContentCache.FirstLineText()};
 
       maximumContentSize = intrinsicWidthHandler.MaximumContentSize();
       if (intrinsicWidthHandler.MaximumIntrinsicWidthLineContent())
@@ -360,12 +375,10 @@ namespace krys::web::layout
     return LayoutUnit::FromFloatCeil(maximumContentSize);
   }
 
-  InlineLayoutResult InlineFormattingContext::LineLayout(AbstractLineBuilder &lineBuilder,
-                                                         const InlineItemList &inlineItemList,
-                                                         InlineItemRange needsLayoutRange,
-                                                         Maybe<PreviousLine> previousLine,
-                                                         const ConstraintsForInlineContent &constraints,
-                                                         const InlineDamage *lineDamage) noexcept
+  InlineLayoutResult InlineFormattingContext::LineLayout(
+    AbstractLineBuilder &lineBuilder, const InlineItemList &inlineItemList, InlineItemRange needsLayoutRange,
+    Maybe<PreviousLine> previousLine, const ConstraintsForInlineContent &constraints,
+    const InlineDamage *lineDamage, AbstractLineBuilder *firstLineTextBuilder) noexcept
   {
     krys_debug_assert(!needsLayoutRange.IsEmpty());
     auto layoutResult = InlineLayoutResult {};
@@ -379,7 +392,8 @@ namespace krys::web::layout
     SetIsOnFirstLine(isFirstFormattedLineCandidate);
     const auto &linePlacement = inlineLayoutState.ParentBlockLayoutState().GetLinePlacement();
     if (!isPartialLayout
-        && ((!linePlacement && CreateDisplayContentForLineFromCachedContent(constraints, layoutResult))
+        && ((!linePlacement && !firstLineTextBuilder
+             && CreateDisplayContentForLineFromCachedContent(constraints, layoutResult))
             || CreateDisplayContentForEmptyInlineContent(constraints, inlineItemList, layoutResult)))
     {
       layoutResult.ContentRange = InlineLayoutResult::Range::Full;
@@ -391,6 +405,22 @@ namespace krys::web::layout
     {
       layoutResult.DisplayContent.BoxList.reserve(EstimatedDisplayBoxSize(inlineItemList.size()));
     }
+
+    // The first line is laid out from items of its own if it has other text.
+    auto *currentLineBuilder = firstLineTextBuilder ? firstLineTextBuilder : &lineBuilder;
+    auto contentEnd = needsLayoutRange.End;
+    if (firstLineTextBuilder)
+    {
+      needsLayoutRange.End = {GetInlineContentCache().FirstLineText()->GetInlineItems().Size(), {}};
+    }
+    auto positionInContent = [&](InlineItemPosition position)
+    {
+      return currentLineBuilder == firstLineTextBuilder
+               ? InlineFormattingUtils::PositionAfterFirstLineText(
+                   GetInlineContentCache().FirstLineText()->GetInlineItems().Content(), position,
+                   inlineItemList)
+               : position;
+    };
 
     auto &floatingContext = GetFloatingContext();
     auto lineLogicalTop = constraints.LogicalTop().ToFloat();
@@ -408,7 +438,7 @@ namespace krys::web::layout
       auto marginBefore = marginState.MarginBeforeContent();
 
       auto lineLayoutResult =
-        lineBuilder.LayoutInlineContent(lineInput, previousLine, isFirstFormattedLineCandidate);
+        currentLineBuilder->LayoutInlineContent(lineInput, previousLine, isFirstFormattedLineCandidate);
       inlineLayoutState.ParentBlockLayoutState().BeginLine(LayoutUnit(lineLogicalTop));
       auto lineBox = LineBoxBuilder {*this, lineLayoutResult}.Build(lineIndex);
       if (linePlacement && !lineLayoutResult.IsBlockContent())
@@ -461,7 +491,7 @@ namespace krys::web::layout
 
       if (FormattingUtils().ShouldDiscardRemainingContentInBlockDirection())
       {
-        ResetBoxGeometriesForDiscardedContent({leadingInlineItemPosition, needsLayoutRange.End},
+        ResetBoxGeometriesForDiscardedContent({positionInContent(leadingInlineItemPosition), contentEnd},
                                               lineLayoutResult.Floats.SuspendedFloats);
         layoutResult.ContentRange =
           !isPartialLayout ? InlineLayoutResult::Range::Full : InlineLayoutResult::Range::FullFromDamage;
@@ -475,6 +505,15 @@ namespace krys::web::layout
                                    krys::move(lineLayoutResult.Floats.SuspendedFloats)};
       previousLineEnd = lineContentEnd;
       isFirstFormattedLineCandidate &= !lineLayoutResult.HasContentfulInFlowContent();
+      if (!isFirstFormattedLineCandidate && currentLineBuilder != &lineBuilder)
+      {
+        leadingInlineItemPosition = positionInContent(leadingInlineItemPosition);
+        previousLineEnd = positionInContent(*previousLineEnd);
+        needsLayoutRange.End = contentEnd;
+        currentLineBuilder = &lineBuilder;
+        // What's left of a word is as wide as its own text.
+        previousLine->TrailingOverflowingContentWidth = null;
+      }
       lineLogicalTop = FormattingUtils().LogicalTopForNextLine(lineLayoutResult, lineLogicalRect,
                                                                floatingContext, marginState);
       marginState.ContentOffsetAfterSelfCollapsingBlock = LayoutUnit {};
@@ -812,6 +851,19 @@ namespace krys::web::layout
       return {};
     };
     InlineItemsBuilder {inlineContentCache, Root()}.Build(startPositionForInlineItemsBuilding());
+    inlineContentCache.SetFirstLineText(nullptr);
+    if (&Root().FirstLineStyle() != &Root().Style()
+        && std::ranges::any_of(inlineContentCache.GetInlineItems().Content(),
+                               [](const InlineItem &item)
+                               {
+                                 const auto *text = DynamicDowncast<InlineTextBox>(item.LayoutBox());
+                                 return text && text->FirstLineText();
+                               }))
+    {
+      auto firstLineText = CreateUnique<InlineContentCache>();
+      InlineItemsBuilder {*firstLineText, Root(), true}.Build({});
+      inlineContentCache.SetFirstLineText(krys::move(firstLineText));
+    }
     if (lineDamage)
     {
       lineDamage->SetInlineItemListClean();

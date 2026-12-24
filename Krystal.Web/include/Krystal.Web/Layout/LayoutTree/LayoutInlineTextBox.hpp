@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/TypeCast.hpp"
@@ -50,10 +51,26 @@ namespace krys::web::layout
       HasStrongDirectionalityContent,
     };
 
+    /// @brief Where a character starts in what a text box shows on a first line, and in its content.
+    struct FirstLineOffset
+    {
+      size_t InFirstLine {0};
+      size_t InContent {0};
+    };
+
   private:
     utf8_string _content;
     bool _isCombined {false};
     EnumSet<ContentCharacteristic> _contentCharacteristicSet;
+
+    /// @brief The text box that its block container's first line has in its place, if its `::first-line`
+    /// style has it transformed another way.
+    UniquePtr<InlineTextBox> _firstLineText;
+
+    /// @brief For such a text box, the one in the tree that it stands for, and where its characters and its
+    /// end are, if any isn't as long there.
+    const InlineTextBox *_textInTree {nullptr};
+    List<FirstLineOffset> _firstLineOffsets;
 
   public:
     InlineTextBox(utf8_string content, bool isCombined,
@@ -66,6 +83,26 @@ namespace krys::web::layout
     {
       return _content;
     }
+
+    /// @brief What it has in its place on a first line, or null if that's itself.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-line-styling
+    KRYS_NODISCARD const InlineTextBox *FirstLineText() const noexcept
+    {
+      return _firstLineText.get();
+    }
+
+    /// @brief Has it show @p text on a first line, whose characters are at @p offsets if any isn't as long.
+    void SetFirstLineText(UniquePtr<InlineTextBox> text, List<FirstLineOffset> offsets) noexcept;
+
+    /// @brief The text box in the tree that this is, or stands for on a first line.
+    KRYS_NODISCARD const InlineTextBox &TextInTree() const noexcept
+    {
+      return _textInTree ? *_textInTree : *this;
+    }
+
+    /// @brief Where what's at @p offset in its content is in that of the text box in the tree: for part of
+    /// what became of one character, after that.
+    KRYS_NODISCARD size_t OffsetInTree(size_t offset) const noexcept;
 
     KRYS_NODISCARD bool IsCombined() const noexcept
     {

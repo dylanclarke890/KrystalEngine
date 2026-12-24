@@ -25,6 +25,10 @@
 
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 
+#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+
+#include <algorithm>
+
 namespace krys::web::layout
 {
   InlineTextBox::InlineTextBox(utf8_string content, bool isCombined,
@@ -36,5 +40,19 @@ namespace krys::web::layout
         _content(krys::move(content)), _isCombined(isCombined),
         _contentCharacteristicSet(contentCharacteristicSet)
   {
+  }
+
+  void InlineTextBox::SetFirstLineText(UniquePtr<InlineTextBox> text, List<FirstLineOffset> offsets) noexcept
+  {
+    text->_parent = _parent;
+    text->_textInTree = this;
+    text->_firstLineOffsets = krys::move(offsets);
+    _firstLineText = krys::move(text);
+  }
+
+  size_t InlineTextBox::OffsetInTree(size_t offset) const noexcept
+  {
+    auto it = std::ranges::lower_bound(_firstLineOffsets, offset, {}, &FirstLineOffset::InFirstLine);
+    return it != _firstLineOffsets.end() ? it->InContent : offset;
   }
 }

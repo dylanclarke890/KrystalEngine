@@ -3399,6 +3399,13 @@ namespace krys::web::layout
       }
     };
 
+    /// @brief @p box, or the text box in the tree it stands for on a first line.
+    KRYS_NODISCARD const Box &BoxInTree(const Box &box) noexcept
+    {
+      const auto *text = DynamicDowncast<InlineTextBox>(box);
+      return text ? text->TextInTree() : box;
+    }
+
     /// @brief Whether @p box is a block-level table's, which holds its captions too.
     KRYS_NODISCARD bool IsBlockLayoutTable(const Box &box) noexcept
     {
@@ -13328,8 +13335,8 @@ namespace krys::web::layout
           {
             continue;
           }
-          auto [entry, isNew] =
-            firstAndLastDisplayBoxes.try_emplace(&displayBox.LayoutBox(), std::pair {index, index});
+          auto [entry, isNew] = firstAndLastDisplayBoxes.try_emplace(&BoxInTree(displayBox.LayoutBox()),
+                                                                     std::pair {index, index});
           entry->second.second = index;
         }
         for (size_t index = 0; index < displayContent.BoxList.size(); ++index)
@@ -13376,7 +13383,7 @@ namespace krys::web::layout
           }
           InlineFragment item;
           item.IsOnFirstLine = displayBox.IsFirstFormattedLine();
-          item.GeneratingBox = ShareCheckedPtr<const Box>(&displayBox.LayoutBox());
+          item.GeneratingBox = ShareCheckedPtr<const Box>(&BoxInTree(displayBox.LayoutBox()));
           auto visualRect = displayBox.VisualRectIgnoringBlockDirection();
           if (vertical)
           {
@@ -13390,7 +13397,7 @@ namespace krys::web::layout
           item.LineLeft = item.TextLeft;
           item.LineRight = item.TextLeft + visualRect.Width();
           const auto &[firstDisplayBox, lastDisplayBox] =
-            firstAndLastDisplayBoxes.at(&displayBox.LayoutBox());
+            firstAndLastDisplayBoxes.at(&BoxInTree(displayBox.LayoutBox()));
           item.IsFirstForBox = index == firstDisplayBox;
           item.IsLastForBox = index == lastDisplayBox;
           item.IsFullyTruncated = displayBox.IsFullyTruncated();
@@ -13403,8 +13410,9 @@ namespace krys::web::layout
             const auto &line = displayContent.LineList[displayBox.LineIndex()];
             const auto &text = displayBox.GetText();
             auto expansion = displayBox.GetExpansion();
-            item.TextStart = text.Start();
-            item.TextEnd = text.End();
+            const auto &textBox = Downcast<InlineTextBox>(displayBox.LayoutBox());
+            item.TextStart = textBox.OffsetInTree(text.Start());
+            item.TextEnd = textBox.OffsetInTree(text.End());
             item.RenderedText = utf8_string(text.RenderedContent());
             item.LeadingWordSpacing =
               displayBox.IsWordSeparator() ? displayBox.Style().GetFontCascade().WordSpacing() : 0.f;

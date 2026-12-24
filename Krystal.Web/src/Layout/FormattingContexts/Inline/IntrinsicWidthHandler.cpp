@@ -117,12 +117,18 @@ namespace krys::web::layout
   }
 
   IntrinsicWidthHandler::IntrinsicWidthHandler(InlineFormattingContext &inlineFormattingContext,
-                                               const InlineContentCache::InlineItems &inlineItems) noexcept
+                                               const InlineContentCache::InlineItems &inlineItems,
+                                               const InlineContentCache *firstLineText) noexcept
       : _inlineFormattingContext(inlineFormattingContext), _inlineItems(inlineItems)
   {
     auto initializeRangeAndTextOnlyBuilderEligibility = [&]
     {
       _inlineItemRange = {0, inlineItems.Content().size()};
+      if (firstLineText)
+      {
+        _firstLineItems = &firstLineText->GetInlineItems().Content();
+        return;
+      }
       _mayUseSimplifiedTextOnlyInlineLayoutInRange =
         TextOnlySimpleLineBuilder::IsEligibleForSimplifiedInlineLayoutByStyle(FormattingContextRoot());
       if (!_mayUseSimplifiedTextOnlyInlineLayoutInRange)
@@ -179,8 +185,9 @@ namespace krys::web::layout
   {
     auto minimumContentSize = InlineLayoutUnit {};
 
-    if (IsContentEligibleForNonLineBuilderMinimumWidth(FormattingContextRoot(),
-                                                       _mayUseSimplifiedTextOnlyInlineLayoutInRange))
+    if (!_firstLineItems
+        && IsContentEligibleForNonLineBuilderMinimumWidth(FormattingContextRoot(),
+                                                          _mayUseSimplifiedTextOnlyInlineLayoutInRange))
     {
       minimumContentSize = SimplifiedMinimumWidth(FormattingContextRoot());
     }
@@ -195,8 +202,14 @@ namespace krys::web::layout
     {
       // Floats are placed in a content box with no room.
       auto lineBuilder = LineBuilder {GetFormattingContext(), {}, GetInlineItemList()};
-      minimumContentSize = ComputedIntrinsicWidthForConstraint(IntrinsicWidthMode::Minimum, lineBuilder,
-                                                               MayCacheLayoutResult::No);
+      auto firstLineTextBuilder = Maybe<LineBuilder> {};
+      if (_firstLineItems)
+      {
+        firstLineTextBuilder.emplace(GetFormattingContext(), HorizontalConstraints {}, *_firstLineItems);
+      }
+      minimumContentSize = ComputedIntrinsicWidthForConstraint(
+        IntrinsicWidthMode::Minimum, lineBuilder, MayCacheLayoutResult::No,
+        firstLineTextBuilder ? &*firstLineTextBuilder : nullptr);
     }
 
     return minimumContentSize;
@@ -209,7 +222,8 @@ namespace krys::web::layout
                                   : MayCacheLayoutResult::No;
     auto maximumContentSize = InlineLayoutUnit {};
 
-    if (IsContentEligibleForNonLineBuilderMaximumWidth(FormattingContextRoot(), GetInlineItemList()))
+    if (!_firstLineItems
+        && IsContentEligibleForNonLineBuilderMaximumWidth(FormattingContextRoot(), GetInlineItemList()))
     {
       maximumContentSize = SimplifiedMaximumWidth(mayCacheLayoutResult);
     }
@@ -234,8 +248,16 @@ namespace krys::web::layout
       auto lineBuilder =
         LineBuilder {GetFormattingContext(), HorizontalConstraints {0_lu, LayoutUnit {MaxInlineLayoutUnit()}},
                      GetInlineItemList()};
+      auto firstLineTextBuilder = Maybe<LineBuilder> {};
+      if (_firstLineItems)
+      {
+        firstLineTextBuilder.emplace(GetFormattingContext(),
+                                     HorizontalConstraints {0_lu, LayoutUnit {MaxInlineLayoutUnit()}},
+                                     *_firstLineItems);
+      }
       maximumContentSize =
-        ComputedIntrinsicWidthForConstraint(IntrinsicWidthMode::Maximum, lineBuilder, mayCacheLayoutResult);
+        ComputedIntrinsicWidthForConstraint(IntrinsicWidthMode::Maximum, lineBuilder, mayCacheLayoutResult,
+                                            firstLineTextBuilder ? &*firstLineTextBuilder : nullptr);
     }
 
     return maximumContentSize;
@@ -243,9 +265,16 @@ namespace krys::web::layout
 
   InlineLayoutUnit IntrinsicWidthHandler::ComputedIntrinsicWidthForConstraint(
     IntrinsicWidthMode intrinsicWidthMode, AbstractLineBuilder &lineBuilder,
-    MayCacheLayoutResult mayCacheLayoutResult) noexcept
+    MayCacheLayoutResult mayCacheLayoutResult, AbstractLineBuilder *firstLineTextBuilder) noexcept
   {
     auto layoutRange = _inlineItemRange;
+    auto *currentLineBuilder = &lineBuilder;
+    if (firstLineTextBuilder)
+    {
+      currentLineBuilder = firstLineTextBuilder;
+      layoutRange = {0, _firstLineItems->size()};
+      firstLineTextBuilder->SetIntrinsicWidthMode(intrinsicWidthMode);
+    }
     if (layoutRange.IsEmpty())
     {
       return {};
@@ -269,8 +298,8 @@ namespace krys::web::layout
 
     while (true)
     {
-      auto lineLayoutResult = lineBuilder.LayoutInlineContent({layoutRange, {0.f, 0.f, availableWidth, 0.f}},
-                                                              previousLine, isFirstFormattedLineCandidate);
+      auto lineLayoutResult = currentLineBuilder->LayoutInlineContent(
+        {layoutRange, {0.f, 0.f, availableWidth, 0.f}}, previousLine, isFirstFormattedLineCandidate);
       // The line's floats on each side sit side by side, wherever the floats before them left room for them;
       // for the minimum, there's no room for any two, nor for one beside the content.
       auto floatContentWidth = [&]
@@ -351,6 +380,15 @@ namespace krys::web::layout
                                    {},
                                    krys::move(lineLayoutResult.Floats.SuspendedFloats)};
       isFirstFormattedLineCandidate &= !lineLayoutResult.HasContentfulInFlowContent();
+      if (!isFirstFormattedLineCandidate && currentLineBuilder != &lineBuilder)
+      {
+        layoutRange = {InlineFormattingUtils::PositionAfterFirstLineText(*_firstLineItems, layoutRange.Start,
+                                                                         GetInlineItemList()),
+                       _inlineItemRange.End};
+        previousLineEnd = layoutRange.Start;
+        currentLineBuilder = &lineBuilder;
+        previousLine->TrailingOverflowingContentWidth = null;
+      }
     }
     _maximumContentWidthBetweenLineBreaks =
       std::max(contentWidthBetweenLineBreaks.Current, contentWidthBetweenLineBreaks.Maximum);

@@ -52,12 +52,17 @@ namespace krys::web::layout
     InlineItemRange _inlineItemRange;
     bool _mayUseSimplifiedTextOnlyInlineLayoutInRange {false};
 
+    /// @brief The items of the first line, if it has other text.
+    const InlineItemList *_firstLineItems {nullptr};
+
     Maybe<InlineLayoutUnit> _maximumContentWidthBetweenLineBreaks;
     Maybe<LineLayoutResult> _maximumIntrinsicWidthResultForSingleLine;
 
   public:
+    /// @param firstLineText What's cached for the first line, if it has other text.
     IntrinsicWidthHandler(InlineFormattingContext &inlineFormattingContext,
-                          const InlineContentCache::InlineItems &inlineItems) noexcept;
+                          const InlineContentCache::InlineItems &inlineItems,
+                          const InlineContentCache *firstLineText) noexcept;
 
     KRYS_NODISCARD InlineLayoutUnit MinimumContentSize() noexcept;
 
@@ -71,7 +76,8 @@ namespace krys::web::layout
   private:
     KRYS_NODISCARD InlineLayoutUnit ComputedIntrinsicWidthForConstraint(
       IntrinsicWidthMode intrinsicWidthMode, AbstractLineBuilder &lineBuilder,
-      MayCacheLayoutResult mayCacheLayoutResult = MayCacheLayoutResult::No) noexcept;
+      MayCacheLayoutResult mayCacheLayoutResult = MayCacheLayoutResult::No,
+      AbstractLineBuilder *firstLineTextBuilder = nullptr) noexcept;
 
     KRYS_NODISCARD InlineLayoutUnit SimplifiedMinimumWidth(const ElementBox &root) const noexcept;
 

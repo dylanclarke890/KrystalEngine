@@ -114,6 +114,12 @@ namespace krys::web::layout
                                 bool isLastLineOrLineEndsWithForcedLineBreak,
                                 Maybe<text::TextDirection> inlineBaseDirectionOverride = null) noexcept;
 
+    /// @brief Where @p position in @p firstLineItems, made of what the first line has in the place of text
+    /// boxes, is in @p contentItems, made of the text boxes themselves.
+    KRYS_NODISCARD static InlineItemPosition
+      PositionAfterFirstLineText(const InlineItemList &firstLineItems, InlineItemPosition position,
+                                 const InlineItemList &contentItems) noexcept;
+
     KRYS_NODISCARD static InlineItemPosition LeadingInlineItemPositionForNextLine(
       InlineItemPosition lineContentEnd, Maybe<InlineItemPosition> previousLineContentEnd,
       bool lineHasIntrusiveOrNewlyPlacedFloat, InlineItemPosition layoutRangeEnd) noexcept;

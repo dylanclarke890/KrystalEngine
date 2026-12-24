@@ -1460,6 +1460,7 @@ namespace krys::web::layout
         // The rest stays in the text box, transformed after the letter.
         auto rest = utf8_stringview(content).substr(length);
         TextOffsets.insert_or_assign(&text, length);
+        UntransformedTexts.insert_or_assign(&text, utf8_string(rest));
         auto transformed = TransformedText(text.Style(), rest);
         auto characteristics = TextContentCharacteristics(transformed, text.Style());
         text.SetContent(krys::move(transformed), characteristics);
@@ -2580,10 +2581,71 @@ namespace krys::web::layout
                                         : nullptr;
     }
 
+    /// @brief Has @p text, which was @p content before `text-transform` and follows @p previousCharacter,
+    /// show what @p firstLineStyle makes of that on its block container's first line, if that's something
+    /// else.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-line-styling
+    void TransformBoxTreeFirstLineText(InlineTextBox &text, const css::ComputedStyle &firstLineStyle,
+                                       const utf8_string &content, utf8_stringview previousCharacter) noexcept
+    {
+      const auto &style = text.Style();
+      if (firstLineStyle.TextTransform() == style.TextTransform()
+          || style.TextSecurity() != css::computed::TextSecurity::None)
+      {
+        return;
+      }
+      auto source = TransformWhiteSpace(style, content);
+      auto transformed = ApplyTextTransform(firstLineStyle, source, previousCharacter);
+      if (transformed == text.Content())
+      {
+        return;
+      }
+      List<InlineTextBox::FirstLineOffset> offsets;
+      auto isAscii = [](char8 character)
+      {
+        return character < 0x80;
+      };
+      if (!std::ranges::all_of(source, isAscii) || !std::ranges::all_of(transformed, isAscii))
+      {
+        auto offset = InlineTextBox::FirstLineOffset {};
+        auto previous = utf8_string(previousCharacter);
+        for (size_t start = 0; start < source.size();)
+        {
+          auto end = start + 1;
+          while (end < source.size() && (source[end] & 0xC0) == 0x80)
+          {
+            ++end;
+          }
+          offsets.push_back(offset);
+          auto character = source.substr(start, end - start);
+          offset.InFirstLine += ApplyTextTransform(firstLineStyle, character, previous).size();
+          offset.InContent += ApplyTextTransform(style, character, previous).size();
+          previous = krys::move(character);
+          start = end;
+        }
+        offsets.push_back({transformed.size(), text.Content().size()});
+      }
+      auto characteristics = TextContentCharacteristics(transformed, style);
+      if (!TextUtil::CanUseSimplifiedTextMeasuring(
+            transformed, style.GetFontCascade(),
+            css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()), &firstLineStyle))
+      {
+        characteristics.Remove(InlineTextBox::ContentCharacteristic::CanUseSimplifiedContentMeasuring);
+      }
+      text.SetFirstLineText(CreateUnique<InlineTextBox>(krys::move(transformed), text.IsCombined(),
+                                                        characteristics, css::ComputedStyle::Clone(style),
+                                                        css::ComputedStyle::ClonePtr(firstLineStyle)),
+                            krys::move(offsets));
+    }
+
     /// @brief Gives the boxes in @p parent the styles their content takes on their block containers' first
     /// formatted lines, text its parent's.
     /// @see https://drafts.csswg.org/css-pseudo-4/#first-line-pseudo
-    void AssignBoxTreeFirstLineStyles(const BoxTree &tree, ElementBox &parent) noexcept
+    /// @param texts What texts were before `text-transform`, or null for them to keep theirs.
+    /// @param[in,out] previousCharacter The one before the content, as `capitalize` has it.
+    void AssignBoxTreeFirstLineStyles(const BoxTree &tree, ElementBox &parent,
+                                      const HashMap<const Box *, utf8_string> *texts,
+                                      utf8_string &previousCharacter) noexcept
     {
       auto isFirstInFlow = true;
       for (auto *child = parent.FirstChild(); child; child = child->NextSibling())
@@ -2606,6 +2668,22 @@ namespace krys::web::layout
               characteristics.Remove(InlineTextBox::ContentCharacteristic::CanUseSimplifiedContentMeasuring);
               const_cast<InlineTextBox *>(text)->SetContentCharacteristic(characteristics);
             }
+            if (texts)
+            {
+              auto untransformed = texts->find(text);
+              TransformBoxTreeFirstLineText(
+                *text, *firstLineStyle,
+                untransformed != texts->end() ? untransformed->second : text->Content(), previousCharacter);
+            }
+          }
+          if (!text->Content().empty())
+          {
+            auto start = text->Content().size() - 1;
+            while (start > 0 && (text->Content()[start] & 0xC0) == 0x80)
+            {
+              --start;
+            }
+            previousCharacter = text->Content().substr(start);
           }
         }
         else
@@ -2619,7 +2697,12 @@ namespace krys::web::layout
         }
         if (auto *element = DynamicDowncast<ElementBox>(box))
         {
-          AssignBoxTreeFirstLineStyles(tree, *element);
+          auto previousInElement = box.IsInlineBox() ? previousCharacter : utf8_string(u8" ");
+          AssignBoxTreeFirstLineStyles(tree, *element, texts, previousInElement);
+          if (box.IsInlineBox())
+          {
+            previousCharacter = krys::move(previousInElement);
+          }
         }
       }
     }
@@ -2628,6 +2711,8 @@ namespace krys::web::layout
   BoxTree BoxTree::Build(Document &document) noexcept
   {
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
+    auto untransformedTexts = HashMap<const Box *, utf8_string> {};
+    auto previousCharacter = utf8_string(u8" ");
     if (auto documentElement = document.DocumentElement())
     {
       auto builder = BoxTreeBuilder {
@@ -2646,16 +2731,17 @@ namespace krys::web::layout
       for (auto *root : builder.ForeignRoots)
       {
         builder.SplitFirstLetters(*root);
-        AssignBoxTreeFirstLineStyles(tree, *root);
+        AssignBoxTreeFirstLineStyles(tree, *root, &builder.UntransformedTexts, previousCharacter);
       }
       for (auto *root : builder.SVGTextRoots)
       {
         builder.SplitFirstLetters(*root);
-        AssignBoxTreeFirstLineStyles(tree, *root);
+        AssignBoxTreeFirstLineStyles(tree, *root, nullptr, previousCharacter);
         AdjustSVGTextBoxes(const_cast<ElementBox &>(Downcast<ElementBox>(*root->FirstChild())));
       }
+      untransformedTexts = krys::move(builder.UntransformedTexts);
     }
-    AssignBoxTreeFirstLineStyles(tree, *tree._root);
+    AssignBoxTreeFirstLineStyles(tree, *tree._root, &untransformedTexts, previousCharacter);
     return tree;
   }
 

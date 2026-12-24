@@ -159,12 +159,11 @@ namespace krys::web::layout
     }
 
   private:
-    KRYS_NODISCARD InlineLayoutResult LineLayout(AbstractLineBuilder &lineBuilder,
-                                                 const InlineItemList &inlineItemList,
-                                                 InlineItemRange needsLayoutRange,
-                                                 Maybe<PreviousLine> previousLine,
-                                                 const ConstraintsForInlineContent &constraints,
-                                                 const InlineDamage *lineDamage) noexcept;
+    KRYS_NODISCARD InlineLayoutResult
+      LineLayout(AbstractLineBuilder &lineBuilder, const InlineItemList &inlineItemList,
+                 InlineItemRange needsLayoutRange, Maybe<PreviousLine> previousLine,
+                 const ConstraintsForInlineContent &constraints, const InlineDamage *lineDamage,
+                 AbstractLineBuilder *firstLineTextBuilder = nullptr) noexcept;
 
     void LayoutFloatContentOnly(const ConstraintsForInlineContent &constraints) noexcept;
 

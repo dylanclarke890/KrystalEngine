@@ -152,8 +152,23 @@ namespace krys::web::layout
     Maybe<InlineLayoutUnit> _minimumContentSize;
     Maybe<InlineLayoutUnit> _maximumContentSize;
 
+    /// @brief The same for the content with what its text boxes have in their place on the first line, if any
+    /// has something.
+    UniquePtr<InlineContentCache> _firstLineText;
+
   public:
     InlineContentCache() noexcept = default;
+
+    /// @brief What's cached for the first line's text, or null if it's no different.
+    KRYS_NODISCARD const InlineContentCache *FirstLineText() const noexcept
+    {
+      return _firstLineText.get();
+    }
+
+    void SetFirstLineText(UniquePtr<InlineContentCache> firstLineText) noexcept
+    {
+      _firstLineText = krys::move(firstLineText);
+    }
 
     KRYS_NODISCARD const InlineItems &GetInlineItems() const noexcept
     {

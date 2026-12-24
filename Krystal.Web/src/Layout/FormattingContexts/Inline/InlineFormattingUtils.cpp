@@ -420,6 +420,44 @@ namespace krys::web::layout
     }
   }
 
+  InlineItemPosition
+    InlineFormattingUtils::PositionAfterFirstLineText(const InlineItemList &firstLineItems,
+                                                      InlineItemPosition position,
+                                                      const InlineItemList &contentItems) noexcept
+  {
+    if (position.Index >= firstLineItems.size())
+    {
+      return {contentItems.size(), {}};
+    }
+    const auto &item = firstLineItems[position.Index];
+    const auto *textItem = DynamicDowncast<InlineTextItem>(item);
+    if (!textItem)
+    {
+      auto same = std::ranges::find_if(
+        contentItems, [&](const InlineItem &other)
+        { return &other.LayoutBox() == &item.LayoutBox() && other.GetType() == item.GetType(); });
+      krys_debug_assert(same != contentItems.end());
+      return {static_cast<size_t>(same - contentItems.begin()), position.Offset};
+    }
+    const auto &text = textItem->GetInlineTextBox();
+    auto offset = text.OffsetInTree(textItem->Start() + position.Offset);
+    auto next = contentItems.size();
+    for (size_t index = 0; index < contentItems.size(); ++index)
+    {
+      const auto *other = DynamicDowncast<InlineTextItem>(contentItems[index]);
+      if (!other || &other->GetInlineTextBox() != &text.TextInTree())
+      {
+        continue;
+      }
+      if (offset < other->End() || (offset == other->Start() && !other->Length()))
+      {
+        return {index, offset > other->Start() ? offset - other->Start() : 0};
+      }
+      next = index + 1;
+    }
+    return {next, {}};
+  }
+
   InlineItemPosition InlineFormattingUtils::LeadingInlineItemPositionForNextLine(
     InlineItemPosition lineContentEnd, Maybe<InlineItemPosition> previousLineContentEnd,
     bool lineHasIntrusiveOrNewlyPlacedFloat, InlineItemPosition layoutRangeEnd) noexcept

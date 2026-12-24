@@ -57,6 +57,7 @@ namespace krys::web::layout
   class Box : public CanMakeCheckedPtr<Box>
   {
     friend class ElementBox;
+    friend class InlineTextBox;
     friend class LayoutState;
     KRYS_NON_COPY_MOVABLE(Box);
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(Box);
