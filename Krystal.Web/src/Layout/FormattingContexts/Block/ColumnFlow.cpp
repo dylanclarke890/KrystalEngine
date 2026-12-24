@@ -118,6 +118,7 @@ namespace krys::web::layout
     _breakPoints.clear();
     _breaks.clear();
     _overflows.clear();
+    _outOfFlows.clear();
   }
 
   bool ColumnFlow::EndPass() noexcept
@@ -128,11 +129,37 @@ namespace krys::web::layout
       auto &set = _sets[index];
       auto &balance = _balances[index];
       auto height = set.ColumnHeight;
+      auto columnCount = set.ColumnCount();
+      for (const auto &outOfFlow : _outOfFlows)
+      {
+        // One that starts before a spanner may go on after it.
+        if (outOfFlow.Set != index || index + 1 < _sets.size())
+        {
+          continue;
+        }
+        if (!height)
+        {
+          auto &bottom = balance.Runs.back().Bottom;
+          bottom = std::max(bottom, outOfFlow.Bottom);
+          balance.MinimumHeight = std::max(balance.MinimumHeight, outOfFlow.MinimumHeight);
+          continue;
+        }
+        if (outOfFlow.Bottom > set.FlowTop)
+        {
+          auto last = set.ColumnAt(outOfFlow.Bottom - LayoutUnit::FromRawValue(1));
+          columnCount = std::max(columnCount, last.Index + 1);
+        }
+        balance.HasPoorBreak |= outOfFlow.HasPoorBreak;
+        if (outOfFlow.Shortage)
+        {
+          balance.Shortage = std::min(*outOfFlow.Shortage, balance.Shortage.value_or(*outOfFlow.Shortage));
+        }
+      }
       if (balance.IsNeeded && !height)
       {
         height = FirstBalancedHeight(set, balance);
       }
-      else if (balance.IsNeeded && (balance.HasPoorBreak || set.ColumnCount() > MostColumns(set, balance)))
+      else if (balance.IsNeeded && (balance.HasPoorBreak || columnCount > MostColumns(set, balance)))
       {
         height += balance.Shortage.value_or(0_lu);
       }
@@ -143,6 +170,7 @@ namespace krys::web::layout
         hasChanged = true;
         set.ColumnHeight = height;
       }
+      // Absolutely positioned boxes go on beside the columns there are, rather than in another row.
       else if (balance.IsLimitedByRoom && set.ColumnCount() > set.ColumnsBeforeLastRow() + set.ColumnsPerRow)
       {
         AddRow(index);
@@ -593,7 +621,7 @@ namespace krys::web::layout
     extent._minimumHeight = _position._minimumHeight;
     extent._shortage = _position._shortage;
     extent._hasPoorBreak = _position._hasPoorBreak;
-    GoBackTo(start._position);
+    GoBackKeepingOutOfFlows(start._position);
     _breaks = krys::move(start._breaks);
     return extent;
   }
@@ -611,6 +639,12 @@ namespace krys::web::layout
   bool ColumnFlow::HasColumnHeightAt(LayoutUnit offset) const noexcept
   {
     return _sets[SetAt(offset)].ColumnAt(offset).Height > 0;
+  }
+
+  bool ColumnFlow::IsBalancingAt(LayoutUnit offset) const noexcept
+  {
+    auto index = SetAt(offset);
+    return index + 1 == _sets.size() && _balances[index].IsNeeded;
   }
 
   ColumnFlow::FloatStart ColumnFlow::BeginOutOfFlow(LayoutUnit offset) noexcept
@@ -632,6 +666,11 @@ namespace krys::web::layout
     _position._isColumnEmpty = false;
     AddBreakPoint(offset, BreakAppeal::LastResort);
     auto bottom = ColumnBottomFrom(_position._columnTop);
+    if (bottom == _position._columnTop)
+    {
+      ReachTo(offset + height);
+      return offset;
+    }
     ReachTo(std::min(offset + height, bottom));
     if (offset + height > bottom)
     {
@@ -643,10 +682,14 @@ namespace krys::web::layout
 
   void ColumnFlow::EndOutOfFlow(FloatStart start) noexcept
   {
+    EndFirstRun();
+    auto outOfFlow = OutOfFlow {start._set, std::max(_position._lowestBottom, _position._lowestFloatBottom),
+                                _position._minimumHeight, _position._shortage, _position._hasPoorBreak};
     _balances[start._set].Runs.resize(start._runCount);
-    GoBackTo(start._position);
+    GoBackKeepingOutOfFlows(start._position);
     _breaks = krys::move(start._breaks);
     _avoidedBreaks = krys::move(start._avoidedBreaks);
+    _outOfFlows.push_back(outOfFlow);
   }
 
   void ColumnFlow::TakeFloat(const FloatExtent &extent) noexcept
@@ -682,6 +725,7 @@ namespace krys::web::layout
     auto position = _position;
     position._breakPointCount = _breakPoints.size();
     position._overflowCount = _overflows.size();
+    position._outOfFlowCount = _outOfFlows.size();
     position._runCount = _balances[_position._set].Runs.size();
     return position;
   }
@@ -691,7 +735,15 @@ namespace krys::web::layout
     _position = position;
     _breakPoints.resize(position._breakPointCount);
     _overflows.resize(position._overflowCount);
+    _outOfFlows.resize(position._outOfFlowCount);
     _balances[position._set].Runs.resize(position._runCount);
+  }
+
+  void ColumnFlow::GoBackKeepingOutOfFlows(const Position &position) noexcept
+  {
+    auto outOfFlows = _outOfFlows;
+    GoBackTo(position);
+    _outOfFlows = krys::move(outOfFlows);
   }
 
   void ColumnFlow::RestoreBreaks(List<Break> breaks) noexcept

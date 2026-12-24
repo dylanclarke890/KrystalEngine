@@ -3465,6 +3465,10 @@ namespace krys::web::layout
       /// starts in the column flow, if it's in one.
       Maybe<LayoutUnit> _outOfFlowContainingBlockFlowTop {};
 
+      /// @brief How far down relative positioning moves the absolutely positioned box being laid out, by what
+      /// it's in moving its static position.
+      LayoutUnit _staticRelativeOffset;
+
       /// @brief The multi-column container whose columns' content is being measured, without its spanners.
       const ElementBox *_measuredMulticol {nullptr};
 
@@ -5773,9 +5777,12 @@ namespace krys::web::layout
 
       KRYS_NODISCARD static bool AvoidsBreaksInside(const ElementBox &box) noexcept
       {
+        // It doesn't apply to absolutely positioned boxes.
+        // @see https://drafts.csswg.org/css-break-3/#break-within
         auto breakInside = box.Style().BreakInside();
-        return breakInside == css::computed::BreakInside::Avoid
-               || breakInside == css::computed::BreakInside::AvoidColumn;
+        return !box.IsOutOfFlowPositioned()
+               && (breakInside == css::computed::BreakInside::Avoid
+                   || breakInside == css::computed::BreakInside::AvoidColumn);
       }
 
       /// @brief Records that @p box, laid out as @p laidOut, starts at @p top in the column flow it's in, in
@@ -5830,7 +5837,7 @@ namespace krys::web::layout
                                                              bool isLast) const noexcept
       {
         if (!box.IsBlockContainer() || box.IsLayoutContainmentBox() || box.IsFlexBox()
-            || box.IsGridFormattingContext() || IsBlockLayoutMulticol(box) || HasInlineContent(box)
+            || box.IsGridFormattingContext() || HasInlineContent(box)
             || IsMonolithic(box, _tree.GeneratingElement(box)))
         {
           return nullptr;
@@ -5839,6 +5846,11 @@ namespace krys::web::layout
         while (child && (child->IsFloatingOrOutOfFlowPositioned() || child->IsRenderedLegend()))
         {
           child = isLast ? child->PreviousSibling() : child->NextSibling();
+        }
+        // What's in a multi-column container's columns only breaks those, but not what spans them.
+        if (child && IsBlockLayoutMulticol(box) && SpannedMulticol(Downcast<ElementBox>(*child)) != &box)
+        {
+          return nullptr;
         }
         return child ? &Downcast<ElementBox>(*child) : nullptr;
       }
@@ -7293,11 +7305,30 @@ namespace krys::web::layout
         List<ColumnPlacements::Baselines> spannerBaselines;
         auto height = 0_lu;
         auto pendingMargins = AdjoiningMargins {};
+        auto hasContentBefore = false;
+        const ElementBox *lastSpanner = nullptr;
+        // Before the first thing in the container, or after the last, it's the container that breaks.
+        auto forceOuterBreak = [&]
+        {
+          auto offset = columns.Outer ? OuterFlowOffset(*columns.Outer, box, contentTop + height) : 0_lu;
+          auto next = columns.Outer ? columns.Outer->Flow.ForceBreak(offset) : Maybe<LayoutUnit> {};
+          if (next)
+          {
+            height += *next - offset;
+            pendingMargins = {};
+          }
+        };
         for (size_t index = 0; index < columns.Spanners.size(); ++index)
         {
           auto &spannerFragment = spanners.emplace_back();
           if (const auto *spanner = columns.Spanners[index])
           {
+            if (hasContentBefore
+                && std::max(BreakBefore(*spanner), lastSpanner ? BreakAfter(*lastSpanner) : ColumnBreak::Auto)
+                     == ColumnBreak::Force)
+            {
+              forceOuterBreak();
+            }
             auto estimated = pendingMargins;
             estimated.Add(ResolveBlockLayoutBoxEdges(*spanner, usedWidth).Margin.Top);
             auto spannerTop = contentTop + height + estimated.Collapsed();
@@ -7314,7 +7345,7 @@ namespace krys::web::layout
               };
               laidOut = LayoutInColumns(
                 _columns->Flow, *spanner, usedWidth, flowTop, spannerTop,
-                index ? BreakAppeal::Allowed : BreakAppeal::LastResort,
+                hasContentBefore ? BreakAppeal::Allowed : BreakAppeal::LastResort,
                 [&](LayoutUnit top)
                 {
                   _columns->DetachedTops.insert_or_assign(spanner, flowTop + top);
@@ -7356,6 +7387,18 @@ namespace krys::web::layout
               {fromContainer(laidOut.FirstBaseline), fromContainer(laidOut.LastBaseline),
                isScrolled ? height + contentTop + laidOut.Margin.Bottom : fromContainer(laidOut.Baseline)});
             spannerFragment = krys::move(laidOut.Fragment);
+            hasContentBefore = true;
+            lastSpanner = spanner;
+          }
+          const auto &flowSet = columns.Flow.Sets()[index];
+          if (flowSet.FlowBottom > flowSet.FlowTop)
+          {
+            if (lastSpanner && BreakAfter(*lastSpanner) == ColumnBreak::Force)
+            {
+              forceOuterBreak();
+            }
+            hasContentBefore = true;
+            lastSpanner = nullptr;
           }
           // A set with no height has margins collapse through it.
           columns.Flow.PlaceSet(index,
@@ -13342,7 +13385,7 @@ namespace krys::web::layout
       /// @brief Has @p box, an absolutely positioned one that @p layOut lays out with its border box's top
       /// where it's given, break in the column flow that its containing block is in, if it's in one, with its
       /// top at @p top in that. Returns null if it doesn't break. It never moves down for its content's sake,
-      /// nor do the columns get higher for it, as in Chrome.
+      /// as in Chrome.
       /// @see https://drafts.csswg.org/css-break-3/#parallel-flows
       template <typename TLayOut>
       KRYS_NODISCARD Maybe<BoxFragment> LayoutOutOfFlowBoxInColumns(const ElementBox &box, LayoutUnit width,
@@ -13354,9 +13397,10 @@ namespace krys::web::layout
           return null;
         }
         auto containingBlockTop = *_outOfFlowContainingBlockFlowTop;
-        auto flowTop = containingBlockTop + top;
+        // What moves it by relative positioning does so once it's broken.
+        auto flowTop = containingBlockTop + top - _staticRelativeOffset;
         auto &columnFlow = _columns->Flow;
-        if (!columnFlow.HasColumnHeightAt(flowTop))
+        if (!columnFlow.HasColumnHeightAt(flowTop) && !columnFlow.IsBalancingAt(flowTop))
         {
           return null;
         }
@@ -13379,12 +13423,17 @@ namespace krys::web::layout
         _columns->DetachedTops.erase(&box);
         _columns->ParallelBoxes = krys::move(parallelBoxes);
         columnFlow.EndOutOfFlow(krys::move(start));
-        laidOut.Fragment.BorderBoxRect.Move(0_lu, -containingBlockTop);
+        _columns->Placements.Blocks[&box].RelativeOffset = {0_lu, _staticRelativeOffset};
+        laidOut.Fragment.BorderBoxRect.Move(0_lu, _staticRelativeOffset - containingBlockTop);
         return krys::move(laidOut.Fragment);
       }
 
+      /// @brief Places the absolutely positioned boxes that @p containingBlock contains under @p parent,
+      /// whose border box is at @p parentOffset in it, @p relativeOffset of that down from relative
+      /// positioning.
       void PlaceOutOfFlowBoxesUnder(const ElementBox &containingBlock, BoxFragment &parent,
-                                    LayoutPoint parentOffset, const LayoutRect &paddingBox) noexcept
+                                    LayoutPoint parentOffset, const LayoutRect &paddingBox,
+                                    LayoutUnit relativeOffset = {}) noexcept
       {
         for (auto &child : parent.Children)
         {
@@ -13467,6 +13516,11 @@ namespace krys::web::layout
             {
               staticRight = staticPosition.X() + child.BorderBoxRect.Width();
             }
+            const auto &childStyle = childBox.Style();
+            auto isStatic =
+              BlockLayoutLogicalInset(childBox, childStyle, LogicalBoxSide::BlockStart).IsAuto()
+              && BlockLayoutLogicalInset(childBox, childStyle, LogicalBoxSide::BlockEnd).IsAuto();
+            auto outerRelativeOffset = std::exchange(_staticRelativeOffset, isStatic ? relativeOffset : 0_lu);
             auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition, staticRight);
             // A flex container's child's static position depends on its size: it's laid out again there.
             if (childBox.Parent().IsFlexBox())
@@ -13482,12 +13536,22 @@ namespace krys::web::layout
                 laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), flexStaticPosition);
               }
             }
+            auto childRelativeOffset = std::exchange(_staticRelativeOffset, outerRelativeOffset);
             child = krys::move(laidOut);
             child.BorderBoxRect.Move(paddingBox.X() - parentOffset.X(), paddingBox.Y() - parentOffset.Y());
+            auto childOffset = parentOffset;
+            childOffset.MoveBy(child.BorderBoxRect.Location());
+            PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox, childRelativeOffset);
+            continue;
           }
           auto childOffset = parentOffset;
           childOffset.MoveBy(child.BorderBoxRect.Location());
-          PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
+          auto height = _definiteContentHeights.find(parent.GeneratingBox.get());
+          auto offset =
+            RelativePositionOffset(childBox, parent.ContentBoxRect.Width(),
+                                   height == _definiteContentHeights.end() ? null : height->second);
+          PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox,
+                                   relativeOffset + offset.Height());
         }
       }
 

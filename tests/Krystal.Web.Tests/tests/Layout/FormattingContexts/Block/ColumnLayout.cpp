@@ -4539,7 +4539,7 @@ namespace krys::web::layout::tests
       u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
       {u8R"html(<div class=c rects="0 0 200 100" style='position:relative'>)html"
        u8R"html(<p rects="0 0 90 100">ab<br>ab<br>ab<br>ab<br>ab</p>)html"
-       u8R"html(<div rects="110 0 20 60" style='position:absolute;'>ab<br>ab<br>ab</div>)html"
+       u8R"html(<div rects="0 100 20 60" style='position:absolute;'>ab<br>ab<br>ab</div>)html"
        u8R"html(<p rects="110 0 90 100">ab<br>ab<br>ab<br>ab<br>ab</p></div>)html"});
   }
 
@@ -5640,5 +5640,386 @@ namespace krys::web::layout::tests
        u8R"html(break-inside:avoid'>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
        u8R"html(<p rects="0 0 90 60">ab<br>ab<br>ab</p></div><p rects="110 20 90 60" )html"
        u8R"html(style='clear:left'>ab<br>ab<br>ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: balanced columns are as high as absolutely positioned boxes need",
+            "[Layout][ColumnLayout][css-multicol-1:cf][css-break-3:parallel-flows]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 80 | 110 0 90 80" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 80 | 110 0 90 )html"
+       u8R"html(80">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 80" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 80 | 110 0 90 80" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 80 | 110 0 90 )html"
+       u8R"html(80">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 80 | 115 0 20 60" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 120"><div rects="0 0 90 120 | 110 0 90 40" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 120 | 110 0 90 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 120 | 115 0 20 120" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 120"><div rects="0 0 90 60 | 110 0 90 40" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 60 | 110 0 90 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab<br>ab</p><div rects="5 0 20 60 | 115 0 20 40" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab</div></div>)html"
+       u8R"html(<div rects="0 60 200 20" style='column-span:all;'>ab</div>)html"
+       u8R"html(<p rects="0 80 90 40 | 110 80 90 20">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 40 | 110 0 90 20 | 0 60 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40 | 110 0 90 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 200 20" style='column-span:all;)html"
+       u8R"html('>ab<div rects="5 0 20 40" style='position:absolute;left:5px;top:0'>ab<br>ab</div>)html"
+       u8R"html(</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 40 | 110 0 90 20 | 0 60 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40 | 110 0 90 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 200 20" style='column-span:all;)html"
+       u8R"html(position:relative'>ab<div rects="5 40 20 40" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab</div></div></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { position: relative } .c { columns: 2; width: 200px; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1; } p { margin: 0 } .f { display: flex } .k )html"
+      u8R"html({ display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 40 | 0 60 90 20 | 110 60 90 20" style='position:relative'>)html"
+       u8R"html(<p rects="110 0 90 40">ab<br>ab</p><div rects="0 40 200 20" style='column-span:all;)html"
+       u8R"html('>ab<div rects="5 60 20 20" style='position:absolute;left:5px;bottom:0'>ab</div>)html"
+       u8R"html(</div><p rects="0 60 90 20 | 110 60 90 20">ab<br>ab</p></div></div>)html"});
+    // A box has an empty part in each column that only what's positioned in it goes on in.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 40"><div rects="0 0 90 0 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><div rects="5 0 20 40 | 115 0 20 40" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 40"><div rects="0 0 90 40 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 40 | 115 0 20 40" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 20 | 110 0 90 0" style='position:relative'>)html"
+       u8R"html(<p rects="0 60 90 20">ab</p><div rects="115 0 20 80" style='position:absolute;)html"
+       u8R"html(left:5px;top:20px'>ab<br>ab<br>ab<br>ab</div></div><p rects="110 0 90 20">ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 0 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><div rects="5 0 20 80 | 115 0 20 60" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 40 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 80 | 115 0 20 60" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 120"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 20 | 110 0 90 0" style='position:relative'>)html"
+       u8R"html(<p rects="0 60 90 20">ab</p><div rects="5 80 20 40 | 115 0 20 100" )html"
+       u8R"html(style='position:absolute;left:5px;top:20px'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</d)html"
+       u8R"html(iv></div><p rects="0 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 120"><div rects="0 0 90 0 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><div rects="5 0 20 120 | 115 0 20 120" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab)html"
+       u8R"html(<br>ab<br>ab<br>ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 120"><div rects="0 0 90 40 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 120 | 115 0 20 120" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(</div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 160"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 90 20 | 110 0 90 0" style='position:relative'>)html"
+       u8R"html(<p rects="0 60 90 20">ab</p><div rects="5 80 20 80 | 115 0 20 160" )html"
+       u8R"html(style='position:absolute;left:5px;top:20px'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br)html"
+       u8R"html(>ab<br>ab<br>ab<br>ab<br>ab</div></div><p rects="0 80 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 0 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><div rects="0 0 20 100 | 110 0 20 100" )html"
+       u8R"html(style='position:absolute;height:200px;width:20px'></div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 40 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 80 | 115 0 20 80" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<div rects="115 0 20 80" style='break-inside:avoid'>ab<br>ab<br>ab<br>ab</di)html"
+       u8R"html(v></div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 160"><p rects="0 0 90 40 | 110 0 90 )html"
+       u8R"html(20">ab<br>ab<br>ab</p><div rects="0 40 200 20" style='column-span:all;'>ab</div>)html"
+       u8R"html(<div rects="0 60 90 60 | 110 60 90 0" style='position:relative'>)html"
+       u8R"html(<p rects="0 60 90 60">ab<br>ab<br>ab</p><div rects="5 60 20 100 | 115 60 20 80" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab)html"
+       u8R"html(<br>ab</div></div><p rects="0 120 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 120"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 20 | 110 0 90 0" style='position:relative'>)html"
+       u8R"html(<div rects="5 40 20 80 | 115 0 20 100" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(<div rects="5 40 20 80" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab</div><p rects="0 40 90 20">ab</p></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 0 | 110 0 90 0" style='position:relative;'>)html"
+       u8R"html(<div rects="5 40 0 0 | 115 0 0 0" style='position:absolute;left:5px;top:0'>)html"
+       u8R"html(<div rects="10 40 20 60 | 120 0 20 80" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html"
+       u8R"html(<p rects="0 40 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: `break-inside: avoid` doesn't apply to absolutely positioned boxes",
+            "[Layout][ColumnLayout][css-break-3:break-within]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 40 | 110 0 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="5 0 20 60 | 115 0 20 60" style='position:absolute;left:5px;top:0;)html"
+       u8R"html(break-inside:avoid'>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: absolutely positioned boxes in spanners",
+            "[Layout][ColumnLayout][css-multicol-1:column-span]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 40 | 110 0 90 20 | 0 60 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40 | 110 0 90 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 200 20" style='column-span:all;)html"
+       u8R"html('>ab<div rects="5 0 20 40" style='position:absolute;left:5px;top:0'>ab<br>ab</div>)html"
+       u8R"html(</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 40 | 110 0 90 20 | 0 60 90 0" )html"
+       u8R"html(style='position:relative'><p rects="0 0 90 40 | 110 0 90 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 200 20" style='column-span:all;)html"
+       u8R"html(position:relative'>ab<div rects="5 40 20 40" style='position:absolute;left:5px;)html"
+       u8R"html(top:0'>ab<br>ab</div></div></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { position: relative } .c { columns: 2; width: 200px; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1; } p { margin: 0 } .f { display: flex } .k )html"
+      u8R"html({ display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 40 | 0 60 90 20 | 110 60 90 20" style='position:relative'>)html"
+       u8R"html(<p rects="110 0 90 40">ab<br>ab</p><div rects="0 40 200 20" style='column-span:all;)html"
+       u8R"html('>ab<div rects="5 60 20 20" style='position:absolute;left:5px;bottom:0'>ab</div>)html"
+       u8R"html(</div><p rects="0 60 90 20 | 110 60 90 20">ab<br>ab</p></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: forced breaks around spanners break the outer columns",
+            "[Layout][ColumnLayout][css-multicol-1:column-span][css-break-3:break-between]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 80 | 110 0 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 40 | 50 20 40 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 20" style='column-span:all;break-before:column'>ab</div>)html"
+       u8R"html(<p rects="110 20 40 20 | 160 20 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="110 0 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<div rects="110 0 90 20" style='column-span:all;break-before:column'>ab</div>)html"
+       u8R"html(<p rects="110 20 40 20 | 160 20 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 20 | 50 20 40 20">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 20" style='column-span:all;break-after:column'>ab</div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 80 | 110 0 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 20 | 50 20 40 20">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 20" style='column-span:all;break-after:column'>ab</div>)html"
+       u8R"html(<div rects="110 0 90 20" style='column-span:all'>ab</div>)html"
+       u8R"html(<p rects="110 20 40 20 | 160 20 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<div style='break-before:column'><p rects="0 20 40 40">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="50 20 40 40">ab<br>ab</p></div><p rects="0 60 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 40 | 110 0 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 40 | 50 20 40 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 20" style='column-span:all;break-before:column'>ab</div>)html"
+       u8R"html(<p rects="110 20 40 20 | 160 20 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="110 0 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<div rects="110 0 90 20" style='column-span:all;break-before:column'>ab</div>)html"
+       u8R"html(<p rects="110 20 40 20 | 160 20 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 40 | 110 0 90 20" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 20 | 50 20 40 20">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 20" style='column-span:all;break-after:column'>ab</div>)html"
+       u8R"html(<p rects="110 0 40 20 | 160 0 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 20 | 50 20 40 20">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 20" style='column-span:all;break-after:column'>ab</div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 40 | 110 0 90 40" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 20 | 50 20 40 20">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 20" style='column-span:all;break-after:column'>ab</div>)html"
+       u8R"html(<div rects="110 0 90 20" style='column-span:all'>ab</div>)html"
+       u8R"html(<p rects="110 20 40 20 | 160 20 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 40"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 20 | 110 0 90 20" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<div style='break-before:column'><p rects="0 20 40 20 | 50 20 40 20">ab<br>ab</p>)html"
+       u8R"html(</div><p rects="110 0 40 20 | 160 0 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html"});
+    // Chrome ignores `break-after` on a spanner here.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 90 80 | 110 0 90 20" style='columns:2;column-gap:10px'>)html"
+       u8R"html(<p rects="0 20 40 20 | 50 20 40 20">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 20" style='column-span:all;break-after:column'>ab</div>)html"
+       u8R"html(<p rects="110 0 40 20 | 160 0 40 20">ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 20 90 20">ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: relative positioning moves absolutely positioned boxes once they break",
+            "[Layout][ColumnLayout][css-break-3:transforms]")
+  {
+    // A box has an empty part in each column that only what's positioned in it goes on in.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 0" style='position:relative;'>)html"
+       u8R"html(<div rects="0 55 90 20 | 110 15 90 0" style='position:relative;top:15px'>)html"
+       u8R"html(<p rects="0 55 90 20">ab</p><div rects="5 75 20 40 | 115 15 20 60" )html"
+       u8R"html(style='position:absolute;left:5px;'>ab<br>ab<br>ab<br>ab<br>ab</div></div>)html"
+       u8R"html(<p rects="0 60 90 40">ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60 | 110 0 90 0" style='position:relative;'>)html"
+       u8R"html(<div rects="0 55 90 20 | 110 15 90 0" style='position:relative;top:15px'>)html"
+       u8R"html(<p rects="0 55 90 20">ab</p><div rects="5 55 20 60 | 115 15 20 40" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab</div></div>)html"
+       u8R"html(<p rects="0 60 90 40">ab<br>ab</p></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 40 | 110 0 90 20" style='position:relative;'>)html"
+       u8R"html(<div rects="0 55 90 20 | 110 15 90 0" style='position:relative;top:15px'>)html"
+       u8R"html(<p rects="0 55 90 20">ab</p><div rects="5 75 20 20 | 115 15 20 80" )html"
+       u8R"html(style='position:absolute;left:5px;'>ab<br>ab<br>ab<br>ab<br>ab</div></div>)html"
+       u8R"html(<p rects="0 60 90 20 | 110 0 90 20">ab<br>ab</p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 40 | 110 0 90 20" style='position:relative;'>)html"
+       u8R"html(<div rects="0 55 90 20 | 110 15 90 0" style='position:relative;top:15px'>)html"
+       u8R"html(<p rects="0 55 90 20">ab</p><div rects="5 55 20 40 | 115 15 20 60" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab</div></div>)html"
+       u8R"html(<p rects="0 60 90 20 | 110 0 90 20">ab<br>ab</p></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.w { position: relative } .c { columns: 2; width: 200px; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1; height: 100px;)html"
+      u8R"html( column-fill: auto } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="0 60 90 40">ab<br>ab</p><div rects="0 100 90 0">)html"
+       u8R"html(<div rects="0 100 20 20" style='position:absolute'>ab</div></div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(body { position: relative } .c { columns: 2; width: 200px; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1; height: 100px;)html"
+      u8R"html( column-fill: auto } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 )html"
+       u8R"html(100">ab<br>ab<br>ab<br>ab<br>ab</p><div rects="0 100 20 40" )html"
+       u8R"html(style='position:absolute'>ab<br>ab</div><p rects="110 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(</div>)html"});
+    CheckColumnRects(
+      u8R"html(.w { position: relative } .c { columns: 2; width: 200px; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1; } p { margin: 0 } .f { display: flex } .k )html"
+      u8R"html({ display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 0 90 40">ab<br>ab</p><div rects="110 40 90 0">)html"
+       u8R"html(<div rects="110 40 20 20" style='position:absolute'>ab</div></div>)html"
+       u8R"html(<p rects="110 40 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(body { position: relative } .c { columns: 2; width: 200px; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1; } p { margin: 0 } .f { display: flex } .k )html"
+      u8R"html({ display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 80 | 110 0 90 )html"
+       u8R"html(20">ab<br>ab<br>ab<br>ab<br>ab</p><div rects="110 20 20 40" )html"
+       u8R"html(style='position:absolute'>ab<br>ab</div><p rects="110 20 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(</div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: absolutely positioned boxes go on beside nested columns",
+            "[Layout][ColumnLayout][css-multicol-1:pagination-and-overflow-outside-multicol]")
+  {
+    // A box has an empty part in each column that only what's positioned in it goes on in.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 0" style='columns:2;column-gap:10px;column-fill:auto'>)html"
+       u8R"html(<div rects="0 40 40 0 | 50 40 40 0 | 100 40 40 0" style='position:relative;'>)html"
+       u8R"html(<div rects="5 40 20 60 | 55 40 20 60 | 105 40 20 60" style='position:absolute;)html"
+       u8R"html(left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 60" style='columns:2;column-gap:10px;column-fill:auto'>)html"
+       u8R"html(<div rects="0 40 40 60 | 50 40 40 0 | 100 40 40 0" style='position:relative;'>)html"
+       u8R"html(<p rects="0 40 40 60">ab<br>ab<br>ab</p><div rects="5 40 20 60 | 55 40 20 60 | 105 )html"
+       u8R"html(40 20 60" style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<b)html"
+       u8R"html(r>ab<br>ab<br>ab</div></div></div><p rects="110 0 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 70"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 0" style='columns:2;column-gap:10px;column-fill:auto'>)html"
+       u8R"html(<div rects="0 40 40 0 | 50 40 40 0 | 100 40 40 0 | 150 40 40 0 | 200 40 40 0 | 250 )html"
+       u8R"html(40 40 0 | 300 40 40 0 | 350 40 40 0 | 400 40 40 0" style='position:relative;'>)html"
+       u8R"html(<div rects="5 40 20 30 | 55 40 20 30 | 105 40 20 30 | 155 40 20 30 | 205 40 20 30 | )html"
+       u8R"html(255 40 20 30 | 305 40 20 30 | 355 40 20 30 | 405 40 20 20" style='position:absolute;)html"
+       u8R"html(left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 40" style='columns:2;column-gap:10px;column-fill:auto'>)html"
+       u8R"html(<div rects="0 40 40 40 | 50 40 40 20 | 100 40 40 0 | 150 40 40 0 | 200 40 40 0" )html"
+       u8R"html(style='position:relative;'><p rects="0 40 40 40 | 50 40 40 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="5 40 20 40 | 55 40 20 40 | 105 40 20 40 | 155 40 20 40 | 205 40 20 20" )html"
+       u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab)html"
+       u8R"html(<br>ab</div></div></div><p rects="110 0 90 20">ab</p></div>)html"});
   }
 }

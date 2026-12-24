@@ -182,6 +182,17 @@ namespace krys::web::layout
       LayoutUnit Bottom;
     };
 
+    /// @brief How far down an absolutely positioned box in a set's columns reaches, and what balancing those
+    /// needs to know of it, as in `Balance`.
+    struct OutOfFlow
+    {
+      size_t Set {0};
+      LayoutUnit Bottom;
+      LayoutUnit MinimumHeight;
+      Maybe<LayoutUnit> Shortage {};
+      bool HasPoorBreak {false};
+    };
+
   public:
     /// @brief How far the flow has got, for going back there.
     class Position
@@ -236,6 +247,7 @@ namespace krys::web::layout
 
       size_t _breakPointCount {0};
       size_t _overflowCount {0};
+      size_t _outOfFlowCount {0};
       size_t _runCount {0};
       LayoutUnit _minimumHeight;
       Maybe<LayoutUnit> _shortage {};
@@ -296,6 +308,7 @@ namespace krys::web::layout
     List<size_t> _avoidedBreaks;
     List<Break> _breaks;
     List<Overflow> _overflows;
+    List<OutOfFlow> _outOfFlows;
 
   public:
     /// @brief The flow of a container with @p columnCount columns, in @p setCount sets, in a content box
@@ -402,6 +415,9 @@ namespace krys::web::layout
 
     /// @brief Whether the columns have a height yet at @p offset; while they're first balanced, they haven't.
     KRYS_NODISCARD bool HasColumnHeightAt(LayoutUnit offset) const noexcept;
+
+    /// @brief Whether the columns at @p offset are being balanced.
+    KRYS_NODISCARD bool IsBalancingAt(LayoutUnit offset) const noexcept;
 
     /// @brief Starts the flow of an absolutely positioned box's content at @p offset, which may be in a
     /// column before the one the flow has got to. Nothing that comes to it matters to the flow around it.
@@ -532,6 +548,10 @@ namespace krys::web::layout
 
     /// @brief Ends the current set at @p bottom, keeping what balancing goes by for it.
     void EndSet(LayoutUnit bottom) noexcept;
+
+    /// @brief `GoBackTo` from something in a parallel flow, which has the absolutely positioned boxes in it
+    /// still count.
+    void GoBackKeepingOutOfFlows(const Position &position) noexcept;
 
     /// @brief The most columns that balancing leaves a set with, rather than making them higher.
     KRYS_NODISCARD size_t MostColumns(const Set &set, const Balance &balance) const noexcept;

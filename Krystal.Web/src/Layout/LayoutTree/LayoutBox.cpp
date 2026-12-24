@@ -427,6 +427,39 @@ namespace krys::web::layout
            || IsContainingBlockForFixedPosition();
   }
 
+  /// @brief The multi-column container that @p box spans the columns of, or null if it doesn't.
+  /// @see https://drafts.csswg.org/css-multicol-1/#column-span
+  static const ElementBox *SpannedColumnContainer(const ElementBox &box) noexcept
+  {
+    if (box.Style().ColumnSpan() != css::computed::ColumnSpan::All || !box.IsBlockLevelBox()
+        || box.IsFloatingOrOutOfFlowPositioned())
+    {
+      return nullptr;
+    }
+    for (const auto *ancestor = &box.Parent(); !Is<InitialContainingBlock>(*ancestor);
+         ancestor = &ancestor->Parent())
+    {
+      if (ancestor->IsInlineBox())
+      {
+        continue;
+      }
+      if (!ancestor->IsBlockContainer())
+      {
+        return nullptr;
+      }
+      if (css::computed::SpecifiesColumns(ancestor->Style()))
+      {
+        return ancestor;
+      }
+      if (ancestor->EstablishesBlockFormattingContext() || ancestor->IsContainingBlockForFixedPosition()
+          || ancestor->IsSizeContainmentBox())
+      {
+        return nullptr;
+      }
+    }
+    return nullptr;
+  }
+
   const ElementBox &Box::OutOfFlowContainingBlock() const noexcept
   {
     krys_debug_assert(IsOutOfFlowPositioned());
@@ -434,7 +467,10 @@ namespace krys::web::layout
     while (!(IsFixedPositioned() ? ancestor->IsContainingBlockForFixedPosition()
                                  : ancestor->IsContainingBlockForOutOfFlowPosition()))
     {
-      ancestor = &ancestor->Parent();
+      // A spanner's containing block is the multi-column container, whatever is between them.
+      // @see https://drafts.csswg.org/css-multicol-1/#column-span
+      const auto *container = SpannedColumnContainer(*ancestor);
+      ancestor = container ? container : &ancestor->Parent();
     }
     return *ancestor;
   }

@@ -206,7 +206,7 @@ namespace krys::web::layout
     /// @brief How many columns its part of the container's content takes.
     uint32 ColumnCount {1};
 
-    /// @brief How many of them have rules between them: not those that only have absolutely positioned boxes.
+    /// @brief How many of them have rules between them: not those past the last that shows something.
     uint32 RuledColumnCount {1};
   };
 

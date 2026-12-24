@@ -97,6 +97,20 @@ namespace krys::web::layout
                     });
     }
 
+    /// @brief Whether absolutely positioned boxes show in @p fragment, one in a column, or are it.
+    KRYS_NODISCARD bool ShowsOutOfFlowBox(const BoxFragment &fragment) noexcept
+    {
+      auto height = fragment.BorderBoxRect.Height();
+      if (fragment.GeneratingBox->IsOutOfFlowPositioned() && height > 0)
+      {
+        return true;
+      }
+      const auto &style = fragment.GeneratingBox->Style();
+      auto overflow = style.GetWritingMode().IsHorizontal() ? style.OverflowY() : style.OverflowX();
+      return (height > 0 || overflow == css::computed::Overflow::Visible)
+             && std::ranges::any_of(fragment.Children, ShowsOutOfFlowBox);
+    }
+
     /// @brief Leaves in @p fragment, one of a multi-column container's, @p before down it, the part of the
     /// container's column sets that's in it.
     void CutColumnSets(BoxFragment &fragment, LayoutUnit before) noexcept
@@ -133,6 +147,12 @@ namespace krys::web::layout
 
   void ColumnFragmentBuilder::Build(BoxFragment &multicol, List<Maybe<BoxFragment>> spanners) noexcept
   {
+    // How many columns each set has rules between: up to the last that shows something.
+    List<size_t> ruledColumns;
+    for (const auto &set : _flow.Sets())
+    {
+      ruledColumns.push_back(set.ColumnCount());
+    }
     auto firstColumn = size_t {0};
     auto contents = BreakContent(*multicol.GeneratingBox, std::exchange(multicol.Children, {}),
                                  std::exchange(multicol.Lines, {}), -_contentTop, firstColumn);
@@ -149,6 +169,11 @@ namespace krys::web::layout
       if (column >= contents.size())
       {
         continue;
+      }
+      if (std::ranges::any_of(contents[column].Children, ShowsOutOfFlowBox))
+      {
+        auto &ruled = ruledColumns[set - 1];
+        ruled = std::max(ruled, column - _firstColumns[set - 1] + 1);
       }
       for (auto &child : contents[column].Children)
       {
@@ -170,8 +195,9 @@ namespace krys::web::layout
       const auto &rows = _flow.Sets()[set];
       row += rows.FullRows.size();
       auto end = set + 1 < _firstColumns.size() ? _firstColumns[set + 1] : _columns.size();
-      multicol.ColumnSets[row++].ColumnCount =
-        static_cast<uint32>(end - _firstColumns[set]) - rows.ColumnsBeforeLastRow();
+      auto &lastRow = multicol.ColumnSets[row++];
+      lastRow.ColumnCount = static_cast<uint32>(end - _firstColumns[set]) - rows.ColumnsBeforeLastRow();
+      lastRow.RuledColumnCount = static_cast<uint32>(ruledColumns[set]) - rows.ColumnsBeforeLastRow();
     }
   }
 
@@ -558,6 +584,12 @@ namespace krys::web::layout
       if (rowTop)
       {
         onlyColumn = std::max(first, ColumnAt(top + *rowTop));
+      }
+      if (childBox.IsOutOfFlowPositioned() && !FindBlock(childBox) && child.BorderBoxRect.Height() <= 0)
+      {
+        // Where one that something outside the columns contains would go: at the end of a column rather than
+        // the start of the next, as in Chrome.
+        onlyColumn = ColumnEndingAt(top + child.BorderBoxRect.Y(), first);
       }
       if (isPinned)
       {
