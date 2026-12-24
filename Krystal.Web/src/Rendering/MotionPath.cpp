@@ -83,30 +83,21 @@ namespace krys::web
     }
   }
 
-  Maybe<MotionPathData> MotionPath::MotionPathDataForRenderer(const RenderElement &renderer) noexcept
+  bool MotionPath::NeedsContainingBlock(const css::computed::OffsetPath &offsetPath) noexcept
   {
-    if (!Is<RenderLayerModelObject>(renderer))
-    {
-      return null;
-    }
-
-    const auto &offsetPath = renderer.Style().OffsetPath();
     if (offsetPath.IsNone())
     {
-      return null;
+      return false;
     }
-    if (auto basicShape = offsetPath.TryBasicShape();
-        basicShape && std::holds_alternative<css::computed::PathFunction>(basicShape->GetShape()))
-    {
-      return null;
-    }
+    auto basicShape = offsetPath.TryBasicShape();
+    return !basicShape || !std::holds_alternative<css::computed::PathFunction>(basicShape->GetShape());
+  }
 
-    auto *container = renderer.ContainingBlock();
-    if (!container)
-    {
-      return null;
-    }
-
+  MotionPathData MotionPath::MotionPathDataInContainingBlock(const css::ComputedStyle &style,
+                                                             const RoundedRect &containingBlockRect,
+                                                             PointF offset) noexcept
+  {
+    const auto &offsetPath = style.OffsetPath();
     auto startingPositionForOffsetPosition = [&](const css::computed::OffsetPosition &offsetPosition,
                                                  const RectF &referenceRect) -> PointF
     {
@@ -118,18 +109,17 @@ namespace krys::web
       // If offset-position is auto, use the top left corner of the box.
       if (offsetPosition.IsAuto())
       {
-        return MotionPathOffsetFromContainer(renderer, *container, referenceRect);
+        return offset;
       }
       return css::ToUsed<PointF>(*offsetPosition.TryPosition(), referenceRect.Size(),
-                                 renderer.Style().UsedZoomForLength());
+                                 style.UsedZoomForLength());
     };
 
     MotionPathData data;
-    data.ContainingBlockBoundingRect = ContainingBlockRectForRenderer(renderer, *container, offsetPath);
-    auto referenceRect = data.ContainingBlockBoundingRect.Rect();
-    data.OffsetFromContainingBlock = MotionPathOffsetFromContainer(renderer, *container, referenceRect);
-
-    const auto &offsetPosition = renderer.Style().OffsetPosition();
+    data.ContainingBlockBoundingRect = containingBlockRect;
+    data.OffsetFromContainingBlock = offset;
+    auto referenceRect = containingBlockRect.Rect();
+    const auto &offsetPosition = style.OffsetPosition();
     if (offsetPath.IsBasicShape())
     {
       data.UsedStartingPosition = startingPositionForOffsetPosition(offsetPosition, referenceRect);
@@ -139,11 +129,27 @@ namespace krys::web
       const auto &startingPosition = ray->Ray()->Position;
       data.UsedStartingPosition =
         startingPosition
-          ? css::ToUsed<PointF>(*startingPosition, referenceRect.Size(), renderer.Style().UsedZoomForLength())
+          ? css::ToUsed<PointF>(*startingPosition, referenceRect.Size(), style.UsedZoomForLength())
           : startingPositionForOffsetPosition(offsetPosition, referenceRect);
     }
-
     return data;
+  }
+
+  Maybe<MotionPathData> MotionPath::MotionPathDataForRenderer(const RenderElement &renderer) noexcept
+  {
+    const auto &offsetPath = renderer.Style().OffsetPath();
+    if (!Is<RenderLayerModelObject>(renderer) || !NeedsContainingBlock(offsetPath))
+    {
+      return null;
+    }
+    auto *container = renderer.ContainingBlock();
+    if (!container)
+    {
+      return null;
+    }
+    auto rect = ContainingBlockRectForRenderer(renderer, *container, offsetPath);
+    return MotionPathDataInContainingBlock(renderer.Style(), rect,
+                                           MotionPathOffsetFromContainer(renderer, *container, rect.Rect()));
   }
 
   KRYS_NODISCARD static PathMeasure MeasureAtDistance(const Path &path, float distanceValue) noexcept

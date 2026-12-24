@@ -14002,26 +14002,35 @@ namespace krys::web::layout
             auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - paddingBox.X(),
                                               parentOffset.Y() + child.BorderBoxRect.Y() - paddingBox.Y());
             auto staticRight = Maybe<LayoutUnit> {};
-            // (A flex container's child's static position is its own, from its size, as below.)
-            if (childBox.Parent().Style().GetWritingMode().IsBidiRTL() && !childBox.Parent().IsFlexBox())
+            // (A flex or grid container's child's static position is its own, from its size, as below.)
+            auto isAligned = childBox.Parent().IsFlexBox() || childBox.Parent().IsGridFormattingContext();
+            if (childBox.Parent().Style().GetWritingMode().IsBidiRTL() && !isAligned)
             {
               staticRight = staticPosition.X() + child.BorderBoxRect.Width();
             }
             auto outerRelativeOffset = std::exchange(_relativeOffsetAround, relativeOffset);
             auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition, staticRight);
-            // A flex container's child's static position depends on its size: it's laid out again there.
+            // A flex or grid container's child's static position depends on its size: it's laid out again
+            // there.
             // FIXME: If columns around it broke the container, that's in the part of it the child is in.
-            if (childBox.Parent().IsFlexBox())
+            if (isAligned)
             {
-              auto margin = ResolveBlockLayoutBoxEdges(childBox, paddingBox.Width()).Margin;
+              auto margin = ResolveBlockLayoutBoxEdges(childBox.Style(), paddingBox.Width(),
+                                                       childBox.Parent().Style().GetWritingMode())
+                              .Margin;
               auto marginBox = laidOut.BorderBoxRect.Size();
               marginBox.Expand(margin.Left + margin.Right, margin.Top + margin.Bottom);
-              auto flexStaticPosition =
-                FlexStaticPosition(childBox.Parent(), parent, childBox.Style(), marginBox);
-              flexStaticPosition.Move(parentOffset.X() - paddingBox.X(), parentOffset.Y() - paddingBox.Y());
-              if (flexStaticPosition != staticPosition)
+              auto containingBlockHere = paddingBox;
+              containingBlockHere.MoveBy(-parentOffset);
+              auto alignedPosition =
+                childBox.Parent().IsFlexBox()
+                  ? FlexStaticPosition(childBox.Parent(), parent, childBox.Style(), marginBox,
+                                       containingBlockHere)
+                  : GridStaticPosition(childBox.Parent(), parent, childBox, marginBox, containingBlockHere);
+              alignedPosition.Move(parentOffset.X() - paddingBox.X(), parentOffset.Y() - paddingBox.Y());
+              if (alignedPosition != staticPosition)
               {
-                laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), flexStaticPosition);
+                laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), alignedPosition);
               }
             }
             _relativeOffsetAround = outerRelativeOffset;
@@ -14092,6 +14101,33 @@ namespace krys::web::layout
         return LayoutRect(left, top, std::max(0_lu, right - left), std::max(0_lu, bottom - top));
       }
 
+      /// @brief Where a margin box @p size long starts along an axis on which its static position rectangle
+      /// runs from @p start to @p end and its containing block from @p outerStart to @p outerEnd, aligned by
+      /// @p alignment, or by its start if that's `normal` or `stretch`. What's safely aligned and has no room
+      /// in the part of the containing block that its alignment leaves it starts where that does.
+      /// @see https://drafts.csswg.org/css-position-3/#resolving-insets
+      KRYS_NODISCARD static LayoutUnit AlignedStaticPosition(css::used::SelfAlignment alignment,
+                                                             LayoutUnit size, LayoutUnit start,
+                                                             LayoutUnit end, LayoutUnit outerStart,
+                                                             LayoutUnit outerEnd) noexcept
+      {
+        auto isSafe = alignment.Overflow() == css::used::OverflowAlignment::Safe;
+        switch (alignment.Position())
+        {
+          case css::used::SelfPosition::Center:
+          case css::used::SelfPosition::AnchorCenter:
+          {
+            auto centre = start + (end - start) / 2;
+            auto room = std::max(0_lu, std::min(centre - outerStart, outerEnd - centre));
+            return isSafe && size > room * 2 ? centre - room : start + (end - start - size) / 2;
+          }
+          case css::used::SelfPosition::End:
+          case css::used::SelfPosition::LastBaseline:
+            return isSafe && size > end - outerStart ? std::min(outerStart, end) : end - size;
+          default: return start;
+        }
+      }
+
       /// @brief The static position of an absolutely positioned child of @p container, whose fragment is
       /// @p containerFragment, with a margin box of @p marginBoxSize, in its border box: where it would go if
       /// it were the container's only item, placed along the main axis by `justify-content` and across it by
@@ -14100,7 +14136,8 @@ namespace krys::web::layout
       KRYS_NODISCARD static LayoutPoint FlexStaticPosition(const ElementBox &container,
                                                            const BoxFragment &containerFragment,
                                                            const css::ComputedStyle &childStyle,
-                                                           LayoutSize marginBoxSize) noexcept
+                                                           LayoutSize marginBoxSize,
+                                                           const LayoutRect &containingBlock) noexcept
       {
         const auto &style = container.Style();
         auto direction = style.FlexDirection();
@@ -14120,25 +14157,84 @@ namespace krys::web::layout
                                        css::used::ContentDistribution::Stretch},
           css::used::ContentAlignmentContext {isColumn ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
                                               style.GetWritingMode(), reversed});
-        auto main = FlexContentStartOffset(justify, mainAvailable, 0, reversed);
+        // Safety is seen to below.
+        auto main =
+          FlexContentStartOffset({justify.Position(), justify.Distribution()}, mainAvailable, 0, reversed);
         if (reversed)
         {
           main = mainAvailable - main;
         }
         auto alignment = FlexItemAlignment(style, childStyle);
-        auto position = alignment.Position();
-        if (crossAvailable < 0 && alignment.Overflow() == css::used::OverflowAlignment::Safe)
-        {
-          position = css::used::SelfPosition::Start;
-        }
+        auto position = alignment.Position() == css::used::SelfPosition::LastBaseline
+                          ? css::used::SelfPosition::End
+                          : alignment.Position();
         auto cross = FlexItemAlignmentOffset(crossAvailable, position, wrapReverse);
         // Along the inline axis, the offset is from the start: the right, right to left.
         if (rightToLeft)
         {
           (isColumn ? cross : main) = (isColumn ? crossAvailable : mainAvailable) - (isColumn ? cross : main);
         }
-        return isColumn ? LayoutPoint(content.X() + cross, content.Y() + main)
-                        : LayoutPoint(content.X() + main, content.Y() + cross);
+        auto place = isColumn ? LayoutPoint(content.X() + cross, content.Y() + main)
+                              : LayoutPoint(content.X() + main, content.Y() + cross);
+
+        // What's safely aligned stays in the part of its containing block that its alignment leaves it.
+        auto isSafe = [&](bool inlineAxis)
+        {
+          return (inlineAxis != isColumn ? justify.Overflow() : alignment.Overflow())
+                 == css::used::OverflowAlignment::Safe;
+        };
+        auto keepSafe = [&](LayoutUnit offset, LayoutUnit size, LayoutUnit start, LayoutUnit end,
+                            LayoutUnit outerStart, LayoutUnit outerEnd)
+        {
+          auto available = end - start - size;
+          auto position = !available || offset == start ? css::used::SelfPosition::Start
+                          : offset == start + available ? css::used::SelfPosition::End
+                                                        : css::used::SelfPosition::Center;
+          return AlignedStaticPosition({position, css::used::OverflowAlignment::Safe}, size, start, end,
+                                       outerStart, outerEnd);
+        };
+        if (isSafe(true))
+        {
+          place.SetX(rightToLeft ? -marginBoxSize.Width()
+                                     - keepSafe(-place.X() - marginBoxSize.Width(), marginBoxSize.Width(),
+                                                -content.MaxX(), -content.X(), -containingBlock.MaxX(),
+                                                -containingBlock.X())
+                                 : keepSafe(place.X(), marginBoxSize.Width(), content.X(), content.MaxX(),
+                                            containingBlock.X(), containingBlock.MaxX()));
+        }
+        if (isSafe(false))
+        {
+          place.SetY(keepSafe(place.Y(), marginBoxSize.Height(), content.Y(), content.MaxY(),
+                              containingBlock.Y(), containingBlock.MaxY()));
+        }
+        return place;
+      }
+
+      /// @brief The same for a child of a grid container that isn't its containing block, whose padding box
+      /// is
+      /// @p containingBlock: where it would go if it were the only item in a grid area that's the container's
+      /// content box, by its `justify-self` and `align-self`.
+      /// @see https://drafts.csswg.org/css-grid-2/#static-position
+      KRYS_NODISCARD static LayoutPoint GridStaticPosition(const ElementBox &container,
+                                                           const BoxFragment &containerFragment,
+                                                           const ElementBox &child, LayoutSize marginBoxSize,
+                                                           const LayoutRect &containingBlock) noexcept
+      {
+        const auto &content = containerFragment.ContentBoxRect;
+        auto justify = GridOutOfFlowAlignment(container, child, true);
+        auto align = GridOutOfFlowAlignment(container, child, false);
+        auto y = AlignedStaticPosition(align, marginBoxSize.Height(), content.Y(), content.MaxY(),
+                                       containingBlock.Y(), containingBlock.MaxY());
+        if (container.Style().GetWritingMode().IsBidiLTR())
+        {
+          return {AlignedStaticPosition(justify, marginBoxSize.Width(), content.X(), content.MaxX(),
+                                        containingBlock.X(), containingBlock.MaxX()),
+                  y};
+        }
+        // Right to left, it's from the right.
+        auto fromRight = AlignedStaticPosition(justify, marginBoxSize.Width(), -content.MaxX(), -content.X(),
+                                               -containingBlock.MaxX(), -containingBlock.X());
+        return {-fromRight - marginBoxSize.Width(), y};
       }
 
       /// @brief Lays out an absolutely positioned box in a containing block of @p containingBlockSize, from

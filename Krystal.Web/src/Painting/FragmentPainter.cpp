@@ -5212,6 +5212,7 @@ namespace krys::web::painting
     /// @see https://drafts.csswg.org/css-transforms-1/#transform-rendering
     KRYS_NODISCARD Maybe<AffineTransform> EnterFragmentTransform(const PositionedFragment &positioned,
                                                                  LayoutRect &borderBox,
+                                                                 const FragmentPaintScope &scope,
                                                                  float deviceScaleFactor) noexcept
     {
       const auto &fragment = *positioned.Fragment;
@@ -5225,6 +5226,13 @@ namespace krys::web::painting
                          : LayoutRect(LayoutPoint {}, borderBox.Size());
       auto data = TransformOperationData(SnapRectToDevicePixels(reference, deviceScaleFactor));
       data.Zoom = style.UsedZoomForLength();
+      if (scope.MotionPaths)
+      {
+        if (auto motionPath = scope.MotionPaths->find(&fragment); motionPath != scope.MotionPaths->end())
+        {
+          data.MotionPathData = motionPath->second;
+        }
+      }
       auto snappedLocation = RoundPointToDevicePixels(borderBox.Location(), deviceScaleFactor);
       borderBox.Move(-LayoutUnit(snappedLocation.X()), -LayoutUnit(snappedLocation.Y()));
       return AffineTransform().Translate(snappedLocation)
@@ -5254,7 +5262,7 @@ namespace krys::web::painting
       const auto &fragment = *positioned.Fragment;
       const auto &box = positioned.InlineBox ? *positioned.InlineBox : *fragment.GeneratingBox;
       auto borderBox = positioned.BorderBox;
-      auto transform = EnterFragmentTransform(positioned, borderBox, deviceScaleFactor);
+      auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor);
       auto bounds = LayoutRect {};
       if (box.Style().Filter().IsNone())
       {
@@ -5446,7 +5454,7 @@ namespace krys::web::painting
       }
       auto canvasScope = scope;
       auto fromParent = Maybe<AffineTransform> {};
-      if (auto transform = EnterFragmentTransform(positioned, borderBox, deviceScaleFactor))
+      if (auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor))
       {
         fromParent = transform->Inverse();
         if (!fromParent)
@@ -5611,6 +5619,58 @@ namespace krys::web::painting
 
   namespace
   {
+    /// @brief A fragment that others are in, and where its border box is.
+    struct FragmentAncestor
+    {
+      const BoxFragment *Fragment;
+      LayoutPoint Offset;
+    };
+
+    /// @brief Records in @p motionPaths where the boxes under the last of @p ancestors that move along paths
+    /// are in their containing blocks, the ones that the paths depend on.
+    /// @see https://drafts.csswg.org/motion-1/#offset-path-property
+    void CollectMotionPaths(List<FragmentAncestor> &ancestors,
+                            HashMap<const BoxFragment *, MotionPathData> &motionPaths,
+                            float deviceScaleFactor) noexcept
+    {
+      auto [fragment, offset] = ancestors.back();
+      for (const auto &child : fragment->Children)
+      {
+        auto childOffset = offset;
+        childOffset.MoveBy(child.BorderBoxRect.Location());
+        const auto &box = *child.GeneratingBox;
+        const auto &style = box.Style();
+        if (const auto &offsetPath = style.OffsetPath(); MotionPath::NeedsContainingBlock(offsetPath))
+        {
+          const auto &containingBlock = layout::FormattingContext::ContainingBlock(box);
+          auto container = ancestors.end() - 1;
+          while (container != ancestors.begin()
+                 && container->Fragment->GeneratingBox.get() != &containingBlock)
+          {
+            --container;
+          }
+          auto reference = FragmentClipReferenceOf(
+            *container->Fragment, LayoutRect(LayoutPoint(), container->Fragment->BorderBoxRect.Size()),
+            nullptr);
+          auto coordBox = offsetPath.TryBox();
+          auto referenceBox = offsetPath.SwitchOn([](const css::keywords::None &)
+                                                  { return css::computed::GeometryBox::BoxMissing; },
+                                                  [](const auto &path) { return path.ReferenceBox(); });
+          auto rounded =
+            ComputeRoundedRectForBoxShape(referenceBox, container->Fragment->GeneratingBox->Style(),
+                                          reference.BorderBox, reference.Margin, reference.ContentInsets);
+          auto rect = coordBox ? rounded.PixelSnappedRoundedRectForPainting(deviceScaleFactor)
+                               : RoundedRect {SnapRectToDevicePixels(rounded.Rect(), deviceScaleFactor)};
+          auto position = PointF(childOffset - container->Offset);
+          motionPaths.insert_or_assign(&child, MotionPath::MotionPathDataInContainingBlock(
+                                                 style, rect, PointF(position - rect.Rect().Location())));
+        }
+        ancestors.push_back({&child, childOffset});
+        CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
+        ancestors.pop_back();
+      }
+    }
+
     /// @brief Adds the boxes that isolate what blends under @p fragment, or on its lines: for each box with
     /// a blend mode, the one whose stacking context it's in, and the outermost `<svg>`s with some in them.
     void FindIsolatedBoxes(const BoxFragment &fragment, HashSet<const layout::Box *> &isolatedBoxes) noexcept
@@ -5914,6 +5974,10 @@ namespace krys::web::painting
     HashSet<const layout::Box *> isolatedBoxes;
     FindIsolatedBoxes(root, isolatedBoxes);
     scope.IsolatedBoxes = &isolatedBoxes;
+    HashMap<const BoxFragment *, MotionPathData> motionPaths;
+    auto ancestors = List<FragmentAncestor> {{&root, {}}};
+    CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
+    scope.MotionPaths = &motionPaths;
     auto positioned = ForeignObjectBox(fragment, root);
     const auto &[box, borderBox, inlineBox, zIndex, clips] = positioned;
     // Its effects and transform are its SVG fragment's.
@@ -5959,6 +6023,9 @@ namespace krys::web::painting
     }
     HashSet<const layout::Box *> isolatedBoxes;
     FindIsolatedBoxes(root, isolatedBoxes);
+    HashMap<const BoxFragment *, MotionPathData> motionPaths;
+    auto ancestors = List<FragmentAncestor> {{&root, {}}};
+    CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
     auto scope = FragmentPaintScope {.CanvasBackgroundBox = CanvasBackgroundBox(root),
                                      .Viewport = root.BorderBoxRect,
                                      .Tree = &tree,
@@ -5967,7 +6034,8 @@ namespace krys::web::painting
                                      .SelectionStates = selectionStates ? &*selectionStates : nullptr,
                                      .Effects = root.BoxEffects.get(),
                                      .View = ViewRect(root),
-                                     .IsolatedBoxes = &isolatedBoxes};
+                                     .IsolatedBoxes = &isolatedBoxes,
+                                     .MotionPaths = &motionPaths};
     PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
     auto viewportScroll = FragmentScrollOffset(*root.GeneratingBox, scope);
     if (ScrollbarTheme::Theme().UsesOverlayScrollbars())

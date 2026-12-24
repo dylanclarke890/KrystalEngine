@@ -1,11 +1,13 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Rendering/MotionPath.hpp"
 
 namespace krys::web::dom
 {
@@ -72,6 +74,9 @@ namespace krys::web::painting
 
     /// @brief The boxes painted as groups to keep what blends in them from what's under them.
     const HashSet<const layout::Box *> *IsolatedBoxes {nullptr};
+
+    /// @brief Where the boxes that move along a path are in their containing blocks, if it depends on that.
+    const HashMap<const layout::BoxFragment *, MotionPathData> *MotionPaths {nullptr};
 
     /// @brief The context element of the SVG content that's painted, if it has one.
     Maybe<SVGPaintContext> PaintContext;

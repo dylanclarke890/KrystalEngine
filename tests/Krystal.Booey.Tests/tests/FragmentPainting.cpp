@@ -1067,6 +1067,40 @@ namespace krys::boo::tests
       u8R"html(line.</p><p class=u>all but the first letter</p>)html");
   }
 
+  TEST_CASE("FragmentPainting: boxes on paths match the render tree's",
+            "[FragmentPainting][motion-1:offset-path-property]")
+  {
+    // Rays, shapes and boxes of the containing block, from wherever the box is in that: in flow, absolutely
+    // positioned past a box between, in one that's scrolled, and in columns.
+    CheckFragmentPaintingMatchesRenderTree(
+      "rays",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px } .c { position: relative; float: left; width: 80px; )html"
+      u8R"html(height: 70px; margin: 4px; padding: 5px; border: 3px solid silver } .c * { width: 14px; height: 10px; )html"
+      u8R"html(background: teal }</style><div class=c><p style="margin:6px;offset-path:ray(120deg closest-side);)html"
+      u8R"html(offset-distance:60%"></p></div><div class=c><p style="margin:6px;offset-path:ray(200deg sides contain at )html"
+      u8R"html(30% 40%);offset-distance:100%"></p></div><div class=c><i style="position:absolute;left:20px;top:9px;)html"
+      u8R"html(offset-path:ray(45deg farthest-corner);offset-position:auto;offset-distance:20px"></i></div><div class=c>)html"
+      u8R"html(<i style="position:absolute;offset-path:ray(-80deg closest-corner content-box);offset-position:20px 70%;)html"
+      u8R"html(offset-distance:50%;offset-rotate:30deg"></i></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "shapes",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px } .c { position: relative; float: left; width: 80px; )html"
+      u8R"html(height: 70px; margin: 4px; padding: 5px; border: 3px solid silver } .c * { width: 14px; height: 10px; )html"
+      u8R"html(background: teal; offset-distance: 30% }</style><div class=c><p style="margin:6px;offset-path:circle(30px)">)html"
+      u8R"html(</p></div><div class=c><p style="offset-path:ellipse(30px 20px at 40px 50px) padding-box"></p></div>)html"
+      u8R"html(<div class=c><p style="offset-path:inset(10px 20% round 8px) content-box;offset-anchor:0 0"></p></div>)html"
+      u8R"html(<div class=c style="border-radius:20px"><p style="offset-path:border-box"></p></div><div class=c>)html"
+      u8R"html(<p style="offset-path:polygon(0 0,100% 50%,10px 90%);offset-rotate:0deg"></p></div>)html");
+    CheckFragmentPaintingMatchesRenderTree(
+      "contained",
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px } i { width: 14px; height: 10px; background: teal }</style>)html"
+      u8R"html(<div style="position:relative;width:120px;height:80px;border:2px solid silver"><div style="margin:15px;)html"
+      u8R"html(border:1px solid pink;height:40px"><i style="position:absolute;offset-path:circle(35px at 60px 40px);)html"
+      u8R"html(offset-distance:70%"></i></div></div><div style="writing-mode:vertical-rl;position:relative;width:120px;)html"
+      u8R"html(height:80px;margin-top:4px;border:2px solid silver"><i style="display:block;margin:5px;offset-path:)html"
+      u8R"html(ray(100deg);offset-distance:80%"></i></div>)html");
+  }
+
   TEST_CASE("FragmentPainting: text emphasis and decoration offsets match the render tree's",
             "[FragmentPainting]")
   {

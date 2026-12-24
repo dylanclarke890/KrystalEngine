@@ -43,6 +43,7 @@ namespace krys::web
 
   namespace css
   {
+    class ComputedStyle;
     struct OffsetPath;
   }
 
@@ -58,6 +59,15 @@ namespace krys::web
   class MotionPath
   {
   public:
+    /// @brief Whether @p offsetPath is resolved against a containing block: any path but a `path()`.
+    KRYS_NODISCARD static bool NeedsContainingBlock(const css::computed::OffsetPath &offsetPath) noexcept;
+
+    /// @brief The same for a box with @p style, whose border box is @p offset from the reference box that its
+    /// `offset-path` takes of its containing block, which is @p containingBlockRect.
+    KRYS_NODISCARD static MotionPathData
+      MotionPathDataInContainingBlock(const css::ComputedStyle &style, const RoundedRect &containingBlockRect,
+                                      PointF offset) noexcept;
+
     /// @brief Where @p renderer sits relative to the containing block its `offset-path` is resolved against,
     /// or nothing if it has no path that needs it (none, a `path()`, or a renderer without a layer model).
     KRYS_NODISCARD static Maybe<MotionPathData>
