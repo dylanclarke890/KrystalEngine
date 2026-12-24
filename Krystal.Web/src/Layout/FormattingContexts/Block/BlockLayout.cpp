@@ -12604,11 +12604,13 @@ namespace krys::web::layout
                   return;
                 }
                 const auto &floatBox = Downcast<ElementBox>(box);
-                columnLines->AddFloat(floatBox,
-                                      PlaceFloatInColumns(*columns, floatBox, container, width,
-                                                          ContainingBlockHeight(floatBox), floatingContext,
-                                                          floatConstraints, placedFloats,
-                                                          _inlineContentLayouts[&floatBox]));
+                // Its own layout may add to those of the inline content, which moves them.
+                auto laidOut = LaidOutBlockBox {};
+                auto extent =
+                  PlaceFloatInColumns(*columns, floatBox, container, width, ContainingBlockHeight(floatBox),
+                                      floatingContext, floatConstraints, placedFloats, laidOut);
+                _inlineContentLayouts.insert_or_assign(&floatBox, krys::move(laidOut));
+                columnLines->AddFloat(floatBox, extent);
               });
           }
           auto inlineFormattingContext =
