@@ -10964,8 +10964,6 @@ namespace krys::web::layout
         auto &columnFlow = columns.Flow;
         auto columnFlowTop = FlowTopOf(container);
         auto &geometry = _layoutState->EnsureGeometryForBox(floatBox);
-        // The line it's in may have trimmed these.
-        auto horizontalMargin = geometry.HorizontalMargin();
         auto marginAbove = std::max(geometry.MarginBefore(), 0_lu);
         auto marginBelow = geometry.MarginAfter();
         auto topLeft = BoxGeometry::BorderBoxTopLeft(geometry);
@@ -11001,7 +10999,6 @@ namespace krys::web::layout
           auto marginBottom = columnFlow.EndOfMargin(bottom, bottom + marginBelow);
           auto extent = columnFlow.EndFloat(krys::move(start));
 
-          geometry.SetHorizontalMargin(horizontalMargin);
           geometry.SetTopLeft({topLeft.X(), rect.Y()});
           auto isInPlace = rect.Y() == topLeft.Y();
           if (!isInPlace || isAtColumnStart)
@@ -11041,11 +11038,7 @@ namespace krys::web::layout
               auto pieceEnd = std::min(columnFlow.EndOfColumnAt(top), marginBottom);
               piece.SetContentBoxHeight(pieceEnd - top);
               piece.SetTopLeft({topLeft.X(), top - columnFlowTop});
-              auto position = floatingContext.PositionForFloat(floatBox, piece, constraints);
-              if (position.Y() == top - columnFlowTop)
-              {
-                piece.SetTopLeft(position);
-              }
+              piece.SetTopLeft(floatingContext.PositionForFloat(floatBox, piece, constraints));
               shifts.push_back(BoxGeometry::BorderBoxTopLeft(piece).X()
                                - BoxGeometry::BorderBoxTopLeft(geometry).X());
               placedFloats.Add(floatingContext.MakeFloatItem(floatBox, piece));

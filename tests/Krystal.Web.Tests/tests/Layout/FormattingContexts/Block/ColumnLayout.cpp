@@ -2390,4 +2390,218 @@ namespace krys::web::layout::tests
        u8R"html(style='float:left;clear:both;width:20px;height:40px;break-inside:avoid'></div></div>)html"
        u8R"html(</div>)html"});
   }
+
+  TEST_CASE("ColumnLayout: what overflows a column has nothing beside it in the next",
+            "[Layout][ColumnLayout][css-break-3:monolithic]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<img rects="110 0 40 130" style='float:left;width:40px;height:130px'>)html"
+       u8R"html(<p rects="0 20 90 80 | 110 0 90 100 | 220 0 90 )html"
+       u8R"html(100">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab)html"
+       u8R"html(</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><img rects="0 0 40 130" style='float:left;)html"
+       u8R"html(width:40px;height:130px'><p rects="110 0 90 40" style='clear:both'>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><img rects="0 0 40 130" style='float:left;)html"
+       u8R"html(width:40px;height:130px'><p rects="0 0 90 100 | 110 0 90 )html"
+       u8R"html(60">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 100 | 110 0 90 80">ab<br>ab<img )html"
+       u8R"html(rects="110 0 40 130" style='float:left;width:40px;)html"
+       u8R"html(height:130px'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 60 0 | 110 0 60 0" )html"
+       u8R"html(style='width:60px'><div rects="0 0 60 100 | 110 0 60 50" style='float:left;)html"
+       u8R"html(width:60px;height:150px'></div></div><div rects="110 50 50 50 | 220 0 50 80" )html"
+       u8R"html(style='float:left;width:50px;height:130px'></div><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(</div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 130"><img rects="0 0 40 130" style='float:left;)html"
+       u8R"html(width:40px;height:130px'><p rects="0 0 90 60">ab<br>ab<br>ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: floats on lines in columns",
+            "[Layout][ColumnLayout][css-break-3:parallel-flows][css-break-3:widows-orphans]")
+  {
+    // They count once their lines have their place, which `widows` may change.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 2;)html"
+      u8R"html( widows: 2 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 80 | 110 0 90 40">ab<br>ab<br>)html"
+       u8R"html(<span rects="0 40 40 40 | 110 0 40 80" style='float:left;width:40px;)html"
+       u8R"html('>ab<br>ab<br>ab<br>ab<br>ab<br>ab</span>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 80 | 110 0 90 0">)html"
+       u8R"html(<span rects="0 0 40 80 | 110 0 40 80" style='float:left;width:40px;)html"
+       u8R"html('>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</span>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 45"><p rects="0 0 90 45 | 110 0 90 40">)html"
+       u8R"html(<span rects="0 0 40 45 | 110 0 40 45" style='float:left;width:40px;height:90px'>)html"
+       u8R"html(</span>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 80 | 110 0 90 40">)html"
+       u8R"html(<span rects="0 0 40 80" style='float:left;width:40px;)html"
+       u8R"html(break-inside:avoid'>ab<br>ab<br>ab<br>ab</span>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">)html"
+       u8R"html(<span rects="0 0 40 100" style='float:left;width:40px;)html"
+       u8R"html(break-inside:avoid'>ab<br>ab<br>ab<br>ab<br>ab</span>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 80 | 110 0 90 40">ab<br>ab<br>)html"
+       u8R"html(<span rects="110 0 40 80" style='float:left;width:40px;)html"
+       u8R"html(break-inside:avoid'>ab<br>ab<br>ab<br>ab</span>ab<br>ab<br>ab<br>ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 2;)html"
+      u8R"html( widows: 2; height: 100px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 80" style='break-inside:avoid'>)html"
+       u8R"html(<p rects="0 0 90 80"><span rects="0 0 40 90" style='float:left;width:40px;)html"
+       u8R"html(height:90px'></span>ab<br>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 0 90 80">ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 60" style='break-inside:avoid'><p rects="110 0 90 60">)html"
+       u8R"html(<span rects="110 0 40 80" style='float:left;width:40px;)html"
+       u8R"html('>ab<br>ab<br>ab<br>ab</span>ab<br>ab<br>ab</p></div>)html"
+       u8R"html(<p rects="110 60 90 40 | 220 0 90 100">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(</div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 0 | 110 0 90 0">)html"
+       u8R"html(<span rects="0 0 40 100 | 110 0 40 40" style='float:left;width:40px;)html"
+       u8R"html('>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</span></div>)html"
+       u8R"html(<p rects="0 0 90 100 | 110 0 90 60">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 80 90 0 | 110 0 90 0"><span rects="110 0 40 40" style='float:left;)html"
+       u8R"html(width:40px;break-inside:avoid'>ab<br>ab</span></div>)html"
+       u8R"html(<p rects="0 80 90 20 | 110 0 90 40">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 80 90 0 | 110 0 90 0"> <span rects="0 80 40 20 | 110 0 40 20" )html"
+       u8R"html(style='float:left;width:40px;'>ab<br>ab</span><span rects="50 80 40 20 | 160 0 40 )html"
+       u8R"html(40" style='float:left;width:40px;float:right'>ab<br>ab<br>ab</span> </div>)html"
+       u8R"html(<p rects="0 80 90 20 | 110 0 90 80">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 0 | 110 0 90 0">)html"
+       u8R"html(<span rects="60 0 0 0"></span><span rects="10 10 40 90 | 120 0 40 60" )html"
+       u8R"html(style='float:left;width:40px;margin:10px'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</spa)html"
+       u8R"html(n></div><p rects="0 0 90 100 | 110 0 90 20">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(</div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 90 0 | 110 0 90 0">)html"
+       u8R"html(<span rects="0 0 40 60 | 110 0 40 60" style='float:left;width:40px;)html"
+       u8R"html('>ab<br>ab<br>ab<br>ab<br>ab<br>ab</span></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: floats in floats that they overflow",
+            "[Layout][ColumnLayout][css-break-3:parallel-flows]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
+       u8R"html(<div rects="0 60 60 10 | 110 0 60 0" style='float:left;width:60px;height:10px'>)html"
+       u8R"html(<div rects="0 60 40 40 | 110 0 40 40" style='float:left;width:40px;)html"
+       u8R"html('>ab<br>ab<br>ab<br>ab</div></div><p rects="0 60 90 40 | 110 0 90 )html"
+       u8R"html(60">ab<br>ab<br>ab<br>ab<br>ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 60"><div rects="0 0 60 10 | 110 0 60 0" )html"
+       u8R"html(style='float:left;width:60px;height:10px'><div rects="0 0 40 60 | 110 0 40 60" )html"
+       u8R"html(style='float:left;width:40px;'>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="0 20 60 10 | 110 0 60 0" style='float:left;width:60px;height:10px'>)html"
+       u8R"html(<div rects="0 20 40 60 | 110 0 40 60" style='float:left;width:40px;)html"
+       u8R"html('>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: column sets end below the floats in them",
+            "[Layout][ColumnLayout][css-multicol-1:column-span]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 75"><div rects="0 0 40 65 | 110 0 40 65" )html"
+       u8R"html(style='float:left;width:40px;height:130px'></div>)html"
+       u8R"html(<div rects="0 65 200 10" style='column-span:all;height:10px'></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 95"><div rects="0 0 90 0 | 110 0 90 0">)html"
+       u8R"html(<div rects="0 0 40 45 | 110 0 40 45" style='float:left;width:40px;height:90px'>)html"
+       u8R"html(</div></div><div rects="0 45 200 10" style='column-span:all;height:10px'></div>)html"
+       u8R"html(<p rects="0 55 90 40 | 110 55 90 20">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 95"><div rects="0 0 90 10 | 110 0 90 0" )html"
+       u8R"html(style='display:flow-root;height:10px'><div rects="0 0 40 45 | 110 0 40 45" )html"
+       u8R"html(style='float:left;width:40px;height:90px'></div></div>)html"
+       u8R"html(<div rects="0 45 200 10" style='column-span:all;height:10px'></div>)html"
+       u8R"html(<p rects="0 55 90 40 | 110 55 90 20">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 95"><div rects="0 0 40 10 | 110 0 40 0" )html"
+       u8R"html(style='float:left;width:40px;height:10px'><div rects="0 0 40 45 | 110 0 40 45" )html"
+       u8R"html(style='float:left;width:40px;height:90px'></div></div>)html"
+       u8R"html(<div rects="0 45 200 10" style='column-span:all;height:10px'></div>)html"
+       u8R"html(<p rects="0 55 90 40 | 110 55 90 20">ab<br>ab<br>ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: floats have no part in columns' baselines",
+            "[Layout][ColumnLayout][css-align-3:baseline-export]")
+  {
+    CheckColumnRects(
+      u8R"html(.m { display: inline-block; width: 200px; columns: 2; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1 } i { display: inline-block; width: 5px;)html"
+      u8R"html( height: 5px } p { margin: 0 })html",
+      {u8R"html(<p><i rects="0 8 5 5"></i><span rects="5 0 200 60" class=m>)html"
+       u8R"html(<u rects="5 0 40 60 | 115 0 40 40" style='float:left;width:40px'>)html"
+       u8R"html(<u rects="5 0 40 60 | 115 0 40 40" style='display:block'>ab<br>ab<br>ab<br>ab<br>ab</)html"
+       u8R"html(u></u>ab</span></p>)html",
+       u8R"html(<p><i rects="0 8 5 5"></i><span rects="5 0 200 40" class=m>)html"
+       u8R"html(<u rects="5 0 40 40 | 115 0 40 40" style='float:left;)html"
+       u8R"html(width:40px'>ab<br>ab<br>ab<u rects="115 20 40 20" style='display:flex'>ab</u>)html"
+       u8R"html(</u>ab</span></p>)html"});
+    CheckColumnRects(
+      u8R"html(.m { display: inline-block; width: 200px; columns: 2; column-gap: 20px;)html"
+      u8R"html( line-height: 20px; orphans: 1; widows: 1 } .x { display: flex;)html"
+      u8R"html( align-items: last baseline } i { display: inline-block; width: 5px;)html"
+      u8R"html( height: 5px } p { margin: 0 })html",
+      {u8R"html(<div class=x><i rects="0 8 5 5"></i><div rects="5 0 200 60" class=m>)html"
+       u8R"html(<div rects="5 0 40 60 | 115 0 40 40" style='float:left;)html"
+       u8R"html(width:40px'>ab<br>ab<br>ab<br>ab<br>ab</div>ab</div></div>)html",
+       u8R"html(<div class=x><i rects="0 8 5 5"></i><div rects="5 0 200 40" class=m>)html"
+       u8R"html(<div rects="5 0 40 40 | 115 0 40 40" style='float:left;)html"
+       u8R"html(width:40px'>ab<br>ab<br>ab<div rects="115 20 40 20" style='display:flex'>ab</div>)html"
+       u8R"html(</div>ab</div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: floats that start where a column ends",
+            "[Layout][ColumnLayout][css-break-3:possible-breaks]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 )html"
+       u8R"html(100">ab<br>ab<br>ab<br>ab<br>ab</p><div rects="110 0 40 40" style='float:left;)html"
+       u8R"html(width:40px;'>ab<br>ab</div><p rects="110 0 90 40">ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 40 100" style='float:left;)html"
+       u8R"html(width:40px;height:100px'></div><div rects="110 0 40 100 | 220 0 40 40" )html"
+       u8R"html(style='float:left;clear:left;width:40px'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(<p rects="0 0 90 100 | 110 0 90 100 | 220 0 90 )html"
+       u8R"html(40">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 40 100" style='float:left;)html"
+       u8R"html(width:40px;height:100px'></div><div rects="0 100 40 0" style='float:left;clear:left;)html"
+       u8R"html(width:40px;height:0'></div><p rects="0 0 90 60">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 40 100 | 110 0 40 50" )html"
+       u8R"html(style='float:left;width:40px;height:150px'></div>)html"
+       u8R"html(<div rects="110 50 40 30" style='float:left;clear:left;width:40px;height:30px;)html"
+       u8R"html(break-inside:avoid'></div><p rects="0 0 90 40">ab<br>ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: balanced columns are high enough for floats that stay together",
+            "[Layout][ColumnLayout][css-multicol-1:cf]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 20">ab</p>)html"
+       u8R"html(<div rects="110 0 40 80" style='float:left;width:40px;)html"
+       u8R"html(break-inside:avoid'>ab<br>ab<br>ab<br>ab</div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="110 0 90 20" style='break-inside:avoid'>)html"
+       u8R"html(<div rects="110 0 40 80" style='float:left;width:40px;'>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(<p rects="110 0 90 20">ab</p></div></div>)html"});
+  }
 }

@@ -473,7 +473,6 @@ namespace krys::web::layout
     }
     _position._hasFloat |= extent._bottom > _position._columnTop;
     _position._lowestFloatBottom = std::max(_position._lowestFloatBottom, extent._bottom);
-    _position._lastColumnTop = std::max(_position._lastColumnTop, extent._lastColumnTop);
     _position._minimumHeight = std::max(_position._minimumHeight, extent._minimumHeight);
     RecordShortage(extent._shortage.value_or(0_lu));
     _position._hasPoorBreak |= extent._hasPoorBreak;

@@ -112,7 +112,7 @@ namespace krys::web::layout
       LayoutUnit MarginBefore;
       bool HasContent {true};
 
-      /// @brief Whether it didn't fit beside the floats further up.
+      /// @brief Whether it's the first with content, and didn't fit beside the floats further up.
       bool IsBelowFloats {false};
     };
 

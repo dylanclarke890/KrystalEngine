@@ -9133,4 +9133,14 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html(<div><input type=range id=c rect="2 48 30 40">)html"
        u8R"html(<input type=file id=d rect="34 46 30 40"></div>)html"});
   }
+
+  // FIXME: It's placed right below the float it clears, even partway down the line, over its text.
+  TEST_CASE("BlockLayout: a cleared float that doesn't fit on its line goes below it",
+            "[!shouldfail][Layout][BlockLayout][css2:float-position]")
+  {
+    CheckBlockLayoutRects(
+      u8"div { width: 90px; line-height: 20px } p { margin: 0 } i, b { float: left }",
+      {u8R"html(<div><i style="width: 20px; height: 50px"></i><p>a<br>a<br>a)html"
+       u8R"html(<b rect="0 60 40 10" style="clear: left; width: 40px; height: 10px"></b><br>a</p></div>)html"});
+  }
 }
