@@ -3470,9 +3470,9 @@ namespace krys::web::layout
       /// starts in the column flow, if it's in one.
       Maybe<LayoutUnit> _outOfFlowContainingBlockFlowTop {};
 
-      /// @brief How far down relative positioning moves the absolutely positioned box being laid out, by what
-      /// it's in moving its static position.
-      LayoutUnit _staticRelativeOffset;
+      /// @brief How far down relative positioning moves what's between the absolutely positioned box being
+      /// laid out and its containing block.
+      LayoutUnit _relativeOffsetAround;
 
       /// @brief The multi-column container whose columns' content is being measured, without its spanners.
       const ElementBox *_measuredMulticol {nullptr};
@@ -13457,8 +13457,7 @@ namespace krys::web::layout
           return null;
         }
         auto containingBlockTop = *_outOfFlowContainingBlockFlowTop;
-        // What moves it by relative positioning does so once it's broken.
-        auto flowTop = containingBlockTop + top - _staticRelativeOffset;
+        auto flowTop = containingBlockTop + top;
         auto &columnFlow = _columns->Flow;
         if (!columnFlow.HasColumnHeightAt(flowTop) && !columnFlow.IsBalancingAt(flowTop))
         {
@@ -13483,8 +13482,9 @@ namespace krys::web::layout
         _columns->DetachedTops.erase(&box);
         _columns->ParallelBoxes = krys::move(parallelBoxes);
         columnFlow.EndOutOfFlow(krys::move(start));
-        _columns->Placements.Blocks[&box].RelativeOffset = {0_lu, _staticRelativeOffset};
-        laidOut.Fragment.BorderBoxRect.Move(0_lu, _staticRelativeOffset - containingBlockTop);
+        // Relative positioning only moves what it's in, but for its static position.
+        _columns->Placements.Blocks[&box].RelativeOffset = {0_lu, -_relativeOffsetAround};
+        laidOut.Fragment.BorderBoxRect.Move(0_lu, -containingBlockTop);
         return krys::move(laidOut.Fragment);
       }
 
@@ -13576,11 +13576,7 @@ namespace krys::web::layout
             {
               staticRight = staticPosition.X() + child.BorderBoxRect.Width();
             }
-            const auto &childStyle = childBox.Style();
-            auto isStatic =
-              BlockLayoutLogicalInset(childBox, childStyle, LogicalBoxSide::BlockStart).IsAuto()
-              && BlockLayoutLogicalInset(childBox, childStyle, LogicalBoxSide::BlockEnd).IsAuto();
-            auto outerRelativeOffset = std::exchange(_staticRelativeOffset, isStatic ? relativeOffset : 0_lu);
+            auto outerRelativeOffset = std::exchange(_relativeOffsetAround, relativeOffset);
             auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition, staticRight);
             // A flex container's child's static position depends on its size: it's laid out again there.
             // FIXME: If columns around it broke the container, that's in the part of it the child is in.
@@ -13597,12 +13593,12 @@ namespace krys::web::layout
                 laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), flexStaticPosition);
               }
             }
-            auto childRelativeOffset = std::exchange(_staticRelativeOffset, outerRelativeOffset);
+            _relativeOffsetAround = outerRelativeOffset;
             child = krys::move(laidOut);
             child.BorderBoxRect.Move(paddingBox.X() - parentOffset.X(), paddingBox.Y() - parentOffset.Y());
             auto childOffset = parentOffset;
             childOffset.MoveBy(child.BorderBoxRect.Location());
-            PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox, childRelativeOffset);
+            PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
             continue;
           }
           auto childOffset = parentOffset;

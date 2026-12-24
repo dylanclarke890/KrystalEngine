@@ -132,8 +132,7 @@ namespace krys::web::layout
       auto columnCount = set.ColumnCount();
       for (const auto &outOfFlow : _outOfFlows)
       {
-        // One that starts before a spanner may go on after it.
-        if (outOfFlow.Set != index || index + 1 < _sets.size())
+        if (outOfFlow.Set != index || !outOfFlow.IsWithinSet)
         {
           continue;
         }
@@ -155,6 +154,7 @@ namespace krys::web::layout
           balance.Shortage = std::min(*outOfFlow.Shortage, balance.Shortage.value_or(*outOfFlow.Shortage));
         }
       }
+      set.LaidOutColumnCount = columnCount;
       if (balance.IsNeeded && !height)
       {
         height = FirstBalancedHeight(set, balance);
@@ -713,7 +713,7 @@ namespace krys::web::layout
   bool ColumnFlow::IsBalancingAt(LayoutUnit offset) const noexcept
   {
     auto index = SetAt(offset);
-    return index + 1 == _sets.size() && _balances[index].IsNeeded;
+    return index == _position._set && _balances[index].IsNeeded;
   }
 
   ColumnFlow::FloatStart ColumnFlow::BeginOutOfFlow(LayoutUnit offset) noexcept
@@ -752,8 +752,12 @@ namespace krys::web::layout
   void ColumnFlow::EndOutOfFlow(FloatStart start) noexcept
   {
     EndFirstRun();
-    auto outOfFlow = OutOfFlow {start._set, std::max(_position._lowestBottom, _position._lowestFloatBottom),
-                                _position._minimumHeight, _position._shortage, _position._hasPoorBreak};
+    auto outOfFlow = OutOfFlow {start._set,
+                                std::max(_position._lowestBottom, _position._lowestFloatBottom),
+                                _position._minimumHeight,
+                                _position._shortage,
+                                _position._hasPoorBreak,
+                                start._set == start._position._set};
     _balances[start._set].Runs.resize(start._runCount);
     GoBackKeepingOutOfFlows(start._position);
     _breaks = krys::move(start._breaks);

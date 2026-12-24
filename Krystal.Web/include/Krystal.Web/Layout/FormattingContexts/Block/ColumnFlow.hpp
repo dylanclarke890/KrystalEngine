@@ -103,6 +103,9 @@ namespace krys::web::layout
       /// @brief Where the last of its columns that anything came to starts in the flow.
       LayoutUnit LastColumnTop;
 
+      /// @brief How many columns it has, with those that only absolutely positioned boxes go on in.
+      uint32 LaidOutColumnCount {0};
+
       /// @brief How many columns it takes to show its part of the flow.
       KRYS_NODISCARD uint32 ColumnCount() const noexcept;
 
@@ -202,6 +205,10 @@ namespace krys::web::layout
       LayoutUnit MinimumHeight;
       Maybe<LayoutUnit> Shortage {};
       bool HasPoorBreak {false};
+
+      /// @brief Whether its containing block ends in the set too.
+      /// FIXME: If not, it should go on in the columns after the spanner.
+      bool IsWithinSet {true};
     };
 
   public:

@@ -8640,4 +8640,19 @@ namespace krys::boo::tests
         u8R"html(olute}</style><div class=k style='left:8px;top:8px;width:90px;height:40px;background:#6a4')html"
         u8R"html(></div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: rules next to columns with only absolutely positioned boxes",
+            "[FragmentPainting][css-multicol-1:column-rule]")
+  {
+    CheckScenesPaintLike(
+      "column-rules-positioned",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:190px;)html"
+        u8R"html(columns:2;column-gap:10px;column-rule:2px solid #c35;height:40px;column-fill:auto}</style>)html"
+        u8R"html(<div class=c><div style='position:relative'><p>a</p><div style='position:absolute;top:0;wi)html"
+        u8R"html(dth:20px;height:80px;background:#6a4'></div></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.k{position:abs)html"
+        u8R"html(olute}</style><div class=k style='left:102px;top:8px;width:2px;height:40px;background:#c35)html"
+        u8R"html('></div><div class=k style='left:8px;top:8px;width:20px;height:40px;background:#6a4'></div)html"
+        u8R"html(><div class=k style='left:108px;top:8px;width:20px;height:40px;background:#6a4'></div>)html"}});
+  }
 }

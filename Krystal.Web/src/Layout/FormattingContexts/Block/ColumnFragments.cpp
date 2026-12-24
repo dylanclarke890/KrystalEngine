@@ -166,7 +166,8 @@ namespace krys::web::layout
     for (size_t setIndex = 0; setIndex < _flow.Sets().size(); ++setIndex)
     {
       _firstColumns.push_back(_columns.size());
-      for (uint32 index = 0; index < _flow.Sets()[setIndex].ColumnCount(); ++index)
+      const auto &set = _flow.Sets()[setIndex];
+      for (uint32 index = 0; index < std::max(set.ColumnCount(), set.LaidOutColumnCount); ++index)
       {
         AddColumn(setIndex, index);
       }
@@ -215,11 +216,6 @@ namespace krys::web::layout
         line.ColumnRowTop = _columns[column].Offset.Height();
         multicol.Lines.push_back(krys::move(line));
       }
-    }
-    // What's clipped may have been in more columns than there's anything in.
-    while (!contents.empty() && contents.back().Children.empty() && contents.back().Lines.empty())
-    {
-      contents.pop_back();
     }
     // Each set's last row has the columns that the others haven't.
     auto row = size_t {0};
@@ -396,8 +392,9 @@ namespace krys::web::layout
                  : block    ? FirstColumnOf(box, *block)
                             : std::max(firstColumn, ColumnAt(top));
     // What's all in one column can still have absolutely positioned boxes that go on in others.
-    auto isPinned = onlyColumn && HasBrokenOutOfFlowBox(fragment);
-    if (!isPinned && (onlyColumn || _isMonolithic(box)))
+    auto isInOneColumn = onlyColumn || _isMonolithic(box);
+    auto isPinned = isInOneColumn && HasBrokenOutOfFlowBox(fragment);
+    if (!isPinned && isInOneColumn)
     {
       auto pieceTop = top - _columns[first].FlowTop;
       fragment.BorderBoxRect.SetY(pieceTop + relativeOffset.Height());
