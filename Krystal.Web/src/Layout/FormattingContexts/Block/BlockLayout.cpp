@@ -5326,8 +5326,7 @@ namespace krys::web::layout
           }
           else if (end < endOfContent)
           {
-            bottom =
-              columnFlow->ReturnTo(end, BlockLayoutBlockOverflow(style) != css::computed::Overflow::Visible);
+            bottom = columnFlow->ReturnTo(end);
           }
           if (bottom > end && !hasGap)
           {
@@ -5345,6 +5344,10 @@ namespace krys::web::layout
           {
             bottom =
               columnFlow->Place(bottom, spaceBelow, hasGap ? BreakAppeal::Allowed : BreakAppeal::LastResort);
+          }
+          if (BlockLayoutBlockOverflow(style) != css::computed::Overflow::Visible)
+          {
+            columnFlow->ClipSince(columnFlowPosition, bottom + spaceBelow);
           }
           height = bottom - columnFlowTop - contentTop;
         }
@@ -6222,13 +6225,11 @@ namespace krys::web::layout
             return top;
           }
           columnFlow.GoBackTo(position);
-          auto room = columnFlow.EndOfColumnAt(top) - top;
-          top = columnFlow.TryPlace(top, room + LayoutUnit::FromRawValue(1), appeal);
+          top = columnFlow.LeaveColumn(top, appeal, *shortOfRoom);
           if (columnFlow.IsRestarting())
           {
             return top;
           }
-          columnFlow.TakeShortage(*shortOfRoom);
         }
       }
 
@@ -7417,8 +7418,8 @@ namespace krys::web::layout
               {contentTop + row.Top, row.ColumnHeight, set.ColumnsPerRow, set.ColumnsPerRow});
           }
           auto columnsInLastRow = set.ColumnCount() - set.ColumnsBeforeLastRow();
-          fragment.ColumnSets.push_back(
-            {contentTop + set.Top, lastRowHeight, columnsInLastRow, columnsInLastRow});
+          fragment.ColumnSets.push_back({contentTop + set.Top, lastRowHeight, columnsInLastRow,
+                                         columnsInLastRow, index + 1 == columns.Spanners.size()});
         }
         // There's a limit in case balancing never ends.
         constexpr auto MaximumPassCount = 100u;

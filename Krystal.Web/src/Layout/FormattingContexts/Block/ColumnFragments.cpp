@@ -97,6 +97,36 @@ namespace krys::web::layout
                     });
     }
 
+    KRYS_NODISCARD bool ClipsBlockOverflow(const Box &box) noexcept
+    {
+      const auto &style = box.Style();
+      auto overflow = style.GetWritingMode().IsHorizontal() ? style.OverflowY() : style.OverflowX();
+      return overflow != css::computed::Overflow::Visible;
+    }
+
+    /// @brief Whether absolutely positioned boxes in @p fragment are contained by something around @p box,
+    /// which doesn't clip them.
+    KRYS_NODISCARD bool HasBoxContainedOutside(const BoxFragment &fragment, const Box &box) noexcept
+    {
+      return std::ranges::any_of(fragment.Children,
+                                 [&](const BoxFragment &child)
+                                 {
+                                   if (child.GeneratingBox->IsOutOfFlowPositioned())
+                                   {
+                                     const Box *container = &child.GeneratingBox->OutOfFlowContainingBlock();
+                                     while (container != &box && !Is<InitialContainingBlock>(*container))
+                                     {
+                                       container = &container->Parent();
+                                     }
+                                     if (container != &box)
+                                     {
+                                       return true;
+                                     }
+                                   }
+                                   return HasBoxContainedOutside(child, box);
+                                 });
+    }
+
     /// @brief Whether absolutely positioned boxes show in @p fragment, one in a column, or are it.
     KRYS_NODISCARD bool ShowsOutOfFlowBox(const BoxFragment &fragment) noexcept
     {
@@ -105,9 +135,7 @@ namespace krys::web::layout
       {
         return true;
       }
-      const auto &style = fragment.GeneratingBox->Style();
-      auto overflow = style.GetWritingMode().IsHorizontal() ? style.OverflowY() : style.OverflowX();
-      return (height > 0 || overflow == css::computed::Overflow::Visible)
+      return (height > 0 || !ClipsBlockOverflow(*fragment.GeneratingBox))
              && std::ranges::any_of(fragment.Children, ShowsOutOfFlowBox);
     }
 
@@ -188,13 +216,20 @@ namespace krys::web::layout
         multicol.Lines.push_back(krys::move(line));
       }
     }
+    // What's clipped may have been in more columns than there's anything in.
+    while (!contents.empty() && contents.back().Children.empty() && contents.back().Lines.empty())
+    {
+      contents.pop_back();
+    }
     // Each set's last row has the columns that the others haven't.
     auto row = size_t {0};
     for (size_t set = 0; set < _firstColumns.size(); ++set)
     {
       const auto &rows = _flow.Sets()[set];
       row += rows.FullRows.size();
-      auto end = set + 1 < _firstColumns.size() ? _firstColumns[set + 1] : _columns.size();
+      auto end = set + 1 < _firstColumns.size()
+                   ? _firstColumns[set + 1]
+                   : std::max(_firstColumns[set] + rows.ColumnCount(), contents.size());
       auto &lastRow = multicol.ColumnSets[row++];
       lastRow.ColumnCount = static_cast<uint32>(end - _firstColumns[set]) - rows.ColumnsBeforeLastRow();
       lastRow.RuledColumnCount = static_cast<uint32>(ruledColumns[set]) - rows.ColumnsBeforeLastRow();
@@ -486,6 +521,16 @@ namespace krys::web::layout
         }
       }
       before += height;
+    }
+
+    // What it clips below its end shows nothing in the columns after that.
+    if (ClipsBlockOverflow(box))
+    {
+      while (pieces.size() > 1 && pieces.back().Column > last
+             && !HasBoxContainedOutside(pieces.back().Fragment, box))
+      {
+        pieces.pop_back();
+      }
     }
 
     List<List<LineFragment> *> lines;

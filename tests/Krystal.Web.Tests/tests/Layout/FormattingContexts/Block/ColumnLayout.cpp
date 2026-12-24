@@ -6022,4 +6022,121 @@ namespace krys::web::layout::tests
        u8R"html(style='position:absolute;left:5px;top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab)html"
        u8R"html(<br>ab</div></div></div><p rects="110 0 90 20">ab</p></div>)html"});
   }
+
+  TEST_CASE("ColumnLayout: balanced columns with content that has to stay together",
+            "[Layout][ColumnLayout][css-multicol-1:cf][css-break-3:break-between]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 25" style='height:25px;'></div>)html"
+       u8R"html(<div rects="0 25 90 50" style='height:50px;'></div>)html"
+       u8R"html(<div rects="0 75 90 25" style='height:25px;break-before:avoid'></div>)html"
+       u8R"html(<div rects="110 0 90 50" style='height:50px;'></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 20" style='height:20px;'></div>)html"
+       u8R"html(<div rects="0 20 90 40" style='height:40px;'></div>)html"
+       u8R"html(<div rects="0 60 90 20" style='height:20px;break-before:avoid'></div>)html"
+       u8R"html(<div rects="110 0 90 50" style='height:50px;'></div>)html"
+       u8R"html(<div rects="110 50 90 30" style='height:30px;'></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<p rects="0 40 90 60 | 110 0 90 20">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 20 90 20" style='break-before:avoid'>ab</p>)html"
+       u8R"html(<p rects="110 40 90 60">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><div class=f rects="0 0 90 100 | 110 0 90 50" )html"
+       u8R"html(style='flex-wrap:wrap'><div rects="0 0 90 25" style='height:25px;width:90px;'></div>)html"
+       u8R"html(<div rects="0 25 90 50" style='height:50px;width:90px;'></div>)html"
+       u8R"html(<div rects="0 75 90 25" style='height:25px;width:90px;break-before:avoid'></div>)html"
+       u8R"html(<div rects="110 0 90 50" style='height:50px;width:90px;'></div></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { height: 70px; columns: 2; width: 200px; column-gap: 20px; line-height: 20px;)html"
+      u8R"html( orphans: 1; widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 70"><div rects="0 0 90 25" style='height:25px;'></div>)html"
+       u8R"html(<div rects="0 25 90 45 | 110 0 90 5" style='height:50px;'></div>)html"
+       u8R"html(<div rects="110 5 90 25" style='height:25px;break-before:avoid'></div>)html"
+       u8R"html(<div rects="110 30 90 40 | 220 0 90 10" style='height:50px;'></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { height: 80px; columns: 2; width: 200px; column-gap: 20px; line-height: 20px;)html"
+      u8R"html( orphans: 1; widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 25" style='height:25px;'></div>)html"
+       u8R"html(<div rects="0 25 90 50" style='height:50px;'></div>)html"
+       u8R"html(<div rects="0 75 90 5 | 110 0 90 20" style='height:25px;break-before:avoid'></div>)html"
+       u8R"html(<div rects="110 20 90 50" style='height:50px;'></div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { height: 100px; columns: 2; width: 200px; column-gap: 20px; line-height: 20px;)html"
+      u8R"html( orphans: 1; widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 25" style='height:25px;'></div>)html"
+       u8R"html(<div rects="0 25 90 50" style='height:50px;'></div>)html"
+       u8R"html(<div rects="0 75 90 25" style='height:25px;break-before:avoid'></div>)html"
+       u8R"html(<div rects="110 0 90 50" style='height:50px;'></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: what a box clips takes up no columns",
+            "[Layout][ColumnLayout][css-overflow-3:overflow-properties]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 90" style='overflow:clip'>)html"
+       u8R"html(<div class=f rects="0 0 90 90" style='height:90px'>)html"
+       u8R"html(<div rects="0 0 20 90">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab)html"
+       u8R"html(<br>ab</div></div></div><p rects="110 0 90 20">ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 55"><div rects="0 0 90 55 | 110 0 90 35" )html"
+       u8R"html(style='overflow:clip'><div class=f rects="0 0 90 55 | 110 0 90 35" )html"
+       u8R"html(style='height:90px'><div rects="0 0 20 55 | 110 0 20 )html"
+       u8R"html(35">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div>)html"
+       u8R"html(</div><p rects="110 35 90 20">ab</p></div>)html"});
+    // What's clipped breaks where the column ends, where Chrome leaves it whole.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
+      u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
+      u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 100"><div rects="0 0 90 50" style='overflow:clip;)html"
+       u8R"html(height:50px'><div rects="0 0 90 100" style='height:300px;'></div></div>)html"
+       u8R"html(<p rects="0 50 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 30" style='overflow:clip'><div rects="0 40 90 30" )html"
+       u8R"html(style='height:30px'><div rects="0 40 20 60" style='float:left;width:20px;)html"
+       u8R"html(height:260px'></div></div></div><p rects="0 70 90 30 | 110 0 90 )html"
+       u8R"html(40">ab<br>ab<br>ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 35"><div rects="0 0 90 35 | 110 0 90 15" )html"
+       u8R"html(style='overflow:clip;height:50px'><div rects="0 0 90 35 | 110 0 90 35" )html"
+       u8R"html(style='height:300px;'></div></div><p rects="110 15 90 20">ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 150"><p rects="0 0 90 40">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 40 90 30" style='overflow:clip'><div rects="0 40 90 30" )html"
+       u8R"html(style='height:30px'><div rects="0 40 20 110" style='float:left;width:20px;)html"
+       u8R"html(height:260px'></div></div></div><p rects="0 70 90 60">ab<br>ab<br>ab</p></div>)html"});
+    // The columns are only as high as what shows needs, where Chrome's are higher.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
+      u8R"html( flex-direction: column } .g { display: grid } table { border-spacing: 0 } td, th { )html"
+      u8R"html(padding: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 55"><div rects="0 0 90 55 | 110 0 90 35" )html"
+       u8R"html(style='overflow:clip'><div rects="0 0 90 55 | 110 0 90 35" style='height:90px;'>)html"
+       u8R"html(<div rects="0 0 90 55 | 110 0 90 35" style='height:90px;'></div>)html"
+       u8R"html(<div rects="110 35 90 20" style='height:200px;'></div>)html"
+       u8R"html(<p rects="" style='break-before:column'>ab</p></div></div>)html"
+       u8R"html(<p rects="110 35 90 20">ab</p></div>)html"});
+  }
 }

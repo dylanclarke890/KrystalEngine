@@ -4505,6 +4505,15 @@ namespace krys::web::painting
       {
         auto ruleLogicalLeft = ltr ? 0_lu : contentWidth;
         auto columnLogicalLeft = ruleLogicalLeft;
+        auto height = set.ColumnHeight;
+        if (set.IsLast)
+        {
+          const auto &content = fragment.ContentBoxRect;
+          auto contentBottom = !vertical                      ? content.MaxY()
+                               : writingMode.IsBlockFlipped() ? fragment.BorderBoxRect.Width() - content.X()
+                                                              : content.MaxX();
+          height = std::max(height, contentBottom - set.Top);
+        }
         for (uint32 index = 0; index + 1 < set.RuledColumnCount; ++index)
         {
           if (ltr)
@@ -4521,16 +4530,15 @@ namespace krys::web::painting
           if (!vertical)
           {
             rules.emplace_back(offset.X() + fragment.ContentBoxRect.X() + ruleLogicalLeft - thickness / 2,
-                               offset.Y() + set.Top, thickness, set.ColumnHeight);
+                               offset.Y() + set.Top, thickness, height);
           }
           else
           {
-            auto blockStart = writingMode.IsBlockFlipped()
-                                ? fragment.BorderBoxRect.Width() - set.Top - set.ColumnHeight
-                                : set.Top;
+            auto blockStart =
+              writingMode.IsBlockFlipped() ? fragment.BorderBoxRect.Width() - set.Top - height : set.Top;
             rules.emplace_back(offset.X() + blockStart,
                                offset.Y() + fragment.ContentBoxRect.Y() + ruleLogicalLeft - thickness / 2,
-                               set.ColumnHeight, thickness);
+                               height, thickness);
           }
           ruleLogicalLeft = columnLogicalLeft;
         }

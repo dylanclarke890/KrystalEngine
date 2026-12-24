@@ -208,6 +208,10 @@ namespace krys::web::layout
 
     /// @brief How many of them have rules between them: not those past the last that shows something.
     uint32 RuledColumnCount {1};
+
+    /// @brief Whether nothing comes after it, so that its rules reach down to the container's content box's
+    /// bottom.
+    bool IsLast {false};
   };
 
   /// @brief A box that columns break, as if they didn't: what its fragments make end to end.

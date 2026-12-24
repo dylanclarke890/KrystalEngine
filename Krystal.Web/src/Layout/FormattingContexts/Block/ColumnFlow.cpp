@@ -308,7 +308,7 @@ namespace krys::web::layout
           return offset;
         }
         // The break comes here by itself, unless there's a better place for it.
-        if (FindsBetterBreak(appeal, offset))
+        if (FindsBetterBreak(appeal, height, offset))
         {
           return offset;
         }
@@ -340,6 +340,11 @@ namespace krys::web::layout
       if (known != _breaks.end() && known->Index == _position._nextBreakPoint && known->Offset == offset)
       {
         RecordBreak(known->Appeal);
+        // The smallest there is only says that something has to be higher, not by how much.
+        if (known->Shortage > LayoutUnit::FromRawValue(1))
+        {
+          RecordShortage(known->Shortage);
+        }
         AddBreakPoint(offset, appeal);
         return EnterColumn(columnBottom, columnBottom - offset);
       }
@@ -366,11 +371,27 @@ namespace krys::web::layout
     }
     if (offset + height > columnBottom)
     {
-      return FindsBetterBreak(appeal) ? offset : EnterColumn(columnBottom, columnBottom - offset);
+      return FindsBetterBreak(appeal, offset + height - columnBottom)
+               ? offset
+               : EnterColumn(columnBottom, columnBottom - offset);
     }
     ExtendFirstRun(offset, offset + height, appealInColumnBefore.value_or(appeal));
     ReachTo(offset + height);
     AddBreakPoint(offset, appeal);
+    return offset;
+  }
+
+  LayoutUnit ColumnFlow::LeaveColumn(LayoutUnit offset, BreakAppeal appeal,
+                                     const FloatExtent &shortOfRoom) noexcept
+  {
+    auto room = EndOfColumnAt(offset) - offset;
+    offset = TryPlace(offset, room + LayoutUnit::FromRawValue(1), appeal);
+    if (IsRestarting())
+    {
+      _breaks.back().Shortage = shortOfRoom._shortage.value_or(0_lu);
+      return offset;
+    }
+    TakeShortage(shortOfRoom);
     return offset;
   }
 
@@ -423,7 +444,7 @@ namespace krys::web::layout
       auto isAtBreakPoint = startsColumn && _breakPoints.size() > _position._firstBreakPoint
                             && _breakPoints.back().Offset == offset;
       if (FindsBetterBreak(isAtBreakPoint ? BreakAppeal::LastResort : BreakAppeal::Allowed,
-                           startsColumn ? Maybe<LayoutUnit>(offset) : null))
+                           bottom - columnEnd, startsColumn ? Maybe<LayoutUnit>(offset) : null))
       {
         return bottom;
       }
@@ -458,7 +479,7 @@ namespace krys::web::layout
     return _position._hasOverflowed && !IsRestarting() ? ColumnBottomFrom(_position._columnTop) : offset;
   }
 
-  LayoutUnit ColumnFlow::ReturnTo(LayoutUnit offset, bool isClipped) noexcept
+  LayoutUnit ColumnFlow::ReturnTo(LayoutUnit offset) noexcept
   {
     const auto &set = CurrentSet();
     if (IsRestarting())
@@ -480,11 +501,6 @@ namespace krys::web::layout
     {
       columnTop = ColumnTopBefore(set, columnTop);
     }
-    if (isClipped)
-    {
-      _position._lowestBottom = offset;
-      _position._lastColumnTop = columnTop;
-    }
     EnterColumn(columnTop, null);
     _position._isColumnEmpty = false;
     while (_position._firstBreakPoint && _breakPoints[_position._firstBreakPoint - 1].Offset > columnTop)
@@ -492,6 +508,29 @@ namespace krys::web::layout
       --_position._firstBreakPoint;
     }
     return offset;
+  }
+
+  void ColumnFlow::ClipSince(const Position &start, LayoutUnit bottom) noexcept
+  {
+    if (IsRestarting() || start._set != _position._set)
+    {
+      return;
+    }
+    const auto &set = CurrentSet();
+    auto columnTop = set.FlowTop;
+    if (bottom > set.FlowTop)
+    {
+      columnTop = ColumnTopAt(set, bottom - LayoutUnit::FromRawValue(1));
+    }
+    _position._lowestBottom = std::min(_position._lowestBottom, std::max(start._lowestBottom, bottom));
+    _position._lowestFloatBottom =
+      std::min(_position._lowestFloatBottom, std::max(start._lowestFloatBottom, bottom));
+    _position._lastColumnTop = std::min(_position._lastColumnTop, std::max(start._lastColumnTop, columnTop));
+    auto &runs = _balances[_position._set].Runs;
+    while (runs.size() > start._runCount && runs.back().Bottom > bottom)
+    {
+      runs.pop_back();
+    }
   }
 
   Maybe<LayoutUnit> ColumnFlow::ForceBreak(LayoutUnit offset) noexcept
@@ -716,7 +755,7 @@ namespace krys::web::layout
         && extent._lastColumnTop > _position._columnTop)
     {
       // At the column's end, the flow breaks by itself.
-      (void)FindsBetterBreak(BreakAppeal::Allowed, ColumnBottomFrom(_position._columnTop));
+      (void)FindsBetterBreak(BreakAppeal::Allowed, 0_lu, ColumnBottomFrom(_position._columnTop));
     }
   }
 
@@ -846,7 +885,8 @@ namespace krys::web::layout
     _breakPoints.push_back({_position._nextBreakPoint++, offset, appeal});
   }
 
-  bool ColumnFlow::FindsBetterBreak(BreakAppeal appeal, Maybe<LayoutUnit> offset) noexcept
+  bool ColumnFlow::FindsBetterBreak(BreakAppeal appeal, LayoutUnit shortage,
+                                    Maybe<LayoutUnit> offset) noexcept
   {
     const BreakPoint *better = nullptr;
     auto avoidedBreaks = _avoidedBreaks.size();
@@ -876,7 +916,7 @@ namespace krys::web::layout
     }
     _position._restart = better->Index;
     std::erase_if(_breaks, [&](const Break &found) { return found.Index >= better->Index; });
-    _breaks.push_back({better->Index, better->Offset, appeal});
+    _breaks.push_back({better->Index, better->Offset, appeal, shortage});
     return true;
   }
 

@@ -4652,7 +4652,7 @@ namespace krys::boo::tests
        u8R"html(overflow:hidden;height:40px;font:16px 'Liberation Sans'"><legend>Legend</legend>)html"
        u8R"html(<div style="width:200px;height:100px;background:gold"></div></fieldset>)html",
        u8R"html(<div style="filter:drop-shadow(10px 10px 0 red);margin:20px;width:200px;columns:3;)html"
-       u8R"html(column-gap:20px;column-rule:4px solid teal;height:60px;)html"
+       u8R"html(column-gap:20px;column-rule:4px solid teal;)html"
        u8R"html(font:16px 'Liberation Sans'">Some text in the columns of a filtered box</div>)html",
        u8R"html(<div style="position:relative;z-index:0;filter:drop-shadow(10px 10px 0 red);)html"
        u8R"html(width:60px;height:40px;margin:30px;background:gold">)html"
@@ -8606,5 +8606,38 @@ namespace krys::boo::tests
         u8R"html(x;height:20px;background:#8cf'></div><div style='left:152px;top:8px;width:2px;height:20px;)html"
         u8R"html(background:#c35'></div><div style='left:108px;top:8px;width:40px;height:20px;background:#6)html"
         u8R"html(a4'>e</div><div style='left:158px;top:8px;width:40px;height:20px;background:#6a4'>f</div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: the rules between columns that end above their container's bottom",
+            "[FragmentPainting][css-multicol-1:column-rule]")
+  {
+    // They reach down to it, but not next to columns with only what's clipped.
+    CheckScenesPaintLike(
+      "column-rules",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:190px;)html"
+        u8R"html(columns:2;column-gap:10px;column-rule:2px solid #c35;height:60px}</style><div class=c><p>a)html"
+        u8R"html(<br>b</p></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.k{position:abs)html"
+        u8R"html(olute}</style><div class=k style='left:8px;top:8px;width:90px;height:20px;background:none')html"
+        u8R"html(>a</div><div class=k style='left:108px;top:8px;width:90px;height:20px;background:none'>b</)html"
+        u8R"html(div><div class=k style='left:102px;top:8px;width:2px;height:60px;background:#c35'></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:190px;)html"
+        u8R"html(columns:2;column-gap:10px;column-rule:2px solid #c35;height:90px}</style><div class=c><p>a)html"
+        u8R"html(<br>b</p><p style='column-span:all'>s</p><p>c<br>d</p></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.k{position:abs)html"
+        u8R"html(olute}</style><div class=k style='left:8px;top:8px;width:90px;height:20px;background:none')html"
+        u8R"html(>a</div><div class=k style='left:108px;top:8px;width:90px;height:20px;background:none'>b</)html"
+        u8R"html(div><div class=k style='left:8px;top:28px;width:90px;height:20px;background:none'>s</div><)html"
+        u8R"html(div class=k style='left:8px;top:48px;width:90px;height:20px;background:none'>c</div><div c)html"
+        u8R"html(lass=k style='left:108px;top:48px;width:90px;height:20px;background:none'>d</div><div clas)html"
+        u8R"html(s=k style='left:102px;top:8px;width:2px;height:20px;background:#c35'></div><div class=k st)html"
+        u8R"html(yle='left:102px;top:48px;width:2px;height:50px;background:#c35'></div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.c{width:190px;)html"
+        u8R"html(columns:2;column-gap:10px;column-rule:2px solid #c35;height:40px;column-fill:auto}</style>)html"
+        u8R"html(<div class=c><div style='overflow:clip'><div style='height:40px'><div style='height:300px;)html"
+        u8R"html(background:#6a4'></div></div></div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p{margin:0}.k{position:abs)html"
+        u8R"html(olute}</style><div class=k style='left:8px;top:8px;width:90px;height:40px;background:#6a4')html"
+        u8R"html(></div>)html"}});
   }
 }

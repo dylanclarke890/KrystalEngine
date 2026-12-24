@@ -130,6 +130,9 @@ namespace krys::web::layout
 
       /// @brief How well it does.
       BreakAppeal Appeal {BreakAppeal::Allowed};
+
+      /// @brief How much higher the column would have had to be for the flow not to break there.
+      LayoutUnit Shortage {};
     };
 
   private:
@@ -358,6 +361,12 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit TryPlace(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal,
                                        Maybe<BreakAppeal> appealInColumnBefore = null) noexcept;
 
+    /// @brief Has what comes next, in flows parallel to each other, go from @p offset to the next column, for
+    /// want of the room that @p shortOfRoom says, with @p appeal; or has the flow restart. Returns where it
+    /// goes.
+    KRYS_NODISCARD LayoutUnit LeaveColumn(LayoutUnit offset, BreakAppeal appeal,
+                                          const FloatExtent &shortOfRoom) noexcept;
+
     /// @brief Takes something as TryPlace does that's @p height high wherever it goes. Returns where it goes.
     KRYS_NODISCARD LayoutUnit Place(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal) noexcept;
 
@@ -372,9 +381,12 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit Continue(LayoutUnit offset) const noexcept;
 
     /// @brief Goes on from @p offset, above how far what came last reaches: the end of a box that its content
-    /// overflows. Returns where that is, which isn't before the set it's in. The columns that only what
-    /// overflows it is in don't count if it @p isClipped.
-    KRYS_NODISCARD LayoutUnit ReturnTo(LayoutUnit offset, bool isClipped = false) noexcept;
+    /// overflows. Returns where that is, which isn't before the set it's in.
+    KRYS_NODISCARD LayoutUnit ReturnTo(LayoutUnit offset) noexcept;
+
+    /// @brief Has what has come since @p start, in a box that clips its overflow and ends at @p bottom, not
+    /// count below that.
+    void ClipSince(const Position &start, LayoutUnit bottom) noexcept;
 
     /// @brief Breaks the flow after what has come to it, which reaches down to @p offset. Returns where it
     /// goes on, or null if nothing has come since the last forced break, or the start of the set.
@@ -533,7 +545,8 @@ namespace krys::web::layout
     /// @brief Restarts the flow from the last of the current column's best break points, if they're better
     /// than a break with @p appeal before what comes next; or else has it break there. If that's at
     /// @p offset, the break points there are the same break. Returns whether it restarts.
-    KRYS_NODISCARD bool FindsBetterBreak(BreakAppeal appeal, Maybe<LayoutUnit> offset = null) noexcept;
+    KRYS_NODISCARD bool FindsBetterBreak(BreakAppeal appeal, LayoutUnit shortage,
+                                         Maybe<LayoutUnit> offset = null) noexcept;
 
     /// @brief Notes that the flow breaks with @p appeal.
     void RecordBreak(BreakAppeal appeal) noexcept;
