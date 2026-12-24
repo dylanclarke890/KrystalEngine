@@ -529,6 +529,9 @@ namespace krys::web::layout::tests
           == "ab 100,50>100,70 @90 v3 | c 120,50>120,60 @90 v3");
 
     // A hyphen where it breaks a word goes with the character before it.
+    CHECK(SVGTextIn(
+            u8R"html(<text id=t x=100 y=20 text-anchor=end style="inline-size:45px">abc&shy;def</text>)html")
+          == "abc\u00AD\u2010 60,20>100,20 | def 70,30>100,30");
     CHECK(SVGTextIn(u8"<text id=t x=10 y=50 style='inline-size: 30px; line-height: 20px'>ab&shy;cd</text>")
           == "ab\u00AD\u2010 10,50>40,50 | cd 10,70>30,70");
     CHECK(SVGTextIn(u8"<text id=t x=100 y=50 style='inline-size: 30px; line-height: 20px; direction: rtl; "

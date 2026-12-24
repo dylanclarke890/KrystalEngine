@@ -7350,6 +7350,35 @@ namespace krys::boo::tests
     constexpr uint32 SVGTextTolerance = 6u;
   }
 
+  namespace
+  { /// @brief @p content in a 280x160 `<svg>` whose text is in 20px squares, with @p style.
+    KRYS_NODISCARD utf8_string SVGScene(utf8_stringview content, utf8_stringview style = u8"")
+    {
+      auto scene =
+        utf8_string(u8"<style>body{margin:0}text{font:20px 'Ahem CFF';text-decoration-skip-ink:none}"
+                    u8"text,tspan{text-decoration-thickness:4px}");
+      scene += style;
+      scene += u8"</style><svg width=280 height=160 style='display:block;background:#eee'>";
+      scene += content;
+      scene += u8"</svg>";
+      return scene;
+    }
+
+    /// @brief Checks that the new pipeline paints the first of each of @p pairs, the content of an
+    /// SVGScene(), as the render tree paints the second.
+    void CheckSVGScenesPaintLike(const std::string &name,
+                                 std::initializer_list<Pair<utf8_stringview, utf8_stringview>> pairs)
+    {
+      REQUIRE(AddSquareFont());
+      for (size_t index = 0; index < pairs.size(); ++index)
+      {
+        const auto &[content, reference] = pairs.begin()[index];
+        CheckSceneIs(name, index, PaintSceneWithBoth(SVGScene(content)).first,
+                     PaintSceneWithBoth(SVGScene(reference)).second, SVGTextTolerance);
+      }
+    }
+  }
+
   TEST_CASE("FragmentPainting: SVG text is filled where it is laid out", "[FragmentPainting][svg:text]")
   {
     REQUIRE(AddSquareFont());
@@ -8051,5 +8080,285 @@ namespace krys::boo::tests
         u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
         u8R"html(<path d="M90 40h80v60H90z" fill="#238"/><path d="M210 90h20v40h-20z" fill="#c35"/>)html"
         u8R"html(<path d="M10 115h20v10H10z" fill="#3a6"/></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG text's line decorations over moved, raised and right-to-left text",
+            "[FragmentPainting][svg:text]")
+  {
+    CheckSVGScenesPaintLike(
+      "svg-text-line-parts",
+      {{u8R"html(<text x=10 y=26 fill=#238 text-decoration='underline dashed' )html"
+        u8R"html(style='text-underline-position:under'><tspan fill=none>XX<tspan dy=2>XXX</tspan>)html"
+        u8R"html(<tspan dx=20>XX</tspan></tspan></text>)html",
+        u8R"html(<path d='M10 31h8v4h-8zM26 31h8v4h-8zM42 31h8v4h-8zM58 33h8v4h-8zM74 33h8v4h-8zM90 )html"
+        u8R"html(33h8v4h-8zM106 33h4v4h-4zM130 33h8v4h-8zM146 33h8v4h-8zM162 33h8v4h-8z' fill=#238 )html"
+        u8R"html(/>)html"},
+       {u8R"html(<text x=110 y=26 fill=#c35 text-decoration='underline dashed' style='direction:rtl;)html"
+        u8R"html(unicode-bidi:bidi-override;text-underline-position:under'>XX<tspan )html"
+        u8R"html(fill=#238>X</tspan>X</text>)html",
+        u8R"html(<path d='M30 31h8v4h-8zM46 31h8v4h-8zM62 31h8v4h-8zM78 31h8v4h-8zM94 31h8v4h-8zM30 )html"
+        u8R"html(10h20v20H30zM70 10h40v20H70z' fill=#c35 /><path d='M50 10h20v20H50z' fill=#238 />)html"},
+       {u8R"html(<g transform='scale(4) translate(0 -10)'><text y=26 fill=#238 )html"
+        u8R"html(text-decoration='underline dashed' style='text-decoration-thickness:.5px'>)html"
+        u8R"html(<tspan fill=none>XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX)html"
+        u8R"html(XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</tspan></text></g>)html",
+        u8R"html(<path d='M0 68h280v2H0z' fill=#238 />)html"},
+       {u8R"html(<text x=10 y=26 fill=red text-decoration=underline>)html"
+        u8R"html(<tspan fill=blue text-decoration=underline>XX</tspan>XX</text>)html",
+        u8R"html(<path d='M10 10h40v21H10z' fill=blue /><path d='M50 10h40v21H50z' fill=red />)html"},
+       {u8R"html(<text x=10 y=26 fill=#c35 text-decoration=line-through )html"
+        u8R"html(style='text-decoration-skip-ink:auto'>X<tspan fill=#238>XX</tspan></text>)html",
+        u8R"html(<path d='M10 10h20v20H10z' fill=#c35 /><path d='M30 10h40v20H30z' fill=#238 />)html"
+        u8R"html(<path d='M30 19.31h40v4H30z' fill=#c35 />)html"},
+       {u8R"html(<text x=60 y=10 fill=#c35 text-decoration=overline style='writing-mode:vertical-rl;)html"
+        u8R"html(text-decoration-skip-ink:auto'>X<tspan fill=#238>XpX</tspan></text>)html",
+        u8R"html(<path d='M69.75 10h4v80h-4zM50 10h20v20H50z' fill=#c35 />)html"
+        u8R"html(<path d='M50 30h20v20H50zM50 50h4v20h-4zM50 70h20v20H50z' fill=#238 />)html"},
+       {u8R"html(<text x=10 y=26 fill=#c35 text-decoration=underline )html"
+        u8R"html(style='text-underline-position:under'>X<tspan fill=#238 )html"
+        u8R"html(baseline-shift=-10>X</tspan>X</text>)html",
+        u8R"html(<path d='M10 10h20v20H10zM50 10h20v20H50zM10 41h60v4H10z' fill=#c35 />)html"
+        u8R"html(<path d='M30 20h20v20H30z' fill=#238 />)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG text next to other text that's painted another way",
+            "[FragmentPainting][svg:text]")
+  {
+    CheckSVGScenesPaintLike(
+      "svg-text-paints",
+      {{u8R"html(<text x=10 y=26 fill=#238 stroke=red vector-effect=non-scaling-stroke )html"
+        u8R"html(transform='scale(0 1)'>XX</text>)html",
+        u8R"html()html"},
+       {u8R"html(<text x=10 y=26 fill=#238 fill-opacity=.5>XX<tspan fill-opacity=1>XX</tspan></text>)html",
+        u8R"html(<path d='M10 10h40v20H10z' fill=#238 fill-opacity=.5 />)html"
+        u8R"html(<path d='M50 10h40v20H50z' fill=#238 />)html"},
+       {u8R"html(<text x=10 y=26 fill=currentcolor color=#238>XX<tspan color=#c35>XX</tspan></text>)html",
+        u8R"html(<path d='M10 10h40v20H10z' fill=#238 /><path d='M50 10h40v20H50z' fill=#c35 />)html"},
+       {u8R"html(<text x=10 y=26 fill=none stroke=#238 stroke-width=6 stroke-opacity=.5>XX<tspan )html"
+        u8R"html(stroke-opacity=1>XX</tspan></text>)html",
+        u8R"html(<path d='M10 10h20v20H10zM30 10h20v20H30z' fill=none stroke=#238 stroke-width=6 )html"
+        u8R"html(stroke-opacity=.5 /><path d='M50 10h20v20H50zM70 10h20v20H70z' fill=none )html"
+        u8R"html(stroke=#238 stroke-width=6 />)html"},
+       {u8R"html(<text x=10 y=26 fill=none stroke=#238 stroke-width=4 stroke-opacity=.3 )html"
+        u8R"html(style='text-shadow:0 50px #c35'>XX</text>)html",
+        u8R"html(<path d='M10 60h20v20H10zM30 60h20v20H30z' fill=none stroke=#c35 stroke-width=4 />)html"
+        u8R"html(<path d='M10 10h20v20H10zM30 10h20v20H30z' fill=none stroke=#238 stroke-width=4 )html"
+        u8R"html(stroke-opacity=.3 />)html"},
+       {u8R"html(<text x=10 y=26 fill=#238>X<tspan style='isolation:isolate'>X<tspan )html"
+        u8R"html(style='outline:4px solid rgb(204 51 85/.5)'>X</tspan></tspan>X</text>)html",
+        u8R"html(<path d='M10 10h60v20H10z' fill=#238 /><path d='M48 8h24v24H48z' fill=none )html"
+        u8R"html(stroke='rgb(204 51 85/.5)' stroke-width=4 /><path d='M70 10h20v20H70z' fill=#238 />)html"},
+       {u8R"html(<g opacity=.5><text x=30 y=46 fill=#238>X<tspan style='outline:6px solid #c35;)html"
+        u8R"html(outline-offset:4px'>X</tspan></text></g>)html",
+        u8R"html(<g opacity=.5><path d='M30 30h40v20H30z' fill=#238 />)html"
+        u8R"html(<path d='M43 23h34v34H43z' fill=none stroke=#c35 stroke-width=6 /></g>)html"},
+       {u8R"html(<g style='outline:4px solid #c35'><text x=30 y=46 fill=#238 )html"
+        u8R"html(style='inline-size:50px'>XXXX</text></g>)html",
+        u8R"html(<path d='M30 30h50v20H30z' fill=#238 /><path d='M28 28h54v24H28z' fill=none )html"
+        u8R"html(stroke=#c35 stroke-width=4 />)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG shapes' rarer strokes, patterns, images and outlines",
+            "[FragmentPainting][SVG]")
+  {
+    CheckSVGScenesPaintLike(
+      "svg-rarer-shapes",
+      {{u8R"html(<linearGradient id=g gradientUnits=userSpaceOnUse x2=120><stop stop-color=red />)html"
+        u8R"html(<stop offset=1 stop-color=blue /></linearGradient>)html"
+        u8R"html(<path d='M100 40h0' stroke=url(#g) stroke-width=40 stroke-linecap=square />)html",
+        u8R"html(<linearGradient id=g gradientUnits=userSpaceOnUse x2=120><stop stop-color=red />)html"
+        u8R"html(<stop offset=1 stop-color=blue /></linearGradient>)html"
+        u8R"html(<path d='M80 20h40v40H80z' fill=url(#g) />)html"},
+       {u8R"html(<pattern id=t width=10 height=10 patternUnits=userSpaceOnUse>)html"
+        u8R"html(<rect width=5 height=10 fill=#c35 /></pattern>)html"
+        u8R"html(<path d='M100 40h0' stroke=url(#t) stroke-width=40 stroke-linecap=square />)html",
+        u8R"html(<pattern id=t width=10 height=10 patternUnits=userSpaceOnUse>)html"
+        u8R"html(<rect width=5 height=10 fill=#c35 /></pattern>)html"
+        u8R"html(<path d='M80 20h40v40H80z' fill=url(#t) />)html"},
+       {u8R"html(<rect x=10 y=10 width=40 height=40 fill=none stroke=red stroke-width=0 />)html"
+        u8R"html(<circle cx=90 cy=30 r=20 fill=none stroke=red stroke-width=0 />)html"
+        u8R"html(<path d='M130 10h40v40M200 30h0' fill=none stroke=red stroke-width=0 )html"
+        u8R"html(stroke-linecap=round />)html",
+        u8R"html()html"},
+       {u8R"html(<path d='M40 40L100 100' stroke=#238 stroke-width=30 stroke-linecap=square )html"
+        u8R"html(stroke-linejoin=round opacity=.5 />)html",
+        u8R"html(<path d='M40 40L100 100' stroke=#238 stroke-width=30 stroke-linecap=square )html"
+        u8R"html(stroke-opacity=.5 />)html"},
+       {u8R"html(<path d='M10 10h30v20' fill=none stroke=#238 stroke-width=16 )html"
+        u8R"html(vector-effect=non-scaling-stroke transform=scale(3) opacity=.5 />)html"
+        u8R"html(<path d='M400 100h200v200' fill=none stroke=#c35 stroke-width=16 )html"
+        u8R"html(vector-effect=non-scaling-stroke transform=scale(.3) opacity=.5 />)html",
+        u8R"html(<path d='M30 30h90v60' fill=none stroke=#238 stroke-width=16 stroke-opacity=.5 />)html"
+        u8R"html(<path d='M120 30h60v60' fill=none stroke=#c35 stroke-width=16 stroke-opacity=.5 />)html"},
+       {u8R"html(<rect x=20 y=20 width=40 height=40 fill=#238 visibility=hidden style='outline:4px )html"
+        u8R"html(solid red' /><g visibility=hidden style='outline:4px solid red'>)html"
+        u8R"html(<rect x=100 y=20 width=40 height=40 fill=#238 visibility=visible /></g>)html",
+        u8R"html(<path d='M100 20h40v40h-40z' fill=#238 />)html"},
+       {u8R"html(<defs><pattern id=t width=20 height=20 patternUnits=userSpaceOnUse>)html"
+        u8R"html(<rect width=10 height=20 fill=context-fill /><rect x=10 width=5 height=20 )html"
+        u8R"html(fill=#c35 /></pattern><rect id=r width=80 height=60 fill=url(#t) /></defs>)html"
+        u8R"html(<use href=#r x=20 y=20 fill=#238 />)html",
+        u8R"html(<path d='M30 20h5v60h-5zM50 20h5v60h-5zM70 20h5v60h-5zM90 20h5v60h-5z' fill=#c35 />)html"},
+       {u8R"html(<image href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' )html"
+        u8R"html(width='40' height='20'%3E%3Crect width='40' height='20' )html"
+        u8R"html(fill='%23238'/%3E%3C/svg%3E" x=10.5 y=10 width=30.5 height=60 )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice" /><image href="data:image/svg+xml,%3Csvg )html"
+        u8R"html(xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Crect width='40' )html"
+        u8R"html(height='20' fill='%23238'/%3E%3C/svg%3E" x=80 y=10.3 width=60 height=20.4 )html"
+        u8R"html(preserveAspectRatio="xMidYMid slice" />)html",
+        u8R"html(<rect x=10.5 y=10 width=30.5 height=60 fill=#238 />)html"
+        u8R"html(<rect x=80 y=10.3 width=60 height=20.4 fill=#238 />)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG clip paths, masks and filters of more than one part",
+            "[FragmentPainting][SVG]")
+  {
+    CheckSVGScenesPaintLike(
+      "svg-effect-parts",
+      {{u8R"html(<clipPath id=c clipPathUnits=objectBoundingBox><rect width=.5 height=1 />)html"
+        u8R"html(</clipPath><path d='M10 30h100' stroke=#238 stroke-width=20 clip-path=url(#c) />)html"
+        u8R"html(<path d='M150 10v60' stroke=#c35 stroke-width=20 clip-path=url(#c) />)html",
+        u8R"html(<path d='M10 20h100v20H10z' fill=#238 /><path d='M140 10h20v60h-20z' fill=#c35 />)html"},
+       {u8R"html(<clipPath id=c><path d='M10 10h100v100H10zM40 40h40v40H40z' clip-rule=evenodd />)html"
+        u8R"html(<path d='M130 10h30v30h-30z' /></clipPath><path d='M0 0h280v160H0z' fill=#238 )html"
+        u8R"html(clip-path=url(#c) />)html",
+        u8R"html(<path d='M10 10h100v100H10zM40 40v40h40V40zM130 10h30v30h-30z' fill=#238 />)html"},
+       {u8R"html(<defs><rect id=r width=60 height=60 /></defs><clipPath id=c>)html"
+        u8R"html(<use href=#r x=10 y=10 style='clip-path:inset(0 30px 0 0)' />)html"
+        u8R"html(<path d='M100 10h30v30h-30z' /></clipPath><path d='M0 0h280v160H0z' fill=#238 )html"
+        u8R"html(clip-path=url(#c) />)html",
+        u8R"html(<path d='M10 10h30v60H10zM100 10h30v30h-30z' fill=#238 />)html"},
+       {u8R"html(<mask id=m maskUnits=userSpaceOnUse x=0 width=40 height=100>)html"
+        u8R"html(<path d='M0 0h200v100H0z' fill=#fff /></mask><mask id=n maskUnits=userSpaceOnUse )html"
+        u8R"html(x=80 width=40 height=100><path d='M0 0h200v100H0z' fill=#fff /></mask>)html"
+        u8R"html(<path d='M0 0h200v80H0z' fill=#238 style='mask:url(#m),url(#n)' />)html",
+        u8R"html(<path d='M0 0h40v80H0zM80 0h40v80H80z' fill=#238 />)html"},
+       {u8R"html(<defs><rect id=r x=10.4 y=10.4 width=40.3 height=30.3 fill=#238 /></defs>)html"
+        u8R"html(<filter id=f filterUnits=userSpaceOnUse x=-20 y=-10 width=280 height=160>)html"
+        u8R"html(<feImage href=#r /></filter><path d='M0 0h100v100H0z' filter=url(#f) />)html",
+        u8R"html(<rect x=-9.6 y=.4 width=40.3 height=30.3 fill=#238 />)html"},
+       {u8R"html(<filter id=u filterUnits=userSpaceOnUse x=0 y=0 width=280 height=160>)html"
+        u8R"html(<feOffset dy=30 /></filter><filter id=b><feFlood flood-color=red /></filter>)html"
+        u8R"html(<path d='M10 20h100' stroke=#238 stroke-width=10 style='filter:url(#u) url(#b)' />)html",
+        u8R"html(<path d='M10 45h100v10H10z' fill=#238 />)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: selected SVG text keeps what the selection doesn't change",
+            "[FragmentPainting][css-pseudo-4:highlight-pseudos]")
+  {
+    REQUIRE(AddSquareFont());
+
+    struct Scene
+    {
+      utf8_stringview Style;
+      utf8_stringview Content;
+      uint32 SelectionEnd;
+      utf8_stringview Reference;
+    };
+
+    size_t index = 0;
+    for (const auto &[style, content, selectionEnd, reference] : std::initializer_list<Scene> {
+           {u8R"html(::selection{fill:#c35})html",
+            u8R"html(<text x=5 y=16 id=a fill=#238 stroke=#3a6 stroke-width=6 )html"
+            u8R"html(vector-effect=non-scaling-stroke transform=scale(2)>XXX</text>)html",
+            2,
+            u8R"html(<path d='M10 0h80v40H10z' fill=#c35 /><path d='M90 0h40v40H90z' fill=#238 />)html"
+            u8R"html(<path d='M10 0h40v40H10zM50 0h40v40H50zM90 0h40v40H90z' fill=none stroke=#3a6 )html"
+            u8R"html(stroke-width=6 />)html"},
+           {u8R"html(::selection{stroke:#c35})html",
+            u8R"html(<linearGradient id=g gradientUnits=userSpaceOnUse x2=120><stop stop-color=red />)html"
+            u8R"html(<stop offset=1 stop-color=blue /></linearGradient>)html"
+            u8R"html(<text x=10 y=26 id=a fill=url(#g) stroke=#3a6 stroke-width=4>XXX</text>)html",
+            2,
+            u8R"html(<linearGradient id=g gradientUnits=userSpaceOnUse x2=120><stop stop-color=red />)html"
+            u8R"html(<stop offset=1 stop-color=blue /></linearGradient>)html"
+            u8R"html(<path d='M10 10h60v20H10z' fill=url(#g) /><path d='M10 10h20v20H10zM30 )html"
+            u8R"html(10h20v20H30z' fill=none stroke=#c35 stroke-width=4 />)html"
+            u8R"html(<path d='M50 10h20v20H50z' fill=none stroke=#3a6 stroke-width=4 />)html"},
+           {u8R"html(::selection{fill:#c35})html",
+            u8R"html(<linearGradient id=g gradientUnits=userSpaceOnUse x2=120><stop stop-color=red />)html"
+            u8R"html(<stop offset=1 stop-color=blue /></linearGradient>)html"
+            u8R"html(<text x=10 y=26 id=a fill=#3a6 stroke=url(#g) stroke-width=6>XXX</text>)html",
+            2,
+            u8R"html(<linearGradient id=g gradientUnits=userSpaceOnUse x2=120><stop stop-color=red />)html"
+            u8R"html(<stop offset=1 stop-color=blue /></linearGradient>)html"
+            u8R"html(<path d='M10 10h40v20H10z' fill=#c35 /><path d='M50 10h20v20H50z' fill=#3a6 />)html"
+            u8R"html(<path d='M10 10h20v20H10zM30 10h20v20H30zM50 10h20v20H50z' fill=none )html"
+            u8R"html(stroke=url(#g) stroke-width=6 />)html"},
+           {u8R"html(::selection{background:rgb(204 51 85/.5)})html",
+            u8R"html(<text x=10 y=26 id=a fill=none dx='0 -10 -10'>XXX</text>)html", 3,
+            u8R"html(<path d='M10 10h40v20H10z' fill='rgb(204 51 85/.5)' />)html"},
+           {u8R"html(::selection{background:#fd6})html",
+            u8R"html(<text x=10 y=26 id=a fill=none style='inline-size:50px'>XXXX</text>)html", 4,
+            u8R"html(<path d='M10 10h50v20H10z' fill=#fd6 />)html"},
+           {u8R"html(::selection{background:#fd6})html",
+            u8R"html(<g opacity=.5><text x=10 y=26 id=a fill=#238>ppp</text></g>)html", 2,
+            u8R"html(<g opacity=.5><path d='M10 10h40v20H10z' fill=#fd6 />)html"
+            u8R"html(<path d='M10 26h60v4H10z' fill=#238 /></g>)html"},
+           {u8R"html(::selection{text-decoration:overline 4px;fill:#c35})html",
+            u8R"html(<text x=10 y=26 id=a fill=#238>ppp</text>)html", 2,
+            u8R"html(<path d='M10 26h40v4H10z' fill=#c35 /><path d='M50 26h20v4H50z' fill=#238 />)html"}})
+    {
+      auto [actual, unused] = PaintFragmentsAndRenderTree(
+        utf8_string(u8"<!DOCTYPE html>") + SVGScene(content, style), {},
+        [&](web::Document &document)
+        {
+          web::Node &text = *document.GetElementById(u8"a")->FirstChild();
+          document.Selection().MoveTo(web::CreateContainerOffsetPosition(ShareRefPtr(&text), 0),
+                                      web::CreateContainerOffsetPosition(ShareRefPtr(&text), selectionEnd),
+                                      web::Affinity::Downstream);
+          document.Selection().UpdateAppearance();
+        });
+      // The selection's background is a little see-through.
+      CheckSceneIs("svg-text-selections", index++, actual, PaintSceneWithBoth(SVGScene(reference)).second,
+                   8u);
+    }
+  }
+
+  TEST_CASE("FragmentPainting: a wavy line goes on where SVG text is moved a little",
+            "[FragmentPainting][svg:text]")
+  {
+    REQUIRE(AddSquareFont());
+    auto scene = [](utf8_stringview left, utf8_stringview right)
+    {
+      auto content = utf8_string(u8"<clipPath id=l><path d='M0 0h48v160H0z' /></clipPath><clipPath id=r>"
+                                 u8"<path d='M52 0h228v160H52z' /></clipPath><g fill=none><g fill=#238 "
+                                 u8"text-decoration='underline wavy' "
+                                 u8"style='text-decoration-thickness:4px;text-underline-position:under'>"
+                                 u8"<g clip-path=url(#l)>");
+      content += left;
+      content += u8"</g><g clip-path=url(#r)>";
+      content += right;
+      content += u8"</g></g></g>";
+      return SVGScene(content);
+    };
+    // Its ends are cut off where the text is, but not straight down, so the last few pixels aren't compared.
+    auto moved = utf8_stringview(u8"<text x=10 y=26 fill=none>XX<tspan dy=3>XXX</tspan></text>");
+    CheckSceneIs("svg-text-wave", 0, PaintSceneWithBoth(scene(moved, moved)).first,
+                 PaintSceneWithBoth(
+                   scene(u8"<text x=10 y=26 fill=none>XX</text>", u8"<text x=10 y=29 fill=none>XXXXX</text>"))
+                   .first,
+                 SVGTextTolerance);
+  }
+
+  // FIXME: The renderer always antialiases: nothing reads GraphicsContext::ShouldAntialias().
+  TEST_CASE("FragmentPainting: SVG shapes with crisp edges aren't antialiased",
+            "[FragmentPainting][SVG][svg:ShapeRendering][!shouldfail]")
+  {
+    CheckSVGScenesPaintLike("svg-crisp-edges",
+                            {{u8"<path d='M10.5 10.5h40v40h-40z' fill=#238 shape-rendering=crispEdges />",
+                              u8"<path d='M11 11h40v40h-40z' fill=#238 />"}});
+  }
+
+  // FIXME: The edges of an SVG image that are between pixels are antialiased by each clip around it too.
+  TEST_CASE("FragmentPainting: an SVG image's edges between pixels are antialiased once",
+            "[FragmentPainting][SVG][!shouldfail]")
+  {
+    CheckSVGScenesPaintLike(
+      "svg-image-edges",
+      {{u8R"html(<image href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' )html"
+        u8R"html(width='40' height='20'%3E%3Crect width='40' height='20' )html"
+        u8R"html(fill='%23238'/%3E%3C/svg%3E" x=10.5 y=10.5 width=60 height=30 />)html",
+        u8"<path d='M10.5 10.5h60v30h-60z' fill=#238 />"}});
   }
 }
