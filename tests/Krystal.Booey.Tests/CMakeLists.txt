@@ -35,6 +35,8 @@ target_include_directories(Krystal.Booey.Tests
 target_compile_definitions(Krystal.Booey.Tests
   PRIVATE
     KRYS_BOOEY_TESTS_FONTS_DIR="${CMAKE_SOURCE_DIR}/third-party/liberation-fonts"
+    # Ahem, for the web platform tests.
+    KRYS_WEB_TESTS_FONTS_DIR="${CMAKE_SOURCE_DIR}/tests/Krystal.Web.Tests/data/fonts"
     # The page goldens are kept in the source tree, compared with Krystal.Gfx.Tests' golden helpers.
     KRYS_GFX_TESTS_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
     # Fresh output (actual images and diffs) goes to the build tree, wherever the tests run from.
@@ -64,4 +66,5 @@ target_sources(Krystal.Booey.Tests
     tests/View.cpp
     tests/Repaint.cpp
     tests/SystemClipboard.cpp
+    tests/WebPlatformTests.cpp
 )
