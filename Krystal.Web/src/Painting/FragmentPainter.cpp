@@ -29,6 +29,7 @@
 #include "Krystal.Web/CSS/Scrollbars/Used/ScrollbarColor.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/CSS/TextDecoration/Used/TextDecorationLine.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
@@ -2243,67 +2244,71 @@ namespace krys::web::painting
       PaintCollapsedBorderLines(context, fragment, offset, deviceScaleFactor);
     }
 
-    /// @brief The colours and styles of the decorations of @p requested that apply to @p box: each from the
-    /// nearest box, it or an ancestor, that has it, but not past an anchor, which gives those left its own.
-    /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
-    KRYS_NODISCARD TextDecorationPainter::Styles
-      FragmentDecorationStyles(const layout::Box &box, css::computed::TextDecorationLine requested,
-                               bool onFirstLine, bool forceBlack) noexcept
+    /// @brief One of the line decorations of a text fragment.
+    struct FragmentTextDecoration
     {
-      using Flag = css::computed::TextDecorationLine::Flag;
-      auto result = TextDecorationPainter::Styles {};
-      if (requested.IsNone())
+      /// @brief The box it's placed by: an inline box, or the block container of the line for the line's root
+      /// inline box.
+      const layout::Box *DecoratingBox;
+
+      css::computed::TextDecorationLine Lines;
+      Colour LineColour;
+      css::computed::TextDecorationStyle Style;
+
+      /// @brief Its thickness by the font of the box it's placed by.
+      float Thickness;
+    };
+
+    /// @brief The line decorations of @p textBox, a text box on a line of @p container, the outermost's
+    /// first: each with the colour, style and thickness that the box it's from gives it. Those of blocks
+    /// around the line are its root inline box's.
+    /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
+    KRYS_NODISCARD List<FragmentTextDecoration> FragmentTextDecorations(const layout::Box &textBox,
+                                                                        const layout::Box &container,
+                                                                        bool isOnFirstLine,
+                                                                        bool forceBlack) noexcept
+    {
+      List<FragmentTextDecoration> decorations;
+      auto isInline = true;
+      for (const auto *box = static_cast<const layout::Box *>(&textBox.Parent());
+           !Is<layout::InitialContainingBlock>(*box); box = &box->Parent())
       {
-        return result;
-      }
-      auto remaining = requested;
-      auto extract = [&](const css::ComputedStyle &style, css::computed::TextDecorationLine decorations)
-      {
-        if (!decorations.ContainsAny({Flag::Underline, Flag::Overline, Flag::LineThrough}))
+        isInline = isInline && box != &container;
+        const auto &decorating = isInline ? *box : container;
+        const auto &fontStyle = isOnFirstLine ? decorating.FirstLineStyle() : decorating.Style();
+        auto add = [&](const css::ComputedStyle &style)
         {
-          return;
-        }
-        auto colour = forceBlack ? Colour(Colour::black) : TextDecorationPainter::DecorationColor(style);
-        auto decorationStyle = style.TextDecorationStyle();
-        if (decorations.HasUnderline())
+          if (!style.TextDecorationLine().IsNone())
+          {
+            decorations.push_back({.DecoratingBox = &decorating,
+                                   .Lines = style.TextDecorationLine(),
+                                   .LineColour = forceBlack ? Colour(Colour::black)
+                                                            : TextDecorationPainter::DecorationColor(style),
+                                   .Style = style.TextDecorationStyle(),
+                                   .Thickness = style.TextDecorationThickness().Resolve(fontStyle)});
+          }
+        };
+        if (isInline)
         {
-          remaining.Remove(Flag::Underline);
-          result.Underline = {colour, decorationStyle};
+          add(fontStyle);
         }
-        if (decorations.HasOverline())
+        else
         {
-          remaining.Remove(Flag::Overline);
-          result.Overline = {colour, decorationStyle};
+          if (isOnFirstLine && box->Style().HasPseudoStyle(css::PseudoElementType::FirstLine))
+          {
+            // Its `::first-line` is in it, and decorates the line as well.
+            add(box->FirstLineStyle());
+          }
+          add(box->Style());
         }
-        if (decorations.HasLineThrough())
-        {
-          remaining.Remove(Flag::LineThrough);
-          result.Linethrough = {colour, decorationStyle};
-        }
-      };
-      auto styleOf = [&](const layout::Box &of) -> const css::ComputedStyle &
-      {
-        return onFirstLine ? of.FirstLineStyle() : of.Style();
-      };
-      const auto *current = &box;
-      do
-      {
-        extract(styleOf(*current), styleOf(*current).TextDecorationLine());
-        if (current->Style().Display() == css::computed::Display::RubyAnnotation)
-        {
-          return result;
-        }
-        current = Is<layout::InitialContainingBlock>(*current) ? nullptr : &current->Parent();
-        if (remaining.IsNone())
+        if (box->Style().Display() == css::computed::Display::RubyAnnotation
+            || !css::used::InheritsTextDecorationLines(box->Style(), nullptr))
         {
           break;
         }
-      } while (current && !current->IsAnchorBox());
-      if (!remaining.IsNone() && current)
-      {
-        extract(styleOf(*current), remaining);
       }
-      return result;
+      std::ranges::reverse(decorations);
+      return decorations;
     }
 
     /// @brief Whether a text box's emphasis marks, which @p style gives it, go above it rather than below, or
@@ -2369,6 +2374,46 @@ namespace krys::web::painting
       return (it->Rect.Y() + css::ToUsed<LayoutUnit>(style.BorderTopWidth(), zoom)
               + css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingTop(), containerWidth, zoom))
         .ToFloat();
+    }
+
+    /// @brief The height of the content box of @p box, whose top is @p top, on @p line (its root inline box's
+    /// if it's @p container), and how far below it the lowest underlined content in it on the line reaches,
+    /// for underlines aligned as for `under`.
+    KRYS_NODISCARD Pair<float, float> FragmentUnderlinedExtent(const layout::Box &box,
+                                                               const layout::Box &container,
+                                                               const layout::LineFragment &line,
+                                                               LayoutUnit containerWidth, float top) noexcept
+    {
+      auto borderBox = line.RootInlineBoxRect;
+      auto bottomEdge = 0_lu;
+      auto isRoot = &box == &container;
+      if (!isRoot)
+      {
+        borderBox = std::ranges::find_if(line.Items, [&](const layout::InlineFragment &item)
+                                         { return item.GeneratingBox.get() == &box; })
+                      ->Rect;
+        const auto &style = box.Style();
+        auto zoom = style.UsedZoomForLength();
+        bottomEdge = css::ToUsed<LayoutUnit>(style.BorderBottomWidth(), zoom)
+                     + css::ToUsedKeywordsAsZero<LayoutUnit>(style.PaddingBottom(), containerWidth, zoom);
+      }
+      auto bottom = borderBox.MaxY().ToFloat();
+      for (const auto &item : line.Items)
+      {
+        const auto &itemBox = *item.GeneratingBox;
+        if ((itemBox.IsInlineBox() && !Is<layout::InlineTextBox>(itemBox)) || itemBox.IsOutOfFlowPositioned()
+            || !item.Style().TextDecorationLineInEffect().HasUnderline()
+            || (!isRoot && !IsInInlineBox(itemBox, box)))
+        {
+          continue;
+        }
+        if (Is<layout::InlineTextBox>(itemBox)
+            || item.Style().TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::None)
+        {
+          bottom = std::max(bottom, item.Rect.MaxY().ToFloat());
+        }
+      }
+      return {(borderBox.MaxY() - bottomEdge).ToFloat() - top, bottom - borderBox.MaxY().ToFloat()};
     }
 
     /// @brief How far along the block axis a highlight's background reaches on @p line, one of
@@ -2453,9 +2498,8 @@ namespace krys::web::painting
       {
         return item.IsOnFirstLine ? box.FirstLineStyle() : box.Style();
       };
-      auto decorations = style.TextDecorationLineInEffect();
-      auto baseOwnStyles =
-        FragmentDecorationStyles(textBox, decorations, item.IsOnFirstLine, scope.ForceBlackText);
+      const auto textDecorations =
+        FragmentTextDecorations(textBox, container, item.IsOnFirstLine, scope.ForceBlackText);
       // Custom highlights, which a text clip leaves out.
       auto highlights = scope.ForceBlackText
                           ? FragmentHighlights {}
@@ -2466,10 +2510,11 @@ namespace krys::web::painting
                          ? Maybe<FragmentSelection> {}
                          : CollectFragmentSelection(item, static_cast<uint32>(run.Length()), paintedStart,
                                                     paintedStart + paintedLength, scope);
-      auto hasDecoration = !decorations.IsNone() || highlights.HasDecoration;
+      auto hasDecoration = !textDecorations.empty() || highlights.HasDecoration;
       const auto &parentBox = textBox.Parent();
       const auto *parent =
         parentBox.IsInlineBox() ? &static_cast<const layout::Box &>(parentBox) : &container;
+      const auto &parentStyle = styleOf(*parent);
 
       // A range of it, in its own style.
       auto paintMarkedText = [&](const StyledMarkedText &markedText)
@@ -2478,7 +2523,6 @@ namespace krys::web::painting
         auto rangeEnd = markedText.EndOffset;
         const auto &paintStyle = markedText.MarkedStyle.TextStyles;
         const auto &shadow = markedText.MarkedStyle.TextShadow;
-        const auto &ownStyles = markedText.MarkedStyle.TextDecorationStyles;
         // Decorations span the range.
         auto decoratedRect = LayoutRect(rect);
         if (rangeStart || rangeEnd != run.Length())
@@ -2487,158 +2531,116 @@ namespace krys::web::painting
         }
         auto snapped =
           SnapRectToDevicePixelsWithWritingDirection(decoratedRect, deviceScaleFactor, run.Ltr());
+        // They go on through the word spacing before it.
+        auto linesRect = snapped;
+        if (!rangeStart && item.LeadingWordSpacing > 0)
+        {
+          linesRect.Expand(item.LeadingWordSpacing, 0);
+          linesRect.Move(-item.LeadingWordSpacing, 0);
+        }
         TextDecorationPainter decorationPainter {context, font, shadow, false, style.GetWritingMode()};
-        if (hasDecoration)
+        auto decorations = textDecorations;
+        // Highlights' own go over those of what they're on.
+        for (const auto &highlight : highlights.Texts)
+        {
+          if (highlight.StartOffset > rangeStart || highlight.EndOffset < rangeEnd)
+          {
+            continue;
+          }
+          if (const auto *pseudoStyle = highlights.StyleOf(highlight.HighlightName);
+              pseudoStyle && !pseudoStyle->TextDecorationLine().IsNone())
+          {
+            decorations.push_back({.DecoratingBox = parent,
+                                   .Lines = pseudoStyle->TextDecorationLine(),
+                                   .LineColour = TextDecorationPainter::DecorationColor(*pseudoStyle),
+                                   .Style = pseudoStyle->TextDecorationStyle(),
+                                   .Thickness = pseudoStyle->TextDecorationThickness().Resolve(parentStyle)});
+          }
+        }
+        // One of a decoration's lines alone.
+        using LineFlag = css::computed::TextDecorationLine::Flag;
+        auto stylesOf = [](const FragmentTextDecoration &decoration, LineFlag flag)
+        {
+          auto styles = TextDecorationPainter::Styles {};
+          auto &lineStyle = flag == LineFlag::Underline  ? styles.Underline
+                            : flag == LineFlag::Overline ? styles.Overline
+                                                         : styles.Linethrough;
+          lineStyle = {decoration.LineColour, decoration.Style};
+          return styles;
+        };
+        auto autoThicknessOf = [&](const css::ComputedStyle &boxStyle)
+        {
+          return CeilToDevicePixel(
+            css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(boxStyle),
+            deviceScaleFactor);
+        };
+        // Unlike the other lines, a line-through is where the text's own font has it.
+        auto lineThroughCentreFor = [&](float thickness)
+        {
+          return 2 * parentStyle.MetricsOfPrimaryFont().Ascent / 3 + autoThicknessOf(parentStyle) / 2
+                 - thickness / 2;
+        };
+        if (!decorations.empty())
         {
           UpdateGraphicsContext(context, paintStyle);
-
-          struct DecoratingBox
-          {
-            const layout::Box *Box;
-            const css::ComputedStyle *Style;
-            TextDecorationPainter::Styles Styles;
-            PointF Location;
-          };
-
-          auto rootStyle = [&]() -> const css::ComputedStyle &
-          {
-            for (const auto *box = &container; !Is<layout::InitialContainingBlock>(*box);
-                 box = &box->Parent())
-            {
-              if (!box->IsAnonymous())
-              {
-                return styleOf(*box);
-              }
-            }
-            return styleOf(container);
-          };
-          auto isDecorating = [&](const layout::Box &box, const css::ComputedStyle &boxStyle)
-          {
-            using Flag = css::computed::TextDecorationLine::Flag;
-            return box.IsAnchorBox() || box.IsFontBox()
-                   || boxStyle.TextDecorationLine().ContainsAny({Flag::Underline, Flag::Overline})
-                   || (&box == &container
-                       && boxStyle.TextDecorationLineInEffect().ContainsAny(
-                         {Flag::Underline, Flag::Overline}));
-          };
           auto containerWidth = fragment.ContentBoxRect.Width();
-          List<DecoratingBox> decoratingBoxes;
-          if (parent == &container)
+          auto parentTop = FragmentDecoratingBoxContentTop(*parent, container, line, containerWidth);
+          // Under the text: the underlines, then the overlines, and the line-throughs' shadows.
+          for (auto flag : {LineFlag::Underline, LineFlag::Overline, LineFlag::LineThrough})
           {
-            decoratingBoxes.push_back({&container, &rootStyle(), ownStyles, snapped.Location()});
-          }
-          else
-          {
-            auto parentTop = FragmentDecoratingBoxContentTop(*parent, container, line, containerWidth);
-            for (const auto *box = parent;;)
+            for (const auto &decoration : decorations)
             {
-              auto isRoot = box == &container;
-              const auto &boxStyle = isRoot ? rootStyle() : styleOf(*box);
-              auto isParent = box == parent;
-              auto computed = [&]
+              if (!decoration.Lines.Contains(flag))
               {
-                return FragmentDecorationStyles(*box, boxStyle.TextDecorationLineInEffect(),
-                                                item.IsOnFirstLine, scope.ForceBlackText);
-              };
-              // Its parent takes the text's own decorations, if they differ from its.
-              if (isDecorating(*box, boxStyle) || (isParent && !(ownStyles == computed())))
-              {
-                auto location = snapped.Location();
-                if (isParent)
-                {
-                  location.Move(0.f, TextBoxEdgeAdjustmentForUnderline(styleOf(*box)));
-                }
-                else if (auto top = FragmentDecoratingBoxContentTop(*box, container, line, containerWidth);
-                         top && parentTop)
-                {
-                  location.Move(0.f, *top - *parentTop + TextBoxEdgeAdjustmentForUnderline(styleOf(*parent)));
-                }
-                decoratingBoxes.push_back({box, &boxStyle, isParent ? ownStyles : computed(), location});
+                continue;
               }
-              if (isRoot)
+              const auto &box = *decoration.DecoratingBox;
+              auto isRoot = &box == &container;
+              const auto &boxStyle = styleOf(box);
+              auto thickness = CeilToDevicePixel(decoration.Thickness, deviceScaleFactor);
+              auto isWavy = decoration.Style == css::computed::TextDecorationStyle::Wavy;
+              auto location = linesRect.Location();
+              auto underlineOffset = 0.f;
+              auto overlineOffset = 0.f;
+              if (flag != LineFlag::LineThrough)
               {
-                break;
-              }
-              const auto &next = box->Parent();
-              box = next.IsInlineBox() ? &static_cast<const layout::Box &>(next) : &container;
-            }
-          }
-
-          // The outermost's first.
-          for (const auto &decorating : decoratingBoxes | std::views::reverse)
-          {
-            const auto &boxStyle = *decorating.Style;
-            auto type = boxStyle.TextDecorationLineInEffect();
-            type.AddOrReplaceIfNotNone(
-              TextDecorationPainter::TextDecorationsInEffectForStyle(decorating.Styles));
-            auto thickness =
-              CeilToDevicePixel(boxStyle.TextDecorationThickness().Resolve(boxStyle), deviceScaleFactor);
-            auto autoThickness = CeilToDevicePixel(
-              css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(boxStyle),
-              deviceScaleFactor);
-            auto isRoot = decorating.Box == &container;
-            auto contentHeight = 0.f;
-            auto offsetFromBottomMost = 0.f;
-            if (auto top = FragmentDecoratingBoxContentTop(*decorating.Box, container, line, containerWidth))
-            {
-              // The box's content box, and how far below it the lowest underlined content in it on the line
-              // reaches, for underlines aligned as for `under`.
-              auto it = std::ranges::find_if(line.Items, [&](const layout::InlineFragment &candidate)
-                                             { return candidate.GeneratingBox.get() == decorating.Box; });
-              auto borderBox = isRoot ? line.RootInlineBoxRect : it->Rect;
-              auto zoom = boxStyle.UsedZoomForLength();
-              auto bottomEdge = isRoot ? 0_lu
-                                       : css::ToUsed<LayoutUnit>(boxStyle.BorderBottomWidth(), zoom)
-                                           + css::ToUsedKeywordsAsZero<LayoutUnit>(boxStyle.PaddingBottom(),
-                                                                                   containerWidth, zoom);
-              contentHeight = (borderBox.MaxY() - bottomEdge).ToFloat() - *top;
-              auto bottom = borderBox.MaxY().ToFloat();
-              for (const auto &candidate : line.Items)
-              {
-                const auto &candidateBox = *candidate.GeneratingBox;
-                if ((candidateBox.IsInlineBox() && !Is<layout::InlineTextBox>(candidateBox))
-                    || candidateBox.IsOutOfFlowPositioned()
-                    || !candidate.Style().TextDecorationLineInEffect().HasUnderline()
-                    || (!isRoot && !IsInInlineBox(candidateBox, *decorating.Box)))
+                auto top = FragmentDecoratingBoxContentTop(box, container, line, containerWidth);
+                if (&box != parent)
                 {
-                  continue;
+                  if (top && parentTop)
+                  {
+                    location.Move(0.f, *top - *parentTop + TextBoxEdgeAdjustmentForUnderline(parentStyle));
+                  }
                 }
-                if (Is<layout::InlineTextBox>(candidateBox)
-                    || candidate.Style().TextDecorationSkipInk()
-                         == css::computed::TextDecorationSkipInk::None)
+                else if (!isRoot)
                 {
-                  bottom = std::max(bottom, candidate.Rect.MaxY().ToFloat());
+                  location.Move(0.f, TextBoxEdgeAdjustmentForUnderline(boxStyle));
+                }
+                auto [contentHeight, offsetFromBottomMost] =
+                  top ? FragmentUnderlinedExtent(box, container, line, containerWidth, *top)
+                      : Pair<float, float> {};
+                if (flag == LineFlag::Underline)
+                {
+                  underlineOffset =
+                    UnderlineOffsetForDecoratingBox(boxStyle, contentHeight, offsetFromBottomMost, isRoot)
+                    + (isWavy ? WavyOffsetFromDecoration() : 0.f);
+                }
+                else
+                {
+                  overlineOffset = OverlineOffsetForDecoratingBox(boxStyle, contentHeight)
+                                   + (autoThicknessOf(boxStyle) - thickness)
+                                   - (isWavy ? WavyOffsetFromDecoration() : 0.f);
                 }
               }
-              offsetFromBottomMost = bottom - borderBox.MaxY().ToFloat();
+              decorationPainter.PaintBackgroundDecorations(
+                style, run,
+                {textOriginFor(snapped),
+                 RoundPointToDevicePixels(LayoutPoint(location), deviceScaleFactor, run.Ltr()),
+                 linesRect.Width(), thickness, underlineOffset, overlineOffset,
+                 lineThroughCentreFor(thickness), std::round(boxStyle.MetricsOfPrimaryFont().Ascent) + 2.f,
+                 GetWavyStrokeParameters(boxStyle.ComputedFontSize())},
+                css::computed::TextDecorationLine {EnumSet<LineFlag> {flag}}, stylesOf(decoration, flag));
             }
-            auto underlineOffset = 0.f;
-            if (type.HasUnderline())
-            {
-              underlineOffset =
-                UnderlineOffsetForDecoratingBox(boxStyle, contentHeight, offsetFromBottomMost, isRoot)
-                + (decorating.Styles.Underline.DecorationStyle == css::computed::TextDecorationStyle::Wavy
-                     ? WavyOffsetFromDecoration()
-                     : 0.f);
-            }
-            auto overlineOffset = 0.f;
-            if (type.HasOverline())
-            {
-              overlineOffset =
-                OverlineOffsetForDecoratingBox(boxStyle, contentHeight) + (autoThickness - thickness)
-                - (decorating.Styles.Overline.DecorationStyle == css::computed::TextDecorationStyle::Wavy
-                     ? WavyOffsetFromDecoration()
-                     : 0.f);
-            }
-            auto ascent = std::round(boxStyle.MetricsOfPrimaryFont().Ascent);
-            auto center = 2 * boxStyle.MetricsOfPrimaryFont().Ascent / 3 + autoThickness / 2 - thickness / 2;
-            decorationPainter.PaintBackgroundDecorations(
-              style, run,
-              {textOriginFor(snapped),
-               RoundPointToDevicePixels(LayoutPoint(decorating.Location), deviceScaleFactor, run.Ltr()),
-               snapped.Width(), thickness, underlineOffset, overlineOffset, center, ascent + 2.f,
-               GetWavyStrokeParameters(boxStyle.ComputedFontSize())},
-              type, decorating.Styles);
           }
         }
 
@@ -2681,27 +2683,21 @@ namespace krys::web::painting
           }
         }
 
-        // The line-through its parent inline box gives it, over it.
-        const auto &parentStyle = styleOf(*parent);
-        auto foregroundType = parentStyle.TextDecorationLineInEffect();
-        foregroundType.AddOrReplaceIfNotNone(
-          TextDecorationPainter::TextDecorationsInEffectForStyle(ownStyles));
-        if (hasDecoration && foregroundType.HasLineThrough())
+        // Its line-throughs go over it.
+        for (const auto &decoration : decorations)
         {
-          auto thickness =
-            CeilToDevicePixel(parentStyle.TextDecorationThickness().Resolve(parentStyle), deviceScaleFactor);
-          auto autoThickness = CeilToDevicePixel(
-            css::computed::TextDecorationThickness {css::keywords::Auto {}}.Resolve(parentStyle),
-            deviceScaleFactor);
-          auto center = 2 * parentStyle.MetricsOfPrimaryFont().Ascent / 3 + autoThickness / 2 - thickness / 2;
-          decorationPainter.PaintForegroundDecorations(
-            {snapped.Location(), snapped.Width(), thickness, center,
-             GetWavyStrokeParameters(parentStyle.ComputedFontSize())},
-            ownStyles);
+          if (decoration.Lines.HasLineThrough())
+          {
+            auto thickness = CeilToDevicePixel(decoration.Thickness, deviceScaleFactor);
+            decorationPainter.PaintForegroundDecorations(
+              {linesRect.Location(), linesRect.Width(), thickness, lineThroughCentreFor(thickness),
+               GetWavyStrokeParameters(parentStyle.ComputedFontSize())},
+              stylesOf(decoration, LineFlag::LineThrough));
+          }
         }
       };
 
-      StyledMarkedText::Style baseStyle {{}, basePaintStyle, baseOwnStyles, baseShadow};
+      StyledMarkedText::Style baseStyle {{}, basePaintStyle, {}, baseShadow};
       auto resolve = [&](const MarkedText &markedText, const StyledMarkedText::Style &under)
       {
         auto resolved = under;
@@ -2772,8 +2768,9 @@ namespace krys::web::painting
       }
       auto styledMarkedTexts = StyledMarkedText::SubdivideAndResolve(markedTexts, baseStyle, resolve);
       for (const auto &markedText :
-           hasDecoration ? StyledMarkedText::CoalesceAdjacentWithEqualDecorations(styledMarkedTexts)
-                         : StyledMarkedText::CoalesceAdjacentWithEqualForeground(styledMarkedTexts))
+           highlights.HasDecoration ? styledMarkedTexts
+           : hasDecoration ? StyledMarkedText::CoalesceAdjacentWithEqualDecorations(styledMarkedTexts)
+                           : StyledMarkedText::CoalesceAdjacentWithEqualForeground(styledMarkedTexts))
       {
         paintMarkedText(markedText);
       }

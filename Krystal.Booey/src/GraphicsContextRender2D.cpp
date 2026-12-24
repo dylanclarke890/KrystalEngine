@@ -532,9 +532,25 @@ namespace krys::boo
   {
     auto [rects, strokeColor] = ComputeRectsAndStrokeColorForLinesForText(
       origin, thickness, lineSegments, printing, doubleUnderlines, lineStyle);
+    // Thin dots are square, as in Chrome.
+    constexpr auto thinDot = 3.f;
+    auto hasRoundDots = lineStyle == web::LineStyle::Dotted && thickness > thinDot;
+    web::GraphicsContextStateSaver stateSaver(*this, hasRoundDots);
+    if (hasRoundDots)
+    {
+      SetFillColor(strokeColor);
+    }
     for (auto &rect : rects)
     {
-      FillRect(rect, strokeColor);
+      if (!hasRoundDots)
+      {
+        FillRect(rect, strokeColor);
+      }
+      else if (rect.Width() >= rect.Height())
+      {
+        // One that's cut short isn't drawn.
+        FillEllipse(rect);
+      }
     }
   }
 

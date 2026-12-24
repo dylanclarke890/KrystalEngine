@@ -1627,6 +1627,30 @@ namespace krys::web::layout
                                          {displayBox.Height(), textRunLogicalOffsetFromLineBottom});
       }();
 
+      // The lines of the boxes around its parent may be thicker than its parent's.
+      auto reachOf = [](const css::ComputedStyle &style)
+      {
+        return style.TextDecorationThickness().Resolve(style)
+               + (style.TextDecorationStyle() == css::computed::TextDecorationStyle::Wavy
+                    ? 2 * GetWavyStrokeParameters(style.ComputedFontSize()).ControlPointDistance
+                    : 0.f);
+      };
+      auto reach = reachOf(parentStyle);
+      auto furthest = reach;
+      for (const auto *box = static_cast<const Box *>(&displayBox.LayoutBox().Parent());
+           !Is<InitialContainingBlock>(*box); box = &box->Parent())
+      {
+        if (!box->Style().TextDecorationLine().IsNone())
+        {
+          furthest = std::max(furthest, reachOf(box->Style()));
+        }
+      }
+      if (auto further = LayoutUnit(std::ceil(furthest - reach)); further > 0)
+      {
+        decorationOverflow.Top += further;
+        decorationOverflow.Bottom += further;
+      }
+
       if (!decorationOverflow.IsEmpty())
       {
         _contentHasInkOverflow = true;

@@ -1004,8 +1004,8 @@ namespace krys::boo::tests
       "text spacing",
       u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { margin: 0 0 4px; )html"
       u8R"html(width: 280px }</style><p style="text-align: justify; text-indent: 20px">Justified text spreads )html"
-      u8R"html(its words out to fill each line but the last.</p><p style="letter-spacing: 3px; word-spacing: 6px; )html"
-      u8R"html(text-decoration: underline">Spaced out letters</p><p style="hyphens: manual; width: 50px; float: )html"
+      u8R"html(its words out to fill each line but the last.</p><p style="letter-spacing: 3px; word-spacing: 6px">)html"
+      u8R"html(Spaced out letters</p><p style="hyphens: manual; width: 50px; float: )html"
       u8R"html(right">Hyphen&shy;ation long&shy;er</p><p style="white-space: pre; tab-size: 6; width: 200px">)html"
       u8R"html(a&#9;bb&#9;ccc&#9;d</p><p style="width: 200px">Left <bdo dir=rtl>reversed text</bdo> and <span )html"
       u8R"html(dir=rtl style="unicode-bidi: isolate">isolated</span> end</p><p style="text-align: justify; )html"
@@ -1057,7 +1057,7 @@ namespace krys::boo::tests
       u8R"html(<!DOCTYPE html><style>body { font: 13px "Liberation Sans"; margin: 6px } p { width: 280px; )html"
       u8R"html(margin: 0 0 4px } .i::first-letter { color: crimson; font-size: 22px; background: #fdd; )html"
       u8R"html(border: 1px solid; padding: 0 2px } .f::first-letter { float: left; font-size: 34px; color: )html"
-      u8R"html(navy; margin-right: 4px; text-decoration: underline } .n::first-letter { initial-letter: 3; )html"
+      u8R"html(navy; margin-right: 4px } .n::first-letter { initial-letter: 3; )html"
       u8R"html(color: teal; font-weight: bold } .l::first-line { color: purple; text-transform: uppercase } )html"
       u8R"html(.l::first-letter { font-size: 20px; background: #dfd } .u { text-transform: uppercase } )html"
       u8R"html(.u::first-letter { text-transform: none; color: crimson }</style><p class=i>"Quoted," its )html"
@@ -8360,5 +8360,165 @@ namespace krys::boo::tests
         u8R"html(width='40' height='20'%3E%3Crect width='40' height='20' )html"
         u8R"html(fill='%23238'/%3E%3C/svg%3E" x=10.5 y=10.5 width=60 height=30 />)html",
         u8"<path d='M10.5 10.5h60v30h-60z' fill=#238 />"}});
+  }
+
+  TEST_CASE("FragmentPainting: line decorations are those of each box around the text",
+            "[FragmentPainting][css-text-decor-4:line-decoration]")
+  {
+    REQUIRE(AddSquareFont());
+    CheckScenesPaintLike(
+      "line-decorations",
+      {// Each keeps its own colour, over that of the box around it.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><div style='text-decoration:underline overline 2px red'>)html"
+        u8R"html(<u style='text-decoration:underline 2px blue'>XX</u>X</div>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:27px;width:60px;height:2px;)html"
+        u8R"html(background:red'></b><b style='left:0px;top:27px;width:40px;height:2px;)html"
+        u8R"html(background:blue'></b><b style='left:0px;top:10px;width:60px;height:2px;)html"
+        u8R"html(background:red'></b>)html"},
+       // Those of blocks around the line's keep their thickness.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><div style='text-decoration:underline 4px red'><p>XX</p>)html"
+        u8R"html(</div>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:27px;width:40px;height:4px;)html"
+        u8R"html(background:red'></b>)html"},
+       // A line-through goes through the middle of each font.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><s style='text-decoration:line-through 4px red'>X<span )html"
+        u8R"html(style='font-size:40px'>X</span></s>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:26px;width:20px;height:4px;)html"
+        u8R"html(background:red'></b><b style='left:20px;top:21px;width:40px;height:4px;)html"
+        u8R"html(background:red'></b>)html"},
+       // A block and its `::first-line` both decorate its first line.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none}.l::first-line{text-decoration:overline 2px blue} )html"
+        u8R"html(div{width:240px}p{margin:0}b{position:absolute;display:block}</style>)html"
+        u8R"html(<div class=l style='text-decoration:underline 4px red'>XX<br>X</div>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:27px;width:40px;height:4px;)html"
+        u8R"html(background:red'></b><b style='left:0px;top:10px;width:40px;height:2px;)html"
+        u8R"html(background:blue'></b><b style='left:0px;top:67px;width:20px;height:4px;)html"
+        u8R"html(background:red'></b>)html"},
+       // `currentcolor` is that of the first line in it.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none}.l::first-line{color:green} )html"
+        u8R"html(div{width:240px}p{margin:0}b{position:absolute;display:block}</style><div class=l>)html"
+        u8R"html(<span style='text-decoration:overline 2px'>pp</span></div>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:26px;width:40px;height:4px;)html"
+        u8R"html(background:green'></b><b style='left:0px;top:10px;width:40px;height:2px;)html"
+        u8R"html(background:green'></b>)html"},
+       // They go on through word spacing.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><u style='word-spacing:20px;)html"
+        u8R"html(text-decoration:underline 4px red'>X X</u>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:27px;width:80px;height:4px;)html"
+        u8R"html(background:red'></b>)html"},
+       // They don't go into atomic inlines.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><div style='text-decoration:underline 4px red'>X<span )html"
+        u8R"html(style='display:inline-block'>X</span>X</div>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:27px;width:20px;height:4px;)html"
+        u8R"html(background:red'></b><b style='left:40px;top:27px;width:20px;height:4px;)html"
+        u8R"html(background:red'></b>)html"},
+       // Down vertical lines, they're beside the text.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><div style='writing-mode:vertical-rl;width:40px;height:100px;)html"
+        u8R"html(text-decoration:underline 4px red'>X<u style='text-decoration:underline 2px )html"
+        u8R"html(blue'>X</u></div>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:5px;top:0px;width:4px;height:40px;)html"
+        u8R"html(background:red'></b><b style='left:7px;top:20px;width:2px;height:20px;)html"
+        u8R"html(background:blue'></b>)html"},
+       // Thick dots are round.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><u style='text-decoration:underline dotted 6px red'>XXX</u>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:27px;width:6px;height:6px;)html"
+        u8R"html(background:red;border-radius:50%'></b><b style='left:12px;top:27px;width:6px;)html"
+        u8R"html(height:6px;background:red;border-radius:50%'></b>)html"
+        u8R"html(<b style='left:24px;top:27px;width:6px;height:6px;background:red;)html"
+        u8R"html(border-radius:50%'></b><b style='left:36px;top:27px;width:6px;height:6px;)html"
+        u8R"html(background:red;border-radius:50%'></b><b style='left:48px;top:27px;width:6px;)html"
+        u8R"html(height:6px;background:red;border-radius:50%'></b>)html"},
+       // A floated first letter's is under it.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none}.f::first-letter{float:left;font-size:40px;)html"
+        u8R"html(text-decoration:underline 4px red} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><p class=f>X</p>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:34px;width:40px;height:4px;)html"
+        u8R"html(background:red'></b>)html"},
+       // What's in a layer isn't cut off where its text's own line would end.
+       {u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><div style='line-height:20px;opacity:.5;)html"
+        u8R"html(text-decoration:underline 12px red'><span style='text-decoration-thickness:1px'>XX<)html"
+        u8R"html(/span></div>)html",
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;)html"
+        u8R"html(text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;)html"
+        u8R"html(display:block}</style><b style='left:0px;top:17px;width:40px;height:12px;)html"
+        u8R"html(background:red;opacity:.5'></b>)html"}},
+      8u);
+  }
+
+  TEST_CASE("FragmentPainting: a highlight's line decorations are as thick as it says",
+            "[FragmentPainting][css-pseudo-4:highlight-pseudos]")
+  {
+    REQUIRE(AddSquareFont());
+    auto actual =
+      PaintFragmentsAndRenderTree(
+        utf8_string(
+          u8"<!DOCTYPE html><style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;"
+          u8"text-decoration-skip-ink:none}::highlight(h){text-decoration:underline 6px red}</style>"
+          u8"<div id=a style='text-decoration:underline 2px blue'>XXX</div>"),
+        {},
+        [&](web::Document &document)
+        {
+          web::Node &text = *document.GetElementById(u8"a")->FirstChild();
+          auto init = web::dom::StaticRangeInit::Create({ShareRef(text), 1}, {ShareRef(text), 2});
+          REQUIRE_FALSE(init.HasException());
+          document.GetHighlightRegistry().Set(
+            u8"h", web::Highlight::Create(
+                     {Ref<web::dom::AbstractRange>(CreateRef<web::dom::StaticRange>(init.ReleaseValue()))}));
+          document.UpdateHighlightPositions();
+        })
+        .first;
+    CheckSceneIs(
+      "highlight-line-decorations", 0, actual,
+      PaintSceneWithBoth(
+        u8R"html(<style>body{margin:0;font:20px/40px 'Ahem CFF';color:transparent;text-decoration-skip-ink:none} div{width:240px}p{margin:0}b{position:absolute;display:block}</style><b style='left:0px;top:27px;width:60px;height:2px;background:blue'></b><b style='left:20px;top:27px;width:20px;height:6px;background:red'></b>)html")
+        .second);
+  }
+
+  // FIXME: Text is transformed before it's known what's on the first line.
+  TEST_CASE("FragmentPainting: a first line's text is transformed as it says",
+            "[FragmentPainting][css-pseudo-4:first-line-styling][!shouldfail]")
+  {
+    CheckScenesPaintLike("first-line-transform",
+                         {{u8"<style>p::first-line{text-transform:uppercase}</style><p>first<br>second</p>",
+                           u8"<p>FIRST<br>second</p>"}});
   }
 }
