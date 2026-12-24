@@ -44,6 +44,27 @@
 
 namespace krys::web::css
 {
+  bool GridTracksRunBackwards(WritingMode writingMode, GridTrackSizingDirection direction) noexcept
+  {
+    if (direction == GridTrackSizingDirection::Rows)
+    {
+      return writingMode.IsBlockFlipped();
+    }
+    return writingMode.IsHorizontal() ? !writingMode.IsInlineLeftToRight()
+                                      : !writingMode.IsInlineTopToBottom();
+  }
+
+  GridTrackSizingDirection GridDirectionAlong(WritingMode writingMode, WritingMode otherWritingMode,
+                                              GridTrackSizingDirection direction) noexcept
+  {
+    if (writingMode.IsHorizontal() == otherWritingMode.IsHorizontal())
+    {
+      return direction;
+    }
+    return direction == GridTrackSizingDirection::Columns ? GridTrackSizingDirection::Rows
+                                                          : GridTrackSizingDirection::Columns;
+  }
+
   namespace
   {
     KRYS_NODISCARD bool IsSubgridContainer(const GridPlacementContainer &container,
@@ -66,11 +87,11 @@ namespace krys::web::css
                : GridSpan::TranslatedDefiniteGridSpan(subgrid.RowStartInParent, subgrid.RowEndInParent);
     }
 
-    /// @brief Whether a grid's tracks in @p direction run from its end: its columns if it's right-to-left.
+    /// @brief Whether a grid's tracks in @p direction run from the right or bottom.
     KRYS_NODISCARD bool IsFlippedPlacementContainer(const GridPlacementContainer &container,
                                                     GridTrackSizingDirection direction) noexcept
     {
-      return direction == GridTrackSizingDirection::Columns && !container.Style->IsLeftToRightDirection();
+      return GridTracksRunBackwards(container.Style->GetWritingMode(), direction);
     }
 
     KRYS_NODISCARD uint32 AutoRepeatCount(const GridPlacementContainer &container,
@@ -80,11 +101,12 @@ namespace krys::web::css
                                                             : container.AutoRepeatRows;
     }
 
-    KRYS_NODISCARD bool IsRenderSubgrid(const RenderBox &gridItem,
-                                        GridTrackSizingDirection direction) noexcept
+    KRYS_NODISCARD Maybe<GridTrackSizingDirection>
+      RenderSubgridAxis(const RenderBox &gridItem, GridTrackSizingDirection direction) noexcept
     {
-      auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
-      return renderGrid && renderGrid->IsSubgrid(direction);
+      const auto *renderGrid = DynamicDowncast<RenderGrid>(gridItem);
+      return renderGrid && renderGrid->IsSubgrid(direction) ? Maybe<GridTrackSizingDirection>(direction)
+                                                            : null;
     }
 
     KRYS_NODISCARD GridPlacementContainer PlacementContainerOf(const RenderGrid &grid) noexcept
@@ -479,9 +501,15 @@ namespace krys::web::css
           {
             return;
           }
+          auto span = SpanInParentOf(*subgrid, direction);
+          auto flipped = IsFlippedPlacementContainer(*subgrid, direction);
+          if (parent.Style->GetWritingMode().IsHorizontal() != subgridStyle.GetWritingMode().IsHorizontal())
+          {
+            currentSide = TransposedSide(currentSide);
+            direction = DirectionFromSide(currentSide);
+          }
           auto parentFlipped = IsFlippedPlacementContainer(parent, direction);
-          inheritFrom(parent, *parent.Style, SpanInParentOf(*subgrid, direction),
-                      parentFlipped != IsFlippedPlacementContainer(*subgrid, direction), parentFlipped);
+          inheritFrom(parent, *parent.Style, span, parentFlipped != flipped, parentFlipped);
         }
         return;
       }
@@ -610,7 +638,8 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD Pair<computed::GridPosition, computed::GridPosition>
-      AdjustGridPositionsFromStyle(const ComputedStyle &gridItemStyle, bool gridItemIsSubgrid,
+      AdjustGridPositionsFromStyle(const ComputedStyle &gridItemStyle,
+                                   Maybe<GridTrackSizingDirection> gridItemSubgridAxis,
                                    GridTrackSizingDirection direction) noexcept
     {
       auto initialPosition = gridItemStyle.GridItemStart(direction);
@@ -636,11 +665,11 @@ namespace krys::web::css
 
       if (IsIndefiniteSpan(initialPosition, finalPosition))
       {
-        if (gridItemIsSubgrid)
+        if (gridItemSubgridAxis)
         {
           // Indefinite span for an item that is subgridded in this axis.
-          int lineCount =
-            static_cast<int>(gridItemStyle.GridTemplateList(direction).OrderedNamedLines.Map.size());
+          int lineCount = static_cast<int>(
+            gridItemStyle.GridTemplateList(*gridItemSubgridAxis).OrderedNamedLines.Map.size());
 
           if (initialPosition.IsAuto())
           {
@@ -919,15 +948,15 @@ namespace krys::web::css
   uint32 GridPositionsResolver::SpanSizeForAutoPlacedItem(const RenderBox &gridItem,
                                                           GridTrackSizingDirection direction) noexcept
   {
-    return SpanSizeForAutoPlacedItem(gridItem.Style(), IsRenderSubgrid(gridItem, direction), direction);
+    return SpanSizeForAutoPlacedItem(gridItem.Style(), RenderSubgridAxis(gridItem, direction), direction);
   }
 
   uint32 GridPositionsResolver::SpanSizeForAutoPlacedItem(const ComputedStyle &gridItemStyle,
-                                                          bool gridItemIsSubgrid,
+                                                          Maybe<GridTrackSizingDirection> gridItemSubgridAxis,
                                                           GridTrackSizingDirection direction) noexcept
   {
     auto [initialPosition, finalPosition] =
-      AdjustGridPositionsFromStyle(gridItemStyle, gridItemIsSubgrid, direction);
+      AdjustGridPositionsFromStyle(gridItemStyle, gridItemSubgridAxis, direction);
 
     // This method will only be used when both positions need to be resolved against the opposite one.
     krys_debug_assert(initialPosition.ShouldBeResolvedAgainstOppositePosition()
@@ -950,16 +979,15 @@ namespace krys::web::css
                                                                 GridTrackSizingDirection direction) noexcept
   {
     return ResolveGridPositionsFromStyle(PlacementContainerOf(gridContainer), gridItem.Style(),
-                                         IsRenderSubgrid(gridItem, direction), direction);
+                                         RenderSubgridAxis(gridItem, direction), direction);
   }
 
-  GridSpan GridPositionsResolver::ResolveGridPositionsFromStyle(const GridPlacementContainer &gridContainer,
-                                                                const ComputedStyle &gridItemStyle,
-                                                                bool gridItemIsSubgrid,
-                                                                GridTrackSizingDirection direction) noexcept
+  GridSpan GridPositionsResolver::ResolveGridPositionsFromStyle(
+    const GridPlacementContainer &gridContainer, const ComputedStyle &gridItemStyle,
+    Maybe<GridTrackSizingDirection> gridItemSubgridAxis, GridTrackSizingDirection direction) noexcept
   {
     auto [initialPosition, finalPosition] =
-      AdjustGridPositionsFromStyle(gridItemStyle, gridItemIsSubgrid, direction);
+      AdjustGridPositionsFromStyle(gridItemStyle, gridItemSubgridAxis, direction);
 
     auto initialSide = InitialPositionSide(direction);
     auto finalSide = FinalPositionSide(direction);

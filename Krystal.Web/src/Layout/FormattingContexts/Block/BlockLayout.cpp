@@ -14014,11 +14014,11 @@ namespace krys::web::layout
           const auto &childBox = Downcast<ElementBox>(*child.GeneratingBox);
           if (childBox.IsOutOfFlowPositioned() && &childBox.OutOfFlowContainingBlock() == &containingBlock)
           {
-            // A grid container's child's containing block is its grid area, when the grid is its containing
-            // block.
+            // Where a grid container is its containing block, its grid area is. As the container's child,
+            // it's aligned there too.
             // @see https://drafts.csswg.org/css-grid-2/#abspos-items
-            if (auto area = _gridOutOfFlowAreas.find(&childBox);
-                area != _gridOutOfFlowAreas.end() && &childBox.Parent() == &containingBlock)
+            auto area = _gridOutOfFlowAreas.find(&childBox);
+            if (area != _gridOutOfFlowAreas.end() && &childBox.Parent() == &containingBlock)
             {
               // In an axis whose insets are both auto, it's aligned in its area by its self alignment,
               // `normal` as `start`, its auto margins 0, as the render tree has it.
@@ -14073,8 +14073,16 @@ namespace krys::web::layout
             {
               _staticRectsInCells.insert_or_assign(&childBox, child.BorderBoxRect);
             }
-            auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - paddingBox.X(),
-                                              parentOffset.Y() + child.BorderBoxRect.Y() - paddingBox.Y());
+            auto areaRect = area == _gridOutOfFlowAreas.end()
+                              ? paddingBox
+                              : GridOutOfFlowAreaRect(area->second, paddingBox);
+            auto paddingBoxFlowTop = _outOfFlowContainingBlockFlowTop;
+            if (_outOfFlowContainingBlockFlowTop)
+            {
+              *_outOfFlowContainingBlockFlowTop += areaRect.Y() - paddingBox.Y();
+            }
+            auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - areaRect.X(),
+                                              parentOffset.Y() + child.BorderBoxRect.Y() - areaRect.Y());
             auto staticRight = Maybe<LayoutUnit> {};
             // (A flex or grid container's child's static position is its own, from its size, as below.)
             auto isAligned = childBox.Parent().IsFlexBox() || childBox.Parent().IsGridFormattingContext();
@@ -14083,33 +14091,34 @@ namespace krys::web::layout
               staticRight = staticPosition.X() + child.BorderBoxRect.Width();
             }
             auto outerRelativeOffset = std::exchange(_relativeOffsetAround, relativeOffset);
-            auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition, staticRight);
+            auto laidOut = LayoutOutOfFlowBox(childBox, areaRect.Size(), staticPosition, staticRight);
             // A flex or grid container's child's static position depends on its size: it's laid out again
             // there.
             // FIXME: If columns around it broke the container, that's in the part of it the child is in.
             if (isAligned)
             {
-              auto margin = ResolveBlockLayoutBoxEdges(childBox.Style(), paddingBox.Width(),
+              auto margin = ResolveBlockLayoutBoxEdges(childBox.Style(), areaRect.Width(),
                                                        childBox.Parent().Style().GetWritingMode())
                               .Margin;
               auto marginBox = laidOut.BorderBoxRect.Size();
               marginBox.Expand(margin.Left + margin.Right, margin.Top + margin.Bottom);
-              auto containingBlockHere = paddingBox;
+              auto containingBlockHere = areaRect;
               containingBlockHere.MoveBy(-parentOffset);
               auto alignedPosition =
                 childBox.Parent().IsFlexBox()
                   ? FlexStaticPosition(childBox.Parent(), parent, childBox.Style(), marginBox,
                                        containingBlockHere)
                   : GridStaticPosition(childBox.Parent(), parent, childBox, marginBox, containingBlockHere);
-              alignedPosition.Move(parentOffset.X() - paddingBox.X(), parentOffset.Y() - paddingBox.Y());
+              alignedPosition.Move(parentOffset.X() - areaRect.X(), parentOffset.Y() - areaRect.Y());
               if (alignedPosition != staticPosition)
               {
-                laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), alignedPosition);
+                laidOut = LayoutOutOfFlowBox(childBox, areaRect.Size(), alignedPosition);
               }
             }
             _relativeOffsetAround = outerRelativeOffset;
+            _outOfFlowContainingBlockFlowTop = paddingBoxFlowTop;
             child = krys::move(laidOut);
-            child.BorderBoxRect.Move(paddingBox.X() - parentOffset.X(), paddingBox.Y() - parentOffset.Y());
+            child.BorderBoxRect.Move(areaRect.X() - parentOffset.X(), areaRect.Y() - parentOffset.Y());
             auto childOffset = parentOffset;
             childOffset.MoveBy(child.BorderBoxRect.Location());
             PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);

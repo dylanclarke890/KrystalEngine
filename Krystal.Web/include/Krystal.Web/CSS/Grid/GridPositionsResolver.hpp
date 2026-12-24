@@ -50,7 +50,7 @@ namespace krys::web::css
   /// @brief What placing items in a grid container needs of it: its style, how many tracks its auto
   /// repeat()s give each axis, and if it's a render tree grid, the grid, which a subgrid inherits from.
   /// Outside the render tree, it says which axis it lays out by masonry, if any, and a subgrid which axes
-  /// it's a subgrid in, and gives its parent grid's and its area's lines in it.
+  /// it's a subgrid in, and gives its parent grid's and its area's lines in it, along its own axes.
   struct GridPlacementContainer
   {
     const ComputedStyle *Style {nullptr};
@@ -68,6 +68,16 @@ namespace krys::web::css
     uint32 ColumnEndInParent {0};
   };
 
+  /// @brief Whether a grid's tracks in @p direction run from the right or bottom in @p writingMode.
+  KRYS_NODISCARD bool GridTracksRunBackwards(WritingMode writingMode,
+                                             GridTrackSizingDirection direction) noexcept;
+
+  /// @brief The axis of a grid in @p writingMode that runs along the @p direction one of a grid in
+  /// @p otherWritingMode.
+  KRYS_NODISCARD GridTrackSizingDirection GridDirectionAlong(WritingMode writingMode,
+                                                             WritingMode otherWritingMode,
+                                                             GridTrackSizingDirection direction) noexcept;
+
   /// @brief Resolves grid items' positions from their style.
   class GridPositionsResolver
   {
@@ -79,22 +89,23 @@ namespace krys::web::css
     KRYS_NODISCARD static uint32 SpanSizeForAutoPlacedItem(const RenderBox &gridItem,
                                                            GridTrackSizingDirection direction) noexcept;
 
-    /// @brief The span of an auto-placed item with style @p gridItemStyle, which @p gridItemIsSubgrid says
-    /// is a subgrid in @p direction.
-    KRYS_NODISCARD static uint32 SpanSizeForAutoPlacedItem(const ComputedStyle &gridItemStyle,
-                                                           bool gridItemIsSubgrid,
-                                                           GridTrackSizingDirection direction) noexcept;
+    /// @brief The span in @p direction of an auto-placed item with style @p gridItemStyle, which is a subgrid
+    /// there in its own @p gridItemSubgridAxis, if any.
+    KRYS_NODISCARD static uint32
+      SpanSizeForAutoPlacedItem(const ComputedStyle &gridItemStyle,
+                                Maybe<GridTrackSizingDirection> gridItemSubgridAxis,
+                                GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD static GridSpan ResolveGridPositionsFromStyle(const RenderGrid &gridContainer,
                                                                  const RenderBox &gridItem,
                                                                  GridTrackSizingDirection direction) noexcept;
 
-    /// @brief The lines an item with style @p gridItemStyle, which @p gridItemIsSubgrid says is a subgrid in
-    /// @p direction, is placed between in @p gridContainer, untranslated, or indefinite if it's auto-placed.
-    KRYS_NODISCARD static GridSpan ResolveGridPositionsFromStyle(const GridPlacementContainer &gridContainer,
-                                                                 const ComputedStyle &gridItemStyle,
-                                                                 bool gridItemIsSubgrid,
-                                                                 GridTrackSizingDirection direction) noexcept;
+    /// @brief The lines an item with style @p gridItemStyle, which is a subgrid in
+    /// @p direction in its own @p gridItemSubgridAxis, if any, is placed between in @p gridContainer,
+    /// untranslated, or indefinite if it's auto-placed.
+    KRYS_NODISCARD static GridSpan ResolveGridPositionsFromStyle(
+      const GridPlacementContainer &gridContainer, const ComputedStyle &gridItemStyle,
+      Maybe<GridTrackSizingDirection> gridItemSubgridAxis, GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD static uint32 ExplicitGridCount(const RenderGrid &gridContainer,
                                                    GridTrackSizingDirection direction) noexcept;

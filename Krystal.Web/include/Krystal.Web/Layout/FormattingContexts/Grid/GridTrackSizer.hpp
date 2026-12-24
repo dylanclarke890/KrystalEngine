@@ -46,7 +46,7 @@ namespace krys::web::layout
   class ElementBox;
 
   /// @brief Whether @p box is a subgrid in @p direction: a grid with `subgrid` tracks there, in a grid
-  /// container, that doesn't establish an independent formatting context.
+  /// container, that doesn't establish an independent formatting context. The axis is its own.
   /// @see https://drafts.csswg.org/css-grid-2/#subgrid-listing
   KRYS_NODISCARD bool IsGridSubgrid(const ElementBox &box, css::GridTrackSizingDirection direction) noexcept;
 
