@@ -3483,6 +3483,10 @@ namespace krys::web::layout
       /// @brief What the last row of each flex container and grid in a column flow asks for after it.
       HashMap<const Box *, ColumnBreak> _breaksAfterRows;
 
+      /// @brief What the first rows of flex containers and grids ask for before them, where that's not what
+      /// their first items do.
+      HashMap<const Box *, ColumnBreak> _breaksBeforeRows;
+
       /// @brief The edges of the boxes in orthogonal flows being laid out in their own writing modes: their
       /// margins on their own sides, percentages of their containing blocks' inline sizes.
       HashMap<const Box *, BlockLayoutBoxEdges> _orthogonalEdges;
@@ -5961,8 +5965,12 @@ namespace krys::web::layout
         {
           return ColumnBreak::Auto;
         }
-        // FIXME: Which others are in the first row of a grid, or of a flex container that wraps, is only
-        // known once it's laid out.
+        // Which others are in the first row of a grid, or of a flex container that wraps, is only known once
+        // it's laid out.
+        if (auto known = _breaksBeforeRows.find(&container); known != _breaksBeforeRows.end())
+        {
+          return known->second;
+        }
         const auto &style = container.Style();
         auto isInOneRow = container.IsFlexBox() && style.FlexWrap() == css::computed::FlexWrap::NoWrap
                           && !css::computed::IsColumnDirection(style.FlexDirection());
@@ -5985,6 +5993,19 @@ namespace krys::web::layout
           }
         }
         return first ? BreakBefore(*first) : breakBefore;
+      }
+
+      /// @brief Has the flow of @p columns laid out again if @p breakBefore, what the first row of
+      /// @p container asks for before it, isn't what that had gone by.
+      void SetBreakBeforeRows(BlockLayoutColumns &columns, const ElementBox &container,
+                              ColumnBreak breakBefore) noexcept
+      {
+        if ((container.IsFlexBox() || container.IsGridFormattingContext())
+            && !_breaksBeforeRows.contains(&container) && BreakBeforeFirstRow(container) != breakBefore)
+        {
+          _breaksBeforeRows.insert_or_assign(&container, breakBefore);
+          columns.NeedsAnotherPass = true;
+        }
       }
 
       /// @brief An item of a flex container or a grid whose rows go in columns.
@@ -6308,6 +6329,10 @@ namespace krys::web::layout
             {
               item.HasFixedHeight = true;
             }
+          }
+          if (!index)
+          {
+            SetBreakBeforeRows(columns, container, breakBefore);
           }
           auto gap = row.Top - unbrokenEnd;
           unbrokenEnd = row.Top + row.Height;
@@ -10653,6 +10678,17 @@ namespace krys::web::layout
                 {
                   columnFlow.TakeFloat(extent);
                 }
+                // The first and last items of each line are at the container's ends.
+                auto breakBefore = ColumnBreak::Auto;
+                auto breakAfter = ColumnBreak::Auto;
+                for (auto &line : lines)
+                {
+                  auto lineItems = itemsOf(line);
+                  breakBefore = std::max(breakBefore, BreakBefore(*lineItems.front().Box));
+                  breakAfter = std::max(breakAfter, BreakAfter(*lineItems.back().Box));
+                }
+                SetBreakBeforeRows(*columns, container, breakBefore);
+                _breaksAfterRows.insert_or_assign(&container, breakAfter);
                 end = columnFlow.Fill(top, flowTop + end, true) - flowTop;
               }
             }
@@ -13547,6 +13583,7 @@ namespace krys::web::layout
             auto outerRelativeOffset = std::exchange(_staticRelativeOffset, isStatic ? relativeOffset : 0_lu);
             auto laidOut = LayoutOutOfFlowBox(childBox, paddingBox.Size(), staticPosition, staticRight);
             // A flex container's child's static position depends on its size: it's laid out again there.
+            // FIXME: If columns around it broke the container, that's in the part of it the child is in.
             if (childBox.Parent().IsFlexBox())
             {
               auto margin = ResolveBlockLayoutBoxEdges(childBox, paddingBox.Width()).Margin;
