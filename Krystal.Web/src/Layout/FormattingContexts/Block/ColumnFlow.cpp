@@ -281,7 +281,7 @@ namespace krys::web::layout
   }
 
   LayoutUnit ColumnFlow::TryPlace(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal,
-                                  Maybe<BreakAppeal> appealInColumnBefore) noexcept
+                                  Maybe<BreakAppeal> appealInColumnBefore, LayoutUnit lessRoomBefore) noexcept
   {
     if (IsRestarting())
     {
@@ -358,7 +358,7 @@ namespace krys::web::layout
     {
       // Nothing comes before it in its column, so it stays there, even if it's higher than that.
       _position._isColumnEmpty = false;
-      ExtendFirstRun(offset, offset + height, appeal);
+      ExtendFirstRun(offset, offset + height - lessRoomBefore, appeal);
       ReachTo(std::min(offset + height, columnBottom));
       if (auto shortage = offset + height - columnBottom; shortage > 0)
       {
@@ -391,7 +391,7 @@ namespace krys::web::layout
       }
       return EnterColumn(NextColumnTop(columnTop), columnBottom - offset);
     }
-    ExtendFirstRun(offset, offset + height, appealInColumnBefore.value_or(appeal));
+    ExtendFirstRun(offset, offset + height - lessRoomBefore, appealInColumnBefore.value_or(appeal));
     ReachTo(offset + height);
     AddBreakPoint(offset, appeal);
     return offset;
@@ -529,6 +529,7 @@ namespace krys::web::layout
         RecordShortage(height + spaceBelow);
       }
       _position._isColumnEmpty = false;
+      _position._hasLine = true;
       ReachTo(offset + height);
       return offset + height;
     }
@@ -544,6 +545,7 @@ namespace krys::web::layout
       RecordShortage(bottom + spaceBelow - columnTop);
     }
     _position._isColumnEmpty = false;
+    _position._hasLine = true;
     ReachTo(bottom);
     return bottom;
   }
@@ -775,6 +777,16 @@ namespace krys::web::layout
       --index;
     }
     return index;
+  }
+
+  bool ColumnFlow::IsFirstLineOfLaterColumn(LayoutUnit offset) const noexcept
+  {
+    if (!HasColumnHeightAt(offset))
+    {
+      return false;
+    }
+    auto columnTop = ColumnTopFor(offset);
+    return columnTop > CurrentSet().FlowTop && (columnTop > _position._columnTop || !_position._hasLine);
   }
 
   bool ColumnFlow::HasColumnHeightAt(LayoutUnit offset) const noexcept
@@ -1077,6 +1089,7 @@ namespace krys::web::layout
     _position._isColumnEmpty = true;
     _position._isAfterForcedBreak = false;
     _position._hasFloat = false;
+    _position._hasLine = false;
     _position._hasOverflowed = false;
     _position._roomAfterOverflow = 0_lu;
     _position._firstRunBottom = roomBefore ? Maybe<LayoutUnit>(top) : null;

@@ -250,6 +250,9 @@ namespace krys::web::layout
       /// first in it keeps the margin above it.
       bool _isAfterForcedBreak {true};
 
+      /// @brief Whether a line has come to it, or something with a height but no lines.
+      bool _hasLine {false};
+
       /// @brief Whether what came last is higher than that column.
       bool _hasOverflowed {false};
 
@@ -400,8 +403,10 @@ namespace krys::web::layout
     /// be another height there.
     /// @param appealInColumnBefore The appeal to that break if what's above it in its column were in the
     /// column before, when that's not the same.
+    /// @param lessRoomBefore How much lower what's in the column so far would be in the column before.
     KRYS_NODISCARD LayoutUnit TryPlace(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal,
-                                       Maybe<BreakAppeal> appealInColumnBefore = null) noexcept;
+                                       Maybe<BreakAppeal> appealInColumnBefore = null,
+                                       LayoutUnit lessRoomBefore = {}) noexcept;
 
     /// @brief Has what comes next, in flows parallel to each other, go from @p offset to the next column, for
     /// want of the room that @p shortOfRoom says, with @p appeal; or has the flow restart. Returns where it
@@ -456,6 +461,22 @@ namespace krys::web::layout
 
     /// @brief Where the content of the column after the one at @p offset starts.
     KRYS_NODISCARD LayoutUnit StartOfColumnAfter(LayoutUnit offset) const noexcept;
+
+    /// @brief Whether a line at @p offset is the first in its column, below borders and padding at most, and
+    /// that isn't the first of its set.
+    KRYS_NODISCARD bool IsFirstLineOfLaterColumn(LayoutUnit offset) const noexcept;
+
+    /// @brief Notes that a line has come to the column.
+    void TakeLine() noexcept
+    {
+      _position._hasLine = true;
+    }
+
+    /// @brief Which column set the flow has got to.
+    KRYS_NODISCARD size_t CurrentSetIndex() const noexcept
+    {
+      return _position._set;
+    }
 
     /// @brief Whether a column starts at @p offset, even the first of its set.
     KRYS_NODISCARD bool IsAtColumnTop(LayoutUnit offset) const noexcept;

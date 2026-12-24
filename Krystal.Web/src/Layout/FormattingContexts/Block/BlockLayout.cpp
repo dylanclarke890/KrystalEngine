@@ -3132,6 +3132,7 @@ namespace krys::web::layout
         LayoutUnit Offset;
         LayoutUnit Height;
         bool IsBelowFloats {false};
+        LayoutUnit LessRoomBefore;
       };
 
       /// @brief A float that a line met, which only counts once the line has been placed.
@@ -3143,6 +3144,19 @@ namespace krys::web::layout
 
       ColumnFlow &_flow;
       const PlacedFloats &_placedFloats;
+
+      /// @brief Whether the first line of each column has its start trimmed, and the last its end.
+      bool _trimsStarts {false};
+      bool _trimsEnds {false};
+
+      /// @brief Where a line that only has room in its column with its end trimmed is.
+      Maybe<LayoutUnit> _trimmedEnd {};
+      LayoutUnit _untrimmedHeight;
+
+      /// @brief How much is trimmed off the last line of a column, and how much more of it than of the first
+      /// line of the next: how much less room the lines after a break need before it.
+      LayoutUnit _endTrim;
+      LayoutUnit _lessRoomBefore;
 
       /// @brief Where the block container's border box starts in the flow.
       LayoutUnit _top;
@@ -3196,10 +3210,42 @@ namespace krys::web::layout
         _newFloats.push_back({&floatBox, extent});
       }
 
-      /// @brief Finds where @p line goes, from the top of the block container's border box, as laid out
-      /// there.
-      KRYS_NODISCARD LayoutUnit Place(const BlockLayoutState::LineExtent &line) noexcept
+      /// @brief Has the first line of each column after the first trimmed at its start, if @p starts, and the
+      /// last at its end, if @p ends.
+      void TrimColumns(bool starts, bool ends) noexcept
       {
+        _trimsStarts = starts;
+        _trimsEnds = ends;
+      }
+
+      /// @brief Whether a line at @p top in the block container's border box has its start trimmed.
+      KRYS_NODISCARD bool TrimsStartAt(LayoutUnit top) const noexcept
+      {
+        return _trimsStarts && _flow.IsFirstLineOfLaterColumn(_flow.Continue(_top + top));
+      }
+
+      /// @brief Whether a line at @p top in the block container's border box has its end trimmed.
+      KRYS_NODISCARD bool TrimsEndAt(LayoutUnit top) const noexcept
+      {
+        return _trimmedEnd == top;
+      }
+
+      /// @brief Finds where @p line goes, from the top of the block container's border box, as laid out
+      /// there, or null for it to be laid out there again, trimmed.
+      KRYS_NODISCARD Maybe<LayoutUnit> Place(const BlockLayoutState::LineExtent &line) noexcept
+      {
+        // A line that only fits in its column trimmed is the last in it.
+        // @see https://drafts.csswg.org/css-inline-3/#text-box-trim
+        if (auto offset = _top + line.Top; _trimsEnds && line.HasContent && _trimmedEnd != line.Top
+                                           && !_flow.IsRestarting() && _flow.Continue(offset) == offset
+                                           && !_flow.IsAtColumnTop(offset)
+                                           && offset + line.Height > _flow.EndOfColumnAt(offset))
+        {
+          _trimmedEnd = line.Top;
+          _untrimmedHeight = line.Height;
+          _newFloats.clear();
+          return null;
+        }
         auto top = line.HasContent ? PlaceContent(line) : line.Top;
         if (top == line.Top)
         {
@@ -3264,7 +3310,17 @@ namespace krys::web::layout
         {
           return top - _top;
         }
-        auto attempt = Attempt {_lineCount, offset, line.Height, line.IsBelowFloats};
+        if (_trimmedEnd == line.Top)
+        {
+          _endTrim = _untrimmedHeight - line.Height;
+        }
+        else if (_trimmedEnd && _trimsEnds)
+        {
+          // It's in the next column now, with its start trimmed if that has it so.
+          _lessRoomBefore = _endTrim - (TrimsStartAt(line.Top) ? _untrimmedHeight - line.Height : 0_lu);
+          _trimmedEnd = null;
+        }
+        auto attempt = Attempt {_lineCount, offset, line.Height, line.IsBelowFloats, _lessRoomBefore};
         _attempts.push_back(attempt);
         auto placed = Take(attempt, null);
         if (placed == offset)
@@ -3279,10 +3335,11 @@ namespace krys::web::layout
         // The column before has lines enough already for the first of this one to go back there alone.
         auto offset =
           _flow.TryPlace(attempt.Offset, attempt.Height, AppealBefore(attempt, lineCount, _firstInColumn),
-                         AppealBefore(attempt, lineCount, _firstInColumnBefore));
+                         AppealBefore(attempt, lineCount, _firstInColumnBefore), attempt.LessRoomBefore);
         if (offset == attempt.Offset)
         {
           _lineCount = attempt.Index + 1;
+          _flow.TakeLine();
           if (_flow.StartsColumn(offset))
           {
             _firstInColumnBefore = _firstInColumn;
@@ -3439,6 +3496,11 @@ namespace krys::web::layout
       {
         bool TrimsFirstFormattedLine {false};
         const Box *LastFormattedLineRoot {nullptr};
+
+        /// @brief The multi-column containers that trim the first line of each of their columns, and the
+        /// last.
+        const Box *StartsOfColumns {nullptr};
+        const Box *EndsOfColumns {nullptr};
       };
 
       Maybe<BlockLayoutTextBoxTrim> _textBoxTrim;
@@ -5481,7 +5543,7 @@ namespace krys::web::layout
         // tree lays out only the way to that block).
         if (auto trim = style.TextBoxTrim();
             (trim == css::computed::TextBoxTrim::TrimEnd || trim == css::computed::TextBoxTrim::TrimBoth)
-            && !_textBoxTrimEndRoots.contains(&box))
+            && !_textBoxTrimEndRoots.contains(&box) && !EndsWithAnySpanner(box))
         {
           const auto *lastRoot = LastFormattedLineRoot(fragment);
           if (lastRoot && lastRoot->GeneratingBox.get() != &box
@@ -7254,6 +7316,18 @@ namespace krys::web::layout
         return nullptr;
       }
 
+      /// @brief Whether the last of what's in @p box spans its columns.
+      KRYS_NODISCARD bool EndsWithAnySpanner(const ElementBox &box) const noexcept
+      {
+        if (!IsBlockLayoutMulticol(box))
+        {
+          return false;
+        }
+        List<const ElementBox *> spanners;
+        CollectColumnSpanners(box, box, spanners);
+        return !spanners.empty() && EndsWithSpanner(box, *spanners.back());
+      }
+
       /// @brief Collects the spanners of the multi-column container @p multicol under @p box, in tree order.
       void CollectColumnSpanners(const ElementBox &multicol, const ElementBox &box,
                                  List<const ElementBox *> &spanners) const noexcept
@@ -7448,6 +7522,8 @@ namespace krys::web::layout
             auto estimated = pendingMargins;
             estimated.Add(ResolveBlockLayoutBoxEdges(*spanner, usedWidth).Margin.Top);
             auto spannerTop = contentTop + height + estimated.Collapsed();
+            auto trimAround =
+              std::exchange(_textBoxTrim, SpannerTextBoxTrim(box, *spanner, !hasContentBefore));
             auto laidOut = LaidOutBlockBox {};
             if (columns.Outer)
             {
@@ -7478,6 +7554,7 @@ namespace krys::web::layout
               laidOut =
                 LayoutBlockBox(*spanner, usedWidth, percentageBasis, contentLeft, spannerTop, spannerFloats);
             }
+            _textBoxTrim = trimAround;
             auto margins = pendingMargins;
             margins.Add(laidOut.TopMargins);
             if (!columns.Outer)
@@ -12690,17 +12767,19 @@ namespace krys::web::layout
       /// @brief Whether a block container's formatted lines are looked for in @p fragment, a child of it: a
       /// block container in its block formatting context, but not a first letter, nor a block inside an
       /// inline box (which its lines hold).
-      KRYS_NODISCARD static bool HoldsFormattedLines(const BoxFragment &fragment) noexcept
+      KRYS_NODISCARD bool HoldsFormattedLines(const BoxFragment &fragment) const noexcept
       {
         const auto &box = *fragment.GeneratingBox;
-        return box.IsBlockContainer() && !box.IsListMarkerBox() && !box.EstablishesBlockFormattingContext()
+        return box.IsBlockContainer() && !box.IsListMarkerBox()
+               && (!box.EstablishesBlockFormattingContext()
+                   || IsBlockLayoutMulticol(Downcast<ElementBox>(box)) || fragment.IsColumnSpanner)
                && !box.Parent().IsInlineBox()
                && box.Style().GetPseudoElementType() != css::PseudoElementType::FirstLetter;
       }
 
       /// @brief The block container under @p fragment whose inline content holds its last formatted line, as
       /// the render tree finds it: a block on that line's, if the line holds one.
-      KRYS_NODISCARD static const BoxFragment *LastFormattedLineRoot(const BoxFragment &fragment) noexcept
+      KRYS_NODISCARD const BoxFragment *LastFormattedLineRoot(const BoxFragment &fragment) const noexcept
       {
         if (HasContentfulLine(fragment))
         {
@@ -12765,9 +12844,25 @@ namespace krys::web::layout
                                                                   LayoutUnit borderAndPaddingBefore) noexcept
       {
         auto trim = box.Style().TextBoxTrim();
+        // What's in a multi-column container's columns, or spans them, is trimmed with what's around it.
+        auto isMulticol = IsBlockLayoutMulticol(box);
+        auto spanners = List<const ElementBox *> {};
+        if (isMulticol)
+        {
+          CollectColumnSpanners(box, box, spanners);
+        }
+        auto startsWithSpanner = !spanners.empty() && box.FirstChild() == spanners.front();
         if (trim == css::computed::TextBoxTrim::None)
         {
-          if (box.EstablishesBlockFormattingContext())
+          if (isMulticol && _textBoxTrim)
+          {
+            auto scope = BlockLayoutTextBoxTrimScope {_textBoxTrim, true};
+            _textBoxTrim =
+              BlockLayoutTextBoxTrim {_textBoxTrim->TrimsFirstFormattedLine && !startsWithSpanner,
+                                      _textBoxTrim->LastFormattedLineRoot};
+            return scope;
+          }
+          if (box.EstablishesBlockFormattingContext() && !SpannedMulticol(box))
           {
             return {std::exchange(_textBoxTrim, null), true};
           }
@@ -12792,13 +12887,103 @@ namespace krys::web::layout
           {
             lastRoot = &box;
           }
+          else if (isMulticol && !EndsWithAnySpanner(box))
+          {
+            // Balancing goes by how high its flow is with that trimmed.
+            lastRoot = LastInlineRoot(box);
+          }
         }
         if (!lastRoot && _textBoxTrim)
         {
           lastRoot = _textBoxTrim->LastFormattedLineRoot;
         }
-        _textBoxTrim = BlockLayoutTextBoxTrim {trimsFirst, lastRoot};
+        auto entered = BlockLayoutTextBoxTrim {trimsFirst && !startsWithSpanner, lastRoot};
+        if (isMulticol)
+        {
+          if (trim != css::computed::TextBoxTrim::TrimEnd && !startsWithSpanner)
+          {
+            entered.StartsOfColumns = &box;
+          }
+          if (trim != css::computed::TextBoxTrim::TrimStart)
+          {
+            entered.EndsOfColumns = &box;
+          }
+        }
+        else if (_textBoxTrim)
+        {
+          // What a box in the columns trims itself isn't trimmed in each of them.
+          entered.StartsOfColumns =
+            trim == css::computed::TextBoxTrim::TrimEnd ? _textBoxTrim->StartsOfColumns : nullptr;
+          entered.EndsOfColumns =
+            trim == css::computed::TextBoxTrim::TrimStart ? _textBoxTrim->EndsOfColumns : nullptr;
+        }
+        _textBoxTrim = entered;
         return scope;
+      }
+
+      /// @brief Whether the last of @p box's content is @p spanner, which spans the columns it's in.
+      KRYS_NODISCARD static bool EndsWithSpanner(const ElementBox &box, const Box &spanner) noexcept
+      {
+        const auto *last = box.LastChild();
+        while (last && !last->IsInFlow())
+        {
+          last = last->PreviousSibling();
+        }
+        if (last == &spanner)
+        {
+          return true;
+        }
+        const auto *element = last ? DynamicDowncast<ElementBox>(*last) : nullptr;
+        return element && !element->EstablishesBlockFormattingContext() && EndsWithSpanner(*element, spanner);
+      }
+
+      /// @brief The block container with the last inline content in @p box, itself or a block at its end.
+      KRYS_NODISCARD const ElementBox *LastInlineRoot(const ElementBox &box) const noexcept
+      {
+        if (HasInlineContent(box))
+        {
+          return &box;
+        }
+        const auto *last = box.LastChild();
+        while (last && !last->IsInFlow())
+        {
+          last = last->PreviousSibling();
+        }
+        const auto *element = last ? DynamicDowncast<ElementBox>(*last) : nullptr;
+        return element && element->IsBlockContainer() && !element->EstablishesBlockFormattingContext()
+                 ? LastInlineRoot(*element)
+                 : nullptr;
+      }
+
+      /// @brief How a multi-column container @p box has @p spanner trimmed, which is its first content if
+      /// @p isFirst: with what's around that, or by its own `text-box-trim`.
+      KRYS_NODISCARD Maybe<BlockLayoutTextBoxTrim>
+        SpannerTextBoxTrim(const ElementBox &box, const ElementBox &spanner, bool isFirst) const noexcept
+      {
+        auto trim = box.Style().TextBoxTrim();
+        auto result = BlockLayoutTextBoxTrim {};
+        if (_textBoxTrim)
+        {
+          result.TrimsFirstFormattedLine = _textBoxTrim->TrimsFirstFormattedLine && isFirst;
+          result.LastFormattedLineRoot = _textBoxTrim->LastFormattedLineRoot;
+        }
+        if (isFirst
+            && (trim == css::computed::TextBoxTrim::TrimStart
+                || trim == css::computed::TextBoxTrim::TrimBoth))
+        {
+          result.TrimsFirstFormattedLine = true;
+        }
+
+        if ((trim == css::computed::TextBoxTrim::TrimEnd || trim == css::computed::TextBoxTrim::TrimBoth)
+            && EndsWithSpanner(box, spanner))
+        {
+          result.LastFormattedLineRoot = LastInlineRoot(spanner);
+        }
+        if (!result.TrimsFirstFormattedLine && !result.LastFormattedLineRoot)
+        {
+          return null;
+        }
+        return result;
       }
 
       /// @brief Puts back the `text-box-trim` from before @p scope, once a block container's content, in
@@ -12946,6 +13131,34 @@ namespace krys::web::layout
               &columnLines.emplace(*columnFlow, placedFloats, columnFlowTop, container.Style());
             parentBlockLayoutState.SetLinePlacement([&](const BlockLayoutState::LineExtent &line)
                                                     { return columnLines->Place(line); });
+            if (_textBoxTrim)
+            {
+              // A multi-column container's own trims the lines of each column before its first spanner at
+              // their start, and of any at their end, as in Chrome.
+              auto starts =
+                _textBoxTrim->StartsOfColumns == columns->Container && !columnFlow->CurrentSetIndex();
+              auto ends = _textBoxTrim->EndsOfColumns == columns->Container;
+              columnLines->TrimColumns(starts, ends);
+              if (starts || ends)
+              {
+                parentBlockLayoutState.SetLineTrim(
+                  [&, inverted = container.GetWritingMode().IsLineInverted()](LayoutUnit top)
+                  {
+                    auto sides = BlockLayoutState::TextBoxTrim {};
+                    if (columnLines->TrimsStartAt(top))
+                    {
+                      sides.Add(inverted ? BlockLayoutState::TextBoxTrimSide::End
+                                         : BlockLayoutState::TextBoxTrimSide::Start);
+                    }
+                    if (columnLines->TrimsEndAt(top))
+                    {
+                      sides.Add(inverted ? BlockLayoutState::TextBoxTrimSide::Start
+                                         : BlockLayoutState::TextBoxTrimSide::End);
+                    }
+                    return sides;
+                  });
+              }
+            }
             parentBlockLayoutState.SetFloatPlacement(
               [&](const Box &box, const FloatingContext &floatingContext,
                   const HorizontalConstraints &floatConstraints)

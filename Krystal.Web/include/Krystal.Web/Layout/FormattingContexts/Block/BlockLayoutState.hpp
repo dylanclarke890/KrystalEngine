@@ -117,8 +117,12 @@ namespace krys::web::layout
     };
 
     /// @brief Finds where a line goes in the block direction: where it's been laid out, or elsewhere, for it
-    /// to be laid out there.
-    using LinePlacement = Func<LayoutUnit(const LineExtent &)>;
+    /// to be laid out there, or null for it to be laid out again where it is.
+    using LinePlacement = Func<Maybe<LayoutUnit>(const LineExtent &)>;
+
+    /// @brief Finds which sides a line that's laid out from an offset on has trimmed, whether or not it's the
+    /// first or last formatted line.
+    using LineTrim = Func<TextBoxTrim(LayoutUnit)>;
 
     /// @brief Lays out a float that has been given a position, moving it to where it goes from there.
     using FloatPlacement = Func<void(const Box &, const FloatingContext &, const HorizontalConstraints &)>;
@@ -131,6 +135,8 @@ namespace krys::web::layout
     Maybe<LayoutUnit> _intrusiveInitialLetterLogicalBottom;
     MarginState _marginState;
     LinePlacement _linePlacement;
+    LineTrim _lineTrim;
+    TextBoxTrim _currentLineTrim;
     FloatPlacement _floatPlacement;
 
   public:
@@ -194,6 +200,26 @@ namespace krys::web::layout
     void SetLinePlacement(LinePlacement linePlacement) noexcept
     {
       _linePlacement = krys::move(linePlacement);
+    }
+
+    /// @brief The sides that the line being laid out has trimmed as `SetLineTrim`'s finder has it.
+    KRYS_NODISCARD TextBoxTrim CurrentLineTrim() const noexcept
+    {
+      return _currentLineTrim;
+    }
+
+    void SetLineTrim(LineTrim lineTrim) noexcept
+    {
+      _lineTrim = krys::move(lineTrim);
+    }
+
+    /// @brief Starts laying out a line from @p top on.
+    void BeginLine(LayoutUnit top) noexcept
+    {
+      if (_lineTrim)
+      {
+        _currentLineTrim = _lineTrim(top);
+      }
     }
 
     /// @brief What finds where the floats go, in a flow that breaks into columns.

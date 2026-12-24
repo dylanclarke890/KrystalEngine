@@ -8734,6 +8734,19 @@ namespace krys::boo::tests
         u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
         u8R"html(le><div class=k style='border:5px solid #c35;padding:5px;background:#8cf content-box'>a<br)html"
         u8R"html(>b</div><div class='k l' style='border:5px solid #c35;padding:5px;background:#8cf content-)html"
-        u8R"html(box;height:auto'>c</div>)html"}});
+        u8R"html(box;height:auto'>c</div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><div class=c><fieldset class=b style='border:8px solid #c35;background:#8cf'><legend st)html"
+        u8R"html(yle='height:4px'></legend>a<br>b<br>c</fieldset></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><fieldset class=k style='border:8px solid #c35;background:#8cf'><legend style='height:4)html"
+        u8R"html(px'></legend>a<br>b</fieldset><div class='k l' style='border:8px solid #c35;background:#8c)html"
+        u8R"html(f;height:auto'>c</div>)html"}});
   }
 }

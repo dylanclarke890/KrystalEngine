@@ -939,10 +939,14 @@ namespace krys::web::layout
     auto &rootInlineBox = lineBox.RootInlineBox();
     auto textBoxTrim = GetBlockLayoutState().GetTextBoxTrim();
     auto textBoxEdge = EffectiveTextBoxEdge(rootInlineBox, GetBlockLayoutState());
+    // The first and last lines of columns can be trimmed too.
+    auto lineTrim = GetBlockLayoutState().CurrentLineTrim();
     auto shouldTrimBlockStartOfLineBox =
-      IsFirstFormattedLine() && textBoxTrim.contains(BlockLayoutState::TextBoxTrimSide::Start);
+      (IsFirstFormattedLine() && textBoxTrim.contains(BlockLayoutState::TextBoxTrimSide::Start))
+      || lineTrim.contains(BlockLayoutState::TextBoxTrimSide::Start);
     auto shouldTrimBlockEndOfLineBox =
-      IsLastLine() && textBoxTrim.contains(BlockLayoutState::TextBoxTrimSide::End);
+      (IsLastLine() && textBoxTrim.contains(BlockLayoutState::TextBoxTrimSide::End))
+      || lineTrim.contains(BlockLayoutState::TextBoxTrimSide::End);
     if (!shouldTrimBlockStartOfLineBox && !shouldTrimBlockEndOfLineBox)
     {
       return lineBoxLogicalHeight;

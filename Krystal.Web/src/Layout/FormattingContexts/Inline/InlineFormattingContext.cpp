@@ -409,6 +409,7 @@ namespace krys::web::layout
 
       auto lineLayoutResult =
         lineBuilder.LayoutInlineContent(lineInput, previousLine, isFirstFormattedLineCandidate);
+      inlineLayoutState.ParentBlockLayoutState().BeginLine(LayoutUnit(lineLogicalTop));
       auto lineBox = LineBoxBuilder {*this, lineLayoutResult}.Build(lineIndex);
       if (linePlacement && !lineLayoutResult.IsBlockContent())
       {
@@ -416,15 +417,18 @@ namespace krys::web::layout
         auto placedTop =
           linePlacement({top, LayoutUnit(lineBox.LogicalRect().Height()), marginBefore, lineBox.HasContent(),
                          top > LayoutUnit(contentLogicalTop) + std::max(marginBefore, 0_lu)});
-        if (placedTop != top)
+        if (!placedTop || *placedTop != top)
         {
           // It's laid out again there, as the floats beside it may be others.
           for (const auto &floatItem : lineLayoutResult.Floats.PlacedFloats)
           {
             (void)inlineLayoutState.GetPlacedFloats().Remove(*floatItem.LayoutBox());
           }
-          lineLogicalTop = placedTop.ToFloat();
-          contentLogicalTop = lineLogicalTop;
+          if (placedTop)
+          {
+            lineLogicalTop = placedTop->ToFloat();
+            contentLogicalTop = lineLogicalTop;
+          }
           continue;
         }
       }

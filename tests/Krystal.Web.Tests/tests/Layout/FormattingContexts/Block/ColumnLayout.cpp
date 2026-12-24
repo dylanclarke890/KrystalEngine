@@ -7591,4 +7591,183 @@ namespace krys::web::layout::tests
        u8R"html(<div rects="0 10 90 90" style='height:90px;contain:size'></div>)html"
        u8R"html(<p rects="110 10 90 40">ab<br>ab</p></div><p rects="110 60 90 20">ab</p></div>)html"});
   }
+
+  TEST_CASE("ColumnLayout: text-box-trim at the start of every column",
+            "[Layout][ColumnLayout][css-inline-3:text-box-trim]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c style="text-box: trim-start cap alphabetic"><p rects="0 0 90 15">ab</p>)html"
+       u8R"html(<p rects="0 15 90 35 | 110 0 90 15">ab<br><span rects="110 0 20 10">ab</span></p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c style="text-box: trim-start cap alphabetic">)html"
+       u8R"html(<p rects="0 0 90 50 | 110 0 90 50 | 220 0 90 15">ab<br>ab<br>ab<br>ab<br>)html"
+       u8R"html(<span rects="220 0 20 10">ab</span></p><p rects="220 15 90 20">ab</p></div>)html",
+       u8R"html(<div class=c style="text-box: trim-start cap alphabetic">ab<br>ab<br>)html"
+       u8R"html(<span rects="110 0 20 10">ab</span><br>ab<br><span rects="220 0 20 10">ab</span>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c style="text-box: trim-start cap alphabetic"><p rects="0 0 90 15">ab</p>)html"
+       u8R"html(<p rects="110 0 90 35" style="break-before: column">ab<br>)html"
+       u8R"html(<span rects="110 20 20 10">ab</span></p></div>)html",
+       u8R"html(<div class=c style="text-box: trim-start cap alphabetic"><p rects="0 0 90 15">ab</p>)html"
+       u8R"html(<p rects="110 0 90 36" style="break-before: column; padding-top: 1px">ab<br>)html"
+       u8R"html(<span rects="110 21 20 10">ab</span></p></div>)html",
+       u8R"html(<div class=c style="text-box: trim-start cap alphabetic">)html"
+       u8R"html(<p rects="0 0 90 21" style="padding-top: 1px">ab</p>)html"
+       u8R"html(<p rects="110 0 90 35" style="break-before: column">ab<br>)html"
+       u8R"html(<span rects="110 20 20 10">ab</span></p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: text-box-trim at both ends of every column",
+            "[Layout][ColumnLayout][css-inline-3:text-box-trim]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c style="text-box: trim-both cap alphabetic">ab<br>)html"
+       u8R"html(<span rects="0 20 20 10">ab</span><br><span rects="0 40 20 10">ab</span><br>ab</div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<p rects="0 0 90 48">ab<br>ab<br>ab</p><p rects="110 0 90 48">ab<br>ab<br>ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 54" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><p rects="0 0 90 48">ab<br>ab<br>ab</p>)html"
+       u8R"html(<p rects="110 0 90 48">ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<div rects="0 0 90 30" style='height:30px'></div>)html"
+       u8R"html(<p rects="0 30 90 20 | 110 0 90 50 | 220 0 90 28">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p)html"
+       u8R"html(></div>)html",
+       u8R"html(<div class=c rects="0 0 200 71.5" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><div rects="0 0 90 30" style='height:30px'></div>)html"
+       u8R"html(<p rects="0 30 90 41.5 | 110 0 90 68">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-end cap alphabetic'>)html"
+       u8R"html(<p rects="0 0 90 50 | 110 0 90 50 | 220 0 90 50 | 330 0 90 )html"
+       u8R"html(13">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 73" style='text-box: trim-end cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><p rects="0 0 90 73 | 110 0 90 )html"
+       u8R"html(53">ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<div rects="0 0 20 50 | 110 0 20 50 | 220 0 20 20" style='float:left;)html"
+       u8R"html(width:20px'>ab<br>ab<br>ab<br>ab<br>ab</div><p rects="0 0 90 50 | 110 0 90 )html"
+       u8R"html(48">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 60" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><div rects="0 0 20 60 | 110 0 20 40" )html"
+       u8R"html(style='float:left;width:20px'>ab<br>ab<br>ab<br>ab<br>ab</div>)html"
+       u8R"html(<p rects="0 0 90 60 | 110 0 90 48">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<p rects="0 0 90 50 | 110 0 90 50 | 220 0 90 8" style='orphans:3;)html"
+       u8R"html(widows:3'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 68" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><p rects="0 0 90 68 | 110 0 90 48" style='orphans:3;)html"
+       u8R"html(widows:3'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<p rects="0 0 90 35">ab<br>ab</p><div rects="0 35 90 15 | 110 0 90 35" )html"
+       u8R"html(style='height:50px'></div><p rects="110 35 90 15 | 220 0 90 28">ab<br>ab<br>ab</p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 69" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><p rects="0 0 90 35">ab<br>ab</p>)html"
+       u8R"html(<div rects="0 35 90 34 | 110 0 90 16" style='height:50px'></div>)html"
+       u8R"html(<p rects="110 16 90 53">ab<br>ab<br>ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 34" style="text-box: trim-both cap alphabetic">)html"
+       u8R"html(<p rects="0 0 90 34 | 110 0 90 28">ab<br>ab<br>ab<br>)html"
+       u8R"html(<span rects="110 20 20 10">ab</span></p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 48" style="text-box: trim-both cap alphabetic">)html"
+       u8R"html(<p rects="0 0 90 48 | 110 0 90 28">ab<br>ab<br>ab<br>)html"
+       u8R"html(<span rects="110 0 20 10">ab</span><br>ab</p></div>)html"});
+    // Formatting context roots aren't trimmed, unlike in Chrome.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<div rects="0 0 90 50 | 110 0 90 20" style='display:flow-root'>ab<br>ab<br>ab</div>)html"
+       u8R"html(<p rects="110 20 90 30 | 220 0 90 28">ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 68" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><div rects="0 0 90 60" )html"
+       u8R"html(style='display:flow-root'>ab<br>ab<br>ab</div><p rects="0 60 90 8 | 110 0 90 )html"
+       u8R"html(48">ab<br>ab<br>ab<br>ab</p></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: text-box-trim around spanners",
+            "[Layout][ColumnLayout][css-inline-3:text-box-trim]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 55" style="text-box: trim-both cap alphabetic">)html"
+       u8R"html(<p rects="0 0 90 15">ab</p><div style="column-span: all" rects="0 15 200 )html"
+       u8R"html(20">ab</div><p rects="0 35 90 20 | 110 35 90 13">ab<br>)html"
+       u8R"html(<span rects="110 40 20 10">ab</span></p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 35" style="text-box: trim-both cap alphabetic">)html"
+       u8R"html(<div style="column-span: all" rects="0 0 200 15">ab</div>)html"
+       u8R"html(<p rects="0 15 90 20 | 110 15 90 13">ab<br><span rects="110 20 20 10">ab</span></p>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 33" style="text-box: trim-both cap alphabetic">)html"
+       u8R"html(<p rects="0 0 90 20 | 110 0 90 15">ab<br><span rects="110 0 20 10">ab</span></p>)html"
+       u8R"html(<div style="column-span: all" rects="0 20 200 13">ab</div></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<p rects="0 0 90 15">ab</p><div style='column-span:all' rects="0 15 200 20">ab</div>)html"
+       u8R"html(<p rects="0 35 90 20 | 110 35 90 20 | 220 35 90 20 | 330 35 90 20 | 440 35 90 20 | )html"
+       u8R"html(550 35 90 13">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 91.5" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><p rects="0 0 90 15">ab</p>)html"
+       u8R"html(<div style='column-span:all' rects="0 15 200 20">ab</div>)html"
+       u8R"html(<p rects="0 35 90 56.5 | 110 35 90 53">ab<br>ab<br>ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<p rects="0 0 90 48 | 110 0 90 35">ab<br>ab<br>ab<br>ab<br>ab</p>)html"
+       u8R"html(<div style='column-span:all' rects="0 48 200 13"><p rects="0 48 200 13">ab</p></div>)html"
+       u8R"html(</div>)html",
+       u8R"html(<div class=c rects="0 0 200 61" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><p rects="0 0 90 48 | 110 0 90 )html"
+       u8R"html(35">ab<br>ab<br>ab<br>ab<br>ab</p><div style='column-span:all' rects="0 48 200 13">)html"
+       u8R"html(<p rects="0 48 200 13">ab</p></div></div>)html",
+       u8R"html(<div rects="0 0 800 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<div class=c rects="0 0 200 50"><p rects="0 0 90 50 | 110 0 90 50 | 220 0 90 )html"
+       u8R"html(20">ab<br>ab<br>ab<br>ab<br>ab</p><div style='column-span:all' rects="0 50 200 )html"
+       u8R"html(13">ab</div></div></div>)html",
+       u8R"html(<div rects="0 0 800 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<div class=c rects="0 0 200 50"><div style='column-span:all' rects="0 0 200 )html"
+       u8R"html(15">ab</div><p rects="0 15 90 35 | 110 15 90 33">ab<br>ab<br>ab</p></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: text-box-trim in and around columns",
+            "[Layout][ColumnLayout][css-inline-3:text-box-trim]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 })html",
+      {u8R"html(<div class=c><div style="text-box: trim-start cap alphabetic" rects="0 0 90 50 | 110 )html"
+       u8R"html(0 90 20"><p rects="0 0 90 15">ab</p><p rects="0 15 90 35 | 110 0 90 20">ab<br>)html"
+       u8R"html(<span rects="110 5 20 10">ab</span></p></div></div>)html",
+       u8R"html(<div class=c><div style="text-box: trim-both cap alphabetic" rects="0 0 90 48">)html"
+       u8R"html(<p rects="0 0 90 15">ab</p><p rects="0 15 90 33">ab<br>)html"
+       u8R"html(<span rects="0 40 20 10">ab</span></p></div></div>)html",
+       u8R"html(<div class=c><div style="text-box: trim-both cap alphabetic;)html"
+       u8R"html( box-decoration-break: clone" rects="0 0 90 48"><p rects="0 0 90 15">ab</p>)html"
+       u8R"html(<p rects="0 15 90 33">ab<br><span rects="0 40 20 10">ab</span></p></div></div>)html",
+       u8R"html(<div class=c rects="0 0 200 50" style='text-box: trim-both cap alphabetic'>)html"
+       u8R"html(<div rects="0 0 90 50 | 110 0 90 33" style='text-box:trim-both cap )html"
+       u8R"html(alphabetic'>ab<br>ab<br>ab<br>ab</div><p rects="110 33 90 17 | 220 0 90 )html"
+       u8R"html(48">ab<br>ab<br>ab<br>ab</p></div>)html",
+       u8R"html(<div class=c rects="0 0 200 70.5" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><div rects="0 0 90 68" style='text-box:trim-both )html"
+       u8R"html(cap alphabetic'>ab<br>ab<br>ab<br>ab</div><p rects="110 0 90 )html"
+       u8R"html(68">ab<br>ab<br>ab<br>ab</p></div>)html"});
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1 } p { margin: 0 })html",
+      {u8R"html(<div style="text-box: trim-both cap alphabetic" rects="0 0 800 35">)html"
+       u8R"html(<div class=c rects="0 0 200 35"><p rects="0 0 90 35 | 110 0 90 )html"
+       u8R"html(33">ab<br>ab<br>ab<br><span rects="110 25 20 10">ab</span></p></div></div>)html"});
+  }
+
+  TEST_CASE("ColumnLayout: flex containers higher than their items in boxes with cloned borders",
+            "[Layout][ColumnLayout][css-break-3:break-decoration]")
+  {
+  }
 }
