@@ -9142,6 +9142,8 @@ namespace krys::web::layout
       private:
         BlockLayout &_layout;
         PlacedFloats &_floats;
+        /// The widths of the items in orthogonal flows, with the row area heights they were laid out in.
+        HashMap<const ElementBox *, List<Pair<Maybe<LayoutUnit>, LayoutUnit>>> _orthogonalWidths;
 
       public:
         GridMeasurer(BlockLayout &layout, PlacedFloats &floats) noexcept : _layout(layout), _floats(floats)
@@ -9195,13 +9197,35 @@ namespace krys::web::layout
             return null;
           }
           // Its margins are the sizer's to add; its layout leaves them out of the row area.
-          return _layout.LayoutOrthogonalBlockBox(item, null, rowAreaHeight, 0_lu, 0_lu, _floats)
-            .Fragment.BorderBoxRect.Width();
+          auto layOut = [&]
+          {
+            return _layout.LayoutOrthogonalBlockBox(item, null, rowAreaHeight, 0_lu, 0_lu, _floats)
+              .Fragment.BorderBoxRect.Width();
+          };
+          // A subgrid's comes from this grid's tracks too, which are being sized.
+          if (_layout.SubgridParentOf(item))
+          {
+            return layOut();
+          }
+          if (auto known = _orthogonalWidths.find(&item); known != _orthogonalWidths.end())
+          {
+            for (const auto &[height, width] : known->second)
+            {
+              if (height == rowAreaHeight)
+              {
+                return width;
+              }
+            }
+          }
+          auto width = layOut();
+          _orthogonalWidths[&item].push_back({rowAreaHeight, width});
+          return width;
         }
 
         void TrimMargins(const ElementBox &item, GridItemTrimmedMargins trimmed) noexcept override
         {
           _layout._trimmedGridItemMargins.insert_or_assign(&item, trimmed);
+          _orthogonalWidths.erase(&item);
         }
 
         KRYS_NODISCARD GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept override

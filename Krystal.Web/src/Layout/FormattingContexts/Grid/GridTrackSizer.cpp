@@ -370,6 +370,8 @@ namespace krys::web::layout
       // whether it takes part, and each baseline-sharing group's largest ascent and size.
       bool _alignsBaselines {false};
       mutable HashMap<const ElementBox *, GridLaidOutItem> _lastLayouts;
+      /// The column areas' widths that items were laid out in while sizing the tracks that are being sized.
+      mutable HashMap<const ElementBox *, LayoutUnit> _areaWidthsLaidOutIn;
       HashMap<const ElementBox *, bool> _baselineItemsColumns;
       HashMap<const ElementBox *, bool> _baselineItemsRows;
       HashMap<uint64, Pair<LayoutUnit, uint32>> _baselineGroupsColumns;
@@ -1959,7 +1961,7 @@ namespace krys::web::layout
         auto &subgrid = *_subgrids.find(&subgridBox)->second.Sizer;
         auto areaWidth = ColumnAreaWidth(subgridBox);
         auto contentWidth =
-          _measurer.LaidOut(subgridBox, areaWidth).Width
+          LayOut(subgridBox, areaWidth).Width
           - _measurer.BorderAndPadding(subgridBox, GridTrackSizingDirection::Columns, areaWidth);
         subgrid.SizeColumnsForParent(contentWidth);
         return subgrid.ColumnAreaWidth(item);
@@ -1978,14 +1980,24 @@ namespace krys::web::layout
         Run(GridTrackSizingDirection::Columns, true, contentWidth);
       }
 
+      KRYS_NODISCARD static bool HasPercentageMargins(const ElementBox &item) noexcept
+      {
+        const auto &style = item.Style();
+        return style.MarginTop().IsPercentOrCalculated() || style.MarginRight().IsPercentOrCalculated()
+               || style.MarginBottom().IsPercentOrCalculated() || style.MarginLeft().IsPercentOrCalculated();
+      }
+
       KRYS_NODISCARD LayoutUnit ItemMargins(const ElementBox &item,
                                             GridTrackSizingDirection direction) const noexcept
       {
         // Percentages are of the column area's width once the columns are sized, as the render tree resolves
         // them while sizing the rows, and of nothing before. A nested item's include what the subgrids
         // between take of its area.
-        auto margins = _measurer.Margins(
-          item, direction, direction == GridTrackSizingDirection::Rows ? ColumnAreaWidth(item) : 0_lu);
+        // Only they need that width: it takes laying out the subgrid that a nested item is in.
+        auto areaWidth = direction == GridTrackSizingDirection::Rows && HasPercentageMargins(item)
+                           ? ColumnAreaWidth(item)
+                           : 0_lu;
+        auto margins = _measurer.Margins(item, direction, areaWidth);
         if (auto nested = _nestedItems.find(&item); nested != _nestedItems.end())
         {
           margins += NestedExtraMargin(nested->second, direction).first;
@@ -1996,7 +2008,13 @@ namespace krys::web::layout
       /// @brief @p item laid out in a column area @p areaWidth wide, kept as its last layout.
       const GridLaidOutItem &LayOut(const ElementBox &item, LayoutUnit areaWidth) const noexcept
       {
-        _lastLayouts.insert_or_assign(&item, _measurer.LaidOut(item, areaWidth));
+        // Sizing tracks asks for it more than once, with nothing changed that the item's layout depends on.
+        auto known = _areaWidthsLaidOutIn.find(&item);
+        if (known == _areaWidthsLaidOutIn.end() || known->second != areaWidth)
+        {
+          _lastLayouts.insert_or_assign(&item, _measurer.LaidOut(item, areaWidth));
+          _areaWidthsLaidOutIn.insert_or_assign(&item, areaWidth);
+        }
         return _lastLayouts.find(&item)->second;
       }
 
@@ -2739,6 +2757,7 @@ namespace krys::web::layout
           RunSteps();
         }
         PublishTracksToSubgrids(direction);
+        _areaWidthsLaidOutIn.clear();
         // The next pass.
         switch (_state)
         {
@@ -2766,6 +2785,7 @@ namespace krys::web::layout
         (direction == GridTrackSizingDirection::Columns ? _availableSpaceColumns : _availableSpaceRows) =
           available;
         _contentSizedTracks.clear();
+        _areaWidthsLaidOutIn.clear();
         _flexibleSizedTracks.clear();
         _autoSizedTracksForStretch.clear();
         auto numTracks = _grid.NumTracks(direction);
