@@ -9315,6 +9315,59 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
       u8R"html(argin: 0 } p::first-line { text-transform: uppercase } p { width: max-content })html",
       {u8R"html(<div class=t rect="0 0 120 40"><p rect="0 0 128.0625 40">one<br>four five six se)html"
        u8R"html(ven</p></div>)html"});
+    // An inline box goes on with the word before it, white space is as it is without transforms, and text
+    // breaks as wide as that on its first line only.
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: capita)html"
+      u8R"html(lize })html",
+      {u8R"html(<div class=p rect="0 0 800 20"><b rect="0 1 10.671875 17">a</b><span rect="10.67)html"
+       u8R"html(1875 1 16.890625 17">bc</span> <i rect="32.015625 1 11.546875 17">d</i><u rect=")html"
+       u8R"html(43.5625 1 13.34375 17">ef</u></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: full-w)html"
+      u8R"html(idth } .p { width: min-content })html",
+      {u8R"html(<div class=p rect="0 0 16.90625 80"><span>ab cd</span> <i rect="0 61 13.34375 17)html"
+       u8R"html(">ef</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: upperc)html"
+      u8R"html(ase } .p { width: min-content; overflow-wrap: anywhere })html",
+      {u8R"html(<div class=p rect="0 0 10.671875 120"><span>abc def</span></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: full-w)html"
+      u8R"html(idth } .p { width: max-content })html",
+      {u8R"html(<div class=p rect="0 0 104 20"><span rect="0 1 64 17">ab cd</span> <i rect="80 1)html"
+       u8R"html( 24 17">ef</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: upperc)html"
+      u8R"html(ase } .p { width: max-content; overflow-wrap: anywhere })html",
+      {u8R"html(<div class=p rect="0 0 69.34375 20"><span rect="0 1 69.34375 17">abc def</span><)html"
+       u8R"html(/div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: upperc)html"
+      u8R"html(ase } .p { width: min-content; float: left })html",
+      {u8R"html(<div class=p rect="0 0 56.9375 60"><span>a bcdefgh ij</span></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: upperc)html"
+      u8R"html(ase } .p { white-space: pre-line; width: 100px })html",
+      {u8R"html(<div class=p rect="0 0 100 40"><span rect="0 1 48.890625 17">ab&#9;cd&#10;</span)html"
+       u8R"html(><i rect="0 21 35.578125 17">ef gh</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: upperc)html"
+      u8R"html(ase } .p { white-space-collapse: preserve-spaces; width: 100px })html",
+      {u8R"html(<div class=p rect="0 0 100 40"><span rect="0 1 73.78125 17">ab&#10;cd&#9;ef</spa)html"
+       u8R"html(n> <i rect="0 21 45.34375 17">gh ij kl</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.p { font: 16px/20px 'Liberation Sans' } .p::first-line { text-transform: upperc)html"
+      u8R"html(ase } .p { white-space-collapse: preserve-spaces })html",
+      {u8R"html(<div class=p rect="0 0 800 20"><span rect="0 1 73.78125 17">ab&#10;cd&#9;ef</spa)html"
+       u8R"html(n><i rect="73.78125 1 24 17">gh</i></div>)html"});
+    // Text that changes length is still all of the content it's from.
+    ResolverFixture fixture {
+      AhemDocument(u8"p::first-line { text-transform: uppercase }", u8"<p>\ufb01<b>a</b></p>")};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    CHECK(DumpFragmentTree(LayoutBoxTree(tree, BlockLayoutViewportSize), tree).find(u8"\"\ufb01\"")
+          != utf8_string::npos);
   }
 
   TEST_CASE("BlockLayout: floats that clear others partway down a line go below it",
@@ -9523,6 +9576,47 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
       {u8R"html(<div class=c rect="0 0 200 36"><ruby class=r rect="0 10 17.796875 17"><ruby clas)html"
        u8R"html(s=i rect="0 10 17.796875 17">ab<rt rect="0 27 17.796875 9">cd</rt></ruby><rt rec)html"
        u8R"html(t="0 1 17.796875 9">ef</rt></ruby></div>)html"});
+    // On lines past the first, annotations over or under tall content take none of the line before or after.
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .m { display: inline-bloc)html"
+      u8R"html(k; vertical-align: top; width: 25px; height: 75px } .a { display: inline-block; )html"
+      u8R"html(vertical-align: top; width: 25px; height: 25px })html",
+      {u8R"html(<div class=c rect="0 0 200 120"><span rect="0 1 17.796875 17">ab</span><br><ruby)html"
+       u8R"html( rect="0 46 25 17"><div class=m rect="0 45 25 75"></div><rt rect="0 20 25 25"><d)html"
+       u8R"html(iv class=a rect="0 20 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 120"><span rect="0 1 17.796875 17">ab</span><br><ruby)html"
+       u8R"html( rect="0 101 25 17"><div class=m rect="0 45 25 75" style='vertical-align:bottom')html"
+       u8R"html(></div><rt rect="0 20 25 25"><div class=a rect="0 20 25 25"></div></rt></ruby></)html"
+       u8R"html(div>)html",
+       u8R"html(<div class=c rect="0 0 200 120"><span rect="0 1 17.796875 17">ab</span><br><ruby)html"
+       u8R"html( rect="0 46 50 17"><div class=m rect="0 45 25 75"></div><div class=m rect="25 80)html"
+       u8R"html( 25 40" style='vertical-align:bottom;height:40px'></div><rt rect="0 20 50 25"><d)html"
+       u8R"html(iv class=a rect="12.5 20 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 105"><span rect="0 1 17.796875 17">ab</span><br><ruby)html"
+       u8R"html( rect="0 66 42.796875 17"><span rect="0 66 17.796875 17" style='line-height:60px)html"
+       u8R"html('>ab</span><div class=m rect="17.796875 45 25 30" style='height:30px'></div><rt )html"
+       u8R"html(rect="0 20 42.796875 25"><div class=a rect="8.890625 20 25 25"></div></rt></ruby)html"
+       u8R"html(></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; font: 16px/20px 'Liberation Sans' } .m { display: inline-bloc)html"
+      u8R"html(k; vertical-align: top; width: 25px; height: 75px } .a { display: inline-block; )html"
+      u8R"html(vertical-align: top; width: 25px; height: 25px } ruby { ruby-position: under })html",
+      {u8R"html(<div class=c rect="0 0 200 120"><span rect="0 1 17.796875 17">ab</span><br><ruby)html"
+       u8R"html( rect="0 21 25 17"><div class=m rect="0 20 25 75"></div><rt rect="0 95 25 25"><d)html"
+       u8R"html(iv class=a rect="0 95 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 120"><span rect="0 1 17.796875 17">ab</span><br><ruby)html"
+       u8R"html( rect="0 76 25 17"><div class=m rect="0 20 25 75" style='vertical-align:bottom'>)html"
+       u8R"html(</div><rt rect="0 95 25 25"><div class=a rect="0 95 25 25"></div></rt></ruby></d)html"
+       u8R"html(iv>)html",
+       u8R"html(<div class=c rect="0 0 200 120"><span rect="0 1 17.796875 17">ab</span><br><ruby)html"
+       u8R"html( rect="0 21 50 17"><div class=m rect="0 20 25 75"></div><div class=m rect="25 55)html"
+       u8R"html( 25 40" style='vertical-align:bottom;height:40px'></div><rt rect="0 95 50 25"><d)html"
+       u8R"html(iv class=a rect="12.5 95 25 25"></div></rt></ruby></div>)html",
+       u8R"html(<div class=c rect="0 0 200 83"><span rect="0 1 17.796875 17">ab</span><br><ruby )html"
+       u8R"html(rect="0 41 42.796875 17"><span rect="0 41 17.796875 17" style='line-height:60px')html"
+       u8R"html(>ab</span><div class=m rect="17.796875 20 25 30" style='height:30px'></div><rt r)html"
+       u8R"html(ect="0 58 42.796875 25"><div class=a rect="8.890625 58 25 25"></div></rt></ruby>)html"
+       u8R"html(</div>)html"});
   }
 
   TEST_CASE("BlockLayout: formatted lines in formatting context roots",
@@ -9618,5 +9712,15 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
       u8R"html(phabetic } p { margin: 0 })html",
       {u8R"html(<div class=t rect="0 0 200 30"><div rect="0 0 200 30" style='display:flow-root'>)html"
        u8R"html(<i rect="0 0 20 30" style='float:left;width:20px;height:30px'></i>ab</div></div>)html"});
+    // Also in what spans columns.
+    CheckBlockLayoutRects(
+      u8R"html(.c { width: 200px; columns: 2; column-gap: 20px; font: 16px/20px 'Liberation San)html"
+      u8R"html(s' } p { margin: 0 })html",
+      {u8R"html(<div class=c rect="0 0 200 66" style='text-box: trim-both cap alphabetic'><p rec)html"
+       u8R"html(t="0 0 90 31">ab<br>ab</p><div style='column-span:all' rect="0 31 200 35"><div s)html"
+       u8R"html(tyle='display:flow-root' rect="0 31 200 35">ab<br>ab</div></div></div>)html",
+       u8R"html(<div class=c rect="0 0 200 71" style='text-box: trim-both cap alphabetic'><p rec)html"
+       u8R"html(t="0 0 90 31">ab<br>ab</p><div style='column-span:all' rect="0 31 200 40"><div s)html"
+       u8R"html(tyle='display:flex' rect="0 31 200 40">ab<br>ab</div></div></div>)html"});
   }
 }

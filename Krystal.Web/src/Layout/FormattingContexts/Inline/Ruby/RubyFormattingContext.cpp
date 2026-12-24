@@ -576,8 +576,7 @@ namespace krys::web::layout
     }
     // The annotation goes over or under everything in the base.
     auto baseContent = AlignBaseContent(lineBox, rubyBaseInlineBox);
-    layoutBounds.Ascent = std::max(layoutBounds.Ascent, baseContent.LayoutBounds.Ascent);
-    layoutBounds.Descent = std::max(layoutBounds.Descent, baseContent.LayoutBounds.Descent);
+
     auto ascent = std::max(baseContent.Content.Ascent, descendantLayoutBounds.Ascent);
     auto descent = std::max(baseContent.Content.Descent, descendantLayoutBounds.Descent);
 
@@ -607,7 +606,10 @@ namespace krys::web::layout
       // overlap the previous line's descent) However we have to make sure there's enough space for the
       // annotation box on the first line. This tight content arrangement is a legacy ruby behavior (see
       // placeChildInlineBoxesInBlockDirection) and we may wanna reconsider it at some point.
-      if (isFirstFormattedLine)
+      // What's higher or lower than the base's text leaves none of that space, either.
+      auto hasTallContent = baseContent.Content.Ascent > rubyBaseInlineBox.Ascent()
+                            || baseContent.Content.Descent > rubyBaseInlineBox.Descent();
+      if (isFirstFormattedLine || hasTallContent)
       {
         layoutBounds.Ascent = std::max(ascentWithAnnotation, layoutBounds.Ascent);
         layoutBounds.Descent = std::max(descentWithAnnotation, layoutBounds.Descent);
