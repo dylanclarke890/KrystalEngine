@@ -253,6 +253,9 @@ namespace krys::web::layout
       /// @brief Whether what came last is higher than that column.
       bool _hasOverflowed {false};
 
+      /// @brief How much of the column is left below that, where cloned decorations took the room for it.
+      LayoutUnit _roomAfterOverflow;
+
       /// @brief How far down what has come to its set reaches, which may be further than where the flow goes
       /// on, and where the last column that anything came to starts.
       LayoutUnit _lowestBottom;
@@ -419,11 +422,14 @@ namespace krys::web::layout
     /// the next column if it overflows its own.
     KRYS_NODISCARD LayoutUnit Continue(LayoutUnit offset) const noexcept;
 
-    /// @brief Whether what came last overflowed its column.
-    KRYS_NODISCARD bool HasOverflowed() const noexcept
-    {
-      return _position._hasOverflowed;
-    }
+    /// @brief Has what's cloned below a box's content, which ends at @p offset, overflow the column if
+    /// there's no room for its @p height, as the next column would have it too. Returns whether it's below
+    /// what overflows the column.
+    bool OverflowWithClonedSpace(LayoutUnit offset, LayoutUnit height) noexcept;
+
+    /// @brief How much of the column is left below what came last, where that takes all of it, up to
+    /// @p offset, for having overflowed what cloned decorations leave of it.
+    KRYS_NODISCARD LayoutUnit RoomAfterOverflow(LayoutUnit offset) const noexcept;
 
     /// @brief Goes on from @p offset, above how far what came last reaches: the end of a box that its content
     /// overflows. Returns where that is, which isn't before the set it's in.
@@ -599,6 +605,10 @@ namespace krys::web::layout
 
     /// @brief Where content starts in the column of the current set that starts at @p columnTop.
     KRYS_NODISCARD LayoutUnit ColumnStart(LayoutUnit columnTop) const noexcept;
+
+    /// @brief Where content starts in the column of the current set that starts at @p columnTop, below what
+    /// boxes that start at its top clone above theirs too.
+    KRYS_NODISCARD LayoutUnit FirstContentTop(LayoutUnit columnTop) const noexcept;
 
     /// @brief Where the room for content ends in the column of the current set that starts at @p columnTop.
     KRYS_NODISCARD LayoutUnit ColumnBottomFrom(LayoutUnit columnTop) const noexcept;

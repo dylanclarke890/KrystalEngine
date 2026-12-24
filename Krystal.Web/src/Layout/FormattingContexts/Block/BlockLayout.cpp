@@ -5339,6 +5339,10 @@ namespace krys::web::layout
           auto overflowBelow = columnFlow->OverflowBelow(columnFlowPosition, unbrokenEnd);
           auto &placement = columns->Placements.Blocks[&box];
           placement.Overflow = unbrokenEnd - end + overflowAbove;
+          if (!definiteHeight)
+          {
+            placement.Overflow -= columnFlow->RoomAfterOverflow(end);
+          }
           placement.EndBeforeSpanner = null;
           auto hasGap = end > endOfContent;
           auto bottom = end;
@@ -5369,7 +5373,8 @@ namespace krys::web::layout
             placement.Overflow += end + spaceBelow - endWithSpaceBelow;
             bottom = endWithSpaceBelow - spaceBelow;
           }
-          else if (spaceBelow > 0 && ClonesDecorations(box) && columnFlow->HasOverflowed())
+          else if (spaceBelow > 0 && ClonesDecorations(box)
+                   && columnFlow->OverflowWithClonedSpace(bottom, spaceBelow))
           {
             // They'd be in its last column wherever that ends, so they're below what overflows it there.
             placement.Overflow += spaceBelow;

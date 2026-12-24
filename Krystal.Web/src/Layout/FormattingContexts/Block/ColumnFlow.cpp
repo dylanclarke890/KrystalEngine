@@ -338,11 +338,7 @@ namespace krys::web::layout
     }
 
     // Where only cloned decorations are above it, there's no more room for it in the next column.
-    auto contentStart = ColumnStart(columnTop);
-    for (const auto &clone : _clones)
-    {
-      contentStart += clone.FirstColumnTop == columnTop ? clone.Above : 0_lu;
-    }
+    auto contentStart = FirstContentTop(columnTop);
     if (offset > contentStart)
     {
       auto known = std::ranges::lower_bound(_breaks, _position._nextBreakPoint, {}, &Break::Index);
@@ -420,6 +416,36 @@ namespace krys::web::layout
     // What comes next goes on from the column's end, whatever is cloned there.
     auto columnBottom = NextColumnTop(columnTop);
     _overflows.push_back({columnBottom, std::max(bottom, columnBottom)});
+    _position._hasOverflowed = true;
+    _position._roomAfterOverflow = std::max(columnBottom - bottom, 0_lu);
+  }
+
+  bool ColumnFlow::OverflowWithClonedSpace(LayoutUnit offset, LayoutUnit height) noexcept
+  {
+    if (IsRestarting())
+    {
+      return false;
+    }
+    if (_position._hasOverflowed)
+    {
+      return true;
+    }
+    auto columnTop = _position._columnTop;
+    auto columnBottom = NextColumnTop(columnTop);
+    if (columnBottom == columnTop || offset + height <= columnBottom || offset > columnBottom)
+    {
+      return false;
+    }
+    RecordShortage(offset + height - columnBottom);
+    AddOverflow(columnTop, offset + height);
+    return true;
+  }
+
+  LayoutUnit ColumnFlow::RoomAfterOverflow(LayoutUnit offset) const noexcept
+  {
+    return _position._hasOverflowed && offset == NextColumnTop(_position._columnTop)
+             ? _position._roomAfterOverflow
+             : 0_lu;
   }
 
   LayoutUnit ColumnFlow::Place(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal) noexcept
@@ -467,11 +493,13 @@ namespace krys::web::layout
     auto columnEnd = startsColumn ? columnTop : ColumnBottomFrom(columnTop);
     if (bottom > columnEnd)
     {
+      // What's cloned at the column's end can leave it none of the column.
+      auto hasNoRoom = !_clones.empty() && offset >= columnEnd;
       // Right at the start of a box, it's that box's break point that counts.
-      auto isAtBreakPoint = startsColumn && _breakPoints.size() > _position._firstBreakPoint
+      auto isAtBreakPoint = (startsColumn || hasNoRoom) && _breakPoints.size() > _position._firstBreakPoint
                             && _breakPoints.back().Offset == offset;
       if (FindsBetterBreak(isAtBreakPoint ? BreakAppeal::LastResort : BreakAppeal::Allowed,
-                           bottom - columnEnd, startsColumn ? Maybe<LayoutUnit>(offset) : null))
+                           bottom - columnEnd, startsColumn || hasNoRoom ? Maybe<LayoutUnit>(offset) : null))
       {
         return bottom;
       }
@@ -934,7 +962,17 @@ namespace krys::web::layout
       }
     }
     // There's always some room, so that the flow gets on.
-    return std::max(bottom, ColumnStart(columnTop) + 1_lu);
+    return std::min(std::max(bottom, FirstContentTop(columnTop) + 1_lu), NextColumnTop(columnTop));
+  }
+
+  LayoutUnit ColumnFlow::FirstContentTop(LayoutUnit columnTop) const noexcept
+  {
+    auto top = ColumnStart(columnTop);
+    for (const auto &clone : _clones)
+    {
+      top += clone.FirstColumnTop == columnTop ? clone.Above : 0_lu;
+    }
+    return top;
   }
 
   LayoutUnit ColumnFlow::ColumnStart(LayoutUnit columnTop) const noexcept
@@ -947,7 +985,11 @@ namespace krys::web::layout
         start += clone.Above;
       }
     }
-    return start;
+    if (start == columnTop)
+    {
+      return start;
+    }
+    return std::min(start, std::max(NextColumnTop(columnTop) - 1_lu, columnTop));
   }
 
   void ColumnFlow::BeginClone(LayoutUnit above, LayoutUnit below, LayoutUnit top, Maybe<LayoutUnit> height,
@@ -1036,6 +1078,7 @@ namespace krys::web::layout
     _position._isAfterForcedBreak = false;
     _position._hasFloat = false;
     _position._hasOverflowed = false;
+    _position._roomAfterOverflow = 0_lu;
     _position._firstRunBottom = roomBefore ? Maybe<LayoutUnit>(top) : null;
     _position._roomBefore = roomBefore.value_or(0_lu);
     _position._firstBreakPoint = _breakPoints.size();

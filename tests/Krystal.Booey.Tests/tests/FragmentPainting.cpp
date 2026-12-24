@@ -8691,4 +8691,49 @@ namespace krys::boo::tests
         u8R"html(order-image:linear-gradient(#c35,#36c) 10;outline:2px solid #284;outline-offset:-4px'><p>c)html"
         u8R"html(<br>d</p></div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: cloned decorations around legends, captions and content boxes in columns",
+            "[FragmentPainting][css-break-3:break-decoration]")
+  {
+    CheckScenesPaintLike(
+      "column-clones-around",
+      {{u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><div class=c><fieldset class=b style='border:5px solid #c35;background:#8cf'><legend>L<)html"
+        u8R"html(/legend>a<br>b<br>c</fieldset></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><fieldset class=k style='border:5px solid #c35;background:#8cf'><legend>L</legend>a</fi)html"
+        u8R"html(eldset><div class='k l' style='border:5px solid #c35;background:#8cf;height:auto'>b<br>c</div>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><div class=c><table class=b style='border:5px solid #c35;background:#8cf;width:90px'><c)html"
+        u8R"html(aption style='caption-side:bottom'>T<tr><td>a<br>b<br>c</table></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><table class=k style='border:5px solid #c35;background:#8cf;width:90px'><tr><td>a<br>b<)html"
+        u8R"html(/table><table class='k l' style='border:5px solid #c35;background:#8cf;width:90px;height:a)html"
+        u8R"html(uto'><caption style='caption-side:bottom'>T<tr><td>c</table>)html"},
+       {u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><div class=c><div class=b style='border:5px solid #c35;padding:5px;background:#8cf cont)html"
+        u8R"html(ent-box'>a<br>b<br>c</div></div>)html",
+        u8R"html(<style>body{font:12px/20px 'Liberation Sans';orphans:1;widows:1}p,fieldset{margin:0}fields)html"
+        u8R"html(et,legend,td{padding:0}td{vertical-align:top}table{border-spacing:0}.c{width:190px;columns)html"
+        u8R"html(:2;column-gap:10px;height:60px;column-fill:auto}.k{position:absolute;box-sizing:border-box)html"
+        u8R"html(;width:90px;height:60px;top:8px;left:8px}.l{left:108px}.b{box-decoration-break:clone}</sty)html"
+        u8R"html(le><div class=k style='border:5px solid #c35;padding:5px;background:#8cf content-box'>a<br)html"
+        u8R"html(>b</div><div class='k l' style='border:5px solid #c35;padding:5px;background:#8cf content-)html"
+        u8R"html(box;height:auto'>c</div>)html"}});
+  }
 }

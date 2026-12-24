@@ -438,10 +438,12 @@ namespace krys::web::layout
       const auto &flowColumn = _columns[column];
       auto spaceAbove = 0_lu;
       auto spaceBelowIt = 0_lu;
+      auto firstContentTop = 0_lu;
       for (const auto &space : around)
       {
         spaceAbove += column <= space.LastColumn ? space.Above : 0_lu;
         spaceBelowIt += column < space.LastColumn ? space.Below : 0_lu;
+        firstContentTop += space.Above;
       }
       auto pieceTop = column < first    ? flowColumn.FlowBottom - flowColumn.FlowTop
                       : column == first ? top - flowColumn.FlowTop
@@ -459,16 +461,33 @@ namespace krys::web::layout
         {
           flowBottom = std::min(flowBottom, _placements.ContentBottoms[flowColumn.Set + 1]);
         }
-        auto columnBottom = std::max(pieceTop, flowBottom - flowColumn.FlowTop - spaceBelowIt);
+        auto flowHeight = flowBottom - flowColumn.FlowTop;
+        auto columnBottom = std::max(pieceTop, flowHeight - spaceBelowIt);
+        if (spaceBelowIt > 0)
+        {
+          // The flow always has some room for content.
+          columnBottom = std::max(columnBottom, std::min(firstContentTop + 1_lu, flowHeight));
+        }
         auto contentBottom = contents[index].Bottom;
         if (column == first)
         {
           contentBottom = std::max(contentBottom, pieceTop + fragment.ContentBoxRect.Y());
         }
-        auto overflowHere = std::clamp(contentBottom - columnBottom, 0_lu, overflow);
+        // What's in it can take room that's kept for what's cloned below, when there's none left.
+        auto hasNoRoom = contentBottom > columnBottom && spaceBelowIt > 0;
+        if (hasNoRoom)
+        {
+          columnBottom = std::max(columnBottom, std::min(contentBottom, flowHeight));
+        }
+        auto overflowHere = std::clamp(contentBottom - columnBottom, 0_lu, std::max(overflow, 0_lu));
         pieceBottom = columnBottom + overflowHere;
         overflow -= overflowHere;
-        if (isCloned && overflowHere > 0)
+        if (isCloned && pieceTop == spaceAbove)
+        {
+          // That goes for what's in it too, even if its own borders and padding are higher than the column.
+          pieceBottom = std::max(pieceBottom, pieceTop + *block->ClonedAbove + 1_lu + clonedBelow);
+        }
+        if (isCloned && contentBottom + clonedBelow > pieceBottom)
         {
           pieceBottom = std::max(pieceBottom, contentBottom + clonedBelow);
         }
