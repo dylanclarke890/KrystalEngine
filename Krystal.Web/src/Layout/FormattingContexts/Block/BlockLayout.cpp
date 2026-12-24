@@ -649,6 +649,10 @@ namespace krys::web::layout
       /// @brief The baseline it aligns with as a flex or grid item or a button's content, from its border
       /// box's top: its last line box's as Baseline is, or its last table row's.
       Maybe<LayoutUnit> LastBaseline;
+
+      /// @brief The first and last line boxes' in an orthogonal flow, from its border box's line-left.
+      Maybe<LayoutUnit> FirstBaselineAcross;
+      Maybe<LayoutUnit> LastBaselineAcross;
     };
 
     /// @brief What a block container needs to know about its inline content's lines.
@@ -964,7 +968,30 @@ namespace krys::web::layout
              && !box.Parent().Style().GetWritingMode().IsBidiLTR();
     }
 
-    /// @brief Turns the horizontal edges in @p geometry, @p box's, round if they're from its line-right side.
+    /// @brief The baseline of a flex or grid item @p size across its lines without one of its own, from its
+    /// border box's top in its container's flow: the middle of it where the container's lines are centred,
+    /// or its line-under edge.
+    /// @see https://drafts.csswg.org/css-align-3/#synthesize-baseline
+    KRYS_NODISCARD LayoutUnit SynthesizedItemBaseline(const ElementBox &container, LayoutUnit size) noexcept
+    {
+      auto writingMode = container.Style().GetWritingMode();
+      if (writingMode.PrefersCentralBaseline())
+      {
+        return size / 2;
+      }
+      return writingMode.IsLineInverted() ? 0_lu : size;
+    }
+
+    /// @brief Whether the inline formatting context takes the vertical margins of @p box, an atomic
+    /// inline-level box, from its bottom: its lines' over edge, where they're inverted.
+    KRYS_NODISCARD bool HasMarginsFromBottom(const Box &box) noexcept
+    {
+      return box.IsAtomicInlineBox() && !box.IsListMarkerBox()
+             && box.Parent().Style().GetWritingMode().IsLineInverted();
+    }
+
+    /// @brief Turns the horizontal edges in @p geometry, @p box's, round if they're from its line-right side,
+    /// and its vertical margins if they're from its bottom.
     void SetInlineContentEdgeOrder(BoxGeometry &geometry, const Box &box) noexcept
     {
       if (HasEdgesFromLineRight(box))
@@ -972,6 +999,10 @@ namespace krys::web::layout
         geometry.SetHorizontalMargin({geometry.MarginEnd(), geometry.MarginStart()});
         geometry.SetHorizontalBorder({geometry.BorderEnd(), geometry.BorderStart()});
         geometry.SetHorizontalPadding({geometry.PaddingEnd(), geometry.PaddingStart()});
+      }
+      if (HasMarginsFromBottom(box))
+      {
+        geometry.SetVerticalMargin({geometry.MarginAfter(), geometry.MarginBefore()});
       }
     }
 
@@ -4070,9 +4101,11 @@ namespace krys::web::layout
         {
           const auto &geometry = _layoutState->GeometryForBox(*fragment.GeneratingBox);
           auto fromRight = HasEdgesFromLineRight(*fragment.GeneratingBox);
-          fragment.Margin = {
-            geometry.MarginBefore(), fromRight ? geometry.MarginStart() : geometry.MarginEnd(),
-            geometry.MarginAfter(), fromRight ? geometry.MarginEnd() : geometry.MarginStart()};
+          auto fromBottom = HasMarginsFromBottom(*fragment.GeneratingBox);
+          fragment.Margin = {fromBottom ? geometry.MarginAfter() : geometry.MarginBefore(),
+                             fromRight ? geometry.MarginStart() : geometry.MarginEnd(),
+                             fromBottom ? geometry.MarginBefore() : geometry.MarginAfter(),
+                             fromRight ? geometry.MarginEnd() : geometry.MarginStart()};
         }
         for (auto &child : fragment.Children)
         {
@@ -4419,6 +4452,18 @@ namespace krys::web::layout
         laidOut.BottomMargins = AdjoiningMargins {};
         laidOut.BottomMargins.Add(margin.Bottom);
         laidOut.CollapsesThrough = false;
+        auto across = [&](const Maybe<LayoutUnit> &baseline) -> Maybe<LayoutUnit>
+        {
+          if (!baseline)
+          {
+            return null;
+          }
+          return BlockLayoutRectInFlow(LayoutRect(0_lu, *baseline, 0_lu, 0_lu), ownWritingMode,
+                                       flowWritingMode, ownSize)
+            .X();
+        };
+        laidOut.FirstBaselineAcross = across(laidOut.FirstBaseline);
+        laidOut.LastBaselineAcross = across(laidOut.LastBaseline);
         laidOut.Baseline = null;
         laidOut.FirstBaseline = null;
         laidOut.LastBaseline = null;
@@ -5610,6 +5655,19 @@ namespace krys::web::layout
         if (box.IsLayoutContainmentBox())
         {
           baseline = firstBaseline = lastBaseline = null;
+        }
+        // They're from its top in the flow it's in, which is its bottom if their lines stack opposite ways.
+        if (auto writingMode = style.GetWritingMode(), flowWritingMode = BlockLayoutFlowWritingMode(box);
+            writingMode.IsHorizontal() == flowWritingMode.IsHorizontal()
+            && writingMode.IsBlockFlipped() != flowWritingMode.IsBlockFlipped())
+        {
+          for (auto *own : {&baseline, &firstBaseline, &lastBaseline})
+          {
+            if (*own)
+            {
+              *own = fragment.BorderBoxRect.Height() - **own;
+            }
+          }
         }
         auto collapsesThrough = flow.CollapsesWithTop() && verticalBorderAndPadding == 0 && height == 0;
         return LaidOutBlockBox {krys::move(fragment),      margin,
@@ -7169,7 +7227,8 @@ namespace krys::web::layout
         const auto &metrics = box.Style().MetricsOfPrimaryFont();
         auto ascent = InlineFormattingUtils::SnapToInt(metrics.Ascent, box);
         auto descent = InlineFormattingUtils::SnapToInt(metrics.Descent, box);
-        auto baseline = ascent + (box.FirstLineStyle().ComputedLineHeight() - (ascent + descent)) / 2;
+        auto over = box.GetWritingMode().IsLineInverted() ? descent : ascent;
+        auto baseline = over + (box.FirstLineStyle().ComputedLineHeight() - (ascent + descent)) / 2;
         return LayoutUnit(InlineFormattingUtils::SnapToInt(contentTop.ToFloat() + baseline, box,
                                                            InlineFormattingUtils::SnapDirection::Floor));
       }
@@ -9233,7 +9292,12 @@ namespace krys::web::layout
         {
           auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, null, _floats);
           auto size = laidOut.Fragment.BorderBoxRect.Size();
-          return {size.Width(), size.Height(), laidOut.FirstBaseline, laidOut.LastBaseline};
+          return {size.Width(),
+                  size.Height(),
+                  laidOut.FirstBaseline,
+                  laidOut.LastBaseline,
+                  laidOut.FirstBaselineAcross,
+                  laidOut.LastBaselineAcross};
         }
 
         KRYS_NODISCARD LayoutUnit StartMargin(const ElementBox &item, css::GridTrackSizingDirection direction,
@@ -9479,55 +9543,59 @@ namespace krys::web::layout
                              margin.Top, margin.Bottom);
 
           // Along each axis from the area's start, by its self alignment unless it has auto margins there. An
-          // item aligned by its baseline goes to the start, or the end for `last baseline` (the other way
-          // round in the row axis if its direction isn't the grid's), moved by its baseline shim: how much
-          // further its group's largest ascent goes than its own, as laid out.
+          // item aligned by its baseline goes to the end its group is aligned at, moved by its baseline shim:
+          // how much further the group's largest ascent goes than its own, as laid out. Without others to
+          // align with, it goes to its own start, or end for `last baseline`.
           // @see https://drafts.csswg.org/css-align-3/#baseline-align-self
-          auto axisOffset = [](const css::used::SelfAlignment &alignment, bool hasAutoMargins,
-                               LayoutUnit start, LayoutUnit areaSize, LayoutUnit outerSize,
-                               bool sameDirection, Maybe<LayoutUnit> groupAscent, LayoutUnit ascent)
+          auto laidOutItem = GridLaidOutItem {size.Width(),
+                                              size.Height(),
+                                              laidOut.FirstBaseline,
+                                              laidOut.LastBaseline,
+                                              laidOut.FirstBaselineAcross,
+                                              laidOut.LastBaselineAcross};
+          auto axisOffset = [&](css::GridTrackSizingDirection direction, bool hasAutoMargins,
+                                LayoutUnit areaStart, LayoutUnit areaEnd, LayoutUnit itemSize,
+                                LayoutUnit marginBefore, LayoutUnit marginAfter,
+                                Maybe<LayoutUnit> groupAscent)
           {
+            auto start = areaStart + marginBefore;
             if (hasAutoMargins)
             {
               return start;
             }
-            auto offset = GridOverflowAlignmentOffset(alignment.Overflow(), areaSize, outerSize);
-            auto shim = groupAscent ? *groupAscent - ascent : 0_lu;
-            switch (alignment.Position())
+            auto alignment =
+              GridItemAlignment(container, *item, direction == css::GridTrackSizingDirection::Columns);
+            auto position = alignment.Position();
+            auto offset = GridOverflowAlignmentOffset(alignment.Overflow(), areaEnd - areaStart,
+                                                      itemSize + marginBefore + marginAfter);
+            switch (position)
             {
               case css::used::SelfPosition::Center:
               case css::used::SelfPosition::AnchorCenter: return start + offset / 2;
               case css::used::SelfPosition::End:          return start + offset;
               case css::used::SelfPosition::Baseline:
-                return sameDirection ? start + shim : start + offset - shim;
               case css::used::SelfPosition::LastBaseline:
-                return sameDirection ? start + offset - shim : start + shim;
+              {
+                if (!groupAscent)
+                {
+                  auto goesToStart = GridItemStartsWithGrid(container, *item, direction)
+                                     == (position == css::used::SelfPosition::Baseline);
+                  return goesToStart ? start : start + std::max(0_lu, offset);
+                }
+                auto baseline = GridItemBaselineIn(container, *item, direction, position, laidOutItem,
+                                                   marginBefore, marginAfter);
+                auto shim = *groupAscent - baseline.Ascent;
+                return baseline.IsFromEnd ? start + offset - shim : start + shim;
+              }
               default: return start;
             }
           };
-          auto justify = GridItemAlignment(container, *item, true);
-          auto align = GridItemAlignment(container, *item, false);
-          // Its ascents as laid out: in the row axis its margin box's start, in the column axis its baseline;
-          // or for `last baseline`, its descent.
-          auto rowAxisAscent = justify.Position() == css::used::SelfPosition::LastBaseline
-                                 ? marginEnd + size.Width()
-                                 : marginStart;
-          auto columnAxisAscent =
-            margin.Top
-            + (align.Position() == css::used::SelfPosition::LastBaseline ? laidOut.LastBaseline
-                                                                         : laidOut.FirstBaseline)
-                .value_or(size.Height());
-          if (align.Position() == css::used::SelfPosition::LastBaseline)
-          {
-            columnAxisAscent = margin.Top + margin.Bottom + size.Height() - columnAxisAscent;
-          }
-          auto rowAxisOffset = axisOffset(justify, startIsAuto || endIsAuto, columnStart + marginStart,
-                                          columnEnd - columnStart, size.Width() + marginStart + marginEnd,
-                                          itemStyle.GetWritingMode().IsBidiLTR() == leftToRight,
-                                          justifyGroupAscent, rowAxisAscent);
+          auto rowAxisOffset =
+            axisOffset(css::GridTrackSizingDirection::Columns, startIsAuto || endIsAuto, columnStart,
+                       columnEnd, size.Width(), marginStart, marginEnd, justifyGroupAscent);
           auto columnAxisOffset =
-            axisOffset(align, topIsAuto || bottomIsAuto, rowStart + margin.Top, rowEnd - rowStart,
-                       size.Height() + margin.Top + margin.Bottom, true, alignGroupAscent, columnAxisAscent);
+            axisOffset(css::GridTrackSizingDirection::Rows, topIsAuto || bottomIsAuto, rowStart, rowEnd,
+                       size.Height(), margin.Top, margin.Bottom, alignGroupAscent);
           // Columns run from the right in a right-to-left container.
           auto location = LayoutPoint(leftToRight ? contentOrigin.X() + rowAxisOffset
                                                   : contentOrigin.X() + width - rowAxisOffset - size.Width(),
@@ -9642,14 +9710,15 @@ namespace krys::web::layout
             }
             return fallback;
           };
-          auto baselineOf = [](const GridBaselineItem *item,
-                               const Maybe<LayoutUnit> &own) -> Maybe<LayoutUnit>
+          auto baselineOf = [&](const GridBaselineItem *item,
+                                const Maybe<LayoutUnit> &own) -> Maybe<LayoutUnit>
           {
             if (!item)
             {
               return null;
             }
-            return LayoutUnit(item->Top.ToInt()) + own.value_or(item->Height);
+            return LayoutUnit(item->Top.ToInt())
+                   + own.value_or(SynthesizedItemBaseline(container, item->Height));
           };
           const auto *firstItem = baselineItemOf(true);
           const auto *lastItem = baselineItemOf(false);
@@ -10405,7 +10474,7 @@ namespace krys::web::layout
           css::used::ContentAlignmentContext {isColumn ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline,
                                               style.GetWritingMode(), reversed});
         // The ascent of an item aligned by its baseline: its first or last line's baseline, or else its
-        // border box's bottom (within it, for a scroll container), and in a column its cross start margin.
+        // synthesized one (within it, for a scroll container), and in a column its cross start margin.
         auto ascentOf = [&](const FlexItemLayout &item)
         {
           const auto &margin = item.Edges.Margin;
@@ -10415,7 +10484,8 @@ namespace krys::web::layout
           }
           auto isBaseline = item.Alignment.Position() == css::used::SelfPosition::Baseline;
           auto height = item.Fragment.BorderBoxRect.Height();
-          auto own = (isBaseline ? item.FirstBaseline : item.LastBaseline).value_or(height);
+          auto own = (isBaseline ? item.FirstBaseline : item.LastBaseline)
+                       .value_or(SynthesizedItemBaseline(container, height));
           auto overflowY = BlockLayoutBlockOverflow(item.Box->Style());
           if (overflowY != css::computed::Overflow::Visible && overflowY != css::computed::Overflow::Clip)
           {
@@ -10936,9 +11006,10 @@ namespace krys::web::layout
           const auto &lastLine = wrapReverse ? lines.front() : lines.back();
           const auto &firstItem = reversed ? lastOf(firstLine) : firstOf(firstLine);
           const auto &lastItem = reversed ? firstOf(lastLine) : lastOf(lastLine);
-          auto baselineOf = [](const FlexItemLayout &item, const Maybe<LayoutUnit> &own)
+          auto baselineOf = [&](const FlexItemLayout &item, const Maybe<LayoutUnit> &own)
           {
-            return LayoutUnit(item.Top.ToInt()) + own.value_or(item.Fragment.BorderBoxRect.Height());
+            return LayoutUnit(item.Top.ToInt())
+                   + own.value_or(SynthesizedItemBaseline(container, item.Fragment.BorderBoxRect.Height()));
           };
           result.FirstBaseline = baselineOf(firstItem, firstItem.FirstBaseline);
           result.LastBaseline = baselineOf(lastItem, lastItem.LastBaseline);
@@ -12570,7 +12641,11 @@ namespace krys::web::layout
                           : null;
         if (!box.IsFloatingPositioned() && baseline)
         {
-          const_cast<ElementBox &>(box).SetBaselineForIntegration(laidOut.Margin.Top + *baseline);
+          // The line takes it from its over edge, which is the box's bottom in inverted lines.
+          const_cast<ElementBox &>(box).SetBaselineForIntegration(
+            BlockLayoutParentWritingMode(box).IsLineInverted()
+              ? laidOut.Margin.Bottom + laidOut.Fragment.BorderBoxRect.Height() - *baseline
+              : laidOut.Margin.Top + *baseline);
         }
         else if (!box.IsFloatingPositioned() && IsThemedCheckable(box))
         {
@@ -13392,9 +13467,17 @@ namespace krys::web::layout
           auto &baselines = lineBaselines.emplace_back();
           if (line.HasContentfulInFlowBox())
           {
-            baselines.first = baselines.second = LayoutUnit(InlineFormattingUtils::SnapToInt(
-              (vertical ? line.LineBoxLeft() : line.LineBoxTop()) + line.Baseline(), container,
-              InlineFormattingUtils::SnapDirection::Floor));
+            // It's from the line's over edge, which is its far one in inverted lines, and rounded towards
+            // that.
+            auto snapped = [&](float baseline)
+            {
+              return LayoutUnit(InlineFormattingUtils::SnapToInt(
+                baseline, container, InlineFormattingUtils::SnapDirection::Floor));
+            };
+            baselines.first = baselines.second =
+              container.GetWritingMode().IsLineInverted()
+                ? LayoutUnit(line.LineBoxLeft() + line.LineBoxWidth()) - snapped(line.Baseline())
+                : snapped((vertical ? line.LineBoxLeft() : line.LineBoxTop()) + line.Baseline());
           }
         }
         laidOut.LineCount = displayContent.LineList.size();
@@ -13961,33 +14044,24 @@ namespace krys::web::layout
               child = LayoutOutOfFlowBox(childBox, areaRect.Size(), LayoutPoint {}, null,
                                          stretchesHorizontally, stretchesVertically);
               _outOfFlowContainingBlockFlowTop = paddingBoxFlowTop;
-              auto margin = ResolveBlockLayoutBoxEdges(childBox, areaRect.Width()).Margin;
-              auto alignmentOffset =
-                [](css::used::SelfPosition position, LayoutUnit freeSpace, bool startsAtEnd)
-              {
-                switch (position)
-                {
-                  case css::used::SelfPosition::Center:
-                  case css::used::SelfPosition::AnchorCenter: return freeSpace / 2;
-                  case css::used::SelfPosition::End:          return startsAtEnd ? 0_lu : freeSpace;
-                  default:                                    return startsAtEnd ? freeSpace : 0_lu;
-                }
-              };
+              auto margin = ResolveBlockLayoutBoxEdges(childBox.Style(), areaRect.Width(),
+                                                       containingBlock.Style().GetWritingMode())
+                              .Margin;
               if (horizontalStatic && !stretchesHorizontally)
               {
+                auto marginBoxWidth = child.BorderBoxRect.Width() + margin.Left + margin.Right;
+                auto offset =
+                  AlignedStaticPosition(GridOutOfFlowAlignment(containingBlock, childBox, true),
+                                        marginBoxWidth, 0_lu, areaRect.Width(), 0_lu, areaRect.Width());
                 child.BorderBoxRect.Move(
-                  alignmentOffset(justify,
-                                  areaRect.Width() - child.BorderBoxRect.Width() - margin.Left - margin.Right,
-                                  !area->second.LeftToRight),
-                  0_lu);
+                  area->second.LeftToRight ? offset : areaRect.Width() - marginBoxWidth - offset, 0_lu);
               }
               if (verticalStatic && !stretchesVertically)
               {
-                child.BorderBoxRect.Move(0_lu,
-                                         alignmentOffset(align,
-                                                         areaRect.Height() - child.BorderBoxRect.Height()
-                                                           - margin.Top - margin.Bottom,
-                                                         false));
+                child.BorderBoxRect.Move(
+                  0_lu, AlignedStaticPosition(GridOutOfFlowAlignment(containingBlock, childBox, false),
+                                              child.BorderBoxRect.Height() + margin.Top + margin.Bottom, 0_lu,
+                                              areaRect.Height(), 0_lu, areaRect.Height()));
               }
               child.BorderBoxRect.Move(areaRect.X() - parentOffset.X(), areaRect.Y() - parentOffset.Y());
               auto childOffset = parentOffset;

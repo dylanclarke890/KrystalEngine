@@ -38,6 +38,7 @@
 namespace krys::web::css::used
 {
   class SelfAlignment;
+  enum class SelfPosition : uint8;
 }
 
 namespace krys::web::layout
@@ -69,7 +70,38 @@ namespace krys::web::layout
     LayoutUnit Height;
     Maybe<LayoutUnit> FirstBaseline;
     Maybe<LayoutUnit> LastBaseline;
+
+    /// @brief Those of an item in an orthogonal flow, whose lines run down its columns, from its line-left.
+    Maybe<LayoutUnit> FirstBaselineAcross;
+    Maybe<LayoutUnit> LastBaselineAcross;
   };
+
+  /// @brief Where a grid item aligned by its baseline has that along an axis of the grid.
+  struct GridItemBaseline
+  {
+    /// @brief Whether it's measured from the item's end there, and its group aligned at the area's end.
+    bool IsFromEnd {false};
+
+    /// @brief How far it is from that edge of its margin box.
+    LayoutUnit Ascent;
+  };
+
+  /// @brief The first or last baseline (@p preference) of @p item, laid out as @p laidOut, that its
+  /// alignment in the @p alignmentContext tracks of @p container goes by: its own, where its lines run along
+  /// the tracks, or one synthesized from its border box. Its margins along the tracks' axis are
+  /// @p marginStart and @p marginEnd.
+  /// @see https://drafts.csswg.org/css-align-3/#synthesize-baseline
+  /// @see https://drafts.csswg.org/css-align-3/#baseline-sharing-group
+  KRYS_NODISCARD GridItemBaseline GridItemBaselineIn(const ElementBox &container, const ElementBox &item,
+                                                     css::GridTrackSizingDirection alignmentContext,
+                                                     css::used::SelfPosition preference,
+                                                     const GridLaidOutItem &laidOut, LayoutUnit marginStart,
+                                                     LayoutUnit marginEnd) noexcept;
+
+  /// @brief Whether @p item's start side along the axis of @p container's tracks in @p direction is the
+  /// container's, in the item's own writing mode.
+  KRYS_NODISCARD bool GridItemStartsWithGrid(const ElementBox &container, const ElementBox &item,
+                                             css::GridTrackSizingDirection direction) noexcept;
 
   /// @brief A grid item's minimum and maximum content widths, of its border box.
   struct GridItemWidths
