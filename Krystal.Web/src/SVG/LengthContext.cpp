@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeDasharray.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeDashoffset.hpp"
@@ -16,6 +17,7 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include <algorithm>
 #include <cmath>
 
 namespace krys::web::svg
@@ -154,6 +156,24 @@ namespace krys::web::svg
                                       LengthDirection direction) const noexcept
   {
     return ValueForComputedLength(length, usedZoom, direction);
+  }
+
+  float LengthContext::WithinLimits(float length, const css::ComputedStyle &style,
+                                    LengthDirection direction) const noexcept
+  {
+    auto zoom = style.UsedZoomForLength();
+    auto isWidth = direction == LengthDirection::Horizontal;
+    const auto &maximum = isWidth ? style.MaxWidth() : style.MaxHeight();
+    const auto &minimum = isWidth ? style.MinWidth() : style.MinHeight();
+    if (maximum.IsSpecified())
+    {
+      length = std::min(length, ValueForComputedLength(maximum, zoom, direction));
+    }
+    if (minimum.IsSpecified())
+    {
+      length = std::max(length, ValueForComputedLength(minimum, zoom, direction));
+    }
+    return length;
   }
 
   Maybe<float> LengthContext::UserUnitsPer(css::LengthPercentageUnit unit,

@@ -190,9 +190,17 @@ namespace krys::web::painting
           {
             for (const auto &[marker, transform] : layout::SVGMarkersOf(fragment))
             {
+              auto inverse = transform.Inverse();
+              if (!inverse)
+              {
+                continue;
+              }
+              auto markerScope = scope;
+              markerScope.PaintContext =
+                SVGPaintContext {&fragment, *inverse, scope.PaintContext ? &*scope.PaintContext : nullptr};
               GraphicsContextStateSaver stateSaver(context);
               context.ConcatTransform(transform);
-              PaintSVGFragment(context, *marker, scope, deviceScaleFactor);
+              PaintSVGFragment(context, *marker, markerScope, deviceScaleFactor);
             }
             break;
           }
@@ -263,6 +271,15 @@ namespace krys::web::painting
       auto masks =
         fragment.References ? Span(fragment.References->Effects.Masks) : Span<const SVGFragment *const> {};
       return masks.size() != 1 || (masks.front() && HasSVGEffectIn(*masks.front(), box));
+    }
+
+    /// @brief @p context, which @p fragment is in, for what's painted in its own user space.
+    KRYS_NODISCARD Maybe<SVGPaintContext> PaintContextIn(const SVGFragment &fragment,
+                                                         const Maybe<SVGPaintContext> &context) noexcept
+    {
+      auto inverse = context ? fragment.Transform.Inverse() : null;
+      return inverse ? Maybe(SVGPaintContext {context->Element, *inverse * context->Space, context->Outer})
+                     : null;
     }
 
     /// @brief Whether @p fragment is painted as a group first, for its opacity or its blend mode.
@@ -409,7 +426,17 @@ namespace krys::web::painting
       if ((fragment.Type == SVGFragmentType::Viewport || fragment.Type == SVGFragmentType::Hidden)
           && css::computed::IsNonVisibleOverflow(style.OverflowX()))
       {
-        context.Clip(fragment.Viewport);
+        if (fragment.ViewportTransform.IsIdentity())
+        {
+          context.Clip(fragment.Viewport);
+        }
+        else
+        {
+          auto viewport = layout::SVGClipShape {};
+          viewport.Path.AddRect(fragment.Viewport);
+          viewport.Path.Transform(fragment.ViewportTransform);
+          ClipToSVGShape(context, viewport);
+        }
       }
       context.ConcatTransform(fragment.Transform);
       if (fragment.ClipShape)
@@ -431,9 +458,11 @@ namespace krys::web::painting
       }
       auto paintContent = [&](GraphicsContext &contentContext)
       {
+        auto ownScope = scope;
+        ownScope.PaintContext = PaintContextIn(fragment, scope.PaintContext);
         if (isShape)
         {
-          PaintSVGShape(contentContext, fragment, scope, deviceScaleFactor);
+          PaintSVGShape(contentContext, fragment, ownScope, deviceScaleFactor);
         }
         else if (isImage)
         {
@@ -441,13 +470,23 @@ namespace krys::web::painting
         }
         else if (isText)
         {
-          PaintSVGText(contentContext, fragment, scope, deviceScaleFactor);
+          PaintSVGText(contentContext, fragment, ownScope, deviceScaleFactor);
         }
         else
         {
-          auto contentScope = ScopeInSpace(scope, fragment.Transform);
-          contentScope.IsTransformed |=
-            fragment.Type != SVGFragmentType::Viewport && !fragment.Transform.IsIdentity();
+          auto contentScope = ScopeInSpace(ownScope, fragment.Transform);
+          if (fragment.Type == SVGFragmentType::Use)
+          {
+            contentScope.PaintContext =
+              SVGPaintContext {&fragment, {}, ownScope.PaintContext ? &*ownScope.PaintContext : nullptr};
+          }
+          else if (isForeign)
+          {
+            contentScope.PaintContext = null;
+          }
+          contentScope.IsTransformed |= fragment.Type == SVGFragmentType::Viewport
+                                          ? !fragment.ViewportTransform.IsIdentity()
+                                          : !fragment.Transform.IsIdentity();
           (isForeign ? PaintForeignContent : PaintSVGChildren)(contentContext, fragment, contentScope,
                                                                deviceScaleFactor);
         }
@@ -621,7 +660,7 @@ namespace krys::web::painting
     context.SetCompositeOperation(CompositeOperator::SourceOver);
     context.Clip(SVGMaskRegion(mask, box));
     context.ConcatTransform(SVGContentTransformIn(mask, box));
-    PaintSVGChildren(context, mask, scope, deviceScaleFactor);
+    PaintSVGChildren(context, mask, scope.WithoutPaintContext(), deviceScaleFactor);
     context.EndTransparencyLayer();
   }
 

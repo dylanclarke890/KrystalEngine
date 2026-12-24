@@ -243,6 +243,10 @@ namespace krys::web::svg
   /// @see https://svgwg.org/svg2-draft/paths.html#ArcOutOfRangeParameters
   KRYS_NODISCARD List<NormalisedPathSegment> Normalise(Span<const PathSegment> segments) noexcept;
 
+  /// @brief Appends what @p segment becomes at @p cursor, which stays where it is, when normalised.
+  void AppendNormalised(List<NormalisedPathSegment> &result, const PathCursor &cursor,
+                        const PathSegment &segment) noexcept;
+
   /// @brief The path @p segments make.
   KRYS_NODISCARD Path BuildPath(Span<const PathSegment> segments) noexcept;
 }

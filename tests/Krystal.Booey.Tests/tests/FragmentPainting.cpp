@@ -7978,4 +7978,78 @@ namespace krys::boo::tests
       CheckSceneIs("svg-text-highlights", 0, highlighted.first, reference.second, SVGTextTolerance);
     }
   }
+
+  TEST_CASE("FragmentPainting: context-fill and context-stroke in what a use element draws",
+            "[FragmentPainting][svg:SpecifyingPaint]")
+  {
+    CheckScenesPaintLike(
+      "svg-use-context-paint",
+      {{u8R"html(<svg width="280" height="180" style="display:block;background:#eee"><defs>)html"
+        u8R"html(<linearGradient id="g"><stop stop-color="red"/><stop offset="1" stop-color="blue"/>)html"
+        u8R"html(</linearGradient><rect id="a" width="40" height="40" fill="context-stroke" )html"
+        u8R"html(stroke="context-fill" stroke-width="4"/><use id="b" href="#a" fill="context-stroke" )html"
+        u8R"html(stroke="#3a6"/><g id="c" color="green"><rect width="30" height="30" )html"
+        u8R"html(fill="context-fill"/></g><g id="d"><rect width="40" height="20" )html"
+        u8R"html(fill="context-fill"/><g transform="translate(60) scale(2)">)html"
+        u8R"html(<rect width="20" height="10" fill="context-fill"/></g></g></defs>)html"
+        u8R"html(<use href="#a" x="10" y="10" fill="#238" stroke="#c35"/>)html"
+        u8R"html(<use href="#b" x="70" y="10" fill="#238" stroke="#c35"/>)html"
+        u8R"html(<use href="#c" x="130" y="10" color="#c35" fill="currentcolor"/>)html"
+        u8R"html(<rect x="190" y="10" width="40" height="40" fill="context-fill" )html"
+        u8R"html(stroke="context-stroke"/><use href="#d" x="10" y="80" fill="url(#g)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" x2="110">)html"
+        u8R"html(<stop stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient>)html"
+        u8R"html(<rect x="10" y="10" width="40" height="40" fill="#c35" stroke="#238" )html"
+        u8R"html(stroke-width="4"/><rect x="70" y="10" width="40" height="40" fill="#3a6" )html"
+        u8R"html(stroke="#c35" stroke-width="4"/><rect x="130" y="10" width="30" height="30" )html"
+        u8R"html(fill="green"/><path d="M10 80h40v20H10zM70 80h40v20H70z" fill="url(#g)"/></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG markers take the paint and stroke width of what they're on",
+            "[FragmentPainting][svg:MarkerElement]")
+  {
+    CheckScenesPaintLike(
+      "svg-marker-context",
+      {{u8R"html(<svg width="280" height="180" style="display:block;background:#eee"><defs>)html"
+        u8R"html(<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="200">)html"
+        u8R"html(<stop stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient>)html"
+        u8R"html(<marker id="m" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" )html"
+        u8R"html(refX="10" refY="10" orient="auto"><rect width="20" height="10" )html"
+        u8R"html(fill="context-fill"/><rect y="10" width="20" height="10" fill="context-stroke"/>)html"
+        u8R"html(</marker></defs><path d="M20 40H120V100" fill="url(#g)" fill-opacity=".5" )html"
+        u8R"html(stroke="#3a6" stroke-width="2" marker-end="url(#m)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="200">)html"
+        u8R"html(<stop stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient>)html"
+        u8R"html(<path d="M20 40H120V100" fill="url(#g)" fill-opacity=".5" stroke="#3a6" )html"
+        u8R"html(stroke-width="2"/><path d="M120 90h10v20h-10z" fill="url(#g)"/>)html"
+        u8R"html(<path d="M110 90h10v20h-10z" fill="#3a6"/></svg>)html"},
+       {u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<marker id="m" refY="5" orient="0" markerWidth="10" markerHeight="10">)html"
+        u8R"html(<rect width="10" height="10" fill="#238"/></marker>)html"
+        u8R"html(<path d="M1 5h1" vector-effect="non-scaling-stroke" stroke="none" stroke-width="5" )html"
+        u8R"html(marker-start="url(#m)" transform="scale(10)"/><path d="M10 60h10" stroke="none" )html"
+        u8R"html(stroke-width="5" marker-start="url(#m)"/></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<path d="M10 25h50v50H10zM10 35h50v50H10z" fill="#238"/></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: an inner svg element is transformed with its viewport",
+            "[FragmentPainting][svg:TransformProperty]")
+  {
+    CheckScenesPaintLike(
+      "svg-inner-transform",
+      {{u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<svg x="20" y="10" width="40" height="30" viewBox="0 0 20 15" )html"
+        u8R"html(transform="translate(50 20) scale(2)"><rect width="30" height="15" fill="#238"/>)html"
+        u8R"html(</svg><svg x="200" y="100" width="40" height="20" style="transform:rotate(90deg);)html"
+        u8R"html(transform-box:fill-box;transform-origin:center">)html"
+        u8R"html(<rect width="40" height="20" fill="#c35"/></svg>)html"
+        u8R"html(<svg transform="scale(.5)" overflow="visible"><path d="M20 240h40" stroke="#3a6" )html"
+        u8R"html(stroke-width="10" vector-effect="non-scaling-stroke"/></svg></svg>)html",
+        u8R"html(<svg width="280" height="180" style="display:block;background:#eee">)html"
+        u8R"html(<path d="M90 40h80v60H90z" fill="#238"/><path d="M210 90h20v40h-20z" fill="#c35"/>)html"
+        u8R"html(<path d="M10 115h20v10H10z" fill="#3a6"/></svg>)html"}});
+  }
 }

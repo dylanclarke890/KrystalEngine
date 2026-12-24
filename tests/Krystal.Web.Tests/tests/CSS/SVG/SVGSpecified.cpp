@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ConsumerTestUtils.hpp"
+#include "Krystal.Web/CSS/FillStroke/Specified/SVGPaint.hpp"
 #include "Krystal.Web/CSS/SVG/Specified/PaintOrder.hpp"
 
 namespace krys::web::css::tests
@@ -21,5 +22,14 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::PaintOrder>(u8"fill fill") == "<null>");
     CHECK(ParseToText<specified::PaintOrder>(u8"fill normal") == "<null>");
     CHECK(ParseToText<specified::PaintOrder>(u8"auto") == "<null>");
+  }
+
+  TEST_CASE("SVGPaint: parsing", "[CSS][SVG][svg:SpecifyingPaint]")
+  {
+    CHECK(ParseToText<specified::SVGPaint>(u8"none") == "none");
+    CHECK(ParseToText<specified::SVGPaint>(u8"context-fill") == "context-fill");
+    CHECK(ParseToText<specified::SVGPaint>(u8"context-stroke") == "context-stroke");
+    CHECK(ParseToText<specified::SVGPaint>(u8"context-fill none") == "<partial>");
+    CHECK(ParseToText<specified::SVGPaint>(u8"url(#a) context-fill") == "<partial>");
   }
 }

@@ -36,7 +36,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  // NOTE: `context-fill` and `context-stroke` are not implemented.
   /// @see https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
   struct SVGPaint
   {
@@ -74,6 +73,14 @@ namespace krys::web::css::computed
 
     SVGPaint(UrlColor &&value) noexcept
         : _type {Type::UrlColor}, _url {krys::move(value.Url)}, _color {krys::move(value.Color)}
+    {
+    }
+
+    SVGPaint(keywords::ContextFill) noexcept : _type {Type::ContextFill}
+    {
+    }
+
+    SVGPaint(keywords::ContextStroke) noexcept : _type {Type::ContextStroke}
     {
     }
 
@@ -117,6 +124,23 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool IsUrlColor() const noexcept
     {
       return _type == Type::UrlColor;
+    }
+
+    KRYS_NODISCARD bool IsContextFill() const noexcept
+    {
+      return _type == Type::ContextFill;
+    }
+
+    KRYS_NODISCARD bool IsContextStroke() const noexcept
+    {
+      return _type == Type::ContextStroke;
+    }
+
+    /// @brief Whether it's the paint of the context element: the `<use>` or the shape with markers that
+    /// what's painted is drawn for.
+    KRYS_NODISCARD bool IsContext() const noexcept
+    {
+      return IsContextFill() || IsContextStroke();
     }
 
     KRYS_NODISCARD bool HasColor() const noexcept
@@ -176,11 +200,13 @@ namespace krys::web::css::computed
 
       switch (_type)
       {
-        case Type::None:     return visitor(keywords::None {});
-        case Type::Color:    return visitor(_color);
-        case Type::Url:      return visitor(_url);
-        case Type::UrlNone:  return visitor(UrlNone {_url, keywords::None {}});
-        case Type::UrlColor: return visitor(UrlColor {_url, _color});
+        case Type::None:          return visitor(keywords::None {});
+        case Type::Color:         return visitor(_color);
+        case Type::Url:           return visitor(_url);
+        case Type::UrlNone:       return visitor(UrlNone {_url, keywords::None {}});
+        case Type::UrlColor:      return visitor(UrlColor {_url, _color});
+        case Type::ContextFill:   return visitor(keywords::ContextFill {});
+        case Type::ContextStroke: return visitor(keywords::ContextStroke {});
       }
       krys_unreachable();
     }
@@ -200,6 +226,8 @@ namespace krys::web::css::computed
       Url,
       UrlNone,
       UrlColor,
+      ContextFill,
+      ContextStroke,
     };
 
     Type _type;

@@ -883,7 +883,6 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/SVG/Legacy/LegacyRenderSVGRoot.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGShape.cpp
   tests/Rendering/SVG/RenderSVGText.cpp
-  tests/Rendering/SVG/SVGMarkerData.cpp
   tests/Rendering/SVG/SVGRenderingContext.cpp
   tests/Rendering/Tables/CollapsedBorder.cpp
   tests/Rendering/Tables/RenderTable.cpp
@@ -934,6 +933,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Properties/AnimatedProperty.cpp
   tests/SVG/Internals/ElementFactory.cpp
   tests/SVG/Length.cpp
+  tests/SVG/MarkerPositions.cpp
   tests/SVG/Internals/ParserUtilities.cpp
   tests/SVG/PreserveAspectRatio.cpp
   tests/SVG/Properties/PropertyOwnerRegistry.cpp

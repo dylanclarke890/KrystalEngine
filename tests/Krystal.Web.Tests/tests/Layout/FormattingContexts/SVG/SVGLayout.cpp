@@ -1,4 +1,5 @@
-﻿#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_approx.hpp"
+#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
@@ -514,8 +515,8 @@ namespace krys::web::layout::tests
         u8R"html(idth=5 height=5 /></svg><svg viewBox="0 0 10 0"><rect width=5 height=5 /></svg)html"
         u8R"html(></svg>)html");
       CheckSVGContentMatchesRenderTree(
-        u8R"html(<svg width=100 height=80><svg x=10 y=20 width=30 height=40 transform="rotate(2)html"
-        u8R"html(0)"><rect width="50%" height=10 /></svg><svg width=0 height=10><rect width=5 h)html"
+        u8R"html(<svg width=100 height=80><svg x=10 y=20 width=30 height=40>)html"
+        u8R"html(<rect width="50%" height=10 /></svg><svg width=0 height=10><rect width=5 h)html"
         u8R"html(eight=5 /></svg></svg>)html");
       CheckSVGContentMatchesRenderTree(
         u8R"html(<svg width=100 height=80 viewBox="0 0 50 50"><svg x=5% y=10% width=50% height=)html"
@@ -802,7 +803,7 @@ namespace krys::web::layout::tests
       CheckSVGContentMatchesRenderTree(
         u8R"html(<svg width=100 height=80><g transform="translate(5 5)" style="transform-box:fi)html"
         u8R"html(ll-box;transform-origin:center;scale:2"><rect x=10 y=10 width=20 height=20 /><)html"
-        u8R"html(circle r=5 /></g><svg x=5 y=5 width=20 height=20 style="rotate:45deg"><rect wi)html"
+        u8R"html(circle r=5 /></g><svg x=5 y=5 width=20 height=20><rect wi)html"
         u8R"html(dth=5 height=5 /></svg></svg>)html");
     }
 
@@ -894,6 +895,20 @@ namespace krys::web::layout::tests
     body at (0,0) size 800x400
       svg at (0,0) size 800x400
 )");
+    }
+
+    SECTION("an inner svg is transformed")
+    {
+      auto svg = SVGFixture(
+        u8R"html(<svg width=100 height=80><svg id=scaled x=10 y=20 width=30 height=40 viewBox="0 0 15 20" )html"
+        u8R"html(transform="translate(5 6) scale(2)"></svg><svg id=turned width=20 height=20 )html"
+        u8R"html(style="rotate:90deg;transform-origin:50% 50%"></svg></svg>)html");
+      CHECK(svg[u8"scaled"].Transform.MapPoint(PointF(0, 0)) == PointF(25, 46));
+      CHECK(svg[u8"scaled"].Transform.MapPoint(PointF(1, 1)) == PointF(29, 50));
+      // Its reference box is the viewport it's in.
+      auto corner = svg[u8"turned"].Transform.MapPoint(PointF(0, 0));
+      CHECK(corner.X() == Catch::Approx(90));
+      CHECK(corner.Y() == Catch::Approx(-10));
     }
 
     SECTION("a height of 0 is a natural height")
@@ -1495,6 +1510,10 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
       CheckSVGImages(
         {{u8R"html(href=file:///ratio.svg)html", "0,0 300x150 shows 0,0 300x150 as 300x150"},
          {u8R"html(href=file:///ratio.svg width=80)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         // Limits, which Chrome ignores, keep the ratio where a side is automatic.
+         {u8R"html(href=file:///ratio.svg style="max-width:80px")html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
+         {u8R"html(href=file:///ratio.svg style="max-height:40px")html",
+          "0,0 80x40 shows 0,0 80x40 as 80x40"},
          {u8R"html(href=file:///ratio.svg height=40)html", "0,0 80x40 shows 0,0 80x40 as 80x40"},
          {u8R"html(href=file:///both.svg)html", "0,0 100x100 shows 0,0 100x100 as 100x100"},
          {u8R"html(href=file:///both.svg width=80)html", "0,0 80x80 shows 0,0 80x80 as 80x80"},
@@ -1818,7 +1837,7 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     {
       auto svg = SVGFixture(
         u8R"html(<svg width=280 height=180><foreignObject x=10 y=20 width=100 height=60 id=f )html"
-        u8R"html(style="padding:5px;border:2px solid;margin:9px;min-width:200px;max-height:5px;)html"
+        u8R"html(style="padding:5px;border:2px solid;margin:9px;)html"
         u8R"html(float:left;box-sizing:content-box"><div style="height:50%"></div></foreignObject>)html"
         u8R"html(<foreignObject x=0 y=0 width=100 height=60 id=g style="padding:10%"><div>ab</div>)html"
         u8R"html(</foreignObject></svg>)html");
@@ -1923,8 +1942,11 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
 
   TEST_CASE("SVGLayout: the geometry of foreign objects", "[Layout][SVGLayout][svg:Sizing]")
   {
-    constexpr auto Cases = Array<SVGImageCase, 12> {
+    constexpr auto Cases = Array<SVGImageCase, 15> {
       {{u8R"html(x=10 y=20 width=30 height=40)html", "10,20 30x40"},
+       {u8R"html(width=30 height=40 style="min-width:50px;max-height:10%")html", "0,0 50x10"},
+       {u8R"html(width=30 height=40 style="max-width:10px;min-width:20px")html", "0,0 20x40"},
+       {u8R"html(height=40 style="min-width:25px;max-height:min-content")html", "0,0 25x40"},
        {u8R"html(x=10 y=20 width=30 height=40 style="x:1px;y:2px;width:3px;height:4px")html", "1,2 3x4"},
        {u8R"html(x=5% y=10% width=25% height=50%)html", "10,10 50x50"},
        {u8R"html(style="x:calc(10% + 1px);y:1em;width:2em;height:calc(100% - 20px)")html", "21,10 20x80"},
@@ -1971,5 +1993,18 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
     CHECK(SVGRectText(svg[u8"image"].Viewport) == "7,0 10x30");
     CHECK(SVGRectText(svg[u8"use"].Children[0].Viewport) == "0,0 50x30");
     CHECK(svg[u8"use"].Transform == AffineTransform::CreateTranslation({5, 0}));
+  }
+
+  TEST_CASE("SVGLayout: rectangles within their minimum and maximum sizes", "[Layout][SVGLayout][svg:Sizing]")
+  {
+    auto svg = SVGFixture(
+      u8R"html(<svg width=200 height=100><rect id=a x=1 y=2 width=30 height=40 style="max-width:10%;min-height:60px"/>)html"
+      u8R"html(<rect id=b width=30 height=40 style="max-width:10px;min-width:15px"/>)html"
+      u8R"html(<rect id=c style="min-width:5px;min-height:6px"/>)html"
+      u8R"html(<rect id=d width=30 height=40 style="max-width:min-content;max-height:none"/></svg>)html");
+    CHECK(svg.BoundsOf(u8"a") == "1,2 20x60");
+    CHECK(svg.BoundsOf(u8"b") == "0,0 15x40");
+    CHECK(svg.BoundsOf(u8"c") == "0,0 5x6");
+    CHECK(svg.BoundsOf(u8"d") == "0,0 30x40");
   }
 }

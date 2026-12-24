@@ -11,8 +11,22 @@
 
 namespace krys::web::svg
 {
+  namespace
+  {
+    /// @brief @p url without the whitespace around it, which isn't part of it.
+    /// @see https://svgwg.org/svg2-draft/linking.html#processingURL
+    KRYS_NODISCARD DOMStringView StripReference(DOMStringView url) noexcept
+    {
+      constexpr auto whitespace = DOMStringView(u8" \t\n\f\r");
+      auto start = url.find_first_not_of(whitespace);
+      return start == DOMStringView::npos ? DOMStringView {}
+                                          : url.substr(start, url.find_last_not_of(whitespace) + 1 - start);
+    }
+  }
+
   bool IsExternalReference(DOMStringView url, const Document &document) noexcept
   {
+    url = StripReference(url);
     if (url.starts_with(u8'#'))
     {
       return false;
@@ -22,6 +36,7 @@ namespace krys::web::svg
 
   DOMStringAtom FragmentIdentifier(DOMStringView url, const Document &document) noexcept
   {
+    url = StripReference(url);
     auto start = url.find(u8'#');
     if (start == DOMStringView::npos || IsExternalReference(url, document))
     {
@@ -48,6 +63,7 @@ namespace krys::web::svg
   ReferenceTarget TargetElement(DOMStringView url, const DocumentOrShadowRoot &treeScope,
                                 Document *externalDocument) noexcept
   {
+    url = StripReference(url);
     auto start = url.find(u8'#');
     if (start == DOMStringView::npos)
     {

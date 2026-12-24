@@ -26,6 +26,18 @@ namespace krys::web::svg::tests
     CHECK(IsExternalReference(u8"https://example.com/a.svg#target", *document));
   }
 
+  TEST_CASE("UrlReferences: whitespace around a reference isn't part of it",
+            "[SVG][UrlReferences][svg:processingURL]")
+  {
+    auto document = ResolverFixture::Parse(u8"<svg><g id=target /></svg>");
+    CHECK(FragmentIdentifier(u8" \n#target\t ", *document) == u8"target");
+    CHECK_FALSE(IsExternalReference(u8" #target ", *document));
+    CHECK(TargetElement(u8" #target ", document->TreeScope()).Element
+          == document->GetElementById(u8"target"));
+    CHECK_FALSE(TargetElement(u8" # target ", document->TreeScope()).Element);
+    CHECK(FragmentIdentifier(u8"  ", *document) == u8"");
+  }
+
   TEST_CASE("UrlReferences: references compare with the document base URL",
             "[SVG][UrlReferences][svg:processingURL-absolute]")
   {
@@ -69,7 +81,8 @@ namespace krys::web::svg::tests
   TEST_CASE("SVGURIReference: href and xlink:href", "[SVG][SVGURIReference][svg:XLinkRefAttrs]")
   {
     auto document = ResolverFixture::Parse(u8"<svg><linearGradient id=g xlink:href='#a' /></svg>");
-    auto &gradient = Downcast<SVGLinearGradientElement>(Downcast<SVGElement>(*document->GetElementById(u8"g")));
+    auto &gradient =
+      Downcast<SVGLinearGradientElement>(Downcast<SVGElement>(*document->GetElementById(u8"g")));
     CHECK(gradient.Href() == u8"#a");
 
     // `href` wins over `xlink:href`, which is used again once `href` goes.

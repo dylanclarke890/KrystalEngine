@@ -2007,7 +2007,6 @@
         "computed-style-type": "css::computed::SVGPaint",
         "color-property": true,
         "specified-type": "css::specified::SVGPaint",
-        "specified-type-comment": "Current spec grammar is 'none | <color> | [ <url> [ none | <color> ]? ] | context-fill | context-stroke'",
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       }
     },
@@ -3335,7 +3334,6 @@
         "computed-style-type": "css::computed::SVGPaint",
         "color-property": true,
         "specified-type": "css::specified::SVGPaint",
-        "specified-type-comment": "Current spec grammar is 'none | <color> | [ <url> [ none | <color> ]? ] | context-fill | context-stroke'",
         "comment": "Also specified (with different grammar) in CSS Fill and Stroke Module Level 3"
       }
     },

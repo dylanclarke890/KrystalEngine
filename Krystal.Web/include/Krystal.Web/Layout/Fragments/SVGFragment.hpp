@@ -10,7 +10,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGMarkerData.hpp"
+#include "Krystal.Web/SVG/MarkerPositions.hpp"
 
 namespace krys::web::css
 {
@@ -103,7 +103,7 @@ namespace krys::web::layout
     List<PointF> ZeroLengthSubpaths;
 
     /// @brief Its vertices and the directions there, in order, if it might have markers on them.
-    List<MarkerPosition> MarkerPositions;
+    List<svg::MarkerPosition> MarkerPositions;
   };
 
   /// @brief A path that what's painted is clipped to.
@@ -191,6 +191,10 @@ namespace krys::web::layout
     /// `<svg>`, relative to its border box, less the zoom); or an `<image>`'s or `<foreignObject>`'s
     /// positioning rectangle, in its own.
     RectF Viewport;
+
+    /// @brief What takes the space an inner `<svg>`'s viewport is in to its parent's user space: the
+    /// `<svg>`'s `transform`.
+    AffineTransform ViewportTransform;
 
     /// @brief The size of the viewport it's in, in its user space, whose origin that's at: its `view-box`.
     SizeF NearestViewport;

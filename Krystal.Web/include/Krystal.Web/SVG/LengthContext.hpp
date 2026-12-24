@@ -16,6 +16,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
+  class ComputedStyle;
   class ToLengthConversionData;
   struct ZoomFactor;
 }
@@ -88,6 +89,13 @@ namespace krys::web::svg
 
     KRYS_NODISCARD float ValueForLength(const css::computed::StrokeWidth &, css::ZoomFactor usedZoom,
                                         LengthDirection = LengthDirection::Unspecified) const noexcept;
+
+    /// @brief @p length, a width or height, within the `min-width` and `max-width`, or `min-height` and
+    /// `max-height`, of @p style. Sizing keywords don't limit it.
+    /// @param direction Which of those it is.
+    /// @see https://svgwg.org/svg2-draft/geometry.html#Sizing
+    KRYS_NODISCARD float WithinLimits(float length, const css::ComputedStyle &style,
+                                      LengthDirection direction) const noexcept;
 
     /// @brief How many user units one @p unit is; null if that can't be resolved here.
     KRYS_NODISCARD Maybe<float> UserUnitsPer(css::LengthPercentageUnit unit,

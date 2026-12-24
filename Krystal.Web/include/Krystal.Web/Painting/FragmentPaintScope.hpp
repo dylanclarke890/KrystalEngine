@@ -3,6 +3,7 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 
@@ -14,11 +15,26 @@ namespace krys::web::dom
 namespace krys::web::layout
 {
   class SVGBoxEffects;
+  struct SVGFragment;
 }
 
 namespace krys::web::painting
 {
   struct FragmentSelectionStates;
+
+  /// @brief The element whose paint `context-fill` and `context-stroke` are, in what's drawn for it.
+  /// @see https://svgwg.org/svg2-draft/painting.html#TermContextElement
+  struct SVGPaintContext
+  {
+    /// @brief The `<use>`, or the shape that has the marker.
+    const layout::SVGFragment *Element {nullptr};
+
+    /// @brief What takes its user space to the one that's painted in.
+    AffineTransform Space;
+
+    /// @brief The context that the element itself is in, in its user space, or null if it's in none.
+    const SVGPaintContext *Outer {nullptr};
+  };
 
   /// @brief What painting a fragment tree needs throughout.
   struct FragmentPaintScope
@@ -56,5 +72,16 @@ namespace krys::web::painting
 
     /// @brief The boxes painted as groups to keep what blends in them from what's under them.
     const HashSet<const layout::Box *> *IsolatedBoxes {nullptr};
+
+    /// @brief The context element of the SVG content that's painted, if it has one.
+    Maybe<SVGPaintContext> PaintContext;
+
+    /// @brief This for something else that what's painted refers to, which isn't in its context.
+    KRYS_NODISCARD FragmentPaintScope WithoutPaintContext() const noexcept
+    {
+      auto scope = *this;
+      scope.PaintContext = null;
+      return scope;
+    }
   };
 }

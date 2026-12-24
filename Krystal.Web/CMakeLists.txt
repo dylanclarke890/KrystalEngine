@@ -4236,7 +4236,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/SVG/RenderSVGText.hpp
   include/Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp
   include/Krystal.Web/Rendering/SVG/RenderSVGTSpan.hpp
-  include/Krystal.Web/Rendering/SVG/SVGMarkerData.hpp
   include/Krystal.Web/Rendering/SVG/SVGPathData.hpp
   include/Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp
   include/Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp
@@ -4541,6 +4540,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/ImageElementLoader.hpp
   include/Krystal.Web/SVG/Length.hpp
   include/Krystal.Web/SVG/LengthContext.hpp
+  include/Krystal.Web/SVG/MarkerPositions.hpp
   include/Krystal.Web/SVG/LightSourceElement.hpp
   include/Krystal.Web/SVG/Properties/ListInterface.hpp
   include/Krystal.Web/SVG/MarkerTypes.hpp
@@ -4704,6 +4704,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/ImageElementLoader.cpp
   src/SVG/Length.cpp
   src/SVG/LengthContext.cpp
+  src/SVG/MarkerPositions.cpp
   src/SVG/LightSourceElement.cpp
   src/SVG/Internals/ParserUtilities.cpp
   src/SVG/PathData.cpp

@@ -10,6 +10,7 @@
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/SVGInkBounds.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
@@ -66,7 +67,7 @@ namespace krys::web::painting
       }
       else
       {
-        PaintSVGFragment(buffer->Context(), *image.Element, scope, deviceScaleFactor);
+        PaintSVGFragment(buffer->Context(), *image.Element, scope.WithoutPaintContext(), deviceScaleFactor);
       }
       value.Source = SourceImage {Ref<ImageBuffer>(buffer)};
       value.SourceRect = bounds;

@@ -129,8 +129,12 @@ namespace krys::web
     {
       auto usedZoom = style.UsedZoomForLength();
       auto size =
-        SizeF {lengthContext.ValueForLength(style.Width(), usedZoom, svg::LengthDirection::Horizontal),
-               lengthContext.ValueForLength(style.Height(), usedZoom, svg::LengthDirection::Vertical)};
+        SizeF {lengthContext.WithinLimits(
+                 lengthContext.ValueForLength(style.Width(), usedZoom, svg::LengthDirection::Horizontal),
+                 style, svg::LengthDirection::Horizontal),
+               lengthContext.WithinLimits(
+                 lengthContext.ValueForLength(style.Height(), usedZoom, svg::LengthDirection::Vertical),
+                 style, svg::LengthDirection::Vertical)};
 
       if (size.IsEmpty())
       {

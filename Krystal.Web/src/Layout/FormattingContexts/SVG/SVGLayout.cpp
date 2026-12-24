@@ -258,6 +258,10 @@ namespace krys::web::layout
         SVGFragment fragment;
         fragment.GeneratingBox = ShareCheckedPtr(&box);
         fragment.Type = *SVGFragmentTypeOf(element, box.Style().Display());
+        if (fragment.Type == SVGFragmentType::Container && StandsForUse(element))
+        {
+          fragment.Type = SVGFragmentType::Use;
+        }
         fragment.NearestViewport = viewport;
         switch (fragment.Type)
         {
@@ -297,10 +301,13 @@ namespace krys::web::layout
             const auto &height =
               isUsed && parent.Style().Height().IsSpecified() ? parent.Style().Height() : style.Height();
             fragment.Viewport = {PositionOf(style, lengths),
-                                 SizeOf(width, height, style.UsedZoomForLength(), lengths, {}, viewport)};
+                                 SizeOf(width, height, style.UsedZoomForLength(), lengths, viewport)};
             auto contentTransform = LayOutViewportContent(fragment, svg);
-            fragment.Transform =
+            auto inParent =
               AffineTransform::CreateTranslation(ToSizeF(fragment.Viewport.Location())) * contentTransform;
+            // Its transform moves its viewport too.
+            fragment.ViewportTransform = LocalTransform(fragment, element, inParent);
+            fragment.Transform = fragment.ViewportTransform * inParent;
             break;
           }
           case SVGFragmentType::Shape:
@@ -348,12 +355,19 @@ namespace krys::web::layout
 
       /// @brief The transform its transform properties and attribute give @p fragment, whose bounds are laid
       /// out.
+      /// @param content What takes the space those are in to the one that's transformed.
       KRYS_NODISCARD static AffineTransform LocalTransform(const SVGFragment &fragment,
-                                                           const SVGElement &element) noexcept
+                                                           const SVGElement &element,
+                                                           const AffineTransform &content = {}) noexcept
       {
         const auto &style = fragment.GeneratingBox->Style();
-        auto data = TransformOperationData(
-          ReferenceBoxOf(fragment, css::computed::ToGeometryBox(style.TransformBox())), null, true);
+        auto box = css::computed::ToGeometryBox(style.TransformBox());
+        auto reference = ReferenceBoxOf(fragment, box);
+        if (box != css::computed::GeometryBox::ViewBox)
+        {
+          reference = content.MapRect(reference);
+        }
+        auto data = TransformOperationData(reference, null, true);
         data.Zoom = style.UsedZoomForLength();
         return Downcast<SVGGraphicsElement>(element).AnimatedLocalTransform(style, data);
       }
@@ -404,14 +418,9 @@ namespace krys::web::layout
           shape.Path = path;
         }
         LayOutStroke(shape, path, element, style, lengths);
-        if (css::computed::HasMarkers(style) && element.SupportsMarkers())
+        if (css::computed::HasMarkers(style))
         {
-          auto finder = SVGMarkerData(shape.MarkerPositions, false);
-          for (const auto &segment : path.PaintPath().Segments())
-          {
-            SVGMarkerData::UpdateFromPathSegment(finder, segment);
-          }
-          finder.PathIsDone();
+          shape.MarkerPositions = svg::MarkerPositionsOf(element, style, lengths);
         }
       }
 
@@ -457,21 +466,54 @@ namespace krys::web::layout
                 lengths.ValueForLength(style.Y(), zoom, svg::LengthDirection::Vertical)};
       }
 
-      /// @brief How large @p width and @p height make an `<svg>` in another, an `<image>` or a
-      /// `<foreignObject>`: what isn't given is @p natural's, or else @p automatic's.
+      /// @brief How large @p width and @p height make an `<svg>` in another: what isn't given is
+      /// @p automatic's.
       /// @see https://svgwg.org/svg2-draft/geometry.html#Sizing
       KRYS_NODISCARD static SizeF SizeOf(const css::computed::PreferredSize &width,
                                          const css::computed::PreferredSize &height, css::ZoomFactor zoom,
-                                         const svg::LengthContext &lengths,
-                                         const ImageNaturalDimensions &natural, SizeF automatic) noexcept
+                                         const svg::LengthContext &lengths, SizeF automatic) noexcept
       {
         // The sizing keywords are all as `auto` is.
         auto given = [&](const css::computed::PreferredSize &size, svg::LengthDirection direction)
         {
           return size.IsSpecified() ? Maybe<float>(lengths.ValueForLength(size, zoom, direction)) : null;
         };
-        return natural.SizeFor(given(width, svg::LengthDirection::Horizontal),
-                               given(height, svg::LengthDirection::Vertical), automatic);
+        return {given(width, svg::LengthDirection::Horizontal).value_or(automatic.Width()),
+                given(height, svg::LengthDirection::Vertical).value_or(automatic.Height())};
+      }
+
+      /// @brief How large @p style makes an `<image>` or a `<foreignObject>`, within the limits it sets. A
+      /// side that isn't given keeps the ratio of @p natural to one that's limited, if there's one.
+      /// @see https://svgwg.org/svg2-draft/geometry.html#Sizing
+      KRYS_NODISCARD static SizeF LimitedSizeOf(const css::ComputedStyle &style,
+                                                const svg::LengthContext &lengths,
+                                                const ImageNaturalDimensions &natural,
+                                                SizeF automatic) noexcept
+      {
+        auto zoom = style.UsedZoomForLength();
+        auto limited = [&](float length, svg::LengthDirection direction)
+        {
+          return lengths.WithinLimits(length, style, direction);
+        };
+        auto given = [&](const css::computed::PreferredSize &size, svg::LengthDirection direction)
+        {
+          return size.IsSpecified()
+                   ? Maybe<float>(limited(lengths.ValueForLength(size, zoom, direction), direction))
+                   : null;
+        };
+        auto width = given(style.Width(), svg::LengthDirection::Horizontal);
+        auto height = given(style.Height(), svg::LengthDirection::Vertical);
+        auto size = natural.SizeFor(width, height, automatic);
+        if (auto within = limited(size.Width(), svg::LengthDirection::Horizontal); within != size.Width())
+        {
+          width = within;
+          size = natural.SizeFor(width, height, automatic);
+        }
+        if (auto within = limited(size.Height(), svg::LengthDirection::Vertical); within != size.Height())
+        {
+          size = natural.SizeFor(width, within, automatic);
+        }
+        return {limited(size.Width(), svg::LengthDirection::Horizontal), size.Height()};
       }
 
       /// @see https://svgwg.org/svg2-draft/embedded.html#Placement
@@ -487,9 +529,8 @@ namespace krys::web::layout
         auto url = element.NodeDocument().CompleteUrl(element.ImageSourceUrl().value_or(DOMString {}));
         auto natural = image ? NaturalDimensionsOf(*image, style, url) : ImageNaturalDimensions {};
         fragment.Viewport = {PositionOf(style, lengths),
-                             SizeOf(style.Width(), style.Height(), style.UsedZoomForLength(), lengths,
-                                    hasLoaded ? natural : ImageNaturalDimensions {},
-                                    hasLoaded ? SizeF(300, 150) : SizeF {})};
+                             LimitedSizeOf(style, lengths, hasLoaded ? natural : ImageNaturalDimensions {},
+                                           hasLoaded ? SizeF(300, 150) : SizeF {})};
         if (fragment.Viewport.IsEmpty())
         {
           return;
@@ -511,9 +552,7 @@ namespace krys::web::layout
       void LayOutForeignObject(SVGFragment &fragment, const svg::LengthContext &lengths) noexcept
       {
         const auto &style = fragment.GeneratingBox->Style();
-        fragment.Viewport = {
-          PositionOf(style, lengths),
-          SizeOf(style.Width(), style.Height(), style.UsedZoomForLength(), lengths, {}, SizeF {})};
+        fragment.Viewport = {PositionOf(style, lengths), LimitedSizeOf(style, lengths, {}, SizeF {})};
         if (fragment.Viewport.IsEmpty())
         {
           return;
@@ -931,7 +970,8 @@ namespace krys::web::layout
           // The outermost `<svg>`'s are its box's.
           references.Effects = FindEffects(style, treeScope);
         }
-        if (fragment.Type == SVGFragmentType::Shape)
+        // A `<use>`'s are for what's drawn for it, which may be painted with them.
+        if (fragment.Type == SVGFragmentType::Shape || fragment.Type == SVGFragmentType::Use)
         {
           references.Fill = Find<SVGGradient, SVGPattern>(style.Fill().TryAnyUrl(), treeScope);
           references.Stroke = Find<SVGGradient, SVGPattern>(style.Stroke().TryAnyUrl(), treeScope);
@@ -1370,21 +1410,26 @@ namespace krys::web::layout
     const auto &references = *fragment.References;
     for (const auto &position : fragment.Shape.MarkerPositions)
     {
-      const auto *marker = position.Type == StartMarker ? references.MarkerStart
-                           : position.Type == MidMarker ? references.MarkerMid
-                                                        : references.MarkerEnd;
+      const auto *marker = position.Place == svg::MarkerPlace::Start ? references.MarkerStart
+                           : position.Place == svg::MarkerPlace::Mid ? references.MarkerMid
+                                                                     : references.MarkerEnd;
       if (!marker || marker->Viewport.IsEmpty() || marker->HasEmptyViewBox)
       {
         continue;
       }
       const auto &placing = std::get<SVGMarker>(marker->Resource->Value);
       auto &placed = markers.emplace_back(marker);
-      placed.Transform.Translate(ToSizeF(position.Origin));
+      placed.Transform.Translate(ToSizeF(position.Vertex));
       placed.Transform.Rotate(placing.Angle.value_or(
-        position.Type == StartMarker && placing.ReversesAtStart ? position.Angle - 180 : position.Angle));
+        position.Place == svg::MarkerPlace::Start && placing.ReversesAtStart ? position.Angle - 180
+                                                                             : position.Angle));
       if (placing.ScalesWithStroke)
       {
-        placed.Transform.Scale(fragment.Shape.Stroke.Width);
+        // A stroke that doesn't scale is as wide as this once its shape has been scaled.
+        const auto &[width, dashes, dashOffset, strokeSpace] = fragment.Shape.Stroke;
+        auto scale =
+          strokeSpace ? std::hypot(strokeSpace->XScale(), strokeSpace->YScale()) / std::numbers::sqrt2 : 1.;
+        placed.Transform.Scale(scale ? width / scale : 0.);
       }
       placed.Transform.Translate(-ToSizeF(placing.ReferencePoint));
     }

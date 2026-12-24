@@ -4,6 +4,8 @@
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
 
 namespace krys::web::painting
@@ -105,13 +107,36 @@ namespace krys::web::painting
                              const AffineTransform &space, const FragmentPaintScope &scope,
                              float deviceScaleFactor) noexcept
   {
+    if (source.Paint.IsContext())
+    {
+      if (!scope.PaintContext)
+      {
+        return null;
+      }
+      // The context element's paint, as it is there: with its box and user space. But `currentcolor` is that
+      // of what's painted, as in Chrome.
+      const auto &[element, elementSpace, outer] = *scope.PaintContext;
+      const auto &style = element->GeneratingBox->Style();
+      const auto *references = element->References.get();
+      auto isFill = source.Paint.IsContextFill();
+      auto elementScope = scope;
+      elementScope.PaintContext = outer ? Maybe(*outer) : null;
+      return SVGBrushOf(context,
+                        {.Style = source.Style,
+                         .Paint = isFill ? style.Fill() : style.Stroke(),
+                         .Server = !references ? nullptr
+                                   : isFill    ? references->Fill
+                                               : references->Stroke,
+                         .Box = element->ObjectBoundingBox.value_or(RectF {})},
+                        space * elementSpace, elementScope, deviceScaleFactor);
+    }
     if (source.Server)
     {
       const auto &resource = source.Server->Resource->Value;
       const auto *gradient = std::get_if<layout::SVGGradient>(&resource);
       auto brush = gradient ? CreateSVGBrush(*gradient, source.Box, space)
                             : CreateSVGBrush(context, std::get<layout::SVGPattern>(resource), source.Box,
-                                             space, scope, deviceScaleFactor);
+                                             space, scope.WithoutPaintContext(), deviceScaleFactor);
       if (brush)
       {
         return brush;
