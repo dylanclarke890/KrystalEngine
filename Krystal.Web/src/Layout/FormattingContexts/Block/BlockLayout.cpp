@@ -3239,7 +3239,9 @@ namespace krys::web::layout
       /// there, or null for it to be laid out there again, trimmed.
       KRYS_NODISCARD Maybe<LayoutUnit> Place(const BlockLayoutState::LineExtent &line) noexcept
       {
-        if (auto isMeasured = _measured == line.Top; (_isMeasuring || !isMeasured) && CountsTrims(line))
+        if (auto isMeasured = _measured == line.Top; (_trimsStarts || _trimsEnds) && line.HasContent
+                                                     && (_isMeasuring || !isMeasured)
+                                                     && !_flow.HasColumnHeightAt(_top + line.Top))
         {
           _isMeasuring = !isMeasured;
           if (isMeasured)
@@ -3322,17 +3324,6 @@ namespace krys::web::layout
         }
       }
 
-      /// @brief Whether balancing goes by how high @p line would be trimmed: not if it can be in a column on
-      /// its own, as in Chrome.
-      KRYS_NODISCARD bool CountsTrims(const BlockLayoutState::LineExtent &line) const noexcept
-      {
-        auto offset = _top + line.Top;
-        return (_trimsStarts || _trimsEnds) && line.HasContent && !_flow.HasColumnHeightAt(offset)
-               && offset > _flow.UnbrokenTop()
-               && AppealBefore({_lineCount, offset, line.Height, line.IsBelowFloats}, null, _firstInColumn)
-                    != BreakAppeal::Allowed;
-      }
-
       KRYS_NODISCARD LayoutUnit PlaceContent(const BlockLayoutState::LineExtent &line) noexcept
       {
         // The margin above it ends with its column.
@@ -3351,10 +3342,7 @@ namespace krys::web::layout
           _lessRoomBefore = _endTrim - (TrimsStartAt(line.Top) ? _untrimmedHeight - line.Height : 0_lu);
           _trimmedEnd = null;
         }
-        if (!_flow.HasColumnHeightAt(offset) && !CountsTrims(line))
-        {
-          _lessRoomBefore = 0_lu;
-        }
+
         auto attempt = Attempt {_lineCount, offset, line.Height, line.IsBelowFloats, _lessRoomBefore};
         _attempts.push_back(attempt);
         auto placed = Take(attempt, null);

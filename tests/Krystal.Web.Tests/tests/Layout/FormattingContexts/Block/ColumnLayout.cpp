@@ -8010,4 +8010,24 @@ namespace krys::web::layout::tests
        u8R"html(<p rects="73.328 0 53.328 60" style='orphans:2;widows:2'>ab<br>ab<br>ab</p>)html"
        u8R"html(<p rects="146.656 0 53.328 40">ab<br>ab</p></div>)html"});
   }
+
+  TEST_CASE("ColumnLayout: trimmed lines that stay together, and tall boxes with cloned borders above them",
+            "[Layout][ColumnLayout][css-inline-3:text-box-trim][css-multicol-1:cf]")
+  {
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 } .f { display: flex })html",
+      {u8R"html(<div class=c rects="0 0 200 68" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><p rects="0 0 90 35">ab<br>ab</p>)html"
+       u8R"html(<p rects="110 0 90 68" style='orphans:3;widows:3'>ab<br>ab<br>ab<br>ab</p></div>)html"});
+    // Chrome balances these 2px lower.
+    CheckColumnRects(
+      u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
+      u8R"html( widows: 1; height: 50px; column-fill: auto } p { margin: 0 } .f { display: flex })html",
+      {u8R"html(<div class=c rects="0 0 200 70" style='text-box: trim-both cap alphabetic;)html"
+       u8R"html(column-fill:balance;height:auto'><div rects="0 0 90 70 | 110 0 90 65" )html"
+       u8R"html(style='box-decoration-break:clone;border:solid;border-width:5px 0;'>)html"
+       u8R"html(<div rects="0 5 90 60" style='height:60px'></div>)html"
+       u8R"html(<p rects="110 5 90 55">ab<br>ab<br>ab</p></div></div>)html"});
+  }
 }

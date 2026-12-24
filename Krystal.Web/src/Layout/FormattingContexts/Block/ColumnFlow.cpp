@@ -330,8 +330,10 @@ namespace krys::web::layout
       }
       if (height || isFirst)
       {
+        // On its own in a column, it counts with its whole height, as in Chrome.
+        auto less = offset > _position._unbrokenTop ? lessRoomBefore : 0_lu;
         _position._minimumHeight =
-          std::max(_position._minimumHeight, offset + height - lessRoomBefore - _position._unbrokenTop);
+          std::max(_position._minimumHeight, offset + height - less - _position._unbrokenTop);
       }
       ReachTo(offset + height);
       return offset;
