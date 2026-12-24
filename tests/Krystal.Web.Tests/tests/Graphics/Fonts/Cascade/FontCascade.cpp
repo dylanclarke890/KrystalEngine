@@ -120,6 +120,17 @@ namespace krys::web::tests
     SECTION("Simplified measuring")
     {
       CHECK(cascade.WidthForTextUsingSimplifiedMeasuring(u8"abc") == 48);
+
+      // The widths of spaced text aren't kept for text with the same fonts that isn't. They're only kept for
+      // some of the text measured, so it takes a few.
+      auto spaced = cascade;
+      spaced.SetWordSpacing(5);
+      for (auto i = 0; i < 50; ++i)
+      {
+        CHECK(spaced.WidthForTextUsingSimplifiedMeasuring(u8"a b") == 53);
+      }
+      CHECK(cascade.WidthForTextUsingSimplifiedMeasuring(u8"a b") == 48);
+      CHECK(cascade.Width(u8"a b") == 48);
     }
 
     SECTION("Glyph overflow")

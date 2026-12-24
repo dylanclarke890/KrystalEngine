@@ -172,7 +172,10 @@ namespace krys::web
       return 0;
     }
     krys_debug_assert(GetCodePath(TextRun {.Text = text}) != CodePath::Complex);
-    float *cached = EnsureFonts().GetWidthCache().Add(text, std::numeric_limits<float>::quiet_NaN());
+    // Fonts are shared by cascades that space words and letters differently.
+    auto isSpaced = WordSpacing() || LetterSpacing();
+    float *cached =
+      isSpaced ? nullptr : EnsureFonts().GetWidthCache().Add(text, std::numeric_limits<float>::quiet_NaN());
     if (cached && !std::isnan(*cached))
     {
       return *cached;
