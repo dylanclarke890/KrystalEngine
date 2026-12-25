@@ -32,6 +32,7 @@
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
 
+#include "Krystal.Web/BoxLayout/Grid/GridTrack.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -39,7 +40,6 @@
 #include "Krystal.Web/CSS/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
-#include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include <algorithm>
 #include <map>
 

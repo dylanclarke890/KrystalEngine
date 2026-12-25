@@ -34,7 +34,6 @@
 #include "Krystal.Web/Painting/Text/TextDecorationPainter.hpp"
 #include "Krystal.Web/Painting/Text/TextPainter.hpp"
 #include "Krystal.Web/Painting/Text/TextPaintStyle.hpp"
-#include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 #include <algorithm>

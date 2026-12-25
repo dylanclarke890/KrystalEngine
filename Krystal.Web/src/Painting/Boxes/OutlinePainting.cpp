@@ -16,16 +16,16 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/OutlinePainter.hpp"
 #include "Krystal.Web/Painting/FormControls/ControlPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ListBoxPainter.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
-#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 #include <algorithm>
 #include <ranges>

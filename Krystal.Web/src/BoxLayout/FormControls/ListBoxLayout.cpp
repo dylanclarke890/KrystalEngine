@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Text/TextTransform.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
@@ -7,7 +8,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
-#include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -81,7 +81,7 @@ namespace krys::web::layout
       for (const auto &item : select.ListItems())
       {
         auto text = ListBoxRowText(*item, style);
-        auto run = RenderBlock::ConstructTextRun(text, style, ExpansionBehavior::AllowRightOnly());
+        auto run = ConstructTextRun(text, style, ExpansionBehavior::AllowRightOnly());
         width = std::max(width, ListBoxRowFont(*item, style).Width(run));
       }
     }

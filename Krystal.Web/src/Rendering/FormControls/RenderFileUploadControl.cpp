@@ -30,10 +30,10 @@
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include <numbers>
 
 namespace krys::web

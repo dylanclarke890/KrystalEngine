@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
@@ -47,6 +48,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -62,7 +64,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Selection/LogicalSelectionOffsetCachesInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
@@ -877,22 +878,7 @@ namespace krys::web
   TextRun RenderBlock::ConstructTextRun(utf8_stringview stringView, const css::ComputedStyle &style,
                                         ExpansionBehavior expansion, EnumSet<TextRunFlag> flags) noexcept
   {
-    auto textDirection = text::TextDirection::LTR;
-    bool directionalOverride = false;
-    if (flags.contains(TextRunFlag::RespectDirection))
-    {
-      textDirection = style.GetWritingMode().BidiDirection();
-    }
-    if (flags.contains(TextRunFlag::RespectDirectionOverride))
-    {
-      directionalOverride = IsOverride(style.UnicodeBidi());
-    }
-
-    // The security disc characters (-webkit-text-security) were dropped, so the text is used as it is.
-    return TextRun {.Text = stringView,
-                    .Direction = textDirection,
-                    .DirectionalOverride = directionalOverride,
-                    .ExpansionBehavior = expansion};
+    return web::ConstructTextRun(stringView, style, expansion, flags);
   }
 
   TextRun RenderBlock::ConstructTextRun(const RenderText &text, const css::ComputedStyle &style,

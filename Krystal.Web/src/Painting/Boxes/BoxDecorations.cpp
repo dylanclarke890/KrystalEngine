@@ -12,18 +12,18 @@
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/BoxShadowPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ControlPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ListBoxPainter.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/FlowPainting.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 #include <algorithm>
@@ -203,8 +203,7 @@ namespace krys::web::painting
     ClipToFragmentPart(context, fragment, borderBox, deviceScaleFactor);
     if (!area.CarriesShadow)
     {
-      BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, decorationRect, style,
-                                        css::computed::ShadowStyle::Normal);
+      PaintBoxShadow(context, deviceScaleFactor, decorationRect, style, css::computed::ShadowStyle::Normal);
     }
     GraphicsContextStateSaver bleedStateSaver(context, false);
     if (bleed == BleedAvoidance::UseTransparencyLayer)
@@ -234,8 +233,7 @@ namespace krys::web::painting
     {
       theme.PaintControl(context, *control, style, decorationRect, ControlPaintPhase::Decorations);
     }
-    BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, decorationRect, style,
-                                      css::computed::ShadowStyle::Inset);
+    PaintBoxShadow(context, deviceScaleFactor, decorationRect, style, css::computed::ShadowStyle::Inset);
     if (paintsStyle && fragment.PaintsOwnBorders && !bordersFirst
         && (!control
             || theme.PaintControl(context, *control, style, decorationRect, ControlPaintPhase::Border)))

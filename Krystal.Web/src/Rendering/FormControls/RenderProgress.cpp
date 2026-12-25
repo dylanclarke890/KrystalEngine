@@ -22,7 +22,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLProgressElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include <cmath>
 
 namespace krys::web

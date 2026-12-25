@@ -22,7 +22,7 @@
  *
  */
 
-#include "Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp"
+#include "Krystal.Web/Painting/Boxes/NinePieceImagePainter.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderImageRepeat.hpp"

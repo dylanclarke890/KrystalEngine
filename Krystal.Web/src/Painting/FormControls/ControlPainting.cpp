@@ -11,7 +11,6 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
-#include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::painting

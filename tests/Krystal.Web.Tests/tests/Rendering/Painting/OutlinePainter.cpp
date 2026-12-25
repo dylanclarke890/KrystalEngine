@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
+﻿#include "Krystal.Web/Painting/Boxes/OutlinePainter.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
@@ -6,10 +6,12 @@
 #include "Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
+#include "Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp"
 
 namespace krys::web::tests
 {
-  TEST_CASE("OutlinePainter: paints outlines outside the border box", "[Rendering][OutlinePainter]")
+  TEST_CASE("RenderOutlinePainter: paints outlines outside the border box",
+            "[Rendering][RenderOutlinePainter]")
   {
     CHECK(Painted(u8"<style>body{margin:0}div{margin:10px;width:20px;height:10px;outline:2px solid "
                   u8"red;outline-offset:2px}</style><div></div>")
@@ -38,7 +40,7 @@ namespace krys::web::tests
   (should-antialias 1)))");
   }
 
-  TEST_CASE("OutlinePainter: paints auto outlines as focus rings", "[Rendering][OutlinePainter]")
+  TEST_CASE("RenderOutlinePainter: paints auto outlines as focus rings", "[Rendering][RenderOutlinePainter]")
   {
     CHECK(Painted(u8"<style>body{margin:0}div{margin:10px;width:20px;height:10px;outline:3px auto "
                   u8"blue}</style><div></div>")
@@ -50,7 +52,8 @@ namespace krys::web::tests
   (color #0000FF)))");
   }
 
-  TEST_CASE("OutlinePainter: paints focus rings around SVG graphics", "[Rendering][OutlinePainter]")
+  TEST_CASE("RenderOutlinePainter: paints focus rings around SVG graphics",
+            "[Rendering][RenderOutlinePainter]")
   {
     // A shape's ring is its bounding box, in the SVG's coordinates; a container's unites what its children
     // paint.
@@ -72,8 +75,8 @@ namespace krys::web::tests
   (color #FF0000)))"));
   }
 
-  TEST_CASE("OutlinePainter: rings a list box's active item while the control key moves it",
-            "[Rendering][OutlinePainter]")
+  TEST_CASE("RenderOutlinePainter: rings a list box's active item while the control key moves it",
+            "[Rendering][RenderOutlinePainter]")
   {
     PaintFixture fixture(
       u8"<!DOCTYPE html><style>body{margin:0}select{margin:0;outline:3px auto blue}</style>"
@@ -93,7 +96,8 @@ namespace krys::web::tests
     CHECK(fixture.Painted().contains(u8"(rects [at (3,3) size 9x14])"));
   }
 
-  TEST_CASE("OutlinePainter: outlines inline boxes around their line boxes", "[Rendering][OutlinePainter]")
+  TEST_CASE("RenderOutlinePainter: outlines inline boxes around their line boxes",
+            "[Rendering][RenderOutlinePainter]")
   {
     CHECK(
       Painted(

@@ -30,10 +30,11 @@
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
+#include "Krystal.Web/Painting/Boxes/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
+#include "Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
@@ -227,7 +228,7 @@ namespace krys::web::layout_integration
     }
     paintLineEndingEllipsisIfApplicable({});
 
-    OutlinePainter outlinePainter {_paintInfo};
+    RenderOutlinePainter outlinePainter {_paintInfo};
     for (auto *renderInline : _outlineObjects)
     {
       outlinePainter.PaintOutline(*renderInline, _paintOffset);

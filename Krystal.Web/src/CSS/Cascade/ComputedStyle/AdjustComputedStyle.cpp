@@ -21,7 +21,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"

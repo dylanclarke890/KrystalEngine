@@ -7,6 +7,7 @@
 #include "Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
+#include "Krystal.Web/BoxLayout/Inline/CaretWidth.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineFormattingConstraints.hpp"
 #include "Krystal.Web/BoxLayout/Inline/ListMarkerBounds.hpp"
 #include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
@@ -17,7 +18,6 @@
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
-#include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 
 #include <algorithm>
 #include <cmath>

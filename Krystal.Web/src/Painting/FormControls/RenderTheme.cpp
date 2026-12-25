@@ -19,7 +19,7 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"

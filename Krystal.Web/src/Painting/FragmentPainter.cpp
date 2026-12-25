@@ -32,7 +32,6 @@
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
-#include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 
 #include <algorithm>
 #include <ranges>

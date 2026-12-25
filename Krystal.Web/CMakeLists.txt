@@ -3636,6 +3636,11 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/BoxLayout.hpp
   include/Krystal.Web/BoxLayout/Grid/GridMeasurer.hpp
   include/Krystal.Web/BoxLayout/LayoutBoxTree.hpp
+  include/Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp
+  include/Krystal.Web/Painting/Boxes/BoxShadowPainting.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp
+  include/Krystal.Web/BoxLayout/Inline/CaretWidth.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridTrack.hpp
   include/Krystal.Web/BoxLayout/Tree/QuoteText.hpp
   include/Krystal.Web/BoxLayout/Math/MathLength.hpp
   include/Krystal.Web/BoxLayout/Inline/CombinedText.hpp
@@ -3784,6 +3789,10 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/BoxLayout/Inline/BoxLayout+Inline.cpp
   src/BoxLayout/Inline/BoxLayout+TextBoxTrim.cpp
   src/BoxLayout/LayoutBoxTree.cpp
+  src/Rendering/Painting/RenderOutlinePainter.cpp
+  src/Painting/Boxes/BoxShadowPainting.cpp
+  src/BoxLayout/Inline/Text/ConstructTextRun.cpp
+  src/BoxLayout/Grid/GridTrack.cpp
   src/BoxLayout/Tree/QuoteText.cpp
   src/BoxLayout/Math/MathLength.cpp
   src/BoxLayout/Inline/CombinedText.cpp
@@ -4143,7 +4152,7 @@ set(KRYSTAL_WEB_PLATFORM_SOURCES
 )
 
 set(KRYSTAL_WEB_RENDERING_HEADERS
-  include/Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp
+  include/Krystal.Web/Painting/FormControls/RenderThemeAdwaita.hpp
   include/Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp
   include/Krystal.Web/Rendering/BaselineAlignment.hpp
   include/Krystal.Web/Rendering/BlockStepSizing.hpp
@@ -4221,7 +4230,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp
   include/Krystal.Web/Rendering/Painting/BackgroundPainter.hpp
   include/Krystal.Web/Painting/Boxes/BorderEdge.hpp
-  include/Krystal.Web/Rendering/Painting/BorderPainter.hpp
+  include/Krystal.Web/Painting/Boxes/BorderPainter.hpp
   include/Krystal.Web/Painting/Boxes/BorderShape.hpp
   include/Krystal.Web/Rendering/Painting/CSSFilterChain.hpp
   include/Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp
@@ -4230,8 +4239,8 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp
   include/Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp
   include/Krystal.Web/Painting/Text/MarkedText.hpp
-  include/Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp
-  include/Krystal.Web/Rendering/Painting/OutlinePainter.hpp
+  include/Krystal.Web/Painting/Boxes/NinePieceImagePainter.hpp
+  include/Krystal.Web/Painting/Boxes/OutlinePainter.hpp
   include/Krystal.Web/Rendering/Painting/PaintInfo.hpp
   include/Krystal.Web/Painting/PaintPhase.hpp
   include/Krystal.Web/Painting/Text/StyledMarkedText.hpp
@@ -4262,7 +4271,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/RenderPtr.hpp
   include/Krystal.Web/Rendering/RenderText.hpp
   include/Krystal.Web/Rendering/RenderTextFragment.hpp
-  include/Krystal.Web/Rendering/RenderTheme.hpp
+  include/Krystal.Web/Painting/FormControls/RenderTheme.hpp
   include/Krystal.Web/Rendering/RenderTreeAsText.hpp
   include/Krystal.Web/Rendering/RenderView.hpp
   include/Krystal.Web/Rendering/RepaintRectCalculation.hpp
@@ -4380,7 +4389,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
 )
 
 set(KRYSTAL_WEB_RENDERING_SOURCES
-  src/Rendering/Adwaita/RenderThemeAdwaita.cpp
+  src/Painting/FormControls/RenderThemeAdwaita.cpp
   src/BoxLayout/Tree/AnonymousStyle.cpp
   src/Rendering/BaselineAlignment.cpp
   src/Rendering/BlockStepSizing.cpp
@@ -4447,7 +4456,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.cpp
   src/Rendering/Painting/BackgroundPainter.cpp
   src/Painting/Boxes/BorderEdge.cpp
-  src/Rendering/Painting/BorderPainter.cpp
+  src/Painting/Boxes/BorderPainter.cpp
   src/Painting/Boxes/BorderShape.cpp
   src/Rendering/Painting/CSSFilterChain.cpp
   src/Rendering/Painting/EllipsisBoxPainter.cpp
@@ -4455,8 +4464,8 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Painting/InlineBoxPainter.cpp
   src/Painting/Text/InlineTextBoxStyle.cpp
   src/Painting/Text/MarkedText.cpp
-  src/Rendering/Painting/NinePieceImagePainter.cpp
-  src/Rendering/Painting/OutlinePainter.cpp
+  src/Painting/Boxes/NinePieceImagePainter.cpp
+  src/Painting/Boxes/OutlinePainter.cpp
   src/Painting/Text/StyledMarkedText.cpp
   src/Rendering/Painting/TextBoxPainter.cpp
   src/Rendering/Painting/RenderTextStyles.cpp
@@ -4483,7 +4492,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/RenderObject.cpp
   src/Rendering/RenderText.cpp
   src/Rendering/RenderTextFragment.cpp
-  src/Rendering/RenderTheme.cpp
+  src/Painting/FormControls/RenderTheme.cpp
   src/Rendering/RenderTreeAsText.cpp
   src/Rendering/RenderView.cpp
   src/Rendering/Replaced/RenderHTMLCanvas.cpp

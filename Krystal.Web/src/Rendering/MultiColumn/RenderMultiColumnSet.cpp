@@ -30,8 +30,8 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include <cmath>
 

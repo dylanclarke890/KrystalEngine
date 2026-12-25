@@ -5,7 +5,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/HTML/Forms/InputTypes/StepRange.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/ParserIdioms.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 
 namespace krys::web::layout
 {

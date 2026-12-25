@@ -15,7 +15,7 @@
 #include "Krystal.Web/DOM/Nodes/XMLDocument.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 
 namespace krys::web::css::tests
 {

@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/Overflow.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -6,9 +7,8 @@
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
-#include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include <cmath>
 
 namespace krys::web::layout
@@ -24,7 +24,7 @@ namespace krys::web::layout
       {
         return width;
       }
-      return font.Width(RenderBlock::ConstructTextRun(u8"0", style, ExpansionBehavior::AllowRightOnly()));
+      return font.Width(ConstructTextRun(u8"0", style, ExpansionBehavior::AllowRightOnly()));
     }
   }
 

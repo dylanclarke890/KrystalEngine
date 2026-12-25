@@ -33,6 +33,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
+#include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 

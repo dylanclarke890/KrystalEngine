@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
+﻿#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 

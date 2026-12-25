@@ -21,7 +21,7 @@
 #include "Krystal.Web/Rendering/FormControls/RenderMeter.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLMeterElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 
 namespace krys::web
 {

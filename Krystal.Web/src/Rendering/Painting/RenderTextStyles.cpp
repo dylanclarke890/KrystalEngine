@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/RenderTextStyles.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
+#include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
@@ -38,9 +39,9 @@
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Selection/RenderHighlight.hpp"
 #include <algorithm>

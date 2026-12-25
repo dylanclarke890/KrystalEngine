@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/BoxLayout/FormControls/FileInputLayout.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -38,7 +38,7 @@ namespace krys::web::layout
     const auto &font = style.GetFontCascade();
     auto widthOf = [&](utf8_stringview text)
     {
-      return font.Width(RenderBlock::ConstructTextRun(text, style, ExpansionBehavior::AllowRightOnly()));
+      return font.Width(ConstructTextRun(text, style, ExpansionBehavior::AllowRightOnly()));
     };
     auto labelWidth = widthOf(RenderTheme::Singleton().FileListDefaultLabel(input.Multiple()));
     return LayoutUnit(static_cast<int32>(std::ceil(

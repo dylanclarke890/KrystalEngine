@@ -9,12 +9,12 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 
 #include <algorithm>
 #include <ranges>

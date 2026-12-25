@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Text/TextTransform.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -11,8 +12,7 @@
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -98,7 +98,7 @@ namespace krys::web::layout
       if (const auto *option = DynamicDowncast<HTMLOptionElement>(item.get()))
       {
         auto text = ApplyTextTransform(style, option->TextIndentedToRespectGroupLabel());
-        width = std::max(width, style.GetFontCascade().Width(RenderBlock::ConstructTextRun(text, style)));
+        width = std::max(width, style.GetFontCascade().Width(ConstructTextRun(text, style)));
       }
     }
     return LayoutUnit(std::max(static_cast<int32>(std::ceil(width)), minimum));

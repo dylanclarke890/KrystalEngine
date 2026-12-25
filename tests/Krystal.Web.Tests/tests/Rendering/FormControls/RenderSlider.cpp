@@ -11,8 +11,8 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web::layout::tests
 {

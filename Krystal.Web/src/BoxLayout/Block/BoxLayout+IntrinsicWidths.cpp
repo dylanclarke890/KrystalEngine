@@ -10,6 +10,7 @@
 #include "Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
 #include "Krystal.Web/BoxLayout/Grid/GridMeasurer.hpp"
+#include "Krystal.Web/BoxLayout/Inline/CaretWidth.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
@@ -24,7 +25,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
-#include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 
 #include <algorithm>
 #include <utility>

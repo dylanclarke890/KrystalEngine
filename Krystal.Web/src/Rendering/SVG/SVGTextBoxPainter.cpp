@@ -35,9 +35,10 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Boxes/OutlinePainter.hpp"
 #include "Krystal.Web/Painting/Text/TextPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
+#include "Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceSolidColor.hpp"
@@ -308,7 +309,7 @@ namespace krys::web
     {
       if (auto *renderInline = DynamicDowncast<RenderInline>(parentRenderer))
       {
-        OutlinePainter {_paintInfo}.PaintOutline(*renderInline, _paintOffset);
+        RenderOutlinePainter {_paintInfo}.PaintOutline(*renderInline, _paintOffset);
       }
     }
 

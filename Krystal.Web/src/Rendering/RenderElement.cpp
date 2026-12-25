@@ -72,6 +72,8 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/OutlinePainter.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
@@ -82,8 +84,8 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Line/InlineWalker.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
-#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
+#include "Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -91,7 +93,6 @@
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
@@ -1026,7 +1027,7 @@ namespace krys::web
   void RenderElement::IssueRepaintForOutlineAuto(float outlineSize) noexcept
   {
     auto focusRingRects =
-      OutlinePainter::CollectFocusRingRects(*this, LayoutPoint(), ContainerForRepaint().Renderer);
+      RenderOutlinePainter::CollectFocusRingRects(*this, LayoutPoint(), ContainerForRepaint().Renderer);
 
     LayoutRect repaintRect;
     for (auto rect : focusRingRects)
@@ -2883,7 +2884,7 @@ namespace krys::web
       return;
     }
 
-    OutlinePainter {paintInfo}.PaintOutline(*this, paintRect);
+    RenderOutlinePainter {paintInfo}.PaintOutline(*this, paintRect);
   }
 
   void RenderElement::PaintAsInlineBlock(PaintInfo &paintInfo, const LayoutPoint &childPoint) noexcept

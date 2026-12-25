@@ -31,7 +31,6 @@
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 
 #include <algorithm>
 #include <ranges>

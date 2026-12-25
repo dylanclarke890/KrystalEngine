@@ -23,7 +23,7 @@
  *
  */
 
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Colour/ColourLuminance.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
@@ -39,8 +39,9 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
-#include "Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp"
+#include "Krystal.Web/Painting/Boxes/NinePieceImagePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
+#include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numeric>

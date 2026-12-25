@@ -36,6 +36,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Grid/GridSpan.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridTrack.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/CSS/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/MinimumSize.hpp"
@@ -49,8 +50,6 @@ namespace krys::web
 {
   class RenderBox;
   class RenderGrid;
-
-  constexpr inline int infinity = -1;
 
   enum class SizingOperation : uint8
   {
@@ -82,92 +81,6 @@ namespace krys::web
 
   class GridItemWithSpan;
   class GridTrackSizingAlgorithmStrategy;
-
-  /// @brief A grid track being sized: its base size, growth limit and the sizes the algorithm plans for it.
-  class GridTrack final
-  {
-  private:
-    LayoutUnit _baseSize {0};
-    LayoutUnit _growthLimit {0};
-    LayoutUnit _plannedSize {0};
-    LayoutUnit _tempSize {0};
-    Maybe<LayoutUnit> _growthLimitCap;
-    bool _infinitelyGrowable {false};
-    Maybe<css::computed::GridTrackSize> _cachedTrackSize;
-
-  public:
-    GridTrack() noexcept = default;
-
-    KRYS_NODISCARD LayoutUnit BaseSize() const noexcept;
-
-    KRYS_NODISCARD LayoutUnit UnclampedBaseSize() const noexcept;
-
-    void SetBaseSize(LayoutUnit baseSize) noexcept;
-
-    KRYS_NODISCARD const LayoutUnit &GrowthLimit() const noexcept;
-
-    KRYS_NODISCARD bool GrowthLimitIsInfinite() const noexcept
-    {
-      return _growthLimit == infinity;
-    }
-
-    void SetGrowthLimit(LayoutUnit growthLimit) noexcept;
-
-    KRYS_NODISCARD bool InfiniteGrowthPotential() const noexcept
-    {
-      return GrowthLimitIsInfinite() || _infinitelyGrowable;
-    }
-
-    KRYS_NODISCARD LayoutUnit GrowthLimitIfNotInfinite() const noexcept;
-
-    KRYS_NODISCARD const LayoutUnit &PlannedSize() const noexcept
-    {
-      return _plannedSize;
-    }
-
-    void SetPlannedSize(LayoutUnit plannedSize) noexcept
-    {
-      _plannedSize = plannedSize;
-    }
-
-    KRYS_NODISCARD const LayoutUnit &TempSize() const noexcept
-    {
-      return _tempSize;
-    }
-
-    void SetTempSize(const LayoutUnit &tempSize) noexcept;
-
-    void GrowTempSize(const LayoutUnit &tempSize) noexcept;
-
-    KRYS_NODISCARD bool InfinitelyGrowable() const noexcept
-    {
-      return _infinitelyGrowable;
-    }
-
-    void SetInfinitelyGrowable(bool infinitelyGrowable) noexcept
-    {
-      _infinitelyGrowable = infinitelyGrowable;
-    }
-
-    void SetGrowthLimitCap(Maybe<LayoutUnit> growthLimitCap) noexcept;
-
-    KRYS_NODISCARD Maybe<LayoutUnit> GrowthLimitCap() const noexcept
-    {
-      return _growthLimitCap;
-    }
-
-    KRYS_NODISCARD const css::computed::GridTrackSize &CachedTrackSize() const noexcept;
-
-    void SetCachedTrackSize(const css::computed::GridTrackSize &cachedTrackSize) noexcept;
-
-  private:
-    KRYS_NODISCARD bool IsGrowthLimitBiggerThanBaseSize() const noexcept
-    {
-      return GrowthLimitIsInfinite() || _growthLimit >= std::max(_baseSize, 0_lu);
-    }
-
-    void EnsureGrowthLimitIsBiggerThanBaseSize() noexcept;
-  };
 
   /// @brief The grid track sizing algorithm (css-grid 12), for both layout and intrinsic size computation.
   class GridTrackSizingAlgorithm final

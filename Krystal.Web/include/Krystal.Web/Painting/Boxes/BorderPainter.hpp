@@ -24,19 +24,23 @@
 #pragma once
 
 #include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
+#include "Krystal.Web/Painting/Boxes/BleedAvoidance.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
-#include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
 {
   class BorderShape;
+  class GraphicsContext;
   struct PaintInfo;
   class Path;
+  class RenderElement;
 
   namespace css
   {
+    class ComputedStyle;
     struct BorderImage;
   }
 

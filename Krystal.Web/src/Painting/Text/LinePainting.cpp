@@ -20,6 +20,7 @@
 #include "Krystal.Web/MathML/Elements/MathMLMencloseElement.hpp"
 #include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
+#include "Krystal.Web/Painting/Boxes/BoxShadowPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/ReplacedPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ControlPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ListBoxPainter.hpp"
@@ -230,16 +231,16 @@ namespace krys::web::painting
           && FragmentShadowGoesWithBackground(style, BleedAvoidance::None, false, !inOnePiece);
         if (!carriesShadow)
         {
-          BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
-                                            css::computed::ShadowStyle::Normal, shadowEdges);
+          PaintBoxShadow(context, deviceScaleFactor, itemRect, style, css::computed::ShadowStyle::Normal,
+                         shadowEdges);
         }
         if (HasFragmentBackground(style))
         {
           PaintInlineBoxBackground(context, fragment, offset, item, itemRect, scope, deviceScaleFactor,
                                    carriesShadow);
         }
-        BackgroundPainter::PaintBoxShadow(context, deviceScaleFactor, itemRect, style,
-                                          css::computed::ShadowStyle::Inset, shadowEdges);
+        PaintBoxShadow(context, deviceScaleFactor, itemRect, style, css::computed::ShadowStyle::Inset,
+                       shadowEdges);
         // Cloned, each fragment has all its sides; a border image runs along the strip its pieces make.
         auto clones = style.BoxDecorationBreak() == css::computed::BoxDecorationBreak::Clone;
         auto borderImage = style.BorderImage().Source.TryStyleImage();

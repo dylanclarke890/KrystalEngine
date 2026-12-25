@@ -878,7 +878,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/MathML/RenderMathMLUnderOver.cpp
   tests/Rendering/MultiColumn/RenderMultiColumnFlow.cpp
   tests/Rendering/Painting/BackgroundPainter.cpp
-  tests/Rendering/Painting/BorderPainter.cpp
+  tests/Painting/Boxes/BorderPainter.cpp
   tests/Rendering/Painting/CSSFilterChain.cpp
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
   tests/Painting/ImageQualityController.cpp
@@ -925,7 +925,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/RenderLayoutState.cpp
   tests/Rendering/RenderObject.cpp
   tests/Rendering/RenderText.cpp
-  tests/Rendering/RenderTheme.cpp
+  tests/Painting/FormControls/RenderTheme.cpp
   tests/Rendering/RenderTreeAsText.cpp
   tests/Rendering/RenderView.cpp
   tests/Rendering/TextBoxTrimmer.cpp
