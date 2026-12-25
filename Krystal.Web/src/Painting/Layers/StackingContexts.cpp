@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
+#include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/FormattingContext.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -16,6 +18,8 @@
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
@@ -26,11 +30,7 @@
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
 #include <algorithm>

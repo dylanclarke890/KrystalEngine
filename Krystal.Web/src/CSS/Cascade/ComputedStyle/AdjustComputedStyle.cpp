@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
+#include "Krystal.Web/BoxLayout/Inline/LineBoxSizing.hpp"
 #include "Krystal.Web/BoxLayout/Math/MathLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
@@ -21,7 +22,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"

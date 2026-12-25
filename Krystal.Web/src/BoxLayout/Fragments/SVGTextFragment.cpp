@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp"
+#include "Krystal.Web/BoxLayout/Inline/CombinedText.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -6,7 +7,6 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
-#include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include <cmath>
 
 namespace krys::web::layout

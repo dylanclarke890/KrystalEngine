@@ -7,6 +7,12 @@
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ObjectPosition.hpp"
+#include "Krystal.Web/CSS/Images/StyleCachedImage.hpp"
+#include "Krystal.Web/CSS/Images/StyleCrossfadeImage.hpp"
+#include "Krystal.Web/CSS/Images/StyleFilterImage.hpp"
+#include "Krystal.Web/CSS/Images/StyleGradientImage.hpp"
+#include "Krystal.Web/CSS/Images/StyleImageSet.hpp"
+#include "Krystal.Web/CSS/Images/StyleInvalidImage.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -14,12 +20,6 @@
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
-#include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 
 namespace krys::web::css::tests
 {

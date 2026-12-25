@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 namespace krys::web::layout
 {

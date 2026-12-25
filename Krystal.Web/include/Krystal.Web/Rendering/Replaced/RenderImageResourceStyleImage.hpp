@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResource.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web
 {

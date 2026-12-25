@@ -31,6 +31,7 @@
 #include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include <ranges>

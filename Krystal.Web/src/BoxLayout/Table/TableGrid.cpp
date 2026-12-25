@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/BoxLayout/Table/TableGrid.hpp"
 #include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/CSS/Tables/Computed/TablesQueries.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"

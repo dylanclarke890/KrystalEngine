@@ -1,0 +1,97 @@
+﻿#include "Krystal.Web/Page/FrameFragments.hpp"
+#include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
+#include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
+#include "Krystal.Web/Rendering/RenderBox.hpp"
+
+namespace krys::web
+{
+  namespace
+  {
+    /// @brief How far overlay scrollbars like @p scrollbar have faded in. An area's fade together.
+    KRYS_NODISCARD float OverlayOpacityOf(const Scrollbar *scrollbar) noexcept
+    {
+      return scrollbar && scrollbar->IsOverlayScrollbar() ? scrollbar->Opacity() : 1.f;
+    }
+
+    void CollectScrollStatesInSVG(const layout::SVGFragment &svg, const layout::BoxTree &tree,
+                                  painting::FragmentScrollStates &states) noexcept;
+
+    /// @brief Gathers how far the scroll containers under @p fragment are scrolled.
+    // FIXME: The render tree's layers keep that until scroll containers have a home of their own.
+    void CollectScrollStates(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
+                             painting::FragmentScrollStates &states) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        const auto *element = tree.GeneratingElement(*child.GeneratingBox);
+        const auto *renderer = element ? DynamicDowncast<RenderBox>(element->Renderer()) : nullptr;
+        const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
+        // A list box scrolls itself.
+        const ScrollableArea *area = layer ? layer->GetScrollableArea() : nullptr;
+        if (const auto *listBox = renderer ? DynamicDowncast<RenderListBox>(*renderer) : nullptr)
+        {
+          area = listBox;
+        }
+        if (area)
+        {
+          auto opacity = OverlayOpacityOf(area->VerticalScrollbar() ? area->VerticalScrollbar()
+                                                                    : area->HorizontalScrollbar());
+          if (area->GetScrollPosition() != ScrollPosition {} || opacity != 1.f)
+          {
+            states.insert_or_assign(child.GeneratingBox.get(),
+                                    painting::FragmentScrollState {area->GetScrollPosition(), opacity});
+          }
+        }
+        if (child.SVG)
+        {
+          CollectScrollStatesInSVG(child.SVG->Content, tree, states);
+        }
+        CollectScrollStates(child, tree, states);
+      }
+    }
+
+    /// @brief Does the same with the scroll containers in the `<foreignObject>`s in @p svg.
+    void CollectScrollStatesInSVG(const layout::SVGFragment &svg, const layout::BoxTree &tree,
+                                  painting::FragmentScrollStates &states) noexcept
+    {
+      if (svg.ForeignContent)
+      {
+        CollectScrollStates(*svg.ForeignContent, tree, states);
+      }
+      for (const auto &child : svg.Children)
+      {
+        CollectScrollStatesInSVG(child, tree, states);
+      }
+    }
+  }
+
+  FrameFragments::FrameFragments(Document &document, LayoutSize viewportSize) noexcept
+      : _tree(layout::BoxTree::Build(document)), _root(layout::LayoutBoxTree(_tree, viewportSize))
+  {
+  }
+
+  FrameFragments::~FrameFragments() noexcept = default;
+
+  void FrameFragments::Paint(GraphicsContext &context, const FrameView &view,
+                             float deviceScaleFactor) const noexcept
+  {
+    // Under the scrollbars too, which the document has no room for.
+    context.FillRect(RectF(RectI({}, view.FrameRect().Size())), view.BaseBackgroundColor());
+    painting::FragmentScrollStates scrollStates;
+    CollectScrollStates(_root, _tree, scrollStates);
+    const auto *scrollbar = view.VerticalScrollbar() ? view.VerticalScrollbar() : view.HorizontalScrollbar();
+    scrollStates.insert_or_assign(
+      _root.GeneratingBox.get(),
+      painting::FragmentScrollState {view.GetScrollPosition(), OverlayOpacityOf(scrollbar)});
+    painting::PaintFragmentTree(_tree, _root, context, scrollStates, deviceScaleFactor);
+  }
+}

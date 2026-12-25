@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 #include <algorithm>
 

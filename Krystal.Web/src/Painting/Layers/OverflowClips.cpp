@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
@@ -12,13 +13,12 @@
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 namespace krys::web::painting
 {

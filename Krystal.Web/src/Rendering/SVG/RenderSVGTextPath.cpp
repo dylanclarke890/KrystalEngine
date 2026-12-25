@@ -19,9 +19,9 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextPathElement.hpp"
+#include "Krystal.Web/SVG/SVGPathData.hpp"
 
 namespace krys::web
 {

@@ -30,6 +30,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/BoxLayout/Math/MathLength.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
@@ -164,12 +165,6 @@ namespace krys::web
   private:
     KRYS_NODISCARD Maybe<LayoutUnit> FirstLineBaseline() const noexcept final;
   };
-
-  /// @brief Resolves the MathML length @p length against @p style.
-  /// @param referenceValue What percentages and unitless values are relative to, and the result if @p length
-  /// failed to parse.
-  KRYS_NODISCARD LayoutUnit ToUserUnits(const MathMLElement::Length &length, const css::ComputedStyle &style,
-                                        LayoutUnit referenceValue) noexcept;
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::RenderMathMLBlock)

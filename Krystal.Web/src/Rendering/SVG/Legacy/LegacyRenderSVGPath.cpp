@@ -34,9 +34,9 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMarker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGSubpathData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/SVGSubpathData.hpp"
 
 namespace krys::web
 {

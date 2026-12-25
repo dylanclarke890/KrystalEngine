@@ -25,6 +25,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/BoxLayout/Tree/QuoteText.hpp"
 #include "Krystal.Web/CSS/Content/Computed/Content.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 
@@ -70,14 +71,6 @@ namespace krys::web
 
     void UpdateTextRenderer(RenderTreeBuilder &builder) noexcept;
   };
-}
-
-namespace krys::web
-{
-  /// @brief The text a quote of type @p type shows at quote depth @p depth (none below 0), styled by
-  /// @p style: its `quotes` pair at that depth, or with `quotes: auto` its language's.
-  KRYS_NODISCARD utf8_string QuoteText(const css::ComputedStyle &style, css::computed::QuoteType type,
-                                       int32 depth) noexcept;
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::RenderQuote)

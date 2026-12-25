@@ -37,7 +37,8 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/BleedAvoidance.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 
 namespace krys::web::inline_iterator
@@ -72,14 +73,6 @@ namespace krys::web
     Video,
     FullScreen,
     Model,
-  };
-
-  enum class BleedAvoidance : uint8
-  {
-    None,
-    ShrinkBackground,
-    UseTransparencyLayer,
-    BackgroundOverBorder,
   };
 
   /// @brief A renderer that follows the CSS box model: a box or an inline box.

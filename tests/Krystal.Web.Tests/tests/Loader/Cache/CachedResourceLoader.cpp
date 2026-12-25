@@ -5,6 +5,7 @@
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
@@ -14,7 +15,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::tests
 {

@@ -2,6 +2,7 @@
 #include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
 #include "Krystal.Web/BoxLayout/Columns/ColumnFlow.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFieldSetElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"

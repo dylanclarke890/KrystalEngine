@@ -1,12 +1,12 @@
 ﻿#include "Krystal.Web/BoxLayout/Floats/FloatShape.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/CSS/Shapes/Computed/ShapeOutside.hpp"
 #include "Krystal.Web/CSS/Values/Used/WidthAndHeight.hpp"
 #include "Krystal.Web/CSS/Values/Used/XAndY.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
-#include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include <algorithm>
 #include <cmath>
 

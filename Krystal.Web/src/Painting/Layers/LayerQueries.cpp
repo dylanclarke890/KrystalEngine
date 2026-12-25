@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
@@ -9,10 +10,9 @@
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 namespace krys::web::painting
 {

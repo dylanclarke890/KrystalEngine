@@ -31,10 +31,10 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridArea.hpp"
 #include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
 #include "Krystal.Web/CSS/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Rendering/Style/GridArea.hpp"
 
 namespace krys::web::css::used
 {

@@ -32,10 +32,10 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridArea.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridSpan.hpp"
 #include "Krystal.Web/CSS/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/Rendering/Iterators/OrderIterator.hpp"
-#include "Krystal.Web/Rendering/Style/GridArea.hpp"
-#include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 
 namespace krys::web
 {

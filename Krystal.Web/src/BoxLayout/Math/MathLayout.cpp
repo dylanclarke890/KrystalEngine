@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Math/MathLayout.hpp"
+#include "Krystal.Web/BoxLayout/Math/MathLength.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -14,7 +15,6 @@
 #include "Krystal.Web/MathML/Elements/MathMLScriptsElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLSpaceElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLUnderOverElement.hpp"
-#include "Krystal.Web/Rendering/MathML/RenderMathMLBlock.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numbers>

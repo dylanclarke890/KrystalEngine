@@ -7,11 +7,11 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
+#include "Krystal.Web/SVG/SVGPathData.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
 
 namespace krys::web

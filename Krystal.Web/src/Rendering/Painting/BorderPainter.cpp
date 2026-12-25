@@ -33,14 +33,14 @@
 #include "Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include <algorithm>
 #include <cmath>
 #include <numeric>

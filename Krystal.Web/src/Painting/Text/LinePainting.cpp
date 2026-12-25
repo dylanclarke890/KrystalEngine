@@ -6,6 +6,7 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundLayers.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskLayer.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -30,7 +31,6 @@
 #include "Krystal.Web/Painting/Math/MathPainter.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 #include <algorithm>

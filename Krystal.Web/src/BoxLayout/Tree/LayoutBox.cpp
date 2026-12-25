@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#include "Krystal.Web/BoxLayout/Floats/LayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -34,7 +35,6 @@
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include <utility>
 
 namespace krys::web::layout

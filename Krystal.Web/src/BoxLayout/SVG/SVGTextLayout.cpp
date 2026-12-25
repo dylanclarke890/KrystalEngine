@@ -16,7 +16,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextPathElement.hpp"
@@ -24,6 +23,7 @@
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGLengthList.hpp"
 #include "Krystal.Web/SVG/SVGNumberList.hpp"
+#include "Krystal.Web/SVG/SVGPathData.hpp"
 #include "Krystal.Web/SVG/UrlReferences.hpp"
 #include <algorithm>
 #include <cmath>

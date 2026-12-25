@@ -35,6 +35,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridSpan.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/CSS/Grid/GridTrackSizingDirection.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/MinimumSize.hpp"
@@ -42,7 +43,6 @@
 #include "Krystal.Web/Rendering/Grid/Grid.hpp"
 #include "Krystal.Web/Rendering/Grid/GridBaselineAlignment.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutState.hpp"
-#include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 #include <map>
 
 namespace krys::web

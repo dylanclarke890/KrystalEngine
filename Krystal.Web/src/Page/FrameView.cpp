@@ -36,6 +36,7 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Page/FrameFragments.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
@@ -890,6 +891,25 @@ namespace krys::web
   {
     _baseBackgroundColor = backgroundColor.IsValid() ? backgroundColor : Colour(Colour::white);
     RecalculateScrollbarOverlayStyle();
+  }
+
+  void FrameView::PaintFragments(GraphicsContext &context, float deviceScaleFactor) noexcept
+  {
+    auto *document = Frame().Document();
+    if (!document)
+    {
+      return;
+    }
+    if (!_fragments)
+    {
+      _fragments = CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()));
+    }
+    _fragments->Paint(context, *this, deviceScaleFactor);
+  }
+
+  void FrameView::DropFragments() noexcept
+  {
+    _fragments = nullptr;
   }
 
   void FrameView::Paint(GraphicsContext &context, const RectI &rect) noexcept

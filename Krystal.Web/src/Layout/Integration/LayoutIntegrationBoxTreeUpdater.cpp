@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
+#include "Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp"
 #include "Krystal.Web/BoxLayout/Tree/FormattingContextBoxIterator.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/SliderThumbElement.hpp"
-#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"

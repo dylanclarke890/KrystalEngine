@@ -24,6 +24,7 @@
 #include "Krystal.Web/BoxLayout/LayoutState.hpp"
 #include "Krystal.Web/BoxLayout/Math/MathLayout.hpp"
 #include "Krystal.Web/BoxLayout/Positioned/GridOutOfFlowArea.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorders.hpp"
 #include "Krystal.Web/BoxLayout/Table/TableGrid.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableColElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 #include <algorithm>

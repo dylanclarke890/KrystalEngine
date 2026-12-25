@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/TextTransform.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include <algorithm>
 #include <cmath>

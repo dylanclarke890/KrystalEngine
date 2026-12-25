@@ -28,6 +28,7 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 
 namespace krys::web::layout
 {

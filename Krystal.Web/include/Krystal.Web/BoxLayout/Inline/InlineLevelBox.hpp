@@ -31,6 +31,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineRect.hpp"
+#include "Krystal.Web/BoxLayout/Inline/LineBoxSizing.hpp"
 #include "Krystal.Web/BoxLayout/LayoutUnits.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/LineFitEdge.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/CSS/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
-#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 
 namespace krys::web::layout
 {

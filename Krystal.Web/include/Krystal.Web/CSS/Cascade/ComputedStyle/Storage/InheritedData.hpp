@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/DataRef.hpp"
+#include "Krystal.Web/BoxLayout/Inline/LineBoxSizing.hpp"
 #include "Krystal.Web/CSS/Break/Computed/BreakInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorAdjust/Computed/ColorAdjustInheritedData.hpp"
 #include "Krystal.Web/CSS/ColorHDR/Computed/ColorHDRInheritedData.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/CSS/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/ViewportInheritedData.hpp"
 #include "Krystal.Web/CSS/WritingModes/Computed/WritingModesInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
 
 namespace krys::web::css::computed
 {

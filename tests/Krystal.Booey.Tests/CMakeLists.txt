@@ -56,6 +56,7 @@ target_sources(Krystal.Booey.Tests
     tests/ColorSpaces.cpp
     tests/Compositing.cpp
     tests/DragAndDrop.cpp
+    tests/FragmentPainting/BoxLayoutInViews.cpp
     tests/FragmentPainting/Boxes.cpp
     tests/FragmentPainting/Columns.cpp
     tests/FragmentPainting/Containers.cpp

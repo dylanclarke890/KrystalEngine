@@ -32,10 +32,10 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 
 namespace krys::web

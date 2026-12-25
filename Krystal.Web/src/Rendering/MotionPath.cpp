@@ -34,7 +34,7 @@
 #include "Krystal.Web/CSS/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"

@@ -27,8 +27,6 @@
 #include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGSubpathData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGAElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
@@ -58,6 +56,8 @@
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/MarkerTypes.hpp"
 #include "Krystal.Web/SVG/PatternAttributes.hpp"
+#include "Krystal.Web/SVG/SVGPathData.hpp"
+#include "Krystal.Web/SVG/SVGSubpathData.hpp"
 #include "Krystal.Web/SVG/UrlReferences.hpp"
 #include <algorithm>
 #include <cmath>

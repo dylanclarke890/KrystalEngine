@@ -1,11 +1,11 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/BuilderTestUtils.hpp"
 #include "Krystal.Web/CSS/Color/Computed/ColorOrAuto.hpp"
+#include "Krystal.Web/CSS/Images/StyleCursorImage.hpp"
 #include "Krystal.Web/CSS/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/CSS/UI/Computed/OutlineStyle.hpp"
 #include "Krystal.Web/CSS/UI/Computed/Resize.hpp"
 #include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 
 namespace krys::web::css::tests
 {

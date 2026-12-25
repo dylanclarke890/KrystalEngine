@@ -31,9 +31,9 @@
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
+#include "Krystal.Web/SVG/SVGPathData.hpp"
 
 namespace krys::web
 {

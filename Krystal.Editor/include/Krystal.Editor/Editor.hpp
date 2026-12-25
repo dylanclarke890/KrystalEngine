@@ -88,6 +88,7 @@ namespace krys
     Timer _clockTimer {[this] { TickClock(); }};
     uint32 _secondsOpen {0};
     bool _focused {true};
+    bool _paintsFromBoxLayout {false};
     /// @brief Where the window's input method was last told the page's text input is, in the window.
     Maybe<RectI> _textInputRect;
     /// @brief The mouse in page view coordinates: below the header.
@@ -181,6 +182,14 @@ namespace krys
         }
       }
 
+      if (key == pal::Key::F6 && state == pal::KeyState::Pressed && _pageView)
+      {
+        // Shows the page as the box layout has it, to compare with the render tree's.
+        _paintsFromBoxLayout = !_paintsFromBoxLayout;
+        _pageView->SetPaintsFromBoxLayout(_paintsFromBoxLayout);
+        _context->Logger->Info("Painting from the {}", _paintsFromBoxLayout ? "box layout" : "render tree");
+      }
+
       // Escape cancels a drag in the page rather than quitting.
       if (key == pal::Key::Escape && !(_pageView && _pageView->IsDragging()))
       {
@@ -190,7 +199,7 @@ namespace krys
       }
 
       // The other keys go to the page view's focused element.
-      if (_pageView && key != pal::Key::F5)
+      if (_pageView && key != pal::Key::F5 && key != pal::Key::F6)
       {
         if (state == pal::KeyState::Released)
         {
@@ -885,7 +894,7 @@ namespace krys
         {.Offset = {0.f, 1.f}, .BlurRadius = {4.f, 4.f}, .Colour = Rgb(0x1A1040, 120)});
       DrawText(U"Krystal", 56.f, 36.f, 22.f, Rgb(0xFFFFFF), true);
       _renderer->Restore();
-      DrawText(U"F5 reloads the page", width - 150.f, 34.f, 13.f, Rgb(0xFFFFFF, 170));
+      DrawText(U"F5 reloads the page, F6 switches its layout", width - 300.f, 34.f, 13.f, Rgb(0xFFFFFF, 170));
 
       // The page's chapter most in view, from its intersection observer.
       if (_observers && !_observers->CurrentChapter().empty())

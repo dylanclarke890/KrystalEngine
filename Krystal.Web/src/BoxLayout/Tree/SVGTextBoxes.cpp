@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Tree/SVGTextBoxes.hpp"
+#include "Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -6,7 +7,6 @@
 #include "Krystal.Web/CSS/Inline/Computed/BaselineShift.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
-#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>

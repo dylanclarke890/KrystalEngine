@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridSpan.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Rendering/Grid/AncestorSubgridIterator.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
-#include "Krystal.Web/Rendering/Style/GridSpan.hpp"
 
 namespace krys::web::grid_layout_functions
 {

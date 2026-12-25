@@ -32,6 +32,7 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineTextItem.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/BreakablePositions.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TabSize.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
-#include "Krystal.Web/Rendering/Line/BreakablePositions.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include <cmath>
 #include <numeric>

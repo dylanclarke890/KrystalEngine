@@ -30,6 +30,7 @@
 namespace krys::web
 {
   class Frame;
+  class FrameFragments;
   class GraphicsContext;
   class GraphicsLayer;
   class FrameView;
@@ -100,6 +101,8 @@ namespace krys::web
     Maybe<OverrideViewportSize> _smallViewportSizeOverride;
     Maybe<OverrideViewportSize> _largeViewportSizeOverride;
     FrameViewLayoutContext _layoutContext;
+    /// @brief The document's box layout, if it's what is painted and hasn't changed since.
+    UniquePtr<FrameFragments> _fragments;
     EnumSet<PaintBehavior> _paintBehavior;
     Colour _baseBackgroundColor {Colour::white};
     RefPtr<Node> _subtreeToPaint;
@@ -708,6 +711,14 @@ namespace krys::web
     /// @brief Paints the view's part of @p rect (in the view's coordinates): its visible contents, scrolled
     /// by the scroll position, its scrollbars and the pan scroll icon.
     void Paint(GraphicsContext &context, const RectI &rect) noexcept;
+
+    /// @brief Paints the view from its document's box layout, which is brought up to date first if it was
+    /// dropped. Styles and the render tree's layout must be up to date.
+    void PaintFragments(GraphicsContext &context, float deviceScaleFactor) noexcept;
+
+    /// @brief Drops the document's box layout, as something in it has changed or is going away.
+    // FIXME: Keep what hasn't changed.
+    void DropFragments() noexcept;
 
     /// @brief How far (in pixels) the mouse can be from the start of pan scrolling without it scrolling.
     constexpr static int32 NoPanScrollRadius = 15;

@@ -473,6 +473,11 @@ namespace krys::boo
     /// @brief Whether the page has changed since it was last painted (or never was).
     KRYS_NODISCARD bool NeedsPaint() const noexcept;
 
+    /// @brief Has the page painted from its box layout rather than the render tree, or not. Documents share
+    /// this, as they do their other settings.
+    // FIXME: Goes with the render tree, once nothing else needs it.
+    void SetPaintsFromBoxLayout(bool paintsFromBoxLayout) noexcept;
+
     /// @brief Replays @p displayList into @p renderer, with this page's fonts, between its `Begin` and `End`,
     /// in the renderer's units (not scaled by the device scale factor).
     void Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept;
@@ -770,6 +775,12 @@ namespace krys::boo
 
     /// @brief Paints the drag's image under the cursor, over the page and the overlay.
     void PaintDragImage(gfx::Renderer2D &renderer) noexcept;
+
+    /// @brief Has the animations that run on layers update the page's style, for painting without those.
+    void InvalidateLayerAnimations() noexcept;
+
+    /// @brief Paints the page from its box layout, laying it out again if it @p isStale.
+    void PaintFragments(gfx::Renderer2D &renderer, bool isStale) noexcept;
 
     /// @brief Draws the drag's image into @p context, if the drag has one.
     void DrawDragImage(web::GraphicsContext &context) const noexcept;

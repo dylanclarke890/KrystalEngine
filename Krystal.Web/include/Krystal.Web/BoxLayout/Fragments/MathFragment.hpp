@@ -1,10 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Web/BoxLayout/Math/MathOperator.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Rendering/MathML/MathOperator.hpp"
 
 namespace krys::web::layout
 {

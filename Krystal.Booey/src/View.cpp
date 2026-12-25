@@ -16,6 +16,9 @@
 #include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Animation/KeyframeEffect.hpp"
+#include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
+#include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
@@ -46,6 +49,7 @@
 #include "Krystal.Web/Loader/NavigationAction.hpp"
 #include "Krystal.Web/Loader/SubstituteData.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Events/PlatformWheelEvent.hpp"
 #include "Krystal.Web/Platform/Pasteboard/DragData.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
@@ -969,6 +973,12 @@ namespace krys::boo
     return _needsPaint || (view && view->HasDamage()) || (_overlay && _overlay->ContentView().NeedsPaint());
   }
 
+  void View::SetPaintsFromBoxLayout(bool paintsFromBoxLayout) noexcept
+  {
+    Document().GetSettings().PaintsFromBoxLayout = paintsFromBoxLayout;
+    _needsPaint = true;
+  }
+
   void View::SetDevice(gfx::Device &device) noexcept
   {
     _acceleratedImageBuffers->SetDevice(device);
@@ -1002,6 +1012,13 @@ namespace krys::boo
       return;
     }
 
+    auto paintsFromBoxLayout = Document().GetSettings().PaintsFromBoxLayout;
+    auto isStale = NeedsPaint();
+    if (paintsFromBoxLayout && isStale)
+    {
+      InvalidateLayerAnimations();
+    }
+
     // The rendering update runs in Update; painting only needs the layout and the layers up to date.
     (void)Document().UpdateLayout({web::layout::LayoutOptions::UpdateCompositingLayers});
     (void)view->FlushCompositingState();
@@ -1019,6 +1036,15 @@ namespace krys::boo
 
     // Layers that animate are composited at the frame's time, and ask for the next frame while they run.
     (void)root->SampleAnimations(web::html::EventLoop::Current().Now());
+
+    if (paintsFromBoxLayout)
+    {
+      PaintFragments(renderer, isStale);
+      _needsPaint = root->HasPlayingAnimations();
+      PaintOverlay(renderer);
+      PaintDragImage(renderer);
+      return;
+    }
 
     // The layers are in CSS pixels, and their backing stores are drawn at the scale.
     renderer.Save();
@@ -1124,6 +1150,39 @@ namespace krys::boo
         _accessibility->OverlayHidden(overlay);
       }
     }
+  }
+
+  void View::InvalidateLayerAnimations() noexcept
+  {
+    // Animations that run on layers don't update the page's style each frame.
+    if (auto *timeline = Document().ExistingTimeline())
+    {
+      for (const auto &animation : timeline->RelevantAnimations())
+      {
+        if (auto *effect = animation->GetKeyframeEffect())
+        {
+          effect->Invalidate();
+        }
+      }
+    }
+  }
+
+  void View::PaintFragments(gfx::Renderer2D &renderer, bool isStale) noexcept
+  {
+    const auto size = ViewportSize();
+    auto &view = *_frame->View();
+    if (isStale)
+    {
+      view.DropFragments();
+    }
+    web::DisplayListRecorder recorder(
+      SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())));
+    auto scale = DeviceScaleFactor();
+    view.PaintFragments(recorder, scale);
+    renderer.Save();
+    renderer.Scale(scale, scale);
+    Replay(*recorder.TakeDisplayList(), renderer);
+    renderer.Restore();
   }
 
   void View::Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept

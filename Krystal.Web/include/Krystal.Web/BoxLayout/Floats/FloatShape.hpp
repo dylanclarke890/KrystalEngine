@@ -1,9 +1,9 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/BoxLayout/Floats/LayoutShape.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
-#include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::css

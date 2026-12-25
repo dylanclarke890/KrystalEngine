@@ -30,6 +30,7 @@
  */
 
 #include "Krystal.Web/CSS/Grid/GridPositionsResolver.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridArea.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/CSS/Grid/GridPositionSide.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/GridArea.hpp"
 #include <algorithm>
 #include <cstdlib>
 

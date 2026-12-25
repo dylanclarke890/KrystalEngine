@@ -863,8 +863,8 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Layers/RenderLayerCompositor.cpp
   tests/Rendering/Layers/RenderLayerFilters.cpp
   tests/Rendering/Layers/RenderLayerScrollableArea.cpp
-  tests/Rendering/Line/BreakablePositions.cpp
-  tests/Rendering/MathML/MathVariant.cpp
+  tests/BoxLayout/Inline/Text/BreakablePositions.cpp
+  tests/BoxLayout/Math/MathVariant.cpp
   tests/Rendering/MathML/RenderMathMLBlock.cpp
   tests/Rendering/MathML/RenderMathMLFraction.cpp
   tests/Rendering/MathML/RenderMathMLMenclose.cpp
@@ -891,9 +891,9 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Replaced/RenderImage.cpp
   tests/Rendering/Selection/RenderSelection.cpp
   tests/Rendering/Shapes/ShapeOutsideInfo.cpp
-  tests/Rendering/Style/GridSpan.cpp
-  tests/Rendering/Style/StyleCrossfadeImage.cpp
-  tests/Rendering/Style/StyleFilterImage.cpp
+  tests/BoxLayout/Grid/GridSpan.cpp
+  tests/CSS/Images/StyleCrossfadeImage.cpp
+  tests/CSS/Images/StyleFilterImage.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.cpp
@@ -905,7 +905,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/SVG/Legacy/LegacyRenderSVGShape.cpp
   tests/Rendering/SVG/RenderSVGText.cpp
   tests/Rendering/SVG/SVGRenderingContext.cpp
-  tests/Rendering/Tables/CollapsedBorder.cpp
+  tests/BoxLayout/Table/CollapsedBorder.cpp
   tests/Rendering/Tables/RenderTable.cpp
   tests/Rendering/Updating/RenderTreeBuilder.cpp
   tests/Rendering/Updating/RenderTreeBuilderFirstLetter.cpp

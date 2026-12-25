@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
+#include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskLayer.hpp"
@@ -6,15 +8,13 @@
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 #include <algorithm>
 #include <ranges>

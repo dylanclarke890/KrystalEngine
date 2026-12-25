@@ -31,10 +31,10 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/BoxLayout/Floats/LayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/CSS2/Computed/Clear.hpp"
-#include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::layout

@@ -28,10 +28,10 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridArea.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/CSS/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Rendering/Style/GridArea.hpp"
 
 namespace krys::web::css
 {

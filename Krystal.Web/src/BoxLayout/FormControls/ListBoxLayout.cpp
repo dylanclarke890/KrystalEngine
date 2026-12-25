@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/TextTransform.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -7,7 +8,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
 #include <algorithm>
 #include <cmath>
 

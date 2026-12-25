@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
+#include "Krystal.Web/CSS/Images/StyleCursorImage.hpp"
 #include "Krystal.Web/CSS/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Url.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 
 namespace krys::web::css
 {

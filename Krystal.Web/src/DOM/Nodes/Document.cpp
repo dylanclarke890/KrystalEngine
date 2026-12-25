@@ -3287,11 +3287,11 @@ namespace krys::web
     SetForScope change(_renderTreeBeingDestroyed, true);
 
     ClearAXObjectCache();
-    // FIXME: Telling the view the render tree is going (willDestroyRenderTree), once it has anything to do.
 
     // documentWillBecomeInactive
     if (auto *frameView = View())
     {
+      frameView->DropFragments();
       frameView->SetIsInWindow(false);
     }
 

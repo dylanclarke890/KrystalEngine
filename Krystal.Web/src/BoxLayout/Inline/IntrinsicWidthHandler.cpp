@@ -23,6 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include <algorithm>
 
 #include "Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp"
