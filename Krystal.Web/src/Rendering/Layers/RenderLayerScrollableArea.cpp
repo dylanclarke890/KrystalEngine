@@ -1329,8 +1329,11 @@ namespace krys::web
 
     UpdateSnapOffsets();
 
+    // With the box layout in use, its element's scroller clamps to that's limits.
+    auto hasScroller = box->GetElement() && box->GetDocument().GetSettings().UsesBoxLayout;
+
     // FIXME: Don't clamp during user scrolls, once there are any.
-    if (!box->IsHTMLMarquee())
+    if (!box->IsHTMLMarquee() && !hasScroller)
     {
       // Layout may cause us to be at an invalid scroll position. In this case we need
       // to pull our scroll offsets back to the max (or push them up to the min).

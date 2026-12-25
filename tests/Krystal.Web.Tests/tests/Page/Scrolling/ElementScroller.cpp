@@ -3,6 +3,7 @@
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web/DOM/Collections/NodeList.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
@@ -16,6 +17,7 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
+#include <tuple>
 
 namespace krys::web::tests
 {
@@ -334,5 +336,93 @@ namespace krys::web::tests
     select.AutoscrollListBox();
     CHECK(select.ScrollTop() == 3 * rowHeight);
     CHECK(select.SelectedIndex() == 5);
+  }
+
+  TEST_CASE(
+    "ElementScroller: sticky boxes stop at the ends of tables, cells, flex and grid containers and padding",
+    "[ElementScroller][css-position-3:stickypos-insets]")
+  {
+    // From the web platform's position-sticky tests, each in a scroller of its own.
+    PageInFrameFixture fixture(
+      u8R"html(<style>body { margin: 0 } .s { position: relative; width: 100px; height: 100px; overflow: scroll; scrollbar-width: none } .s::after { content: ""; display: block; width: 900px; height: 900px } b { display: block; width: 20px; height: 20px } .t { position: sticky; top: 5px; left: 5px } td { padding: 0 } table { border-spacing: 0; margin: 60px } .f { display: flex; width: 60px; height: 60px; margin: 60px; align-items: start } .g { display: grid; grid-template-columns: 50% 50%; width: 80px; height: 60px; margin: 60px }</style>)html"
+      u8R"html(<div class=s><table><tr><td><b></b><td class=t><b></b><td><b></b><tr><td><b></b></table></div>)html"
+      u8R"html(<div class=s><table><thead class=t><tr><td><b></b></thead><tr><td><b></b><tr><td><b></b></table></div>)html"
+      u8R"html(<div class=s><table><tr><td style="height: 80px; vertical-align: top"><b class=t></b></table></div>)html"
+      u8R"html(<div class=s><div class=f><b class=t></b></div></div>)html"
+      u8R"html(<div class=s><div class=g><b class=t></b><b></b></div></div>)html"
+      u8R"html(<div class=s style="padding: 10px"><b class=t style="height: 950px"></b></div>)html",
+      {800, 900});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    auto placesAt = [&](bool usesBoxLayout, int32 scrolled)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)fixture.Document->UpdateLayout();
+      List<RectF> places;
+      auto scrollers = fixture.Document->QuerySelectorAll(u8".s").ReleaseValue();
+      for (size_t index = 0; index < scrollers->Length(); ++index)
+      {
+        Downcast<Element>(*scrollers->Item(index)).ScrollTo(scrolled, scrolled);
+      }
+      auto sticky = fixture.Document->QuerySelectorAll(u8".t").ReleaseValue();
+      for (size_t index = 0; index < sticky->Length(); ++index)
+      {
+        auto rect = Downcast<Element>(*sticky->Item(index)).GetBoundingClientRect();
+        places.push_back(RectF(static_cast<float>(rect->X()), static_cast<float>(rect->Y()),
+                               static_cast<float>(rect->Width()), static_cast<float>(rect->Height())));
+      }
+      return places;
+    };
+    for (auto scrolled : {0, 70, 100, 140, 1'000})
+    {
+      INFO(scrolled);
+      auto expected = placesAt(false, scrolled);
+      auto actual = placesAt(true, scrolled);
+      REQUIRE(actual.size() == 6uz);
+      REQUIRE(expected.size() == 6uz);
+      for (size_t index = 0; index < 6; ++index)
+      {
+        INFO(index);
+        CHECK(actual[index] == expected[index]);
+      }
+    }
+  }
+
+  TEST_CASE("ElementScroller: a sticky box in one the scroller doesn't move sticks in the viewport",
+            "[ElementScroller][css-position-3:stickypos-insets]")
+  {
+    auto [position, scrolled, expected] =
+      GENERATE(std::tuple {u8"fixed; top: 30px", 200, 30.0}, std::tuple {u8"absolute; top: 100px", 60, 40.0},
+               std::tuple {u8"absolute; top: 100px", 500, 10.0});
+    PageInFrameFixture fixture(
+      utf8_string(
+        u8R"html(<style>body { margin: 0; height: 3000px }</style><div id=s style="width: 100px; height: 100px; overflow: hidden"><div style="position: )html")
+        + position
+        + u8R"html(; height: 2000px"><div id=t style="position: sticky; top: 10px; height: 20px; width: 20px"></div></div><div style="height: 1000px"></div></div>)html",
+      {300, 300});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    fixture.ById(u8"s").SetScrollTop(150);
+    fixture.Document->View()->SetScrollPosition({0, scrolled});
+    CHECK(fixture.ById(u8"t").GetBoundingClientRect()->Y() == expected);
+  }
+
+  TEST_CASE("ElementScroller: a right-to-left box smaller than its scrollbars starts at its start",
+            "[ElementScroller]")
+  {
+    PageInFrameFixture fixture(
+      u8R"html(<style>body { margin: 8px; font: 16px/20px "Liberation Sans" }</style><div id=s dir=rtl style="overflow: scroll; box-sizing: border-box; border: 1px solid; width: 8px; height: 30px">x</div>)html");
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    auto &scrolled = fixture.ById(u8"s");
+    CHECK(scrolled.ScrollLeft() == 0);
+    scrolled.ScrollTo(-100, 0);
+    CHECK(scrolled.ScrollLeft() == -8);
+    scrolled.ScrollTo(100, 0);
+    CHECK(scrolled.ScrollLeft() == 0);
   }
 }

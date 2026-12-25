@@ -53,13 +53,20 @@ namespace krys::web::layout
   /// @see https://drafts.csswg.org/css-overflow-3/#scroll-container
   KRYS_NODISCARD bool IsStickyScrollContainer(const Box &box) noexcept;
 
-  /// @brief Whether @p box is the containing block of the in-flow boxes in it: a block container or table
-  /// that an element generates, or the initial containing block.
+  /// @brief Whether @p box is the containing block of the in-flow boxes in it: a block, flex or grid
+  /// container or table that an element generates, or the initial containing block.
   KRYS_NODISCARD bool IsStickyContainingBlock(const Box &box) noexcept;
 
-  /// @brief The margins of the sticky box @p box, which stay inside @p containingBlock as it moves.
+  /// @brief What the sticky boxes whose containing block is @p fragment's box stay inside, less their
+  /// margins, from its border box's top left: its content box, or if it's the scroll container they stick in,
+  /// its scrollable overflow less its padding.
+  KRYS_NODISCARD LayoutRect StickyPositionLimits(const BoxFragment &fragment,
+                                                 bool isScrollContainer) noexcept;
+
+  /// @brief The margins of the sticky box @p box, which stay inside its containing block, @p containingBlock
+  /// large, as it moves.
   KRYS_NODISCARD RectEdges<LayoutUnit> StickyPositionMargin(const Box &box,
-                                                            const BoxFragment &containingBlock) noexcept;
+                                                            const LayoutSize &containingBlock) noexcept;
 
   /// @brief How far `position: sticky` moves a box whose border box in the view is @p borderBox, under
   /// @p ancestors' fragments, where the viewport, which isn't scrolled, is at @p viewport. Each inset that

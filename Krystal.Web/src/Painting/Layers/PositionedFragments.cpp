@@ -109,6 +109,47 @@ namespace krys::web::painting
       std::ranges::move(ordered, positioned.begin() + static_cast<ptrdiff_t>(start));
     }
 
+    /// @brief Puts the layers at the end of @p positioned in tree order, which the fragments in a table
+    /// aren't in: its header is before what's before it in the tree, and what's out of flow after it all.
+    /// Each of @p groups is a box in @p table and where the layers it makes start.
+    void PutTableLayersInTreeOrder(const layout::ElementBox &table,
+                                   const List<Pair<const layout::Box *, size_t>> &groups,
+                                   List<PositionedFragment> &positioned) noexcept
+    {
+      auto places = HashMap<const layout::Box *, size_t> {};
+      for (const auto *child = table.FirstChild(); child; child = child->NextSibling())
+      {
+        places.insert_or_assign(child, places.size());
+      }
+      auto placeOf = [&](const layout::Box *box)
+      {
+        while (!Is<layout::InitialContainingBlock>(*box) && !places.contains(box))
+        {
+          box = &box->Parent();
+        }
+        auto place = places.find(box);
+        return place == places.end() ? places.size() : place->second;
+      };
+      auto order = List<Pair<size_t, size_t>> {};
+      for (size_t index = 0; index < groups.size(); ++index)
+      {
+        order.push_back({placeOf(groups[index].first), index});
+      }
+      std::ranges::sort(order);
+      auto start = groups.front().second;
+      auto ordered = List<PositionedFragment> {};
+      ordered.reserve(positioned.size() - start);
+      for (const auto &[place, group] : order)
+      {
+        auto end = group + 1 < groups.size() ? groups[group + 1].second : positioned.size();
+        for (auto index = groups[group].second; index < end; ++index)
+        {
+          ordered.push_back(krys::move(positioned[index]));
+        }
+      }
+      std::ranges::move(ordered, positioned.begin() + static_cast<ptrdiff_t>(start));
+    }
+
     /// @brief Collects the layers under @p fragment, which is at @p offset, in tree order, that are in
     /// @p within if there's one (an inline box on its lines): those in a layer that doesn't establish a
     /// stacking context too, and not those in one that does.
@@ -118,13 +159,16 @@ namespace krys::web::painting
                                     const List<FragmentOverflowClip> &clips = {}) noexcept
     {
       const auto &container = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
-      // In inline content, which box each's from, to put them in tree order.
+      // In inline content or a table, which box each's from, to put them in tree order.
       auto isInline = container.EstablishesInlineFormattingContext();
+      auto display = container.Style().Display();
+      auto isTable =
+        display == css::computed::Display::Table || display == css::computed::Display::InlineTable;
       auto start = positioned.size();
       List<Pair<const layout::Box *, size_t>> groups;
       auto startGroup = [&](const layout::Box &box)
       {
-        if (isInline)
+        if (isInline || isTable)
         {
           groups.push_back({&box, positioned.size()});
         }
@@ -222,7 +266,14 @@ namespace krys::web::painting
       }
       if (groups.size() > 1 && positioned.size() > start + 1)
       {
-        PutInlineLayersInTreeOrder(container, groups, positioned);
+        if (isTable)
+        {
+          PutTableLayersInTreeOrder(container, groups, positioned);
+        }
+        else
+        {
+          PutInlineLayersInTreeOrder(container, groups, positioned);
+        }
       }
     }
 

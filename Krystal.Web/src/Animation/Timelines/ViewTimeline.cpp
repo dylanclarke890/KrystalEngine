@@ -332,23 +332,14 @@ namespace krys::web
         return rect;
       };
       auto scrollport = source ? contentBoxOf(*source) : LayoutRect({}, viewportSize);
-      auto limits = contentBoxOf(containing.front());
-      if (containingBlock == sourceBox)
-      {
-        // A scroll container's takes in what overflows it.
-        for (const auto &child : source->Fragment->Children)
-        {
-          auto rect = child.BorderBoxRect;
-          rect.MoveBy(source->LayoutLocation - source->StickyOffset);
-          rect.Move(-child.StickyOffset);
-          limits.UniteEvenIfEmpty(rect);
-        }
-      }
-      auto margin = layout::StickyPositionMargin(*sticky, *containing.front().Fragment);
+      auto stickyRect = LaidOutBoundsOf(placement, stuck);
+      const auto &containingFragment = *containing.front().Fragment;
+      auto limits = layout::StickyPositionLimits(containingFragment, containingBlock == sourceBox);
+      limits.MoveBy(containing.front().LayoutLocation - containing.front().StickyOffset);
+      auto margin = layout::StickyPositionMargin(*sticky, containingFragment.ContentBoxRect.Size());
       limits = LayoutRect(limits.X() + margin.Left(), limits.Y() + margin.Top(),
                           limits.Width() - margin.Left() - margin.Right(),
                           limits.Height() - margin.Top() - margin.Bottom());
-      auto stickyRect = LaidOutBoundsOf(placement, stuck);
       limits.MoveBy(-scrollport.Location());
       stickyRect.MoveBy(-scrollport.Location());
 

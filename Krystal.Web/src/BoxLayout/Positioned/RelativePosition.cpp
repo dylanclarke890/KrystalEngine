@@ -32,6 +32,21 @@ namespace krys::web::layout
     return {left ? *left : right ? -*right : 0_lu, top ? *top : bottom ? -*bottom : 0_lu};
   }
 
+  namespace
+  {
+    /// @brief The box whose fragment the containing block of @p box, which is out of flow, is in: its
+    /// containing block, or if that's an inline box, the block container holding its lines.
+    KRYS_NODISCARD const Box &ContainingFragmentBoxOf(const Box &box) noexcept
+    {
+      const Box *containing = &box.OutOfFlowContainingBlock();
+      while (containing->IsInlineBox() && !Is<InitialContainingBlock>(*containing))
+      {
+        containing = &containing->Parent();
+      }
+      return *containing;
+    }
+  }
+
   bool IsStickyScrollContainer(const Box &box) noexcept
   {
     if (Is<InitialContainingBlock>(box) || box.IsDocumentBox() || box.PropagatesOverflowToViewport())
@@ -48,16 +63,52 @@ namespace krys::web::layout
   bool IsStickyContainingBlock(const Box &box) noexcept
   {
     return Is<InitialContainingBlock>(box)
-           || (!box.IsAnonymous() && (box.IsBlockContainer() || box.IsTableBox()));
+           || (!box.IsAnonymous() && !box.IsInlineBox() && (!box.IsInternalTableBox() || box.IsTableCell()));
   }
 
-  RectEdges<LayoutUnit> StickyPositionMargin(const Box &box, const BoxFragment &containingBlock) noexcept
+  LayoutRect StickyPositionLimits(const BoxFragment &fragment, bool isScrollContainer) noexcept
+  {
+    const auto &content = fragment.ContentBoxRect;
+    auto isCell = fragment.GeneratingBox->IsTableCell();
+    if (!isScrollContainer && !isCell)
+    {
+      return content;
+    }
+    auto flowWritingMode = BlockLayoutFlowWritingMode(*fragment.GeneratingBox);
+    auto edges = ResolveBlockLayoutBoxEdges(*fragment.GeneratingBox, 0_lu);
+    auto border = BlockLayoutPhysicalEdges(
+      {edges.Border.Top, edges.Border.Right, edges.Border.Bottom, edges.Border.Left}, flowWritingMode);
+    if (!isScrollContainer)
+    {
+      // A cell's content box is as high as its content, which goes anywhere in it: its row is higher.
+      // FIXME: Its percentage padding.
+      border = fragment.CollapsedBorder.value_or(border);
+      auto padding = BlockLayoutPhysicalEdges(
+        {edges.Padding.Top, edges.Padding.Right, edges.Padding.Bottom, edges.Padding.Left}, flowWritingMode);
+      auto cell = LayoutRect({}, fragment.BorderBoxRect.Size());
+      cell.Move(border.Left() + padding.Left(), border.Top() + padding.Top());
+      cell.Contract({border.Left() + border.Right() + padding.Left() + padding.Right(),
+                     border.Top() + border.Bottom() + padding.Top() + padding.Bottom()});
+      return cell;
+    }
+    const auto &scrollbars = fragment.ScrollbarSpace;
+    auto size = fragment.BorderBoxRect.Size();
+    auto left = content.X() - border.Left() - scrollbars.Left();
+    auto top = content.Y() - border.Top() - scrollbars.Top();
+    auto right = size.Width() - border.Right() - scrollbars.Right() - content.MaxX();
+    auto bottom = size.Height() - border.Bottom() - scrollbars.Bottom() - content.MaxY();
+    const auto &overflow = fragment.ScrollableOverflow;
+    return {overflow.X() + left, overflow.Y() + top, overflow.Width() - left - right,
+            overflow.Height() - top - bottom};
+  }
+
+  RectEdges<LayoutUnit> StickyPositionMargin(const Box &box, const LayoutSize &containingBlock) noexcept
   {
     // The fragments are physical by now, and so its margins are taken.
     auto flowWritingMode = BlockLayoutFlowWritingMode(box);
-    auto basis = containingBlock.ContentBoxRect.Size();
-    auto margin =
-      ResolveBlockLayoutBoxEdges(box, flowWritingMode.IsVertical() ? basis.Height() : basis.Width()).Margin;
+    auto margin = ResolveBlockLayoutBoxEdges(box, flowWritingMode.IsVertical() ? containingBlock.Height()
+                                                                               : containingBlock.Width())
+                    .Margin;
     return BlockLayoutPhysicalEdges({margin.Top, margin.Right, margin.Bottom, margin.Left}, flowWritingMode);
   }
 
@@ -66,9 +117,16 @@ namespace krys::web::layout
   {
     const StickyAncestor *containingBlock = nullptr;
     const StickyAncestor *scrollContainer = nullptr;
+    // What's between an absolutely positioned box and its containing block doesn't scroll it.
+    const Box *next = nullptr;
     for (auto it = ancestors.rbegin(); it != ancestors.rend(); ++it)
     {
       const auto &ancestorBox = *it->Fragment->GeneratingBox;
+      if (next && next != &ancestorBox)
+      {
+        continue;
+      }
+      next = ancestorBox.IsOutOfFlowPositioned() ? &ContainingFragmentBoxOf(ancestorBox) : nullptr;
       if (!containingBlock && IsStickyContainingBlock(ancestorBox))
       {
         containingBlock = &*it;
@@ -91,20 +149,10 @@ namespace krys::web::layout
     };
     auto scrollport = scrollContainer ? contentBox(*scrollContainer) : viewport;
 
-    // A scroll container's content box takes in what overflows it, and moves as it's scrolled.
-    auto limits = contentBox(*containingBlock);
-    if (containingBlock == scrollContainer)
-    {
-      for (const auto &child : containingBlock->Fragment->Children)
-      {
-        auto childBox = child.BorderBoxRect;
-        childBox.MoveBy(containingBlock->BorderBox.Location());
-        limits.UniteEvenIfEmpty(childBox);
-      }
-    }
-    limits.Move(-containingBlock->Scrolled);
+    auto limits = StickyPositionLimits(*containingBlock->Fragment, containingBlock == scrollContainer);
+    limits.MoveBy(containingBlock->BorderBox.Location() - containingBlock->Scrolled);
     const auto &style = box.Style();
-    auto margin = StickyPositionMargin(box, *containingBlock->Fragment);
+    auto margin = StickyPositionMargin(box, containingBlock->Fragment->ContentBoxRect.Size());
     limits = LayoutRect(limits.X() + margin.Left(), limits.Y() + margin.Top(),
                         limits.Width() - margin.Left() - margin.Right(),
                         limits.Height() - margin.Top() - margin.Bottom());
@@ -266,6 +314,25 @@ namespace krys::web::layout
     {
       auto childBox = child.BorderBoxRect;
       childBox.MoveBy(borderBox.Location() - scrolled);
+      if (child.GeneratingBox->IsOutOfFlowPositioned())
+      {
+        // What's between it and its containing block doesn't scroll it, nor does the viewport if it's fixed
+        // to that.
+        const auto &containing = ContainingFragmentBoxOf(*child.GeneratingBox);
+        for (auto it = ancestors.rbegin(); it != ancestors.rend(); ++it)
+        {
+          auto isContaining = it->Fragment->GeneratingBox.get() == &containing;
+          if (!isContaining
+              || (child.GeneratingBox->IsFixedPositioned() && Is<InitialContainingBlock>(containing)))
+          {
+            childBox.Move(it->Scrolled);
+          }
+          if (isContaining)
+          {
+            break;
+          }
+        }
+      }
       if (child.GeneratingBox->IsStickyPositioned() && !child.GeneratingBox->IsInlineBox())
       {
         auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewport);

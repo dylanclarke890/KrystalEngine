@@ -9,7 +9,10 @@ The tests aren't kept here. Point --tests, or the environment variable KRYS_WEB_
 https://github.com/web-platform-tests/wpt, or at the copy in a WebKit checkout
 (LayoutTests/imported/w3c/web-platform-tests); one in ../WebKit is found without either.
 
-Left out, and counted: tests with scripts, as there's no JavaScript; those without a reference; and those whose
+There's no JavaScript, but a script that only scrolls, focuses, removes or restyles elements, or marks where sticky
+ones are, is turned into steps the test program takes in its place once the page is laid out: see STEPS.
+
+Left out, and counted: tests with other scripts; those without a reference; and those whose
 reference isn't in the checkout. SVG and XHTML files are painted as HTML: an SVG file as an <svg> that fills the
 page.
 
@@ -24,6 +27,7 @@ Krystal.Booey.Tests first. The exit code is 1 if any test fails.
 import argparse
 import collections
 import concurrent.futures
+import html
 import os
 import pathlib
 import re
@@ -42,6 +46,36 @@ NOT_TESTS = re.compile(r"-expected|-ref\.|/reference/|/support/|-print|-manual|/
 # How long a process may take over the tests it's given. One that makes progress is started again on the rest.
 TIME_LIMIT = 50
 
+# Scripts whose functions the steps stand in for, or that only wait.
+KNOWN_SCRIPTS = re.compile(r"(^|/)(ref-rectangle|reftest-wait|rendering-utils)\.js$")
+NUMBER = r"[\"']?(-?[\d.]+)[\"']?"
+TEXT = r"[\"']([^\"']*)[\"']"
+# An element, as steps name it: by a CSS selector.
+ELEMENT = r"(@<[^>]*>)"
+# What the statements that can be steps look like, and the step for each: its fields are the match's groups. A "-" is
+# a side left as it is.
+STEPS = [
+    (rf"{ELEMENT}\.scrollTop=window\.innerHeight\*(\d+)", lambda e, n: ("scroll", e, "-", str(600 * int(n)))),
+    (rf"{ELEMENT}\.scrollTop=(?:@<[^>]*>)\.scrollHeight", lambda e: ("scroll", e, "-", "1000000")),
+    (rf"{ELEMENT}\.scrollTop={NUMBER}", lambda e, y: ("scroll", e, "-", y)),
+    (rf"{ELEMENT}\.scrollLeft={NUMBER}", lambda e, x: ("scroll", e, x, "-")),
+    (rf"{ELEMENT}\.scroll(?:To)?\({NUMBER},{NUMBER}\)", lambda e, x, y: ("scroll", e, x, y)),
+    (rf"{ELEMENT}\.scrollIntoView\(\)", lambda e: ("scroll-into-view", e)),
+    (rf"{ELEMENT}\.focus\(\)", lambda e: ("focus", e)),
+    (rf"{ELEMENT}\.remove\(\)", lambda e: ("remove", e)),
+    (rf"{ELEMENT}\.style\.setProperty\({TEXT},{TEXT}\)", lambda e, name, value: ("style", e, name, value)),
+    (rf"{ELEMENT}\.style\.(?!webkit)(\w+)={TEXT}",
+     lambda e, name, value: ("style", e, re.sub(r"[A-Z]", lambda m: "-" + m.group(0).lower(), name), value)),
+    (rf"createIndicatorForStickyElements\({ELEMENT}\)", lambda e: ("mark", e)),
+]
+# Statements that only lay out, which steps do anyway, or that say the page is ready.
+NO_STEP = (rf"{ELEMENT}\.offset(?:Top|Width)|{ELEMENT}\.getBoundingClientRect\(\)|takeScreenshot\(\)"
+           rf"|{ELEMENT}\.classList\.remove\([\"']reftest-wait[\"']\)|{ELEMENT}\.className=[\"'][\"']"
+           rf"|{ELEMENT}\.removeAttribute\([\"']class[\"']\)")
+# What runs the statements once the page is ready.
+WRAPPERS = (r"window\.addEventListener\([\"']load[\"'],|(?:window\.)?onload=|requestAnimationFrame\(|async|await"
+            r"|waitForAtLeastOneFrame\(\)\.then\(|function\w*\(\)|\(\)=>|,false\)|[(){};]")
+
 Test = collections.namedtuple("Test", "name page url reference reference_url difference pixels relation")
 Result = collections.namedtuple("Result", "status difference pixels old_status old_pixels")
 
@@ -50,11 +84,74 @@ def read(path):
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
-def page_of(path, root):
-    """The HTML to paint for the file at path, or None if it has scripts."""
-    text = read(path)
-    if re.search(r"<(\w+:)?script\b", text):
+def steps_of(text):
+    """What the page's scripts do, as steps: tuples of fields. None if that's more than steps can."""
+    sources = re.findall(r"<script\b[^>]*\bsrc\s*=\s*[\"']?([^\"'\s>]+)", text)
+    if not all(KNOWN_SCRIPTS.search(source) for source in sources) or re.search(r"<\w+:script\b|<script\b[^>]*/>", text):
         return None
+    script = ";".join(re.findall(r"<script\b[^>]*>(.*?)</script>", text, re.S))
+    script = re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", script, flags=re.S)
+    # What the body does once it's loaded: call functions, or the same statements.
+    on_load = html.unescape(";".join(a or b for a, b in re.findall(
+        r"<body\b[^>]*?\sonload\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", text)))
+    called = re.findall(r"\b(\w+)\(\)", on_load) if re.fullmatch(r"(\s*\w+\(\)\s*;?)*", on_load) else []
+    script += "" if called else ";" + on_load
+    if re.search(r"<\w[^>]*\son\w+\s*=", re.sub(r"<body\b[^>]*>", "", text)):
+        return None
+
+    names = {}
+
+    def element(selector):
+        return f"@<{selector.replace('>', chr(1))}>"
+
+    script = re.sub(r"document\.getElementById\(\s*[\"']([^\"']+)[\"']\s*\)", lambda m: element(f"[id='{m[1]}']"), script)
+    script = re.sub(r"document\.querySelector\(\s*([\"'])(.*?)\1\s*\)", lambda m: element(m[2]), script)
+    script = re.sub(r"document\.querySelectorAll\(\s*([\"'])(.*?)\1\s*\)", lambda m: element("all " + m[2]), script)
+    script = re.sub(r"document\.(scrollingElement|documentElement)|\bwindow(?=\.scroll)", element(":root"), script)
+    script = script.replace("document.body", element("body"))
+    # Each in a list, for a loop over one.
+    script = re.sub(r"for\s*\(\s*(?:let|const|var)\s+(\w+)\s+of\s+(@<[^>]*>)\s*\)",
+                    lambda m: names.setdefault(m[1], m[2]) and "", script)
+    script = re.sub(r"(?:(?:let|const|var)\s+)?\b(?<!\.)(\w+)\s*=\s*(@<[^>]*>)\s*;",
+                    lambda m: names.setdefault(m[1], m[2]) and "", script)
+    # Another name is an element's ID.
+    identifiers = set(re.findall(r"\bid\s*=\s*[\"']?([\w-]+)", text))
+    script = re.sub(r"(?<![\w.@<'\"-])(\w+)(?=\.(?:scroll|style|offset|focus|remove|className|classList))",
+                    lambda m: names.get(m[1]) or (element(f"[id='{m[1]}']") if m[1] in identifiers else m[0]), script)
+    # Functions run in the order they're written in, if they're called.
+    for name in re.findall(r"\bfunction\s+(\w+)\s*\(\)", script):
+        without = re.sub(rf"\bfunction\s+{name}\s*\(\)", "", script)
+        if name not in called and not re.search(rf"\b{name}\b", without):
+            return None
+        script = re.sub(rf"\b{name}\s*\(\)|\b{name}\b", "", without)
+
+    # Spaces only matter in quotes and names.
+    script = re.sub(r"(@<[^>]*>|\"[^\"]*\"|'[^']*')|\s+", lambda m: m[1] or "", script)
+    steps = []
+    position = 0
+    while position < len(script):
+        rest = script[position:]
+        if match := re.match(rf"{WRAPPERS}|{NO_STEP}", rest):
+            position += match.end()
+            continue
+        for pattern, step in STEPS:
+            if match := re.match(pattern, rest):
+                steps.append([field.removeprefix("@<").removesuffix(">").replace(chr(1), ">") for field in step(*match.groups())])
+                position += match.end()
+                break
+        else:
+            return None
+    return steps
+
+
+def page_of(path, root):
+    """The HTML to paint for the file at path and the steps to take then, or None if its scripts do more."""
+    text = read(path)
+    steps = steps_of(text) if re.search(r"<(\w+:)?script\b|<body\b[^>]*\sonload\b", text) else []
+    if steps is None:
+        return None
+    text = re.sub(r"<script\b[^>]*>.*?</script>|(?<=<body)([^>]*)\sonload\s*=\s*(?:\"[^\"]*\"|'[^']*')",
+                  lambda m: m[1] or "", text, flags=re.S)
     is_svg = path.suffix == ".svg"
     if is_svg or path.suffix in (".xht", ".xhtml"):
         text = re.sub(r"<\?xml.*?\?>|<!DOCTYPE[^>\[]*(\[.*?\])?\s*>", "", text, flags=re.S)
@@ -94,7 +191,7 @@ def page_of(path, root):
                 return match.group(1) + found.as_uri() + match.group(3)
         return match.group(0)
 
-    return re.sub(r"(src\s*=\s*[\"'])([^\"'?]+)([\"'])", located, text)
+    return re.sub(r"(src\s*=\s*[\"'])([^\"'?]+)([\"'])", located, text), steps
 
 
 def reference_of(path, root):
@@ -151,8 +248,10 @@ def prepare(files, root, directory):
             continue
         number = len(tests) + 1
         paths = [directory / f"{number}.{kind}.html" for kind in ("test", "reference")]
-        for path, page in zip(paths, pages):
+        for path, (page, steps) in zip(paths, pages):
             path.write_text(page, encoding="utf-8", newline="\n")
+            path.with_suffix(".steps").write_text("".join("\t".join(step) + "\n" for step in steps), encoding="utf-8",
+                                                  newline="\n")
         name = file.relative_to(root).as_posix() if file.is_relative_to(root) else str(file)
         tests[number] = Test(name, paths[0], file.as_uri(), paths[1], reference.as_uri(), *fuzziness_of(file), relation)
     return tests, left_out

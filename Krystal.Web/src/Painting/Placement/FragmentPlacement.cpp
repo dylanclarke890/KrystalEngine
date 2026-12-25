@@ -328,9 +328,14 @@ namespace krys::web::painting
         borderBox.MoveBy(content.Offset);
         // Those it's positioned outside of don't scroll it.
         borderBox.Move(UnscrolledOffsetFor(Scrollers, box));
+        // Nor what's in it, which goes by where it is.
+        auto scrollersAround = Scrollers;
+        std::erase_if(Scrollers, [&](const auto &scroller) { return !OverflowClipApplies(scroller, box); });
+        auto viewportScroll = ViewportScroll;
         if (box.IsFixedPositioned() && Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock()))
         {
           borderBox.Move(ViewportScroll);
+          ViewportScroll = {};
         }
         auto childContent =
           Content {.Offset = borderBox.Location(),
@@ -370,10 +375,8 @@ namespace krys::web::painting
           PlaceSVG(child.SVG->Content, child, toBox, childContent);
         }
         PlaceContent(child, childContent, borderBox.Location());
-        if (clips)
-        {
-          Scrollers.pop_back();
-        }
+        Scrollers = krys::move(scrollersAround);
+        ViewportScroll = viewportScroll;
       }
     }
   };
