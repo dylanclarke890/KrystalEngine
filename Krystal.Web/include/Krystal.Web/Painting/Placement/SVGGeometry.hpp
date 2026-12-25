@@ -41,10 +41,10 @@ namespace krys::web::painting
   KRYS_NODISCARD bool IsPointInSVGFill(const layout::SVGFragment &fragment, const SVGElement &element,
                                        PointF point) noexcept;
 
-  /// @brief The same for its stroke, if it has one.
+  /// @brief The same for its stroke, if it has one, or if not @p requiresPaint, as if it had.
   /// @see https://svgwg.org/svg2-draft/types.html#__svg__SVGGeometryElement__isPointInStroke
   KRYS_NODISCARD bool IsPointInSVGStroke(const layout::SVGFragment &fragment, const SVGElement &element,
-                                         PointF point) noexcept;
+                                         PointF point, bool requiresPaint = true) noexcept;
 
   /// @brief The addressable characters of a `<text>`, or an element in one, by their indices in it.
   /// @see https://svgwg.org/svg2-draft/text.html#InterfaceSVGTextContentElement

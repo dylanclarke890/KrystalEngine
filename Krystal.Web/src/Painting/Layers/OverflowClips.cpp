@@ -151,7 +151,8 @@ namespace krys::web::painting
         return false;
       }
     }
-    return Is<layout::InitialContainingBlock>(clipping) && !box.IsOutOfFlowPositioned();
+    // The viewport clips what's fixed to it too, which it doesn't scroll.
+    return Is<layout::InitialContainingBlock>(clipping);
   }
 
   Maybe<LayoutRect> FragmentControlClip(const layout::BoxFragment &fragment, LayoutPoint offset,

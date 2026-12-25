@@ -15,8 +15,10 @@ namespace krys::web::layout
   /// containing block's fragment, the viewport less its scrollbars.
   /// @note Block, inline and table layout, in `horizontal-tb`. Sticky boxes are where they'd be in flow:
   /// ApplyStickyPositions moves them for how far things are scrolled.
+  /// The viewport has scrollbars for the document at @p pageScale.
   /// @see https://www.w3.org/TR/CSS2/visudet.html
-  KRYS_NODISCARD BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize) noexcept;
+  KRYS_NODISCARD BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize,
+                                           float pageScale = 1) noexcept;
 
   /// @brief Lays out what's in @p root, the initial containing block of a `<foreignObject>` in @p tree, which
   /// is @p size in size, but for the content of the `<svg>`s in it.

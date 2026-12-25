@@ -36,6 +36,9 @@ namespace krys::web
 {
   class Frame;
   class FrameFragments;
+  class HitTestResult;
+  class HitTestRequest;
+  class HitTestLocation;
   class GraphicsContext;
   class GraphicsLayer;
   class FrameView;
@@ -725,6 +728,12 @@ namespace krys::web
     /// @brief Where the fragments of its document's box layout are in the view, or null if that isn't in use
     /// (`Settings::UsesBoxLayout`). Styles and the render tree's layout must be up to date.
     KRYS_NODISCARD const painting::FragmentPlacement *Placement() noexcept;
+
+    /// @brief Finds what's at @p location, in the document, among its fragments, and gives whether it found
+    /// anything that nothing under it is looked for past; or null if box layout isn't in use.
+    KRYS_NODISCARD Maybe<bool> HitTestFragments(const HitTestRequest &request,
+                                                const HitTestLocation &location,
+                                                HitTestResult &result) noexcept;
 
     /// @brief Forgets where the fragments are, as something in the view has scrolled.
     void DropPlacement() noexcept;

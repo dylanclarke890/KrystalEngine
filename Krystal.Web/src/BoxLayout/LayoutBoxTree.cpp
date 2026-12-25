@@ -60,7 +60,7 @@ namespace krys::web::layout
     }
   }
 
-  BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize) noexcept
+  BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize, float pageScale) noexcept
   {
     // The viewport's scrollbars, as the render tree's frame view picks them: from the overflow propagated to
     // it, and for auto, from whether the document overflows what's left of it. The first layout makes room
@@ -95,7 +95,9 @@ namespace krys::web::layout
         LayoutSize((vertical && takesRoom) || keepsGutter ? (onBothEdges ? thickness * 2 : thickness) : 0_lu,
                    horizontal && takesRoom ? thickness : 0_lu);
       fragment = layout->Layout(tree.Root(), viewportSize - room, viewportSize - room);
-      auto document = SnappedRectI(fragment.ScrollableOverflow).Size();
+      auto overflow = fragment.ScrollableOverflow;
+      overflow.Scale(pageScale);
+      auto document = SnappedRectI(overflow).Size();
       auto visible = SnappedRectI(LayoutRect(LayoutPoint {}, viewportSize - room)).Size();
       auto full = SnappedRectI(LayoutRect(LayoutPoint {}, viewportSize)).Size();
       auto newHorizontal = horizontalMode == ViewportScrollbarMode::Auto

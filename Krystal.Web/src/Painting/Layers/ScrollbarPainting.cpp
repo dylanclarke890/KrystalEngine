@@ -233,7 +233,7 @@ namespace krys::web::painting
   }
 
   void PaintViewportScrollbars(GraphicsContext &context, const layout::BoxFragment &root,
-                               const FragmentPaintScope &scope) noexcept
+                               const FragmentPaintScope &scope, const AffineTransform &toView) noexcept
   {
     auto vertical = root.HasVerticalScrollbar;
     auto horizontal = root.HasHorizontalScrollbar;
@@ -259,7 +259,16 @@ namespace krys::web::painting
     auto state = scope.ScrollStates->find(root.GeneratingBox.get());
     auto opacity = state == scope.ScrollStates->end() ? 1.f : state->second.OverlayScrollbarOpacity;
     auto scrolled = FragmentScrollOffset(*root.GeneratingBox, scope);
-    auto documentRect = SnappedRectI(root.ScrollableOverflow);
+    // As large as the document is in the view, and scrolled as far, if the page is scaled.
+    auto overflow = root.ScrollableOverflow;
+    if (!toView.IsIdentity())
+    {
+      auto scale = static_cast<float>(toView.A());
+      overflow.Scale(scale);
+      scrolled.Scale(scale);
+      scrolled -= LayoutSize(LayoutUnit(toView.E()), LayoutUnit(toView.F()));
+    }
+    auto documentRect = SnappedRectI(overflow);
     auto visible = SnappedRectI(root.BorderBoxRect).Size();
     auto paintScrollbar = [&](const RectI &rect, ScrollbarOrientation orientation, int32 visibleSize,
                               int32 totalSize, float position)
@@ -287,14 +296,14 @@ namespace krys::web::painting
       paintScrollbar(
         RectI(view.X() + x, view.MaxY() - thickness, view.Width() - (vertical ? occupied : 0), thickness),
         ScrollbarOrientation::Horizontal, visible.Width(), documentRect.Width(),
-        (scrolled.Width() - root.ScrollableOverflow.X() + root.BorderBoxRect.X()).ToFloat());
+        (scrolled.Width() - overflow.X() + root.BorderBoxRect.X()).ToFloat());
     }
     if (vertical)
     {
       paintScrollbar(RectI(onLeft ? view.X() : view.MaxX() - thickness, view.Y(), thickness,
                            view.Height() - (horizontal ? occupied : 0)),
                      ScrollbarOrientation::Vertical, visible.Height(), documentRect.Height(),
-                     (scrolled.Height() - root.ScrollableOverflow.Y() + root.BorderBoxRect.Y()).ToFloat());
+                     (scrolled.Height() - overflow.Y() + root.BorderBoxRect.Y()).ToFloat());
     }
     if (!overlay && vertical && horizontal)
     {

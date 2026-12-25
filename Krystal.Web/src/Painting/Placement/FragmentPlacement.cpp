@@ -88,6 +88,43 @@ namespace krys::web::painting
     return view ? view->Placement() : nullptr;
   }
 
+  Maybe<TransformationMatrix> FragmentTransformOf(const layout::BoxFragment &fragment,
+                                                  const LayoutRect &borderBox, const layout::Box *parent,
+                                                  const LayoutRect &parentBorderBox,
+                                                  const MotionPathData *motionPath) noexcept
+  {
+    const auto &style = fragment.GeneratingBox->Style();
+    auto isTransformed = css::computed::AffectsTransform(style);
+    auto hasPerspective = parent && !parent->Style().Perspective().IsNone();
+    if (!isTransformed && !hasPerspective)
+    {
+      return null;
+    }
+    auto matrix = TransformationMatrix {};
+    if (hasPerspective)
+    {
+      const auto &parentStyle = parent->Style();
+      auto origin = css::TransformResolver::ComputePerspectiveOrigin(parentStyle, RectF(parentBorderBox));
+      auto perspective = TransformationMatrix {};
+      perspective.ApplyPerspective(css::used::Perspective(parentStyle));
+      matrix.Translate(origin.X(), origin.Y());
+      matrix *= perspective;
+      matrix.Translate(-origin.X(), -origin.Y());
+    }
+    matrix.Translate(borderBox.X().ToDouble(), borderBox.Y().ToDouble());
+    if (isTransformed)
+    {
+      auto data = TransformOperationData(RectF(TransformReferenceBoxOf(fragment, style.TransformBox())));
+      data.Zoom = style.UsedZoomForLength();
+      if (motionPath)
+      {
+        data.MotionPathData = *motionPath;
+      }
+      matrix *= css::TransformResolver::ComputeTransform(style, data);
+    }
+    return matrix;
+  }
+
   /// @brief Places what's under one fragment tree's root.
   struct FragmentPlacement::Walk
   {
@@ -155,37 +192,16 @@ namespace krys::web::painting
                                          const layout::BoxFragment &parent, const LayoutRect &parentBorderBox,
                                          size_t parentSpace) noexcept
     {
-      const auto &style = child.GeneratingBox->Style();
-      const auto &parentStyle = parent.GeneratingBox->Style();
-      auto isTransformed = css::computed::AffectsTransform(style);
-      auto hasPerspective = !parentStyle.Perspective().IsNone();
-      if (!isTransformed && !hasPerspective)
+      auto motionPath = MotionPaths.find(&child);
+      auto transform = FragmentTransformOf(child, borderBox, parent.GeneratingBox.get(), parentBorderBox,
+                                           motionPath == MotionPaths.end() ? nullptr : &motionPath->second);
+      if (!transform)
       {
         return null;
       }
-      auto matrix = TransformationMatrix {};
-      if (hasPerspective)
-      {
-        auto origin = css::TransformResolver::ComputePerspectiveOrigin(parentStyle, RectF(parentBorderBox));
-        auto perspective = TransformationMatrix {};
-        perspective.ApplyPerspective(css::used::Perspective(parentStyle));
-        matrix.Translate(origin.X(), origin.Y());
-        matrix *= perspective;
-        matrix.Translate(-origin.X(), -origin.Y());
-      }
-      matrix.Translate(borderBox.X().ToDouble(), borderBox.Y().ToDouble());
-      if (isTransformed)
-      {
-        auto data = TransformOperationData(RectF(TransformReferenceBoxOf(child, style.TransformBox())));
-        data.Zoom = style.UsedZoomForLength();
-        if (auto motionPath = MotionPaths.find(&child); motionPath != MotionPaths.end())
-        {
-          data.MotionPathData = motionPath->second;
-        }
-        matrix *= css::TransformResolver::ComputeTransform(style, data);
-      }
+      auto &matrix = *transform;
       // Unless it's in its parent's 3D space, it's flattened into its parent's plane.
-      if (!css::used::Preserves3D(parentStyle))
+      if (!css::used::Preserves3D(parent.GeneratingBox->Style()))
       {
         matrix.SetM13(0);
         matrix.SetM23(0);
@@ -341,7 +357,8 @@ namespace krys::web::painting
   };
 
   FragmentPlacement::FragmentPlacement(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
-                                       FragmentScrollStates scrollStates) noexcept
+                                       FragmentScrollStates scrollStates,
+                                       const AffineTransform &toView) noexcept
       : _tree(tree), _scrollStates(krys::move(scrollStates))
   {
     const auto *root = &laidOut;
@@ -350,7 +367,7 @@ namespace krys::web::painting
       _stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
       root = _stuck.back().get();
     }
-    _spaces.emplace_back();
+    _spaces.emplace_back(toView);
     auto walk = Walk {.Placement = *this, .ViewportScroll = {}, .Viewport = root->BorderBoxRect};
     walk.ViewportScroll = walk.ScrollOffsetOf(*root->GeneratingBox);
     walk.CollectMotionPathsUnder(*root);
@@ -380,6 +397,14 @@ namespace krys::web::painting
   QuadF FragmentPlacement::ToView(const PlacedFragment &placed, const RectF &rect) const noexcept
   {
     return _spaces[placed.Space].MapQuad(QuadF(rect));
+  }
+
+  Maybe<PointF> FragmentPlacement::FromView(const PlacedFragment &placed, PointF point) const noexcept
+  {
+    auto toView = _spaces[placed.Space];
+    toView.Flatten();
+    auto fromView = toView.Inverse();
+    return fromView ? Maybe<PointF>(fromView->MapPoint(point)) : null;
   }
 
   namespace
@@ -494,7 +519,13 @@ namespace krys::web::painting
         return null;
       }
     }
-    return moveTo(container ? container->Space : 0) ? Maybe<RectF>(rect) : null;
+    if (container)
+    {
+      return moveTo(container->Space) ? Maybe<RectF>(rect) : null;
+    }
+    auto toView = _spaces[space];
+    toView.Flatten();
+    return toView.MapQuad(QuadF(rect)).BoundingBox();
   }
 
   List<QuadF> FragmentPlacement::QuadsOf(const Node &node) const noexcept

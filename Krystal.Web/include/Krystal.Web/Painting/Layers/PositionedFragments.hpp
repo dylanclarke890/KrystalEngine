@@ -38,6 +38,11 @@ namespace krys::web::painting
   KRYS_NODISCARD LayoutSize ViewportUnscrolledOffsetFor(const layout::Box &box,
                                                         const FragmentPaintScope &scope) noexcept;
 
+  /// @brief Whether there are layers in @p box, a stacking context that @p clips clip, that not all of those
+  /// do: absolutely positioned boxes whose containing block is outside what clips it.
+  KRYS_NODISCARD bool HasLayersOutsideClips(const List<FragmentOverflowClip> &clips,
+                                            const layout::Box &box) noexcept;
+
   /// @brief The layers under @p fragment, a stacking context at @p offset, or under the inline box @p
   /// inlineBox on its lines, in tree order.
   KRYS_NODISCARD List<PositionedFragment> StackingContextLayers(const layout::BoxFragment &fragment,

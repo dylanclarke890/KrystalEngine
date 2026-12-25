@@ -3467,7 +3467,9 @@ namespace krys::web
       return false;
     }
 
-    bool resultLayer = GetRenderView()->Layer()->HitTest(request, location, result);
+    auto fragmentHit = View()->HitTestFragments(request, location, result);
+    bool resultLayer =
+      fragmentHit ? *fragmentHit : GetRenderView()->Layer()->HitTest(request, location, result);
 
     // The frame view's scrollbars are not the layer scrollbars tested by
     // RenderLayerScrollableArea::HitTestOverflowControls, so we need to test them separately here. In case of

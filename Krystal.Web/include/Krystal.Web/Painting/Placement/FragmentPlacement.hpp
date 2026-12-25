@@ -35,6 +35,16 @@ namespace krys::web::painting
     WithStuckFragments(const layout::BoxFragment &root, const FragmentScrollStates &scrollStates,
                        const Maybe<LayoutRect> &viewport = null) noexcept;
 
+  /// @brief What takes the space of @p fragment, from its border box's top left, to the one its border box is
+  /// @p borderBox in: its transform, along @p motionPath if that depends on its containing block, and the
+  /// perspective of @p parent, whose border box is @p parentBorderBox. It's null if it has neither.
+  /// @see https://drafts.csswg.org/css-transforms-2/#transform-rendering
+  KRYS_NODISCARD Maybe<TransformationMatrix> FragmentTransformOf(const layout::BoxFragment &fragment,
+                                                                 const LayoutRect &borderBox,
+                                                                 const layout::Box *parent,
+                                                                 const LayoutRect &parentBorderBox,
+                                                                 const MotionPathData *motionPath) noexcept;
+
   /// @brief Where a fragment is in the page: a box's, an inline box's or text's on a line, a table column's
   /// or an SVG element's.
   struct PlacedFragment
@@ -112,9 +122,10 @@ namespace krys::web::painting
     HashMap<const Node *, List<PlacedFragment>> _placed;
 
   public:
-    /// @brief Places the fragments under @p root, laid out from @p tree, which both outlive this.
+    /// @brief Places the fragments under @p root, laid out from @p tree, which both outlive this. @p toView
+    /// takes the scrolled document to the view, if the page is scaled.
     FragmentPlacement(const layout::BoxTree &tree, const layout::BoxFragment &root,
-                      FragmentScrollStates scrollStates) noexcept;
+                      FragmentScrollStates scrollStates, const AffineTransform &toView = {}) noexcept;
 
     ~FragmentPlacement() noexcept;
 
@@ -124,6 +135,10 @@ namespace krys::web::painting
 
     /// @brief Takes @p rect, in the space @p placed is in, to the view.
     KRYS_NODISCARD QuadF ToView(const PlacedFragment &placed, const RectF &rect) const noexcept;
+
+    /// @brief Takes @p point, in the view, to the space @p placed is in, or gives null if that's seen
+    /// edge-on.
+    KRYS_NODISCARD Maybe<PointF> FromView(const PlacedFragment &placed, PointF point) const noexcept;
 
     /// @brief What's left of @p rect, in the space @p placed is in, of what clips @p placed: in the view, or
     /// in the space of @p container, a box around it, of what clips it in there. It's null if that's

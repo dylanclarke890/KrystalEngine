@@ -929,6 +929,12 @@ namespace krys::web
     return &_fragments->PlacementIn(*this);
   }
 
+  Maybe<bool> FrameView::HitTestFragments(const HitTestRequest &request, const HitTestLocation &location,
+                                          HitTestResult &result) noexcept
+  {
+    return Placement() ? Maybe<bool>(_fragments->HitTest(request, location, result, *this)) : null;
+  }
+
   void FrameView::DropPlacement() noexcept
   {
     if (_fragments)

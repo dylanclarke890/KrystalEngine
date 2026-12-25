@@ -86,10 +86,13 @@ namespace krys::web::painting
           ApplyFragmentOverflowClip(clipped, overflowClip, deviceScaleFactor);
         }
       };
+      auto keepsLayersOutside =
+        EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box);
+      scope.OuterClips = keepsLayersOutside ? &positioned.Clips : nullptr;
       GraphicsContextStateSaver stateSaver(context);
       // The canvas is in the root element's group, which the viewport doesn't clip then, only what's on it.
       auto isRoot = box.IsDocumentBox();
-      if (!isRoot)
+      if (!isRoot && !keepsLayersOutside)
       {
         clip(context);
       }
@@ -180,7 +183,14 @@ namespace krys::web::painting
           }
           return;
         }
-        PaintBoxDecorations(contentContext, fragment, borderBox, scope, deviceScaleFactor);
+        {
+          GraphicsContextStateSaver decorationsStateSaver(contentContext, keepsLayersOutside);
+          if (keepsLayersOutside)
+          {
+            clip(contentContext);
+          }
+          PaintBoxDecorations(contentContext, fragment, borderBox, scope, deviceScaleFactor);
+        }
         if (EstablishesStackingContext(box))
         {
           PaintStackingContext(contentContext, fragment, borderBox.Location(), scope, deviceScaleFactor);
@@ -239,14 +249,24 @@ namespace krys::web::painting
     {
       PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
     }
-    if (inlineBox)
     {
-      PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor, inlineBox);
-    }
-    else
-    {
-      PaintLayerFlow(context, fragment, offset, LayoutRect(offset, fragment.BorderBoxRect.Size()), scope,
-                     deviceScaleFactor);
+      GraphicsContextStateSaver clipStateSaver(context, scope.OuterClips);
+      if (scope.OuterClips)
+      {
+        for (const auto &clip : *scope.OuterClips)
+        {
+          ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+        }
+      }
+      if (inlineBox)
+      {
+        PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor, inlineBox);
+      }
+      else
+      {
+        PaintLayerFlow(context, fragment, offset, LayoutRect(offset, fragment.BorderBoxRect.Size()), scope,
+                       deviceScaleFactor);
+      }
     }
     for (auto it = firstNonNegative; it != positioned.end(); ++it)
     {

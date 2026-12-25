@@ -198,6 +198,8 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - The render tree counts a range's offsets in text with a `::first-letter` from after that letter, and has no rect for the letter (`Box layout answers where ranges with first letters are`).
 - The render tree numbers the characters of right-to-left SVG text from left to right, and gives vertical SVG text the length of its line's height for each character (`getStartPositionOfChar`, `getComputedTextLength`).
 - The render tree gives negative sizes to collapsed `auto-fit` tracks in `getComputedStyle`'s `grid-template-columns` and `grid-template-rows` with `justify-content: space-between` and the like, and takes a `<foreignObject>`'s own box for its `view-box`.
+- The render tree hits what's clipped away by the rounded corners of an `overflow: hidden` box, and inline boxes with `position: relative` where they were before they moved (`Box layout hits boxes where they're drawn`).
+- The render tree doesn't paint an absolutely positioned box in a group (one with `opacity`, say) in a scroll container that contains neither, though it's outside what that clips (`View: pages can be painted from their box layout`).
 - A layer (a relatively positioned box, say) in the legend of a fieldset that clips or scrolls its overflow is clipped and scrolled with the fieldset's content, though the legend isn't. The new pipeline leaves it whole (`FragmentPainting: a clipping fieldset leaves the layers in its legend whole`).
 
 ### Missing

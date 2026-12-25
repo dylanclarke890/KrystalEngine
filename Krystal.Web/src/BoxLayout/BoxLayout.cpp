@@ -57,9 +57,23 @@ namespace krys::web::layout
     BoxFragment fragment;
     fragment.GeneratingBox = ShareCheckedPtr<const Box>(&root);
     fragment.BorderBoxRect = LayoutRect(LayoutPoint {}, size);
+    auto rootBottom = 0_lu;
     for (auto *child = root.FirstChild(); child; child = child->NextSibling())
     {
       const auto &childBox = Downcast<ElementBox>(*child);
+      // What's in the top layer is placed once the page is laid out, below it if its insets are auto: its box
+      // is the root element's sibling.
+      if (childBox.IsOutOfFlowPositioned() && !childBox.IsDocumentBox())
+      {
+        BoxFragment placeholder;
+        placeholder.GeneratingBox = ShareCheckedPtr<const Box>(&childBox);
+        if (!fragment.Children.empty())
+        {
+          placeholder.BorderBoxRect.SetY(rootBottom);
+        }
+        fragment.Children.push_back(krys::move(placeholder));
+        continue;
+      }
       // The root element's margins don't collapse.
       auto top = ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin.Top;
       auto laidOut = LayoutBlockBox(childBox, size.Width(), size.Height(), 0_lu, top, *placedFloats);
@@ -70,6 +84,8 @@ namespace krys::web::layout
         rect.SetX(size.Width() - margin.Right - rect.Width());
       }
       laidOut.Fragment.BorderBoxRect.Move(RelativePositionOffset(childBox, size.Width(), size.Height()));
+      rootBottom = laidOut.Fragment.BorderBoxRect.MaxY()
+                   + ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin.Bottom;
       fragment.Children.push_back(krys::move(laidOut.Fragment));
     }
     PlaceOutOfFlowBoxes(root, fragment, LayoutRect(LayoutPoint {}, size));

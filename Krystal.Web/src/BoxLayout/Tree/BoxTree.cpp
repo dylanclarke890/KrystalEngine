@@ -32,6 +32,10 @@
 #include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/CSS/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/CSS/Resolution/PendingResources.hpp"
+#include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -467,6 +471,10 @@ namespace krys::web::layout
 
       /// @brief Whether they're in a `<text>`, whose elements generate inline boxes.
       bool IsInSVGText {false};
+
+      /// @brief The boxes of the elements in the top layer, which go in the initial containing block.
+      /// @see https://drafts.csswg.org/css-position-4/#top-styling
+      HashMap<const Element *, UniquePtr<Box>> TopLayerBoxes {};
 
       /// @brief The initial containing blocks of what's in the `<foreignObject>`s.
       List<InitialContainingBlock *> ForeignRoots {};
@@ -2319,6 +2327,11 @@ namespace krys::web::layout
           if (auto *element = DynamicDowncast<Element>(*child))
           {
             EndCounterScope(*element);
+            if (box && element->IsInTopLayer() && box->IsOutOfFlowPositioned())
+            {
+              TopLayerBoxes.insert_or_assign(element, krys::move(box));
+              continue;
+            }
           }
           if (!box)
           {
@@ -2856,6 +2869,29 @@ namespace krys::web::layout
       {
         tree._root->AppendChild(krys::move(box));
       }
+      // Over the page in the order they were added, each over its backdrop.
+      for (const auto &element : document.TopLayerElements())
+      {
+        auto box = builder.TopLayerBoxes.find(element.get());
+        if (box == builder.TopLayerBoxes.end())
+        {
+          continue;
+        }
+        auto backdropStyle = element->StyleResolver().StyleForPseudoElement(
+          *element,
+          css::PseudoElementRequest(css::PseudoElementIdentifier {css::PseudoElementType::Backdrop}),
+          {element->ExistingComputedStyle()});
+        if (backdropStyle && backdropStyle->Style->Display() != css::computed::Display::None)
+        {
+          css::LoadPendingResources(*backdropStyle->Style, document);
+          auto backdrop = CreateUnique<ElementBox>(
+            Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
+            krys::move(*backdropStyle->Style));
+          tree._backdropElements.insert_or_assign(backdrop.get(), element);
+          tree._root->AppendChild(krys::move(backdrop));
+        }
+        tree._root->AppendChild(krys::move(box->second));
+      }
       if (builder.HasSubgrids)
       {
         BoxTreeBuilder::ResetSubgridSizesUnder(*tree._root);
@@ -2902,6 +2938,12 @@ namespace krys::web::layout
   Element *BoxTree::GeneratingElement(const Box &box) const noexcept
   {
     return DynamicDowncast<Element>(GeneratingNode(box));
+  }
+
+  Element *BoxTree::BackdropElement(const Box &box) const noexcept
+  {
+    auto it = _backdropElements.find(&box);
+    return it != _backdropElements.end() ? it->second.get() : nullptr;
   }
 
   utf8_stringview BoxTree::MarkerText(const Box &box) const noexcept

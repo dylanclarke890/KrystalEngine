@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys::web
@@ -34,6 +35,7 @@ namespace krys::web::painting
 
   /// @brief Paints a fragment tree, from the initial containing block's fragment @p root laid out from
   /// @p tree, into @p context, snapping to the pixels of a device with @p deviceScaleFactor.
+  /// @p toView takes the scrolled document to the view, if the page is scaled.
   /// @note In the order CSS 2's Appendix E gives: the canvas background (the root element's, or the body's),
   /// then each stacking context's layers with negative z-indices, its block flow (in-flow blocks'
   /// backgrounds and borders, floats whole, then each line's inline content), the boxes clipping their
@@ -41,5 +43,5 @@ namespace krys::web::painting
   /// @see https://www.w3.org/TR/CSS2/zindex.html
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates = {},
-                         float deviceScaleFactor = 1) noexcept;
+                         float deviceScaleFactor = 1, const AffineTransform &toView = {}) noexcept;
 }

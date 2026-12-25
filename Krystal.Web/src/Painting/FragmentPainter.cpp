@@ -67,6 +67,7 @@ namespace krys::web::painting
                            const FragmentPaintScope &outerScope, float deviceScaleFactor) noexcept
   {
     auto scope = outerScope;
+    scope.OuterClips = nullptr;
     auto stuck = WithStuckFragments(fragment, scope);
     const auto &root = stuck ? *stuck : *fragment.ForeignContent;
     Maybe<FragmentSelectionStates> selectionStates;
@@ -114,7 +115,7 @@ namespace krys::web::painting
 
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
-                         float deviceScaleFactor) noexcept
+                         float deviceScaleFactor, const AffineTransform &toView) noexcept
   {
     auto stuck = WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
@@ -141,14 +142,22 @@ namespace krys::web::painting
                                      .View = ViewRect(root),
                                      .IsolatedBoxes = &isolatedBoxes,
                                      .MotionPaths = &motionPaths};
-    PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
-    auto viewportScroll = FragmentScrollOffset(*root.GeneratingBox, scope);
-    if (ScrollbarTheme::Theme().UsesOverlayScrollbars())
     {
-      PaintOverlayScrollbars(context, root, root.BorderBoxRect.Location() - viewportScroll, scope,
-                             {FragmentOverflowClipOf(root, root.BorderBoxRect.Location(), viewportScroll)},
-                             deviceScaleFactor);
+      GraphicsContextStateSaver stateSaver(context, !toView.IsIdentity());
+      if (!toView.IsIdentity())
+      {
+        context.Clip(RectF(root.BorderBoxRect));
+        context.ConcatTransform(toView);
+      }
+      PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
+      auto viewportScroll = FragmentScrollOffset(*root.GeneratingBox, scope);
+      if (ScrollbarTheme::Theme().UsesOverlayScrollbars())
+      {
+        PaintOverlayScrollbars(context, root, root.BorderBoxRect.Location() - viewportScroll, scope,
+                               {FragmentOverflowClipOf(root, root.BorderBoxRect.Location(), viewportScroll)},
+                               deviceScaleFactor);
+      }
     }
-    PaintViewportScrollbars(context, root, scope);
+    PaintViewportScrollbars(context, root, scope, toView);
   }
 }

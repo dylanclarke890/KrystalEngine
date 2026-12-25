@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -17,6 +18,9 @@ namespace krys::web
 {
   class Document;
   class FrameView;
+  class HitTestLocation;
+  class HitTestRequest;
+  class HitTestResult;
   class GraphicsContext;
 
   /// @brief A document's box tree, and the fragments it's laid out into.
@@ -43,6 +47,11 @@ namespace krys::web
     /// @brief Forgets where they are, as something has scrolled.
     void DropPlacement() noexcept;
 
+    /// @brief Finds what's at @p location, in the document, for @p request.
+    /// @return Whether it found anything that nothing under it is looked for past.
+    bool HitTest(const HitTestRequest &request, const HitTestLocation &location, HitTestResult &result,
+                 const FrameView &view) noexcept;
+
     /// @brief Paints what @p view shows of them: the document scrolled as far as the view is, over the view's
     /// base background, with its scrollbars.
     void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1) const noexcept;
@@ -50,5 +59,11 @@ namespace krys::web
   private:
     /// @brief How far @p view and the scroll containers in it are scrolled.
     KRYS_NODISCARD painting::FragmentScrollStates ScrollStatesIn(const FrameView &view) const noexcept;
+
+    /// @brief How far @p view is scrolled in the document's own pixels, down to a whole one if it's scaled.
+    KRYS_NODISCARD ScrollPosition DocumentScrollIn(const FrameView &view) const noexcept;
+
+    /// @brief What takes the document, scrolled so far, to @p view: its page scale.
+    KRYS_NODISCARD AffineTransform ToView(const FrameView &view) const noexcept;
   };
 }

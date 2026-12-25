@@ -4040,6 +4040,7 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/Effects/BoxEffects.hpp
   include/Krystal.Web/Painting/FormControls/ControlPainting.hpp
   include/Krystal.Web/Painting/FragmentQueries.hpp
+  include/Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp
   include/Krystal.Web/Painting/Layers/FlowPainting.hpp
   include/Krystal.Web/Painting/Layers/LayerQueries.hpp
   include/Krystal.Web/Painting/Layers/OverflowClips.hpp
@@ -4088,6 +4089,7 @@ set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/SVG/SVGBrush.cpp
   src/Painting/SVG/SVGInkBounds.cpp
   src/Painting/SVG/SVGPainter.cpp
+  src/Painting/HitTesting/FragmentHitTest.cpp
   src/Painting/Placement/ElementMetrics.cpp
   src/Painting/Placement/FragmentPlacement.cpp
   src/Painting/Placement/SVGGeometry.cpp

@@ -16,11 +16,17 @@
 
 namespace krys::web::painting
 {
+  bool IsInTopLayer(const layout::Box &box) noexcept
+  {
+    return !Is<layout::InitialContainingBlock>(box) && !box.IsDocumentBox()
+           && Is<layout::InitialContainingBlock>(box.Parent()) && box.IsOutOfFlowPositioned();
+  }
+
   bool EstablishesStackingContext(const layout::Box &box) noexcept
   {
     const auto &style = box.Style();
     // A flex or grid item's z-index applies though it isn't positioned.
-    return box.IsDocumentBox()
+    return box.IsDocumentBox() || IsInTopLayer(box)
            || ((box.IsPositioned() || box.IsFlexItem() || box.IsGridItem()) && !style.UsedZIndex().IsAuto())
            || !style.Opacity().IsOpaque()
            || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))

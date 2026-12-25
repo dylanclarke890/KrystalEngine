@@ -92,6 +92,18 @@ namespace krys::web::painting
       ClipToSVGShape(context, *shape);
       return nullptr;
     }
+    if (auto shape = FragmentClipShapeOf(style, reference, deviceScaleFactor))
+    {
+      context.ClipPath(shape->Path, shape->WindRule);
+    }
+    return nullptr;
+  }
+
+  Maybe<layout::SVGClipShape> FragmentClipShapeOf(const css::ComputedStyle &style,
+                                                  const FragmentClipReference &reference,
+                                                  float deviceScaleFactor) noexcept
+  {
+    const auto &clipPath = style.ClipPath();
     if (auto basicShape = clipPath.TryBasicShape())
     {
       auto rect = reference.BorderBox;
@@ -104,20 +116,20 @@ namespace krys::web::painting
         default:                                     break;
       }
       auto snapped = SnapRectToDevicePixels(rect, deviceScaleFactor);
-      context.ClipPath(css::ComputePath(basicShape->GetShape(), snapped, style.UsedZoomForLength()),
-                       css::ComputeWindRule(basicShape->GetShape()));
-      return nullptr;
+      return layout::SVGClipShape {
+        css::ComputePath(basicShape->GetShape(), snapped, style.UsedZoomForLength()),
+        css::ComputeWindRule(basicShape->GetShape())};
     }
     if (auto clipBox = clipPath.TryBox())
     {
       auto rounded = ComputeRoundedRectForBoxShape(clipBox->ReferenceBox(), style, reference.BorderBox,
                                                    reference.Margin, reference.ContentInsets)
                        .PixelSnappedRoundedRectForPainting(deviceScaleFactor);
-      Path path;
-      path.AddRoundedRect(rounded);
-      context.ClipPath(path, WindRule::NonZero);
+      auto shape = layout::SVGClipShape {};
+      shape.Path.AddRoundedRect(rounded);
+      return shape;
     }
-    return nullptr;
+    return null;
   }
 
   FragmentFilter FragmentFilterOf(const layout::Box &box, const LayoutRect &borderBox,

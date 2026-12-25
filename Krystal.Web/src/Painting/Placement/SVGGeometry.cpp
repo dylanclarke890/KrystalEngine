@@ -55,12 +55,12 @@ namespace krys::web::painting
       .Contains(point, css::ConvertToPlatform(fragment.GeneratingBox->Style().FillRule()));
   }
 
-  bool IsPointInSVGStroke(const layout::SVGFragment &fragment, const SVGElement &element,
-                          PointF point) noexcept
+  bool IsPointInSVGStroke(const layout::SVGFragment &fragment, const SVGElement &element, PointF point,
+                          bool requiresPaint) noexcept
   {
     const auto &style = fragment.GeneratingBox->Style();
     const auto &stroke = fragment.Shape.Stroke;
-    if (style.Stroke().IsNone() || stroke.Width <= 0)
+    if ((style.Stroke().IsNone() && requiresPaint) || stroke.Width <= 0)
     {
       return false;
     }

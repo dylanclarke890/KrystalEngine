@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
@@ -36,5 +37,5 @@ namespace krys::web::painting
   /// them: along the bottom and the end of the view, with the corner between them, styled by the root
   /// element, with thumbs for how much of the document shows and how far it's scrolled.
   void PaintViewportScrollbars(GraphicsContext &context, const layout::BoxFragment &root,
-                               const FragmentPaintScope &scope) noexcept;
+                               const FragmentPaintScope &scope, const AffineTransform &toView) noexcept;
 }

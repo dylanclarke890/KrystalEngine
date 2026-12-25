@@ -45,6 +45,12 @@ namespace krys::web::painting
                                                                   const FragmentPaintScope &scope,
                                                                   float deviceScaleFactor) noexcept;
 
+  /// @brief What the `clip-path` of a box with @p style, whose reference boxes are @p reference's, clips it
+  /// to, if that's a basic shape or a box.
+  KRYS_NODISCARD Maybe<layout::SVGClipShape> FragmentClipShapeOf(const css::ComputedStyle &style,
+                                                                 const FragmentClipReference &reference,
+                                                                 float deviceScaleFactor) noexcept;
+
   /// @brief What the `filter` of a box is applied to, and what takes the space that's in to the box's.
   struct FragmentFilter
   {

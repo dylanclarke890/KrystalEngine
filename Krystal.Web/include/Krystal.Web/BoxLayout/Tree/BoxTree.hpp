@@ -41,6 +41,8 @@ namespace krys::web::layout
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
     HashMap<const Box *, size_t> _textOffsets;
+    /// @brief The elements in the top layer, by their `::backdrop`s' boxes.
+    HashMap<const Box *, Ref<Element>> _backdropElements;
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -68,6 +70,10 @@ namespace krys::web::layout
     /// @brief The element that generated @p box, or null if no element did. A list marker's is its list
     /// item.
     KRYS_NODISCARD Element *GeneratingElement(const Box &box) const noexcept;
+
+    /// @brief The element whose `::backdrop` @p box is, or null if it isn't one.
+    /// @see https://drafts.csswg.org/css-position-4/#backdrop
+    KRYS_NODISCARD Element *BackdropElement(const Box &box) const noexcept;
 
     /// @brief The text the list marker @p box shows, with its suffix. A bullet (`disc`, `circle` or
     /// `square`) is drawn in place of its text.

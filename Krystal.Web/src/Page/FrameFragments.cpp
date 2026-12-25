@@ -7,6 +7,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
@@ -77,7 +78,9 @@ namespace krys::web
   }
 
   FrameFragments::FrameFragments(Document &document, LayoutSize viewportSize) noexcept
-      : _tree(layout::BoxTree::Build(document)), _root(layout::LayoutBoxTree(_tree, viewportSize))
+      : _tree(layout::BoxTree::Build(document)),
+        _root(layout::LayoutBoxTree(_tree, viewportSize,
+                                    document.View() ? document.View()->FrameScaleFactor() : 1.f))
   {
   }
 
@@ -87,7 +90,8 @@ namespace krys::web
   {
     if (!_placement)
     {
-      _placement = CreateUnique<painting::FragmentPlacement>(_tree, _root, ScrollStatesIn(view));
+      _placement =
+        CreateUnique<painting::FragmentPlacement>(_tree, _root, ScrollStatesIn(view), ToView(view));
     }
     return *_placement;
   }
@@ -104,8 +108,45 @@ namespace krys::web
     const auto *scrollbar = view.VerticalScrollbar() ? view.VerticalScrollbar() : view.HorizontalScrollbar();
     scrollStates.insert_or_assign(
       _root.GeneratingBox.get(),
-      painting::FragmentScrollState {view.GetScrollPosition(), OverlayOpacityOf(scrollbar)});
+      painting::FragmentScrollState {DocumentScrollIn(view), OverlayOpacityOf(scrollbar)});
     return scrollStates;
+  }
+
+  ScrollPosition FrameFragments::DocumentScrollIn(const FrameView &view) const noexcept
+  {
+    auto scale = view.FrameScaleFactor();
+    return scale == 1 ? view.GetScrollPosition()
+                      : FlooredPointI(PointF(view.GetScrollPosition()).Scaled(1 / scale));
+  }
+
+  AffineTransform FrameFragments::ToView(const FrameView &view) const noexcept
+  {
+    auto toView = AffineTransform {};
+    if (auto scale = view.FrameScaleFactor(); scale != 1)
+    {
+      // Less what's left of how far the view is scrolled, which isn't always whole pixels of the document.
+      toView.Translate(PointF(DocumentScrollIn(view)).Scaled(scale) - PointF(view.GetScrollPosition()));
+      toView.Scale(scale);
+    }
+    return toView;
+  }
+
+  bool FrameFragments::HitTest(const HitTestRequest &request, const HitTestLocation &location,
+                               HitTestResult &result, const FrameView &view) noexcept
+  {
+    auto pointInView = location.TransformedPoint() - ToSizeF(PointF(view.GetScrollPosition()));
+    auto inDocument = location;
+    if (auto scale = view.FrameScaleFactor(); scale != 1)
+    {
+      // A point's a pixel large, whatever the scale.
+      auto toDocument = AffineTransform {}.Scale(1 / scale);
+      auto point = toDocument.MapPoint(location.TransformedPoint());
+      inDocument = location.IsRectBasedTest()
+                     ? HitTestLocation(point, toDocument.MapQuad(location.TransformedRect()))
+                     : HitTestLocation(LayoutPoint(point));
+    }
+    return painting::HitTestFragmentTree(_tree, _root, ScrollStatesIn(view), PlacementIn(view), request,
+                                         inDocument, pointInView, result);
   }
 
   void FrameFragments::Paint(GraphicsContext &context, const FrameView &view,
@@ -116,6 +157,6 @@ namespace krys::web
     // The document starts past a scrollbar or gutter on the left.
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
-    painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor);
+    painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view));
   }
 }

@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
@@ -37,6 +38,8 @@ namespace krys::web::painting
     /// @brief The context that the element itself is in, in its user space, or null if it's in none.
     const SVGPaintContext *Outer {nullptr};
   };
+
+  struct FragmentOverflowClip;
 
   /// @brief What painting a fragment tree needs throughout.
   struct FragmentPaintScope
@@ -77,6 +80,10 @@ namespace krys::web::painting
 
     /// @brief Where the boxes that move along a path are in their containing blocks, if it depends on that.
     const HashMap<const layout::BoxFragment *, MotionPathData> *MotionPaths {nullptr};
+
+    /// @brief The overflow clips around the stacking context that's painted, if there are layers in it that
+    /// not all of them clip: then what's in it is clipped to them, and not all of it at once.
+    const List<FragmentOverflowClip> *OuterClips {nullptr};
 
     /// @brief The context element of the SVG content that's painted, if it has one.
     Maybe<SVGPaintContext> PaintContext;

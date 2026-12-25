@@ -69,6 +69,45 @@ namespace krys::boo::tests
     WaitForLoad(view);
     CheckPaintsAlikeFromBoxLayout(fixture, view, "another");
 
+    // A faded group in a scroller, holding a box that neither contains.
+    view.LoadHTML(
+      u8"<!DOCTYPE html><body style='margin: 0'><div id=outer style='width: 100px; height: 60px; "
+      u8"overflow: auto'><div style='opacity: .5; height: 300px; background: linear-gradient(red, "
+      u8"blue)'><u style='position: absolute; left: 80px; top: 40px; width: 60px; height: 50px; "
+      u8"background: green'></u></div></div>");
+    WaitForLoad(view);
+    element(u8"outer")->ScrollTo(0, 35);
+    // The render tree clips it away with the rest of the group.
+    view.SetUsesBoxLayout(true);
+    auto escaping = fixture.Painted(view);
+    CHECK(escaping.Pixels[70u * escaping.Width + 120u][1] > escaping.Pixels[70u * escaping.Width + 120u][0]);
+    CHECK(escaping.Pixels[70u * escaping.Width + 20u] == escaping.Pixels[150u * escaping.Width + 20u]);
+
+    // The top layer: over everything, out of what's around it, over their backdrops.
+    view.LoadHTML(
+      u8"<!DOCTYPE html><body style='margin: 0'><p style='position: relative; z-index: 9; margin: "
+      u8"0; height: 60px; background: teal'></p><div style='opacity: .5; overflow: hidden; height: "
+      u8"20px; transform: scale(.5)'><div id=first style='left: 20px; top: 40px; background: orange; width: "
+      u8"90px; height: "
+      u8"50px; border: 0'>first</div></div><div id=second style='position: fixed; right: 170px; bottom: "
+      u8"30px; background: pink; width: 60px; "
+      u8"height: 90px; z-index: -1; border: 0'>second</div><style>#second::backdrop { background: "
+      u8"rgb(0 0 255 / .3) }</style><div style='height: 400px'></div>");
+    WaitForLoad(view);
+    element(u8"first")->AddToTopLayer();
+    element(u8"second")->AddToTopLayer();
+    view.Document().View()->SetScrollPosition({0, 15});
+    CheckPaintsAlikeFromBoxLayout(fixture, view, "top-layer");
+
+    // Zoomed in, about a point.
+    view.LoadHTML(u8"<!DOCTYPE html><body style='margin: 0'><div style='width: 100px; height: 50px; "
+                  u8"background: teal'></div><p style='margin: 7px'>zoomed</p><div style='height: 300px; "
+                  u8"width: 40px; background: orange'></div>");
+    WaitForLoad(view);
+    view.Document().Frame()->SetPageScaleFactor(2, PointI(31, 43));
+    CheckPaintsAlikeFromBoxLayout(fixture, view, "page-scale");
+    view.Document().Frame()->SetPageScaleFactor(1, PointI());
+
     // A scrollbar on the left.
     view.LoadHTML(u8"<!DOCTYPE html><html dir=rtl><body><p>To the left</p><div style='height: 500px'></div>");
     WaitForLoad(view);

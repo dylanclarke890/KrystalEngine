@@ -61,7 +61,9 @@ namespace krys::web::painting
   {
     KRYS_NODISCARD int32 LayerZIndex(const layout::Box &box) noexcept
     {
-      auto zIndex = box.Style().UsedZIndex().TryValue();
+      // The page is under the top layer whatever the root's is.
+      auto isInRoot = box.IsDocumentBox() || IsInTopLayer(box);
+      auto zIndex = isInRoot ? null : box.Style().UsedZIndex().TryValue();
       return zIndex ? static_cast<int32>(zIndex->Value) : 0;
     }
 
@@ -275,18 +277,45 @@ namespace krys::web::painting
     }
   }
 
+  bool HasLayersOutsideClips(const List<FragmentOverflowClip> &clips, const layout::Box &box) noexcept
+  {
+    const auto *element = DynamicDowncast<layout::ElementBox>(box);
+    // The viewport's clip is apart, and one that contains every kind of box keeps what's in it.
+    if (!element || box.IsContainingBlockForFixedPosition()
+        || std::ranges::all_of(
+          clips, [](const FragmentOverflowClip &clip)
+          { return clip.IsClipProperty || Is<layout::InitialContainingBlock>(*clip.Box); }))
+    {
+      return false;
+    }
+    for (const auto *child = element->FirstChild(); child; child = child->NextSibling())
+    {
+      auto isOutside = [&](const FragmentOverflowClip &clip)
+      {
+        return !clip.IsClipProperty && !Is<layout::InitialContainingBlock>(*clip.Box)
+               && !OverflowClipApplies(clip, *child);
+      };
+      if ((child->IsOutOfFlowPositioned() && std::ranges::any_of(clips, isOutside))
+          || HasLayersOutsideClips(clips, *child))
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
   List<PositionedFragment> StackingContextLayers(const layout::BoxFragment &fragment, LayoutPoint offset,
                                                  const FragmentPaintScope &scope,
                                                  const layout::Box *inlineBox) noexcept
   {
     List<PositionedFragment> positioned;
+    auto clips = scope.OuterClips ? *scope.OuterClips : List<FragmentOverflowClip> {};
     if (inlineBox)
     {
-      CollectPositionedFragments(fragment, offset, positioned, scope, inlineBox);
+      CollectPositionedFragments(fragment, offset, positioned, scope, inlineBox, clips);
       return positioned;
     }
     const auto &box = *fragment.GeneratingBox;
-    auto clips = List<FragmentOverflowClip> {};
     auto contentOffset = offset;
     if (box.ClipsOverflow() || Is<layout::InitialContainingBlock>(box))
     {

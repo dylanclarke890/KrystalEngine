@@ -6,6 +6,11 @@
 
 namespace krys::web::painting
 {
+  /// @brief Whether @p box is an element's in the top layer or its backdrop, which are painted over the page
+  /// in their order, whatever their z-indices.
+  /// @see https://drafts.csswg.org/css-position-4/#top-layer
+  KRYS_NODISCARD bool IsInTopLayer(const layout::Box &box) noexcept;
+
   /// @brief Whether @p box establishes a stacking context, which paints what's in it as a whole in the one
   /// it's in: the root element's (whose background is the canvas's, and is painted with its borders before
   /// the boxes with negative z-indices), a positioned box with a z-index, or one with
