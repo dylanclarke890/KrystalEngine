@@ -301,6 +301,10 @@ namespace krys::web::layout
         fragment.LegendGap = physical(*fragment.LegendGap);
       }
       fragment.LegendSpace = BlockLayoutPhysicalEdges(fragment.LegendSpace, writingMode);
+      if (fragment.CollapsedBorder)
+      {
+        fragment.CollapsedBorder = BlockLayoutPhysicalEdges(*fragment.CollapsedBorder, writingMode);
+      }
       fragment.ScrollbarSpace = BlockLayoutPhysicalEdges(fragment.ScrollbarSpace, writingMode);
       if (fragment.CellsBackgroundRect)
       {
@@ -451,12 +455,27 @@ namespace krys::web::layout
     /// if both are auto. Over-constrained, the end margin gives way: the right one, which doesn't move the
     /// box, or in a right-to-left containing block the left one, which does.
     /// @see https://www.w3.org/TR/CSS2/visudet.html#blockwidth
+    /// HTML's `align` attribute and `<center>` go before that where neither is auto.
+    /// @see https://html.spec.whatwg.org/multipage/rendering.html#align-descendants
     void SolveBlockLayoutInlineMargins(const Box &box, BlockLayoutEdges &margin,
                                        LayoutUnit containingBlockWidth, LayoutUnit borderBoxWidth) noexcept
     {
       auto leftIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalLeft).IsAuto();
       auto rightIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalRight).IsAuto();
       auto remaining = containingBlockWidth - margin.Left - borderBoxWidth - margin.Right;
+      if (remaining > 0 && !leftIsAuto && !rightIsAuto && !box.IsInitialContainingBlock())
+      {
+        switch (FormattingContext::ContainingBlock(box).Style().TextAlign())
+        {
+          case css::computed::TextAlign::WebKitCenter:
+            margin.Left += remaining / 2;
+            margin.Right += remaining - remaining / 2;
+            return;
+          case css::computed::TextAlign::WebKitLeft:  margin.Right += remaining; return;
+          case css::computed::TextAlign::WebKitRight: margin.Left += remaining; return;
+          default:                                    break;
+        }
+      }
       // The initial containing block's direction is the root element's.
       if (remaining != 0 && !box.IsInitialContainingBlock()
           && !(Is<InitialContainingBlock>(box.Parent()) ? box : FormattingContext::ContainingBlock(box))
@@ -1948,7 +1967,8 @@ namespace krys::web::layout
       Maybe<size_t> FirstBody;
     };
 
-    /// @brief How many columns and rows @p cell spans, from its `colspan` and `rowspan`.
+    /// @brief How many columns and rows @p cell spans, from its `colspan` (or MathML's `columnspan`) and
+    /// `rowspan`.
     KRYS_NODISCARD Pair<size_t, size_t> TableCellSpans(const BoxTree &tree, const ElementBox &cell) noexcept
     {
       auto *element = tree.GeneratingElement(cell);
@@ -1956,6 +1976,10 @@ namespace krys::web::layout
       if (auto *cellElement = htmlElement ? DynamicDowncast<HTMLTableCellElement>(*htmlElement) : nullptr)
       {
         return {cellElement->ColSpan(), cellElement->RowSpan()};
+      }
+      if (auto *mathCell = element ? DynamicDowncast<MathMLElement>(*element) : nullptr)
+      {
+        return {mathCell->ColSpan(), mathCell->RowSpan()};
       }
       return {1, 1};
     }
@@ -3632,6 +3656,9 @@ namespace krys::web::layout
       /// flow's block axis, which their percentages are of.
       HashMap<const Box *, BlockLayoutBoxEdges> _outOfFlowEdges;
 
+      /// @brief How far down `align-content` has the content of each box being laid out again in columns.
+      HashMap<const Box *, LayoutUnit> _alignedContentOffsets;
+
       /// @brief How far each flex or grid container's content alignment pushes its content past its start
       /// edges: a flex container's along its main axis and across its lines, a grid's along its rows and
       /// down its columns, which its scrollable overflow takes in.
@@ -3727,6 +3754,12 @@ namespace krys::web::layout
           // The root element's margins don't collapse.
           auto top = ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin.Top;
           auto laidOut = LayoutBlockBox(childBox, size.Width(), size.Height(), 0_lu, top, *placedFloats);
+          if (childBox.Style().UsedFloat() == css::computed::Float::Right)
+          {
+            auto margin = ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin;
+            auto &rect = laidOut.Fragment.BorderBoxRect;
+            rect.SetX(size.Width() - margin.Right - rect.Width());
+          }
           laidOut.Fragment.BorderBoxRect.Move(RelativePositionOffset(childBox, size.Width(), size.Height()));
           fragment.Children.push_back(krys::move(laidOut.Fragment));
         }
@@ -4163,13 +4196,25 @@ namespace krys::web::layout
         return height == _definiteContentHeights.end() ? null : height->second;
       }
 
+      /// @brief Whether @p box is a form control whose min-content height is 0, for a height or maximum
+      /// height that's a percentage.
+      /// @see https://drafts.csswg.org/css-sizing-3/#min-content-zero
+      KRYS_NODISCARD bool IsCompressedInHeight(const ElementBox &box) const noexcept
+      {
+        const auto *element = _tree.GeneratingElement(box);
+        const auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
+        const auto &style = box.Style();
+        return htmlElement && Is<HTMLFormControlElement>(*htmlElement)
+               && (style.LogicalHeight().IsPercentOrCalculated()
+                   || style.LogicalMaxHeight().IsPercentOrCalculated());
+      }
+
       /// @brief How far `align-content` moves the content of @p box down in it, if it's a block container
       /// with @p space around its content. A cell's is aligned by its row.
       /// @see https://drafts.csswg.org/css-align-3/#distribution-block
       KRYS_NODISCARD LayoutUnit BlockContentAlignmentOffset(const ElementBox &box,
                                                             LayoutUnit space) const noexcept
       {
-        // FIXME: Content that columns break isn't aligned.
         const auto &style = box.Style();
         if (style.AlignContent().IsNormal() || !box.IsBlockContainer() || box.IsFlexBox()
             || box.IsGridFormattingContext() || box.IsTableCell() || box.IsTableBox() || box.IsMathBox()
@@ -4909,7 +4954,8 @@ namespace krys::web::layout
         // what a flex or grid container's items come to in an auto height, before they're laid out in its
         // own; or else its content's once that's laid out.
         // @see https://drafts.csswg.org/css-sizing-3/#sizing-values
-        auto minIsContentHeight = BlockLayoutIsContentSize(style.LogicalMinHeight());
+        auto minIsContentHeight = BlockLayoutIsContentSize(style.LogicalMinHeight())
+                                  && !(style.LogicalMinHeight().IsMinContent() && IsCompressedInHeight(box));
         auto maxIsContentHeight = BlockLayoutIsContentSize(style.LogicalMaxHeight());
         auto isLimitedByContent = (minIsContentHeight || maxIsContentHeight) && !insetContentHeight
                                   && !measuresContentHeight && !box.IsTableCell();
@@ -5107,8 +5153,11 @@ namespace krys::web::layout
         auto overflowAbove = columnFlow && !inColumnPass
                                ? columnFlowTop + contentTop - columnFlow->Continue(columnFlowTop + contentTop)
                                : 0_lu;
-        flow.Height = -overflowAbove;
-        auto contentHeight = -overflowAbove;
+        // In a column flow its content is laid out where `align-content` has it, once that's known.
+        auto alignedContent = _alignedContentOffsets.find(&box);
+        auto alignmentOffset = alignedContent == _alignedContentOffsets.end() ? 0_lu : alignedContent->second;
+        flow.Height = alignmentOffset - overflowAbove;
+        auto contentHeight = flow.Height;
         // A text control's placeholder is laid out over its text, once that is.
         const auto *textControl = box.IsReplacedBox() ? nullptr : TextControlOf(_tree.GeneratingElement(box));
         const auto *placeholderBox =
@@ -5198,11 +5247,13 @@ namespace krys::web::layout
         }
         else if (HasInlineContent(box))
         {
+          flow.Height -= alignmentOffset;
           auto textBoxTrim = EnterTextBoxTrim(box, edges.Border.Top + edges.Padding.Top);
           auto lineClamp = EnterLineClamp(box);
-          auto inlineContent =
-            LayoutInlineContent(box, flowWidth, percentageBasis, LayoutPoint(childContentLeft, contentTop),
-                                childFloats, flow, fragment);
+          auto inlineContent = LayoutInlineContent(
+            box, flowWidth, percentageBasis, LayoutPoint(childContentLeft, contentTop + alignmentOffset),
+            childFloats, flow, fragment);
+          flow.Height += alignmentOffset;
           LeaveLineClamp(lineClamp, inlineContent.LineCount);
           LeaveTextBoxTrim(textBoxTrim, fragment);
           contentHeight = flow.Height;
@@ -5566,6 +5617,21 @@ namespace krys::web::layout
                          + rootEdges.Border.Bottom + rootEdges.Padding.Top + rootEdges.Padding.Bottom;
           }
           height = std::max(height, stretched - verticalBorderAndPadding);
+        }
+        if (columnFlow && !inColumnPass && !measuresContentHeight && !columnFlow->IsRestarting()
+            && !_alignedContentOffsets.contains(&box))
+        {
+          // Content that isn't broken is aligned in the column that it starts in.
+          auto contentStart = columnFlowTop + contentTop;
+          auto room = std::min(height, columnFlow->EndOfColumnAt(contentStart) - contentStart);
+          if (auto offset = BlockContentAlignmentOffset(box, room - contentHeight);
+              offset > 0 && contentHeight <= room)
+          {
+            _alignedContentOffsets.insert_or_assign(&box, offset);
+            auto aligned = layOutAgain();
+            _alignedContentOffsets.erase(&box);
+            return aligned;
+          }
         }
         if (columnFlow && !inColumnPass)
         {
@@ -11398,9 +11464,14 @@ namespace krys::web::layout
           width = BlockLayoutClamp(width, widthFromStyle(style.LogicalMinWidth()), null);
         }
         // A float's, an inline table's and a flex item's auto margins are 0.
-        if (auto remaining = containingBlockWidth - margin.Left - width - margin.Right;
-            remaining > 0 && !table.IsFloatingPositioned() && !table.IsInlineTableBox()
-            && !table.IsFlexItem())
+        if (!table.IsFloatingPositioned() && !table.IsInlineTableBox() && !table.IsFlexItem()
+            && !table.IsGridItem() && !table.IsOutOfFlowPositioned() && !IsMathItem(table))
+        {
+          SolveBlockLayoutInlineMargins(table, margin, containingBlockWidth, width);
+        }
+        else if (auto remaining = containingBlockWidth - margin.Left - width - margin.Right;
+                 remaining > 0 && !table.IsFloatingPositioned() && !table.IsInlineTableBox()
+                 && !table.IsFlexItem())
         {
           auto leftIsAuto = BlockLayoutMargin(table, LogicalBoxSide::LogicalLeft).IsAuto();
           auto rightIsAuto = BlockLayoutMargin(table, LogicalBoxSide::LogicalRight).IsAuto();
@@ -11445,6 +11516,11 @@ namespace krys::web::layout
         fragment.GeneratingBox = ShareCheckedPtr<const Box>(&table);
         auto collapsesInQuirksMode = CollapsesInQuirksMode(table, grid);
         fragment.PaintsOwnBorders = !collapsed && !collapsesInQuirksMode;
+        if (collapsed)
+        {
+          fragment.CollapsedBorder =
+            RectEdges<LayoutUnit> {border.Top, border.Right, border.Bottom, border.Left};
+        }
         // The column flow it's in, if it's in one.
         auto *columns = PaginatingColumns(table);
         auto columnFlowTop = columns ? FlowTopOf(table) : 0_lu;
@@ -11541,6 +11617,11 @@ namespace krys::web::layout
               LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
                              std::max(0_lu, cellWidth - newCellEdges.HorizontalBorderAndPadding()), null,
                              newCellEdges.Border));
+            if (!BlockLayoutIsOrthogonal(*cell.Box))
+            {
+              // Its borders and padding don't widen a column of a fixed table layout.
+              cells.back().Fragment.BorderBoxRect.SetWidth(cellWidth);
+            }
           }
 
           // The cells in each row, by column.
@@ -12038,6 +12119,12 @@ namespace krys::web::layout
                 contentOffset = offset;
               }
               MoveTableCellContent(laidOut.Fragment, contentOffset);
+              if (collapsed && !isOrthogonal)
+              {
+                const auto &cellBorder = cellEdges[index].Border;
+                laidOut.Fragment.CollapsedBorder = RectEdges<LayoutUnit> {cellBorder.Top, cellBorder.Right,
+                                                                          cellBorder.Bottom, cellBorder.Left};
+              }
               laidOut.Fragment.BorderBoxRect =
                 LayoutRect((style.GetWritingMode().IsBidiLTR()
                               ? columnPositions[cell.Column]

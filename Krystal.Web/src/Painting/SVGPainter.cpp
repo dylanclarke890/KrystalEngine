@@ -450,7 +450,12 @@ namespace krys::web::painting
                      || (IsSVGStackingContext(fragment) && HasBlendedContent(fragment));
       if (isGroup)
       {
-        context.Clip(SVGInkBounds(fragment, scope, deviceScaleFactor));
+        // Out past the pixels its edges are in, which a clip there would fade.
+        auto toDevice = context.GetTransform();
+        auto scale = static_cast<float>(std::min(toDevice.XScale(), toDevice.YScale()));
+        auto bounds = SVGInkBounds(fragment, scope, deviceScaleFactor);
+        bounds.Inflate(scale > 0 ? 1 / scale : 0.f);
+        context.Clip(bounds);
         context.SetCompositeOperation(context.CompositeOperation(),
                                       css::ConvertToPlatform(style.MixBlendMode()));
         context.BeginTransparencyLayer(style.Opacity().Value.Value);

@@ -7,6 +7,7 @@
 #include "Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
@@ -175,12 +176,28 @@ namespace krys::web::painting
       {
         return rootElement.GeneratingBox.get();
       }
-      for (const auto &child : rootElement.Children)
+      // It can be positioned out of the root element's fragment, or in the anonymous boxes of a table's.
+      auto find = [](auto &self, const layout::ElementBox &parent) -> const layout::Box *
       {
-        if (child.GeneratingBox->IsPropagatingBodyBox())
+        for (const auto *child = parent.FirstChild(); child; child = child->NextSibling())
         {
-          return child.GeneratingBox.get();
+          if (child->IsBodyBox())
+          {
+            return child;
+          }
+          const auto *childBox = child->IsAnonymous() ? DynamicDowncast<layout::ElementBox>(*child) : nullptr;
+          if (const auto *body = childBox ? self(self, *childBox) : nullptr)
+          {
+            return body;
+          }
         }
+        return nullptr;
+      };
+      const auto *body = find(find, Downcast<layout::ElementBox>(*rootElement.GeneratingBox));
+      if (body && css::used::Contain(body->Style()).IsNone()
+          && css::used::Contain(rootElement.GeneratingBox->Style()).IsNone())
+      {
+        return body;
       }
       return rootElement.GeneratingBox.get();
     }
@@ -246,10 +263,12 @@ namespace krys::web::painting
               css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), zoom)};
     }
 
-    /// @brief The same for @p fragment's box, with what a fieldset's rendered legend adds to them.
+    /// @brief The same for @p fragment's box, with what a fieldset's rendered legend adds to them; or a table
+    /// cell's part of the collapsed ones.
     KRYS_NODISCARD RectEdges<LayoutUnit> FragmentBorderWidths(const BoxFragment &fragment) noexcept
     {
-      return FragmentBorderWidths(fragment.GeneratingBox->Style()) + fragment.LegendSpace;
+      return fragment.CollapsedBorder.value_or(FragmentBorderWidths(fragment.GeneratingBox->Style()))
+             + fragment.LegendSpace;
     }
 
     /// @brief The room @p fragment's scrollbars, and past its borders, its rendered legend take from what it
@@ -382,6 +401,11 @@ namespace krys::web::painting
       /// the root element's for the canvas, that of a box whose mask isn't clipped, or that of a table's part
       /// whose background's painted in a cell. Its layers are only clipped to @p Rect then.
       Maybe<LayoutRect> PositioningBox;
+
+      /// @brief For a scroll container, its border box if that were as large as what it scrolls and moved
+      /// with it, which its layers with `background-attachment: local` are painted in, and what clips them.
+      Maybe<LayoutRect> ScrolledRect;
+      LayoutRect ScrollClip;
 
       /// @brief Whether its colour carries its box shadow as a drop shadow.
       bool CarriesShadow {false};
@@ -1077,8 +1101,18 @@ namespace krys::web::painting
       }
       for (const auto &layer : layers.UsedValues() | std::views::reverse)
       {
-        PaintFragmentBackgroundLayer(context, area, layer, &layer == &layers.UsedLast(), colour, scope,
-                                     deviceScaleFactor);
+        auto isBottom = &layer == &layers.UsedLast();
+        if (area.ScrolledRect && layer.GetAttachment() == css::computed::FillAttachment::LocalBackground)
+        {
+          GraphicsContextStateSaver stateSaver(context);
+          context.Clip(SnapRectToDevicePixels(area.ScrollClip, deviceScaleFactor));
+          auto scrolled = area;
+          scrolled.Rect = scrolled.ImageRect = *area.ScrolledRect;
+          scrolled.CarriesShadow = false;
+          PaintFragmentBackgroundLayer(context, scrolled, layer, isBottom, colour, scope, deviceScaleFactor);
+          continue;
+        }
+        PaintFragmentBackgroundLayer(context, area, layer, isBottom, colour, scope, deviceScaleFactor);
       }
       if (blends)
       {
@@ -1702,6 +1736,18 @@ namespace krys::web::painting
       area.TextOffset = borderBox.Location();
       // Table cells don't keep their backgrounds from bleeding past rounded borders, as other boxes do.
       const auto &box = *fragment.GeneratingBox;
+      if (box.IsScrollContainer())
+      {
+        // @see https://drafts.csswg.org/css-backgrounds-3/#valdef-background-attachment-local
+        auto insets = area.Border + fragment.ScrollbarSpace;
+        area.ScrollClip = decorationRect;
+        Contract(area.ScrollClip, insets);
+        auto scrolled = fragment.ScrollableOverflow;
+        scrolled.MoveBy(borderBox.Location() - FragmentScrollOffset(box, scope));
+        area.ScrolledRect = LayoutRect(scrolled.X() - insets.Left(), scrolled.Y() - insets.Top(),
+                                       scrolled.Width() + insets.Left() + insets.Right(),
+                                       scrolled.Height() + insets.Top() + insets.Bottom());
+      }
       auto bleed = box.IsTableCell() || box.IsInternalTableBox()
                      ? BleedAvoidance::None
                      : FragmentBleedAvoidance(style, deviceScaleFactor);

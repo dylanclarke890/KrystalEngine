@@ -64,17 +64,22 @@ namespace krys::boo::tests
       return PaintWithBothTrees(fixture, view, width, height);
     }
 
+    /// @brief How much the edges of groups in SVG can differ by: the render tree clips a group to its bounds,
+    /// between pixels, which fades them.
+    constexpr auto FadedGroupEdges = 32u;
+
     /// @brief Paints @p html with the render tree and with the fragment tree, and checks they match, once the
     /// elements with the ids in @p scrolls are scrolled to their positions and @p setup has run on the
     /// document.
     void CheckFragmentPaintingMatchesRenderTree(const std::string &name, utf8_string html,
                                                 const List<Pair<utf8_string, PointI>> &scrolls = {},
-                                                const Func<void(web::Document &)> &setup = {})
+                                                const Func<void(web::Document &)> &setup = {},
+                                                uint32 tolerance = 2u)
     {
       auto [actual, expected] = PaintFragmentsAndRenderTree(krys::move(html), scrolls, setup);
-      auto comparison = CompareImages(actual, expected, 2u);
+      auto comparison = CompareImages(actual, expected, tolerance);
       INFO(name << ": largest difference " << comparison.LargestDifference << ", " << comparison.PixelsOver
-                << " pixels over 2");
+                << " pixels over " << tolerance);
       if (comparison.PixelsOver > 0u)
       {
         (void)SavePng(GoldenOutputDirectory() / ("fragments." + name + ".fragments.png"), actual);
@@ -2870,7 +2875,8 @@ namespace krys::boo::tests
       u8R"html(eight=40 fill=red style="mix-blend-mode:multiply" /><rect x=40 y=30 width=60 h)html"
       u8R"html(eight=40 fill=cyan style="mix-blend-mode:multiply" /><g style="isolation:isola)html"
       u8R"html(te"><rect x=120 y=30 width=60 height=40 fill=cyan style="mix-blend-mode:multip)html"
-      u8R"html(ly" /></g></svg>)html");
+      u8R"html(ly" /></g></svg>)html",
+      {}, {}, FadedGroupEdges);
     CheckFragmentPaintingMatchesRenderTree(
       "svg fill rules and edges",
       u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
@@ -2919,7 +2925,8 @@ namespace krys::boo::tests
       u8R"html(ansform="rotate(10)" /></svg><br><svg width=200 height=100><symbol id=s viewBo)html"
       u8R"html(x="0 0 10 10"><circle cx=5 cy=5 r=7 /></symbol><use href=#s width=50 height=50)html"
       u8R"html( fill=red /><use href=#s x=60 width=50 height=50 fill=blue style="overflow:vis)html"
-      u8R"html(ible" /></svg>)html");
+      u8R"html(ible" /></svg>)html",
+      {}, {}, FadedGroupEdges);
     CheckFragmentPaintingMatchesRenderTree(
       "svg colours and visibility",
       u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } sv)html"
@@ -3276,7 +3283,8 @@ namespace krys::boo::tests
       u8R"html(<rect width=20 height=6 fill=orange opacity=.5 /></marker><path d="M20 20h80v6)html"
       u8R"html(0" fill=none stroke=black stroke-width=5 style="marker:url(#m)" /><path d="M15)html"
       u8R"html(0 20h80v60" fill=none stroke=black style="marker:url(#n)" /><path d="M20 120h8)html"
-      u8R"html(0v60" fill=none stroke=black style="marker:url(#o)" /></svg>)html");
+      u8R"html(0v60" fill=none stroke=black style="marker:url(#o)" /></svg>)html",
+      {}, {}, FadedGroupEdges);
     CheckFragmentPaintingMatchesRenderTree(
       "svg marker reference points",
       u8R"html(<!DOCTYPE html><style>body { margin: 0 } svg { vertical-align: top }</style><s)html"
@@ -8894,5 +8902,70 @@ namespace krys::boo::tests
         u8R"html(<svg width=200 height=50><text x=5 y=30>Not underlined</text></svg>)html"},
        {u8R"html(<svg width=200 height=50 style='text-decoration:underline'><text x=5 y=30>Underlined</text></svg>)html",
         u8R"html(<svg width=200 height=50><text x=5 y=30 style='text-decoration:underline'>Underlined</text></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: backgrounds that scroll with the content",
+            "[FragmentPainting][css-backgrounds-3:background-attachment]")
+  {
+    CheckScenesPaintAlike(
+      "local-backgrounds",
+      {{u8R"html(<div style='width:100px;height:50px;overflow:hidden;background:linear-gradient(red,blue) local'><div style='height:150px'></div></div>)html",
+        u8R"html(<div style='width:100px;height:50px;overflow:hidden'><div style='height:150px;background:linear-gradient(red,blue)'></div></div>)html"},
+       {u8R"html(<div style='width:100px;height:50px;overflow:hidden;border:5px solid;background:linear-gradient(lime,lime) 100% 100%/20px 20px no-repeat local'><div style='height:60px;width:110px'></div></div>)html",
+        u8R"html(<div style='width:100px;height:50px;overflow:hidden;border:5px solid'><div style='height:60px;width:110px;background:linear-gradient(lime,lime) 100% 100%/20px 20px no-repeat'></div></div>)html"},
+       {u8R"html(<div style='width:100px;height:50px;background:linear-gradient(red,blue) local'></div>)html",
+        u8R"html(<div style='width:100px;height:50px;background:linear-gradient(red,blue)'></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: backgrounds in collapsed borders",
+            "[FragmentPainting][css-tables-3:drawing-backgrounds-and-borders]")
+  {
+    CheckScenesPaintAlike(
+      "collapsed-cell-backgrounds",
+      {{u8R"html(<table style='border-collapse:collapse'><td style='border:20px solid transparent;padding:0;width:40px;height:40px;background:lime content-box'><div style='width:40px;height:40px'></div></table>)html",
+        u8R"html(<div style='position:absolute;left:28px;top:28px;width:40px;height:40px;background:lime'></div>)html"},
+       {u8R"html(<table style='border-collapse:collapse'><td style='border:20px solid transparent;padding:0;width:40px;height:40px;background:linear-gradient(lime,lime) 0 0/15px 15px no-repeat'></table>)html",
+        u8R"html(<div style='position:absolute;left:28px;top:28px;width:15px;height:15px;background:lime'></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: a positioned body paints the canvas",
+            "[FragmentPainting][css-backgrounds-3:body-background]")
+  {
+    CheckScenesPaintAlike(
+      "positioned-body-background",
+      {{u8R"html(<!DOCTYPE html><body style='position:absolute;left:50px;top:50px;width:50px;height:50px;background:yellow;margin:0'>)html",
+        u8R"html(<!DOCTYPE html><html style='background:yellow'>)html"},
+       {u8R"html(<!DOCTYPE html><html style='display:table'><body style='position:absolute;left:50px;top:50px;width:50px;height:50px;background:yellow;margin:0'>)html",
+        u8R"html(<!DOCTYPE html><html style='background:yellow'>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG text in a zoomed page", "[FragmentPainting][css-viewport-1:zoom-property]")
+  {
+    CheckScenesPaintAlike(
+      "zoomed-svg-text",
+      {{u8R"html(<div style='zoom:2'><svg width=100 height=40><text x=5 y=20>zoomed</text></svg></div>)html",
+        u8R"html(<svg width=200 height=80><text x=10 y=40 font-size=32>zoomed</text></svg>)html"},
+       {u8R"html(<div style='zoom:2'><svg width=100 height=40><text x=5 y=20 font-size=20>zoomed</text></svg></div>)html",
+        u8R"html(<svg width=200 height=80><text x=10 y=40 font-size=40>zoomed</text></svg>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: SVG images with a size of 0 keep the ratio of their view box",
+            "[FragmentPainting][css-images-3:natural-dimensions]")
+  {
+    CheckScenesPaintAlike(
+      "svg-image-ratio",
+      {{u8R"html(<img style='display:block;width:100px;background:green' src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='0' height='50px' viewBox='0 0 1 1'></svg>">)html",
+        u8R"html(<div style='width:100px;height:100px;background:green'></div>)html"},
+       {u8R"html(<img style='display:block;height:50px;background:green' src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='0' height='0' viewBox='0 0 2 1'></svg>">)html",
+        u8R"html(<div style='width:100px;height:50px;background:green'></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: groups in SVG keep the edges of what they hold",
+            "[FragmentPainting][svg2:Groups]")
+  {
+    CheckScenesPaintAlike(
+      "svg-group-edges",
+      {{u8R"html(<svg width=100 height=60><rect x=10.5 y=10.3 width=40.2 height=30.4 opacity=.5 /></svg>)html",
+        u8R"html(<svg width=100 height=60><rect x=10.5 y=10.3 width=40.2 height=30.4 fill-opacity=.5 /></svg>)html"}});
   }
 }

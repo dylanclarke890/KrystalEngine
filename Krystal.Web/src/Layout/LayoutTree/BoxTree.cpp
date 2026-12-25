@@ -38,6 +38,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/HTML/Images/HTMLImageLoader.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp"
@@ -503,6 +504,13 @@ namespace krys::web::layout
                      ? CreateContentImageBox(*image, *replacement, *style)
                      : CreateImageBox(*image, *style);
           }
+          if (auto *input = DynamicDowncast<HTMLInputElement>(*htmlElement); input && input->IsImageButton())
+          {
+            const auto *loader = input->ImageLoaderIfExists();
+            auto *image = loader ? loader->Image() : nullptr;
+            return CreateImageBox(*input, *style, image, input->AltText(), image ? image->Url() : net::Url {},
+                                  1.f);
+          }
           if (auto *canvas = DynamicDowncast<HTMLCanvasElement>(*htmlElement))
           {
             return CreateCanvasBox(*canvas, *style);
@@ -752,7 +760,8 @@ namespace krys::web::layout
         attributes.IntrinsicSize =
           LayoutSize(LayoutUnit::FromFloatRound(natural.Width.value_or(300) * zoom),
                      LayoutUnit::FromFloatRound(natural.Height.value_or(150) * zoom));
-        if ((!natural.Width || !natural.Height) && !natural.Ratio.IsEmpty())
+        // A size of 0 leaves it the ratio of its view box.
+        if ((natural.Width.value_or(0) <= 0 || natural.Height.value_or(0) <= 0) && !natural.Ratio.IsEmpty())
         {
           attributes.NaturalRatio = static_cast<double>(natural.Ratio.Width()) / natural.Ratio.Height();
         }
@@ -990,20 +999,28 @@ namespace krys::web::layout
       KRYS_NODISCARD UniquePtr<Box> CreateImageBox(HTMLImageElement &image,
                                                    const css::ComputedStyle &style) noexcept
       {
+        return CreateImageBox(image, style, image.GetCachedImage(), image.AltText(), image.CurrentUrl(),
+                              image.ImageDevicePixelRatio());
+      }
+
+      /// @brief The box of @p element, which shows the image @p cachedImage from @p url, @p density device
+      /// pixels to each of its own, or @p altText without it.
+      KRYS_NODISCARD UniquePtr<Box> CreateImageBox(Element &element, const css::ComputedStyle &style,
+                                                   CachedImage *cachedImage, Maybe<DOMString> altText,
+                                                   net::Url url, float density) noexcept
+      {
         auto boxStyle = ReplacedBoxStyle(style);
         if (!boxStyle)
         {
           return nullptr;
         }
         auto attributes = ElementBox::ReplacedAttributes {};
-        auto *cachedImage = image.GetCachedImage();
         auto errorOccurred = cachedImage && cachedImage->ErrorOccurred();
         auto missingImage = Maybe<MissingImageContent> {};
         if (!cachedImage || errorOccurred || !cachedImage->HasImage())
         {
           // It shows its alternative text, or once it fails, the broken image icon, as large as they are
           // with some padding, as the render tree's images are.
-          auto altText = image.AltText();
           missingImage = MissingImageContent {
             .AltText = altText ? utf8_string(*altText) : utf8_string(css::computed::AltFromContent(style)),
             .ShowsBrokenImage = errorOccurred};
@@ -1026,9 +1043,8 @@ namespace krys::web::layout
         else
         {
           attributes.Image = ShareRefPtr(cachedImage->GetImage());
-          attributes.ImageUrl = image.CurrentUrl();
+          attributes.ImageUrl = krys::move(url);
           // A source chosen from a srcset by its density covers fewer pixels the denser it is.
-          auto density = image.ImageDevicePixelRatio();
           if (auto *svgImage = DynamicDowncast<SVGImage>(*attributes.Image))
           {
             SetNaturalDimensions(attributes,
@@ -1048,8 +1064,10 @@ namespace krys::web::layout
             }
           }
         }
-        auto box = CreateReplacedBox(image, Box::NodeType::Image, krys::move(attributes), style,
-                                     krys::move(*boxStyle));
+        // The quirks that images have in cells are only an `<img>`'s.
+        auto nodeType = Is<HTMLImageElement>(Downcast<HTMLElement>(element)) ? Box::NodeType::Image
+                                                                             : Box::NodeType::ReplacedElement;
+        auto box = CreateReplacedBox(element, nodeType, krys::move(attributes), style, krys::move(*boxStyle));
         if (missingImage)
         {
           MissingImages.insert_or_assign(box.get(), krys::move(*missingImage));

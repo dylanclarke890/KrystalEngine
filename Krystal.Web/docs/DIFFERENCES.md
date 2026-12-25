@@ -228,6 +228,10 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - `anchor-center` takes no `safe` or `unsafe`, as in CSS Anchor Positioning's grammar; Chrome allows them.
 - In the new pipeline, a counter that an element's previous sibling resets is in scope for it even where its parent has one of the same name, as CSS Lists has it; Chrome uses the parent's.
 - In the new pipeline, a box beside floats that establishes a formatting context is as wide in each of its columns; Chrome has one with an automatic width fit beside the floats in each column, down to nothing.
+- In the new pipeline, a root element that floats is as wide as its content and goes to its side; Chrome's fills the viewport unless it's given a width.
+- A float that's wider than what it's in still goes below one on the other side that it would overlap, as CSS 2 has it; Chrome lets it overlap that.
+- In a fixed table layout, a cell's percentage width gives its column just that; Chrome adds the cell's padding and borders.
+- An SVG text's line decorations are filled and stroked before its glyphs are, whatever its `paint-order`, as SVG 2 has it.
 - `shape-outside`: the corners of a float's margin, padding and content boxes follow from its `border-radius` and those edges, where Chrome's are up to a few px off; text before a float on its line moves clear of its shape, where Chrome leaves it over the shape; and in the new pipeline the shape of a float broken across columns is that of the whole float, sliced, as `box-decoration-break: slice` has it, where Chrome makes one for each piece.
 - In the render tree, `text-box-trim` doesn't trim lines in block formatting context roots in its box (`display: flow-root`), multi-column containers or what spans their columns. The new pipeline does, as Chrome does.
 - In the new pipeline, a box in an inline box with a filter doesn't span columns (`column-span: all`), as the inline box contains fixed boxes; Chrome only looks at the block boxes around it.

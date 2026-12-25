@@ -158,10 +158,15 @@ namespace krys::web::layout
 
     void ZoomSVGTextStyle(css::ComputedStyle &style, float zoom) noexcept
     {
+      if (zoom == 1 && style.UsedZoom() == 1)
+      {
+        return;
+      }
       style.SetUseSVGZoomRulesForLength(false);
       (void)style.SetUsedZoom(zoom);
       auto description = style.GetFontDescription();
-      description.SetComputedSize(description.ComputedSize * zoom);
+      // What it inherits from around the `<svg>` has the page's zoom, which its transform gives it already.
+      description.SetComputedSize(description.SpecifiedSize * zoom);
       style.SetFontDescription(krys::move(description));
       style.SynchronizeLetterSpacingWithFontCascade();
       style.SynchronizeWordSpacingWithFontCascade();
@@ -198,10 +203,7 @@ namespace krys::web::layout
     void AdjustSVGTextStyle(css::ComputedStyle &style, const css::ComputedStyle &parentStyle, bool isText,
                             bool isWrapped, float zoom) noexcept
     {
-      if (zoom != 1)
-      {
-        ZoomSVGTextStyle(style, zoom);
-      }
+      ZoomSVGTextStyle(style, zoom);
       if (!isWrapped)
       {
         style.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
@@ -307,10 +309,7 @@ namespace krys::web::layout
     const auto &parentStyle = block.Parent().Parent().Parent().Style();
     auto adjust = [&](css::ComputedStyle &style)
     {
-      if (zoom != 1)
-      {
-        ZoomSVGTextStyle(style, zoom);
-      }
+      ZoomSVGTextStyle(style, zoom);
       AlignSVGTextStyle(style, parentStyle);
     };
     auto style = css::ComputedStyle::Clone(block.Style());

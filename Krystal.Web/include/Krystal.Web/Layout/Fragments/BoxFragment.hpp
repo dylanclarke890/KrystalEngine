@@ -340,6 +340,9 @@ namespace krys::web::layout
     /// its rendered legend: what's left of that past the border, at its block-start side.
     RectEdges<LayoutUnit> LegendSpace;
 
+    /// @brief For a table or cell with collapsed borders, its halves of them, in place of its style's.
+    Maybe<RectEdges<LayoutUnit>> CollapsedBorder;
+
     /// @brief What a MathML element's box draws besides its children, if anything.
     RefPtr<const MathFragment> Math;
 

@@ -495,8 +495,8 @@ namespace krys::web
     {
       dimensions.Height = IntrinsicHeight();
     }
-    dimensions.Ratio = dimensions.Width && dimensions.Height ? SizeF(*dimensions.Width, *dimensions.Height)
-                                                             : CurrentViewBoxRect().Size();
+    auto size = SizeF(dimensions.Width.value_or(0), dimensions.Height.value_or(0));
+    dimensions.Ratio = size.IsEmpty() ? CurrentViewBoxRect().Size() : size;
     return dimensions;
   }
 
