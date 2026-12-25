@@ -125,23 +125,19 @@ namespace krys::web::css
     return detail::ImplicitAnchorElementName();
   }
 
-  RenderBoxModelObject *DefaultAnchorForBox(const RenderBox &box) noexcept
+  /// @brief The default anchor box of the box of @p element, which has @p style, if it has one.
+  static RenderBoxModelObject *DefaultAnchorOf(const web::Element &element,
+                                               const ComputedStyle &style) noexcept
   {
-    auto *element = box.GetElement();
-    if (!element)
-    {
-      return nullptr;
-    }
-
     auto &anchorPositionedMap =
-      box.GetDocument().TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap();
-    auto it = anchorPositionedMap.find(element);
-    if (it == anchorPositionedMap.end() || it->second.Element.get() != element)
+      element.NodeDocument().TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap();
+    auto it = anchorPositionedMap.find(&element);
+    if (it == anchorPositionedMap.end() || it->second.Element.get() != &element)
     {
       return nullptr;
     }
 
-    auto anchorName = ResolvedScopedName::CreateFromScopedName(*element, DefaultAnchorName(box.Style()));
+    auto anchorName = ResolvedScopedName::CreateFromScopedName(element, DefaultAnchorName(style));
 
     for (auto &anchor : it->second.Anchors)
     {
@@ -151,5 +147,18 @@ namespace krys::web::css
       }
     }
     return nullptr;
+  }
+
+  const web::Element *DefaultAnchorElementFor(const web::Element &element,
+                                              const ComputedStyle &style) noexcept
+  {
+    const auto *anchor = DefaultAnchorOf(element, style);
+    return anchor ? anchor->GetElement() : nullptr;
+  }
+
+  RenderBoxModelObject *DefaultAnchorForBox(const RenderBox &box) noexcept
+  {
+    const auto *element = box.GetElement();
+    return element ? DefaultAnchorOf(*element, box.Style()) : nullptr;
   }
 }

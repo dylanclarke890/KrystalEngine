@@ -8846,4 +8846,18 @@ namespace krys::boo::tests
         u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
         u8R"html(v style='width:100px;height:100px;background:green'></div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: boxes in absolutely positioned ones aren't clipped by what's outside those",
+            "[FragmentPainting][css-overflow-3:overflow-control]")
+  {
+    CheckScenesPaintLike(
+      "nested-out-of-flow-clips",
+      {{u8R"html(<div style='overflow:hidden;height:10px;background:red'><div style='position:absolute;top:30px;width:100px;)html"
+        u8R"html(height:60px;background:blue'><div style='position:absolute;top:10px;left:10px;width:50px;height:20px;)html"
+        u8R"html(background:green'></div><div style='position:relative;top:35px;width:50px;height:20px;background:lime'>)html"
+        u8R"html(</div></div></div>)html",
+        u8R"html(<div style='height:10px;background:red'></div><div style='position:absolute;top:30px;width:100px;)html"
+        u8R"html(height:60px;background:blue'></div><div style='position:absolute;top:40px;left:18px;width:50px;height:20px;)html"
+        u8R"html(background:green'></div><div style='position:absolute;top:65px;width:50px;height:20px;background:lime'></div>)html"}});
+  }
 }

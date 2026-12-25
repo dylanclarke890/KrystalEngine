@@ -2037,7 +2037,8 @@ namespace krys::web::painting
       const auto &clipping = *clip.Box;
       const auto *innermost = box.IsOutOfFlowPositioned() ? &box.OutOfFlowContainingBlock() : &box;
       for (const auto *ancestor = innermost; !Is<layout::InitialContainingBlock>(*ancestor);
-           ancestor = &ancestor->Parent())
+           ancestor = ancestor->IsOutOfFlowPositioned() ? &ancestor->OutOfFlowContainingBlock()
+                                                        : &ancestor->Parent())
       {
         if (ancestor == &clipping)
         {
@@ -2049,7 +2050,7 @@ namespace krys::web::painting
           return false;
         }
       }
-      return !box.IsOutOfFlowPositioned();
+      return Is<layout::InitialContainingBlock>(clipping) && !box.IsOutOfFlowPositioned();
     }
 
     /// @brief What @p fragment, at @p offset, clips its flow to as a control: the padding box of a text

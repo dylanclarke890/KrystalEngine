@@ -60,6 +60,9 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -3619,6 +3622,10 @@ namespace krys::web::layout
       /// margins on their own sides, percentages of their containing blocks' inline sizes.
       HashMap<const Box *, BlockLayoutBoxEdges> _orthogonalEdges;
 
+      /// @brief The edges of absolutely positioned boxes whose containing block's inline axis is their own
+      /// flow's block axis, which their percentages are of.
+      HashMap<const Box *, BlockLayoutBoxEdges> _outOfFlowEdges;
+
       /// @brief How far each flex or grid container's content alignment pushes its content past its start
       /// edges: a flex container's along its main axis and across its lines, a grid's along its rows and
       /// down its columns, which its scrollable overflow takes in.
@@ -4578,6 +4585,10 @@ namespace krys::web::layout
         if (auto orthogonal = _orthogonalEdges.find(&box); orthogonal != _orthogonalEdges.end())
         {
           edges = orthogonal->second;
+        }
+        else if (auto outOfFlow = _outOfFlowEdges.find(&box); outOfFlow != _outOfFlowEdges.end())
+        {
+          edges = outOfFlow->second;
         }
         if (borders)
         {
@@ -14192,7 +14203,7 @@ namespace krys::web::layout
                          ? Maybe<LayoutUnit>(FlowTopOf(fragmentBox) + paddingBox.Y())
                          : null;
         auto outerFlowTop = std::exchange(_outOfFlowContainingBlockFlowTop, flowTop);
-        PlaceOutOfFlowBoxesUnder(containingBlock, fragment, LayoutPoint {}, paddingBox);
+        PlaceOutOfFlowBoxesUnder(containingBlock, fragment, fragment, paddingBox, {});
         _outOfFlowContainingBlockFlowTop = outerFlowTop;
       }
 
@@ -14243,10 +14254,11 @@ namespace krys::web::layout
       }
 
       /// @brief Places the absolutely positioned boxes that @p containingBlock contains under @p parent,
-      /// whose border box is at @p parentOffset in it, @p relativeOffset of that down from relative
-      /// positioning.
-      void PlaceOutOfFlowBoxesUnder(const ElementBox &containingBlock, BoxFragment &parent,
-                                    LayoutPoint parentOffset, const LayoutRect &paddingBox,
+      /// which is down @p path from its fragment @p root, which the anchors they're positioned by are in,
+      /// and has been moved down by @p relativeOffset by relative positioning.
+      void PlaceOutOfFlowBoxesUnder(const ElementBox &containingBlock, const BoxFragment &root,
+                                    BoxFragment &parent, const LayoutRect &paddingBox,
+                                    const List<const BoxFragment *> &path,
                                     LayoutUnit relativeOffset = {}) noexcept
       {
         for (auto &child : parent.Children)
@@ -14258,7 +14270,17 @@ namespace krys::web::layout
             // it's aligned there too.
             // @see https://drafts.csswg.org/css-grid-2/#abspos-items
             auto area = _gridOutOfFlowAreas.find(&childBox);
-            if (area != _gridOutOfFlowAreas.end() && &childBox.Parent() == &containingBlock)
+            auto alignedArea = area == _gridOutOfFlowAreas.end()
+                                 ? paddingBox
+                                 : GridOutOfFlowAreaRect(area->second, paddingBox);
+            auto alignment = OutOfFlowAlignmentOf(containingBlock, root, childBox, paddingBox, alignedArea);
+            auto areaInParent = alignedArea;
+            for (const auto *ancestor : path)
+            {
+              areaInParent = RectFromParent(*ancestor, areaInParent);
+            }
+            auto isAnchored = alignment && (alignment->IsAnchoredAcross || alignment->IsAnchoredDown);
+            if (area != _gridOutOfFlowAreas.end() && &childBox.Parent() == &containingBlock && !isAnchored)
             {
               // In an axis whose insets are both auto, it's aligned in its area by its self alignment,
               // `normal` as `start`, its auto margins 0, as the render tree has it.
@@ -14281,8 +14303,9 @@ namespace krys::web::layout
                   ? Maybe<LayoutUnit>(*_outOfFlowContainingBlockFlowTop + areaRect.Y() - paddingBox.Y())
                   : null;
               auto paddingBoxFlowTop = std::exchange(_outOfFlowContainingBlockFlowTop, areaFlowTop);
-              child = LayoutOutOfFlowBox(childBox, areaRect.Size(), LayoutPoint {}, null,
-                                         stretchesHorizontally, stretchesVertically);
+              child =
+                LayoutOutOfFlowBox(childBox, areaRect.Size(), LayoutPoint {}, null, stretchesHorizontally,
+                                   stretchesVertically, alignment ? &*alignment : nullptr);
               _outOfFlowContainingBlockFlowTop = paddingBoxFlowTop;
               auto margin = ResolveBlockLayoutBoxEdges(childBox.Style(), areaRect.Width(),
                                                        containingBlock.Style().GetWritingMode())
@@ -14303,35 +14326,35 @@ namespace krys::web::layout
                                               child.BorderBoxRect.Height() + margin.Top + margin.Bottom, 0_lu,
                                               areaRect.Height(), 0_lu, areaRect.Height()));
               }
-              child.BorderBoxRect.Move(areaRect.X() - parentOffset.X(), areaRect.Y() - parentOffset.Y());
-              auto childOffset = parentOffset;
-              childOffset.MoveBy(child.BorderBoxRect.Location());
-              PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
+              child.BorderBoxRect.Move(areaRect.X(), areaRect.Y());
+              auto childPath = path;
+              childPath.push_back(&child);
+              PlaceOutOfFlowBoxesUnder(containingBlock, root, child, paddingBox, childPath);
               continue;
             }
             if (containingBlock.IsTableCell())
             {
               _staticRectsInCells.insert_or_assign(&childBox, child.BorderBoxRect);
             }
-            auto areaRect = area == _gridOutOfFlowAreas.end()
-                              ? paddingBox
-                              : GridOutOfFlowAreaRect(area->second, paddingBox);
+            auto areaRect = areaInParent;
             auto paddingBoxFlowTop = _outOfFlowContainingBlockFlowTop;
             if (_outOfFlowContainingBlockFlowTop)
             {
-              *_outOfFlowContainingBlockFlowTop += areaRect.Y() - paddingBox.Y();
+              *_outOfFlowContainingBlockFlowTop += alignedArea.Y() - paddingBox.Y();
             }
-            auto staticPosition = LayoutPoint(parentOffset.X() + child.BorderBoxRect.X() - areaRect.X(),
-                                              parentOffset.Y() + child.BorderBoxRect.Y() - areaRect.Y());
+            auto staticPosition =
+              LayoutPoint(child.BorderBoxRect.X() - areaRect.X(), child.BorderBoxRect.Y() - areaRect.Y());
             auto staticRight = Maybe<LayoutUnit> {};
             // (A flex or grid container's child's static position is its own, from its size, as below.)
-            auto isAligned = childBox.Parent().IsFlexBox() || childBox.Parent().IsGridFormattingContext();
+            auto isAligned =
+              !isAnchored && (childBox.Parent().IsFlexBox() || childBox.Parent().IsGridFormattingContext());
             if (childBox.Parent().Style().GetWritingMode().IsBidiRTL() && !isAligned)
             {
               staticRight = staticPosition.X() + child.BorderBoxRect.Width();
             }
             auto outerRelativeOffset = std::exchange(_relativeOffsetAround, relativeOffset);
-            auto laidOut = LayoutOutOfFlowBox(childBox, areaRect.Size(), staticPosition, staticRight);
+            auto laidOut = LayoutOutOfFlowBox(childBox, areaRect.Size(), staticPosition, staticRight, false,
+                                              false, alignment ? &*alignment : nullptr);
             // A flex or grid container's child's static position depends on its size: it's laid out again
             // there.
             // FIXME: If columns around it broke the container, that's in the part of it the child is in.
@@ -14342,35 +14365,34 @@ namespace krys::web::layout
                               .Margin;
               auto marginBox = laidOut.BorderBoxRect.Size();
               marginBox.Expand(margin.Left + margin.Right, margin.Top + margin.Bottom);
-              auto containingBlockHere = areaRect;
-              containingBlockHere.MoveBy(-parentOffset);
+
               auto alignedPosition =
                 childBox.Parent().IsFlexBox()
-                  ? FlexStaticPosition(childBox.Parent(), parent, childBox.Style(), marginBox,
-                                       containingBlockHere)
-                  : GridStaticPosition(childBox.Parent(), parent, childBox, marginBox, containingBlockHere);
-              alignedPosition.Move(parentOffset.X() - areaRect.X(), parentOffset.Y() - areaRect.Y());
+                  ? FlexStaticPosition(childBox.Parent(), parent, childBox.Style(), marginBox, areaRect)
+                  : GridStaticPosition(childBox.Parent(), parent, childBox, marginBox, areaRect);
+              alignedPosition.Move(-areaRect.X(), -areaRect.Y());
               if (alignedPosition != staticPosition)
               {
-                laidOut = LayoutOutOfFlowBox(childBox, areaRect.Size(), alignedPosition);
+                laidOut = LayoutOutOfFlowBox(childBox, areaRect.Size(), alignedPosition, null, false, false,
+                                             alignment ? &*alignment : nullptr);
               }
             }
             _relativeOffsetAround = outerRelativeOffset;
             _outOfFlowContainingBlockFlowTop = paddingBoxFlowTop;
             child = krys::move(laidOut);
-            child.BorderBoxRect.Move(areaRect.X() - parentOffset.X(), areaRect.Y() - parentOffset.Y());
-            auto childOffset = parentOffset;
-            childOffset.MoveBy(child.BorderBoxRect.Location());
-            PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox);
+            child.BorderBoxRect.Move(areaRect.X(), areaRect.Y());
+            auto childPath = path;
+            childPath.push_back(&child);
+            PlaceOutOfFlowBoxesUnder(containingBlock, root, child, paddingBox, childPath);
             continue;
           }
-          auto childOffset = parentOffset;
-          childOffset.MoveBy(child.BorderBoxRect.Location());
+          auto childPath = path;
+          childPath.push_back(&child);
           auto height = _definiteContentHeights.find(parent.GeneratingBox.get());
           auto offset =
             RelativePositionOffset(childBox, parent.ContentBoxRect.Width(),
                                    height == _definiteContentHeights.end() ? null : height->second);
-          PlaceOutOfFlowBoxesUnder(containingBlock, child, childOffset, paddingBox,
+          PlaceOutOfFlowBoxesUnder(containingBlock, root, child, paddingBox, childPath,
                                    relativeOffset + offset.Height());
         }
       }
@@ -14560,6 +14582,406 @@ namespace krys::web::layout
         return {-fromRight - marginBoxSize.Width(), y};
       }
 
+      /// @brief How an absolutely positioned box goes in the area it's positioned in, besides by its insets.
+      /// @see https://drafts.csswg.org/css-position-3/#abspos-layout
+      struct OutOfFlowAlignment
+      {
+        /// @brief Whether its default anchor box places it along an axis, so that its auto insets and margins
+        /// are 0 there.
+        bool IsAnchoredAcross {false};
+        bool IsAnchoredDown {false};
+
+        /// @brief Whether an auto width or height is its content's, rather than filling what's between its
+        /// insets. These are all physical axes.
+        bool FitsWidth {false};
+        bool FitsHeight {false};
+
+        /// @brief Where a border box goes, from the area's top left, both in the writing mode of its parent.
+        Func<LayoutRect(const LayoutRect &)> Align;
+      };
+
+      /// @brief @p rect, in the coordinates of what's in @p fragment, which are in its box's writing mode, in
+      /// those of its parent's fragment.
+      KRYS_NODISCARD static LayoutRect RectInParent(const BoxFragment &fragment,
+                                                    const LayoutRect &rect) noexcept
+      {
+        const auto &box = *fragment.GeneratingBox;
+        auto writingMode = box.Style().GetWritingMode();
+        auto parentWritingMode = BlockLayoutParentWritingMode(box);
+        auto size = fragment.BorderBoxRect.Size();
+        auto ownSize =
+          writingMode.IsVertical() == parentWritingMode.IsVertical() ? size : size.TransposedSize();
+        auto inParent = BlockLayoutRectInFlow(rect, writingMode, parentWritingMode, ownSize);
+        inParent.MoveBy(fragment.BorderBoxRect.Location());
+        return inParent;
+      }
+
+      /// @brief The other way round.
+      KRYS_NODISCARD static LayoutRect RectFromParent(const BoxFragment &fragment, LayoutRect rect) noexcept
+      {
+        const auto &box = *fragment.GeneratingBox;
+        rect.MoveBy(-fragment.BorderBoxRect.Location());
+        return BlockLayoutRectInFlow(rect, BlockLayoutParentWritingMode(box), box.Style().GetWritingMode(),
+                                     fragment.BorderBoxRect.Size());
+      }
+
+      /// @brief The bounding rect of the border boxes of @p element in @p fragment, whose top left is at
+      /// @p offset, if there are any.
+      KRYS_NODISCARD Maybe<LayoutRect> BoundsOfElementIn(const BoxFragment &fragment, LayoutPoint offset,
+                                                         const web::Element &element) const noexcept
+      {
+        auto bounds = Maybe<LayoutRect> {};
+        auto add = [&](Maybe<LayoutRect> rect)
+        {
+          if (rect && bounds)
+          {
+            auto left = std::min(bounds->X(), rect->X());
+            auto top = std::min(bounds->Y(), rect->Y());
+            bounds = LayoutRect(left, top, std::max(bounds->MaxX(), rect->MaxX()) - left,
+                                std::max(bounds->MaxY(), rect->MaxY()) - top);
+          }
+          else if (rect)
+          {
+            bounds = rect;
+          }
+        };
+        auto isOfElement = [&](const Box &box)
+        {
+          const auto *elementBox = DynamicDowncast<ElementBox>(box);
+          return elementBox && !elementBox->IsAnonymous() && _tree.GeneratingElement(*elementBox) == &element;
+        };
+        for (const auto &line : fragment.Lines)
+        {
+          for (const auto &item : line.Items)
+          {
+            if (item.GeneratingBox->IsInlineBox() && isOfElement(*item.GeneratingBox))
+            {
+              auto rect = item.Rect;
+              rect.MoveBy(offset);
+              add(rect);
+            }
+          }
+        }
+        for (const auto &child : fragment.Children)
+        {
+          auto rect = child.BorderBoxRect;
+          if (!isOfElement(*child.GeneratingBox))
+          {
+            // What's in it is in its own writing mode.
+            auto within = BoundsOfElementIn(child, LayoutPoint {}, element);
+            if (!within)
+            {
+              continue;
+            }
+            rect = RectInParent(child, *within);
+          }
+          rect.MoveBy(offset);
+          add(rect);
+        }
+        return bounds;
+      }
+
+      /// @brief Where the track of a `position-area` puts a box along one axis of @p range, its containing
+      /// block, with its anchor at @p anchor.
+      /// @see https://drafts.csswg.org/css-anchor-position-1/#resolving-spans
+      KRYS_NODISCARD static LayoutRange PositionAreaRange(LayoutRange range, LayoutRange anchor,
+                                                          css::computed::PositionAreaTrack track) noexcept
+      {
+        switch (track)
+        {
+          case css::computed::PositionAreaTrack::Start: range.ShiftMaxEdgeTo(anchor.Min()); break;
+          case css::computed::PositionAreaTrack::SpanStart:
+            range.ShiftMaxEdgeTo(anchor.Max());
+            range.CapMinEdgeTo(anchor.Min());
+            break;
+          case css::computed::PositionAreaTrack::End: range.ShiftMinEdgeTo(anchor.Max()); break;
+          case css::computed::PositionAreaTrack::SpanEnd:
+            range.ShiftMinEdgeTo(anchor.Min());
+            range.FloorMaxEdgeTo(anchor.Max());
+            break;
+          case css::computed::PositionAreaTrack::Center: return anchor;
+          case css::computed::PositionAreaTrack::SpanAll:
+            range.CapMinEdgeTo(anchor.Min());
+            range.FloorMaxEdgeTo(anchor.Max());
+            break;
+        }
+        return range;
+      }
+
+      /// @brief How @p box, absolutely positioned in @p containingBlock, whose fragment is @p fragment, is
+      /// aligned in @p area, that being its containing block's padding box @p paddingBox or its grid area,
+      /// which its `position-area` changes. All of them are in the containing block's writing mode. Null if
+      /// only its insets place it.
+      /// @see https://drafts.csswg.org/css-anchor-position-1/#positioning
+      KRYS_NODISCARD Maybe<OutOfFlowAlignment> OutOfFlowAlignmentOf(const ElementBox &containingBlock,
+                                                                    const BoxFragment &fragment,
+                                                                    const ElementBox &box,
+                                                                    const LayoutRect &paddingBox,
+                                                                    LayoutRect &area) const noexcept
+      {
+        const auto &style = box.Style();
+        auto isViewport = containingBlock.IsInitialContainingBlock();
+        auto isFixed = style.Position() == css::computed::PositionType::Fixed;
+        auto writingMode = isViewport ? _rootWritingMode : containingBlock.Style().GetWritingMode();
+        auto ownWritingMode = style.GetWritingMode();
+        // Each axis on its own, by physical edges.
+        auto contextOf = [&](bool isHorizontal)
+        {
+          return css::used::SelfAlignmentContext {
+            isHorizontal == writingMode.IsHorizontal() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
+            writingMode, ownWritingMode};
+        };
+        auto alignmentOf = [&](bool isHorizontal)
+        {
+          auto context = contextOf(isHorizontal);
+          return context.ContainerAxis == LogicalBoxAxis::Inline
+                   ? css::ToUsed<css::used::SelfAlignment>(style.JustifySelf(),
+                                                           css::used::SelfPosition::Normal, context)
+                   : css::ToUsed<css::used::SelfAlignment>(style.AlignSelf(), css::used::SelfPosition::Normal,
+                                                           context);
+        };
+        auto horizontal = alignmentOf(true);
+        auto vertical = alignmentOf(false);
+
+        auto positionArea = style.PositionArea().TryValue();
+        auto anchor = Maybe<LayoutRect> {};
+        if (positionArea || horizontal.Position() == css::used::SelfPosition::AnchorCenter
+            || vertical.Position() == css::used::SelfPosition::AnchorCenter)
+        {
+          const auto *element = _tree.GeneratingElement(box);
+          if (const auto *anchorElement = element ? css::DefaultAnchorElementFor(*element, style) : nullptr)
+          {
+            anchor = BoundsOfElementIn(fragment, LayoutPoint {}, *anchorElement);
+          }
+        }
+
+        // The edges are physical from here on.
+        auto size = LayoutSize(paddingBox.MaxX(), paddingBox.MaxY());
+        auto physicalSize = writingMode.IsVertical() ? size.TransposedSize() : size;
+        auto physical = [=](const LayoutRect &rect)
+        {
+          return BlockLayoutPhysicalRect(rect, writingMode, physicalSize);
+        };
+        auto rangeOf = [](const LayoutRect &rect, bool isHorizontal)
+        {
+          auto range = LayoutRange {};
+          range.Set(isHorizontal ? rect.X() : rect.Y(), isHorizontal ? rect.Width() : rect.Height());
+          return range;
+        };
+        auto startsAtMinimum = [=](bool isHorizontal)
+        {
+          return isHorizontal ? writingMode.IsAnyLeftToRight() : writingMode.IsAnyTopToBottom();
+        };
+        // The viewport's range with what can be scrolled to.
+        // FIXME: Other scroll containers' are as large as what's in them too.
+        auto expandedToScrolled = [&](LayoutRange range, bool isHorizontal)
+        {
+          for (const auto &child : fragment.Children)
+          {
+            if (child.GeneratingBox->IsOutOfFlowPositioned())
+            {
+              continue;
+            }
+            auto isAcross = isHorizontal == writingMode.IsHorizontal();
+            auto margins = isAcross ? child.Margin.Left() + child.Margin.Right()
+                                    : child.Margin.Top() + child.Margin.Bottom();
+            auto outerSize = (isAcross ? child.BorderBoxRect.Width() : child.BorderBoxRect.Height())
+                             + std::max(margins, 0_lu);
+            if (startsAtMinimum(isHorizontal))
+            {
+              range.FloorSizeFromMinEdge(outerSize);
+            }
+            else
+            {
+              range.FloorSizeFromMaxEdge(outerSize);
+            }
+          }
+          return range;
+        };
+        auto usedArea = Maybe<css::used::PositionArea> {};
+        if (anchor && positionArea)
+        {
+          usedArea = css::ToUsed<css::used::PositionArea>(
+            *positionArea, css::used::PositionAreaContext {writingMode, ownWritingMode});
+          auto areaRange = [&](bool isHorizontal)
+          {
+            auto range = rangeOf(physical(area), isHorizontal);
+            if (isViewport && !isFixed)
+            {
+              range = expandedToScrolled(range, isHorizontal);
+            }
+            auto track = usedArea->Track(isHorizontal ? BoxAxis::Horizontal : BoxAxis::Vertical);
+            if (isHorizontal && writingMode.IsVertical() && writingMode.IsBlockFlipped())
+            {
+              // It's from where the containing block's blocks start.
+              using enum css::computed::PositionAreaTrack;
+              track = track == Start       ? End
+                      : track == End       ? Start
+                      : track == SpanStart ? SpanEnd
+                      : track == SpanEnd   ? SpanStart
+                                           : track;
+            }
+            return PositionAreaRange(range, rangeOf(physical(*anchor), isHorizontal), track);
+          };
+          auto across = areaRange(true);
+          auto down = areaRange(false);
+          area = BlockLayoutLogicalRect(LayoutRect(across.Min(), down.Min(), across.Size(), down.Size()),
+                                        writingMode, physicalSize);
+        }
+
+        // Without an anchor, it's aligned between two insets, unless auto margins take up what's left.
+        auto isAnchoredAlong = [&](bool isHorizontal)
+        {
+          return anchor
+                 && (usedArea
+                     || (isHorizontal ? horizontal : vertical).Position()
+                          == css::used::SelfPosition::AnchorCenter);
+        };
+        auto isAligned = [&](bool isHorizontal)
+        {
+          auto position = (isHorizontal ? horizontal : vertical).Position();
+          return isAnchoredAlong(isHorizontal)
+                 || (position != css::used::SelfPosition::Normal
+                     && position != css::used::SelfPosition::Stretch
+                     && !(isHorizontal ? style.Left() : style.Top()).IsAuto()
+                     && !(isHorizontal ? style.Right() : style.Bottom()).IsAuto()
+                     && !(isHorizontal ? style.MarginLeft() : style.MarginTop()).IsAuto()
+                     && !(isHorizontal ? style.MarginRight() : style.MarginBottom()).IsAuto());
+        };
+        if (!isAligned(true) && !isAligned(false))
+        {
+          return null;
+        }
+        auto fits = [&](bool isHorizontal)
+        {
+          auto position = (isHorizontal ? horizontal : vertical).Position();
+          return isAligned(isHorizontal) && position != css::used::SelfPosition::Stretch
+                 && (position != css::used::SelfPosition::Normal || usedArea);
+        };
+
+        auto parentWritingMode = BlockLayoutParentWritingMode(box);
+        auto physicalArea = physical(area);
+        auto physicalPaddingBox = physical(paddingBox);
+        auto physicalAnchor = anchor ? Maybe<LayoutRect>(physical(*anchor)) : null;
+        auto marginBasis = area.Width();
+        auto canScroll = containingBlock.IsScrollContainer() || (isViewport && !isFixed);
+        // What's in the page can take what's fixed beyond the viewport.
+        auto limitsAcross = rangeOf(physicalPaddingBox, true);
+        auto limitsDown = rangeOf(physicalPaddingBox, false);
+        if (anchor && isViewport && isFixed)
+        {
+          limitsAcross = expandedToScrolled(limitsAcross, true);
+          limitsDown = expandedToScrolled(limitsDown, false);
+        }
+        auto place = [=, &style](bool isHorizontal, LayoutUnit itemSize) -> LayoutUnit
+        {
+          auto alignment = isHorizontal ? horizontal : vertical;
+          auto zoom = style.UsedZoomForLength();
+          auto between = rangeOf(physicalArea, isHorizontal);
+          auto basis = between.Size();
+          auto insetBefore = isHorizontal ? BlockLayoutInset(style.Left(), basis, style)
+                                          : BlockLayoutInset(style.Top(), basis, style);
+          auto insetAfter = isHorizontal ? BlockLayoutInset(style.Right(), basis, style)
+                                         : BlockLayoutInset(style.Bottom(), basis, style);
+          between.ShiftMinEdgeBy(insetBefore.value_or(0_lu));
+          between.ShiftMaxEdgeBy(-insetAfter.value_or(0_lu));
+          auto marginBefore = css::ToUsedKeywordsAsZero<LayoutUnit>(
+            isHorizontal ? style.MarginLeft() : style.MarginTop(), marginBasis, zoom);
+          auto marginAfter = css::ToUsedKeywordsAsZero<LayoutUnit>(
+            isHorizontal ? style.MarginRight() : style.MarginBottom(), marginBasis, zoom);
+          auto outerSize = marginBefore + itemSize + marginAfter;
+          auto space = between.Size() - outerSize;
+          auto start = between.Min() + marginBefore;
+          if (alignment.IsNormal() && insetBefore.has_value() != insetAfter.has_value())
+          {
+            return start + (insetBefore ? 0_lu : space);
+          }
+
+          auto position = alignment.Position();
+          if (position == css::used::SelfPosition::Normal && usedArea)
+          {
+            position = usedArea->DefaultAlignment(isHorizontal ? BoxAxis::Horizontal : BoxAxis::Vertical);
+          }
+          if (position == css::used::SelfPosition::AnchorCenter && !physicalAnchor)
+          {
+            position = css::used::SelfPosition::Center;
+          }
+          auto startIsMinimum = startsAtMinimum(isHorizontal);
+          auto overflow = alignment.Overflow();
+          if (space < 0 && overflow == css::used::OverflowAlignment::Safe)
+          {
+            return start + (startIsMinimum ? 0_lu : space);
+          }
+          auto shift = 0_lu;
+          if (position == css::used::SelfPosition::AnchorCenter)
+          {
+            auto anchorRange = rangeOf(*physicalAnchor, isHorizontal);
+            shift = anchorRange.Min() + (anchorRange.Size() - outerSize) / 2 - between.Min();
+            if (overflow == css::used::OverflowAlignment::Safe)
+            {
+              shift = startIsMinimum ? std::max(shift, 0_lu) : std::min(shift, space);
+            }
+            else if (space >= 0 && overflow == css::used::OverflowAlignment::Default)
+            {
+              shift = std::clamp(shift, 0_lu, space);
+            }
+          }
+          else
+          {
+            auto context = css::used::SelfAlignmentContext {
+              isHorizontal == writingMode.IsHorizontal() ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block,
+              writingMode, ownWritingMode};
+            auto fromStart = css::used::SelfAlignment::AdjustmentFromStartEdge(space, position, context);
+            shift = startIsMinimum ? fromStart : space - fromStart;
+          }
+          if (space < 0 && position != css::used::SelfPosition::Normal
+              && overflow == css::used::OverflowAlignment::Default)
+          {
+            // It may overflow, but stays in its containing block if it fits, and at its start if not.
+            // @see https://drafts.csswg.org/css-align-3/#auto-safety-position
+            auto limits = isHorizontal ? limitsAcross : limitsDown;
+            auto minimum = std::min(limits.Min(), between.Min()) - between.Min();
+            auto maximum = std::max(limits.Max(), between.Max()) - between.Min() - outerSize;
+            if (startIsMinimum)
+            {
+              shift = canScroll ? shift : std::min(shift, maximum);
+              shift = std::max(shift, minimum);
+            }
+            else
+            {
+              shift = canScroll ? shift : std::max(shift, minimum);
+              shift = std::min(shift, maximum);
+            }
+          }
+          return start + shift;
+        };
+        auto result =
+          OutOfFlowAlignment {isAnchoredAlong(true), isAnchoredAlong(false), fits(true), fits(false), {}};
+        auto areaInFlow = area;
+        result.Align =
+          [=, alignsAcross = isAligned(true), alignsDown = isAligned(false)](const LayoutRect &borderBox)
+        {
+          auto parentAreaSize = parentWritingMode.IsVertical() == writingMode.IsVertical()
+                                  ? areaInFlow.Size()
+                                  : areaInFlow.Size().TransposedSize();
+          auto rect = BlockLayoutRectInFlow(borderBox, parentWritingMode, writingMode, parentAreaSize);
+          rect.MoveBy(areaInFlow.Location());
+          rect = physical(rect);
+          if (alignsAcross)
+          {
+            rect.SetX(place(true, rect.Width()));
+          }
+          if (alignsDown)
+          {
+            rect.SetY(place(false, rect.Height()));
+          }
+          rect = BlockLayoutLogicalRect(rect, writingMode, physicalSize);
+          rect.Move(-areaInFlow.X(), -areaInFlow.Y());
+          return BlockLayoutRectInFlow(rect, writingMode, parentWritingMode, areaInFlow.Size());
+        };
+        return result;
+      }
+
       /// @brief Lays out an absolutely positioned box in a containing block of @p containingBlockSize, from
       /// its insets, or else its static position @p staticPosition there, or where its parent is right to
       /// left, the static position's line-right end @p staticRight. Its fragment comes back at its border
@@ -14570,7 +14992,8 @@ namespace krys::web::layout
                                                     LayoutPoint staticPosition,
                                                     Maybe<LayoutUnit> staticRight = {},
                                                     bool stretchesHorizontally = false,
-                                                    bool stretchesVertically = false) noexcept
+                                                    bool stretchesVertically = false,
+                                                    const OutOfFlowAlignment *alignment = nullptr) noexcept
       {
         // A box whose writing mode is perpendicular to its parent's is solved in its own, against its
         // containing block turned into it, and its border box turned back.
@@ -14597,29 +15020,56 @@ namespace krys::web::layout
               box, ownContainingBlockSize, ownCorner,
               towardsInside.Width() < 0 ? Maybe<LayoutUnit>(ownCorner.X()) : null,
               towardsInside.Height() < 0 ? Maybe<LayoutUnit>(ownCorner.Y()) : null, stretchesVertically,
-              stretchesHorizontally);
+              stretchesHorizontally, alignment);
             fragment.BorderBoxRect = BlockLayoutRectInFlow(fragment.BorderBoxRect, writingMode,
                                                            parentWritingMode, ownContainingBlockSize);
+            if (alignment)
+            {
+              fragment.BorderBoxRect = alignment->Align(fragment.BorderBoxRect);
+            }
             return fragment;
           }
         }
         return LayoutOutOfFlowBoxInOwnWritingMode(box, containingBlockSize, staticPosition, staticRight, null,
-                                                  stretchesHorizontally, stretchesVertically);
+                                                  stretchesHorizontally, stretchesVertically, alignment,
+                                                  true);
       }
 
       /// @brief `LayoutOutOfFlowBox` in @p box's own writing mode, which its containing block's size
       /// @p containingBlockSize and its static position @p staticPosition are in. @p staticRight and
       /// @p staticBottom are where the right and bottom of its margin box go instead, if its static position
-      /// is there.
+      /// is there. @p alignment, if there is one, places it here if it @p isAlignedHere.
       KRYS_NODISCARD BoxFragment LayoutOutOfFlowBoxInOwnWritingMode(
         const ElementBox &box, LayoutSize containingBlockSize, LayoutPoint staticPosition,
         Maybe<LayoutUnit> staticRight, Maybe<LayoutUnit> staticBottom, bool stretchesHorizontally,
-        bool stretchesVertically) noexcept
+        bool stretchesVertically, const OutOfFlowAlignment *alignment, bool isAlignedHere = false) noexcept
       {
         const auto &style = box.Style();
+        auto isHorizontal = BlockLayoutFlowWritingMode(box).IsHorizontal();
+        auto fitsWidth = alignment && (isHorizontal ? alignment->FitsWidth : alignment->FitsHeight);
+        auto fitsHeight = alignment && (isHorizontal ? alignment->FitsHeight : alignment->FitsWidth);
+        stretchesHorizontally =
+          stretchesHorizontally
+          || (alignment && (isHorizontal ? alignment->IsAnchoredAcross : alignment->IsAnchoredDown));
+        stretchesVertically =
+          stretchesVertically
+          || (alignment && (isHorizontal ? alignment->IsAnchoredDown : alignment->IsAnchoredAcross));
         auto containingBlockWidth = containingBlockSize.Width();
         auto containingBlockHeight = containingBlockSize.Height();
-        auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+        const auto &containingBlock = box.OutOfFlowContainingBlock();
+        auto containingWritingMode = containingBlock.IsInitialContainingBlock()
+                                       ? _rootWritingMode
+                                       : containingBlock.Style().GetWritingMode();
+        // Percentages of its margins and padding are of its containing block's inline size, which may be
+        // along its own flow's blocks.
+        auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+        auto isAcrossContainingBlock = flowWritingMode.IsVertical() != containingWritingMode.IsVertical();
+        auto edges = ResolveBlockLayoutBoxEdges(box, isAcrossContainingBlock ? containingBlockHeight
+                                                                             : containingBlockWidth);
+        if (isAcrossContainingBlock)
+        {
+          _outOfFlowEdges.insert_or_assign(&box, edges);
+        }
         const auto &margin = edges.Margin;
         auto horizontalBorderAndPadding = edges.HorizontalBorderAndPadding();
         auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
@@ -14664,10 +15114,6 @@ namespace krys::web::layout
         // of the axis gives way, and so does the auto margin there, along its inline axis, if there's
         // nothing left for them.
         // @see https://drafts.csswg.org/css-position-3/#abspos-margins
-        const auto &containingBlock = box.OutOfFlowContainingBlock();
-        auto containingWritingMode = containingBlock.IsInitialContainingBlock()
-                                       ? _rootWritingMode
-                                       : containingBlock.Style().GetWritingMode();
         auto placeBetweenInsets = [&](LogicalBoxSide startSide, LogicalBoxSide endSide, LayoutUnit start,
                                       LayoutUnit end, LayoutUnit marginStart, LayoutUnit marginEnd,
                                       LayoutUnit size, LayoutUnit containingBlockExtent)
@@ -14736,10 +15182,11 @@ namespace krys::web::layout
             return {staticPosition.X() + margin.Left,
                     width ? *width : shrinkToFit(rest - staticPosition.X())};
           }
-          auto usedWidth = width    ? *width
-                           : !left  ? shrinkToFit(rest - *right)
-                           : !right ? shrinkToFit(rest - *left)
-                                    : std::max(0_lu, rest - *left - *right);
+          auto usedWidth = width       ? *width
+                           : !left     ? shrinkToFit(rest - *right)
+                           : !right    ? shrinkToFit(rest - *left)
+                           : fitsWidth ? shrinkToFit(rest - *left - *right)
+                                       : std::max(0_lu, rest - *left - *right);
           return {(left ? *left : rest - *right - usedWidth) + margin.Left, usedWidth};
         };
         // Vertically, top takes the static position if bottom is auto too. A height that's given, rather than
@@ -14766,6 +15213,10 @@ namespace krys::web::layout
           laidOutTable.Fragment.BorderBoxRect =
             LayoutRect(solveHorizontal(tableRect.Width() - horizontalBorderAndPadding).Left,
                        solveVertical(tableRect.Height(), true), tableRect.Width(), tableRect.Height());
+          if (alignment && isAlignedHere)
+          {
+            laidOutTable.Fragment.BorderBoxRect = alignment->Align(laidOutTable.Fragment.BorderBoxRect);
+          }
           tableRect = laidOutTable.Fragment.BorderBoxRect;
           auto broken = LayoutOutOfFlowBoxInColumns(
             box, containingBlockWidth, tableRect.Y(),
@@ -14823,7 +15274,7 @@ namespace krys::web::layout
           height = BlockLayoutClamp(*height, minHeight, maxHeight);
           contentHeight = height;
         }
-        else if (top && bottom && !heightFromRatio && !isContentHeight)
+        else if (top && bottom && !heightFromRatio && !isContentHeight && !fitsHeight)
         {
           fillsHeight = true;
           contentHeight =
@@ -14925,9 +15376,9 @@ namespace krys::web::layout
         if (ScrollbarSpace(box) != scrollbars && !_outOfFlowScrollbarRelayouts.contains(&box))
         {
           _outOfFlowScrollbarRelayouts.insert(&box);
-          auto relaidOut =
-            LayoutOutOfFlowBoxInOwnWritingMode(box, containingBlockSize, staticPosition, staticRight,
-                                               staticBottom, stretchesHorizontally, stretchesVertically);
+          auto relaidOut = LayoutOutOfFlowBoxInOwnWritingMode(
+            box, containingBlockSize, staticPosition, staticRight, staticBottom, stretchesHorizontally,
+            stretchesVertically, alignment, isAlignedHere);
           _outOfFlowScrollbarRelayouts.erase(&box);
           return relaidOut;
         }
@@ -14935,6 +15386,11 @@ namespace krys::web::layout
         laidOut.Fragment.BorderBoxRect =
           LayoutRect(horizontal.Left, solveVertical(borderBoxSize.Height(), height || isContentHeight),
                      borderBoxSize.Width(), borderBoxSize.Height());
+        if (alignment && isAlignedHere)
+        {
+          laidOut.Fragment.BorderBoxRect = alignment->Align(laidOut.Fragment.BorderBoxRect);
+          horizontal.Left = laidOut.Fragment.BorderBoxRect.X();
+        }
         auto broken = LayoutOutOfFlowBoxInColumns(
           box, containingBlockWidth, laidOut.Fragment.BorderBoxRect.Y(),
           [&](LayoutUnit flowTop)
