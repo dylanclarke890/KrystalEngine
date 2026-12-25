@@ -1174,7 +1174,11 @@ namespace krys::web::layout
         }
         auto location = isColumn ? LayoutPoint(contentOrigin.X() + cross, contentOrigin.Y() + main)
                                  : LayoutPoint(contentOrigin.X() + main, contentOrigin.Y() + cross);
-        _layoutState->EnsureGeometryForBox(*item.Box).SetTopLeft(location);
+        auto &geometry = _layoutState->EnsureGeometryForBox(*item.Box);
+        geometry.SetTopLeft(location);
+        // Trimmed, and with its auto margins' space.
+        geometry.SetHorizontalMargin({margin.Left, margin.Right});
+        geometry.SetVerticalMargin({margin.Top, margin.Bottom});
         item.Top = location.Y();
         // Relative positioning moves the item where it's painted.
         location.Move(RelativePositionOffset(*item.Box, width, definiteHeight));

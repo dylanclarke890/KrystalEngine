@@ -67,6 +67,16 @@ namespace krys::web::painting
     return fragment.ScrollbarSpace + fragment.LegendSpace;
   }
 
+  LayoutRect TransformReferenceBoxOf(const layout::BoxFragment &fragment,
+                                     css::computed::TransformBox transformBox) noexcept
+  {
+    // `fill-box` is the content box, and the others of SVG's the border box.
+    return transformBox == css::computed::TransformBox::ContentBox
+               || transformBox == css::computed::TransformBox::FillBox
+             ? fragment.ContentBoxRect
+             : LayoutRect(LayoutPoint {}, fragment.BorderBoxRect.Size());
+  }
+
   layout::UnbrokenBox UnbrokenBoxOf(const layout::BoxFragment &fragment) noexcept
   {
     return fragment.Unbroken.value_or(layout::UnbrokenBox {

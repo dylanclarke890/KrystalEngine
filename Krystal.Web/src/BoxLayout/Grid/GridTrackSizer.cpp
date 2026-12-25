@@ -1919,6 +1919,8 @@ namespace krys::web::layout
           direction, _style.Gap(direction).IsPercentOrCalculated() ? Maybe<LayoutUnit>(contentSize) : null);
         layout.DistributionOffset = offsets.DistributionOffset;
         layout.CollapsedTracks = EmptyTracks(direction);
+        layout.ExplicitStart = _grid.ExplicitGridStart(direction);
+        layout.AutoRepeatCount = AutoRepeatTracks(direction);
         const auto &emptyTracks = layout.CollapsedTracks;
         auto numberOfLines = tracks.size() + 1;
         layout.Positions.resize(numberOfLines);

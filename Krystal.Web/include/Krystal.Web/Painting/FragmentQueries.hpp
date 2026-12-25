@@ -4,6 +4,7 @@
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformBox.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -55,6 +56,12 @@ namespace krys::web::painting
   /// @brief The room @p fragment's scrollbars, and past its borders, its rendered legend take from what it
   /// clips its content to.
   KRYS_NODISCARD RectEdges<LayoutUnit> FragmentSpaceInBorders(const layout::BoxFragment &fragment) noexcept;
+
+  /// @brief The box that the transforms of @p fragment's box are relative to, its @p transformBox, relative
+  /// to its border box.
+  /// @see https://drafts.csswg.org/css-transforms-1/#transform-box
+  KRYS_NODISCARD LayoutRect TransformReferenceBoxOf(const layout::BoxFragment &fragment,
+                                                    css::computed::TransformBox transformBox) noexcept;
 
   /// @brief The boxes of @p fragment's box as if columns didn't break it, relative to its border box.
   KRYS_NODISCARD layout::UnbrokenBox UnbrokenBoxOf(const layout::BoxFragment &fragment) noexcept;

@@ -206,6 +206,16 @@ namespace krys::web::layout
     GridMeasurer measurer(*this, floats);
     auto tracks = GridTrackSizer::Layout(container, measurer, SubgridParentOf(container), width,
                                          definiteHeight, minHeight, maxHeight);
+    auto grid = AdoptRef(*new GridFragment);
+    auto recordAxis =
+      [&](GridAxisFragment &axis, const GridAxisLayout &laidOut, css::GridTrackSizingDirection direction)
+    {
+      axis = {laidOut.Sizes, laidOut.ExplicitStart, laidOut.AutoRepeatCount,
+              IsGridSubgrid(container, direction)};
+    };
+    recordAxis(grid->Columns, tracks.Columns, css::GridTrackSizingDirection::Columns);
+    recordAxis(grid->Rows, tracks.Rows, css::GridTrackSizingDirection::Rows);
+    fragment.Grid = krys::move(grid);
     _alignmentStartOverflows.insert_or_assign(&container,
                                               LayoutSize(std::max(0_lu, -tracks.Columns.Positions.front()),
                                                          std::max(0_lu, -tracks.Rows.Positions.front())));
@@ -363,7 +373,11 @@ namespace krys::web::layout
       auto location = LayoutPoint(leftToRight ? contentOrigin.X() + rowAxisOffset
                                               : contentOrigin.X() + width - rowAxisOffset - size.Width(),
                                   contentOrigin.Y() + columnAxisOffset);
-      _layoutState->EnsureGeometryForBox(*item).SetTopLeft(location);
+      auto &geometry = _layoutState->EnsureGeometryForBox(*item);
+      geometry.SetTopLeft(location);
+      // Trimmed, and with its auto margins' space.
+      geometry.SetHorizontalMargin({margin.Left, margin.Right});
+      geometry.SetVerticalMargin({margin.Top, margin.Bottom});
       result.ItemsBottom = std::max(result.ItemsBottom, location.Y() + size.Height() + margin.Bottom);
       auto columnAxisAlignment = GridItemAlignment(container, *item, false).Position();
       baselineItems.push_back({area,

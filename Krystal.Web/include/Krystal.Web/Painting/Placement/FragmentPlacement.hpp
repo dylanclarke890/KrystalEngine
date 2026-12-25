@@ -6,12 +6,14 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 
 namespace krys::web
 {
@@ -62,6 +64,9 @@ namespace krys::web::painting
     /// @brief The space it's in, which `FragmentPlacement` knows.
     size_t Space {0};
 
+    /// @brief The innermost of what clips it, which `FragmentPlacement` knows, if anything does.
+    Maybe<size_t> Clip {};
+
     /// @brief Whether it's a block-level or atomic inline-level box's own.
     KRYS_NODISCARD bool IsBox() const noexcept
     {
@@ -70,6 +75,18 @@ namespace krys::web::painting
 
     /// @brief The box it's a fragment of.
     KRYS_NODISCARD const layout::Box &GeneratingBox() const noexcept;
+  };
+
+  /// @brief A box's overflow clip or `clip`, and where it is.
+  struct PlacedClip
+  {
+    FragmentOverflowClip Clip;
+
+    /// @brief The space it's in.
+    size_t Space {0};
+
+    /// @brief The next one out that clips what this does.
+    Maybe<size_t> Parent {};
   };
 
   class FragmentPlacement;
@@ -91,6 +108,7 @@ namespace krys::web::painting
     List<UniquePtr<layout::BoxFragment>> _stuck;
     /// @brief What takes each space to the view.
     List<TransformationMatrix> _spaces;
+    List<PlacedClip> _clips;
     HashMap<const Node *, List<PlacedFragment>> _placed;
 
   public:
@@ -106,6 +124,14 @@ namespace krys::web::painting
 
     /// @brief Takes @p rect, in the space @p placed is in, to the view.
     KRYS_NODISCARD QuadF ToView(const PlacedFragment &placed, const RectF &rect) const noexcept;
+
+    /// @brief What's left of @p rect, in the space @p placed is in, of what clips @p placed: in the view, or
+    /// in the space of @p container, a box around it, of what clips it in there. It's null if that's
+    /// nothing, though a rectangle that only touches a clip's edge is left. @p clipRect gives what a clip
+    /// leaves.
+    KRYS_NODISCARD Maybe<RectF>
+      ClippedRectOf(const PlacedFragment &placed, RectF rect, const PlacedFragment *container,
+                    const Func<RectF(const FragmentOverflowClip &)> &clipRect) const noexcept;
 
     /// @brief The border boxes of @p node's fragments, or the boxes of its text, in the view.
     /// @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects

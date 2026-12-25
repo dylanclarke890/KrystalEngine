@@ -285,6 +285,10 @@ namespace krys::web::layout
     LayoutUnit DistributionOffset;
     /// @brief The empty `auto-fit` tracks, in order, which collapse with the gaps around them.
     List<uint32> CollapsedTracks;
+    /// @brief How many tracks come before the explicit grid.
+    uint32 ExplicitStart {0};
+    /// @brief How many tracks `repeat(auto-fill)` or `repeat(auto-fit)` made.
+    uint32 AutoRepeatCount {0};
 
     /// @brief Where @p span starts and ends: its first track's start and its last track's end.
     KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit> AreaPosition(const GridSpan &span) const noexcept;

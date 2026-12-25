@@ -47,9 +47,7 @@ namespace krys::web::painting
     {
       return null;
     }
-    auto reference = style.TransformBox() == css::computed::TransformBox::ContentBox
-                       ? fragment.ContentBoxRect
-                       : LayoutRect(LayoutPoint {}, borderBox.Size());
+    auto reference = TransformReferenceBoxOf(fragment, style.TransformBox());
     auto data = TransformOperationData(SnapRectToDevicePixels(reference, deviceScaleFactor));
     data.Zoom = style.UsedZoomForLength();
     if (scope.MotionPaths)

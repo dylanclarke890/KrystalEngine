@@ -3660,6 +3660,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Positioned/GridOutOfFlowArea.hpp
   include/Krystal.Web/BoxLayout/Columns/ColumnLines.hpp
   include/Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/GridFragment.hpp
   include/Krystal.Web/BoxLayout/Fragments/MathFragment.hpp
   include/Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp
   include/Krystal.Web/BoxLayout/Fragments/SVGResource.hpp
@@ -4057,6 +4058,7 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/Placement/ElementMetrics.hpp
   include/Krystal.Web/Painting/Placement/FragmentPlacement.hpp
   include/Krystal.Web/Painting/Placement/SVGGeometry.hpp
+  include/Krystal.Web/Painting/Placement/UsedValues.hpp
   include/Krystal.Web/Painting/SVG/SVGTextPainter.hpp
 )
 
@@ -4089,6 +4091,7 @@ set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/Placement/ElementMetrics.cpp
   src/Painting/Placement/FragmentPlacement.cpp
   src/Painting/Placement/SVGGeometry.cpp
+  src/Painting/Placement/UsedValues.cpp
   src/Painting/SVG/SVGTextPainter.cpp
 )
 

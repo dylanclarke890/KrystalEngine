@@ -9,6 +9,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Paint/WindRule.hpp"
+#include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/SVG/MarkerPositions.hpp"
 
@@ -351,6 +352,11 @@ namespace krys::web::layout
 
   /// @brief What they take as its stroke bounding box.
   KRYS_NODISCARD RectF SVGEffectStrokeBoxOf(const SVGFragment &fragment) noexcept;
+
+  /// @brief The @p box of @p fragment, in its user space.
+  /// @see https://drafts.csswg.org/css-box-4/#typedef-geometry-box
+  KRYS_NODISCARD RectF SVGReferenceBoxOf(const SVGFragment &fragment,
+                                         css::computed::GeometryBox box) noexcept;
 
   /// @brief Whether the shape @p fragment paints anything: it's rendered, and isn't hidden.
   KRYS_NODISCARD bool IsSVGShapePainted(const SVGFragment &fragment) noexcept;

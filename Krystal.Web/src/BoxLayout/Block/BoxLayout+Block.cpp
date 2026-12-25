@@ -1660,6 +1660,12 @@ namespace krys::web::layout
       }
       if (!_collapsedThrough.contains(&box))
       {
+        if (holdsLines && child.BorderBoxRect.MaxY() < contentBottom)
+        {
+          break;
+        }
+        auto &geometry = _layoutState->EnsureGeometryForBox(box);
+        geometry.SetVerticalMargin({geometry.MarginBefore(), 0_lu});
         if (_endsWithChildrensMargins.contains(&box))
         {
           MoveToTrimmedEnd(child, child.BorderBoxRect.Height());
@@ -1675,6 +1681,7 @@ namespace krys::web::layout
       }
       child.BorderBoxRect.Move({0_lu, contentBottom - topLeft.Y()});
       geometry.SetTopLeft({topLeft.X(), contentBottom});
+      geometry.SetVerticalMargin({});
     }
   }
 }

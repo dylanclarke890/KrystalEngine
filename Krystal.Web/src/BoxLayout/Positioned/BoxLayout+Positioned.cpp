@@ -112,6 +112,18 @@ namespace krys::web::layout
     return krys::move(laidOut.Fragment);
   }
 
+  namespace
+  {
+    /// @brief Where @p borderBox is in @p area, both in the same flow.
+    KRYS_NODISCARD OutOfFlowPlacement OutOfFlowPlacementIn(const LayoutRect &area,
+                                                           const LayoutRect &borderBox) noexcept
+    {
+      return {area.Size(),
+              {borderBox.Y() - area.Y(), area.MaxX() - borderBox.MaxX(), area.MaxY() - borderBox.MaxY(),
+               borderBox.X() - area.X()}};
+    }
+  }
+
   void BoxLayout::PlaceOutOfFlowBoxesUnder(const ElementBox &containingBlock, const BoxFragment &root,
                                            BoxFragment &parent, const LayoutRect &paddingBox,
                                            const List<const BoxFragment *> &path,
@@ -182,6 +194,7 @@ namespace krys::web::layout
                                           areaRect.Height(), 0_lu, areaRect.Height()));
           }
           child.BorderBoxRect.Move(areaRect.X(), areaRect.Y());
+          child.OutOfFlow = OutOfFlowPlacementIn(areaRect, child.BorderBoxRect);
           auto childPath = path;
           childPath.push_back(&child);
           PlaceOutOfFlowBoxesUnder(containingBlock, root, child, paddingBox, childPath);
@@ -236,6 +249,7 @@ namespace krys::web::layout
         _outOfFlowContainingBlockFlowTop = paddingBoxFlowTop;
         child = krys::move(laidOut);
         child.BorderBoxRect.Move(areaRect.X(), areaRect.Y());
+        child.OutOfFlow = OutOfFlowPlacementIn(areaRect, child.BorderBoxRect);
         auto childPath = path;
         childPath.push_back(&child);
         PlaceOutOfFlowBoxesUnder(containingBlock, root, child, paddingBox, childPath);

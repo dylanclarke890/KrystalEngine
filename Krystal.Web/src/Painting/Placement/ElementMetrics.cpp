@@ -19,24 +19,6 @@ namespace krys::web::painting
 {
   namespace
   {
-    /// @brief The first of @p element's fragments if they're a block-level or atomic inline-level box's, or
-    /// what a `<foreignObject>` holds.
-    KRYS_NODISCARD const layout::BoxFragment *BoxFragmentOf(const FragmentPlacement &placement,
-                                                            const Element &element) noexcept
-    {
-      auto fragments = placement.FragmentsOf(element);
-      if (fragments.empty())
-      {
-        return nullptr;
-      }
-      const auto &first = fragments.front();
-      if (first.SVG)
-      {
-        return first.SVG->ForeignContent ? &first.SVG->ForeignContent->Children.front() : nullptr;
-      }
-      return first.IsBox() ? first.Fragment : nullptr;
-    }
-
     /// @brief Whether @p element is its document's body.
     KRYS_NODISCARD bool IsBodyElement(const Element &element) noexcept
     {
@@ -64,6 +46,22 @@ namespace krys::web::painting
     {
       return fragment.Unbroken ? fragment.Unbroken->BorderBox.Size() : fragment.BorderBoxRect.Size();
     }
+  }
+
+  const layout::BoxFragment *BoxFragmentOf(const FragmentPlacement &placement,
+                                           const Element &element) noexcept
+  {
+    auto fragments = placement.FragmentsOf(element);
+    if (fragments.empty())
+    {
+      return nullptr;
+    }
+    const auto &first = fragments.front();
+    if (first.SVG)
+    {
+      return first.SVG->ForeignContent ? &first.SVG->ForeignContent->Children.front() : nullptr;
+    }
+    return first.IsBox() ? first.Fragment : nullptr;
   }
 
   Element *OffsetParentOf(const FragmentPlacement &placement, const Element &element) noexcept

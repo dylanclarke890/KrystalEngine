@@ -30,6 +30,8 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Syntax/InputStream.hpp"
@@ -47,6 +49,8 @@
 #include "Krystal.Web/IntersectionObserver/IntersectionObserverEntry.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
@@ -179,6 +183,22 @@ namespace krys::web
       };
 
       Expand(rootBounds, rootMarginEdges);
+    }
+
+    /// @brief Whether @p container is @p box's containing block, or one of that's.
+    KRYS_NODISCARD bool IsInContainingBlock(const layout::Box &box, const layout::Box &container) noexcept
+    {
+      const auto *ancestor = &box;
+      while (!Is<layout::InitialContainingBlock>(*ancestor))
+      {
+        ancestor =
+          ancestor->IsOutOfFlowPositioned() ? &ancestor->OutOfFlowContainingBlock() : &ancestor->Parent();
+        if (ancestor == &container)
+        {
+          return true;
+        }
+      }
+      return false;
     }
 
     // There's no frame tree, so the renderer is always in the main frame, which is where the rect stops: its
@@ -440,6 +460,18 @@ namespace krys::web
     RenderElement *targetRenderer = nullptr;
     IntersectionObservationState intersectionState;
 
+    // In box layout, where the target's fragments are, and an element root's.
+    const auto *placement = painting::PlacementOf(target);
+    auto targetFragments =
+      placement ? placement->FragmentsOf(target) : Span<const painting::PlacedFragment> {};
+    const painting::PlacedFragment *rootPlaced = nullptr;
+    auto isPlaced = !targetFragments.empty();
+    auto fromView = [&](RectF rect)
+    {
+      rect.MoveBy(PointF(hostFrameView.LayoutViewportRect().Location()));
+      return rect;
+    };
+
     auto layoutViewportRectForIntersection = [&]
     {
       // IncludeObscuredInsets::Yes is only used by ContentVisibilityDocumentState, which tracks the
@@ -466,6 +498,29 @@ namespace krys::web
 
         if (!Root()->Renderer())
         {
+          return;
+        }
+
+        if (const auto *rootElement = DynamicDowncast<Element>(Root()); rootElement && isPlaced)
+        {
+          auto rootFragments = placement->FragmentsOf(*rootElement);
+          if (rootFragments.empty() || !rootFragments.front().IsBox()
+              || !IsInContainingBlock(targetFragments.front().GeneratingBox(),
+                                      rootFragments.front().GeneratingBox()))
+          {
+            return;
+          }
+          rootPlaced = &rootFragments.front();
+          intersectionState.CanComputeIntersection = true;
+          intersectionState.RootBounds = rootPlaced->Rect;
+          const auto &rootBox = rootPlaced->GeneratingBox();
+          if (rootBox.ClipsOverflow())
+          {
+            auto clientBox = RectF(*painting::ClientBoxOf(*placement, *rootElement));
+            clientBox.MoveBy(rootPlaced->Rect.Location());
+            intersectionState.RootBounds = clientBox;
+          }
+          rootUsedZoom = rootBox.Style().UsedZoom();
           return;
         }
 
@@ -517,31 +572,72 @@ namespace krys::web
       ExpandRootBoundsWithRootMargin(intersectionState.RootBounds, RootMarginBox(), rootUsedZoom);
     }
 
-    auto localTargetBounds = [&]() -> LayoutRect
+    auto localTargetBounds = [&]() -> RectF
     {
+      if (isPlaced)
+      {
+        auto bounds = targetFragments.front().Rect;
+        for (const auto &placed : targetFragments)
+        {
+          bounds.UniteEvenIfEmpty(placed.Rect);
+        }
+        return bounds;
+      }
+
       if (auto *renderBox = DynamicDowncast<RenderBox>(*targetRenderer))
       {
-        return renderBox->BorderBoundingBox();
+        return RectF(renderBox->BorderBoundingBox());
       }
 
       if (Is<RenderInline>(targetRenderer))
       {
         List<LayoutRect> rects;
         targetRenderer->BoundingRects(rects, {});
-        return UnionRect(rects);
+        return RectF(UnionRect(rects));
       }
 
       if (auto *renderLineBreak = DynamicDowncast<RenderLineBreak>(targetRenderer))
       {
-        return LayoutRect(renderLineBreak->LinesBoundingBox());
+        return RectF(LayoutRect(renderLineBreak->LinesBoundingBox()));
       }
 
       // FIXME: Implement for SVG etc.
       return {};
     }();
 
+    auto targetToAbsolute = [&]
+    {
+      return isPlaced ? fromView(placement->ToView(targetFragments.front(), localTargetBounds).BoundingBox())
+                      : targetRenderer->LocalToAbsoluteQuad(QuadF(localTargetBounds)).BoundingBox();
+    };
+    // Without a root element, it's there already.
+    auto rootToAbsolute = [&](const RectF &rect)
+    {
+      if (isPlaced)
+      {
+        return rootPlaced ? fromView(placement->ToView(*rootPlaced, rect).BoundingBox()) : rect;
+      }
+      return Root() ? rootRenderer->LocalToAbsoluteQuad(QuadF(rect)).BoundingBox() : rect;
+    };
+
     auto rootRelativeTargetRect = [&]() -> Maybe<LayoutRect>
     {
+      if (isPlaced)
+      {
+        auto clipped = placement->ClippedRectOf(targetFragments.front(), localTargetBounds, rootPlaced,
+                                                [&](const painting::FragmentOverflowClip &clip)
+                                                {
+                                                  auto rect = RectF(painting::FragmentOverflowClipRect(clip));
+                                                  if (!clip.IsClipProperty && clip.Box->IsScrollContainer())
+                                                  {
+                                                    ExpandRootBoundsWithRootMargin(
+                                                      rect, ScrollMarginBox(), clip.Box->Style().UsedZoom());
+                                                  }
+                                                  return rect;
+                                                });
+        return clipped ? Maybe<LayoutRect>(LayoutRect(rootPlaced ? *clipped : fromView(*clipped))) : null;
+      }
+
       if (targetRenderer->IsSkippedContent())
       {
         return null;
@@ -550,7 +646,7 @@ namespace krys::web
       if (Root())
       {
         auto result = targetRenderer->ComputeVisibleRectsInContainer(
-          RenderObject::RepaintRects(localTargetBounds), rootRenderer,
+          RenderObject::RepaintRects(LayoutRect(localTargetBounds)), rootRenderer,
           {
             .HasPositionFixedDescendant = false,
             .DirtyRectIsFlipped = false,
@@ -567,7 +663,8 @@ namespace krys::web
         return result->ClippedOverflowRect;
       }
 
-      return ComputeClippedRectInRootContentsSpace(localTargetBounds, *targetRenderer, ScrollMarginBox());
+      return ComputeClippedRectInRootContentsSpace(LayoutRect(localTargetBounds), *targetRenderer,
+                                                   ScrollMarginBox());
     }();
 
     auto rootLocalIntersectionRect = intersectionState.RootBounds;
@@ -577,17 +674,14 @@ namespace krys::web
 
     if (isFirstObservation || intersectionState.IsIntersecting)
     {
-      intersectionState.AbsoluteTargetRect =
-        targetRenderer->LocalToAbsoluteQuad(QuadF(RectF(localTargetBounds))).BoundingBox();
+      intersectionState.AbsoluteTargetRect = targetToAbsolute();
     }
 
     if (intersectionState.IsIntersecting)
     {
       // If implicit root, rootLocalIntersectionRect is already in absolute coordinates. There's no frame
       // tree, so the target is in the root's frame, and the rect needs no mapping between frames.
-      intersectionState.AbsoluteIntersectionRect =
-        Root() ? rootRenderer->LocalToAbsoluteQuad(QuadF(rootLocalIntersectionRect)).BoundingBox()
-               : rootLocalIntersectionRect;
+      intersectionState.AbsoluteIntersectionRect = rootToAbsolute(rootLocalIntersectionRect);
 
       intersectionState.IsIntersecting = intersectionState.AbsoluteIntersectionRect->EdgeInclusiveIntersect(
         *intersectionState.AbsoluteTargetRect);
@@ -625,22 +719,11 @@ namespace krys::web
       isFirstObservation || intersectionState.ThresholdIndex != registration.PreviousThresholdIndex;
     if (intersectionState.ObservationChanged)
     {
-      if (Root())
-      {
-        intersectionState.AbsoluteRootBounds =
-          rootRenderer->LocalToAbsoluteQuad(QuadF(intersectionState.RootBounds)).BoundingBox();
-      }
-      else
-      {
-        // Implicit root (the main frame's document): intersectionState.RootBounds is already in absolute
-        // coordinates.
-        intersectionState.AbsoluteRootBounds = intersectionState.RootBounds;
-      }
+      intersectionState.AbsoluteRootBounds = rootToAbsolute(intersectionState.RootBounds);
 
       if (!intersectionState.AbsoluteTargetRect)
       {
-        intersectionState.AbsoluteTargetRect =
-          targetRenderer->LocalToAbsoluteQuad(QuadF(RectF(localTargetBounds))).BoundingBox();
+        intersectionState.AbsoluteTargetRect = targetToAbsolute();
       }
     }
 

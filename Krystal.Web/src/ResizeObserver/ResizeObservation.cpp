@@ -24,10 +24,16 @@
  */
 
 #include "Krystal.Web/ResizeObserver/ResizeObservation.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/UsedValues.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserverBoxOptions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
@@ -68,6 +74,36 @@ namespace krys::web
       return SizeF(std::round(size.Width() * deviceScaleFactor),
                    std::round(size.Height() * deviceScaleFactor));
     }
+
+    /// @brief The sizes of the box of @p fragment, which @p target generates and @p placement places.
+    KRYS_NODISCARD ResizeObservation::BoxSizes SizesOfPlacedBox(const painting::FragmentPlacement &placement,
+                                                                const Element &target,
+                                                                const layout::BoxFragment &fragment) noexcept
+    {
+      const auto &style = fragment.GeneratingBox->Style();
+      const auto &placed = placement.FragmentsOf(target).front();
+      auto contentBox = RectF(fragment.ContentBoxRect);
+      contentBox.MoveBy(placed.Rect.Location());
+      auto location = placement.ToView(placed, contentBox).BoundingBox().Location();
+      auto isVertical = !style.GetWritingMode().IsHorizontal();
+      auto inFlow = [&](LayoutSize size)
+      {
+        return css::used::AdjustLayoutSizeForAbsoluteZoom(isVertical ? size.TransposedSize() : size, style);
+      };
+      auto contentSize = painting::UsedSizeOf(fragment, true);
+      // Snapped to device pixels where it is on the page, it's the size the box draws at. Device pixels
+      // aren't zoomed CSS pixels, so zoom doesn't apply.
+      auto deviceScaleFactor = target.NodeDocument().DeviceScaleFactor();
+      auto snapped =
+        SnapRectToDevicePixels(LayoutRect(LayoutPoint(location), contentSize), deviceScaleFactor);
+      auto devicePixelSize = ResizeObserverDevicePixels(snapped.Size(), deviceScaleFactor);
+      return {
+        css::used::AdjustLayoutSizeForAbsoluteZoom(contentSize, style),
+        inFlow(contentSize),
+        inFlow(painting::UsedSizeOf(fragment, false)),
+        isVertical ? devicePixelSize.TransposedSize() : devicePixelSize,
+      };
+    }
   }
 
   Maybe<ResizeObservation::BoxSizes> ResizeObservation::ComputeObservedSizes() const noexcept
@@ -92,6 +128,13 @@ namespace krys::web
       if (box->IsSkippedContent())
       {
         return null;
+      }
+      if (const auto *placement = painting::PlacementOf(*_target))
+      {
+        if (const auto *fragment = painting::BoxFragmentOf(*placement, *_target))
+        {
+          return SizesOfPlacedBox(*placement, *_target, *fragment);
+        }
       }
       // The device pixel size is the content box snapped to device pixels where it sits on the page, so it's
       // the size the box actually draws at. Device pixels aren't zoomed CSS pixels, so zoom doesn't apply.
@@ -123,6 +166,11 @@ namespace krys::web
       return {};
     }
 
+    if (const auto *fragment = painting::PlacedBoxOf(*_target))
+    {
+      auto padding = painting::UsedPaddingOf(*fragment);
+      return LayoutPoint(padding.Left(), padding.Top());
+    }
     if (auto *box = _target->GetRenderBox())
     {
       return LayoutPoint(box->PaddingLeft(), box->PaddingTop());

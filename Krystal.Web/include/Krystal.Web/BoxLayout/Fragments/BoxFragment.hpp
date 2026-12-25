@@ -5,6 +5,7 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/TextDirection.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/GridFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/MathFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderStyle.hpp"
@@ -247,6 +248,16 @@ namespace krys::web::layout
     LayoutRect ContentBox;
   };
 
+  /// @brief Where an absolutely positioned box is in the area it's positioned in: its containing block's
+  /// padding box, or the grid area or `position-area` in that.
+  struct OutOfFlowPlacement
+  {
+    LayoutSize AreaSize;
+
+    /// @brief How far each side of its border box is in from the area's.
+    RectEdges<LayoutUnit> Distances;
+  };
+
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
   /// @see https://drafts.csswg.org/css-break-4/#box-fragment
   struct BoxFragment
@@ -342,6 +353,12 @@ namespace krys::web::layout
 
     /// @brief For a table or cell with collapsed borders, its halves of them, in place of its style's.
     Maybe<RectEdges<LayoutUnit>> CollapsedBorder;
+
+    /// @brief For an absolutely positioned box, where it is in what it's positioned in.
+    Maybe<OutOfFlowPlacement> OutOfFlow;
+
+    /// @brief For a grid container, its tracks.
+    RefPtr<const GridFragment> Grid;
 
     /// @brief What a MathML element's box draws besides its children, if anything.
     RefPtr<const MathFragment> Math;

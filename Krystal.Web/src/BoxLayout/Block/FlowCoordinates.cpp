@@ -197,6 +197,15 @@ namespace krys::web::layout
       child.BorderBoxRect = physical(child.BorderBoxRect);
       // Its margins are on the sides of the flow it's in.
       child.Margin = BlockLayoutPhysicalEdges(child.Margin, BlockLayoutFlowWritingMode(*child.GeneratingBox));
+      if (child.OutOfFlow)
+      {
+        auto &placement = *child.OutOfFlow;
+        placement.Distances = BlockLayoutPhysicalEdges(placement.Distances, writingMode);
+        if (writingMode.IsVertical())
+        {
+          placement.AreaSize = placement.AreaSize.TransposedSize();
+        }
+      }
       ConvertBlockLayoutFragmentToPhysical(child, child.GeneratingBox->Style().GetWritingMode());
     }
   }

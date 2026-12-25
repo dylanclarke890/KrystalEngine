@@ -3,6 +3,8 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Ranges/Range.hpp"
@@ -200,6 +202,64 @@ namespace krys::web::painting::tests
              << "\n  render tree:" << Describe(expected) << "\n  box layout: " << Describe(actual));
         CHECK(AreClose(actual, expected));
         CHECK(element->OffsetParent() == expectedParent);
+      }
+    }
+  }
+
+  TEST_CASE("Box layout gives the used values the render tree does", "[Painting][Placement]")
+  {
+    using enum css::PropertyId;
+    constexpr auto extraPages =
+      std::to_array<Page>(
+        {
+          {u8"insets",
+           u8R"html(<div style='position:relative;border:4px solid;padding:3px;height:90px;width:200px'><i style='position:absolute;right:5%;bottom:6px;width:20px;height:10px;margin:2px'></i><i style='position:absolute;left:10%;top:calc(1px + 10%)'>x</i><b style='position:relative;left:9px;bottom:10%'>moved</b><p style='position:relative;left:9px;bottom:10%'>moved</p><p style='position:sticky;top:10%'>stuck</p></div>)html"},
+          {u8"insets in vertical flows",
+           u8R"html(<div style='writing-mode:vertical-rl;position:relative;border:4px solid;padding:3px 9px;height:90px;width:200px'><i style='position:absolute;right:5%;bottom:6px;width:20px;height:10px;margin:2px 7px 1px 3px'></i><i style='position:absolute;left:10%;top:calc(1px + 10%)'>x</i><p style='position:relative;left:9px;margin:1px 2px 3px 4px'>moved</p></div>)html"},
+          {u8"percentages",
+           u8R"html(<div style='width:200px;height:100px'><div style='margin:1% 2% 3% 4%;padding:5% 6% 7% 8%;width:50%;height:20%'></div><div style='margin:0 auto;width:50px'>x</div><div style='box-sizing:border-box;padding:5px;border:1px solid;width:80px;height:30px;overflow:scroll'></div></div>)html"},
+          {u8"transform boxes",
+           u8R"html(<div style='width:50px;height:40px;padding:10px;transform:translate(50%,50%);perspective-origin:20% 30%'></div><div style='width:50px;height:40px;padding:10px;transform:translate(50%,50%);transform-box:fill-box;transform-origin:20% 30%'></div>)html"},
+          {u8"trimmed and auto margins", u8R"html(<style>.t>*{margin:1px 2px 3px 4px}</style><div class=t style='display:flex;margin-trim:inline;width:100px'><i>a</i><i>b</i></div><div class=t style='display:flex;flex-direction:column;margin-trim:block;height:100px'><i>a</i><i>b</i></div><div class=t style='display:grid;margin-trim:block inline;width:100px'><i>a</i><i>b</i></div><div style='display:flex;width:100px'><i style='margin-left:auto'>a</i></div><div style='display:grid;width:100px'><i style='margin:auto;width:20px'>a</i></div><div class=t style='margin-trim:block'><p>a</p><p>b</p></div>)html"},
+          {u8"grids",
+           u8R"html(<div style='display:grid;width:300px;height:100px;gap:5px;grid-template-columns:[a] 1fr [b] 30px repeat(auto-fill,[c] 40px [d]);grid-template-rows:20px auto'><i>a</i><i style='grid-column:-9'>b</i><i style='grid-row:4'>c</i><b style='display:grid;grid-column:1/4;grid-template-columns:subgrid [x] [y]'><u>d</u></b></div><div style='display:grid;width:300px;gap:5px;grid-template-columns:repeat(auto-fit,40px)'><i>a</i><i style='grid-column:4'>b</i></div><div style='display:grid'></div>)html"},
+        });
+    auto pages = List<Page>(std::begin(Pages), std::end(Pages));
+    pages.insert(pages.end(), extraPages.begin(), extraPages.end());
+    for (const auto &page : pages)
+    {
+      PageInFrameFixture fixture(u8"<body style='margin:8px;font:16px Ahem'>" + utf8_string(page.Body));
+      auto &document = *fixture.Document;
+      auto &settings = document.GetSettings();
+      auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+      for (auto *node = dom::TreeQueries::Next(document, &document); node;
+           node = dom::TreeQueries::Next(*node, &document))
+      {
+        auto *element = DynamicDowncast<Element>(node);
+        // The render tree takes a `<foreignObject>`'s own box for its view box.
+        if (!element || element->TagName() == u8"foreignObject")
+        {
+          continue;
+        }
+        for (auto id : {Top, Right, Bottom, Left, MarginTop, MarginRight, MarginBottom, MarginLeft,
+                        PaddingTop, PaddingRight, PaddingBottom, PaddingLeft, Width, Height, Transform,
+                        TransformOrigin, PerspectiveOrigin, GridTemplateColumns, GridTemplateRows})
+        {
+          auto valueIn = [&](bool usesBoxLayout)
+          {
+            settings.UsesBoxLayout = usesBoxLayout;
+            auto value = css::ComputedStyleExtractor(element).PropertyValueSerialisation(id);
+            return std::string(value.begin(), value.end());
+          };
+          auto expected = valueIn(false);
+          auto actual = valueIn(true);
+          auto tagName = element->TagName();
+          auto name = css::ToString(id);
+          INFO(std::string(page.Name.begin(), page.Name.end())
+               << ": " << std::string(tagName.begin(), tagName.end()) << " "
+               << std::string(name.begin(), name.end()));
+          CHECK(actual == expected);
+        }
       }
     }
   }

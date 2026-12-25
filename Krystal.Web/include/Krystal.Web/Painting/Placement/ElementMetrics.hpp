@@ -11,9 +11,19 @@ namespace krys::web
   class Element;
 }
 
+namespace krys::web::layout
+{
+  struct BoxFragment;
+}
+
 namespace krys::web::painting
 {
   class FragmentPlacement;
+
+  /// @brief The first of @p element's fragments if they're a block-level or atomic inline-level box's, or
+  /// what a `<foreignObject>` holds; null if it has none.
+  KRYS_NODISCARD const layout::BoxFragment *BoxFragmentOf(const FragmentPlacement &placement,
+                                                          const Element &element) noexcept;
 
   /// @brief The element that @p element's offsets are from: the nearest around it, in the flat tree, that's
   /// the containing block of absolutely positioned boxes, the body, or for a box that isn't positioned a

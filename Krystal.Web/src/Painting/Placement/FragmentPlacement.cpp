@@ -17,6 +17,7 @@
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
@@ -100,6 +101,9 @@ namespace krys::web::painting
       LayoutPoint LayoutOffset;
 
       size_t Space {0};
+
+      /// @brief The innermost of what clips it.
+      Maybe<size_t> Clip {};
     };
 
     FragmentPlacement &Placement;
@@ -113,6 +117,22 @@ namespace krys::web::painting
 
     /// @brief The scroll containers what's being placed is in.
     List<FragmentOverflowClip> Scrollers {};
+
+    /// @brief The innermost of what clips @p box, whose parent's content @p clip clips.
+    KRYS_NODISCARD Maybe<size_t> ClipOf(const layout::Box &box, Maybe<size_t> clip) const noexcept
+    {
+      while (clip && !OverflowClipApplies(Placement._clips[*clip].Clip, box))
+      {
+        clip = Placement._clips[*clip].Parent;
+      }
+      return clip;
+    }
+
+    KRYS_NODISCARD size_t AddClip(FragmentOverflowClip clip, const Content &content) noexcept
+    {
+      Placement._clips.push_back({krys::move(clip), content.Space, content.Clip});
+      return Placement._clips.size() - 1;
+    }
 
     KRYS_NODISCARD LayoutSize ScrollOffsetOf(const layout::Box &box) const noexcept
     {
@@ -156,10 +176,7 @@ namespace krys::web::painting
       matrix.Translate(borderBox.X().ToDouble(), borderBox.Y().ToDouble());
       if (isTransformed)
       {
-        auto reference = style.TransformBox() == css::computed::TransformBox::ContentBox
-                           ? child.ContentBoxRect
-                           : LayoutRect(LayoutPoint {}, borderBox.Size());
-        auto data = TransformOperationData(RectF(reference));
+        auto data = TransformOperationData(RectF(TransformReferenceBoxOf(child, style.TransformBox())));
         data.Zoom = style.UsedZoomForLength();
         if (auto motionPath = MotionPaths.find(&child); motionPath != MotionPaths.end())
         {
@@ -197,7 +214,8 @@ namespace krys::web::painting
                                              .SVG = &svg,
                                              .Rect = svg.ObjectBoundingBox.value_or(RectF {}),
                                              .LayoutLocation = LayoutPoint(svg.Viewport.Location()),
-                                             .Space = space});
+                                             .Space = space,
+                                             .Clip = content.Clip});
       }
       if (svg.ForeignContent)
       {
@@ -215,7 +233,9 @@ namespace krys::web::painting
         for (const auto &box : foreign->Children)
         {
           auto location = origin + ToLayoutSize(box.BorderBoxRect.Location());
-          PlaceContent(box, {.Offset = location, .LayoutOffset = location, .Space = space}, location);
+          PlaceContent(box,
+                       {.Offset = location, .LayoutOffset = location, .Space = space, .Clip = content.Clip},
+                       location);
         }
       }
       for (const auto &child : svg.Children)
@@ -249,7 +269,8 @@ namespace krys::web::painting
                                 .Rect = rect,
                                 .LayoutLocation = content.LayoutOffset + ToLayoutSize(item.Rect.Location()),
                                 .HoldsBlock = line.HeldBlock && box.IsInlineBox(),
-                                .Space = content.Space});
+                                .Space = content.Space,
+                                .Clip = content.Clip});
         }
       }
       for (const auto &column : fragment.TableColumns)
@@ -261,7 +282,8 @@ namespace krys::web::painting
                          .Column = &column,
                          .Rect = RectF(rect),
                          .LayoutLocation = content.LayoutOffset + ToLayoutSize(column.Rect.Location()),
-                         .Space = content.Space});
+                         .Space = content.Space,
+                         .Clip = content.Clip});
       }
       for (const auto &child : fragment.Children)
       {
@@ -277,7 +299,8 @@ namespace krys::web::painting
         auto childContent =
           Content {.Offset = borderBox.Location(),
                    .LayoutOffset = content.LayoutOffset + ToLayoutSize(child.BorderBoxRect.Location()),
-                   .Space = content.Space};
+                   .Space = content.Space,
+                   .Clip = ClipOf(box, content.Clip)};
         auto parentBorderBox = LayoutRect(borderBoxLocation, fragment.BorderBoxRect.Size());
         if (auto space = SpaceOf(child, borderBox, fragment, parentBorderBox, content.Space))
         {
@@ -285,22 +308,28 @@ namespace krys::web::painting
           childContent.Offset = {};
           borderBox.SetLocation({});
         }
+        if (HasClipProperty(box))
+        {
+          childContent.Clip = AddClip(FragmentClipPropertyOf(child, childContent.Offset), childContent);
+        }
         Placement.Place(box, {.Fragment = &child,
                               .Rect = RectF(borderBox),
                               .LayoutLocation = childContent.LayoutOffset,
-                              .Space = childContent.Space});
-        if (child.SVG)
-        {
-          auto toBox = AffineTransform {};
-          toBox.Translate(PointF(childContent.Offset));
-          PlaceSVG(child.SVG->Content, child, toBox, childContent);
-        }
+                              .Space = childContent.Space,
+                              .Clip = childContent.Clip});
         auto clips = box.ClipsOverflow();
         if (clips)
         {
           auto scrolled = ScrollOffsetOf(box);
           Scrollers.push_back(FragmentOverflowClipOf(child, childContent.Offset, scrolled));
+          childContent.Clip = AddClip(Scrollers.back(), childContent);
           childContent.Offset -= scrolled;
+        }
+        if (child.SVG)
+        {
+          auto toBox = AffineTransform {};
+          toBox.Translate(PointF(childContent.Offset));
+          PlaceSVG(child.SVG->Content, child, toBox, childContent);
         }
         PlaceContent(child, childContent, borderBox.Location());
         if (clips)
@@ -415,6 +444,57 @@ namespace krys::web::painting
       quads.push_back(ToView(placed, TextPartRect(item, placed.Rect, from, to)));
     }
     return quads;
+  }
+
+  Maybe<RectF>
+    FragmentPlacement::ClippedRectOf(const PlacedFragment &placed, RectF rect,
+                                     const PlacedFragment *container,
+                                     const Func<RectF(const FragmentOverflowClip &)> &clipRect) const noexcept
+  {
+    auto space = placed.Space;
+    // Between the planes of two spaces, as they're seen.
+    auto moveTo = [&](size_t target)
+    {
+      if (space == target)
+      {
+        return true;
+      }
+      auto toTarget = _spaces[target];
+      toTarget.Flatten();
+      auto fromView = toTarget.Inverse();
+      if (!fromView)
+      {
+        return false;
+      }
+      auto toView = _spaces[space];
+      toView.Flatten();
+      *fromView *= toView;
+      rect = fromView->MapQuad(QuadF(rect)).BoundingBox();
+      space = target;
+      return true;
+    };
+    auto isInContainer = [&](const layout::Box &box)
+    {
+      const auto *ancestor = &box;
+      while (ancestor != &container->GeneratingBox() && !Is<layout::InitialContainingBlock>(*ancestor))
+      {
+        ancestor = &ancestor->Parent();
+      }
+      return ancestor != &box && ancestor == &container->GeneratingBox();
+    };
+    for (auto index = placed.Clip; index; index = _clips[*index].Parent)
+    {
+      const auto &clip = _clips[*index];
+      if (container && !isInContainer(*clip.Clip.Box))
+      {
+        break;
+      }
+      if (!moveTo(clip.Space) || !rect.EdgeInclusiveIntersect(clipRect(clip.Clip)))
+      {
+        return null;
+      }
+    }
+    return moveTo(container ? container->Space : 0) ? Maybe<RectF>(rect) : null;
   }
 
   List<QuadF> FragmentPlacement::QuadsOf(const Node &node) const noexcept

@@ -32,6 +32,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/CSS/Borders/Specified/Types/BorderRadius.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -60,6 +61,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Placement/UsedValues.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderTransformData.hpp"
@@ -168,6 +170,29 @@ namespace krys::web::css
     return UsedLengthInCSSPixels(value.ToFloat(), style);
   }
 
+  /// @brief The element whose box's used values @p state serialises, which may be a pseudo-element, or null
+  /// if it has none.
+  KRYS_NODISCARD inline const web::Element *BoxElementOf(const ComputedStyleExtractorState &state) noexcept
+  {
+    return state.Renderer ? state.Renderer->GetElement() : nullptr;
+  }
+
+  /// @brief The laid out box of what @p state serialises, or null if it has none or box layout isn't in use.
+  KRYS_NODISCARD inline const layout::BoxFragment *
+    UsedBoxOf(const ComputedStyleExtractorState &state) noexcept
+  {
+    const auto *element = BoxElementOf(state);
+    return element ? painting::PlacedBoxOf(*element) : nullptr;
+  }
+
+  /// @brief What the transforms of what @p state serialises are relative to. It has a renderer.
+  KRYS_NODISCARD inline RectF UsedTransformBoxOf(const ComputedStyleExtractorState &state) noexcept
+  {
+    const auto *element = BoxElementOf(state);
+    auto box = element ? painting::TransformReferenceBoxOf(*element, state.Style.TransformBox()) : null;
+    return box ? *box : state.Renderer->TransformReferenceBoxRect(state.Style);
+  }
+
   /// @brief Serialises an inset @p value: its used value if the element has a box, or else its computed
   /// value.
   inline void SerialiseInsetEdge(ComputedStyleExtractorState &state, StringBuilder &builder,
@@ -182,6 +207,17 @@ namespace krys::web::css
     const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
     if (!box)
     {
+      Serialise(builder, value, state.Style);
+      return;
+    }
+
+    if (UsedBoxOf(state))
+    {
+      if (auto used = painting::UsedInsetOf(*BoxElementOf(state), value, side))
+      {
+        serialise(*used);
+        return;
+      }
       Serialise(builder, value, state.Style);
       return;
     }
@@ -329,6 +365,15 @@ namespace krys::web::css
                                                                   StringBuilder &builder) noexcept
   {
     const auto &value = state.Style.MarginRight();
+    if (const auto *fragment = UsedBoxOf(state))
+    {
+      Serialise(
+        builder,
+        UsedLengthInCSSPixels(painting::UsedMarginOf(*BoxElementOf(state), *fragment, value, BoxSide::Right),
+                              state.Style),
+        state.Style);
+      return;
+    }
     const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
     const bool isTrimmed = box && HasTrimmedRightMargin(*box);
     if (!box || (!isTrimmed && value.IsFixed()))
@@ -369,7 +414,12 @@ namespace krys::web::css
     }
 
     LayoutRect rect;
-    if (const auto *box = DynamicDowncast<RenderBox>(renderer))
+    if (const auto *fragment = UsedBoxOf(state))
+    {
+      auto isContentBox = state.Style.BoxSizing() == computed::BoxSizing::ContentBox;
+      rect.SetSize(painting::UsedSizeOf(*fragment, isContentBox));
+    }
+    else if (const auto *box = DynamicDowncast<RenderBox>(renderer))
     {
       rect = box->Style().BoxSizing() == computed::BoxSizing::BorderBox ? box->BorderBoxRect()
                                                                         : box->ComputedCSSContentBoxRect();
@@ -424,7 +474,13 @@ namespace krys::web::css
       Serialise(builder, state.Style.MarginTop(), state.Style);
       return;
     }
-    Serialise(builder, UsedLengthInCSSPixels(box->MarginTop(), state.Style), state.Style);
+    const auto *fragment = UsedBoxOf(state);
+    Serialise(builder,
+              UsedLengthInCSSPixels(fragment ? painting::UsedMarginOf(*BoxElementOf(state), *fragment,
+                                                                      state.Style.MarginTop(), BoxSide::Top)
+                                             : box->MarginTop(),
+                                    state.Style),
+              state.Style);
   }
 
   inline void
@@ -437,7 +493,14 @@ namespace krys::web::css
       Serialise(builder, state.Style.MarginBottom(), state.Style);
       return;
     }
-    Serialise(builder, UsedLengthInCSSPixels(box->MarginBottom(), state.Style), state.Style);
+    const auto *fragment = UsedBoxOf(state);
+    Serialise(builder,
+              UsedLengthInCSSPixels(fragment
+                                      ? painting::UsedMarginOf(*BoxElementOf(state), *fragment,
+                                                               state.Style.MarginBottom(), BoxSide::Bottom)
+                                      : box->MarginBottom(),
+                                    state.Style),
+              state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractMarginLeftSerialisation(ComputedStyleExtractorState &state,
@@ -449,7 +512,13 @@ namespace krys::web::css
       Serialise(builder, state.Style.MarginLeft(), state.Style);
       return;
     }
-    Serialise(builder, UsedLengthInCSSPixels(box->MarginLeft(), state.Style), state.Style);
+    const auto *fragment = UsedBoxOf(state);
+    Serialise(builder,
+              UsedLengthInCSSPixels(fragment ? painting::UsedMarginOf(*BoxElementOf(state), *fragment,
+                                                                      state.Style.MarginLeft(), BoxSide::Left)
+                                             : box->MarginLeft(),
+                                    state.Style),
+              state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractPaddingTopSerialisation(ComputedStyleExtractorState &state,
@@ -461,7 +530,12 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingTop(), state.Style);
       return;
     }
-    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingTop(), state.Style), state.Style);
+    const auto *fragment = UsedBoxOf(state);
+    Serialise(builder,
+              UsedLengthInCSSPixels(fragment ? painting::UsedPaddingOf(*fragment).Top()
+                                             : box->ComputedCSSPaddingTop(),
+                                    state.Style),
+              state.Style);
   }
 
   inline void
@@ -474,7 +548,12 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingRight(), state.Style);
       return;
     }
-    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingRight(), state.Style), state.Style);
+    const auto *fragment = UsedBoxOf(state);
+    Serialise(builder,
+              UsedLengthInCSSPixels(fragment ? painting::UsedPaddingOf(*fragment).Right()
+                                             : box->ComputedCSSPaddingRight(),
+                                    state.Style),
+              state.Style);
   }
 
   inline void
@@ -487,7 +566,12 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingBottom(), state.Style);
       return;
     }
-    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingBottom(), state.Style), state.Style);
+    const auto *fragment = UsedBoxOf(state);
+    Serialise(builder,
+              UsedLengthInCSSPixels(fragment ? painting::UsedPaddingOf(*fragment).Bottom()
+                                             : box->ComputedCSSPaddingBottom(),
+                                    state.Style),
+              state.Style);
   }
 
   inline void
@@ -500,7 +584,12 @@ namespace krys::web::css
       Serialise(builder, state.Style.PaddingLeft(), state.Style);
       return;
     }
-    Serialise(builder, UsedLengthInCSSPixels(box->ComputedCSSPaddingLeft(), state.Style), state.Style);
+    const auto *fragment = UsedBoxOf(state);
+    Serialise(builder,
+              UsedLengthInCSSPixels(fragment ? painting::UsedPaddingOf(*fragment).Left()
+                                             : box->ComputedCSSPaddingLeft(),
+                                    state.Style),
+              state.Style);
   }
 
   inline void ComputedStyleExtractorCustom::ExtractHeightSerialisation(ComputedStyleExtractorState &state,
@@ -842,7 +931,7 @@ namespace krys::web::css
   {
     if (state.Renderer)
     {
-      auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
+      auto box = UsedTransformBoxOf(state);
 
       auto perspectiveOriginX = UsedLengthInCSSPixels(
         css::ToUsed<float>(state.Style.PerspectiveOrigin().X, box.Width(), state.Style.UsedZoomForLength()),
@@ -964,7 +1053,7 @@ namespace krys::web::css
   {
     if (state.Renderer)
     {
-      auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
+      auto box = UsedTransformBoxOf(state);
 
       auto transformOriginX = UsedLengthInCSSPixels(
         css::ToUsed<float>(state.Style.TransformOrigin().X, box.Width(), state.Style.UsedZoomForLength()),
@@ -1127,19 +1216,32 @@ namespace krys::web::css
 
     auto &tracks = state.Style.GridTemplateList(direction);
 
-    const auto *renderGrid = DynamicDowncast<RenderGrid>(state.Renderer);
+    // Its tracks as laid out, if it's a grid container.
+    auto used = Maybe<layout::GridAxisFragment> {};
+    constexpr bool isColumns = direction == GridTrackSizingDirection::Columns;
+    const auto *fragment = UsedBoxOf(state);
+    if (fragment && fragment->Grid)
+    {
+      used = isColumns ? fragment->Grid->Columns : fragment->Grid->Rows;
+    }
+    else if (const auto *renderGrid = DynamicDowncast<RenderGrid>(state.Renderer))
+    {
+      used = layout::GridAxisFragment {renderGrid->TrackSizesForComputedStyle(direction),
+                                       renderGrid->ExplicitGridStartForDirection(direction),
+                                       renderGrid->AutoRepeatCountForDirection(direction),
+                                       renderGrid->IsSubgrid(direction)};
+    }
 
     auto &trackSizes = tracks.Sizes;
     auto &autoRepeatTrackSizes = tracks.AutoRepeatSizes;
 
     // Handle the 'none' case.
     bool trackListIsEmpty = trackSizes.empty() && autoRepeatTrackSizes.empty();
-    if (renderGrid && trackListIsEmpty)
+    if (used && trackListIsEmpty)
     {
       // For grids we should consider every listed track, whether implicitly or explicitly
       // created. Empty grids have a sole grid line per axis.
-      auto &positions = renderGrid->Positions(direction);
-      trackListIsEmpty = positions.size() == 1;
+      trackListIsEmpty = used->TrackSizes.empty();
     }
 
     bool isSubgrid = tracks.Subgrid;
@@ -1159,11 +1261,12 @@ namespace krys::web::css
     // specifying track sizes in pixels and expanding the repeat() notation.
     // If subgrid was specified, but the element isn't a subgrid (due to not having
     // an appropriate grid parent), then we fall back to using the specified value.
-    if (renderGrid && (!isSubgrid || renderGrid->IsSubgrid(direction)))
+    if (used && (!isSubgrid || used->IsSubgrid))
     {
       if (isSubgrid)
       {
-        OrderedNamedLinesCollectorInSubgridLayout collector(state, tracks, renderGrid->NumTracks(direction));
+        OrderedNamedLinesCollectorInSubgridLayout collector(state, tracks,
+                                                            static_cast<uint32>(used->TrackSizes.size()));
         for (int32 i = 0; i < collector.NamedGridLineCount(); i++)
         {
           addValuesForNamedGridLinesAtIndex(collector, i, true);
@@ -1171,13 +1274,12 @@ namespace krys::web::css
         return;
       }
 
-      OrderedNamedLinesCollectorInGridLayout collector(state, tracks,
-                                                       renderGrid->AutoRepeatCountForDirection(direction),
+      OrderedNamedLinesCollectorInGridLayout collector(state, tracks, used->AutoRepeatCount,
                                                        static_cast<uint32>(autoRepeatTrackSizes.size()));
-      auto computedTrackSizes = renderGrid->TrackSizesForComputedStyle(direction);
+      const auto &computedTrackSizes = used->TrackSizes;
       // Named grid line indices are relative to the explicit grid, but we are including all tracks.
       // So we need to subtract the number of leading implicit tracks in order to get the proper line index.
-      auto offset = -static_cast<int32>(renderGrid->ExplicitGridStartForDirection(direction));
+      auto offset = -static_cast<int32>(used->ExplicitStart);
 
       int32 start = 0;
       auto end = static_cast<int32>(computedTrackSizes.size());
@@ -1703,13 +1805,10 @@ namespace krys::web::css
 
     if (state.Renderer)
     {
-      Serialise(
-        builder,
-        TransformResolver::ComputeTransform(
-          state.Style,
-          TransformDataForRenderer(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer),
-          {}),
-        state.Style);
+      Serialise(builder,
+                TransformResolver::ComputeTransform(
+                  state.Style, TransformDataForRenderer(UsedTransformBoxOf(state), state.Renderer), {}),
+                state.Style);
       return;
     }
 

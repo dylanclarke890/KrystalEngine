@@ -363,7 +363,7 @@ namespace krys::web::layout
       {
         const auto &style = fragment.GeneratingBox->Style();
         auto box = css::computed::ToGeometryBox(style.TransformBox());
-        auto reference = ReferenceBoxOf(fragment, box);
+        auto reference = SVGReferenceBoxOf(fragment, box);
         if (box != css::computed::GeometryBox::ViewBox)
         {
           reference = content.MapRect(reference);
@@ -371,25 +371,6 @@ namespace krys::web::layout
         auto data = TransformOperationData(reference, null, true);
         data.Zoom = style.UsedZoomForLength();
         return Downcast<SVGGraphicsElement>(element).AnimatedLocalTransform(style, data);
-      }
-
-      /// @brief The @p box of @p fragment, in its user space.
-      /// @see https://drafts.csswg.org/css-box-4/#typedef-geometry-box
-      KRYS_NODISCARD static RectF ReferenceBoxOf(const SVGFragment &fragment,
-                                                 css::computed::GeometryBox box) noexcept
-      {
-        switch (box)
-        {
-          case css::computed::GeometryBox::ContentBox:
-          case css::computed::GeometryBox::PaddingBox:
-          case css::computed::GeometryBox::FillBox:    return SVGEffectBoxOf(fragment);
-          case css::computed::GeometryBox::BoxMissing:
-          case css::computed::GeometryBox::BorderBox:
-          case css::computed::GeometryBox::MarginBox:
-          case css::computed::GeometryBox::StrokeBox:  return SVGEffectStrokeBoxOf(fragment);
-          case css::computed::GeometryBox::ViewBox:    return {{}, fragment.NearestViewport};
-        }
-        krys_unreachable();
       }
 
       static void LayOutShape(SVGFragment &fragment, const SVGElement &element,
@@ -827,7 +808,7 @@ namespace krys::web::layout
         auto box = clipPath.IsBasicShape() ? clipPath.TryBasicShape()->ReferenceBox()
                                            : clipPath.TryBox()->ReferenceBox();
         fragment.ClipShape =
-          CreateUnique<SVGClipShape>(*SVGClipShapeIn(style, ReferenceBoxOf(fragment, box)));
+          CreateUnique<SVGClipShape>(*SVGClipShapeIn(style, SVGReferenceBoxOf(fragment, box)));
       }
     };
 
@@ -1700,6 +1681,22 @@ namespace krys::web::layout
     return text.ObjectBoundingBox
              ? SVGTextStrokeBounds({.Text = &text, .EndRun = text.Runs.size()}, *text.ObjectBoundingBox)
              : RectF {};
+  }
+
+  RectF SVGReferenceBoxOf(const SVGFragment &fragment, css::computed::GeometryBox box) noexcept
+  {
+    switch (box)
+    {
+      case css::computed::GeometryBox::ContentBox:
+      case css::computed::GeometryBox::PaddingBox:
+      case css::computed::GeometryBox::FillBox:    return SVGEffectBoxOf(fragment);
+      case css::computed::GeometryBox::BoxMissing:
+      case css::computed::GeometryBox::BorderBox:
+      case css::computed::GeometryBox::MarginBox:
+      case css::computed::GeometryBox::StrokeBox:  return SVGEffectStrokeBoxOf(fragment);
+      case css::computed::GeometryBox::ViewBox:    return {{}, fragment.NearestViewport};
+    }
+    krys_unreachable();
   }
 
   bool IsSVGShapePainted(const SVGFragment &fragment) noexcept
